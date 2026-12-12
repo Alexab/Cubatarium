@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05. Bind all 28 actual record-birth producer kinds and 11 APIs to finite call/input/footprint bounds and retention. Reuse M04 accepted paths. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Bind producer call and input bounds for all 28 kinds to actual retention, including plan, flow and coordinator transfers. Reuse M04 accepted paths. K05.1 single-call node reservation only. Keep K05.3, K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16202,5 +16202,18 @@
     "M06_cases_total": 8,
     "release_routes_pass": 17,
     "independent_refs": 115
+  },
+  "n14_m06_k05_admission_2026_12_12": {
+    "status": "PASS_K05_1_SINGLE_CALL_NODE_ADMISSION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_ADMISSION_PROGRESS_2026_12_12.json",
+      "sha256": "7a1a8f4de3ce19a330474449db8b37236bc1919fa2efbf5cee1573f64923e4dc",
+      "bytes": 5652
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05. Bind all 28 actual record-birth producer kinds and 11 APIs to finite call/input/footprint bounds and retention. Reuse M04 accepted paths. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "4975b2df14d772672b487c8ae0f4e571b6676f2f8b558c0be3f7d6ea6260e8cd",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 255
   }
 }

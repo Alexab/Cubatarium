@@ -24,9 +24,9 @@ enum class ColumnRecordProducerKind : unsigned
 struct ColumnRecordProducerData
 {
   ColumnRecordProducerKind kind{ColumnRecordProducerKind::Unknown};
+  glm::ivec3 position{0};
   const void *world{},*owner{},*input{};
   std::weak_ptr<const uint64_t> clock;
-  glm::ivec3 position{0};
   uint64_t frame{},input_revision{},source_revision{},epoch{},incarnation{},light_revision{},protocol{},items{};
   int min_y{},max_y{};
   bool Same(const ColumnRecordProducerData &s) const noexcept
@@ -37,6 +37,47 @@ struct ColumnRecordProducerData
       protocol==s.protocol&&items==s.items&&min_y==s.min_y&&max_y==s.max_y;
   }
 };
+
+// Each typed call selects exactly one horizontal key, even when the input
+// describes several vertical sections. Visual is a direct store API only.
+constexpr std::optional<ColumnRecordBirthCell> ColumnRecordProducerApi(
+    ColumnRecordProducerKind kind) noexcept
+{
+  using Kind=ColumnRecordProducerKind;
+  using Cell=ColumnRecordBirthCell;
+  switch(kind)
+  {
+  case Kind::WorldPending:
+  case Kind::WorldRenderReady:
+  case Kind::WorldFocusRepair:
+  case Kind::WorldSettledRepair:
+  case Kind::PlanEntry:
+  case Kind::PlanDarkRepair:
+  case Kind::RelitSnapshot:
+  case Kind::RelitTerminal:
+  case Kind::FlowTruth:
+  case Kind::FlowWork:
+  case Kind::CoordinatorSoftHeld:
+  case Kind::CoordinatorLitCommitted:
+  case Kind::CoordinatorPublishFollowup: return Cell::Raw;
+  case Kind::WorldEmerge: return Cell::Emerge;
+  case Kind::PlanStall: return Cell::Stall;
+  case Kind::PlanProgress:
+  case Kind::CoordinatorPublishProgress: return Cell::Publish;
+  case Kind::FlowStage:
+  case Kind::FlowRetirement: return Cell::Stage;
+  case Kind::FlowWorldIntent:
+  case Kind::FlowTransfer:
+  case Kind::FlowEnqueue: return Cell::Intent;
+  case Kind::FlowFocus: return Cell::Desired;
+  case Kind::CoordinatorCommittedClear:
+  case Kind::CoordinatorFirstCoverage: return Cell::ClearDebt;
+  case Kind::CoordinatorFaceDebt:
+  case Kind::CoordinatorNeighborDebt: return Cell::FaceDebt;
+  case Kind::CoordinatorFaceMask: return Cell::FaceMask;
+  default: return std::nullopt;
+  }
+}
 
 // Immutable observation of a real invocation. Input addresses are never
 // dereferenced here and are not leases of a plan/snapshot past its call.
@@ -89,6 +130,8 @@ struct ColumnRecordBirthSource
   uint64_t frame{},input_revision{},epoch{},revision{},last_frame{};
   size_t live_nodes{}; // consistency check only;never the source upper bound
   size_t node_request_bytes{}; // Actual admitted native map representation; snapshot only.
+  uint64_t reserved_nodes{};
+  bool untyped_nodes{};
   unsigned covered{};
   bool bound{},overflow{},has_last{},last_producer_valid{};
   std::optional<uint64_t> AttemptsUpper() const noexcept
@@ -100,6 +143,22 @@ struct ColumnRecordBirthSource
     return total>=live_nodes?std::optional<uint64_t>{total}:std::nullopt;
   }
   bool Known() const noexcept {return AttemptsUpper().has_value();}
+  // A single call can add at most one new key. Reserve before try_emplace,
+  // including the transient allocator callback. Historical attempts never
+  // increase the next call's footprint after a refusal or a retirement.
+  std::optional<size_t> AdmissionBytesUpper(bool include_next_call=false) const noexcept
+  {
+    if(!Known()||!ColumnRecordNativeNodeProfileSupported()||node_request_bytes!=304||
+       reserved_nodes<live_nodes||reserved_nodes-live_nodes>1||
+       reserved_nodes>SIZE_MAX/node_request_bytes-1-size_t(include_next_call))
+      return std::nullopt;
+    return (static_cast<size_t>(reserved_nodes)+1+size_t(include_next_call))*node_request_bytes;
+  }
+  std::optional<uint64_t> TypedNodesUpper() const noexcept
+  {
+    if(untyped_nodes||!AdmissionBytesUpper())return std::nullopt;
+    return reserved_nodes;
+  }
   // Complete classification of declarations so far,not a future admission
   // envelope or a claim that the last plan/snapshot is still a live owner.
   std::optional<uint64_t> ProducerAttemptsUpper() const noexcept
@@ -120,6 +179,7 @@ struct ColumnRecordBirthSource
     return store==s.store&&world==s.world&&manager==s.manager&&!clock.owner_before(s.clock)&&!s.clock.owner_before(clock)&&
       declarations==s.declarations&&last.Same(s.last)&&frame==s.frame&&input_revision==s.input_revision&&epoch==s.epoch&&
       revision==s.revision&&last_frame==s.last_frame&&live_nodes==s.live_nodes&&node_request_bytes==s.node_request_bytes&&covered==s.covered&&bound==s.bound&&overflow==s.overflow&&has_last==s.has_last&&
+      reserved_nodes==s.reserved_nodes&&untyped_nodes==s.untyped_nodes&&
       producer.Same(s.producer)&&producer_declarations==s.producer_declarations&&last_producer_valid==s.last_producer_valid;
   }
 };
@@ -136,7 +196,8 @@ struct ColumnRecordBirthState
   ColumnRecordBirthProducer producer;
   uint64_t producer_declarations{};
   uint64_t epoch{1},revision{1},last_frame{};
-  bool overflow{},has_last{},last_producer_valid{};
+  uint64_t reserved_nodes{};
+  bool overflow{},has_last{},last_producer_valid{},untyped_nodes{};
   void Advance(uint64_t &v) noexcept {if(v==UINT64_MAX)overflow=true;else ++v;}
   void Declare(const ColumnRecordBirthInput &input,const ColumnRecordBirthProducer &origin) noexcept
   {
@@ -152,9 +213,15 @@ struct ColumnRecordBirthState
   }
   void Cleared() noexcept
   {
+    reserved_nodes=0;untyped_nodes=false;
     Advance(epoch);Advance(revision);declarations={};last={};has_last=false;last_frame=0;
     producer={};producer_declarations=0;last_producer_valid=false;
     overflow=epoch==UINT64_MAX||revision==UINT64_MAX;
+  }
+  void ReleaseNode() noexcept
+  {
+    if(!reserved_nodes)overflow=true;
+    else --reserved_nodes;
   }
 };
 }

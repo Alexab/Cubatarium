@@ -16,7 +16,8 @@ struct ColumnRecordProducerAllocationWitness
     ++w->seen;const auto s=store.ReadBirthSource();const auto &p=s.producer.View();
     w->actual_input&=s.Known()&&s.world==&w->world&&s.last.column==key&&s.last.api==ColumnRecordBirthCell::Emerge&&
       s.last.value==static_cast<int>(ColumnEmergeState::Lighting)&&s.revision==w->prior_revision+1;
-    w->semantic_source&=s.last_producer_valid&&s.producer_declarations==1&&s.ProducerAttemptsUpper()==1&&
+    w->semantic_source&=s.TypedNodesUpper()==1&&s.AdmissionBytesUpper()==608&&
+      s.last_producer_valid&&s.producer_declarations==1&&s.ProducerAttemptsUpper()==1&&
       p.kind==ColumnRecordProducerKind::WorldEmerge&&p.world==&w->world&&p.owner==w->owner&&p.input&&p.position==w->ground&&
       p.protocol==static_cast<uint64_t>(ColumnEmergeState::Lighting)&&p.items==1&&p.source_revision==w->prior_revision&&
       p.frame==s.frame&&p.input_revision==s.input_revision&&!p.clock.owner_before(s.clock)&&!s.clock.owner_before(p.clock);
@@ -72,7 +73,7 @@ CooperativeTerrainLifecycleSourceProbe::RunRecordWriterProvenance(const std::fil
       {observation::Scope refuse(0);for(int i=0;i<8;++i){const auto s=w.ColumnRecords.ReadBirthSource();okay&=s.Same(before)&&s.ProducerAttemptsUpper().has_value()==known&&w.ColumnRecords.IsProducerSourceCurrent(s)==known&&!w.ColumnRecords.IsProducerSourceCurrent(stale)&&clock.use_count()==refs;}attempts=observation::Snapshot().attempts;}
       Require(okay&&!attempts&&clock.use_count()==refs,"eight passive semantic queries allocate0 and preserve strong owners");return attempts;};
     UWorld fresh(nullptr,nullptr);const auto active=queries(pending,true),unknown=queries(world,false),empty_queries=queries(fresh,true);const auto root=GetRootStorageLayout();const auto fixed=UColumnRecordStore::GetBirthSourceInlineBytes();
-    Require(root.supported&&root.objects[0]==19400+fixed&&root.coallocated[0]==19416+fixed,"all fixed producer bytes priced in actual world/root coallocation");
+    Require(root.supported&&root.objects[0]==19728+fixed&&root.coallocated[0]==19744+fixed,"all fixed producer bytes priced in actual world/root coallocation");
     pass("P3",{{"queries_per_state",8},{"active_requests",active},{"unknown_requests",unknown},{"empty_requests",empty_queries},{"fixed_store_source_bytes",fixed},{"world_bytes",root.objects[0]},{"world_coallocated_bytes",root.coallocated[0]},{"record_node_bytes",304},{"record_sentinel_bytes",304},{"new_per_record_fields",0},{"new_heap_owners",0}});
     out["status"]="PASS_FOCUSED_WORLD_PRODUCER_SOURCE_REQUIRES_FULL_B03_NATIVE_AND_COMMITTED_WITNESS";
   }

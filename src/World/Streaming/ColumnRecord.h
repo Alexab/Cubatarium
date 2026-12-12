@@ -169,6 +169,7 @@ public:
     out.epoch=Birth.epoch;out.revision=Birth.revision;out.last=Birth.last;out.last_frame=Birth.last_frame;
     out.producer=Birth.producer;out.producer_declarations=Birth.producer_declarations;out.last_producer_valid=Birth.last_producer_valid;
     out.live_nodes=Records.size();out.overflow=Birth.overflow;out.has_last=Birth.has_last;
+    out.reserved_nodes=Birth.reserved_nodes;out.untyped_nodes=Birth.untyped_nodes;
     out.node_request_bytes=ColumnRecordNodeRequestBytes<decltype(Records)>();
     for(unsigned i=0;i<static_cast<unsigned>(ColumnRecordBirthCell::Count);++i)
       if(const auto count=QueryBirthCell(static_cast<ColumnRecordBirthCell>(i))){out.declarations[i]=*count;out.covered|=1u<<i;}
@@ -353,6 +354,7 @@ public:
       return;
     Retirement.Forget(it->second.retirement);
     Records.erase(it);
+    Birth.ReleaseNode();
   }
 
   void Clear()
@@ -438,9 +440,24 @@ private:
     const auto key=PackColumnKey(input.column);const auto found=Records.lower_bound(key);
     if(found!=Records.end()&&found->first==key)return found->second;
     Birth.Declare(input,origin); // Actual declaration before first fallible record node insertion.
-    const auto inserted=Records.try_emplace(found,key);
-    Retirement.Append(inserted->second.retirement,input.column,Records.size());
-    return inserted->second;
+    const auto &data=origin.View();
+    const bool typed=Birth.last_producer_valid&&ColumnRecordProducerApi(data.kind)==input.api&&
+                     data.items!=UINT64_MAX&&data.kind!=ColumnRecordProducerKind::FlowRetirement;
+    const bool previous_untyped=Birth.untyped_nodes;
+    Birth.untyped_nodes|=!typed;
+    Birth.Advance(Birth.reserved_nodes);
+    try
+    {
+      const auto inserted=Records.try_emplace(found,key);
+      Retirement.Append(inserted->second.retirement,input.column,Records.size());
+      return inserted->second;
+    }
+    catch(...)
+    {
+      Birth.ReleaseNode();
+      Birth.untyped_nodes=previous_untyped;
+      throw;
+    }
   }
   ColumnRecordBirthState Birth;
   struct StoredRecord : ColumnRecord

@@ -16,6 +16,8 @@ struct RecordBirthAllocationWitness
   {
     auto *w=Active;if(!w||bytes!=304)return;
     ++w->seen;const auto s=w->store.ReadBirthSource();
+    w->input_before&=s.reserved_nodes==s.live_nodes+1&&
+        s.AdmissionBytesUpper()==(s.live_nodes+2)*304&&!s.TypedNodesUpper();
     w->input_before&=s.has_last&&s.last.Same(w->expected)&&s.world==w->world&&s.manager==w->manager&&
       s.last_frame==w->frame&&s.revision>w->prior_revision&&!w->store.Find(w->expected.column);
     w->declaration_before&=s.declarations[static_cast<unsigned>(w->expected.api)]==w->expected_count;
@@ -105,7 +107,15 @@ CooperativeTerrainLifecycleSourceProbe::RunRecordBirth(const std::filesystem::pa
       Watch observed{r,s,&w,&w.BlockWorld.GetChunkManager(),w.GetStreamingFrameEpoch(),prior.revision,prior.declarations[api]+1};{observation::Scope fail(0);Watch::Scope witness(observed);try{invoke(r,s);}catch(const std::bad_alloc &){refused=true;}attempts=observation::Snapshot().attempts;}
       Require(refused&&attempts==1&&observed.seen==1&&observed.input_before&&observed.declaration_before&&!r.Find(s.column)&&r.Find(retained)->pending_light&&r.GetAllocationSnapshot().live_bytes==initial_bytes&&w.BlockWorld.GetBlock(data)==8,"each actual node refusal preserves old owner/data and pre-insertion declaration");
       Require(current(w,2).last.Same(s),"refused real producer input remains conservative");invoke(r,s);Require(fields(r,s)&&current(w,3).NodeBytesUpper()>=r.GetAllocationSnapshot().live_bytes&&r.Size()==2,"same actual API retry succeeds without losing prior owner");
-      refusal_rows.push_back({{"api",api},{"prefixes",1},{"before_allocation",true},{"old_data_retained",true},{"retry_source_upper",3},{"actual_nodes",2}});}
+      Require(prior.AdmissionBytesUpper(true)==initial_bytes+304&&
+              source(w).AdmissionBytesUpper()==initial_bytes+304&&
+              source(w).reserved_nodes==2&&!source(w).TypedNodesUpper(),
+              "only the successful retry retains one reservation");
+      r.Erase(s.column);
+      Require(source(w).AdmissionBytesUpper()==initial_bytes&&source(w).AttemptsUpper()==3,
+              "retirement releases one slot without forgetting attempts");
+      refusal_rows.push_back({{"api",api},{"prefixes",1},{"before_allocation",true},{"old_data_retained",true},{"retry_source_upper",3},{"actual_nodes",2},
+                              {"retry_bytes",initial_bytes+304},{"after_erase_bytes",*source(w).AdmissionBytesUpper()}});}
     pass("D3",{{"actual_api_refusals",refusal_rows},{"node_prefixes_total",11},{"same_input_retries",11},{"old_data_preserved",true}});
 
     auto old=source(matrix);store.Erase({-100,100});Require(store.Size()==10&&source(matrix).AttemptsUpper()==11&&!store.IsBirthSourceCurrent(old),"real erase retires node without erasing conservative declaration interval");store.GetOrCreate({-100,100});current(matrix,12);old=source(matrix);store.Clear();Require(current(matrix,0).epoch!=old.epoch&&!store.IsBirthSourceCurrent(old)&&store.GetAllocationSnapshot().live_bytes==304,"real clear resets declarations only after all nodes retire");
@@ -116,11 +126,30 @@ CooperativeTerrainLifecycleSourceProbe::RunRecordBirth(const std::filesystem::pa
     const auto saved_revision=store.Birth.revision;store.Birth.revision=UINT64_MAX;store.GetOrCreate({700,700});Require(store.Birth.revision==UINT64_MAX&&!source(matrix).Known()&&store.Find({700,700}),"actual exhausted source does not wrap or remove accepted data");const auto unknown_queries=queries(matrix,false);store.Birth.revision=saved_revision;store.Clear();current(matrix,0);
     pass("D4",{{"real_erase_recreate_clear",true},{"unbound_source_qualified",false},{"forged_controls",forged},{"frame_input_expired_replacement",true},{"actual_exhaustion_no_wrap",true},{"unknown_query_requests",unknown_queries}});
 
+    const auto cleared=source(matrix);
+    Require(cleared.TypedNodesUpper()==0&&cleared.AdmissionBytesUpper()==304&&
+            cleared.AdmissionBytesUpper(true)==608,"fresh sentinel and one future call");
+    auto excess=cleared;
+    excess.reserved_nodes=excess.live_nodes=excess.declarations[0]=SIZE_MAX/304-1;
+    Require(excess.AdmissionBytesUpper()&&!excess.AdmissionBytesUpper(true),
+            "checked next-call overflow");
+    unsigned mapped=0;
+    using Kind=ColumnRecordProducerKind;
+    for(unsigned i=1;i<static_cast<unsigned>(Kind::Count);++i)
+    {
+      const auto api=ColumnRecordProducerApi(static_cast<Kind>(i));
+      Require(api&&*api<Cell::Count&&*api!=Cell::Visual,"actual typed entry");
+      ++mapped;
+    }
+    Require(mapped==28&&!ColumnRecordProducerApi(Kind::Unknown)&&!ColumnRecordProducerApi(Kind::Count),
+            "finite producer set");
+    out["admission"]={{"typed_kinds",mapped},{"api_count",11},{"node_overflow_rejected",true},
+                      {"producer_bytes",sizeof(ColumnRecordProducerData)},{"empty_next_bytes",608}};
     const auto active_queries=queries(boundary_world,true),empty_queries=queries(matrix,true);UColumnRecordStore bytes_store;const auto base=bytes_store.GetAllocationSnapshot().live_bytes;bytes_store.GetOrCreate({1,1});const auto node=bytes_store.GetAllocationSnapshot().live_bytes-base;
     const auto root=GetRootStorageLayout();const auto fixed=UColumnRecordStore::GetBirthSourceInlineBytes();
     out["layout_before_gate"]={{"node",node},{"sentinel",base},{"fixed_source",fixed},
       {"root_supported",root.supported},{"root_objects",root.objects},{"root_coallocated",root.coallocated},
-      {"world_expected",19400+fixed},{"world_coallocated_expected",19416+fixed}};
+      {"world_expected",19728+fixed},{"world_coallocated_expected",19744+fixed}};
 #if defined(_WIN64) && defined(_MSVC_STL_VERSION)
     out["layout_before_gate"]["compiler"]=_MSC_VER;
     out["layout_before_gate"]["stl_version"]=_MSVC_STL_VERSION;
@@ -128,8 +157,8 @@ CooperativeTerrainLifecycleSourceProbe::RunRecordBirth(const std::filesystem::pa
     out["layout_before_gate"]["iterator_debug_level"]=_ITERATOR_DEBUG_LEVEL;
     out["layout_before_gate"]["independent_world_coallocation_size"]=sizeof(std::_Ref_count_obj2<UWorld>);
 #endif
-    Require(base==304&&node==304&&root.supported&&root.objects[0]==19400+fixed&&root.coallocated[0]==19416+fixed,"fixed source state priced in actual world/root coallocation with unchanged304-byte nodes");
-    pass("D5",{{"queries_per_state",8},{"active_and_stale_query_requests",active_queries},{"empty_and_stale_query_requests",empty_queries},{"record_node_bytes",node},{"record_sentinel_bytes",base},{"fixed_store_source_bytes",fixed},{"world_bytes",root.objects[0]},{"world_coallocated_bytes",root.coallocated[0]},{"prior_world_bytes",19400},{"prior_world_coallocated_bytes",19416},{"new_per_record_fields",0},{"new_heap_owners",0}});
+    Require(base==304&&node==304&&root.supported&&root.objects[0]==19728+fixed&&root.coallocated[0]==19744+fixed,"fixed source state priced in actual world/root coallocation with unchanged304-byte nodes");
+    pass("D5",{{"queries_per_state",8},{"active_and_stale_query_requests",active_queries},{"empty_and_stale_query_requests",empty_queries},{"record_node_bytes",node},{"record_sentinel_bytes",base},{"fixed_store_source_bytes",fixed},{"world_bytes",root.objects[0]},{"world_coallocated_bytes",root.coallocated[0]},{"prior_world_bytes",19728},{"prior_world_coallocated_bytes",19744},{"new_per_record_fields",0},{"new_heap_owners",0}});
     out["status"]="PASS_FOCUSED_M04_I_COMMON_SOURCE_REQUIRES_AFFECTED_CONTROL_AND_COMMITTED_WITNESS";
   }
   catch(const std::exception &error){out["exception"]=error.what();}

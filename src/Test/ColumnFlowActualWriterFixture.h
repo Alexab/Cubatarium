@@ -28,7 +28,9 @@ struct FlowActualBirthWitness
     w->common&=source.Known()&&source.world==&w->world&&source.store==&store&&
         source.manager==&w->world.GetBlockWorld().GetChunkManager();
     const auto &p=source.producer.View();
-    w->semantic&=source.ProducerAttemptsUpper().has_value()&&
+    w->semantic&=source.TypedNodesUpper()==source.live_nodes+1&&
+        source.AdmissionBytesUpper()==304*(source.live_nodes+2)&&
+        source.ProducerAttemptsUpper().has_value()&&
         source.ProducerAttemptsUpper()==source.AttemptsUpper()&&source.last_producer_valid&&
         p.kind==w->expected&&p.world==&w->world&&p.owner==&w->flow&&p.input&&
         p.position.x==w->column.x&&p.position.z==w->column.y&&p.items==1&&
