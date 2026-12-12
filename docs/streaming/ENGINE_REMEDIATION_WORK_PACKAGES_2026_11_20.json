@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J25.II. Bind the real Dirty coordinate producers, unqueued pins, reserve profiles and retained history through the current cache. J25.I covers an interval with explicit inputs only. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind all real Dirty coordinate producers incl pins, absent targets, successor and retained histories to supported ceilings. J25.IIa covers reserve selection and the same cache only. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9718,6 +9718,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-storage-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J25_INTERVAL"
+    }
+  },
+  "a05_j25_reserve_2026_12_12": {
+    "status": "PASS_J25_RESERVE_CACHE_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J25_RESERVE_PROGRESS_2026_12_12.json",
+      "sha256": "5b19eaf5cf419651bfdbdd9f4c1f0071f0ba0512c5deb20ebe484beb5d449eb3",
+      "bytes": 3603
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J25.II. Bind the real Dirty coordinate producers, unqueued pins, reserve profiles and retained history through the current cache. J25.I covers an interval with explicit inputs only. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-reserve-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J25_RESERVE"
     }
   }
 }

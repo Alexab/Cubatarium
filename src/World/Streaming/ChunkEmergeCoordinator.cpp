@@ -1,5 +1,6 @@
 #include "World/Streaming/ChunkEmergeCoordinator.h"
 #include "World/Streaming/ColumnDirectFlow.h"
+#include "World/Streaming/DirtyStreamingReserve.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
 #include "World/Streaming/ColumnGpuRecordDomain.h"
 #include "World/Streaming/WorldStreaming.h"
@@ -2525,22 +2526,12 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     const auto &mtune = URuntimeTuning::Get();
     auto &phys = world.GetPhysicsTelemetryMutable();
     const int pressure = phys.StreamPressure;
-    int dirty_cap = mtune.DirtySoftCap;
-    const bool thrash_async = mtune.DirtyThrashAsyncMin > 0 &&
-                              pending_async >= mtune.DirtyThrashAsyncMin;
-    if (mtune.DirtyThrashSoftCap > 0 && (pressure >= 1 || thrash_async))
-    {
-      dirty_cap = std::min(dirty_cap, mtune.DirtyThrashSoftCap);
-    }
-    if (dirty_cap > 0)
-    {
-      mesh_service.ReserveDirtyCapacity(static_cast<size_t>(dirty_cap));
-    }
-    if (dirty_cap > 0 && pending_dirty > static_cast<size_t>(dirty_cap) &&
-        (pressure >= 1 || thrash_async))
+    const auto reserve = DirtyStreamingReserve::Select(mtune, pressure, pending_async);
+    reserve.Apply(mesh_service);
+    if (reserve.requested && pending_dirty > reserve.requested && reserve.under_pressure)
     {
       const int dropped = mesh_service.MaybeDropFarthestDirty(
-          focus_ground_horiz, static_cast<size_t>(dirty_cap), 1);
+          focus_ground_horiz, reserve.requested, 1);
       phys.DirtyDropped += static_cast<uint64_t>(std::max(0, dropped));
     }
     const bool skip_thrash_second = note_prep_deadline_skip();

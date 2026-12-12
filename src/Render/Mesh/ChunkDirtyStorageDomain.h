@@ -22,11 +22,19 @@ struct ChunkDirtyStorageDomain
   static std::optional<ChunkDirtyStorageDomain> Read(const UChunkDirtySet &dirty,
       std::optional<size_t> additionalCoordinates, std::optional<size_t> reserveLimit) noexcept
   {
-    if (!additionalCoordinates || !reserveLimit) return std::nullopt;
     const auto pre = dirty.GetStorageSourceSnapshot();
-    if (!pre.Complete() || pre.owner != &dirty) return std::nullopt;
+    if (pre.owner != &dirty) return std::nullopt;
+    return FromSource(pre, additionalCoordinates, reserveLimit);
+  }
+
+private:
+  friend struct DirtyStreamingReserve;
+  static std::optional<ChunkDirtyStorageDomain> FromSource(const ChunkDirtyStorageSource &pre,
+      std::optional<size_t> additionalCoordinates, std::optional<size_t> reserveLimit) noexcept
+  {
+    if (!additionalCoordinates || !reserveLimit || !pre.Complete()) return std::nullopt;
     ChunkDirtyStorageDomain result;
-    result.owner = &dirty;
+    result.owner = static_cast<const UChunkDirtySet *>(pre.owner);
     result.coordinates = *additionalCoordinates;
     // A pin can outlive its queued coordinate. Aliases between the two
     // pending sets can only lower this union. A stale concat is not demand.
