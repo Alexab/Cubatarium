@@ -35,9 +35,9 @@
   },
   "progress": {
     "execution_steps_total": 25,
-    "execution_steps_complete": 4,
-    "note": "A01, A02, A05 and A06 accepted with required committed witnesses. 35/42 packages accepted. No time percentage.",
-    "execution_steps_remaining": 21
+    "execution_steps_complete": 5,
+    "note": "A01, A02, A05, A06 and A07 accepted with required committed witnesses. 35/42 packages accepted. No time percentage.",
+    "execution_steps_remaining": 20
   },
   "corrections": [
     {
@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A07. Compose Q08 and Q10 against A05 and A06 admissions, all ledger cases, retained/active/returned and transient ownership. Qualify only complete criteria. Then A08. S4.02 and S6 remain open.",
+    "immediate_primary": "S4.02 -> A08. Bound generation outputs and cross-column writes for Q09, seed/seal and face repair for Q11/Q12. Verify saturation, resume and retirement before A03. S4.02, S6 and all stage exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -9973,7 +9973,7 @@
       "id": "A07",
       "package": "S4.02",
       "title": "Соединить relight и IO counts/bytes",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETE",
       "depends_on": [
         "A05"
       ],
@@ -9989,7 +9989,11 @@
         "LIMIT-C1.Q08",
         "LIMIT-C1.Q10"
       ],
-      "closure_receipt": null,
+      "closure_receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+        "sha256": "d2e44bb0911f9c1b12fffb152040b7cb736be290a93605257d1090fbc7599b63",
+        "bytes": 18958
+      },
       "attempt_log": [
         {
           "status": "PASS_A07_Q08_QUEUES",
@@ -10038,12 +10042,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A07_Q10_PENDING"
           }
+        },
+        {
+          "status": "PASS_A07_MAPPING_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+            "sha256": "d2e44bb0911f9c1b12fffb152040b7cb736be290a93605257d1090fbc7599b63",
+            "bytes": 18958
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A07_MAPPING"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A07. Compose Q08 and Q10 against A05 and A06 admissions, all ledger cases, retained/active/returned and transient ownership. Qualify only complete criteria. Then A08. S4.02 and S6 remain open.",
+      "next_action": "S4.02 -> A08. Bound generation outputs and cross-column writes for Q09, seed/seal and face repair for Q11/Q12. Verify saturation, resume and retirement before A03. S4.02, S6 and all stage exits remain open.",
       "q08_queues": {
         "status": "PASS_A07_Q08_QUEUES",
         "receipt": {
@@ -10091,6 +10107,10 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A07_Q10_PENDING"
         }
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A07_MAPPING"
       }
     },
     {
@@ -10117,7 +10137,8 @@
       "attempt_log": [],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "next_action": "S4.02 -> A08. Bound generation outputs and cross-column writes for Q09, seed/seal and face repair for Q11/Q12. Verify saturation, resume and retirement before A03. S4.02, S6 and all stage exits remain open."
     },
     {
       "id": "A09",
@@ -14163,7 +14184,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A07. Compose Q08 and Q10 against A05 and A06 admissions, all ledger cases, retained/active/returned and transient ownership. Qualify only complete criteria. Then A08. S4.02 and S6 remain open.",
+  "next_action": "S4.02 -> A08. Bound generation outputs and cross-column writes for Q09, seed/seal and face repair for Q11/Q12. Verify saturation, resume and retirement before A03. S4.02, S6 and all stage exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -17384,5 +17405,18 @@
       "status": "PASS_COMMITTED_A07_Q10_PENDING"
     },
     "previous_action": "S4.02 -> A07. Join Q10 pending load/save maps, retry cooldown, dirty-save revision and terminal retirement with A05. Then compose Q08 and Q10 with shared credits and separate scratch. S4.02 and S6 remain open."
+  },
+  "a07_mapping_2026_12_13": {
+    "status": "PASS_A07_MAPPING_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "d2e44bb0911f9c1b12fffb152040b7cb736be290a93605257d1090fbc7599b63",
+      "bytes": 18958
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A07_MAPPING"
+    },
+    "previous_action": "S4.02 -> A07. Compose Q08 and Q10 against A05 and A06 admissions, all ledger cases, retained/active/returned and transient ownership. Qualify only complete criteria. Then A08. S4.02 and S6 remain open."
   }
 }

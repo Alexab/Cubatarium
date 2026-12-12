@@ -6585,13 +6585,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A07_Q10_PENDING"
       }
+    },
+    {
+      "id": "S4.02.A07.LIMIT-C1.Q08_Q10",
+      "certificate": "S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "d2e44bb0911f9c1b12fffb152040b7cb736be290a93605257d1090fbc7599b63",
+      "status": "PASS_A07_MAPPING_REQUIRES_COMMITTED_WITNESS",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+        "sha256": "d2e44bb0911f9c1b12fffb152040b7cb736be290a93605257d1090fbc7599b63",
+        "bytes": 18958
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A07_MAPPING"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A07. Compose Q08 and Q10 against A05 and A06 admissions, all ledger cases, retained/active/returned and transient ownership. Qualify only complete criteria. Then A08. S4.02 and S6 remain open.",
+  "next_action": "S4.02 -> A08. Bound generation outputs and cross-column writes for Q09, seed/seal and face repair for Q11/Q12. Verify saturation, resume and retirement before A03. S4.02, S6 and all stage exits remain open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -17263,5 +17278,18 @@
       "status": "PASS_COMMITTED_A07_Q10_PENDING"
     },
     "previous_action": "S4.02 -> A07. Join Q10 pending load/save maps, retry cooldown, dirty-save revision and terminal retirement with A05. Then compose Q08 and Q10 with shared credits and separate scratch. S4.02 and S6 remain open."
+  },
+  "a07_mapping_2026_12_13": {
+    "status": "PASS_A07_MAPPING_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "d2e44bb0911f9c1b12fffb152040b7cb736be290a93605257d1090fbc7599b63",
+      "bytes": 18958
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A07_MAPPING"
+    },
+    "previous_action": "S4.02 -> A07. Compose Q08 and Q10 against A05 and A06 admissions, all ledger cases, retained/active/returned and transient ownership. Qualify only complete criteria. Then A08. S4.02 and S6 remain open."
   }
 }

@@ -1,0 +1,302 @@
+{
+  "head": "4f35d7c58847cce304241b834a15243be33f1ddd",
+  "files": [
+    "ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
+    "ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+    "ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+    "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+  ],
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\postcommit-witness.json",
+    "sha256": "a0c04e4305af857f3d111775618348b159381f3159681f3ad3d12b73d1d6c989",
+    "bytes": 3927
+  },
+  "original": [
+    "LIMIT-C1.Q08",
+    "LIMIT-C1.Q10"
+  ],
+  "criteria": [
+    "Для relight FIFO/maps/bands, load/save/flag queued-running-completed/returned и pending/retry получены совместные counts/bytes от реальных ingress/retention.",
+    "Index/registry, codec scratch, old/current overlap соединены с A05; нет потерянных shared credits и двойного счёта.",
+    "Pressure→resume даёт progress; cancel/reset/world retirement возвращают credits. Dirty-save удерживается до актуальной записи, ранее принятое silent transient/fatal menu поведение сохранено."
+  ],
+  "cases": [
+    {
+      "id": "Q08-R1",
+      "queue": "Q08",
+      "status": "REUSE",
+      "required_result": "Persisted compatible certificates accepted; incompatible/legacy light rebuilt without losing world edits; no-op does not erase physical debt.",
+      "evidence": "build/desktop-msvc/s3-persisted-certificate-acceptance-20261120.json"
+    },
+    {
+      "id": "Q08-C1",
+      "queue": "Q08",
+      "status": "REUSE",
+      "required_result": "FIFO admission refusal/promotion/coalescing preserves exact signed Y band for column/player/boundary/draw-gate/FirstMesh requests, then actual light install completes.",
+      "subcases": [
+        {
+          "id": "Q08-C1.COLUMN",
+          "status": "REUSE",
+          "scope": "Actual isolated Full CPU UWorld profile[-48,31], resident sectionsY-40/+24. Normal column enqueue[-48,-33], priority enqueue[16,31], repeated Promote: one exact signed[-48,31] priority key/deque. Real FIFO drain installs current sampling certificates for both requested sections and pending0.",
+          "evidence": "build/desktop-msvc/s4-fifo-column-band-acceptance-20261121.json",
+          "coverage_note": "No pressure refusal/deferred admission, PLAYER/BOUNDARY/DRAW_GATE/FIRST_MESH producer acceptance from this case. S3 solver correctness/worker cancellation reused only at exact transport properties. Full scoped calculation fixture within outer Flat CPU startup session, no Full framebuffer or GPU solver claim. Q08-C2 trim/reset and LIMIT-C1 memory bounds remain separate."
+        },
+        {
+          "id": "Q08-C1.PRESSURE",
+          "status": "REUSE",
+          "scope": "Actual FIFO backpressure admission refusal retains signed band in deferred owner; re-admission installs current target without new ingress.",
+          "evidence": "build/desktop-msvc/s4-fifo-pressure-band-acceptance-20261121.json",
+          "coverage_note": "Blockers deliberately abandoned through public Cancel; no trim/eviction/fairness acceptance from that operation. No arbitrary sleep/private container injection. Scoped Full CPU light install inside outer Flat startup, no Full framebuffer/backend parity claim. PLAYER/BOUNDARY/DRAW_GATE/FIRST_MESH and Q08-C2/LIMIT-C1 remain open."
+        },
+        {
+          "id": "Q08-C1.PLAYER",
+          "status": "REUSE",
+          "scope": "Thirty-two real place and break operations in Full CPU at Y=-40 and Y=24 settle cross-column light inline. The test-only queue has been removed, and the explicit visual QA relight computes both signed slices.",
+          "evidence": "S4_02_Q08_PLAYER_EDITS_CERTIFICATE_2026_11_27.json",
+          "historical_fifo_evidence": "build/desktop-msvc/s4-player-band-acceptance-20261121.json",
+          "coverage_note": "Retained player queue storage is zero. The historical receipt covers the retired fixture-only queue. Synchronous scratch, shared worker storage, visual/backend parity and the complete workload retain their original scope."
+        },
+        {
+          "id": "Q08-C1.BOUNDARY",
+          "status": "REUSE",
+          "scope": "Boundary dependency producer preserves exact signed band and bypasses only correct no-op guard; actual install.",
+          "evidence": "build/desktop-msvc/s4-boundary-band-acceptance-20261121.json",
+          "coverage_note": "No independently settled normal-producer rejection or direct boundary-specific pressure scene claimed; guard/common pressure behavior source-composed with accepted PRESSURE fixture. Trimming/reset Q08-C2, caps LIMIT-C1 and Full framebuffer/backend parity remain open. Scoped Full calculation inside outer Flat startup. No production change."
+        },
+        {
+          "id": "Q08-C1.DRAW_GATE",
+          "status": "REUSE",
+          "scope": "Visible draw-gate admission/coalescing retains exact signed target band through actual capture/install.",
+          "evidence": "build/desktop-msvc/s4-visible-bands-acceptance-20261121.json",
+          "coverage_note": "No arbitrary reserve-victim/trim/reset/fairness matrix acceptance (Q08-C2). Scoped Full CPU transport/install inside outer Flat startup, not Full framebuffer/GPU parity. No production change. Q08-C1 closure composes6 existing producer/pressure receipts with exact limits; S4.02 and full stages remain OPEN."
+        },
+        {
+          "id": "Q08-C1.FIRST_MESH",
+          "status": "REUSE",
+          "scope": "FirstMesh exact signed band survives surface-range selection/coalescing through actual install.",
+          "evidence": "build/desktop-msvc/s4-visible-bands-acceptance-20261121.json",
+          "coverage_note": "No arbitrary reserve-victim/trim/reset/fairness matrix acceptance (Q08-C2). Scoped Full CPU transport/install inside outer Flat startup, not Full framebuffer/GPU parity. No production change. Q08-C1 closure composes6 existing producer/pressure receipts with exact limits; S4.02 and full stages remain OPEN."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-visible-bands-acceptance-20261121.json",
+      "coverage_note": "Composed COLUMN/PRESSURE/PLAYER/BOUNDARY/DRAW_GATE/FIRST_MESH receipts. Exact signed target/current install, source-specific noncoalescing and admission limits retained. No trim/reset/performance/backend/full-stage claim."
+    },
+    {
+      "id": "Q08-C2",
+      "queue": "Q08",
+      "status": "REUSE",
+      "required_result": "FIFO trimming/eviction/quiesce/reset transfers valid demand to deferred/restore owner; section restore retries current target; no debt crosses world retirement.",
+      "subcases": [
+        {
+          "id": "Q08-C2.TRIM",
+          "status": "REUSE",
+          "scope": "Actual public normal/priority FIFO target column9 signed[-48,31] plus protected survivor0. Public farthest trim cap1/focus0 transfers only target to DeferredFar exact signed band. Explicit survivor retirement then public re-admission at9 preserves original priority/band without target ingress. Actual Full CPU FIFO drain installs current target negative/positive certificates, pending0.",
+          "evidence": "build/desktop-msvc/s4-fifo-trim-acceptance-20261121.json",
+          "coverage_note": "No private container injection/sleeps. Deliberate survivor cancellation is not its execution/fairness proof. Automatic soft-cap/visible-victim eviction, quiesce/reset/world retirement and section restore remain Q08-C2 mechanisms; memory caps LIMIT-C1. Scoped Full CPU calculation inside Flat outer startup, not framebuffer/backend parity. No production change."
+        },
+        {
+          "id": "Q08-C2.EVICTION",
+          "status": "REUSE",
+          "scope": "Automatic soft-cap and visible-reserve/far-victim replacement preserve exact valid band/deferred owner; actual current successor. Reuse common transfer mechanism only at exact property.",
+          "evidence": "build/desktop-msvc/s4-fifo-eviction-acceptance-20261121.json",
+          "coverage_note": "No survivor execution/fairness or process memory claim. Protected blockers deliberately retired. Other outcomes of shared-FIFO reserve admission/rejection inherit common admission mechanism Q08-C1, not separately saturated all combinations. Quiesce/reset/world retirement and section restore remain Q08-C2. Scoped Full calculation within Flat startup, not rendered Full/backend parity."
+        },
+        {
+          "id": "Q08-C2.QUIESCE_RESET",
+          "status": "REUSE",
+          "scope": "Queued/deferred FIFO obligations survive quiesce/resume or explicitly retire on reset/world replacement; no old debt crosses worlds. Reuse accepted exact S3 worker retry lifecycle.",
+          "evidence": "build/desktop-msvc/s4-fifo-quiesce-reset-acceptance-20261121.json",
+          "coverage_note": "Quiesce fixture does not explicitly drain while paused or separately gate running worker; accepted S3 exact worker cancel/quiesce/resume receipt reused at matching scope. Only persistence relight owners/markers in this row, not whole generation/IO/physics/flow world-switch acceptance (their original rows remain). Section restore RESTORE still open. Scoped calculation/ownership, no framebuffer/performance/full memory claim."
+        },
+        {
+          "id": "Q08-C2.RESTORE",
+          "status": "REUSE",
+          "scope": "Section light restore retries only current target, retires stale world/incarnation, preserves pending obligation through actual current restore/install.",
+          "evidence": "build/desktop-msvc/s4-restore-owner-acceptance-20261121.json",
+          "coverage_note": "Compatible disk content may restore under fresh runtime incarnation; load token and canonical input validation define ownership. No every-backend/framebuffer/complete load-save world-switch/performance proof. Q08-C2 closure is property-specific composition; S4.02/full stages remain OPEN."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-restore-owner-acceptance-20261121.json",
+      "coverage_note": "Composed TRIM/EVICTION/QUIESCE_RESET/RESTORE receipts with producer/source/adapter limits retained; not full backend/performance/load-save acceptance."
+    },
+    {
+      "id": "Q10-R1",
+      "queue": "Q10",
+      "status": "REUSE",
+      "required_result": "Actual incremental disk slice invalidates fluid map before finalize and final surface matches direct query.",
+      "evidence": "build/desktop-msvc/s4-mesh-same-key-fixed-20261121-native/terrain-save-probe/report.json"
+    },
+    {
+      "id": "Q10-C1",
+      "queue": "Q10",
+      "status": "REUSE",
+      "required_result": "Load cancellation/retry/reject/stale snapshot: no old slice erases newer state; pending completion and retry exhaustion terminate explicitly; current reissue loads fully.",
+      "subcases": [
+        {
+          "id": "Q10-C1.RETRY_EXHAUSTION",
+          "status": "REUSE",
+          "scope": "Actual bounded retry exhaustion retains data/local edits/unresolved state/cooldown; current reissue fully recovers.",
+          "evidence": "build/desktop-msvc/s4-load-retry-acceptance-20261121.json",
+          "coverage_note": "Actual serializer/storage files and WorldPersistence/AsyncChunkIo workers/results/retries; existing production diagnostic injects five upper19 returning failures. Actual local lower deletion retained through retries/current24-section recovery. Explicit clock adapter expires retry deadline; not wall-clock one-second timing or OS open/read fault. No actual queued/running cancellation/newer owner race/outside/reset/cold save/Full light/backend/framebuffer/performance/memory claim. Remaining Q10 subcases and full S0..S6 OPEN."
+        },
+        {
+          "id": "Q10-C1.ADMISSION",
+          "status": "REUSE",
+          "scope": "Actual missing dependency/save-pending/disk-miss/cooldown rejection and duplicate request preserve explicit owner/current completion. Legacy Enqueue unbounded capacity LIMIT-C1.",
+          "evidence": "build/desktop-msvc/s4-load-admission-acceptance-20261121.json",
+          "coverage_note": "Actual public RequestAsyncTerrainColumnLoad and real disk files/workers/results; missing registry/disk miss refusals; storage pending-save marker adapter (not concurrent save-worker). Normalized Y duplicate and actual partial-load duplicate preserve exact cancellation owner/demand/count/token/edit. Actual current24-section completion after blockers released, cooldown reused in same run. Legacy Enqueue unbounded has no capacity denial; below-profile discovery guard source-specific profile compatibility; LIMIT-C1 retains envelope. No cancellation/newer race/radius/reset/OS fault/cold save/backend/framebuffer/performance/memory acceptance; full S0..S6 OPEN."
+        },
+        {
+          "id": "Q10-C1.CANCEL_STALE",
+          "status": "REUSE",
+          "scope": "Exact queued/running/ready/partial cancel and old result vs newer owner; current reissue completes, old slice cannot erase new terrain/edit.",
+          "evidence": "build/desktop-msvc/s4-load-cancel-stale-acceptance-20261121.json",
+          "coverage_note": "Actual disk24-frame cohorts/IO pool/real decoded payloads and WorldPersistence cancel/current commit. Queued workers promise-held; running actual read/decode demand-specific probe before final cancellation check; Ready/partial exact actual returned payloads delayed outside queue/requeued while new jobs held. Timeouts asserted false. Known lower base/local deletion retains incarnation; partial AIR in resident geometry column deliberately retained for save integrity. Not AIR-only retirement proof, OS-blocked read/decoder algorithm/backend/framebuffer/cold-save/performance/memory acceptance. AIR-only safety existing source-specific mechanism; OUTSIDE_RESET remains. Full S0..S6 OPEN."
+        },
+        {
+          "id": "Q10-C1.OUTSIDE_RESET",
+          "status": "REUSE",
+          "scope": "Actual outside-radius/abort/world replacement retires abandoned load owner and current reissue completes without stale state resurrection.",
+          "evidence": "build/desktop-msvc/s4-load-outside-reset-acceptance-20261121.json",
+          "coverage_note": "Actual radius/abort/UWorld permanent replacement with real target/peer disk cohorts, one actual partial AIR install, independent preexisting AIR, optional actual materialized edit. Actual late old payloads delayed/requeued while current real workers gate-held; current target24, radius retained peer24, cancelled peers0. AIR-only retirement and new field incarnation, exact preexisting/edit preservation except intentional permanent world discard. Codec preexisting AIR/delayed delivery/time gate are explicit adapters, not OS-blocked reads, camera travel/full world-switch save transaction/Full light/backend/framebuffer/performance/memory acceptance. Caps LIMIT-C1, full S0..S6 OPEN."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-load-outside-reset-acceptance-20261121.json",
+      "coverage_note": "All4 finite load outcomes accepted via property-specific receipts; latest actual native revalidates retry/admission/cancel/new owner/retirement/current completion. Actual radius/abort/UWorld permanent replacement with real target/peer disk cohorts, one actual partial AIR install, independent preexisting AIR, optional actual materialized edit. Actual late old payloads delayed/requeued while current real workers gate-held; current target24, radius retained peer24, cancelled peers0. AIR-only retirement and new field incarnation, exact preexisting/edit preservation except intentional permanent world discard. Codec preexisting AIR/delayed delivery/time gate are explicit adapters, not OS-blocked reads, camera travel/full world-switch save transaction/Full light/backend/framebuffer/performance/memory acceptance. Caps LIMIT-C1, full S0..S6 OPEN."
+    },
+    {
+      "id": "Q10-C2",
+      "queue": "Q10",
+      "status": "REUSE",
+      "required_result": "Save admission/completion failure or stale snapshot cannot clear newer dirty-save; unload/world-switch respects pending save ownership; cold read proves latest mutation. Fatal/menu/relocation remains S4.06.",
+      "subcases": [
+        {
+          "id": "Q10-C2.ADMISSION",
+          "status": "REUSE",
+          "evidence": "build/desktop-msvc/s4-save-owner-acceptance-20261121.json",
+          "scope": "Actual current missing-dependency/incomplete/unresolved/pending-save/duplicate admission preserves dirty until real writer ACK and exact cold latest."
+        },
+        {
+          "id": "Q10-C2.FAILURE_STALE",
+          "status": "REUSE",
+          "evidence": "build/desktop-msvc/s4-save-owner-reuse-20261121.json",
+          "scope": "Actual historical sync/async failure/retry and newer edit invalidates ACK, dirty/new cold data preserved; producer/ACK/stamp/codec exact current source match."
+        },
+        {
+          "id": "Q10-C2.ABORT_SWITCH",
+          "status": "REUSE",
+          "evidence": "build/desktop-msvc/s4-save-owner-reuse-20261121.json",
+          "scope": "Actual historical old-folder ACK/index, abort retaining immutable writes, snapshot/cooperative/timeout/save-before-operation fences and cold latest. Current exact save dispatch/helper/runner source matched; temporary resume retention separately Q08/Q11, not whole-current-EXE/UI acceptance."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-save-owner-acceptance-20261121.json",
+      "coverage_note": "Current actual save admission/held writer/ACK/cold latest data plus property-specific historical write failure/stale ACK/unload/folder switch/writer-fence/timeout native reuse. Historical EXE is explicitly historical; exact16 current save method/dispatch regions and6 complete dependency files plus native save suffix verified. Current resume/temporary retention changes separately current-proven Q08/Q11; no current whole-EXE cooperative UI/physics concurrency claim. Marker/dependency/unresolved adapters explicit; legacy enqueue capacity LIMIT-C1. Autosave scheduling/silent transient recovery/fatal menu/full transactional relocation remain S4.06, backend/framebuffer/performance/full memory original stages. Full S0..S6 OPEN."
+    }
+  ],
+  "receipts": [
+    {
+      "status": "PASS_A07_Q08_QUEUES",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q08_QUEUES_ACCEPTANCE_2026_12_12.json",
+        "sha256": "81833c3b066cf4430c95283ed2481e0889b241057c77b33f9dc3532f9bd796fd",
+        "bytes": 7666
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A07_Q08_QUEUES"
+      }
+    },
+    {
+      "status": "PASS_A07_Q08_ASYNC",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q08_ASYNC_ACCEPTANCE_2026_12_13.json",
+        "sha256": "27df9217772cc197af266969f0813ec8293e8ebf63758118aa26d58aa4d78c87",
+        "bytes": 4844
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A07_Q08_ASYNC"
+      }
+    },
+    {
+      "status": "PASS_A07_Q10_DELIVERY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_DELIVERY_ACCEPTANCE_2026_12_13.json",
+        "sha256": "efbb5c7e61afd5d0ee9274d9113726ef0cafdae44c9ea6316af8a89e3bb46f8b",
+        "bytes": 18739
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A07_Q10_DELIVERY"
+      }
+    },
+    {
+      "status": "PASS_A07_Q10_PENDING",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_PENDING_ACCEPTANCE_2026_12_13.json",
+        "sha256": "d4769ffcf71f2b0acda5ec272873dc8f5943e0db0ae2d473a5b81f5091fe5fb0",
+        "bytes": 14551
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A07_Q10_PENDING"
+      }
+    }
+  ],
+  "scope": "A07 Q08 and Q10 only. Preserve A03 A04 A08-A11, all S6, stage exits and global memory. Reuse scoped lifecycle receipts only.",
+  "command": "python -B docs/streaming/readers/a07_mapping.py",
+  "timeout_seconds": 120,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1",
+  "outputs": [
+    "registration.json",
+    "verification.json",
+    "postcommit-witness.json",
+    "S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+    "*.outcome.json",
+    "*.log",
+    "six route reports"
+  ],
+  "commands": {
+    "queue": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--column-metadata-queue-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\queue.json"
+    ],
+    "world": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--relight-request-admission",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\world.json"
+    ],
+    "input": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--relight-capture-input-domain",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\input.json"
+    ],
+    "producer": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--column-relight-producer-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\producer.json"
+    ],
+    "id": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--column-relight-id-boundary",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\id.json"
+    ],
+    "retry": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--column-relight-retry-handoff",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\retry.json"
+    ]
+  },
+  "route_timeout": 240,
+  "exe": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+    "sha256": "64b4e98477a3ef782a9f4cf03dd04b09f9c976c9928cfbbbbea4389b329e4dd7",
+    "bytes": 18290688
+  },
+  "acceptance": [
+    "Verify all six reuse rows plus 17 subcases, A05 A06 S4.06 and four A07 commits, hashes, real commands and changed inputs. Superseded world test requires bound current binary and repeated queue states.",
+    "Reconcile current admission and retry handoff, capture inputs, ID boundary, real work and completed envelopes, FIFO, marker, pending and queue vs delivered overlap. Recompute current ring widths, resize, drain and request storage rather than reusing old ABI totals.",
+    "Bind Q10 live and delivered credits, typed pending map contributions, same-world Q08 and Q10 with A05. Count registry, index, temporary codec storage and cancellation aliases once. Verify pressure-resume, reset, dirty edit before ACK and save policy. No sum of independent observed peaks."
+  ]
+}
