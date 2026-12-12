@@ -4523,9 +4523,18 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         drain.ProceduralTemplate.MinHeight=-48; drain.ProceduralTemplate.MaxHeight=-33;
         drain.ProceduralTemplate.SeaLevel=-40; drain.ProceduralTemplate.FillWater=true;
         drain.ProceduralTemplate.AsyncRelight=false;
-        drain.BlockWorld.SetVerticalProfile({-48,-33,-40});
-        drain.BlockRegistry=std::make_unique<UBlockRegistry>(nullptr,definitions);
-        drain.BlockWorld.SetFluidDefinitions(definitions.get());
+        auto terrain_defs=definitions;
+        if(world_replace) {
+          // The old world spans both the submerged sections and the flat
+          // generator's y=0..3 strata. Keep its aliases local to this probe.
+          terrain_defs=std::make_shared<UBlockDefinitionStorage>();
+          terrain_defs->ReplaceAll({{8,stone},{9,water}},
+              {{"stone",8},{"water",9},{"grass",8},{"dirt",8},{"bedrock",8}});
+          drain.ProceduralTemplate.MaxHeight=15;
+        }
+        drain.BlockWorld.SetVerticalProfile({-48,drain.ProceduralTemplate.MaxHeight,-40});
+        drain.BlockRegistry=std::make_unique<UBlockRegistry>(nullptr,terrain_defs);
+        drain.BlockWorld.SetFluidDefinitions(terrain_defs.get());
         drain.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){return true;});
         drain.SetRenderSettings(settings);
         PhysicsFeatureFlags flags; flags.EnableFluids=true; flags.LiquidShadowMode=false;
@@ -4539,10 +4548,87 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           auto &old_streaming=*drain.Streaming;
           old_streaming.QueueTerrainPhysicsSeed({0,-3,0});
           old_streaming.QueueTerrainPhysicsSeed({3,-3,0});
-          old_streaming.DeferredShoreSealQueue={{0,0,0},{3,0,0}};
-          old_streaming.DeferredShoreSealQueued={{0,0,0},{3,0,0}};
-          old_streaming.DeferredIntraChunkSealNeeded={{0,0,0},{3,0,0}};
-          require(drain.TryAbandonTerrainForWorldReplace(), "retire idle seal world");
+          auto &faces=old_streaming.GetEmergeCoordinator();
+          faces.ResetFaceDebtEpoch(drain);
+          const auto epoch=faces.FaceDebtWorldEpoch_;
+          // A target without current demand retires on the first attempt.
+          // The second request still belongs to the world being replaced.
+          for(int x : {0,3,0,3}) {
+            old_streaming.QueueTerrainPhysicsSeed({x,-3,0});
+            old_streaming.QueueTerrainShoreSeal({x,0,0},true);
+            faces.EnqueueFaceDebtRepair({x,-3,0});
+          }
+          const auto owns_pair=[&]() {
+            for(int x : {0,3})
+              if(!old_streaming.DeferredPhysicsSeedBySection.count({x,-3,0}) ||
+                 !old_streaming.DeferredShoreSealQueued.count({x,0,0}) ||
+                 !old_streaming.DeferredIntraChunkSealNeeded.count({x,0,0})) return false;
+            return true;
+          };
+          require(old_streaming.InitChunkScheduler(drain),"joint generation scheduler");
+          {
+            auto &scheduler=*old_streaming.ChunkScheduler;
+            auto flat=drain.ProceduralTemplate;
+            flat.Generator=ProceduralGenerator::Flat;
+            flat.FlatSurfaceY=3;
+            flat.EnableTrees=flat.EnableGroundCover=flat.EnableDecoration=false;
+            flat.EnableStructures=flat.EnableOres=flat.EnableCaves=false;
+            const glm::ivec3 home{7,0,0}, excess{2000,0,0};
+            constexpr auto cap=UChunkLoadScheduler::kMaxActiveGenerationRequests;
+            UFrameDeadline::Get().BeginFrame(5000);
+            require(scheduler.RequestLoad(home,0,flat) &&
+                    scheduler.StartQueuedGenerationWorkers(1)==1,"joint generation start");
+            // WaitForWorkersIdle drains completed results during shutdown.
+            // The owner must retain the real output here until Tick installs it.
+            const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(10);
+            while(!scheduler.GetCompletedReadyCount() && std::chrono::steady_clock::now()<deadline)
+              std::this_thread::yield();
+            require(scheduler.GetCompletedReadyCount()==1,"joint ready column");
+            for(int i=1;i<int(cap);++i)
+              require(scheduler.RequestLoad({100+i,0,0},1,flat),"joint request fill");
+            const bool refused=!scheduler.RequestLoad(excess,1,flat) && !scheduler.IsPending(excess);
+            scheduler.Tick(drain.BlockWorld,0,0);
+            faces.DrainFaceDebtRepairs(drain,0);
+            const auto held=scheduler.GetGenerationOwnerSourceSnapshot();
+            const bool paused=held.OutputSourcesComplete() && held.active==cap && held.queued==cap-1 &&
+                held.ready==1 && scheduler.GetState(home)==ChunkLoadState::Ready && owns_pair() &&
+                old_streaming.DeferredPhysicsSeedQueue.size()==2 &&
+                old_streaming.DeferredShoreSealQueue.size()==2 &&
+                faces.PendingFaceDebtRepairs_.size()==2 && faces.PendingFaceDebtRepairSet_.size()==2;
+            auto &joint=report["joint_terrain_pressure"];
+            joint={{"active",held.active},{"queued",held.queued},{"ready",held.ready},
+                   {"refused",refused},{"paused",paused}};
+            require(refused && paused,"joint pressure retains generation, seed, shore and face owners");
+            UFrameDeadline::Get().BeginFrame(5000);
+            scheduler.Tick(drain.BlockWorld,1,0);
+            faces.DrainFaceDebtRepairs(drain,1);
+            const bool installed=scheduler.IsCommitted(home) &&
+                drain.BlockWorld.GetBlock({7*CHUNK_SIZE+8,1,8})==8;
+            const bool readmitted=scheduler.RequestLoad(excess,1,flat) && scheduler.IsPending(excess);
+            const auto next=scheduler.GetGenerationOwnerSourceSnapshot();
+            const bool resumed=next.CountsComplete() && next.active==cap && next.queued==cap &&
+                next.ready==0 && owns_pair() && old_streaming.DeferredPhysicsSeedBySection.count({7,0,0}) &&
+                old_streaming.DeferredShoreSealQueued.count(home) &&
+                faces.PendingFaceDebtRepairs_.size()==1 && faces.PendingFaceDebtRepairSet_.size()==1 &&
+                faces.PendingFaceDebtRepairSet_.count({3,-3,0});
+            joint["installed"]=installed;
+            joint["readmitted"]=readmitted;
+            joint["queued_after"]=next.queued;
+            joint["seed_after"]=old_streaming.DeferredPhysicsSeedQueue.size();
+            joint["shore_after"]=old_streaming.DeferredShoreSealQueue.size();
+            joint["face_after"]=faces.PendingFaceDebtRepairs_.size();
+            joint["resumed"]=resumed;
+            require(installed && readmitted && resumed,"joint generation install and renewed admission");
+          }
+          require(drain.TryAbandonTerrainForWorldReplace(), "retire joint terrain world");
+          faces.ResetFaceDebtEpoch(drain);
+          const bool retired=!old_streaming.ChunkScheduler && faces.FaceDebtWorldEpoch_!=epoch &&
+              faces.PendingFaceDebtRepairs_.empty() && faces.PendingFaceDebtRepairSet_.empty() &&
+              old_streaming.DeferredPhysicsSeedBySection.empty();
+          report["joint_terrain_pressure"]["retired"]=retired;
+          require(retired,"joint retirement of generation, seed index and old face epoch");
+          drain.ProceduralTemplate.MaxHeight=-33;
+          drain.BlockWorld.SetVerticalProfile({-48,-33,-40});
           require(drain.BlockWorld.CountNonAir()==0 &&
               old_streaming.DeferredPhysicsSeedQueue.empty() && old_streaming.DeferredShoreSealQueue.empty() &&
               old_streaming.DeferredShoreSealQueued.empty() && old_streaming.DeferredIntraChunkSealNeeded.empty(),
@@ -4568,9 +4654,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         // Accepted pending-owner adapter; actual producer boundaries are covered
         // by the three ingress receipts. Do not invoke seed/seal by hand here.
         streaming.QueueTerrainPhysicsSeed({0,-3,0});
-        streaming.DeferredShoreSealQueue.push_back({0,0,0});
-        streaming.DeferredShoreSealQueued.insert({0,0,0});
-        streaming.DeferredIntraChunkSealNeeded.insert({0,0,0});
+        streaming.QueueTerrainShoreSeal({0,0,0},true);
         bool seed_seen=false,mutation=false,save=false,light=false,map_invalidated=false;
         int ticks=0;
         for(;ticks<16;++ticks) {

@@ -6660,13 +6660,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A08_NATIVE"
       }
+    },
+    {
+      "id": "S4.02.A08.Q09-Q11-Q12.joint",
+      "certificate": "S4_02_A08_JOINT_ACCEPTANCE_2026_12_13.json",
+      "sha256": "7c55debc88a82d3fbb71cf900db705c6a15e89d3e994ac3a7d0e843f93c1ae8d",
+      "status": "PASS_A08_JOINT",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_JOINT_ACCEPTANCE_2026_12_13.json",
+        "sha256": "7c55debc88a82d3fbb71cf900db705c6a15e89d3e994ac3a7d0e843f93c1ae8d",
+        "bytes": 6625
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A08_JOINT"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A08. Join generation, seed, shore and face pressure, resume and retirement with finite source domains. S4.02, S6 and stage exits remain open.",
+  "next_action": "S4.02 -> A08. Close remaining source bounds for generation, seed, shore and face FIFO history, admission and residency. Join accepted Q09 Q11 Q12 and joint native receipts, then A03. S4.02, S6 and stage exits remain open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -17403,5 +17418,18 @@
       "status": "PASS_COMMITTED_A08_NATIVE"
     },
     "previous_action": "S4.02 -> A08. Qualify actual Q11 ingress and drain and Q12 repair in native Release. Join generation, seed, shore and face pressure, resume and retirement with finite source domains. S4.02, S6 and stage exits remain open."
+  },
+  "a08_joint_2026_12_13": {
+    "status": "PASS_A08_JOINT",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_JOINT_ACCEPTANCE_2026_12_13.json",
+      "sha256": "7c55debc88a82d3fbb71cf900db705c6a15e89d3e994ac3a7d0e843f93c1ae8d",
+      "bytes": 6625
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A08_JOINT"
+    },
+    "previous_action": "S4.02 -> A08. Join generation, seed, shore and face pressure, resume and retirement with finite source domains. S4.02, S6 and stage exits remain open."
   }
 }
