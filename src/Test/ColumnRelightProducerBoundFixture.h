@@ -6,6 +6,7 @@ namespace cutum
 inline CooperativeTerrainLifecycleSourceProbe::Json
 CooperativeTerrainLifecycleSourceProbe::RunRelightProducerBound(const std::filesystem::path &report)
 {
+  using Install=ColumnRelightInstallDomain;
   (void)report;using Views=RetrySampleFixtureViews;Views::SlotRestore restore;
   Json out={{"schema","column-relight-producer-bound.v1"},{"status","FAIL"},
     {"cases",Json::array()},{"K02_complete",false},{"M06_complete",false}};
@@ -54,9 +55,45 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightProducerBound(const std::files
     {
       UWorld w(nullptr,nullptr);configure(w);request(w,coord);Require(w.AsyncRelight->WaitIdleFor(std::chrono::seconds(10)),"actual completed bound job");
       Require(guard(w,coord)&&w.AsyncRelight->GetCompletedSize()==1&&current(w).ColumnsUpper()==137,"ready owner guards column after worker credit releases");
+      const auto ready=Install::Read(w);
+      Require(ready.owners.completed.Count()==1&&ready.Upper(w,1),"ready and active relight input envelopes");
       auto completed=w.AsyncRelight->DrainCompleted(1);Require(completed.size()==1&&completed[0].inputs_complete,"actual completed packet delivered");
       w.ReturnedRelightResult.emplace(std::move(completed.front()));Require(guard(w,coord)&&w.AsyncRelight->GetInFlightCount()==0&&current(w).ColumnsUpper()==137,"single returned owner protects actual center");
-      Require(w.DrainAsyncRelightResults(1,false,false)==1&&!guard(w,coord),"actual returned consumer installs and releases last coarse owner");
+      const auto install=Install::Read(w);
+      const auto limit=install.Upper(w,1);
+      const auto zero=install.Upper(w,0);
+      Require(limit&&limit->examined==1&&limit->targets>=1&&limit->positions==1&&
+              zero&&!zero->calls&&!zero->keys&&!ready.Upper(w,1),"ready to returned ownership transition");
+      bool passive=true;size_t allocations;
+      {observation::Scope refuse(0);
+        for(int i=0;i<8;++i)passive&=install.Upper(w,1).has_value();
+        allocations=observation::Snapshot().attempts;}
+      Require(passive&&!allocations,"passive install reads");
+      auto missing=install;missing.producer.covered=0;
+      auto stale=install;++stale.mesh_epoch;
+      Require(!missing.Upper(w,1)&&!stale.Upper(w,1),"missing producer or stale mesh owner");
+      auto input=*install.owners.obligations.Upper();
+      input.known=false;
+      Require(!Install::Project(w.ColumnRecords,input,1),"unknown capture input");
+      input.known=true;input.positions=UINT64_MAX/8;
+      Require(!Install::Project(w.ColumnRecords,input,INT_MAX),"aggregate install overflow");
+      Require(Install::ApplyCap(INT_MIN,false,20)==0&&Install::ApplyCap(1,true,19)==1&&
+              Install::ApplyCap(1,true,20)==3&&Install::Earned(INT_MAX,INT_MAX)==INT_MAX&&
+              Install::Ready(SIZE_MAX,true)==INT_MAX&&Install::Ready(1,true)==2,"signed cap boundaries");
+      Install::Witness witness{&w,&install};
+      int applied=0;
+      {Install::Scope observe(witness);applied=w.DrainAsyncRelightResults(1,false,false);}
+      Require(applied==1&&!guard(w,coord)&&witness.valid&&witness.examined==1&&
+              !witness.rejected&&witness.outputs&&witness.outputs<=limit->targets&&
+              witness.grounds==1&&witness.plans<=1&&!install.Upper(w,1)&&
+              w.ColumnRecords.Size()<=limit->nodes,"actual returned consumer installs and releases last coarse owner");
+      out["install_domain"]={{"ready",ready.owners.completed.Count()},
+        {"returned",install.owners.obligations.Count()},{"examined",witness.examined},
+        {"outputs",witness.outputs},{"grounds",witness.grounds},{"plans",witness.plans},
+        {"targets",limit->targets},{"positions",limit->positions},{"boundary",limit->boundary},
+        {"frontier",limit->frontier},{"calls",limit->calls},{"keys",limit->keys},
+        {"previous",*install.predecessor.TypedNodesUpper()},{"nodes",limit->nodes},
+        {"bytes",limit->bytes},{"allocations",allocations}};
       w.SetRelightCompletedCapacity(1);const auto first=request(w,coord);Require(w.AsyncRelight->WaitIdleFor(std::chrono::seconds(10)),"first actual overflow candidate completes");
       const auto other=coord+glm::ivec3(1,0,0);w.BlockWorld.SetBlock(other*CHUNK_SIZE+glm::ivec3(1),8);
       request(w,other);Require(w.AsyncRelight->WaitIdleFor(std::chrono::seconds(10)),"second actual overflow candidate completes");
@@ -83,6 +120,9 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightProducerBound(const std::files
       Require(!foreign.Streaming->IsColumnRelightProducerSourceCurrent(foreign,before)&&!foreign.Streaming->ReadColumnRelightProducerSource(w).Known(),"actual foreign world or unowned service rejects");
       UPipelineAdmission::Get().SetWorkSlotCap(7);Require(!w.Streaming->IsColumnRelightProducerSourceCurrent(w,before),"actual changed cap rejects stale packet");UPipelineAdmission::Get().SetWorkSlotCap(8);
       w.AdvanceStreamingFrameEpoch();Require(!w.Streaming->IsColumnRelightProducerSourceCurrent(w,before),"actual frame advance rejects stale source");
+      const auto prior=Install::Read(w);
+      Require(prior.Upper(w,3)&&!prior.Upper(foreign,3),"same-world install source");
+      w.AdvanceStreamingFrameEpoch();Require(!prior.Upper(w,3),"frame change expires install source");
       const auto pre_job=current(w);request(w,coord);Require(w.AsyncRelight->WaitIdleFor(std::chrono::seconds(10)),"actual source identity job finishes");
       Require(!w.Streaming->IsColumnRelightProducerSourceCurrent(w,pre_job),"actual new job ID rejects old source");
       const auto pre_cancel=current(w);w.CancelAsyncRelightWork();Require(!w.Streaming->IsColumnRelightProducerSourceCurrent(w,pre_cancel),"actual cancel epoch rejects old source");

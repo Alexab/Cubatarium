@@ -1,4 +1,5 @@
 #include "World/Streaming/ColumnWorldRecordDomain.h"
+#include "World/Streaming/ColumnRelightInstallDomain.h"
 #include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Streaming/ColumnInterestDomain.h"
 #include "World/Lighting/LightCalculationSettlement.h"
@@ -9972,6 +9973,42 @@ void UWorld::TraceRelightWatchdog()
   }
 }
 
+ColumnRelightInstallDomain ColumnRelightInstallDomain::Read(const UWorld &world)
+{
+  const auto *streaming = world.GetStreamingService();
+  if (!streaming) return {};
+  const auto inputs = world.ReadRelightOwnerInputs();
+  if (!inputs) return {};
+  return {world.GetColumnRecords().ReadBirthSource(),
+          streaming->ReadColumnRelightProducerSource(world), *inputs,
+          world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch(),
+          UWorld::kAsyncRelightRequestLimit};
+}
+
+std::optional<ColumnRelightInstallDomain::Limits>
+ColumnRelightInstallDomain::Upper(const UWorld &world, int cap) const
+{
+  if (!Same(Read(world))) return std::nullopt;
+  return Price(world.GetColumnRecords(), cap);
+}
+
+void ColumnRelightInstallDomain::Witness::Examine(
+    const UWorld &owner, const RelightComputeResult &result) noexcept
+{
+  ++examined;
+  max_chunks = result.chunks.size();
+  max_sources = result.retry_spec.block_positions.size();
+  const auto &job = result.retry_spec.GetAdmission();
+  const auto *input = job.InputFor(owner.GetBlockWorld().GetVerticalProfile());
+  valid &= source && world == &owner && input &&
+           job.Matches(&owner, source->producer.builder, source->producer.clock,
+                       source->mesh_epoch, result.job_id) &&
+           result.job_id == result.retry_spec.job_id && result.submitEpoch == job.BuilderEpoch() &&
+           result.submitEpoch == source->producer.submit_epoch &&
+           input->positions == max_sources && max_chunks <= input->targets &&
+           Input::Add(outputs, max_chunks, outputs) && Input::Add(grounds, max_sources, grounds);
+}
+
 int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
                                      bool enqueue_background_frontier)
 {
@@ -9981,7 +10018,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
   {
     return 0;
   }
-  int relight_apply_cap = max_per_frame;
+  using Install = ColumnRelightInstallDomain;
   const bool audit_relight =
       IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
   if (audit_relight)
@@ -10065,10 +10102,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
           moving, vb_focus_n, vb_no_ticket_n,
           static_cast<int>(PhysicsTelemetryData.ChunkMeshedUnlitHidden),
           PhysicsTelemetryData.PendingLightFocus);
-  if (vb_no_ticket_n >= 20 && moving)
-  {
-    relight_apply_cap = std::max(relight_apply_cap, 3);
-  }
+  const int relight_apply_cap = Install::ApplyCap(max_per_frame, moving, vb_no_ticket_n);
   const glm::ivec3 pl_focus_chunk =
       UChunkManager::WorldToChunk(GetPreferredLoadFocusBlock());
   const int pl_focus_n = CountPendingLightBeforeMeshNear(
@@ -10096,8 +10130,8 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
           ? (PhysicsTelemetryData.RelightApplyInstallMsPrev /
              static_cast<double>(PhysicsTelemetryData.RelightApplyNPrev))
           : 0.0;
-  const int ready_at_start = static_cast<int>(AsyncRelight->GetCompletedSize()) +
-      ReturnedRelightResult.has_value();
+  const int ready_at_start = Install::Ready(AsyncRelight->GetCompletedSize(),
+                                            ReturnedRelightResult.has_value());
   const int fifo_soft_cap = URuntimeTuning::Get().RelightFifoSoftCap;
   const double cap_unit_raw = RelightApplyCapUnitMs(
       unit_ms_prev, light_unit_ms_prev, install_unit_ms_prev);
@@ -10154,7 +10188,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
   // I15-A4: consume_mode earns +1 apply slice on cruise/stop drain.
   if (consume_mode)
   {
-    earned_cap = std::min(earned_cap + 1, relight_apply_cap);
+    earned_cap = Install::Earned(earned_cap, relight_apply_cap);
   }
   // RateMatch R0: DrainUpTo(1) loop so MissReservedMs slice can stop mid-budget
   // (DrainCompleted(N) would MarkRelit all N before any early-out).
@@ -10196,6 +10230,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
         std::chrono::duration<double, std::milli>(merge_t0 - drain_t0).count();
     const RelightComputeResult &result = *ReturnedRelightResult;
     ++examined; // Rejected work consumes drain budget as well.
+    if (Install::observer) Install::observer->Examine(*this, result);
     const auto validation_started = std::chrono::high_resolution_clock::now();
     bool reject_stale = false;
     const ChunkInputStamp *stale_input = nullptr;
@@ -10226,6 +10261,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
             .count();
     if (reject_stale)
     {
+      if (Install::observer) ++Install::observer->rejected;
       if (audit_relight)
       {
         std::string reason = "input_validation=" +
@@ -10359,7 +10395,9 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
         {
           if ((boundary_mask & face_bits[face]) == 0)
             continue;
-          const auto neighbor = computed.coord + offsets[face];
+          const auto adjacent = OffsetChunkForRepair(computed.coord, offsets[face]);
+          if (!adjacent || !RepairChunkBlockOrigin(*adjacent)) continue;
+          const auto neighbor = *adjacent;
           if (computed_coords.count(neighbor) || !chunks.HasChunk(neighbor))
             continue;
           const auto band = BlockWorld.GetVerticalProfile().SliceBounds(neighbor.y, CHUNK_SIZE);
@@ -10814,6 +10852,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
         }
       }
       // ColdFix P0: primary_only only under defer (not forever on moving).
+      if (Install::observer) Install::observer->Plan(relit_coords.size(), primary_grounds.size());
       MarkRelitChunksForMesh(relit_coords, /*priority_mesh=*/true,
                              primary_grounds, result.finalize_pending_gate,
                              /*primary_only=*/primary_only_apply,
@@ -11529,11 +11568,11 @@ void UWorld::DrainChunkPopulationInvalidations()
          {glm::ivec3(1, 0, 0), glm::ivec3(-1, 0, 0), glm::ivec3(0, 1, 0),
           glm::ivec3(0, -1, 0), glm::ivec3(0, 0, 1), glm::ivec3(0, 0, -1)})
     {
-      const glm::ivec3 neighbor = coord + delta;
-      if (BlockWorld.GetChunkManager().HasChunk(neighbor))
+      const auto neighbor = OffsetChunkForRepair(coord, delta);
+      if (neighbor && BlockWorld.GetChunkManager().HasChunk(*neighbor))
       {
         MeshService->QueueMeshDependencyInvalidation(
-            neighbor, MeshRevisionBumpReason::NeighborBecamePopulated);
+            *neighbor, MeshRevisionBumpReason::NeighborBecamePopulated);
       }
     }
   }

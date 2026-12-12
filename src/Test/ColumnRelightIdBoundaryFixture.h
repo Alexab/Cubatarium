@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnRelightInstallDomain.h"
 #include "Test/ColumnRelightRetryHandoffFixture.h"
 #include "World/Lighting/FullLightingPipeline.h"
 #include <limits>
@@ -86,7 +87,13 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightIdBoundary(const std::filesyst
       auto completed=w.AsyncRelight->DrainCompleted(1);Require(completed.size()==1&&completed[0].inputs_complete,"actual completed result,not an injected request");
       w.ReturnedRelightResult.emplace(std::move(completed.front()));const auto shape=Views::Shape(w.ReturnedRelightResult->retry_spec);
       const auto original_id=w.ReturnedRelightResult->job_id;w.BlockWorld.SetBlock(pos,0);w.NextAsyncRelightJobId=last;
-      w.DrainAsyncRelightResults(1,false,false);
+      using Install=ColumnRelightInstallDomain;
+      const auto input=Install::Read(w);
+      Install::Witness stale{&w,&input};
+      {Install::Scope observe(stale);w.DrainAsyncRelightResults(1,false,false);}
+      Require(stale.valid&&stale.examined==1&&stale.rejected==1&&!stale.plans&&input.Upper(w,1),
+              "stale returned result consumes one attempt without losing the source");
+      out["stale_install"]={{"examined",stale.examined},{"rejected",stale.rejected},{"plans",stale.plans}};
       const bool retained=w.ReturnedRelightResult&&w.ReturnedRelightResult->job_id==original_id&&Views::Shape(w.ReturnedRelightResult->retry_spec)==shape;
       result("I05",retained&&w.NextAsyncRelightJobId==last&&w.AsyncRelight->GetOutstandingRequestCount()==0,
         {{"returned_original_retained",retained},{"counter_after",w.NextAsyncRelightJobId},{"outstanding",w.AsyncRelight->GetOutstandingRequestCount()}});

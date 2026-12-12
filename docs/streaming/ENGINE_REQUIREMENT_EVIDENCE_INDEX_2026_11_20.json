@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct dirty walk and synchronous callback projections combined with packet and delivery envelopes. Held refresh and per-rebuild capture attempts included. Next bind actual install batch, capture and outer driver call multiplicities to admitted work, then join World, Flow, planner, scheduler and retained owners across real phase transitions before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Async install per drain bound to actual owner inputs and returned jobs. Next join retained predecessor once across World, Flow, install, scheduler, capture and outer driver call multiplicities and check retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16319,5 +16319,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 511
+  },
+  "n14_m06_k05_install_2026_12_12": {
+    "status": "PASS_K05_2_RELIGHT_INSTALL_DRAIN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_INSTALL_PROGRESS_2026_12_12.json",
+      "sha256": "1a6bc9b30f8d3de1ba0ffa3dfdd55818c0bfbe2a5523cf784dfec9d0ec957a76",
+      "bytes": 20495
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct dirty walk and synchronous callback projections combined with packet and delivery envelopes. Held refresh and per-rebuild capture attempts included. Next bind actual install batch, capture and outer driver call multiplicities to admitted work, then join World, Flow, planner, scheduler and retained owners across real phase transitions before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "e25ecb403d7286e63ec1ce7f2702c33cfdd63870e59514a92d79cdd763a351e6",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 524
   }
 }
