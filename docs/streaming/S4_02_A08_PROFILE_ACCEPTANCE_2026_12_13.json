@@ -1,0 +1,88 @@
+{
+  "status": "PASS_A08_PROFILE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_PROFILE_R2_2026_12_13.json",
+    "sha256": "cdb6ef21572950a0ac4cb9cb9125907645e36946aa35ee65626abc7df859f1ff",
+    "bytes": 4616
+  },
+  "previous": {
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_PROFILE_2026_12_13.json",
+      "sha256": "686ea0e960beef032d7ccf4dfbb42055734196321e485fee50307f5b60c41f54",
+      "bytes": 3216
+    },
+    "failure": "MSVC C3530 at test variable small expanded as char by Windows headers. Rename only that local variable.",
+    "artifacts": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r1\\fixture-r1.txt",
+        "sha256": "ee3fa113dd69ffffcc56239511a827be96c788d804312d049afe10da47c78161",
+        "bytes": 3410
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r1\\registration.json",
+        "sha256": "ca0aa21e8bbfd5695e563e31e922506a1214317fa26c2623ca60ddbfc58a3b6c",
+        "bytes": 359159
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r1\\build.log",
+        "sha256": "1a79b5939f65676b490f13645fb24f1239004996334f732f6aae8074bc509cc1",
+        "bytes": 21717
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r1\\build.outcome.json",
+        "sha256": "28d4bc85c35fe20015ba6f1a3e2b9a29ee5c088af6546c9566e2a8b2c2d182d5",
+        "bytes": 245
+      }
+    ]
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\verification.json",
+    "sha256": "f00d5f45e80bb55621438a6a2a4b130efd6aa14a8d6ac58034b4ca565ccdbc28",
+    "bytes": 4864
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a08_profile.py",
+    "sha256": "8a8a926ef4c8184ff982a94bf8c5933d5903e5e79c095fa63ebb6cb0b918a33d",
+    "bytes": 2987
+  },
+  "result": {
+    "profile": {
+      "accepted": 41,
+      "face_limit": 1404,
+      "refused_then_resumed": 33,
+      "retained": 305525,
+      "retired": 8,
+      "small": 8,
+      "transient": 338332
+    },
+    "repeat_identical": true,
+    "ingress": {
+      "disk": {
+        "primary": 1403,
+        "seed_after": 1,
+        "seed_before": 0,
+        "seed_limit": 1412,
+        "shore_after": 1
+      },
+      "faces": 3,
+      "signed_seed_limit": 606,
+      "status": "PASS"
+    },
+    "storage_profiles": 15
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-ingress-r1\\postcommit-witness.json",
+    "sha256": "efb846ded40a94826c541d56950220b04f56566343495cdaa95746bd6257d744",
+    "bytes": 3288
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A08_PROFILE"
+  },
+  "next_action": "S4.02 -> A08. Reconcile accepted sources against LIMIT-C1.Q09 and Q11_Q12 including retained/excess capacity and each admission boundary before closing A08. A03 follows. S4.02, S6 and stage exits remain open.",
+  "argument": [
+    "The source ceiling belongs to a world epoch and manager lifetime. It includes carried storage and predeclared inputs from the terrain admission, resident sections, demand and mesh delivery. Require Covers before every transfer. An unrelated key must still fit. A source refusal has no permission to discard real work or silently increase the profile.",
+    "The reduced eight-entry test bound forces an explicit negative control on the ninth nonresident key. After each missing target retires, the same pending event can be admitted again. This is a source contract, not a new game quota. A04 and whole-process aggregation remain open."
+  ],
+  "A08_complete": false
+}

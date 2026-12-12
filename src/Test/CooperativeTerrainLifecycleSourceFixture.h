@@ -9,6 +9,7 @@ struct CooperativeTerrainLifecycleSourceProbe
   static Json RunSeedSealStorage();
   static Json RunQueueStorage();
   static Json RunQueueIngress(const std::filesystem::path &report);
+  static Json RunQueueProfile(const std::filesystem::path &report);
   static Json RunDirect(const std::filesystem::path &report);
   static Json RunRetention(const std::filesystem::path &report);
   static Json RunIndexedCoarseBounds(const std::filesystem::path &report);
