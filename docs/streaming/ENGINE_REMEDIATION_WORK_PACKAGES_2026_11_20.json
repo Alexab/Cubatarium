@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P2 -> N15. Bind N09-N14 producer domains to one checked numeric union. Reject omitted or unknown producer inputs, stale epochs and arithmetic overflow. N16 actual frame/entry/quiesce/world replacement and supported default, P3-P4, all remaining A/V and S0-S6 exits stay open.",
+  "next_action": "S4.02 -> A05 -> P2 -> N16. Verify actual frame/entry/quiesce/world replacement and transient overlaps on supported default. Bind fresh ColumnLiveDomain projections to actual phase budgets and producers, including nonempty scheduler outputs, cooperative grid/worker and preexisting direct terrain. No extrapolation of N15 fixture totals. P3-P4, all remaining A/V and S0-S6 exits stay open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9562,6 +9562,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m08-aggregate-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_N14_M01_M08"
+    }
+  },
+  "a05_n15_acceptance_2026_12_12": {
+    "status": "PASS_N15_CHECKED_SAME_CALL_NUMERIC_UNION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N15_NUMERIC_UNION_2026_12_12.json",
+      "sha256": "df84755f55b4c91ab476a664befdab9170bf4715d6bba2b4f5974f6938ee4676",
+      "bytes": 4042
+    },
+    "previous_action": "S4.02 -> A05 -> P2 -> N15. Bind N09-N14 producer domains to one checked numeric union. Reject omitted or unknown producer inputs, stale epochs and arithmetic overflow. N16 actual frame/entry/quiesce/world replacement and supported default, P3-P4, all remaining A/V and S0-S6 exits stay open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n15-union-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_N15_NUMERIC_UNION"
     }
   }
 }

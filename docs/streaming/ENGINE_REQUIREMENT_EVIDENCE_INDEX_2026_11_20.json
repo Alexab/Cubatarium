@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> P2 -> N15. Bind N09-N14 producer domains to one checked numeric union. Reject omitted or unknown producer inputs, stale epochs and arithmetic overflow. N16 actual frame/entry/quiesce/world replacement and supported default, P3-P4, all remaining A/V and S0-S6 exits stay open.",
+  "next_action": "S4.02 -> A05 -> P2 -> N16. Verify actual frame/entry/quiesce/world replacement and transient overlaps on supported default. Bind fresh ColumnLiveDomain projections to actual phase budgets and producers, including nonempty scheduler outputs, cooperative grid/worker and preexisting direct terrain. No extrapolation of N15 fixture totals. P3-P4, all remaining A/V and S0-S6 exits stay open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16514,6 +16514,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m08-aggregate-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_N14_M01_M08"
+    }
+  },
+  "a05_n15_acceptance_2026_12_12": {
+    "status": "PASS_N15_CHECKED_SAME_CALL_NUMERIC_UNION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N15_NUMERIC_UNION_2026_12_12.json",
+      "sha256": "df84755f55b4c91ab476a664befdab9170bf4715d6bba2b4f5974f6938ee4676",
+      "bytes": 4042
+    },
+    "previous_action": "S4.02 -> A05 -> P2 -> N15. Bind N09-N14 producer domains to one checked numeric union. Reject omitted or unknown producer inputs, stale epochs and arithmetic overflow. N16 actual frame/entry/quiesce/world replacement and supported default, P3-P4, all remaining A/V and S0-S6 exits stay open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n15-union-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_N15_NUMERIC_UNION"
     }
   }
 }

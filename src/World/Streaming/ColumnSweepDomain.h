@@ -39,9 +39,10 @@ struct ColumnSweepDomain
   static std::optional<Ingress> WithIngress(World &world, Flow &flow, glm::ivec3 center,
       int radius, int requested, const ColumnRetryProducerBound &source,
       const ColumnFlowRecordDomain &jobs, int recovery, int apply,
-      const MeshDeliveryBudget &delivery, const MeshScheduleBudget &schedule)
+      const MeshDeliveryBudget &delivery, const MeshScheduleBudget &schedule,
+      const BoundaryProjection::Stamp *boundary = nullptr, int face_budget = 8)
   {
-    const auto base = Read(world, flow, center, radius, requested, source, jobs);
+    const auto base = Read(world, flow, center, radius, requested, source, jobs, boundary, face_budget);
     if (!base) return std::nullopt;
     const auto &coordinator = world.GetStreamingService()->GetEmergeCoordinator();
     const auto phase = ColumnRecordPhase::Upper(world.GetColumnRecords(),
@@ -70,7 +71,8 @@ struct ColumnSweepDomain
 
   template<class World, class Flow>
   static std::optional<Limits> Read(World &world, Flow &flow, glm::ivec3 center, int radius,
-      int requested, const ColumnRetryProducerBound &source, const ColumnFlowRecordDomain &jobs)
+      int requested, const ColumnRetryProducerBound &source, const ColumnFlowRecordDomain &jobs,
+      const BoundaryProjection::Stamp *boundary = nullptr, int face_budget = 8)
   {
     const auto *stream = world.GetStreamingService();
     const auto &guard = source.selected.guard;
@@ -89,7 +91,10 @@ struct ColumnSweepDomain
     const auto records = pre.TypedNodesUpper();
     const auto next = jobs.Upper();
     const auto derived = jobs.DerivedUpper();
-    const auto frame = BoundaryProjection::Read(world, center, 1, center, 8);
+    const auto frame = boundary
+        ? BoundaryProjection::Read(world, boundary->target, boundary->face, boundary->publisher,
+                                   face_budget, boundary)
+        : BoundaryProjection::Read(world, center, 1, center, face_budget);
     if (!coarse || !parts || !markers || !phase || !records || !next || !derived ||
         !frame || !frame->Total() || next->nodes < *records || derived->nodes < *records)
       return std::nullopt;

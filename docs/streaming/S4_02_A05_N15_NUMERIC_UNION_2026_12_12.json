@@ -1,0 +1,74 @@
+{
+  "status": "PASS_N15_CHECKED_SAME_CALL_NUMERIC_UNION",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N15_UNION_2026_12_12.json",
+    "sha256": "34b3b7c3eeeceee4b39de5bcae3b9829c9f7f34e3a8547edd4386719697932a7",
+    "bytes": 1976
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n15_union.py",
+    "sha256": "f44b6e9723fff5be5575cc90cfef54f96bf9f601f6da001e243f753f43a469e2",
+    "bytes": 2917
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n15-union-r2\\verification.json",
+    "sha256": "63b694ec8c9c267a4e4de94f3f11eec7e11bc2795fba7a694ccfa070d800148d",
+    "bytes": 7501
+  },
+  "source_sha256": "4fca6914833f7810e6f3f7a9ccd1f7241ac378bf29b92a91b5da51fa4e82cffa",
+  "example": {
+    "resident interest and ordinary threshold": 123,
+    "generation pending and outputs": 2048,
+    "cold IO install and indexed guards": 1824,
+    "startup ingress, entry, cooperative grid and worker": 1,
+    "admitted creation including retained predecessor and direct edits": 1,
+    "light, metadata, retry, typed records and transient phase": 561552,
+    "boundary owners and callbacks": 766
+  },
+  "total": 566315,
+  "release_seconds": {
+    "build": 64.44693609999376,
+    "union": 0.46727319998899475,
+    "protocol": 0.23851539999304805,
+    "five": 0.2682224000018323,
+    "records": 0.07657220000692178,
+    "boundary": 0.08393789999536239,
+    "desktop": 18.26592439999513
+  },
+  "history": {
+    "previous": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n15-union-r1\\build.log",
+      "sha256": "024ee8738e47c6cb4baf5c93c6225ae18174f359de426fc5c17c88a2a4089ac5",
+      "bytes": 42381
+    },
+    "reason": "MSVC C2374 fixture project lambda name already in use",
+    "commands": [
+      "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+      "world_owned_storage_test.exe --column-metadata-producer-bound <fresh-json>",
+      "world_owned_storage_test.exe --terrain-union-protocol <fresh-json>",
+      "world_owned_storage_test.exe --column-five-source-bound <fresh-json>",
+      "world_owned_storage_test.exe --column-record-source-lifecycle <fresh-json>",
+      "world_owned_storage_test.exe --boundary-spatial-domain <fresh-json>",
+      "python -B tools/release_build_with_provenance.py"
+    ],
+    "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n15-union-r2"
+  },
+  "scope": "One supplied admission interval only. Current source validation via ColumnSweepDomain, supplied live boundary stamp and budget. Same certified terrain predecessor partitioned once. Distinct overlapping obligations remain conservative. Original K07 report unchanged apart from new live_domain field. Example is not a fixed limit. Active worker/grid and scheduler output association, default and phase transitions require N16. No runtime policy change or whole N qualification.",
+  "controls": [
+    "seven source omissions/unknowns",
+    "frame, world epoch, publication and birth invalidation",
+    "unknown admitted upper",
+    "sum overflow",
+    "last representable node and sentinel"
+  ],
+  "N15_complete": true,
+  "N16_complete": false,
+  "A05_cases": "15/32",
+  "P2_cases": "7/8",
+  "whole_N_qualified": false,
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n15-union-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_N15_NUMERIC_UNION"
+  },
+  "next_action": "S4.02 -> A05 -> P2 -> N16. Verify actual frame/entry/quiesce/world replacement and transient overlaps on supported default. Bind fresh ColumnLiveDomain projections to actual phase budgets and producers, including nonempty scheduler outputs, cooperative grid/worker and preexisting direct terrain. No extrapolation of N15 fixture totals. P3-P4, all remaining A/V and S0-S6 exits stay open."
+}

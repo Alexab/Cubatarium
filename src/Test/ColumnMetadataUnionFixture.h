@@ -1,5 +1,5 @@
 #pragma once
-#include "World/Streaming/ColumnSweepDomain.h"
+#include "World/Streaming/ColumnLiveDomain.h"
 #include "Test/MemberCallbackStorageFixture.h"
 #include "Test/MarkerColumnAdmissionFixture.h"
 #include "Test/ColumnFiveSourceJoinFixture.h"
@@ -280,12 +280,50 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::
       Require(base&&root.owners.obligations.Count()==96,"saturated guarded source");
       const auto combined=price(root);
       Require(combined&&combined->phase&&combined->direct,"installed mesh, lighting and direct sources");
+      const auto frame=BoundaryProjection::Read(w,focus,1,focus,8);
+      Require(bool(frame),"boundary source");
+      const auto projectLive=[&](const ColumnRetryProducerBound &candidate,const BoundaryProjection::Stamp &stamp){
+        return ColumnLiveDomain::Read(w,retry_flow,focus,0,1,candidate,current_jobs,6,3,tick,schedule,stamp,8);
+      };
+      const auto live=projectLive(root,frame->stamp);
+      Require(live&&ColumnLiveDomain::Sum(*live)==combined->bound.Upper(),"seven current column sources");
+      const auto rejectLive=[&](auto change){
+        auto bad=root;
+        change(bad);
+        Require(!projectLive(bad,frame->stamp),"incomplete live column source");
+      };
+      rejectLive([](auto &s){s.context.coarse.terrain.handoff.io.resident.covered=0;});
+      rejectLive([](auto &s){s.context.coarse.covered&=~4u;});
+      rejectLive([](auto &s){s.context.coarse.terrain.handoff.io_owner=false;});
+      rejectLive([](auto &s){s.context.coarse.terrain.handoff.covered=0;});
+      rejectLive([](auto &s){s.context.coarse.terrain.retained.creation.unscoped_cold_creation=true;});
+      rejectLive([](auto &s){s.bound=false;});
+      rejectLive([](auto &s){++s.selected.guard.frame;});
+      rejectLive([](auto &s){s.context.coarse.terrain.retained.upper=UINT64_MAX;});
+      auto stale=frame->stamp;
+      ++stale.epoch;
+      Require(!projectLive(root,stale),"expired boundary epoch");
+      stale=frame->stamp;
+      ++stale.published;
+      Require(!projectLive(root,stale),"changed boundary publisher");
+      auto giant=*live;
+      giant[0]=UINT64_MAX-1;giant[1]=2;
+      Require(!ColumnLiveDomain::Sum(giant),"union overflow");
+      giant={};giant[0]=SIZE_MAX/304;
+      Require(!ColumnLiveDomain::Sum(giant),"sentinel overflow");
+      --giant[0];
+      Require(ColumnLiveDomain::Sum(giant)==giant[0],"last representable column");
+      out["live_domain"]={{"parts",*live},{"total",*ColumnLiveDomain::Sum(*live)},
+        {"terrain",*root.context.coarse.terrain.Components()},{"coarse",*root.context.coarse.Components()},
+        {"ordinary",root.context.coarse.terrain.handoff.admission.ordinary_threshold},
+        {"io",*root.context.coarse.terrain.handoff.io.IoOwnerColumnsUpper()},
+        {"output",root.context.coarse.terrain.handoff.generation.source.columns_sum}};
       auto alias=root;alias.owners.completed.Join(root.owners.obligations);
       Require(!price(alias),"overlapping completed alias");
       auto omission=root;omission.context.coarse.bound=false;
       Require(!price(omission),"missing coarse admission");
       w.SetColumnEmergeState({901,0,901},ColumnEmergeState::VoxelsReady);
-      Require(!price(root)&&w.GetColumnRecords().Find({901,901}),"fresh birth expires projection");
+      Require(!projectLive(root,frame->stamp)&&!price(root)&&w.GetColumnRecords().Find({901,901}),"fresh birth expires projectLiveion");
       out["transient"]={{"base",fields(*base)},{"joined",fields(combined->bound)},
         {"phase",combined->phase},{"direct",combined->direct},{"retry_count",root.owners.obligations.Count()},
         {"alias_rejected",true},{"omission_rejected",true},{"birth_expired",true}};

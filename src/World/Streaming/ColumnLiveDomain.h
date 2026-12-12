@@ -1,0 +1,67 @@
+#pragma once
+#include "World/Streaming/ColumnSweepDomain.h"
+
+namespace cutum
+{
+// Main-thread, one admission interval. The result is a numeric projection,
+// never a lease on future frames or a count of physical allocations.
+struct ColumnLiveDomain
+{
+  using Math = RelightCaptureInputDomain;
+  enum Part : size_t { Resident, Generation, ColdIo, Startup, Creation, Records, Boundary, Count };
+  using Parts = std::array<uint64_t, Count>;
+
+  static std::optional<uint64_t> Sum(const Parts &parts) noexcept
+  {
+    uint64_t n{};
+    for (auto part : parts)
+      if (!Math::Add(n, part, n)) return std::nullopt;
+    // The sentinel occupies the last available node.
+    if (n >= SIZE_MAX / 304) return std::nullopt;
+    return n;
+  }
+
+  template<class World, class Flow>
+  static std::optional<Parts> Read(World &world, Flow &flow, glm::ivec3 center,
+      int radius, int requested, const ColumnRetryProducerBound &source,
+      const ColumnFlowRecordDomain &jobs, int recovery, int apply,
+      const MeshDeliveryBudget &delivery, const MeshScheduleBudget &schedule,
+      const BoundaryProjection::Stamp &stamp, int face_budget)
+  {
+    if (face_budget < 0 || stamp.epoch != source.selected.guard.world_epoch)
+      return std::nullopt;
+    const auto pass = ColumnSweepDomain::WithIngress(world, flow, center, radius, requested,
+        source, jobs, recovery, apply, delivery, schedule, &stamp, face_budget);
+    if (!pass) return std::nullopt;
+    const auto &coarse = source.context.coarse;
+    const auto guard = coarse.Components();
+    const auto terrain = coarse.terrain.Components();
+    if (!guard || !terrain) return std::nullopt;
+    const auto &h = coarse.terrain.handoff;
+    const auto &v = pass->bound;
+    const auto &[interest, data, pending, light, indexed_io] = *guard;
+    const auto &[creation, handoff, entry, grid, scheduler, worker] = *terrain;
+
+    // Partition the existing handoff instead of adding it again. The
+    // creation interval already carries the resident predecessor plus
+    // nested public edits, prefab, physics and streamer admissions.
+    const auto io = h.io.IoOwnerColumnsUpper();
+    if (!io || creation < h.resident_columns) return std::nullopt;
+    const uint64_t reads = h.inactive_empty ? 0 : *io;
+    const uint64_t ordinary = h.inactive_empty ? 0 : h.admission.ordinary_threshold;
+    const uint64_t output = h.generation_enabled ? h.generation.source.columns_sum : 0;
+    uint64_t assigned{};
+    if (!Math::Add(reads, ordinary, assigned) || !Math::Add(assigned, output, assigned) ||
+        assigned > handoff || data != coarse.terrain.ColumnsUpper()) return std::nullopt;
+    // Each group is a subset of the checked sweep total. Distinct in-flight
+    // obligations may refer to a common XZ and must both remain covered.
+    const Parts parts{interest + ordinary, pending + scheduler + output, indexed_io + reads,
+        handoff - assigned + entry + grid + worker, creation,
+        light + v.indexed + v.deferred + v.markers + v.retry + v.records + v.ingress,
+        v.boundary};
+    const auto n = Sum(parts);
+    if (!n || n != v.Upper()) return std::nullopt;
+    return parts;
+  }
+};
+}
