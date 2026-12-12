@@ -1,6 +1,6 @@
 #include "World/Streaming/ChunkEmergeCoordinator.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
-#include "World/Streaming/ColumnDeliveryRecordDomain.h"
+#include "World/Streaming/ColumnGpuRecordDomain.h"
 #include "World/Streaming/WorldStreaming.h"
 #include "App/Platform/Log.h"
 #include "Core/Environment.h"
@@ -65,6 +65,46 @@
 
 namespace cutum
 {
+ColumnGpuRecordDomain UChunkEmergeCoordinator::ReadGpuRecordDomain(const UWorld &world) const noexcept
+{
+  ColumnGpuRecordDomain result;
+  result.delivery.source = ReadRecordDomain(world);
+  if (!result.delivery.source.installed) return {};
+  const auto &mesh = world.GetMeshService();
+  result.delivery.admission = mesh.GetMeshWorkAdmission();
+  const auto &cache = mesh.GetCache();
+  using Packet = UChunkMeshCache::PendingGpuApply;
+  const auto credits = UPipelineAdmission::Get().ReadReservations();
+  result.cap = credits.gpu_pending_limit;
+  result.reserved = credits.gpu_pending_bytes;
+  result.minimum = MeshGpuPacketBudget::Minimum(sizeof(Packet));
+  result.revision = cache.PendingGpuMutationEpoch;
+  if (cache.GpuDelivery_)
+  {
+    if (cache.GpuDelivery_->applying) return {};
+    result.waiting = cache.GpuDelivery_->waiting;
+    result.handoff = cache.GpuDelivery_->kick_handoff;
+    if (result.waiting || result.handoff)
+    {
+      const auto &held = cache.GpuDelivery_->pending.gpuCredit;
+      if (!held || !held->Held()) return {};
+    }
+  }
+  for (const auto &packet : cache.PendingGpuApplies)
+  {
+    if (!packet.gpuCredit || !packet.gpuCredit->Held()) return {};
+    switch (packet.phase)
+    {
+      case Packet::Phase::Queued: ++result.queued; break;
+      case Packet::Phase::Dispatched: ++result.dispatched; break;
+      case Packet::Phase::Kicked: ++result.kicked; break;
+      default: return {};
+    }
+  }
+  result.valid = true;
+  return result;
+}
+
 ColumnDeliveryRecordDomain ColumnDeliveryRecordDomain::Read(const UWorld &world) noexcept
 {
   const auto *streaming = world.GetStreamingService();

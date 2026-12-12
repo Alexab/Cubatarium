@@ -1,5 +1,5 @@
 #pragma once
-#include "World/Streaming/ColumnDeliveryRecordDomain.h"
+#include "World/Streaming/ColumnGpuRecordDomain.h"
 #include "Test/ColumnCoordinatorActualWriterFixture.h"
 
 namespace cutum {
@@ -66,6 +66,41 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
         {"tick_bytes",tick_limit->bytes},{"completions",tick.completions},{"create_notices",create.notices},
         {"load_notices",load.notices},{"entry_notices",entry.notices},{"allocations",delivery_allocations}};
 
+    const auto packets=coordinator.ReadGpuRecordDomain(world);
+    const auto projectedGpu=packets.Upper(tick);
+    Require(projectedGpu&&tick.gpu_passes==4&&entry.gpu_passes==3&&load.gpu_passes==2&&
+            !create.gpu_passes&&schedule.gpu_passes==1&&projectedGpu->packets>16&&
+            projectedGpu->counter_attempts==4*projectedGpu->packets&&
+            projectedGpu->finish_attempts==64&&projectedGpu->kick_attempts==projectedGpu->counter_attempts&&
+            projectedGpu->records.calls==tick_limit->calls+64*projectedGpu->publications&&
+            projectedGpu->records.keys==tick_limit->keys+25*projectedGpu->publications,
+            "GPU full counter pass, shared finish attempts, kick retries and one predecessor");
+    auto invalid=packets;invalid.valid=false;
+    Require(!invalid.Upper(tick),"missing queue ownership");
+    invalid=packets;invalid.reserved=0;invalid.queued=1;
+    Require(!invalid.Upper(tick),"unreserved packet");
+    invalid=packets;invalid.reserved=invalid.cap+1;
+    Require(!invalid.Upper(tick),"cap changed below retained bytes");
+    invalid=packets;invalid.reserved=invalid.minimum;invalid.handoff=true;
+    Require(invalid.Upper(tick)&&!packets.Same(invalid),"handoff holds one packet");
+    invalid.waiting=true;Require(!invalid.Upper(tick),"exclusive publication owner");
+    invalid.handoff=false;Require(bool(invalid.Upper(tick)),"waiting retains its credit");
+    invalid.revision=UINT64_MAX;Require(!invalid.Upper(tick),"exhausted packet revision");
+    auto overflowPasses=tick;overflowPasses.gpu_passes=UINT64_MAX;
+    Require(!packets.Upper(overflowPasses),"checked aggregate packet count");
+    bool refusedCredit=false;
+    {observation::Scope refuse(0);
+      try{auto credit=MeshGpuPacketBudget::Reserve(packets.minimum);}
+      catch(const std::bad_alloc &){refusedCredit=true;}}
+    Require(refusedCredit&&packets.Same(coordinator.ReadGpuRecordDomain(world)),"rollback GPU credit allocation");
+    {auto credit=MeshGpuPacketBudget::Reserve(packets.minimum);
+      Require(credit&&credit->Held()&&UPipelineAdmission::Get().GpuPendingBytes()==packets.reserved+packets.minimum,
+              "same GPU credit retry");}
+    Require(packets.Same(coordinator.ReadGpuRecordDomain(world)),"retire retry credit");
+    out["gpu_domain"]={{"cap",packets.cap},{"minimum",packets.minimum},{"packets",projectedGpu->packets},
+      {"passes",tick.gpu_passes},{"attempts",projectedGpu->counter_attempts},{"finish",projectedGpu->finish_attempts},
+      {"calls",projectedGpu->records.calls},{"keys",projectedGpu->records.keys},{"bytes",projectedGpu->records.bytes},
+      {"credit_refusal",refusedCredit}};
     constexpr std::array<unsigned,14> expected{0,0,6,4,6,1,0,1,0,2,5,0,0,0};
     static_assert(Domain::End-Domain::First==expected.size());
     Json rows=Json::array();

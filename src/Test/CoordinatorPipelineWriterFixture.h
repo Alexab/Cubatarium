@@ -1,5 +1,5 @@
 #pragma once
-#include "World/Streaming/ColumnCoordinatorRecordDomain.h"
+#include "World/Streaming/ColumnGpuRecordDomain.h"
 #include "Test/Native/CoordinatorPipelineWriterCases.h"
 
 namespace cutum::coordinator_pipeline_writer_fixture
@@ -59,6 +59,23 @@ inline Json Run(int selected,int prefix)
       out["record_domain"]={{"installed",source.installed},{"calls",limit?limit->calls:0},
                             {"keys",limit?limit->keys:0},{"bytes",limit?limit->bytes:0}};
     }
+    const auto packetSource=owner.ReadGpuRecordDomain(w);
+    if(prefix<0)
+    {
+      const auto phase=Shared::Full(f)?MeshDeliveryBudget::Consume(1,packetSource.delivery.admission):
+                                       MeshDeliveryBudget::Async(1);
+      const auto upper=packetSource.Upper(phase);
+      size_t reads=0;bool same=true;
+      {observation::Scope refuse(0);
+        for(int i=0;i<8;++i)same&=packetSource.Same(owner.ReadGpuRecordDomain(w));
+        reads=observation::Snapshot().attempts;}
+      Shared::Native::Require(upper&&same&&!reads&&packetSource.queued==size_t(Shared::Full(f))&&
+          !packetSource.dispatched&&!packetSource.kicked&&!packetSource.waiting&&!packetSource.handoff,
+          "actual packed queue owner and allocation-free current reads");
+      out["gpu_source"]={{"queued",packetSource.queued},{"reserved",packetSource.reserved},
+          {"minimum",packetSource.minimum},{"passes",phase.gpu_passes},{"attempts",upper->kick_attempts},
+          {"reads",reads},{"revision",packetSource.revision}};
+    }
     Witness watch{w,w.GetColumnRecords(),owner,w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};
     watch.expected=Shared::Full(f)?ColumnRecordProducerKind::CoordinatorPublishProgress:ColumnRecordProducerKind::CoordinatorLitCommitted;
     watch.api=Shared::Full(f)?ColumnRecordBirthCell::Publish:ColumnRecordBirthCell::Raw;
@@ -108,6 +125,14 @@ inline Json Run(int selected,int prefix)
       out["progress_preserved"]=Shared::Full(f)?out["consumer"]["progress"].get<unsigned>()>=f.before_progress+2:
         out["consumer"]["progress"].get<unsigned>()==f.before_progress;
       Shared::Native::Require(recovery.semantic&&out["progress_preserved"],"original kick and finish progress or actual no-GPU fallback preserved");
+    }
+    if(prefix<0)
+    {
+      const auto retired=owner.ReadGpuRecordDomain(w);
+      Shared::Native::Require(retired.valid&&!retired.queued&&!retired.dispatched&&!retired.kicked&&
+          !retired.waiting&&!retired.handoff&&!retired.reserved&&!retired.Same(packetSource),
+          "consumer retires packet and previous source expires");
+      out["gpu_source"]["retired"]=retired.reserved;
     }
     out["physical_seconds"]=Shared::Seconds(f);out["profile"]=Shared::Full(f)?"full":"flat";
     out["gpu_progress_emitted"]=out["operation"]["progress"].get<unsigned>()>f.before_progress&&f.operation_kicks>0;

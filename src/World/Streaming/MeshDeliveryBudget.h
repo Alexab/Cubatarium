@@ -8,7 +8,7 @@ namespace cutum
 // scheduled synchronous build have separate budgets.
 struct MeshDeliveryBudget
 {
-  uint64_t notices{}, refresh{}, awaiting{}, baked{}, sync{}, completions{};
+  uint64_t notices{}, refresh{}, awaiting{}, baked{}, sync{}, completions{}, gpu_passes{};
 
   static constexpr int Scale(int value, int factor, int floor, int ceiling = INT_MAX)
   {
@@ -30,7 +30,7 @@ struct MeshDeliveryBudget
   static MeshDeliveryBudget Pending(int request)
   {
     const auto n = Limited(request);
-    return {n,n,n};
+    return {n,n,n,0,0,0,1};
   }
   static MeshDeliveryBudget Consume(int request, const MeshWorkAdmission &admission)
   {
@@ -49,6 +49,8 @@ struct MeshDeliveryBudget
     auto result = Consume(drain, admission);
     result.baked = drain > 0 || schedule > 0;
     result.sync = drain > 0;
+    // The late GPU pass still runs when the early consume is skipped.
+    result.gpu_passes = force_sync ? 0 : (skip ? 1 : 2);
     if (skip) result.awaiting = 0;
     if (skip || force_sync) result.completions = 0;
     return result;

@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct delivery stage budgets for tick and warmup checked given phase inputs. Next bind GPU packet queue scans, kicks, finishes and dirty/sync build attempts including refused and retained work to real admission and installed callbacks. Join actual phase inputs, capture/install, World, Flow and planner multiplicities with retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. GPU packet delivery projection bound by admission credit floor and actual queue ownership. Next bind dirty scheduling and sync rebuild attempts including rejected candidates, visible scan and retained follow-ups. Join actual phase inputs, capture/install, World, Flow and planner multiplicities with retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9341,5 +9341,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 486
+  },
+  "n14_m06_k05_packets_2026_12_12": {
+    "status": "PASS_K05_2_GPU_PACKET_PROJECTION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_PACKETS_PROGRESS_2026_12_12.json",
+      "sha256": "781ed758dcb3dfd65fead77b541ec3cf849f793a22b498f14df7dc408e5bca1b",
+      "bytes": 19731
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct delivery stage budgets for tick and warmup checked given phase inputs. Next bind GPU packet queue scans, kicks, finishes and dirty/sync build attempts including refused and retained work to real admission and installed callbacks. Join actual phase inputs, capture/install, World, Flow and planner multiplicities with retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "e4d15e106a3c70d9d9c0041bf0f41b994c000d4c20be4dc0672d254f945b3aaa",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 496
   }
 }

@@ -43,7 +43,7 @@ struct ColumnDeliveryRecordDomain
     return Join(result, Budget::Consume(std::max(1, FinalizeDrain(drain, extra)), extra));
   }
 
-  std::optional<Limits> Upper(const Budget &b) const noexcept
+  std::optional<Limits> Upper(const Budget &b, uint64_t kick_notices = 0) const noexcept
   {
     using Cell = MemberCallbackCell;
     const auto previous = source.predecessor.TypedNodesUpper();
@@ -60,7 +60,7 @@ struct ColumnDeliveryRecordDomain
       return charge(Cell::FirstCoverage, count) && charge(Cell::LitCommitted, count) &&
              charge(Cell::LitPending, count);
     };
-    if (!publication(b.notices) || !charge(Cell::LitCommitted, b.refresh) ||
+    if (!charge(Cell::GpuProgress, kick_notices) || !publication(b.notices) || !charge(Cell::LitCommitted, b.refresh) ||
         !publication(b.baked) || !charge(Cell::FaceMask, b.baked)) return std::nullopt;
     for (auto count : {b.awaiting, b.sync, b.completions})
     {
@@ -90,7 +90,8 @@ private:
   static Budget Join(Budget a, Budget b)
   {
     return {a.notices+b.notices, a.refresh+b.refresh, a.awaiting+b.awaiting,
-            a.baked+b.baked, a.sync+b.sync, a.completions+b.completions};
+            a.baked+b.baked, a.sync+b.sync, a.completions+b.completions,
+            a.gpu_passes+b.gpu_passes};
   }
   static Budget Repeat(Budget a, int passes)
   {

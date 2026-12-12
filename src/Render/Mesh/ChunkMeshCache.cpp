@@ -1,5 +1,6 @@
 #include "Render/Mesh/MeshPublicationThreadState.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
+#include "Render/Mesh/MeshGpuPacketBudget.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Engine/WestWetProgress.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
@@ -8597,9 +8598,9 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
   const bool hole_finish_deep =
       hole_finish_bias && PendingGpuApplies.size() >= 16;
   int finish_cap =
-      std::min(UGpuMeshPipeline::kReadbackRing, std::max(0, max_count));
+      MeshGpuPacketBudget::RingLimit(max_count);
   int kick_cap =
-      std::min(UGpuMeshPipeline::kReadbackRing, std::max(0, max_count));
+      MeshGpuPacketBudget::RingLimit(max_count);
   if (hole_finish_bias)
   {
     finish_cap = std::min(UGpuMeshPipeline::kReadbackRing,
@@ -11168,7 +11169,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       // queue. The fixed staging reservation also bounds queued work which has
       // not obtained a physical slot yet. Shared catalogs/field resources and
       // the globally preallocated pipeline buffers have separate owners.
-      size_t gpu_bytes = sizeof(PendingGpuApply) + UGpuMeshSlotAllocator::kBytesPerSlot;
+      size_t gpu_bytes = MeshGpuPacketBudget::Minimum(sizeof(PendingGpuApply));
       bool gpu_bytes_valid = true;
       for (const auto &cross : result.crossCenters)
       {
@@ -11184,8 +11185,33 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
         }
         gpu_bytes += node_bytes + cross.second.capacity() * sizeof(CrossInstanceGpu);
       }
-      auto &gpu_admission = UPipelineAdmission::Get();
-      if (!gpu_bytes_valid || !gpu_admission.TryAcquireGpuPendingBytes(gpu_bytes))
+      PendingGpuApply *slot = nullptr;
+      std::unique_ptr<UPipelineCreditGuard> gpu_credit;
+      bool inserted = false;
+      try
+      {
+        if (gpu_bytes_valid)
+          gpu_credit = MeshGpuPacketBudget::Reserve(gpu_bytes);
+        if (gpu_credit)
+        {
+          const bool front = MeshFocusValid && missing_first &&
+              ChunkRepairHorizontalDistance({result.coord.x, result.coord.z},
+                                            {MeshFocusGroundChunk.x, MeshFocusGroundChunk.z}) <= MeshFocusRadiusChunks;
+          // Complete potentially allocating ownership changes before moving
+          // the only executable result out of the caller's retry batch.
+          inserted = GpuExtractInFlight.insert(result.coord).second;
+          slot = front ? &PendingGpuApplies.emplace_front() : &PendingGpuApplies.emplace_back();
+        }
+      }
+      catch (const std::bad_alloc &)
+      {
+        if (inserted) GpuExtractInFlight.erase(result.coord);
+        if (!defer_delivery) throw;
+        *defer_delivery = true;
+        LastApplyWasRetainedPrior_ = true;
+        return;
+      }
+      if (!slot)
       {
         ActiveMeshSourceRevision.erase(revisionIt);
         GpuExtractInFlight.erase(result.coord);
@@ -11193,9 +11219,8 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
         note_terminal(JobTerminalReason::GpuAdmissionDeferred);
         return;
       }
-      auto gpu_credit = std::make_unique<UPipelineCreditGuard>(
-          PipelineCreditKind::Gpu, gpu_bytes, true);
-      PendingGpuApply pending;
+      static_assert(std::is_nothrow_move_assignable_v<PendingGpuApply>);
+      auto &pending = *slot;
       pending.coord = result.coord;
       pending.sourceRevision = result.sourceRevision;
       pending.snapshot = std::move(*result.PendingSnapshot);
@@ -11216,29 +11241,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       }
       result.PendingSnapshot.reset();
       result.GpuExtractPending = false;
-      if (MeshFocusValid)
-      {
-        const int horiz =
-            std::max(std::abs(pending.coord.x - MeshFocusGroundChunk.x),
-                     std::abs(pending.coord.z - MeshFocusGroundChunk.z));
-        const bool missing = !HasDrawableGreedyMesh(pending.coord);
-        if (missing && horiz <= MeshFocusRadiusChunks)
-        {
-          PendingGpuApplies.push_front(std::move(pending));
-          TouchPendingGpuIndex();
-        }
-        else
-        {
-          PendingGpuApplies.push_back(std::move(pending));
-          TouchPendingGpuIndex();
-        }
-      }
-      else
-      {
-        PendingGpuApplies.push_back(std::move(pending));
-        TouchPendingGpuIndex();
-      }
-      GpuExtractInFlight.insert(result.coord);
+      TouchPendingGpuIndex();
       return;
     }
   }

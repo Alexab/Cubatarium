@@ -22,11 +22,13 @@ class UWorldMeshService;
 class UColumnFlowExecutor;
 struct ProceduralSettings;
 struct ColumnCoordinatorRecordDomain;
+struct ColumnGpuRecordDomain;
 
 /// Per-frame budgets for chunk commit and mesh rebuild during streaming emerge.
 class UChunkEmergeCoordinator
 {
 public:
+  ColumnGpuRecordDomain ReadGpuRecordDomain(const UWorld &world) const noexcept;
   ColumnCoordinatorRecordDomain ReadRecordDomain(const UWorld &world) const noexcept;
   MemberCallbackStorageSnapshot InspectStoredCallbacks(const UWorldMeshService &mesh,const UWorld &world,bool known) const noexcept;
 
