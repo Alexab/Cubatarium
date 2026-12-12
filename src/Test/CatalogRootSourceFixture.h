@@ -133,6 +133,9 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   {
     report["workers"]=domain->pool_workers;
     report["threads"]=CatalogThreadControls(roots);
+    report["saves"]={{"receipt_limit",domain->save_receipts},
+        {"persistence",domain->persistence_owners},{"sessions",domain->cooperative_sessions},
+        {"slots",BoundCatalogOwnerSource(*domain).save_catalog_slots}};
     const auto &m=roots.Mesh();
     const auto budget=UPipelineAdmission::Get().ReadReservations();
     report["mesh"]={{"caches",m.caches},{"geometry",m.geometry},{"light",m.light},

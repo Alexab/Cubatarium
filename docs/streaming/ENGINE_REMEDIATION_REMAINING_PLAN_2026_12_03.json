@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03. Bind R06 save receipts, persistence and cooperative owners. Complete P01 escaped, callback, construction sources and refresh before admission, including transient proof copies. A04, S4.02, S6 and all stage exits remain open.",
+    "immediate_primary": "S4.02 -> A03. Complete P01 escaped, callback, construction sources, source/version maxima and refresh before admission, including transient proof copies. Then verify all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1572,12 +1572,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mesh-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_MESH"
           }
+        },
+        {
+          "status": "PASS_A03_SAVES",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_SAVES_ACCEPTANCE_2026_12_13.json",
+            "sha256": "30326c150834662d58e7226839736477a03fdd6eda5d97cc5633bb0bba0f7f0c",
+            "bytes": 8855
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-saves-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_SAVES"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03. Bind R06 save receipts, persistence and cooperative owners. Complete P01 escaped, callback, construction sources and refresh before admission, including transient proof copies. A04, S4.02, S6 and all stage exits remain open.",
+      "next_action": "S4.02 -> A03. Complete P01 escaped, callback, construction sources, source/version maxima and refresh before admission, including transient proof copies. Then verify all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -1636,6 +1648,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mesh-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_MESH"
+        }
+      },
+      "save_sources": {
+        "status": "PASS_A03_SAVES",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_SAVES_ACCEPTANCE_2026_12_13.json",
+          "sha256": "30326c150834662d58e7226839736477a03fdd6eda5d97cc5633bb0bba0f7f0c",
+          "bytes": 8855
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-saves-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_SAVES"
         }
       }
     },
@@ -14519,7 +14543,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03. Bind R06 save receipts, persistence and cooperative owners. Complete P01 escaped, callback, construction sources and refresh before admission, including transient proof copies. A04, S4.02, S6 and all stage exits remain open.",
+  "next_action": "S4.02 -> A03. Complete P01 escaped, callback, construction sources, source/version maxima and refresh before admission, including transient proof copies. Then verify all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -17935,5 +17959,18 @@
       "status": "PASS_COMMITTED_A03_MESH"
     },
     "previous_action": "S4.02 -> A03. Bind R02-R05 mesh, captured, pending GPU and backend publication owners, R06 persistence and P01 escaped, callback and construction sources. Refresh the joined graph before admission. A04, S4.02, S6 and all stage exits remain open."
+  },
+  "a03_saves_2026_12_13": {
+    "status": "PASS_A03_SAVES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_SAVES_ACCEPTANCE_2026_12_13.json",
+      "sha256": "30326c150834662d58e7226839736477a03fdd6eda5d97cc5633bb0bba0f7f0c",
+      "bytes": 8855
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-saves-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_SAVES"
+    },
+    "previous_action": "S4.02 -> A03. Bind R06 save receipts, persistence and cooperative owners. Complete P01 escaped, callback, construction sources and refresh before admission, including transient proof copies. A04, S4.02, S6 and all stage exits remain open."
   }
 }

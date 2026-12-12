@@ -21,6 +21,10 @@ struct CatalogWorkerSources
 {
   size_t worlds{}, pools{}, workers{}, work_limit{}, cooperative{}, scheduling{};
   size_t mesh_capacity{}, relight_capacity{}, mesh_returned{}, relight_returned{};
+  // R06. A completed write may leave an unload receipt behind. Its
+  // lifetime ends at consumption, replacement or retirement of the world.
+  size_t receipt_limit{}, receipts{}, receipt_catalogs{}, signatures{};
+  size_t sessions{}, session_catalogs{};
 
   template<class Range>
   static std::optional<CatalogWorkerSources> Read(const Range &roots)
@@ -53,6 +57,13 @@ struct CatalogWorkerSources
   {
     CatalogOwnerSourceDomain d;
     d.worlds=worlds;
+    if (receipts>receipt_limit || receipt_catalogs>receipts || signatures>worlds ||
+        sessions>worlds || session_catalogs>sessions ||
+        worlds>SIZE_MAX/UAsyncChunkIO::kMaxOutstandingWrites ||
+        receipt_limit!=worlds*UAsyncChunkIO::kMaxOutstandingWrites) return std::nullopt;
+    d.save_receipts=receipt_limit;
+    d.persistence_owners=worlds;
+    d.cooperative_sessions=sessions;
     d.pool_workers=workers;
     d.shared_work_slots=work_limit;
     d.cooperative_workers=cooperative;
@@ -132,7 +143,14 @@ private:
     {
       if (!p) return;
       services|=4;
+      const auto source=p->ReadTerrainSaveAdmissionSource(world);
+      if (!p->IsTerrainSaveAdmissionSourceBound(world,source) ||
+          !Add(out.receipt_limit,source.receipt_limit) || !Add(out.receipts,source.receipts))
+      {valid=false;return;}
       p->InspectCatalogDomain(*this);
+      // Persistence visits the signature slot first, followed by one
+      // catalog per receipt, including finished and failed writes.
+      valid=valid && persistenceSlots==source.receipts+1;
     }
     void Io(const UAsyncChunkIO *io)
     {
@@ -141,6 +159,11 @@ private:
     void Coop(const UWorldCooperativeSession *session)
     {
       if (!session) return;
+      // Cancellation stops execution but the catalog stays in Save until
+      // the session is reset. Charge the slot even when no pool exists.
+      SessionCatalog save;
+      session->InspectCatalogDomain(save);
+      valid=valid && save.slots==1 && Add(out.sessions,1) && Add(out.session_catalogs,save.held);
       const auto pool=session->GetGenerationPoolDomain();
       if (!pool.identity) return;
       Note("cooperative-generation",pool.identity,{pool.pending,pool.active,pool.workers},4);
@@ -157,7 +180,20 @@ private:
     template<class T> void TextureCubes(const T &) {}
     template<class T> void Registry(const T &) {}
     template<class T> void FeaturesValue(const T &) {}
-    template<class T> void BlockCatalog(const T &) {}
+    size_t persistenceSlots{};
+    void BlockCatalog(const std::shared_ptr<const BlockDefinitionCatalog> &catalog)
+    {
+      auto &held=persistenceSlots ? out.receipt_catalogs : out.signatures;
+      valid=valid && Add(persistenceSlots,1) && Add(held,size_t(bool(catalog)));
+    }
+    struct SessionCatalog
+    {
+      size_t slots{},held{};
+      void BlockCatalog(const std::shared_ptr<const BlockDefinitionCatalog> &catalog)
+      {++slots;held+=bool(catalog);}
+      void CallerText(const std::string &) {}
+      void PoolSnapshot(const char *,const void *,JobThreadPoolSnapshot,size_t) {}
+    };
   };
 };
 }

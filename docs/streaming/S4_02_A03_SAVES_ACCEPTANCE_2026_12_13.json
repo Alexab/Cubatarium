@@ -1,0 +1,289 @@
+{
+  "status": "PASS_A03_SAVES",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_SAVES_2026_12_13.json",
+    "sha256": "b74e2973169ed87925fae27bc36722b398b16c6bd9bbc403e741093d246d61a3",
+    "bytes": 4315
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-saves-r1\\verification.json",
+    "sha256": "883fb1330601b01ad302dc18ecf3420ec9970c64fb6577926491dc901410f813",
+    "bytes": 11330
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_saves.py",
+    "sha256": "1217dba642b512e1c2696c97b34211e6ae0f58bcc07f1c4cc92a96ea4d3e2571",
+    "bytes": 7235
+  },
+  "result": {
+    "reports": {
+      "catalog-worker-sources": {
+        "persistence": 2,
+        "receipt_limit": 512,
+        "sessions": 1,
+        "slots": 515
+      },
+      "terrain-save-admission-source": {
+        "before": {
+          "sessions": 0,
+          "session_catalogs": 0,
+          "signatures": 1,
+          "save_slots": 257
+        },
+        "cancelled": {
+          "sessions": 1,
+          "session_catalogs": 1,
+          "signatures": 1,
+          "save_slots": 258
+        },
+        "reset": {
+          "sessions": 1,
+          "session_catalogs": 0,
+          "signatures": 1,
+          "save_slots": 258
+        },
+        "scanned": {
+          "sessions": 1,
+          "session_catalogs": 1,
+          "signatures": 1,
+          "save_slots": 258
+        }
+      }
+    },
+    "unit_exe": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "sha256": "56879b7f578430b9c9f67a738960073da567c27a1c86d4866a5508b52ffb12fe",
+      "bytes": 18382848
+    },
+    "times": {
+      "desktop": 69.88504459999967,
+      "units": 78.87017329999071,
+      "catalog-worker-sources": 0.23492160000023432,
+      "terrain-save-admission-source": 0.9608000000007451,
+      "lease": 69.63780650000263
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "14e886c5a4b03a115e81637ebcc1ec2c8c4ebad8a6aa5d480c2a9b4fefc78c3e",
+      "bytes": 22282752
+    },
+    "source": "e63fdc69c001d877141e5a81151d3d7e40c0737db83d55132f02234a41303601",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "phases": {
+      "menu": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "lighting": {
+          "fields": 0,
+          "memos": 1,
+          "publication_slots": 10293,
+          "weak_entries": 0,
+          "weak_limit": 1024
+        },
+        "member_resources": 10,
+        "member_worlds": 1,
+        "mesh": {
+          "awaiting": 0,
+          "awaiting_bytes": 0,
+          "awaiting_max": 32,
+          "backend_leases": 0,
+          "cache_leases": 0,
+          "caches": 1,
+          "capture_max": 512,
+          "captures": 0,
+          "geometry": 0,
+          "gpu_limit": 268435456,
+          "gpu_minimum": 55256,
+          "light": 0,
+          "memo_inputs": 0,
+          "memo_proofs": 0,
+          "pending": 0,
+          "pending_max": 4858,
+          "proofs": 0,
+          "published": 0,
+          "references": 0,
+          "result_limit": 134217728,
+          "snapshot_limit": 100663296
+        },
+        "phase": "menu",
+        "resources": 10,
+        "saves": {
+          "persistence": 1,
+          "receipt_limit": 256,
+          "sessions": 0,
+          "slots": 257
+        },
+        "stable": true,
+        "threads": {
+          "callers": 1,
+          "checks": {
+            "changed": true,
+            "detached": true,
+            "joined": true,
+            "missing": true,
+            "nested": true,
+            "overflow": true,
+            "overlap": true,
+            "partial": true,
+            "retired": true,
+            "uncovered": true,
+            "worker": true
+          },
+          "coop": 0,
+          "copies": 80,
+          "extra": 0,
+          "locals": 0,
+          "names": 10,
+          "pins": 40,
+          "readers": 70,
+          "shared": 8,
+          "weak_bytes": 13360,
+          "weak_sizes": [
+            24,
+            160,
+            776,
+            104,
+            192,
+            80
+          ],
+          "workers": 9
+        },
+        "valid": true,
+        "whole_supported": false,
+        "workers": 9,
+        "worlds": 1
+      },
+      "in-game": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "lighting": {
+          "fields": 1853,
+          "memos": 1,
+          "publication_slots": 18803,
+          "weak_entries": 198,
+          "weak_limit": 4730
+        },
+        "member_resources": 10,
+        "member_worlds": 1,
+        "mesh": {
+          "awaiting": 0,
+          "awaiting_bytes": 0,
+          "awaiting_max": 32,
+          "backend_leases": 0,
+          "cache_leases": 460,
+          "caches": 1,
+          "capture_max": 512,
+          "captures": 418,
+          "geometry": 917,
+          "gpu_limit": 268435456,
+          "gpu_minimum": 55256,
+          "light": 460,
+          "memo_inputs": 1354,
+          "memo_proofs": 696,
+          "pending": 0,
+          "pending_max": 4858,
+          "proofs": 1153,
+          "published": 457,
+          "references": 3596,
+          "result_limit": 134217728,
+          "snapshot_limit": 100663296
+        },
+        "phase": "in-game",
+        "resources": 10,
+        "saves": {
+          "persistence": 1,
+          "receipt_limit": 256,
+          "sessions": 1,
+          "slots": 258
+        },
+        "stable": true,
+        "threads": {
+          "callers": 1,
+          "checks": {
+            "changed": true,
+            "detached": true,
+            "joined": true,
+            "missing": true,
+            "nested": true,
+            "overflow": true,
+            "overlap": true,
+            "partial": true,
+            "retired": true,
+            "uncovered": true,
+            "worker": true
+          },
+          "coop": 0,
+          "copies": 164,
+          "extra": 0,
+          "locals": 0,
+          "names": 24,
+          "pins": 96,
+          "readers": 168,
+          "shared": 8,
+          "weak_bytes": 32064,
+          "weak_sizes": [
+            24,
+            160,
+            776,
+            104,
+            192,
+            80
+          ],
+          "workers": 23
+        },
+        "valid": true,
+        "whole_supported": false,
+        "workers": 23,
+        "worlds": 1
+      }
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mesh-r1\\postcommit-witness.json",
+    "sha256": "553408d4f5b1acdecb4a12510a31fa001044d4dd99226243e2c0db8f8ca5776d",
+    "bytes": 3878
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-saves-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_SAVES"
+  },
+  "next_action": "S4.02 -> A03. Complete P01 escaped, callback, construction sources, source/version maxima and refresh before admission, including transient proof copies. Then verify all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
+  "argument": [
+    "R06 takes the bound unload receipt limit from the actual persistence owner. Completion consumes physical IO credits independently of cached receipts. One signature slot is charged per persistence owner and one cooperative catalog per session until physical reset, even after cancellation. Overlapping world inputs are deduplicated before source acquisition.",
+    "The source is refreshed on the owning thread and does not retain payloads. P01, whole A03, A04 and later gates remain open. No player-facing save policy changes."
+  ],
+  "A03_complete": false
+}

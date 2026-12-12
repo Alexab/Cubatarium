@@ -1,5 +1,7 @@
 #pragma once
 #include "Test/TerrainReadAdmissionSourceFixture.h"
+#include "WorldGen/Core/CatalogWorkerSources.h"
+#include "Core/Progress/IUProgressSink.h"
 #include "App/Platform/Log.h"
 
 namespace cutum
@@ -56,7 +58,17 @@ struct TerrainSaveAdmissionSourceProbe
   {
     const auto s=p.ReadTerrainSaveAdmissionSource(world);
     Require(s.Complete()&&p.IsTerrainSaveAdmissionSourceBound(world,s),"save source bound to actual owner and producer");
-    return {{"backing",SaveBacking(p)},{"batches",s.batches},{"markers",s.markers},{"receipts",s.receipts},
+    const auto owners=CatalogWorkerSources::Read(std::array<const UWorld *,2>{&world,&world});
+    Require(owners && owners->worlds==1 && owners->receipt_limit==s.receipt_limit &&
+            owners->receipts==s.receipts && owners->receipt_catalogs==s.receipts &&
+            owners->signatures==size_t(bool(p.LightSignatureCatalog)),"R06 catalog owners match save slots");
+    const auto domain=owners->Domain();
+    Require(domain && BoundCatalogOwnerSource(*domain).save_catalog_slots==257+owners->sessions,
+            "R06 receipt capacity is independent of physical writes");
+    return {{"receipt_catalogs",owners->receipt_catalogs},{"signatures",owners->signatures},
+      {"session_catalogs",owners->session_catalogs},{"sessions",owners->sessions},
+      {"save_slots",BoundCatalogOwnerSource(*domain).save_catalog_slots},
+      {"backing",SaveBacking(p)},{"batches",s.batches},{"markers",s.markers},{"receipts",s.receipts},
       {"batch_limit",s.batch_limit},{"marker_limit",s.marker_limit},{"receipt_limit",s.receipt_limit},
       {"covered",s.covered},{"save_obligations_upper",*s.SaveObligationsUpper()},
       {"physical_writes",s.io_enabled?s.io.admitted[1]:0},{"ready_acks",s.io_enabled?s.io.completed[1]:0}};
@@ -247,6 +259,37 @@ struct TerrainSaveAdmissionSourceProbe
         !p.IsTerrainReadAdmissionSourceBound(world,old_read),"actual foreign-world ingress invalidates save/read provenance without changing game IO behavior");
     }
     Require(!retired_world.Complete(),"retired world source cannot qualify replacement");
+    Json lifecycle;
+    {
+      UWorld world(nullptr,nullptr);
+      const auto folder=root/"session";
+      TerrainReadAdmissionSourceProbe::Configure(world,folder);
+      auto &p=*world.Persistence;
+      (void)p.CurrentLightCacheSignature();
+      const auto before=View(p,world);
+      Require(before["signatures"]==1 && before["sessions"]==0,"signature owns current catalog");
+      world.BeginCooperativeSave(folder.string(),false);
+      UNullProgressSink sink;
+      const auto deadline=Clock::now()+std::chrono::seconds(10);
+      Json scanned;
+      do
+      {
+        Require(Clock::now()<deadline && !world.TickCooperativeSave(sink,1),"reach save scan before completion");
+        scanned=View(p,world);
+        if (scanned["session_catalogs"]==1) break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+      } while (true);
+      world.CancelCooperativeOperation();
+      const auto cancelled=View(p,world);
+      Require(!world.CoopSession->Active && cancelled["session_catalogs"]==1,
+              "cancelled operation still holds Save.Catalog");
+      world.BeginCooperativeSave(folder.string(),false);
+      const auto reset=View(p,world);
+      Require(reset["session_catalogs"]==0 && reset["sessions"]==1,
+              "reset releases catalog while preserving the session slot");
+      world.CancelCooperativeOperation();
+      lifecycle={{"before",before},{"scanned",scanned},{"cancelled",cancelled},{"reset",reset}};
+    }
     {
       UWorld world(nullptr,nullptr);TerrainReadAdmissionSourceProbe::Configure(world,root/"pressure");
       auto &p=*world.Persistence;auto &io=*p.AsyncChunkIo;auto &manager=world.BlockWorld.GetChunkManager();
@@ -290,7 +333,7 @@ struct TerrainSaveAdmissionSourceProbe
     }
     return {{"schema","terrain-save-admission-i05.v1"},{"status","PASS_SCOPED_N11_II_I05_SAVE_ADMISSION"},{"boundary_checks",boundary},
       {"geometry",geometry},{"returned",returned},{"pressure",pressure},{"ready",ready},{"consumed",consumed},{"reused",reused},{"failure",failure},{"retried",retried},
-      {"source_query_count",8},{"source_query_requests",query_attempts},{"strong_owner_counts_unchanged",true},{"model_guards",true},
+      {"catalog_lifecycle",lifecycle},{"source_query_count",8},{"source_query_requests",query_attempts},{"strong_owner_counts_unchanged",true},{"model_guards",true},
       {"manual_and_credit_provenance_controls",true},{"stale_and_duplicate_ack_controls",true},{"ram_overlap_preserved",true},
       {"actual_write_failure_and_quiet_retry",true},{"edited_stamp_preserved",true},{"foreign_ingress_and_folder_epoch_rejected",true},{"world_retirement_rejected",true},
       {"error_dialog_suppression_disabled",true},

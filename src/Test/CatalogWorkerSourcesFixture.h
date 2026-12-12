@@ -60,6 +60,18 @@ CooperativeTerrainLifecycleSourceProbe::RunCatalogWorkers(const std::filesystem:
             joined.cooperative==pool.workers && joined.scheduling==1,"unique physical pools");
     const auto domain=joined.Domain().value();
     const auto bound=BoundCatalogOwnerSource(domain);
+    Require(domain.persistence_owners==2 && domain.save_receipts==512 &&
+            domain.cooperative_sessions==a.sessions+b.sessions && b.sessions==1 &&
+            bound.save_catalog_slots==514+joined.sessions,"shared world aliases do not duplicate save owners");
+    auto invalid=joined;
+    invalid.receipt_limit=0;
+    Require(!invalid.Domain(),"missing receipt cap rejected");
+    invalid=joined;
+    invalid.receipts=joined.receipt_limit+1;
+    Require(!invalid.Domain(),"over-cap receipt source rejected");
+    invalid=joined;
+    invalid.worlds=SIZE_MAX;
+    Require(!invalid.Domain(),"overflowing world count rejected");
     Require(!bound.supported && !bound.overflow && domain.completed_capacities_positive &&
             bound.shared_work_catalog_slots==32 && bound.cooperative_content_slots==4*(3*pool.workers+1) &&
             bound.completed_catalog_slots==2*(11+b.mesh_capacity)+3+b.relight_capacity,
@@ -102,6 +114,8 @@ CooperativeTerrainLifecycleSourceProbe::RunCatalogWorkers(const std::filesystem:
     Require(!op.GetGenerationPoolDomain().identity && !end.cooperative && !end.scheduling &&
             end.pools+1==cancelled.pools && end.workers+pool.workers==cancelled.workers,
             "physical cooperative pool released at operation reset");
+    out["saves"]={{"slots",bound.save_catalog_slots},{"sessions",joined.sessions},
+        {"persistence",domain.persistence_owners},{"receipt_limit",joined.receipt_limit}};
     out["counts"]={{"worlds",joined.worlds},{"pools",joined.pools},{"workers",joined.workers},
       {"retired_pools",joined.pools-end.pools},{"cooperative",joined.cooperative},
       {"cancelled_workers",cancelled.workers},{"reset_workers",end.workers},
