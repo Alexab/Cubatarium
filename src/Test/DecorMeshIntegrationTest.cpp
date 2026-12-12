@@ -8402,6 +8402,14 @@ static void TestMeshSameKeySupersession(
     }
     Expect(all_admitted,"actual result refusal fills declared distinct retry capacity");
     const auto full_retry=limited.GetRetryStorageSnapshot();
+    {
+      const auto overflow = limited.SnapshotOverflowRetries();
+      Expect(overflow.size() == UAsyncMeshBuilder::kMaxOwnedCoordinates &&
+                 overflow.capacity() == overflow.size() &&
+                 std::all_of(overflow.begin(), overflow.end(), [&](const auto &item) {
+                   return limited.OwnsOverflowRetry(item);
+                 }), "full overflow snapshot retains all exact job identities");
+    }
     Expect(full_retry.overflow_count==UAsyncMeshBuilder::kMaxOwnedCoordinates &&
         full_retry.in_flight_count==0 && full_retry.discarded_count==0 &&
         full_retry.jobs.live_allocations==empty_retry.jobs.live_allocations+
@@ -8471,6 +8479,65 @@ static void TestMeshSameKeySupersession(
         "mixed retry obligations transfer once and all retry nodes release");
     std::cout << "mesh_retry_mixed_capacity overflow=" << mixed_overflow.size()
         << " discarded=" << mixed_discarded.size() << " PASS\n";
+    // The cache snapshots receipts and acknowledges by job ID. Exercise that
+    // path at the same limit as the destructive coordinate-only test helpers.
+    const auto stale_delivery = [&](glm::ivec3 coord, uint64_t revision) {
+      if (enqueue(coord, revision) != MeshEnqueueResult::Accepted ||
+          !limited.WaitIdleFor(std::chrono::seconds(5)))
+        return false;
+      MeshBuilderAdmissionTestAccess::AdvanceDeliveryEpoch(limited);
+      return limited.DrainCompleted(1).empty();
+    };
+    constexpr auto count = UAsyncMeshBuilder::kMaxOwnedCoordinates;
+    for (size_t n = 0; n < count; ++n)
+      Expect(stale_delivery({8000 + static_cast<int>(n), 0, 0}, 5000 + n),
+             "each real stale completion retains its own retry");
+    const auto saturated = limited.GetRetryStorageSnapshot();
+    Expect(saturated.discarded_count == count && !saturated.overflow_count &&
+               !saturated.in_flight_count && !saturated.completed_count &&
+               enqueue({10000, 0, 0}, 7000) == MeshEnqueueResult::RetryCapacityRejected &&
+               !limited.OwnsJobOrRetry({10000, 0, 0}),
+           "full discarded table rejects only the new coordinate");
+    UAsyncMeshBuilder::RetryReceipt old{};
+    {
+      const auto receipts = limited.SnapshotDiscardedRetries();
+      Expect(receipts.size() == count && receipts.capacity() == count,
+             "one receipt per discarded owner in the Release snapshot");
+      if (receipts.empty())
+        return;
+      old = receipts.front();
+    }
+    Expect(stale_delivery(old.coord, 7001), "replace a discarded job at full capacity");
+    limited.AcknowledgeDiscardedRetry(old);
+    const auto current = limited.SnapshotDiscardedRetries();
+    Expect(!limited.OwnsDiscardedRetry(old) && current.size() == count &&
+               current.capacity() == count,
+           "obsolete acknowledgement cannot retire the new owner");
+    bool replaced = false;
+    size_t retired = 0;
+    for (const auto &receipt : current)
+    {
+      if (receipt.coord == old.coord && receipt.job_id != old.job_id)
+        replaced = true;
+      Expect(limited.OwnsDiscardedRetry(receipt), "unique current discarded receipt");
+      limited.AcknowledgeDiscardedRetry(receipt);
+      if (!limited.OwnsDiscardedRetry(receipt))
+        ++retired;
+    }
+    const auto acknowledged = limited.GetRetryStorageSnapshot();
+    Expect(replaced && retired == count && !limited.HasPendingWork() &&
+               acknowledged.discarded.live_allocations == empty_retry.discarded.live_allocations &&
+               saturated.discarded.live_allocations == empty_retry.discarded.live_allocations + count &&
+               credits.WorkSlotsInUse() == 0 && credits.SnapshotPendingBytes() == snapshot_before &&
+               credits.ResultPendingBytes() == result_before,
+           "all discarded nodes released once, reusable buckets and no work or byte debt");
+    std::cout << "mesh_retry_ack count=" << retired << " replaced=" << replaced
+              << " receipt=" << sizeof(UAsyncMeshBuilder::RetryReceipt)
+              << " capacity=" << current.capacity()
+              << " empty=" << empty_retry.discarded.live_bytes
+              << " full=" << saturated.discarded.live_bytes
+              << " peak=" << saturated.discarded.peak_bytes
+              << " after=" << acknowledged.discarded.live_bytes << " PASS\n";
   }
 }
 
