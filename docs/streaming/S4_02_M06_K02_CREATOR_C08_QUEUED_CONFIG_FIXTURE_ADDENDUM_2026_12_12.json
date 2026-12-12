@@ -1,0 +1,8 @@
+{
+  "status": "FIXTURE_ACCESSOR_ONLY_AFTER_R1_COMPILE_FAILURE",
+  "prior": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-r1\\unit-build.outcome.json",
+  "before": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-r1\\failed-fixture.h",
+  "change": "Two test WorldGenContext constructors use existing public owner.GetBlockRegistry() instead of private owner.BlockRegistry. No new friend,visibility change or production edit.",
+  "next_artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-r2",
+  "C08_complete": false
+}

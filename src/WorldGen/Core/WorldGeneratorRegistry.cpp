@@ -82,68 +82,98 @@ std::unique_ptr<IUWorldGenPipeline> MakeComposable(WorldGenContext ctx,
   return std::make_unique<UComposableWorldGenerator>(std::move(ctx), config);
 }
 
-std::unique_ptr<IUWorldGenPipeline> CreateFlat(WorldGenContext ctx)
+ComposableWorldGenConfig ConfigFlat([[maybe_unused]] const ProceduralSettings &settings)
 {
   ComposableWorldGenConfig config;
   config.TerrainMode = ComposableTerrainMode::Flat;
   config.Fluids = false;
-  return MakeComposable(std::move(ctx), config);
+  return config;
+}
+
+std::unique_ptr<IUWorldGenPipeline> CreateFlat(WorldGenContext ctx)
+{
+  const auto config=ConfigFlat(ctx.Settings);
+  return MakeComposable(std::move(ctx),config);
+}
+
+ComposableWorldGenConfig ConfigHeightmap([[maybe_unused]] const ProceduralSettings &settings)
+{
+  ComposableWorldGenConfig config;
+  config.TerrainMode = ComposableTerrainMode::LegacyHash;
+  config.Fluids = settings.FillWater;
+  return config;
 }
 
 std::unique_ptr<IUWorldGenPipeline> CreateHeightmap(WorldGenContext ctx)
 {
-  ComposableWorldGenConfig config;
-  config.TerrainMode = ComposableTerrainMode::LegacyHash;
-  config.Fluids = ctx.Settings.FillWater;
-  return MakeComposable(std::move(ctx), config);
+  const auto config=ConfigHeightmap(ctx.Settings);
+  return MakeComposable(std::move(ctx),config);
 }
 
-std::unique_ptr<IUWorldGenPipeline> CreateHills(WorldGenContext ctx)
+ComposableWorldGenConfig ConfigHills([[maybe_unused]] const ProceduralSettings &settings)
 {
   ComposableWorldGenConfig config;
   config.TerrainMode = ComposableTerrainMode::NoiseHeightmap;
   config.HeightPreset = HeightPreset::Hills;
   config.Fluids = true;
-  ApplyTerrainBackend(config, ctx.Settings);
-  return MakeComposable(std::move(ctx), config);
+  ApplyTerrainBackend(config, settings);
+  return config;
 }
 
-std::unique_ptr<IUWorldGenPipeline> CreateMountains(WorldGenContext ctx)
+std::unique_ptr<IUWorldGenPipeline> CreateHills(WorldGenContext ctx)
+{
+  const auto config=ConfigHills(ctx.Settings);
+  return MakeComposable(std::move(ctx),config);
+}
+
+ComposableWorldGenConfig ConfigMountains([[maybe_unused]] const ProceduralSettings &settings)
 {
   ComposableWorldGenConfig config;
   config.TerrainMode = ComposableTerrainMode::NoiseHeightmap;
   config.HeightPreset = HeightPreset::Mountains;
   config.Fluids = true;
-  ApplyTerrainBackend(config, ctx.Settings);
-  return MakeComposable(std::move(ctx), config);
+  ApplyTerrainBackend(config, settings);
+  return config;
 }
 
-std::unique_ptr<IUWorldGenPipeline> CreateOverworld(WorldGenContext ctx)
+std::unique_ptr<IUWorldGenPipeline> CreateMountains(WorldGenContext ctx)
+{
+  const auto config=ConfigMountains(ctx.Settings);
+  return MakeComposable(std::move(ctx),config);
+}
+
+ComposableWorldGenConfig ConfigOverworld([[maybe_unused]] const ProceduralSettings &settings)
 {
   ComposableWorldGenConfig config;
   config.TerrainMode = ComposableTerrainMode::NoiseHeightmap;
   config.HeightPreset = HeightPreset::Overworld;
   config.UseBiomeSurface = true;
-  config.Fluids = ctx.Settings.FillWater;
-  config.Caves = ctx.Settings.EnableCaves;
-  config.Ores = ctx.Settings.EnableOres;
-  config.Ravines = ctx.Settings.Ravines.enabled;
+  config.Fluids = settings.FillWater;
+  config.Caves = settings.EnableCaves;
+  config.Ores = settings.EnableOres;
+  config.Ravines = settings.Ravines.enabled;
   config.Valleys = true;
   config.Lakes = true;
-  config.Vegetation = ctx.Settings.EnableTrees;
-  config.GroundCover = ctx.Settings.EnableGroundCover;
-  config.Decoration = ctx.Settings.EnableDecoration;
-  config.Structures = ctx.Settings.EnableStructures;
-  config.LavaPools = ctx.Settings.FillLava;
-  config.FirePatch = ctx.Settings.FillFire;
+  config.Vegetation = settings.EnableTrees;
+  config.GroundCover = settings.EnableGroundCover;
+  config.Decoration = settings.EnableDecoration;
+  config.Structures = settings.EnableStructures;
+  config.LavaPools = settings.FillLava;
+  config.FirePatch = settings.FillFire;
   config.Geology = true;
-  config.Aquifers = ctx.Settings.EnableCaves;
-  config.CaveFeatures = ctx.Settings.EnableCaves;
-  ApplyTerrainBackend(config, ctx.Settings);
-  return MakeComposable(std::move(ctx), config);
+  config.Aquifers = settings.EnableCaves;
+  config.CaveFeatures = settings.EnableCaves;
+  ApplyTerrainBackend(config, settings);
+  return config;
 }
 
-std::unique_ptr<IUWorldGenPipeline> CreateBetaRetro(WorldGenContext ctx)
+std::unique_ptr<IUWorldGenPipeline> CreateOverworld(WorldGenContext ctx)
+{
+  const auto config=ConfigOverworld(ctx.Settings);
+  return MakeComposable(std::move(ctx),config);
+}
+
+ComposableWorldGenConfig ConfigBetaRetro([[maybe_unused]] const ProceduralSettings &settings)
 {
   ComposableWorldGenConfig config;
   config.TerrainMode = ComposableTerrainMode::NoiseHeightmap;
@@ -155,8 +185,14 @@ std::unique_ptr<IUWorldGenPipeline> CreateBetaRetro(WorldGenContext ctx)
   config.Structures = true;
   config.LavaPools = true;
   config.FirePatch = true;
-  ApplyTerrainBackend(config, ctx.Settings);
-  return MakeComposable(std::move(ctx), config);
+  ApplyTerrainBackend(config, settings);
+  return config;
+}
+
+std::unique_ptr<IUWorldGenPipeline> CreateBetaRetro(WorldGenContext ctx)
+{
+  const auto config=ConfigBetaRetro(ctx.Settings);
+  return MakeComposable(std::move(ctx),config);
 }
 
 constexpr WorldGeneratorDescriptor kDescriptors[] = {
@@ -248,6 +284,20 @@ int UWorldGeneratorRegistry::IndexOf(ProceduralGenerator id)
     }
   }
   return 0;
+}
+
+bool UWorldGeneratorRegistry::ReadComposableConfiguration(
+    const ProceduralSettings &settings,ComposableWorldGenConfig &out) noexcept
+{
+  const auto *descriptor=Find(settings.Generator);
+  if(!descriptor)return false;
+  if(descriptor->Create==CreateFlat){out=ConfigFlat(settings);return true;}
+  if(descriptor->Create==CreateHeightmap){out=ConfigHeightmap(settings);return true;}
+  if(descriptor->Create==CreateHills){out=ConfigHills(settings);return true;}
+  if(descriptor->Create==CreateMountains){out=ConfigMountains(settings);return true;}
+  if(descriptor->Create==CreateOverworld){out=ConfigOverworld(settings);return true;}
+  if(descriptor->Create==CreateBetaRetro){out=ConfigBetaRetro(settings);return true;}
+  return false;
 }
 
 std::unique_ptr<IUWorldGenPipeline> UWorldGeneratorRegistry::Create(
