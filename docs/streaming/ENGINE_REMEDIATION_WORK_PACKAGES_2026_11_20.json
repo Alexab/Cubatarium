@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.4. Per-request prewrite input and deferred/overflow/completed transport checked. Next bind cached aggregate totals to actual builder and world owners across transfers, alias/unknown and transient predecessor overlap, including cancellation while worker captures survive. Do not treat member bounds as whole queue bounds. Preserve K04.5-.8, K05-K08, M07-M08, N15-N16, P3-P4, all A/V and S0-S6 exits.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.4. Physical worker input totals now cover active and cancelled predecessors through callable release. Next join retained logical lists, completed and returned owners and successor overlap with the worker source. Keep generic jobs distinct and reject unsupported or stale sources. Preserve K04.5-.8, K05-K08, M07-M08, N15-N16, P3-P4, all A/V and S0-S6 exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9201,6 +9201,16 @@
       "bytes": 1578
     },
     "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K04.4:K04.3 actual world admission provenance accepted3/8. Three new world producers retain actual96 gate;real96 accepted/97th refused. Generic97 remains accepted but unqualified;generic Enqueue(snapshot)/EnqueueJob/SubmitDeferredJob and public retry vector/list Append clear copied qualification,private actual world/owned transfer paths preserve. Actual deferred/returned successor IDs2->3->4 retain root2,exact flags/bands/payload and current builder epoch;foreign world/builder/clock/world epoch/ID and expired lifetime reject. 48 passive query pairs alloc0,30 K04.2 captures and seventeen affected Release routes/canonical provenance PASS. Spec104->192,snapshot984->1072,result744->832,World19752->19840:price+88 per retained spec/result/snapshot and +88 fixed world in A06/A09/E12,with prior persistence+32 and snapshot+72 preserved. Next BEFORE CODE register actual queue append/splice/drain/retire/suspend/resume and InFlight/RetryObligations/Discarded/Overflow/Completed/Returned source/input/output envelopes before writes,transient predecessor/successor copies and bounded-retention phases. Admission-event96 alone is not aggregate/generic/global queue qualification. Then K04.5 lease/sample targets,K04.6 whole union,K04.7/.8 frozen whole acceptance. Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;M06 stays3/8,N14 5/8,A05 13/32,35/42 packages,23 cards. No audit restart;C_MATRIX/V12/A10 proof contracts still gate forecast.",
+    "K04_cases_complete": 3,
+    "K04_4_complete": false
+  },
+  "n14_m06_k04_worker_inputs_2026_12_12": {
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_WORKER_PROGRESS_2026_12_12.json",
+      "sha256": "00a2874011f3a7fce51b7a1a877a1408aeb97d1866b6fb62ea7ea53a527dc933",
+      "bytes": 1582
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K04.4. Per-request prewrite input and deferred/overflow/completed transport checked. Next bind cached aggregate totals to actual builder and world owners across transfers, alias/unknown and transient predecessor overlap, including cancellation while worker captures survive. Do not treat member bounds as whole queue bounds. Preserve K04.5-.8, K05-K08, M07-M08, N15-N16, P3-P4, all A/V and S0-S6 exits.",
     "K04_cases_complete": 3,
     "K04_4_complete": false
   }

@@ -95,7 +95,19 @@ struct UAsyncRelightBuilder::WorkSlot
   ~WorkSlot()
   {
     ReleaseCapture();
+    if (Input)
+    {
+      std::lock_guard<std::mutex> lock(Owner.CaptureStorageMutex);
+      Owner.WorkerInputs.Release(*Input);
+    }
     UPipelineAdmission::Get().ReleaseWorkSlot();
+  }
+
+  void BindInput(const RelightCaptureInputDomain &input)
+  {
+    std::lock_guard<std::mutex> lock(Owner.CaptureStorageMutex);
+    Input = input;
+    Owner.WorkerInputs.Retain(input);
   }
 
   void RetainCapture(UChunkRelightSnapshot &&capture)
@@ -229,6 +241,7 @@ struct UAsyncRelightBuilder::WorkSlot
   }
 
   UAsyncRelightBuilder &Owner;
+  std::optional<RelightCaptureInputDomain> Input;
   std::optional<UChunkRelightSnapshot> snapshot;
   NameStorageEnvelope backing;
 };
@@ -261,6 +274,7 @@ void UAsyncRelightBuilder::Enqueue(UChunkRelightSnapshot snapshot,
     DiscardedJobs.push_back(std::move(retry));
     return;
   }
+  work_slot->BindInput(snapshot.GetAdmittedInputDomain());
   WorkToken work_token = snapshot.GetWorkToken();
   work_token.world_epoch = submit_epoch;
   work_token.domain = WorkDomain::Relight;
@@ -372,6 +386,9 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueWithSlot(
     const auto lock_wait_started = std::chrono::steady_clock::now();
     std::unique_lock<std::mutex> capture_lock(gRelightCaptureMutex);
     const auto lock_acquired = std::chrono::steady_clock::now();
+    const auto profile = world.GetVerticalProfile();
+    const auto *planned = spec.GetAdmission().InputFor(profile);
+    work_slot->BindInput(planned ? *planned : RelightCaptureInputDomain::Read(profile, spec));
     auto captured = UChunkRelightSnapshot::Capture(world, spec);
     const auto snapshot_captured = std::chrono::steady_clock::now();
     timings.capture_lock_wait_ms =
@@ -610,6 +627,12 @@ UAsyncRelightBuilder::DrainCompleted(int max_per_frame)
   }
   drained.erase(kept_end, drained.end());
   return drained;
+}
+
+RelightInputTotals UAsyncRelightBuilder::ReadWorkerInputs() const
+{
+  std::lock_guard<std::mutex> lock(CaptureStorageMutex);
+  return WorkerInputs;
 }
 
 UAsyncRelightBuilder::StorageSnapshot UAsyncRelightBuilder::InspectStorage() const

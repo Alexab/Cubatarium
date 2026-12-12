@@ -1436,11 +1436,40 @@ int main(int argc,char **argv)
     return 2;
   }
   overlapping.CancelPending();
+  const auto cancelled_inputs = overlapping.ReadWorkerInputs();
   recovered = overlapping.TakeDiscardedJobs();
   const bool exact_running = recovered.size() == 1 &&
                              SameRequest(recovered.front(), spec);
-  // The claimed audit hook does not block the successor.
+  std::promise<void> second_entered, second_release;
+  auto second_started = second_entered.get_future();
+  AsyncRelightLifecycleTestAccess::BlockWorker(
+      overlapping, second_entered, second_release.get_future().share());
+  if (second_started.wait_for(5s) != std::future_status::ready)
+  {
+    second_release.set_value();
+    running_release.set_value();
+    overlapping.WaitIdleFor(5s);
+    return 2;
+  }
   overlapping.EnqueueJob(world, spec, registry);
+  const auto both = overlapping.ReadWorkerInputs();
+  const auto first = cancelled_inputs.Upper();
+  const auto sum = both.Upper();
+  bool passive = true;
+  {
+    observation::Scope deny(0);
+    for (int i=0; i<8; ++i)
+    {
+      const auto input = overlapping.ReadWorkerInputs().Upper();
+      passive &= input && input->targets==6;
+    }
+    passive &= observation::Snapshot().attempts==0;
+  }
+  const bool charged = passive && cancelled_inputs.Count()==1 && first && first->targets==3 &&
+      both.Count()==2 && sum && sum->positions==2 && sum->air==2 && sum->samples==2 &&
+      sum->targets==6 && sum->columns==6 && sum->all_reads==2*first->all_reads &&
+      sum->immediate_reads==2*first->immediate_reads;
+  second_release.set_value();
   const auto ready_deadline = std::chrono::steady_clock::now() + 5s;
   while (overlapping.GetCompletedSize() == 0 && std::chrono::steady_clock::now() < ready_deadline)
     std::this_thread::yield();
@@ -1450,6 +1479,30 @@ int main(int argc,char **argv)
   RunningEntered = nullptr;
   RunningRelease = {};
   const bool successor_tracked = overlapping.HasInFlightJob(spec.job_id);
+  const auto retired_inputs = overlapping.ReadWorkerInputs();
+  if (!charged || retired_inputs.Count() || !retired_inputs.Upper() ||
+      retired_inputs.Upper()->all_reads)
+  {
+    std::cerr << "FAIL: physical worker inputs across cancellation\n";
+    return 1;
+  }
+  RelightInputTotals totals;
+  totals.Retain(*first);
+  totals.Retain({});
+  if (totals.Upper()) return 1;
+  totals.Release({});
+  if (!totals.Upper() || totals.Upper()->targets!=3) return 1;
+  auto huge = *first;
+  huge.targets = UINT64_MAX-2;
+  totals.Retain(huge);
+  if (totals.Upper()) return 1;
+  totals.Release(huge);
+  if (totals.Upper()) return 1;
+  totals.Release(*first);
+  if (!totals.Upper() || totals.Count()) return 1;
+  std::cout << "relight_worker_inputs cancelled=" << first->targets << " overlap="
+            << sum->targets << " retired=0 totals_bytes=" << sizeof(totals)
+            << " slot_input_bytes=" << sizeof(std::optional<RelightCaptureInputDomain>) << " PASS\n";
   results = overlapping.DrainCompleted(8);
   if (!exact_running || !successor_ready || !successor_tracked || results.size() != 1 ||
       results.front().submitEpoch != overlapping.SubmitEpoch() ||

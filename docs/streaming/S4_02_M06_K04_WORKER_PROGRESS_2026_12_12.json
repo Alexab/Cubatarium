@@ -1,0 +1,26 @@
+{
+  "status": "PASS_PHYSICAL_WORKER_INPUTS_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_WORKER_2026_12_12.json",
+    "sha256": "718a9788453701c23775ce94f878a6b8ffd11d7c4dadd4e9a085a44dee162ef9",
+    "bytes": 2651
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-worker-r1\\verification.json",
+    "sha256": "808e2b50b676c2f877d019c038e99b0c2cfb72cfc2407e8508925132c09d7ea1",
+    "bytes": 23640
+  },
+  "source": "e4733e195cf057d0a543d190bb0906aa81361171ed578d12c9b94f60d467e9b3",
+  "actual": "relight_worker_inputs cancelled=3 overlap=6 retired=0 totals_bytes=96 slot_input_bytes=80 PASS",
+  "layout": {
+    "admission": 168,
+    "result": 912,
+    "snapshot": 1152,
+    "spec": 272,
+    "world": 19920
+  },
+  "pricing": "A06/A07/A09/E12 add 96 bytes per builder and 80 per WorkSlot. Snapshot and world layout unchanged from member transport.",
+  "validation": "Direct lifecycle executable with same no-argument invocation as CTest and three additional modes, 17 world routes and canonical Release.",
+  "K04_4_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.4. Physical worker input totals now cover active and cancelled predecessors through callable release. Next join retained logical lists, completed and returned owners and successor overlap with the worker source. Keep generic jobs distinct and reject unsupported or stale sources. Preserve K04.5-.8, K05-K08, M07-M08, N15-N16, P3-P4, all A/V and S0-S6 exits."
+}

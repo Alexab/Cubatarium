@@ -3,6 +3,7 @@
 #include "Core/Jobs/JobThreadPool.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/LightSampleDeliveryBudget.h"
+#include "World/Lighting/RelightInputTotals.h"
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -107,6 +108,7 @@ public:
     size_t completed{0}, retries{0};
   };
   StorageSnapshot InspectStorage() const;
+  RelightInputTotals ReadWorkerInputs() const;
 
 private:
   friend class UWorld;
@@ -154,6 +156,7 @@ private:
   // Counts captures from queue admission until their backing is destroyed.
   // WorkSlot updates these only while storage diagnostics are enabled.
   mutable std::mutex CaptureStorageMutex;
+  RelightInputTotals WorkerInputs;
   size_t CaptureCount{0}, CaptureBytes{0}, CaptureUnmodeled{0};
   size_t CapturePeakBytes{0}, CapturePeakCount{0};
   std::atomic<unsigned> WorkingStorageSamples{0};
