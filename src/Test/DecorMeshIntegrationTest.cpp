@@ -28,6 +28,7 @@
 #include <GLFW/glfw3.h>
 #endif
 #include "Render/Mesh/ChunkMeshCache.h"
+#include "Render/Mesh/MeshScheduleBudget.h"
 #include "Render/Mesh/FaceMaskComputeSource.h"
 #include "Render/Gl/ComputeBufferBindings.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
@@ -10900,7 +10901,13 @@ static void TestSynchronousDirtyMeshProgress(
          const SectionRenderLightSnapshot &light) {
         return std::make_shared<TestRenderLightBinding>(epoch, geometry, light);
       });
-  cache.RebuildChunkImmediate(world, registry, remesh);
+  MeshScheduleBudget immediate;
+  {
+    MeshScheduleBudget::Scope observe(immediate);
+    cache.RebuildChunkImmediate(world, registry, remesh);
+  }
+  Expect(immediate.visits[size_t(MeshScheduleBudget::Pass::Immediate)] == 1,
+         "immediate rebuild reserves one direct callback sequence");
   Expect(cache.GetPublishCount(remesh) == 1 && mesher.BuildsFor(remesh) == 1,
          "synchronous progress fixture starts with a real drawable predecessor");
   world.SetBlock(remesh * CHUNK_SIZE + glm::ivec3(8), kStone);
@@ -10920,7 +10927,15 @@ static void TestSynchronousDirtyMeshProgress(
   for (int tick = 0; tick < 4; ++tick)
   {
     const auto builds_before = mesher.builds.load();
-    cache.RebuildDirtyChunksWithStats(world, registry, 1, 1);
+    MeshScheduleBudget phase;
+    {
+      MeshScheduleBudget::Scope observe(phase);
+      cache.RebuildDirtyChunksWithStats(world, registry, 1, 1);
+    }
+    Expect(phase.valid && phase.visits[size_t(MeshScheduleBudget::Pass::Sync)] == 1 &&
+               phase.visits[size_t(MeshScheduleBudget::Pass::Deferred)] == 1 &&
+               phase.Upper()->rebuild == 1 && !phase.resident_scan,
+           "one visit across both lanes including retained work");
     Expect(mesher.builds.load() - builds_before <= 1 &&
                cache.IsChunkMeshDirty(blocked) && cache.GetPublishCount(blocked) == 0 &&
                mesher.BuildsFor(blocked) == 0,

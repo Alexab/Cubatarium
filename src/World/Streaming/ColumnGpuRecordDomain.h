@@ -30,7 +30,8 @@ struct ColumnGpuRecordDomain
     ColumnCoordinatorRecordDomain::Limits records;
   };
 
-  std::optional<Limits> Upper(MeshDeliveryBudget phases) const noexcept
+  std::optional<Limits> Upper(MeshDeliveryBudget phases,
+                              const MeshScheduleBudget &schedule = {}) const noexcept
   {
     if (!valid || !minimum || revision == UINT64_MAX || reserved > cap ||
         (waiting && handoff)) return std::nullopt;
@@ -60,7 +61,7 @@ struct ColumnGpuRecordDomain
     if (all > UINT64_MAX - phases.completions) return std::nullopt;
     phases.completions += all;
     // Existing result envelope covers CommitGpuMeshResult plus finish progress.
-    const auto upper = delivery.Upper(phases, result.kick_notices);
+    const auto upper = delivery.Upper(phases, result.kick_notices, schedule);
     if (!upper) return std::nullopt;
     result.records = *upper;
     return result;

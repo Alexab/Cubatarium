@@ -1,6 +1,7 @@
 #include "Render/Mesh/MeshPublicationThreadState.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
 #include "Render/Mesh/MeshGpuPacketBudget.h"
+#include "Render/Mesh/MeshScheduleBudget.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Engine/WestWetProgress.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
@@ -448,8 +449,8 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
   struct Candidate
   {
     glm::ivec3 coord;
-    int dist;
-    int vert_dist;
+    int64_t dist;
+    int64_t vert_dist;
     float forward_score;
   };
   std::vector<Candidate> candidates;
@@ -459,13 +460,14 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
   const glm::vec2 fwd_norm = glm::length(MeshForwardXz) > 0.01f
                                  ? glm::normalize(MeshForwardXz)
                                  : glm::vec2(0.0f);
+  const auto attempt_limit = MeshScheduleBudget::Begin(MeshScheduleBudget::Pass::Visible,
+      world.GetChunkManager().GetResidentChunkCount(), max_sync);
   world.GetChunkManager().ForEachChunk(
       [&](const UChunk &chunk)
       {
         const glm::ivec3 coord = chunk.GetCoord();
-        const int dx = std::abs(coord.x - MeshFocusGroundChunk.x);
-        const int dz = std::abs(coord.z - MeshFocusGroundChunk.z);
-        const int dist = std::max(dx, dz);
+        const int64_t dist = ChunkRepairHorizontalDistance(
+            {coord.x, coord.z}, {MeshFocusGroundChunk.x, MeshFocusGroundChunk.z});
         if (dist > MeshFocusRadiusChunks)
         {
           return;
@@ -513,8 +515,8 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
         if (fwd_norm.x != 0.0f || fwd_norm.y != 0.0f)
         {
           const glm::vec2 to_chunk(
-              static_cast<float>(coord.x - MeshFocusGroundChunk.x),
-              static_cast<float>(coord.z - MeshFocusGroundChunk.z));
+              static_cast<float>(int64_t(coord.x) - MeshFocusGroundChunk.x),
+              static_cast<float>(int64_t(coord.z) - MeshFocusGroundChunk.z));
           if (glm::length(to_chunk) > 0.01f)
           {
             forward_score = glm::dot(glm::normalize(to_chunk), fwd_norm);
@@ -527,7 +529,7 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
           return;
         }
         candidates.push_back(
-            {coord, dist, std::abs(coord.y - prefer_cy), forward_score});
+            {coord, dist, ChunkRepairAxisDistance(coord.y, prefer_cy), forward_score});
       });
   if (candidates.empty())
   {
@@ -555,7 +557,7 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
   int rebuilt = 0;
   for (const Candidate &candidate : candidates)
   {
-    if (rebuilt >= max_sync || sync_budget_exhausted() || SynchronousMeshDelivery_)
+    if (size_t(rebuilt) >= attempt_limit || sync_budget_exhausted() || SynchronousMeshDelivery_)
     {
       break;
     }
@@ -3515,8 +3517,7 @@ void UChunkMeshCache::MaybeMarkDirtyAfterSoftDeferEmptyAvoid(glm::ivec3 coord,
   }
   const bool underfeet =
       MeshFocusValid &&
-      std::max(std::abs(coord.x - MeshFocusGroundChunk.x),
-               std::abs(coord.z - MeshFocusGroundChunk.z)) <= 1;
+      MeshScheduleBudget::Horizontal(coord, MeshFocusGroundChunk) <= 1;
   if (SoftDeferEmptyShouldMarkDirtyAfterAvoid(has_ticket, frames, 4, underfeet))
   {
     if (SoftDeferHeld.count(coord) > 0)
@@ -3560,7 +3561,9 @@ void UChunkMeshCache::RequeueSoftDeferHeld()
   }
   const int kRequeueBudget = std::max(0, WorkAdmission.softdefer_requeue);
   int requeued = 0;
-  int ticket_refresh = 0;
+  const auto refresh_limit = MeshScheduleBudget::Begin(
+      MeshScheduleBudget::Pass::Held, SoftDeferHeld.size());
+  size_t ticket_refresh = 0;
   const int dirty_fm_live = GetLiveDirtyFirstMeshCount();
   for (auto it = SoftDeferHeld.begin(); it != SoftDeferHeld.end();)
   {
@@ -3593,14 +3596,13 @@ void UChunkMeshCache::RequeueSoftDeferHeld()
     bool in_focus = false;
     if (MeshFocusValid)
     {
-      horiz = std::max(std::abs(coord.x - MeshFocusGroundChunk.x),
-                       std::abs(coord.z - MeshFocusGroundChunk.z));
+      horiz = MeshScheduleBudget::Horizontal(coord, MeshFocusGroundChunk);
       in_focus = horiz <= MeshFocusRadiusChunks;
     }
     const bool miss_or_focus = StarveRemeshForHoles || in_focus;
     // Era22/Era24: refresh FirstMesh Contains while Held. Under miss/focus
     // SoftDefer empty ownership — rim soft cap (not global 2).
-    const int ticket_cap = miss_or_focus ? 8 : 2;
+    const auto ticket_cap = miss_or_focus ? refresh_limit : std::min<size_t>(refresh_limit, 2);
     if (OnSoftDeferHeld && ticket_refresh < ticket_cap)
     {
       ++ticket_refresh;
@@ -3615,7 +3617,7 @@ void UChunkMeshCache::RequeueSoftDeferHeld()
       }
     }
     int &held_age = SoftDeferHeldAge[coord];
-    ++held_age;
+    if (held_age < INT_MAX) ++held_age;
     // R4.3: protect-ring witness stuck in ticket-only Held with empty Dirty FM
     // → force MarkDirty so schedule→GPU finish can progress.
     // R4.5.2: nh≤2 force Dirty even when dirty_fm_live>0 (only this coord).
@@ -7136,11 +7138,9 @@ int UChunkMeshCache::RetryPendingCaptures(UBlockWorld &world,
               [this](const auto &a, const auto &b)
               {
                 const int ha =
-                    std::max(std::abs(a.first.x - MeshFocusGroundChunk.x),
-                             std::abs(a.first.z - MeshFocusGroundChunk.z));
+                    MeshScheduleBudget::Horizontal(a.first, MeshFocusGroundChunk);
                 const int hb =
-                    std::max(std::abs(b.first.x - MeshFocusGroundChunk.x),
-                             std::abs(b.first.z - MeshFocusGroundChunk.z));
+                    MeshScheduleBudget::Horizontal(b.first, MeshFocusGroundChunk);
                 return ha < hb;
               });
   }
@@ -12059,6 +12059,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
 {
   if (!ConfigureCapturePolicy(world))
     return {};
+  using Pass = MeshScheduleBudget::Pass;
   AdmitDeferredSynchronousMeshes(world, std::max(max_drain_per_frame, max_schedule_per_frame));
   DrainMeshPublicationNotices(world, max_drain_per_frame);
   const auto delivery = MeshDeliveryBudget::Rebuild(max_drain_per_frame, max_schedule_per_frame,
@@ -12448,7 +12449,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   // (park+Requeue cancelled Dirty every frame → missing=1 forever).
   if (EnterLitQuiesce && !Dirty.empty())
   {
-    for (auto it = Dirty.begin(); it != Dirty.end();)
+    MeshScheduleBudget::Walk enter_walk(Pass::Enter, Dirty.GetCount());
+    for (auto it = Dirty.begin(); it != Dirty.end() && enter_walk.Next();)
     {
       if (!world.GetChunkManager().HasChunk(*it))
       {
@@ -12474,8 +12476,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       int horiz = 999;
       if (MeshFocusValid)
       {
-        horiz = std::max(std::abs(it->x - MeshFocusGroundChunk.x),
-                         std::abs(it->z - MeshFocusGroundChunk.z));
+        horiz = MeshScheduleBudget::Horizontal(*it, MeshFocusGroundChunk);
       }
       if (HasDrawableGreedyMesh(*it) && ChunkHasFullyDarkFace(*it))
       {
@@ -12586,7 +12587,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     // under miss pressure.
     if (MeshFocusValid && Dirty.GetCount() > 96)
     {
-      for (auto it = Dirty.begin(); it != Dirty.end();)
+      MeshScheduleBudget::Walk prune_walk(Pass::Prune, Dirty.GetCount());
+      for (auto it = Dirty.begin(); it != Dirty.end() && prune_walk.Next();)
       {
         // This prune is an admission optimization for ordinary remesh work.
         // Keep exact renderer-visible repair tickets in the active queue.
@@ -12605,8 +12607,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
           int horiz = 999;
           if (MeshFocusValid)
           {
-            horiz = std::max(std::abs(it->x - MeshFocusGroundChunk.x),
-                             std::abs(it->z - MeshFocusGroundChunk.z));
+            horiz = MeshScheduleBudget::Horizontal(*it, MeshFocusGroundChunk);
             in_focus = horiz <= MeshFocusRadiusChunks;
           }
           const bool miss_or_focus = StarveRemeshForHoles || in_focus;
@@ -12648,8 +12649,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
           if (MeshFocusValid)
           {
             const int horiz =
-                std::max(std::abs(it->x - MeshFocusGroundChunk.x),
-                         std::abs(it->z - MeshFocusGroundChunk.z));
+                MeshScheduleBudget::Horizontal(*it, MeshFocusGroundChunk);
             if (ShouldKeepRemeshUnderHoleStarve(
                     horiz, StarveRemeshKeepHoriz, kVisualStageLitDrawableHoriz,
                     ChunkHasStaleDarkFaces(*it, world),
@@ -12665,8 +12665,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         }
         if (StarveOutsideFocusMesh)
         {
-          const int horiz = std::max(std::abs(it->x - MeshFocusGroundChunk.x),
-                                     std::abs(it->z - MeshFocusGroundChunk.z));
+          const int horiz = MeshScheduleBudget::Horizontal(*it, MeshFocusGroundChunk);
           if (horiz > MeshFocusRadiusChunks)
           {
             it = Dirty.RemoveAt(it);
@@ -12813,10 +12812,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   }
   if (!force_sync && Render.AsyncMeshing && Render.GreedyMeshing)
   {
-    const int sync_cap =
-        max_sync_rebuild >= 0
-            ? max_sync_rebuild
-            : std::max(2, std::min(12, max_schedule_per_frame));
+    const int sync_cap = MeshScheduleBudget::VisibleCap(max_sync_rebuild, max_schedule_per_frame);
     if (sync_cap <= 0)
     {
       LastMeshSyncMs = 0.0;
@@ -12859,8 +12855,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       {
         for (auto it = Dirty.begin(); it != Dirty.end();)
         {
-          const int horiz = std::max(std::abs(it->x - MeshFocusGroundChunk.x),
-                                     std::abs(it->z - MeshFocusGroundChunk.z));
+          const int horiz = MeshScheduleBudget::Horizontal(*it, MeshFocusGroundChunk);
           if (horiz > 0 && horiz > compact_horiz &&
               GreedyCache.find(*it) != GreedyCache.end() &&
               !Dirty.IsFirstMesh(*it) && !Dirty.IsPriorityRemesh(*it))
@@ -13074,8 +13069,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       int horiz = 999;
       if (MeshFocusValid)
       {
-        horiz = std::max(std::abs(c.x - MeshFocusGroundChunk.x),
-                         std::abs(c.z - MeshFocusGroundChunk.z));
+        horiz = MeshScheduleBudget::Horizontal(c, MeshFocusGroundChunk);
       }
       if (!Fz2DeferGated_ && ShouldSkipDeferRemeshForLitRingFullyDark(
                                  horiz, ChunkHasFullyDarkFace(c)))
@@ -13102,8 +13096,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       }
       const bool trace_first_mesh =
           Dirty.IsFirstMesh(schedule_coord) && MeshFocusValid &&
-          std::max(std::abs(schedule_coord.x - MeshFocusGroundChunk.x),
-                   std::abs(schedule_coord.z - MeshFocusGroundChunk.z)) <=
+          MeshScheduleBudget::Horizontal(schedule_coord, MeshFocusGroundChunk) <=
               std::max(2, MeshFocusRadiusChunks);
       const bool trace_visible_repair =
           Dirty.IsPriorityRemesh(schedule_coord) &&
@@ -13111,8 +13104,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       const bool trace_normal_focus_remesh =
           UJobStageTrace::VisualBlackTraceEnabled() &&
           !Dirty.IsFirstMesh(schedule_coord) && MeshFocusValid &&
-          std::max(std::abs(schedule_coord.x - MeshFocusGroundChunk.x),
-                   std::abs(schedule_coord.z - MeshFocusGroundChunk.z)) <=
+          MeshScheduleBudget::Horizontal(schedule_coord, MeshFocusGroundChunk) <=
               std::max(2, MeshFocusRadiusChunks);
       uint8_t camera_band_peak_kind = 0;
       const bool trace_camera_band_peak =
@@ -13290,8 +13282,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
             Dirty.GetEnqueueAgeFrames(schedule_coord);
         const int focus_horiz =
             MeshFocusValid
-                ? std::max(std::abs(schedule_coord.x - MeshFocusGroundChunk.x),
-                           std::abs(schedule_coord.z - MeshFocusGroundChunk.z))
+                ? MeshScheduleBudget::Horizontal(schedule_coord, MeshFocusGroundChunk)
                 : std::numeric_limits<int>::max();
         const int over_budget_reserves_used =
             focus_first_mesh_budget_reserve_used +
@@ -13455,8 +13446,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         bool in_focus = false;
         if (MeshFocusValid)
         {
-          horiz = std::max(std::abs(it->x - MeshFocusGroundChunk.x),
-                           std::abs(it->z - MeshFocusGroundChunk.z));
+          horiz = MeshScheduleBudget::Horizontal(*it, MeshFocusGroundChunk);
           in_focus = horiz <= MeshFocusRadiusChunks;
         }
         // Phase 1b: ring≤2 FirstMesh is non-stealable under SoftDefer.
@@ -13510,8 +13500,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         // G1/195525: FullyDark lit-ring remesh must schedule under hole starve.
         if (MeshFocusValid)
         {
-          const int horiz = std::max(std::abs(it->x - MeshFocusGroundChunk.x),
-                                     std::abs(it->z - MeshFocusGroundChunk.z));
+          const int horiz = MeshScheduleBudget::Horizontal(*it, MeshFocusGroundChunk);
           if (ShouldKeepRemeshUnderHoleStarve(
                   horiz, StarveRemeshKeepHoriz, kVisualStageLitDrawableHoriz,
                   ChunkHasStaleDarkFaces(*it, world),
@@ -13755,11 +13744,10 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
             {
               const int horizontal =
                   MeshFocusValid
-                      ? std::max(std::abs(coord.x - MeshFocusGroundChunk.x),
-                                 std::abs(coord.z - MeshFocusGroundChunk.z))
+                      ? MeshScheduleBudget::Horizontal(coord, MeshFocusGroundChunk)
                       : 0;
               const int vertical =
-                  MeshFocusValid ? std::abs(coord.y - MeshFocusGroundChunk.y)
+                  MeshFocusValid ? MeshScheduleBudget::Axis(coord.y, MeshFocusGroundChunk.y)
                                  : 0;
               return std::tuple<int, int, int, int, int>{
                   horizontal, vertical, coord.x, coord.y, coord.z};
@@ -13768,11 +13756,12 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
           });
 
       bool stale_light_scheduled = false;
-      int stale_light_attempts = 0;
+      const auto stale_limit = MeshScheduleBudget::Begin(Pass::Stale, stale_light_remesh.size());
+      size_t stale_light_attempts = 0;
       for (const glm::ivec3 coord : stale_light_remesh)
       {
         if (scheduled >= pre_first_mesh_schedule_limit ||
-            stale_light_attempts >= 4)
+            stale_light_attempts >= stale_limit)
         {
           break;
         }
@@ -13811,7 +13800,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
           }
           visible_repair_remesh.push_back(coord);
         }
-        if (!visible_repair_remesh.empty())
+        if (MeshScheduleBudget::Begin(Pass::Priority, visible_repair_remesh.size()))
         {
           for (const glm::ivec3 &coord : visible_repair_remesh)
           {
@@ -13859,8 +13848,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         {
           break;
         }
-        const int horiz = std::max(std::abs(it->x - MeshFocusGroundChunk.x),
-                                   std::abs(it->z - MeshFocusGroundChunk.z));
+        const int horiz = MeshScheduleBudget::Horizontal(*it, MeshFocusGroundChunk);
         if (horiz > RelightFifoTrimProtectHoriz())
         {
           continue;
@@ -13892,8 +13880,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         {
           continue;
         }
-        const int horiz = std::max(std::abs(stuck.x - MeshFocusGroundChunk.x),
-                                   std::abs(stuck.z - MeshFocusGroundChunk.z));
+        const int horiz = MeshScheduleBudget::Horizontal(stuck, MeshFocusGroundChunk);
         if (horiz > RelightFifoTrimProtectHoriz())
         {
           continue;
@@ -13977,8 +13964,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
               [&](const glm::ivec3 &coord)
               {
                 const int horizontal =
-                    std::max(std::abs(coord.x - MeshFocusGroundChunk.x),
-                             std::abs(coord.z - MeshFocusGroundChunk.z));
+                    MeshScheduleBudget::Horizontal(coord, MeshFocusGroundChunk);
                 return Dirty.IsPriorityRemesh(coord) &&
                        Dirty.GetEnqueueAgeFrames(coord) >=
                            kPriorityRemeshFairAgeFrames &&
@@ -14077,7 +14063,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       const bool fm_starved =
           IsFmConsumerStarved(dirty_fm_n, prior_mesh_dirty_schedule_ok_fm_n);
       const double slice_budget_anchor = LastMeshSnapshotMs;
-      for (auto it = Dirty.begin(); it != Dirty.end() &&
+      MeshScheduleBudget::Walk snapshot_walk(Pass::Snapshot, Dirty.GetCount());
+      for (auto it = Dirty.begin(); it != Dirty.end() && snapshot_walk.Next() &&
                                     scheduled < pre_first_mesh_schedule_limit &&
                                     remesh_scheduled < remesh_cap;)
       {
@@ -14152,17 +14139,17 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       // ColumnFlow admission is not an executor for an already-queued slice.
       // Borrow at most two existing FM slots and four attempts; every normal
       // snapshot, pipeline, time, source and light gate still applies.
+      const auto ray_limit = MeshScheduleBudget::Begin(Pass::Ray, Dirty.FirstMeshQueue().size());
       std::vector<glm::ivec3> ray_first_mesh;
       for (const auto coord : Dirty.FirstMeshQueue())
       {
         if (Dirty.IsScreenRayFirstMesh(coord) &&
-            std::max(std::abs(coord.x - MeshFocusGroundChunk.x),
-                     std::abs(coord.z - MeshFocusGroundChunk.z)) <=
+            MeshScheduleBudget::Horizontal(coord, MeshFocusGroundChunk) <=
                 MeshFocusRadiusChunks &&
             !HasDrawableGreedyMesh(coord))
         {
           ray_first_mesh.push_back(coord);
-          if (ray_first_mesh.size() == 4)
+          if (ray_first_mesh.size() == ray_limit)
             break;
         }
       }
@@ -14194,25 +14181,25 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         const float forward_x = MeshForwardXz.x / forward_length;
         const float forward_z = MeshForwardXz.y / forward_length;
         constexpr int kForwardReserveAcceptedLimit = 2;
-        constexpr int kForwardReserveScanLimit = 256;
+        const auto forward_limit = MeshScheduleBudget::Begin(Pass::Forward, Dirty.GetCount());
         constexpr int kForwardReserveMinHoriz = 3;
         constexpr int kForwardReserveMaxHoriz = 7;
         constexpr int kForwardReserveVerticalBand = 3;
         constexpr float kForwardReserveMinDot = 0.5f;
         int forward_reserve_scheduled = 0;
-        int scanned_first_mesh = 0;
+        size_t scanned_first_mesh = 0;
         for (auto it = Dirty.begin();
              it != Dirty.end() && Dirty.IsFirstMesh(*it) &&
-             scanned_first_mesh < kForwardReserveScanLimit &&
+             scanned_first_mesh < forward_limit &&
              forward_reserve_scheduled < kForwardReserveAcceptedLimit &&
              scheduled < max_schedule_per_frame &&
              reserved_focus_scheduled < first_mesh_cap;)
         {
           ++scanned_first_mesh;
-          const int dx = it->x - MeshFocusGroundChunk.x;
-          const int dz = it->z - MeshFocusGroundChunk.z;
-          const int horiz = std::max(std::abs(dx), std::abs(dz));
-          const int vertical = std::abs(it->y - MeshFocusGroundChunk.y);
+          const int64_t dx = int64_t(it->x) - MeshFocusGroundChunk.x;
+          const int64_t dz = int64_t(it->z) - MeshFocusGroundChunk.z;
+          const int64_t horiz = std::max(std::abs(dx), std::abs(dz));
+          const int vertical = MeshScheduleBudget::Axis(it->y, MeshFocusGroundChunk.y);
           const float horizontal_length =
               std::sqrt(static_cast<float>(dx) * static_cast<float>(dx) +
                         static_cast<float>(dz) * static_cast<float>(dz));
@@ -14249,7 +14236,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
 
       int outer_soft_defer_skips = 0;
       constexpr int kMaxOuterSoftDeferSkips = 32;
-      for (auto it = Dirty.begin(); it != Dirty.end() &&
+      MeshScheduleBudget::Walk first_walk(Pass::First, Dirty.GetCount());
+      for (auto it = Dirty.begin(); it != Dirty.end() && first_walk.Next() &&
                                     scheduled < max_schedule_per_frame &&
                                     reserved_focus_scheduled < first_mesh_cap;)
       {
@@ -14258,8 +14246,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
           break; // Dual-Q: remesh suffix — stop Pass1 walk (Phase 1b
                  // early-stop)
         }
-        const int dx = std::abs(it->x - MeshFocusGroundChunk.x);
-        const int dz = std::abs(it->z - MeshFocusGroundChunk.z);
+        const int dx = MeshScheduleBudget::Axis(it->x, MeshFocusGroundChunk.x);
+        const int dz = MeshScheduleBudget::Axis(it->z, MeshFocusGroundChunk.z);
         const int horiz = std::max(dx, dz);
         // A drawable mesh with an unpublished geometry desire is still owed a
         // rebuild: pass-1's unconditional HasDrawableGreedyMesh skip left
@@ -14315,20 +14303,21 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       {
         const float fx = MeshForwardXz.x / flen;
         const float fz = MeshForwardXz.y / flen;
-        for (auto it = Dirty.begin(); it != Dirty.end() &&
+        MeshScheduleBudget::Walk rear_walk(Pass::Rear, Dirty.GetCount());
+        for (auto it = Dirty.begin(); it != Dirty.end() && rear_walk.Next() &&
                                       scheduled < max_schedule_per_frame &&
                                       rear_focus_scheduled < rear_focus_cap;)
         {
-          const int dx = std::abs(it->x - MeshFocusGroundChunk.x);
-          const int dz = std::abs(it->z - MeshFocusGroundChunk.z);
+          const int dx = MeshScheduleBudget::Axis(it->x, MeshFocusGroundChunk.x);
+          const int dz = MeshScheduleBudget::Axis(it->z, MeshFocusGroundChunk.z);
           const int horiz = std::max(dx, dz);
           if (horiz > MeshFocusRadiusChunks)
           {
             ++it;
             continue;
           }
-          const float tdx = static_cast<float>(it->x - MeshFocusGroundChunk.x);
-          const float tdz = static_cast<float>(it->z - MeshFocusGroundChunk.z);
+          const float tdx = static_cast<float>(int64_t(it->x) - MeshFocusGroundChunk.x);
+          const float tdz = static_cast<float>(int64_t(it->z) - MeshFocusGroundChunk.z);
           const float tlen = std::sqrt(tdx * tdx + tdz * tdz);
           if (tlen < 0.01f || (tdx / tlen) * fx + (tdz / tlen) * fz >= -0.05f)
           {
@@ -14357,8 +14346,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       {
         return 999;
       }
-      return std::max(std::abs(c.x - MeshFocusGroundChunk.x),
-                      std::abs(c.z - MeshFocusGroundChunk.z));
+      return MeshScheduleBudget::Horizontal(c, MeshFocusGroundChunk);
     };
     const auto skip_defer_lit_ring = [this,
                                       &coord_horiz](const glm::ivec3 &c) -> bool
@@ -14375,14 +14363,15 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     };
     // Phase 5.7R7: cap remesh candidate walk — stop after scan_cap probes so
     // Dirty~500 cannot burn dirty_tick when schedule already progressing.
-    int remesh_scanned = 0;
-    const int remesh_scan_cap = DirtyRemeshScanCap(max_schedule_per_frame);
+    size_t remesh_scanned = 0;
+    const size_t remesh_scan_cap = DirtyRemeshScanCap(max_schedule_per_frame);
     // G1-P1: remesh snapshot slice already spent — skip remesh suffix walk that
     // would thrash FirstMesh prefix and inflate skip_snapshot.
     const bool remesh_slice_done =
         reserve_remesh_snap && remesh_scheduled >= remesh_cap &&
         LastMeshSnapshotMs >= kSnapshotBudgetMs * 0.5;
-    for (auto it = Dirty.begin(); !remesh_slice_done && it != Dirty.end() &&
+    MeshScheduleBudget::Walk remesh_walk(Pass::Remesh, Dirty.GetCount());
+    for (auto it = Dirty.begin(); !remesh_slice_done && it != Dirty.end() && remesh_walk.Next() &&
                                   scheduled < max_schedule_per_frame;)
     {
       if (reserve_remesh_snap && Dirty.IsFirstMesh(*it))
@@ -14522,8 +14511,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       bool schedule_overflow = false;
       if (MeshFocusValid)
       {
-        const int dx = std::abs(it->x - MeshFocusGroundChunk.x);
-        const int dz = std::abs(it->z - MeshFocusGroundChunk.z);
+        const int dx = MeshScheduleBudget::Axis(it->x, MeshFocusGroundChunk.x);
+        const int dz = MeshScheduleBudget::Axis(it->z, MeshFocusGroundChunk.z);
         const int horiz = std::max(dx, dz);
         if (MeshScheduleMaxHorizontalDist >= 0 &&
             horiz > MeshScheduleMaxHorizontalDist)
@@ -14595,8 +14584,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         // plateau forever on never-loaded seamed neighbors.
         if (MeshFocusValid)
         {
-          const int dx = std::abs(it->x - MeshFocusGroundChunk.x);
-          const int dz = std::abs(it->z - MeshFocusGroundChunk.z);
+          const int dx = MeshScheduleBudget::Axis(it->x, MeshFocusGroundChunk.x);
+          const int dz = MeshScheduleBudget::Axis(it->z, MeshFocusGroundChunk.z);
           const int horiz = std::max(dx, dz);
           if (horiz > MeshFocusRadiusChunks + 2)
           {
@@ -14615,8 +14604,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         int horiz = 999;
         if (MeshFocusValid)
         {
-          horiz = std::max(std::abs(it->x - MeshFocusGroundChunk.x),
-                           std::abs(it->z - MeshFocusGroundChunk.z));
+          horiz = MeshScheduleBudget::Horizontal(*it, MeshFocusGroundChunk);
           in_focus = horiz <= MeshFocusRadiusChunks;
         }
         const bool miss_or_focus = StarveRemeshForHoles || in_focus;
@@ -14660,8 +14648,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         // G1/195525: FullyDark lit-ring remesh must schedule under hole starve.
         if (MeshFocusValid)
         {
-          const int horiz = std::max(std::abs(it->x - MeshFocusGroundChunk.x),
-                                     std::abs(it->z - MeshFocusGroundChunk.z));
+          const int horiz = MeshScheduleBudget::Horizontal(*it, MeshFocusGroundChunk);
           if (!ShouldKeepRemeshUnderHoleStarve(
                   horiz, StarveRemeshKeepHoriz, kVisualStageLitDrawableHoriz,
                   ChunkHasStaleDarkFaces(*it, world),
@@ -14755,10 +14742,9 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
           trace.focus_cz = MeshFocusGroundChunk.z;
           trace.frame_epoch = MeshFocusFrameEpoch;
           trace.frontier_horiz_distance_chunks =
-              std::max(std::abs(it->x - MeshFocusGroundChunk.x),
-                       std::abs(it->z - MeshFocusGroundChunk.z));
+              MeshScheduleBudget::Horizontal(*it, MeshFocusGroundChunk);
           trace.frontier_vertical_distance_chunks =
-              std::abs(it->y - MeshFocusGroundChunk.y);
+              MeshScheduleBudget::Axis(it->y, MeshFocusGroundChunk.y);
           trace.mesh_dirty_queue_age_frames = Dirty.GetEnqueueAgeFrames(*it);
           trace.desired_geom_rev = submitted_revision;
           try
@@ -14788,7 +14774,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       }
     }
     const int retry_scheduled = RetryPendingCaptures(
-        world, registry, std::max(1, max_schedule_per_frame - scheduled),
+        world, registry, std::max(1, MeshDeliveryBudget::Sum(max_schedule_per_frame, -scheduled)),
         scheduled);
     stats.Scheduled += retry_scheduled;
     LastMeshDirtyScheduleOkN = scheduled;
@@ -14962,10 +14948,10 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
                  ? 1u << 13
                  : 0u);
         trace.frontier_horiz_distance_chunks =
-            std::max(std::abs(cx - cache.MeshFocusGroundChunk.x),
-                     std::abs(cz - cache.MeshFocusGroundChunk.z));
+            std::max(MeshScheduleBudget::Axis(cx, cache.MeshFocusGroundChunk.x),
+                     MeshScheduleBudget::Axis(cz, cache.MeshFocusGroundChunk.z));
         trace.frontier_vertical_distance_chunks =
-            std::abs(cy - cache.MeshFocusGroundChunk.y);
+            MeshScheduleBudget::Axis(cy, cache.MeshFocusGroundChunk.y);
         trace.frontier_max_schedule = capture->max_schedule;
         trace.frontier_first_mesh_cap_base =
             cache.WorkAdmission.enforce_schedule_lanes
@@ -15046,8 +15032,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       for (size_t i = 0; i < scan_n; ++i)
       {
         const glm::ivec3 coord = first_mesh_queue[i];
-        const int horiz = std::max(std::abs(coord.x - MeshFocusGroundChunk.x),
-                                   std::abs(coord.z - MeshFocusGroundChunk.z));
+        const int horiz = MeshScheduleBudget::Horizontal(coord, MeshFocusGroundChunk);
         if (horiz > focus_radius)
         {
           continue;
@@ -15095,10 +15080,9 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         trace.frontier_scan_limit = static_cast<int32_t>(kFrontierScanLimit);
         trace.frontier_focus_radius_chunks = focus_radius;
         trace.frontier_horiz_distance_chunks =
-            std::max(std::abs(selected_coord.x - MeshFocusGroundChunk.x),
-                     std::abs(selected_coord.z - MeshFocusGroundChunk.z));
+            MeshScheduleBudget::Horizontal(selected_coord, MeshFocusGroundChunk);
         trace.frontier_vertical_distance_chunks =
-            std::abs(selected_coord.y - MeshFocusGroundChunk.y);
+            MeshScheduleBudget::Axis(selected_coord.y, MeshFocusGroundChunk.y);
         trace.frontier_max_schedule = max_schedule_per_frame;
         trace.frontier_first_mesh_cap_base = first_mesh_cap_base;
         trace.frontier_first_mesh_cap = first_mesh_cap;
@@ -15173,14 +15157,13 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     stats.Completed +=
         DrainGeometryAwaitingLight(world, registry, max_drain_per_frame);
   int rebuilt = 0;
-  const int sync_budget =
-      std::max(0, std::max(max_drain_per_frame, max_schedule_per_frame));
+  const int sync_budget = MeshScheduleBudget::SyncCap(max_drain_per_frame, max_schedule_per_frame);
   // The existing visit budget covers both lanes. A retained ticket advances
   // its lane's cursor so an unavailable prefix cannot monopolize future ticks.
   // Copy only those visits: publication callbacks can mutate or retire lanes.
   const auto &first_mesh_queue = Dirty.FirstMeshQueue();
   const auto &remesh_queue = Dirty.RemeshQueue();
-  const size_t count = std::min(Dirty.GetCount(), static_cast<size_t>(sync_budget));
+  const size_t count = MeshScheduleBudget::Begin(Pass::Sync, Dirty.GetCount(), sync_budget);
   const size_t remesh_share = (count + static_cast<size_t>(SynchronousDirtyRemeshNext_)) / 2;
   const size_t reserved_remesh = std::min(remesh_queue.size(), remesh_share);
   const size_t first_mesh_count =
@@ -15725,6 +15708,7 @@ void UChunkMeshCache::RebuildChunkImmediate(const UBlockWorld &world,
     InvalidateInFlightMeshBuild(chunkCoord);
     return;
   }
+  MeshScheduleBudget::Begin(MeshScheduleBudget::Pass::Immediate, 1);
   if (TryRebuildSynchronousChunk(world, registry, chunkCoord, /*immediate=*/true) !=
       SynchronousRebuildResult::Processed)
     return;
@@ -15812,7 +15796,8 @@ bool UChunkMeshCache::TryAdmitSynchronousMesh(const UChunk &chunk, bool immediat
 void UChunkMeshCache::AdmitDeferredSynchronousMeshes(const UBlockWorld &world, int budget)
 {
   auto &root = DeferredSynchronousMeshes;
-  for (int n = 0; n < budget && !root.Empty(); ++n)
+  const auto visits = MeshScheduleBudget::Begin(MeshScheduleBudget::Pass::Deferred, SIZE_MAX, budget);
+  for (size_t n = 0; n < visits && !root.Empty(); ++n)
   {
     auto &link = *root.next;
     const auto &chunk = *link.chunk;
@@ -16713,12 +16698,10 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
                                    SoftDeferHeld.count(chunkCoord) == 0;
     const bool underfeet_lease =
         MeshFocusValid &&
-        std::max(std::abs(chunkCoord.x - MeshFocusGroundChunk.x),
-                 std::abs(chunkCoord.z - MeshFocusGroundChunk.z)) <= 1;
+        MeshScheduleBudget::Horizontal(chunkCoord, MeshFocusGroundChunk) <= 1;
     const int gpu_keep_horiz =
         MeshFocusValid
-            ? std::max(std::abs(chunkCoord.x - MeshFocusGroundChunk.x),
-                       std::abs(chunkCoord.z - MeshFocusGroundChunk.z))
+            ? MeshScheduleBudget::Horizontal(chunkCoord, MeshFocusGroundChunk)
             : 999;
     const int gpu_keep_ring =
         std::max({MeshFocusRadiusChunks, kVisualStageLitDrawableHoriz,

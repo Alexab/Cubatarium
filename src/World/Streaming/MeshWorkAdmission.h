@@ -8,6 +8,7 @@
 #include "World/Streaming/StreamIngressPolicy.h"
 #include <algorithm>
 #include <cstddef>
+#include <climits>
 #include <cstdint>
 
 namespace cutum
@@ -237,7 +238,7 @@ inline bool IsFmConsumerStarved(int dirty_fm_n, int mesh_schedule_ok_n,
 /// Phase 5.7R7: remesh Dirty walk scan cap (max(48, max_schedule*8)).
 inline int DirtyRemeshScanCap(int max_schedule_per_frame)
 {
-  return std::max(48, std::max(0, max_schedule_per_frame) * 8);
+  return int(std::clamp<int64_t>(int64_t(max_schedule_per_frame) * 8, 48, INT_MAX));
 }
 
 inline size_t MeshWorkQueuedApprox(const MeshWorkAdmissionInput &in)

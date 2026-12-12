@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. GPU packet delivery projection bound by admission credit floor and actual queue ownership. Next bind dirty scheduling and sync rebuild attempts including rejected candidates, visible scan and retained follow-ups. Join actual phase inputs, capture/install, World, Flow and planner multiplicities with retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct dirty walk and synchronous callback projections combined with packet and delivery envelopes. Held refresh and per-rebuild capture attempts included. Next bind actual install batch, capture and outer driver call multiplicities to admitted work, then join World, Flow, planner, scheduler and retained owners across real phase transitions before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -10705,5 +10705,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 496
+  },
+  "n14_m06_k05_schedule_2026_12_12": {
+    "status": "PASS_K05_2_DIRTY_SCHEDULE_PROJECTION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_SCHEDULE_PROGRESS_2026_12_12.json",
+      "sha256": "9815a7bbb072da8c1048c02727630a9420df4b0958a9a3964cbfea27419e186e",
+      "bytes": 21304
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. GPU packet delivery projection bound by admission credit floor and actual queue ownership. Next bind dirty scheduling and sync rebuild attempts including rejected candidates, visible scan and retained follow-ups. Join actual phase inputs, capture/install, World, Flow and planner multiplicities with retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "432c5ad3ed722ba0539a5b1f496f0c1688ecfbf493e56d588c29b29ce5b9474e",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 511
   }
 }

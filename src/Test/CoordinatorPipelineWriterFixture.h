@@ -45,7 +45,8 @@ inline Json Run(int selected,int prefix)
   {
     Shared::Native::Require(Shared::Implemented(selected)&&prefix>=-1,"original O37/O38 membership and registered refusal prefix");
     Shared::Callbacks::Regime regime(false);Shared::Native::Deadline deadline;Shared::Fixture f;
-    try{Shared::Configure(f,selected);}catch(...){out["gl"]=f.gl;out["before"]=f.prepared;throw;}
+    MeshScheduleBudget scheduled;
+    try{MeshScheduleBudget::Scope scope(scheduled);Shared::Configure(f,selected);}catch(...){out["gl"]=f.gl;out["before"]=f.prepared;throw;}
     out["gl"]=f.gl;out["before"]=f.prepared;out["pending_gpu_layout"]=Shared::Callbacks::PendingGpuLayout();
     Shared::Native::Require(out["pending_gpu_layout"]["same_fixed_footprint"],"GPU kick notice uses existing packet padding");
     auto &w=f.physical.world;
@@ -65,6 +66,11 @@ inline Json Run(int selected,int prefix)
       const auto phase=Shared::Full(f)?MeshDeliveryBudget::Consume(1,packetSource.delivery.admission):
                                        MeshDeliveryBudget::Async(1);
       const auto upper=packetSource.Upper(phase);
+      const auto priorWork=scheduled.Upper();
+      out["schedule_inputs"]={{"passes",scheduled.visits},{"attempts",priorWork?priorWork->schedule:0}};
+      Shared::Native::Require(priorWork&&priorWork->schedule>0&&priorWork->rebuild==1&&
+          scheduled.visits[size_t(MeshScheduleBudget::Pass::Immediate)]==1&&
+          !MeshScheduleBudget::witness,"one immediate predecessor and actual worker schedule attempts");
       size_t reads=0;bool same=true;
       {observation::Scope refuse(0);
         for(int i=0;i<8;++i)same&=packetSource.Same(owner.ReadGpuRecordDomain(w));

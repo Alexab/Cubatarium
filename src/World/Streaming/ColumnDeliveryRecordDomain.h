@@ -1,6 +1,7 @@
 #pragma once
 #include "World/Streaming/ColumnCoordinatorRecordDomain.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
+#include "Render/Mesh/MeshScheduleBudget.h"
 
 namespace cutum
 {
@@ -43,7 +44,8 @@ struct ColumnDeliveryRecordDomain
     return Join(result, Budget::Consume(std::max(1, FinalizeDrain(drain, extra)), extra));
   }
 
-  std::optional<Limits> Upper(const Budget &b, uint64_t kick_notices = 0) const noexcept
+  std::optional<Limits> Upper(const Budget &b, uint64_t kick_notices = 0,
+                              const MeshScheduleBudget &schedule = {}) const noexcept
   {
     using Cell = MemberCallbackCell;
     const auto previous = source.predecessor.TypedNodesUpper();
@@ -62,7 +64,19 @@ struct ColumnDeliveryRecordDomain
     };
     if (!charge(Cell::GpuProgress, kick_notices) || !publication(b.notices) || !charge(Cell::LitCommitted, b.refresh) ||
         !publication(b.baked) || !charge(Cell::FaceMask, b.baked)) return std::nullopt;
-    for (auto count : {b.awaiting, b.sync, b.completions})
+    const auto work = schedule.Upper();
+    if (!work) return std::nullopt;
+    // A prune can park an empty mesh. A schedule attempt can park or
+    // report missing faces even when no work reaches the async builder.
+    if (!charge(Cell::SoftHeld, work->prune) || !charge(Cell::SoftHeld, work->schedule) ||
+        !charge(Cell::FaceMask, work->schedule)) return std::nullopt;
+    // Include direct RebuildChunk callbacks plus both possible follow-ups.
+    // Previously retained delivery is already charged by b.sync and b.baked.
+    const auto builds = work->rebuild;
+    if (!charge(Cell::SoftHeld, builds) || !charge(Cell::FaceDebt, builds) ||
+        !charge(Cell::FaceMask, builds) || !publication(builds) ||
+        !charge(Cell::FaceMask, builds)) return std::nullopt;
+    for (auto count : {b.awaiting, b.sync, b.completions, builds})
     {
       // Cover CPU conversion and its one fallback invocation, or a packed
       // commit. Include both debt sites and the early lit-pending path.

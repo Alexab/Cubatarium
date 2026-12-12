@@ -101,6 +101,52 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
       {"passes",tick.gpu_passes},{"attempts",projectedGpu->counter_attempts},{"finish",projectedGpu->finish_attempts},
       {"calls",projectedGpu->records.calls},{"keys",projectedGpu->records.keys},{"bytes",projectedGpu->records.bytes},
       {"credit_refusal",refusedCredit}};
+    using Schedule=MeshScheduleBudget;
+    using Pass=Schedule::Pass;
+    const auto asyncPlan=Schedule::Rebuild(300,901,4,50,-1,true);
+    const auto work=asyncPlan.Upper();
+    const auto withSchedule=packets.Upper(tick,asyncPlan);
+    Require(work&&work->prune==608&&work->schedule==1465&&work->rebuild==12&&
+            asyncPlan.resident_scan==901&&asyncPlan.visits[size_t(Pass::Deferred)]==50&&
+            withSchedule&&withSchedule->records.calls==projectedGpu->records.calls+608*4+1465*5+12*86&&
+            withSchedule->records.keys==projectedGpu->records.keys+608+1465*2+12*35,
+            "all scheduler attempts and sync follow-ups with one packet predecessor");
+    const auto syncPlan=Schedule::Rebuild(3,std::nullopt,1,1,-1,false);
+    Require(syncPlan.Upper()->rebuild==1&&!syncPlan.resident_scan&&
+            Schedule::Rebuild(2,7,0,0,0,true).Upper()->rebuild==0&&
+            Schedule::Rebuild(2,7,0,0,-1,true).Upper()->rebuild==2&&
+            !packets.Upper(tick,Schedule::Rebuild(std::nullopt,7,1,1,1,true))&&
+            !packets.Upper(tick,Schedule::Rebuild(3,std::nullopt,1,1,1,true))&&
+            !packets.Upper(tick,Schedule::Rebuild(SIZE_MAX,7,1,1,1,true)),
+            "zero explicit sync, implicit floor, missing or overflowed inputs");
+    Schedule accumulated;
+    for(int n=0;n<Budget::Passes(true);++n)
+      accumulated.Include(Pass::Sync,300,Budget::Warmup(true,2));
+    Require(accumulated.Upper()->rebuild==64&&packets.Upper(create,accumulated)&&
+            DirtyRemeshScanCap(INT_MAX)==INT_MAX&&DirtyRemeshScanCap(INT_MIN)==48&&
+            Schedule::Horizontal({INT_MAX,0,INT_MIN},{INT_MIN,0,INT_MAX})==INT_MAX&&
+            Schedule::Axis(INT_MIN,INT_MAX)==INT_MAX&&ChunkRepairAxisDistance(INT_MIN,INT_MAX)==4294967295LL,
+            "warmup multiplicity, signed coordinate and scan arithmetic");
+    Schedule captured;
+    size_t schedule_allocations;
+    bool stopped=false;
+    {observation::Scope refuse(0);Schedule::Scope monitor(captured);
+      Schedule::Walk walk(Pass::Remesh,2);
+      stopped=walk.Next()&&walk.Next()&&!walk.Next();
+      schedule_allocations=observation::Snapshot().attempts;}
+    Require(stopped&&!schedule_allocations&&captured.Upper()->schedule==2&&!Schedule::witness,
+            "retained visits consume the bounded walk without allocation");
+    const auto capture=asyncPlan.CaptureUpper(1,UMeshCaptureWorker::kMaxOutstanding,8);
+    Require(capture&&capture->drains==1470&&capture->commits==11760&&capture->retries==192&&
+            !asyncPlan.CaptureUpper(UINT64_MAX,64,8)&&!asyncPlan.CaptureUpper(1,0,8)&&
+            !asyncPlan.CaptureUpper(1,UINT64_MAX,8)&&
+            Schedule::Limit(Pass::Held,384)==8&&Schedule::Limit(Pass::Held,1)==1,
+            "capture nested drain/retry limits and independent held refresh");
+    out["capture_bounds"]={{"drains",capture->drains},{"commits",capture->commits},{"retries",capture->retries}};
+    out["schedule_domain"]={{"passes",asyncPlan.visits},{"resident",asyncPlan.resident_scan},
+        {"prune",work->prune},{"attempts",work->schedule},{"rebuild",work->rebuild},
+        {"keys",withSchedule->records.keys},{"calls",withSchedule->records.calls},
+        {"bytes",withSchedule->records.bytes},{"create_builds",accumulated.Upper()->rebuild}};
     constexpr std::array<unsigned,14> expected{0,0,6,4,6,1,0,1,0,2,5,0,0,0};
     static_assert(Domain::End-Domain::First==expected.size());
     Json rows=Json::array();
