@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.3. Independently aggregate K05.1 and K05.2 with M04 partial admission, marker and direct obligations, layout and exact Release/native dependency coverage. Run affected cases without matching evidence. Keep K06-K08, M07-M08, N15-N16, P3-P4, remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K06. Join seven M05 boundary families to actual signed input envelopes and section multiplicity, second halo, overlapping coalescing/dependency/light/geometry, prior and current generations and removed-peer restoration. Reuse accepted M05. K07-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9458,5 +9458,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 575
+  },
+  "n14_m06_k05_acceptance_2026_12_12": {
+    "status": "PASS_ORIGINAL_K05_RECORD_BIRTH_BOUNDS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_ACCEPTANCE_2026_12_12.json",
+      "sha256": "9aec1c2b6d435670c655900f2d62896378c16a02ae01a8a2c53343df11ab5688",
+      "bytes": 4416
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.3. Independently aggregate K05.1 and K05.2 with M04 partial admission, marker and direct obligations, layout and exact Release/native dependency coverage. Run affected cases without matching evidence. Keep K06-K08, M07-M08, N15-N16, P3-P4, remaining A/V and S0-S6 exits open.",
+    "source_sha256": "9954348425e1d1dbbd7ffe97409a92909b4d12da3f1c4d1b89aaaac115e52bb3",
+    "K05_complete": true,
+    "M06_cases_complete": 5,
+    "independent_refs": 879
   }
 }
