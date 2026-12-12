@@ -30,6 +30,7 @@
 #include "Test/ColumnMetadataIoQueueBoundFixture.h"
 #include "Test/DeferredColumnAdmissionFixture.h"
 #include "Test/MarkerColumnAdmissionFixture.h"
+#include "Test/TerrainSeedSealStorageFixture.h"
 #include "Test/ColumnMetadataUnionFixture.h"
 #include "Test/ColumnRetrySampleSourceFixture.h"
 #include "Test/RelightCaptureInputDomainFixture.h"
@@ -945,6 +946,13 @@ int main(int argc,char **argv){
       Json result;
       try { result = cutum::TerrainSaveAdmissionSourceProbe::PoolLimits(argv[2]); }
       catch(const std::exception &error) { result = {{"status", "FAIL"}, {"exception", error.what()}}; }
+      std::ofstream out(argv[2]);
+      out << result.dump(2) << '\n';
+      return out && result["status"] == "PASS" ? 0 : 1;
+    }
+    if (argc == 3 && std::string(argv[1]) == "--terrain-seed-seal-storage")
+    {
+      const auto result = cutum::CooperativeTerrainLifecycleSourceProbe::RunSeedSealStorage();
       std::ofstream out(argv[2]);
       out << result.dump(2) << '\n';
       return out && result["status"] == "PASS" ? 0 : 1;

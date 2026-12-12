@@ -450,14 +450,7 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
           // V_fluid: IntraChunkSeal once (populate XOR deferred drain). Never
           // sync IntraChunk on commit — single seal was 100–780ms of
           // commit_seal_ms and dominated hole-frame stream spikes (CB).
-          if (!fluid_sealed)
-          {
-            DeferredIntraChunkSealNeeded.insert(coord);
-          }
-          if (DeferredShoreSealQueued.insert(ground).second)
-          {
-            DeferredShoreSealQueue.push_back(coord);
-          }
+          QueueTerrainShoreSeal(ground, !fluid_sealed);
           // W5.1 (water audit A-1): worker sealing runs in a per-chunk
           // scratch world, so a border pocket could not see this chunk's
           // water and stayed unfilled; the neighbor's own one-shot seal
@@ -475,12 +468,8 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
               glm::ivec3 nb = coord;
               nb[axis == 0 ? 0 : 2] += sign;
               const glm::ivec3 nb_ground(nb.x, 0, nb.z);
-              if (world.GetColumnEmergeState(nb_ground) >=
-                      ColumnEmergeState::LitReady &&
-                  DeferredShoreSealQueued.insert(nb_ground).second)
-              {
-                DeferredShoreSealQueue.push_back(nb);
-              }
+              if (world.GetColumnEmergeState(nb_ground) >= ColumnEmergeState::LitReady)
+                QueueTerrainShoreSeal(nb_ground, false);
             }
           }
         }
@@ -854,6 +843,30 @@ void UWorldStreaming::QueueLoadedTerrainPhysics(UWorld &world, glm::ivec3 column
     const glm::ivec3 section(column.x, cy, column.z);
     if (chunks.HasLoadedTerrainSlice(section))
       QueueTerrainPhysicsSeed(section);
+  }
+}
+
+void UWorldStreaming::QueueTerrainShoreSeal(glm::ivec3 column, bool needs_intra)
+{
+  // Both seal passes cover the entire XZ column, including on eviction.
+  column.y = 0;
+  const auto [key, inserted] = DeferredShoreSealQueued.insert(column);
+  bool added_intra = false;
+  try
+  {
+    if (needs_intra)
+      added_intra = DeferredIntraChunkSealNeeded.insert(column).second;
+    if (inserted)
+      DeferredShoreSealQueue.push_back(column);
+  }
+  catch (...)
+  {
+    // Restore only this admission. A prior neighbor request still owns its turn.
+    if (added_intra)
+      DeferredIntraChunkSealNeeded.erase(column);
+    if (inserted)
+      DeferredShoreSealQueued.erase(key);
+    throw;
   }
 }
 
@@ -1423,11 +1436,7 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks10(UWorld &world)
                                          settings, world.WorldgenOwnerPackId,
                                          ground, /*include_shore_air=*/false,
                                          &seal_changes);
-          if (DeferredShoreSealQueued.insert(
-                  glm::ivec3(ground.x, 0, ground.z)).second)
-          {
-            DeferredShoreSealQueue.push_back(ground);
-          }
+          QueueTerrainShoreSeal(ground, false);
         }
         world.SetColumnEmergeState(ground, ColumnEmergeState::Lighting);
         const glm::ivec3 focus_ground =

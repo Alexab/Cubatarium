@@ -230,6 +230,7 @@ private:
   bool PrepareChunkScheduler(UWorld &world);
   bool InitChunkScheduler(UWorld &world);
   void RetryChunkSchedulerReplacement(UWorld &world);
+  void QueueTerrainShoreSeal(glm::ivec3 column, bool needs_intra);
   void QueueTerrainPhysicsSeed(glm::ivec3 section);
   struct TerrainPhysicsSeedPass
   {

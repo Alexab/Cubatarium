@@ -1260,6 +1260,25 @@
           "status": "PASS_COMMITTED_A08_Q09_GENERATION"
         }
       }
+    },
+    {
+      "queues": [
+        "Q11"
+      ],
+      "source": "src/World/Streaming/WorldStreaming.cpp",
+      "observed": "Seed list and index, shore deque and indices, rollback, retry and replacement. Joint bound and native drain pending.",
+      "q11_seal": {
+        "status": "PASS_A08_Q11_SEAL",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q11_SEAL_ACCEPTANCE_2026_12_13.json",
+          "sha256": "27b1757998a23cec9ff9833c5d8b364b2e236146e8eaf3223bb0b5d2d8e0a0e0",
+          "bytes": 3502
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_Q11_SEAL"
+        }
+      }
     }
   ],
   "checkpoint": "Q01-C1 closed after lossless scope merge fix, local lifecycle and actual6-case two-slice publication. Remaining1 CHECK: LIMIT-C1; full S0..S6 OPEN.",
@@ -1427,7 +1446,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A08. Q11 physics seed, shore and intra-column sealing. Verify actual ingress, rollback when queue insertion fails, deduplication, retirement and storage. Then Q12 and joint pressure/retirement. S4.02, S6 and stage exits remain open.",
+  "next_action": "S4.02 -> A08. Q12 face repair and overlay queues, then joint pressure, resume and retirement including actual Q11 ingress and drain on the changed Release. S4.02, S6 and stage exits remain open.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -11799,5 +11818,18 @@
       "status": "PASS_COMMITTED_A08_Q09_GENERATION"
     },
     "previous_action": "S4.02 -> A08. Bound generation outputs and cross-column writes for Q09, seed/seal and face repair for Q11/Q12. Verify saturation, resume and retirement before A03. S4.02, S6 and all stage exits remain open."
+  },
+  "a08_q11_seal_2026_12_13": {
+    "status": "PASS_A08_Q11_SEAL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q11_SEAL_ACCEPTANCE_2026_12_13.json",
+      "sha256": "27b1757998a23cec9ff9833c5d8b364b2e236146e8eaf3223bb0b5d2d8e0a0e0",
+      "bytes": 3502
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A08_Q11_SEAL"
+    },
+    "previous_action": "S4.02 -> A08. Q11 physics seed, shore and intra-column sealing. Verify actual ingress, rollback when queue insertion fails, deduplication, retirement and storage. Then Q12 and joint pressure/retirement. S4.02, S6 and stage exits remain open."
   }
 }
