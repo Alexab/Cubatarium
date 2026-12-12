@@ -2475,7 +2475,7 @@
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N14_III_M07",
+        "status": "IN_PROGRESS_P2_N14_III_M08",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_III_M07",
+        "current_substep": "N14_III_M08",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3029,7 +3029,7 @@
           "phaseIII_cases_total": 2
         },
         "record_only_source_execution": {
-          "status": "IN_PROGRESS_N14_III_M07",
+          "status": "IN_PROGRESS_N14_III_M08",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
             "size_bytes": 7993,
@@ -3040,7 +3040,7 @@
             "size_bytes": 13127,
             "sha256": "4dcee0760869b3273a5b9f1d72d9984de019259d3daf24447aac65832cb55d73"
           },
-          "cases_complete": 6,
+          "cases_complete": 7,
           "cases_total": 8,
           "completed_cases": [
             "M01",
@@ -3048,18 +3048,18 @@
             "M03",
             "M04",
             "M05",
-            "M06"
+            "M06",
+            "M07"
           ],
           "remaining_cases": [
-            "M07",
             "M08"
           ],
           "phases_complete": 2,
           "phases_total": 3,
-          "last_completed_case": "M06",
+          "last_completed_case": "M07",
           "last_completed_phase": "N14.II",
           "current_phase": "N14.III",
-          "current_substep": "M07",
+          "current_substep": "M08",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -8649,6 +8649,15 @@
               "sha256": "9b36605af3500897ae88cd27c81756a093686934226405e0503084e6281c4e99",
               "bytes": 1130
             }
+          },
+          "M07_complete": true,
+          "M07_acceptance": {
+            "status": "PASS_ORIGINAL_M07_RELEASE14_BOUNDARY10_NATIVE_DEPENDENCIES",
+            "receipt": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M07_ACCEPTANCE_2026_12_12.json",
+              "sha256": "c9b47c4bb91c64e5ccf84f2d2d8d6a390fa681fbfc483e86004499bc1e05a433",
+              "bytes": 5522
+            }
           }
         }
       },
@@ -9377,7 +9386,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "S4.02 -> A05 -> P2 -> N14.III -> M07. Map affected original Release controls and native dependencies against frozen M06 source, preserve exact seeds/layout/lifecycle/admission and current canonical requirements. Then M08 before N14 acceptance. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open.",
+      "next_action": "S4.02 -> A05 -> P2 -> N14.III -> M08. Verify committed M07 witness, independently map M01-M08 including expected omissions and exact restoration, then commit N14 and verify witness before N15. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open.",
       "next_action_before_creator_c04_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain+relight producer domains and complete five-source binding. Interest and now generation/IO numeric contributions accepted only with committed witnesses. Generation bound uses actual configured MetadataCapacity/state_capacity because IsPending subset of States;constructor fixture2048 is not a universal runtime cap(ordinary WorldStreaming can set area+reserve). Real capacity2 admits2 keys/refuses third;decrease below retained states rejects source qualification without clearing accepted work,restore/cancel real guards PASS. IO coarse guard bound is checked read plan_limit32+save batch_limit256+save marker_limit256=544 at actual supported profile,even idle;physical IO outputs/receipts retain separate N11 scope. Real parked cold plan protects key,old source currentness rejects,8 passive queries per component allocate0,preserve owners,actual cancel ACK releases guard,missing/overflow source controls PASS. Source change is method-only in2 existing snapshot types,no data/owner/record fields or admission/retirement behavior change;3 isolated test changes. Original M01 seven groups and canonical Release/provenance PASS;independent37 references/8 reader controls PASS. K02 has3/5 numeric components(Interest given radius,Generation pending state,IO indexed guard);terrain and relight plus same world/frame/context binding remain OPEN. Next before code register actual terrain predecessor+admitted ingress from N09/N12/N13 and relight protected-column contribution. Relight96 only covers ordinary terrain submissions;player relight/retry have distinct entry paths. Prove real column-center requests/InFlight/retry/returned lifetime conservation and completed/work-credit overlap,including refusal/cancel;do not substitute96,worker depth,current map size or peak for whole source. Then complete K02 five-source join/currentness/negative controls. M06 remains1/8(K01 complete,K02 in progress),N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08,M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits;M05 stays accepted by exact equivalent Interest and method-only source projections. No accepted audit/native replay,OS/disk enumeration,Debug,agents,new quotas,discarded accepted work or unsupported global-N/native-matrix/performance/GPU-parity PASS. C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast.",
       "next_action_before_creator_c05_i01_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05: register actual IO/decoded/ChunkBuffer apply owner/token/cancel/source bindings before edits;then C06 cooperative/predecessor transitions,C07 closure/controls,C08 numeric terrain+full5-source same-call join. K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14 and all stage exits remain mandatory. No accepted full audit restart.",
       "next_action_before_creator_c05_i02_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I02: real geometry/decoded-AIR/absent-AIR allocation+ownership-receipt refusal prefixes and post-install edit conservation. Preserve accepted I01 packet recovery. Register exact I02 failure sites/cases before changes;then I03-I08 real IO input scopes/same-world bindings,controls and full C05. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits remain mandatory. No accepted full audit restart.",
@@ -13507,7 +13516,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> P2 -> N14.III -> M07. Map affected original Release controls and native dependencies against frozen M06 source, preserve exact seeds/layout/lifecycle/admission and current canonical requirements. Then M08 before N14 acceptance. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open.",
+  "next_action": "S4.02 -> A05 -> P2 -> N14.III -> M08. Verify committed M07 witness, independently map M01-M08 including expected omissions and exact restoration, then commit N14 and verify witness before N15. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -14090,7 +14099,7 @@
     "S4.02",
     "A05",
     "N14",
-    "M07"
+    "M08"
   ],
   "n14_m05_c01_committed_acceptance_2026_12_11": {
     "status": "PASS_COMMITTED_M05_C01_SOURCE_FREEZE_ONLY",
@@ -16109,5 +16118,14 @@
       "bytes": 1130
     },
     "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K08 committed witness before M06 acceptance. M07 original Release/native and M08 remain mandatory."
+  },
+  "n14_m07_acceptance_2026_12_12": {
+    "status": "PASS_ORIGINAL_M07_RELEASE14_BOUNDARY10_NATIVE_DEPENDENCIES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M07_ACCEPTANCE_2026_12_12.json",
+      "sha256": "c9b47c4bb91c64e5ccf84f2d2d8d6a390fa681fbfc483e86004499bc1e05a433",
+      "bytes": 5522
+    },
+    "previous_action": "S4.02 -> A05 -> P2 -> N14.III -> M07. Map affected original Release controls and native dependencies against frozen M06 source, preserve exact seeds/layout/lifecycle/admission and current canonical requirements. Then M08 before N14 acceptance. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open."
   }
 }

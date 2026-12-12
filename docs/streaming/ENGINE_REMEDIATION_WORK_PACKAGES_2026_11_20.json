@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P2 -> N14.III -> M07. Map affected original Release controls and native dependencies against frozen M06 source, preserve exact seeds/layout/lifecycle/admission and current canonical requirements. Then M08 before N14 acceptance. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open.",
+  "next_action": "S4.02 -> A05 -> P2 -> N14.III -> M08. Verify committed M07 witness, independently map M01-M08 including expected omissions and exact restoration, then commit N14 and verify witness before N15. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9541,5 +9541,14 @@
       "bytes": 1130
     },
     "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K08 committed witness before M06 acceptance. M07 original Release/native and M08 remain mandatory."
+  },
+  "n14_m07_acceptance_2026_12_12": {
+    "status": "PASS_ORIGINAL_M07_RELEASE14_BOUNDARY10_NATIVE_DEPENDENCIES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M07_ACCEPTANCE_2026_12_12.json",
+      "sha256": "c9b47c4bb91c64e5ccf84f2d2d8d6a390fa681fbfc483e86004499bc1e05a433",
+      "bytes": 5522
+    },
+    "previous_action": "S4.02 -> A05 -> P2 -> N14.III -> M07. Map affected original Release controls and native dependencies against frozen M06 source, preserve exact seeds/layout/lifecycle/admission and current canonical requirements. Then M08 before N14 acceptance. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open."
   }
 }

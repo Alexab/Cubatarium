@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> P2 -> N14.III -> M07. Map affected original Release controls and native dependencies against frozen M06 source, preserve exact seeds/layout/lifecycle/admission and current canonical requirements. Then M08 before N14 acceptance. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open.",
+  "next_action": "S4.02 -> A05 -> P2 -> N14.III -> M08. Verify committed M07 witness, independently map M01-M08 including expected omissions and exact restoration, then commit N14 and verify witness before N15. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16493,5 +16493,14 @@
       "bytes": 1130
     },
     "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K08 committed witness before M06 acceptance. M07 original Release/native and M08 remain mandatory."
+  },
+  "n14_m07_acceptance_2026_12_12": {
+    "status": "PASS_ORIGINAL_M07_RELEASE14_BOUNDARY10_NATIVE_DEPENDENCIES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M07_ACCEPTANCE_2026_12_12.json",
+      "sha256": "c9b47c4bb91c64e5ccf84f2d2d8d6a390fa681fbfc483e86004499bc1e05a433",
+      "bytes": 5522
+    },
+    "previous_action": "S4.02 -> A05 -> P2 -> N14.III -> M07. Map affected original Release controls and native dependencies against frozen M06 source, preserve exact seeds/layout/lifecycle/admission and current canonical requirements. Then M08 before N14 acceptance. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open."
   }
 }
