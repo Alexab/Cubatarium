@@ -1,0 +1,91 @@
+{
+  "status": "PASS_J25_SIGNED_INGRESS_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_INGRESS_2026_12_12.json",
+    "sha256": "cedcd91662fc7c6859e4fa699d472f47bafba6bdb654732a7176621786e48e3d",
+    "bytes": 1718
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-ingress-r1\\verification.json",
+    "sha256": "2086b0b27a2aaf5188deb09097fb4d7a7057817ea591569dff8526435be8a65b",
+    "bytes": 3742
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_ingress.py",
+    "sha256": "8916711927c64793062a77f06494b70dfc85b7775e169ad3215afafc8b18b0d4",
+    "bytes": 2861
+  },
+  "terrain": [
+    [
+      -17,
+      16,
+      false,
+      0,
+      0,
+      4,
+      4,
+      4,
+      238144,
+      237280
+    ],
+    [
+      -17,
+      16,
+      true,
+      1,
+      4,
+      36,
+      40,
+      36,
+      264828,
+      241632
+    ],
+    [
+      -17,
+      16,
+      true,
+      1,
+      36,
+      36,
+      72,
+      36,
+      290684,
+      241632
+    ],
+    [
+      -1,
+      0,
+      true,
+      2,
+      36,
+      18,
+      54,
+      54,
+      268972,
+      243216
+    ],
+    [
+      2,
+      1,
+      false,
+      0,
+      54,
+      0,
+      54,
+      54,
+      268972,
+      243216
+    ]
+  ],
+  "assumptions": [
+    "Signed region declared before admission. Five actual methods checked at entry and exit. Existing-key RemoveAt transfers create no new coordinates. Input mutation outside the declared region invalidates the witness.",
+    "Does not establish all producer pass counts, lifetime ceiling or native acceptance. No inferred hard cap from soft reserve, historical peak or deferred ring."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-ingress-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_INGRESS"
+  },
+  "A05_cases_complete": 24,
+  "J25_complete": false,
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Compose actual per-pass producer ceilings, including absent target and retained predecessor transfers, with signed terrain and ingress bounds. Verify sustained history. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open."
+}

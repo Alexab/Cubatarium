@@ -110,6 +110,34 @@ inline int Run(const char *path)
     target.RemoveChunk(a);
     report["retained_capacity"]=empty.cells[0].capacity;
     report["signed_retirement_reentry"]=true;
+    using Ingress = ChunkDirtyIngress;
+    const auto terrain=[&](glm::ivec3 center,int low,int high,bool neighbors,int mode) {
+      const auto region=DirtyStreamingReserve::Terrain(center,low,high,neighbors);
+      const auto limit=DirtyStreamingReserve{}.Project(service,region.Size());
+      Ingress::Witness watch(region,limit);
+      const auto start=target.GetDirtyCount();
+      {
+        Ingress::Scope scope(watch);
+        if(mode==0) service.MarkTerrainChunkMeshDirtySeamed(center,low,high,neighbors);
+        if(mode==1) service.MarkTerrainChunkMeshDirtySeamedPriority(center,low,high,neighbors);
+        if(mode==2) service.MarkColumnMeshDirty(center.x*CHUNK_SIZE,center.z*CHUNK_SIZE,low,high);
+      }
+      require(watch.valid&&limit&&region.Size(),"signed terrain ingress");
+      check(*limit);
+      const auto calls=watch.calls[Ingress::First]+watch.calls[Ingress::Remesh];
+      require(calls==*region.Size(),"each signed slice admitted");
+      report["terrain"].push_back({low,high,neighbors,mode,start,calls,limit->coordinates,
+                                  target.GetDirtyCount(),limit->retained,
+                                  target.GetDirtyStorageSourceSnapshot().heap.requested});
+    };
+    terrain(a,-17,16,false,0);
+    terrain(a,-17,16,true,1);
+    terrain(a,-17,16,true,1);
+    terrain(b,-1,0,true,2);
+    terrain(b,2,1,false,0);
+    require(!DirtyStreamingReserve::Terrain(a,INT_MIN,INT_MAX,true).Size(),
+            "full signed terrain fanout cannot fit the supported count");
+    report["terrain_overflow_rejected"]=true;
     report.update({{"status","PASS_SCOPED_ACTUAL_CACHE_DIRTY_BRIDGE"},{"failures",0},
       {"cells",after.Count},{"present",after.present},{"before",before.heap.requested},{"after",after.heap.requested},
       {"ordinary_new_buffers",observed},{"replaced_old_buffers",replaced_buffers},

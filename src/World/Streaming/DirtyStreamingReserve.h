@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Render/Mesh/ChunkDirtyStorageDomain.h"
+#include "Render/Mesh/ChunkDirtyIngress.h"
+#include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Mesh/WorldMeshService.h"
 
@@ -22,6 +23,13 @@ struct DirtyStreamingReserve
     if (busy && tuning.DirtyThrashSoftCap > 0)
       cap = std::min(cap, tuning.DirtyThrashSoftCap);
     return {static_cast<size_t>(std::max(cap, 0)), busy};
+  }
+
+  static ChunkDirtyIngress::Region Terrain(glm::ivec3 center, int low, int high,
+                                            bool neighbors)
+  {
+    if (low > high) return {center, 0, -1, neighbors};
+    return {center, FloorDiv(low, CHUNK_SIZE), FloorDiv(high, CHUNK_SIZE), neighbors};
   }
 
   void Apply(UWorldMeshService &service) const

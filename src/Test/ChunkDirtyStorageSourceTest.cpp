@@ -2,7 +2,7 @@
 #define NOMINMAX
 #endif
 #include "Test/OrdinaryNewObservation.h"
-#include "Render/Mesh/ChunkDirtyStorageDomain.h"
+#include "Render/Mesh/ChunkDirtyIngress.h"
 #include <nlohmann/json.hpp>
 #include <filesystem>
 #include <fstream>
@@ -259,6 +259,34 @@ int main(int argc,char **argv)
     pass("D08",{{"arithmetic_controls",true},{"actual_cache_bridge","REQUIRED_SEPARATE_OWNER_REPORT"}});
     for (int reserve : {0,256,320,341,342,4096})
       report["intervals"].push_back(Interval(reserve));
+    using Ingress = ChunkDirtyIngress;
+    std::array<size_t,Ingress::Count> entries{};
+    {
+      observation::Scope epoch;
+      UChunkDirtySet dirty,foreign;
+      const Ingress::Region region{Deferred,Deferred.y,Deferred.y,false};
+      const auto attempts=observation::State.attempts;
+      Ingress::Witness watch(region,Domain::Read(dirty,region.Size(),0));
+      Require(observation::State.attempts==attempts,"passive region");
+      {
+        Ingress::Scope scope(watch);
+        dirty.PrioritizeRemesh(Deferred);
+        dirty.PrioritizeScreenRayRemesh(Deferred);
+        Require(dirty.empty()&&dirty.IsScreenRayRemesh(Deferred),"absent pin before ticket");
+        dirty.MarkDirty(Deferred);
+        dirty.MarkDirtyPriority(Deferred);
+        dirty.PrioritizeScreenRayFirstMesh(Deferred);
+        dirty.MarkDirty(Deferred,true);
+      }
+      entries=watch.calls;
+      Require(watch.valid&&entries==std::array<size_t,5>{2,1,1,1,1},"five ingress lanes");
+      Ingress::Witness wrong(region,watch.limit),outside(region,watch.limit),missing(region,std::nullopt);
+      { Ingress::Scope scope(wrong); foreign.MarkDirty(Deferred); }
+      { Ingress::Scope scope(outside); dirty.MarkDirty(First); }
+      Require(!wrong.valid&&!outside.valid&&!missing.valid,"foreign, outside and missing controls");
+    }
+    Retired();
+    report["ingress"]=entries;
     report["status"]="PASS_SCOPED_DIRTY_BACKING_REQUIRES_OWNER_BRIDGE";report["failures"]=0;code=0;
   }
   catch(const std::exception &error)

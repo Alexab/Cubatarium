@@ -1,3 +1,4 @@
+#include "Render/Mesh/ChunkDirtyIngress.h"
 #include "Render/Mesh/ChunkDirtySet.h"
 
 #include "World/Streaming/RelightFifoPolicy.h"
@@ -243,6 +244,7 @@ int UChunkDirtySet::CountWithinHorizontalRadius(glm::ivec3 center_chunk,
 
 void UChunkDirtySet::MarkDirty(glm::ivec3 coord, bool demote_first_mesh)
 {
+  const ChunkDirtyIngress::Entry ingress(*this, ChunkDirtyIngress::Remesh, coord);
   const bool was_first_mesh = FirstMeshSet.count(coord) != 0;
   if ((was_first_mesh && !demote_first_mesh) || RemeshSet.count(coord))
   {
@@ -303,6 +305,7 @@ void UChunkDirtySet::MarkDirty(glm::ivec3 coord, bool demote_first_mesh)
 
 void UChunkDirtySet::MarkDirtyPriority(glm::ivec3 coord)
 {
+  const ChunkDirtyIngress::Entry ingress(*this, ChunkDirtyIngress::First, coord);
   const bool was_remesh = RemeshSet.count(coord) != 0;
   if (FirstMeshSet.count(coord))
   {
@@ -345,6 +348,7 @@ void UChunkDirtySet::MarkDirtyPriority(glm::ivec3 coord)
 
 bool UChunkDirtySet::PrioritizeRemesh(glm::ivec3 coord)
 {
+  const ChunkDirtyIngress::Entry ingress(*this, ChunkDirtyIngress::Priority, coord);
   if (FirstMeshSet.count(coord) > 0)
   {
     DeferredPriorityRemeshSet.erase(coord);
@@ -380,6 +384,7 @@ bool UChunkDirtySet::PrioritizeRemesh(glm::ivec3 coord)
 
 bool UChunkDirtySet::PrioritizeScreenRayFirstMesh(glm::ivec3 coord)
 {
+  const ChunkDirtyIngress::Entry ingress(*this, ChunkDirtyIngress::FirstRay, coord);
   if (FirstMeshSet.count(coord) == 0)
     return false;
   ScreenRayFirstMeshSet.insert(coord);
@@ -388,6 +393,7 @@ bool UChunkDirtySet::PrioritizeScreenRayFirstMesh(glm::ivec3 coord)
 
 bool UChunkDirtySet::PrioritizeScreenRayRemesh(glm::ivec3 coord)
 {
+  const ChunkDirtyIngress::Entry ingress(*this, ChunkDirtyIngress::RemeshRay, coord);
   if (FirstMeshSet.count(coord) > 0)
   {
     DeferredPriorityRemeshSet.erase(coord);
