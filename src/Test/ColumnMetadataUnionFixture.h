@@ -349,6 +349,95 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::
       detail["slots"]=*full.RequestSlotsUpper();
       detail["passed"]=true;
     }
+    {
+      // A new world keeps the earlier retry saturation and cutoff cases independent.
+      auto fresh=std::make_unique<UWorld>(nullptr,nullptr);
+      auto &w=*fresh;
+      CooperativeTerrainHandoffSourceProbe::Configure(w,std::filesystem::path(report.string()+".history.data"));
+      auto &stream=*w.Streaming;
+      stream.GetStreamer()->SetRequiredDataDomain(focus,0,false);
+      w.EnsureAsyncRelightBuilder();
+      auto &storage=*w.Persistence;
+      UColumnFlowExecutor executor;
+      auto &records=w.GetColumnRecords();
+      const glm::ivec2 anchor(focus.x,focus.z);
+      w.SetColumnEmergeState(focus,ColumnEmergeState::VoxelsReady);
+      Require(records.Size()==1,"isolated focus owner");
+      constexpr int batch=96,rounds=48;
+      constexpr size_t deferred_limit=1+32,related_limit=2*deferred_limit;
+      const auto key=[](int n){return glm::ivec2((n%2?1:-1)*(2000+n),-6000-n);};
+      const auto project=[](const ColumnSweepDomain::Limits &v){
+        return Json::array({v.coarse,v.indexed,v.deferred,v.markers,v.retry,v.records,
+                            v.boundary,v.ingress,v.Upper().value()});
+      };
+      bool extended=false;
+      for(int round=0;round<rounds;++round)
+      {
+        w.AdvanceStreamingFrameEpoch();
+        const size_t start=records.Size();
+        Require(start<=related_limit,"previous history bound");
+        for(int i=0;i<batch;++i)
+        {
+          const auto c=key(round*batch+i);
+          Require(!records.Find(c),"fresh remote column");
+          w.SetColumnEmergeState({c.x,0,c.y},ColumnEmergeState::VoxelsReady);
+          if(i%2==0)storage.DeferFarRelightColumn(c,0,15,true,"record-history");
+          storage.NoteVisibleFirstMeshRelight(c*CHUNK_SIZE,0,15);
+        }
+        const auto before=records.GetAllocationSnapshot();
+        Require(records.Size()==start+batch&&before.live_bytes==304*(start+batch+1),"actual ingress requests");
+        ColumnSweepDomain::Report s;
+        ColumnSweepDomain::Run(stream,w,executor,focus,0,32,true,1,0,s);
+        const auto counts=storage.GetTerrainRelightQueueSizes();
+        const auto after=records.GetAllocationSnapshot();
+        Require(s.qualified&&s.returned&&s.tightened,"complete default pressure sweep");
+        Require(s.deferred_limit==deferred_limit&&counts.deferred_columns<=deferred_limit&&
+                s.related_limit==deferred_limit+counts.deferred_columns&&counts.marker_columns<=s.related_limit,
+                "independent focus and metadata limits");
+        // A retired deferred column also drops its record before the
+        // record rotation starts. Each deferred key here has one record.
+        const size_t prior_deferred=round==0?0:out.at("history").back().at("deferred").get<size_t>();
+        const size_t early=prior_deferred+batch/2-counts.deferred_columns;
+        const size_t entering=start+batch-early;
+        out["in_progress"]={{"round",round},{"before",project(s.before)},{"after",project(s.after)},
+          {"early",early},{"entering",entering},{"visits",s.record_visits},{"limit",s.related_limit},
+          {"live",records.Size()},{"focus",records.Find(anchor)!=nullptr},{"bytes",after.live_bytes}};
+        Require(s.before.records==start+batch,"original predecessor before both lanes");
+        Require(early<=start+batch&&s.record_visits>=std::min(size_t{32},entering)&&
+                s.record_visits<=entering&&records.Size()<=entering&&entering-records.Size()<=s.record_visits,
+                "disjoint early removal and record visits");
+        Require(s.after.records==s.related_limit&&records.Size()<=s.after.records&&records.Find(anchor)&&
+                after.live_bytes==304*(records.Size()+1),"bounded history with live focus");
+        size_t protected_count=0;
+        for(int n=0;n<(round+1)*batch;++n)
+        {
+          const auto c=key(n);
+          if(storage.HasTerrainColumnMetadataOwner({c.x,0,c.y}))
+          {
+            Require(records.Find(c)!=nullptr,"all retained metadata keys protected");
+            ++protected_count;
+          }
+          if(n<(round-1)*batch)Require(!records.Find(c),"old remote history expired");
+        }
+        Require(protected_count==counts.deferred_columns,"all remaining deferred owners accounted");
+        extended|=s.record_visits>32;
+        out.erase("in_progress");
+        out["history"].push_back({{"early",early},{"entering",entering},{"start",start},{"before",project(s.before)},{"after",project(s.after)},
+          {"visits",s.record_visits},{"deferred",protected_count},{"markers",counts.marker_columns},
+          {"live",records.Size()},{"bytes",{before.live_bytes,after.live_bytes}}});
+      }
+      Require(extended,"actual continuation beyond one batch");
+      storage.ClearPendingRelights("record-history-finished");
+      for(int i=0;i<3;++i)
+      {
+        ColumnSweepDomain::Report s;
+        ColumnSweepDomain::Run(stream,w,executor,focus,0,32,true,1,0,s);
+        Require(s.qualified&&s.tightened&&s.related_limit==deferred_limit,"release remote metadata");
+      }
+      Require(records.Size()==1&&records.Find(anchor)&&records.GetAllocationSnapshot().live_bytes==608,
+              "only focus and sentinel remain");
+      out["history_final_bytes"]=records.GetAllocationSnapshot().live_bytes;
+    }
     out["status"]="PASS_K03_METADATA6_MARKER4_CURRENT_OWNER_PHASE_UNION";
   }
   catch(const std::exception &error){out["exception"]=error.what();}

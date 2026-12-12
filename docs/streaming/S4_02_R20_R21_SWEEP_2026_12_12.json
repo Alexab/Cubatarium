@@ -1,0 +1,58 @@
+{
+  "head": "83808f10688059f3fdfad7ac0332121b40196e23",
+  "parent": {
+    "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 10105,
+    "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+  },
+  "gates": [
+    {
+      "id": "R20",
+      "gate": "All live retention owner classes protected;unowned/orphan/history bounded under sustained distinct-key births"
+    },
+    {
+      "id": "R21",
+      "gate": "Complete before/after sweep/transient numerical bound,no sample peak or count-fitting"
+    }
+  ],
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r18-r19-flow-r1\\postcommit-witness.json",
+    "sha256": "a46133c80d57049b677ed0aba17ae90f7c8986b3130dc07cf4862eb076b6f165",
+    "bytes": 677
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r20-r21-sweep-r1",
+  "cases": [
+    "Reuse unchanged R17 union excluding extra history rows. Fresh actual five coarse classes, metadata, deferred, marker and retry protections including final owner removal.",
+    "48 consecutive default limited passes. 96 fresh signed remote XZ keys per round, overlap records with deferred and marker keys, retain focus. No other terrain owners. First limit 1+32, related <=66. Independent envelope 66+96 before sweep, <=66 after. Require no stale history beyond two complete rotations. Clear remote metadata and drain to focus only.",
+    "R21 sum actual eight terms before and after each pass and sentinel bytes. Check successful, zero, partial, denied allocation and overflow cases. Original phase plus direct contribution and actual transient checked seven-source N exact. No measured peaks as inputs."
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --column-metadata-producer-bound <fresh-json>",
+    "world_owned_storage_test.exe --column-retention-owner-source <fresh-json>",
+    "world_owned_storage_test.exe --column-metadata-owner-source <fresh-json>",
+    "world_owned_storage_test.exe --column-five-source-bound <fresh-json>",
+    "world_owned_storage_test.exe --column-deferred-admission-bound <fresh-json>",
+    "world_owned_storage_test.exe --column-marker-admission-bound <fresh-json>",
+    "world_owned_storage_test.exe --column-retry-sample-source <fresh-json>",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "steps": [
+    "build",
+    "union",
+    "retention",
+    "metadata",
+    "five",
+    "deferred",
+    "marker",
+    "retry",
+    "desktop"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "desktop": 2400,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/r20_r21_sweep.py"
+}

@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P3 -> R20. Protect live retention owners and bound orphan history across sustained distinct-key births. Join R21 before/after and transient bounds to actual default sweep. R22-R24, P4, other A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P3 -> R22. Join record stage, inline intent, retirement, cooldown and pressure storage once. Check atomic insertion and expiry on allocation refusal. R23-R24, P4, other A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9653,6 +9653,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r18-r19-flow-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_R18_R19"
+    }
+  },
+  "a05_r20_r21_acceptance_2026_12_12": {
+    "status": "PASS_R20_R21_CURRENT_RETENTION_SWEEP",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R20_R21_ACCEPTANCE_2026_12_12.json",
+      "sha256": "8a705df958c9c24187fe91248b11bcc0bf950d3c462f01744527bb3f4df10fea",
+      "bytes": 3642
+    },
+    "previous_action": "S4.02 -> A05 -> P3 -> R20. Protect live retention owners and bound orphan history across sustained distinct-key births. Join R21 before/after and transient bounds to actual default sweep. R22-R24, P4, other A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r20-r21-sweep-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_R20_R21"
     }
   }
 }
