@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> P3 -> R22. Join record stage, inline intent, retirement, cooldown and pressure storage once. Check atomic insertion and expiry on allocation refusal. R23-R24, P4, other A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P3 -> R23. Check removal, clear, retirement, stale world generation and same-coordinate replacement across actual stores. R24, P4, other A/V and S0-S6 exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16618,6 +16618,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r20-r21-sweep-r2\\postcommit-witness.json",
       "status": "PASS_COMMITTED_R20_R21"
+    }
+  },
+  "a05_r22_acceptance_2026_12_12": {
+    "status": "PASS_R22_COLUMN_FLOW_STORAGE_WINDOWS_RELEASE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R22_ACCEPTANCE_2026_12_12.json",
+      "sha256": "62f402c7e056bc9185ee64b75e70fe6e1772ffea914999a95f3fb881e824749e",
+      "bytes": 5183
+    },
+    "previous_action": "S4.02 -> A05 -> P3 -> R22. Join record stage, inline intent, retirement, cooldown and pressure storage once. Check atomic insertion and expiry on allocation refusal. R23-R24, P4, other A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_R22"
     }
   }
 }

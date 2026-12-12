@@ -181,6 +181,7 @@ public:
   }
 
 private:
+  friend struct ColumnCooldownStorageProbe;
   friend void RunTerrainSaveFailureProbe(UCore &core);
   ColumnRecordBirthProducer MakeRecordBirthProducer(UWorld &world,
       ColumnRecordProducerKind kind,const void *input,glm::ivec3 position,
@@ -192,6 +193,7 @@ private:
                      int admit_batch);
   void FlushPromoteRequest();
   void AdvanceCooldownFrame();
+  void SetDispatchCooldown(const CooldownKey &key);
   void SetRelightRetryCooldown(const CooldownKey &key);
   void ReplayAdmissionIntents(UWorld &world);
   bool TransferToScheduler(UWorld &world, const ColumnWorkItem &item);
@@ -211,17 +213,17 @@ private:
   UColumnFlowScheduler SchedulerState;
   /// Rate-limit stale-dark NoteColumnRepair waves (manual 092627 thrash).
   std::chrono::steady_clock::time_point LastStaleRepairWave{};
-  int frame_counter_{0};
+  uint32_t frame_counter_{0};
   /// column+kind → frame when last Dispatched (cooldown 3 frames).
-  std::unordered_map<CooldownKey, int, CooldownKeyHash> last_dispatch_frame_;
+  std::unordered_map<CooldownKey, uint32_t, CooldownKeyHash> last_dispatch_frame_;
   // Dispatch has at most16 probes per advancing frame; three-frame receipts
   // therefore retain at most48 entries, including superseded/forgotten keys.
-  std::deque<std::pair<CooldownKey, int>> dispatch_expiry_;
+  std::deque<std::pair<CooldownKey, uint32_t>> dispatch_expiry_;
   /// Failed FIFO admission keeps a live relight ticket while backing off.
-  std::unordered_map<CooldownKey, int, CooldownKeyHash>
+  std::unordered_map<CooldownKey, uint32_t, CooldownKeyHash>
       relight_retry_after_frame_;
-  std::deque<std::pair<CooldownKey, int>> retry_expiry_;
-  static constexpr int kEnqueueCooldownFrames = 3;
+  std::deque<std::pair<CooldownKey, uint32_t>> retry_expiry_;
+  static constexpr uint32_t kEnqueueCooldownFrames = 3;
   /// One PromoteRelight enqueue per streaming+emerge frame (max priority).
   bool promote_pending_{false};
   bool promote_enqueued_{false};

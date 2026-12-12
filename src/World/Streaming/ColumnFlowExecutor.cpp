@@ -151,7 +151,7 @@ void UColumnFlowExecutor::AdvanceCooldownFrame()
     if (current != last_dispatch_frame_.end() && current->second == receipt.second)
       last_dispatch_frame_.erase(current);
   }
-  while (!retry_expiry_.empty() && retry_expiry_.front().second <= frame_counter_)
+  while (!retry_expiry_.empty() && retry_expiry_.front().second == frame_counter_)
   {
     const auto receipt = retry_expiry_.front();
     retry_expiry_.pop_front();
@@ -161,11 +161,37 @@ void UColumnFlowExecutor::AdvanceCooldownFrame()
   }
 }
 
+namespace
+{
+// Keep the previous stamp valid until its successor has an expiry entry.
+// A failed first append must not leave a key with no retirement path.
+template<class Map, class Receipts>
+void ArmColumnCooldown(Map &index, Receipts &receipts,
+                       const UColumnFlowExecutor::CooldownKey &key, uint32_t stamp)
+{
+  const auto [it, inserted] = index.try_emplace(key, stamp);
+  try
+  {
+    receipts.emplace_back(key, stamp);
+  }
+  catch (...)
+  {
+    if (inserted) index.erase(it);
+    throw;
+  }
+  if (!inserted) it->second = stamp;
+}
+}
+
+void UColumnFlowExecutor::SetDispatchCooldown(const CooldownKey &key)
+{
+  ArmColumnCooldown(last_dispatch_frame_, dispatch_expiry_, key, frame_counter_);
+}
+
 void UColumnFlowExecutor::SetRelightRetryCooldown(const CooldownKey &key)
 {
-  const int deadline = frame_counter_ + kEnqueueCooldownFrames;
-  relight_retry_after_frame_[key] = deadline;
-  retry_expiry_.emplace_back(key, deadline);
+  ArmColumnCooldown(relight_retry_after_frame_, retry_expiry_, key,
+                    frame_counter_ + kEnqueueCooldownFrames);
 }
 
 bool UColumnFlowExecutor::ForgetColumnWork(glm::ivec2 column)
@@ -715,8 +741,7 @@ void UColumnFlowExecutor::AdvanceColumn(UWorld &world,
                                         int focus_radius, int admit_batch)
 {
   const auto dispatch_key = MakeCooldownKey(work.column, work.kind);
-  last_dispatch_frame_[dispatch_key] = frame_counter_;
-  dispatch_expiry_.emplace_back(dispatch_key, frame_counter_);
+  SetDispatchCooldown(dispatch_key);
   ColumnEmergeState requested = ColumnEmergeState::Meshing;
   switch (work.kind)
   {
@@ -934,7 +959,8 @@ int UColumnFlowExecutor::DrainBudget(UWorld &world, int n,
       const auto retry_it = relight_retry_after_frame_.find(retry_key);
       if (retry_it != relight_retry_after_frame_.end())
       {
-        if (frame_counter_ < retry_it->second)
+        const uint32_t remaining = retry_it->second - frame_counter_;
+        if (remaining && remaining <= kEnqueueCooldownFrames)
         {
           deferred.push_back(work);
           if (kind_index < 4)
@@ -1017,9 +1043,9 @@ int UColumnFlowExecutor::DrainBudget(UWorld &world, int n,
     };
     const auto dispatch_key = MakeCooldownKey(work.column, work.kind);
     const auto previous_dispatch = last_dispatch_frame_.find(dispatch_key);
-    const std::optional<int> previous_dispatch_frame =
+    const std::optional<uint32_t> previous_dispatch_frame =
         previous_dispatch == last_dispatch_frame_.end()
-            ? std::nullopt : std::optional<int>{previous_dispatch->second};
+            ? std::nullopt : std::optional<uint32_t>{previous_dispatch->second};
     const size_t previous_expiry_size = dispatch_expiry_.size();
     const auto dispatch_started = std::chrono::steady_clock::now();
     try
