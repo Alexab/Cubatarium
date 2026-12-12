@@ -1,0 +1,61 @@
+{
+  "status": "REGISTERED_BEFORE_I03_CODE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C05/I03",
+  "baseline_head": "262de08aebfa784944e8fd232b3ab38b2b647f0f",
+  "preimages": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i03-registration-r1\\registration.json",
+  "actual_producer": "UWorldStreaming::MakeStoredInitStreamerCallbacks0 synchronous branch -> world.Persistence.LoadTerrainColumn -> real storage serializer/known absence -> ApplyTerrainSliceLoad",
+  "qualifier_before_code": [
+    "actual world.Streaming==this and existing ingress owner==Streamer,manager==world.BlockWorld manager;ingress complete after actual one-XZ publication",
+    "actual persistence.ReadTerrainReadAdmissionSource(world) and IsTerrainReadAdmissionSourceBound(world,source) validate world context,world clock,actual storage identity/folder revision/admission source;no mutation in getter",
+    "coord.y0,nonempty vertical range and addressable min/max slice endpoints;only the existing LoadTerrainColumn call is wrapped in borrowed Io producer context;unknown/foreign paths preserve execution under Unsupported context",
+    "No codec-only tagging in generic storage or ApplyTerrainSliceLoad,no new future numeric ceiling from context. Existing save/pending/async early branches unchanged."
+  ],
+  "cases": [
+    {
+      "id": "S01",
+      "gate": "Actual stored binary geometry load has Io context before cold allocation,8 passive queries allocate0,real saved cell8 and full decoded receipt retained."
+    },
+    {
+      "id": "S02",
+      "gate": "Same actual JSON path and exact source/currentness binding."
+    },
+    {
+      "id": "S03",
+      "gate": "Actual decoded binary AIR;ordinary allocation boundary witnesses Io declaration before real AIR owner allocation;explicit decode preserved."
+    },
+    {
+      "id": "S04",
+      "gate": "Actual known-absent AIR below a real saved higher slice;Io context before allocation,data retained,absence not promoted to full decoded receipt or whole-column Loaded verdict."
+    },
+    {
+      "id": "S05",
+      "gate": "Actual allocation refusal inside stored binary load retires context,preserves prior saved/loaded column and original input;ordinary retry succeeds."
+    },
+    {
+      "id": "S06",
+      "gate": "Actual streamA stored callbacks bound to worldB cannot borrow managerA/worldA identity;worldB data still loads under Unsupported context."
+    },
+    {
+      "id": "S07",
+      "gate": "Actual direct storage load outside stored producer has real installed data but remains unqualified for a closed future producer context."
+    },
+    {
+      "id": "S08",
+      "gate": "Actual file miss creates no terrain;scope retires;source/layout passive/currentness proof and borrowed value sizes measured. No heap/TLS/persistent owner fields for production classification."
+    }
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test --terrain-creator-io-sync <artifact>/sync.json",
+    "all affected current I01/I02/N11/C04/public/N13 routes",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "canonical_build": 2400
+  },
+  "artifacts": "fresh creator-c05-i03-rN append-only artifacts and independent join",
+  "scope": "I03 only. I04-I08,C06-C08,numeric terrain/full5-source binding/full S0-S6 remain mandatory. No accepted full audit restart."
+}

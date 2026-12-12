@@ -38,6 +38,14 @@ struct TerrainCreatorGenerationContextProbe
   }
   static bool Generate(UWorld &world,int x,int z)
   {return world.Streaming->GetStreamer()->OnGenerateColumn(x,z,false);}
+  static TerrainColumnRead LoadStored(UWorld &world,glm::ivec3 coord)
+  {return world.Streaming->GetStreamer()->OnLoadChunk(coord,4242);}
+  static TerrainColumnRead LoadStoredForeign(UWorld &owner,UWorld &world,glm::ivec3 coord)
+  {
+    owner.Streaming->InitStreamerCallbacks(world);
+    const auto result=owner.Streaming->GetStreamer()->OnLoadChunk(coord,4242);
+    owner.Streaming->InitStreamerCallbacks(owner);return result;
+  }
   static bool Witness(UChunkManager &chunks,Kind kind,size_t &queries)
   {
     bool okay=true;size_t attempts=SIZE_MAX;

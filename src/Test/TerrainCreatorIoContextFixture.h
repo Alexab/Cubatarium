@@ -3,6 +3,82 @@
 
 namespace cutum
 {
+struct TerrainSyncAirAllocationBoundary
+{
+  inline static thread_local UChunkManager *Manager{};
+  inline static thread_local glm::ivec3 Coord{};
+  inline static thread_local bool Seen{},Good{},Reading{};
+  inline static thread_local size_t NestedRequests{};
+  static void Observe(size_t) noexcept
+  {
+    if(Reading){++NestedRequests;return;}
+    if(!Manager||Seen)return;
+    Reading=true;const auto s=Manager->ReadTerrainCreationSource();
+    if(s.declarations[1]&&!Manager->HasLoadedAirSlice(Coord))
+    {Seen=true;Good=s.producer_kind==TerrainCreationProducerKind::Io&&s.ProducerContextComplete()&&Manager->IsTerrainCreationSourceCurrent(s);}
+    Reading=false;
+  }
+};
+inline nlohmann::json TerrainIoInstallSourceProbe::RunCreatorIoSync(const std::filesystem::path &report)
+{
+  Json out={{"status","FAIL"},{"cases",Json::array()},{"C05_complete",false}};TerrainPublicEditContext context;
+  const auto pass=[&](const char *id,Json detail){out["cases"].push_back({{"id",id},{"passed",true},{"detail",std::move(detail)}});};
+  using Kind=TerrainCreationProducerKind;using Probe=TerrainCreatorGenerationContextProbe;
+  try
+  {
+    context.Init();Require(UWorldGenRefs::LoadFromFile("content/worldgen_refs.json")&&UObjectFeatureConfigStorage::LoadFromFile("content/object_features.json")&&UWorldGenPack::LoadPackId("default"),"actual synchronous IO content");
+    const auto root=std::filesystem::path(report.string()+".data");const glm::ivec3 coord(-7,0,5),cell=coord*CHUNK_SIZE+glm::ivec3(1);
+    const auto prepare=[&](UWorld &w,const char *label){Probe::Prepare(w,root/label,coord);Require(!w.GetProceduralSettings().AsyncChunkIo,"actual synchronous setting");};
+    const auto save=[&](UWorld &w,glm::ivec3 c,bool geometry){UChunk chunk(c);if(geometry)chunk.SetBlockLocal({1,1,1},8);Require(w.GetChunkStorage().SaveChunk(c,chunk,w.GetWorldFolderPath(),*w.BlockRegistry),"save owned actual synchronous input");};
+    for(int format=0;format<2;++format)
+    {
+      UWorld w(nullptr,nullptr);prepare(w,format?"json":"binary");w.GetChunkStorage().SetWriteFormat(format?ChunkWriteFormat::Json:ChunkWriteFormat::Binary);save(w,coord,true);
+      auto &m=w.BlockWorld.GetChunkManager();const auto initial=m.ReadTerrainCreationSource();size_t witnesses=0,queries=0;bool okay=true;
+      m.SetBeforeChunkAllocationFn([&]{++witnesses;okay&=Probe::Witness(m,Kind::Io,queries);});const auto loaded=Probe::LoadStored(w,coord);m.SetBeforeChunkAllocationFn({});
+      Require(loaded==TerrainColumnRead::Loaded&&witnesses==1&&queries==8&&okay&&w.BlockWorld.GetBlock(cell)==8&&m.HasDecodedTerrainSlice(coord)&&m.ReadTerrainCreationSource().producer_kind==Kind::None&&m.ReadTerrainCreationSource().ProducerContextComplete()&&!m.IsTerrainCreationSourceCurrent(initial),"actual stored binary/JSON source before geometry allocation");
+      pass(format?"S02":"S01",{{"actual_cell",8},{"preallocation_witnesses",witnesses},{"passive_queries",queries},{"ordinary_query_allocations",0},{"decoded",true},{"scope_retired",true}});
+    }
+    for(int mode=0;mode<2;++mode)
+    {
+      UWorld w(nullptr,nullptr);prepare(w,mode?"absent":"decoded-air");save(w,mode?coord+glm::ivec3(0,1,0):coord,mode!=0);auto &m=w.BlockWorld.GetChunkManager();
+      using Boundary=TerrainSyncAirAllocationBoundary;Boundary::Manager=&m;Boundary::Coord=coord;Boundary::Seen=Boundary::Good=Boundary::Reading=false;Boundary::NestedRequests=0;
+      struct Reset {~Reset(){observation::BeforeAttempt=nullptr;Boundary::Manager=nullptr;}} reset;
+      observation::BeforeAttempt=&Boundary::Observe;const auto loaded=Probe::LoadStored(w,coord);observation::BeforeAttempt=nullptr;Boundary::Manager=nullptr;
+      Require(Boundary::Seen&&Boundary::Good&&Boundary::NestedRequests==0&&m.HasLoadedAirSlice(coord)&&m.GetResidentTerrainColumnCount()==1&&m.ReadTerrainCreationSource().ProducerContextComplete()&&m.ReadTerrainCreationSource().producer_kind==Kind::None,"actual Io declaration before AIR allocation and retired scope");
+      Require(mode?!m.HasDecodedTerrainSlice(coord)&&loaded==TerrainColumnRead::Deferred:m.HasDecodedTerrainSlice(coord)&&loaded==TerrainColumnRead::Loaded,"known absence is not full decoded/profile completion");
+      pass(mode?"S04":"S03",{{"actual_AIR_preallocation_witness",true},{"read_allocation_requests",Boundary::NestedRequests},{"explicit_decoded",m.HasDecodedTerrainSlice(coord)},{"whole_column_loaded",loaded==TerrainColumnRead::Loaded},{"scope_retired",true}});
+    }
+    {
+      UWorld w(nullptr,nullptr);prepare(w,"refusal");const auto old=coord+glm::ivec3(-2,0,0);save(w,old,true);save(w,coord,true);Require(Probe::LoadStored(w,old)==TerrainColumnRead::Loaded,"real old loaded column before refusal");
+      auto &m=w.BlockWorld.GetChunkManager();size_t queries=0;bool okay=false,refused=false;
+      m.SetBeforeChunkAllocationFn([&]{okay=Probe::Witness(m,Kind::Io,queries);throw std::bad_alloc{};});try{(void)Probe::LoadStored(w,coord);}catch(const std::bad_alloc &){refused=true;}m.SetBeforeChunkAllocationFn({});
+      Require(refused&&okay&&queries==8&&!m.HasLoadedTerrainSlice(coord)&&m.ReadTerrainCreationSource().producer_kind==Kind::None&&m.ReadTerrainCreationSource().ProducerContextComplete()&&w.BlockWorld.GetBlock(old*CHUNK_SIZE+glm::ivec3(1))==8,"actual sync refusal retires context and preserves old input/data");
+      Require(Probe::LoadStored(w,coord)==TerrainColumnRead::Loaded&&w.BlockWorld.GetBlock(cell)==8,"same persisted input retries normally");pass("S05",{{"actual_refusal_retry",true},{"old_data_retained",true},{"scope_retired",true}});
+    }
+    {
+      UWorld b(nullptr,nullptr),a(nullptr,nullptr);prepare(b,"foreign-b");prepare(a,"foreign-a");save(b,coord,true);auto &m=b.BlockWorld.GetChunkManager();bool unknown=false;
+      m.SetBeforeChunkAllocationFn([&]{const auto s=m.ReadTerrainCreationSource();unknown=s.producer_kind==Kind::Unsupported&&!s.ProducerContextComplete()&&s.unscoped_cold_creation;});
+      const auto loaded=Probe::LoadStoredForeign(a,b,coord);m.SetBeforeChunkAllocationFn({});
+      Require(loaded==TerrainColumnRead::Loaded&&unknown&&b.BlockWorld.GetBlock(cell)==8&&!m.ReadTerrainCreationSource().ProducerContextComplete()&&m.ReadTerrainCreationSource().producer_kind==Kind::None,"foreign synchronous consumer keeps data without borrowing other world producer");
+      pass("S06",{{"actual_foreign_consumer_rejected",true},{"actual_data_retained",true},{"scope_retired",true}});
+    }
+    {
+      UWorld w(nullptr,nullptr);prepare(w,"direct");save(w,coord,true);auto &m=w.BlockWorld.GetChunkManager();
+      const int loaded=w.GetChunkStorage().LoadTerrainColumn(coord,w.BlockWorld,w.GetWorldFolderPath(),*w.BlockRegistry,15,0);
+      Require(loaded>0&&w.BlockWorld.GetBlock(cell)==8&&m.HasDecodedTerrainSlice(coord)&&m.ReadTerrainCreationSource().Complete()&&!m.ReadTerrainCreationSource().ProducerContextComplete()&&m.ReadTerrainCreationSource().unscoped_cold_creation,"direct storage data preserved without closed future producer qualification");
+      pass("S07",{{"actual_direct_data_retained",true},{"legacy_installed_source_complete",true},{"future_context_unqualified",true}});
+    }
+    {
+      UWorld w(nullptr,nullptr);prepare(w,"missing");auto &m=w.BlockWorld.GetChunkManager();const auto loaded=Probe::LoadStored(w,coord);const auto s=m.ReadTerrainCreationSource();
+      Require(loaded==TerrainColumnRead::Absent&&!m.HasLoadedTerrainSlice(coord)&&s.ColumnsUpper()==0&&s.ProducerContextComplete()&&s.producer_kind==Kind::None,"actual file miss installs no terrain and retires context");
+      const auto layout=ReadCreatorIoInstallLayout();Require(layout["base"]["manager_bytes"]==1056&&layout["base"]["world_bytes"]==19744&&layout["base"]["record_payload_bytes"]==240,"current owner/record layout unchanged");
+      pass("S08",{{"actual_file_miss",true},{"layout",layout},{"read_source_value_bytes",sizeof(TerrainReadAdmissionSource)},{"ingress_source_value_bytes",sizeof(TerrainIngressSource)},{"scope_value_bytes",sizeof(TerrainCreationProducerScope)},{"new_persistent_owner_fields",0}});
+    }
+    out["status"]="PASS_C05_I03_ACTUAL_SYNCHRONOUS_IO_CONTEXTS_ONLY";
+  }
+  catch(const std::exception &error){observation::BeforeAttempt=nullptr;TerrainSyncAirAllocationBoundary::Manager=nullptr;out["exception"]=error.what();}
+  return out;
+}
 inline nlohmann::json RunTerrainCreatorIoInstallPrefixes(const std::filesystem::path &report)
 {
   using Json=nlohmann::json;

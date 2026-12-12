@@ -7614,7 +7614,7 @@
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-interest-r2\\committed-progress-witness.json"
             },
-            "current_substep": "TERRAIN_CREATOR_CONTEXT_C05_I03_THEN_I04_I08_C06_C08_AND_COMPLETE_FIVE_SOURCE_BINDING",
+            "current_substep": "TERRAIN_CREATOR_CONTEXT_C05_I04_THEN_I05_I08_C06_C08_AND_COMPLETE_FIVE_SOURCE_BINDING",
             "K02_indexed_progress": {
               "status": "PASS_COMMITTED_M06_K02_GENERATION_IO_COMPONENTS_ONLY",
               "path": "S4.02/A05/N14/M06/K02/Generation+IO",
@@ -7668,7 +7668,7 @@
               "sha256": "7889017665386f02c2d4a96f71e15f4c29af5bb44d1eea759120de7aa602766b"
             },
             "creator_context_execution": {
-              "status": "IN_PROGRESS_C05_I03_SYNC_IO_PRODUCER_BINDING",
+              "status": "IN_PROGRESS_C05_I04_ASYNC_IO_PRODUCER_BINDING",
               "contract": {
                 "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_TERRAIN_CREATOR_CONTEXT_CONTRACT_2026_12_12.json",
                 "bytes": 3295,
@@ -7705,20 +7705,20 @@
                 "sha256": "f91ebdab39c45aecb2f10f2491723c3dae837781facda73ea823684f4421dd52"
               },
               "C05_execution": {
-                "status": "IN_PROGRESS_C05_I03_SYNC_IO_PRODUCER_BINDING",
+                "status": "IN_PROGRESS_C05_I04_ASYNC_IO_PRODUCER_BINDING",
                 "contract": {
                   "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_EXECUTION_CONTRACT_2026_12_12.json",
                   "bytes": 5442,
                   "sha256": "f3574e02431dc74bf7bbe0320b7307bc7dad470b1411761aeb1f91900367874c"
                 },
-                "cases_complete": 2,
+                "cases_complete": 3,
                 "cases_total": 8,
                 "completed_cases": [
                   "I01",
-                  "I02"
+                  "I02",
+                  "I03"
                 ],
                 "remaining_cases": [
-                  "I03",
                   "I04",
                   "I05",
                   "I06",
@@ -7735,6 +7735,11 @@
                   "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I02_ACCEPTANCE_2026_12_12.json",
                   "bytes": 8925,
                   "sha256": "760d1196f64fdcc9a8fa9bb9157ed710df89774a5f86d863437e192dc341398e"
+                },
+                "I03_acceptance": {
+                  "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I03_ACCEPTANCE_2026_12_12.json",
+                  "bytes": 6667,
+                  "sha256": "5af62d86c2d0fbc5b175de6db56b7f665db51faa43f7c38e68e4b841e9659bb2"
                 }
               }
             }
@@ -8466,10 +8471,11 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I03: real stored synchronous binary/JSON/known-absent load scopes with exact world/manager/storage and checked one-column ingress binding;then I04 async demand/cancel/token/output context,I05 controls,I06 affected lifecycle/edit reconciliation,I07 pricing,I08 complete C05. I01 packet recovery and I02 install transaction are accepted only in their saved scopes. Preserve C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. No full audit restart.",
+      "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I04: register actual async demand/cancellation/token/read-credit/output/storage/world bindings before edits;qualify decoded/known-absent Io scope only on actual supported owned result and current ingress. Unknown/foreign/direct outputs preserve data but stay unqualified. Then I05 controls,I06 affected lifecycle/edit reconciliation,I07 pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no accepted full audit restart.",
       "next_action_before_creator_c04_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain+relight producer domains and complete five-source binding. Interest and now generation/IO numeric contributions accepted only with committed witnesses. Generation bound uses actual configured MetadataCapacity/state_capacity because IsPending subset of States;constructor fixture2048 is not a universal runtime cap(ordinary WorldStreaming can set area+reserve). Real capacity2 admits2 keys/refuses third;decrease below retained states rejects source qualification without clearing accepted work,restore/cancel real guards PASS. IO coarse guard bound is checked read plan_limit32+save batch_limit256+save marker_limit256=544 at actual supported profile,even idle;physical IO outputs/receipts retain separate N11 scope. Real parked cold plan protects key,old source currentness rejects,8 passive queries per component allocate0,preserve owners,actual cancel ACK releases guard,missing/overflow source controls PASS. Source change is method-only in2 existing snapshot types,no data/owner/record fields or admission/retirement behavior change;3 isolated test changes. Original M01 seven groups and canonical Release/provenance PASS;independent37 references/8 reader controls PASS. K02 has3/5 numeric components(Interest given radius,Generation pending state,IO indexed guard);terrain and relight plus same world/frame/context binding remain OPEN. Next before code register actual terrain predecessor+admitted ingress from N09/N12/N13 and relight protected-column contribution. Relight96 only covers ordinary terrain submissions;player relight/retry have distinct entry paths. Prove real column-center requests/InFlight/retry/returned lifetime conservation and completed/work-credit overlap,including refusal/cancel;do not substitute96,worker depth,current map size or peak for whole source. Then complete K02 five-source join/currentness/negative controls. M06 remains1/8(K01 complete,K02 in progress),N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08,M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits;M05 stays accepted by exact equivalent Interest and method-only source projections. No accepted audit/native replay,OS/disk enumeration,Debug,agents,new quotas,discarded accepted work or unsupported global-N/native-matrix/performance/GPU-parity PASS. C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast.",
       "next_action_before_creator_c05_i01_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05: register actual IO/decoded/ChunkBuffer apply owner/token/cancel/source bindings before edits;then C06 cooperative/predecessor transitions,C07 closure/controls,C08 numeric terrain+full5-source same-call join. K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14 and all stage exits remain mandatory. No accepted full audit restart.",
-      "next_action_before_creator_c05_i02_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I02: real geometry/decoded-AIR/absent-AIR allocation+ownership-receipt refusal prefixes and post-install edit conservation. Preserve accepted I01 packet recovery. Register exact I02 failure sites/cases before changes;then I03-I08 real IO input scopes/same-world bindings,controls and full C05. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits remain mandatory. No accepted full audit restart."
+      "next_action_before_creator_c05_i02_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I02: real geometry/decoded-AIR/absent-AIR allocation+ownership-receipt refusal prefixes and post-install edit conservation. Preserve accepted I01 packet recovery. Register exact I02 failure sites/cases before changes;then I03-I08 real IO input scopes/same-world bindings,controls and full C05. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits remain mandatory. No accepted full audit restart.",
+      "next_action_before_creator_c05_i03_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I03: real stored synchronous binary/JSON/known-absent load scopes with exact world/manager/storage and checked one-column ingress binding;then I04 async demand/cancel/token/output context,I05 controls,I06 affected lifecycle/edit reconciliation,I07 pricing,I08 complete C05. I01 packet recovery and I02 install transaction are accepted only in their saved scopes. Preserve C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. No full audit restart."
     },
     {
       "id": "A06",
@@ -12594,7 +12600,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I03: real stored synchronous binary/JSON/known-absent load scopes with exact world/manager/storage and checked one-column ingress binding;then I04 async demand/cancel/token/output context,I05 controls,I06 affected lifecycle/edit reconciliation,I07 pricing,I08 complete C05. I01 packet recovery and I02 install transaction are accepted only in their saved scopes. Preserve C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. No full audit restart.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I04: register actual async demand/cancellation/token/read-credit/output/storage/world bindings before edits;qualify decoded/known-absent Io scope only on actual supported owned result and current ingress. Unknown/foreign/direct outputs preserve data but stay unqualified. Then I05 controls,I06 affected lifecycle/edit reconciliation,I07 pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no accepted full audit restart.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -13180,7 +13186,7 @@
     "M06",
     "K02",
     "Terrain creator context C05",
-    "I03 synchronous IO producer binding"
+    "I04 asynchronous IO producer binding"
   ],
   "n14_m05_c01_committed_acceptance_2026_12_11": {
     "status": "PASS_COMMITTED_M05_C01_SOURCE_FREEZE_ONLY",
@@ -13917,5 +13923,27 @@
     "A05_complete": false,
     "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I03: real stored synchronous binary/JSON/known-absent load scopes with exact world/manager/storage and checked one-column ingress binding;then I04 async demand/cancel/token/output context,I05 controls,I06 affected lifecycle/edit reconciliation,I07 pricing,I08 complete C05. I01 packet recovery and I02 install transaction are accepted only in their saved scopes. Preserve C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. No full audit restart."
   },
-  "next_action_before_creator_c05_i02_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I02: real geometry/decoded-AIR/absent-AIR allocation+ownership-receipt refusal prefixes and post-install edit conservation. Preserve accepted I01 packet recovery. Register exact I02 failure sites/cases before changes;then I03-I08 real IO input scopes/same-world bindings,controls and full C05. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits remain mandatory. No accepted full audit restart."
+  "next_action_before_creator_c05_i02_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I02: real geometry/decoded-AIR/absent-AIR allocation+ownership-receipt refusal prefixes and post-install edit conservation. Preserve accepted I01 packet recovery. Register exact I02 failure sites/cases before changes;then I03-I08 real IO input scopes/same-world bindings,controls and full C05. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits remain mandatory. No accepted full audit restart.",
+  "n14_m06_k02_creator_c05_i03_acceptance_2026_12_12": {
+    "status": "PASS_C05_I03_ACTUAL_SYNCHRONOUS_IO_CONTEXTS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I03_ACCEPTANCE_2026_12_12.json",
+      "bytes": 6667,
+      "sha256": "5af62d86c2d0fbc5b175de6db56b7f665db51faa43f7c38e68e4b841e9659bb2"
+    },
+    "verification": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i03-r1\\verification.json",
+      "bytes": 15676,
+      "sha256": "6c5941c0987d74c1c7a749cf5adcb8d33bf92f18681ac90bc634e1d4002c840f"
+    },
+    "C05_cases_complete": 3,
+    "C05_cases_total": 8,
+    "C05_complete": false,
+    "K02_complete": false,
+    "M06_complete": false,
+    "N14_complete": false,
+    "A05_complete": false,
+    "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I04: register actual async demand/cancellation/token/read-credit/output/storage/world bindings before edits;qualify decoded/known-absent Io scope only on actual supported owned result and current ingress. Unknown/foreign/direct outputs preserve data but stay unqualified. Then I05 controls,I06 affected lifecycle/edit reconciliation,I07 pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no accepted full audit restart."
+  },
+  "next_action_before_creator_c05_i03_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I03: real stored synchronous binary/JSON/known-absent load scopes with exact world/manager/storage and checked one-column ingress binding;then I04 async demand/cancel/token/output context,I05 controls,I06 affected lifecycle/edit reconciliation,I07 pricing,I08 complete C05. I01 packet recovery and I02 install transaction are accepted only in their saved scopes. Preserve C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. No full audit restart."
 }

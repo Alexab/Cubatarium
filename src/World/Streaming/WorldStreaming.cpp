@@ -787,9 +787,20 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks0(UWorld &world)
         }
         const auto t0 = std::chrono::high_resolution_clock::now();
         if(Streamer)Streamer->RecordTerrainIngress(TerrainColumnRectangle{coord.x,coord.x,coord.z,coord.z}); // Actual synchronous disk ingress source.
-        const int loaded = persistence.LoadTerrainColumn(
-                                coord, world.BlockWorld, *world.BlockRegistry,
-                                settings.MaxHeight, settings.MinHeight);
+        const int loaded = [&]
+        {
+          const auto ingress=Streamer?Streamer->GetTerrainIngressSource():TerrainIngressSource{};
+          const auto source=persistence.ReadTerrainReadAdmissionSource(world);
+          const bool declared=world.Streaming.get()==this&&Streamer&&ingress.Complete()&&
+              ingress.manager==&world.BlockWorld.GetChunkManager()&&ingress.owner==Streamer.get()&&
+              persistence.IsTerrainReadAdmissionSourceBound(world,source)&&coord.y==0&&settings.MinHeight<=settings.MaxHeight&&
+              TerrainSliceInstallDomain::Addressable({coord.x,FloorDiv(settings.MinHeight,CHUNK_SIZE),coord.z},CHUNK_SIZE)&&
+              TerrainSliceInstallDomain::Addressable({coord.x,FloorDiv(settings.MaxHeight,CHUNK_SIZE),coord.z},CHUNK_SIZE);
+          const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+              declared?TerrainCreationProducerKind::Io:TerrainCreationProducerKind::Unsupported);
+          return persistence.LoadTerrainColumn(coord, world.BlockWorld, *world.BlockRegistry,
+                                              settings.MaxHeight, settings.MinHeight);
+        }();
         const int highest_disk_cy = loaded < 0 ? kNoChunkSliceOnDisk :
             persistence.GetChunkStorage().GetHighestChunkSliceOnDisk(
                 world.GetWorldFolderPath(), coord);
