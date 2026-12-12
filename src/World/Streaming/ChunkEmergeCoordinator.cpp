@@ -2423,20 +2423,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       {
         continue;
       }
-      bool solid = false;
-      for (int z = 0; z < CHUNK_SIZE && !solid; z += 4)
-      {
-        for (int x = 0; x < CHUNK_SIZE && !solid; x += 4)
-        {
-          for (int y = 0; y < CHUNK_SIZE && !solid; y += 4)
-          {
-            if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-            {
-              solid = true;
-            }
-          }
-        }
-      }
+      const bool solid = !chunk->IsAirOnly();
       if (!ShouldForceUnderfeetSolidFirstMeshDirty(
               /*has_drawable=*/false, solid,
               mesh_service.IsChunkMeshDirty(coord),
@@ -4106,20 +4093,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         {
           continue;
         }
-        bool solid = false;
-        for (int z = 0; z < CHUNK_SIZE && !solid; z += 4)
-        {
-          for (int x = 0; x < CHUNK_SIZE && !solid; x += 4)
-          {
-            for (int y = 0; y < CHUNK_SIZE && !solid; y += 4)
-            {
-              if (probe_chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-              {
-                solid = true;
-              }
-            }
-          }
-        }
+        const bool solid = !probe_chunk->IsAirOnly();
         if (solid)
         {
           prefer_cy = cy;
@@ -4182,20 +4156,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             {
               continue;
             }
-            bool any_solid = false;
-            for (int z = 0; z < CHUNK_SIZE && !any_solid; z += 4)
-            {
-              for (int x = 0; x < CHUNK_SIZE && !any_solid; x += 4)
-              {
-                for (int y = 0; y < CHUNK_SIZE && !any_solid; y += 4)
-                {
-                  if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-                  {
-                    any_solid = true;
-                  }
-                }
-              }
-            }
+            const bool any_solid = !chunk->IsAirOnly();
             if (!any_solid)
             {
               continue;
@@ -4778,28 +4739,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               {
                 continue;
               }
-              if (!world.GetBlockWorld().GetChunkManager().GetChunk(cand))
-              {
-                continue;
-              }
-              // Cheap solid check — match nearest miss intent (any non-air).
               const UChunk *chunk =
                   world.GetBlockWorld().GetChunkManager().GetChunk(cand);
-              bool any_solid = false;
-              for (int z = 0; z < CHUNK_SIZE && !any_solid; z += 4)
-              {
-                for (int x = 0; x < CHUNK_SIZE && !any_solid; x += 4)
-                {
-                  for (int y = 0; y < CHUNK_SIZE && !any_solid; y += 4)
-                  {
-                    if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-                    {
-                      any_solid = true;
-                    }
-                  }
-                }
-              }
-              if (!any_solid)
+              if (!chunk || chunk->IsAirOnly())
               {
                 continue;
               }

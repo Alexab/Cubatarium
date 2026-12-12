@@ -495,20 +495,7 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
         }
         // Skip empty air slices — they would burn sync budget before solid
         // underfeet (and get an empty GreedyCache entry either way later).
-        bool any_solid = false;
-        for (int z = 0; z < CHUNK_SIZE && !any_solid; z += 4)
-        {
-          for (int x = 0; x < CHUNK_SIZE && !any_solid; x += 4)
-          {
-            for (int y = 0; y < CHUNK_SIZE && !any_solid; y += 4)
-            {
-              if (chunk.GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-              {
-                any_solid = true;
-              }
-            }
-          }
-        }
+        const bool any_solid = !chunk.IsAirOnly();
         if (!any_solid)
         {
           return;
@@ -2584,8 +2571,8 @@ bool UChunkMeshCache::HasMissingGreedyMeshInHorizontalRadius(
   int cy_scan_hi = world.GetVerticalProfile().MaxChunkY(CHUNK_SIZE);
   if (center_ground_chunk.y != 0)
   {
-    cy_scan_lo = std::max(cy_scan_lo, center_ground_chunk.y - 1);
-    cy_scan_hi = std::min(cy_scan_hi, center_ground_chunk.y + 1);
+    cy_scan_lo = RepairBlockBandLower(center_ground_chunk.y, 1, cy_scan_lo);
+    cy_scan_hi = RepairBlockBandUpper(center_ground_chunk.y, 1, cy_scan_hi);
   }
   bool missing = false;
   glm::ivec3 missing_coord{0};
@@ -2601,8 +2588,8 @@ bool UChunkMeshCache::HasMissingGreedyMeshInHorizontalRadius(
         {
           return;
         }
-        const int dx = std::abs(coord.x - center_ground_chunk.x);
-        const int dz = std::abs(coord.z - center_ground_chunk.z);
+        const auto dx = ChunkRepairAxisDistance(coord.x, center_ground_chunk.x);
+        const auto dz = ChunkRepairAxisDistance(coord.z, center_ground_chunk.z);
         if (std::max(dx, dz) > radius_chunks)
         {
           return;
@@ -2624,20 +2611,10 @@ bool UChunkMeshCache::HasMissingGreedyMeshInHorizontalRadius(
         }
         // Ignore empty air slices — they never get a mesh and must not keep
         // underfeet_need / near_focus_holes stuck true forever.
-        for (int z = 0; z < CHUNK_SIZE; z += 4)
+        if (!chunk.IsAirOnly())
         {
-          for (int x = 0; x < CHUNK_SIZE; x += 4)
-          {
-            for (int y = 0; y < CHUNK_SIZE; y += 4)
-            {
-              if (chunk.GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-              {
-                missing = true;
-                missing_coord = coord;
-                return;
-              }
-            }
-          }
+          missing = true;
+          missing_coord = coord;
         }
       });
   MissingMemo.epoch = HoleQueryEpoch;
@@ -2748,8 +2725,8 @@ bool UChunkMeshCache::FindNearestMissingGreedyMesh(
   int cy_scan_hi = world.GetVerticalProfile().MaxChunkY(CHUNK_SIZE);
   if (center_ground_chunk.y != 0)
   {
-    cy_scan_lo = std::max(cy_scan_lo, center_ground_chunk.y - 1);
-    cy_scan_hi = std::min(cy_scan_hi, center_ground_chunk.y + 1);
+    cy_scan_lo = RepairBlockBandLower(center_ground_chunk.y, 1, cy_scan_lo);
+    cy_scan_hi = RepairBlockBandUpper(center_ground_chunk.y, 1, cy_scan_hi);
   }
   auto chunk_is_solid_missing = [&](glm::ivec3 coord) -> bool
   {
@@ -2765,20 +2742,7 @@ bool UChunkMeshCache::FindNearestMissingGreedyMesh(
     {
       return false;
     }
-    bool any_solid = false;
-    for (int z = 0; z < CHUNK_SIZE && !any_solid; z += 4)
-    {
-      for (int x = 0; x < CHUNK_SIZE && !any_solid; x += 4)
-      {
-        for (int y = 0; y < CHUNK_SIZE && !any_solid; y += 4)
-        {
-          if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-          {
-            any_solid = true;
-          }
-        }
-      }
-    }
+    const bool any_solid = !chunk->IsAirOnly();
     if (!any_solid)
     {
       return false;
@@ -2787,7 +2751,7 @@ bool UChunkMeshCache::FindNearestMissingGreedyMesh(
     // presentable band; 100846 pinned miss_cy=0 bedrock while uf_ready=1).
     constexpr int kSoftDeferEmptyNearestCySlack = 1;
     if (HasGreedyMesh(coord) && !HasDrawableGreedyMesh(coord) &&
-        std::abs(coord.y - center_ground_chunk.y) >
+        ChunkRepairAxisDistance(coord.y, center_ground_chunk.y) >
             kSoftDeferEmptyNearestCySlack)
     {
       return false;
@@ -2796,42 +2760,49 @@ bool UChunkMeshCache::FindNearestMissingGreedyMesh(
   };
   bool found = false;
   glm::ivec3 best{0};
-  for (int r = 0; r <= radius_chunks; ++r)
-  {
-    glm::ivec3 best_ring{0};
-    int best_vdist = std::numeric_limits<int>::max();
-    bool found_ring = false;
-    for (int dz = -r; dz <= r; ++dz)
+  // Probe nearby rings first. For large or vertically sparse queries,
+  // visit residents once in the same logical (ring, height, z, x, y) order.
+  using Rank = std::tuple<int64_t, int64_t, int, int, int>;
+  Rank best_rank{};
+  auto consider = [&](glm::ivec3 coord, int64_t ring) {
+    const Rank rank{ring, ChunkRepairAxisDistance(coord.y, center_ground_chunk.y),
+                    coord.z, coord.x, coord.y};
+    if ((!found || rank < best_rank) && chunk_is_solid_missing(coord))
     {
-      for (int dx = -r; dx <= r; ++dx)
-      {
-        if (r > 0 && std::max(std::abs(dx), std::abs(dz)) != r)
-        {
-          continue;
-        }
-        for (int cy = cy_scan_lo; cy <= cy_scan_hi; ++cy)
-        {
-          const glm::ivec3 coord(center_ground_chunk.x + dx, cy,
-                                 center_ground_chunk.z + dz);
-          if (!chunk_is_solid_missing(coord))
-          {
-            continue;
-          }
-          const int vdist = std::abs(cy - center_ground_chunk.y);
-          if (!found_ring || vdist < best_vdist)
-          {
-            found_ring = true;
-            best_vdist = vdist;
-            best_ring = coord;
-          }
-        }
-      }
-    }
-    if (found_ring)
-    {
+      best_rank = rank;
+      best = coord;
       found = true;
-      best = best_ring;
+    }
+  };
+  const int64_t height = int64_t(cy_scan_hi) - cy_scan_lo + 1;
+  const auto probes = std::max<size_t>(256, chunks.GetResidentChunkCount());
+  for (int64_t ring = 0; height > 0 && ring <= radius_chunks && !found; ++ring)
+  {
+    const uint64_t side = 2 * ring + 1;
+    if (side > probes / uint64_t(height) / side)
+    {
+      chunks.ForEachChunk([&](const UChunk &chunk) {
+        const auto coord = chunk.GetCoord();
+        if (coord.y < cy_scan_lo || coord.y > cy_scan_hi) return;
+        const auto distance = ChunkRepairHorizontalDistance(
+            {coord.x, coord.z}, {center_ground_chunk.x, center_ground_chunk.z});
+        if (distance >= ring && distance <= radius_chunks)
+          consider(coord, distance);
+      });
       break;
+    }
+    for (int64_t dz = -ring; dz <= ring; ++dz)
+    {
+      const auto z = int64_t(center_ground_chunk.z) + dz;
+      if (z < INT_MIN || z > INT_MAX) continue;
+      const auto step = std::abs(dz) == ring ? 1 : 2 * ring;
+      for (int64_t dx = -ring; dx <= ring; dx += step)
+      {
+        const auto x = int64_t(center_ground_chunk.x) + dx;
+        if (x < INT_MIN || x > INT_MAX) continue;
+        for (int cy = cy_scan_lo; cy <= cy_scan_hi; ++cy)
+          consider({int(x), cy, int(z)}, ring);
+      }
     }
   }
   NearestMemo.epoch = HoleQueryEpoch;

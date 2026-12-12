@@ -361,20 +361,7 @@ int CountMissingSlicesInRange(const UBlockWorld &world,
     {
       continue;
     }
-    bool solid = false;
-    for (int z = 0; z < CHUNK_SIZE && !solid; z += 4)
-    {
-      for (int x = 0; x < CHUNK_SIZE && !solid; x += 4)
-      {
-        for (int y = 0; y < CHUNK_SIZE && !solid; y += 4)
-        {
-          if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-          {
-            solid = true;
-          }
-        }
-      }
-    }
+    const bool solid = !chunk->IsAirOnly();
     if (solid)
     {
       ++marked;
@@ -1924,20 +1911,7 @@ int UWorld::RecoverUnlitFocusMeshes(int max_columns,
           else
           {
             // Only count missing when the slice has something to draw.
-            bool slice_solid = false;
-            for (int z = 0; z < CHUNK_SIZE && !slice_solid; z += 4)
-            {
-              for (int x = 0; x < CHUNK_SIZE && !slice_solid; x += 4)
-              {
-                for (int y = 0; y < CHUNK_SIZE && !slice_solid; y += 4)
-                {
-                  if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-                  {
-                    slice_solid = true;
-                  }
-                }
-              }
-            }
+            const bool slice_solid = !chunk->IsAirOnly();
             if (slice_solid)
             {
               missing_mesh = true;
@@ -1964,18 +1938,15 @@ int UWorld::RecoverUnlitFocusMeshes(int max_columns,
               }
             }
           }
-          for (int z = 0; z < CHUNK_SIZE && (!any_sky || !any_solid); z += 4)
+          any_solid = any_solid || !chunk->IsAirOnly();
+          for (int z = 0; z < CHUNK_SIZE && !any_sky; z += 4)
           {
-            for (int x = 0; x < CHUNK_SIZE && (!any_sky || !any_solid); x += 4)
+            for (int x = 0; x < CHUNK_SIZE && !any_sky; x += 4)
             {
-              for (int y = CHUNK_SIZE - 1; y >= 0 && (!any_sky || !any_solid);
+              for (int y = CHUNK_SIZE - 1; y >= 0 && !any_sky;
                    y -= 4)
               {
                 const glm::ivec3 local(x, y, z);
-                if (chunk->GetBlockLocal(local) != BLOCK_AIR)
-                {
-                  any_solid = true;
-                }
                 if (chunk->GetSkyLightLocal(local) > 0)
                 {
                   any_sky = true;
@@ -2499,19 +2470,7 @@ int UWorld::AdmitFocusMeshIngress(int max_columns)
       {
         continue;
       }
-      for (int z = 0; z < CHUNK_SIZE && !missing; z += 4)
-      {
-        for (int x = 0; x < CHUNK_SIZE && !missing; x += 4)
-        {
-          for (int y = 0; y < CHUNK_SIZE && !missing; y += 4)
-          {
-            if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-            {
-              missing = true;
-            }
-          }
-        }
-      }
+      missing = missing || !chunk->IsAirOnly();
     }
     if (!missing)
     {
@@ -2619,19 +2578,7 @@ int UWorld::AdmitFocusVisibleMissing(int max_columns, glm::vec2 forward_xz,
           {
             continue;
           }
-          for (int z = 0; z < CHUNK_SIZE && !missing; z += 4)
-          {
-            for (int x = 0; x < CHUNK_SIZE && !missing; x += 4)
-            {
-              for (int y = 0; y < CHUNK_SIZE && !missing; y += 4)
-              {
-                if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-                {
-                  missing = true;
-                }
-              }
-            }
-          }
+          missing = missing || !chunk->IsAirOnly();
         }
         if (!missing)
         {
@@ -13111,26 +13058,13 @@ bool FindFirstSpawnRingMissingGreedyImpl(const UWorld &world,
   int cy1 = 0;
   EnterSpawnPresentableCyRange(player_cy, sea_cy, proc.FillWater, max_cy, cy0,
                                cy1, FloorDiv(proc.MinHeight, CHUNK_SIZE));
-  auto sample_solid = [](const UChunk *chunk) -> bool
+  auto has_non_air = [](const UChunk *chunk) -> bool
   {
     if (!chunk)
     {
       return false;
     }
-    for (int z = 0; z < CHUNK_SIZE; z += 4)
-    {
-      for (int x = 0; x < CHUNK_SIZE; x += 4)
-      {
-        for (int y = 0; y < CHUNK_SIZE; y += 4)
-        {
-          if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-          {
-            return true;
-          }
-        }
-      }
-    }
-    return false;
+    return !chunk->IsAirOnly();
   };
   for (int dx = -radius; dx <= radius; ++dx)
   {
@@ -13152,7 +13086,7 @@ bool FindFirstSpawnRingMissingGreedyImpl(const UWorld &world,
           continue;
         }
         if (mesh.HasGreedyMesh(coord) &&
-            !sample_solid(
+            !has_non_air(
                 world.GetBlockWorld().GetChunkManager().GetChunk(coord)))
         {
           continue;
@@ -13240,19 +13174,7 @@ bool UWorld::DrainEnterGameMeshWarmup(int budget)
             bool any_solid = false;
             if (ch)
             {
-              for (int z = 0; z < CHUNK_SIZE && !any_solid; z += 4)
-              {
-                for (int x = 0; x < CHUNK_SIZE && !any_solid; x += 4)
-                {
-                  for (int y = 0; y < CHUNK_SIZE && !any_solid; y += 4)
-                  {
-                    if (ch->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-                    {
-                      any_solid = true;
-                    }
-                  }
-                }
-              }
+              any_solid = any_solid || !ch->IsAirOnly();
             }
             if (!any_solid)
             {
@@ -13338,19 +13260,7 @@ int UWorld::MarkEnterMissingMeshesDirty()
             bool any_solid = false;
             if (ch)
             {
-              for (int z = 0; z < CHUNK_SIZE && !any_solid; z += 4)
-              {
-                for (int x = 0; x < CHUNK_SIZE && !any_solid; x += 4)
-                {
-                  for (int y = 0; y < CHUNK_SIZE && !any_solid; y += 4)
-                  {
-                    if (ch->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-                    {
-                      any_solid = true;
-                    }
-                  }
-                }
-              }
+              any_solid = any_solid || !ch->IsAirOnly();
             }
             if (!any_solid)
             {
@@ -13402,19 +13312,7 @@ int UWorld::MarkEnterMissingMeshesDirty()
           bool any_solid = false;
           if (ch)
           {
-            for (int z = 0; z < CHUNK_SIZE && !any_solid; z += 4)
-            {
-              for (int x = 0; x < CHUNK_SIZE && !any_solid; x += 4)
-              {
-                for (int y = 0; y < CHUNK_SIZE && !any_solid; y += 4)
-                {
-                  if (ch->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-                  {
-                    any_solid = true;
-                  }
-                }
-              }
-            }
+            any_solid = any_solid || !ch->IsAirOnly();
           }
           if (!any_solid)
           {
@@ -13916,20 +13814,7 @@ bool UWorld::NeedsEnterGameVisualWarmup() const
         {
           return true;
         }
-        bool any_solid = false;
-        for (int z = 0; z < CHUNK_SIZE && !any_solid; z += 4)
-        {
-          for (int x = 0; x < CHUNK_SIZE && !any_solid; x += 4)
-          {
-            for (int y = 0; y < CHUNK_SIZE && !any_solid; y += 4)
-            {
-              if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-              {
-                any_solid = true;
-              }
-            }
-          }
-        }
+        const bool any_solid = !chunk->IsAirOnly();
         if (!any_solid)
         {
           continue;
@@ -14041,20 +13926,7 @@ bool UWorld::ColumnFullyDarkSolidDrawable(glm::ivec2 col_chunk_xz) const
     {
       continue;
     }
-    bool any_solid = false;
-    for (int z = 0; z < CHUNK_SIZE && !any_solid; z += 4)
-    {
-      for (int x = 0; x < CHUNK_SIZE && !any_solid; x += 4)
-      {
-        for (int y = 0; y < CHUNK_SIZE && !any_solid; y += 4)
-        {
-          if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-          {
-            any_solid = true;
-          }
-        }
-      }
-    }
+    const bool any_solid = !chunk->IsAirOnly();
     if (!any_solid)
     {
       continue;
@@ -14920,19 +14792,7 @@ bool UWorld::IsColumnVisualReady(glm::ivec2 col_chunk_xz) const
     bool any_solid = false;
     if (chunk)
     {
-      for (int z = 0; z < CHUNK_SIZE && !any_solid; z += 4)
-      {
-        for (int x = 0; x < CHUNK_SIZE && !any_solid; x += 4)
-        {
-          for (int y = 0; y < CHUNK_SIZE && !any_solid; y += 4)
-          {
-            if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-            {
-              any_solid = true;
-            }
-          }
-        }
-      }
+      any_solid = any_solid || !chunk->IsAirOnly();
     }
     if (!any_solid)
     {

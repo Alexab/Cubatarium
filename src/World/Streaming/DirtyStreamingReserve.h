@@ -32,6 +32,16 @@ struct DirtyStreamingReserve
     return {center, FloorDiv(low, CHUNK_SIZE), FloorDiv(high, CHUNK_SIZE), neighbors};
   }
 
+  // Missing-slice probes admit only residents of the selected column.
+  // Read again after removal or replacement, even for the same coordinates.
+  static std::optional<ChunkDirtyStorageDomain> Missing(
+      const UWorldMeshService &service, ChunkDirtyIngress::Region column, size_t resident)
+  {
+    const auto height=column.Size();
+    if (!height || column.neighbors) return std::nullopt;
+    return DirtyStreamingReserve{}.Project(service,std::min(*height,resident));
+  }
+
   void Apply(UWorldMeshService &service) const
   {
     if (requested) service.ReserveDirtyCapacity(requested);

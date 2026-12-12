@@ -2001,20 +2001,7 @@ void UWorldStreaming::RefreshStreamingPressure(
         return false;
       }
       // R4.5.1: sparse solid probe (same step-4 as HasMissing) — avoid O(16³).
-      for (int z = 0; z < CHUNK_SIZE; z += 4)
-      {
-        for (int x = 0; x < CHUNK_SIZE; x += 4)
-        {
-          for (int y = 0; y < CHUNK_SIZE; y += 4)
-          {
-            if (ch->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-            {
-              return true;
-            }
-          }
-        }
-      }
-      return false;
+      return !ch->IsAirOnly();
     };
     if (run_miss_probe)
     {

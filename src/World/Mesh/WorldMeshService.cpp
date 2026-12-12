@@ -637,20 +637,7 @@ int UWorldMeshService::MarkMissingSlicesDirtyPriority(
     {
       continue;
     }
-    bool solid = false;
-    for (int z = 0; z < CHUNK_SIZE && !solid; z += 4)
-    {
-      for (int x = 0; x < CHUNK_SIZE && !solid; x += 4)
-      {
-        for (int y = 0; y < CHUNK_SIZE && !solid; y += 4)
-        {
-          if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-          {
-            solid = true;
-          }
-        }
-      }
-    }
+    const bool solid = !chunk->IsAirOnly();
     if (!solid)
     {
       continue;
@@ -702,20 +689,7 @@ int UWorldMeshService::EnqueueColumnMissingDigSeamBelow(
     {
       continue;
     }
-    bool solid = false;
-    for (int z = 0; z < CHUNK_SIZE && !solid; z += 4)
-    {
-      for (int x = 0; x < CHUNK_SIZE && !solid; x += 4)
-      {
-        for (int y = 0; y < CHUNK_SIZE && !solid; y += 4)
-        {
-          if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-          {
-            solid = true;
-          }
-        }
-      }
-    }
+    const bool solid = !chunk->IsAirOnly();
     if (!solid)
     {
       continue;
