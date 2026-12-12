@@ -85,6 +85,13 @@ public:
     }
     return out;
   }
+  bool IsPublished(Ticket ticket,const GenerationColumnWriteSource &source) const
+  {
+    std::lock_guard lock(Mutex);
+    if(Overflow||!source.Supported()||ticket.index>=Capacity)return false;
+    const auto &slot=Slots[ticket.index];
+    return slot.live&&slot.serial==ticket.serial&&slot.state==State::Known&&slot.columns==source.columns_upper;
+  }
 private:
   enum class State:uint8_t {Preparing,Known,Unknown,Empty};
   struct Slot {uint64_t serial{},columns{};State state{State::Unknown};bool live{},trusted{};};

@@ -1,0 +1,16 @@
+{
+  "status": "SOURCE_REVIEW_SAME_WORLD_CONSUMER_GAP_BEFORE_COMMIT",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C04/SG02",
+  "prior_runtime_scope": "r2 all8 cases and explicit copied/foreign buffer controls passed;foreign synchronous streamer-manager variant not executed",
+  "finding": "GetTerrainIngressSource().Complete validates the streamer own manager. Calling InitStreamerCallbacks with another world can bind generator context to that other world while keeping the existing streamer manager. Current producer gate must also compare manager and owner identities with the actual write world/streamer.",
+  "change_before_code": "Borrow one ingress snapshot;require Complete,manager==actual chunks,owner==actual Streamer before known scope. Otherwise keep actual generation and data under Unsupported scope.",
+  "pricing": "Measure sizeof existing TerrainIngressSource borrowed local snapshot as well as scope24;no runtime fields,heap/TLS owner or quota change.",
+  "control": "SG02 actual streamA.InitStreamerCallbacks(worldB),stored OnGenerateColumn writes real worldB;old streamA ingress is complete for managerA;worldB preallocation must see Unsupported and grass data must remain9. Restore normal callbacks after control.",
+  "commands": "All original C04 Release commands,fresh append-only creator-c04-r3 artifacts and canonical provenance.",
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "case_process": 1200,
+    "canonical_build": 2400
+  },
+  "C04_complete": false
+}

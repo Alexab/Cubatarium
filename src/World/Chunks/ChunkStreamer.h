@@ -99,6 +99,7 @@ struct StreamingFrameStats
 class UChunkStreamer
 {
   friend struct CooperativeTerrainHandoffSourceProbe;
+  friend struct TerrainCreatorGenerationContextProbe;
   friend class UWorldStreaming;
 public:
   UChunkStreamer(const UChunkStreamer &) = delete;

@@ -1743,6 +1743,7 @@ private:
   friend struct CooperativeTerrainDirectSourceProbe;
   friend struct CooperativeTerrainWorkerSourceProbe;
   friend struct CooperativeTerrainHandoffSourceProbe;
+  friend struct TerrainCreatorGenerationContextProbe;
   friend struct CooperativeTerrainLifecycleSourceProbe;
   friend struct ColumnRecordNativeWriterProbe;
   friend struct CoordinatorPhysicalWriterProbe;

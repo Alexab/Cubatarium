@@ -107,6 +107,16 @@ public:
   }
 
 private:
+  friend class UChunkLoadScheduler;
+  bool IsGenerationColumnSourceBoundTo(const std::shared_ptr<GenerationResultSourceOwner> &owner,
+      GenerationColumnSourceBank::Ticket ticket,glm::ivec3 coord) const
+  {
+    if(!Payload||!owner||!Payload->State.HasWorldGenOwnerChunk||Payload->State.WorldGenOwnerChunk!=coord)return false;
+    const auto &observer=Payload->SourceObserver;
+    return !observer.unknown_sent&&!observer.owner.owner_before(owner)&&!owner.owner_before(observer.owner)&&
+      observer.serial==ticket.serial&&observer.index==ticket.index&&
+      owner->bank.IsPublished(ticket,Payload->State.GenerationSource);
+  }
   friend void EnqueueCooperativePopulate(UJobThreadPool &,IUChunkPopulator *,const ChunkPopulateRequest &,UCompletedJobQueue<ChunkPopulateResult> *);
   void RetainCooperativeSourceLease(const std::shared_ptr<GenerationColumnSourceLease> &lease)
   {CooperativeLoan=lease;if(Payload)Payload->SourceObserver=GenerationColumnSourceObserver(lease);}

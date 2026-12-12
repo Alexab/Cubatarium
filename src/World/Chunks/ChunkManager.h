@@ -267,6 +267,7 @@ private:
   friend class UWorldPersistence;
   friend class UWorldCooperativeSession;
   friend class UChunkStreamer;
+  friend class UChunkLoadScheduler;
   TerrainCreationProducerScope BeginTerrainProducerInput(TerrainCreationProducerKind kind) noexcept
   {return TerrainCreation.BeginProducer(kind);}
   void ResolveTerrainColumnRead(glm::ivec3 column)

@@ -939,7 +939,25 @@ void UChunkLoadScheduler::Tick(UBlockWorld &world, int maxCommitsPerFrame,
             : 0;
     const auto apply_t0 = std::chrono::high_resolution_clock::now();
     if(terrainIngress)terrainIngress->Publish(chunks,pending.result.buffer.GetGenerationColumnWriteSource()); // Actual generation ingress preinstall source.
-    pending.result.buffer.ApplyTo(world);
+    try
+    {
+      const bool declared=terrainIngress&&terrainIngress->Read(chunks).Complete()&&pending.resultSlot&&
+        pending.resultSlot->source==GenerationSources&&pending.result.buffer.IsGenerationColumnSourceBoundTo(
+            ResultSources,pending.resultSlot->ticket,pending.result.coord);
+      const auto producer=world.GetChunkManager().BeginTerrainProducerInput(
+          declared?TerrainCreationProducerKind::Scheduler:TerrainCreationProducerKind::Unsupported);
+      pending.result.buffer.ApplyTo(world);
+    }
+    catch(...)
+    {
+      // These values still own their original physical result credits. The
+      // preallocated completed ring covers every credit, including workers
+      // finishing while this batch is borrowed. Preserve the exact outputs.
+      if(held_result)Completed.Push(std::move(*held_result));
+      for(auto *retry=&pending;retry!=ready.data()+ready.size();++retry)
+        if(retry->resultSlot)Completed.Push(std::move(*retry));
+      throw;
+    }
     States[pending.result.coord].state = ChunkLoadState::Committed;
     ActiveTokens.erase(pending.result.coord);
     ActiveRequestIds.erase(pending.result.coord);

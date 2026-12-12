@@ -1,0 +1,20 @@
+{
+  "status": "OBSERVED_ACTUAL_TWO_RESULT_LOSS_BEFORE_FIX",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C04/AS04",
+  "baseline_artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c04-baseline-r1",
+  "actual_route": "world_owned_storage_test --terrain-creator-generation-refusal",
+  "before": {
+    "ready": 2,
+    "retained": 2,
+    "production_output_sources_known": 2
+  },
+  "after_first_cold_allocation_refusal": {
+    "ready": 0,
+    "retained": 0,
+    "terrain_columns": 0
+  },
+  "cause": "Tick drains Completed into local ready vector; ApplyTo exception unwinds the batch and releases current plus subsequent result owners. Request metadata alone cannot recreate those exact results.",
+  "change_before_code": "Return any earlier held_result and current-through-end ready entries to existing preallocated Completed ring on ApplyTo exception, then rethrow; scope ends before recovery. Physical retained result cap8 includes ready+worker+ring, so no additional lane/credit or drop is required. Previously committed entries remain committed.",
+  "new_owner_fields": 0,
+  "scope": "Same AS04 case, not a new parent card. All other C04 cases and original S0-S6 remain mandatory."
+}

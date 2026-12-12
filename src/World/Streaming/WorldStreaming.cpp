@@ -1010,7 +1010,13 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks2(UWorld &world)
         }
         if(Streamer)Streamer->RecordTerrainIngress(declared); // Actual synchronous generation ingress source.
         const auto t0 = std::chrono::high_resolution_clock::now();
-        world.WorldGen->GenerateColumn(x, z);
+        {
+          const auto ingress=Streamer?Streamer->GetTerrainIngressSource():TerrainIngressSource{};
+          const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+              declared&&Streamer&&ingress.Complete()&&ingress.manager==&chunks&&ingress.owner==Streamer.get()?
+                TerrainCreationProducerKind::Streamer:TerrainCreationProducerKind::Unsupported);
+          world.WorldGen->GenerateColumn(x, z);
+        }
         FrameStreamingGenMs +=
             std::chrono::duration<double, std::milli>(
                 std::chrono::high_resolution_clock::now() - t0)
