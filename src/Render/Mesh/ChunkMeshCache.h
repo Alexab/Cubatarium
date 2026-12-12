@@ -2316,6 +2316,8 @@ private:
   std::deque<glm::ivec3> RemeshDeferredRing_;
   std::unordered_set<glm::ivec3, IVec3Hash> RemeshDeferredSet_;
   /// False at capacity: caller retains its existing Dirty owner.
+  void ReconcileMeshReservations(UBlockWorld &world);
+  void ReconcileRemeshAfterApply(UBlockWorld &world);
   bool DeferRemeshCoord(const glm::ivec3 &coord);
   void RequeueDeferredRemesh(int max_n);
   bool ShouldLeaveInRemeshUnderPlPressure() const

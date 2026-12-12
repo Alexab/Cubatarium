@@ -16,6 +16,7 @@ namespace cutum
 struct ChunkMeshCaptureAdmissionTestAccess
 {
   static nlohmann::json DeferredRemesh();
+  static nlohmann::json Reconcile(int selected);
   static UAsyncMeshBuilder &Builder(UChunkMeshCache &cache)
   {
     cache.EnsureAsyncBuilder();

@@ -1,0 +1,283 @@
+{
+  "status": "PASS_J25_RESERVATIONS_AND_RAA_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_RECONCILE_2026_12_12.json",
+    "sha256": "175c8410239167869da8bcb23518bb798c9ca4e050a66a678d85d4967ad084f6",
+    "bytes": 2880
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-reconcile-r1\\verification.json",
+    "sha256": "5808709f04f2b29c3b56aea8858af8bd9717c0877fa3fe01b28c8af71b019006",
+    "bytes": 27256
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_reconcile.py",
+    "sha256": "71a9c4aa7ef7998ab502e44ccf7dcbf169e2ad97318db98f05bfa78fb7b4a1a5",
+    "bytes": 10191
+  },
+  "results": [
+    {
+      "name": "gpu",
+      "passes": 6,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "cpu",
+      "passes": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "gpu7",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": null,
+      "refusals": 1
+    },
+    {
+      "name": "cpu0",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": null,
+      "refusals": 1
+    }
+  ],
+  "reconcile": [
+    {
+      "name": "recgpu",
+      "prefixes": [
+        4,
+        4,
+        4
+      ],
+      "passes": 33,
+      "held": [
+        {
+          "actual": 1484,
+          "before": 1,
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "count": 1,
+          "left": 1,
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raa": false,
+          "refused": 0,
+          "upper": 1780
+        },
+        {
+          "actual": 1484,
+          "before": 1,
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "count": 1,
+          "left": 1,
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raa": true,
+          "refused": 0,
+          "upper": 1780
+        }
+      ],
+      "renderer": "AMD Radeon (TM) Graphics"
+    },
+    {
+      "name": "reccpu",
+      "prefixes": [
+        4,
+        4,
+        4
+      ],
+      "passes": 33,
+      "held": [
+        {
+          "actual": 1484,
+          "before": 1,
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "count": 1,
+          "left": 1,
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raa": false,
+          "refused": 0,
+          "upper": 1780
+        },
+        {
+          "actual": 1484,
+          "before": 1,
+          "calls": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "count": 1,
+          "left": 1,
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raa": true,
+          "refused": 0,
+          "upper": 1780
+        }
+      ],
+      "renderer": "AMD Radeon (TM) Graphics"
+    }
+  ],
+  "assumptions": [
+    "Bound each pass independently by the pre-call reservation map or RAA set. RAA attempts limited to 12, already dirty keys may also be prioritized. Each key checked before erase.",
+    "Synthetic first and drawable queue inputs for fault coverage. Real GPU queue and completed CPU owner for retention. Full J25, J26 backing, and native acceptance remain open."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-reconcile-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_RECONCILE"
+  },
+  "A05_cases_complete": 24,
+  "J25_complete": false,
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind dependency invalidations, light refresh and stale debt drains, remaining scheduling, streaming traversal and remaining ingress intervals including absent and successor targets. Preserve signed terrain, cooperative patch, relight, edit, delivery, movement cancellation, deferred transfer and reservation/RAA reconciliation bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open."
+}
