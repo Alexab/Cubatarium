@@ -1271,6 +1271,18 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A08_JOINT"
         }
+      },
+      "A08": {
+        "status": "PASS_A08_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+          "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+          "bytes": 16201
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_MAPPING"
+        }
       }
     },
     {
@@ -1350,6 +1362,18 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A08_PROFILE"
         }
+      },
+      "A08": {
+        "status": "PASS_A08_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+          "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+          "bytes": 16201
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_MAPPING"
+        }
       }
     },
     {
@@ -1428,6 +1452,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A08_PROFILE"
+        }
+      },
+      "A08": {
+        "status": "PASS_A08_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+          "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+          "bytes": 16201
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_MAPPING"
         }
       }
     }
@@ -1597,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A08. Reconcile accepted sources against LIMIT-C1.Q09 and Q11_Q12 including retained/excess capacity and each admission boundary before closing A08. A03 follows. S4.02, S6 and stage exits remain open.",
+  "next_action": "S4.02 -> A03. Bind C06 to all 18 actual owner rows including admission, lifetime, returned, escaped and construction owners. Reuse accepted A01 A02 A05 A06 A07 A08 evidence. Then A04. S4.02, S6 and stage exits remain open.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -12058,6 +12094,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\postcommit-witness.json",
       "status": "PASS_COMMITTED_A08_PROFILE"
+    },
+    "previous_action": "S4.02 -> A08. Reconcile accepted sources against LIMIT-C1.Q09 and Q11_Q12 including retained/excess capacity and each admission boundary before closing A08. A03 follows. S4.02, S6 and stage exits remain open."
+  },
+  "a08_mapping_2026_12_13": {
+    "status": "PASS_A08_MAPPING_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+      "bytes": 16201
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A08_MAPPING"
     },
     "previous_action": "S4.02 -> A08. Reconcile accepted sources against LIMIT-C1.Q09 and Q11_Q12 including retained/excess capacity and each admission boundary before closing A08. A03 follows. S4.02, S6 and stage exits remain open."
   }

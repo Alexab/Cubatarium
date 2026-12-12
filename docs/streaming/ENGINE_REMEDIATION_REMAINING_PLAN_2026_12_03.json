@@ -35,9 +35,9 @@
   },
   "progress": {
     "execution_steps_total": 25,
-    "execution_steps_complete": 5,
-    "note": "A01, A02, A05, A06 and A07 accepted with required committed witnesses. 35/42 packages accepted. No time percentage.",
-    "execution_steps_remaining": 20
+    "execution_steps_complete": 6,
+    "note": "A01, A02, A05, A06, A07 and A08 accepted with required committed witnesses. 35/42 packages accepted. No time percentage.",
+    "execution_steps_remaining": 19
   },
   "corrections": [
     {
@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A08. Reconcile accepted sources against LIMIT-C1.Q09 and Q11_Q12 including retained/excess capacity and each admission boundary before closing A08. A03 follows. S4.02, S6 and stage exits remain open.",
+    "immediate_primary": "S4.02 -> A03. Bind C06 to all 18 actual owner rows including admission, lifetime, returned, escaped and construction owners. Reuse accepted A01 A02 A05 A06 A07 A08 evidence. Then A04. S4.02, S6 and stage exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1473,7 +1473,7 @@
       "id": "A03",
       "package": "S4.02",
       "title": "Связать C06 с actual domain из 18 owner rows",
-      "status": "WAITING_DEPENDENCIES",
+      "status": "READY",
       "depends_on": [
         "A02",
         "A05",
@@ -1515,7 +1515,8 @@
       "attempt_log": [],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "next_action": "S4.02 -> A03. Bind C06 to all 18 actual owner rows including admission, lifetime, returned, escaped and construction owners. Reuse accepted A01 A02 A05 A06 A07 A08 evidence. Then A04. S4.02, S6 and stage exits remain open."
     },
     {
       "id": "A04",
@@ -10117,7 +10118,7 @@
       "id": "A08",
       "package": "S4.02",
       "title": "Закрыть generation, seed/seal и face repair storage",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETE",
       "depends_on": [
         "A05"
       ],
@@ -10133,7 +10134,11 @@
         "LIMIT-C1.Q09",
         "LIMIT-C1.Q11_Q12"
       ],
-      "closure_receipt": null,
+      "closure_receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+        "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+        "bytes": 16201
+      },
       "attempt_log": [
         {
           "status": "PASS_A08_Q09_GENERATION",
@@ -10230,12 +10235,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A08_PROFILE"
           }
+        },
+        {
+          "status": "PASS_A08_MAPPING_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+            "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+            "bytes": 16201
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A08_MAPPING"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A08. Reconcile accepted sources against LIMIT-C1.Q09 and Q11_Q12 including retained/excess capacity and each admission boundary before closing A08. A03 follows. S4.02, S6 and stage exits remain open.",
+      "next_action": "S4.02 -> A03. Bind C06 to all 18 actual owner rows including admission, lifetime, returned, escaped and construction owners. Reuse accepted A01 A02 A05 A06 A07 A08 evidence. Then A04. S4.02, S6 and stage exits remain open.",
       "q09_generation": {
         "status": "PASS_A08_Q09_GENERATION",
         "receipt": {
@@ -10331,6 +10348,10 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A08_PROFILE"
         }
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A08_MAPPING"
       }
     },
     {
@@ -14377,7 +14398,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A08. Reconcile accepted sources against LIMIT-C1.Q09 and Q11_Q12 including retained/excess capacity and each admission boundary before closing A08. A03 follows. S4.02, S6 and stage exits remain open.",
+  "next_action": "S4.02 -> A03. Bind C06 to all 18 actual owner rows including admission, lifetime, returned, escaped and construction owners. Reuse accepted A01 A02 A05 A06 A07 A08 evidence. Then A04. S4.02, S6 and stage exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -17713,6 +17734,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\postcommit-witness.json",
       "status": "PASS_COMMITTED_A08_PROFILE"
+    },
+    "previous_action": "S4.02 -> A08. Reconcile accepted sources against LIMIT-C1.Q09 and Q11_Q12 including retained/excess capacity and each admission boundary before closing A08. A03 follows. S4.02, S6 and stage exits remain open."
+  },
+  "a08_mapping_2026_12_13": {
+    "status": "PASS_A08_MAPPING_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+      "bytes": 16201
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A08_MAPPING"
     },
     "previous_action": "S4.02 -> A08. Reconcile accepted sources against LIMIT-C1.Q09 and Q11_Q12 including retained/excess capacity and each admission boundary before closing A08. A03 follows. S4.02, S6 and stage exits remain open."
   }
