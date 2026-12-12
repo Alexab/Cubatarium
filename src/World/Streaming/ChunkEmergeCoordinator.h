@@ -21,11 +21,13 @@ class UCore;
 class UWorldMeshService;
 class UColumnFlowExecutor;
 struct ProceduralSettings;
+struct ColumnCoordinatorRecordDomain;
 
 /// Per-frame budgets for chunk commit and mesh rebuild during streaming emerge.
 class UChunkEmergeCoordinator
 {
 public:
+  ColumnCoordinatorRecordDomain ReadRecordDomain(const UWorld &world) const noexcept;
   MemberCallbackStorageSnapshot InspectStoredCallbacks(const UWorldMeshService &mesh,const UWorld &world,bool known) const noexcept;
 
   struct FrameBudget

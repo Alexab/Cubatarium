@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnCoordinatorRecordDomain.h"
 #include "Test/Native/CoordinatorCoverageWriterCases.h"
 #include "Test/CoordinatorPhysicalWriterFixture.h"
 
@@ -141,6 +142,15 @@ inline Json Run(int selected,int prefix)
     out["bootstrap_operands"]=f.bootstrap_operands;
     out["before"]=Shared::Report(f.before);out["bootstrap_rounds"]=f.bootstrap_rounds;out["regime"]=f.regime;out["face_toward_publisher"]=f.face;
     out["publisher"]={f.publisher.x,f.publisher.y,f.publisher.z};out["target"]={0,0,0};out["delta"]={f.delta.x,f.delta.y,f.delta.z};
+    if(prefix<0)
+    {
+      using Cell=MemberCallbackCell;
+      const auto source=f.world.GetStreamingService()->GetEmergeCoordinator().ReadRecordDomain(f.world);
+      const auto limit=source.Upper(Cell::FirstCoverage,f.publisher);
+      if(bool(limit)!=(selected!=3))throw std::runtime_error("coordinator world or callback binding");
+      out["record_domain"]={{"installed",source.installed},{"calls",limit?limit->calls:0},
+                            {"keys",limit?limit->keys:0},{"bytes",limit?limit->bytes:0}};
+    }
     Witness watch{f.world.GetColumnRecords()};
     if(prefix<0){Witness::Scope observed(watch);Shared::Operation(f);}
     else

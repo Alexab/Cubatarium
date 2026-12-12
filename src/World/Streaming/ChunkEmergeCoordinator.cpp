@@ -1,4 +1,6 @@
 #include "World/Streaming/ChunkEmergeCoordinator.h"
+#include "World/Streaming/ColumnCoordinatorRecordDomain.h"
+#include "World/Streaming/WorldStreaming.h"
 #include "App/Platform/Log.h"
 #include "Core/Environment.h"
 #include "Blocks/BlockRegistry.h"
@@ -62,6 +64,30 @@
 
 namespace cutum
 {
+ColumnCoordinatorRecordDomain UChunkEmergeCoordinator::ReadRecordDomain(
+    const UWorld &world) const noexcept
+{
+  using Domain = ColumnCoordinatorRecordDomain;
+  if (!SoftDeferCallbacksInstalled || SoftDeferPolicy.world != &world ||
+      !world.GetStreamingService() ||
+      &world.GetStreamingService()->GetEmergeCoordinator() != this)
+    return {};
+  const auto &mesh = world.GetMeshService();
+  const auto callbacks = InspectStoredCallbacks(mesh, world, true);
+  if (!callbacks.Supported(Domain::Slots)) return {};
+  for (size_t i = Domain::First; i < Domain::End; ++i)
+  {
+    const auto &row = callbacks.rows[i];
+    if (!row.present || !row.cell || row.owner != reinterpret_cast<uintptr_t>(this))
+      return {};
+  }
+  const auto source = world.GetColumnRecords().ReadBirthSource();
+  if (source.world != &world || source.manager != &world.GetBlockWorld().GetChunkManager() ||
+      source.input_revision == UINT64_MAX || !source.TypedNodesUpper())
+    return {};
+  return {source, this, &mesh, mesh.GetCache().GetCaptureStore().WorldEpoch(), true};
+}
+
 ColumnRecordBirthProducer UChunkEmergeCoordinator::MakeRecordBirthProducer(
     UWorld &world,ColumnRecordProducerKind kind,const glm::ivec3 &input,
     glm::ivec3 position,uint64_t detail,uint64_t dependency,uint64_t required) const noexcept
@@ -7589,10 +7615,9 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
             static_cast<float>(settings.SeaLevel),
             world_ref.HasNearbyFluidSurface(focus_block, 24));
         UWorldMeshService &mesh = world_ref.GetMeshService();
-        static const glm::ivec3 kFaceNb[4] = {
-            {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
+        constexpr auto &kFaceNb = ColumnCoordinatorRecordDomain::Horizontal;
         int face_debt_remesh_n = 0;
-        constexpr int kFaceDebtRemeshCap = 4;
+        constexpr int kFaceDebtRemeshCap = int(kFaceNb.size());
         for (const glm::ivec3 &d : kFaceNb)
         {
           if (face_debt_remesh_n >= kFaceDebtRemeshCap)

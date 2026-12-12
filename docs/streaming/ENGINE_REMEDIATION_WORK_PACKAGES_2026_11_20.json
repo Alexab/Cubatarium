@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Plan and relit per-operation bounds checked including nested first mesh and emerge. Next bind coordinator soft-held, commit, face debt, publication and neighbor inputs, then join actual invocation counts and retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. All 9 direct coordinator producer kinds joined to installed slots and original 51 positives per invocation. Next bound repeated dispatches per mesh scheduler phase, apply, capture, install, tick and warmup and join World, Flow, plan and coordinator multiplicities with actual retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9315,5 +9315,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 347
+  },
+  "n14_m06_k05_coordinator_2026_12_12": {
+    "status": "PASS_K05_2_COORDINATOR_CALLBACKS_PER_INVOCATION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_COORDINATOR_PROGRESS_2026_12_12.json",
+      "sha256": "aaac3d511f333288a0f8a4a0565c3540cbb9c9453c554ce058ecd4b0033cb425",
+      "bytes": 20407
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Plan and relit per-operation bounds checked including nested first mesh and emerge. Next bind coordinator soft-held, commit, face debt, publication and neighbor inputs, then join actual invocation counts and retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "6b782e15692e1e581f589388e9ca97329161d0d77ec4027e891a0dd2674b6338",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 479
   }
 }

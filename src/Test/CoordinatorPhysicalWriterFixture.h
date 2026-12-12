@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnCoordinatorRecordDomain.h"
 #include "Test/Native/CoordinatorPhysicalWriterCases.h"
 
 namespace cutum::coordinator_physical_writer_fixture
@@ -40,6 +41,15 @@ inline Json Run(int selected,int prefix)
     out["storage_layout"]=Shared::StorageLayout();
     Shared::Regime regime(selected==5||selected==6);Shared::Native::Deadline deadline;Shared::Fixture f;Shared::Configure(f,selected);
     auto &world=f.physical.world;auto &owner=const_cast<UWorldStreaming *>(world.GetStreamingService())->GetEmergeCoordinator();
+    if(prefix<0)
+    {
+      using Cell=MemberCallbackCell;
+      const auto source=world.GetStreamingService()->GetEmergeCoordinator().ReadRecordDomain(world);
+      const auto limit=source.Upper(selected==2?Cell::SoftHeld:Cell::LitCommitted,f.physical.coord);
+      if(bool(limit)!=(selected!=3))throw std::runtime_error("coordinator world or callback binding");
+      out["record_domain"]={{"installed",source.installed},{"calls",limit?limit->calls:0},
+                            {"keys",limit?limit->keys:0},{"bytes",limit?limit->bytes:0}};
+    }
     Witness watch{world,world.GetColumnRecords(),owner,world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};
     const auto started=std::chrono::steady_clock::now();
     const auto before_owner=Shared::RefusalOwners(f);bool propagated=false;size_t refusals=0;

@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnCoordinatorRecordDomain.h"
 #include "Test/ColumnCoordinatorRecordWriterFixture.h"
 #include "Test/Native/CoordinatorPhysicalWriterCases.h"
 #include "World/Streaming/ChunkRenderDemand.h"
@@ -174,6 +175,15 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
         ++binding_calls;auto result=bindings.PrepareForWorld(source_epoch,geometry,light);
         if(result)++binding_results;return result;
       });
+    }
+    if(prefix<0)
+    {
+      using Cell=MemberCallbackCell;
+      const auto source=world.GetStreamingService()->GetEmergeCoordinator().ReadRecordDomain(world);
+      const auto limit=source.Upper(hold?Cell::SoftHeld:(debt?Cell::FaceDebt:Cell::FaceMask),coord,mask);
+      if(bool(limit)!=(selected!=3))throw std::runtime_error("coordinator world or callback binding");
+      out["record_domain"]={{"installed",source.installed},{"calls",limit?limit->calls:0},
+                            {"keys",limit?limit->keys:0},{"bytes",limit?limit->bytes:0}};
     }
     const bool creating=(hold&&selected<2)||debt||(mask_case&&mask&&regime==0);
     const auto kind=hold?ColumnRecordProducerKind::CoordinatorSoftHeld:

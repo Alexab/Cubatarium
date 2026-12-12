@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnCoordinatorRecordDomain.h"
 #include "Test/Native/CoordinatorPipelineWriterCases.h"
 
 namespace cutum::coordinator_pipeline_writer_fixture
@@ -49,6 +50,15 @@ inline Json Run(int selected,int prefix)
     Shared::Native::Require(out["pending_gpu_layout"]["same_fixed_footprint"],"GPU kick notice uses existing packet padding");
     auto &w=f.physical.world;
     auto &owner=const_cast<UWorldStreaming *>(w.GetStreamingService())->GetEmergeCoordinator();
+    if(prefix<0)
+    {
+      using Cell=MemberCallbackCell;
+      const auto source=w.GetStreamingService()->GetEmergeCoordinator().ReadRecordDomain(w);
+      const auto limit=source.Upper(selected==36?Cell::GpuProgress:Cell::LitCommitted,f.physical.coord);
+      if(bool(limit)!=(selected!=3))throw std::runtime_error("coordinator world or callback binding");
+      out["record_domain"]={{"installed",source.installed},{"calls",limit?limit->calls:0},
+                            {"keys",limit?limit->keys:0},{"bytes",limit?limit->bytes:0}};
+    }
     Witness watch{w,w.GetColumnRecords(),owner,w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};
     watch.expected=Shared::Full(f)?ColumnRecordProducerKind::CoordinatorPublishProgress:ColumnRecordProducerKind::CoordinatorLitCommitted;
     watch.api=Shared::Full(f)?ColumnRecordBirthCell::Publish:ColumnRecordBirthCell::Raw;

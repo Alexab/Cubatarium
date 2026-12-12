@@ -22,7 +22,41 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
         requests=observation::Snapshot().attempts;}
       Require(okay&&requests==0&&clock.use_count()==refs,"coordinator passive8 queries preserve allocation and owner counts");return requests;};
     UWorld world(nullptr,nullptr);prepare(world);auto &store=world.ColumnRecords;
+    using Domain=ColumnCoordinatorRecordDomain;
+    using Cell=MemberCallbackCell;
+    const auto &coordinator=world.Streaming->GetEmergeCoordinator();
+    const auto read=[&]{return coordinator.ReadRecordDomain(world);};
+    const auto initial=read();
+    constexpr std::array<unsigned,14> expected{0,0,6,4,6,1,0,1,0,2,5,0,0,0};
+    static_assert(Domain::End-Domain::First==expected.size());
+    Json rows=Json::array();
+    for(size_t i=0;i<expected.size();++i)
+    {
+      const auto cell=Cell(Domain::First+i);
+      const auto limit=initial.Upper(cell,coord);
+      Require(limit&&limit->calls==expected[i]&&limit->keys==(i==10?5u:unsigned(expected[i]!=0))&&
+              limit->bytes==304*(limit->keys+1),"callback slot projection");
+      rows.push_back({{"cell",size_t(cell)},{"calls",limit->calls},{"keys",limit->keys},{"bytes",limit->bytes}});
+    }
+    const auto corner=initial.Upper(Cell::FirstCoverage,{INT_MIN,0,INT_MAX});
+    const auto edge=initial.Upper(Cell::FirstCoverage,{0,INT_MAX,INT_MIN});
+    const auto zero=initial.Upper(Cell::FaceMask,coord,0);
+    Require(corner&&corner->keys==3&&edge&&edge->keys==4&&zero&&!zero->calls&&
+            !initial.Upper(Cell::Load,coord)&&!initial.Upper(Cell::Count,coord),"signed corner, edge, empty mask, unsupported slot");
+    auto bad=initial;bad.mesh_epoch=UINT64_MAX;Require(!bad.Upper(Cell::SoftHeld,coord),"exhausted epoch");
+    bad=initial;bad.predecessor.reserved_nodes=SIZE_MAX/304-2;
+    bad.predecessor.live_nodes=bad.predecessor.reserved_nodes;
+    bad.predecessor.declarations[0]=bad.predecessor.reserved_nodes;
+    Require(bad.predecessor.TypedNodesUpper()&&!bad.Upper(Cell::FirstCoverage,coord),"checked sentinel and five-key overflow");
+    bool valid=true;size_t allocations=0;
+    {observation::Scope refuse(0);
+      for(int i=0;i<8;++i)valid&=initial.Same(read())&&read().Upper(Cell::FirstCoverage,coord).has_value();
+      allocations=observation::Snapshot().attempts;}
+    Require(valid&&!allocations,"passive callback reads");
+    out["coordinator_domain"]={{"rows",rows},{"corner",corner->keys},{"edge",edge->keys},{"allocations",allocations}};
     Require(world.GetMeshService().GetCache().HoldSoftDeferFirstMesh(coord),"actual installed coordinator Hold callback");
+    Require(!initial.Same(read())&&store.GetAllocationSnapshot().live_bytes==
+            initial.Upper(Cell::SoftHeld,coord)->bytes,"actual held record and intent coalesce");
     const auto born=store.ReadBirthSource();const auto &origin=born.producer.View();
     Require(intact(world)&&born.ProducerAttemptsUpper()==1&&store.IsProducerSourceCurrent(born)&&
       origin.kind==ColumnRecordProducerKind::CoordinatorSoftHeld&&origin.world==&world&&
@@ -31,6 +65,7 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
       "actual E01 source binds coordinator invocation");
     pass("K01",{{"actual_callback",true},{"passive_requests",queries(store,true,true)},{"queries_per_state",8}});
     UWorld foreign(nullptr,nullptr);prepare(foreign);foreign.GetMeshService().GetCache().HoldSoftDeferFirstMesh(coord);
+    Require(!coordinator.ReadRecordDomain(foreign).installed,"foreign world binding");
     const auto fs=foreign.ColumnRecords.ReadBirthSource();Json rejected=Json::array();
     const auto reject=[&](const char *name,auto mutate){auto changed=born;mutate(changed);
       Require(!store.IsProducerSourceCurrent(changed)&&store.ReadBirthSource().Same(born)&&intact(world),"coordinator forged context rejected without changing accepted source/data");rejected.push_back(name);};
@@ -47,7 +82,9 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
     reject("work_epoch",[](auto &s){++s.last.epoch;});reject("live_nodes",[](auto &s){++s.live_nodes;});
     reject("declaration_count",[](auto &s){++s.declarations[0];});Require(rejected.size()==23,"fixed23 context controls");
     pass("K02",{{"rejected",rejected},{"accepted_source_unchanged",true}});
-    world.AdvanceStreamingFrameEpoch();Require(!store.IsProducerSourceCurrent(born),"actual frame advance invalidates old E01 source");
+    const auto previous=read();
+    world.AdvanceStreamingFrameEpoch();
+    Require(!previous.Same(read()),"frame change");Require(!store.IsProducerSourceCurrent(born),"actual frame advance invalidates old E01 source");
     const glm::ivec3 next(1,0,0);world.BlockWorld.SetBlock(next*16+block,8);
     world.GetMeshService().GetCache().HoldSoftDeferFirstMesh(next);const auto current=store.ReadBirthSource();
     Require(store.IsProducerSourceCurrent(current),"new actual callback binds current frame/input");
@@ -63,6 +100,7 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
     for(unsigned mode=0;mode<12;++mode){UWorld w(nullptr,nullptr);prepare(w);std::shared_ptr<const uint64_t> exhausted;
       auto kind=ColumnRecordProducerKind::CoordinatorSoftHeld;
       if(mode==0)CallbackRootSourceProbe::PrepareCoordinatorEvents(w,false);
+      if(mode==0)Require(!w.Streaming->GetEmergeCoordinator().ReadRecordDomain(w).installed,"disabled policy");
       if(mode==2)w.ColumnRecords.Birth.world=&foreign;
       if(mode==3)w.ColumnRecords.Birth.manager=&foreign.BlockWorld.GetChunkManager();
       if(mode==4)w.ColumnRecords.Birth.frame=nullptr;
