@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I08: independent all8 original-case mapping,source-bound actual results/registered controls,current canonical Release provenance,receipt/index/ledger/plan/commit/witness;accept C05 only. Then C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06: register finite actual cooperative input/direct/worker installs and real predecessor transition capture before edits;reuse accepted N12 input/entry/output/lifecycle receipts exactly. Do not infer closed terrain domain from context or reset unknown history in getters. Then C07 loaded-only/vertical physics/raw-custom omission closure and pricing,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -8369,5 +8369,29 @@
     "N14_complete": false,
     "A05_complete": false,
     "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I08: independent all8 original-case mapping,source-bound actual results/registered controls,current canonical Release provenance,receipt/index/ledger/plan/commit/witness;accept C05 only. Then C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+  },
+  "next_action_before_creator_c05_acceptance_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I08: independent all8 original-case mapping,source-bound actual results/registered controls,current canonical Release provenance,receipt/index/ledger/plan/commit/witness;accept C05 only. Then C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "n14_m06_k02_creator_c05_acceptance_2026_12_12": {
+    "status": "PASS_C05_ALL_EIGHT_ORIGINAL_GATES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_ACCEPTANCE_2026_12_12.json",
+      "bytes": 9467,
+      "sha256": "9c30882b189c3e32972939412e46558be79419b3d25e1fbd4fbd873974238ca9"
+    },
+    "verification": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i08-join-r1\\verification.json",
+      "bytes": 29639,
+      "sha256": "a610b5551c80426d8223486c34661f5a6a27712998e91e2a96570e1fe2050183"
+    },
+    "C05_cases_complete": 8,
+    "C05_cases_total": 8,
+    "C05_complete": true,
+    "context_phases_complete": 5,
+    "context_phases_total": 8,
+    "K02_complete": false,
+    "M06_complete": false,
+    "N14_complete": false,
+    "A05_complete": false,
+    "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06: register finite actual cooperative input/direct/worker installs and real predecessor transition capture before edits;reuse accepted N12 input/entry/output/lifecycle receipts exactly. Do not infer closed terrain domain from context or reset unknown history in getters. Then C07 loaded-only/vertical physics/raw-custom omission closure and pricing,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
   }
 }
