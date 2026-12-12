@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: unscheduled grid primitive accepted with complete actual settings/text/owner-label/registry/catalog/object/feature/config/mask/callback/grid/lifecycle bindings,16 Release routes+canonical and107-reference source review. Next register finite production full Terrain expression from retained predecessor/admitted current terrain,actual ordinary/entry ingress,IO/cooperative file/spatial inputs,accepted pending grid and retained physical generation outputs;evaluate checked candidate before edits. Bind real whole-world source before first cold allocation,then T04-T06 multi-call/lifecycle/refusal/overflow controls,T07 same-world/frame/clock/context five-source join,T08 C08. Reuse accepted primitives;do not substitute current census,posthoc bounds,attempt counts or historical peaks. All K03-K08/M07-M08/N15-N16/P3-P4/A/V and full S0-S6 scope retained;no parent completion counted.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: actual checked six-term candidate R+H+E+G+Qs+Qc evaluated before production edits. Six real operand families all nonzero in actual cases;17 sums,public allocation/refusal+retry,complete direct grid,Preparing/escaped/retarget worker outputs,scheduler,async IO,legacy/spatial geometry/AIR,inactive/missing/raw/overflow controls PASS.17 Release routes+canonical and104-reference review. Next implement borrowed full Terrain union snapshot and real cooperative admitted-bank accessor,strict actual world/clock/frame/operation/environment/bank associations;reuse existing observer injection for all candidate allocation witnesses and add complete packet negative/lifecycle controls. Then source acceptance,T07 five-source same-world/frame/clock/context join,T08 C08. No production union/T02/C08/K02 or parent acceptance yet;all K03-K08/M07-M08/N15-N16/P3-P4/A/V and full S0-S6 scope retained. No current census/attempt totals/historical peaks as substitute.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -8876,6 +8876,26 @@
     "fixed_configuration_key_bytes": 16,
     "session_bytes": 1960,
     "source_bytes": 680,
+    "full_terrain_union_complete": false,
+    "C08_complete": false,
+    "K02_complete": false,
+    "parent_counts_unchanged": true
+  },
+  "next_action_before_creator_c08_union_candidate_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: unscheduled grid primitive accepted with complete actual settings/text/owner-label/registry/catalog/object/feature/config/mask/callback/grid/lifecycle bindings,16 Release routes+canonical and107-reference source review. Next register finite production full Terrain expression from retained predecessor/admitted current terrain,actual ordinary/entry ingress,IO/cooperative file/spatial inputs,accepted pending grid and retained physical generation outputs;evaluate checked candidate before edits. Bind real whole-world source before first cold allocation,then T04-T06 multi-call/lifecycle/refusal/overflow controls,T07 same-world/frame/clock/context five-source join,T08 C08. Reuse accepted primitives;do not substitute current census,posthoc bounds,attempt counts or historical peaks. All K03-K08/M07-M08/N15-N16/P3-P4/A/V and full S0-S6 scope retained;no parent completion counted.",
+  "n14_m06_k02_creator_c08_union_candidate_2026_12_12": {
+    "status": "PASS_ACTUAL_TERRAIN_UNION_CANDIDATE_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_TERRAIN_UNION_CANDIDATE_2026_12_12.json",
+      "bytes": 11319,
+      "sha256": "47a6140f2646f8f3e204adea4bb39e811e942c3c3044c4577f3771a03c595197"
+    },
+    "source_sha256": "f387b1927098bcc9ecd9f744f2f8596eafcf3c0e4fe8f8179670fdf2e232a6d6",
+    "candidate_expression_evaluated": true,
+    "nonzero_actual_operands_proved": 6,
+    "snapshot_sums_checked": 17,
+    "release_routes_pass": 17,
+    "production_unchanged": true,
+    "production_union_complete": false,
     "full_terrain_union_complete": false,
     "C08_complete": false,
     "K02_complete": false,
