@@ -1,5 +1,8 @@
 #pragma once
 #include "WorldGen/Core/CatalogInputHistory.h"
+#include "WorldGen/Core/PackPublicationHistory.h"
+#include "WorldGen/Core/WorldGenContentPin.h"
+#include <thread>
 #include <functional>
 #include <sstream>
 
@@ -22,14 +25,30 @@ inline nlohmann::json CheckInputHistory(CatalogInputHistory::CurrentInputs curre
     omitted[i]={};
     require(!History::Read(omitted,empty,members),"missing current family");
   }
-  const auto old=current[0];
-  const auto oldBytes=old.Current();
-  std::function<bool()> callback=[owner=UWorldGenPack::GetInputSourceSnapshot().root]{
-    return bool(owner && owner->BiomeRegistry && owner->BiomeMapImage);
+  PackPublicationHistory::Entry storage[1],sample[1];
+  PackPublicationHistory history(storage,1);
+  size_t count=0;
+  {
+    PackPublicationHistory nested(nullptr,0);
+    require(!nested.Read(sample,1,count),"nested observation");
+  }
+  const auto oldBytes=current[0].Current();
+  auto registry=UWorldGenPack::GetSnapshot()->BiomeRegistry;
+  auto image=UWorldGenPack::GetSnapshot()->BiomeMapImage;
+  std::function<bool()> callback=[snapshot=CaptureWorldGenContentSnapshot()]{
+    UWorldGenContentPinScope pin(snapshot);
+    return snapshot.Pack && snapshot.Biomes && snapshot.Pack->BiomeMapImage &&
+           &UWorldGenPack::Get()==snapshot.Pack.get() && UWorldGenPack::GetSnapshot()!=snapshot.Pack;
   };
   pack_registry_input_source_fixture::MakeInput(folder,false);
   require(UWorldGenPack::LoadFromDirectory(folder.string()),"publish replacement pack");
-  require(callback() && old.Current().supported && !History::Read(current,empty,members),
+  bool pinned=false;
+  std::thread worker([&]{pinned=callback();});
+  worker.join();
+  require(!history.Read(nullptr,0,count) && !count && history.Read(sample,1,count) && count==1,
+          "complete swap sample");
+  const auto old=ReadPackRegistryInputFamily({sample[0].pack.lock(),sample[0].source});
+  require(pinned && old.SameObjects(current[0]) && old.Current().supported && !History::Read(current,empty,members),
           "old callback owner is not the active publication");
   current[0]=ReadPackRegistryInputFamily(UWorldGenPack::GetInputSourceSnapshot());
   const auto next=current[0].Current();
@@ -79,6 +98,11 @@ inline nlohmann::json CheckInputHistory(CatalogInputHistory::CurrentInputs curre
   callback={};
   ReleaseCallingThreadCatalogReads();
   require(!old.Current().supported && !History::Read(current,extra,members),"last old pack callback retired");
+  require(!history.Read(sample,1,count) && !count,"detached children");
+  registry.reset();
+  require(!history.Read(sample,1,count) && !count,"detached image");
+  image.reset();
+  require(history.Read(sample,1,count) && !count,"retired children");
   extra.clear();
   building.reset();twin.reset();document.reset();
   const auto retired=History::Read(current,extra,members);
@@ -86,7 +110,18 @@ inline nlohmann::json CheckInputHistory(CatalogInputHistory::CurrentInputs curre
           !retired->domain.construction_root_slots &&
           retired->binding.families[8].requested_heap_upper==current[8].Current().requested_heap_upper,
           "retirement recomputes maximum");
-  return {{"status","PASS"},{"families",binding.supplied_families},{"aliases",joined->aliases},
+  auto first=CaptureWorldGenContentSnapshot();
+  require(UWorldGenPack::LoadFromDirectory(folder.string()) && history.Read(sample,1,count) &&
+          count==1 && sample[0].pack.lock()==first.Pack,"reuse released slot");
+  auto second=CaptureWorldGenContentSnapshot();
+  require(UWorldGenPack::LoadFromDirectory(folder.string()) && UWorldGenPack::GetSnapshot()!=second.Pack &&
+          !history.Read(sample,1,count) && !count,"observation overflow preserves reload");
+  first={};second={};
+  require(!history.Read(sample,1,count),"lost observation remains incomplete");
+  return {{"pinned",pinned},{"retired",true},{"overflow_refused",true},
+          {"observer_bytes",PackPublicationHistory::ObserverBytes()},{"entry_bytes",sizeof(storage)},
+          {"scope_bytes",sizeof(history)},
+          {"status","PASS"},{"families",binding.supplied_families},{"aliases",joined->aliases},
           {"escaped",joined->escaped},{"callbacks",joined->callbacks},{"construction",joined->construction},
           {"live_text",large},{"retired_text",retired->binding.families[8].requested_heap_upper},
           {"image_decoder",binding.families[0].decoder_request_bytes},{"managed_payload",binding.families[5].requested_heap_upper},

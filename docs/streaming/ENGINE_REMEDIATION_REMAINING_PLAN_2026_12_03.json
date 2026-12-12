@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03 P01. Wire remaining callback and construction lifetimes to live typed input history and refresh before admission. Reconcile source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
+    "immediate_primary": "S4.02 -> A03 P01. Bind observation from before first publish to owner lifetime, cover feature and refs swaps, remaining construction and callback inputs, charge observer and weak metadata and refresh before admission. Reconcile all 18 rows together on actual worlds before A04. S4.02, S6 and all exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1608,12 +1608,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-proofs-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_PROOFS"
           }
+        },
+        {
+          "status": "PASS_A03_HANDOFF",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_HANDOFF_ACCEPTANCE_2026_12_13.json",
+            "sha256": "2adf521f55d1d26958190944f1a842680f005c9b4042c75b188188ffbb0d93e2",
+            "bytes": 3871
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_HANDOFF"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03 P01. Wire remaining callback and construction lifetimes to live typed input history and refresh before admission. Reconcile source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
+      "next_action": "S4.02 -> A03 P01. Bind observation from before first publish to owner lifetime, cover feature and refs swaps, remaining construction and callback inputs, charge observer and weak metadata and refresh before admission. Reconcile all 18 rows together on actual worlds before A04. S4.02, S6 and all exits remain open.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -1708,6 +1720,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-proofs-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_PROOFS"
+        }
+      },
+      "handoff_sources": {
+        "status": "PASS_A03_HANDOFF",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_HANDOFF_ACCEPTANCE_2026_12_13.json",
+          "sha256": "2adf521f55d1d26958190944f1a842680f005c9b4042c75b188188ffbb0d93e2",
+          "bytes": 3871
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_HANDOFF"
         }
       }
     },
@@ -14591,7 +14615,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03 P01. Wire remaining callback and construction lifetimes to live typed input history and refresh before admission. Reconcile source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Bind observation from before first publish to owner lifetime, cover feature and refs swaps, remaining construction and callback inputs, charge observer and weak metadata and refresh before admission. Reconcile all 18 rows together on actual worlds before A04. S4.02, S6 and all exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -18046,5 +18070,18 @@
       "status": "PASS_COMMITTED_A03_PROOFS"
     },
     "previous_action": "S4.02 -> A03 P01. Bind real holder inventories, callback and construction lifetimes including transient proof copies to the typed version projection. Verify refresh, source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open."
+  },
+  "a03_handoff_2026_12_13": {
+    "status": "PASS_A03_HANDOFF",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_HANDOFF_ACCEPTANCE_2026_12_13.json",
+      "sha256": "2adf521f55d1d26958190944f1a842680f005c9b4042c75b188188ffbb0d93e2",
+      "bytes": 3871
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_HANDOFF"
+    },
+    "previous_action": "S4.02 -> A03 P01. Wire remaining callback and construction lifetimes to live typed input history and refresh before admission. Reconcile source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open."
   }
 }

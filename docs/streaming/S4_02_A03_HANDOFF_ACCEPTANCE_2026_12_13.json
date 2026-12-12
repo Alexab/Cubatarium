@@ -1,0 +1,94 @@
+{
+  "status": "PASS_A03_HANDOFF",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_HANDOFF_2026_12_13.json",
+    "sha256": "df401ec5e3079deb19ad2b2a8993eef340495c421309320c35bae6ebf05419af",
+    "bytes": 3196
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1\\verification.json",
+    "sha256": "75f6e79efd881c4bac93a240aa067f4b4782b79d492d25b89db9281b32075c4b",
+    "bytes": 6184
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_handoff.py",
+    "sha256": "2a89329980f9edd822e04735399a84f23433e95159772eb6313eaf8ff1362ceb",
+    "bytes": 2778
+  },
+  "result": {
+    "times": {
+      "build": 65.71456430001126,
+      "history": 1.8202091999992263,
+      "repeat2": 1.9630082000076072,
+      "composition": 2.8934280999965267,
+      "pack": 2.102240099993651,
+      "weak": 1.9881643999979133
+    },
+    "reports": {
+      "history": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "entry_bytes": 96,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 680,
+        "observer_bytes": 8,
+        "overflow_refused": true,
+        "owner_rows": 0,
+        "pinned": true,
+        "retired": true,
+        "retired_text": 29454,
+        "scope_bytes": 32,
+        "status": "PASS",
+        "whole_history": false
+      },
+      "repeat2": {
+        "aliases": 2,
+        "callbacks": 1,
+        "construction": 2,
+        "entry_bytes": 96,
+        "escaped": 1,
+        "families": 511,
+        "image_decoder": 12320,
+        "live_text": 131127,
+        "managed_payload": 680,
+        "observer_bytes": 8,
+        "overflow_refused": true,
+        "owner_rows": 0,
+        "pinned": true,
+        "retired": true,
+        "retired_text": 29454,
+        "scope_bytes": 32,
+        "status": "PASS",
+        "whole_history": false
+      },
+      "composition": "PASS",
+      "pack": "PASS_SCOPED_PACK_REGISTRY_INPUT_SOURCE",
+      "weak": "PASS"
+    },
+    "unit_exe": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\worldgen_scatter_block_resolve_test.exe",
+      "sha256": "766f15544db35706876caf7b055b5366b4eec3faf3480a1cc6ada23c2b8a73c4",
+      "bytes": 3424256
+    },
+    "source": "139b1e54fdabc6841595015e3bf38991f1be1f42fed25e4afd65d5bc9643cc53"
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-proofs-r1\\postcommit-witness.json",
+    "sha256": "5d6cbe7323f9e5bd56a77a91a4ea77d793d1688a19a910cde26666dcbf483a93",
+    "bytes": 3307
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_HANDOFF"
+  },
+  "next_action": "S4.02 -> A03 P01. Bind observation from before first publish to owner lifetime, cover feature and refs swaps, remaining construction and callback inputs, charge observer and weak metadata and refresh before admission. Reconcile all 18 rows together on actual worlds before A04. S4.02, S6 and all exits remain open.",
+  "argument": [
+    "Pack swap captures weak prior birth metadata during an attached observation interval. A real content snapshot pins the old pack on a worker while active has changed. Distinct child lifetime and overflow invalidate projection. No new gameplay quota.",
+    "Quiescent samples only. No proof before attachment, no persistent application observer yet. Count the observer pointer separately from publication storage and include scope and entry storage at integration. No joint row or whole history claim."
+  ],
+  "A03_complete": false
+}

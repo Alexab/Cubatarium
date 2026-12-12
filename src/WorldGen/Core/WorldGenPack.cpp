@@ -1,5 +1,6 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "WorldGen/Core/WorldGenPack.h"
+#include "WorldGen/Core/PackPublicationHistory.h"
 #include "WorldGen/Core/PackRegistryRetainedSource.h"
 #include "Core/Memory/GenerationString.h"
 #include "Core/Memory/StbiAllocation.h"
@@ -1378,9 +1379,72 @@ std::vector<WorldGenPackInfo> UWorldGenPack::ListPackInfos()
   return infos;
 }
 
+PackPublicationHistory *PackPublicationHistory::Observer=nullptr;
+
+PackPublicationHistory::PackPublicationHistory(Entry *storage,size_t capacity)
+    : Storage(storage),Capacity(capacity)
+{
+  std::lock_guard<std::mutex> lock(UWorldGenPack::ActiveSourceMutex);
+  if (!Observer && (storage || !capacity)) Observer=this;
+}
+
+PackPublicationHistory::~PackPublicationHistory()
+{
+  std::lock_guard<std::mutex> lock(UWorldGenPack::ActiveSourceMutex);
+  if (Observer==this) Observer=nullptr;
+  while (Used) Storage[--Used]={};
+}
+
+void PackPublicationHistory::Prune() noexcept
+{
+  size_t live=0;
+  for (size_t i=0;i<Used;++i)
+    if (!Storage[i].Released())
+    {
+      if (live!=i) Storage[live]=std::move(Storage[i]);
+      ++live;
+    }
+  while (Used>live) Storage[--Used]={};
+}
+
+void PackPublicationHistory::Retire(const Entry &entry) noexcept
+{
+  if (Lost || entry.Released()) return;
+  Prune();
+  if (Used==Capacity) Lost=true;
+  else Storage[Used++]=entry;
+}
+
+bool PackPublicationHistory::Read(Entry *out,size_t capacity,size_t &count)
+{
+  std::lock_guard<std::mutex> lock(UWorldGenPack::ActiveSourceMutex);
+  count=0;
+  if (Observer!=this || Lost) return false;
+  Prune();
+  if (Used>capacity || (Used && !out)) return false;
+  for (size_t i=0;i<Used;++i)
+    if (Storage[i].pack.expired()) return false;
+  for (size_t i=0;i<Used;++i) out[i]=Storage[i];
+  count=Used;
+  return true;
+}
+
 void UWorldGenPack::Publish(std::shared_ptr<const WorldGenPack> pack,const ImmutableCatalogInputSource &source)
 {
-  std::lock_guard<std::mutex> lock(ActiveSourceMutex);ActiveSource=source;
+  std::lock_guard<std::mutex> lock(ActiveSourceMutex);
+  if (auto *history=PackPublicationHistory::Observer)
+  {
+    auto old=std::atomic_exchange_explicit(&Active,std::move(pack),std::memory_order_acq_rel);
+    if (old)
+    {
+      PackPublicationHistory::Entry entry{old,ActiveSource,old->BiomeRegistry,old->BiomeMapImage};
+      old.reset();
+      history->Retire(entry);
+    }
+    ActiveSource=source;
+    return;
+  }
+  ActiveSource=source;
   std::atomic_store_explicit(&Active, std::move(pack),
                              std::memory_order_release);
 }
