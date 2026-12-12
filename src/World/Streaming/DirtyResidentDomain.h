@@ -14,6 +14,21 @@ struct DirtyResidentDomain
   using History=DirtyHistoryDomain;
   using Ingress=ChunkDirtyIngress;
 
+  // Charge the union before direct mesh intake. Overlap between resident
+  // sections, the signed seam and priority owners only reduces demand.
+  // Rebind after ownership changes. This does not cover publication itself.
+  static std::optional<History> Intake(const UWorld &world, Ingress::Region terrain,
+                                       DirtyStreamingReserve reserve)
+  {
+    const auto &cache=world.GetMeshService().GetCache();
+    const auto owners=BoundaryOwnerDomain::PriorityOwners(cache);
+    std::array<History::Interval,10> inputs{};
+    inputs[0]={world.GetBlockWorld().GetChunkManager().GetResidentChunkCount(),reserve.requested};
+    inputs[1]={terrain.Size(),0};
+    for(size_t i=0;i<owners.size();++i) inputs[i+2]={owners[i],0};
+    return History::Read(BoundaryOwnerDomain::DirtyOwner(cache),inputs);
+  }
+
   static bool Covers(const History &profile, const History &next) noexcept
   {
     const auto &a=profile.storage, &b=next.storage;

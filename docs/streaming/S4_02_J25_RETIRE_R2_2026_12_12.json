@@ -1,0 +1,173 @@
+{
+  "head": "c247d1ebec589b3f247ce2bbc6fd9711de25190c",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-resident-r2\\postcommit-witness.json",
+    "sha256": "1b5d67ade065940db2e0acda670b99313c15f6f8d29835ae91f89ed3f7a9a851",
+    "bytes": 657
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r2",
+  "scope": "J25 and related J26/J28 unload ingress: retire deferred RAA, outstanding GPU and capture pins with removed section. No aggregate verdict.",
+  "cases": [
+    "Before changes reproduce stale priority ownership after exact chunk, signed column slice, and world epoch reset. Real GPU queued and CPU completed targets, deferred RAA, screen-ray and light repair. Verify pending source and post-retirement eligibility before reconciliation.",
+    "After correction no old RAA, queued GPU, capture, inflight owner or ray pin, no reinsertion by reconciliation. Retain neighboring requests outside range for local removal. New incarnation receives fresh work without old pins.",
+    "Project signed terrain, live resident, priority owners including deferred/active, synchronous, refresh, capture and GPU, and reserve from pre-mutation sources. Verify 12 cells, absent owner refusal, supported and overflow controls. Rerun prior 27 routes after correction."
+  ],
+  "force_cpu": {
+    "gpu": 0,
+    "cpu": 1,
+    "gpu7": 0,
+    "cpu0": 1,
+    "edit": 1,
+    "movegpu": 0,
+    "movecpu": 1,
+    "recgpu": 0,
+    "reccpu": 1,
+    "repairs": 1,
+    "buildgpu": 0,
+    "buildcpu": 1,
+    "traversal": 1,
+    "tickgpu": 0,
+    "tickcpu": 1,
+    "setgpu": 0,
+    "setcpu": 1,
+    "historygpu": 0,
+    "historycpu": 1,
+    "residentgpu": 0,
+    "residentcpu": 1,
+    "retiregpu": 0,
+    "retirecpu": 1
+  },
+  "steps": [
+    "build",
+    "storage",
+    "owner",
+    "gpu",
+    "cpu",
+    "gpu7",
+    "cpu0",
+    "policy",
+    "seam",
+    "edit",
+    "world",
+    "movegpu",
+    "movecpu",
+    "deferred",
+    "recgpu",
+    "reccpu",
+    "repairs",
+    "buildgpu",
+    "buildcpu",
+    "traversal",
+    "tickgpu",
+    "tickcpu",
+    "setgpu",
+    "setcpu",
+    "historygpu",
+    "historycpu",
+    "residentgpu",
+    "residentcpu",
+    "retiregpu",
+    "retirecpu"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test edit_mesh_remesh_policy_test dig_seam_queue_test world_mesh_service_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 7 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 0 <fresh-json>",
+    "edit_mesh_remesh_policy_test.exe",
+    "dig_seam_queue_test.exe",
+    "world_owned_storage_test.exe --dirty-edit-source <fresh-json>",
+    "world_mesh_service_test.exe",
+    "world_owned_storage_test.exe --dirty-motion 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-motion 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-deferred <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-repairs <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-traversal <fresh-json>",
+    "world_owned_storage_test.exe --dirty-tick 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-tick 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-settings 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-settings 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-history 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-history 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-resident 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-resident 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-retire 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-retire 37 <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_retire.py",
+  "failure": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_RETIRE_2026_12_12.json",
+      "sha256": "fa7505fbf688a261b30a2e11e529173f5b71b18158f52add1150fcb476bbeb56",
+      "bytes": 5819
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\registration.json",
+      "sha256": "c3a4d9a05316c5d4691798060946e4f3278859d0f9e89125677e43de565df13f",
+      "bytes": 356903
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\build.log",
+      "sha256": "f65319b7b183b7bcb5067b486efc6ff6e0314d0c263fe288d05091af1be22f9e",
+      "bytes": 20688
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\build.outcome.json",
+      "sha256": "cd362227cec873b8aa62cd9d4d16595cddbab2235ca099ff21e35942070e751b",
+      "bytes": 400
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\world_owned_storage_test.exe",
+      "sha256": "7040551bf8a257b7514e9e749793c592e3993464d96cbdfb5d6068a2ff6cacfe",
+      "bytes": 18230272
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\retiregpu.json",
+      "sha256": "1b8b9a697eba4fe4b05028519528b6e4fb5a47710703e16d40c884510f62fac9",
+      "bytes": 1506
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\retirecpu.json",
+      "sha256": "a8af08506a002928753b2dcda5ca7f794394c42d6e0d705ed94d5a57b4669667",
+      "bytes": 1506
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\retiregpu.outcome.json",
+      "sha256": "9ccb5ece13d107c92e79e42f02d3816a7e71bd0b65f93765dd7f8afa066857f4",
+      "bytes": 354
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\retirecpu.outcome.json",
+      "sha256": "25c0a4afe2cc8db81ae62017db3dfcd92ab7d5ed7c62db871dba2223489679f7",
+      "bytes": 354
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\retiregpu.log",
+      "sha256": "026cd3099c28574e619fbaab31e8833fe6741a8d12efab1e8ee23e67bb0ce0fb",
+      "bytes": 1750
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1\\retirecpu.log",
+      "sha256": "7ae0fcb6cde318706515e37bdcdc9b5b32ae7f707ef141bec3f149ad386bc6c0",
+      "bytes": 1738
+    }
+  ],
+  "correction": "Baseline all six retired owners can be repinned. RAA survives all, GPU column retains extraction and pending queue. Retire only affected range, clear RAA on full epoch change, record GPU terminal, verify live priority source bound.",
+  "baseline_steps": [
+    "build",
+    "retiregpu",
+    "retirecpu"
+  ]
+}

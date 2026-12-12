@@ -52,6 +52,18 @@ struct BoundaryOwnerDomain
         !cache.PackedSettingsRetirementPending_ && cache.CaptureStore.LightInputsPolicy()==expected;
   }
 
+  // A priority request can add an unqueued pin only for one of these
+  // owners. Dirty's existing keys and both pin sets are charged separately.
+  // Read before a batch of priority calls, not across worker transfers.
+  template<class Cache>
+  static std::array<size_t,8> PriorityOwners(const Cache &cache) noexcept
+  {
+    return {cache.RemeshAfterApply.size(),cache.ActiveMeshSourceRevision.size(),
+            cache.PublishedLightRefreshPending_.size(),size_t(bool(cache.SynchronousMeshDelivery_)),
+            cache.GetGpuExtractInFlightCount(),cache.GetPendingGpuAppliesCount(),
+            cache.PendingCaptureSet_.size(),cache.PendingCaptureReady_.size()};
+  }
+
   // Predecessors that can transfer a key into Dirty during one rebuild.
   // The held callback cap only bounds refreshes. Every held section can
   // become eligible for its own transfer during spawn quiescence.

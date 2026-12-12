@@ -633,6 +633,7 @@ void UChunkMeshCache::MarkAllDirty()
   DeferredSynchronousMeshes.Clear();
   BakedMeshFollowUp_.reset();
   Dirty.Clear();
+  RemeshAfterApply.clear();
   // Coordinate-only repair notifications belong to the retired capture epoch.
   PendingMeshDependencyInvalidations_.clear();
   PendingStaleLightRemeshes_.clear();
@@ -6081,6 +6082,8 @@ void UChunkMeshCache::RemoveChunk(glm::ivec3 chunkCoord)
     {
       ActiveMeshSourceRevision.erase(chunkCoord);
       ReleasePendingGpuTicket(*it);
+      UJobStageTrace::NoteTerminal(it->stageTrace, JobStage::Cancelled,
+                                   JobTerminalReason::ChunkNotResident);
       it = PendingGpuApplies.erase(it);
       TouchPendingGpuIndex();
     }
@@ -6099,6 +6102,7 @@ void UChunkMeshCache::RemoveChunk(glm::ivec3 chunkCoord)
     GreedyVertexCountByChunk.erase(vIt);
   }
   Dirty.Erase(chunkCoord);
+  RemeshAfterApply.erase(chunkCoord);
   RemeshDeferredSet_.erase(chunkCoord);
   RemeshDeferredRing_.erase(
       std::remove(RemeshDeferredRing_.begin(), RemeshDeferredRing_.end(), chunkCoord),
@@ -6141,6 +6145,23 @@ void UChunkMeshCache::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
   }
   DropDeferredSynchronousMeshes({ground_coord.x, min_cy, ground_coord.z}, max_cy);
   DropBakedMeshFollowUp({ground_coord.x, min_cy, ground_coord.z}, max_cy);
+  // Match RemoveChunk, but visit pending tickets once for the signed range.
+  // An old ticket can otherwise restore a screen-ray pin after Dirty.Erase.
+  for (auto it = PendingGpuApplies.begin(); it != PendingGpuApplies.end();)
+  {
+    const auto coord = it->coord;
+    if (coord.x != ground_coord.x || coord.z != ground_coord.z ||
+        coord.y < min_cy || coord.y > max_cy)
+    {
+      ++it;
+      continue;
+    }
+    ReleasePendingGpuTicket(*it);
+    UJobStageTrace::NoteTerminal(it->stageTrace, JobStage::Cancelled,
+                                 JobTerminalReason::ChunkNotResident);
+    it = PendingGpuApplies.erase(it);
+    TouchPendingGpuIndex();
+  }
   ForEachChunkRepairSlice(min_cy, max_cy, [&](int cy)
   {
     const glm::ivec3 slice(ground_coord.x, cy, ground_coord.z);
@@ -6165,6 +6186,8 @@ void UChunkMeshCache::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
       GreedyVertexCountByChunk.erase(vIt);
     }
     Dirty.Erase(slice);
+    RemeshAfterApply.erase(slice);
+    GpuExtractInFlight.erase(slice);
     RemeshDeferredSet_.erase(slice);
     RemeshDeferredRing_.erase(
         std::remove(RemeshDeferredRing_.begin(), RemeshDeferredRing_.end(), slice),

@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J25. Join resident repeated-batch closure with nonresident carried keys and pins (RAA and live delivery owners), signed regions and reserve limits in supported source profile. Confirm global producer coverage and no accumulating stale storage before J25 acceptance. J26-J32, remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P4 -> J25. Reconcile all ingress projections and original supported-domain cap including replacement and reserve history. Check delayed publication/cancel controls affected by RAA and GPU retirement, including dispatched range and neighbor leases in J28/J31. Preserve prior accepted evidence outside affected paths. J26-J32, remaining A/V and S0-S6 exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16878,6 +16878,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-resident-r2\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J25_RESIDENT"
+    }
+  },
+  "a05_j25_retire_2026_12_12": {
+    "status": "PASS_J25_RETIRE_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J25_RETIRE_PROGRESS_2026_12_12.json",
+      "sha256": "a64977e85383d675c5227a2353510f9d82427449d462ce59df6e5803f1c8bf24",
+      "bytes": 14574
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J25. Join resident repeated-batch closure with nonresident carried keys and pins (RAA and live delivery owners), signed regions and reserve limits in supported source profile. Confirm global producer coverage and no accumulating stale storage before J25 acceptance. J26-J32, remaining A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J25_RETIRE"
     }
   }
 }

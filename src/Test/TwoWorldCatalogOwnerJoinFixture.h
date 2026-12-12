@@ -19,6 +19,7 @@ struct ChunkMeshCaptureAdmissionTestAccess
   static nlohmann::json Reconcile(int selected);
   static nlohmann::json RepairDrains();
   static nlohmann::json DirtyRebuild(int selected);
+  static nlohmann::json DirtyRetire(int selected);
   static nlohmann::json DirtyResident(int selected);
   static nlohmann::json DirtyHistory(int selected);
   static nlohmann::json DirtySettings(int selected);
