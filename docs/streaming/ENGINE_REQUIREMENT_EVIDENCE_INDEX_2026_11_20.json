@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J25. Bound Dirty coordinate and all 12 backing cell histories from supported live input domains. Preserve P1-P3, then J26-J32. Other A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P4 -> J25.II. Bind the real Dirty coordinate producers, unqueued pins, reserve profiles and retained history through the current cache. J25.I covers an interval with explicit inputs only. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16657,6 +16657,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r4\\postcommit-witness.json",
       "status": "PASS_COMMITTED_R24_P3"
+    }
+  },
+  "a05_j25_storage_2026_12_12": {
+    "status": "PASS_J25_INTERVAL_STORAGE_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J25_STORAGE_PROGRESS_2026_12_12.json",
+      "sha256": "4b8451abb958f94df9f232c8415c786844089af553f9882b32b8480f3133dac0",
+      "bytes": 2719
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J25. Bound Dirty coordinate and all 12 backing cell histories from supported live input domains. Preserve P1-P3, then J26-J32. Other A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-storage-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J25_INTERVAL"
     }
   }
 }

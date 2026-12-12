@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J25. Bound Dirty coordinate and all 12 backing cell histories from supported live input domains. Preserve P1-P3, then J26-J32. Other A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P4 -> J25.II. Bind the real Dirty coordinate producers, unqueued pins, reserve profiles and retained history through the current cache. J25.I covers an interval with explicit inputs only. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9705,6 +9705,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r4\\postcommit-witness.json",
       "status": "PASS_COMMITTED_R24_P3"
+    }
+  },
+  "a05_j25_storage_2026_12_12": {
+    "status": "PASS_J25_INTERVAL_STORAGE_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J25_STORAGE_PROGRESS_2026_12_12.json",
+      "sha256": "4b8451abb958f94df9f232c8415c786844089af553f9882b32b8480f3133dac0",
+      "bytes": 2719
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J25. Bound Dirty coordinate and all 12 backing cell histories from supported live input domains. Preserve P1-P3, then J26-J32. Other A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-storage-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J25_INTERVAL"
     }
   }
 }

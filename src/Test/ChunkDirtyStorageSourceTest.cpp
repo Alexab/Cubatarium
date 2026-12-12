@@ -2,7 +2,7 @@
 #define NOMINMAX
 #endif
 #include "Test/OrdinaryNewObservation.h"
-#include "Render/Mesh/ChunkDirtySet.h"
+#include "Render/Mesh/ChunkDirtyStorageDomain.h"
 #include <nlohmann/json.hpp>
 #include <filesystem>
 #include <fstream>
@@ -63,6 +63,89 @@ Json Cells(const ChunkDirtyStorageSource &source)
     {"capacity",c.capacity},{"requested",c.requested},{"buffer_requested",c.buffer_requested}});
   return {{"present",source.present},{"complete",source.Complete()},{"requested",source.heap.requested},
           {"unified_current",source.unified_current},{"cells",cells}};
+}
+
+using Domain = ChunkDirtyStorageDomain;
+void Covers(const UChunkDirtySet &dirty, const Domain &limit)
+{
+  const auto actual = dirty.GetStorageSourceSnapshot();
+  Require(actual.Complete() && limit.owner == &dirty && actual.heap.requested <= limit.retained,
+          "interval owner and total");
+  for (size_t i = 0; i < Domain::Count; ++i)
+  {
+    const auto &a = actual.cells[i], &b = limit.cells[i];
+    Require(a.elements <= b.elements && a.capacity <= b.capacity &&
+            a.requested <= b.requested && a.buffer_requested <= b.buffer_requested,
+            "interval cell limit");
+  }
+}
+
+Json Interval(size_t reserve)
+{
+  Domain limit;
+  ChunkDirtyStorageSource before, first, remesh, cleared;
+  size_t peak{};
+  {
+    observation::Scope epoch;
+    UChunkDirtySet dirty;
+    dirty.PrioritizeScreenRayRemesh(Deferred);
+    before = Exact(dirty);
+    const auto attempts = observation::State.attempts;
+    limit = Domain::Read(dirty, 257, reserve).value();
+    Require(limit.coordinates == 259 && !Domain::Read(dirty, std::nullopt, reserve) &&
+            !Domain::Read(dirty, 1, std::nullopt) && !Domain::Read(dirty, SIZE_MAX, 0) &&
+            !Domain::Read(dirty, INT_MAX, 0) && !Domain::Read(dirty, 0, size_t{INT_MAX}+1) &&
+            observation::State.attempts == attempts && Same(before, Exact(dirty)),
+            "pins, unsupported inputs and passive interval read");
+    const auto check = [&] {
+      Exact(dirty);
+      Covers(dirty, limit);
+      Require(observation::State.peak <= limit.transient, "interval ordinary peak");
+    };
+    dirty.ReserveCapacity(reserve);
+    check();
+    const auto key = [](int i) { return glm::ivec3{i-126, i%13-6, -i}; };
+    for (int i=0; i<257; ++i)
+    {
+      dirty.MarkDirtyPriority(key(i));
+      Require(dirty.PrioritizeScreenRayFirstMesh(key(i)), "signed first-mesh priority");
+      check();
+    }
+    (void)dirty.begin();
+    first = Exact(dirty);
+    Require(first.cells[0].elements == 257 && (reserve != 256 || first.cells[3].capacity == 2048),
+            "forced bucket growth at 257");
+    check();
+    for (int i=0; i<257; ++i)
+    {
+      dirty.MarkDirty(key(i), true);
+      dirty.PrioritizeScreenRayRemesh(key(i));
+      check();
+    }
+    (void)dirty.begin();
+    remesh = Exact(dirty);
+    Require(remesh.cells[1].elements == 257, "remesh transfer");
+    dirty.Erase(key(0));
+    check();
+    dirty.Clear();
+    check();
+    cleared = Exact(dirty);
+    const auto retained = Domain::Read(dirty, 0, 0).value();
+    Require(retained.coordinates == 0 && retained.retained == cleared.heap.requested,
+            "empty predecessor still prices retained buffers");
+    Covers(dirty, retained);
+    dirty.MarkDirty(Deferred);
+    check();
+    peak = observation::State.peak;
+  }
+  Retired();
+  Json caps = Json::array();
+  for (const auto &c : limit.cells)
+    caps.push_back({c.elements, c.capacity, c.buffer_requested, c.requested});
+  return {{"reserve",reserve},{"additional",257},{"coordinates",limit.coordinates},
+          {"retained",limit.retained},{"transient",limit.transient},{"peak",peak},
+          {"limits",caps},{"before",Cells(before)},{"first",Cells(first)},
+          {"remesh",Cells(remesh)},{"cleared",Cells(cleared)}};
 }
 }
 
@@ -135,6 +218,8 @@ int main(int argc,char **argv)
       UChunkDirtySet moved(std::move(copy));Require(Values(moved),"move destination preserves exact values");
       const auto a=original.GetStorageSourceSnapshot(),b=copy.GetStorageSourceSnapshot(),
         c=assigned.GetStorageSourceSnapshot(),d=moved.GetStorageSourceSnapshot();
+      for (const auto *owner : {&original,&assigned,&moved})
+        Covers(*owner, Domain::Read(*owner,0,0).value());
       combined=a.heap.requested+b.heap.requested+c.heap.requested+d.heap.requested;
       Require(a.Complete()&&b.Complete()&&c.Complete()&&d.Complete()&&combined==observation::State.live,
               "copy/assigned/moved/current moved-from backings sum exactly");}
@@ -148,12 +233,13 @@ int main(int argc,char **argv)
     {
       size_t partial{},retry{};bool refused{};
       {observation::Scope epoch;UChunkDirtySet dirty;Fill(dirty);
+        const auto limit = Domain::Read(dirty,0,4096).value();
         observation::State.fail_after=observation::State.attempts+offset;
         try{dirty.ReserveCapacity(4096);}catch(const std::bad_alloc &){refused=true;}
-        observation::State.fail_after=SIZE_MAX;partial=Exact(dirty).heap.requested;
+        observation::State.fail_after=SIZE_MAX;partial=Exact(dirty).heap.requested;Covers(dirty,limit);
         Require(refused&&Values(dirty)&&observation::State.refusals==1,"each reserve refusal preserves accepted demand");
         NoRequestQuery(dirty);dirty.ReserveCapacity(4096);retry=Exact(dirty).heap.requested;
-        Require(Values(dirty)&&retry>=partial,"same-epoch reserve retry with partial backing");}
+        Covers(dirty,limit);Require(observation::State.peak<=limit.transient&&Values(dirty)&&retry>=partial,"same-epoch reserve retry with partial backing");}
       Retired();refusals.push_back({{"offset",offset},{"partial",partial},{"retry",retry},{"retired",true}});
     }
     pass("D06",{{"prefixes",prefixes},{"refusals",refusals}});
@@ -171,6 +257,8 @@ int main(int argc,char **argv)
     Require(overflow.heap.overflow&&!overflow.Complete()&&!duplicate.Complete()&&!missing.Complete()&&!unsupported.Complete(),
             "overflow/duplicate/missing/unsupported cannot claim complete bytes");
     pass("D08",{{"arithmetic_controls",true},{"actual_cache_bridge","REQUIRED_SEPARATE_OWNER_REPORT"}});
+    for (int reserve : {0,256,320,341,342,4096})
+      report["intervals"].push_back(Interval(reserve));
     report["status"]="PASS_SCOPED_DIRTY_BACKING_REQUIRES_OWNER_BRIDGE";report["failures"]=0;code=0;
   }
   catch(const std::exception &error)
