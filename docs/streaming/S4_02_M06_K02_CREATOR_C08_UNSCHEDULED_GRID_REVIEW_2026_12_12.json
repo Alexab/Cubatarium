@@ -1,0 +1,16 @@
+{
+  "status": "FINAL_REVIEW_CONTROLS_REGISTERED_BEFORE_FINAL_RUN",
+  "contract": "S4_02_M06_K02_CREATOR_C08_UNSCHEDULED_GRID_CONTRACT_2026_12_12.json",
+  "history": [
+    "First unit build failed C2371: WorldGenRefsCatalog is an alias,not a forward-declarable struct. Existing WorldGenRefs.h now supplies the actual type. Console evidence remains in chat;no runtime PASS claimed on failed source.",
+    "grid-r1 tool connection ended without build completion. Original log and registered source preserved;compiler processes were absent before next build. No PASS claimed.",
+    "grid-r2 unit build,12 unit routes and canonical Release PASS. Its controls omitted metadata refusal,provider/producer change,expired/missing cache,and changed callback/owner-label checks. Retained as partial evidence;final run is grid-r3.",
+    "Final fixture adds those controls and exact weak-control/temporary-settings prices. Production source is identical between grid-r2 and grid-r3."
+  ],
+  "source_review": [
+    "Direct cache uses actual retained context Objects pointer;it need not equal a later world ObjectLibrary pointer. Worker uses the actual request override. Currentness checks the selected route's actual binding.",
+    "Direct currentness rechecks builtin pipeline/callback qualification. Owner label is either empty or the captured Pack Id,recorded by a fixed flag;other custom labels remain unsupported until separately qualified. No lossy string hash or borrowed mutable string view is used.",
+    "Passive getters compare input keys and fixed storage metadata only;they never call write-extent providers or construct a pipeline. Publication occurs only on actual grid/preparation/generation paths.",
+    "Fixed capture and weak-control shell prices describe this source only. Full terrain predecessor/admitted-output union,five-source join and all C08 acceptance remain OPEN."
+  ]
+}

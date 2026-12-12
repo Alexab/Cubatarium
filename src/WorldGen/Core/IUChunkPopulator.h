@@ -157,6 +157,7 @@ public:
   virtual ChunkPopulateResult Populate(const ChunkPopulateRequest &request) = 0;
   virtual GenerationQueuedInputSource ReadQueuedInputSource(const ChunkPopulateRequest &) const noexcept {return {};}
   virtual GenerationInputEnvironment ReadQueuedInputEnvironment() const noexcept {return {};}
+  virtual GenerationQueuedInputSource ReadUnscheduledGridInputSource(const ChunkPopulateRequest &) const noexcept {return {};}
 };
 
 class UPipelineChunkPopulator : public IUChunkPopulator
@@ -168,8 +169,10 @@ public:
   ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override;
   GenerationQueuedInputSource ReadQueuedInputSource(const ChunkPopulateRequest &request) const noexcept override;
   GenerationInputEnvironment ReadQueuedInputEnvironment() const noexcept override;
+  GenerationQueuedInputSource ReadUnscheduledGridInputSource(const ChunkPopulateRequest &request) const noexcept override;
 
 private:
+  GenerationQueuedInputSource ReadQueuedInputSourceImpl(const ChunkPopulateRequest &request,bool column_cave_gate) const noexcept;
   friend RuntimeTextInputSourceSnapshot ReadRuntimeTextInputSource(const UPipelineChunkPopulator &) noexcept;
   UBlockRegistry &Registry;
   UObjectLibrary *Objects;

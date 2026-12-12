@@ -6,6 +6,7 @@
 #include "World/Core/CooperativeGenerationGrid.h"
 #include "World/Core/CooperativeTerrainDirectSource.h"
 #include "World/Core/CooperativeTerrainWorkerSource.h"
+#include "World/Core/CooperativeTerrainGenerationPlanSource.h"
 #include "World/IO/ColumnSaveReceipt.h"
 #include <chrono>
 #include <climits>
@@ -52,6 +53,8 @@ public:
   bool IsTerrainDirectSourceCurrent(const UWorld &world,const CooperativeTerrainDirectSource &source) const noexcept;
   CooperativeTerrainInputSource ReadTerrainInputSource(const UWorld &world) const noexcept;
   bool IsTerrainInputSourceCurrent(const UWorld &world,const CooperativeTerrainInputSource &source) const noexcept;
+  CooperativeTerrainGenerationPlanSource ReadTerrainGenerationPlanSource(const UWorld &world) const noexcept;
+  bool IsTerrainGenerationPlanSourceCurrent(const UWorld &world,const CooperativeTerrainGenerationPlanSource &source) const noexcept;
   struct GenerationPoolDomain {const void *identity{nullptr};std::size_t workers{},pending{},active{};};
   GenerationPoolDomain GetGenerationPoolDomain() const;
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
@@ -179,6 +182,8 @@ private:
   CooperativeTerrainBounds GetTerrainColumnBounds(
       const std::optional<WorldGenWriteExtents> &extents) const;
   void InitGenerationGrid(UWorld &world, bool center_on_load_focus = false);
+  void InvalidateGenerationPlanSource() noexcept;
+  void PublishGenerationPlanSource(UWorld &world,const ProceduralSettings *worker_settings=nullptr) noexcept;
   void SealFluidInGenerationPatch(UWorld &world);
   /// S5: seals one row of chunks per call; returns false while more rows
   /// remain (multi-tick instead of a whole-patch sweep in one tick).
@@ -318,6 +323,7 @@ private:
   FStreamingWarmupState StreamingWarmup;
   struct FGenState
   {
+    CooperativeTerrainGenerationPlanCapture PlanSource;
     bool GridReady{false};
     int GenCenterX{0};
     int GenCenterZ{0};

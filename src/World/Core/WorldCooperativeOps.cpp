@@ -33,6 +33,7 @@
 #include "WorldGen/Core/IUChunkPopulator.h"
 #include "WorldGen/Core/IUWorldGenPipeline.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
+#include "WorldGen/Core/SettingsTextBudget.h"
 #include "WorldGen/Core/CooperativePopulateDispatch.h"
 #include "WorldGen/Core/WorldGenSets.h"
 #include "WorldGen/Pipelines/WorldGenStageRunner.h"
@@ -1210,9 +1211,156 @@ void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
   }
 }
 
+namespace
+{
+bool SameGenerationPlanRect(const TerrainColumnRectangle &a,const TerrainColumnRectangle &b) noexcept
+{return a.min_x==b.min_x&&a.max_x==b.max_x&&a.min_z==b.min_z&&a.max_z==b.max_z;}
+template<class A,class B> bool SameGenerationPlanOwner(const A &a,const B &b) noexcept
+{return !a.owner_before(b)&&!b.owner_before(a);}
+GenerationInputEnvironment GenerationPlanEnvironment(const UBlockRegistry &registry)
+{
+  GenerationInputEnvironment out;out.mutable_revision=ReadWorldGenMutableInputRevision();
+  out.registry=registry.GetLifetimeIdentity();out.definitions=registry.GetDefinitionsCatalogSnapshot();
+  if(out.mutable_revision!=ReadWorldGenMutableInputRevision())out.mutable_revision=0;
+  return out;
+}
+WorldGenContentSnapshot CurrentGenerationPlanContent()
+{return GetPinnedWorldGenContent()?*GetPinnedWorldGenContent():CaptureWorldGenContentSnapshot();}
+bool SameGenerationPlanContent(const CooperativeTerrainGenerationPlanCapture &a,const WorldGenContentSnapshot &b) noexcept
+{return SameGenerationPlanOwner(a.pack,b.Pack)&&SameGenerationPlanOwner(a.biomes,b.Biomes)&&
+    SameGenerationPlanOwner(a.features,b.Features)&&SameGenerationPlanOwner(a.refs,b.Refs);}
+}
+
+void UWorldCooperativeSession::InvalidateGenerationPlanSource() noexcept
+{
+  const auto previous=Gen.PlanSource.revision;
+  if(previous==UINT64_MAX){Gen.PlanSource.known=false;return;}
+  Gen.PlanSource={};Gen.PlanSource.revision=previous+1;
+}
+
+void UWorldCooperativeSession::PublishGenerationPlanSource(UWorld &world,const ProceduralSettings *worker_settings) noexcept
+{
+  InvalidateGenerationPlanSource();auto &capture=Gen.PlanSource;
+  if(capture.revision==UINT64_MAX||!Gen.GridReady||!world.BlockRegistry)return;
+  try
+  {
+    const auto input=ReadTerrainInputSource(world);
+    if(!input.initialized||!input.world_bound||!input.epoch)return;
+    capture.patch={Gen.GenPatchMinX,Gen.GenPatchMaxX,Gen.GenPatchMinZ,Gen.GenPatchMaxZ};
+    capture.worker=worker_settings!=nullptr;
+    capture.objects=world.ObjectLibrary;
+    const auto content=CurrentGenerationPlanContent();if(!content.Pack||!content.Features)return;
+    std::optional<UWorldGenContentPinScope> pin;if(!GetPinnedWorldGenContent())pin.emplace(content);
+    std::optional<TerrainColumnRectangle> envelope;
+    if(worker_settings)
+    {
+      if(!ParallelGen||!ParallelGen->Populator)return;
+      capture.producer=ParallelGen->Populator.get();capture.settings=MakePipelineSettingsKey(*worker_settings);
+      USettingsTextBudget settings_budget(*worker_settings);ChunkPopulateRequest request;
+      request.chunkCoord={0,0,0};request.settings=*worker_settings;request.content=content;request.objects=world.ObjectLibrary;
+      const auto source=ParallelGen->Populator->ReadUnscheduledGridInputSource(request);
+      if(!source.Complete())return;capture.environment=source.environment;
+      // Outward rounding of the representative full-chunk envelope is a
+      // conservative relative extent for every actual worker grid address.
+      const WorldGenWriteExtent extent{int64_t(source.write.min_x)*CHUNK_SIZE,int64_t(source.write.max_x)*CHUNK_SIZE,
+          int64_t(source.write.min_z)*CHUNK_SIZE,int64_t(source.write.max_z)*CHUNK_SIZE};
+      envelope=TerrainColumnRectangle::ExpandedBlocks(capture.patch.min_x,capture.patch.max_x,capture.patch.min_z,capture.patch.max_z,extent,true);
+    }
+    else
+    {
+      const auto *actual=dynamic_cast<const UComposableWorldGenerator*>(world.WorldGen.get());
+      if(!actual||typeid(*actual)!=typeid(UComposableWorldGenerator)||
+         &actual->GetContext().World!=&world.BlockWorld||&actual->GetContext().Registry!=world.BlockRegistry.get()||
+         !actual->InspectRetainedStorageForWorld(true,&world).supported)return;
+      const auto &ctx=actual->GetContext();const ObjectFeatureConfig *features=content.Features.get();
+      capture.objects=ctx.Objects;
+      if(!ctx.WorldgenOwnerPackId.empty())
+      {
+        if(ctx.WorldgenOwnerPackId!=content.Pack->Id)return;
+        capture.owner_pack_label=true;
+      }
+      if(ctx.ObjectFeatures&&(!ctx.ObjectFeatures->Vegetation.empty()||!ctx.ObjectFeatures->GroundCover.empty()||
+          !ctx.ObjectFeatures->Decoration.empty()||!ctx.ObjectFeatures->Structures.empty()||!ctx.ObjectFeatures->CaveFeatures.empty()))
+      {
+        if(ctx.ObjectFeatures!=&world.GetResolvedObjectFeatures())return;
+        features=ctx.ObjectFeatures;capture.resolved_revision=world.GetWorldGenInputState().SettingsRevision();
+        if(!capture.resolved_revision||capture.resolved_revision==UINT64_MAX)return;
+      }
+      capture.producer=actual;capture.settings=MakePipelineSettingsKey(ctx.Settings);
+      const WorldGenWriteInputView view{ctx.Settings,ctx.Registry,ctx.Objects,*features,ctx.WorldgenOwnerPackId};
+      for(int attempt=0;attempt<2;++attempt)
+      {
+        const auto environment=GenerationPlanEnvironment(*world.BlockRegistry);
+        const auto extents=GetWorldGenWriteExtents(view,actual->GetConfig(),actual->GetStageMask());
+        if(!environment.Complete()||!environment.Same(GenerationPlanEnvironment(*world.BlockRegistry)))continue;
+        if(!extents)return;capture.environment=environment;
+        envelope=TerrainColumnRectangle::ExpandedBlocks(capture.patch.min_x,capture.patch.max_x,capture.patch.min_z,capture.patch.max_z,extents->synchronous_sample,false);break;
+      }
+    }
+    if(!envelope||!envelope->CheckedCount()||!*envelope->CheckedCount())return;
+    capture.envelope=*envelope;capture.pack=content.Pack;capture.biomes=content.Biomes;capture.features=content.Features;capture.refs=content.Refs;
+    capture.known=capture.environment.Complete()&&capture.environment.mutable_revision==ReadWorldGenMutableInputRevision();
+  }
+  catch(...){capture.known=false;}
+}
+
+CooperativeTerrainGenerationPlanSource UWorldCooperativeSession::ReadTerrainGenerationPlanSource(const UWorld &world) const noexcept
+{
+  CooperativeTerrainGenerationPlanSource out;out.owner=this;out.world=&world;
+  out.clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();out.manager_revision=world.BlockWorld.GetChunkManager().GetInputRevision();
+  const auto input=ReadTerrainInputSource(world);out.epoch=input.epoch;out.frame=world.GetStreamingFrameEpoch();out.capture=Gen.PlanSource;
+  out.patch={Gen.GenPatchMinX,Gen.GenPatchMaxX,Gen.GenPatchMinZ,Gen.GenPatchMaxZ};out.grid_ready=Gen.GridReady;
+  out.direct_rows=Gen.GenColumnQueue.size();out.direct_index=Gen.GenColumnIndex;out.worker_rows=Gen.GenChunkQueue.size();out.worker_index=Gen.GenChunkScheduleIndex;
+  out.worker=world.GetProceduralSettings().AsyncChunkGeneration;
+  out.known=!out.clock.expired()&&((!input.initialized&&!Active&&!out.direct_rows&&!out.worker_rows)||(input.initialized&&input.world_bound&&input.epoch));
+  out.known=out.known&&out.frame!=UINT64_MAX&&out.manager_revision!=UINT64_MAX&&out.direct_index<=out.direct_rows&&out.worker_index<=out.worker_rows&&out.capture.revision!=UINT64_MAX;
+  if(!out.known||!out.Remaining())return out;
+  out.known=false;
+  try
+  {
+    if(!out.grid_ready||!out.capture.known||out.capture.worker!=out.worker||!world.BlockRegistry||
+       !SameGenerationPlanRect(out.patch,out.capture.patch)||!out.capture.environment.Same(GenerationPlanEnvironment(*world.BlockRegistry))||
+       !out.capture.environment.Complete()||!SameGenerationPlanContent(out.capture,CurrentGenerationPlanContent()))return out;
+    if(out.worker)
+    {
+      if(!ParallelGen||!ParallelGen->Populator||out.capture.objects!=world.ObjectLibrary||out.capture.producer!=ParallelGen->Populator.get()||
+         out.capture.settings!=MakePipelineSettingsKey(world.GetProceduralSettings()))return out;
+    }
+    else
+    {
+      const auto *actual=dynamic_cast<const UComposableWorldGenerator*>(world.WorldGen.get());
+      if(!actual||out.capture.producer!=actual||actual->GetContext().Objects!=out.capture.objects||
+         !actual->InspectRetainedStorageForWorld(true,&world).supported||out.capture.settings!=MakePipelineSettingsKey(actual->GetContext().Settings))return out;
+      const auto pack=out.capture.pack.lock();if(!pack)return out;
+      if(out.capture.owner_pack_label?actual->GetContext().WorldgenOwnerPackId!=pack->Id:!actual->GetContext().WorldgenOwnerPackId.empty())return out;
+      if(out.capture.resolved_revision&&(actual->GetContext().ObjectFeatures!=&world.GetResolvedObjectFeatures()||out.capture.resolved_revision!=world.GetWorldGenInputState().SettingsRevision()))return out;
+      if(!out.capture.resolved_revision&&actual->GetContext().ObjectFeatures&&
+          (!actual->GetContext().ObjectFeatures->Vegetation.empty()||!actual->GetContext().ObjectFeatures->GroundCover.empty()||
+           !actual->GetContext().ObjectFeatures->Decoration.empty()||!actual->GetContext().ObjectFeatures->Structures.empty()||!actual->GetContext().ObjectFeatures->CaveFeatures.empty()))return out;
+    }
+    out.known=true;
+  }
+  catch(...){out.known=false;}
+  return out;
+}
+
+bool UWorldCooperativeSession::IsTerrainGenerationPlanSourceCurrent(const UWorld &world,const CooperativeTerrainGenerationPlanSource &s) const noexcept
+{
+  if(!s.InputColumnsUpper())return false;const auto c=ReadTerrainGenerationPlanSource(world);
+  const auto &a=s.capture;const auto &b=c.capture;
+  return c.InputColumnsUpper()&&s.owner==c.owner&&s.world==c.world&&SameGenerationPlanOwner(s.clock,c.clock)&&
+      s.epoch==c.epoch&&s.frame==c.frame&&s.manager_revision==c.manager_revision&&s.direct_rows==c.direct_rows&&s.direct_index==c.direct_index&&
+      s.worker_rows==c.worker_rows&&s.worker_index==c.worker_index&&s.worker==c.worker&&s.grid_ready==c.grid_ready&&s.known==c.known&&
+      SameGenerationPlanRect(s.patch,c.patch)&&a.revision==b.revision&&a.producer==b.producer&&a.objects==b.objects&&a.resolved_revision==b.resolved_revision&&
+      a.worker==b.worker&&a.known==b.known&&a.owner_pack_label==b.owner_pack_label&&a.settings==b.settings&&a.environment.Same(b.environment)&&
+      SameGenerationPlanRect(a.patch,b.patch)&&SameGenerationPlanRect(a.envelope,b.envelope)&&
+      SameGenerationPlanOwner(a.pack,b.pack)&&SameGenerationPlanOwner(a.biomes,b.biomes)&&SameGenerationPlanOwner(a.features,b.features)&&SameGenerationPlanOwner(a.refs,b.refs);
+}
+
 void UWorldCooperativeSession::InitGenerationGrid(
     UWorld &world, const bool center_on_load_focus)
 {
+  InvalidateGenerationPlanSource();
   Gen.GridReady=false;
   const auto focus=center_on_load_focus?world.GetPreferredLoadFocusBlock():glm::ivec3(0);
   const int collision=world.PhysicsFlags.EnableCollisionReadinessGate?world.PhysicsBudgetConfig.CollisionSafetyRadiusChunks:1;
@@ -1292,6 +1440,7 @@ void UWorldCooperativeSession::InitGenerationGrid(
         static_cast<int>(plan->worker_samples);
   }
   Gen.GridReady=true;
+  if(!world.GetProceduralSettings().AsyncChunkGeneration)PublishGenerationPlanSource(world);
 }
 
 bool UWorldCooperativeSession::EnsureParallelGenerationInfrastructure(
@@ -1334,6 +1483,7 @@ bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
 
   world.SetCooperativeBulkGenerating(true);
   const ProceduralSettings settings = world.GetProceduralSettings();
+  PublishGenerationPlanSource(world,&settings);
   const std::size_t max_inflight = ParallelGen->Pool.GetWorkerCount()*2;
   UChunkGenerationRegistry *tokens =
       world.Streaming ? &world.Streaming->GetChunkGenTokens() : nullptr;
@@ -1585,6 +1735,7 @@ bool UWorldCooperativeSession::LoadOneChunkFile(
 bool UWorldCooperativeSession::AdvanceGeneration(UWorld &world, int budget)
 {
   NoteInputWorld(world);
+  PublishGenerationPlanSource(world);
   if (!world.WorldGen)
   {
     return true;

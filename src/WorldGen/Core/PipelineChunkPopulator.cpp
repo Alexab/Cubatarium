@@ -602,6 +602,12 @@ GenerationInputEnvironment UPipelineChunkPopulator::ReadQueuedInputEnvironment()
 }
 
 GenerationQueuedInputSource UPipelineChunkPopulator::ReadQueuedInputSource(const ChunkPopulateRequest &request) const noexcept
+{return ReadQueuedInputSourceImpl(request,true);}
+
+GenerationQueuedInputSource UPipelineChunkPopulator::ReadUnscheduledGridInputSource(const ChunkPopulateRequest &request) const noexcept
+{return ReadQueuedInputSourceImpl(request,false);}
+
+GenerationQueuedInputSource UPipelineChunkPopulator::ReadQueuedInputSourceImpl(const ChunkPopulateRequest &request,bool column_cave_gate) const noexcept
 {
   try
   {
@@ -616,7 +622,7 @@ GenerationQueuedInputSource UPipelineChunkPopulator::ReadQueuedInputSource(const
     else pin.emplace(request.content);
     USettingsTextBudget settings_budget(request.settings);
     ProceduralSettings settings=request.settings;
-    if(settings.EnableCaves&&settings.TerrainBackendMode!=TerrainBackend::Density3D&&
+    if(column_cave_gate&&settings.EnableCaves&&settings.TerrainBackendMode!=TerrainBackend::Density3D&&
        !ChunkPassesCaveGate(request.chunkCoord.x*CHUNK_SIZE,request.chunkCoord.z*CHUNK_SIZE,settings.Seed,settings.Caves))settings.EnableCaves=false;
     UProceduralWorldGenFactory::ApplyPackDefaults(settings);
     ComposableWorldGenConfig config;

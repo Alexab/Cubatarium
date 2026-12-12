@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08: actual scheduler+cooperative physical queue publication is Release-accepted with separate planned/actual roles,current input revision+registry/catalog identities,finalization/last-owner retirement and priced576-byte bank delta. Next close unscheduled grid suffix:source actual remaining GenColumn/GenChunk plan before admission,bind supported current configuration/content/input revision and retained predecessors without pretending all future calls already use current config. Reuse shared config/input arithmetic and admitted physical source;no preview pipeline or passive producer rebuild. Then complete full terrain numeric predecessor+admitted union,T04-T06 full lifecycle/negative gates,T07 same-world/frame/clock/context five-source join,T08 C08 acceptance. All accepted twelve entries/core/config and C01-C07/K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/S0-S6 exits remain;no full audit restart.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: unscheduled grid WIP has12 Release routes+canonical PASS and73-reference source review;full qualification remains OPEN because exact SeedText/WorldGenPackId/WorldGenPresetId and actual owner-label bindings are not retained. Next reproduce a text-dependent input-provider stale-cache case,then retain exact private text metadata without copying it in passive snapshots,price capacity/refusal and verify changed-text/label controls. Reuse accepted physical queue/direct/creator proofs. Then full predecessor+admitted Terrain union,T04-T06 lifecycle,T07 same-world/frame/clock/context five-source join,T08 C08 acceptance. All K03-K08/M07-M08/N15-N16/P3-P4/A/V and full S0-S6 exits preserved;no parent completion counted.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -15772,5 +15772,21 @@
     "K02_numeric_components_complete": 4,
     "K02_numeric_components_total": 5,
     "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08: actual scheduler+cooperative physical queue publication is Release-accepted with separate planned/actual roles,current input revision+registry/catalog identities,finalization/last-owner retirement and priced576-byte bank delta. Next close unscheduled grid suffix:source actual remaining GenColumn/GenChunk plan before admission,bind supported current configuration/content/input revision and retained predecessors without pretending all future calls already use current config. Reuse shared config/input arithmetic and admitted physical source;no preview pipeline or passive producer rebuild. Then complete full terrain numeric predecessor+admitted union,T04-T06 full lifecycle/negative gates,T07 same-world/frame/clock/context five-source join,T08 C08 acceptance. All accepted twelve entries/core/config and C01-C07/K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/S0-S6 exits remain;no full audit restart."
+  },
+  "next_action_before_creator_c08_unscheduled_grid_wip_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08: actual scheduler+cooperative physical queue publication is Release-accepted with separate planned/actual roles,current input revision+registry/catalog identities,finalization/last-owner retirement and priced576-byte bank delta. Next close unscheduled grid suffix:source actual remaining GenColumn/GenChunk plan before admission,bind supported current configuration/content/input revision and retained predecessors without pretending all future calls already use current config. Reuse shared config/input arithmetic and admitted physical source;no preview pipeline or passive producer rebuild. Then complete full terrain numeric predecessor+admitted union,T04-T06 full lifecycle/negative gates,T07 same-world/frame/clock/context five-source join,T08 C08 acceptance. All accepted twelve entries/core/config and C01-C07/K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/S0-S6 exits remain;no full audit restart.",
+  "n14_m06_k02_creator_c08_unscheduled_grid_wip_2026_12_12": {
+    "status": "WIP_RELEASE_VERIFIED_SCOPED_GRID_CONTROLS_FULL_INPUT_KEY_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_UNSCHEDULED_GRID_WIP_2026_12_12.json",
+      "bytes": 5940,
+      "sha256": "21466f95837550dfc78ea6fb6f26db75e61fe50f820761eb6232479d991403d4"
+    },
+    "source_sha256": "aec316b4973a47c25bc31d725dba1fb5059c8786fbb9d99e985f4db7cb554481",
+    "scoped_release_controls_pass": true,
+    "exact_text_keys_open": true,
+    "unscheduled_grid_complete": false,
+    "C08_complete": false,
+    "K02_complete": false,
+    "parent_counts_unchanged": true
   }
 }
