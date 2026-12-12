@@ -17,6 +17,7 @@ struct CooperativeTerrainLifecycleSourceProbe
   static Json RunMetadata(const std::filesystem::path &report);
   static Json RunMetadataQueueBound(const std::filesystem::path &report);
   static Json RunMetadataIoQueueBound(const std::filesystem::path &report);
+  static Json RunDeferredAdmission(const std::filesystem::path &report);
   static Json RunRetrySample(const std::filesystem::path &report);
   static Json RunRecordBirth(const std::filesystem::path &report);
   static Json RunRecordSourceLifecycle(const std::filesystem::path &report,bool enforce);

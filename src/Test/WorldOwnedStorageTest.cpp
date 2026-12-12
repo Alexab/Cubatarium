@@ -27,6 +27,7 @@
 #include "Test/ColumnMetadataOwnerSourceFixture.h"
 #include "Test/ColumnMetadataQueueBoundFixture.h"
 #include "Test/ColumnMetadataIoQueueBoundFixture.h"
+#include "Test/DeferredColumnAdmissionFixture.h"
 #include "Test/ColumnRetrySampleSourceFixture.h"
 #include "Test/ColumnRelightRetryHandoffFixture.h"
 #include "Test/ColumnRelightIdBoundaryFixture.h"
@@ -501,6 +502,11 @@ int main(int argc,char **argv){
     if(argc==3&&std::string(argv[1])=="--column-metadata-io-queue-bound")
     {
       const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunMetadataIoQueueBound(argv[2]);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--column-deferred-admission-bound")
+    {
+      const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunDeferredAdmission(argv[2]);
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--terrain-creator-context")

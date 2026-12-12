@@ -1,0 +1,65 @@
+{
+  "status": "REGISTERED_BEFORE_K03_4_DEFERRED_CERTIFICATE",
+  "path": "S4.02/A05/N14/M06/K03.4",
+  "head": "b94bdf2d0411f03e4b2075a8f93a2ebc782998ba",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-deferred-registration-r1\\preimages\\src\\World\\Persistence\\WorldPersistence.h",
+      "bytes": 26911,
+      "sha256": "ed72eabdb2ebe75ff440aabcf4f68d033604f4ee45182324ddcd6356e33631a1"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-deferred-registration-r1\\preimages\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "bytes": 317703,
+      "sha256": "d62c989da8152364bad2493cf0ae694a72c1f9d5785b5faf605aefbcee54f3d1"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-deferred-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.h",
+      "bytes": 18147,
+      "sha256": "432e6eee731b7ee8b2eef3bb0c1541d359499d7535e574164ef4c99906ee1d99"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-deferred-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "bytes": 404173,
+      "sha256": "a1d5969c8a7e8ad04dce2ba68f0b52ef3c24a69d570614b801d47629589d66f7"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-deferred-registration-r1\\preimages\\src\\Test\\CooperativeTerrainLifecycleSourceFixture.h",
+      "bytes": 20895,
+      "sha256": "7270079c02ac5845c570370568d798b999a32032de8e59e4f46ae506df48f9d5"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-deferred-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 55077,
+      "sha256": "b44897aba378441aec63376a8bb4223124c21b3c1829a7d27cfc9a00c92087f8"
+    }
+  ],
+  "cases": {
+    "D01": "Actual baseline/final MSVC Release object layout;price any new persistent state before acceptance. No per-record/node/heap/queue/quota growth.",
+    "D02": "At sole actual DeferredFar try_emplace,before allocation,publish checked retained predecessor P plus actual one-key admitted input1;P must fit previous qualified ceiling. Getter borrows cached descriptor,never constructs future upper from current map size/history peaks/attempts. Repeated merge/refusal does not accumulate bound.",
+    "D03": "Actual zero/new/coalesced/multiple keys,allocation refusal followed by exact retry,erase/last-owner/FIFO/visible transfer and clear retain original bands/priority/age and original behavior. Eight passive source/currentness queries alloc0;actual stale/foreign/expired and missing/overflow source controls.",
+    "D04": "Actual successful limit_history bounded sweep captures policy threshold before pass and emits conditional post-sweep ceiling bounded by prewrite source and actual threshold. Completion must be explicit;zero budget,partial limit_history=false,or exception must not claim completed bounded pass. Prior prewrite bound remains valid for retained work. No global N/cardinality claim.",
+    "D05": "Frozen affected Release routes including metadata+queue+IO join+retention+five-source,canonical Release/provenance;independent original-scope source projection,receipt/index/ledger/plan/commit/witness. Preserve all remaining K03.5-.8 and full S0-S6."
+  },
+  "implementation_contract": {
+    "state": "Two uint64 values:checked retained/admitted ceiling and monotonic revision;initialized known0. Increment revision before each actual admission/erase/clear;exhaustion stickyunknown. Successful actual clear may restore empty ceiling but cannot repair exhausted revision.",
+    "mutation": "Add source bookkeeping only around actual DeferFar try_emplace,ClearDeferred erase and ClearPending owned clear. No branch/admission/erase/retirement behavior change.",
+    "phase": "RecordRetirementResult stack descriptor contains prewrite upper and optional successful history-limited post upper,actual pre-pass threshold,budget and completion flag. Existing actual policy threshold retained exactly;post scalar derived from pre-admission certificate and pre-pass policy only,post count used solely for completion consistency.",
+    "throw": "Throwing existing sweep returns no result;getter cannot invent a completed phase. No catch that hides lost work."
+  },
+  "baseline_command": "MSVC x64 /O2 /DNDEBUG /std:c++17 /Zs /d1reportSingleClassLayoutUWorldPersistence on exact pre-change header,with actual project Release include/defines;archive output",
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "registered affected Release routes",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "layout_probe": 120,
+    "unit_build": 1200,
+    "unit_route": 1200,
+    "canonical": 2400
+  },
+  "K03_complete": false,
+  "full_S0_S6_complete": false
+}

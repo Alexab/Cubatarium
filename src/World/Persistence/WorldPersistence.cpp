@@ -1698,6 +1698,7 @@ void UWorldPersistence::DeferFarRelightColumn(glm::ivec2 ground_xz, int min_y,
                                               int max_y, bool priority,
                                               const char *reason)
 {
+  DeferredColumnAdmissions.BeforeInput(DeferredFarRelightColumns.size(),1);
   auto [it, inserted] = DeferredFarRelightColumns.try_emplace(ground_xz);
   const glm::ivec2 old_band =
       inserted ? glm::ivec2(min_y, max_y) : it->second.y_band;
@@ -1792,6 +1793,7 @@ void UWorldPersistence::ClearDeferredFarRelightColumn(glm::ivec2 ground_xz,
   }
   DeferredFarRelightRetirement.Forget(it->second.retirement);
   DeferredFarRelightColumns.erase(it);
+  DeferredColumnAdmissions.Erased(DeferredFarRelightColumns.empty());
 }
 
 void UWorldPersistence::CollectDeferredFarRelightKeys(size_t budget,
@@ -4435,6 +4437,7 @@ void UWorldPersistence::ClearPendingRelights(const char *reason)
   DeferredVisibleDrawGateRelightYBands.clear();
   DeferredFarRelightRetirement.Clear();
   DeferredFarRelightColumns.clear();
+  DeferredColumnAdmissions.Cleared();
   if (WorldContext)
     for (auto &entry : WorldContext->PendingLightBeforeMesh)
       entry.second.last_finalize_epoch.reset();
@@ -6731,6 +6734,23 @@ bool UWorldPersistence::IsColumnMetadataQueueBoundCurrent(const UWorld &world,gl
   return source.Known()&&source.shared_fifo_limit==kTerrainRelightFifoCapacity&&
       source.visible_limit==kVisibleDrawGateRelightTargetLimit&&
       IsColumnMetadataOwnerSourceCurrent(world,ground,source.metadata);
+}
+
+DeferredColumnAdmissionSource UWorldPersistence::ReadDeferredColumnAdmissionSource(const UWorld &world) const noexcept
+{
+  DeferredColumnAdmissionSource out;out.world=&world;out.persistence=this;
+  const auto &manager=world.GetBlockWorld().GetChunkManager();
+  out.clock=manager.GetInputRevisionIdentity();out.input_revision=manager.GetInputRevision();
+  out.frame=world.GetStreamingFrameEpoch();out.folder_revision=LightCompleteRevision;
+  out.revision=DeferredColumnAdmissions.GetRevision();
+  if(const auto upper=DeferredColumnAdmissions.ColumnsUpper())out.upper=*upper;
+  out.bound=WorldContext==&world&&world.Persistence.get()==this&&TerrainIoSourcesWorldKnown;
+  return out;
+}
+
+bool UWorldPersistence::IsDeferredColumnAdmissionSourceCurrent(const UWorld &world,const DeferredColumnAdmissionSource &source) const noexcept
+{
+  return source.ColumnsUpper()&&source.Same(ReadDeferredColumnAdmissionSource(world));
 }
 
 ColumnMetadataIoQueueBound UWorldPersistence::ReadColumnMetadataIoQueueBound(const UWorld &world,glm::ivec3 ground) const noexcept

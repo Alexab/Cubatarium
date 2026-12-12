@@ -6441,6 +6441,7 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
   RecordRetirementResult result;
   flow.BindDecideWorld(&world);
   auto &persistence = *world.Persistence;
+  result.deferred_prewrite_upper=persistence.ReadDeferredColumnAdmissionSource(world).ColumnsUpper();
   const auto has_current_owner = [&](glm::ivec2 column)
   {
     return HasColumnWorkRetentionOwner(world, column, center, retention_radius);
@@ -6504,6 +6505,17 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
         if (persistence.TryRetireDeferredFarRelightColumn(column))
           retire_record(column);
       }, result.deferred_limit);
+  // The actual policy threshold was fixed before this phase. A zero-budget,
+  // unbounded-history or throwing pass supplies no completed history proof.
+  if(limit_history&&visit_budget&&result.deferred_limit!=unlimited&&deferred_count()<=result.deferred_limit)
+  {
+    const auto retained=persistence.ReadDeferredColumnAdmissionSource(world).ColumnsUpper();
+    if(retained)
+    {
+      result.deferred_history_completed=true;
+      result.deferred_post_sweep_upper=(std::min)(*retained,uint64_t(result.deferred_limit));
+    }
+  }
   result.related_limit = add_bounded(result.deferred_limit, deferred_count());
 
   const auto retries = world.DeferredRelightRetries.RetireTerrainColumns(visit_budget,

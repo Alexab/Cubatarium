@@ -196,6 +196,9 @@ private:
   friend struct CallbackRootSourceProbe;
   struct RecordRetirementResult
   {
+    std::optional<uint64_t> deferred_prewrite_upper;
+    std::optional<uint64_t> deferred_post_sweep_upper;
+    bool deferred_history_completed{false};
     size_t visited{0};
     size_t retired{0};
     size_t deferred_visited{0};

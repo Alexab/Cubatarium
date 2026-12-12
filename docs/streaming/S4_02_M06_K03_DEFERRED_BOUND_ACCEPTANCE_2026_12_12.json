@@ -1,0 +1,140 @@
+{
+  "status": "PASS_K03_4_DEFERRED_PREWRITE_AND_CONDITIONAL_POST_SWEEP",
+  "path": "S4.02/A05/N14/M06/K03.4",
+  "source_sha256": "4c62d8c4d59dc8b192dc849ab0f68d2da3a2ae92958ea988a4486eae7eb856bf",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_DEFERRED_BOUND_CONTRACT_2026_12_12.json",
+    "bytes": 5130,
+    "sha256": "41f5ec2ee1872ffc82bcaf869657c57d7b03ca4257928cb1d8feea357f890c05"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-deferred-r1\\verification.json",
+    "bytes": 20009,
+    "sha256": "cc736b6ff0530168b81c0a1b5dcd844e2276e84fd35e2002b6ba3f631ede0400"
+  },
+  "runtime_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-deferred-r1\\deferred.json",
+    "bytes": 1614,
+    "sha256": "ecb52ab4eb53de2e65a699c276c0d2ff8600354a1c9c154840cd4f885ed06b7b"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-deferred-r1\\unit-build.outcome.json",
+    "bytes": 24,
+    "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
+  },
+  "canonical_release": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-deferred-r1\\release-provenance.json",
+    "bytes": 349520,
+    "sha256": "7c0c88c177db48d12e17751332daeba8bd64bb4d73e1295885263f93bbcc3633"
+  },
+  "layout": {
+    "new_heap_owners": 0,
+    "new_persistent_bytes": 16,
+    "new_record_fields": 0,
+    "persistence_after": 1120,
+    "persistence_before": 1104,
+    "retirement_result_bytes": 104,
+    "source_bytes": 80,
+    "state_bytes": 16
+  },
+  "phase": {
+    "actual_clear_restores_empty": true,
+    "bounded_completed": true,
+    "bounded_policy_limit": 5,
+    "bounded_post_upper": 5,
+    "bounded_visited": 72,
+    "initial_columns": 80,
+    "partial_completed": false,
+    "partial_visited": 4,
+    "throw_allocations": 1,
+    "throw_retained_columns": 80,
+    "zero_completed": false
+  },
+  "cases": [
+    {
+      "detail": {
+        "merge_upper": 2,
+        "refused_allocations": 8,
+        "refused_preallocation_queries": 64,
+        "repeated_merges": 16,
+        "retained_band": [
+          -90,
+          -30
+        ],
+        "retained_columns": 1,
+        "successful_preallocation_queries": 24
+      },
+      "id": "D02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_erase_frame_foreign_expired": true,
+        "checked_overflow_unknown_and_clear": true,
+        "packet_rejections": 8,
+        "queries": 8,
+        "query_allocations": 0
+      },
+      "id": "D03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_clear_restores_empty": true,
+        "bounded_completed": true,
+        "bounded_policy_limit": 5,
+        "bounded_post_upper": 5,
+        "bounded_visited": 72,
+        "initial_columns": 80,
+        "partial_completed": false,
+        "partial_visited": 4,
+        "throw_allocations": 1,
+        "throw_retained_columns": 80,
+        "zero_completed": false
+      },
+      "id": "D04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "new_heap_owners": 0,
+        "new_persistent_bytes": 16,
+        "new_record_fields": 0,
+        "persistence_after": 1120,
+        "persistence_before": 1104,
+        "retirement_result_bytes": 104,
+        "source_bytes": 80,
+        "state_bytes": 16
+      },
+      "id": "D01",
+      "passed": true
+    }
+  ],
+  "release_routes": [
+    "deferred",
+    "join",
+    "queue",
+    "metadata",
+    "retention",
+    "five",
+    "indexed",
+    "relight",
+    "io",
+    "read",
+    "save"
+  ],
+  "independent_refs": 76,
+  "source_projections": "Removing cached-source methods and3 actual admission/erase/clear bookkeeping lines exactly recovers prior persistence implementation;headers differ by declarations/include and one16-byte state only. Removing prewrite capture+conditional result publication exactly recovers prior streaming implementation;actual policy thresholds,loop,budgets,guards and retirement unchanged. RecordRetirementResult stack shell104(previous8 size_t fields64),no persistent streaming field growth.",
+  "numeric_source": "At actual one-key input admission before try_emplace,publish P+1 only when actual retained P fits preceding known ceiling. Repeated merge or refused allocation rebases from qualified retained predecessor,not attempt totals;passive getter reads cached upper/revision and context only. Revision exhaustion rejects,actual empty erase/clear resets upper0 without repairing exhausted revision.",
+  "phase_scope": "A successful history-limited nonzero-budget phase conditionally publishes min(actual cached admitted ceiling,actual policy threshold captured before phase). Post count checks completion only;it is not the numeric expression. Zero/limit_history=false/throw supplies no completed history certificate. This is not a global producer cap or complete N.",
+  "memory_charge": "One16-byte fixed state per UWorldPersistence instance:MSVC baseline1104 to final1120. Borrowed source80,retirement result stack delta40(64->104). World19752,manager1064,record240 and original node/sentinel304 unchanged;no new heap owner/queue/quota. Carry fixed+16 into future A09/E12 totals;do not multiply by column count or confuse with AsyncChunkIO shell2248.",
+  "layout_probe_note": "Immutable pre-change standalone MSVC x64 /O2 /DNDEBUG /Zs layout with project includes confirmed1104;header has no conditional fields beyond include guard. Setup required environment-wrapper/path/XML include fixes before compiler invocation;no engine runtime failure. Full final canonical Release and runtime sizeof1120 confirm delta.",
+  "completed_case": "K03.4",
+  "K03_cases_complete": 4,
+  "K03_cases_total": 8,
+  "K03_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false
+}

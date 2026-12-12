@@ -19,6 +19,7 @@
 #include "World/Persistence/ColumnMetadataOwnerSource.h"
 #include "World/Persistence/ColumnMetadataQueueBound.h"
 #include "World/Persistence/ColumnMetadataIoQueueBound.h"
+#include "World/Persistence/DeferredColumnAdmissionSource.h"
 #include "World/Streaming/ColumnRetirementOrder.h"
 #include <array>
 #include <atomic>
@@ -244,6 +245,8 @@ public:
                                        int radius_chunks);
   void DrainTerrainColumnRelights(UWorld &world, int max_columns);
   int GetPendingTerrainColumnRelightCount() const;
+  DeferredColumnAdmissionSource ReadDeferredColumnAdmissionSource(const UWorld &world) const noexcept;
+  bool IsDeferredColumnAdmissionSourceCurrent(const UWorld &world,const DeferredColumnAdmissionSource &source) const noexcept;
   TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
   const ColumnHistoryWindow &GetDeferredHistoryWindow() const
   {
@@ -509,6 +512,7 @@ private:
   std::map<glm::ivec2, StoredDeferredFarRelight, RelightColumnLess>
       DeferredFarRelightColumns;
   UColumnRetirementOrder DeferredFarRelightRetirement;
+  DeferredColumnAdmissionState DeferredColumnAdmissions;
   std::chrono::steady_clock::time_point LastDeferredFarAgeServiceAttemptAt{};
   glm::ivec2 LastDeferredFarAgeServiceWorldKey{};
   bool LastDeferredFarAgeServiceWorldKeyValid{false};
