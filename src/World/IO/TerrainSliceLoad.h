@@ -55,14 +55,20 @@ private:
                                     const LoadedAirSlice *,
                                     const ChunkGenerationToken &, uint64_t,
                                     bool, TerrainSliceLoadOwnership *);
-  void InstalledAir(const UChunkManager &manager, glm::ivec3 coord)
+  bool PrepareAir(const UChunkManager &manager, glm::ivec3 coord)
   {
     const auto identity = manager.GetInputRevisionIdentity();
     if (!Air.empty() && ManagerIdentity.lock() != identity)
-      return;
+      return false;
+    Air.push_back({coord,0});
     ManagerIdentity = identity;
-    if (const auto field = manager.GetSectionLightField(coord))
-      Air.push_back({coord, field->GetIncarnation()});
+    return true;
+  }
+  void FinishAir(const UChunkManager &manager,glm::ivec3 coord)
+  {
+    const auto field=manager.GetSectionLightField(coord);
+    if(manager.HasLoadedAirSlice(coord)&&field)Air.back().incarnation=field->GetIncarnation();
+    else {Air.pop_back();if(Air.empty())ManagerIdentity.reset();}
   }
   struct Receipt
   {
@@ -94,11 +100,14 @@ ApplyTerrainSliceLoad(UBlockWorld &world, glm::ivec3 coord,
     // cannot replace its field incarnation or discard local voxel changes.
     if (manager.HasChunk(coord) || manager.HasLoadedAirSlice(coord))
       return true;
-    if (!manager.InstallLoadedAirSlice(air, token, current_sequence, cancelled))
-      return false;
-    if (ownership)
-      ownership->InstalledAir(manager, coord);
-    return true;
+    const bool prepared=ownership&&ownership->PrepareAir(manager,coord);
+    try
+    {
+      const bool installed=manager.InstallLoadedAirSlice(air, token, current_sequence, cancelled);
+      if(prepared)ownership->FinishAir(manager,coord);
+      return installed;
+    }
+    catch(...){if(prepared)ownership->FinishAir(manager,coord);throw;}
   };
   if (decoded)
   {

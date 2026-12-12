@@ -1,0 +1,28 @@
+{
+  "status": "REGISTERED_BEFORE_I02_PREFIX_FIXTURE_AND_PRODUCTION_CHANGES",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C05/I02",
+  "baseline_head": "7c8d1008baf5d20679d960de5bf37b968c7d1ba3",
+  "preimages": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i02-registration-r1\\registration.json",
+  "families": [
+    "binary geometry",
+    "JSON geometry",
+    "binary decoded AIR including legacy light/weather",
+    "known absent AIR from actual owned saved column"
+  ],
+  "finite_protocol": "Warm each actual family once without observation and destroy target. Measure successful fresh-target ApplyTerrainSliceLoad ordinary allocation count N;require1<=N<=256. For every prefix0..N-1 use a fresh target and ownership object,refuse all requests starting at that prefix,then stop refusal and retry original immutable input. Do not retain observed worlds between cases. No diagnostic clearing/reset of production state.",
+  "gates": [
+    "Exact input remains unchanged;no old data loss or new replay over edits.",
+    "Actual AIR always has its matching ownership receipt;resident counters match independently installed terrain after refusal/retry.",
+    "All refusal prefixes finish in unchanged target or complete installed input;ordinary retry completes original valid frame/absent data.",
+    "Successful installed geometry and AIR materialization edits survive repeated immutable disk input;AIR cancellation removes only exact unedited owned field.",
+    "A partial metadata owner may not silently turn a failed install into successful unknown geometry or ownerless AIR. Preserve baseline gaps and fix actual production boundaries.",
+    "New receipt/prepared metadata backing and local costs explicitly priced;no new quota or discarded accepted work."
+  ],
+  "first_command": "LOCAL_ENV.ps1; cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel8; world_owned_storage_test --terrain-creator-io-install-prefixes <artifact>/raw.json",
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200
+  },
+  "first_artifact": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-c05-i02-prefix-baseline-r1",
+  "scope": "I02 prefix subgate only. C05 I03-I08 and C06-C08,numeric terrain/full5 join/full S0-S6 remain mandatory. No accepted audit restart."
+}

@@ -422,58 +422,65 @@ void UChunkBuffer::ApplyToChunk(UBlockWorld &world, glm::ivec3 chunkCoord) const
   // may contain an unvalidated partial generation or local edits, so applying
   // a sparse decoded overlay there cannot mint new full-frame authority.
   const bool fresh_target = !chunks.HasChunk(chunkCoord);
-  chunks.EnsureChunk(chunkCoord);
-  UChunk *chunk = chunks.GetChunk(chunkCoord);
-  if (!chunk)
+  const bool decoded_input=Payload->State.DecodedFrameValid && Payload->State.DecodedCoord == chunkCoord && fresh_target &&
+      !Payload->State.HasWorldGenOwnerChunk && HasGeometryPayload();
+  const bool prepared=decoded_input&&chunks.PrepareDecodedTerrainSlice(chunkCoord);
+  try
   {
-    return;
-  }
-
-  for (const auto &entry : Payload->Blocks)
-  {
-    assert(UChunkManager::WorldToChunk(entry.first) == chunkCoord);
-    world.SetBlockInChunk(*chunk, entry.first, entry.second);
-    const auto fluid_it = Payload->FluidPacked.find(entry.first);
-    if (fluid_it != Payload->FluidPacked.end() && fluid_it->second != 0)
+    chunks.EnsureChunk(chunkCoord);
+    UChunk *chunk = chunks.GetChunk(chunkCoord);
+    if (!chunk)
     {
-      world.SetFluidStateInChunk(*chunk, entry.first,
-                                 UnpackFluidCellState(fluid_it->second));
+      if(prepared)chunks.CancelPreparedDecodedTerrainSlice(chunkCoord);
+      return;
     }
-  }
 
-  if (Payload->State.HasChunkLight)
-  {
-    assert(Payload->State.ChunkLightCoord == chunkCoord);
-    chunk->ReplaceLightData(Payload->State.ChunkLight);
-  }
-  if (Payload->State.HasChunkWeather)
-  {
-    assert(Payload->State.ChunkWeatherCoord == chunkCoord);
-    chunk->SetWeatherState(Payload->State.ChunkWetness, Payload->State.ChunkWeatherLastUpdateSec);
-  }
-
-  for (const auto &entry : Payload->LightPacked)
-  {
-    const glm::ivec3 entry_chunk = UChunkManager::WorldToChunk(entry.first);
-    assert(entry_chunk == chunkCoord);
-    if (entry_chunk != chunkCoord)
+    for (const auto &entry : Payload->Blocks)
     {
-      const glm::ivec3 fallback_chunk_coord = entry_chunk;
-      chunks.EnsureChunk(fallback_chunk_coord);
-      UChunk *fallback_chunk = chunks.GetChunk(fallback_chunk_coord);
-      if (fallback_chunk)
+      assert(UChunkManager::WorldToChunk(entry.first) == chunkCoord);
+      world.SetBlockInChunk(*chunk, entry.first, entry.second);
+      const auto fluid_it = Payload->FluidPacked.find(entry.first);
+      if (fluid_it != Payload->FluidPacked.end() && fluid_it->second != 0)
       {
-        fallback_chunk->SetLightLocal(UChunkManager::WorldToLocal(entry.first),
-                                      entry.second & 0x0F, entry.second >> 4);
+        world.SetFluidStateInChunk(*chunk, entry.first,
+                                   UnpackFluidCellState(fluid_it->second));
       }
-      continue;
     }
-    chunk->SetLightLocal(UChunkManager::WorldToLocal(entry.first),
-                         entry.second & 0x0F, entry.second >> 4);
+
+    if (Payload->State.HasChunkLight)
+    {
+      assert(Payload->State.ChunkLightCoord == chunkCoord);
+      chunk->ReplaceLightData(Payload->State.ChunkLight);
+    }
+    if (Payload->State.HasChunkWeather)
+    {
+      assert(Payload->State.ChunkWeatherCoord == chunkCoord);
+      chunk->SetWeatherState(Payload->State.ChunkWetness, Payload->State.ChunkWeatherLastUpdateSec);
+    }
+
+    for (const auto &entry : Payload->LightPacked)
+    {
+      const glm::ivec3 entry_chunk = UChunkManager::WorldToChunk(entry.first);
+      assert(entry_chunk == chunkCoord);
+      if (entry_chunk != chunkCoord)
+      {
+        const glm::ivec3 fallback_chunk_coord = entry_chunk;
+        chunks.EnsureChunk(fallback_chunk_coord);
+        UChunk *fallback_chunk = chunks.GetChunk(fallback_chunk_coord);
+        if (fallback_chunk)
+        {
+          fallback_chunk->SetLightLocal(UChunkManager::WorldToLocal(entry.first),
+                                        entry.second & 0x0F, entry.second >> 4);
+        }
+        continue;
+      }
+      chunk->SetLightLocal(UChunkManager::WorldToLocal(entry.first),
+                           entry.second & 0x0F, entry.second >> 4);
+    }
+    if (decoded_input)
+      chunks.NoteDecodedTerrainSlice(chunkCoord);
   }
-  if (Payload->State.DecodedFrameValid && Payload->State.DecodedCoord == chunkCoord && fresh_target &&
-      !Payload->State.HasWorldGenOwnerChunk && HasGeometryPayload())
-    chunks.NoteDecodedTerrainSlice(chunkCoord);
+  catch(...){if(prepared)chunks.CancelPreparedDecodedTerrainSlice(chunkCoord);throw;}
 }
 
 std::optional<LoadedAirSlice>

@@ -73,6 +73,7 @@ public:
       return false;
     if (const auto *chunk = GetChunk(coord))
       return found->second.geometry &&
+             found->second.incarnation != 0 &&
              found->second.incarnation == chunk->GetIncarnation();
     return !found->second.geometry && HasLoadedAirSlice(coord);
   }
@@ -268,6 +269,7 @@ private:
   friend class UWorldCooperativeSession;
   friend class UChunkStreamer;
   friend class UChunkLoadScheduler;
+  friend struct TerrainIoInstallSourceProbe;
   TerrainCreationProducerScope BeginTerrainProducerInput(TerrainCreationProducerKind kind) noexcept
   {return TerrainCreation.BeginProducer(kind);}
   void ResolveTerrainColumnRead(glm::ivec3 column)
@@ -280,6 +282,10 @@ private:
                                    const std::shared_ptr<SectionLightField> &field);
   void NoteTerrainSliceRemoved(glm::ivec3 coord);
   void NoteDecodedTerrainSlice(glm::ivec3 coord);
+  bool PrepareDecodedTerrainSlice(glm::ivec3 coord)
+  {return DecodedTerrainSlices.try_emplace(coord,DecodedTerrainOwner{true,0}).second;}
+  void CancelPreparedDecodedTerrainSlice(glm::ivec3 coord)
+  {if(!HasDecodedTerrainSlice(coord))DecodedTerrainSlices.erase(coord);}
 
   void NoteLightInputMutation()
   {

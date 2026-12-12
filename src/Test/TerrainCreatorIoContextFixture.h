@@ -3,6 +3,136 @@
 
 namespace cutum
 {
+inline nlohmann::json RunTerrainCreatorIoInstallPrefixes(const std::filesystem::path &report)
+{
+  using Json=nlohmann::json;
+  Json out={{"status","FAIL"},{"families",Json::array()},{"I02_complete",false},{"C05_complete",false}};
+  const auto require=[](bool v,const char *why){if(!v)throw std::runtime_error(why);};
+  try
+  {
+    UBlockRegistry registry(nullptr);UBinaryChunkSerializer binary;UJsonChunkSerializer json;
+    const glm::ivec3 coord(-7,-4,5),ground(-7,0,5),cell=coord*CHUNK_SIZE+glm::ivec3(1);
+    UChunk solid(coord),empty(coord);solid.SetBlockLocal({1,1,1},8);solid.SetBlockLocal({2,1,1},8);
+    const auto geometry=binary.Deserialize(binary.Serialize(coord,solid).bytes,coord,registry);
+    const auto legacy=json.Deserialize(json.Serialize(coord,solid).bytes,coord,registry);
+    const auto air=binary.Deserialize(binary.Serialize(coord,empty).bytes,coord,registry);
+    UChunkStorageService storage;const auto root=std::filesystem::path(report.string()+".data");require(std::filesystem::create_directories(root),"fresh owned absent AIR fixture");
+    const glm::ivec3 top(ground.x,-3,ground.z);UChunk saved(top);saved.SetBlockLocal({1,1,1},8);
+    require(storage.SaveChunk(top,saved,root.string(),registry),"actual saved higher slice for known absence");
+    const auto absent=storage.ReadKnownAbsentTerrainSlice(root.string(),coord);require(bool(absent),"actual current indexed absence");
+    const std::array<const UChunkBuffer *,4> inputs{&geometry,&legacy,&air,nullptr};
+    size_t total=0,gaps=0;
+    for(size_t family=0;family<inputs.size();++family)
+    {
+      const auto run=[&](size_t prefix,bool observe)
+      {
+        Json result;UBlockWorld w;auto &m=w.GetChunkManager();TerrainSliceLoadOwnership ownership;
+        bool accepted=false,refused=false;size_t attempts=0;
+        const auto apply=[&]{return ApplyTerrainSliceLoad(w,coord,inputs[family],family==3?&*absent:nullptr,{ground,4},4,false,&ownership);};
+        if(observe){observation::Scope scope(prefix);try{accepted=apply();}catch(const std::bad_alloc &){refused=true;}attempts=observation::Snapshot().attempts;}
+        else accepted=apply();
+        const bool present=m.HasChunk(coord)||m.HasLoadedAirSlice(coord);
+        const bool complete=family==3?m.HasLoadedAirSlice(coord):m.HasDecodedTerrainSlice(coord);
+        const bool count_ok=m.GetResidentTerrainColumnCount()==size_t(present);
+        const bool receipt_ok=!m.HasLoadedAirSlice(coord)||ownership.GetAirInstallCount()==1;
+        const bool atomic=!refused||!present||(complete&&receipt_ok&&count_ok);
+        const bool retry=apply();
+        const bool recovered=retry&&(family<2?w.GetBlock(cell)==8&&m.HasDecodedTerrainSlice(coord):m.HasLoadedAirSlice(coord))&&m.GetResidentTerrainColumnCount()==1;
+        bool cancellation_ok=true,edit_ok=true;
+        if(family>=2){const auto retired=ownership.RetireAir(m);cancellation_ok=retired.size()==1&&!m.HasLoadedAirSlice(coord)&&!m.GetResidentTerrainColumnCount();}
+        if(family<2&&recovered){w.SetBlock(cell,7);edit_ok=apply()&&w.GetBlock(cell)==7;}
+        result={{"prefix",prefix==SIZE_MAX?Json(nullptr):Json(prefix)},{"attempts",attempts},{"refused",refused},{"first_accepted",accepted},{"installed_after_refusal",present},
+          {"complete_after_refusal",complete},{"resident_counter_consistent",count_ok},{"air_receipt_consistent",receipt_ok},{"atomic_or_complete",atomic},{"retry_completed",recovered},{"cancellation_exact",cancellation_ok},{"newer_edit_preserved",edit_ok},
+          {"passed",count_ok&&receipt_ok&&atomic&&recovered&&cancellation_ok&&edit_ok}};
+        return result;
+      };
+      (void)run(SIZE_MAX,false); // Real warm install and retirement before observing this family.
+      const auto measured=run(SIZE_MAX,true);const size_t count=measured["attempts"].get<size_t>();
+      require(measured["first_accepted"].get<bool>()&&count>0&&count<=256,"finite successful actual allocation baseline");
+      Json rows=Json::array();size_t failed=0;
+      for(size_t prefix=0;prefix<count;++prefix){auto row=run(prefix,true);if(!row["passed"].get<bool>())++failed;rows.push_back(std::move(row));}
+      out["families"].push_back({{"family",family},{"successful_allocation_count",count},{"failed_prefixes",failed},{"rows",rows}});total+=count;gaps+=failed;
+    }
+    {
+      UBlockWorld w;auto &m=w.GetChunkManager();TerrainSliceLoadOwnership ownership;
+      require(ApplyTerrainSliceLoad(w,coord,nullptr,&*absent,{ground,4},4,false,&ownership)&&!m.HasDecodedTerrainSlice(coord),"actual known absence has no explicit decode authority");
+      bool refused=false,pending_unknown=false;
+      m.SetBeforeChunkAllocationFn([&]{pending_unknown=!m.HasDecodedTerrainSlice(coord);throw std::bad_alloc{};});
+      try{geometry.ApplyToChunk(w,coord);}catch(const std::bad_alloc &){refused=true;}
+      m.SetBeforeChunkAllocationFn({});
+      require(refused&&pending_unknown&&!m.HasDecodedTerrainSlice(coord)&&m.HasLoadedAirSlice(coord)&&m.GetResidentTerrainColumnCount()==1&&ownership.GetAirInstallCount()==1,"prepared metadata cannot mint decoded AIR or change actual old absent owner on refusal");
+      geometry.ApplyToChunk(w,coord);require(m.HasDecodedTerrainSlice(coord)&&w.GetBlock(cell)==8&&m.GetResidentTerrainColumnCount()==1,"same explicit input materializes complete geometry after real retry");
+      w.SetBlock(cell,7);require(ApplyTerrainSliceLoad(w,coord,&geometry,nullptr,{ground,4},4,false)&&w.GetBlock(cell)==7,"materialized edit survives original immutable frame");
+      require(ownership.RetireAir(m).empty()&&w.GetBlock(cell)==7,"old AIR receipt cannot retire actual materialized edit");
+      out["pending_decoded_metadata_control"]={{"actual_absent_owner_preserved",true},{"prepared_metadata_unqualified",true},{"real_retry_decoded",true},{"materialized_edit_preserved",true}};
+    }
+    out["layout"]=TerrainIoInstallSourceProbe::ReadCreatorIoInstallLayout();
+    out.update({{"status",gaps?"OBSERVED_IO_INSTALL_PREFIX_GAPS":"PASS_IO_INSTALL_PREFIX_SUBGATE_ONLY"},{"prefixes",total},{"failed_prefixes",gaps}});
+  }
+  catch(const std::exception &error){out["exception"]=error.what();}
+  return out;
+}
+inline nlohmann::json TerrainIoInstallSourceProbe::ReadCreatorIoInstallLayout()
+{
+  return {{"base",ReadTerrainCreatorSourceLayout()},{"air_ownership_bytes",sizeof(TerrainSliceLoadOwnership)},
+    {"field_node_handle_bytes",sizeof(decltype(UChunkManager::LightFields)::node_type)},
+    {"air_node_handle_bytes",sizeof(decltype(UChunkManager::LoadedAirSlices)::node_type)},
+    {"chunk_node_handle_bytes",sizeof(decltype(UChunkManager::Chunks)::node_type)},
+    {"decoded_node_handle_bytes",sizeof(decltype(UChunkManager::DecodedTerrainSlices)::node_type)},
+    {"counter_node_handle_bytes",sizeof(decltype(UChunkManager::ResidentColumnTerrainCounts)::node_type)},
+    {"new_persistent_owner_fields",0},{"new_queues",0}};
+}
+struct TerrainIoPostInstallAllocationBoundary
+{
+  inline static thread_local UChunkManager *Manager{};
+  inline static thread_local glm::ivec3 Coord{};
+  inline static thread_local bool Air{},Fired{};
+  static void Observe(size_t) noexcept
+  {
+    if(Manager&&!Fired&&(Air?Manager->HasLoadedAirSlice(Coord):Manager->HasDecodedTerrainSlice(Coord)))
+    {Fired=true;observation::State.fail_after=observation::State.attempts;}
+  }
+};
+inline nlohmann::json TerrainIoInstallSourceProbe::RunCreatorIoPostInstall(const std::filesystem::path &report)
+{
+  Json out={{"status","FAIL"},{"cases",Json::array()},{"C05_complete",false}};
+  try
+  {
+    for(int family=0;family<3;++family)
+    {
+      UWorld w(nullptr,nullptr);TerrainReadAdmissionSourceProbe::Configure(w,std::filesystem::path(report.string()+".data")/std::to_string(family));
+      auto &p=*w.Persistence;auto &io=*p.AsyncChunkIo;auto &m=w.BlockWorld.GetChunkManager();const glm::ivec3 ground(-23,0,31),coord(-23,-4,31),cell=coord*CHUNK_SIZE+glm::ivec3(1);
+      const auto saved_coord=family==2?glm::ivec3(ground.x,-3,ground.z):coord;UChunk chunk(saved_coord);if(family!=1)chunk.SetBlockLocal({1,1,1},8);
+      Require(p.ChunkStorage->SaveChunk(saved_coord,chunk,p.WorldFolderPath,*w.BlockRegistry),"actual postinstall saved column input");
+      Require(p.RequestAsyncTerrainColumnLoad(w,ground,4242)==TerrainColumnRead::Pending,"actual single-slice postinstall demand");Wait(w);
+      Require(io.GetOutstandingLoadCount()==1&&io.CompletedLoads.Size()==1,"actual postinstall result ready");
+      const void *credit=nullptr,*buffer=nullptr,*cancel=nullptr;std::weak_ptr<AsyncIoCredit> original_credit;
+      io.CompletedLoads.InspectValues([&](const auto &v){credit=v.readCredit.get();buffer=v.decodedBuffer.get();cancel=v.cancellation.get();original_credit=v.readCredit;});
+      using Boundary=TerrainIoPostInstallAllocationBoundary;Boundary::Manager=&m;Boundary::Coord=coord;Boundary::Air=family!=0;Boundary::Fired=false;
+      bool refused=false;
+      {
+        observation::Scope observing;observation::BeforeAttempt=&Boundary::Observe;
+        struct ResetObserver {~ResetObserver(){observation::BeforeAttempt=nullptr;Boundary::Manager=nullptr;}} reset;
+        try{p.TickAsyncChunkIo(w,1,1000.0);}catch(const std::bad_alloc &){refused=true;}
+        observation::BeforeAttempt=nullptr;Boundary::Manager=nullptr;
+      }
+      bool same=true;io.CompletedLoads.InspectValues([&](const auto &v){same&=credit==v.readCredit.get()&&buffer==v.decodedBuffer.get()&&cancel==v.cancellation.get();});
+      Require(refused&&Boundary::Fired&&same&&io.GetOutstandingLoadCount()==1&&io.CompletedLoads.Size()==1&&p.PendingAsyncColumnLoadSlices.at(ground).consumed_slices.empty(),"postinstall failure preserves exact unacknowledged result");
+      const size_t receipts=p.PendingAsyncColumnLoadSlices.at(ground).installed_terrain.GetAirInstallCount();
+      Require(family==0?receipts==0:receipts==1,"installed AIR has actual exact cancellation ownership before failure");
+      w.BlockWorld.SetBlock(cell,7);p.TickAsyncChunkIo(w,1,1000.0);
+      const auto physical=io.GetOutstandingLoadCount();const bool pending=p.IsTerrainColumnDiskLoadPending(ground);
+      out["retry_diagnostics"]={{"family",family},{"cell_after_retry",w.BlockWorld.GetBlock(cell)},{"original_credit_retired",original_credit.expired()},{"physical_after_retry",physical},{"pending_completion",pending},{"decoded_authority",m.HasDecodedTerrainSlice(coord)}};
+      Require(w.BlockWorld.GetBlock(cell)==7&&original_credit.expired(),"postinstall retry cannot replay disk input over newer edit or retain consumed original credit");
+      if(family==2)Require(!m.HasDecodedTerrainSlice(coord)&&pending,"known absence edit keeps real incomplete-column completion work without minting decoded authority");
+      else Require(physical==0,"complete decoded input retires all original read work");
+      out["cases"].push_back({{"family",family},{"actual_postinstall_refusal",true},{"same_result_retained",true},{"air_receipts_before_retry",receipts},{"newer_edit_preserved",true},{"original_credit_retired",true},{"physical_after_retry",physical},{"pending_completion",pending},{"decoded_authority",m.HasDecodedTerrainSlice(coord)}});
+    }
+    out["status"]="PASS_IO_POSTINSTALL_RETRY_EDIT_CONSERVATION_ONLY";
+  }
+  catch(const std::exception &error){observation::BeforeAttempt=nullptr;TerrainIoPostInstallAllocationBoundary::Manager=nullptr;out["exception"]=error.what();}
+  return out;
+}
 inline nlohmann::json TerrainIoInstallSourceProbe::RunCreatorIoRefusal(const std::filesystem::path &report)
 {
   Json out={{"status","FAIL"},{"C05_complete",false},{"K02_complete",false}};

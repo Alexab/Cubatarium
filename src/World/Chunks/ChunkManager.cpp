@@ -8,6 +8,17 @@
 
 namespace cutum
 {
+namespace
+{
+// Allocate a new node and any required buckets with the real map allocator,
+// then keep that node unpublished until the whole terrain owner is ready.
+template<class Map,class... Args>
+auto PrepareTerrainMapNode(Map &map,glm::ivec3 coord,Args&&... args)
+{
+  const auto inserted=map.try_emplace(coord,std::forward<Args>(args)...);
+  return inserted.second?map.extract(inserted.first):typename Map::node_type{};
+}
+}
 bool UChunkManager::VisitResidentChunks(
     std::optional<glm::ivec3> &cursor, size_t budget,
     const std::function<void(const UChunk &)> &fn) const
@@ -247,16 +258,23 @@ bool UChunkManager::InstallLoadedAirSlice(const LoadedAirSlice &slice,
   auto field = MakeScopedShared<SectionLightField>();
   if (slice.LegacyLight)
     field->Replace(*slice.LegacyLight);
-  LightFields[coord] = field;
   auto metadata = slice;
   metadata.LegacyLight.reset(); // canonical bytes now belong to LightFields
-  LoadedAirSlices.emplace(coord, std::move(metadata));
+  const glm::ivec3 ground(coord.x,0,coord.z);
+  auto light_node=PrepareTerrainMapNode(LightFields,coord,field);
+  auto air_node=PrepareTerrainMapNode(LoadedAirSlices,coord,std::move(metadata));
+  auto decoded_node=slice.ExplicitDecode?
+      PrepareTerrainMapNode(DecodedTerrainSlices,coord,DecodedTerrainOwner{false,0}):decltype(DecodedTerrainSlices)::node_type{};
+  auto count_node=PrepareTerrainMapNode(ResidentColumnTerrainCounts,ground,size_t{0});
+  AbsentLightFieldScan.emplace_back(coord, field->GetIncarnation());
+  if(!light_node.empty())LightFields.insert(std::move(light_node));
+  else LightFields.find(coord)->second=field;
+  LoadedAirSlices.insert(std::move(air_node));
+  if(!decoded_node.empty())DecodedTerrainSlices.insert(std::move(decoded_node));
+  if(!count_node.empty())ResidentColumnTerrainCounts.insert(std::move(count_node));
   if (InputRevision)
     InputRevision->ContentChanged(coord);
-  if (slice.ExplicitDecode)
-    DecodedTerrainSlices[coord] = {false, 0};
-  ++ResidentColumnTerrainCounts[{coord.x, 0, coord.z}];
-  AbsentLightFieldScan.emplace_back(coord, field->GetIncarnation());
+  ++ResidentColumnTerrainCounts.find(ground)->second;
   NoteInputMutation();
   TraceChunkResidency("air_install", coord, coord, field->GetIncarnation(),
                       this);
@@ -520,39 +538,40 @@ UChunk &UChunkManager::GetOrCreateChunk(glm::ivec3 chunkCoord)
   TraceChunkResidency("create", chunkCoord, chunkCoord, chunk->GetIncarnation(),
                       this);
   NoteInputMutation();
-  auto [field_it, field_inserted] =
-      LightFields.emplace(chunkCoord, chunk->Light.field);
-  if (!field_inserted)
-    chunk->Light.field = field_it->second;
   const bool had_air_data = HasLoadedAirSlice(chunkCoord);
   const bool had_decoded_air = HasDecodedTerrainSlice(chunkCoord);
+  const glm::ivec3 groundCoord(chunkCoord.x, 0, chunkCoord.z);
+  auto field_node=PrepareTerrainMapNode(LightFields,chunkCoord,chunk->Light.field);
+  if(field_node.empty())chunk->Light.field=LightFields.find(chunkCoord)->second;
+  auto chunk_node=PrepareTerrainMapNode(Chunks,chunkCoord,std::move(chunk));
+  auto chunk_count_node=PrepareTerrainMapNode(ResidentColumnChunkCounts,groundCoord,size_t{0});
+  auto terrain_count_node=PrepareTerrainMapNode(ResidentColumnTerrainCounts,groundCoord,size_t{0});
+  auto &prepared=*chunk_node.mapped();
   if (const auto air = LoadedAirSlices.find(chunkCoord);
       air != LoadedAirSlices.end())
   {
     TraceChunkResidency("air_materialize", chunkCoord, chunkCoord,
-                        field_it->second->GetIncarnation(), this);
+                        prepared.Light.field->GetIncarnation(), this);
     if (air->second.HasWeather)
-      chunk->SetWeatherState(air->second.Wetness,
+      prepared.SetWeatherState(air->second.Wetness,
                              air->second.WeatherLastUpdateSec);
     LoadedAirSlices.erase(air);
     InputRevision->ContentChanged(chunkCoord);
   }
-  chunk->InputRevision.clock = InputRevision;
-  chunk->InputRevision.geometry_clock = GeometryInputRevision;
-  const auto inserted = Chunks.emplace(chunkCoord, std::move(chunk));
-  if (inserted.second)
-    InputRevision->ContentChanged(chunkCoord);
+  prepared.InputRevision.clock = InputRevision;
+  prepared.InputRevision.geometry_clock = GeometryInputRevision;
+  if(!field_node.empty())LightFields.insert(std::move(field_node));
+  Chunks.insert(std::move(chunk_node));
+  if(!chunk_count_node.empty())ResidentColumnChunkCounts.insert(std::move(chunk_count_node));
+  if(!terrain_count_node.empty())ResidentColumnTerrainCounts.insert(std::move(terrain_count_node));
+  InputRevision->ContentChanged(chunkCoord);
   if (had_decoded_air)
     DecodedTerrainSlices[chunkCoord] = {
-        true, inserted.first->second->GetIncarnation()};
-  const glm::ivec3 groundCoord(chunkCoord.x, 0, chunkCoord.z);
-  if (inserted.second)
-  {
-    ++ResidentColumnChunkCounts[groundCoord];
-    if (!had_air_data)
-      ++ResidentColumnTerrainCounts[groundCoord];
-  }
-  return *inserted.first->second;
+        true, prepared.GetIncarnation()};
+  ++ResidentColumnChunkCounts.find(groundCoord)->second;
+  if (!had_air_data)
+    ++ResidentColumnTerrainCounts.find(groundCoord)->second;
+  return prepared;
 }
 
 void UChunkManager::ForEachTerrainDataColumn(

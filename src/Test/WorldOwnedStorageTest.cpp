@@ -608,6 +608,16 @@ int main(int argc,char **argv){
       catch(const std::exception &error){result={{"schema","terrain-io-default-owner-join-n11.v1"},{"status","FAIL"},{"exception",error.what()},{"N11_complete",false}};}
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
+    if(argc==3&&std::string(argv[1])=="--terrain-creator-io-postinstall")
+    {
+      const auto result=cutum::TerrainIoInstallSourceProbe::RunCreatorIoPostInstall(argv[2]);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--terrain-creator-io-install-prefixes")
+    {
+      const auto result=cutum::RunTerrainCreatorIoInstallPrefixes(argv[2]);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
     if(argc==3&&std::string(argv[1])=="--terrain-creator-io-refusal")
     {
       const auto result=cutum::TerrainIoInstallSourceProbe::RunCreatorIoRefusal(argv[2]);

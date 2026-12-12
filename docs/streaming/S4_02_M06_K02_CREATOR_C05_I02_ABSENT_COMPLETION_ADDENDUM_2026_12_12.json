@@ -1,0 +1,9 @@
+{
+  "status": "POSTINSTALL_ABSENT_FIXTURE_EXPECTATION_CORRECTION_BEFORE_RERUN",
+  "prior_artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i02-prefix-fixed-r2\\postinstall\\raw.json",
+  "actual_scope": "geometry and decoded AIR postinstall/refusal/edit cases passed;known-absent case failed combined newer-cell+global-outstanding0 assertion. No data loss was established by that assertion.",
+  "existing_production_rule": "FinalizeAsyncTerrainColumnLoad computes should_retry from had_disk and incomplete profile. A saved higher slice outside the configured profile yields only indexed absence inside this profile. Materializing that absence into an edit does not mint a decoded-base certificate,so the existing finalizer may admit an additional completion read. This function was not changed by the I02 patch.",
+  "correct_gate": "Check actual cell7 AND weak original physical read credit expired;log global outstanding count and new pending demand separately. This proves consumption of the same original result without falsely requiring whole-column completion. Known absence may not be promoted to explicit decode. Preserve original pending completion work.",
+  "instrumentation": "Add RAII reset for test allocation observer on all exits;measure existing AIR node-handle type as well. No production changes for this correction.",
+  "I02_complete": false
+}
