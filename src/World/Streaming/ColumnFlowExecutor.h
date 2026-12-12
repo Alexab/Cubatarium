@@ -18,6 +18,7 @@ namespace cutum
 class UWorld;
 class UCore;
 struct ColumnRecordProducerProtocol;
+struct ColumnFlowRecordDomain;
 
 /// V4 single owner for focus column Admit / Recover / Promote / idle pending.
 /// ChunkEmergeCoordinator must not call World Admit/Recover/Promote directly —
@@ -73,6 +74,10 @@ public:
   /// Drain up to n queued items; AdvanceColumn uses item.column.
   int DrainBudget(UWorld &world, int n, glm::ivec3 focus_ground_horiz,
                   int focus_radius, int admit_batch = 1);
+  ColumnFlowRecordDomain ReadRecordDomain(const UWorld &world,int requested,
+      glm::ivec3 focus,int radius) const noexcept;
+  bool IsRecordDomainCurrent(const UWorld &world,int requested,glm::ivec3 focus,
+      int radius,const ColumnFlowRecordDomain &source) const noexcept;
 
   /// Idle PendingLight FIFO progress (single owner for DrainIdle*).
   void DrainIdlePendingLight(UWorld &world, glm::ivec3 focus_ground_horiz,

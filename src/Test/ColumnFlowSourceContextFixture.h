@@ -130,6 +130,74 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowSourceContexts(const std::filesys
     replaced.emplace(nullptr,nullptr);Require(&*replaced==address&&!replaced->ColumnRecords.IsProducerSourceCurrent(expired),"actual same-address replacement cannot bind old source");replaced.reset();
     pass("K07",{{"actual_destruction_expires",true},{"same_address_replacement_rejected",true},{"expired_query_requests",expired_requests},{"queries_per_state",8}});
 
+    {
+      UWorld w(nullptr,nullptr);configure(w);
+      UColumnFlowExecutor consumer;
+      const glm::ivec3 center(0),edge(INT_MAX,0,INT_MIN);
+      Require(!consumer.ReadRecordDomain(w,1,center,1).Upper(),"unbound executor");
+      consumer.BindDecideWorld(&w);
+      const auto read=[&](int n){return consumer.ReadRecordDomain(w,n,center,1);};
+      const auto valid=[&](const ColumnFlowRecordDomain &s){
+        return consumer.IsRecordDomainCurrent(w,1,center,1,s);};
+      const auto before=read(1);
+      Require(valid(before)&&!consumer.IsRecordDomainCurrent(foreign,1,center,1,before),
+              "current world only");
+      const std::array<int,8> requests{INT_MIN,-1,0,1,2,3,4,INT_MAX};
+      const std::array<int,8> expected{0,0,0,4,8,12,16,16};
+      Json rows=Json::array();
+      for(size_t i=0;i<requests.size();++i)
+      {
+        const auto n=requests[i];
+        const auto source=read(n);
+        const auto limits=source.Upper();
+        const uint64_t probes=expected[i],dispatch=std::min<uint64_t>(probes,std::max(0,n));
+        Require(limits&&limits->probes==probes&&limits->dispatches==dispatch&&
+                limits->truth==9&&limits->stage==9+dispatch&&limits->work==dispatch&&
+                limits->enqueue==257&&limits->transfer==257+2*probes&&
+                limits->calls==532+2*probes+2*dispatch&&limits->bytes==304*(11+probes),
+                "replay, promotion, preparation, transfer and stage bounds");
+        Require(consumer.DrainBudget(w,n,center,1)==0,"empty drain at signed request limits");
+        rows.push_back({{"requested",n},{"probes",limits->probes},{"calls",limits->calls}});
+      }
+      bool passive=true;size_t allocations=0;
+      {observation::Scope refuse(0);
+        for(int i=0;i<8;++i)passive&=valid(before)&&valid(read(1));
+        allocations=observation::Snapshot().attempts;}
+      Require(passive&&!allocations,"passive drain and stage reads");
+      auto changed=before;++changed.generation;Require(!valid(changed),"generation");
+      changed=before;++changed.mesh_epoch;Require(!valid(changed),"mesh epoch");
+      changed=before;changed.scheduler=&flow.Scheduler();Require(!valid(changed),"scheduler alias");
+      changed=before;changed.predecessor.untyped_nodes=true;Require(!valid(changed),"untyped source");
+      Require(!consumer.ReadRecordDomain(w,1,center,INT_MAX).Upper(),"ring arithmetic overflow");
+      const auto corner=consumer.ReadRecordDomain(w,0,edge,1);
+      Require(corner.Upper()&&corner.Upper()->truth==4&&
+              consumer.ReadRecordDomain(w,0,edge,INT_MIN).Upper()->truth==0,
+              "clipped corner and empty negative ring");
+      consumer.SetColumnJobStage(w,{INT_MAX,INT_MIN},ColumnJobStage::Meshing);
+      consumer.SetColumnJobStage(w,{INT_MIN,INT_MAX},ColumnJobStage::PendingLight);
+      int pending=0,meshing=0,gpu=0,ready=0;
+      consumer.CountFocusRingJobStages(edge,1,pending,meshing,gpu,ready);
+      Require(!pending&&meshing==1&&!gpu&&!ready&&!valid(before),"opposite corner excluded");
+      consumer.SyncFocusRingColumnJobStages(w,edge,1);
+      Require(w.ColumnRecords.Size()==2&&consumer.GetColumnJobStage({INT_MAX,INT_MIN})==ColumnJobStage::Absent&&
+              consumer.GetColumnJobStage({INT_MIN,INT_MAX})==ColumnJobStage::PendingLight,
+              "absent stage sync creates no keys and preserves opposite corner");
+      const auto cy=FloorDiv(w.GetProceduralSettings().MinHeight,CHUNK_SIZE);
+      w.BlockWorld.SetBlock({1,cy*CHUNK_SIZE+1,1},8);
+      const auto sync=read(1);
+      consumer.SyncFocusRingColumnJobStages(w,center,1);
+      Require(sync.Upper()&&w.ColumnRecords.Find({0,0})&&w.ColumnRecords.Size()==3&&
+              w.ColumnRecords.GetAllocationSnapshot().live_bytes<=sync.Upper()->bytes&&!valid(sync),
+              "actual resident truth and stage share one new key");
+      const auto after=read(1);w.AdvanceStreamingFrameEpoch();Require(!valid(after),"frame change");
+      const auto previous=read(1);consumer.Clear();consumer.BindDecideWorld(&w);
+      Require(!valid(previous)&&valid(read(1)),"retirement and rebind");
+      consumer.BindDecideWorld(&missing);
+      Require(!consumer.ReadRecordDomain(missing,1,center,1).Upper(),"untyped predecessor");
+      consumer.RetireWorld(&missing);
+      out["drain_domain"]={{"rows",rows},{"corner",corner.Upper()->truth},{"allocations",allocations},
+                           {"sync_nodes",w.ColumnRecords.Size()},{"passed",true}};
+    }
     UColumnRecordStore bytes;const auto sentinel=bytes.GetAllocationSnapshot().live_bytes;bytes.GetOrCreate(key);
     const auto node=bytes.GetAllocationSnapshot().live_bytes-sentinel;const auto fixed=UColumnRecordStore::GetBirthSourceInlineBytes();const auto root=GetRootStorageLayout();
     Require(sentinel==304&&node==304&&fixed==344&&root.supported&&root.objects[0]==20072&&root.coallocated[0]==20088&&

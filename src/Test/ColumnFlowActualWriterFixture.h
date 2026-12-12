@@ -3,6 +3,7 @@
 #include "Test/TerrainSaveAdmissionSourceFixture.h"
 #include "World/Streaming/ColumnDesiredStage.h"
 #include "World/Streaming/ColumnRecordProducerProtocol.h"
+#include "World/Streaming/ColumnFlowRecordDomain.h"
 #include "Core/FrameDeadline.h"
 
 namespace cutum
@@ -205,6 +206,10 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowRecordWriters(
     case 13:
     {
       for(const auto &i:items)complete&=intent_ok(world,i);
+      const auto pressure=flow.ReadRecordDomain(world,0,ground,0);
+      Require(flow.IsRecordDomainCurrent(world,0,ground,0,pressure)&&
+              pressure.Upper()->replay==256&&pressure.Upper()->probes==0&&
+              pressure.Upper()->nodes==store.Size()+2,"full scheduler replay bounds");
       complete&=flow.Scheduler().LiveCount()==1024&&flow.Scheduler().CapacityRefusedCount()>=4;
       ColumnWorkItem released;Require(flow.Scheduler().DrainOne(released)&&released.column!=target,"release real blocker");
       for(int pass=0;pass<18&&!flow.Scheduler().ContainsColumn(target);++pass)flow.DrainBudget(world,0,ground,0);
@@ -213,11 +218,15 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowRecordWriters(
       const bool partial=live.kind==ColumnWorkKind::FirstMesh&&live.cy==kColumnWorkWholeColumnCy&&live.priority==62&&live.scan_full_focus&&
         r&&!r->flow_intent[0].pending&&!r->flow_intent[1].pending&&intent_ok(world,items[2])&&intent_ok(world,items[3]);
       complete&=partial;Require(flow.Scheduler().DrainOne(released)&&released.column==target,"actual first transferred target drains");
+      Require(flow.IsRecordDomainCurrent(world,0,ground,0,pressure)&&
+              store.GetAllocationSnapshot().live_bytes<=pressure.Upper()->bytes,
+              "same physical keys across partial replay");
       for(int pass=0;pass<18&&!flow.Scheduler().ContainsColumn(target);++pass)flow.DrainBudget(world,0,ground,0);
       Require(flow.Scheduler().GetLiveTicket(target,live),"remaining kinds reach real scheduler");
       r=store.FindFlowIntents(target,epoch(world));bool none=r!=nullptr;if(r)for(const auto &i:r->flow_intent)none&=!i.pending;
       complete&=none&&live.kind==ColumnWorkKind::PromoteRelight&&live.cy==kColumnWorkWholeColumnCy&&live.priority==64&&live.scan_full_focus&&live.generation>first.generation;
       consumer={{"default_capacity",1024},{"partial_only_transferred_kinds_cleared",partial},{"first_generation",first.generation},
+        {"replay_upper",pressure.Upper()->replay},{"predecessor_nodes",pressure.predecessor.reserved_nodes},
         {"remaining_generation",live.generation},{"all4_transferred",none}};break;
     }
     case 14:complete&=last_drained==1&&store.Find(target)&&store.Find(target)->desired!=ColumnDesiredStage::None&&

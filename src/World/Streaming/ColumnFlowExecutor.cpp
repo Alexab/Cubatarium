@@ -1,5 +1,7 @@
 #include "World/Core/WorldThreadState.h"
 #include "World/Streaming/ColumnFlowExecutor.h"
+#include "World/Streaming/ColumnFlowRecordDomain.h"
+#include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Streaming/ColumnDesiredStage.h"
 #include "World/Streaming/ColumnEmergeState.h"
 #include "World/Streaming/ColumnRecordCoordinator.h"
@@ -39,6 +41,40 @@ UColumnFlowExecutor gExecutor;
 } // namespace
 
 UColumnFlowExecutor &GetColumnFlowExecutor() { return gExecutor; }
+
+ColumnFlowRecordDomain UColumnFlowExecutor::ReadRecordDomain(
+    const UWorld &world,int requested,glm::ivec3 focus,int radius) const noexcept
+{
+  ColumnFlowRecordDomain out;
+  if(decide_world_!=&world)return out;
+  const auto &store=world.GetColumnRecords();
+  out.predecessor=store.ReadBirthSource();
+  out.executor=this;
+  out.scheduler=&SchedulerState;
+  out.generation=store.GetFlowIntentGeneration();
+  out.mesh_epoch=world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+  out.focus=focus;
+  out.radius=radius;
+  out.requested=requested;
+  const auto &settings=world.GetProceduralSettings();
+  out.min_y=settings.MinHeight;
+  out.max_y=settings.MaxHeight;
+  out.bound=out.predecessor.world==&world&&out.predecessor.store==&store&&
+      out.predecessor.manager==&world.GetBlockWorld().GetChunkManager()&&
+      SchedulerState.LiveCount()<=UColumnFlowScheduler::kMaxLiveTickets;
+  return out;
+}
+
+bool UColumnFlowExecutor::IsRecordDomainCurrent(const UWorld &world,int requested,
+    glm::ivec3 focus,int radius,const ColumnFlowRecordDomain &source) const noexcept
+{
+  if(!source.Upper())return false;
+  const auto now=ReadRecordDomain(world,requested,focus,radius);
+  return now.bound&&now.predecessor.Same(source.predecessor)&&now.executor==source.executor&&
+      now.scheduler==source.scheduler&&now.generation==source.generation&&
+      now.mesh_epoch==source.mesh_epoch&&now.focus==source.focus&&now.radius==source.radius&&
+      now.requested==source.requested&&now.min_y==source.min_y&&now.max_y==source.max_y;
+}
 
 ColumnRecordBirthProducer UColumnFlowExecutor::MakeRecordBirthProducer(
     UWorld &world,ColumnRecordProducerKind kind,const void *input,
@@ -320,12 +356,13 @@ void UColumnFlowExecutor::SyncFocusRingColumnJobStages(UWorld &world,
                                                        int focus_radius)
 {
   int stage_disagree = 0;
-  for (int dz = -focus_radius; dz <= focus_radius; ++dz)
+  const auto ring=ColumnInterestDomain::Read(focus_ground,focus_radius);
+  for (int64_t z=ring.min_z; focus_radius>=0 && z<=ring.max_z; ++z)
   {
-    for (int dx = -focus_radius; dx <= focus_radius; ++dx)
+    for (int64_t x=ring.min_x; x<=ring.max_x; ++x)
     {
       if (SyncColumnJobStageFromWorld(
-              world, glm::ivec2(focus_ground.x + dx, focus_ground.z + dz)))
+              world, glm::ivec2(int(x),int(z))) && stage_disagree<INT_MAX)
       {
         ++stage_disagree;
       }
@@ -342,25 +379,26 @@ void UColumnFlowExecutor::CountFocusRingJobStages(
   out_meshing = 0;
   out_gpu_pending = 0;
   out_render_ready = 0;
-  for (int dz = -focus_radius; dz <= focus_radius; ++dz)
+  const auto ring=ColumnInterestDomain::Read(focus_ground,focus_radius);
+  for (int64_t z=ring.min_z; focus_radius>=0 && z<=ring.max_z; ++z)
   {
-    for (int dx = -focus_radius; dx <= focus_radius; ++dx)
+    for (int64_t x=ring.min_x; x<=ring.max_x; ++x)
     {
       const ColumnJobStage stage = GetColumnJobStage(
-          glm::ivec2(focus_ground.x + dx, focus_ground.z + dz));
+          glm::ivec2(int(x),int(z)));
       switch (stage)
       {
       case ColumnJobStage::PendingLight:
-        ++out_pending_light;
+        if(out_pending_light<INT_MAX)++out_pending_light;
         break;
       case ColumnJobStage::Meshing:
-        ++out_meshing;
+        if(out_meshing<INT_MAX)++out_meshing;
         break;
       case ColumnJobStage::GpuPending:
-        ++out_gpu_pending;
+        if(out_gpu_pending<INT_MAX)++out_gpu_pending;
         break;
       case ColumnJobStage::RenderReady:
-        ++out_render_ready;
+        if(out_render_ready<INT_MAX)++out_render_ready;
         break;
       default:
         break;
@@ -585,7 +623,7 @@ void UColumnFlowExecutor::ReplayAdmissionIntents(UWorld &world)
   std::vector<glm::ivec2> keys;
   try
   {
-    world.GetColumnRecords().CollectKeysAfter(intent_cursor_, 64, keys);
+    world.GetColumnRecords().CollectKeysAfter(intent_cursor_, ColumnFlowRecordDomain::ReplayKeys, keys);
   }
   catch (const std::bad_alloc &)
   {
@@ -697,8 +735,8 @@ void UColumnFlowExecutor::AdvanceColumn(UWorld &world,
   world.SetColumnEmergeState(ground, requested);
   // Closeout E0/E: TicketMap desire + one-inflight mirror on ColumnRecord.
   {
-    const int horiz = std::max(std::abs(work.column.x - focus_ground_horiz.x),
-                               std::abs(work.column.y - focus_ground_horiz.z));
+    const int horiz = static_cast<int>(std::min<int64_t>(INT_MAX,
+        ChunkRepairHorizontalDistance(work.column,{focus_ground_horiz.x,focus_ground_horiz.z})));
     const ColumnTicketLevel ticket = TicketLevelForRing(horiz);
     const bool missing = work.kind == ColumnWorkKind::FirstMesh;
     const bool pending = work.kind == ColumnWorkKind::RelightThenMesh ||
@@ -835,7 +873,7 @@ int UColumnFlowExecutor::DrainBudget(UWorld &world, int n,
   // A deadline-deferred high-priority item must not hide an eligible
   // FirstMesh/repair ticket behind it. Probe a small bounded slice of the
   // queue while counting only successfully dispatched work against n.
-  const int probe_budget = std::clamp(std::max(n, 1) * 4, 4, 16);
+  const int probe_budget = ColumnFlowRecordDomain::ProbeBudget(n);
   int probed = 0;
   auto &telemetry = world.GetPhysicsTelemetryMutable();
   telemetry.ColumnFlowQueueLiveN =

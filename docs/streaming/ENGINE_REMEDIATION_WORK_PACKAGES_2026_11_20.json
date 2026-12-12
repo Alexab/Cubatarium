@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Bind producer call and input bounds for all 28 kinds to actual retention, including plan, flow and coordinator transfers. Reuse M04 accepted paths. K05.1 single-call node reservation only. Keep K05.3, K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct Flow drain/replay and stage sync bounded. Next join TickDerived and external intent inputs, actual pending/sticky and repair collector limits, signed selection and partial delivery. World, plan, coordinator groups and K05.3 still open. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9263,5 +9263,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 255
+  },
+  "n14_m06_k05_flow_2026_12_12": {
+    "status": "PASS_K05_2_DIRECT_DRAIN_REPLAY_AND_TRUTH_SYNC",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_FLOW_PROGRESS_2026_12_12.json",
+      "sha256": "213047f1820961921fdb6ee714ae701c7ce5968ebe165a019cfad6ef4efd6592",
+      "bytes": 3523
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Bind producer call and input bounds for all 28 kinds to actual retention, including plan, flow and coordinator transfers. Reuse M04 accepted paths. K05.1 single-call node reservation only. Keep K05.3, K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "2b8cbc5b2390355d1e71743a93e246255762813cddd9e1de0d761ad1526e616f",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 261
   }
 }
