@@ -12,6 +12,26 @@ struct WorldGenVersionBounds
 {
   size_t packs{},features{},refs{};
   size_t packBytes{},decoderBytes{},pairBytes{};
+  size_t detachedDiagnostics{},detachedBytes{};
+
+  // Peak expired-only make_shared storage between owner samples, separate
+  // from live payloads and from inline stack/static storage. Each source and
+  // its weak root share a single control. Prune runs before live sampling.
+  static NameStorageEnvelope WeakReserve(bool defaultFactories) noexcept
+  {
+    StlSourceStorage row;
+    row.SharedObject<const WorldGenPack>();
+    row.SharedObject<const UBiomeDefinitionRegistry>();
+    row.SharedObject<WorldGenBiomeMapImage>();
+    row.SharedObject<ObjectFeatureConfig>();
+    row.SharedObject<ObjectFeatureDiagnosticCatalog>();
+    row.SharedObject<WorldGenRefsCatalog>();
+    auto total=row.bytes;
+    total.supported=total.supported && defaultFactories;
+    for (size_t i=1;i<WorldGenPublicationHistory::Capacity;++i)
+      NameStorageAdd(total,row.bytes.requested);
+    return total;
+  }
 
   static std::optional<WorldGenVersionBounds> Read()
   {
@@ -68,8 +88,29 @@ struct WorldGenVersionBounds
       return true;
     };
     if (!feature(activeFeatures)) return std::nullopt;
+    StlSourceStorage detached;
     for (size_t i=0;i<f.used;++i)
-      if (!feature({f.entries[i].root.lock(),f.entries[i].source})) return std::nullopt;
+    {
+      const auto &entry=f.entries[i];
+      if (auto root=entry.root.lock())
+      {
+        if (!feature({root,entry.source})) return std::nullopt;
+        continue;
+      }
+      const auto child=entry.child.lock();
+      if (!child) return std::nullopt;
+      const std::weak_ptr<const ObjectFeatureConfig> empty;
+      if (entry.root.owner_before(empty) || empty.owner_before(entry.root)) return std::nullopt;
+      // Each successfully compiled feature config creates its own revision.
+      // External aliases of that revision do not publish additional entries.
+      const auto payload=child->InputSourcePayload();
+      if (!payload.supported || payload.overflow) return std::nullopt;
+      detached.SharedObject<ObjectFeatureDiagnosticCatalog>();
+      detached.Add(payload.requested);
+      ++out.detachedDiagnostics;
+    }
+    if (!detached.bytes.supported || detached.bytes.overflow) return std::nullopt;
+    out.detachedBytes=detached.bytes.requested;
     return out;
   }
 };

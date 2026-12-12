@@ -3,6 +3,7 @@
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include <array>
 #include <atomic>
+#include <type_traits>
 
 namespace cutum
 {
@@ -66,7 +67,25 @@ private:
   friend class UWorldGenRefs;
   template<class T> struct Rows
   {
-    struct Entry {std::weak_ptr<const T> root; ImmutableCatalogInputSource source;};
+    struct NoChild {};
+    static constexpr bool HasDiagnostics=std::is_same_v<T,ObjectFeatureConfig>;
+    struct Entry
+    {
+      std::weak_ptr<const T> root;
+      ImmutableCatalogInputSource source;
+      std::conditional_t<HasDiagnostics,std::weak_ptr<const ObjectFeatureDiagnosticCatalog>,NoChild> child;
+
+      bool Retained() noexcept
+      {
+        if (!root.expired()) return true;
+        // A decoration job can keep the counters after dropping its rules.
+        // Drop both weak aliases of the dead parent at the next boundary.
+        root.reset();
+        source={};
+        if constexpr (HasDiagnostics) return !child.expired();
+        return false;
+      }
+    };
     std::array<Entry,Capacity> entries{};
     size_t used{};
     bool lost{};
@@ -74,7 +93,7 @@ private:
     {
       size_t live=0;
       for (size_t i=0;i<used;++i)
-        if (!entries[i].root.expired())
+        if (entries[i].Retained())
         {
           if (live!=i) entries[live]=std::move(entries[i]);
           ++live;
@@ -83,9 +102,11 @@ private:
     }
     void Retire(std::shared_ptr<const T> old,const ImmutableCatalogInputSource &source) noexcept
     {
-      Entry entry{old,source};
+      Entry entry{old,source,{}};
+      if constexpr (HasDiagnostics)
+        if (old) entry.child=old->Diagnostics.Snapshot();
       old.reset();
-      if (lost || entry.root.expired()) return;
+      if (lost || !entry.Retained()) return;
       Prune();
       if (used==Capacity) lost=true;
       else entries[used++]=std::move(entry);
@@ -95,10 +116,14 @@ private:
     {
       if (lost || !root) return false;
       Prune();
-      count=used;
+      count=0;
       result=active;
       for (size_t i=0;i<used;++i)
-        if (entries[i].root.lock()==root) result=entries[i].source;
+        if (auto held=entries[i].root.lock())
+        {
+          ++count;
+          if (held==root) result=entries[i].source;
+        }
       const auto body=result.ReadFor(root,kind);
       return body.supported && !body.overflow;
     }

@@ -27,8 +27,11 @@ static nlohmann::json TestQueuedVersions(const std::filesystem::path &output)
     Require(UWorldGenPack::LoadFromDirectory(folder.string()),"publish pack");
   };
   auto features=[&](size_t n){
-    save("features.json",{{"vegetation",Json::array({{{"object",std::string(n,'t')}}})}});
+    save("features.json",{{"vegetation",Json::array({{{"object",std::string(n,'t')},{"biomes",Json::array({"plains"})}}})}});
     Require(F::LoadFromFile(folder/"features.json"),"publish features");
+    const auto active=F::GetSnapshot();
+    Require(active->Vegetation.size()==1 && active->Vegetation.front().ObjectName.size()==n,
+            "vegetation rule and requested payload");
   };
   auto refs=[&](size_t n){
     save("refs.json",{{"slots",{{"tree",{{"block_names",Json::array({std::string(n,'r')})}}}}}});
@@ -85,12 +88,15 @@ static nlohmann::json TestQueuedVersions(const std::filesystem::path &output)
   enqueue(2);
   refs(16384);
   const auto large=refBytes();
+  const auto secondPair=ReadFeaturesRefsInputFamily(F::GetInputSourceSnapshot(),R::GetInputSourceSnapshot()).Current();
   enqueue(3);
   pack(10);features(20);refs(20);
   ReleaseCallingThreadCatalogReads();
   auto before=Bounds::Read();
   Require(before && before->packs==2 && before->features==3 && before->refs==3 &&
           before->packBytes==initial.packBytes && large>small &&
+          secondPair.supported && before->pairBytes>secondPair.requested_heap_upper &&
+          before->pairBytes>initial.pairBytes &&
           before->pairBytes==initial.pairBytes-small+large,"independent maxima and shared identities");
   gate.Release();
   Require(pool.WaitIdleFor(std::chrono::seconds(10)) && populator.calls==4 && completed.Size()==4,
@@ -112,6 +118,7 @@ static nlohmann::json TestQueuedVersions(const std::filesystem::path &output)
           "cancel releases without dispatch");
   return {{"status","PASS"},{"packs",before->packs},{"features",before->features},{"refs",before->refs},
           {"pair",before->pairBytes},{"expected",initial.pairBytes-small+large},{"pack",before->packBytes},
+          {"initial_pair",initial.pairBytes},{"second_pair",secondPair.requested_heap_upper},
           {"after_pair",after.pairBytes},{"after_pack",after.packBytes},{"completed",completed.Size()},
           {"cancel_retired",true},{"whole",false}};
 }

@@ -112,6 +112,7 @@ struct CatalogInputHistory
     if (!result) return std::nullopt;
     const auto bounds=WorldGenVersionBounds::Read();
     if (!bounds) return std::nullopt;
+    result->binding.detached_diagnostic_bytes=bounds->detachedBytes;
     auto &families=result->binding.families;
     auto &pack=families[static_cast<size_t>(Family::PackRegistry)];
     auto &pair=families[static_cast<size_t>(Family::FeaturesRefs)];
