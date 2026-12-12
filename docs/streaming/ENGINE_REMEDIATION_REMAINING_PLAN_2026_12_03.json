@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03. Complete P01 escaped, callback, construction sources, source/version maxima and refresh before admission, including transient proof copies. Then verify all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
+    "immediate_primary": "S4.02 -> A03 P01. Bind real holder inventories, callback and construction lifetimes including transient proof copies to the typed version projection. Verify refresh, source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1584,12 +1584,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-saves-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_SAVES"
           }
+        },
+        {
+          "status": "PASS_A03_HISTORY",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_HISTORY_ACCEPTANCE_2026_12_13.json",
+            "sha256": "5199ae538aea311479dea22efbae252dbec8ff5c42cff87b880f5888b04b968f",
+            "bytes": 4379
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_HISTORY"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03. Complete P01 escaped, callback, construction sources, source/version maxima and refresh before admission, including transient proof copies. Then verify all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
+      "next_action": "S4.02 -> A03 P01. Bind real holder inventories, callback and construction lifetimes including transient proof copies to the typed version projection. Verify refresh, source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -1660,6 +1672,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-saves-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_SAVES"
+        }
+      },
+      "history_sources": {
+        "status": "PASS_A03_HISTORY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_HISTORY_ACCEPTANCE_2026_12_13.json",
+          "sha256": "5199ae538aea311479dea22efbae252dbec8ff5c42cff87b880f5888b04b968f",
+          "bytes": 4379
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_HISTORY"
         }
       }
     },
@@ -14543,7 +14567,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03. Complete P01 escaped, callback, construction sources, source/version maxima and refresh before admission, including transient proof copies. Then verify all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Bind real holder inventories, callback and construction lifetimes including transient proof copies to the typed version projection. Verify refresh, source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -17972,5 +17996,18 @@
       "status": "PASS_COMMITTED_A03_SAVES"
     },
     "previous_action": "S4.02 -> A03. Bind R06 save receipts, persistence and cooperative owners. Complete P01 escaped, callback, construction sources and refresh before admission, including transient proof copies. A04, S4.02, S6 and all stage exits remain open."
+  },
+  "a03_history_2026_12_13": {
+    "status": "PASS_A03_HISTORY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_HISTORY_ACCEPTANCE_2026_12_13.json",
+      "sha256": "5199ae538aea311479dea22efbae252dbec8ff5c42cff87b880f5888b04b968f",
+      "bytes": 4379
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_HISTORY"
+    },
+    "previous_action": "S4.02 -> A03. Complete P01 escaped, callback, construction sources, source/version maxima and refresh before admission, including transient proof copies. Then verify all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open."
   }
 }

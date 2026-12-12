@@ -2,6 +2,7 @@
 #include "Test/WorldInputsSourceFixture.h"
 #include "WorldGen/Core/IUChunkPopulator.h"
 #include "WorldGen/Core/CatalogThreadReads.h"
+#include "Test/CatalogInputHistoryFixture.h"
 namespace cutum::runtime_text_nine_families_fixture
 {
 inline bool Qualified(const CatalogCandidateEnvelope &value){return value.supported&&!value.overflow;}
@@ -56,7 +57,11 @@ inline int Run(const char *reportPath)
     report["negative_binding"]={{"missing_each9",missingFamilies},{"missing_each18",missingRows},{"unknown_history",history},{"unknown_source",unknown},{"overflow_refused",overflowRefused},{"stale_rejected",invalidated}};
     CatalogSourcedInputProfiles overlap;overlap.Add(CatalogInputFamily::CpuTexture,ReadCpuTextureInputFamily(base));
     const bool sharedRejected=overlap.Add(CatalogInputFamily::GpuPublication,sources[7])==CatalogSourcedInputProfiles::Result::Rejected&&!overlap.CurrentFamilies();
-    check("R25",sharedRejected);report["shared_base_overlap_rejected"]=sharedRejected;ReleaseCallingThreadCatalogReads();merge.Retire();
+    check("R25",sharedRejected);report["shared_base_overlap_rejected"]=sharedRejected;
+    auto active=sources;
+    active[8]=ReadRuntimeTextInputFamily(requestSettings);
+    report["live_history"]=CheckInputHistory(active,folder/"replacement",base);
+    ReleaseCallingThreadCatalogReads();merge.Retire();
   }catch(const std::exception &error){++failures;report["exception"]=error.what();}
   report["status"]=failures?"FAIL":"PASS_SCOPED_RT2_NINE_SELECTED_INPUTS";report["failures"]=failures;report["family_qualified"]=false;report["whole_domain_qualified"]=false;
   std::ofstream stream(output);stream<<report.dump(2)<<'\n';return !stream?2:failures?1:0;

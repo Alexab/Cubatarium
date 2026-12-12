@@ -6825,13 +6825,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-saves-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A03_SAVES"
       }
+    },
+    {
+      "id": "S4.02.A03.history-sources",
+      "certificate": "S4_02_A03_HISTORY_ACCEPTANCE_2026_12_13.json",
+      "sha256": "5199ae538aea311479dea22efbae252dbec8ff5c42cff87b880f5888b04b968f",
+      "status": "PASS_A03_HISTORY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_HISTORY_ACCEPTANCE_2026_12_13.json",
+        "sha256": "5199ae538aea311479dea22efbae252dbec8ff5c42cff87b880f5888b04b968f",
+        "bytes": 4379
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A03_HISTORY"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A03. Complete P01 escaped, callback, construction sources, source/version maxima and refresh before admission, including transient proof copies. Then verify all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Bind real holder inventories, callback and construction lifetimes including transient proof copies to the typed version projection. Verify refresh, source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -17711,5 +17726,18 @@
       "status": "PASS_COMMITTED_A03_SAVES"
     },
     "previous_action": "S4.02 -> A03. Bind R06 save receipts, persistence and cooperative owners. Complete P01 escaped, callback, construction sources and refresh before admission, including transient proof copies. A04, S4.02, S6 and all stage exits remain open."
+  },
+  "a03_history_2026_12_13": {
+    "status": "PASS_A03_HISTORY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_HISTORY_ACCEPTANCE_2026_12_13.json",
+      "sha256": "5199ae538aea311479dea22efbae252dbec8ff5c42cff87b880f5888b04b968f",
+      "bytes": 4379
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_HISTORY"
+    },
+    "previous_action": "S4.02 -> A03. Complete P01 escaped, callback, construction sources, source/version maxima and refresh before admission, including transient proof copies. Then verify all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open."
   }
 }
