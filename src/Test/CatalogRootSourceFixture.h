@@ -133,6 +133,16 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   {
     report["workers"]=domain->pool_workers;
     report["threads"]=CatalogThreadControls(roots);
+    const auto &m=roots.Mesh();
+    const auto budget=UPipelineAdmission::Get().ReadReservations();
+    report["mesh"]={{"caches",m.caches},{"geometry",m.geometry},{"light",m.light},
+        {"cache_leases",m.cache_leases},{"backend_leases",m.backend_leases},{"references",m.references},
+        {"memo_inputs",m.memo_inputs},{"memo_proofs",m.memo_proofs},{"published",m.proofs},
+        {"proofs",domain->no_surface_proofs},{"capture_max",domain->capture_snapshots},
+        {"captures",m.captures},{"awaiting",m.awaiting},{"awaiting_max",domain->awaiting_results},
+        {"awaiting_bytes",m.awaiting_bytes},{"pending",m.pending},{"pending_max",domain->pending_gpu},
+        {"gpu_limit",budget.gpu_pending_limit},{"gpu_minimum",CatalogMeshSources::PacketMinimum},
+        {"snapshot_limit",budget.snapshot_limit},{"result_limit",budget.result_limit}};
     if (const auto fields=roots.Fields())
       report["lighting"]={{"fields",domain->installed_fields},{"memos",domain->world_memos},
           {"weak_entries",fields->weak_entries},{"weak_limit",fields->weak_limit},

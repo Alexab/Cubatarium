@@ -1757,6 +1757,7 @@ private:
   friend struct CoordinatorCoverageWriterProbe;
   friend struct WorldInputsWorldBindingProbe;
   friend struct WorldOwnedStorageInspector;
+  friend struct CatalogMeshSources;
   friend struct MemberCallbackStorageInspector;
   friend struct CallbackRootSourceProbe;
   void RebuildWorldGenPipelineFromResolvedSources();
@@ -2173,6 +2174,7 @@ private:
   /// Perf-root P2: per-frame memo for IsChunkSliceRenderReady (draw path).
   mutable uint64_t SliceReadyMemoEpoch{UINT64_MAX};
   mutable std::unordered_map<glm::ivec3, bool, IVec3Hash> SliceReadyMemo;
+  static constexpr size_t NoSurfaceCacheLimit=16384;
   struct NoSurfaceCacheEntry
   {
     SectionGeometryRenderInputs inputs;

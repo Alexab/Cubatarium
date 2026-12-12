@@ -2955,7 +2955,7 @@ bool UWorld::HasCurrentNoSurfaceProof(glm::ivec3 coord) const
                                                *BlockRegistry, catalog);
   // Bounded across long flights and world resets. Clearing only drops cached
   // evidence; it cannot make a section ready or preserve stale evidence.
-  if (NoSurfaceCache.size() >= 16384)
+  if (NoSurfaceCache.size() >= NoSurfaceCacheLimit)
     NoSurfaceCache.clear();
   const bool ready = proof && proof->Matches(inputs);
   NoSurfaceCache.insert_or_assign(

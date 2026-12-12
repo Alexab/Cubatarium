@@ -51,6 +51,7 @@
 #include "World/Streaming/DependencyStampBuilder.h"
 #include "World/Streaming/MeshLitGate.h"
 #include "WorldGen/Core/CatalogPublicationRoots.h"
+#include "WorldGen/Core/CatalogMeshSources.h"
 #include "WorldGen/Core/CatalogRuntimeDomain.h"
 #include "Test/CatalogQueueOwnersCommon.h"
 #include "Test/OrdinaryNewObservation.h"
@@ -15851,6 +15852,28 @@ static void TestCatalogPublicationRoots(const char *report_path,bool gpu)
   auto escaped_context=first.world.GetRecordedLightInputContext({0,0,0},LightDomain::Sky);
   auto escaped_binding=first.cache.GetPublishedRenderLightBinding({0,0,0});
   SectionGeometryRenderInputs invalid;invalid.catalog=escaped_context->input_catalog;
+  CatalogMeshSources sources;
+  sources.Geometry(invalid);
+  sources.Cache(first.cache);
+  sources.Cache(second.cache);
+  sources.Cache(first.cache);
+  sources.ReturnedProof(*first.no_surface);
+  sources.ReturnedProof(*second.no_surface);
+  const auto limits=UPipelineAdmission::Get().ReadReservations();
+  CatalogOwnerSourceDomain domain;
+  Expect(sources.Bind(domain,limits) && sources.caches==2 && sources.captures==2 &&
+         sources.geometry==3 && sources.cache_leases==2 && domain.no_surface_proofs==2 &&
+         domain.awaiting_results==64 && CatalogMeshSources::AwaitingBytes==32u*1024u*1024u &&
+         domain.capture_snapshots==1024 && domain.pending_gpu==limits.gpu_pending_limit/CatalogMeshSources::PacketMinimum,
+         "two cache bounds share one GPU budget and include invalid geometry and returned proofs");
+  auto denied=limits;
+  denied.gpu_pending_limit=0;
+  denied.gpu_pending_bytes=1;
+  CatalogMeshSources overflow;
+  overflow.geometry=SIZE_MAX;
+  overflow.memo_inputs=1;
+  Expect(!sources.Bind(domain,denied) && !overflow.Bind(domain,limits) &&
+         domain.capture_snapshots==1024,"over-cap and overflowing projections cannot replace the prior domain");
   CatalogPublicationRootInspector invalid_observer;invalid_observer.Geometry(invalid);
   Expect(!invalid.valid && invalid_observer.Catalogs().Objects(CatalogObjectKind::Blocks)==1,"invalid geometry still has an owning catalog slot");invalid={};
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
@@ -15858,6 +15881,15 @@ static void TestCatalogPublicationRoots(const char *report_path,bool gpu)
   greedy_metadata.batches.resize(1);cross_metadata.batches.resize(1);
   greedy_metadata.batches[0].renderLightBinding=second.cache.GetPublishedRenderLightBinding({0,0,0});
   cross_metadata.batches[0].lightRanges.push_back({0,1,greedy_metadata.batches[0].renderLightBinding});
+  sources.BackendRoots(greedy_metadata);
+  sources.BackendRoots(cross_metadata);
+  CatalogMeshSources reversed;
+  reversed.BackendRoots(cross_metadata);
+  reversed.BackendRoots(greedy_metadata);
+  reversed.Cache(second.cache);
+  Expect(sources.Bind(domain,limits) && domain.binding_leases==2 && !domain.backend_leases &&
+         reversed.valid && reversed.cache_leases==1 && !reversed.backend_leases,
+         "Greedy and Cross metadata aliases are independent of traversal order");
   CatalogPublicationRootInspector metadata;greedy_metadata.InspectCatalogRoots(metadata);cross_metadata.InspectCatalogRoots(metadata);
   Expect(metadata.Catalogs().Objects(CatalogObjectKind::Blocks)==1,"actual backend metadata types deduplicate shared binding catalog");
 #endif
@@ -15865,6 +15897,11 @@ static void TestCatalogPublicationRoots(const char *report_path,bool gpu)
   UBlockDefinitionStorage::ReleaseThreadReads();
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
   Expect(!second.old.expired(),"backend metadata retains catalog after source cache removal and resource reset");
+  CatalogMeshSources after_reset;
+  after_reset.BackendRoots(greedy_metadata);
+  after_reset.BackendRoots(cross_metadata);
+  Expect(after_reset.valid && after_reset.references==2 && after_reset.backend_leases==1,
+         "backend still owns one lease after reset");
   greedy_metadata.batches.clear();Expect(!second.old.expired(),"cross metadata independently owns invalid or CPU lease");
   cross_metadata.batches.clear();
 #endif
@@ -15882,6 +15919,14 @@ static void TestCatalogPublicationRoots(const char *report_path,bool gpu)
   report["backend_metadata_lease_roots"]={{"greedy_and_cross_catalogs",1},{"source_owner_removal_retains",true},{"last_metadata_release_retires",true},{"scope","Actual metadata types and CPU/GL binding leases;metadata populated directly,no GPU upload transaction acceptance"}};
 #endif
   report["unified_resource_publication"]={{"catalogs",3},{"storage_objects",1},{"known_bytes",joined_bytes},{"alias64_deduplicated",true},{"weak_observer_final_retirement",true}};
+  report["mesh_sources"]={{"caches",sources.caches},{"captures",sources.captures},
+      {"geometry",sources.geometry},{"leases",domain.binding_leases},{"proofs",domain.no_surface_proofs},
+      {"awaiting_max",domain.awaiting_results},{"capture_max",domain.capture_snapshots},
+      {"gpu_max",domain.pending_gpu},{"gpu_limit",limits.gpu_pending_limit},
+      {"gpu_minimum",CatalogMeshSources::PacketMinimum}};
+#if defined(SECTION_LIGHT_BINDING_DRIVER)
+  report["mesh_sources"]["reset_leases"]=after_reset.backend_leases;
+#endif
   std::ofstream output(report_path);output<<report.dump(2)<<'\n';Expect(bool(output),"catalog root report writes");std::cout<<report.dump()<<'\n';
 }
 

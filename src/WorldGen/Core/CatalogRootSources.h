@@ -1,6 +1,7 @@
 #pragma once
 #include "WorldGen/Core/CatalogWorkerSources.h"
 #include "WorldGen/Core/CatalogThreadSources.h"
+#include "WorldGen/Core/CatalogMeshSources.h"
 #include "World/Lighting/LightFieldOwnerSource.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
@@ -19,6 +20,7 @@ class CatalogRootSources
   struct Identity {Kind kind;const void *address;};
   std::vector<Identity> seen;
   std::vector<const UWorld *> worlds;
+  CatalogMeshSources mesh;
   std::vector<std::weak_ptr<const void>> resources;
   std::vector<std::weak_ptr<const UBiomeDefinitionRegistry>> retired;
   std::weak_ptr<const UBiomeDefinitionRegistry> active;
@@ -54,6 +56,7 @@ public:
   size_t Resources() const {return resources.size()+registries;}
   size_t Escaped() const {return retired.size();}
   size_t Worlds() const {return worlds.size();}
+  const CatalogMeshSources &Mesh() const {return mesh;}
   bool Valid() const {return valid;}
 
   void Content(const WorldGenContentSnapshot &s)
@@ -121,6 +124,8 @@ public:
     if (!fields || fields->worlds!=d->worlds) return std::nullopt;
     d->installed_fields=fields->fields;
     d->world_memos=fields->worlds;
+    if (mesh.caches!=d->worlds || !mesh.Bind(*d,UPipelineAdmission::Get().ReadReservations()))
+      return std::nullopt;
     d->escaped_root_slots=Escaped();
     if (BoundCatalogOwnerSource(*d).overflow) return std::nullopt;
     return d;
@@ -130,7 +135,7 @@ public:
   template<class T> void Application(const T *p)
   {if (Enter(Kind::Application,p)) p->InspectCatalogDomain(*this);}
   template<class T> void Geometry(const T *p)
-  {if (Enter(Kind::Geometry,p)) p->InspectCatalogDomain(*this);}
+  {if (Enter(Kind::Geometry,p)) {p->InspectCatalogDomain(*this);mesh.BackendRoots(*p);}}
   template<class T> void GuiIcon(const T *p)
   {if (Enter(Kind::GuiIcon,p)) p->InspectCatalogDomain(*this);}
   template<class T> void ObjectIcon(const T *p)
@@ -147,6 +152,7 @@ public:
   {
     if (!Enter(Kind::World,p)) return;
     worlds.push_back(p);
+    mesh.WorldMemo(*p);
     p->InspectCatalogDomain(*this);
   }
   void Registry(const UBlockRegistry *p)
@@ -167,7 +173,7 @@ public:
   template<class T> void TextureCubes(const T &p) {Shared(p);}
   void FeaturesValue(const ObjectFeatureConfig &) {++featureValues;}
   // Service inputs are read once by CatalogWorkerSources on this world range.
-  template<class T> void MeshService(const T &) {}
+  template<class T> void MeshService(const T *p) {if (p) mesh.Cache(p->GetCache());}
   template<class T> void Streaming(const T &) {}
   template<class T> void Persistence(const T &) {}
   template<class T> void Relight(const T &) {}
