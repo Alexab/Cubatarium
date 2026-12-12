@@ -8122,5 +8122,18 @@
     "K02_numeric_components_total": 5,
     "K02_complete": false,
     "M06_complete": false
+  },
+  "n14_m06_k02_terrain_coverage_gap_2026_12_12": {
+    "status": "VERIFIED_ACTUAL_TERRAIN_COMPONENT_COVERAGE_GAP",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_TERRAIN_COVERAGE_PROGRESS_2026_12_12.json",
+      "bytes": 4480,
+      "sha256": "3f2fde6c934febf404d1db81f2f96e8adee39e9f1bce8b4ebc8af14cb5c19d1d"
+    },
+    "K02_numeric_components_complete": 4,
+    "K02_numeric_components_total": 5,
+    "K02_complete": false,
+    "M06_complete": false,
+    "production_changes": 0
   }
 }

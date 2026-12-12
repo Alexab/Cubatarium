@@ -1,0 +1,48 @@
+{
+  "status": "VERIFIED_ACTUAL_TERRAIN_COMPONENT_COVERAGE_GAP",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/coverage-and-existing-admission",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_TERRAIN_COVERAGE_CONTRACT_2026_12_12.json",
+    "bytes": 2614,
+    "sha256": "c068e1db1165b36e479cbbb0279f322efb6771ebcd00b022894af707f73d4c0a"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-terrain-coverage-r1\\verification.json",
+    "bytes": 8874,
+    "sha256": "4b4aee218783c4c8dad72240897c796ba7b7c42b5a8893559a2d67dd17d80334"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_terrain_coverage_verify.py",
+    "bytes": 6804,
+    "sha256": "af70854cf94b13cd99b4cde22188ad187d86f537614365397f7edf37f56a13d7"
+  },
+  "public_admission_source_review": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-terrain-coverage-r1\\public-admission-review.json",
+    "bytes": 1675,
+    "sha256": "f9ea79c2be5b168ca0f1669626f9748a876986ec40cde2f18bf1e9b4f61dcf07"
+  },
+  "source_sha256": "a87b47a804a3447f0b14c4988cbc65a89ef1341412abc2e213b04dffae2c5338",
+  "handoff_component_upper_before_and_after": 1330,
+  "immutable_prefab_voxels_before_writes": 1331,
+  "actual_placed_values_and_distinct_guarded_columns": 1331,
+  "installed_direct_source_upper": 1331,
+  "prewrite_queries": 8,
+  "query_allocations": 0,
+  "verified_references": 29,
+  "negative_reader_controls": 6,
+  "production_changes": 0,
+  "test_compile_input_changes": 3,
+  "canonical_Release_current": true,
+  "public_admission_scope": "Source review only. Existing GetFreeTerrainColumnsForEdit and CanEditTerrainAt/public prefab preflight found;runtime PUBLIC-path qualification is the next finite gate. Runtime counterexample used low-level default writer and is not evidence that public edit admission is absent.",
+  "new_game_quota": false,
+  "N12_N13_reopened": false,
+  "whole_terrain_bound_qualified": false,
+  "K02_numeric_components_complete": 4,
+  "K02_numeric_components_total": 5,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false,
+  "native_runs": 0,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain existing-admission join,then all5-source binding. Four numeric components remain accepted;terrain remains OPEN. New real default low-level prefab probe:current N12 handoff component B1330 stayed known/current while immutable pre-admitted1331-voxel PlaceObjectAt produced1331 distinct actual terrain guards;N13 direct source correctly tracked1331 installed declarations. No N12/N13 regression or reopening:these are intentionally separate components. Critical follow-up source evidence:actual PUBLIC UWorld::PlaceObject already preflights cold target union via GetFreeTerrainColumnsForEdit;AddObject uses CanEditTerrainAt. Next BEFORE CODE register finite real PUBLIC path checks:whole oversized cold prefab refusal preserves data/input and adds0 creation;fitting prefab admits bounded cold union;many voxels sharing existing columns are not confused with new columns;full ordinary admission still permits existing-column edits and rejects cold new column;disabled/no-streamer admission stays separately unsupported,not known0. Use actual immutable ObjectLibrary GetShared inputs and existing guard;NO new prefab quota/pending owner by assumption. Then project all production terrain creation caller families onto real guarded ordinary admission or existing N09/N12/IO/cooperative producer footprints;explicit raw/custom callback paths need actual admitted input/target proof or remain unqualified. Only then derive closed predecessor+admitted-ingress terrain source and full checked5-source current-world/frame/context join. Current installed declarations and resident counts are not all future ingress. Reuse accepted producer/lifecycle behavior;do not replay accepted audit. K02 numeric4/5,M06 1/8,N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08/M07/M08/N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits;Relight4th component does not close all retry/output/index storage or A07. No OS/disk enumeration,Debug,agents,new quota,accepted-work deletion or unsupported global-N/native-matrix/performance PASS. V01 matrix,V12 numeric protocol,A10 final provider proof still gate forecast."
+}
