@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K06. Combine R01-R07 source bounds for overlapping old/current queue and demand generations with checked addition and rejection of missing/currentness mismatches. Include target-light revision, simultaneous plan/peer/light/geometry, peer removal/restoration, callbacks and world replacement. Keep K07-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K07. Join actual record and boundary inputs before and after the deferred, retry, marker and record sweeps. Include transient ingress, zero and partial budgets, throws and disabled history limits. Reject missing sources, aliasing and overflow. Keep K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9497,5 +9497,18 @@
     "K06_complete": false,
     "M06_cases_complete": 5,
     "independent_refs": 41
+  },
+  "n14_m06_k06_acceptance_2026_12_12": {
+    "status": "PASS_ORIGINAL_K06_BOUNDARY_CONTRIBUTIONS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K06_ACCEPTANCE_2026_12_12.json",
+      "sha256": "ba4859b042b294d27d6559a9184968cf5b04061d8fb4b387bed36a138866ccab",
+      "bytes": 4117
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K06. Combine R01-R07 source bounds for overlapping old/current queue and demand generations with checked addition and rejection of missing/currentness mismatches. Include target-light revision, simultaneous plan/peer/light/geometry, peer removal/restoration, callbacks and world replacement. Keep K07-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits.",
+    "source_sha256": "34d3316989f0bcffddc9d66189136a6afaa7d9dcab7323434d0f936993b646cc",
+    "K06_complete": true,
+    "M06_cases_complete": 6,
+    "independent_refs": 60
   }
 }

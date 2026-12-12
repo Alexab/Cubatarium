@@ -107,6 +107,7 @@ inline Json Run(const std::string &kind,const std::string &profile)
         {"independent_data",w.GetBlockWorld().GetBlock(other_block)==8},{"independent_publication",cache.GetPublishCount(other)==other_publication},
         {"independent_current",w.HasCurrentChunkSlicePublication(other)},{"quiesced",w.IsBackgroundQuiesceFinished()},{"entry_active",w.IsEnterLitGateActive()}};
     };
+    const auto boundary_before=BoundaryProjectionProbe::Capture(w,target);
     out["before"]=capture();Native::Require(out["before"]["target"]["dependency"]&&out["before"]["target"]["stale_light"]&&out["before"]["peer"]["dependency"]&&out["before"]["peer"]["stale_light"]&&out["before"]["independent_current"],"two accepted queue owners and independent current publication");
     out["stage"]="preconditions_verified";
     if(kind=="peer-remove"||kind=="target-remove-independent")
@@ -119,6 +120,7 @@ inline Json Run(const std::string &kind,const std::string &profile)
     else if(kind=="quiesce")w.QuiesceBackgroundWork(std::chrono::milliseconds(0));
     else if(kind=="terminal-cancel")mesh.CancelAsyncMeshWork();
     else w.BeginEnterLitGate();
+    const auto boundary_absent=BoundaryProjectionProbe::Capture(w,target);
     out["after"]=capture();out["stage"]="operation_completed";const auto &a=out["after"];
     auto owned=[](const Json &s){return s["dependency"].get<bool>()||s["stale_light"].get<bool>()||s["owner"]["accepted_work_owned"].get<bool>();};
     bool gate=a["epoch"]==epoch&&a["independent_data"]&&a["independent_publication"]&&a["independent_current"];
@@ -142,6 +144,7 @@ inline Json Run(const std::string &kind,const std::string &profile)
       mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);
       if(w.HasCurrentChunkSlicePublication(target)&&w.HasCurrentChunkSlicePublication(peer)){complete=true;++rounds;break;}
     }
+    if(kind=="peer-remove")out["projection"]=BoundaryProjectionProbe::Transition(w,target,boundary_before,boundary_absent);
     out["consumer"]=capture();out["recovery_rounds"]=rounds;out["physical_seconds"]=seconds();auto &c=out["consumer"];
     complete=complete&&c["independent_data"]&&c["independent_publication"]&&c["independent_current"]&&!c["quiesced"]&&!c["entry_active"];
     if(kind=="peer-remove")complete=complete&&c["peer"]["incarnation"]!=out["before"]["peer"]["incarnation"]&&c["peer_data"]==0&&c["new_peer_data"]==8;

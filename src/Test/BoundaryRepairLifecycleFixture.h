@@ -1,4 +1,5 @@
 #pragma once
+#include "Test/BoundaryProjectionFixture.h"
 #include "Test/Native/ColumnRecordWriterCases.h"
 #include "Test/Native/CoordinatorPhysicalWriterCases.h"
 
@@ -41,6 +42,7 @@ inline Json Run(const std::string &kind,const std::string &profile)
         {"same_world_address",&w==world_address},{"old_voxel",w.GetBlockWorld().GetBlock({8,-40,8})},
         {"edited_voxel",w.GetBlockWorld().GetBlock({9,-40,8})},{"new_voxel",w.GetBlockWorld().GetBlock({10,-40,8})}};
     };
+    const auto boundary_before=BoundaryProjectionProbe::Capture(w,coord);
     out["before"]=capture();Native::Require(out["before"]["dependency"]==1&&out["before"]["stale_light"]==1&&
       out["before"]["drawable"]&&out["before"]["old_voxel"]==8&&out["before"]["edited_voxel"]==8,"actual two queue owners and retained predecessor before transition");
     out["stage"]="preconditions_verified";bool replaced=true;
@@ -49,6 +51,7 @@ inline Json Run(const std::string &kind,const std::string &profile)
     else if(kind=="target-remove")
     {mesh.RemoveChunk(coord);w.GetBlockWorld().GetChunkManager().RemoveChunk(coord);}
     else mesh.CancelAsyncInFlightKeepDirty();
+    const auto boundary_absent=BoundaryProjectionProbe::Capture(w,coord);
     out["after"]=capture();out["operation_accepted"]=replaced;out["stage"]="operation_completed";
     const auto &a=out["after"];
     const bool retired=a["dependency"]==0&&a["stale_light"]==0;
@@ -77,6 +80,7 @@ inline Json Run(const std::string &kind,const std::string &profile)
       mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);
       if(w.HasCurrentChunkSlicePublication(coord)){current=true;++rounds;break;}
     }
+    if(kind=="world-replace")out["projection"]=BoundaryProjectionProbe::Transition(w,coord,boundary_before,boundary_absent);
     out["consumer"]=capture();out["recovery_rounds"]=rounds;out["physical_seconds"]=seconds();
     out["consumer_owner"]=CoordinatorPhysicalWriterProbe::DeliveryOwners(w,coord);
     out["consumer_policy"]=CoordinatorPhysicalWriterProbe::MeshConsumerPolicy(w);

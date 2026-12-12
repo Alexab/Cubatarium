@@ -1,4 +1,5 @@
 #pragma once
+#include "Test/BoundaryProjectionFixture.h"
 #include "World/Streaming/BoundaryOwnerDomain.h"
 #include "World/Streaming/ColumnRelitRecordDomain.h"
 #include "World/Streaming/ColumnWorldRecordDomain.h"
@@ -350,6 +351,37 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowSourceContexts(const std::filesys
       const auto shared=BoundaryOwnerDomain::Relit(overlap,col,ground);
       Require(projected&&shared&&shared->columns==1&&shared->visits==4&&
               !BoundaryOwnerDomain::Relit(wrong,col,ground),"actual plan and overlapping same-key inputs");
+      using Projection=BoundaryProjection;
+      using Spatial=BoundarySpatialDomain;
+      const auto actual=Projection::Plan(planned,col,ground);
+      const auto both=Projection::Changes(chunks,chunks);
+      const auto seam=Spatial::Seamed(ground,-64,-49,true);
+      const auto fluid=Spatial::FluidColumns(ground,true);
+      auto joint=Projection::Join(actual,both);
+      for(const auto part:{Spatial::Direct(slice),seam,seam,fluid})
+        joint=Projection::Join(joint,part);
+      Require(joint&&!Projection::Join(joint,std::nullopt)&&
+              !Projection::Join(joint,Projection::Bounds{UINT64_MAX,0,0})&&
+              !Projection::Plan(wrong,col,ground)&&
+              Projection::Removal(INT_MIN,INT_MAX).sections==(uint64_t{1}<<32)&&
+              !Projection::Removal(1,0).sections,"checked joint boundary inputs");
+      const auto &settings=w.GetProceduralSettings();
+      const auto batch=Projection::RelitBatch(w,chunks,grounds);
+      const auto empty_band=Projection::RelitBatch(w,{},grounds);
+      const auto frame=Projection::Read(w,slice,0,slice,8);
+      Require(frame&&batch&&empty_band&&!Projection::RelitBatch(w,chunks,mixed),
+              "boundary batch and current frame");
+      const auto complete=Projection::Join(Projection::Join(joint,batch),
+        Projection::Join(frame->Total(),Projection::Removal(slice.y,slice.y)));
+      Require(complete.has_value(),"simultaneous seven-family boundary projection");
+      out["boundary_complete"]={{"batch",BoundaryProjectionProbe::Values(*batch)},
+        {"grounds",grounds.size()},{"profile",{settings.MinHeight,settings.MaxHeight,settings.SeaLevel}},
+        {"empty",BoundaryProjectionProbe::Values(*empty_band)},
+        {"frame",BoundaryProjectionProbe::Describe(*frame)},
+        {"upper",BoundaryProjectionProbe::Values(*complete)}};
+      out["boundary_union"]={{"plan",BoundaryProjectionProbe::Values(*actual)},
+        {"batch_size",chunks.size()},{"dual",BoundaryProjectionProbe::Values(*both)},
+        {"joined",BoundaryProjectionProbe::Values(*joint)}};
       out["boundary_plan"]={{"sections",projected->sections},{"dirty",plan_bound->dirty},
         {"kick",planned.prefer_kick_gpu.size()},{"raa",planned.request_raa.size()},
         {"overlap",shared->visits},{"columns",shared->columns}};

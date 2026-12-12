@@ -1,0 +1,165 @@
+{
+  "status": "PASS_ORIGINAL_K06_BOUNDARY_CONTRIBUTIONS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K06_UNION_R2_2026_12_12.json",
+    "sha256": "8917cd9dd42ad7d99434a37bc97d8029765ab0a74fb9f36f8a53ff5ca55791e9",
+    "bytes": 2652
+  },
+  "prior_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K06_UNION_2026_12_12.json",
+    "sha256": "adfad541e524b82f8ff6c39fc694d40deb67128f98cc322ef25b37d2439cbe00",
+    "bytes": 2207
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k06-union-r2\\verification.json",
+    "sha256": "a782cbbdb2f09e8a9c34b5d232ee67b1880eb126eb42bba434c59e52c9e9c57f",
+    "bytes": 16918
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k06_union.py",
+    "sha256": "a55f0ca8cf6f7f5ab5c0d11047af8c7920e60fc7a82417da2f0c72038e1f1ce9",
+    "bytes": 11666
+  },
+  "source_sha256": "34d3316989f0bcffddc9d66189136a6afaa7d9dcab7323434d0f936993b646cc",
+  "mapping": {
+    "R01": "Plan, batch and empty/orphan sea band",
+    "R02": "Light and geometry inputs plus direct dependency, durable stale light",
+    "R03": "Seamed normal, priority and fluid intervals",
+    "R04": "Actual queue front, second face halo, peer-light and requeue overlap",
+    "R05": "Approach scan and first coverage/drawable callbacks including sea range",
+    "R06": "Demand and overlay identity, coverage, target light and retained owners",
+    "R07": "Signed removal range, prior, absent and restored peer and world generations"
+  },
+  "physical": [
+    "approach",
+    "approach-missing",
+    "sea",
+    "sea-outside",
+    "approach-default"
+  ],
+  "transitions": {
+    "peer-remove-flat": {
+      "overlap": [
+        7183,
+        8713,
+        8806,
+        51,
+        4
+      ],
+      "old": 2,
+      "current": 4,
+      "epoch": 1
+    },
+    "peer-remove-full": {
+      "overlap": [
+        7183,
+        8713,
+        8806,
+        51,
+        4
+      ],
+      "old": 2,
+      "current": 4,
+      "epoch": 1
+    },
+    "world-replace-flat": {
+      "overlap": [
+        7172,
+        8702,
+        8806,
+        49,
+        1
+      ],
+      "old": 1,
+      "current": 2,
+      "epoch": 2
+    },
+    "world-replace-full": {
+      "overlap": [
+        7172,
+        8702,
+        8806,
+        49,
+        1
+      ],
+      "old": 1,
+      "current": 2,
+      "epoch": 2
+    }
+  },
+  "projection": {
+    "batch": [
+      7,
+      47,
+      47,
+      0,
+      0
+    ],
+    "empty": [
+      3,
+      15,
+      15,
+      0,
+      0
+    ],
+    "frame": {
+      "approach": [
+        2349,
+        2835,
+        2835,
+        0,
+        0
+      ],
+      "callbacks": [
+        52,
+        76,
+        112,
+        16,
+        0
+      ],
+      "drain": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "epoch": 1,
+      "peer": 0,
+      "peer_coverage": 0,
+      "retained": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "target": 0,
+      "target_light": 0,
+      "total": [
+        2401,
+        2911,
+        2947,
+        16,
+        0
+      ]
+    },
+    "grounds": 3,
+    "profile": [
+      -64,
+      319,
+      63
+    ],
+    "upper": [
+      2511,
+      3197,
+      3233,
+      225,
+      209
+    ]
+  },
+  "scope": "Conservative projection per supplied operation. Sum each callback pair and batch at its own invocation. No measured frame cost, scheduling change, global N15, sweep, M07 desktop or complete smoke claim.",
+  "K06_complete": true,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K07. Join actual record and boundary inputs before and after the deferred, retry, marker and record sweeps. Include transient ingress, zero and partial budgets, throws and disabled history limits. Reject missing sources, aliasing and overflow. Keep K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits."
+}
