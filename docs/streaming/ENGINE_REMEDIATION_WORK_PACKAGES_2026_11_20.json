@@ -8149,5 +8149,18 @@
     "K02_complete": false,
     "M06_complete": false,
     "production_changes": 0
+  },
+  "n14_m06_k02_terrain_checked_footprint_2026_12_12": {
+    "status": "PASS_CHECKED_FUTURE_WORLDGEN_FOOTPRINT_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_TERRAIN_FOOTPRINT_PROGRESS_2026_12_12.json",
+      "bytes": 4621,
+      "sha256": "7889017665386f02c2d4a96f71e15f4c29af5bb44d1eea759120de7aa602766b"
+    },
+    "supported_2D_extents": 130321,
+    "K02_numeric_components_complete": 4,
+    "K02_numeric_components_total": 5,
+    "K02_complete": false,
+    "M06_complete": false
   }
 }
