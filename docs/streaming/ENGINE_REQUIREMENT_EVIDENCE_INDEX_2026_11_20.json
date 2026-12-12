@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K03.3:K03.1 source map and K03.2 actual shared96 FIFO/visible8 numeric source accepted2/8. All30 writer sites classified;6 affected Release routes+canonical+53-reference review PASS,8 source queries alloc0,11 altered-packet controls,real radius0 transfer1 visible+7 deferred preserves work. Borrowed source216 bytes,no owned fields or altered admission/retirement. Next join accepted N11 actual read/save/veto credit ceilings to same-world/current queue source,charge shared owner once;then K03.4 deferred real prewrite predecessor/admitted and bounded-history post-sweep proof,K03.5 marker4,K03.6 full phase union,K03.7 frozen regression,K03.8 acceptance. Do not use current lane counts/history peaks/declarations-so-far as future sources;zero/partial/throw/limit_history=false cannot assume a completed sweep. K02/C08 stay accepted;M06 stays2/8,N14 5/8,A05 13/32,35/42 packages,23 cards. All K04-K08/M07-M08/N15-N16/P3-P4/A/V and S0-S6 exits retained;no audit restart.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K03.4:K03.1-K03.3 accepted3/8. Same-world/persistence/storage/folder/weak manager clock/input revision five-indexed source joins actual read32+save batch256+authenticated veto256+shared FIFO96+visible8=648;disabled known-empty IO explicitly0. Ten affected Release routes+canonical+67-reference review PASS,8 queries alloc0,10 altered-packet controls,real pending/returned ACK/consumer and mixed-provenance unknown retained until actual ACK empties markers. Borrowed source880,no owned fields or changed old runtime paths. Next BEFORE CODE register finite deferred prewrite predecessor+actual admitted input and successful bounded-history post-sweep proof;price any new persistent certificate before acceptance. Getter must not reconstruct future source from current map size/history peaks/admissions-so-far;zero/partial/throw/limit_history=false cannot assume completed sweep. Then K03.5 marker4,K03.6 phase union,K03.7 final regression,K03.8 acceptance. K02/C08 remain accepted;M06 stays2/8,N14 5/8,A05 13/32,35/42 packages,23 cards;all K04-K08/M07-M08/N15-N16/P3-P4/A/V and S0-S6 exits retained. No audit restart.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -15958,6 +15958,33 @@
     "release_routes_pass": 6,
     "independent_refs": 53,
     "actual_writer_sites": 30,
+    "K03_complete": false,
+    "parent_package_counts_unchanged": true
+  },
+  "next_action_before_m06_k03_io_queue_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K03.3:K03.1 source map and K03.2 actual shared96 FIFO/visible8 numeric source accepted2/8. All30 writer sites classified;6 affected Release routes+canonical+53-reference review PASS,8 source queries alloc0,11 altered-packet controls,real radius0 transfer1 visible+7 deferred preserves work. Borrowed source216 bytes,no owned fields or altered admission/retirement. Next join accepted N11 actual read/save/veto credit ceilings to same-world/current queue source,charge shared owner once;then K03.4 deferred real prewrite predecessor/admitted and bounded-history post-sweep proof,K03.5 marker4,K03.6 full phase union,K03.7 frozen regression,K03.8 acceptance. Do not use current lane counts/history peaks/declarations-so-far as future sources;zero/partial/throw/limit_history=false cannot assume a completed sweep. K02/C08 stay accepted;M06 stays2/8,N14 5/8,A05 13/32,35/42 packages,23 cards. All K04-K08/M07-M08/N15-N16/P3-P4/A/V and S0-S6 exits retained;no audit restart.",
+  "n14_m06_k03_io_queue_2026_12_12": {
+    "status": "PASS_K03_3_SAME_WORLD_FIVE_INDEXED_IO_QUEUE_BOUND",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_IO_QUEUE_JOIN_ACCEPTANCE_2026_12_12.json",
+      "bytes": 5206,
+      "sha256": "09da5521cf888332e31b5b6308481fddaa23a8684228f4b52a01a4586d604b8f"
+    },
+    "source_sha256": "87ca5c2584b4ad4d027ab079212a4ef07103626375c3b519f0497f2845d40365",
+    "K03_cases_complete": 3,
+    "K03_cases_total": 8,
+    "indexed_components": [
+      32,
+      256,
+      256,
+      96,
+      8
+    ],
+    "indexed_columns_upper": 648,
+    "borrowed_source_bytes": 880,
+    "new_owned_fields": 0,
+    "new_heap_owners": 0,
+    "release_routes_pass": 10,
+    "independent_refs": 67,
     "K03_complete": false,
     "parent_package_counts_unchanged": true
   }

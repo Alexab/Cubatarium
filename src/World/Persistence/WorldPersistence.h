@@ -18,6 +18,7 @@
 #include "World/Persistence/TerrainIoInstallSource.h"
 #include "World/Persistence/ColumnMetadataOwnerSource.h"
 #include "World/Persistence/ColumnMetadataQueueBound.h"
+#include "World/Persistence/ColumnMetadataIoQueueBound.h"
 #include "World/Streaming/ColumnRetirementOrder.h"
 #include <array>
 #include <atomic>
@@ -310,6 +311,9 @@ public:
   bool HasTerrainColumnMetadataOwner(glm::ivec3 ground_coord) const;
   ColumnMetadataOwnerSource ReadColumnMetadataOwnerSource(const UWorld &world,glm::ivec3 ground) const noexcept;
   ColumnMetadataQueueBound ReadColumnMetadataQueueBound(const UWorld &world,glm::ivec3 ground) const noexcept;
+  ColumnMetadataIoQueueBound ReadColumnMetadataIoQueueBound(const UWorld &world,glm::ivec3 ground) const noexcept;
+  bool IsColumnMetadataIoQueueBoundCurrent(const UWorld &world,glm::ivec3 ground,
+      const ColumnMetadataIoQueueBound &source) const noexcept;
   bool IsColumnMetadataQueueBoundCurrent(const UWorld &world,glm::ivec3 ground,
       const ColumnMetadataQueueBound &source) const noexcept;
   bool IsColumnMetadataOwnerSourceCurrent(const UWorld &world,glm::ivec3 ground,

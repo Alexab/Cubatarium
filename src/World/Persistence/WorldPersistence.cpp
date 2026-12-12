@@ -6733,6 +6733,30 @@ bool UWorldPersistence::IsColumnMetadataQueueBoundCurrent(const UWorld &world,gl
       IsColumnMetadataOwnerSourceCurrent(world,ground,source.metadata);
 }
 
+ColumnMetadataIoQueueBound UWorldPersistence::ReadColumnMetadataIoQueueBound(const UWorld &world,glm::ivec3 ground) const noexcept
+{
+  ColumnMetadataIoQueueBound out;
+  try
+  {
+    out.queue=ReadColumnMetadataQueueBound(world,ground);
+    out.io=ReadTerrainIoInstallSource(world);out.bound=true;
+    if(!IsColumnMetadataIoQueueBoundCurrent(world,ground,out))out.bound=false;
+  }
+  catch(...){out.bound=false;}
+  return out;
+}
+
+bool UWorldPersistence::IsColumnMetadataIoQueueBoundCurrent(const UWorld &world,glm::ivec3 ground,
+    const ColumnMetadataIoQueueBound &source) const noexcept
+{
+  try
+  {
+    return source.IndexedColumnsUpper()&&IsColumnMetadataQueueBoundCurrent(world,ground,source.queue)&&
+        IsTerrainIoInstallSourceCurrent(world,source.io);
+  }
+  catch(...){return false;}
+}
+
 int UWorldPersistence::LoadTerrainColumn(glm::ivec3 coord,
                                          UBlockWorld &block_world,
                                          UBlockRegistry &registry,
