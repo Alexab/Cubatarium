@@ -39,10 +39,18 @@ struct BoundaryProjection
         !ColumnRelitRecordDomain::BatchUpper(world.GetColumnRecords(), chunks, grounds,
                                              true, false, true))
       return std::nullopt;
-    const auto low = RepairBlockBandLower(settings.SeaLevel, CHUNK_SIZE, settings.MinHeight);
-    const auto high = RepairBlockBandUpper(settings.SeaLevel, 2 * CHUNK_SIZE, settings.MaxHeight);
+    return RelitFootprint(chunks.size(), grounds.size(), settings.MinHeight,
+                          settings.MaxHeight, settings.SeaLevel);
+  }
+
+  // Also usable before the worker returns its vectors, with the capture
+  // bounds in place of actual list lengths.
+  static Result RelitFootprint(uint64_t n, uint64_t g, int minimum, int maximum, int sea)
+  {
+    if (minimum > maximum) return std::nullopt;
+    const auto low = RepairBlockBandLower(sea, CHUNK_SIZE, minimum);
+    const auto high = RepairBlockBandUpper(sea, 2 * CHUNK_SIZE, maximum);
     const uint64_t band = Spatial::Seamed(glm::ivec3(0), low, high, false).sections;
-    const uint64_t n = chunks.size(), g = grounds.size();
     if (n > UINT64_MAX / 8 || g > UINT64_MAX / (band + 1)) return std::nullopt;
     const auto orphan = g * (band + 1);
     return Join(Bounds{n, 8 * n, 8 * n}, Bounds{g, orphan, orphan});

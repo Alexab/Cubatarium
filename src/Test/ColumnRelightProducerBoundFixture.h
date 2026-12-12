@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/DirtyRelightDomain.h"
 #include "Test/ColumnRelightIdBoundaryFixture.h"
 
 namespace cutum
@@ -66,12 +67,24 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightProducerBound(const std::files
               zero&&!zero->calls&&!zero->keys&&!ready.Upper(w,1),"ready to returned ownership transition");
       bool passive=true;size_t allocations;
       {observation::Scope refuse(0);
-        for(int i=0;i<8;++i)passive&=install.Upper(w,1).has_value();
+        for(int i=0;i<8;++i)passive&=install.Upper(w,1).has_value()&&
+          DirtyRelightDomain::Drain(w,install,1).has_value();
         allocations=observation::Snapshot().attempts;}
       Require(passive&&!allocations,"passive install reads");
       auto missing=install;missing.producer.covered=0;
       auto stale=install;++stale.mesh_epoch;
       Require(!missing.Upper(w,1)&&!stale.Upper(w,1),"missing producer or stale mesh owner");
+      Require(!DirtyRelightDomain::Drain(w,missing,1)&&!DirtyRelightDomain::Drain(w,stale,1)&&
+              !DirtyRelightDomain::Drain(w,install,-1)&&
+              !DirtyRelightDomain::Footprint(UINT64_MAX,0,-48,-33,0)&&
+              !DirtyRelightDomain::Footprint(0,UINT64_MAX,-48,-33,0)&&
+              !DirtyRelightDomain::Footprint(1,1,1,0,0),"unsupported Dirty light inputs");
+      const auto edge=DirtyRelightDomain::Footprint(0,INT_MAX,-48,-33,0);
+      Require(edge&&edge->sections==INT_MAX&&
+              !DirtyRelightDomain::Footprint(0,uint64_t(INT_MAX)+1,-48,-33,0)&&
+              !DirtyRelightDomain::Footprint(0,UINT64_MAX,-48,-33,-40),
+              "empty clipped band signed endpoint and nonempty multiplication overflow");
+      out["dirty_ground_endpoint"]=edge->sections;
       auto input=*install.owners.obligations.Upper();
       input.known=false;
       Require(!Install::Project(w.ColumnRecords,input,1),"unknown capture input");
@@ -88,7 +101,25 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightProducerBound(const std::files
         const auto cap=snapshot.Upper(w,3);
         Require(cap.has_value(),"fresh entry drain projection");
         Install::Witness active{&w,&snapshot};
-        {Install::Scope observe(active);applied+=w.DrainAsyncRelightResults(1,true,false);}
+        const auto limit=DirtyRelightDomain::Drain(w,snapshot,3);
+        const auto &cache=w.GetMeshService().GetCache();
+        const auto pre=cache.GetDirtyStorageSourceSnapshot();
+        Require(limit.has_value(),"fresh Dirty light projection");
+        // Even counting duplicate admissions separately must fit this route.
+        size_t requests=0;
+        const auto admit=[&](glm::ivec3) noexcept {return ++requests<=limit->coordinates;};
+        ChunkDirtyIngress::Witness watch(admit,limit);
+        {Install::Scope observe(active);ChunkDirtyIngress::Scope ingress(watch);
+          applied+=w.DrainAsyncRelightResults(1,true,false);}
+        const auto post=cache.GetDirtyStorageSourceSnapshot();
+        Require(watch.valid&&post.Complete()&&post.owner==limit->owner&&post.heap.requested<=limit->retained,
+                "same owner relight admission under storage ceiling");
+        const auto &settings=w.GetProceduralSettings();
+        out["dirty_drains"].push_back({{"targets",cap->targets},{"positions",cap->positions},
+          {"profile",{settings.MinHeight,settings.MaxHeight,settings.SeaLevel}},
+          {"pre",{pre.cells[0].elements,pre.cells[1].elements,pre.cells[8].elements,pre.cells[9].elements}},
+          {"coordinates",limit->coordinates},{"requests",requests},{"actual",post.heap.requested},
+          {"bound",limit->retained},{"outputs",active.outputs},{"grounds",active.grounds}});
         Require(active.valid&&active.examined<=cap->examined&&w.ColumnRecords.Size()<=cap->nodes,
                 "entry pass respects fresh retained bound");
         if(passes.empty()){witness=active;witness.source=&install;}

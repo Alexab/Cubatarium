@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/DirtyRelightDomain.h"
 #include "Test/BoundaryProjectionFixture.h"
 #include "World/Streaming/BoundaryOwnerDomain.h"
 #include "World/Streaming/ColumnRelitRecordDomain.h"
@@ -385,6 +386,11 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowSourceContexts(const std::filesys
       out["boundary_plan"]={{"sections",projected->sections},{"dirty",plan_bound->dirty},
         {"kick",planned.prefer_kick_gpu.size()},{"raa",planned.request_raa.size()},
         {"overlap",shared->visits},{"columns",shared->columns}};
+      using Light=DirtyRelightDomain;
+      const auto full=Light::Batch(w,chunks,grounds),empty_light=Light::Batch(w,{},grounds);
+      Require(full&&empty_light&&!Light::Batch(w,chunks,mixed)&&!Light::Plan(w,wrong,col,ground)&&
+              full->coordinates==batch->sections&&empty_light->coordinates==empty_band->sections,
+              "Dirty projection includes duplicate, seam and orphan inputs");
       w.ExecuteLitApplyPlan(wrong,col,ground,true,false);
       Require(!Domain::PlanUpper(store,wrong,col,ground,true)&&input.Same(store.ReadBirthSource()),
               "cross-column plan cannot partially install");
@@ -397,7 +403,16 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowSourceContexts(const std::filesys
         allocations=observation::Snapshot().attempts;}
       Require(passive&&!allocations,"passive relit domain");
       w.BlockWorld.SetBlock({1,-63,1},8);
-      w.ExecuteLitApplyPlan(planned,col,ground,true,false);
+      const auto direct=Light::Plan(w,planned,col,ground);
+      Require(direct.has_value(),"actual light plan projected before mutation");
+      ChunkDirtyIngress::Witness watch({slice,slice.y,slice.y,false},direct);
+      {ChunkDirtyIngress::Scope ingress(watch);w.ExecuteLitApplyPlan(planned,col,ground,true,false);}
+      const auto installed=w.GetMeshService().GetCache().GetDirtyStorageSourceSnapshot();
+      Require(watch.valid&&installed.Complete()&&installed.owner==direct->owner&&
+              installed.heap.requested<=direct->retained,"actual light plan Dirty backing");
+      out["dirty_light"]={{"batch",full->coordinates},{"empty",empty_light->coordinates},
+        {"plan",direct->coordinates},{"calls",watch.calls},{"actual",installed.heap.requested},
+        {"bound",direct->retained}};
       Require(store.Find(col)&&store.Size()==1&&store.GetAllocationSnapshot().live_bytes<=plan_bound->bytes&&
               !store.IsBirthSourceCurrent(input),"actual plan entry and state handoff share one key");
       const auto fresh=Domain::BatchUpper(store,chunks,grounds,true,false,true);
