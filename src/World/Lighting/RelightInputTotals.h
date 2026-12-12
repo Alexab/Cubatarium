@@ -11,6 +11,24 @@ class RelightInputTotals
 {
 public:
   uint64_t Count() const noexcept { return CountValue; }
+  void Join(const RelightInputTotals &other) noexcept
+  {
+    if (other.CountValue >= UINT64_MAX - CountValue)
+    {
+      Overflow = true;
+      return;
+    }
+    CountValue += other.CountValue;
+    Unknown += other.Unknown;
+    Overflow |= other.Overflow;
+    if (Overflow) return;
+    for (auto field : Fields)
+      if (!RelightCaptureInputDomain::Add(Sum.*field, other.Sum.*field, Sum.*field))
+      {
+        Overflow = true;
+        return;
+      }
+  }
   std::optional<RelightCaptureInputDomain> Upper() const noexcept
   {
     if (Unknown || Overflow) return std::nullopt;

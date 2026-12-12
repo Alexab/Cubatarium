@@ -32,6 +32,17 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightRequestAdmission(
         attempts=observation::Snapshot().attempts;}
       Require(okay&&!attempts&&clock.use_count()==refs,"eight admission queries allocate0 and preserve strong owners");query_pairs+=8;
     };
+    Json states = Json::array();
+    const auto check = [&](UWorld &world, const char *phase, uint64_t count,
+                           uint64_t targets, uint64_t ready) {
+      const auto owners = world.ReadRelightOwnerInputs();
+      Require(owners && owners->obligations.Count()==count &&
+              owners->obligations.Upper()->targets==targets &&
+              owners->completed.Upper()->targets==ready &&
+              owners->workers.Count()==0 &&
+              owners->PhysicalUpper().Upper()->targets==targets+ready,phase);
+      states.push_back({{"phase",phase},{"requests",count},{"targets",targets},{"ready",ready}});
+    };
     UWorld roots(nullptr,nullptr);configure(roots);const auto roots_base=roots.NextAsyncRelightJobId;UPipelineAdmission::Get().SetWorkSlotCap(0);
     Require(roots.EnqueueAsyncPlayerRelight({pos},-48)&&
       roots.EnqueueAsyncTerrainColumnRelight(pos.x,pos.z,-48,-33,true,true,true,false,"k04-3-admission")&&
@@ -55,9 +66,27 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightRequestAdmission(
     for(int i=0;i<96;++i)Require(saturated.EnqueueAsyncPlayerRelight({pos},-48),"actual world root96 gate accepts within bound");
     Require(!saturated.EnqueueAsyncPlayerRelight({pos},-48)&&saturated.NextAsyncRelightJobId==saturation_base+96&&
       saturated.AsyncRelight->GetOutstandingRequestCount()==96,"97th real world request refused without new ID or work loss");
+    check(saturated,"discarded",96,864,0);
     saturated.CancelAsyncRelightWork();size_t retained=0;
+    check(saturated,"suspended debt transfer",96,864,0);
+    bool passive = true;
+    {
+      observation::Scope deny(0);
+      for (int i=0;i<8;++i)
+      {
+        const auto owners=saturated.ReadRelightOwnerInputs();
+        passive &= owners && owners->PhysicalUpper().Upper()->targets==864;
+      }
+      passive &= observation::Snapshot().attempts==0;
+    }
+    Require(passive,"aggregate reads allocate zero");
     saturated.DeferredRelightRetries.Drain(96,[&](const RelightJobSpec &job){++retained;
       Require(matches(saturated,job)&&job.GetAdmission().RootJobId()==job.job_id,"all96 exact actual roots retain provenance");return true;});
+    check(saturated,"drained",0,0,0);
+    saturated.DeferredRelightRetries.Append(std::vector<RelightJobSpec>{original});
+    Require(!saturated.ReadRelightOwnerInputs(),"copied generic input cannot qualify");
+    saturated.DeferredRelightRetries.Clear();
+    check(saturated,"generic clear",0,0,0);
     Require(retained==96,"all96 original obligations preserved");
     UAsyncRelightBuilder generic(1);RelightRetryQueue generic_queue;
     for(int i=0;i<97;++i){auto spec=original;spec.job_id=uint64_t(i)+100;
@@ -104,6 +133,7 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightRequestAdmission(
       admission.PredecessorJobId()==root_id&&admission.CurrentJobId()==root_id+1&&admission.BuilderEpoch()!=first_epoch&&
       Views::Shape(successor)==shape,"deferred successor inherits original root,exact inputs and current builder epoch");queries(retry,successor);
     retry.ReturnedRelightResult.emplace(std::move(ready[0]));retry.BlockWorld.SetBlock(pos,0);
+    check(retry,"returned",1,9,0);
     UPipelineAdmission::Get().SetWorkSlotCap(0);retry.DrainAsyncRelightResults(1,false,false);
     out["returned_transfer_observation"]={{"next_id",retry.NextAsyncRelightJobId},{"builder_requests",retry.AsyncRelight->GetOutstandingRequestCount()},
       {"world_requests",retry.DeferredRelightRetries.Size()},{"returned",retry.ReturnedRelightResult.has_value()}};
@@ -120,6 +150,7 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightRequestAdmission(
     const auto id = last->job_id;
     auto &queue = retry.DeferredRelightRetries;
     queue.Suspend();
+    check(retry,"suspended",1,9,0);
     bool called = false;
     queue.Drain(1, [&](const auto &){ called=true; return true; });
     Require(!called && retry.ReadDeferredRelightInput(id).known, "suspension retains actual input");
@@ -130,6 +161,7 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightRequestAdmission(
     Require(called && queue.FindJob(id)==last, "refusal and exception preserve original member");
     const auto profile = retry.BlockWorld.GetVerticalProfile();
     retry.BlockWorld.SetVerticalProfile(WorldVerticalProfile(-48,31));
+    Require(!retry.ReadRelightOwnerInputs(),"aggregate rejects a changed profile");
     Require(!retry.ReadDeferredRelightInput(id).known, "changed vertical range expires input");
     retry.BlockWorld.SetVerticalProfile(profile);
     bool valid = true;
@@ -153,6 +185,7 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightRequestAdmission(
     const auto retired=roots.DeferredRelightRetries.RetireTerrainColumns(3,[](const auto &){return true;});
     Require(retired.retired==1 && !roots.ReadDeferredRelightInput(terrain_id).known &&
             roots.ReadDeferredRelightInput(roots_base+1).known, "only terrain member retired");
+    check(roots,"terrain retired",2,18,0);
     roots.DeferredRelightRetries.Clear();
     Require(!roots.ReadDeferredRelightInput(roots_base+1).known, "clear invalidates source");
     UWorld overflow(nullptr,nullptr);configure(overflow);
@@ -163,11 +196,14 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightRequestAdmission(
     Require(overflow.AsyncRelight->WaitIdleFor(std::chrono::seconds(10)) &&
             overflow.EnqueueAsyncPlayerRelight({pos},-48) &&
             overflow.AsyncRelight->WaitIdleFor(std::chrono::seconds(10)), "serial completed overflow");
+    check(overflow,"overflow and completed",2,27,9);
     overflow.AsyncRelight->TransferOverflowJobs(overflow.DeferredRelightRetries);
+    check(overflow,"overflow splice",2,27,9);
     const auto retained_input=overflow.ReadDeferredRelightInput(victim);
     auto delivered=overflow.AsyncRelight->DrainCompleted(1);
     Require(retained_input.known && retained_input.positions==2 && retained_input.targets==18 &&
             delivered.size()==1, "overflow preserves duplicate input envelope");
+    check(overflow,"completion delivered",1,18,0);
     const auto &result=delivered.front();
     const auto *bound=result.retry_spec.GetAdmission().InputFor(result.input_profile);
     Require(bound && bound->targets==9 && result.read_set.size()<=bound->all_reads &&
@@ -180,6 +216,9 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightRequestAdmission(
     Require(overflow.DeferredRelightRetries.FindJob(overflow.NextAsyncRelightJobId) &&
             !overflow.ReadDeferredRelightInput(overflow.NextAsyncRelightJobId).known,
             "unsupported halo does not qualify or drop work");
+    Require(!overflow.ReadRelightOwnerInputs(),"unsupported input invalidates sum");
+    out["owner_inputs"]={{"states",states},{"queue_bytes",sizeof(RelightQueueInputs)},
+      {"builder_bytes",sizeof(UAsyncRelightBuilder)},{"queries",8},{"allocations",0}};
     out["transport"]={{"overflow_targets",retained_input.targets},{"completed_targets",bound->targets},
       {"reads",result.read_set.size()},{"read_bound",bound->all_reads},{"queries",8},{"allocations",attempts},
       {"retired",retired.retired},{"unsupported_preserved",true}};

@@ -1,0 +1,123 @@
+{
+  "path": "S4.02/A05/N14/M06/K04.4",
+  "head": "2c97747fd92946f2309161a39fe1f92405cfcacc",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\RelightInputTotals.h",
+      "sha256": "be02364b29810d9c0a19e0dd0119140b2accf9405a32dd02c79717fd16b3f7c5",
+      "bytes": 1680
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\RelightRequestAdmission.h",
+      "sha256": "505c9aac94fd2eebdf4a488b9a39a843fd00e400b04c923f22079a6de59a9e20",
+      "bytes": 2469
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\RelightRetryQueue.h",
+      "sha256": "a92ffc7e202ea853dcc8c4ef191cc230a1a8abfd0730cf93acc99508fa03c9b3",
+      "bytes": 4561
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\AsyncRelightBuilder.cpp",
+      "sha256": "7a35dc055d3687d8b8a00d2a7545508e5974c0cddb018a7a0030c2a0dfb12742",
+      "bytes": 33497
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\AsyncRelightBuilder.h",
+      "sha256": "e40b9da48d2243df09998d30dc0688dec1ccef3bbdec358f9b017c9c490bf20e",
+      "bytes": 7198
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "3c686e763b73e1d0d7297e917e9e04848d0fceb2300282bdb3d370b1c5c4a73d",
+      "bytes": 677684
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.h",
+      "sha256": "d7f35206f990868e5290315ede6341ee2a9d3f23ae0f79597e354774981fa997",
+      "bytes": 102863
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RelightRequestAdmissionFixture.h",
+      "sha256": "55a1feba45b2201243c54db86c47b163ef59325ea25be0085e7c02e791ad4b87",
+      "bytes": 15465
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnFiveSourceJoinFixture.h",
+      "sha256": "1d71e0042c836ff1792b222e11e08bf5d6df978d08b3c959320d10246ff06447",
+      "bytes": 11762
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnMetadataIoQueueBoundFixture.h",
+      "sha256": "717501e2f9596e0517b1e76a66b06d0c5a7fe3c74dd8566cb141cab067d7394e",
+      "bytes": 7708
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnMetadataQueueBoundFixture.h",
+      "sha256": "06e784e5aa867a8095f1feb788e855a4efc66320ccb27e1c89c22577adad8577",
+      "bytes": 7116
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnMetadataUnionFixture.h",
+      "sha256": "c0b3c67d1216b27c1778abb49487c881000ec6ee3c3479bb9cd2f7ab4c4e7cef",
+      "bytes": 15077
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DeferredColumnAdmissionFixture.h",
+      "sha256": "384f49472a0d78a5475da739ff1dfb2c9ccf381ca860cea45bb041d103a93ded",
+      "bytes": 9461
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\MarkerColumnAdmissionFixture.h",
+      "sha256": "60cf6d910e10cea15edffdb319c89bc8b18908f3d416c9c92e004b1fd2ed10f2",
+      "bytes": 11655
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\TerrainCreatorContextFixture.h",
+      "sha256": "c6ba5cac7d9244cf3c676b52fa7b9251343b3c81a10096a21ab4e69a4ba461d4",
+      "bytes": 13575
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\TerrainCreatorGenerationContextFixture.h",
+      "sha256": "d47c8cc0667b1629173ea133ea87665c61dabc4e954cee34a65635970f0b58a4",
+      "bytes": 21858
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\TerrainCreatorIoAsyncFixture.h",
+      "sha256": "34e9741eb24805b1ac5bff305992386edd44980a433c8572d6c2fd2949ce724d",
+      "bytes": 12081
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\TerrainCreatorIoContextFixture.h",
+      "sha256": "36834d8cc75b052bf3a6339a65f5df37f53c1b81f1c185c742f5a03541cb75c4",
+      "bytes": 23827
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\TerrainUnionProtocolFixture.h",
+      "sha256": "71a0d8c0fb16372bbd3c3acfc3b96767f1963cd0201c7faa5b64a4d817b56d70",
+      "bytes": 16361
+    }
+  ],
+  "cases": [
+    "Prewrite checked cached ownership for active, discarded, overflow, completed and deferred lists, rollback and private splice",
+    "Same world, builder, clock, profile and epoch at main-thread read. Unknown generic, mismatch, invalid or overflow refuses qualification",
+    "Actual returned result and physical work plus temporary predecessor/successor overlap. Preserve exact IDs, payloads, ordering and refusal behavior",
+    "World96, generic97, denial, suspension, cancel, expiry, retry, removal, clear, completed overflow and returned read, eight passive reads, fixed layout pricing including deferred owner",
+    "Frozen checks and witness. K04.5 lease and K04.6 whole union remain open"
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target async_relight_lifecycle_test world_owned_storage_test --parallel 8",
+    "ctest -C Release -R ^async_relight_lifecycle_test$",
+    "async_relight_lifecycle_test.exe --retry-pressure / --retry-retirement / --capture-domain",
+    "routes=[('admission','--relight-request-admission'),('capture','--relight-capture-input-domain'),('retry','--column-retry-sample-source'),('ids','--column-relight-id-boundary'),('handoff','--column-relight-retry-handoff'),('relight','--column-relight-producer-bound'),('five','--column-five-source-bound'),('union','--column-metadata-producer-bound'),('marker','--column-marker-admission-bound'),('deferred','--column-deferred-admission-bound'),('queue','--column-metadata-queue-bound'),('join','--column-metadata-io-queue-bound'),('creator','--terrain-creator-context'),('generation','--terrain-creator-generation-context'),('sync','--terrain-creator-io-sync'),('async','--terrain-creator-io-async'),('protocol','--terrain-union-protocol')]",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts": [
+    1200,
+    20,
+    1200,
+    2400
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-aggregate-r1"
+}

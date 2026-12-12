@@ -49,6 +49,7 @@ public:
   }
 
 private:
+  friend class RelightQueueInputs;
   RelightCaptureInputDomain Input;
   int MinY{}, MaxY{};
   friend class UWorld;

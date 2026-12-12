@@ -4,6 +4,7 @@
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/LightSampleDeliveryBudget.h"
 #include "World/Lighting/RelightInputTotals.h"
+#include "World/Lighting/RelightQueueInputs.h"
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -153,6 +154,7 @@ private:
   std::atomic<uint64_t> DiscardedLate{0};
   mutable std::mutex DiscardedSourcesMutex;
   std::list<RelightJobSpec> DiscardedJobs;
+  RelightQueueInputs ActiveInputs, DiscardedInputs, OverflowInputs, CompletedInputs;
   // Counts captures from queue admission until their backing is destroyed.
   // WorkSlot updates these only while storage diagnostics are enabled.
   mutable std::mutex CaptureStorageMutex;

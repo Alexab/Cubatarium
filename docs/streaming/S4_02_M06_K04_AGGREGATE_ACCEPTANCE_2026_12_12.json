@@ -1,0 +1,107 @@
+{
+  "status": "PASS_K04_4_RETAINED_OWNER_INPUTS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_AGGREGATE_2026_12_12.json",
+    "sha256": "a0e314054adff71d3dad989f3cc188318b7f0eea5be0478098689b9ad70dff84",
+    "bytes": 6112
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-aggregate-r1\\verification.json",
+    "sha256": "2f1291556d48172b175db85bd72f902ec99aa6f516ffbc411de404a6eb136aac",
+    "bytes": 29032
+  },
+  "source_sha256": "a2460b0f5939c73ee5ddf066fe4c3267df6d0ec7ba2dabb20a2c955f2c614de7",
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_TRANSPORT_PROGRESS_2026_12_12.json",
+      "sha256": "b1890e4cbb003eea7e2b23e0e2e5876525d11d786c974e3815364fb51064babe",
+      "bytes": 1578
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_WORKER_PROGRESS_2026_12_12.json",
+      "sha256": "00a2874011f3a7fce51b7a1a877a1408aeb97d1866b6fb62ea7ea53a527dc933",
+      "bytes": 1582
+    }
+  ],
+  "actual": {
+    "allocations": 0,
+    "builder_bytes": 3144,
+    "queries": 8,
+    "queue_bytes": 152,
+    "states": [
+      {
+        "phase": "discarded",
+        "ready": 0,
+        "requests": 96,
+        "targets": 864
+      },
+      {
+        "phase": "suspended debt transfer",
+        "ready": 0,
+        "requests": 96,
+        "targets": 864
+      },
+      {
+        "phase": "drained",
+        "ready": 0,
+        "requests": 0,
+        "targets": 0
+      },
+      {
+        "phase": "generic clear",
+        "ready": 0,
+        "requests": 0,
+        "targets": 0
+      },
+      {
+        "phase": "returned",
+        "ready": 0,
+        "requests": 1,
+        "targets": 9
+      },
+      {
+        "phase": "suspended",
+        "ready": 0,
+        "requests": 1,
+        "targets": 9
+      },
+      {
+        "phase": "terrain retired",
+        "ready": 0,
+        "requests": 2,
+        "targets": 18
+      },
+      {
+        "phase": "overflow and completed",
+        "ready": 9,
+        "requests": 2,
+        "targets": 27
+      },
+      {
+        "phase": "overflow splice",
+        "ready": 9,
+        "requests": 2,
+        "targets": 27
+      },
+      {
+        "phase": "completion delivered",
+        "ready": 0,
+        "requests": 1,
+        "targets": 18
+      }
+    ]
+  },
+  "layout": {
+    "admission": 168,
+    "result": 912,
+    "snapshot": 1152,
+    "spec": 272,
+    "world": 20072
+  },
+  "pricing": "152 bytes per queue summary. Four builder summaries add 608 bytes and world deferred summary adds 152 bytes. Preserve prior worker, request and persistence costs for A06/A07/A09/E12.",
+  "validation": "Four direct async lifecycle routes, 17 world routes and canonical Release. Sum obligations + ready copies + twice active physical worker inputs for potential capture/output overlap. Counts check consistency only. Existing policy and original queue membership retained.",
+  "limits": "Main-thread same-call retained inputs only. No global future domain, phase-wide producer union, lease protection or byte ceiling inferred. Mixed context stays unknown through last removal.",
+  "K04_4_complete": true,
+  "K04_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.5. Retained relight owner aggregates checked across active, discarded, overflow, deferred, completed and returned requests and worker lifetimes. Next bind known-air and light sample protections to current render demand, actual target envelopes, world epoch, frame and lease changes including explicit, empty, suspended, expired and out-of-band cases. Keep K04.6 whole producer union and phase proof, K04.7/.8, K05-K08, M07-M08, N15-N16, P3-P4 and all A/V and S0-S6 exits open."
+}

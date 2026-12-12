@@ -1,6 +1,7 @@
 #pragma once
 
 #include "World/Lighting/ChunkRelightSnapshot.h"
+#include "World/Lighting/RelightQueueInputs.h"
 #include <algorithm>
 #include <list>
 
@@ -38,12 +39,24 @@ public:
 
   void Append(std::vector<RelightJobSpec> jobs)
   {
-    for (auto &job : jobs) { job.Admission = {}; Jobs.push_back(std::move(job)); }
+    for (auto &job : jobs)
+    {
+      job.Admission = {};
+      auto next = Inputs;
+      next.Retain(job.GetAdmission());
+      Jobs.push_back(std::move(job));
+      Inputs = next;
+    }
   }
   void Append(std::list<RelightJobSpec> &jobs) noexcept
   {
-    for (auto &job : jobs) job.Admission = {};
-    AppendOwned(jobs);
+    RelightQueueInputs incoming;
+    for (auto &job : jobs)
+    {
+      job.Admission = {};
+      incoming.Retain(job.GetAdmission());
+    }
+    AppendOwned(jobs, incoming);
   }
   void Suspend() { Suspended = true; }
   void Resume() { Suspended = false; }
@@ -52,6 +65,7 @@ public:
     NextToInspect = Jobs.end();
     Uninspected = 0;
     Jobs.clear();
+    Inputs = {};
   }
   bool Empty() const { return Jobs.empty(); }
   bool IsSuspended() const { return Suspended; }
@@ -101,6 +115,7 @@ public:
       ++result.visited;
       if (retire)
       {
+        Inputs.Release(job->GetAdmission());
         Jobs.erase(job);
         ++result.retired;
       }
@@ -113,19 +128,25 @@ public:
     while (limit-- && !Jobs.empty())
     {
       // The callback may throw or reject admission; retain the original then.
-      if (!submit(Jobs.front())) break;
+      if (!submit(static_cast<const RelightJobSpec &>(Jobs.front()))) break;
       if (Uninspected && NextToInspect == Jobs.begin())
       {
         ++NextToInspect;
         --Uninspected;
       }
+      Inputs.Release(Jobs.front().GetAdmission());
       Jobs.pop_front();
     }
   }
 private:
   friend class UAsyncRelightBuilder;
-  void AppendOwned(std::list<RelightJobSpec> &jobs) noexcept
-  { Jobs.splice(Jobs.end(), jobs); }
+  friend class UWorld;
+  RelightQueueInputs Inputs;
+  void AppendOwned(std::list<RelightJobSpec> &jobs, RelightQueueInputs &incoming) noexcept
+  {
+    Inputs.TransferFrom(incoming);
+    Jobs.splice(Jobs.end(), jobs);
+  }
   bool Suspended{false};
   std::list<RelightJobSpec> Jobs;
   std::list<RelightJobSpec>::iterator NextToInspect{Jobs.end()};

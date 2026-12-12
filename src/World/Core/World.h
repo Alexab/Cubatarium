@@ -1346,6 +1346,7 @@ public:
   static constexpr size_t kAsyncRelightRequestLimit = 96;
   bool HasAsyncRelightAdmissionRoom() const;
   RelightCaptureInputDomain ReadDeferredRelightInput(uint64_t job_id) const noexcept;
+  std::optional<RelightOwnerInputs> ReadRelightOwnerInputs() const;
   bool EnqueueAsyncTerrainColumnRelight(
       int world_x, int world_z, int min_y, int max_y,
       bool include_skylight = true, bool include_block_light = true,

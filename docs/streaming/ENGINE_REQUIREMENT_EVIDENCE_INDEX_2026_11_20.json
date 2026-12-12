@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.4. Physical worker input totals now cover active and cancelled predecessors through callable release. Next join retained logical lists, completed and returned owners and successor overlap with the worker source. Keep generic jobs distinct and reject unsupported or stale sources. Preserve K04.5-.8, K05-K08, M07-M08, N15-N16, P3-P4, all A/V and S0-S6 exits.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.5. Retained relight owner aggregates checked across active, discarded, overflow, deferred, completed and returned requests and worker lifetimes. Next bind known-air and light sample protections to current render demand, actual target envelopes, world epoch, frame and lease changes including explicit, empty, suspended, expired and out-of-band cases. Keep K04.6 whole producer union and phase proof, K04.7/.8, K05-K08, M07-M08, N15-N16, P3-P4 and all A/V and S0-S6 exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16165,5 +16165,15 @@
     "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K04.4. Per-request prewrite input and deferred/overflow/completed transport checked. Next bind cached aggregate totals to actual builder and world owners across transfers, alias/unknown and transient predecessor overlap, including cancellation while worker captures survive. Do not treat member bounds as whole queue bounds. Preserve K04.5-.8, K05-K08, M07-M08, N15-N16, P3-P4, all A/V and S0-S6 exits.",
     "K04_cases_complete": 3,
     "K04_4_complete": false
+  },
+  "n14_m06_k04_aggregate_2026_12_12": {
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_AGGREGATE_ACCEPTANCE_2026_12_12.json",
+      "sha256": "0af2ab7a32ffeccea483c03d97ecd00d68fdb721e47977a597a6dd163705ce17",
+      "bytes": 3875
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K04.4. Physical worker input totals now cover active and cancelled predecessors through callable release. Next join retained logical lists, completed and returned owners and successor overlap with the worker source. Keep generic jobs distinct and reject unsupported or stale sources. Preserve K04.5-.8, K05-K08, M07-M08, N15-N16, P3-P4, all A/V and S0-S6 exits.",
+    "K04_cases_complete": 4,
+    "K04_4_complete": true
   }
 }

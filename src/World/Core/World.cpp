@@ -9625,6 +9625,52 @@ RelightCaptureInputDomain UWorld::ReadDeferredRelightInput(uint64_t job_id) cons
   return *input;
 }
 
+std::optional<RelightOwnerInputs> UWorld::ReadRelightOwnerInputs() const
+{
+  // Main thread owns deferred and returned jobs. Lock builder owners in
+  // InspectStorage order to see each worker transfer on just one side.
+  RelightOwnerInputs out;
+  const auto *builder = AsyncRelight.get();
+  if (!MeshService) return std::nullopt;
+  const auto clock = BlockWorld.GetChunkManager().GetInputRevisionIdentity();
+  const auto epoch = MeshService->GetCache().GetCaptureStore().WorldEpoch();
+  const auto profile = BlockWorld.GetVerticalProfile();
+  if (!profile.IsValid() || !clock) return std::nullopt;
+  const auto add = [&](const RelightQueueInputs &inputs, size_t count,
+                       RelightInputTotals &target) {
+    if (!inputs.Current(this, builder, clock, epoch, profile, count)) return false;
+    target.Join(inputs.Inputs());
+    return true;
+  };
+  if (!add(DeferredRelightRetries.Inputs, DeferredRelightRetries.Size(), out.obligations))
+    return std::nullopt;
+  if (ReturnedRelightResult)
+  {
+    const auto &result = *ReturnedRelightResult;
+    const auto &source = result.retry_spec.GetAdmission();
+    const auto *input = source.InputFor(profile);
+    if (!input || !source.Matches(this,builder,clock,epoch,result.job_id) ||
+        result.retry_spec.job_id != result.job_id || source.BuilderEpoch()!=result.submitEpoch)
+      return std::nullopt;
+    out.obligations.Retain(*input);
+  }
+  if (builder)
+  {
+    std::lock_guard<std::mutex> active(builder->InFlightMutex);
+    std::lock_guard<std::mutex> discarded(builder->DiscardedSourcesMutex);
+    std::lock_guard<std::mutex> workers(builder->CaptureStorageMutex);
+    if (builder->InFlight.size()!=builder->RetryObligations.size() ||
+        !add(builder->ActiveInputs,builder->RetryObligations.size(),out.obligations) ||
+        !add(builder->DiscardedInputs,builder->DiscardedJobs.size(),out.obligations) ||
+        !add(builder->OverflowInputs,builder->OverflowJobs.size(),out.obligations) ||
+        !add(builder->CompletedInputs,builder->Completed.Size(),out.completed))
+      return std::nullopt;
+    out.workers = builder->WorkerInputs;
+  }
+  if (!out.PhysicalUpper().Upper()) return std::nullopt;
+  return out;
+}
+
 bool UWorld::HasAsyncRelightAdmissionRoom() const
 {
   if (!BlockRegistry || !HasAsyncRelightJobIdRoom())

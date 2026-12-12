@@ -104,7 +104,7 @@ inline nlohmann::json CooperativeTerrainInputSourceProbe::RunTerrainUnionProtoco
     Require(!empty.Streaming,"missing service has no source");world.BlockWorld.SetBlock({160001,1,160001},8);
     Require(world.BlockWorld.GetBlock({160001,1,160001})==8&&!world.Streaming->ReadTerrainAdmittedUnionSource(world).ColumnsUpper(),"raw cold data preserved with qualification refusal");
     pass("P04",{{"expired_manager",true},{"inactive_empty",true},{"missing_service",true},{"raw_cold_preserved_unknown",true}});
-    const auto layout=ReadTerrainCreatorSourceLayout();Require(layout["manager_bytes"]==1064&&layout["block_world_bytes"]==1616&&layout["world_bytes"]==(19752+sizeof(RelightRequestAdmission))&&layout["record_payload_bytes"]==240&&sizeof(Session)==1960,"original core layouts plus priced relight request provenance");
+    const auto layout=ReadTerrainCreatorSourceLayout();Require(layout["manager_bytes"]==1064&&layout["block_world_bytes"]==1616&&layout["world_bytes"]==(19752+sizeof(RelightRequestAdmission)+sizeof(RelightQueueInputs))&&layout["record_payload_bytes"]==240&&sizeof(Session)==1960,"original core layouts plus priced relight request provenance");
     out["layout"]={{"union_source_bytes",sizeof(TerrainAdmittedUnionSource)},{"worker_admitted_summary_bytes",sizeof(GenerationColumnSourceBank::AdmittedSummary)},{"session_bytes",sizeof(Session)},{"owned_layout",layout},{"new_owned_fields",0},{"new_heap_owners",0}};
     pass("P05",out["layout"]);out["status"]="PASS_PRODUCTION_TERRAIN_UNION_PACKET_LIFECYCLE_AND_PRICE";
   }

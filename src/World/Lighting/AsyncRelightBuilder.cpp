@@ -271,7 +271,10 @@ void UAsyncRelightBuilder::Enqueue(UChunkRelightSnapshot snapshot,
     auto retry = snapshot.GetJobSpec();
     retry.job_id = job_id;
     std::lock_guard<std::mutex> lock(DiscardedSourcesMutex);
+    auto next = DiscardedInputs;
+    next.Retain(retry.GetAdmission());
     DiscardedJobs.push_back(std::move(retry));
+    DiscardedInputs = next;
     return;
   }
   work_slot->BindInput(snapshot.GetAdmittedInputDomain());
@@ -329,7 +332,10 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJobImpl(
   if (!spec.job_id)
     spec.job_id = NextJobId.fetch_add(1, std::memory_order_relaxed);
   std::lock_guard<std::mutex> lock(DiscardedSourcesMutex);
+  auto next = DiscardedInputs;
+  next.Retain(spec.GetAdmission());
   DiscardedJobs.push_back(std::move(spec));
+  DiscardedInputs = next;
   return {};
 }
 
@@ -554,16 +560,21 @@ void UAsyncRelightBuilder::RegisterJob(RelightJobSpec spec, uint64_t submit_epoc
   const auto existing = InFlight.find(job_id);
   if (existing != InFlight.end())
   {
+    ActiveInputs.Release(existing->second.retry->GetAdmission());
+    ActiveInputs.Retain(spec.GetAdmission());
     *existing->second.retry = std::move(spec);
     existing->second.epoch = submit_epoch;
     existing->second.submitted_ms = submitted_ms;
     return;
   }
+  auto next = ActiveInputs;
+  next.Retain(spec.GetAdmission());
   RetryObligations.push_back(std::move(spec));
   const auto retry = std::prev(RetryObligations.end());
   try
   {
     InFlight.emplace(job_id, TrackedJob{submit_epoch, submitted_ms, retry});
+    ActiveInputs = next;
   }
   catch (...)
   {
@@ -579,6 +590,8 @@ void UAsyncRelightBuilder::ReturnUnsubmittedJob(uint64_t job_id, uint64_t submit
   if (pending == InFlight.end() || pending->second.epoch != submit_epoch)
     return; // Cancellation already transferred this exact submission.
   std::lock_guard<std::mutex> debt_lock(DiscardedSourcesMutex);
+  DiscardedInputs.Retain(pending->second.retry->GetAdmission());
+  ActiveInputs.Release(pending->second.retry->GetAdmission());
   DiscardedJobs.splice(DiscardedJobs.end(), RetryObligations, pending->second.retry);
   InFlight.erase(pending);
 }
@@ -600,6 +613,8 @@ UAsyncRelightBuilder::DrainCompleted(int max_per_frame)
   {
     std::lock_guard<std::mutex> lock(InFlightMutex);
     drained = Completed.DrainUpTo(static_cast<std::size_t>(max_per_frame));
+    for (const auto &result : drained)
+      CompletedInputs.Release(result.retry_spec.GetAdmission());
     const uint64_t current_epoch = Epoch.load(std::memory_order_acquire);
     kept_end = std::remove_if(drained.begin(), drained.end(), [&](const RelightComputeResult &result)
     {
@@ -619,6 +634,7 @@ UAsyncRelightBuilder::DrainCompleted(int max_per_frame)
               std::chrono::steady_clock::now().time_since_epoch()).count();
           SampleDeliveryBudget.Observe(now_ms, now_ms - submitted->second.submitted_ms);
         }
+        ActiveInputs.Release(submitted->second.retry->GetAdmission());
         RetryObligations.erase(submitted->second.retry);
         InFlight.erase(submitted);
       }
@@ -742,12 +758,15 @@ void UAsyncRelightBuilder::CancelPending()
   Pool.CancelPendingJobs();
   {
     std::lock_guard<std::mutex> src_lock(DiscardedSourcesMutex);
+    DiscardedInputs.TransferFrom(ActiveInputs);
     DiscardedJobs.splice(DiscardedJobs.end(), RetryObligations);
     InFlight.clear();
   }
   const uint64_t current_epoch = Epoch.load(std::memory_order_acquire);
   const std::size_t removed = Completed.EraseIf([&](const RelightComputeResult &result) {
-    return result.submitEpoch != current_epoch;
+    if (result.submitEpoch == current_epoch) return false;
+    CompletedInputs.Release(result.retry_spec.GetAdmission());
+    return true;
   });
   DiscardedLate.fetch_add(removed, std::memory_order_relaxed);
 }
@@ -763,7 +782,9 @@ std::vector<glm::ivec3> UAsyncRelightBuilder::TakeDiscardedSourcePositions()
 std::vector<RelightJobSpec> UAsyncRelightBuilder::TakeDiscardedJobs()
 {
   std::lock_guard<std::mutex> lock(DiscardedSourcesMutex);
-  return TakeRetrySpecs(DiscardedJobs);
+  auto taken = TakeRetrySpecs(DiscardedJobs);
+  if (DiscardedJobs.empty()) DiscardedInputs = {};
+  return taken;
 }
 
 void UAsyncRelightBuilder::PublishResult(RelightComputeResult &&result)
@@ -779,6 +800,7 @@ void UAsyncRelightBuilder::PublishResult(RelightComputeResult &&result)
   }
   try
   {
+    CompletedInputs.Retain(result.retry_spec.GetAdmission());
     Completed.PushRetiringOldest(std::move(result), [this](const auto &dropped) noexcept {
       RecordOverflowLocked(dropped);
     });
@@ -801,10 +823,13 @@ void UAsyncRelightBuilder::SetCompletedCapacity(std::size_t cap)
 
 void UAsyncRelightBuilder::RecordOverflowLocked(const RelightComputeResult &dropped) noexcept
 {
+  CompletedInputs.Release(dropped.retry_spec.GetAdmission());
   const auto found = InFlight.find(dropped.job_id);
   if (found == InFlight.end() ||
       found->second.epoch != dropped.submitEpoch)
     return; // Already transferred by cancel, or belongs to an older epoch.
+  OverflowInputs.Retain(found->second.retry->GetAdmission());
+  ActiveInputs.Release(found->second.retry->GetAdmission());
   OverflowJobs.splice(OverflowJobs.end(), RetryObligations, found->second.retry);
   InFlight.erase(found);
 }
@@ -820,19 +845,21 @@ std::vector<glm::ivec3> UAsyncRelightBuilder::TakeOverflowSourcePositions()
 std::vector<RelightJobSpec> UAsyncRelightBuilder::TakeOverflowJobs()
 {
   std::lock_guard<std::mutex> lock(InFlightMutex);
-  return TakeRetrySpecs(OverflowJobs);
+  auto taken = TakeRetrySpecs(OverflowJobs);
+  if (OverflowJobs.empty()) OverflowInputs = {};
+  return taken;
 }
 
 void UAsyncRelightBuilder::TransferDiscardedJobs(RelightRetryQueue &destination)
 {
   std::lock_guard<std::mutex> lock(DiscardedSourcesMutex);
-  destination.AppendOwned(DiscardedJobs);
+  destination.AppendOwned(DiscardedJobs, DiscardedInputs);
 }
 
 void UAsyncRelightBuilder::TransferOverflowJobs(RelightRetryQueue &destination)
 {
   std::lock_guard<std::mutex> lock(InFlightMutex);
-  destination.AppendOwned(OverflowJobs);
+  destination.AppendOwned(OverflowJobs, OverflowInputs);
 }
 
 } // namespace cutum

@@ -71,7 +71,7 @@ inline nlohmann::json TerrainIoInstallSourceProbe::RunCreatorIoSync(const std::f
     {
       UWorld w(nullptr,nullptr);prepare(w,"missing");auto &m=w.BlockWorld.GetChunkManager();const auto loaded=Probe::LoadStored(w,coord);const auto s=m.ReadTerrainCreationSource();
       Require(loaded==TerrainColumnRead::Absent&&!m.HasLoadedTerrainSlice(coord)&&s.ColumnsUpper()==0&&s.ProducerContextComplete()&&s.producer_kind==Kind::None,"actual file miss installs no terrain and retires context");
-      const auto layout=ReadCreatorIoInstallLayout();Require(layout["base"]["manager_bytes"]==1064&&layout["base"]["world_bytes"]==(19752+sizeof(RelightRequestAdmission))&&layout["base"]["record_payload_bytes"]==240,"priced fixed-owner prewrite bound;record layout unchanged");
+      const auto layout=ReadCreatorIoInstallLayout();Require(layout["base"]["manager_bytes"]==1064&&layout["base"]["world_bytes"]==(19752+sizeof(RelightRequestAdmission)+sizeof(RelightQueueInputs))&&layout["base"]["record_payload_bytes"]==240,"priced fixed-owner prewrite bound;record layout unchanged");
       pass("S08",{{"actual_file_miss",true},{"layout",layout},{"read_source_value_bytes",sizeof(TerrainReadAdmissionSource)},{"ingress_source_value_bytes",sizeof(TerrainIngressSource)},{"scope_value_bytes",sizeof(TerrainCreationProducerScope)},{"new_persistent_owner_fields",0}});
     }
     out["status"]="PASS_C05_I03_ACTUAL_SYNCHRONOUS_IO_CONTEXTS_ONLY";
