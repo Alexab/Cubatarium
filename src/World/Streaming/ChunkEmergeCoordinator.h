@@ -98,6 +98,7 @@ private:
   friend struct BoundaryOwnerDomain;
   friend struct CoordinatorCoverageWriterProbe;
   friend struct BoundaryRepairEnvelopeProbe;
+  friend struct TerrainQueueStorage;
   friend struct BoundarySpatialDomain;
   bool HasResidentChunk(glm::ivec3 chunk_coord);
   void OnSoftDeferHeld(glm::ivec3 chunk_coord);

@@ -180,6 +180,7 @@ private:
   std::optional<bool> QueryColumnRetentionOwnerCell(ColumnRetentionOwnerCell cell,const UWorld &world,
       glm::ivec2 column,glm::ivec3 focus,int radius) const noexcept;
   friend struct CooperativeTerrainLifecycleSourceProbe;
+  friend struct TerrainQueueStorage;
   friend struct ColumnSweepDomain;
   friend struct CooperativeTerrainInputSourceProbe;
   friend struct FocusRepairLifecycleCases;

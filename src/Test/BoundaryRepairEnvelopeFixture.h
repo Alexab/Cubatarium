@@ -13,6 +13,12 @@ struct BoundaryRepairEnvelopeProbe
   static Json RunPricing();
   static Json RunSpatial();
   static Json RunFaceStorage();
+  static void QueueFace(UChunkEmergeCoordinator &c,glm::ivec3 key)
+  { c.EnqueueFaceDebtRepair(key); }
+  static bool HasFace(const UChunkEmergeCoordinator &c,size_t i,glm::ivec3 key)
+  { return c.PendingFaceDebtRepairs_.at(i)==key && c.PendingFaceDebtRepairSet_.count(key); }
+  static void DrainFaces(UChunkEmergeCoordinator &c,UWorld &world,int count)
+  { c.DrainFaceDebtRepairs(world,count); }
   static inline std::array<size_t,128> Requests{};
   static inline size_t RequestCount{};
   static void Observe(size_t bytes) noexcept

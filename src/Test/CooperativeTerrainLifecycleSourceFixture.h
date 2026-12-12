@@ -7,6 +7,7 @@ struct CooperativeTerrainLifecycleSourceProbe
 {
   using Json=nlohmann::json;using Session=UWorldCooperativeSession;
   static Json RunSeedSealStorage();
+  static Json RunQueueStorage();
   static Json RunDirect(const std::filesystem::path &report);
   static Json RunRetention(const std::filesystem::path &report);
   static Json RunIndexedCoarseBounds(const std::filesystem::path &report);

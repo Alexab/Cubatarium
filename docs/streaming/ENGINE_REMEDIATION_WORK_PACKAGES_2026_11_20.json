@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A08. Close remaining source bounds for generation, seed, shore and face FIFO history, admission and residency. Join accepted Q09 Q11 Q12 and joint native receipts, then A03. S4.02, S6 and stage exits remain open.",
+  "next_action": "S4.02 -> A08. Bind storage projections to actual admitted terrain, disk and mesh publication sources with checked ingress and residency. Join Q09 Q11 Q12 and joint receipts before A03. S4.02, S6 and stage exits remain open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -10239,5 +10239,18 @@
       "status": "PASS_COMMITTED_A08_JOINT"
     },
     "previous_action": "S4.02 -> A08. Join generation, seed, shore and face pressure, resume and retirement with finite source domains. S4.02, S6 and stage exits remain open."
+  },
+  "a08_storage_2026_12_13": {
+    "status": "PASS_A08_STORAGE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_STORAGE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "bbfef1341d8785ff0a86ecdf975497e425cbcd0a9662cb50973d33be5318d0d2",
+      "bytes": 5659
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A08_STORAGE"
+    },
+    "previous_action": "S4.02 -> A08. Close remaining source bounds for generation, seed, shore and face FIFO history, admission and residency. Join accepted Q09 Q11 Q12 and joint native receipts, then A03. S4.02, S6 and stage exits remain open."
   }
 }
