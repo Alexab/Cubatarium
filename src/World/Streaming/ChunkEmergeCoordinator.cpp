@@ -1,4 +1,5 @@
 #include "World/Streaming/ChunkEmergeCoordinator.h"
+#include "World/Streaming/ColumnDirectFlow.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
 #include "World/Streaming/ColumnGpuRecordDomain.h"
 #include "World/Streaming/WorldStreaming.h"
@@ -722,6 +723,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   if (!repair_focus)
     return; // Unsupported numeric envelope retains pending repair owners.
   const int focus_radius = repair_focus->radius;
+  using Direct = ColumnDirectFlow;
+  Direct::Begin(world, focus_ground);
   mesh_service.SetMeshRebuildFocus(focus_ground, focus_radius,
                                    world.GetStreamingFrameEpoch());
   // Soft-defer / V2a: no first-mesh while PendingLight except underfeet; remesh
@@ -1035,7 +1038,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         // Scheduler dedupes same column+kind, so one FirstMesh carries admit_n.
         const int admit_n = std::min(2, visual_drain.budget);
         auto &exec = GetColumnFlowExecutor();
-        exec.EnqueueForWorld(world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
+        Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                      ColumnWorkKind::FirstMesh, 40 + admit_n);
         note_column_flow_drain(4, admit_n);
       }
@@ -1799,7 +1802,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           item.priority = ColumnFlowFirstMeshPriority(105, horiz, heal_r);
           item.scan_full_focus = missing_visible_mesh;
           item.cy = coord.y;
-          exec.EnqueueForWorld(world, item);
+          Direct::Submit(Direct::Ownership, exec, world, item);
         }
         if (allow_own && !stable_face_debt)
         {
@@ -1852,12 +1855,13 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
                   95, horiz, heal_r, missing_visible_mesh);
               relight.scan_full_focus = missing_visible_mesh;
               relight.cy = coord.y;
-              exec.EnqueueForWorld(world, relight);
+              Direct::Submit(Direct::Ownership, exec, world, relight);
             }
             if (phys_telem.DarkFaceVoidNearN > 200 &&
                 ShouldSoftDeferEmptyAllowParallelRelight(horiz, fifo_n,
                                                          owned_no_gpu_or_stuck))
             {
+              Direct::Note(Direct::VoidNote);
               world.EnqueueVoidDarkColumnRelightNote(col);
             }
           }
@@ -1885,7 +1889,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             item.priority = 110;
             item.scan_full_focus = missing_visible_mesh;
             item.cy = coord.y;
-            exec.EnqueueForWorld(world, item);
+            Direct::Submit(Direct::Ownership, exec, world, item);
             if (!age_drain_done)
             {
               note_column_flow_drain(1, 1);
@@ -2056,7 +2060,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         pin.priority = 114;
         pin.scan_full_focus = false;
         pin.cy = owned.y;
-        exec_uf.EnqueueForWorld(world, pin);
+        Direct::Submit(Direct::Single, exec_uf, world, pin);
         note_column_flow_drain(2, 1);
       }
     }
@@ -2128,7 +2132,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         pin.priority = priority;
         pin.scan_full_focus = missing_visible_mesh;
         pin.cy = stuck.y;
-        exec.EnqueueForWorld(world, pin);
+        Direct::Submit(Direct::Escape, exec, world, pin);
         SoftDeferEmptyOwned.insert(stuck);
         SoftDeferEmptyAgeFrames[stuck] = 0;
       }
@@ -2148,7 +2152,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     pin.priority = priority;
     pin.scan_full_focus = false;
     pin.cy = stuck.y;
-    exec.EnqueueForWorld(world, pin);
+    Direct::Submit(Direct::Escape, exec, world, pin);
     SoftDeferEmptyOwned.insert(stuck);
     note_column_flow_drain(2, 2);
     --stuck_escape_fm_budget;
@@ -2172,7 +2176,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     if (world.GetPhysicsTelemetry().SoftDeferEmptyOwnedN >= 16 ||
         soft_stuck_n >= 32)
     {
-      stuck_escape_fm_budget = std::max(stuck_escape_fm_budget, 16);
+      stuck_escape_fm_budget = std::max(stuck_escape_fm_budget, Direct::EscapeCap);
     }
     // A29 U1: underfeet/near miss — pin focus column even if SoftDefer owned.
     if (nearest_miss_h <= 1 && stuck_escape_fm_budget > 0)
@@ -2274,7 +2278,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   if (underfeet_undrawn)
   {
     auto &exec = GetColumnFlowExecutor();
-    exec.EnqueueForWorld(world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
+    Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                  ColumnWorkKind::FirstMesh, 110);
   }
   UFrameStageWatchdog::MarkCurrentStage("mesh_emerge.underfeet_gap_recovery");
@@ -2337,7 +2341,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
     if (forced)
     {
-      GetColumnFlowExecutor().EnqueueForWorld(world, uf, ColumnWorkKind::FirstMesh, 120);
+      Direct::Submit(Direct::Single, GetColumnFlowExecutor(), world, uf, ColumnWorkKind::FirstMesh, 120);
     }
   }
 
@@ -3504,7 +3508,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     // Hide⇒Ticket drain: sticky/stale-dark unfinished needs SyncIdle, not only
     // Dirty schedule (async can sit on remesh while draw_ok stays false).
     auto &exec = GetColumnFlowExecutor();
-    exec.EnqueueForWorld(world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
+    Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                  ColumnWorkKind::FirstMesh, 80);
     // Audit16 R1: also ticket SoftDefer empty-stuck witness so rim holes get
     // a FirstMesh column job when focus xz already has mesh.
@@ -3513,7 +3517,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         (pt_cu.SoftDeferEmptyStuckCx != focus_ground_horiz.x ||
          pt_cu.SoftDeferEmptyStuckCz != focus_ground_horiz.z))
     {
-      exec.EnqueueForWorld(world,
+      Direct::Submit(Direct::Single, exec, world,
           glm::ivec2(pt_cu.SoftDeferEmptyStuckCx, pt_cu.SoftDeferEmptyStuckCz),
           ColumnWorkKind::FirstMesh, 85);
     }
@@ -3787,7 +3791,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           // admit (land-cruise miss_stuck 6–12s).
           const int relight_prio =
               missing_visible_mesh ? 55 : (recover_n + 100);
-          exec.EnqueueForWorld(world, focus_xz, ColumnWorkKind::RelightThenMesh, relight_prio);
+          Direct::Submit(Direct::Single, exec, world, focus_xz, ColumnWorkKind::RelightThenMesh, relight_prio);
         }
       }
       // Era19: hitch drain via FrameStreamingBudget — FirstMesh/no_ticket only
@@ -3861,7 +3865,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z), 40);
       if (cold.first_mesh_admit > 0)
       {
-        exec.EnqueueForWorld(world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
+        Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                      ColumnWorkKind::FirstMesh, 80);
       }
     }
@@ -3871,7 +3875,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       auto &exec = GetColumnFlowExecutor();
       exec.RequestPromoteRelight(
           glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z), 40);
-      exec.EnqueueForWorld(world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
+      Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                    ColumnWorkKind::FirstMesh, 60);
     }
     else if (!moving && (missing_visible_mesh || focus_not_render_ready > 0) &&
@@ -3887,7 +3891,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       {
         const int sticky_sync =
             std::clamp(4 + (focus_not_render_ready > 16 ? 4 : 0), 4, 12);
-        exec.EnqueueForWorld(world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
+        Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                      ColumnWorkKind::FirstMesh, 40);
         note_column_flow_drain(sticky_sync, 1);
       }
@@ -3955,7 +3959,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           mesh_service.MarkMissingSlicesDirtyPriority(
               world.GetBlockWorld(), hole, hole_block_origin->y,
               hole_block_origin->y + CHUNK_SIZE - 1);
-          GetColumnFlowExecutor().EnqueueForWorld(world, glm::ivec2(hole.x, hole.z),
+          Direct::Submit(Direct::Single, GetColumnFlowExecutor(), world, glm::ivec2(hole.x, hole.z),
                                           ColumnWorkKind::FirstMesh, 110);
         }
       }
@@ -4027,7 +4031,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
                             : focus_radius;
     const int kMaxImmediate = underfeet_need && !visual_holes
                                   ? kMaxUnderfeetImmediate
-                                  : (last_frame_ms > 16.0 ? 2 : 4);
+                                  : (last_frame_ms > 16.0 ? 2 : Direct::ImmediateCap);
     for (int r = 0; r <= horiz_r && immediate < kMaxImmediate; ++r)
     {
       for (int dz = -r; dz <= r && immediate < kMaxImmediate; ++dz)
@@ -4101,12 +4105,12 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             // missing slice — only remesh stays SoftDefer-gated.
             if (world.IsPendingLightBeforeMesh(glm::ivec2(coord.x, coord.z)))
             {
-              GetColumnFlowExecutor().EnqueueForWorld(world, glm::ivec2(coord.x, coord.z),
+              Direct::Submit(Direct::Immediate, GetColumnFlowExecutor(), world, glm::ivec2(coord.x, coord.z),
                                               ColumnWorkKind::PromoteRelight,
                                               100);
             }
             // ColPipe P4: no underfeet Immediate — DirtyPriority + FirstMesh.
-            GetColumnFlowExecutor().EnqueueForWorld(world, glm::ivec2(coord.x, coord.z),
+            Direct::Submit(Direct::Immediate, GetColumnFlowExecutor(), world, glm::ivec2(coord.x, coord.z),
                                             ColumnWorkKind::FirstMesh, 110);
             mesh_service.MarkMissingSlicesDirtyPriority(
                 world.GetBlockWorld(), coord, coord_block_origin->y,
@@ -4303,7 +4307,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         exec.RequestPromoteRelight(glm::ivec2(hole.x, hole.z), 90);
         if (moving && ingress.first_mesh_admit > 0)
         {
-          exec.EnqueueForWorld(world, glm::ivec2(hole.x, hole.z), ColumnWorkKind::FirstMesh,
+          Direct::Submit(Direct::Single, exec, world, glm::ivec2(hole.x, hole.z), ColumnWorkKind::FirstMesh,
                        70 + ingress.first_mesh_admit * 10);
         }
         // Orphan Active (HasInflight) without builder flight — ColumnFlow only.
@@ -4314,7 +4318,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               !exec.Scheduler().Contains(hole_xz,
                                          ColumnWorkKind::RelightThenMesh))
           {
-            exec.EnqueueForWorld(world, hole_xz, ColumnWorkKind::FirstMesh, 85);
+            Direct::Submit(Direct::Single, exec, world, hole_xz, ColumnWorkKind::FirstMesh, 85);
           }
         }
         else
@@ -4349,7 +4353,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             if (!mesh_service.IsChunkMeshDirty(hole) &&
                 !mesh_service.HasInflightMeshBuild(hole))
             {
-              exec.EnqueueForWorld(world, glm::ivec2(hole.x, hole.z),
+              Direct::Submit(Direct::Single, exec, world, glm::ivec2(hole.x, hole.z),
                            ColumnWorkKind::FirstMesh, 75);
             }
             // Nudge only *missing* underfeet-ring slices via ColumnFlow
@@ -4373,7 +4377,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
                       !mesh_service.IsPendingGpuApply(neighbor) &&
                       mesh_service.TryConsumeDirtyAdmit())
                   {
-                    exec.EnqueueForWorld(world, glm::ivec2(neighbor.x, neighbor.z),
+                    Direct::Submit(Direct::Neighbor, exec, world, glm::ivec2(neighbor.x, neighbor.z),
                                  ColumnWorkKind::FirstMesh, 65);
                   }
                 }
@@ -4613,7 +4617,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       mesh_service.MarkMissingSlicesDirtyPriority(
           world.GetBlockWorld(), hole, hole_block_origin->y,
           hole_block_origin->y + CHUNK_SIZE - 1);
-      GetColumnFlowExecutor().EnqueueForWorld(world, glm::ivec2(hole.x, hole.z),
+      Direct::Submit(Direct::Carve, GetColumnFlowExecutor(), world, glm::ivec2(hole.x, hole.z),
                                       ColumnWorkKind::FirstMesh, 100);
       note_column_flow_drain(1, 1);
       s_last_carve_hole = hole;
@@ -4951,7 +4955,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           escalate.priority = 108;
           escalate.scan_full_focus = false;
           escalate.cy = isolated_hole.y;
-          exec.EnqueueForWorld(world, escalate);
+          Direct::Submit(Direct::Single, exec, world, escalate);
           ++world.GetPhysicsTelemetryMutable().MissSlaKickN;
         }
         if (hole_stage != ColumnJobStage::RenderReady &&
@@ -4964,7 +4968,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           hole_work.priority = stop_tail_ownership_mode ? 118 : 100;
           hole_work.scan_full_focus = false;
           hole_work.cy = stop_tail_ownership_mode ? -2 : isolated_hole.y;
-          exec.EnqueueForWorld(world, hole_work);
+          Direct::Submit(Direct::Single, exec, world, hole_work);
         }
         exec.RequestPromoteRelight(hole_col, /*priority=*/55);
       }
@@ -4976,7 +4980,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         hole.priority = stop_tail_ownership_mode ? 118 : 100;
         hole.scan_full_focus = false;
         hole.cy = stop_tail_ownership_mode ? -2 : isolated_hole.y;
-        exec.EnqueueForWorld(world, hole);
+        Direct::Submit(Direct::Single, exec, world, hole);
       }
     }
     // N0b: never cut Drain when known far miss (nh≥4); async≥12 alone still
@@ -5027,7 +5031,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       tail_scan.priority = 104;
       tail_scan.scan_full_focus = true;
       tail_scan.cy = kColumnWorkWholeColumnCy;
-      exec.EnqueueForWorld(world, tail_scan);
+      Direct::Submit(Direct::Single, exec, world, tail_scan);
       note_column_flow_drain(5, 4);
     }
     else if (full_scan)
@@ -5039,7 +5043,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       focus_scan.priority = 95;
       focus_scan.scan_full_focus = true;
       focus_scan.cy = kColumnWorkWholeRemeshBandCy;
-      exec.EnqueueForWorld(world, focus_scan);
+      Direct::Submit(Direct::Single, exec, world, focus_scan);
       FocusScanCd =
           (far_rim_force_scan || adm.mode == MeshWorkAdmission::Mode::Normal)
               ? 0
@@ -5102,7 +5106,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             xfer.kind = ColumnWorkKind::FirstMesh;
             xfer.priority = first_mesh_prio;
             xfer.cy = isolated_hole.y;
-            exec.EnqueueForWorld(world, xfer);
+            Direct::Submit(Direct::Isolated, exec, world, xfer);
           }
           return;
         }
@@ -5118,7 +5122,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             if (!exec.Scheduler().Contains(miss_xz,
                                            ColumnWorkKind::RelightThenMesh))
             {
-              exec.EnqueueForWorld(world, miss_xz, ColumnWorkKind::RelightThenMesh,
+              Direct::Submit(Direct::Isolated, exec, world, miss_xz, ColumnWorkKind::RelightThenMesh,
                            first_mesh_prio);
             }
             return;
@@ -5136,7 +5140,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               xfer.kind = ColumnWorkKind::FirstMesh;
               xfer.priority = first_mesh_prio;
               xfer.cy = isolated_hole.y;
-              exec.EnqueueForWorld(world, xfer);
+              Direct::Submit(Direct::Isolated, exec, world, xfer);
             }
             return;
           }
@@ -5145,7 +5149,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         // KEEP).
         if (!fm_ticket)
         {
-          exec.EnqueueForWorld(world, miss_xz, ColumnWorkKind::FirstMesh, first_mesh_prio);
+          Direct::Submit(Direct::Isolated, exec, world, miss_xz, ColumnWorkKind::FirstMesh, first_mesh_prio);
         }
         return;
       }
@@ -5162,7 +5166,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             xfer.kind = ColumnWorkKind::FirstMesh;
             xfer.priority = first_mesh_prio;
             xfer.cy = isolated_hole.y;
-            exec.EnqueueForWorld(world, xfer);
+            Direct::Submit(Direct::Isolated, exec, world, xfer);
           }
         }
         return;
@@ -5176,7 +5180,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         xfer.kind = ColumnWorkKind::FirstMesh;
         xfer.priority = first_mesh_prio;
         xfer.cy = isolated_hole.y;
-        exec.EnqueueForWorld(world, xfer);
+        Direct::Submit(Direct::Isolated, exec, world, xfer);
       }
       // Ticket-only without Dirty is incomplete ownership — transfer to Dirty.
       if (!ShouldPinIsolatedMissMarkDirty(
@@ -5193,7 +5197,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         xfer.kind = ColumnWorkKind::FirstMesh;
         xfer.priority = first_mesh_prio;
         xfer.cy = isolated_hole.y;
-        exec.EnqueueForWorld(world, xfer);
+        Direct::Submit(Direct::Isolated, exec, world, xfer);
       }
     };
     if (world.IsEnterLitGateActive() && found_nearest_missing)
@@ -5291,7 +5295,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             owned.priority = 110;
             owned.scan_full_focus = false;
             owned.cy = isolated_hole.y;
-            exec.EnqueueForWorld(world, owned);
+            Direct::Submit(Direct::Single, exec, world, owned);
           }
         }
         // I10-C2: nh==0 moving undrawn miss — pin every frame.
@@ -5323,7 +5327,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           renew.priority = 118;
           renew.scan_full_focus = false;
           renew.cy = isolated_hole.y;
-          exec.EnqueueForWorld(world, renew);
+          Direct::Submit(Direct::Single, exec, world, renew);
         }
         // I9-D1: nh≤1 stuck miss — pin when age>60 frames without owner.
         if (moving && missing_visible_mesh && nh <= 1 && no_drawable &&
@@ -5367,7 +5371,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           // the slice-pin first (scheduler is single-ticket-per-column).
           if (!force_full_column_pin)
           {
-            exec.EnqueueForWorld(world, pin);
+            Direct::Submit(Direct::Single, exec, world, pin);
           }
           if (queued_stuck || kicked_stuck)
           {
@@ -5391,7 +5395,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             owned.priority = 116;
             owned.scan_full_focus = false;
             owned.cy = isolated_hole.y;
-            exec.EnqueueForWorld(world, owned);
+            Direct::Submit(Direct::Single, exec, world, owned);
           }
         }
         if (ShouldGuaranteeResidentWitnessFirstMesh(miss_resident, no_drawable,
@@ -5448,7 +5452,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
                 fm.priority = 118;
                 fm.scan_full_focus = false;
                 fm.cy = isolated_hole.y;
-                exec.EnqueueForWorld(world, fm);
+                Direct::Submit(Direct::Single, exec, world, fm);
               }
             }
             if (ShouldPreferKickMissWitnessGpu(
@@ -5494,7 +5498,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               fm.priority = 114;
               fm.scan_full_focus = false;
               fm.cy = isolated_hole.y;
-              exec.EnqueueForWorld(world, fm);
+              Direct::Submit(Direct::Single, exec, world, fm);
               note_column_flow_drain(2, 1);
             }
           }
@@ -5514,7 +5518,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               fm.priority = 112;
               fm.scan_full_focus = false;
               fm.cy = isolated_hole.y;
-              exec.EnqueueForWorld(world, fm);
+              Direct::Submit(Direct::Single, exec, world, fm);
               note_column_flow_drain(2, 1);
               mesh_service.SetFmDirtyEnqueueReserve(1);
             }
@@ -5579,7 +5583,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               rim_pin.priority = 112;
               rim_pin.scan_full_focus = false;
               rim_pin.cy = isolated_hole.y;
-              exec.EnqueueForWorld(world, rim_pin);
+              Direct::Submit(Direct::Single, exec, world, rim_pin);
               note_column_flow_drain(2, 1);
             }
           }
@@ -5672,7 +5676,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           // remesh-band. This targets stuck unfinished_visual that can span
           // above remesh_max.
           heal_scan.cy = kColumnWorkWholeColumnCy;
-          exec.EnqueueForWorld(world, heal_scan);
+          Direct::Submit(Direct::Single, exec, world, heal_scan);
           note_column_flow_drain(3, 3);
         }
 
@@ -5690,7 +5694,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           // Full column pin: prevent "single-slice" rebuild that doesn't
           // eliminate focus_missing_mesh for stuck holes.
           pin.cy = kColumnWorkWholeColumnCy;
-          exec.EnqueueForWorld(world, pin);
+          Direct::Submit(Direct::Single, exec, world, pin);
           if (stop_tail_ownership_mode)
           {
             note_column_flow_drain(4, 4);
@@ -5769,7 +5773,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     focus_scan.priority = 90;
     focus_scan.scan_full_focus = true;
     focus_scan.cy = kColumnWorkWholeRemeshBandCy;
-    exec.EnqueueForWorld(world, focus_scan);
+    Direct::Submit(Direct::Single, exec, world, focus_scan);
     note_column_flow_drain(moving ? 2 : 3, moving ? 2 : 3);
   }
   UFrameStageWatchdog::MarkCurrentStage("mesh_emerge.cruise_budget_clamp");
@@ -5865,7 +5869,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       mesh_service.GetLastMeshDirtyScheduleOkN() < 4)
   {
     note_column_flow_drain(std::max(column_flow_drain_n, 2), 2);
-    GetColumnFlowExecutor().EnqueueForWorld(world,
+    Direct::Submit(Direct::Single, GetColumnFlowExecutor(), world,
         glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
         ColumnWorkKind::FirstMesh, 105);
   }
@@ -6631,7 +6635,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         bump.kind = ColumnWorkKind::FirstMesh;
         bump.priority = 110;
         bump.scan_full_focus = true;
-        exec.EnqueueForWorld(world, bump);
+        Direct::Submit(Direct::First, exec, world, bump);
       }
       else if (!exec.Scheduler().ContainsColumn(col_xz))
       {
@@ -6640,7 +6644,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         fm.kind = ColumnWorkKind::FirstMesh;
         fm.priority = 110;
         fm.scan_full_focus = true;
-        exec.EnqueueForWorld(world, fm);
+        Direct::Submit(Direct::First, exec, world, fm);
       }
     };
 
@@ -6784,7 +6788,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             fm.priority = 113;
             fm.scan_full_focus = false;
             fm.cy = isolated_hole.y;
-            exec_stuck.EnqueueForWorld(world, fm);
+            Direct::Submit(Direct::Single, exec_stuck, world, fm);
           }
         }
       }

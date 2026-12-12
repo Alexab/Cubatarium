@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnDirectFlow.h"
 #include "Test/CoordinatorCoverageWriterFixture.h"
 
 namespace cutum
@@ -142,6 +143,7 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
     }
     else Native::Require(!mesh.HasDrawableGreedyMesh(west),"actual sea publisher has no prior drawable publication");
     out["stage"]="preconditions_verified";size_t attempts=0,refusals=0;bool propagated=false;
+    ColumnDirectFlow::Witness direct;
     boundary_ingress_observation::Witness witness;witness.world=&w;witness.target=target;witness.west=west;
     {
       observation::Scope measured(prefix<0?SIZE_MAX:static_cast<size_t>(prefix));
@@ -149,11 +151,18 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
       UFrameDeadline::Get().BeginFrame(50);
       try
       {
-        if(approach){StreamingPressureCaps pressure;owner.TickMeshEmerge(w,pressure);}
+        if(approach){ColumnDirectFlow::Scope watch(direct);StreamingPressureCaps pressure;owner.TickMeshEmerge(w,pressure);}
         else Publish(f,west);
       }
       catch(const std::bad_alloc &){propagated=true;}
       attempts=observation::State.attempts;refusals=observation::State.refusals;
+    }
+    if(approach&&prefix<0)
+    {
+      Native::Require(direct.valid&&direct.ticks==1&&direct.limit,"one priced coordinator tick");
+      const auto &v=*direct.limit;
+      out["direct_flow"]={{"cells",v.cells},{"slices",v.slices},{"lanes",v.lanes},
+        {"actual",direct.requests},{"keys",v.keys},{"calls",v.calls},{"nodes",v.nodes},{"bytes",v.bytes}};
     }
     Native::Require(witness.reads<witness.request_sizes.size()&&witness.reads==attempts,"complete real ordinary request sequence");
     out["request_sizes"]=Json::array();for(size_t n=0;n<witness.reads;++n)out["request_sizes"].push_back(witness.request_sizes[n]);
@@ -189,6 +198,11 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
       out["status"]="PASS_ACTUAL_INGRESS_REFUSAL_OWNER_AND_NORMAL_RECOVERY_C04_OPEN";return out;
     }
     Native::Require(!propagated&&refusals==0,"ordinary positive ingress has no allocation refusal");
+    out["publication_inputs"]={{"forced_cpu",caps.ForceCpuBackends},
+      {"ready",mesh.HasMeshSatisfyingColumnReady(target)},{"preview",cache.HasProvisionalLightPreview(target)},
+      {"gpu_apply",mesh.IsPendingGpuApply(target)},{"gpu_extract",mesh.IsGpuExtractInFlight(target)},
+      {"capture",cache.HasPendingCaptureWork(target)},{"lit_gate",w.RequiresLightingLitGate()},
+      {"inputs",cache.IsPublishedMeshCurrentForInputs(target,w.GetBlockWorld())}};
     bool branch=false;
     if(approach&&positive)
       branch=out["after"]["target_coalesced"]&&witness.attempt_reads>0&&!witness.wrong_peer&&

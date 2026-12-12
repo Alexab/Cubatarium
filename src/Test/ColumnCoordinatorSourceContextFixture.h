@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnDirectFlow.h"
 #include "World/Streaming/ColumnRecordPhase.h"
 #include "World/Streaming/ColumnFlowExecutor.h"
 #include "Test/ColumnCoordinatorActualWriterFixture.h"
@@ -340,6 +341,44 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
     bool okay=true;size_t requests;{observation::Scope refuse(0);for(int n=0;n<8;++n)okay&=!expired.Known()&&!expired.ProducerAttemptsUpper().has_value()&&!expired.NodeBytesUpper().has_value();requests=observation::Snapshot().attempts;}
     replaced.emplace(nullptr,nullptr);Require(okay&&requests==0&&&*replaced==address&&!replaced->ColumnRecords.IsProducerSourceCurrent(expired),"expired8 queries and same-address replacement reject old source");replaced.reset();
     pass("K06",{{"actual_destruction_and_replacement",true},{"expired_query_requests",requests}});
+    {
+      using Direct=ColumnDirectFlow;
+      UWorld local(nullptr,nullptr);prepare(local);
+      auto &records=local.GetColumnRecords();
+      const auto start=records.ReadBirthSource();
+      UColumnFlowExecutor consumer;consumer.BindDecideWorld(&local);
+      const auto price=Direct::Read(local,start,coord);
+      const auto signedBand=Direct::Project(start,1,coord,-17,16);
+      Require(price&&signedBand&&signedBand->cells==25&&signedBand->slices==4&&
+              signedBand->lanes[Direct::Ownership]==300&&signedBand->lanes[Direct::VoidNote]==100&&
+              !Direct::Project(start,INT_MAX,coord,0,1)&&!Direct::Project(start,1,coord,1,0)&&
+              !Direct::Project(start,20000,coord,INT_MIN,INT_MAX)&&
+              !Direct::Read(world,start,coord),"focus cells, signed Y, invalid or unsupported source");
+      Direct::Witness observed;
+      {Direct::Scope watch(observed);
+        Direct::Begin(local,coord);
+        for(int i=0;i<2;++i)
+          Direct::Submit(Direct::Single,consumer,local,key,ColumnWorkKind::FirstMesh,120);
+      }
+      const auto existing=records.ReadBirthSource();
+      Require(observed.valid&&observed.requests[Direct::Single]==2&&records.Size()==1&&
+              existing.ProducerAttemptsUpper()&&*existing.ProducerAttemptsUpper()<=6&&
+              !Direct::Read(local,start,coord),"same-key repeated intent and current source");
+      consumer.SetColumnJobStage(local,key,ColumnJobStage::Meshing);
+      Require(records.GetFlowJobStage(key)==ColumnJobStage::Meshing,"real stage before retirement");
+      consumer.ForgetColumnWork({9,9});
+      const auto absent=records.ReadBirthSource();
+      Require(absent.Same(existing),"absent retirement skips store writes");
+      consumer.ForgetColumnWork(key);
+      const auto retired=records.ReadBirthSource();
+      Require(retired.ProducerAttemptsUpper()&&retired.TypedNodesUpper()==1&&
+              retired.Same(existing)&&*retired.ProducerAttemptsUpper()==1&&
+              records.GetFlowJobStage(key)==ColumnJobStage::Absent,"existing retirement reuses node");
+      out["direct_control"]={{"lanes",signedBand->lanes},{"keys",signedBand->keys},
+        {"calls",signedBand->calls},{"bytes",signedBand->bytes},{"before",start.live_nodes},
+        {"submitted",*existing.ProducerAttemptsUpper()},{"missing",*absent.ProducerAttemptsUpper()},
+        {"retired",*retired.ProducerAttemptsUpper()},{"retained",retired.live_nodes}};
+    }
     out["status"]="PASS_SCOPED_B05_COORDINATOR_CONTEXTS_REQUIRES_C06_JOIN_AND_C08";
   }catch(const std::exception &error){out["exception"]=error.what();}
   return out;

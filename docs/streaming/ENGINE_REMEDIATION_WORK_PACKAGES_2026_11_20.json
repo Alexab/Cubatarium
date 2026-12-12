@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Outer gate and streaming round counts and retained joins checked. Next cover direct coordinator EnqueueForWorld sites outside TickDerived/DrainBudget, idle focus notes and retirement, including bounded scans and actual owner inputs. Join changed admissions and remaining World/Flow producers before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct source limits and per-key coalescing checked. Approach pair issued no direct submissions. Next exercise positive direct submissions in an actual coordinator tick. Preserve default approach FAIL on prior and current Release: GPU selection requires Full lighting while C04 is a CPU Flat fixture. Check actual Full settlement path separately. Then bind both idle pending-light routes to checked band, distance, span and block-origin inputs, include legacy sync solver handoff. Join remaining World and Flow producers to changing admissions before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9406,5 +9406,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 530
+  },
+  "n14_m06_k05_direct_2026_12_12": {
+    "status": "PASS_SCOPED_DIRECT_BOUNDS_AND_RETIREMENT_DEFAULT_APPROACH_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_DIRECT_PROGRESS_2026_12_12.json",
+      "sha256": "58b27f8d2d0b445337b63d42ed69b949df0f50e3220d609035aa2dba7d6e3a43",
+      "bytes": 24959
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Outer gate and streaming round counts and retained joins checked. Next cover direct coordinator EnqueueForWorld sites outside TickDerived/DrainBudget, idle focus notes and retirement, including bounded scans and actual owner inputs. Join changed admissions and remaining World/Flow producers before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "b1f791871a35548c16a6b9d0d5c462dce9908de7256198425d7559a654f97925",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 561
   }
 }
