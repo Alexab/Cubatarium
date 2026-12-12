@@ -6714,6 +6714,25 @@ bool UWorldPersistence::IsColumnMetadataOwnerSourceCurrent(const UWorld &world,g
   return source.Known()&&source.Same(ReadColumnMetadataOwnerSource(world,ground));
 }
 
+ColumnMetadataQueueBound UWorldPersistence::ReadColumnMetadataQueueBound(const UWorld &world,glm::ivec3 ground) const noexcept
+{
+  ColumnMetadataQueueBound out;
+  out.metadata=ReadColumnMetadataOwnerSource(world,ground);
+  out.shared_fifo_limit=kTerrainRelightFifoCapacity;
+  out.visible_limit=kVisibleDrawGateRelightTargetLimit;
+  out.covered=3;out.bound=true;
+  if(!IsColumnMetadataQueueBoundCurrent(world,ground,out))out.bound=false;
+  return out;
+}
+
+bool UWorldPersistence::IsColumnMetadataQueueBoundCurrent(const UWorld &world,glm::ivec3 ground,
+    const ColumnMetadataQueueBound &source) const noexcept
+{
+  return source.Known()&&source.shared_fifo_limit==kTerrainRelightFifoCapacity&&
+      source.visible_limit==kVisibleDrawGateRelightTargetLimit&&
+      IsColumnMetadataOwnerSourceCurrent(world,ground,source.metadata);
+}
+
 int UWorldPersistence::LoadTerrainColumn(glm::ivec3 coord,
                                          UBlockWorld &block_world,
                                          UBlockRegistry &registry,

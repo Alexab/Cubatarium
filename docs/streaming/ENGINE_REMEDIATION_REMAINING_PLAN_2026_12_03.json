@@ -2475,7 +2475,7 @@
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N14_II_M06_K02_COARSE_PRODUCER_BOUNDS",
+        "status": "IN_PROGRESS_P2_N14_II_M06_K03_METADATA_PRODUCER_BOUNDS",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M06_K02_COARSE_PRODUCER_BOUNDS",
+        "current_substep": "N14_II_M06_K03_METADATA_PRODUCER_BOUNDS",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3029,7 +3029,7 @@
           "phaseIII_cases_total": 2
         },
         "record_only_source_execution": {
-          "status": "IN_PROGRESS_N14_II_M06_K02_COARSE_PRODUCER_BOUNDS",
+          "status": "IN_PROGRESS_N14_II_M06_K03_METADATA_PRODUCER_BOUNDS",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
             "size_bytes": 7993,
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M05",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M06_K02_COARSE_PRODUCER_BOUNDS",
+          "current_substep": "M06_K03_METADATA_PRODUCER_BOUNDS",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -7614,7 +7614,7 @@
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-interest-r2\\committed-progress-witness.json"
             },
-            "current_substep": "K03_METADATA_MARKER_SOURCE_MAP",
+            "current_substep": "K03_3_IO_SHARED_QUEUE_JOIN",
             "K02_indexed_progress": {
               "status": "PASS_COMMITTED_M06_K02_GENERATION_IO_COMPONENTS_ONLY",
               "path": "S4.02/A05/N14/M06/K02/Generation+IO",
@@ -8264,6 +8264,52 @@
               "release_routes_pass": 24,
               "whole_N_qualified": false,
               "parent_package_counts_unchanged": true
+            },
+            "metadata_bound_execution": {
+              "status": "IN_PROGRESS_K03_3_IO_SHARED_QUEUE_JOIN",
+              "contract": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_EXECUTION_CONTRACT_2026_12_12.json",
+                "bytes": 5899,
+                "sha256": "f886fa7b03490b07db07f06fc5c50ae70edee4a1ba785fa7353697f0447b9bf5"
+              },
+              "cases_complete": 2,
+              "cases_total": 8,
+              "completed_cases": [
+                "K03.1",
+                "K03.2"
+              ],
+              "remaining_cases": [
+                "K03.3",
+                "K03.4",
+                "K03.5",
+                "K03.6",
+                "K03.7",
+                "K03.8"
+              ],
+              "current_case": "K03.3",
+              "queue_bound_acceptance": {
+                "status": "PASS_K03_SOURCE_MAP_AND_SHARED_QUEUE_BOUNDS_ONLY",
+                "receipt": {
+                  "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_QUEUE_BOUND_ACCEPTANCE_2026_12_12.json",
+                  "bytes": 10215,
+                  "sha256": "4f9535a067326f22d387b080339d15436c798f2b312520cfdaaa2ff5597b161b"
+                },
+                "source_sha256": "5635919bc337bd000ce42eca2a585eab4bfe6f9c243bdd2cc14ed796fa627bd2",
+                "cases_complete": 2,
+                "cases_total": 8,
+                "shared_fifo_columns_upper": 96,
+                "visible_columns_upper": 8,
+                "queue_union_upper": 104,
+                "borrowed_source_bytes": 216,
+                "new_owned_fields": 0,
+                "new_heap_owners": 0,
+                "release_routes_pass": 6,
+                "independent_refs": 53,
+                "actual_writer_sites": 30,
+                "K03_complete": false,
+                "parent_package_counts_unchanged": true
+              },
+              "K03_complete": false
             }
           }
         }
@@ -8993,7 +9039,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "S4.02 -> A05 -> N14 -> M06 -> K03:K02 whole original5 coarse-owner numeric contributions and same-context union accepted;C08 all8 and creator8/8 complete. M06 now2/8(K01,K02),N14 stays5/8,A05 stays13/32,35/42 packages,23 top-level cards. Next BEFORE CODE register actual metadata6/marker4 producer->owner->transfer->retirement map and finite K03 cases. Reuse accepted N11 read/save/veto credits and M05 arithmetic only on exact dependency;prove real shared relight FIFO96 incl priority/visible8 paths,post-sweep/deferred domains and transfer overlap;drain budgets are not storage caps,distinct shared owners charged once. Missing proof stays OPEN and accepted work retained. Preserve K04-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. No full audit restart,new quota,OS/disk enumeration,Debug,agents or unsupported global-N/native/performance/GPU PASS;forecast gates C_MATRIX/V12/A10 remain.",
+      "next_action": "S4.02 -> A05 -> N14 -> M06 -> K03.3:K03.1 source map and K03.2 actual shared96 FIFO/visible8 numeric source accepted2/8. All30 writer sites classified;6 affected Release routes+canonical+53-reference review PASS,8 source queries alloc0,11 altered-packet controls,real radius0 transfer1 visible+7 deferred preserves work. Borrowed source216 bytes,no owned fields or altered admission/retirement. Next join accepted N11 actual read/save/veto credit ceilings to same-world/current queue source,charge shared owner once;then K03.4 deferred real prewrite predecessor/admitted and bounded-history post-sweep proof,K03.5 marker4,K03.6 full phase union,K03.7 frozen regression,K03.8 acceptance. Do not use current lane counts/history peaks/declarations-so-far as future sources;zero/partial/throw/limit_history=false cannot assume a completed sweep. K02/C08 stay accepted;M06 stays2/8,N14 5/8,A05 13/32,35/42 packages,23 cards. All K04-K08/M07-M08/N15-N16/P3-P4/A/V and S0-S6 exits retained;no audit restart.",
       "next_action_before_creator_c04_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain+relight producer domains and complete five-source binding. Interest and now generation/IO numeric contributions accepted only with committed witnesses. Generation bound uses actual configured MetadataCapacity/state_capacity because IsPending subset of States;constructor fixture2048 is not a universal runtime cap(ordinary WorldStreaming can set area+reserve). Real capacity2 admits2 keys/refuses third;decrease below retained states rejects source qualification without clearing accepted work,restore/cancel real guards PASS. IO coarse guard bound is checked read plan_limit32+save batch_limit256+save marker_limit256=544 at actual supported profile,even idle;physical IO outputs/receipts retain separate N11 scope. Real parked cold plan protects key,old source currentness rejects,8 passive queries per component allocate0,preserve owners,actual cancel ACK releases guard,missing/overflow source controls PASS. Source change is method-only in2 existing snapshot types,no data/owner/record fields or admission/retirement behavior change;3 isolated test changes. Original M01 seven groups and canonical Release/provenance PASS;independent37 references/8 reader controls PASS. K02 has3/5 numeric components(Interest given radius,Generation pending state,IO indexed guard);terrain and relight plus same world/frame/context binding remain OPEN. Next before code register actual terrain predecessor+admitted ingress from N09/N12/N13 and relight protected-column contribution. Relight96 only covers ordinary terrain submissions;player relight/retry have distinct entry paths. Prove real column-center requests/InFlight/retry/returned lifetime conservation and completed/work-credit overlap,including refusal/cancel;do not substitute96,worker depth,current map size or peak for whole source. Then complete K02 five-source join/currentness/negative controls. M06 remains1/8(K01 complete,K02 in progress),N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08,M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits;M05 stays accepted by exact equivalent Interest and method-only source projections. No accepted audit/native replay,OS/disk enumeration,Debug,agents,new quotas,discarded accepted work or unsupported global-N/native-matrix/performance/GPU-parity PASS. C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast.",
       "next_action_before_creator_c05_i01_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05: register actual IO/decoded/ChunkBuffer apply owner/token/cancel/source bindings before edits;then C06 cooperative/predecessor transitions,C07 closure/controls,C08 numeric terrain+full5-source same-call join. K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14 and all stage exits remain mandatory. No accepted full audit restart.",
       "next_action_before_creator_c05_i02_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I02: real geometry/decoded-AIR/absent-AIR allocation+ownership-receipt refusal prefixes and post-install edit conservation. Preserve accepted I01 packet recovery. Register exact I02 failure sites/cases before changes;then I03-I08 real IO input scopes/same-world bindings,controls and full C05. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits remain mandatory. No accepted full audit restart.",
@@ -13123,7 +13169,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K03:K02 whole original5 coarse-owner numeric contributions and same-context union accepted;C08 all8 and creator8/8 complete. M06 now2/8(K01,K02),N14 stays5/8,A05 stays13/32,35/42 packages,23 top-level cards. Next BEFORE CODE register actual metadata6/marker4 producer->owner->transfer->retirement map and finite K03 cases. Reuse accepted N11 read/save/veto credits and M05 arithmetic only on exact dependency;prove real shared relight FIFO96 incl priority/visible8 paths,post-sweep/deferred domains and transfer overlap;drain budgets are not storage caps,distinct shared owners charged once. Missing proof stays OPEN and accepted work retained. Preserve K04-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. No full audit restart,new quota,OS/disk enumeration,Debug,agents or unsupported global-N/native/performance/GPU PASS;forecast gates C_MATRIX/V12/A10 remain.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K03.3:K03.1 source map and K03.2 actual shared96 FIFO/visible8 numeric source accepted2/8. All30 writer sites classified;6 affected Release routes+canonical+53-reference review PASS,8 source queries alloc0,11 altered-packet controls,real radius0 transfer1 visible+7 deferred preserves work. Borrowed source216 bytes,no owned fields or altered admission/retirement. Next join accepted N11 actual read/save/veto credit ceilings to same-world/current queue source,charge shared owner once;then K03.4 deferred real prewrite predecessor/admitted and bounded-history post-sweep proof,K03.5 marker4,K03.6 full phase union,K03.7 frozen regression,K03.8 acceptance. Do not use current lane counts/history peaks/declarations-so-far as future sources;zero/partial/throw/limit_history=false cannot assume a completed sweep. K02/C08 stay accepted;M06 stays2/8,N14 5/8,A05 13/32,35/42 packages,23 cards. All K04-K08/M07-M08/N15-N16/P3-P4/A/V and S0-S6 exits retained;no audit restart.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -15171,6 +15217,29 @@
     "independent_refs": 153,
     "release_routes_pass": 24,
     "whole_N_qualified": false,
+    "parent_package_counts_unchanged": true
+  },
+  "next_action_before_m06_k03_queue_bound_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K03:K02 whole original5 coarse-owner numeric contributions and same-context union accepted;C08 all8 and creator8/8 complete. M06 now2/8(K01,K02),N14 stays5/8,A05 stays13/32,35/42 packages,23 top-level cards. Next BEFORE CODE register actual metadata6/marker4 producer->owner->transfer->retirement map and finite K03 cases. Reuse accepted N11 read/save/veto credits and M05 arithmetic only on exact dependency;prove real shared relight FIFO96 incl priority/visible8 paths,post-sweep/deferred domains and transfer overlap;drain budgets are not storage caps,distinct shared owners charged once. Missing proof stays OPEN and accepted work retained. Preserve K04-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. No full audit restart,new quota,OS/disk enumeration,Debug,agents or unsupported global-N/native/performance/GPU PASS;forecast gates C_MATRIX/V12/A10 remain.",
+  "n14_m06_k03_queue_bound_2026_12_12": {
+    "status": "PASS_K03_SOURCE_MAP_AND_SHARED_QUEUE_BOUNDS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_QUEUE_BOUND_ACCEPTANCE_2026_12_12.json",
+      "bytes": 10215,
+      "sha256": "4f9535a067326f22d387b080339d15436c798f2b312520cfdaaa2ff5597b161b"
+    },
+    "source_sha256": "5635919bc337bd000ce42eca2a585eab4bfe6f9c243bdd2cc14ed796fa627bd2",
+    "cases_complete": 2,
+    "cases_total": 8,
+    "shared_fifo_columns_upper": 96,
+    "visible_columns_upper": 8,
+    "queue_union_upper": 104,
+    "borrowed_source_bytes": 216,
+    "new_owned_fields": 0,
+    "new_heap_owners": 0,
+    "release_routes_pass": 6,
+    "independent_refs": 53,
+    "actual_writer_sites": 30,
+    "K03_complete": false,
     "parent_package_counts_unchanged": true
   }
 }
