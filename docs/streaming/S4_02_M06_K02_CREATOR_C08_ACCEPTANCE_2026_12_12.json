@@ -1,0 +1,149 @@
+{
+  "status": "PASS_C08_ORIGINAL_T01_T08_ACCEPTANCE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-final-acceptance-r1\\verification.json",
+    "bytes": 52407,
+    "sha256": "db87aee777446d4d2b4ef3e5927b1437b0d7f3fffa7657bec84759e9a7e7d733"
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_FINAL_ACCEPTANCE_CONTRACT_2026_12_12.json",
+    "bytes": 2253,
+    "sha256": "775fa7458cb56926f7eeb2432649129274f353bc1de2fa860daa12040baad664"
+  },
+  "original_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_EXECUTION_CONTRACT_2026_12_12.json",
+    "bytes": 9054,
+    "sha256": "7d1e8554f07fd29475af152d47401ef6a4a1b8349440f7fa3603061695e8dc81"
+  },
+  "source_sha256": "6357d3658f1edf1a1df93a95729601f010e1254437e7bbb3402e528fd086a260",
+  "original_cases": {
+    "T01": {
+      "verdict": "PASS",
+      "evidence": [
+        "Original source-map and registered preimages: twelve real entry sites and missing numeric future-source gap."
+      ]
+    },
+    "T02": {
+      "verdict": "PASS",
+      "evidence": [
+        "T02a/T02b and twelve actual inputs;shared real config/write extent;physical queued plans;exact text/config grid;independent candidate before production R+H+E+G+Qs+Qc."
+      ]
+    },
+    "T03": {
+      "verdict": "PASS",
+      "evidence": [
+        "All twelve current argument expressions equal accepted binding commit;actual prewrite numeric scopes,queue publication before dispatch,retained predecessors and priced fixed fields."
+      ]
+    },
+    "T04": {
+      "verdict": "PASS",
+      "evidence": [
+        "Final union six multi-call allocation cases plus protocol sync generator,worker install,save repair and automatic retry;all24 affected final Release routes."
+      ]
+    },
+    "T05": {
+      "verdict": "PASS",
+      "evidence": [
+        "Final protocol actual frame/manager mutation/clear/operation/retarget/pool replacement/refusal/cancel/last-owner release;old physical outputs remain without live populator."
+      ]
+    },
+    "T06": {
+      "verdict": "PASS",
+      "evidence": [
+        "Final protocol/candidate/config/text/core controls:missing/unsupported/preparing/stale/foreign/expired/overflow;restored positives;passive alloc0;raw writes remain unqualified."
+      ]
+    },
+    "T07": {
+      "verdict": "PASS",
+      "evidence": [
+        "Final five-source F01-F06:6 checked sums,all5 actual guards,real retirement,capacity/lossless rejection preserving accepted work,12 packet controls,8 composite queries alloc0."
+      ]
+    },
+    "T08": {
+      "verdict": "PASS",
+      "evidence": [
+        "Final-source 24 Release routes and canonical provenance;selected receipt ancestry and immutable artifacts;this original8 gate mapping,priced layouts,authority/commit/postcommit closure."
+      ]
+    }
+  },
+  "selected_receipt_commits": {
+    "T02A_ACCEPTANCE": "3f6c9c34a7629310a226ed01b4ee0cc3324be445",
+    "T02B_ACCEPTANCE": "c98395364c89143b2fcbb3e36979c21620ac0a57",
+    "TWELVE_INPUT_BINDINGS_ACCEPTANCE": "2ed8f86b2146e0515bfe37895c544bb0b5098874",
+    "QUEUED_CONFIG_ACCEPTANCE": "8fdef7b5eefade595da4f9cd915bf3b10b8fef48",
+    "QUEUED_WRITE_INPUT_ACCEPTANCE": "7819e6b5c459849932cf95f90d6e48cc78880752",
+    "QUEUE_PUBLICATION_ACCEPTANCE": "bd39215f0aa1d4854adb41bd3baa48f47dfc205a",
+    "TEXT_KEYS_ACCEPTANCE": "cc808e7c9b9315598553678cde68c162baf35c57",
+    "GRID_INPUT_BINDING_ACCEPTANCE": "8f40f10dec6d1e29969679d2e947152659b782c2",
+    "TERRAIN_UNION_CANDIDATE": "2e9a966612c8c811f1f718827962e9bea8f4ed58",
+    "TERRAIN_UNION_BINDING_ACCEPTANCE": "6a7622bde759c3a842a3fedb405d270455e66dc1",
+    "FIVE_SOURCE_JOIN_ACCEPTANCE": "0b48454d719895f67d868acfa6fe18d51ab6c78a"
+  },
+  "actual_input_entries": {
+    "src/World/Core/World.cpp": 2,
+    "src/World/Core/WorldCooperativeOps.cpp": 5,
+    "src/World/Streaming/WorldStreaming.cpp": 2,
+    "src/World/Chunks/ChunkLoadScheduler.cpp": 1,
+    "src/World/Persistence/WorldPersistence.cpp": 2
+  },
+  "release_routes": [
+    "five",
+    "interest",
+    "indexed",
+    "relight",
+    "retention",
+    "union",
+    "protocol",
+    "candidate",
+    "config",
+    "runtime-text",
+    "typed-text",
+    "text",
+    "grid",
+    "lifecycle",
+    "direct",
+    "input-source",
+    "publication",
+    "input",
+    "generation",
+    "coop-direct",
+    "coop-worker",
+    "worker",
+    "handoff",
+    "core"
+  ],
+  "independent_refs": 184,
+  "layout": {
+    "new_heap_owners": 0,
+    "new_owned_fields": 0,
+    "owned_layout": {
+      "K02_complete": false,
+      "M06_complete": false,
+      "block_world_bytes": 1616,
+      "manager_bytes": 1064,
+      "record_payload_bytes": 240,
+      "source_align": 8,
+      "source_bytes": 72,
+      "state_align": 8,
+      "state_bytes": 48,
+      "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+      "streamer_bytes": 1632,
+      "world_bytes": 19752
+    },
+    "session_bytes": 1960,
+    "union_source_bytes": 2696,
+    "worker_admitted_summary_bytes": 96
+  },
+  "five_source_bytes": 2944,
+  "acceptance_reason": "All original8 C08 gates have positive/expected-rejection evidence. Twelve current production input expressions equal accepted binding commit. Final T07 source-frozen24 Release routes repeat Terrain/config/text/queue/lifecycle checks and five actual guards. No changed compile inputs since that source;canonical provenance valid. Selected historical receipts remain immutable and partial scopes preserved;no full audit or unnecessary native replay.",
+  "C08_complete": true,
+  "creator_context_complete": true,
+  "whole_terrain_bound_qualified": true,
+  "five_source_join_complete": true,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false
+}
