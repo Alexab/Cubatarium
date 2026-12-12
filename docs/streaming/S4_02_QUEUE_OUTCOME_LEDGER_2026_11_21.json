@@ -9528,5 +9528,20 @@
     "K02_numeric_components_total": 5,
     "K02_complete": false,
     "M06_complete": false
+  },
+  "n14_m06_k02_creator_c04_registration_2026_12_12": {
+    "status": "REGISTERED_BEFORE_C04_CODE_NOT_ACCEPTED",
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C04_EXECUTION_CONTRACT_2026_12_12.json",
+      "bytes": 6689,
+      "sha256": "2b8f24d7865eb9c3de6465752232f497128a482a122aab57341e6b19f2b5b952"
+    },
+    "preimages": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c04-registration-r1\\registration.json",
+      "bytes": 4427,
+      "sha256": "055315a0f0b57effbe5ed3670685d6d6a29adfdef0d2392d42867e734ff5787f"
+    },
+    "accepted_progress_commit": "e103dfe085b2d5051d7a6efdb1c3787f17454f55",
+    "next_action": "Implement and verify SG01-SG03/AS01-AS04/CX01 actual synchronous generator and scheduler result contexts; then C05-C08. No numeric terrain or parent acceptance from registration."
   }
 }

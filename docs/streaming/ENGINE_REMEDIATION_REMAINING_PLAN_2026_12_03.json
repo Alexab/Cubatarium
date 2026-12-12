@@ -7693,7 +7693,12 @@
                 "C07",
                 "C08"
               ],
-              "whole_terrain_bound_qualified": false
+              "whole_terrain_bound_qualified": false,
+              "C04_execution_contract": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C04_EXECUTION_CONTRACT_2026_12_12.json",
+                "bytes": 6689,
+                "sha256": "2b8f24d7865eb9c3de6465752232f497128a482a122aab57341e6b19f2b5b952"
+              }
             }
           }
         }
@@ -13788,5 +13793,20 @@
     "K02_complete": false,
     "M06_complete": false
   },
-  "prior_next_action_before_creator_context_core_public_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain closed producer join,then all5-source binding. Future worldgen extent arithmetic now Release-qualified:CheckedMaxSampleColumns/CheckedAlignedChunkColumns use defined unsigned distance/magnitude,division+remainder rounding and checked product;130321 supported2D extents retain legacy results,INT64_MIN/MAX axis/exactUINT64_MAX product/overflow/malformed controls PASS;legacy unsupported throws,checked reads allocate0;physical block addressability remains separate. Current original N12 checked cooperative route and canonical Release PASS. Four numeric components remain accepted;terrain remains OPEN. Next BEFORE CODE register finite creator-to-admission/context contract at the TWO actual common cold terrain creation branches(GetOrCreateChunk and InstallLoadedAirSlice). Associate1 actual public UWorld edit/preflight(existing ordinary threshold,charge once),2 N09/N12 streamer/cooperative/worldgen actual immutable footprints(using checked APIs),3 N11/ChunkBuffer result/decoded/field installs,4 falling same-XZ and loaded-only fluid/material closure(reuse accepted N13 behavior),5 explicit raw/custom callbacks with actual target/input source or unsupported qualification. Existing TerrainCreationSource2 declaration counters cover installed data,not caller provenance or all future inputs;DO NOT infer a closed future profile merely from streaming flags,callback storage counts,current residency,or declarations-so-far. If producer admission context/unknown gate requires fixed source metadata,price it before code and keep all per-record fields unchanged;do not add quota or reject/discard accepted work to fit a bound. Preserve low-level1330/1331 counterexample and current6 public admission checks. Then implement actual borrowed terrain source/currentness and full checked5-source aggregation with missing/overflow/foreign controls. M06 1/8,N14 5/8,A05 13/32,35/42 packages,23 cards unchanged;K02 numeric4/5. Preserve K03-K08/M07/M08/N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits. No full audit restart,accepted native replay,OS/disk enumeration,Debug,agents,new quota or accepted-work deletion;no unsupported global-N/native-matrix/performance/GPU-parity PASS. V01 matrix,V12 numeric protocol,A10 final provider proof still gate forecast."
+  "prior_next_action_before_creator_context_core_public_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain closed producer join,then all5-source binding. Future worldgen extent arithmetic now Release-qualified:CheckedMaxSampleColumns/CheckedAlignedChunkColumns use defined unsigned distance/magnitude,division+remainder rounding and checked product;130321 supported2D extents retain legacy results,INT64_MIN/MAX axis/exactUINT64_MAX product/overflow/malformed controls PASS;legacy unsupported throws,checked reads allocate0;physical block addressability remains separate. Current original N12 checked cooperative route and canonical Release PASS. Four numeric components remain accepted;terrain remains OPEN. Next BEFORE CODE register finite creator-to-admission/context contract at the TWO actual common cold terrain creation branches(GetOrCreateChunk and InstallLoadedAirSlice). Associate1 actual public UWorld edit/preflight(existing ordinary threshold,charge once),2 N09/N12 streamer/cooperative/worldgen actual immutable footprints(using checked APIs),3 N11/ChunkBuffer result/decoded/field installs,4 falling same-XZ and loaded-only fluid/material closure(reuse accepted N13 behavior),5 explicit raw/custom callbacks with actual target/input source or unsupported qualification. Existing TerrainCreationSource2 declaration counters cover installed data,not caller provenance or all future inputs;DO NOT infer a closed future profile merely from streaming flags,callback storage counts,current residency,or declarations-so-far. If producer admission context/unknown gate requires fixed source metadata,price it before code and keep all per-record fields unchanged;do not add quota or reject/discard accepted work to fit a bound. Preserve low-level1330/1331 counterexample and current6 public admission checks. Then implement actual borrowed terrain source/currentness and full checked5-source aggregation with missing/overflow/foreign controls. M06 1/8,N14 5/8,A05 13/32,35/42 packages,23 cards unchanged;K02 numeric4/5. Preserve K03-K08/M07/M08/N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits. No full audit restart,accepted native replay,OS/disk enumeration,Debug,agents,new quota or accepted-work deletion;no unsupported global-N/native-matrix/performance/GPU-parity PASS. V01 matrix,V12 numeric protocol,A10 final provider proof still gate forecast.",
+  "n14_m06_k02_creator_c04_registration_2026_12_12": {
+    "status": "REGISTERED_BEFORE_C04_CODE_NOT_ACCEPTED",
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C04_EXECUTION_CONTRACT_2026_12_12.json",
+      "bytes": 6689,
+      "sha256": "2b8f24d7865eb9c3de6465752232f497128a482a122aab57341e6b19f2b5b952"
+    },
+    "preimages": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c04-registration-r1\\registration.json",
+      "bytes": 4427,
+      "sha256": "055315a0f0b57effbe5ed3670685d6d6a29adfdef0d2392d42867e734ff5787f"
+    },
+    "accepted_progress_commit": "e103dfe085b2d5051d7a6efdb1c3787f17454f55",
+    "next_action": "Implement and verify SG01-SG03/AS01-AS04/CX01 actual synchronous generator and scheduler result contexts; then C05-C08. No numeric terrain or parent acceptance from registration."
+  }
 }
