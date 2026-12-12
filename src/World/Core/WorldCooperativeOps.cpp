@@ -1508,6 +1508,32 @@ bool UWorldCooperativeSession::IsTerrainWorkerSourceCurrent(const UWorld &world,
     s.world_bound==c.world_bound && s.installed_known==c.installed_known && s.pool_initialized==c.pool_initialized;
 }
 
+bool UWorldCooperativeSession::IsCooperativeDiskInputCurrent(const UWorld &world,glm::ivec3 coord,
+    const std::string &folder,bool declared,bool column) const
+{
+  const auto input=ReadTerrainInputSource(world);
+  if(!world.Persistence||!world.BlockRegistry||!input.initialized||!input.active||!input.InputColumnsUpper()||
+     !IsTerrainInputSourceCurrent(world,input)||folder!=world.GetWorldFolderPath())return false;
+  const auto read=world.Persistence->ReadTerrainReadAdmissionSource(world);
+  if(!world.Persistence->IsTerrainReadAdmissionSourceBound(world,read))return false;
+  if(column)
+  {
+    const auto &settings=world.GetProceduralSettings();
+    if(coord.y!=0||settings.MinHeight>settings.MaxHeight||
+       !TerrainSliceInstallDomain::Addressable({coord.x,FloorDiv(settings.MinHeight,CHUNK_SIZE),coord.z},CHUNK_SIZE)||
+       !TerrainSliceInstallDomain::Addressable({coord.x,FloorDiv(settings.MaxHeight,CHUNK_SIZE),coord.z},CHUNK_SIZE))return false;
+  }
+  else if(!TerrainSliceInstallDomain::Addressable(coord,CHUNK_SIZE))return false;
+  if(Kind==WorldCoopKind::Save)
+  {
+    const auto *streamer=world.Streaming?world.Streaming->GetStreamer():nullptr;
+    const auto ingress=streamer?streamer->GetTerrainIngressSource():TerrainIngressSource{};
+    return column&&world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(coord)&&streamer&&
+      ingress.Complete()&&ingress.owner==streamer&&ingress.manager==&world.BlockWorld.GetChunkManager();
+  }
+  return Kind==WorldCoopKind::Load&&declared;
+}
+
 bool UWorldCooperativeSession::LoadOneChunkFile(
     UWorld &world, const std::filesystem::path &path)
 {
@@ -1528,9 +1554,14 @@ bool UWorldCooperativeSession::LoadOneChunkFile(
     {
       return false;
     }
-    const int placed = world.GetChunkStorage().LoadChunk(
-        glm::ivec3(cx, cy, cz), world.BlockWorld, FolderPath,
-        *world.BlockRegistry);
+    const int placed = [&]
+    {
+      const bool declared=Input.LegacyKnown&&ChunkFileIndex<ChunkFiles.size()&&ChunkFiles[ChunkFileIndex]==path;
+      const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+          IsCooperativeDiskInputCurrent(world,{cx,cy,cz},FolderPath,declared,false)?
+            TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported);
+      return world.GetChunkStorage().LoadChunk(glm::ivec3(cx,cy,cz),world.BlockWorld,FolderPath,*world.BlockRegistry);
+    }();
     if (placed >= 0)
     {
       ++ChunkFilesRead;
@@ -2030,6 +2061,17 @@ catch (const std::system_error &error)
   FailSave(world, sink, error.what());
   return true;
 }
+catch (const std::bad_alloc &error)
+{
+  // An unresolved read still owns this Save Init retry. Keep it silent even
+  // if the enclosing tick's timing/progress diagnostics also cannot allocate.
+  if(Kind==WorldCoopKind::Save&&CurrentPhase==Phase::Init&&world.BlockWorld.GetChunkManager().GetUnresolvedTerrainColumnRead())
+    return false;
+  if(Kind!=WorldCoopKind::Save)throw;
+  SaveFailureCode = std::make_error_code(std::errc::io_error);
+  FailSave(world, sink, error.what());
+  return true;
+}
 catch (const std::exception &error)
 {
   if (Kind != WorldCoopKind::Save)
@@ -2085,10 +2127,17 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
         // async write ACKs, otherwise their pending-save flag blocks recovery.
         if (world.Persistence)
           world.Persistence->TickAsyncChunkIo(world, 10, 6.0);
-        world.GetChunkStorage().LoadTerrainColumn(
-            *blocked, world.BlockWorld, world.GetWorldFolderPath(),
-            *world.BlockRegistry, world.ProceduralTemplate.MaxHeight,
-            world.ProceduralTemplate.MinHeight);
+        if(world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(
+            TerrainColumnRectangle{blocked->x,blocked->x,blocked->z,blocked->z});
+        try
+        {
+          const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+              IsCooperativeDiskInputCurrent(world,*blocked,world.GetWorldFolderPath(),false,true)?
+                TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported);
+          world.GetChunkStorage().LoadTerrainColumn(*blocked,world.BlockWorld,world.GetWorldFolderPath(),
+              *world.BlockRegistry,world.ProceduralTemplate.MaxHeight,world.ProceduralTemplate.MinHeight);
+        }
+        catch(const std::bad_alloc &){return;}
       }
       else if (world.Persistence)
       {
@@ -2299,10 +2348,17 @@ void UWorldCooperativeSession::HandlePhaseSpatialChunks(UWorld &world,
     else if (world.BlockRegistry)
     {
       const auto column_load_started = std::chrono::steady_clock::now();
-      const int loaded_slices = world.GetChunkStorage().LoadTerrainColumn(
-          ground, world.BlockWorld, FolderPath, *world.BlockRegistry,
-          world.ProceduralTemplate.MaxHeight,
-          world.ProceduralTemplate.MinHeight);
+      int loaded_slices;
+      try
+      {
+        const bool declared=Input.SpatialPlan&&Input.SpatialRectangle.Contains(ground.x,ground.z);
+        const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+            IsCooperativeDiskInputCurrent(world,ground,FolderPath,declared,true)?
+              TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported);
+        loaded_slices=world.GetChunkStorage().LoadTerrainColumn(ground,world.BlockWorld,FolderPath,*world.BlockRegistry,
+            world.ProceduralTemplate.MaxHeight,world.ProceduralTemplate.MinHeight);
+      }
+      catch(const std::bad_alloc &){return;}
       bool preserved_incomplete_column = false;
       // LoadTerrainColumn returns -1 when a save still owns this column.
       // That is a deferred read, not an absent or torn disk column. Keep the

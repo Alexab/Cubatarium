@@ -97,6 +97,7 @@ private:
   uint64_t TerrainLifecycleRevision{};
   void BeginInputSource(const UWorld &world) noexcept;
   void NoteInputWorld(const UWorld &world) noexcept;
+  bool IsCooperativeDiskInputCurrent(const UWorld &world,glm::ivec3 coord,const std::string &folder,bool declared,bool column) const;
   static std::optional<TerrainColumnRectangle> SpatialInputRectangle(glm::ivec3 center,int radius) noexcept;
   void SealSpatialInput();
   struct FInputState
