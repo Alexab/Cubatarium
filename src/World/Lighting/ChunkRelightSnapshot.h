@@ -6,6 +6,7 @@
 #include "World/Lighting/LightUtil.h"
 #include "World/Lighting/GpuLightTransport.h"
 #include "World/Lighting/RelightContentCertificate.h"
+#include "World/Lighting/RelightCaptureInputDomain.h"
 #include "World/Lighting/SectionLightVolume.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Math/WorldVerticalProfile.h"
@@ -202,6 +203,8 @@ public:
   }
   uint64_t GetJobId() const { return Spec.job_id; }
   const RelightJobSpec &GetJobSpec() const { return Spec; }
+  const RelightCaptureInputDomain &GetAdmittedInputDomain() const noexcept
+  { return AdmittedInputDomain; }
   const WorkToken &GetWorkToken() const { return CapturedWorkToken; }
   const DependencyStamp &GetDependencyStamp() const { return CapturedDepStamp; }
   void SetSubmitContext(WorkToken token, DependencyStamp deps)
@@ -255,6 +258,7 @@ private:
   std::unordered_set<glm::ivec3, IVec3Hash> ComputeChunks;
   std::unordered_set<glm::ivec3, IVec3Hash> KnownGeometry;
   RelightJobSpec Spec;
+  RelightCaptureInputDomain AdmittedInputDomain;
   WorkToken CapturedWorkToken{};
   DependencyStamp CapturedDepStamp{};
   std::vector<ChunkInputStamp> ReadSet;

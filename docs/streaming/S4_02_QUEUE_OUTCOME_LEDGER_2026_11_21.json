@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.2:K04.1 actual source map accepted1/8;18 methods/transfer blocks and27 references with exact11 source preimages. World3 new producers use request96;generic Enqueue/EnqueueJob/Append have no such universal cap. Returned stale successor and deferred resubmit preserve prior exact request with temporary overlap;do not count as unconstrained new external admission or assume no overlap. Empty block_positions may still have AIR/sample/CaptureSections outputs and explicit lifetime;epoch/frame/lease serial identify current retention,not cardinality. Next BEFORE CODE register finite immutable Spec+captured world profile+optional explicit section input envelope,checked clipped vertical/radius0-or1 target columns/sections,explicit out-of-band AIR/sample,3x3x3 immediate halo and skylight-to-profile-top reads. Bind actual plan before capture,never substitute produced/current target sets or census;missing/invalid/unsupported/overflow stays unknown,preserves work. Include actual Capture/CaptureSections comparisons and8 passive queries alloc0,then world/generic request provenance(K04.3),queue ownership(K04.4),lease targets(K04.5),whole union(K04.6),frozen checks/acceptance(K04.7/.8). Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;M06 stays3/8,N14 5/8,A05 13/32,35/42 packages,23 cards. No new quotas/accepted-work deletion/full audit restart. Cumulative+32 fixed persistence cost remains future A09/E12 charge;C_MATRIX/V12/A10 proof contracts still gate forecast.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.3:K04.2 actual immutable capture-input envelope accepted2/8 after30 real Capture/CaptureSections cases across3 profiles,240 passive query pairs alloc0,10 negative controls,3 real CPU computations,nine affected Release routes and canonical provenance. Snapshot912->984 (+72 fixed per live snapshot,including WorkSlot/optional,carry to A06/A09/E12);prior persistence+32 unchanged. Next BEFORE CODE register actual world96 versus generic builder provenance,all entry paths,retained predecessors and stale-returned successor overlap with exact IDs/epochs and no new quotas. Per-capture descriptor is not a request queue/source-owner proof. Then K04.4 queue membership/transfers,K04.5 lease/sample targets,K04.6 complete union,K04.7/.8 frozen whole acceptance. Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;M06 stays3/8,N14 5/8,A05 13/32,35/42 packages,23 cards. No full audit restart;C_MATRIX/V12/A10 proof contracts still gate forecast.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -10496,6 +10496,26 @@
     "source_navigation_only": true,
     "builds": 0,
     "tests": 0,
+    "K04_complete": false,
+    "parent_package_counts_unchanged": true
+  },
+  "next_action_before_m06_k04_input_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K04.2:K04.1 actual source map accepted1/8;18 methods/transfer blocks and27 references with exact11 source preimages. World3 new producers use request96;generic Enqueue/EnqueueJob/Append have no such universal cap. Returned stale successor and deferred resubmit preserve prior exact request with temporary overlap;do not count as unconstrained new external admission or assume no overlap. Empty block_positions may still have AIR/sample/CaptureSections outputs and explicit lifetime;epoch/frame/lease serial identify current retention,not cardinality. Next BEFORE CODE register finite immutable Spec+captured world profile+optional explicit section input envelope,checked clipped vertical/radius0-or1 target columns/sections,explicit out-of-band AIR/sample,3x3x3 immediate halo and skylight-to-profile-top reads. Bind actual plan before capture,never substitute produced/current target sets or census;missing/invalid/unsupported/overflow stays unknown,preserves work. Include actual Capture/CaptureSections comparisons and8 passive queries alloc0,then world/generic request provenance(K04.3),queue ownership(K04.4),lease targets(K04.5),whole union(K04.6),frozen checks/acceptance(K04.7/.8). Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;M06 stays3/8,N14 5/8,A05 13/32,35/42 packages,23 cards. No new quotas/accepted-work deletion/full audit restart. Cumulative+32 fixed persistence cost remains future A09/E12 charge;C_MATRIX/V12/A10 proof contracts still gate forecast.",
+  "n14_m06_k04_input_2026_12_12": {
+    "status": "PASS_K04_2_ACTUAL_IMMUTABLE_CAPTURE_INPUT_ENVELOPE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_INPUT_ENVELOPE_ACCEPTANCE_2026_12_12.json",
+      "bytes": 2255,
+      "sha256": "b04a2a7696de37e6904cc5d7290e215cf1629673388c69fca6fbf0510537ca2b"
+    },
+    "source_sha256": "337db94dd3e2ae4e94afaf804e8372ab07fe5a5f932581b1f39a1431144d9376",
+    "K04_cases_complete": 2,
+    "K04_cases_total": 8,
+    "actual_captures": 30,
+    "passive_query_pairs": 240,
+    "query_attempts": 0,
+    "negative_controls": 10,
+    "affected_release_routes": 9,
+    "snapshot_fixed_delta": 72,
     "K04_complete": false,
     "parent_package_counts_unchanged": true
   }

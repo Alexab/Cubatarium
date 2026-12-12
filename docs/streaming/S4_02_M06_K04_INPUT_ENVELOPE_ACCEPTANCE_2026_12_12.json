@@ -1,0 +1,57 @@
+{
+  "status": "PASS_K04_2_ACTUAL_IMMUTABLE_CAPTURE_INPUT_ENVELOPE",
+  "path": "S4.02/A05/N14/M06/K04.2",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_INPUT_ENVELOPE_CONTRACT_2026_12_12.json",
+    "bytes": 4398,
+    "sha256": "7f87fbad705aa5764c1f777d78e906687be119242bf99c74517309eb80ca1de9"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-input-r1\\verification.json",
+    "bytes": 16585,
+    "sha256": "a60ed06ad5582343cc0a6273c8c5f11d53a5fb6dd7d1f415f5ed76cd08b7880d"
+  },
+  "source_sha256": "337db94dd3e2ae4e94afaf804e8372ab07fe5a5f932581b1f39a1431144d9376",
+  "gates": {
+    "I01": "PASS",
+    "I02": "PASS",
+    "I03": "PASS",
+    "I04": "PASS",
+    "I05": "PASS"
+  },
+  "actual_captures": 30,
+  "passive_query_pairs": 240,
+  "query_attempts": 0,
+  "negative_controls": 10,
+  "affected_release_routes": 9,
+  "canonical_Release_provenance": "PASS",
+  "layout": {
+    "snapshot_before": 912,
+    "snapshot_after": 984,
+    "descriptor": 72,
+    "snapshot_fixed_delta": 72,
+    "pricing_obligation": "Carry +72 per live snapshot including owning WorkSlot/optional and capture multiplicity into A06/A09/E12;no new heap owners or record fields. Prior cumulative +32 per persistence instance remains."
+  },
+  "original_capture_compute_loops_unchanged": true,
+  "original_builder_unchanged": true,
+  "K04_cases_complete": 2,
+  "K04_cases_total": 8,
+  "K04_complete": false,
+  "M06_cases_complete": 3,
+  "M06_cases_total": 8,
+  "N14_cases_complete": 5,
+  "N14_cases_total": 8,
+  "A05_cases_complete": 13,
+  "A05_cases_total": 32,
+  "accepted_packages": 35,
+  "total_packages": 42,
+  "remaining_cards": 23,
+  "whole_N_qualified": false,
+  "full_S0_S6_complete": false,
+  "next_case": "K04.3",
+  "limitations": [
+    "Per-capture immutable numeric input envelope only;not whole queue cardinality or owner/lease admission.",
+    "World96 versus generic builder provenance,successor overlap,retained queue/source bindings and sample protection remain K04.3-.6.",
+    "Frozen whole-K04 acceptance remains K04.7/.8;preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all stage exits."
+  ]
+}

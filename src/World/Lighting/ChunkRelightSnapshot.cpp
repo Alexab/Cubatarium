@@ -234,6 +234,8 @@ UChunkRelightSnapshot::CaptureImpl(const UBlockWorld &world,
   snapshot.InputLightingConfiguration =
       world.GetLightingConfigurationIdentity();
   snapshot.InputContextCaptured = snapshot.InputProfile.IsValid();
+  snapshot.AdmittedInputDomain = RelightCaptureInputDomain::Read(
+      snapshot.InputProfile, snapshot.Spec, sections);
   if (!snapshot.InputContextCaptured || spec.max_world_y < spec.min_world_y)
     return snapshot;
   const int low_y = std::max(spec.min_world_y, snapshot.InputProfile.MinY);

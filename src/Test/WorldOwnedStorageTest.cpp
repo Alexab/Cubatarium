@@ -31,6 +31,7 @@
 #include "Test/MarkerColumnAdmissionFixture.h"
 #include "Test/ColumnMetadataUnionFixture.h"
 #include "Test/ColumnRetrySampleSourceFixture.h"
+#include "Test/RelightCaptureInputDomainFixture.h"
 #include "Test/ColumnRelightRetryHandoffFixture.h"
 #include "Test/ColumnRelightIdBoundaryFixture.h"
 #include "Test/ColumnRelightProducerBoundFixture.h"
@@ -554,6 +555,11 @@ int main(int argc,char **argv){
     if(argc==3&&std::string(argv[1])=="--column-terrain-bound-coverage")
     {
       const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunTerrainBoundCoverage(argv[2]);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--relight-capture-input-domain")
+    {
+      const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunRelightCaptureInputDomain(argv[2]);
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--column-relight-producer-bound")
