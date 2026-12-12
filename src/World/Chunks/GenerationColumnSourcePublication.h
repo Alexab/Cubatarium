@@ -1,5 +1,6 @@
 #pragma once
 #include "World/Chunks/GenerationColumnWriteSource.h"
+#include "WorldGen/Core/GenerationQueuedInputSource.h"
 #include <array>
 #include <atomic>
 #include <memory>
@@ -22,6 +23,52 @@ public:
     bool overflow{};
     uint64_t revision{};
   };
+  struct AdmittedSummary
+  {
+    const GenerationColumnSourceBank *owner{};
+    GenerationInputEnvironment environment;
+    uint64_t revision{},columns{};
+    size_t leased{},planned{},finalized{};
+    bool known{};
+    std::optional<uint64_t> ColumnsUpper() const noexcept
+    {return owner&&known&&environment.Complete()?std::optional<uint64_t>{columns}:std::nullopt;}
+    bool Same(const AdmittedSummary &s) const noexcept
+    {return owner==s.owner&&environment.Same(s.environment)&&revision==s.revision&&columns==s.columns&&
+        leased==s.leased&&planned==s.planned&&finalized==s.finalized&&known==s.known;}
+  };
+  void PublishPlan(Ticket ticket,const GenerationQueuedInputSource &source)
+  {
+    std::lock_guard lock(Mutex);auto *s=Find(ticket);if(!s||Overflow||s->finalized)return;
+    s->plan=s->trusted?source:GenerationQueuedInputSource{};Bump();
+  }
+  AdmittedSummary ReadAdmitted(const GenerationInputEnvironment &environment) const
+  {
+    std::lock_guard lock(Mutex);AdmittedSummary out;out.owner=this;out.environment=environment;out.revision=Revision;
+    out.known=!Overflow&&environment.Complete()&&environment.mutable_revision==ReadWorldGenMutableInputRevision();
+    const auto add=[&](uint64_t value){if(value>=UINT64_MAX-out.columns)out.known=false;else out.columns+=value;};
+    for(const auto &s:Slots)if(s.live)
+    {
+      ++out.leased;
+      if(s.state==State::Unknown){out.known=false;continue;}
+      if(s.finalized)
+      {
+        ++out.finalized;if(s.state==State::Preparing){out.known=false;continue;}
+        if(s.state==State::Known)add(s.columns);
+      }
+      else
+      {
+        ++out.planned;if(!s.plan.Current(environment)){out.known=false;continue;}
+        add(s.plan.write.columns_upper);
+        // A declared actual output and its planned envelope may overlap.
+        // Checked sum is conservative even if they differ after a retry.
+        if(s.state==State::Known)add(s.columns);
+      }
+    }
+    out.known=out.known&&environment.mutable_revision==ReadWorldGenMutableInputRevision();
+    return out;
+  }
+  bool IsAdmittedCurrent(const AdmittedSummary &source,const GenerationInputEnvironment &environment) const
+  {return source.ColumnsUpper()&&source.Same(ReadAdmitted(environment));}
   std::optional<Ticket> TryAcquire(bool exact_production_type)
   {
     std::lock_guard lock(Mutex);
@@ -29,7 +76,7 @@ public:
     for(size_t i=0;i<Capacity;++i)if(!Slots[i].live)
     {
       auto &slot=Slots[i];if(slot.serial==UINT64_MAX){Overflow=true;Bump();return std::nullopt;}
-      ++slot.serial;slot.live=true;slot.trusted=exact_production_type;slot.columns=0;
+      ++slot.serial;slot.live=true;slot.trusted=exact_production_type;slot.columns=0;slot.plan={};slot.finalized=false;
       slot.state=exact_production_type?State::Preparing:State::Unknown;Bump();
       return Ticket{slot.serial,static_cast<uint8_t>(i)};
     }
@@ -42,7 +89,7 @@ public:
     {
       auto &slot=Slots[i];
       if(slot.serial==UINT64_MAX)Overflow=true;else ++slot.serial;
-      slot.live=true;slot.trusted=exact_production_type;slot.columns=0;
+      slot.live=true;slot.trusted=exact_production_type;slot.columns=0;slot.plan={};slot.finalized=false;
       slot.state=exact_production_type?State::Preparing:State::Unknown;
       Bump();
       return {slot.serial,static_cast<uint8_t>(i)};
@@ -51,7 +98,7 @@ public:
   }
   void Release(Ticket ticket)
   {
-    std::lock_guard lock(Mutex);if(auto *s=Find(ticket)){s->live=false;s->columns=0;s->state=State::Unknown;Bump();}
+    std::lock_guard lock(Mutex);if(auto *s=Find(ticket)){s->live=false;s->columns=0;s->state=State::Unknown;s->plan={};s->finalized=false;Bump();}
   }
   void Publish(Ticket ticket,const GenerationColumnWriteSource &source,bool returned=false)
   {
@@ -61,6 +108,7 @@ public:
     if(!returned&&!s->trusted)return;
     s->state=source.Supported()?State::Known:State::Unknown;
     s->columns=source.Supported()?source.columns_upper:0;
+    if(returned){s->plan={};s->finalized=true;}
     Bump();
   }
   void Unknown(Ticket ticket)
@@ -69,7 +117,7 @@ public:
   }
   void ReturnedNoStorage(Ticket ticket)
   {
-    std::lock_guard lock(Mutex);if(auto *s=Find(ticket)){s->state=State::Empty;s->columns=0;Bump();}
+    std::lock_guard lock(Mutex);if(auto *s=Find(ticket)){s->state=State::Empty;s->columns=0;s->plan={};s->finalized=true;Bump();}
   }
   Summary Read() const
   {
@@ -94,7 +142,7 @@ public:
   }
 private:
   enum class State:uint8_t {Preparing,Known,Unknown,Empty};
-  struct Slot {uint64_t serial{},columns{};State state{State::Unknown};bool live{},trusted{};};
+  struct Slot {uint64_t serial{},columns{};State state{State::Unknown};bool live{},trusted{},finalized{};GenerationQueuedInputSource plan;};
   Slot *Find(Ticket t) {return t.index<Capacity&&Slots[t.index].live&&Slots[t.index].serial==t.serial?&Slots[t.index]:nullptr;}
   void Bump() {if(Revision==UINT64_MAX)Overflow=true;else ++Revision;}
   mutable std::mutex Mutex;std::array<Slot,Capacity> Slots{};bool Overflow{};uint64_t Revision{};
@@ -164,6 +212,8 @@ struct GenerationColumnSourceObserver
     :owner(lease->owner),serial(lease->ticket.serial),index(lease->ticket.index),lifetime(lease){}
   void Publish(const GenerationColumnWriteSource &source)
   {unknown_sent=!source.Supported();if(lifetime)lifetime->Publish(source);else if(auto root=owner.lock())root->bank.Publish({serial,index},source);}
+  void PublishPlannedInput(const GenerationQueuedInputSource &source) const
+  {if(auto root=owner.lock())root->bank.PublishPlan({serial,index},source);}
   void Unknown()
   {if(unknown_sent)return;unknown_sent=true;if(lifetime)lifetime->Unknown();else if(auto root=owner.lock())root->bank.Unknown({serial,index});}
 };

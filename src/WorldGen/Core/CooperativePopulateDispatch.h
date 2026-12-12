@@ -14,6 +14,7 @@ inline void EnqueueCooperativePopulate(UJobThreadPool &pool,
 {
   if(!TerrainSliceInstallDomain::Addressable(request.chunkCoord,CHUNK_SIZE))
     throw std::length_error("Cooperative populate coordinate is unaddressable");
+  request.outputSource.PublishPlannedInput(populator->ReadQueuedInputSource(request));
   pool.Enqueue([populator,request=ChunkPopulateRequest(request),completed] {
     UCatalogThreadReadsScope reads;
     ChunkPopulateResult result;

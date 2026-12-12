@@ -84,6 +84,8 @@ WorldObjectDefinition CompilePrefabCatalog(const nlohmann::json &data,
 class UObjectLibrary
 {
 public:
+  UObjectLibrary();
+  ~UObjectLibrary();
   void Load(const std::string &objects_folder, UBlockRegistry &registry);
   void LoadMerged(const std::filesystem::path &baseFolder,
                   const std::vector<ResourcePackManifest> &packs,

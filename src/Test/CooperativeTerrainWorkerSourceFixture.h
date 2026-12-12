@@ -13,6 +13,7 @@ struct CooperativeTerrainWorkerSourceProbe
   using Json=nlohmann::json;using Session=UWorldCooperativeSession;
   static Json RunCreatorRecovery(const std::filesystem::path &report);
   static Json RunCreatorContexts(const std::filesystem::path &report);
+  static Json RunQueuedPublication(const std::filesystem::path &report);
   inline static std::atomic<const char *> DiagnosticStage{"not started"};
   inline static std::atomic<const char *> DiagnosticWorker{"not started"};
   struct TerminalDiagnostic

@@ -11,6 +11,7 @@
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Core/WorldGenPack.h"
 #include "WorldGen/Core/WorldGenStageId.h"
+#include "WorldGen/Core/WorldGeneratorDescriptor.h"
 #include "WorldGen/Core/RuntimeSettingsText.h"
 #include "WorldGen/Core/SettingsTextBudget.h"
 #include "WorldGen/Core/PopulationScratchBudget.h"
@@ -586,6 +587,59 @@ ChunkPopulateDiagnostics::ThreadScratchSnapshot ChunkPopulateDiagnostics::GetThr
   return {tls.world.GetChunkManager().GetResidentChunkCount(),
       composable && composable->GetChunkCoarseCache()!=nullptr,seed_text_bytes,config_text_bytes,
       tls.builds,sizeof(tls.key),sizeof(tls.owners),tls.owners.InspectWeakShells(default_owner_profile)};
+}
+
+GenerationInputEnvironment UPipelineChunkPopulator::ReadQueuedInputEnvironment() const noexcept
+{
+  try
+  {
+    GenerationInputEnvironment out;out.mutable_revision=ReadWorldGenMutableInputRevision();
+    out.registry=Registry.GetLifetimeIdentity();out.definitions=Registry.GetDefinitionsCatalogSnapshot();
+    if(out.mutable_revision!=ReadWorldGenMutableInputRevision())out.mutable_revision=0;
+    return out;
+  }
+  catch(...){return {};}
+}
+
+GenerationQueuedInputSource UPipelineChunkPopulator::ReadQueuedInputSource(const ChunkPopulateRequest &request) const noexcept
+{
+  try
+  {
+    if(typeid(*this)!=typeid(UPipelineChunkPopulator)||!request.content.Pack||!request.content.Features||
+       !TerrainSliceInstallDomain::Addressable(request.chunkCoord,CHUNK_SIZE))return {};
+    std::optional<UWorldGenContentPinScope> pin;
+    if(const auto *current=GetPinnedWorldGenContent())
+    {
+      if(current->Pack!=request.content.Pack||current->Biomes!=request.content.Biomes||
+         current->Features!=request.content.Features||current->Refs!=request.content.Refs)return {};
+    }
+    else pin.emplace(request.content);
+    USettingsTextBudget settings_budget(request.settings);
+    ProceduralSettings settings=request.settings;
+    if(settings.EnableCaves&&settings.TerrainBackendMode!=TerrainBackend::Density3D&&
+       !ChunkPassesCaveGate(request.chunkCoord.x*CHUNK_SIZE,request.chunkCoord.z*CHUNK_SIZE,settings.Seed,settings.Caves))settings.EnableCaves=false;
+    UProceduralWorldGenFactory::ApplyPackDefaults(settings);
+    ComposableWorldGenConfig config;
+    if(!UWorldGeneratorRegistry::ReadComposableConfiguration(settings,config))return {};
+    config=ApplyPackPipelineMask(config);
+    const auto mask=BuildWorldGenStageMask(config,settings,request.content.Pack->Pipeline);
+    const auto *objects=request.objects?request.objects:Objects;
+    const WorldGenWriteInputView input{settings,Registry,objects,*request.content.Features,WorldgenOwnerPackId};
+    // The first pass may initialize builtin providers. A single bounded retry
+    // accepts only a coherent real input revision; no preview pipeline exists.
+    for(int attempt=0;attempt<2;++attempt)
+    {
+      const auto environment=ReadQueuedInputEnvironment();
+      const auto extent=GetWorldGenWriteExtents(input,config,mask);
+      const auto after=ReadQueuedInputEnvironment();
+      if(!environment.Complete()||!environment.Same(after))continue;
+      GenerationQueuedInputSource out;out.environment=environment;
+      out.write=GenerationColumnWriteSource::From(request.chunkCoord,extent?std::optional{extent->worker_sample}:std::nullopt);
+      return out;
+    }
+  }
+  catch(...){/* Metadata refusal keeps the real input/work and rejects proof. */}
+  return {};
 }
 
 ChunkPopulateResult

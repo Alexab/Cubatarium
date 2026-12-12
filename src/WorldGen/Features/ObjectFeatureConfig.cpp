@@ -2,6 +2,7 @@
 #include "WorldGen/Features/ObjectFeatureConfig.h"
 #include "WorldGen/Core/FeaturesRefsRetainedSource.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
+#include "WorldGen/Core/GenerationQueuedInputSource.h"
 #include "WorldGen/Core/WorldGenContentPinTls.h"
 #include "WorldGen/Sampling/BiomeRegistry.h"
 #include <algorithm>
@@ -453,7 +454,9 @@ bool UObjectFeaturePlacementStrategyRegistry::Register(
     return false;
   }
   std::lock_guard<std::mutex> lock(PlacementStrategyMutex());
-  return PlacementStrategies().emplace(mode, std::move(strategy)).second;
+  const bool inserted=PlacementStrategies().emplace(mode, std::move(strategy)).second;
+  if(inserted)AdvanceWorldGenMutableInputRevision();
+  return inserted;
 }
 
 std::shared_ptr<const IObjectFeaturePlacementStrategy>
@@ -473,7 +476,9 @@ bool UCaveFeaturePlacementStrategyRegistry::Register(
     return false;
   }
   std::lock_guard<std::mutex> lock(CavePlacementStrategyMutex());
-  return CavePlacementStrategies().emplace(kind, std::move(strategy)).second;
+  const bool inserted=CavePlacementStrategies().emplace(kind, std::move(strategy)).second;
+  if(inserted)AdvanceWorldGenMutableInputRevision();
+  return inserted;
 }
 
 std::shared_ptr<const ICaveFeaturePlacementStrategy>

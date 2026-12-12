@@ -101,6 +101,17 @@ public:
     {return CountsComplete()?std::optional<size_t>{state_capacity}:std::nullopt;}
   };
   GenerationOwnerSource GetGenerationOwnerSourceSnapshot() const;
+  GenerationColumnSourceBank::AdmittedSummary GetAdmittedGenerationOutputSourceSnapshot() const
+  {
+    const auto environment=Populator.ReadQueuedInputEnvironment();
+    auto out=GenerationSources->ReadAdmitted(environment);
+    const auto counts=GetGenerationOwnerSourceSnapshot();
+    out.known=out.known&&counts.CountsComplete()&&counts.retained==out.leased&&counts.source.revision==out.revision&&
+        environment.Same(Populator.ReadQueuedInputEnvironment());
+    return out;
+  }
+  bool IsAdmittedGenerationOutputSourceCurrent(const GenerationColumnSourceBank::AdmittedSummary &source) const
+  {return source.ColumnsUpper()&&source.Same(GetAdmittedGenerationOutputSourceSnapshot());}
   using MarkChunkDirtyFn =
       std::function<void(glm::ivec3 coord, int minY, int maxY,
                          bool fluidSealed)>;

@@ -1,5 +1,6 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "World/Objects/ObjectLibrary.h"
+#include "WorldGen/Core/GenerationQueuedInputSource.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "ResourcePacks/BlockNameUtil.h"
@@ -17,6 +18,8 @@ using json = nlohmann::json;
 
 namespace cutum
 {
+UObjectLibrary::UObjectLibrary() {AdvanceWorldGenMutableInputRevision();}
+UObjectLibrary::~UObjectLibrary() {AdvanceWorldGenMutableInputRevision();}
 NameStorageEnvelope PrefabDefinitionRetainedSource::Finish(const WorldObjectDefinition &root) const noexcept
 {
   StlSourceStorage s;s.Text(root.Name);s.Text(root.DisplayName);s.Text(root.SourcePackId);s.VectorBacking(root.Tags);s.VectorBacking(root.voxels);
@@ -122,6 +125,7 @@ void UObjectLibrary::LoadMerged(
   LoggedUnknownTypes.swap(prepared.LoggedUnknownTypes);
   std::swap(EntrySource,prepared.EntrySource);std::swap(DiagnosticSource,prepared.DiagnosticSource);
   AdvancePrefabSourceRevision(InputRevision,EntrySource.data);
+  AdvanceWorldGenMutableInputRevision();
 }
 
 void UObjectLibrary::Load(const std::string &objects_folder,
@@ -279,6 +283,7 @@ void UObjectLibrary::InstallDefinition(const std::shared_ptr<const WorldObjectDe
   const auto after=source.ReadFor(root,ImmutableCatalogInputSource::Kind::Prefab);PrefabStoredDefinition next{root,source};
   if(fresh){found=Objects.emplace(root->Name,std::move(next)).first;EntrySource.Install(before,after,&found->first);}
   else{found->second=std::move(next);EntrySource.Install(before,after);}
+  AdvanceWorldGenMutableInputRevision();
 }
 
 std::shared_ptr<WorldObjectDefinition> UObjectLibrary::CloneForRebind(const WorldObjectDefinition &root,NameStorageEnvelope &body)
@@ -371,7 +376,7 @@ void UObjectLibrary::RebindBlockIds(UBlockRegistry &registry)
     LoggedUnknownTypes.swap(*diagnostics);
     DiagnosticSource=nextDiagnostic;
   }
-  if(!pending.empty()||diagnostics){EntrySource=nextEntries;AdvancePrefabSourceRevision(InputRevision,EntrySource.data);}
+  if(!pending.empty()||diagnostics){EntrySource=nextEntries;AdvancePrefabSourceRevision(InputRevision,EntrySource.data);AdvanceWorldGenMutableInputRevision();}
 }
 
 bool UObjectLibrary::ValidateCriticalPrefabs() const

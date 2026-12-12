@@ -155,6 +155,8 @@ class IUChunkPopulator
 public:
   virtual ~IUChunkPopulator() = default;
   virtual ChunkPopulateResult Populate(const ChunkPopulateRequest &request) = 0;
+  virtual GenerationQueuedInputSource ReadQueuedInputSource(const ChunkPopulateRequest &) const noexcept {return {};}
+  virtual GenerationInputEnvironment ReadQueuedInputEnvironment() const noexcept {return {};}
 };
 
 class UPipelineChunkPopulator : public IUChunkPopulator
@@ -164,6 +166,8 @@ public:
                           std::string worldgenOwnerPackId);
 
   ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override;
+  GenerationQueuedInputSource ReadQueuedInputSource(const ChunkPopulateRequest &request) const noexcept override;
+  GenerationInputEnvironment ReadQueuedInputEnvironment() const noexcept override;
 
 private:
   friend RuntimeTextInputSourceSnapshot ReadRuntimeTextInputSource(const UPipelineChunkPopulator &) noexcept;

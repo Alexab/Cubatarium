@@ -608,6 +608,7 @@ bool UChunkLoadScheduler::ScheduleWorker(
   { return Tokens.Current(coord).sequence != start_sequence; };
   populateRequest.content = CaptureWorldGenContentSnapshot();
   populateRequest.outputSource={ResultSources,result_slot->ticket};
+  populateRequest.outputSource.PublishPlannedInput(Populator.ReadQueuedInputSource(populateRequest));
   const auto requested_at = request.requestedAt;
   const auto scheduled_at = std::chrono::steady_clock::now();
   const int priority = request.priority;
