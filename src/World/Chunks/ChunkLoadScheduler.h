@@ -85,6 +85,16 @@ public:
       // no output,unlike a live Unknown slot,which always rejects qualification.
       return CountsComplete()&&source.leased<=retained&&!source.unknown;
     }
+    // Future writes from already retained physical results require every
+    // reservation to have a declared footprint (or an explicit empty result).
+    // A queued Preparing job and the reservation-before-bank gap are not zero.
+    // This does not bound unscheduled requests or replace their input domain.
+    std::optional<uint64_t> DeclaredOutputColumnsUpper() const noexcept
+    {
+      if(!OutputSourcesComplete()||source.preparing||source.leased!=retained||
+         source.empty>source.leased||source.known!=source.leased-source.empty)return std::nullopt;
+      return source.columns_sum;
+    }
     // IsPending only accepts keys in States. This source is its configured
     // producer ceiling,not the current state count or active-request cap.
     std::optional<size_t> PendingColumnsUpper() const noexcept

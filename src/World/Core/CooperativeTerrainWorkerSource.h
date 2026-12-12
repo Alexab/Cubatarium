@@ -38,5 +38,13 @@ struct CooperativeTerrainWorkerSource
     if(outputs.columns_sum>UINT64_MAX-count)return std::nullopt;
     return count+outputs.columns_sum;
   }
+  // Unlike the current-output observation above, a future admitted-output
+  // bound cannot treat queued jobs without a declaration as known zero.
+  // Unscheduled grid inputs retain their separate producer-domain obligation.
+  std::optional<uint64_t> DeclaredOutputColumnsUpper() const noexcept
+  {
+    if(outputs.preparing)return std::nullopt;
+    return OutputColumnsUpper();
+  }
 };
 }

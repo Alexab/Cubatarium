@@ -124,6 +124,7 @@ struct CooperativeTerrainWorkerSourceProbe
     Session op;op.BeginLoad(world,"unused-worker-source");op.InitGenerationGrid(world,true);op.AdvanceParallelGeneration(world,4);Wait(op);
     UBlockWorld sample;op.ParallelGen->Completed.InspectValues([&](const auto &result){result.buffer.ApplyTo(sample);});
     const auto actual=op.WorkerSources->bank.Read();const auto first=op.ReadTerrainWorkerSource(world);
+    Require(first.DeclaredOutputColumnsUpper()==8,"actual completed outputs have declared future footprints");
     const bool data=sample.HasAnyNonAir()&&world.BlockWorld.GetBlock(edit)==8;
     const std::array<bool,3> boundary{actual.leased==8&&actual.known==8&&op.ParallelGen->Completed.Size()==8&&op.Gen.GenChunkScheduleIndex==8,
       data,first.OutputColumnsUpper()==8&&op.IsTerrainWorkerSourceCurrent(world,first)};
@@ -141,7 +142,7 @@ struct CooperativeTerrainWorkerSourceProbe
     {UBufferBudgetScope scope({budget,job});copied=returned[1].buffer;}
     const std::weak_ptr<GenerationColumnSourceLease> copied_loan=returned[1].cooperativeSourceLease;
     returned[1].buffer.Clear();returned[1].cooperativeSourceLease.reset();Require(!copied_loan.expired()&&op.WorkerSources->bank.Read().leased==8,"copy under another budget retains original cooperative physical credit");
-    copied.SetBlock(outside,8);Require(!op.ReadTerrainWorkerSource(world).OutputColumnsUpper()&&copied.GetBlock(outside)==8,"out-of-domain cooperative copy invalidates family without dropping data");
+    copied.SetBlock(outside,8);Require(!op.ReadTerrainWorkerSource(world).OutputColumnsUpper()&&!op.ReadTerrainWorkerSource(world).DeclaredOutputColumnsUpper()&&copied.GetBlock(outside)==8,"out-of-domain cooperative copy invalidates family without dropping data");
     copied.Clear();Require(copied_loan.expired()&&!budget->UsedBytes()&&!budget->LiveRequestedBytes()&&View(op,world,7).outputs.unknown==0,"last copied storage release retires family and budget");
     for(int kind=0;kind<6;++kind)
     {
@@ -167,9 +168,12 @@ struct CooperativeTerrainWorkerSourceProbe
     {ChunkPopulateRequest request;request.chunkCoord={0,0,0};request.outputSource=GenerationColumnSourceObserver(GenerationColumnSourceLease::TryCreate(op.WorkerSources,false));
       EnqueueCooperativePopulate(op.ParallelGen->Pool,&empty,request,&op.ParallelGen->Completed);}
     Wait(op);auto empty_results=op.ParallelGen->Completed.DrainAll();Require(empty_results.size()==1&&View(op,world,0).outputs.empty==1,"actual explicit empty result is known0 while physically owned");
+    Require(op.ReadTerrainWorkerSource(world).DeclaredOutputColumnsUpper()==0,"actual explicit empty admission has a known zero footprint");
     const std::weak_ptr<GenerationColumnSourceLease> empty_loan=empty_results.front().cooperativeSourceLease;UChunkBuffer moved_empty(std::move(empty_results.front().buffer)),copied_empty(moved_empty);empty_results.clear();
     Require(!empty_loan.expired()&&View(op,world,0).outputs.leased==1,"moved and copied empty buffers retain physical loan after result retires");
+    Require(op.ReadTerrainWorkerSource(world).DeclaredOutputColumnsUpper()==0,"moved and copied empty owners keep declared zero");
     copied_empty.SetBlock({40000,15,40000},8);Require(!op.ReadTerrainWorkerSource(world).OutputColumnsUpper()&&copied_empty.GetBlock({40000,15,40000})==8,"first later empty-buffer writer binds and invalidates source before use");
+    Require(!op.ReadTerrainWorkerSource(world).DeclaredOutputColumnsUpper(),"late empty payload write cannot reuse known zero");
     copied_empty.Clear();moved_empty.Clear();Require(empty_loan.expired()&&View(op,world,0).outputs.leased==0,"last empty buffer owner retires source family");
 
     // Real producer checkpoint: known active declarations plus queued no-output inputs.
@@ -188,11 +192,13 @@ struct CooperativeTerrainWorkerSourceProbe
           {"workers",active.workers},{"pending",active.pending},{"active",active.active},{"ready",active.ready},{"inflight",active.inflight},
           {"queue_rows",active.queue_rows},{"queue_index",active.queue_index},{"covered",active.covered},{"installed_known",active.installed_known},{"installed_count",active.installed.CheckedCount().value_or(UINT64_MAX)}}}};
     const uint64_t active_upper=*active.OutputColumnsUpper();
+    Require(active.outputs.preparing>0&&!active.DeclaredOutputColumnsUpper(),"actual queued Preparing payloads cannot qualify a future footprint as zero");
     size_t active_queries=SIZE_MAX;bool active_queries_okay=true;const auto active_root_owners=op.WorkerSources.use_count();const auto active_input_owners=captured.use_count();
-    {observation::Scope deny(0);for(int i=0;i<8;++i){const auto s=op.ReadTerrainWorkerSource(world);active_queries_okay&=s.OutputColumnsUpper()==active_upper&&op.IsTerrainWorkerSourceCurrent(world,s);}active_queries=observation::Snapshot().attempts;}
+    {observation::Scope deny(0);for(int i=0;i<8;++i){const auto s=op.ReadTerrainWorkerSource(world);active_queries_okay&=s.OutputColumnsUpper()==active_upper&&!s.DeclaredOutputColumnsUpper()&&op.IsTerrainWorkerSourceCurrent(world,s);}active_queries=observation::Snapshot().attempts;}
     Require(active_queries_okay&&!active_queries&&op.WorkerSources.use_count()==active_root_owners&&captured.use_count()==active_input_owners,"eight active and queued source queries allocate0 and preserve physical/input owners");
     auto newer=simple;newer.Seed=999;world.SetProceduralSettings(newer);Require(UObjectFeatureConfigStorage::LoadFromFile("content/object_features.json"),"publish later catalog while actual jobs retain captured input");
     gate.Release();Wait(op);Require(!gate.timeout&&!strategy->wrong_seed&&View(op,world,8).outputs.known==8&&!weak_features.expired(),"actual queued jobs preserve old settings and captured content");
+    Require(op.ReadTerrainWorkerSource(world).DeclaredOutputColumnsUpper()==8,"same captured queued requests now publish all admitted footprints");
     captured.reset();ReleaseCallingThreadCatalogReads();Require(weak_features.expired(),"actual completed outputs retain no captured content payload");
     op.ParallelGen->Completed.DrainAll().clear();View(op,world,0);
 
@@ -221,6 +227,7 @@ struct CooperativeTerrainWorkerSourceProbe
     // Successful actual consumer records the declaration before installation.
     op.AdvanceParallelGeneration(world,1);Wait(op);op.Gen.GenChunkScheduleIndex=op.Gen.GenChunkQueue.size();op.AdvanceParallelGeneration(world,1);Wait(op);
     const auto installed=op.ReadTerrainWorkerSource(world);Require(installed.Complete()&&installed.outputs.leased==0&&*installed.installed.CheckedCount()>0&&installed.OutputColumnsUpper()==installed.installed.CheckedCount(),"actual applied worker domain remains after last result release");
+    Require(installed.DeclaredOutputColumnsUpper()==installed.installed.CheckedCount(),"installed predecessor survives physical output retirement");
     const auto old_installed=*installed.OutputColumnsUpper();op.Cancel();View(op,world,old_installed);Require(!op.IsTerrainWorkerSourceCurrent(world,installed),"cancel preserves installed domain and invalidates old active packet");
     op.BeginSave(world,"unused-worker-source");View(op,world,0);Require(!op.IsTerrainWorkerSourceCurrent(world,installed),"new operation epoch cannot reuse prior output source");
 
@@ -241,11 +248,11 @@ struct CooperativeTerrainWorkerSourceProbe
       Require(expired.supported&&expired.additional_requests==factory&&expired.weak_only[8]==1&&expired.weak_only[11]==1,"weak observers retain only exact coallocations after last payload");weak_root.reset();weak_loan.reset();}
     Require(!observation::Snapshot().live&&!observation::Snapshot().blocks,"new controls and diagnostic storage retire0");
     op.BeginSave(world,"unused-worker-source");const auto good=View(op,world,0);auto missing=good;missing.covered&=~4u;auto zero=good;zero.epoch=0;auto overflow=good;overflow.outputs.overflow=true;auto forged=good;forged.physical_limit=9;
-    Require(!missing.Complete()&&!zero.Complete()&&!overflow.OutputColumnsUpper()&&!op.IsTerrainWorkerSourceCurrent(world,forged),"missing zero overflow and forged worker source reject");
+    Require(!missing.Complete()&&!missing.DeclaredOutputColumnsUpper()&&!zero.Complete()&&!overflow.OutputColumnsUpper()&&!overflow.DeclaredOutputColumnsUpper()&&!op.IsTerrainWorkerSourceCurrent(world,forged),"missing zero overflow and forged worker source reject");
     UWorld other(nullptr,nullptr);Require(!op.IsTerrainWorkerSourceCurrent(other,good),"foreign world worker source rejects");
-    CooperativeTerrainWorkerSource expired;Session detached;{UWorld ephemeral(nullptr,nullptr);detached.BeginSave(ephemeral,"unused-worker-source");expired=View(detached,ephemeral,0);}Require(!expired.Complete()&&expired.clock.expired(),"expired manager cannot qualify old worker source");detached.Cancel();
+    CooperativeTerrainWorkerSource expired;Session detached;{UWorld ephemeral(nullptr,nullptr);detached.BeginSave(ephemeral,"unused-worker-source");expired=View(detached,ephemeral,0);}Require(!expired.Complete()&&!expired.DeclaredOutputColumnsUpper()&&expired.clock.expired(),"expired manager cannot qualify old worker source");detached.Cancel();
     const auto identity=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();const auto strong=identity.use_count();size_t attempts=SIZE_MAX;bool okay=true;
-    {observation::Scope deny(0);for(int i=0;i<8;++i){const auto s=op.ReadTerrainWorkerSource(world);okay&=s.OutputColumnsUpper()==0&&op.IsTerrainWorkerSourceCurrent(world,s);}attempts=observation::Snapshot().attempts;}
+    {observation::Scope deny(0);for(int i=0;i<8;++i){const auto s=op.ReadTerrainWorkerSource(world);okay&=s.OutputColumnsUpper()==0&&s.DeclaredOutputColumnsUpper()==0&&op.IsTerrainWorkerSourceCurrent(world,s);}attempts=observation::Snapshot().attempts;}
     Require(okay&&!attempts&&identity.use_count()==strong&&world.BlockWorld.GetBlock(edit)==8,"eight passive worker source queries allocate0 and preserve owners/data");
     op.Cancel();
     return {{"schema","cooperative-terrain-worker-k04.v1"},{"status","PASS_SCOPED_N12_II_K04_WORKER_OUTPUT_SOURCE"},{"boundary_checks",boundary},{"boundary_data_preserved",data},
@@ -255,6 +262,7 @@ struct CooperativeTerrainWorkerSourceProbe
       {"active_source_query_count",8},{"active_source_query_requests",active_queries},
       {"active_workers",active.workers},{"active_jobs",active.active},{"active_ready",active.ready},{"active_pending",active.pending},
       {"active_known",active.outputs.known},{"active_preparing",active.outputs.preparing},{"active_upper",active_upper},
+      {"declared_future_output_checks",{{"completed_eight",true},{"actual_preparing_rejected",true},{"same_captured_completion",true},{"unknown_copy_rejected_data_retained",true},{"explicit_empty_move_copy_zero",true},{"late_empty_write_rejected",true},{"installed_predecessor_retained",true},{"missing_overflow_expired_rejected",true},{"passive_query_allocations",active_queries},{"whole_terrain_bound_qualified",false}}},
       {"empty_buffer_move_copy_late_write_last_owner",true},{"buffer_inline_bytes",sizeof(UChunkBuffer)},{"result_inline_bytes",sizeof(ChunkPopulateResult)},
       {"new_per_column_fields",0},{"entry_handoff_source_qualified",false},{"N12_complete",false},{"whole_N_qualified",false}};
   }

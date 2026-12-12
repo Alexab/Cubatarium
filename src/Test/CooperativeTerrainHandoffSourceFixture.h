@@ -96,6 +96,21 @@ struct CooperativeTerrainHandoffSourceProbe
     scheduler->Tick(world.BlockWorld,0,1,0.0,false,std::nullopt,nullptr,streamer.PrepareTerrainIngress());
     ReadyGeneration(*scheduler);
     const auto queued=View(world);Require(queued.generation.source.known==1&&queued.generation.ready==1,"actual old ready generation output in default handoff source");
+    const auto declared=queued.generation.DeclaredOutputColumnsUpper();
+    Require(declared&&*declared==queued.generation.source.columns_sum&&*declared>0,"actual scheduler retained output supplies declared footprint");
+    auto preparing=queued.generation;--preparing.source.known;++preparing.source.preparing;
+    auto reservation_gap=queued.generation;++reservation_gap.retained;
+    auto unknown_output=queued.generation;--unknown_output.source.known;++unknown_output.source.unknown;
+    auto missing_output=queued.generation;missing_output.covered&=~1u;
+    auto overflow_output=queued.generation;overflow_output.source.overflow=true;
+    auto invalid_empty=queued.generation;invalid_empty.source.empty=invalid_empty.source.leased+1;
+    Require(!preparing.DeclaredOutputColumnsUpper()&&!reservation_gap.DeclaredOutputColumnsUpper()&&
+      !unknown_output.DeclaredOutputColumnsUpper()&&!missing_output.DeclaredOutputColumnsUpper()&&
+      !overflow_output.DeclaredOutputColumnsUpper()&&!invalid_empty.DeclaredOutputColumnsUpper(),
+      "scheduler preparing,physical reservation gap,unknown,missing,overflow and invalid counters reject future footprint");
+    size_t declared_queries=0;bool declared_passive=true;
+    {observation::Scope deny(0);for(int i=0;i<8;++i)declared_passive&=scheduler->GetGenerationOwnerSourceSnapshot().DeclaredOutputColumnsUpper()==declared;declared_queries=observation::Snapshot().attempts;}
+    Require(declared_passive&&!declared_queries,"actual scheduler declared-footprint queries allocate0");
     streamer.SetRequiredDataDomain({-121,0,141},0,true);const auto pre_commit=streamer.GetTerrainIngressSource();
     scheduler->Tick(world.BlockWorld,1,0,0.0,false,streamer.GetTerrainColumnAdmissionLimit(),streamer.GetEntryTerrainReserve(),streamer.PrepareTerrainIngress());
     // At a full ordinary ring this old result correctly remains ready. Its
@@ -105,6 +120,7 @@ struct CooperativeTerrainHandoffSourceProbe
     Require(!scheduler->GetCompletedReadyCount()&&streamer.GetTerrainIngressSource().revision>pre_commit.revision&&
       streamer.GetTerrainIngressSource().installed.Contains(scheduled.x,scheduled.z)&&world.BlockWorld.GetBlock(scheduled*CHUNK_SIZE+glm::ivec3(0,3,0))==9,
       "actual scheduler preinstall declaration retains old captured output across real retarget and admission");
+    Require(scheduler->GetGenerationOwnerSourceSnapshot().DeclaredOutputColumnsUpper()==0,"actual committed scheduler result retires its physical footprint");
 
     // Actual signed decoded and absent IO share the same ingress boundary.
     Json async_detail;
@@ -156,6 +172,7 @@ struct CooperativeTerrainHandoffSourceProbe
     world.InitStreamerCallbacks();Require(!world.Streaming->ReadCooperativeTerrainHandoffSource(world).ColumnsUpper(),"restoring a default callback cannot erase unknown prior ingress");
     return {{"schema","cooperative-terrain-handoff-k05.v1"},{"status","PASS_FOCUSED_K05_REQUIRES_AFFECTED_CONSUMERS_AND_COMMITTED_WITNESS"},{"boundary_checks",boundary},
       {"boundary_data_preserved",true},{"cases",{{"H1",true},{"H2",true},{"H3",true},{"H4",true},{"H5",true},{"H6",true}}},
+      {"declared_future_output_checks",{{"actual_scheduler_columns",*declared},{"snapshot_rejection_controls",6},{"queries",8},{"query_allocations",declared_queries},{"actual_commit_retirement",true},{"whole_terrain_bound_qualified",false}}},
       {"entry_threshold",limit},{"entry_actual_columns",limit+1},{"cooperative_escaped_families",8},{"async",async_detail},
       {"query_count",8},{"query_requests",attempts},{"fixed_state_requests",state_requests},{"fixed_state_bytes",sizeof(TerrainIngressState)},{"parent_streamer_bytes",sizeof(UChunkStreamer)},
       {"forged_stale_expired_controls",true},

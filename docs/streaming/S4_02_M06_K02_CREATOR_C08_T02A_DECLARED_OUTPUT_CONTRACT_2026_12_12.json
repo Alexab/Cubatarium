@@ -1,0 +1,82 @@
+{
+  "status": "REGISTERED_BEFORE_T02A_PATCH",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/T02/a",
+  "baseline_head": "df6c8706581e07191481f17437560ce6801262ce",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02a-registration-r1\\preimages\\src\\World\\Chunks\\ChunkLoadScheduler.h",
+      "bytes": 13899,
+      "sha256": "729fec968be5be6b205822360cc9499b8a926ee3a67f57f481b47fdc99f07d91"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02a-registration-r1\\preimages\\src\\World\\Core\\CooperativeTerrainWorkerSource.h",
+      "bytes": 2053,
+      "sha256": "d692eddb45b3d276d56574d126909c6c93e1f14d9f6125923db30820edbf366f"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02a-registration-r1\\preimages\\src\\Test\\CooperativeTerrainWorkerSourceFixture.h",
+      "bytes": 31336,
+      "sha256": "cf4b061c7607e975ccd3741c9038b9b7cd7cd8ec43a5081a58ae72d1290618e3"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02a-registration-r1\\preimages\\src\\Test\\CooperativeTerrainHandoffSourceFixture.h",
+      "bytes": 16751,
+      "sha256": "8ceebd605f8b1d8434a7de8cb0858a1b6a198822a12874403ec3173a63a5a378"
+    }
+  ],
+  "problem": "Existing output bounds intentionally count current declared output,with queued Preparing slots contributing no current output. Future admitted-output proof must not interpret those unmeasured pending payloads as known zero. Scheduler reservation-before-bank-acquisition interval likewise has no declared footprint.",
+  "change": "Separate DeclaredOutputColumnsUpper methods on existing actual scheduler/cooperative snapshots;reject preparing/unknown/physical reservation gaps. Preserve existing OutputSourcesComplete/OutputColumnsUpper semantics and all accepted queues,layout,quotas. These methods cover physical admitted outputs only;unadmitted plan and terrain union stay OPEN.",
+  "cases": [
+    {
+      "id": "F01",
+      "gate": "Actual eight completed default Flat cooperative outputs provide declared bound8;real output data and ownership still pass original route."
+    },
+    {
+      "id": "F02",
+      "gate": "Actual feature-gated workers with real queued Preparing slots retain current legacy known-output bound;new declared future-output method rejects. Eight passive queries allocate0 and preserve source/input owners."
+    },
+    {
+      "id": "F03",
+      "gate": "Real queued captured request finishes after settings/content change;strict bound becomes8 using original payloads."
+    },
+    {
+      "id": "F04",
+      "gate": "Real copy writing out of original footprint invalidates family;both current and strict bounds reject and actual modified data survives."
+    },
+    {
+      "id": "F05",
+      "gate": "Real explicit empty result/moved/copied empty payload keeps known0 until late unsupported write;strict distinction mirrors actual ownership."
+    },
+    {
+      "id": "F06",
+      "gate": "Real installed domain persists after last result release;strict bound includes installed predecessor. New operation epoch rejects stale and has known0."
+    },
+    {
+      "id": "F07",
+      "gate": "Actual scheduler request/dispatch/ready/default consumer path provides positive declared footprint then physically releases;missing source/Preparing/unknown/retained-bank gap cloned snapshot controls reject without modifying actual jobs."
+    },
+    {
+      "id": "F08",
+      "gate": "Missing/overflow/foreign/expired source controls and no-source-field additions;original worker and handoff routes and canonical Release provenance pass."
+    }
+  ],
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --cooperative-terrain-worker-source <fresh>/worker.json",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --cooperative-terrain-handoff-source <fresh>/handoff.json",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "worker": 1200,
+    "handoff": 1200,
+    "desktop": 2400
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-c08-t02a-r1",
+  "C08_complete": false,
+  "T02_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "full_S0_S6_complete": false
+}
