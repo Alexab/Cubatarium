@@ -133,6 +133,10 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   {
     report["workers"]=domain->pool_workers;
     report["threads"]=CatalogThreadControls(roots);
+    if (const auto fields=roots.Fields())
+      report["lighting"]={{"fields",domain->installed_fields},{"memos",domain->world_memos},
+          {"weak_entries",fields->weak_entries},{"weak_limit",fields->weak_limit},
+          {"publication_slots",BoundCatalogOwnerSource(*domain).publication_catalog_slots}};
     report["member_worlds"]=domain->worlds;
     report["member_resources"]=domain->resource_roots;
     report["whole_supported"]=BoundCatalogOwnerSource(*domain).supported;

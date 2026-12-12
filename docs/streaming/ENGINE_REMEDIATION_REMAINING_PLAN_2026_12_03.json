@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03. Bind R01 field and memo ownership then R02-R06 publication and persistence and P01 escaped, callback and construction sources. Refresh the joined graph before admission. A04, S4.02, S6 and all stage exits remain open.",
+    "immediate_primary": "S4.02 -> A03. Bind R02-R05 mesh, captured, pending GPU and backend publication owners, R06 persistence and P01 escaped, callback and construction sources. Refresh the joined graph before admission. A04, S4.02, S6 and all stage exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1548,12 +1548,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-threads-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_THREADS"
           }
+        },
+        {
+          "status": "PASS_A03_FIELDS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_FIELDS_ACCEPTANCE_2026_12_13.json",
+            "sha256": "d202a678d16c5f54a7a2a871434e4828f927ab9609f7893d1f74f817715fb0c4",
+            "bytes": 7896
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_FIELDS"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03. Bind R01 field and memo ownership then R02-R06 publication and persistence and P01 escaped, callback and construction sources. Refresh the joined graph before admission. A04, S4.02, S6 and all stage exits remain open.",
+      "next_action": "S4.02 -> A03. Bind R02-R05 mesh, captured, pending GPU and backend publication owners, R06 persistence and P01 escaped, callback and construction sources. Refresh the joined graph before admission. A04, S4.02, S6 and all stage exits remain open.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -1588,6 +1600,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-threads-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_THREADS"
+        }
+      },
+      "field_sources": {
+        "status": "PASS_A03_FIELDS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_FIELDS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "d202a678d16c5f54a7a2a871434e4828f927ab9609f7893d1f74f817715fb0c4",
+          "bytes": 7896
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_FIELDS"
         }
       }
     },
@@ -14471,7 +14495,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03. Bind R01 field and memo ownership then R02-R06 publication and persistence and P01 escaped, callback and construction sources. Refresh the joined graph before admission. A04, S4.02, S6 and all stage exits remain open.",
+  "next_action": "S4.02 -> A03. Bind R02-R05 mesh, captured, pending GPU and backend publication owners, R06 persistence and P01 escaped, callback and construction sources. Refresh the joined graph before admission. A04, S4.02, S6 and all stage exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -17861,5 +17885,18 @@
       "status": "PASS_COMMITTED_A03_THREADS"
     },
     "previous_action": "S4.02 -> A03. Bind T02 T03 caller and construction lifetimes to member inputs. Complete R01-R06 and P01, including escaped-owner coverage and refresh/admission for the supplied graph before A04. S4.02, S6 and stage exits remain open."
+  },
+  "a03_fields_2026_12_13": {
+    "status": "PASS_A03_FIELDS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_FIELDS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "d202a678d16c5f54a7a2a871434e4828f927ab9609f7893d1f74f817715fb0c4",
+      "bytes": 7896
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_FIELDS"
+    },
+    "previous_action": "S4.02 -> A03. Bind R01 field and memo ownership then R02-R06 publication and persistence and P01 escaped, callback and construction sources. Refresh the joined graph before admission. A04, S4.02, S6 and all stage exits remain open."
   }
 }

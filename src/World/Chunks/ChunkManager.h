@@ -32,6 +32,7 @@ struct IVec3Hash
 };
 
 struct ChunkGenerationToken;
+struct RelightComputeResult;
 
 class UChunkManager
 {
@@ -132,6 +133,11 @@ public:
   size_t
   RetireAbsentSectionLightFields(size_t visit_budget,
                                  const std::function<bool(glm::ivec3)> &keep);
+  // The two domain proofs may share one context. Charge both slots even
+  // for stale proofs until the field actually leaves the manager.
+  static size_t LightMemoCapacity(size_t fields) noexcept
+  {return fields>(SIZE_MAX-1024)/2 ? SIZE_MAX : 2*fields+1024;}
+  size_t LightMemoSize() const noexcept {return LightMemoEntries.size();}
   size_t GetSectionLightFieldCount() const { return LightFields.size(); }
   template<class Inspector> void InspectCatalogRoots(Inspector &out) const
   {
@@ -295,6 +301,23 @@ private:
   void CancelPreparedDecodedTerrainSlice(glm::ivec3 coord)
   {if(!HasDecodedTerrainSlice(coord))DecodedTerrainSlices.erase(coord);}
 
+  // Keep the weak validation table with the fields so direct manager
+  // removals also retire the excess without waiting for another query.
+  struct LightMemoEntry
+  {
+    std::weak_ptr<const RelightComputeResult> input;
+    std::shared_ptr<const uint64_t> input_identity;
+    bool current{false};
+  };
+  mutable std::unordered_map<const RelightComputeResult *,LightMemoEntry> LightMemoEntries;
+  void TrimLightMemo()
+  {
+    // At most two entries per removed field. Eviction only forces another
+    // dependency validation, never changes a field or its proof.
+    const auto limit=LightMemoCapacity(LightFields.size());
+    while (LightMemoEntries.size()>limit)
+      LightMemoEntries.erase(LightMemoEntries.begin());
+  }
   void NoteLightInputMutation()
   {
     if (!InputRevision)

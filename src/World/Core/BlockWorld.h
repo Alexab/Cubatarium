@@ -58,6 +58,7 @@ public:
   {
     KnownAirEvidenceVersionQuery = {};
     LightInputMemo = {};
+    Chunks.LightMemoEntries.clear();
     KnownAirColumnFloorQuery = {};
     KnownAirInternalSliceQuery = {};
     KnownOpenSkyAbsentQuery = std::move(query);
@@ -83,6 +84,7 @@ public:
     KnownAirEvidenceVersionQuery = std::move(version);
     KnownAirInternalSliceQuery = std::move(internal_slice_query);
     LightInputMemo = {};
+    Chunks.LightMemoEntries.clear();
   }
   bool HasKnownOpenSkyAbsentProof(glm::ivec3 coord) const;
 
@@ -248,13 +250,6 @@ private:
     WorldVerticalProfile profile;
     uint64_t lighting_configuration{0};
     std::shared_ptr<const BlockDefinitionCatalog> catalog;
-    struct Entry
-    {
-      std::weak_ptr<const RelightComputeResult> input;
-      std::shared_ptr<const uint64_t> input_identity;
-      bool current{false};
-    };
-    std::unordered_map<const RelightComputeResult *, Entry> entries;
   };
   mutable LightInputValidationMemo LightInputMemo;
   mutable LightInputValidationStats LightInputStats;

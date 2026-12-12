@@ -1,6 +1,7 @@
 #pragma once
 #include "WorldGen/Core/CatalogWorkerSources.h"
 #include "WorldGen/Core/CatalogThreadSources.h"
+#include "World/Lighting/LightFieldOwnerSource.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
 #include "Blocks/BlockRegistry.h"
@@ -92,6 +93,13 @@ public:
     }
     valid=false;
   }
+  std::optional<LightFieldOwnerSource> Fields() const
+  {
+    LightFieldOwnerSource fields;
+    for (const auto *world:worlds)
+      if (!fields.Add(world->GetBlockWorld().GetChunkManager())) return std::nullopt;
+    return fields;
+  }
   std::optional<CatalogThreadSources> Threads() const
   {
     const auto before=CatalogThreadLifetime::Read();
@@ -109,6 +117,10 @@ public:
     auto d=services->Domain();
     if (!d) return std::nullopt;
     d->resource_roots=Resources();
+    const auto fields=Fields();
+    if (!fields || fields->worlds!=d->worlds) return std::nullopt;
+    d->installed_fields=fields->fields;
+    d->world_memos=fields->worlds;
     d->escaped_root_slots=Escaped();
     if (BoundCatalogOwnerSource(*d).overflow) return std::nullopt;
     return d;

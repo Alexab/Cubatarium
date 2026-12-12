@@ -172,6 +172,7 @@ void UChunkManager::Clear()
   InputRevision->ContentCleared();
   Chunks.clear();
   LightFields.clear();
+  LightMemoEntries.clear();
   LoadedAirSlices.clear();
   DecodedTerrainSlices.clear();
   UnresolvedTerrainColumnReads.clear();
@@ -406,6 +407,7 @@ bool UChunkManager::ReleaseAbsentSectionLightField(glm::ivec3 coord)
 {
   if (HasChunk(coord) || HasLoadedAirSlice(coord) || !LightFields.erase(coord))
     return false;
+  TrimLightMemo();
   NoteLightInputMutation();
   return true;
 }
@@ -433,6 +435,7 @@ size_t UChunkManager::RetireAbsentSectionLightFields(
       if (!retired)
         NoteLightInputMutation();
       LightFields.erase(field);
+      TrimLightMemo();
       ++retired;
     }
     AbsentLightFieldScan.pop_front();
@@ -469,6 +472,7 @@ void UChunkManager::RemoveChunk(glm::ivec3 chunkCoord)
       TraceChunkResidency("air_remove", chunkCoord, chunkCoord,
                           field->GetIncarnation(), this);
     LightFields.erase(chunkCoord);
+    TrimLightMemo();
     NoteInputMutation();
   }
   auto it = Chunks.find(chunkCoord);
@@ -486,6 +490,7 @@ void UChunkManager::RemoveChunk(glm::ivec3 chunkCoord)
   InputRevision->ContentChanged(chunkCoord);
   NoteTerrainSliceRemoved(chunkCoord);
   LightFields.erase(chunkCoord);
+  TrimLightMemo();
   const glm::ivec3 groundCoord(chunkCoord.x, 0, chunkCoord.z);
   auto columnIt = ResidentColumnChunkCounts.find(groundCoord);
   if (columnIt != ResidentColumnChunkCounts.end())

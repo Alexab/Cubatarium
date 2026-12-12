@@ -43,7 +43,7 @@ std::array<size_t,4> UBlockWorld::GetPipelineScratchStorageLayout() noexcept
     EmptyPipelineTableRequest<decltype(UChunkManager::UnresolvedTerrainColumnReads)>()+
     EmptyPipelineTableRequest<decltype(UChunkManager::ResidentColumnChunkCounts)>()+
     EmptyPipelineTableRequest<decltype(UChunkManager::ResidentColumnTerrainCounts)>()+sizeof(std::_Container_proxy);
-  out[1]=EmptyPipelineTableRequest<decltype(LightInputValidationMemo::entries)>();
+  out[1]=EmptyPipelineTableRequest<decltype(UChunkManager::LightMemoEntries)>();
   out[2]=sizeof(std::_Ref_count_obj2<ChunkInputRevisionClock>)+
     sizeof(std::_Ref_count_obj2<uint64_t>)+sizeof(std::_Ref_count_obj2<const int>);
   out[3]=sizeof(std::_Ref_count_obj2<UConcurrentAllocationCountingResource>);
@@ -57,15 +57,15 @@ PipelineScratchStorage UBlockWorld::InspectPipelineScratchStorage(bool default_f
 #if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
   out.supported=default_factory_profile && !CaptureBuffer && !KnownOpenSkyAbsentQuery && !KnownAirColumnFloorQuery &&
     !KnownAirEvidenceVersionQuery && !KnownAirInternalSliceQuery && !LightInputMemo.initialized && !LightInputMemo.catalog &&
-    LightInputMemo.entries.empty() && !ExternalStringCapacityBytes(LightInputMemo.folder) &&
+    Chunks.LightMemoEntries.empty() && !ExternalStringCapacityBytes(LightInputMemo.folder) &&
     Chunks.Chunks.empty() && Chunks.LightFields.empty() && Chunks.LoadedAirSlices.empty() && Chunks.DecodedTerrainSlices.empty() &&
     Chunks.UnresolvedTerrainColumnReads.empty() && Chunks.AbsentLightFieldScan.empty() &&
     Chunks.ResidentColumnChunkCounts.empty() && Chunks.ResidentColumnTerrainCounts.empty() && Chunks.FreeList.empty() &&
     !Chunks.BeforeChunkAllocation && Chunks.InputRevision && !Chunks.InputRevision->HasMediumOwner() &&
     Chunks.GeometryInputRevision && LightCalculationOwner;
   out.metadata=Chunks.GetMetadataAllocationSnapshot().live_bytes;
-  out.memo=sizeof(std::_List_node<typename decltype(LightInputMemo.entries)::value_type,void*>)+
-    LightInputMemo.entries.bucket_count()*2*sizeof(typename decltype(LightInputMemo.entries)::iterator);
+  out.memo=sizeof(std::_List_node<typename decltype(Chunks.LightMemoEntries)::value_type,void*>)+
+    Chunks.LightMemoEntries.bucket_count()*2*sizeof(typename decltype(Chunks.LightMemoEntries)::iterator);
   const std::array<std::weak_ptr<const void>,3> clocks={Chunks.InputRevision,Chunks.GeometryInputRevision,LightCalculationOwner};
   const std::array<size_t,3> widths={sizeof(std::_Ref_count_obj2<ChunkInputRevisionClock>),sizeof(std::_Ref_count_obj2<uint64_t>),sizeof(std::_Ref_count_obj2<const int>)};
   for(size_t i=0;i<clocks.size();++i){bool seen=false;
@@ -300,10 +300,10 @@ RetainedRelightStorage UBlockWorld::InspectRetainedRelightStorage(
     if (chunk->Light.field)
       visit_owner(chunk->Light.field);
 
-  memo.Hash(LightInputMemo.entries);
+  memo.Hash(Chunks.LightMemoEntries);
   memo.Text(LightInputMemo.folder);
-  out.memo_entries = LightInputMemo.entries.size();
-  for (const auto &[context, entry] : LightInputMemo.entries)
+  out.memo_entries = Chunks.LightMemoEntries.size();
+  for (const auto &[context, entry] : Chunks.LightMemoEntries)
   {
     if (seen_contexts.count(context))
       continue;
@@ -368,7 +368,7 @@ bool UBlockWorld::StoredLightInputsStillMatch(
   if (!matches(evidence))
   {
     ++LightInputStats.epoch_resets;
-    memo.entries.clear();
+    Chunks.LightMemoEntries.clear();
     memo.initialized = true;
     memo.input_revision = revision;
     memo.evidence_producers = evidence.producers;
@@ -379,8 +379,8 @@ bool UBlockWorld::StoredLightInputsStillMatch(
     memo.lighting_configuration = LightingConfigurationIdentity;
     memo.catalog = catalog;
   }
-  const auto found = memo.entries.find(context.get());
-  if (found != memo.entries.end() && found->second.input.lock() == context &&
+  const auto found = Chunks.LightMemoEntries.find(context.get());
+  if (found != Chunks.LightMemoEntries.end() && found->second.input.lock() == context &&
       found->second.input_identity == Chunks.GetGeometryInputRevisionIdentity())
   {
     ++LightInputStats.memo_hits;
@@ -394,26 +394,26 @@ bool UBlockWorld::StoredLightInputsStillMatch(
   if (!matches(KnownAirEvidenceVersionQuery()))
   {
     memo.initialized = false;
-    memo.entries.clear();
+    Chunks.LightMemoEntries.clear();
     return current;
   }
   // Each resident section can own two independent domain contexts. A fixed
   // 1024-entry clear made larger stable censuses evict their own working set
   // and walk every dependency again. Bound history beyond the resident set,
   // retiring expired receipts without discarding all still-live validation.
-  const auto capacity = Chunks.GetSectionLightFieldCount() * 2 + 1024;
-  if (memo.entries.size() >= capacity)
+  const auto capacity = UChunkManager::LightMemoCapacity(Chunks.GetSectionLightFieldCount());
+  if (Chunks.LightMemoEntries.size() >= capacity)
   {
-    for (auto it = memo.entries.begin(); it != memo.entries.end();)
+    for (auto it = Chunks.LightMemoEntries.begin(); it != Chunks.LightMemoEntries.end();)
       if (it->second.input.expired())
-        it = memo.entries.erase(it);
+        it = Chunks.LightMemoEntries.erase(it);
       else
         ++it;
   }
   // Unexpected externally retained contexts cannot grow this optional cache.
   // The uncached result remains truthful and all revision checks still apply.
-  if (memo.entries.size() < capacity)
-    memo.entries[context.get()] = {
+  if (Chunks.LightMemoEntries.size() < capacity)
+    Chunks.LightMemoEntries[context.get()] = {
         context, Chunks.GetGeometryInputRevisionIdentity(), current};
   return current;
 }

@@ -6,6 +6,7 @@
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/GpuSkylightColumnSeed.h"
 #include "World/Lighting/LightCalculationSettlement.h"
+#include "World/Lighting/LightFieldOwnerSource.h"
 #include "World/Lighting/PendingLightCoverage.h"
 #include "World/Lighting/RelightInputValidation.h"
 #include "World/Lighting/SceneLightRefresh.h"
@@ -2246,6 +2247,28 @@ void TestLightInputMemoRetainsResidentWorkingSet()
   Expect(world.GetLightInputValidationStats().dependency_validations == walks,
          "stable resident working set above 1024 cannot evict itself on every "
          "census");
+  Expect(manager.LightMemoSize()==count,"one weak entry per shared sky/block context");
+  // Keep the remaining proofs stale without another validation query.
+  const auto retained=world.GetRecordedLightInputContext({0,0,0},LightDomain::Sky);
+  for (int x=count-1;x>0;--x)
+  {
+    manager.RemoveChunk({x,0,0});
+    LightFieldOwnerSource source;
+    Expect(source.Add(manager) && source.fields==size_t(x) && source.worlds==1 &&
+           source.weak_entries<=source.weak_limit && source.weak_limit==2*size_t(x)+1024,
+           "removal alone bounds the weak table while stale fields remain installed");
+  }
+  Expect(retained && world.GetRecordedLightInputContext({0,0,0},LightDomain::Sky)==retained &&
+         manager.LightMemoSize()==1026,"trimming leaves the retained field proof untouched");
+  manager.RemoveChunk({0,0,0});
+  Expect(manager.LightMemoSize()==1024,"last field retirement enforces the empty world limit");
+  LightFieldOwnerSource overflow;
+  overflow.weak_limit=SIZE_MAX-1;
+  Expect(!overflow.Add(manager) && UChunkManager::LightMemoCapacity(SIZE_MAX)==SIZE_MAX,
+         "overflow cannot qualify a field bound");
+  manager.Clear();
+  Expect(!manager.LightMemoSize(),"manager clear drops all weak history");
+  std::cout<<"R01 memo shrink 1100 -> 1026 -> 1024 -> 0 OK\n";
 }
 
 void TestVersionedLightInputMemoInvalidatesImmediately()

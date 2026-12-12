@@ -155,7 +155,7 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataQueueBound(const std::filesys
       if (i==47) pending("half",48);
     }
     pending("retired",0);
-    Require(sizeof(UWorld)==(19752+sizeof(RelightRequestAdmission)+sizeof(RelightQueueInputs))&&sizeof(UChunkManager)==1064&&sizeof(ColumnRecord)==240,"accepted core layouts plus priced relight request provenance");
+    Require(sizeof(UWorld)==(19752+sizeof(RelightRequestAdmission)+sizeof(RelightQueueInputs))&&sizeof(UChunkManager)==(1064+64)&&sizeof(ColumnRecord)==240,"accepted core layouts plus priced relight request provenance");
     pass("L04",{{"source_bytes",sizeof(ColumnMetadataQueueBound)},{"metadata_source_bytes",sizeof(ColumnMetadataOwnerSource)},{"new_owned_fields",0},{"new_heap_owners",0},{"actual_clear",true},{"deferred_marker_total_qualified",false}});
     out["status"]="PASS_K03_SHARED_FIFO_VISIBLE_PRODUCER_BOUNDS_ONLY";
   }
