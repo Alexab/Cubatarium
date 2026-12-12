@@ -1,0 +1,1181 @@
+{
+  "status": "PASS_J25_MESH_TICK_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_TICK_R2_2026_12_12.json",
+    "sha256": "ffd3b15426e40e1f30a5008dc8683534dc139fea9a033a6275747dbbedfe7d73",
+    "bytes": 4491
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-tick-r2\\verification.json",
+    "sha256": "eb17942bad5be010a433d1e7662879dab6aed45e05c13db6fe783b5b2934716e",
+    "bytes": 81297
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_tick.py",
+    "sha256": "5dce06d8c27602a5593a84fd8e1d09024a67794c669188b7f99a69127629c06c",
+    "bytes": 15020
+  },
+  "results": [
+    {
+      "name": "gpu",
+      "passes": 6,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "cpu",
+      "passes": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "gpu7",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": null,
+      "refusals": 1
+    },
+    {
+      "name": "cpu0",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": null,
+      "refusals": 1
+    }
+  ],
+  "ticks": [
+    {
+      "gl": {
+        "compute": true,
+        "force_cpu": false,
+        "glsl": "4.60",
+        "major": 4,
+        "max_compute_invocations": 1024,
+        "max_ssbo_bindings": 96,
+        "minor": 3,
+        "probed": true,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "ssbo": true,
+        "version": "4.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "replacement": [
+        4,
+        5,
+        4,
+        4,
+        false
+      ],
+      "selected": 36,
+      "status": "PASS_DIRTY_TICK",
+      "ticks": [
+        {
+          "finished": true,
+          "peak": 768477711,
+          "pressure": 0,
+          "rows": [
+            {
+              "additional": 2,
+              "after": 1588,
+              "before": 1588,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 3,
+              "drain": 0,
+              "prior": 1,
+              "request": 0,
+              "resident": 2,
+              "retained": 2468,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 2516
+            },
+            {
+              "additional": 0,
+              "after": 208264,
+              "before": 1588,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1,
+              "drain": 0,
+              "prior": 1,
+              "request": 1200,
+              "resident": 2,
+              "retained": 208456,
+              "schedule": 0,
+              "stage": 1,
+              "transient": 241263
+            },
+            {
+              "additional": 2,
+              "after": 208264,
+              "before": 208264,
+              "calls": [
+                0,
+                3,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 3,
+              "drain": 0,
+              "prior": 1,
+              "request": 0,
+              "resident": 2,
+              "retained": 209048,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209048
+            },
+            {
+              "additional": 1258524,
+              "after": 208264,
+              "before": 208264,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1258525,
+              "drain": 28,
+              "prior": 1,
+              "request": 0,
+              "resident": 2,
+              "retained": 734923240,
+              "schedule": 0,
+              "stage": 3,
+              "transient": 768477711
+            },
+            {
+              "additional": 2,
+              "after": 208264,
+              "before": 208264,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 3,
+              "drain": 0,
+              "prior": 1,
+              "request": 0,
+              "resident": 2,
+              "retained": 209048,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209048
+            },
+            {
+              "additional": 1256799,
+              "after": 208160,
+              "before": 208264,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1256800,
+              "drain": 28,
+              "prior": 1,
+              "request": 0,
+              "resident": 2,
+              "retained": 734329852,
+              "schedule": 8,
+              "stage": 4,
+              "transient": 767884323
+            },
+            {
+              "additional": 2,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 2,
+              "drain": 0,
+              "prior": 0,
+              "request": 0,
+              "resident": 2,
+              "retained": 208752,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 208752
+            },
+            {
+              "additional": 1258524,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1258524,
+              "drain": 28,
+              "prior": 0,
+              "request": 0,
+              "resident": 2,
+              "retained": 734922908,
+              "schedule": 0,
+              "stage": 5,
+              "transient": 768477379
+            },
+            {
+              "additional": 2,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 2,
+              "drain": 0,
+              "prior": 0,
+              "request": 0,
+              "resident": 2,
+              "retained": 208752,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 208752
+            },
+            {
+              "additional": 6978,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 6978,
+              "drain": 28,
+              "prior": 0,
+              "request": 0,
+              "resident": 2,
+              "retained": 3580844,
+              "schedule": 0,
+              "stage": 6,
+              "transient": 3711955
+            },
+            {
+              "additional": 2,
+              "after": 208264,
+              "before": 208160,
+              "calls": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 2,
+              "drain": 0,
+              "prior": 0,
+              "request": 0,
+              "resident": 2,
+              "retained": 208752,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 208752
+            }
+          ],
+          "valid": true
+        },
+        {
+          "finished": true,
+          "peak": 768478067,
+          "pressure": 1,
+          "rows": [
+            {
+              "additional": 3,
+              "after": 208368,
+              "before": 208368,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 5,
+              "drain": 0,
+              "prior": 2,
+              "request": 0,
+              "resident": 3,
+              "retained": 209640,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209640
+            },
+            {
+              "additional": 0,
+              "after": 208368,
+              "before": 208368,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 2,
+              "drain": 0,
+              "prior": 2,
+              "request": 320,
+              "resident": 3,
+              "retained": 208752,
+              "schedule": 0,
+              "stage": 1,
+              "transient": 208752
+            },
+            {
+              "additional": 3,
+              "after": 208368,
+              "before": 208368,
+              "calls": [
+                0,
+                2,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 5,
+              "drain": 0,
+              "prior": 2,
+              "request": 0,
+              "resident": 3,
+              "retained": 209640,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209640
+            },
+            {
+              "additional": 1258524,
+              "after": 208368,
+              "before": 208368,
+              "calls": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1258526,
+              "drain": 28,
+              "prior": 2,
+              "request": 0,
+              "resident": 3,
+              "retained": 734923596,
+              "schedule": 0,
+              "stage": 3,
+              "transient": 768478067
+            },
+            {
+              "additional": 3,
+              "after": 208368,
+              "before": 208368,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 5,
+              "drain": 0,
+              "prior": 2,
+              "request": 0,
+              "resident": 3,
+              "retained": 209640,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209640
+            },
+            {
+              "additional": 1256800,
+              "after": 208160,
+              "before": 208368,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1256802,
+              "drain": 28,
+              "prior": 2,
+              "request": 0,
+              "resident": 3,
+              "retained": 734330540,
+              "schedule": 8,
+              "stage": 4,
+              "transient": 767885011
+            },
+            {
+              "additional": 3,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 3,
+              "drain": 0,
+              "prior": 0,
+              "request": 0,
+              "resident": 3,
+              "retained": 209048,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209048
+            },
+            {
+              "additional": 1258524,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1258524,
+              "drain": 28,
+              "prior": 0,
+              "request": 0,
+              "resident": 3,
+              "retained": 734922908,
+              "schedule": 0,
+              "stage": 5,
+              "transient": 768477379
+            },
+            {
+              "additional": 3,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 3,
+              "drain": 0,
+              "prior": 0,
+              "request": 0,
+              "resident": 3,
+              "retained": 209048,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209048
+            },
+            {
+              "additional": 6978,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 6978,
+              "drain": 28,
+              "prior": 0,
+              "request": 0,
+              "resident": 3,
+              "retained": 3580844,
+              "schedule": 0,
+              "stage": 6,
+              "transient": 3711955
+            },
+            {
+              "additional": 3,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 3,
+              "drain": 0,
+              "prior": 0,
+              "request": 0,
+              "resident": 3,
+              "retained": 209048,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209048
+            }
+          ],
+          "valid": true
+        }
+      ]
+    },
+    {
+      "gl": {
+        "compute": true,
+        "force_cpu": true,
+        "glsl": "4.60",
+        "major": 3,
+        "max_compute_invocations": 0,
+        "max_ssbo_bindings": 0,
+        "minor": 3,
+        "probed": true,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "ssbo": true,
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "replacement": [
+        4,
+        5,
+        4,
+        4,
+        false
+      ],
+      "selected": 37,
+      "status": "PASS_DIRTY_TICK",
+      "ticks": [
+        {
+          "finished": true,
+          "peak": 768477711,
+          "pressure": 0,
+          "rows": [
+            {
+              "additional": 2,
+              "after": 1588,
+              "before": 1588,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 3,
+              "drain": 0,
+              "prior": 1,
+              "request": 0,
+              "resident": 2,
+              "retained": 2468,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 2516
+            },
+            {
+              "additional": 0,
+              "after": 208264,
+              "before": 1588,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1,
+              "drain": 0,
+              "prior": 1,
+              "request": 1200,
+              "resident": 2,
+              "retained": 208456,
+              "schedule": 0,
+              "stage": 1,
+              "transient": 241263
+            },
+            {
+              "additional": 2,
+              "after": 208264,
+              "before": 208264,
+              "calls": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 3,
+              "drain": 0,
+              "prior": 1,
+              "request": 0,
+              "resident": 2,
+              "retained": 209048,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209048
+            },
+            {
+              "additional": 1258524,
+              "after": 208264,
+              "before": 208264,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1258525,
+              "drain": 28,
+              "prior": 1,
+              "request": 0,
+              "resident": 2,
+              "retained": 734923240,
+              "schedule": 0,
+              "stage": 3,
+              "transient": 768477711
+            },
+            {
+              "additional": 2,
+              "after": 208264,
+              "before": 208264,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 3,
+              "drain": 0,
+              "prior": 1,
+              "request": 0,
+              "resident": 2,
+              "retained": 209048,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209048
+            },
+            {
+              "additional": 1256797,
+              "after": 208160,
+              "before": 208264,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1256798,
+              "drain": 28,
+              "prior": 1,
+              "request": 0,
+              "resident": 2,
+              "retained": 734329164,
+              "schedule": 8,
+              "stage": 4,
+              "transient": 767883635
+            },
+            {
+              "additional": 2,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 2,
+              "drain": 0,
+              "prior": 0,
+              "request": 0,
+              "resident": 2,
+              "retained": 208752,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 208752
+            },
+            {
+              "additional": 1258524,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1258524,
+              "drain": 28,
+              "prior": 0,
+              "request": 0,
+              "resident": 2,
+              "retained": 734922908,
+              "schedule": 0,
+              "stage": 5,
+              "transient": 768477379
+            },
+            {
+              "additional": 2,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 2,
+              "drain": 0,
+              "prior": 0,
+              "request": 0,
+              "resident": 2,
+              "retained": 208752,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 208752
+            },
+            {
+              "additional": 6978,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 6978,
+              "drain": 28,
+              "prior": 0,
+              "request": 0,
+              "resident": 2,
+              "retained": 3580844,
+              "schedule": 0,
+              "stage": 6,
+              "transient": 3711955
+            },
+            {
+              "additional": 2,
+              "after": 208264,
+              "before": 208160,
+              "calls": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 2,
+              "drain": 0,
+              "prior": 0,
+              "request": 0,
+              "resident": 2,
+              "retained": 208752,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 208752
+            }
+          ],
+          "valid": true
+        },
+        {
+          "finished": true,
+          "peak": 768478399,
+          "pressure": 1,
+          "rows": [
+            {
+              "additional": 3,
+              "after": 208368,
+              "before": 208368,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 5,
+              "drain": 0,
+              "prior": 2,
+              "request": 0,
+              "resident": 3,
+              "retained": 209640,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209640
+            },
+            {
+              "additional": 0,
+              "after": 208368,
+              "before": 208368,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 2,
+              "drain": 0,
+              "prior": 2,
+              "request": 320,
+              "resident": 3,
+              "retained": 208752,
+              "schedule": 0,
+              "stage": 1,
+              "transient": 208752
+            },
+            {
+              "additional": 3,
+              "after": 208504,
+              "before": 208368,
+              "calls": [
+                1,
+                2,
+                1,
+                0,
+                0
+              ],
+              "coordinates": 5,
+              "drain": 0,
+              "prior": 2,
+              "request": 0,
+              "resident": 3,
+              "retained": 209640,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209640
+            },
+            {
+              "additional": 1258524,
+              "after": 208504,
+              "before": 208504,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1258527,
+              "drain": 28,
+              "prior": 3,
+              "request": 0,
+              "resident": 3,
+              "retained": 734923928,
+              "schedule": 0,
+              "stage": 3,
+              "transient": 768478399
+            },
+            {
+              "additional": 3,
+              "after": 208504,
+              "before": 208504,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 6,
+              "drain": 0,
+              "prior": 3,
+              "request": 0,
+              "resident": 3,
+              "retained": 209936,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209936
+            },
+            {
+              "additional": 1256799,
+              "after": 208160,
+              "before": 208504,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1256802,
+              "drain": 28,
+              "prior": 3,
+              "request": 0,
+              "resident": 3,
+              "retained": 734330540,
+              "schedule": 8,
+              "stage": 4,
+              "transient": 767885011
+            },
+            {
+              "additional": 3,
+              "after": 208160,
+              "before": 208160,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 3,
+              "drain": 0,
+              "prior": 0,
+              "request": 0,
+              "resident": 3,
+              "retained": 209048,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209048
+            },
+            {
+              "additional": 1258524,
+              "after": 208264,
+              "before": 208160,
+              "calls": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 1258524,
+              "drain": 28,
+              "prior": 0,
+              "request": 0,
+              "resident": 3,
+              "retained": 734922908,
+              "schedule": 0,
+              "stage": 5,
+              "transient": 768477379
+            },
+            {
+              "additional": 3,
+              "after": 208264,
+              "before": 208264,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 4,
+              "drain": 0,
+              "prior": 1,
+              "request": 0,
+              "resident": 3,
+              "retained": 209344,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209344
+            },
+            {
+              "additional": 6978,
+              "after": 208264,
+              "before": 208264,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 6979,
+              "drain": 28,
+              "prior": 1,
+              "request": 0,
+              "resident": 3,
+              "retained": 3581176,
+              "schedule": 0,
+              "stage": 6,
+              "transient": 3712287
+            },
+            {
+              "additional": 3,
+              "after": 208264,
+              "before": 208264,
+              "calls": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "coordinates": 4,
+              "drain": 0,
+              "prior": 1,
+              "request": 0,
+              "resident": 3,
+              "retained": 209344,
+              "schedule": 0,
+              "stage": 0,
+              "transient": 209344
+            }
+          ],
+          "valid": true
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "TickMeshEmerge from installed coordinator callbacks through return. Fresh bound at each actual boundary, stable geometry clock and capture policy. Ordinary and pressure profiles, retained GPU and CPU operations. Upper envelopes do not report actual high-water usage.",
+    "Fixed residency intervals only. Replacement requires rebind. Optional cancellation and extra GPU branch not claimed exercised by these ticks. World-level input and aggregate J25 remain open."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-tick-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_TICK"
+  },
+  "A05_cases_complete": 24,
+  "J25_complete": false,
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Join remaining world-level intake and changing residency/settings intervals to mesh tick and aggregate 12-cell storage history. Preserve signed terrain, cooperative patch, relight, edit, delivery, movement cancellation, deferred transfer, reservation/RAA reconciliation, repair, rebuild, sparse traversal and mesh tick bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open."
+}

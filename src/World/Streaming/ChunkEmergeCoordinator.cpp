@@ -1,6 +1,7 @@
 #include "World/Streaming/ChunkEmergeCoordinator.h"
 #include "World/Streaming/ColumnDirectFlow.h"
 #include "World/Streaming/DirtyStreamingReserve.h"
+#include "World/Streaming/DirtyTickDomain.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
 #include "World/Streaming/ColumnGpuRecordDomain.h"
 #include "World/Streaming/WorldStreaming.h"
@@ -1001,6 +1002,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   {
     InstallSoftDeferCallbacks(mesh_service);
   }
+  std::optional<DirtyTickDomain::Frame> dirty_frame;
+  if (auto *report=DirtyTickDomain::observer)
+    dirty_frame.emplace(*report,world,BoundaryOwnerDomain::DirtyOwner(mesh_service.GetCache()));
   if (ColumnFrameObservation::Path())
     ColumnFrameObservation::Read(world, ColumnFrameObservation::Face, std::clamp(LastBudget.MaxMeshSchedule, 1, 8), 0, world.DeferredRelightRetries.FrontJobId());
   DrainFaceDebtRepairs(world, std::clamp(LastBudget.MaxMeshSchedule, 1, 8));
@@ -1097,8 +1101,10 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           !idle_remesh_debt && !idle_focus_dirty_debt &&
           pending_focus_count > 0)
       {
+        if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Cancel);
         mesh_service.CancelAsyncInFlightKeepDirty(focus_ground_horiz,
                                                   /*keep_horiz_lease=*/1);
+        if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
       }
       {
         auto &exec = GetColumnFlowExecutor();
@@ -2514,7 +2520,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     auto &phys = world.GetPhysicsTelemetryMutable();
     const int pressure = phys.StreamPressure;
     const auto reserve = DirtyStreamingReserve::Select(mtune, pressure, pending_async);
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Reserve,0,0,reserve.requested);
     reserve.Apply(mesh_service);
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
     if (reserve.requested && pending_dirty > reserve.requested && reserve.under_pressure)
     {
       const int dropped = mesh_service.MaybeDropFarthestDirty(
@@ -2872,7 +2880,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         else if (!flushed_for_holes && pending_async >= 20)
         {
           const auto cancel_t0 = std::chrono::high_resolution_clock::now();
+          if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Cancel);
           mesh_service.CancelAsyncInFlightKeepDirty();
+          if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
           prep_cancel_async_ms += MeshPrepElapsedMs(cancel_t0);
           ++prep_cancel_async_n;
           flushed_for_holes = true;
@@ -6062,9 +6072,11 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
     if (ColumnFrameObservation::Path())
       ColumnFrameObservation::Read(world, ColumnFrameObservation::PreGpu, consume_drain, consume_gpu, world.DeferredRelightRetries.FrontJobId());
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::PreGpu,consume_drain);
     gpu_consume_done = mesh_service.ConsumeGpuApplyBacklog(
         world.GetBlockWorld(), registry, consume_drain, consume_gpu,
         consume_budget);
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
   }
   UFrameStageWatchdog::MarkCurrentStage("mesh_emerge.admission_finalize");
   // E1/F0: Finalize on post-drain pending; floors above only propose.
@@ -6596,10 +6608,12 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     const int post_drain = std::max(mesh_drain, adm.max_drain);
     if (ColumnFrameObservation::Path())
       ColumnFrameObservation::Read(world, ColumnFrameObservation::Rebuild, mesh_drain, mesh_schedule, world.DeferredRelightRetries.FrontJobId());
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Rebuild,mesh_drain,mesh_schedule);
     tick_stats = mesh_service.RebuildDirtyChunksWithStats(
         world.GetBlockWorld(), registry, mesh_drain, mesh_schedule,
         /*force_sync=*/false, /*max_sync_rebuild=*/0, sync_budget_ms,
         /*skip_gpu_consume=*/true);
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
     tick_stats.Completed += gpu_consume_done;
     // R4.5.2 / R4.6.2: same-frame second Consume for watches noted during
     // Rebuild.
@@ -6615,15 +6629,19 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         const int second_n = std::min(4, watches);
         if (ColumnFrameObservation::Path())
           ColumnFrameObservation::Read(world, ColumnFrameObservation::SecondGpu, second_drain, second_n, world.DeferredRelightRetries.FrontJobId());
+        if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::SecondGpu,second_drain);
         tick_stats.Completed += mesh_service.ConsumeGpuApplyBacklog(
             world.GetBlockWorld(), registry, second_drain, second_n,
             mesh_service.GetMeshEmergeTotalBudgetMs() * 0.15);
+        if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
       }
     }
     if (ColumnFrameObservation::Path())
       ColumnFrameObservation::Read(world, ColumnFrameObservation::Async, post_drain, 0, world.DeferredRelightRetries.FrontJobId());
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Async,post_drain);
     mesh_service.DrainAsyncMeshResults(world.GetBlockWorld(), registry,
                                        post_drain);
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
     {
       const auto &pt = world.GetPhysicsTelemetry();
       const int queued_after_drain =
@@ -6643,9 +6661,11 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             mesh_service.GetMeshEmergeTotalBudgetMs() * 0.12;
         if (ColumnFrameObservation::Path())
           ColumnFrameObservation::Read(world, ColumnFrameObservation::ExtraGpu, extra_drain, extra_gpu, world.DeferredRelightRetries.FrontJobId());
+        if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::ExtraGpu,extra_drain);
         const int post_done = mesh_service.ConsumeGpuApplyBacklog(
             world.GetBlockWorld(), registry, extra_drain, extra_gpu,
             extra_budget);
+        if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
         tick_stats.Completed += post_done;
         if (post_done > 0)
         {

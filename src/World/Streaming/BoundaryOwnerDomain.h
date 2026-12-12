@@ -31,6 +31,27 @@ struct BoundaryOwnerDomain
     return result;
   }
 
+  template<class Cache>
+  static const auto &DirtyOwner(const Cache &cache) { return cache.Dirty; }
+
+  template<class Cache>
+  static std::optional<glm::ivec3> SyncKey(const Cache &cache)
+  {
+    if (cache.SynchronousMeshDelivery_) return cache.SynchronousMeshDelivery_->coord;
+    return std::nullopt;
+  }
+
+  template<class Cache, class World, class Mode, class Policy>
+  static bool StableMeshPolicy(const Cache &cache,const World &world,Mode full,Mode flat,
+                               Policy physical,Policy baked)
+  {
+    const auto expected=cache.Render.GreedyMeshing && cache.PrepareRenderLight &&
+        cache.Render.Lighting==full && world.GetLightingConfigurationIdentity()!=uint64_t(flat)
+        ? physical : baked;
+    return !cache.PendingKeepDirtyCancellation_ && !cache.CpuSettingsRetirementPending_ &&
+        !cache.PackedSettingsRetirementPending_ && cache.CaptureStore.LightInputsPolicy()==expected;
+  }
+
   // Predecessors that can transfer a key into Dirty during one rebuild.
   // The held callback cap only bounds refreshes. Every held section can
   // become eligible for its own transfer during spawn quiescence.
