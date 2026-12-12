@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K08. Independently map K01-K07, freeze Release source and verify affected admission/lifecycle and source omission controls with exact restoration. Require committed witness before M06 acceptance. M07 original Release/native, M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K08 committed witness before M06 acceptance. M07 original Release/native and M08 remain mandatory.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9523,5 +9523,14 @@
     "K07_complete": true,
     "M06_cases_complete": 7,
     "independent_refs": 28
+  },
+  "n14_m06_k08_result_2026_12_12": {
+    "status": "PASS_K08_RELEASE_PENDING_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K08_AGGREGATE_RESULT_2026_12_12.json",
+      "sha256": "2c19fdf53e4536bfee7cf169ca500b993aa2b2da6e168e5a89b38ccb04bec1b1",
+      "bytes": 9776
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K08. Independently map K01-K07, freeze Release source and verify affected admission/lifecycle and source omission controls with exact restoration. Require committed witness before M06 acceptance. M07 original Release/native, M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open."
   }
 }
