@@ -154,6 +154,100 @@ CooperativeTerrainLifecycleSourceProbe::RunRetrySample(const std::filesystem::pa
       UColumnRecordStore records;const auto base=records.GetAllocationSnapshot().live_bytes;records.GetOrCreate({9,9});const auto node=records.GetAllocationSnapshot().live_bytes-base;Require(base==304&&node==304,"original column record304-byte model unchanged");
       pass("R06",{{"real_quiesce_resume_clear",true},{"explicit_nonterrain_retained",true},{"destroyed_same_address_rejects",true},{"queries_per_state",8},{"stale_queries_per_state",8},{"active_query_requests",active},{"stale_query_requests",active},{"empty_query_requests",empty},{"unknown_query_requests",unknown},{"forged_controls",forged},{"record_node_bytes",node},{"record_sentinel_bytes",base},{"new_per_record_fields",0}});
     }
+    {
+      UWorld w(nullptr,nullptr);
+      configure(w);
+      w.ProceduralTemplate.MaxHeight=-1;
+      w.BlockWorld.SetVerticalProfile(w.ProceduralTemplate.GetVerticalProfile());
+      const glm::ivec3 base(-35,-3,45),air(-35,-2,45),geometry(-35,-1,45);
+      seed(w,base,true);seed(w,air,false);seed(w,geometry,true);
+      auto &demand=w.GetRenderDemandStore();
+      demand.RequestLightSample(air,epoch(w),0,2);
+      demand.RequestLightSample(geometry,epoch(w),0,3);
+      Views::SlotRestore restore;
+      UPipelineAdmission::Get().SetWorkSlotCap(0);
+      Require(w.EnqueueAsyncTerrainColumnRelight(base.x*CHUNK_SIZE+1,base.z*CHUNK_SIZE+1,
+          -48,-33,true,true,true,false,"k04-5-band"),"terrain band admission");
+      const auto id=w.GetLastAssignedAsyncRelightJobIdForObservation();
+      w.CancelAsyncRelightWork();
+      for(auto c:{base,air,geometry})w.BlockWorld.GetChunkManager().RemoveChunk(c);
+      const auto select=[&](uint64_t i){return w.Streaming->ReadColumnRetryLeaseBound(w,id,focus,0,i);};
+      const auto valid=[&](const ColumnRetryLeaseBound &s){
+        return w.Streaming->IsColumnRetryLeaseBoundCurrent(w,id,focus,0,s);};
+      const auto all=w.Streaming->ReadColumnRetryLeaseBound(w,id,focus,0);
+      const auto first=select(0),overlap=select(1),last=select(2);
+      auto &detail=out["lease_bound"];
+      detail={{"air",all.air},{"samples",all.samples},{"targets",all.targets},
+              {"protected",all.guard.protected_outputs},{"owners",all.guard.owners}};
+      Require(valid(all)&&all.ReferencesUpper()==3&&all.air==1&&all.samples==2&&all.targets==4&&
+              all.guard.protected_outputs==std::array<size_t,2>{1,2}&&all.guard.owners==48,
+              "both out-of-band leases protect three references");
+      Require(valid(first)&&valid(overlap)&&valid(last)&&first.coord==air&&overlap.coord==air&&
+              last.coord==geometry&&first.active&&overlap.active&&last.active&&first.through==2&&
+              last.through==3&&first.lease==overlap.lease&&last.lease!=first.lease&&
+              !select(3).ReferencesUpper()&&!select(UINT64_MAX).ReferencesUpper(),
+              "indexed AIR and geometry sample references");
+      auto forged=first;
+      ++forged.targets;
+      Require(!valid(forged)&&!boundary_world.Streaming->IsColumnRetryLeaseBoundCurrent(
+          boundary_world,boundary_id,focus,0,first),"foreign and altered target context");
+      demand.RequestLightSample(air,epoch(w),0,5);
+      const auto renewed=select(0);
+      Require(valid(renewed)&&renewed.lease==first.lease&&renewed.through==5&&
+              renewed.guard.lease_serial==first.guard.lease_serial&&!valid(first)&&!valid(overlap),
+              "renewal invalidates both selected references without changing serial");
+      bool passive=true;
+      size_t attempts=0;
+      {
+        observation::Scope refuse(0);
+        for(int i=0;i<8;++i)passive&=select(0).Same(renewed)&&valid(renewed)&&!valid(first);
+        attempts=observation::Snapshot().attempts;
+      }
+      Require(passive&&!attempts,"lease reads allocate nothing");
+      w.DeferredRelightRetries.Suspend();
+      const auto suspended=select(0);
+      Require(!valid(renewed)&&valid(suspended)&&suspended.guard.suspended&&
+              sweep(w).retry_visited==0,"suspended retry remains accounted");
+      w.DeferredRelightRetries.Resume();
+      Require(!valid(suspended),"resume rejects suspended context");
+      for(int frame=1;frame<=6;++frame)
+      {
+        w.AdvanceStreamingFrameEpoch();
+        const auto a=select(0),g=select(2);
+        Require(valid(a)&&valid(g)&&a.active==(frame<=5)&&g.active==(frame<=3)&&
+                a.guard.CanRetire()==(frame==6),"inclusive lease endpoints and final expiry");
+        if(frame<6)Require(sweep(w).retry_retired==0,"active sample retains retry");
+      }
+      const auto expired=select(0);
+      demand.Remove(air);
+      demand.RequestLightSample(air,epoch(w),6,2);
+      const auto recreated=select(0);
+      Require(valid(recreated)&&recreated.active&&recreated.lease!=expired.lease&&!valid(expired),
+              "recreated lease has fresh identity");
+      demand.Remove(air);
+      Require(!valid(recreated)&&sweep(w).retry_retired==1&&!select(0).ReferencesUpper(),
+              "last active demand removed");
+      Require(w.EnqueueAsyncPlayerRelight({},-48),"empty player edit queued");
+      const auto edit=w.GetLastAssignedAsyncRelightJobIdForObservation();
+      w.CancelAsyncRelightWork();
+      const auto empty=w.Streaming->ReadColumnRetryLeaseBound(w,edit,focus,0);
+      detail["empty_owners"]=empty.guard.owners;
+      Require(empty.ReferencesUpper()==0&&empty.guard.owners==3&&sweep(w).retry_retired==0,
+              "empty player edit retains independent lifetime");
+      auto copy=*w.DeferredRelightRetries.FindJob(edit);
+      w.GetMeshService().GetCache().GetCaptureStore().BumpWorldEpoch();
+      Require(!w.Streaming->IsColumnRetryLeaseBoundCurrent(w,edit,focus,0,empty)&&
+              !w.Streaming->ReadColumnRetryLeaseBound(w,edit,focus,0).ReferencesUpper(),
+              "prior world edit cannot qualify");
+      Require(w.TryAbandonTerrainForWorldReplace(),"release prior edit");
+      w.DeferredRelightRetries.Append(std::vector<RelightJobSpec>{copy});
+      Require(w.DeferredRelightRetries.FindJob(edit)&&
+              !w.Streaming->ReadColumnRetryLeaseBound(w,edit,focus,0).ReferencesUpper(),
+              "generic copy cannot qualify");
+      detail["allocation_attempts"]=attempts;
+      detail["through_frames"]={first.through,renewed.through,last.through};
+      detail["passed"]=true;
+    }
     out["status"]="PASS_FOCUSED_M03_REQUIRES_AFFECTED_TWO_CONTROLS_AND_COMMITTED_WITNESS";
   }
   catch(const std::exception &error){out["exception"]=error.what();}

@@ -18,6 +18,7 @@
 #include "World/Streaming/ColumnRetentionOwnerSource.h"
 #include "World/Streaming/ColumnRelightProducerSource.h"
 #include "World/Streaming/ColumnRetrySampleSource.h"
+#include "World/Streaming/ColumnRetryLeaseBound.h"
 #include "World/Streaming/StreamIngressPolicy.h"
 #include "World/Streaming/StreamingPressure.h"
 #include "World/View/FogRangeSmoother.h"
@@ -83,6 +84,10 @@ public:
       glm::ivec3 focus,int radius) const noexcept;
   bool IsColumnRetrySampleSourceCurrent(const UWorld &world,uint64_t job_id,glm::ivec3 focus,int radius,
       const ColumnRetrySampleSource &source) const noexcept;
+  ColumnRetryLeaseBound ReadColumnRetryLeaseBound(const UWorld &world, uint64_t job_id,
+      glm::ivec3 focus, int radius, std::optional<uint64_t> index = {}) const noexcept;
+  bool IsColumnRetryLeaseBoundCurrent(const UWorld &world, uint64_t job_id,
+      glm::ivec3 focus, int radius, const ColumnRetryLeaseBound &source) const noexcept;
   UChunkGenerationRegistry &GetChunkGenTokens() { return ChunkGenTokens; }
   const UChunkGenerationRegistry &GetChunkGenTokens() const
   {

@@ -6398,6 +6398,54 @@ bool UWorldStreaming::CanRetireTerrainRetry(const UWorld &world,const RelightJob
   return true;
 }
 
+ColumnRetryLeaseBound UWorldStreaming::ReadColumnRetryLeaseBound(
+    const UWorld &world, uint64_t job_id, glm::ivec3 focus, int radius,
+    std::optional<uint64_t> index) const noexcept
+{
+  ColumnRetryLeaseBound out;
+  out.guard = ReadColumnRetrySampleSource(world, job_id, focus, radius);
+  const auto &guard = out.guard;
+  if (!guard.Known() || !guard.member) return out;
+  const auto input = world.ReadDeferredRelightInput(job_id);
+  if (!input.known || input.explicit_mode || input.positions != guard.positions ||
+      input.air != guard.air_outputs || input.samples != guard.sample_outputs)
+    return out;
+  out.air = input.air;
+  out.samples = input.samples;
+  out.targets = input.targets;
+  out.index = index;
+  if (index)
+  {
+    // Reacquire from the queue. Never follow a pointer from an old packet.
+    const auto *job = world.DeferredRelightRetries.FindJob(job_id);
+    if (!job || job != guard.job) return out;
+    if (*index < input.air)
+      out.coord = job->known_air_output_sections[*index];
+    else if (*index - input.air < input.samples)
+      out.coord = job->light_sample_output_sections[*index - input.air];
+    else
+      return out;
+    const auto &demand = world.GetRenderDemandStore();
+    const auto *record = demand.Find(out.coord);
+    if (record && record->world_epoch == guard.world_epoch)
+    {
+      out.lease = record->light_sample_lease.id;
+      out.through = record->light_sample_lease.through_frame;
+    }
+    out.active = demand.HasLightSampleDemand(out.coord, guard.world_epoch, guard.frame);
+  }
+  out.bound = true;
+  return out;
+}
+
+bool UWorldStreaming::IsColumnRetryLeaseBoundCurrent(
+    const UWorld &world, uint64_t job_id, glm::ivec3 focus, int radius,
+    const ColumnRetryLeaseBound &source) const noexcept
+{
+  return source.ReferencesUpper() &&
+         source.Same(ReadColumnRetryLeaseBound(world, job_id, focus, radius, source.index));
+}
+
 ColumnRetrySampleSource UWorldStreaming::ReadColumnRetrySampleSource(const UWorld &world,uint64_t job_id,
     glm::ivec3 focus,int radius) const noexcept
 {
