@@ -286,7 +286,23 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::
         return ColumnLiveDomain::Read(w,retry_flow,focus,0,1,candidate,current_jobs,6,3,tick,schedule,stamp,8);
       };
       const auto live=projectLive(root,frame->stamp);
-      Require(live&&ColumnLiveDomain::Sum(*live)==combined->bound.Upper(),"seven current column sources");
+      Require(live&&ColumnLiveDomain::Sum(live->parts)==combined->bound.Upper(),"seven current column sources");
+      const auto &store=w.GetColumnRecords();
+      const auto actual=store.GetAllocationSnapshot();
+      const auto pre=store.ReadBirthSource();
+      Require(live->node_bytes==304&&live->allocated_bytes==actual.live_bytes&&
+              actual.live_allocations==pre.live_nodes+1&&actual.live_bytes==304*(pre.live_nodes+1)&&
+              live->pending_bytes==304*(pre.reserved_nodes-pre.live_nodes)&&
+              live->total_bytes==304*(*combined->bound.Upper()+1)&&
+              live->total_bytes==live->allocated_bytes+live->pending_bytes+live->additional_bytes,
+              "current map requests, reservation and one sentinel");
+      auto wrong_layout=current_jobs;
+      wrong_layout.predecessor.node_request_bytes=0;
+      Require(!ColumnLiveDomain::Read(w,retry_flow,focus,0,1,root,wrong_layout,6,3,tick,schedule,frame->stamp,8),
+              "unsupported map node layout");
+      out["map_requests"]={{"unit",live->node_bytes},{"live",pre.live_nodes},{"reserved",pre.reserved_nodes},
+        {"allocated",actual.live_bytes},{"allocations",actual.live_allocations},{"pending",live->pending_bytes},
+        {"additional",live->additional_bytes},{"total",live->total_bytes},{"layout_rejected",true}};
       const auto rejectLive=[&](auto change){
         auto bad=root;
         change(bad);
@@ -306,14 +322,14 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::
       stale=frame->stamp;
       ++stale.published;
       Require(!projectLive(root,stale),"changed boundary publisher");
-      auto giant=*live;
+      auto giant=live->parts;
       giant[0]=UINT64_MAX-1;giant[1]=2;
       Require(!ColumnLiveDomain::Sum(giant),"union overflow");
       giant={};giant[0]=SIZE_MAX/304;
       Require(!ColumnLiveDomain::Sum(giant),"sentinel overflow");
       --giant[0];
       Require(ColumnLiveDomain::Sum(giant)==giant[0],"last representable column");
-      out["live_domain"]={{"parts",*live},{"total",*ColumnLiveDomain::Sum(*live)},
+      out["live_domain"]={{"parts",live->parts},{"total",*ColumnLiveDomain::Sum(live->parts)},
         {"terrain",*root.context.coarse.terrain.Components()},{"coarse",*root.context.coarse.Components()},
         {"ordinary",root.context.coarse.terrain.handoff.admission.ordinary_threshold},
         {"io",*root.context.coarse.terrain.handoff.io.IoOwnerColumnsUpper()},

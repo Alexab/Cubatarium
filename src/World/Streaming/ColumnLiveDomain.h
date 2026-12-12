@@ -21,8 +21,15 @@ struct ColumnLiveDomain
     return n;
   }
 
+  // Same-call allocator requests only. No extra fields in StoredRecord.
+  struct RecordProjection
+  {
+    Parts parts;
+    size_t node_bytes, allocated_bytes, pending_bytes, additional_bytes, total_bytes;
+  };
+
   template<class World, class Flow>
-  static std::optional<Parts> Read(World &world, Flow &flow, glm::ivec3 center,
+  static std::optional<RecordProjection> Read(World &world, Flow &flow, glm::ivec3 center,
       int radius, int requested, const ColumnRetryProducerBound &source,
       const ColumnFlowRecordDomain &jobs, int recovery, int apply,
       const MeshDeliveryBudget &delivery, const MeshScheduleBudget &schedule,
@@ -33,7 +40,26 @@ struct ColumnLiveDomain
     const auto pass = ColumnSweepDomain::WithIngress(world, flow, center, radius, requested,
         source, jobs, recovery, apply, delivery, schedule, &stamp, face_budget);
     if (!pass) return std::nullopt;
-    return Partition(source, pass->bound);
+    const auto parts = Partition(source, pass->bound);
+    if (!parts) return std::nullopt;
+    const auto &store = world.GetColumnRecords();
+    const auto &pre = jobs.predecessor;
+    const auto retained = pre.TypedNodesUpper();
+    const auto n = Sum(*parts);
+    if (!retained || !n || *retained > (*parts)[Records] || !store.IsBirthSourceCurrent(pre))
+      return std::nullopt;
+
+    // The map owns a single sentinel even when empty. A reservation can
+    // precede the allocator request, so charge the unallocated portion once.
+    const auto actual = store.GetAllocationSnapshot();
+    const size_t unit = pre.node_request_bytes;
+    const size_t live = static_cast<size_t>(pre.live_nodes) + 1;
+    const size_t reserved = (static_cast<size_t>(*retained) + 1) * unit;
+    const size_t total = (static_cast<size_t>(*n) + 1) * unit;
+    if (actual.live_allocations != live || actual.live_bytes != live * unit)
+      return std::nullopt;
+    return RecordProjection{*parts, unit, actual.live_bytes, reserved - actual.live_bytes,
+                            total - reserved, total};
   }
 
   // At a terrain handoff no mesh/flow pass is being launched. The input

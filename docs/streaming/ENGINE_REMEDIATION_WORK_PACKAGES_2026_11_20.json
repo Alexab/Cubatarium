@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P3 -> R17. Join current checked N to 304*(N+1) actual map nodes and sentinel, without per-record metadata expansion or double charge. Preserve P2 and original refusal/lifecycle receipts. R18-R24, P4, A03-A11, V01-V14 and all stage exits stay open.",
+  "next_action": "S4.02 -> A05 -> P3 -> R18. At capacity retain actual accepted intent. Refused new work stays with the current producer, without an overflow queue. Reuse matching Q01 receipts. R19-R24, P4, other A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9627,6 +9627,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-startup-r2\\postcommit-witness.json",
       "status": "PASS_COMMITTED_N16_P2"
+    }
+  },
+  "a05_r17_acceptance_2026_12_12": {
+    "status": "PASS_R17_CURRENT_RECORD_NODE_SOURCE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R17_ACCEPTANCE_2026_12_12.json",
+      "sha256": "876dfac08a37152844d01f728bb39efc4f196e3cabd5245d86556cb74b14db03",
+      "bytes": 2021
+    },
+    "previous_action": "S4.02 -> A05 -> P3 -> R17. Join current checked N to 304*(N+1) actual map nodes and sentinel, without per-record metadata expansion or double charge. Preserve P2 and original refusal/lifecycle receipts. R18-R24, P4, A03-A11, V01-V14 and all stage exits stay open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r17-record-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_R17"
     }
   }
 }
