@@ -6630,13 +6630,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A08_Q11_SEAL"
       }
+    },
+    {
+      "id": "S4.02.A08.Q12.face-queue-storage",
+      "certificate": "S4_02_A08_Q12_FACE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "7e648d1474c2527cc98a9f1a8365aedc26038db43ca3a5656bdcd00cc4ac5244",
+      "status": "PASS_A08_Q12_FACE",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q12_FACE_ACCEPTANCE_2026_12_13.json",
+        "sha256": "7e648d1474c2527cc98a9f1a8365aedc26038db43ca3a5656bdcd00cc4ac5244",
+        "bytes": 7178
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r2\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A08_Q12_FACE"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A08. Q12 face repair and overlay queues, then joint pressure, resume and retirement including actual Q11 ingress and drain on the changed Release. S4.02, S6 and stage exits remain open.",
+  "next_action": "S4.02 -> A08. Qualify actual Q11 ingress and drain and Q12 repair in native Release. Join generation, seed, shore and face pressure, resume and retirement with finite source domains. S4.02, S6 and stage exits remain open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -17347,5 +17362,18 @@
       "status": "PASS_COMMITTED_A08_Q11_SEAL"
     },
     "previous_action": "S4.02 -> A08. Q11 physics seed, shore and intra-column sealing. Verify actual ingress, rollback when queue insertion fails, deduplication, retirement and storage. Then Q12 and joint pressure/retirement. S4.02, S6 and stage exits remain open."
+  },
+  "a08_q12_face_2026_12_13": {
+    "status": "PASS_A08_Q12_FACE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q12_FACE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "7e648d1474c2527cc98a9f1a8365aedc26038db43ca3a5656bdcd00cc4ac5244",
+      "bytes": 7178
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A08_Q12_FACE"
+    },
+    "previous_action": "S4.02 -> A08. Q12 face repair and overlay queues, then joint pressure, resume and retirement including actual Q11 ingress and drain on the changed Release. S4.02, S6 and stage exits remain open."
   }
 }

@@ -1,0 +1,142 @@
+{
+  "head": "444a0d7518889aff3287b3306204c97e1b00efd6",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\postcommit-witness.json",
+    "sha256": "7b67d2a0754215799c0e388ca1cb8640bcb8cc1bc0193cacbc216a4fe8ca16b5",
+    "bytes": 3488
+  },
+  "m05": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_COMMITTED_ACCEPTANCE_2026_12_12.json",
+    "sha256": "d36b841a1fa1d57580e457e5dae79790457677a1bb2603a6990a4e9f0921f656",
+    "bytes": 5075
+  },
+  "m05_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c08-aggregate-r1\\committed-acceptance-witness.json",
+    "sha256": "8b85d36db43a2e3d9c7ab1c5123db9b675561b40319a6b9e3c3adf70655594a6",
+    "bytes": 1132
+  },
+  "scope": "A08 Q12 physical face FIFO and dedupe storage on MSVC. Reuse M05 repair consumers. Actual missing target retirement, pressure rotation and new world epoch.",
+  "cases": [
+    "First allocation through successful insertion with 0, 8 and 256 prior keys. At most 16 refusals per shape. Each failure leaves ordered indexed predecessors, immediate retry succeeds once.",
+    "257 signed keys. Zero drain, dedupe without allocations, actual retirement of 127 missing targets then replenishment, eight cycles. Check exact order, hash storage plus pinned map and block upper, transient front, replacement and re-admission, zero after destruction.",
+    "Separate fresh repeat and spatial front/corrupt membership regression."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "face": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--face-queue-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r2\\face.json"
+    ],
+    "spatial": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--boundary-spatial-domain",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r2\\spatial.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--face-queue-storage",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r2\\repeat.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "face": 180,
+    "spatial": 180,
+    "repeat": 180
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r2",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "face.json",
+    "spatial.json",
+    "repeat.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a08_q12_face.py",
+  "reader_timeout": 120,
+  "acceptance": "Frozen Release. All cases and fresh repeat agree. Scope excludes world-wide count proof and native joint scenarios. Profile high water is 257 plus one transient front. Constructor charges are separate. Exact retained bytes for the fully rotated profile. Typed MSVC map and bucket alignment costs and exclusion of pre-existing hash sentinel. Capture per-round measurements.",
+  "previous": {
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q12_FACE_2026_12_13.json",
+      "sha256": "b929d7652ca26a3e0b061284aa530fcaa036a3d53943c44b928e3e8a376e5cd0",
+      "bytes": 3194
+    },
+    "artifacts": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\build.log",
+        "sha256": "e82413ef03c8bb987d2e00330500cfe817148ecd5b578816ecc117cf4c78b41b",
+        "bytes": 19906
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\build.outcome.json",
+        "sha256": "a7380b42973d3d7556b9c3fd50690a8850196455715946d83befa75f3258b45b",
+        "bytes": 245
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\face.json",
+        "sha256": "18313c6700fee344a4272ad7f65047984fc06bb18ad99c3f06c2c4ec75c0a07e",
+        "bytes": 250
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\face.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\face.outcome.json",
+        "sha256": "c1ce5f3f2c80d2c474a03e097d90ab7a14af837eb94fa4ef0876ddf73eac77ec",
+        "bytes": 274
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\registration.json",
+        "sha256": "238a4de3301bf57d168776987b3edab5bb5498cc135dd9ac0a03acd2f02b6a1a",
+        "bytes": 358227
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\repeat.json",
+        "sha256": "18313c6700fee344a4272ad7f65047984fc06bb18ad99c3f06c2c4ec75c0a07e",
+        "bytes": 250
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\repeat.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\repeat.outcome.json",
+        "sha256": "c86bc939eb0d0db75e9fb759a26fd67a50175512ada35fa174d28d872a97a298",
+        "bytes": 277
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\spatial.json",
+        "sha256": "365bb994c5b8f3682cbaad19a3e68b0d35508768f77f5a1a0f52c608fa7aa403",
+        "bytes": 149734
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\spatial.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r1\\spatial.outcome.json",
+        "sha256": "e477b9a344d4541d8ac638fc37e9ed3abda5f013a6a4a01ca01c0c9c87132e84",
+        "bytes": 282
+      }
+    ],
+    "failure": "Both face reports failed storage upper. First expression lacked MSVC large map alignment charge. 512 pointers reach 4096, while the initial hash sentinel already belongs to the constructor. Require exact final live growth excluding that sentinel and including map alignment. Preserve spatial test and all profiles."
+  }
+}
