@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J08 independent all8 original C06 requirement-to-case mapping,registered controls/current canonical Release/provenance,receipt/index/ledger/plan/commit/witness;accept C06 only. J01-J04 and J07 scoped reconciliation accepted;do not re-debug. Then C07 loaded-only/vertical/raw-custom closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C07: register finite actual loaded-only/vertical physics closure and explicit raw/custom target omission controls with source/pricing/affected Release gates before edits. C06 all8 cooperative input/direct/worker/disk/predecessor/controls/pricing/join accepted;do not re-debug. Then C08 closed numeric terrain predecessor+admitted union and full5-source binding only after all missing/unknown/overflow/stale cases are proven. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -15527,5 +15527,29 @@
     "N14_complete": false,
     "A05_complete": false,
     "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J08 independent all8 original C06 requirement-to-case mapping,registered controls/current canonical Release/provenance,receipt/index/ledger/plan/commit/witness;accept C06 only. J01-J04 and J07 scoped reconciliation accepted;do not re-debug. Then C07 loaded-only/vertical/raw-custom closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+  },
+  "next_action_before_creator_c06_acceptance_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J08 independent all8 original C06 requirement-to-case mapping,registered controls/current canonical Release/provenance,receipt/index/ledger/plan/commit/witness;accept C06 only. J01-J04 and J07 scoped reconciliation accepted;do not re-debug. Then C07 loaded-only/vertical/raw-custom closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "n14_m06_k02_creator_c06_acceptance_2026_12_12": {
+    "status": "PASS_C06_ALL_EIGHT_ORIGINAL_COOPERATIVE_CONTEXT_GATES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_ACCEPTANCE_2026_12_12.json",
+      "bytes": 10582,
+      "sha256": "ba8df35eed1ea546489b4f8d165995977b25a83ab835c0816fa30afaa5dd89f9"
+    },
+    "verification": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-join-r1\\verification.json",
+      "bytes": 35210,
+      "sha256": "ef5ccaedc4725db9e079e937edfc700ac86a5d025bf886316b013423b6b85d00"
+    },
+    "C06_cases_complete": 8,
+    "C06_cases_total": 8,
+    "C06_complete": true,
+    "context_phases_complete": 6,
+    "context_phases_total": 8,
+    "K02_complete": false,
+    "M06_complete": false,
+    "N14_complete": false,
+    "A05_complete": false,
+    "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C07: register finite actual loaded-only/vertical physics closure and explicit raw/custom target omission controls with source/pricing/affected Release gates before edits. C06 all8 cooperative input/direct/worker/disk/predecessor/controls/pricing/join accepted;do not re-debug. Then C08 closed numeric terrain predecessor+admitted union and full5-source binding only after all missing/unknown/overflow/stale cases are proven. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
   }
 }
