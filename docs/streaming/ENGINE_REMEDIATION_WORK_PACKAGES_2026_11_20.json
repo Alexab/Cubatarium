@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J31. Verify current desktop provenance, freeze native cases for signed-slice saturation/current successor and retained accepted lease/eviction/reentry. Preserve actual prior controls, config and source world. J32 independent mapping, remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P4 -> J32. Independent mapping of all 32 cases and committed witnesses. Retain broader smoke UNTESTED for S6; A06 next after A05 acceptance.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -10017,6 +10017,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j30-desktop-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J30_DESKTOP"
+    }
+  },
+  "a05_j31_native_2026_12_12": {
+    "status": "PASS_J31_NATIVE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J31_NATIVE_ACCEPTANCE_2026_12_12.json",
+      "sha256": "34d39c672f53d8960e107f62522d34072aa83c303d3a53d68a77ea075307944e",
+      "bytes": 3238
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J31. Verify current desktop provenance, freeze native cases for signed-slice saturation/current successor and retained accepted lease/eviction/reentry. Preserve actual prior controls, config and source world. J32 independent mapping, remaining A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j31-native-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J31_NATIVE"
     }
   }
 }
