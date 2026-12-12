@@ -1,4 +1,5 @@
 #include "World/Core/WorldCooperativeOps.h"
+#include "World/Streaming/ColumnStreamingDriver.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
@@ -2765,7 +2766,7 @@ void UWorldCooperativeSession::HandlePhaseRelightColumns(UWorld &world,
   {
     // Era26 I-L1: scoped async RelightColumns (snapshot JobPool). Drain
     // without frontier re-queue / priority mesh — streaming is blocked.
-    world.DrainAsyncRelightResults(/*max_per_frame=*/48,
+    world.DrainAsyncRelightResults(ColumnStreamingDriver::CooperativeApply,
                                    /*priority_mesh=*/false,
                                    /*enqueue_background_frontier=*/false);
     world.ReconcileAsyncRelightColumnInFlight();

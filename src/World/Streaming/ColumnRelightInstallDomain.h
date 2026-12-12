@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnStreamingDriver.h"
 #include "World/Streaming/ColumnRelitRecordDomain.h"
 #include "World/Streaming/ColumnRelightProducerSource.h"
 #include "World/Lighting/RelightQueueInputs.h"
@@ -21,7 +22,7 @@ struct ColumnRelightInstallDomain
   template<class Drain>
   static void ForEntry(Drain &&drain)
   {
-    for (int pass = 0; pass < 2; ++pass) drain();
+    for (int pass = 0; pass < ColumnStreamingDriver::EntryPasses; ++pass) drain();
   }
 
   static constexpr int ApplyCap(int requested, bool moving, int missing)

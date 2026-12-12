@@ -11589,7 +11589,7 @@ void UWorld::TickAsyncChunkSystems()
   const int pending_bg =
       Persistence ? Persistence->GetPendingTerrainColumnRelightCount() : 0;
   const int drain_budget_base =
-      std::clamp(4 + (pending_bg + GetAsyncRelightInFlightCount()) / 4, 4, 16);
+      ColumnStreamingDriver::BaseApply(pending_bg, GetAsyncRelightInFlightCount());
   const glm::ivec3 focus_ground =
       UChunkManager::WorldToChunk(GetPreferredLoadFocusBlock());
   const int focus_radius = GetStreamingFocusRadius();
@@ -11660,7 +11660,7 @@ void UWorld::TickAsyncChunkSystems()
   if (ShouldSuppressPendingLightNote(vb_no_ticket_n, pending_light_focus_n,
                                      vb_focus_n))
   {
-    drain_budget = std::max(drain_budget, moving ? 12 : 20);
+    drain_budget = std::max(drain_budget, moving ? 12 : ColumnStreamingDriver::TickApply);
     ++PhysicsTelemetryData.RelightApplyPlateauBoostN;
   }
   // RateMatch R0 / lit-drain: high-PL cruise floors Apply at 4 when PL≥16
@@ -15509,27 +15509,14 @@ bool UWorld::IsEnterStreamingWarmupSettled() const
 
 void UWorld::TickEnterGateMeshDrain(int iteration_budget, double max_wall_ms)
 {
-  const int iterations = std::max(1, iteration_budget);
   const auto t0 = std::chrono::steady_clock::now();
-  for (int i = 0; i < iterations; ++i)
-  {
-    if (max_wall_ms > 0.0 && i > 0)
-    {
-      const double elapsed_ms = std::chrono::duration<double, std::milli>(
-                                    std::chrono::steady_clock::now() - t0)
-                                    .count();
-      if (elapsed_ms >= max_wall_ms)
-      {
-        break;
-      }
-    }
-    if (MeshService && IsEnterLitGateActive())
-    {
-      SyncEnterVisualGateQuiesceFlags();
-    }
-    TickAsyncChunkSystems();
-    TickMeshEmerge();
-  }
+  ColumnStreamingDriver::Run(iteration_budget, [&] {
+    if (!(max_wall_ms > 0.0)) return false;
+    return std::chrono::duration<double, std::milli>(
+        std::chrono::steady_clock::now() - t0).count() >= max_wall_ms;
+  }, [&] {
+    if (MeshService && IsEnterLitGateActive()) SyncEnterVisualGateQuiesceFlags();
+  }, [&] { TickAsyncChunkSystems(); }, [&] { TickMeshEmerge(); });
 }
 
 void UWorld::TickEnterWarmupDrainFrame(int mesh_budget, int gate_iterations,
@@ -15563,9 +15550,8 @@ void UWorld::TickEnterWarmupDrainFrame(int mesh_budget, int gate_iterations,
     TickEnterGateMeshDrain(std::max(1, gate_iterations), max_gate_wall_ms);
     if (MeshService && BlockRegistry)
     {
-      const int gpu_n = MeshService->GetPendingGpuAppliesCount() +
-                        MeshService->GetPendingGpuQueuedCount();
-      if (gpu_n > 0)
+      if (ColumnStreamingDriver::HasGpuWork(MeshService->GetPendingGpuAppliesCount(),
+                                            MeshService->GetPendingGpuQueuedCount()))
       {
         MeshService->DrainPendingGpuMeshes(BlockWorld, *BlockRegistry,
                                            std::max(8, mesh_budget), 8.0);
@@ -15593,13 +15579,9 @@ void UWorld::TickEnterStreamingWarmup(int iteration_budget)
     TickEnterGateMeshDrain(std::max(1, iteration_budget));
     return;
   }
-  const int iterations = std::max(1, iteration_budget);
-  for (int i = 0; i < iterations; ++i)
-  {
-    UpdateStreaming();
-    TickAsyncChunkSystems();
-    TickMeshEmerge();
-  }
+  ColumnStreamingDriver::Run(iteration_budget, [] { return false; },
+      [&] { UpdateStreaming(); }, [&] { TickAsyncChunkSystems(); },
+      [&] { TickMeshEmerge(); });
 }
 
 void UWorld::MarkSpawnAreaPreparedByCooperativeLoad()

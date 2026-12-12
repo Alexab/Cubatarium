@@ -247,6 +247,58 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
     Require(joined&&joined->retained==1&&joined->bytes==304*(joined->keys+2)&&
             !project(flow,packets,asyncPlan),"one retained predecessor after real callback");
     out["phase"]["after_birth"]={{"retained",joined->retained},{"keys",joined->keys},{"bytes",joined->bytes}};
+    {
+      using Driver=ColumnStreamingDriver;
+      using Series=ColumnRecordPhase::Sequence;
+      static_assert(Driver::BaseApply(INT_MAX,INT_MAX)==16&&Driver::BaseApply(INT_MIN,INT_MIN)==4);
+      static_assert(Driver::BaseApply(20,4)==10&&Driver::BaseApply(1,2)==4);
+      static_assert(Driver::HasGpuWork(UINT64_MAX,1)&&Driver::HasGpuWork(0,UINT64_MAX)&&
+                    !Driver::HasGpuWork(0,0));
+      constexpr auto largest=Driver::Upper(INT_MAX,true,INT_MAX);
+      constexpr auto smallest=Driver::Upper(INT_MIN,true,INT_MIN);
+      static_assert(largest.light_attempts==22ull*INT_MAX&&largest.light_drains==uint64_t(INT_MAX)+2);
+      static_assert(smallest.light_attempts==26&&smallest.rounds==1);
+      unsigned stopped=0;
+      const int prefix=Driver::Run(INT_MAX,[]{return true;},[&]{++stopped;},
+          [&]{stopped*=2;},[&]{++stopped;});
+      Require(prefix==1&&stopped==3,"first round survives deadline");
+      const auto initialSource=store.ReadBirthSource();
+      Series series(initialSource,2),missingPart(initialSource,1),overflowSeries(initialSource,1);
+      Require(!series.Finish(store)&&!missingPart.Include(initialSource,std::nullopt,store)&&
+          !missingPart.Finish(store),"incomplete driver sequence");
+      auto excess=*joined;excess.nodes=UINT64_MAX;excess.keys=UINT64_MAX-excess.retained;
+      Require(!overflowSeries.Include(initialSource,excess,store),"driver byte overflow");
+      Json history=Json::array();
+      int order=0;
+      ColumnRecordBirthSource beforeRound;
+      std::optional<ColumnRecordPhase::Limits> quote;
+      const int rounds=Driver::Run(2,[]{return false;},[&]{
+        Require(order%3==0,"prepare before queues");
+        beforeRound=store.ReadBirthSource();++order;
+      },[&]{
+        Require(order%3==1,"async before mesh");
+        quote=ColumnRecordPhase::Upper(store,world.ReadWorldRecordDomain(1),
+          executor.ReadRecordDomain(world,1,coord,1),6,coordinator.ReadGpuRecordDomain(world),
+          tick,asyncPlan,ColumnRelightInstallDomain::Read(world),world,executor,Driver::TickApply);
+        Require(quote.has_value(),"fresh round budget");++order;
+      },[&]{
+        Require(order%3==2,"mesh after async");
+        const glm::ivec3 position(10+order,0,0);
+        Require(world.GetMeshService().GetCache().HoldSoftDeferFirstMesh(position)&&
+                series.Include(beforeRound,quote,store),"actual distinct held columns");
+        history.push_back({{"before",quote->retained},{"after",store.Size()},
+                           {"keys",quote->keys},{"calls",quote->calls}});
+        ++order;
+      });
+      const auto combined=series.Finish(store);
+      Require(rounds==2&&order==6&&combined&&combined->retained==1&&store.Size()==3&&
+              combined->nodes==combined->keys+1,"retention across fresh driver rounds");
+      Series staleSeries(initialSource,1);
+      Require(!staleSeries.Include(beforeRound,quote,store),"intervening owner change");
+      out["driver"]={{"rounds",history},{"calls",combined->calls},{"nodes",combined->nodes},
+        {"bytes",combined->bytes},{"prefix",prefix},{"max_attempts",largest.light_attempts},
+        {"min_attempts",smallest.light_attempts},{"entry_drains",largest.light_drains}};
+    }
     world.AdvanceStreamingFrameEpoch();
     Require(!afterBirth()&&!previous.Same(read()),"frame change");Require(!store.IsProducerSourceCurrent(born),"actual frame advance invalidates old E01 source");
     const glm::ivec3 next(1,0,0);world.BlockWorld.SetBlock(next*16+block,8);

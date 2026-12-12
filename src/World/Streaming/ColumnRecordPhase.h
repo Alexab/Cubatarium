@@ -15,6 +15,59 @@ struct ColumnRecordPhase
     uint64_t retained{}, calls{}, keys{}, nodes{}, bytes{};
   };
 
+  // A sequence is valid only for the same live store and consecutive
+  // admissions. A later phase must be priced again against its own source.
+  class Sequence
+  {
+    ColumnRecordBirthSource next;
+    Limits total{};
+    uint64_t remaining{};
+    bool valid{};
+  public:
+    Sequence(const ColumnRecordBirthSource &start, uint64_t rounds)
+        : next(start), remaining(rounds)
+    {
+      const auto retained = start.TypedNodesUpper();
+      valid = retained && start.ProducerAttemptsUpper() && rounds;
+      if (valid)
+        total = {*retained, 0, 0, *retained, *start.AdmissionBytesUpper()};
+    }
+    bool Include(const ColumnRecordBirthSource &before, const std::optional<Limits> &part,
+                 const UColumnRecordStore &store)
+    {
+      const auto after = store.ReadBirthSource();
+      const auto end = after.TypedNodesUpper();
+      const auto beginCalls = before.ProducerAttemptsUpper();
+      const auto endCalls = after.ProducerAttemptsUpper();
+      if (!valid || !remaining || !part || !before.Same(next) ||
+          !beginCalls || !endCalls || *endCalls < *beginCalls ||
+          *endCalls - *beginCalls > part->calls ||
+          before.store != after.store || before.world != after.world ||
+          before.manager != after.manager || before.epoch != after.epoch ||
+          before.clock.owner_before(after.clock) || after.clock.owner_before(before.clock) ||
+          !end || *end > part->nodes || part->retained != before.reserved_nodes ||
+          part->nodes < part->retained || part->keys != part->nodes - part->retained ||
+          part->calls > UINT64_MAX - total.calls || part->keys > UINT64_MAX - total.nodes ||
+          total.nodes + part->keys >= SIZE_MAX / before.node_request_bytes)
+      {
+        valid = false;
+        return false;
+      }
+      --remaining;
+      next = after;
+      total.calls += part->calls;
+      total.nodes += part->keys;
+      total.keys += part->keys;
+      total.bytes = (total.nodes + 1) * before.node_request_bytes;
+      return true;
+    }
+    std::optional<Limits> Finish(const UColumnRecordStore &store) const
+    {
+      if (!valid || remaining || !store.IsBirthSourceCurrent(next)) return std::nullopt;
+      return total;
+    }
+  };
+
   template<class Owner, class Executor>
   static std::optional<Limits> Upper(const UColumnRecordStore &store,
       const ColumnWorldRecordDomain &world, const ColumnFlowRecordDomain &flow,
