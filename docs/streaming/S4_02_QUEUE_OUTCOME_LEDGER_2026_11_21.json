@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J25. Verify remaining direct world callers against signed seam, resident, and explicit key bounds. Connect finite mixed history to supported live producer limits including retained capacity across repeated intervals. Reconcile all J25 gates before moving to J26. Preserve P1-P3, remaining A/V and S0-S6 exits.",
+  "next_action": "S4.02 -> A05 -> P4 -> J25. Join resident repeated-batch closure with nonresident carried keys and pins (RAA and live delivery owners), signed regions and reserve limits in supported source profile. Confirm global producer coverage and no accumulating stale storage before J25 acceptance. J26-J32, remaining A/V and S0-S6 exits open.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -11264,6 +11264,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-history-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J25_HISTORY"
+    }
+  },
+  "a05_j25_resident_2026_12_12": {
+    "status": "PASS_J25_RESIDENT_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J25_RESIDENT_PROGRESS_2026_12_12.json",
+      "sha256": "d6578452c40a2bf561dae4eaddfdce8596fe45151655e157bd893de47da3925d",
+      "bytes": 6098
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J25. Verify remaining direct world callers against signed seam, resident, and explicit key bounds. Connect finite mixed history to supported live producer limits including retained capacity across repeated intervals. Reconcile all J25 gates before moving to J26. Preserve P1-P3, remaining A/V and S0-S6 exits.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-resident-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J25_RESIDENT"
     }
   }
 }

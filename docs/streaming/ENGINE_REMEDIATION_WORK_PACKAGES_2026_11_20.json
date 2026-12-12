@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J25. Verify remaining direct world callers against signed seam, resident, and explicit key bounds. Connect finite mixed history to supported live producer limits including retained capacity across repeated intervals. Reconcile all J25 gates before moving to J26. Preserve P1-P3, remaining A/V and S0-S6 exits.",
+  "next_action": "S4.02 -> A05 -> P4 -> J25. Join resident repeated-batch closure with nonresident carried keys and pins (RAA and live delivery owners), signed regions and reserve limits in supported source profile. Confirm global producer coverage and no accumulating stale storage before J25 acceptance. J26-J32, remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9913,6 +9913,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-history-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J25_HISTORY"
+    }
+  },
+  "a05_j25_resident_2026_12_12": {
+    "status": "PASS_J25_RESIDENT_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J25_RESIDENT_PROGRESS_2026_12_12.json",
+      "sha256": "d6578452c40a2bf561dae4eaddfdce8596fe45151655e157bd893de47da3925d",
+      "bytes": 6098
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J25. Verify remaining direct world callers against signed seam, resident, and explicit key bounds. Connect finite mixed history to supported live producer limits including retained capacity across repeated intervals. Reconcile all J25 gates before moving to J26. Preserve P1-P3, remaining A/V and S0-S6 exits.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-resident-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J25_RESIDENT"
     }
   }
 }
