@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C08: register finite closed numeric terrain predecessor+admitted union and full5-source same-world/frame/clock/context binding before code. C01-C07 actual producer contexts/loaded-only/vertical closure accepted;do not re-debug or substitute context/installed declarations/history for a future numeric ceiling. All missing/unknown/overflow/stale cases retain work and reject qualification. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: derive and check closed retained-predecessor plus actual admitted-input expression for all twelve real producer entries. T01 source evidence confirms queued GetTerrainColumnBounds has no production caller;current context and past direct declarations do not supply a future ceiling. Then T03 actual prewrite numeric binding,T04-T06 runtime/lifecycle/negative controls,T07 full five-source join,T08 Release and acceptance. C01-C07 stay accepted. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -15575,5 +15575,28 @@
     "N14_complete": false,
     "A05_complete": false,
     "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C08: register finite closed numeric terrain predecessor+admitted union and full5-source same-world/frame/clock/context binding before code. C01-C07 actual producer contexts/loaded-only/vertical closure accepted;do not re-debug or substitute context/installed declarations/history for a future numeric ceiling. All missing/unknown/overflow/stale cases retain work and reject qualification. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+  },
+  "next_action_before_creator_c08_t01_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C08: register finite closed numeric terrain predecessor+admitted union and full5-source same-world/frame/clock/context binding before code. C01-C07 actual producer contexts/loaded-only/vertical closure accepted;do not re-debug or substitute context/installed declarations/history for a future numeric ceiling. All missing/unknown/overflow/stale cases retain work and reject qualification. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "n14_m06_k02_creator_c08_t01_source_gap_2026_12_12": {
+    "status": "C08_T01_SOURCE_GAP_VERIFIED_NUMERIC_IMPLEMENTATION_OPEN",
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_EXECUTION_CONTRACT_2026_12_12.json",
+      "bytes": 9054,
+      "sha256": "7d1e8554f07fd29475af152d47401ef6a4a1b8349440f7fa3603061695e8dc81"
+    },
+    "source_evidence": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-input-map-r3\\source-map.json",
+      "bytes": 4015,
+      "sha256": "086cfa10afda8966c95edb12c3360e9630f016e17e1b092e6d8cf0a943d56250"
+    },
+    "actual_context_entries": 12,
+    "production_queued_plan_callers": 0,
+    "T01_complete": true,
+    "C08_complete": false,
+    "context_phases_complete": 7,
+    "context_phases_total": 8,
+    "K02_numeric_components_complete": 4,
+    "K02_numeric_components_total": 5,
+    "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: derive and check closed retained-predecessor plus actual admitted-input expression for all twelve real producer entries. T01 source evidence confirms queued GetTerrainColumnBounds has no production caller;current context and past direct declarations do not supply a future ceiling. Then T03 actual prewrite numeric binding,T04-T06 runtime/lifecycle/negative controls,T07 full five-source join,T08 Release and acceptance. C01-C07 stay accepted. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
   }
 }
