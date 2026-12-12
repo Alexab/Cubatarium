@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P3 -> R18. At capacity retain actual accepted intent. Refused new work stays with the current producer, without an overflow queue. Reuse matching Q01 receipts. R19-R24, P4, other A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P3 -> R20. Protect live retention owners and bound orphan history across sustained distinct-key births. Join R21 before/after and transient bounds to actual default sweep. R22-R24, P4, other A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9640,6 +9640,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r17-record-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_R17"
+    }
+  },
+  "a05_r18_r19_acceptance_2026_12_12": {
+    "status": "PASS_R18_R19_CURRENT_FLOW_PRESSURE_REPLAY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R18_R19_ACCEPTANCE_2026_12_12.json",
+      "sha256": "6c92f86e6f7a0a96313d5def90ddeba14cb95f9285cc7c01fd1133e16540ccd2",
+      "bytes": 2603
+    },
+    "previous_action": "S4.02 -> A05 -> P3 -> R18. At capacity retain actual accepted intent. Refused new work stays with the current producer, without an overflow queue. Reuse matching Q01 receipts. R19-R24, P4, other A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r18-r19-flow-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_R18_R19"
     }
   }
 }

@@ -1,0 +1,58 @@
+{
+  "head": "7eace6de7e2c41d96d3272063f65fd64b9c48084",
+  "parent": {
+    "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 10105,
+    "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+  },
+  "gates": [
+    {
+      "id": "R18",
+      "gate": "At capacity retain actual accepted intent;new refusal remains on authoritative current producer without overflow queue"
+    },
+    {
+      "id": "R19",
+      "gate": "Bounded readmission/coalescing and exact current successor without fresh ingress"
+    }
+  ],
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r17-record-r1\\postcommit-witness.json",
+    "sha256": "a68c428d2ee09a646c0c563be4cbe5fe566b0da5bc8be18fa5afc424758f2a3a",
+    "bytes": 663
+  },
+  "b04": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_ACCEPTANCE_2026_12_11.json",
+    "sha256": "4b8fd1b28cda37bc44480dd6c08443342f02e3c3536cc622b6d8e2bdf5d89b91",
+    "bytes": 9888
+  },
+  "witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-final-aggregate-r2\\checkpoint-b04-r1\\b04-acceptance.json",
+    "sha256": "e4b6991b333918be2db64e1e9c530162df55f6f2dbe4e1853a97967896fdaf96",
+    "bytes": 2264
+  },
+  "original": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-dispatch-repair-r1\\positives\\13\\raw.json",
+    "sha256": "626f56993cd859ac52e993e3458f4c077551c5030990bb1ee3c5a99e4619fa88",
+    "bytes": 1007
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r18-r19-flow-r1",
+  "cases": [
+    "At full scheduler verify all 1024 original ticket identities and same backing after failed cold record allocation and capacity refusals. Original caller retains exact input on bad_alloc. Four current world intents in one map node and no extra queue.",
+    "Revisit under pressure via zero-dispatch budget, prove at most ceil(keys/64) calls per visit. Release one ticket, verify partial exact merged scope and remaining intents, then release successor and verify exact final scope, generation, no pending duplicates. No fresh calls to enqueue.",
+    "Retain B04 acceptance for unchanged sources, run 19 positives and affected case 13 prefix 0, compare R17 saturated union exactly. Release test-only change."
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --column-flow-record-writers <fresh-json>",
+    "world_owned_storage_test.exe --column-flow-record-writers-case 13 0 <fresh-json>",
+    "world_owned_storage_test.exe --column-metadata-producer-bound <fresh-json>",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "desktop": 2400,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/r18_r19_flow.py"
+}

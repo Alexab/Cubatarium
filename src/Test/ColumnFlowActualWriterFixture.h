@@ -116,6 +116,21 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowRecordWriters(
       }
       Require(flow.Scheduler().LiveCount()==1024&&UColumnFlowScheduler::kMaxLiveTickets==1024,"actual default1024 capacity setup");
     }
+    const auto full_memory=flow.Scheduler().GetAllocationSnapshot();
+    const auto initial_records=world.GetColumnRecords().GetAllocationSnapshot();
+    const auto intact=[&]{
+      const auto &queue=flow.Scheduler();
+      const auto mem=queue.GetAllocationSnapshot();
+      if(queue.LiveCount()!=1024||queue.HeapCount()!=1024||mem.live_bytes!=full_memory.live_bytes||
+         mem.live_allocations!=full_memory.live_allocations||mem.peak_bytes!=full_memory.peak_bytes)return false;
+      for(int n=0;n<1024;++n)
+      {
+        ColumnWorkItem ticket;
+        if(!queue.GetLiveTicket({10000+n,10000},ticket)||ticket.kind!=ColumnWorkKind::FirstMesh||
+           ticket.cy!=-4||ticket.priority!=-100||ticket.scan_full_focus||ticket.generation!=uint64_t(n+1))return false;
+      }
+      return true;
+    };
     if(selected==3)world.BlockWorld.SetBlock({target.x*CHUNK_SIZE,-64,target.y*CHUNK_SIZE},8);
     if(selected==4)TerrainSaveAdmissionSourceProbe::Install(world,ground,false);
     if(selected==16){other=std::make_unique<UWorld>(nullptr,nullptr);configure(*other);}
@@ -160,7 +175,15 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowRecordWriters(
       world.GetColumnRecords().Find(retained)&&world.GetColumnRecords().Find(retained)->emerge==ColumnEmergeState::VoxelsReady&&
       (!other||other->BlockWorld.GetBlock(data)==8);};
     const auto accepted_owner=[&]{
-      if(selected==13)return flow.Scheduler().LiveCount()==1024;
+      if(selected==13)
+      {
+        const auto &records=world.GetColumnRecords();
+        const auto source=records.ReadBirthSource();
+        return propagated&&intact()&&!records.Find(target)&&source.TypedNodesUpper()==records.Size()&&
+          records.GetAllocationSnapshot().live_bytes==initial_records.live_bytes&&
+          flow.Scheduler().CapacityRefusedCount()==0&&watch.item==&items[0]&&watch.semantic&&
+          items[0].column==target&&items[0].cy==-4&&items[0].priority==61&&!items[0].scan_full_focus;
+      }
       if(selected==14||selected==18)
       {
         const auto kind=selected==18?ColumnWorkKind::PromoteRelight:ColumnWorkKind::FirstMesh;
@@ -210,9 +233,33 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowRecordWriters(
       Require(flow.IsRecordDomainCurrent(world,0,ground,0,pressure)&&
               pressure.Upper()->replay==256&&pressure.Upper()->probes==0&&
               pressure.Upper()->nodes==store.Size()+2,"full scheduler replay bounds");
-      complete&=flow.Scheduler().LiveCount()==1024&&flow.Scheduler().CapacityRefusedCount()>=4;
+      const auto &scheduler=flow.Scheduler();
+      const auto occupied=store.GetAllocationSnapshot();
+      Require(intact()&&scheduler.CapacityRefusedCount()==4&&
+              occupied.live_allocations==initial_records.live_allocations+1&&
+              occupied.live_bytes==initial_records.live_bytes+304,"one current record, no overflow tickets");
+      constexpr size_t batch=ColumnFlowRecordDomain::ReplayKeys;
+      const size_t limit=(store.Size()+batch-1)/batch;
+      const auto advance=[&](bool blocked){
+        size_t passes=0;
+        while(passes<limit&&(blocked?scheduler.CapacityRefusedCount()==4:!scheduler.ContainsColumn(target)))
+        {
+          Require(flow.DrainBudget(world,0,ground,0)==0,"replay without dispatch");
+          ++passes;
+          Require(store.GetAllocationSnapshot().live_bytes==occupied.live_bytes&&
+                  flow.IsRecordDomainCurrent(world,0,ground,0,pressure),"same replay backing");
+        }
+        Require(passes>0,"successor needs real cursor visit");
+        return passes;
+      };
+      const auto blocked_passes=advance(true);
+      Require(intact()&&scheduler.CapacityRefusedCount()==8,"all original tickets survive repeated refusal");
+      for(const auto &i:items)Require(intent_ok(world,i),"pending scope after repeated refusal");
+      out["pressure"]={{"accepted",scheduler.LiveCount()},{"checked_generations",1024},
+        {"refused",scheduler.CapacityRefusedCount()},{"record_bytes",occupied.live_bytes-initial_records.live_bytes},
+        {"keys",store.Size()},{"batch",batch},{"limit",limit},{"blocked_passes",blocked_passes}};
       ColumnWorkItem released;Require(flow.Scheduler().DrainOne(released)&&released.column!=target,"release real blocker");
-      for(int pass=0;pass<18&&!flow.Scheduler().ContainsColumn(target);++pass)flow.DrainBudget(world,0,ground,0);
+      out["pressure"]["first_passes"]=advance(false);
       Require(flow.Scheduler().GetLiveTicket(target,live),"actual bounded replay reaches target");
       const auto first=live;const auto *r=store.FindFlowIntents(target,epoch(world));
       const bool partial=live.kind==ColumnWorkKind::FirstMesh&&live.cy==kColumnWorkWholeColumnCy&&live.priority==62&&live.scan_full_focus&&
@@ -221,10 +268,12 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowRecordWriters(
       Require(flow.IsRecordDomainCurrent(world,0,ground,0,pressure)&&
               store.GetAllocationSnapshot().live_bytes<=pressure.Upper()->bytes,
               "same physical keys across partial replay");
-      for(int pass=0;pass<18&&!flow.Scheduler().ContainsColumn(target);++pass)flow.DrainBudget(world,0,ground,0);
+      out["pressure"]["remaining_passes"]=advance(false);
       Require(flow.Scheduler().GetLiveTicket(target,live),"remaining kinds reach real scheduler");
       r=store.FindFlowIntents(target,epoch(world));bool none=r!=nullptr;if(r)for(const auto &i:r->flow_intent)none&=!i.pending;
       complete&=none&&live.kind==ColumnWorkKind::PromoteRelight&&live.cy==kColumnWorkWholeColumnCy&&live.priority==64&&live.scan_full_focus&&live.generation>first.generation;
+      Require(first.generation==1026&&live.generation==1028&&scheduler.LiveCount()==1024&&
+              scheduler.HeapCount()==1024&&scheduler.CapacityRefusedCount()==8,"exact successors without duplicates");
       consumer={{"default_capacity",1024},{"partial_only_transferred_kinds_cleared",partial},{"first_generation",first.generation},
         {"replay_upper",pressure.Upper()->replay},{"predecessor_nodes",pressure.predecessor.reserved_nodes},
         {"remaining_generation",live.generation},{"all4_transferred",none}};break;
