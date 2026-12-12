@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P2 -> N14.III -> M08. Verify committed M07 witness, independently map M01-M08 including expected omissions and exact restoration, then commit N14 and verify witness before N15. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open.",
+  "next_action": "S4.02 -> A05 -> P2 -> N15. Bind N09-N14 producer domains to one checked numeric union. Reject omitted or unknown producer inputs, stale epochs and arithmetic overflow. N16 actual frame/entry/quiesce/world replacement and supported default, P3-P4, all remaining A/V and S0-S6 exits stay open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9550,5 +9550,18 @@
       "bytes": 5522
     },
     "previous_action": "S4.02 -> A05 -> P2 -> N14.III -> M07. Map affected original Release controls and native dependencies against frozen M06 source, preserve exact seeds/layout/lifecycle/admission and current canonical requirements. Then M08 before N14 acceptance. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open."
+  },
+  "a05_n14_acceptance_2026_12_12": {
+    "status": "PASS_ORIGINAL_N14_M01_M08",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_ACCEPTANCE_2026_12_12.json",
+      "sha256": "eee010eb1736cc57f5f3df0b33b11d1c387f77158cac48c7317a41a97547d32a",
+      "bytes": 7729
+    },
+    "previous_action": "S4.02 -> A05 -> P2 -> N14.III -> M08. Verify committed M07 witness, independently map M01-M08 including expected omissions and exact restoration, then commit N14 and verify witness before N15. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m08-aggregate-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_N14_M01_M08"
+    }
   }
 }
