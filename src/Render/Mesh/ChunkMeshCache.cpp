@@ -1,4 +1,5 @@
 #include "Render/Mesh/MeshPublicationThreadState.h"
+#include "World/Streaming/MeshDeliveryBudget.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Engine/WestWetProgress.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
@@ -1824,7 +1825,7 @@ void UChunkMeshCache::DrainMeshPublicationNotices(const UBlockWorld &world,
   if (DispatchingMeshPublicationNotice_)
     return;
   const auto available = std::min(MeshPublicationNoticeCount_,
-                                  static_cast<size_t>(std::clamp(max_count, 0, 4)));
+                                  MeshDeliveryBudget::Limited(max_count));
   for (size_t i = 0; i < available && FirstMeshPublicationNotice_; ++i)
   {
     auto &notice = *FirstMeshPublicationNotice_;
@@ -4102,7 +4103,7 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
   auto &queue = PublishedLightRefreshQueue_;
   const size_t count =
       std::min(queue.size(),
-               static_cast<size_t>(std::clamp(max_count, 0, 4)));
+               MeshDeliveryBudget::Limited(max_count));
   if (count == 0)
     return 0;
   DrainingPublishedLightRefresh_ = true;
@@ -8273,12 +8274,8 @@ int UChunkMeshCache::ConsumeGpuApplyBacklog(UBlockWorld &world,
   if (AsyncBuilder)
   {
     const MeshWorkAdmission &adm = WorkAdmission;
-    int drain_cap = max_drain;
-    if (adm.mode != MeshWorkAdmission::Mode::Normal)
-    {
-      drain_cap = std::max(drain_cap, adm.max_drain);
-    }
-    else if (!EnterGpuQuiesceDrain && PendingGpuApplies.size() >= 16)
+    int drain_cap = FinalizeDrain(max_drain, adm);
+    if (adm.mode == MeshWorkAdmission::Mode::Normal && !EnterGpuQuiesceDrain && PendingGpuApplies.size() >= 16)
     {
       drain_cap = std::min(drain_cap, 4);
     }
@@ -8606,7 +8603,7 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
   if (hole_finish_bias)
   {
     finish_cap = std::min(UGpuMeshPipeline::kReadbackRing,
-                          std::max(finish_cap, (max_count * 3 + 3) / 4));
+                          std::max(finish_cap, int((int64_t(max_count) * 3 + 3) / 4)));
     kick_cap = std::min(kick_cap, std::max(2, max_count / 2));
   }
   // I18-P0: FM watch finish bias only on real chain stall (not every watch
@@ -9241,7 +9238,7 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
     // ring has eight slots. Permit a bounded two-kick refill at saturation so
     // queued outputs do not outpace GPU service while leaving most ring slots
     // idle. Keep the cap tied to the current processing quantum.
-    const int progress_kick_cap = std::min(2, std::max(1, (max_count + 1) / 2));
+    const int progress_kick_cap = std::min(2, std::max(1, int((int64_t(max_count) + 1) / 2)));
     kick_cap = std::min(kick_cap, progress_kick_cap);
   }
   int debt_forced_kicks = 0;
@@ -10568,7 +10565,7 @@ int UChunkMeshCache::DrainGeometryAwaitingLight(const UBlockWorld &world,
     return 0;
   const size_t count =
       std::min(GeometryAwaitingLightQueue_.size(),
-               static_cast<size_t>(std::clamp(max_count, 0, 4)));
+               MeshDeliveryBudget::Limited(max_count));
   int published = 0;
   for (size_t n = 0; n < count && !GeometryAwaitingLightQueue_.empty(); ++n)
   {
@@ -12061,9 +12058,11 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     return {};
   AdmitDeferredSynchronousMeshes(world, std::max(max_drain_per_frame, max_schedule_per_frame));
   DrainMeshPublicationNotices(world, max_drain_per_frame);
-  if (max_drain_per_frame > 0 || max_schedule_per_frame > 0)
+  const auto delivery = MeshDeliveryBudget::Rebuild(max_drain_per_frame, max_schedule_per_frame,
+                                                    WorkAdmission, skip_gpu_consume, force_sync);
+  if (delivery.baked)
     DrainBakedMeshFollowUp(world);
-  const int synchronous_delivery_count = max_drain_per_frame > 0
+  const int synchronous_delivery_count = delivery.sync
       ? DrainSynchronousMeshDelivery(world, registry) : 0;
   Dirty.AdvanceScheduleFrame();
   const auto has_baked_geometry_debt = [&](glm::ivec3 coord) {
@@ -12880,12 +12879,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       stats.Completed +=
           DrainGeometryAwaitingLight(world, registry, max_drain_per_frame);
       const MeshWorkAdmission &adm = WorkAdmission;
-      int drain_cap = max_drain_per_frame;
-      if (adm.mode != MeshWorkAdmission::Mode::Normal)
-      {
-        drain_cap = std::max(drain_cap, adm.max_drain);
-      }
-      else if (!EnterGpuQuiesceDrain && PendingGpuApplies.size() >= 16)
+      int drain_cap = FinalizeDrain(max_drain_per_frame, adm);
+      if (adm.mode == MeshWorkAdmission::Mode::Normal && !EnterGpuQuiesceDrain && PendingGpuApplies.size() >= 16)
       {
         // Healed Normal path: prefer Finish over flooding Queued.
         drain_cap = std::min(drain_cap, 4);
@@ -15679,9 +15674,10 @@ void UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
     return;
   AdmitDeferredSynchronousMeshes(world, max_per_frame);
   DrainMeshPublicationNotices(world, max_per_frame);
-  if (max_per_frame > 0)
+  const auto delivery = MeshDeliveryBudget::Async(max_per_frame);
+  if (delivery.baked)
     DrainBakedMeshFollowUp(world);
-  if (max_per_frame > 0)
+  if (delivery.sync)
     DrainSynchronousMeshDelivery(world, registry);
   if (!Render.AsyncMeshing || !Render.GreedyMeshing || !AsyncBuilder)
   {

@@ -1,4 +1,5 @@
 #include "World/Core/WorldCooperativeOps.h"
+#include "World/Streaming/MeshDeliveryBudget.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/JobThreadBudget.h"
@@ -2655,7 +2656,7 @@ void UWorldCooperativeSession::HandlePhaseRelightChunks(UWorld &world,
 {
   if (world.BlockRegistry)
   {
-    const int relight_budget = std::max(budget * 4, 16);
+    const int relight_budget = MeshDeliveryBudget::Scale(budget, 4, 16);
     int relit = 0;
     while (Relight.RelightQueueIndex < Relight.RelightQueue.size() &&
            relit < relight_budget)
@@ -2693,7 +2694,7 @@ void UWorldCooperativeSession::HandlePhaseRelightBulkChunks(
   const auto tick_t0 = std::chrono::steady_clock::now();
   if (world.BlockRegistry)
   {
-    const int chunk_budget = std::clamp(budget * 4, 16, 64);
+    const int chunk_budget = MeshDeliveryBudget::Warmup(false, budget);
     int relit = 0;
     while (Relight.BulkRelightChunkScheduledIndex <
                Relight.BulkRelightChunkQueue.size() &&
@@ -2933,7 +2934,7 @@ void UWorldCooperativeSession::HandlePhaseRelightEmissiveBlockLight(
   }
   if (world.BlockRegistry)
   {
-    const int relight_budget = std::max(budget * 4, 16);
+    const int relight_budget = MeshDeliveryBudget::Scale(budget, 4, 16);
     int relit = 0;
     while (Relight.EmissiveChunkRelightIndex <
                Relight.EmissiveChunkRelightQueue.size() &&
@@ -2980,9 +2981,9 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
       create_mesh_warmup
           ? UChunkEmergeCoordinator::CreateMeshWarmupBudget(budget)
           : UChunkEmergeCoordinator::CooperativeWarmupBudget(budget);
-  const int pass_limit = create_mesh_warmup ? 8 : 1;
+  const int pass_limit = MeshDeliveryBudget::Passes(create_mesh_warmup);
   const int sync_mesh_budget =
-      force_sync_mesh ? std::max(8, budget * 4) : mesh_budget.MaxMeshDrain;
+      force_sync_mesh ? MeshDeliveryBudget::Warmup(true, budget) : mesh_budget.MaxMeshDrain;
   if (Kind == WorldCoopKind::Load)
   {
     ParkSpawnRingMeshWhileRelightDeferred(world);
@@ -3018,9 +3019,9 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
         world.MeshService->RebuildDirtyChunksWithStats(
             world.BlockWorld, *world.BlockRegistry, drain_budget,
             schedule_budget, force_sync_mesh);
-    tick_stats.Completed += pass_stats.Completed;
-    tick_stats.Scheduled += pass_stats.Scheduled;
-    tick_stats.SyncRebuilt += pass_stats.SyncRebuilt;
+    tick_stats.Completed = MeshDeliveryBudget::Sum(tick_stats.Completed, pass_stats.Completed);
+    tick_stats.Scheduled = MeshDeliveryBudget::Sum(tick_stats.Scheduled, pass_stats.Scheduled);
+    tick_stats.SyncRebuilt = MeshDeliveryBudget::Sum(tick_stats.SyncRebuilt, pass_stats.SyncRebuilt);
     if (!force_sync_mesh)
     {
       world.MeshService->DrainAsyncMeshResults(

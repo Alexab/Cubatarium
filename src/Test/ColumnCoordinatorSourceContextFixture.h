@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnDeliveryRecordDomain.h"
 #include "Test/ColumnCoordinatorActualWriterFixture.h"
 
 namespace cutum {
@@ -27,6 +28,44 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
     const auto &coordinator=world.Streaming->GetEmergeCoordinator();
     const auto read=[&]{return coordinator.ReadRecordDomain(world);};
     const auto initial=read();
+    using Delivery=ColumnDeliveryRecordDomain;
+    using Budget=MeshDeliveryBudget;
+    const auto deliverySource=Delivery::Read(world);
+    MeshWorkAdmission normal{},second{},extra{};
+    second.mode=MeshWorkAdmission::Mode::HoleDrain;second.max_drain=9;
+    extra.mode=MeshWorkAdmission::Mode::DeepBacklog;extra.max_drain=11;
+    const auto tick=Delivery::Tick(4,normal,4,3,normal,second,extra);
+    const auto create=Delivery::Warmup(true,INT_MAX,deliverySource.admission,false);
+    const auto load=Delivery::Warmup(false,16,normal,false);
+    const auto entry=Delivery::Warmup(false,16,normal,true);
+    const auto tick_limit=deliverySource.Upper(tick);
+    const auto schedule=Budget::Rebuild(0,1,normal,true,false);
+    Require(tick.notices==20&&tick.refresh==16&&tick.awaiting==16&&tick.baked==2&&
+            tick.sync==2&&tick.completions==36&&tick_limit&&tick_limit->calls==3820&&
+            tick_limit->keys==1468&&tick_limit->bytes==1469*304,"tick distinct admissions");
+    Require(create.notices==32&&create.refresh==32&&create.awaiting==32&&create.baked==8&&
+            create.sync==8&&!create.completions&&load.notices==8&&load.refresh==4&&load.awaiting==8&&
+            load.completions==128&&entry.notices==12&&entry.refresh==8&&entry.awaiting==12&&
+            entry.completions==128&&schedule.baked&&!schedule.sync&&!schedule.awaiting&&
+            !schedule.completions,"warmup and schedule-only stages");
+    Require(Budget::Warmup(true,INT_MAX)==INT_MAX&&Budget::Warmup(true,INT_MIN)==8&&
+            Budget::Warmup(false,INT_MIN)==16&&Budget::Warmup(false,INT_MAX)==64&&
+            Budget::Sum(INT_MAX,1)==INT_MAX&&Budget::Sum(INT_MIN,-1)==INT_MIN&&
+            Budget::Consume(-1,second).completions==9&&!Budget::Async(INT_MIN).notices&&
+            deliverySource.Upper(Budget::Async(INT_MAX))&&!deliverySource.Upper({UINT64_MAX}),
+            "checked delivery arithmetic");
+    auto changed=deliverySource;changed.admission.max_drain^=1;
+    Require(!changed.Same(deliverySource),"admission changed");
+    size_t delivery_allocations;
+    bool projected=true;
+    {observation::Scope refuse(0);
+      for(int i=0;i<8;++i)projected&=deliverySource.Same(Delivery::Read(world))&&deliverySource.Upper(entry).has_value();
+      delivery_allocations=observation::Snapshot().attempts;}
+    Require(projected&&!delivery_allocations,"passive delivery source");
+    out["delivery_domain"]={{"tick_calls",tick_limit->calls},{"tick_keys",tick_limit->keys},
+        {"tick_bytes",tick_limit->bytes},{"completions",tick.completions},{"create_notices",create.notices},
+        {"load_notices",load.notices},{"entry_notices",entry.notices},{"allocations",delivery_allocations}};
+
     constexpr std::array<unsigned,14> expected{0,0,6,4,6,1,0,1,0,2,5,0,0,0};
     static_assert(Domain::End-Domain::First==expected.size());
     Json rows=Json::array();
@@ -55,7 +94,7 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
     Require(valid&&!allocations,"passive callback reads");
     out["coordinator_domain"]={{"rows",rows},{"corner",corner->keys},{"edge",edge->keys},{"allocations",allocations}};
     Require(world.GetMeshService().GetCache().HoldSoftDeferFirstMesh(coord),"actual installed coordinator Hold callback");
-    Require(!initial.Same(read())&&store.GetAllocationSnapshot().live_bytes==
+    Require(!deliverySource.Same(Delivery::Read(world))&&!initial.Same(read())&&store.GetAllocationSnapshot().live_bytes==
             initial.Upper(Cell::SoftHeld,coord)->bytes,"actual held record and intent coalesce");
     const auto born=store.ReadBirthSource();const auto &origin=born.producer.View();
     Require(intact(world)&&born.ProducerAttemptsUpper()==1&&store.IsProducerSourceCurrent(born)&&

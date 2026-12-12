@@ -1,0 +1,19 @@
+{
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_DELIVERY_2026_12_12.json",
+    "sha256": "9539ef56c07e8de9f74ec75120a33fd20b734a60a8f3f05ff089755931930848",
+    "bytes": 12057
+  },
+  "failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-delivery-r1\\unit-build.stdout",
+    "sha256": "e34b8b15624af9d28cbb7888febce96334c0a260480e9b568b5cda25df05766c",
+    "bytes": 18206
+  },
+  "outcome": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-delivery-r1\\unit-build.outcome.json",
+    "sha256": "50d7caf03dd967e4363a5bc7babbf450452b31dd1ec7fb605b2abc6465759571",
+    "bytes": 24
+  },
+  "change": "Local fixture name collision C2374. Rename current to deliverySource. Identical commands, timeouts and gates.",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-delivery-r2"
+}

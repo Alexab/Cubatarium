@@ -1,5 +1,6 @@
 #include "World/Streaming/ChunkEmergeCoordinator.h"
-#include "World/Streaming/ColumnCoordinatorRecordDomain.h"
+#include "World/Streaming/MeshDeliveryBudget.h"
+#include "World/Streaming/ColumnDeliveryRecordDomain.h"
 #include "World/Streaming/WorldStreaming.h"
 #include "App/Platform/Log.h"
 #include "Core/Environment.h"
@@ -64,6 +65,14 @@
 
 namespace cutum
 {
+ColumnDeliveryRecordDomain ColumnDeliveryRecordDomain::Read(const UWorld &world) noexcept
+{
+  const auto *streaming = world.GetStreamingService();
+  if (!streaming) return {};
+  return {streaming->GetEmergeCoordinator().ReadRecordDomain(world),
+          world.GetMeshService().GetMeshWorkAdmission()};
+}
+
 ColumnCoordinatorRecordDomain UChunkEmergeCoordinator::ReadRecordDomain(
     const UWorld &world) const noexcept
 {
@@ -300,13 +309,13 @@ UChunkEmergeCoordinator::FrameBudget UChunkEmergeCoordinator::ComputeBudget(
   }
   else if (last_frame_ms > 20.0 && boost)
   {
-    budget.MaxChunkCommits = std::max(1, budget.MaxChunkCommits - 1);
-    budget.MaxLoadOps = std::max(1, budget.MaxLoadOps - 1);
+    budget.MaxChunkCommits = std::max(2, budget.MaxChunkCommits) - 1;
+    budget.MaxLoadOps = std::max(2, budget.MaxLoadOps) - 1;
   }
   if (boost && last_frame_ms <= 20.0)
   {
     budget.MaxMeshDrain =
-        std::max(budget.MaxMeshDrain, budget.MaxChunkCommits * 2);
+        std::max(budget.MaxMeshDrain, MeshDeliveryBudget::Scale(budget.MaxChunkCommits, 2, 0));
     budget.MaxMeshSchedule = budget.MaxMeshDrain;
   }
   return budget;
@@ -328,7 +337,7 @@ UChunkEmergeCoordinator::CooperativeWarmupBudget(int coop_budget)
 {
   // Era20: shrink vs Era19×8/128 (enter app_update≈2s), but keep enough to
   // seed r≤2 before InGame so land miss doesn't stick from empty spawn ring.
-  const int mesh = std::min(64, std::max(coop_budget * 4, 16));
+  const int mesh = MeshDeliveryBudget::Warmup(false, coop_budget);
   FrameBudget budget;
   budget.MaxMeshDrain = mesh;
   budget.MaxMeshSchedule = mesh;
@@ -338,11 +347,9 @@ UChunkEmergeCoordinator::CooperativeWarmupBudget(int coop_budget)
 UChunkEmergeCoordinator::FrameBudget
 UChunkEmergeCoordinator::CreateMeshWarmupBudget(int coop_budget)
 {
-  const int threads =
-      std::max(2, static_cast<int>(std::thread::hardware_concurrency() > 0
-                                       ? std::thread::hardware_concurrency()
-                                       : 4));
-  const int mesh = std::min(512, std::max(coop_budget * 24, threads * 32));
+  const auto hardware = std::thread::hardware_concurrency();
+  const int threads = int(std::clamp(hardware ? hardware : 4u, 2u, 16u));
+  const int mesh = MeshDeliveryBudget::Scale(coop_budget, 24, threads * 32, 512);
   FrameBudget budget;
   budget.MaxMeshDrain = mesh;
   budget.MaxMeshSchedule = mesh;
