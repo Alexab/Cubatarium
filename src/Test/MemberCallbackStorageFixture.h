@@ -8,6 +8,7 @@
 #include "Render/Engine/GeometryEngine.h"
 namespace cutum {
 struct CallbackRootSourceProbe {
+  static void DropStreamer(UWorld &world){world.Streaming->Streamer.reset();}
   static void Install(UWorld &world){
     auto &stream=*world.Streaming;
     stream.EnsureStreamer(world.BlockWorld,*world.BlockRegistry,0,world.GetProceduralSettings());

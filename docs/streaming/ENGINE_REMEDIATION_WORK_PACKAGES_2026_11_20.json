@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I05: map exact REUSE from accepted I03/I04 stale/cancel/park/foreign/generic/replacement controls,then execute only remaining duplicate,foreign-frame,missing-frame/source and current-world/lease omission cases before acceptance. No re-debug of accepted I01-I04. Then I06 lifecycle/edit reconciliation,I07 full current ABI/byte pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I06: reconcile actual existing edited geometry/AIR,retry base conservation,partial signed-height columns,decoded provenance and AIR cancellation against exact accepted N11 semantics and fresh I04 original routes on identical production source. Register finite mapping before acceptance;execute only missing affected evidence. Then I07 full current ABI/byte pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -8303,5 +8303,27 @@
     "A05_complete": false,
     "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I05: map exact REUSE from accepted I03/I04 stale/cancel/park/foreign/generic/replacement controls,then execute only remaining duplicate,foreign-frame,missing-frame/source and current-world/lease omission cases before acceptance. No re-debug of accepted I01-I04. Then I06 lifecycle/edit reconciliation,I07 full current ABI/byte pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
   },
-  "next_action_before_creator_c05_i04_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I04: register actual async demand/cancellation/token/read-credit/output/storage/world bindings before edits;qualify decoded/known-absent Io scope only on actual supported owned result and current ingress. Unknown/foreign/direct outputs preserve data but stay unqualified. Then I05 controls,I06 affected lifecycle/edit reconciliation,I07 pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no accepted full audit restart."
+  "next_action_before_creator_c05_i04_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I04: register actual async demand/cancellation/token/read-credit/output/storage/world bindings before edits;qualify decoded/known-absent Io scope only on actual supported owned result and current ingress. Unknown/foreign/direct outputs preserve data but stay unqualified. Then I05 controls,I06 affected lifecycle/edit reconciliation,I07 pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no accepted full audit restart.",
+  "next_action_before_creator_c05_i05_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I05: map exact REUSE from accepted I03/I04 stale/cancel/park/foreign/generic/replacement controls,then execute only remaining duplicate,foreign-frame,missing-frame/source and current-world/lease omission cases before acceptance. No re-debug of accepted I01-I04. Then I06 lifecycle/edit reconciliation,I07 full current ABI/byte pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "n14_m06_k02_creator_c05_i05_acceptance_2026_12_12": {
+    "status": "PASS_C05_I05_DELIVERY_AND_OMISSION_CONTROLS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I05_ACCEPTANCE_2026_12_12.json",
+      "bytes": 4840,
+      "sha256": "27d2e019c67fd094ce994b22925345bdeaa350c793da0b6239988f2f8a370928"
+    },
+    "verification": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i05-r1\\verification.json",
+      "bytes": 10103,
+      "sha256": "a475d755e1fb9bab4a4ef5a1924df4dd175bbfdd25608ea12f3e7f2e6411b74a"
+    },
+    "C05_cases_complete": 5,
+    "C05_cases_total": 8,
+    "C05_complete": false,
+    "K02_complete": false,
+    "M06_complete": false,
+    "N14_complete": false,
+    "A05_complete": false,
+    "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I06: reconcile actual existing edited geometry/AIR,retry base conservation,partial signed-height columns,decoded provenance and AIR cancellation against exact accepted N11 semantics and fresh I04 original routes on identical production source. Register finite mapping before acceptance;execute only missing affected evidence. Then I07 full current ABI/byte pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+  }
 }

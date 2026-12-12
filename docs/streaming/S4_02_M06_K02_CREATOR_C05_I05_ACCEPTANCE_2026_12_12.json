@@ -1,0 +1,122 @@
+{
+  "status": "PASS_C05_I05_DELIVERY_AND_OMISSION_CONTROLS_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C05/I05",
+  "baseline_commit": "cd26c6d482785fdd1d394f535ed459d00543c90e",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I05_CONTROL_CONTRACT_2026_12_12.json",
+    "bytes": 3606,
+    "sha256": "2e097123896709f8984d6dd83444457850acbc45999f490f1687d161848ede5b"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i05-r1\\verification.json",
+    "bytes": 10103,
+    "sha256": "a475d755e1fb9bab4a4ef5a1924df4dd175bbfdd25608ea12f3e7f2e6411b74a"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c05_i05_verify.py",
+    "bytes": 5021,
+    "sha256": "3f50f33b77f6ba3427252c1edb9c7fa707250120bb2cfecd267d36e390abd004"
+  },
+  "source_sha256": "aeb10983f476ecfc6962e6e72460e9db2e798e07fe8e64fe5e54309293e165b3",
+  "verified_references": 26,
+  "reader_mutations_rejected": 20,
+  "new_cases": [
+    {
+      "detail": {
+        "actual_deliveries": 2,
+        "all_original_credits_retired": true,
+        "newer_edit_preserved": true,
+        "no_duplicate_creation_or_context": true
+      },
+      "id": "R04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_pending_retry_preserved": true,
+        "cold_creations": 0,
+        "delivery_qualification_rejected": true,
+        "original_input_preserved": true
+      },
+      "id": "R05",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_pending_retry_preserved": true,
+        "cold_creations": 0,
+        "delivery_qualification_rejected": true,
+        "original_input_preserved": true
+      },
+      "id": "R06",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_data_retained": true,
+        "actual_held_owner_retired": true,
+        "missing_credit_rejected": true,
+        "unsupported_before_creation": true
+      },
+      "id": "R07",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_data_retained": true,
+        "actual_delivery_still_bound": true,
+        "actual_ingress_missing": true,
+        "context_unqualified": true
+      },
+      "id": "R08",
+      "passed": true
+    }
+  ],
+  "reuse": [
+    {
+      "id": "R01",
+      "requirements": "actual stale token and cancellation",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I04_ACCEPTANCE_2026_12_12.json",
+        "bytes": 10539,
+        "sha256": "ce683fcff0ac6e4cf7ef4ab90a8d2eb81b26216ec0801008874cadef25e93bb0"
+      },
+      "cases": "A06 kinds0/1"
+    },
+    {
+      "id": "R02",
+      "requirements": "actual capacity parking/resume and foreign ingress manager",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I04_ACCEPTANCE_2026_12_12.json",
+        "bytes": 10539,
+        "sha256": "ce683fcff0ac6e4cf7ef4ab90a8d2eb81b26216ec0801008874cadef25e93bb0"
+      },
+      "cases": "A06 kinds2/3"
+    },
+    {
+      "id": "R03",
+      "requirements": "in-place/copied buffer identity,foreign read credit,generic other-folder delivery and direct/foreign sync source",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I04_ACCEPTANCE_2026_12_12.json",
+        "bytes": 10539,
+        "sha256": "ce683fcff0ac6e4cf7ef4ab90a8d2eb81b26216ec0801008874cadef25e93bb0"
+      },
+      "cases": "A04/A05;I03 S06/S07",
+      "additional_receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I03_ACCEPTANCE_2026_12_12.json",
+        "bytes": 6667,
+        "sha256": "5af62d86c2d0fbc5b175de6db56b7f665db51faa43f7c38e68e4b841e9659bb2"
+      }
+    }
+  ],
+  "production_compile_inputs_unchanged": true,
+  "Release_build": "PASS",
+  "C05_cases_complete": 5,
+  "C05_cases_total": 8,
+  "C05_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I06: reconcile actual existing edited geometry/AIR,retry base conservation,partial signed-height columns,decoded provenance and AIR cancellation against exact accepted N11 semantics and fresh I04 original routes on identical production source. Register finite mapping before acceptance;execute only missing affected evidence. Then I07 full current ABI/byte pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+}

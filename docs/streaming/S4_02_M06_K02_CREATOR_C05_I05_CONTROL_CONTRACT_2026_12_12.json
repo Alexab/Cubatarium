@@ -1,0 +1,79 @@
+{
+  "status": "REGISTERED_BEFORE_I05_CONTROL_FIXTURE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C05/I05",
+  "baseline_head": "cd26c6d482785fdd1d394f535ed459d00543c90e",
+  "reuse": [
+    {
+      "id": "R01",
+      "requirements": "actual stale token and cancellation",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I04_ACCEPTANCE_2026_12_12.json",
+        "bytes": 10539,
+        "sha256": "ce683fcff0ac6e4cf7ef4ab90a8d2eb81b26216ec0801008874cadef25e93bb0"
+      },
+      "cases": "A06 kinds0/1"
+    },
+    {
+      "id": "R02",
+      "requirements": "actual capacity parking/resume and foreign ingress manager",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I04_ACCEPTANCE_2026_12_12.json",
+        "bytes": 10539,
+        "sha256": "ce683fcff0ac6e4cf7ef4ab90a8d2eb81b26216ec0801008874cadef25e93bb0"
+      },
+      "cases": "A06 kinds2/3"
+    },
+    {
+      "id": "R03",
+      "requirements": "in-place/copied buffer identity,foreign read credit,generic other-folder delivery and direct/foreign sync source",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I04_ACCEPTANCE_2026_12_12.json",
+        "bytes": 10539,
+        "sha256": "ce683fcff0ac6e4cf7ef4ab90a8d2eb81b26216ec0801008874cadef25e93bb0"
+      },
+      "cases": "A04/A05;I03 S06/S07",
+      "additional_receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I03_ACCEPTANCE_2026_12_12.json",
+        "bytes": 6667,
+        "sha256": "5af62d86c2d0fbc5b175de6db56b7f665db51faa43f7c38e68e4b841e9659bb2"
+      }
+    }
+  ],
+  "remaining": [
+    {
+      "id": "R04",
+      "case": "Two real authorized deliveries for same actual pending coordinate/demand/cancel/token;process first,edit7,then duplicate must retire without another creation/context or replay."
+    },
+    {
+      "id": "R05",
+      "case": "Actual queued result receives real codec-valid frame for another coordinate;binding rejects,zero cold creation,actual pending retry remains. No forged decode flags."
+    },
+    {
+      "id": "R06",
+      "case": "Actual success result loses decoded buffer;binding rejects,zero cold creation,actual pending retry remains."
+    },
+    {
+      "id": "R07",
+      "case": "Actual result credit moved to a held real owner;missing-credit message remains unqualified while legacy valid data installs. Held original credit retired explicitly."
+    },
+    {
+      "id": "R08",
+      "case": "Real pending/ready authorized result;remove actual streamer through existing test-access helper. Private delivery stays bound but consumer ingress missing,valid data installs under Unsupported context."
+    }
+  ],
+  "production_change_expected": false,
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test --terrain-creator-io-controls <artifact>/controls.json",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "worker_wait": 10,
+    "canonical_build": 2400
+  },
+  "artifacts": "fresh creator-c05-i05-rN;archived source/executable/raw/outcomes/provenance/independent join",
+  "scope": "I05 only;exact production source/ABI projection permits accepted I01-I04 reuse,not their re-debug. I06-I08,C06-C08,numeric terrain/full5-source binding/full S0-S6 remain mandatory."
+}

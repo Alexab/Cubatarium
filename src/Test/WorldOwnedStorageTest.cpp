@@ -37,6 +37,7 @@
 #include "Test/TerrainCreatorGenerationContextFixture.h"
 #include "Test/TerrainCreatorIoContextFixture.h"
 #include "Test/TerrainCreatorIoAsyncFixture.h"
+#include "Test/TerrainCreatorIoControlFixture.h"
 #include "Test/ColumnRecordBirthSourceFixture.h"
 #include "Test/ColumnRecordWorldWritersFixture.h"
 #include "Test/ColumnRecordWriterProvenanceFixture.h"
@@ -607,6 +608,11 @@ int main(int argc,char **argv){
       Json result;
       try {result=cutum::TerrainIoInstallSourceProbe::RunDefaultOwnerJoin(argv[2]);}
       catch(const std::exception &error){result={{"schema","terrain-io-default-owner-join-n11.v1"},{"status","FAIL"},{"exception",error.what()},{"N11_complete",false}};}
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--terrain-creator-io-controls")
+    {
+      const auto result=cutum::TerrainIoInstallSourceProbe::RunCreatorIoControls(argv[2]);
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--terrain-creator-io-async")
