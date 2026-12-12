@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P2 -> N16. Retain default gameplay frames 1..310 and 40 handoffs. Resolve 20 epoch-zero owner gaps: 12 early cooperative relight reads without complete handoff, one phase input unavailable, seven revalidation gaps. Separate unpublished admission from changed producer snapshots. Prove complete supported default with bounded fresh same-call reads before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P3 -> R17. Join current checked N to 304*(N+1) actual map nodes and sentinel, without per-record metadata expansion or double charge. Preserve P2 and original refusal/lifecycle receipts. R18-R24, P4, A03-A11, V01-V14 and all stage exits stay open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9614,6 +9614,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-frame-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_N16_GAMEPLAY_ONLY"
+    }
+  },
+  "a05_n16_p2_acceptance_2026_12_12": {
+    "status": "PASS_N16_ORIGINAL_P2_N09_N16_DEFAULT_DOMAIN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N16_P2_ACCEPTANCE_2026_12_12.json",
+      "sha256": "8dfeeda1ac7776d76f7a4753c965db9a4ae790c153fbbdcb2e7e34918ce5b4a0",
+      "bytes": 11517
+    },
+    "previous_action": "S4.02 -> A05 -> P2 -> N16. Retain default gameplay frames 1..310 and 40 handoffs. Resolve 20 epoch-zero owner gaps: 12 early cooperative relight reads without complete handoff, one phase input unavailable, seven revalidation gaps. Separate unpublished admission from changed producer snapshots. Prove complete supported default with bounded fresh same-call reads before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-startup-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_N16_P2"
     }
   }
 }

@@ -96,6 +96,10 @@ public:
   /// When true, main-thread TickAsyncChunkSystems should not run (coop owns or
   /// quiesces workers).
   bool BlocksStreamingTick() const;
+  bool OwnsLoadColumnRelight() const noexcept
+  {
+    return Active && Kind == WorldCoopKind::Load && CurrentPhase == Phase::RelightColumns;
+  }
   /// Load/create bar-side enter visual warmup (MeshWarmup..PrepareView).
   bool IsEnterVisualWarmupActive() const;
 

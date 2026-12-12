@@ -4187,6 +4187,17 @@ CooperativeTerrainHandoffSource UWorldStreaming::ReadCooperativeTerrainHandoffSo
   const auto callbacks=InspectStoredCallbacks(*const_cast<UWorld*>(&world),true);
   out.callbacks_known=callbacks.Supported((uint64_t{1}<<14)-1)&&callbacks.rows[static_cast<size_t>(MemberCallbackCell::Load)].present&&
     callbacks.rows[static_cast<size_t>(MemberCallbackCell::Generate)].present;out.covered|=32;
+  // The load session owns column relighting before FinalizeWorld installs
+  // the scheduler and streamer callbacks. No callback can publish terrain
+  // here. Partial tables and unrecognized callbacks remain unsupported.
+  if (!out.callbacks_known && Streamer && !ChunkScheduler && out.blocks_streaming &&
+      world.CoopSession && world.CoopSession->OwnsLoadColumnRelight() &&
+      callbacks.Supported((uint64_t{1} << 14) - 1))
+  {
+    bool empty = true;
+    for (size_t i = 0; i < 14; ++i) empty &= !callbacks.rows[i].present;
+    out.callbacks_known = empty;
+  }
   out.entry_session=world.IsEnterSessionActive();out.entry_gate=world.IsEnterLitGateActive();
   out.owned_service=world.Streaming.get()==this&&(!Streamer||(world.BlockRegistry&&&Streamer->Registry==world.BlockRegistry.get()&&!Streamer->RegistryIdentity.expired()&&!Streamer->RegistryIdentity.owner_before(world.BlockRegistry->GetLifetimeIdentity())&&!world.BlockRegistry->GetLifetimeIdentity().owner_before(Streamer->RegistryIdentity)));out.covered|=64; // Actual current world lifecycle ownership source.
   out.persistence=world.Persistence.get();out.registry=world.BlockRegistry.get();

@@ -1,0 +1,275 @@
+{
+  "status": "PASS_N16_ORIGINAL_P2_N09_N16_DEFAULT_DOMAIN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N16_STARTUP_R2_2026_12_12.json",
+    "sha256": "efeb5179dbe962e38cfa2191bcd189a46aaf37d477bd95798199576b814c3ca7",
+    "bytes": 4354
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n16_startup.py",
+    "sha256": "22602259ba1d886b355adf8b89cfbc974b1f62b10223aef50c7fe4d1e79a8c88",
+    "bytes": 9295
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-startup-r2\\verification.json",
+    "sha256": "2f3e1e96174f65d635c6a06bf60a17583b3a52e5457425d43ea3734020fea927",
+    "bytes": 34975
+  },
+  "source_sha256": "1cb22ec0d45bcf0354ae19b2a89c88aee75752baeb14a4189b9c950da0d32d19",
+  "seconds": {
+    "build": 21.721429700002773,
+    "union": 0.4815054000064265,
+    "terrain": 0.38304580000112765,
+    "lifecycle": 0.1364047999959439,
+    "protocol": 0.2796315000014147,
+    "five": 0.3052644999988843,
+    "desktop": 37.61125719999836
+  },
+  "frame_report": {
+    "read_attempts": {
+      "1": 2728,
+      "2": 7,
+      "3": 2
+    },
+    "owner_retries": 11,
+    "early": 12,
+    "observations": 2737,
+    "successful_by_stage": {
+      "relight": 617,
+      "face": 361,
+      "flow": 361,
+      "pre_gpu": 361,
+      "rebuild": 361,
+      "async": 361,
+      "recovery": 62,
+      "second_gpu": 122,
+      "extra_gpu": 131
+    },
+    "frames": 238,
+    "startup_incomplete": [],
+    "components_passed": [
+      "runtime",
+      "startup",
+      "observation",
+      "normal_shutdown",
+      "generation_shutdown",
+      "build_provenance"
+    ],
+    "smoke": "UNTESTED"
+  },
+  "mapping": [
+    {
+      "id": "N09",
+      "gate": "Actual resident/decoded AIR/physical slices and residency threshold source",
+      "proof": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json",
+          "sha256": "e8a3b45915f95280208b0c2f6a70e430f5e10e2b009d3d9cffb3fbd671d4274b",
+          "bytes": 12756
+        },
+        "committed_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n09-residency-source-execution-r2\\checkpoint-r1\\n09-acceptance.json",
+          "sha256": "43e5e8c2da3b23d64463d8d72c64164af39f7ba5377139b1a4be99d68858893e",
+          "bytes": 4766
+        },
+        "head": "428ba86aad1e3e283385445bda7d2006092a2c14"
+      }
+    },
+    {
+      "id": "N10",
+      "gate": "Admitted generation requested/active/ready/returned counts and supported maximum output footprint",
+      "proof": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N10_GENERATION_SOURCE_2026_12_04.json",
+          "sha256": "6f4e6697da953a1647ccf2b2d17182b30aa43c237af0af42117e371dea355bc6",
+          "bytes": 21273
+        },
+        "committed_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n10-iii-full-acceptance-execution-r5\\checkpoint-r1\\n10-full-acceptance.json",
+          "sha256": "1111fa8fbfc9c07599a534c3bf3553986f0d98c8ae8bf0cc2378f060d2455644",
+          "bytes": 6204
+        },
+        "head": "732d89d03a75060e2f91e2ed0bbc672c56817020"
+      }
+    },
+    {
+      "id": "N11",
+      "gate": "Cold IO result/plan/retry/save-veto cardinality and resident overlap",
+      "proof": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
+          "sha256": "61851f58f161b6e464a5d74d7d685c1fb885212ebb5acb70f5a3102c8916f208",
+          "bytes": 25565
+        },
+        "committed_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n11-iii-full-acceptance-execution-r2\\checkpoint-r1\\n11-full-acceptance.json",
+          "sha256": "b9c271f3adbc078f061ea3eb57c7a947839c78cbec6d52418c764ad2a9923d4a",
+          "bytes": 7827
+        },
+        "head": "7ead85876805e15ea255c456c357caa8b62c9f83"
+      }
+    },
+    {
+      "id": "N12",
+      "gate": "Startup/cooperative/handoff/retarget/preexisting terrain/write domain",
+      "proof": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N12_STARTUP_COOPERATIVE_SOURCE_2026_12_04.json",
+          "sha256": "a565e91c47d5cd784bb1c7cb5ad32f8df0456cb66ee790991c17be1cad0020cd",
+          "bytes": 31215
+        },
+        "committed_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n12-iii-full-acceptance-execution-r3\\checkpoint-r1\\n12-full-acceptance.json",
+          "sha256": "e8fb2ba4432245ef3a8a107143cc4227093ac9cc29b495263010d64bc0831ece",
+          "bytes": 22223
+        },
+        "head": "3f6a7cd0bc073bdd501c006ea2353778d7d2a5cd"
+      }
+    },
+    {
+      "id": "N13",
+      "gate": "Direct edits/prefabs/physics/material transitions including no-streaming handoff",
+      "proof": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
+          "sha256": "64c507b0d10d2fe8fda0c282e6272bdd452064c3212f21c84595a46db2709361",
+          "bytes": 31218
+        },
+        "committed_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n13-iii-full-acceptance-execution-r1\\checkpoint-r1\\n13-full-acceptance.json",
+          "sha256": "99c8e2e37c96782635e34e72f58b4137cb8bbadc0de26b31268b68eb53ce02f8",
+          "bytes": 24618
+        },
+        "head": "ad3b2099c118ea1237606ca49f1558791d01c360"
+      }
+    },
+    {
+      "id": "N14",
+      "gate": "Record-only light/marker/flow/boundary owners and all actual retention guards",
+      "proof": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_ACCEPTANCE_2026_12_12.json",
+          "sha256": "eee010eb1736cc57f5f3df0b33b11d1c387f77158cac48c7317a41a97547d32a",
+          "bytes": 7729
+        },
+        "committed_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m08-aggregate-r1\\postcommit-witness.json",
+          "sha256": "df7f558e52a490262984dba00a6b134d6606545b479f27aca040f15344502b8a",
+          "bytes": 679
+        },
+        "head": "9547113bf503d8867df032f32524d8a46e4e9343"
+      }
+    },
+    {
+      "id": "N15",
+      "gate": "Checked complete numeric union N,producer/source omission/unknown/overflow/stale epoch rejects",
+      "proof": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N15_NUMERIC_UNION_2026_12_12.json",
+          "sha256": "df84755f55b4c91ab476a664befdab9170bf4715d6bba2b4f5974f6938ee4676",
+          "bytes": 4042
+        },
+        "committed_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n15-union-r2\\postcommit-witness.json",
+          "sha256": "7ef9b9c461620797477d94a635000d420e5aacb45c19d129f5b6e2d1f2489dbf",
+          "bytes": 679
+        },
+        "head": "8ca26c5277291db7da358419f62fdbceea9bbe36"
+      }
+    },
+    {
+      "id": "N16",
+      "gate": "Actual frame/entry/quiesce/world replacement associations and transient overlap;default supported domain must qualify",
+      "prior": [
+        {
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N16_HANDOFF_PROGRESS_2026_12_12.json",
+            "sha256": "36849e7667a3bffc879c610c1f4618be6e7b3b038ace003cd571a2faf044ca17",
+            "bytes": 8581
+          },
+          "committed_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-handoff-r1\\postcommit-witness.json",
+            "sha256": "5307b7c3606cbf84e25a6786a59a915070d7ad62dcd87d87865e27f6edc912c1",
+            "bytes": 685
+          },
+          "head": "cd455c2a42179ee7cea70b9b2fb963adcb7790ef"
+        },
+        {
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N16_TRANSITION_PROGRESS_2026_12_12.json",
+            "sha256": "bd7bcebaae0d66ca7170bdfe359b793821d59cdcaacc079e455bda65eeacadec",
+            "bytes": 10078
+          },
+          "committed_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-transition-r2\\postcommit-witness.json",
+            "sha256": "4122eca514e0bd228148a8c7b234e5c78d8ef36b026ca94897207818efc47377",
+            "bytes": 695
+          },
+          "head": "8627c39aa2fea04acadd08630fae809e3279d724"
+        },
+        {
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N16_FRAME_PROGRESS_2026_12_12.json",
+            "sha256": "986d647428a2a25d324ecce8cd03d91268d0b0a34206db1f6da0c826e78726f5",
+            "bytes": 8695
+          },
+          "committed_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-frame-r1\\postcommit-witness.json",
+            "sha256": "195b1c8fdad3d5f157ba4c43fac8892242fdd5f4b089e497924366c198715c75",
+            "bytes": 682
+          },
+          "head": "eb1c8791471eb62ed596f3f902c06def50ebb3fa"
+        }
+      ],
+      "startup": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N16_STARTUP_R2_2026_12_12.json",
+        "sha256": "efeb5179dbe962e38cfa2191bcd189a46aaf37d477bd95798199576b814c3ca7",
+        "bytes": 4354
+      },
+      "native": {
+        "read_attempts": {
+          "1": 2728,
+          "2": 7,
+          "3": 2
+        },
+        "owner_retries": 11,
+        "early": 12,
+        "observations": 2737,
+        "successful_by_stage": {
+          "relight": 617,
+          "face": 361,
+          "flow": 361,
+          "pre_gpu": 361,
+          "rebuild": 361,
+          "async": 361,
+          "recovery": 62,
+          "second_gpu": 122,
+          "extra_gpu": 131
+        },
+        "frames": 238,
+        "startup_incomplete": [],
+        "components_passed": [
+          "runtime",
+          "startup",
+          "observation",
+          "normal_shutdown",
+          "generation_shutdown",
+          "build_provenance"
+        ],
+        "smoke": "UNTESTED"
+      }
+    }
+  ],
+  "scope": "Current default Full distance4 Release startup and live producer phases only. All 20 historical startup gaps and R1 truncation preserved. Whole smoke remains UNTESTED startup-only. No global memory/default18/actual admission, S6 matrix, performance or stage exit claim.",
+  "N16_complete": true,
+  "P2_complete": true,
+  "A05_cases": "16/32",
+  "P2_cases": "8/8",
+  "whole_N_qualified": true,
+  "A05_complete": false,
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-startup-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_N16_P2"
+  },
+  "next_action": "S4.02 -> A05 -> P3 -> R17. Join current checked N to 304*(N+1) actual map nodes and sentinel, without per-record metadata expansion or double charge. Preserve P2 and original refusal/lifecycle receipts. R18-R24, P4, A03-A11, V01-V14 and all stage exits stay open."
+}

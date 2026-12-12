@@ -499,6 +499,10 @@ void UWorldCooperativeSession::BeginColumnRelightQueue(UWorld &world)
     return;
   }
 
+  // Lighting can drain before the first normal streaming tick. Publish
+  // its actual predecessor without changing the requested terrain lease.
+  if (Kind == WorldCoopKind::Load && world.Streaming && world.Streaming->GetStreamer())
+    world.Streaming->GetStreamer()->PrepareTerrainIngress();
   Relight.RelightColumnsStartedAt = std::chrono::steady_clock::now();
   CurrentPhase = Phase::RelightColumns;
 }

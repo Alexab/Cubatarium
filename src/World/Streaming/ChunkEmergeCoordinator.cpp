@@ -74,7 +74,7 @@ void ColumnFrameObservation::Read(UWorld &world, Stage stage, int budget, int sc
                                   uint64_t retry) noexcept
 {
   static thread_local unsigned rows{};
-  if (!Path() || rows >= 4096) return;
+  if (!Path() || rows >= 32768) return;
   ++rows;
   try
   {
@@ -87,70 +87,94 @@ void ColumnFrameObservation::Read(UWorld &world, Stage stage, int budget, int sc
     if (!stream || !region) { out << ",owner\n"; return; }
     const glm::ivec3 center(focus.x, 0, focus.z);
     const int radius = region->radius;
-    const auto source = stream->ReadColumnRetryProducerBound(world, retry, center, radius);
-    const auto &store = world.GetColumnRecords();
-    const auto pre = store.ReadBirthSource();
-    const auto boundary = BoundaryProjection::Read(world, center, 1, center, stage == Face ? budget : 0);
-    if (!boundary) { out << ",boundary\n"; return; }
-    auto parts = ColumnLiveDomain::Handoff(world, source, pre, boundary->stamp, stage == Face ? budget : 0);
-    const auto previous = pre.TypedNodesUpper();
-    if (!parts || !previous)
+    // Worker completion may invalidate the borrowed input between reads.
+    // Reacquire every operand together, without dispatching or waiting.
+    constexpr unsigned max_reads = 4;
+    unsigned owner_retries = 0;
+    for (unsigned attempt = 1; attempt <= max_reads; ++attempt)
     {
-      out << ",owners," << source.bound << ',' << bool(source.context.coarse.terrain.Components())
-          << ',' << bool(source.context.coarse.Components()) << ',' << bool(source.PhaseUpper())
-          << ',' << bool(previous) << ',' << source.context.coarse.terrain.handoff.Complete()
-          << ',' << source.context.coarse.terrain.retained.creation.ProducerContextComplete() << '\n';
+      const auto source = stream->ReadColumnRetryProducerBound(world, retry, center, radius);
+      const auto &store = world.GetColumnRecords();
+      const auto pre = store.ReadBirthSource();
+      const auto boundary = BoundaryProjection::Read(world, center, 1, center, stage == Face ? budget : 0);
+      if (!boundary) { out << ",boundary\n"; return; }
+      auto parts = ColumnLiveDomain::Handoff(world, source, pre, boundary->stamp, stage == Face ? budget : 0);
+      const auto previous = pre.TypedNodesUpper();
+      if (!parts || !previous)
+      {
+        if (attempt < max_reads) { ++owner_retries; continue; }
+        const auto &h = source.context.coarse.terrain.handoff;
+        out << ",owners," << source.bound << ',' << bool(source.context.coarse.terrain.Components())
+            << ',' << bool(source.context.coarse.Components()) << ',' << bool(source.PhaseUpper())
+            << ',' << bool(previous) << ',' << source.context.coarse.terrain.handoff.Complete()
+            << ',' << source.context.coarse.terrain.retained.creation.ProducerContextComplete()
+            << ',' << h.callbacks_known << ',' << h.ingress.Complete() << ',' << h.admission.supported
+            << ',' << h.blocks_streaming << ',' << h.generation_enabled << ',' << h.io.Complete()
+            << ',' << h.input.Complete() << ',' << h.direct.Complete() << ',' << h.worker.Complete()
+            << ',' << bool(h.streamer) << ',' << h.owned_service << ',' << h.input.phase << '\n';
+        return;
+      }
+      const auto &mesh = world.GetMeshService();
+      const auto &cache = mesh.GetCache();
+      const auto &admission = mesh.GetMeshWorkAdmission();
+      const auto dirty = cache.GetDirtyCount();
+      const auto resident = world.GetBlockWorld().GetChunkManager().GetResidentChunkCount();
+      const auto &render = cache.GetRenderSettings();
+      const bool async = render.AsyncMeshing && render.GreedyMeshing;
+      std::optional<uint64_t> delta;
+      const auto include = [&](const auto &limits) {
+        if (limits && limits->nodes >= *previous) delta = limits->nodes - *previous;
+      };
+      if (stage == Face)
+        include(ColumnDirectFlow::Read(world, pre, focus));
+      else if (stage == Relight)
+        include(ColumnRelightInstallDomain::Read(world).Upper(world, budget));
+      else if (stage == Recovery || stage == Flow)
+      {
+        const auto &executor = GetColumnFlowExecutor();
+        const auto flow = executor.ReadRecordDomain(world, budget, center, radius);
+        if (executor.IsRecordDomainCurrent(world, budget, center, radius, flow))
+        {
+          if (stage == Flow) include(flow.Upper());
+          else include(world.ReadWorldRecordDomain(budget).WithDerived(flow));
+        }
+      }
+      else
+      {
+        const auto gpu = stream->GetEmergeCoordinator().ReadGpuRecordDomain(world);
+        const auto delivery = stage == Rebuild
+            ? MeshDeliveryBudget::Rebuild(budget, schedule, admission, true, false)
+            : stage == Async ? MeshDeliveryBudget::Async(budget)
+                             : MeshDeliveryBudget::Consume(budget, admission);
+        const auto work = stage == Rebuild
+            ? MeshScheduleBudget::Rebuild(dirty, resident, budget, schedule, 0, async)
+            : MeshScheduleBudget{};
+        const auto bound = gpu.Upper(delivery, work);
+        if (bound && gpu.delivery.source.predecessor.Same(pre)) delta = bound->records.keys;
+      }
+      if (!delta || !store.IsBirthSourceCurrent(pre))
+      {
+        if (attempt < max_reads) continue;
+        out << ",producer\n";
+        return;
+      }
+      auto &records = (*parts)[ColumnLiveDomain::Records];
+      if (!ColumnLiveDomain::Math::Add(records, *delta, records) || !ColumnLiveDomain::Sum(*parts))
+      { out << ",overflow\n"; return; }
+      out << ",ok," << radius << ',' << *previous << ',' << *delta << ',' << dirty
+          << ',' << resident << ',' << async << ',' << admission.max_drain;
+      for (auto part : *parts) out << ',' << part;
+      out << ',' << *ColumnLiveDomain::Sum(*parts) << ',' << attempt << ',' << owner_retries
+          << ',' << source.context.coarse.terrain.handoff.blocks_streaming
+          << ',' << source.context.coarse.terrain.handoff.generation_enabled << '\n';
       return;
     }
-    const auto &mesh = world.GetMeshService();
-    const auto &cache = mesh.GetCache();
-    const auto &admission = mesh.GetMeshWorkAdmission();
-    const auto dirty = cache.GetDirtyCount();
-    const auto resident = world.GetBlockWorld().GetChunkManager().GetResidentChunkCount();
-    const auto &render = cache.GetRenderSettings();
-    const bool async = render.AsyncMeshing && render.GreedyMeshing;
-    std::optional<uint64_t> delta;
-    const auto include = [&](const auto &limits) {
-      if (limits && limits->nodes >= *previous) delta = limits->nodes - *previous;
-    };
-    if (stage == Face)
-      include(ColumnDirectFlow::Read(world, pre, focus));
-    else if (stage == Relight)
-      include(ColumnRelightInstallDomain::Read(world).Upper(world, budget));
-    else if (stage == Recovery || stage == Flow)
-    {
-      const auto &executor = GetColumnFlowExecutor();
-      const auto flow = executor.ReadRecordDomain(world, budget, center, radius);
-      if (executor.IsRecordDomainCurrent(world, budget, center, radius, flow))
-      {
-        if (stage == Flow) include(flow.Upper());
-        else include(world.ReadWorldRecordDomain(budget).WithDerived(flow));
-      }
-    }
-    else
-    {
-      const auto gpu = stream->GetEmergeCoordinator().ReadGpuRecordDomain(world);
-      const auto delivery = stage == Rebuild
-          ? MeshDeliveryBudget::Rebuild(budget, schedule, admission, true, false)
-          : stage == Async ? MeshDeliveryBudget::Async(budget)
-                           : MeshDeliveryBudget::Consume(budget, admission);
-      const auto work = stage == Rebuild
-          ? MeshScheduleBudget::Rebuild(dirty, resident, budget, schedule, 0, async)
-          : MeshScheduleBudget{};
-      const auto bound = gpu.Upper(delivery, work);
-      if (bound && gpu.delivery.source.predecessor.Same(pre)) delta = bound->records.keys;
-    }
-    if (!delta || !store.IsBirthSourceCurrent(pre))
-    { out << ",producer\n"; return; }
-    auto &records = (*parts)[ColumnLiveDomain::Records];
-    if (!ColumnLiveDomain::Math::Add(records, *delta, records) || !ColumnLiveDomain::Sum(*parts))
-    { out << ",overflow\n"; return; }
-    out << ",ok," << radius << ',' << *previous << ',' << *delta << ',' << dirty
-        << ',' << resident << ',' << async << ',' << admission.max_drain;
-    for (auto part : *parts) out << ',' << part;
-    out << ',' << *ColumnLiveDomain::Sum(*parts) << '\n';
   }
-  catch (...) { /* Diagnostics cannot change the producer's outcome. */ }
+  catch (...)
+  {
+    try { std::ofstream(Path(), std::ios::app) << ",exception\n"; }
+    catch (...) {} // Leave gameplay unchanged if the trace cannot be written.
+  }
 }
 
 ColumnGpuRecordDomain UChunkEmergeCoordinator::ReadGpuRecordDomain(const UWorld &world) const noexcept
