@@ -3008,7 +3008,7 @@ TestDenseCutoutFallback(cutum::GpuGreedyEmitState &state,
 
 static void TestGpuPendingByteAdmission(
     cutum::UBlockRegistry &registry,
-    const cutum::UBlockDefinitionStorage *definitions)
+    const cutum::UBlockDefinitionStorage *definitions, bool exact = false)
 {
   using namespace cutum;
   auto &credits = UPipelineAdmission::Get();
@@ -3029,7 +3029,31 @@ static void TestGpuPendingByteAdmission(
   cache.SetRenderSettings(settings);
   cache.SetMesherBackend(&backend);
   cache.SetMeshRebuildFocus(root, 4, 1);
-  ChunkMeshCaptureAdmissionTestAccess::InitPacked(cache);
+  using Access = ChunkMeshCaptureAdmissionTestAccess;
+  const auto slots = exact ? UGpuMeshPipeline::kDefaultMaxSlots : 2u;
+  const auto initial = credits.ReadReservations();
+  constexpr auto packet = sizeof(Access::PackedRangePending(cache));
+  constexpr auto staging = UGpuMeshSlotAllocator::kBytesPerSlot;
+  constexpr auto minimum = packet + staging;
+  Access::InitPacked(cache, slots);
+  const auto inspect = [&] {
+    TerrainGpuBufferCensus census;
+    cache.GetGpuMeshPipeline()->InspectGpuBuffers(census);
+    const auto snapshot = census.Read();
+    const auto &pool = snapshot.roles[static_cast<size_t>(TerrainGpuBufferRole::PackedPool)];
+    const auto &reads = snapshot.roles[static_cast<size_t>(TerrainGpuBufferRole::PackedReadback)];
+    Expect(snapshot.contextAvailable && !snapshot.failedQueries && !snapshot.overflow &&
+               pool.objects == 2 && pool.bytes == slots * (staging + sizeof(DrawIndirectCmd)) &&
+               reads.objects == 2 * UGpuMeshPipeline::kReadbackRing &&
+               reads.bytes == UGpuMeshPipeline::kReadbackRing * (16 + staging + kGpuRectsSsboBytes),
+           "physical GL slot and readback allocations are independent of pending byte charges");
+    return std::array<size_t, 2>{pool.bytes, reads.bytes};
+  };
+  const auto stores = inspect();
+  Expect(cache.GetGpuMeshPipeline()->GetAllocator().GetFreeSlotCount() == slots &&
+             initial.gpu_pending_limit == 256u * 1024 * 1024 && credits.GpuPendingBytes() == baseline,
+         "empty packed store uses no per-packet credits");
+  size_t ready_result_bytes = 0;
   cache.MarkDirtyPriority(root);
   UFlatLightingPipeline flat;
   flat.FillAllLoadedChunks(world);
@@ -3049,13 +3073,15 @@ static void TestGpuPendingByteAdmission(
            "GPU byte fixture actual worker produces deferred snapshot");
     const auto ready = cache.InspectPublicationStorage({});
     ready_snapshot_bytes = ready.completed_result_backing.requested;
+    ready_result_bytes = credits.ResultPendingBytes();
+    Expect(ready_result_bytes > initial.result_bytes, "deferred ready result owns result credit");
     Expect(ready.completed_results == 1 && ready.completed_gpu_snapshots == 1 &&
                ready.mesh_tasks.live_allocations == 0 && ready.mesh_tasks.live_bytes == 0 &&
                ready_snapshot_bytes >= sizeof(ChunkMeshSnapshot),
            "the ready GPU result owns its own snapshot after the task allocation retires");
     cache.DrainAsyncMeshResults(world, registry, 1);
   };
-  credits.SetGpuCap(baseline);
+  credits.SetGpuCap(exact ? baseline + minimum - 1 : baseline);
   deliver();
   const bool refused = cache.GetPendingGpuAppliesCount() == 0 &&
       cache.IsChunkMeshDirty(root) && !cache.HasInflightMeshBuild(root) &&
@@ -3067,10 +3093,19 @@ static void TestGpuPendingByteAdmission(
          "refusing GPU admission leaves no ready snapshot or extra pending backing");
   // Clean the baseline's unexpected acceptance so the negative run is bounded.
   if (cache.GetPendingGpuAppliesCount()) cache.CancelAsyncInFlightKeepDirty();
-  credits.SetGpuCap(256 * 1024 * 1024);
+  Expect(credits.ResultPendingBytes() == initial.result_bytes && inspect() == stores,
+         "denial retires the ready result without touching preallocated buffers");
+  credits.SetGpuCap(exact ? baseline + minimum : initial.gpu_pending_limit);
   deliver();
   const bool charged = cache.GetPendingGpuAppliesCount() == 1 && credits.GpuPendingBytes() > baseline;
   Expect(charged, "accepted pending GPU payload owns byte credit");
+  const auto &pending = Access::PackedRangePending(cache);
+  Expect(pending.crossCenters.empty() && pending.resultCredit && pending.resultCredit->Held() &&
+             pending.gpuCredit && pending.gpuCredit->Held() &&
+             credits.ResultPendingBytes() == ready_result_bytes &&
+             credits.GpuPendingBytes() == baseline + minimum && inspect() == stores,
+         "one queued stone packet owns staging and transferred result credits exactly once");
+  credits.SetGpuCap(initial.gpu_pending_limit);
   const auto pending_snapshot_owners = cache.InspectPublicationStorage({});
   Expect(pending_snapshot_owners.completed_gpu_snapshots == 0 && pending_snapshot_owners.gpu_pending_snapshots == 1 &&
              pending_snapshot_owners.gpu_pending_queue_requested_bytes >= sizeof(ChunkMeshSnapshot) &&
@@ -3085,6 +3120,14 @@ static void TestGpuPendingByteAdmission(
       cache.IsPublishedMeshCurrentForInputs(root, world) &&
       cache.GetPendingGpuAppliesCount() == 0 && credits.GpuPendingBytes() == baseline;
   Expect(current, "GPU byte successor publishes actual current GPU geometry and releases credit");
+  Expect(credits.ResultPendingBytes() == initial.result_bytes && inspect() == stores &&
+             cache.GetGpuMeshPipeline()->GetAllocator().GetBoundSlotCount() == 1,
+         "published mesh retains a physical slot after result and GPU credits retire");
+  std::cout << "gpu_credit_join slots=" << slots << " ring=" << UGpuMeshPipeline::kReadbackRing
+            << " packet=" << packet << " staging=" << staging << " minimum=" << minimum
+            << " commands=" << sizeof(DrawIndirectCmd) << " rects=" << kGpuRectsSsboBytes
+            << " pool=" << stores[0] << " readback=" << stores[1]
+            << " exact=" << exact << " retired=1\n";
   const auto retired_snapshot_owners = cache.InspectPublicationStorage({});
   Expect(retired_snapshot_owners.gpu_pending_snapshots == 0 &&
              retired_snapshot_owners.gpu_pending_host.requested == retired_snapshot_owners.gpu_pending_queue_requested_bytes,
@@ -3885,6 +3928,7 @@ TestMaterialVisibilityParity(cutum::UBlockRegistry &registry,
   {
     TestDenseCutoutFallback(state, registry, definitions);
     TestGpuPendingByteAdmission(registry, definitions);
+    TestGpuPendingByteAdmission(registry, definitions, true);
     TestGpuEnqueueQuotaLifetime(registry, definitions);
     TestGpuPendingCancellationLifetime(registry, definitions);
     TestOldGpuNewCpuOwner(registry, definitions);

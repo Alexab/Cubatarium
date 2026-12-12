@@ -1,0 +1,148 @@
+{
+  "head": "a8f28f8b3c9b8a5d6a89d0239a7a7ba984c259b9",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
+    "sha256": "63ad049baf0c7bf42310eeb6e62baa44637f4460fee69bcf8c3f03bb1c2b67ed",
+    "bytes": 2664
+  },
+  "scope": "A06 Q06 pending charge, GL packed pool, ring, phase/worker overlap and lifetime. Full S6 and global peak open.",
+  "cases": [
+    "Retain two-slot zero/refusal/default acceptance and 256 MiB budget. Actual GL default 2048 slots, eight readback leases. Stone packet has no crosses: one byte short rejects and restores Dirty, exact minimum admits, result credit moves once and both credits retire at current publication. Query backing via real buffer sizes before/during/after, independent from byte credits.",
+    "Original quota, cancel, old/new, geometry/field lifetime controls. GL terrain buffers distinguish light rows, MDI, pool, readback and compute. Packed kick, finish, range and mutable-read coverage. Active cohort and stock transient JSONL.",
+    "Revalidate A06 CPU controls on same Release binary. No skips."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "decor_mesh_integration_test",
+      "--parallel",
+      "8"
+    ],
+    "decor": [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^decor_mesh_integration_test$",
+      "--no-tests=error",
+      "--timeout",
+      "300",
+      "-V"
+    ],
+    "mesh-pre-credit-memory": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--mesh-pre-credit-memory"
+    ],
+    "mesh-worker-allocation": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--mesh-worker-allocation"
+    ],
+    "capture-allocation-refusal": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--capture-allocation-refusal"
+    ],
+    "capture-worker-handoff": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--capture-worker-handoff"
+    ],
+    "mesh-boundary-and-repair": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--mesh-boundary-and-repair"
+    ],
+    "gpu_material_visibility_driver_test": [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^gpu_material_visibility_driver_test$",
+      "--no-tests=error",
+      "--timeout",
+      "300",
+      "-V"
+    ],
+    "gpu_geometry_light_lifecycle_driver_test": [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^gpu_geometry_light_lifecycle_driver_test$",
+      "--no-tests=error",
+      "--timeout",
+      "300",
+      "-V"
+    ],
+    "terrain": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--terrain-gpu-buffers",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\terrain.json"
+    ],
+    "kick-storage": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--gpu-packed-kick-storage-driver"
+    ],
+    "sync-finish": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--gpu-packed-sync-finish-driver"
+    ],
+    "async-range": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--gpu-packed-async-range-driver"
+    ],
+    "mutable-read": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--gpu-packed-mutable-read-driver"
+    ],
+    "active-cohort": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--gpu-packed-active-cohort-driver",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\active-cohort.jsonl"
+    ],
+    "stock-transient": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--gpu-packed-stock-transient-driver",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\stock-transient.jsonl"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1200,
+    "decor": 420,
+    "mesh-pre-credit-memory": 420,
+    "mesh-worker-allocation": 420,
+    "capture-allocation-refusal": 420,
+    "capture-worker-handoff": 420,
+    "mesh-boundary-and-repair": 420,
+    "gpu_material_visibility_driver_test": 420,
+    "gpu_geometry_light_lifecycle_driver_test": 420,
+    "terrain": 420,
+    "kick-storage": 420,
+    "sync-finish": 420,
+    "async-range": 420,
+    "mutable-read": 420,
+    "active-cohort": 420,
+    "stock-transient": 420
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "terrain.json",
+    "*.jsonl",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a06_q06_gpu.py",
+  "reader_timeout": 120,
+  "acceptance": "Each serial command exit0, no GL skip, exact cases, no change of inputs. Limit examples do not assert total GPU process memory. Preserve FAILs."
+}

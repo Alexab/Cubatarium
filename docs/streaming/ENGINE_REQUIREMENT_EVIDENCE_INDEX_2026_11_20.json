@@ -6495,13 +6495,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A06_CPU_JOIN"
       }
+    },
+    {
+      "id": "S4.02.A06.Q06.gpu-credits-slots-readback",
+      "certificate": "S4_02_A06_Q06_GPU_ACCEPTANCE_2026_12_12.json",
+      "sha256": "96898c7c269bc3173244a32b6169ab30439a1ec00c38aa59cd411dd2b92c1b8c",
+      "status": "PASS_A06_Q06_GPU",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q06_GPU_ACCEPTANCE_2026_12_12.json",
+        "sha256": "96898c7c269bc3173244a32b6169ab30439a1ec00c38aa59cd411dd2b92c1b8c",
+        "bytes": 7488
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A06_Q06_GPU"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A06. Q06 GPU pending credits vs packed slots, readback and separate preallocated fields/store. Retain Q04 retry, pool and CPU join checks. Then integrated A06 disposition, no A06 or S6 acceptance yet.",
+  "next_action": "S4.02 -> A06. Reconcile all original A06 criteria and Q03-Q06 ledger rows including current Q04 semantic reuse, actual owner counts and byte distinctions. Only then advance to A07.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -17095,5 +17110,18 @@
       "status": "PASS_COMMITTED_A06_CPU_JOIN"
     },
     "previous_action": "S4.02 -> A06. Join actual Q03 capture512 and shared byte charges to Q04 positive mutable completion capacity, worker/returned and transient drain storage. Preserve Q04 retry and Q05 producer proofs. Q06 GPU/readback separate. 3/25 and 35/42."
+  },
+  "a06_q06_gpu_2026_12_12": {
+    "status": "PASS_A06_Q06_GPU",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q06_GPU_ACCEPTANCE_2026_12_12.json",
+      "sha256": "96898c7c269bc3173244a32b6169ab30439a1ec00c38aa59cd411dd2b92c1b8c",
+      "bytes": 7488
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A06_Q06_GPU"
+    },
+    "previous_action": "S4.02 -> A06. Q06 GPU pending credits vs packed slots, readback and separate preallocated fields/store. Retain Q04 retry, pool and CPU join checks. Then integrated A06 disposition, no A06 or S6 acceptance yet."
   }
 }
