@@ -3,6 +3,7 @@
 #include "WorldGen/Core/IUChunkPopulator.h"
 #include "WorldGen/Core/CatalogThreadReads.h"
 #include "Test/CatalogInputHistoryFixture.h"
+#include "Test/WorldGenPublicationFixture.h"
 namespace cutum::runtime_text_nine_families_fixture
 {
 inline bool Qualified(const CatalogCandidateEnvelope &value){return value.supported&&!value.overflow;}
@@ -61,6 +62,7 @@ inline int Run(const char *reportPath)
     auto active=sources;
     active[8]=ReadRuntimeTextInputFamily(requestSettings);
     report["live_history"]=CheckInputHistory(active,folder/"replacement",base);
+    report["worldgen_history"]=CheckWorldGenPublications(folder);
     ReleaseCallingThreadCatalogReads();merge.Retire();
   }catch(const std::exception &error){++failures;report["exception"]=error.what();}
   report["status"]=failures?"FAIL":"PASS_SCOPED_RT2_NINE_SELECTED_INPUTS";report["failures"]=failures;report["family_qualified"]=false;report["whole_domain_qualified"]=false;

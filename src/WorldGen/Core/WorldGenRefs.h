@@ -39,6 +39,7 @@ private:
   static void CaptureInputSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const WorldGenRefsCatalog> &root,const NameStorageEnvelope &body) noexcept;
   static std::shared_ptr<const WorldGenRefsCatalog> &ThreadReadKeep();
   static std::shared_ptr<const WorldGenRefsCatalog> Active;
+  friend class WorldGenPublicationHistory;
   static ImmutableCatalogInputSource ActiveSource;
   static std::mutex ActiveSourceMutex;
 };

@@ -1,5 +1,6 @@
 #pragma once
 #include "WorldGen/Core/CatalogRootSources.h"
+#include "WorldGen/Core/WorldGenPublicationHistory.h"
 #include "WorldGen/Core/CatalogThreadReads.h"
 #include <nlohmann/json.hpp>
 #include <filesystem>
@@ -129,6 +130,12 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
       {"launcher",launcher.core && launcher.core->get()==&core && launcher.application &&
           launcher.application->get()==&app && bool(launcher.world)},
       {"valid",roots.Valid()},{"controls",CatalogAliasControls()},{"joined",bool(domain)}};
+  WorldGenPublicationHistory::Sample versions;
+  const bool observed=WorldGenPublicationHistory::Read(CaptureWorldGenContentSnapshot(),versions);
+  report["worldgen_history"]={{"matched",observed},{"old_packs",versions.oldPacks},
+      {"old_features",versions.oldFeatures},{"old_refs",versions.oldRefs},
+      {"capacity",WorldGenPublicationHistory::Capacity},{"inline_bytes",sizeof(WorldGenPublicationHistory)},
+      {"observer_bytes",WorldGenPublicationHistory::ObserverBytes()}};
   if (domain)
   {
     report["workers"]=domain->pool_workers;

@@ -274,6 +274,7 @@ private:
   static void CaptureInputSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const ObjectFeatureConfig> &root,const NameStorageEnvelope &body) noexcept;
   static std::shared_ptr<const ObjectFeatureConfig> &ThreadReadKeep();
   static std::shared_ptr<const ObjectFeatureConfig> Active;
+  friend class WorldGenPublicationHistory;
   static ImmutableCatalogInputSource ActiveSource;
   static std::mutex ActiveSourceMutex;
 };

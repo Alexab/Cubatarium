@@ -2,6 +2,7 @@
 #include "WorldGen/Features/ObjectFeatureConfig.h"
 #include "WorldGen/Core/FeaturesRefsRetainedSource.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
+#include "WorldGen/Core/WorldGenPublicationHistory.h"
 #include "WorldGen/Core/GenerationQueuedInputSource.h"
 #include "WorldGen/Core/WorldGenContentPinTls.h"
 #include "WorldGen/Sampling/BiomeRegistry.h"
@@ -723,8 +724,11 @@ bool UObjectFeatureConfigStorage::LoadFromFile(
   // so callers never observe an exception after the active version changed.
   std::cout << "ObjectFeatureConfig: loaded " << rule_count << " rules from "
             << path << std::endl;
-  {std::lock_guard<std::mutex> lock(ActiveSourceMutex);ActiveSource=nextSource;
-    std::atomic_store_explicit(&Active,std::move(next),std::memory_order_release);}
+  {
+    std::lock_guard<std::mutex> lock(ActiveSourceMutex);
+    WorldGenPublicationHistory::Publish(Active,ActiveSource,std::move(next),nextSource,
+                                        &WorldGenPublicationHistory::FeatureRows);
+  }
   return true;
 }
 

@@ -2,6 +2,7 @@
 #include "WorldGen/Core/WorldGenRefs.h"
 #include "WorldGen/Core/FeaturesRefsRetainedSource.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
+#include "WorldGen/Core/WorldGenPublicationHistory.h"
 #include "WorldGen/Core/WorldGenContentPinTls.h"
 #include <atomic>
 #include <fstream>
@@ -83,8 +84,11 @@ bool UWorldGenRefs::LoadFromFile(const std::filesystem::path &path)
     return false;
   }
   if (!next) return false;
-  {std::lock_guard<std::mutex> lock(ActiveSourceMutex);ActiveSource=nextSource;
-    std::atomic_store_explicit(&Active,std::move(next),std::memory_order_release);}
+  {
+    std::lock_guard<std::mutex> lock(ActiveSourceMutex);
+    WorldGenPublicationHistory::Publish(Active,ActiveSource,std::move(next),nextSource,
+                                        &WorldGenPublicationHistory::RefRows);
+  }
   return true;
 }
 
