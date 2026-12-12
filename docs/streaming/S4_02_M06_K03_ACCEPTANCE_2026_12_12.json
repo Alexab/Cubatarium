@@ -1,0 +1,75 @@
+{
+  "status": "PASS_ORIGINAL_K03_METADATA6_MARKER4_PRODUCER_BOUNDS",
+  "path": "S4.02/A05/N14/M06/K03",
+  "source_sha256": "898ed335a378e8450aebb79af85300860a8a416bcd84a96c23188336eb9b523f",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_FINAL_ACCEPTANCE_CONTRACT_2026_12_12.json",
+    "bytes": 1843,
+    "sha256": "051f535d3908eeceab3170bc021f506ebb29457ab2d35a97f0cc1418688571b7"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-final-acceptance-r1\\verification.json",
+    "bytes": 31642,
+    "sha256": "59412daab72f683fa0b5656748b5b953854e014eee5dc56805baceaf96f66a77"
+  },
+  "original_gate": {
+    "id": "K03",
+    "gate": "Metadata6 and marker4 numeric producer bounds. Join actual read/save/veto N11 credits,shared FIFO96 including priority and visible8 only after verifying all producer admission paths;deferred/post-sweep domain and transfer overlap. Distinct shared owners charged once. Missing proof stays OPEN,drain budget is not a storage cap."
+  },
+  "original_cases": {
+    "K03.1": "PASS actual metadata6 guards and marker4 writers;30 writer sites mapped,original M02 classification/short-circuit behavior preserved.",
+    "K03.2": "PASS actual shared FIFO96 across priority/pin/dequeue/requeue/visible paths plus bounded side lane8;full/refusal/coalescing/promotion/expiry transfer,8 alloc0 queries and currentness controls.",
+    "K03.3": "PASS actual N11 read/save/veto caps joined with queue using same submitting-world/storage/folder/manager context. Physical credits support caps,not counted again. Genuine returned ACK and unknown mixed provenance retain real work.",
+    "K03.4": "PASS actual qualified retained predecessor+admitted one-key source before DeferredFar allocation;8 refusals do not accumulate bound. Actual successful history ceiling is published into owner with new revision;zero/partial/throw retain admission proof.",
+    "K03.5": "PASS all4 real marker kinds share one map node;existing key admits0 extra columns,new key1. Checked4*M logical entries;individual last-bit and FIFO/visible/deferred protection,preallocation/refusal/currentness/overflow cases and actual marker sweep.",
+    "K03.6": "PASS complete checked metadata6 and marker4 source with actual coarse retention invocation. Exact nested IO snapshot reused once;same world/service/clock/frame/folder/input/storage and caller context. Cached actual D/M phase publications,not posthoc census or detached scalar.",
+    "K03.7": "PASS final frozen13 Windows Release routes and canonical provenance;positive,expected rejection,real lifecycle and allocation/control cases. Exact accepted dependencies reused;no unsupported native/performance claim.",
+    "K03.8": "PASS independent original-gate/all8 mapping,receipt ancestry,selected immutable references,current source/layout;closure requires authority commit and postcommit witness."
+  },
+  "selected_receipt_commits": {
+    "QUEUE_BOUND": "1f953579dab5aad4b393636e58680b4640085784",
+    "IO_QUEUE_JOIN": "b94bdf2d0411f03e4b2075a8f93a2ebc782998ba",
+    "DEFERRED_BOUND": "a05a8836c725965d64e974e6c9e7d40726172c08",
+    "MARKER_BOUND": "a53454136c13743398b8eacb5ddc5c29fb89a331",
+    "FULL_UNION": "43a8ecce2f88547468bc7199592705103cba0601"
+  },
+  "release_routes": [
+    "union",
+    "marker",
+    "deferred",
+    "join",
+    "queue",
+    "metadata",
+    "retention",
+    "five",
+    "indexed",
+    "relight",
+    "io",
+    "read",
+    "save"
+  ],
+  "layout": {
+    "actual_frame_stale_rejected": true,
+    "new_heap_owners": 0,
+    "new_owned_fields": 0,
+    "persistence_bytes": 1136,
+    "retirement_result_bytes": 144,
+    "same_io_snapshot_reused_once": true,
+    "source_bytes": 3344
+  },
+  "independent_refs": 114,
+  "scope": "Original metadata6/marker4 producer bound only. Actual read/save/veto credit caps,one shared FIFO96/visible8,real cached deferred/marker prewrite input and completed-phase proof;transfer overlap and all marker kinds accounted. Physical credit/common FIFO/marker shell not repeated. No current counts/history peaks/drain budget as future source.",
+  "memory_charge": "Current persistence1136 includes cumulative+32 fixed state per service since1104;marker node/sentinel96,record240/node304 unchanged,borrowed full source3344,retirement stack144. Carry cumulative fixed charge into future A09/E12.",
+  "final_checks": "All13 affected Release routes and canonical provenance already PASS at exact unchanged final source. Expected missing/stale/foreign/overflow/refusal controls and real IO ACK/phase/lifetime cases pass. K03.7 accepts those final frozen checks without duplicate build/native replay;K03.8 maps all8 original cases and ancestors to current source/references.",
+  "K03_cases_complete": 8,
+  "K03_cases_total": 8,
+  "K03_complete": true,
+  "M06_cases_complete": 3,
+  "M06_cases_total": 8,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "whole_N_qualified": false,
+  "full_S0_S6_complete": false,
+  "remaining": "K04-K08,M07-M08,N15-N16,P3-P4,A03-A11,V01-V14 and all S0-S6 exits;fixed persistence cumulative+32 remains A09/E12 accounting input."
+}

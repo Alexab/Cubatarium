@@ -2475,7 +2475,7 @@
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N14_II_M06_K03_METADATA_PRODUCER_BOUNDS",
+        "status": "IN_PROGRESS_P2_N14_II_M06_K04_RETRY_SAMPLE_BOUNDS",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M06_K03_METADATA_PRODUCER_BOUNDS",
+        "current_substep": "N14_II_M06_K04_RETRY_SAMPLE_BOUNDS",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3029,7 +3029,7 @@
           "phaseIII_cases_total": 2
         },
         "record_only_source_execution": {
-          "status": "IN_PROGRESS_N14_II_M06_K03_METADATA_PRODUCER_BOUNDS",
+          "status": "IN_PROGRESS_N14_II_M06_K04_RETRY_SAMPLE_BOUNDS",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
             "size_bytes": 7993,
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M05",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M06_K03_METADATA_PRODUCER_BOUNDS",
+          "current_substep": "M06_K04_RETRY_SAMPLE_BOUNDS",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -7554,28 +7554,28 @@
             "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c08-aggregate-r1\\committed-acceptance-witness.json"
           },
           "cardinality_bound_execution": {
-            "status": "IN_PROGRESS_K03_METADATA_MARKER_PRODUCER_BOUNDS",
+            "status": "IN_PROGRESS_K04_RETRY_SAMPLE_PRODUCER_BOUNDS",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M06_FINITE_DOMAIN_CONTRACT_2026_12_12.json",
               "sha256": "8e5f9caf5afe8fa49e75d7e01a49fdc8460104e76345e6bca16f087cfb5cc813",
               "bytes": 4966
             },
-            "cases_complete": 2,
+            "cases_complete": 3,
             "cases_total": 8,
             "completed_cases": [
               "K01",
-              "K02"
+              "K02",
+              "K03"
             ],
             "remaining_cases": [
-              "K03",
               "K04",
               "K05",
               "K06",
               "K07",
               "K08"
             ],
-            "last_completed_case": "K02",
-            "current_case": "K03",
+            "last_completed_case": "K03",
+            "current_case": "K04",
             "K01_acceptance": {
               "status": "PASS_COMMITTED_M06_K01_SOURCE_INVENTORY_ONLY",
               "path": "S4.02/A05/N14/M06/K01",
@@ -7614,7 +7614,7 @@
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-interest-r2\\committed-progress-witness.json"
             },
-            "current_substep": "K03_7_FROZEN_RELEASE_RECONCILIATION",
+            "current_substep": "K04_RETRY_SAMPLE_SOURCE_MAP",
             "K02_indexed_progress": {
               "status": "PASS_COMMITTED_M06_K02_GENERATION_IO_COMPONENTS_ONLY",
               "path": "S4.02/A05/N14/M06/K02/Generation+IO",
@@ -8266,13 +8266,13 @@
               "parent_package_counts_unchanged": true
             },
             "metadata_bound_execution": {
-              "status": "IN_PROGRESS_K03_7_FROZEN_RELEASE_RECONCILIATION",
+              "status": "PASS_ORIGINAL_K03_ALL8",
               "contract": {
                 "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_EXECUTION_CONTRACT_2026_12_12.json",
                 "bytes": 5899,
                 "sha256": "f886fa7b03490b07db07f06fc5c50ae70edee4a1ba785fa7353697f0447b9bf5"
               },
-              "cases_complete": 6,
+              "cases_complete": 8,
               "cases_total": 8,
               "completed_cases": [
                 "K03.1",
@@ -8280,13 +8280,12 @@
                 "K03.3",
                 "K03.4",
                 "K03.5",
-                "K03.6"
-              ],
-              "remaining_cases": [
+                "K03.6",
                 "K03.7",
                 "K03.8"
               ],
-              "current_case": "K03.7",
+              "remaining_cases": [],
+              "current_case": null,
               "queue_bound_acceptance": {
                 "status": "PASS_K03_SOURCE_MAP_AND_SHARED_QUEUE_BOUNDS_ONLY",
                 "receipt": {
@@ -8309,7 +8308,7 @@
                 "K03_complete": false,
                 "parent_package_counts_unchanged": true
               },
-              "K03_complete": false,
+              "K03_complete": true,
               "io_queue_join_acceptance": {
                 "status": "PASS_K03_3_SAME_WORLD_FIVE_INDEXED_IO_QUEUE_BOUND",
                 "receipt": {
@@ -8406,7 +8405,43 @@
                 "independent_refs": 85,
                 "K03_complete": false,
                 "parent_package_counts_unchanged": true
+              },
+              "acceptance": {
+                "status": "PASS_ORIGINAL_K03_METADATA6_MARKER4_PRODUCER_BOUNDS",
+                "receipt": {
+                  "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_ACCEPTANCE_2026_12_12.json",
+                  "bytes": 5258,
+                  "sha256": "b17d7c5781c8a5c3060051a76b61e1ab64b425dedda4379ae3995e3dc24e287f"
+                },
+                "source_sha256": "898ed335a378e8450aebb79af85300860a8a416bcd84a96c23188336eb9b523f",
+                "K03_cases_complete": 8,
+                "K03_cases_total": 8,
+                "K03_complete": true,
+                "M06_cases_complete": 3,
+                "M06_cases_total": 8,
+                "release_routes_pass": 13,
+                "independent_refs": 114,
+                "whole_N_qualified": false,
+                "parent_package_counts_unchanged": true
               }
+            },
+            "K03_acceptance": {
+              "status": "PASS_ORIGINAL_K03_METADATA6_MARKER4_PRODUCER_BOUNDS",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_ACCEPTANCE_2026_12_12.json",
+                "bytes": 5258,
+                "sha256": "b17d7c5781c8a5c3060051a76b61e1ab64b425dedda4379ae3995e3dc24e287f"
+              },
+              "source_sha256": "898ed335a378e8450aebb79af85300860a8a416bcd84a96c23188336eb9b523f",
+              "K03_cases_complete": 8,
+              "K03_cases_total": 8,
+              "K03_complete": true,
+              "M06_cases_complete": 3,
+              "M06_cases_total": 8,
+              "release_routes_pass": 13,
+              "independent_refs": 114,
+              "whole_N_qualified": false,
+              "parent_package_counts_unchanged": true
             }
           }
         }
@@ -9136,7 +9171,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "S4.02 -> A05 -> N14 -> M06 -> K03.7:K03.1-K03.6 accepted6/8. Complete metadata6/marker4 source binds actual same-world/frame/clock/folder/input/storage and coarse column/focus/radius;reuses exact coarse IO snapshot once. Actual6 guard mask63,4 marker mask15,6 independent sums,8 composite alloc0 queries,12 altered-packet/overflow/missing active-ingress controls and genuine save ACK/cancel/data/stamp conservation PASS. Actual completed phases publish cached D6/M10 ceilings and advance owner revisions;zero/partial/throw do not publish,future inputs after tightening qualify.13 frozen affected Release routes+canonical+85-reference independent source review PASS. Borrowed3344,no owned growth;fixed persistence1136(cumulative+32),node/sentinel96,record240/node304 remain. Next K03.7 reconcile final frozen Release/lifecycle/controls and exact accepted dependency reuse,then K03.8 independent all8 original-gate receipt/index/ledger/plan/commit/witness;no unnecessary repeat build/native audit. Then K04 retry/sample producer bounds. M06 stays2/8,N14 5/8,A05 13/32,35/42 packages,23 cards;all K04-K08/M07-M08/N15-N16/P3-P4/A/V and S0-S6 exits retained. Carry cumulative+32 fixed cost into A09/E12;no global-N/native/performance PASS.",
+      "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04:K03 original metadata6/marker4 bound accepted all8,including final frozen13 Release routes+canonical and114-reference whole-gate reconciliation. M06 now3/8(K01,K02,K03),N14 stays5/8,A05 stays13/32,35/42 packages,23 top-level cards. Next BEFORE CODE register finite retry/sample producer->actual request/credit/output owner->suspension/restore/cancel/last-owner retirement map and cases. Reuse accepted M03 classification and relight ID/retry/credit conservation only by exact dependency;coarse relight key ceiling is not all retry request/output payload domain. Include explicit-lifetime/empty-input/suspension/known-AIR/sample-lease paths,current frame/world epoch/lease serial,actual future admitted input/output envelopes,saturation and retained predecessors. No current retry count/serial/history peak as future bound,new quota or accepted-work deletion. Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. Cumulative+32 fixed persistence cost remains future A09/E12 charge;C_MATRIX/V12/A10 proof contracts still gate forecast. No full audit restart,OS/disk enumeration,Debug,agents or unsupported global-N/native/performance/GPU PASS.",
       "next_action_before_creator_c04_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain+relight producer domains and complete five-source binding. Interest and now generation/IO numeric contributions accepted only with committed witnesses. Generation bound uses actual configured MetadataCapacity/state_capacity because IsPending subset of States;constructor fixture2048 is not a universal runtime cap(ordinary WorldStreaming can set area+reserve). Real capacity2 admits2 keys/refuses third;decrease below retained states rejects source qualification without clearing accepted work,restore/cancel real guards PASS. IO coarse guard bound is checked read plan_limit32+save batch_limit256+save marker_limit256=544 at actual supported profile,even idle;physical IO outputs/receipts retain separate N11 scope. Real parked cold plan protects key,old source currentness rejects,8 passive queries per component allocate0,preserve owners,actual cancel ACK releases guard,missing/overflow source controls PASS. Source change is method-only in2 existing snapshot types,no data/owner/record fields or admission/retirement behavior change;3 isolated test changes. Original M01 seven groups and canonical Release/provenance PASS;independent37 references/8 reader controls PASS. K02 has3/5 numeric components(Interest given radius,Generation pending state,IO indexed guard);terrain and relight plus same world/frame/context binding remain OPEN. Next before code register actual terrain predecessor+admitted ingress from N09/N12/N13 and relight protected-column contribution. Relight96 only covers ordinary terrain submissions;player relight/retry have distinct entry paths. Prove real column-center requests/InFlight/retry/returned lifetime conservation and completed/work-credit overlap,including refusal/cancel;do not substitute96,worker depth,current map size or peak for whole source. Then complete K02 five-source join/currentness/negative controls. M06 remains1/8(K01 complete,K02 in progress),N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08,M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits;M05 stays accepted by exact equivalent Interest and method-only source projections. No accepted audit/native replay,OS/disk enumeration,Debug,agents,new quotas,discarded accepted work or unsupported global-N/native-matrix/performance/GPU-parity PASS. C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast.",
       "next_action_before_creator_c05_i01_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05: register actual IO/decoded/ChunkBuffer apply owner/token/cancel/source bindings before edits;then C06 cooperative/predecessor transitions,C07 closure/controls,C08 numeric terrain+full5-source same-call join. K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14 and all stage exits remain mandatory. No accepted full audit restart.",
       "next_action_before_creator_c05_i02_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I02: real geometry/decoded-AIR/absent-AIR allocation+ownership-receipt refusal prefixes and post-install edit conservation. Preserve accepted I01 packet recovery. Register exact I02 failure sites/cases before changes;then I03-I08 real IO input scopes/same-world bindings,controls and full C05. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits remain mandatory. No accepted full audit restart.",
@@ -13266,7 +13301,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K03.7:K03.1-K03.6 accepted6/8. Complete metadata6/marker4 source binds actual same-world/frame/clock/folder/input/storage and coarse column/focus/radius;reuses exact coarse IO snapshot once. Actual6 guard mask63,4 marker mask15,6 independent sums,8 composite alloc0 queries,12 altered-packet/overflow/missing active-ingress controls and genuine save ACK/cancel/data/stamp conservation PASS. Actual completed phases publish cached D6/M10 ceilings and advance owner revisions;zero/partial/throw do not publish,future inputs after tightening qualify.13 frozen affected Release routes+canonical+85-reference independent source review PASS. Borrowed3344,no owned growth;fixed persistence1136(cumulative+32),node/sentinel96,record240/node304 remain. Next K03.7 reconcile final frozen Release/lifecycle/controls and exact accepted dependency reuse,then K03.8 independent all8 original-gate receipt/index/ledger/plan/commit/witness;no unnecessary repeat build/native audit. Then K04 retry/sample producer bounds. M06 stays2/8,N14 5/8,A05 13/32,35/42 packages,23 cards;all K04-K08/M07-M08/N15-N16/P3-P4/A/V and S0-S6 exits retained. Carry cumulative+32 fixed cost into A09/E12;no global-N/native/performance PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04:K03 original metadata6/marker4 bound accepted all8,including final frozen13 Release routes+canonical and114-reference whole-gate reconciliation. M06 now3/8(K01,K02,K03),N14 stays5/8,A05 stays13/32,35/42 packages,23 top-level cards. Next BEFORE CODE register finite retry/sample producer->actual request/credit/output owner->suspension/restore/cancel/last-owner retirement map and cases. Reuse accepted M03 classification and relight ID/retry/credit conservation only by exact dependency;coarse relight key ceiling is not all retry request/output payload domain. Include explicit-lifetime/empty-input/suspension/known-AIR/sample-lease paths,current frame/world epoch/lease serial,actual future admitted input/output envelopes,saturation and retained predecessors. No current retry count/serial/history peak as future bound,new quota or accepted-work deletion. Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. Cumulative+32 fixed persistence cost remains future A09/E12 charge;C_MATRIX/V12/A10 proof contracts still gate forecast. No full audit restart,OS/disk enumeration,Debug,agents or unsupported global-N/native/performance/GPU PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -15438,6 +15473,25 @@
     "release_routes_pass": 13,
     "independent_refs": 85,
     "K03_complete": false,
+    "parent_package_counts_unchanged": true
+  },
+  "next_action_before_m06_k03_acceptance_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K03.7:K03.1-K03.6 accepted6/8. Complete metadata6/marker4 source binds actual same-world/frame/clock/folder/input/storage and coarse column/focus/radius;reuses exact coarse IO snapshot once. Actual6 guard mask63,4 marker mask15,6 independent sums,8 composite alloc0 queries,12 altered-packet/overflow/missing active-ingress controls and genuine save ACK/cancel/data/stamp conservation PASS. Actual completed phases publish cached D6/M10 ceilings and advance owner revisions;zero/partial/throw do not publish,future inputs after tightening qualify.13 frozen affected Release routes+canonical+85-reference independent source review PASS. Borrowed3344,no owned growth;fixed persistence1136(cumulative+32),node/sentinel96,record240/node304 remain. Next K03.7 reconcile final frozen Release/lifecycle/controls and exact accepted dependency reuse,then K03.8 independent all8 original-gate receipt/index/ledger/plan/commit/witness;no unnecessary repeat build/native audit. Then K04 retry/sample producer bounds. M06 stays2/8,N14 5/8,A05 13/32,35/42 packages,23 cards;all K04-K08/M07-M08/N15-N16/P3-P4/A/V and S0-S6 exits retained. Carry cumulative+32 fixed cost into A09/E12;no global-N/native/performance PASS.",
+  "n14_m06_k03_acceptance_2026_12_12": {
+    "status": "PASS_ORIGINAL_K03_METADATA6_MARKER4_PRODUCER_BOUNDS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_ACCEPTANCE_2026_12_12.json",
+      "bytes": 5258,
+      "sha256": "b17d7c5781c8a5c3060051a76b61e1ab64b425dedda4379ae3995e3dc24e287f"
+    },
+    "source_sha256": "898ed335a378e8450aebb79af85300860a8a416bcd84a96c23188336eb9b523f",
+    "K03_cases_complete": 8,
+    "K03_cases_total": 8,
+    "K03_complete": true,
+    "M06_cases_complete": 3,
+    "M06_cases_total": 8,
+    "release_routes_pass": 13,
+    "independent_refs": 114,
+    "whole_N_qualified": false,
     "parent_package_counts_unchanged": true
   }
 }
