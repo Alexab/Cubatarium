@@ -4229,6 +4229,37 @@ bool UWorldStreaming::IsCooperativeTerrainHandoffSourceCurrent(const UWorld &wor
     a.source.unknown==b.source.unknown&&a.source.empty==b.source.empty&&a.source.columns_sum==b.source.columns_sum&&a.source.columns_max==b.source.columns_max&&a.source.overflow==b.source.overflow;
 }
 
+TerrainAdmittedUnionSource UWorldStreaming::ReadTerrainAdmittedUnionSource(const UWorld &world) const noexcept
+{
+  TerrainAdmittedUnionSource out;
+  try
+  {
+    out.handoff=ReadCooperativeTerrainHandoffSource(world);out.covered|=1;
+    out.retained=world.BlockWorld.GetChunkManager().ReadTerrainAdmittedColumnSource();out.covered|=2;
+    if(!out.handoff.ColumnsUpper()||!out.retained.ColumnsUpper())return out;
+    if(world.CoopSession)out.grid=world.CoopSession->ReadTerrainGenerationPlanSource(world);out.covered|=4;
+    if(ChunkScheduler)out.scheduler=ChunkScheduler->GetAdmittedGenerationOutputSourceSnapshot();out.covered|=8;
+    if(world.CoopSession)out.cooperative=world.CoopSession->ReadTerrainWorkerAdmittedSource(world);out.covered|=16;
+    out.covered|=32;out.bound=true;
+    if(!IsTerrainAdmittedUnionSourceCurrent(world,out))out.bound=false;
+  }
+  catch(...){out.bound=false;}
+  return out;
+}
+
+bool UWorldStreaming::IsTerrainAdmittedUnionSourceCurrent(const UWorld &world,const TerrainAdmittedUnionSource &s) const noexcept
+{
+  try
+  {
+    if(!s.ColumnsUpper()||!IsCooperativeTerrainHandoffSourceCurrent(world,s.handoff)||
+       !world.BlockWorld.GetChunkManager().IsTerrainAdmittedColumnSourceCurrent(s.retained))return false;
+    if(s.handoff.cooperative&&(!world.CoopSession||!world.CoopSession->IsTerrainGenerationPlanSourceCurrent(world,s.grid)||
+       !world.CoopSession->IsTerrainWorkerAdmittedSourceCurrent(world,s.cooperative)))return false;
+    return !s.handoff.generation_enabled||(ChunkScheduler&&ChunkScheduler->IsAdmittedGenerationOutputSourceCurrent(s.scheduler));
+  }
+  catch(...){return false;}
+}
+
 std::optional<std::size_t> UWorldStreaming::RefreshTerrainAdmission(UWorld &world)
 {
   if (!Streamer)

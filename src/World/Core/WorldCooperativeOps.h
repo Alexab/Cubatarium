@@ -56,6 +56,8 @@ public:
   bool IsTerrainInputSourceCurrent(const UWorld &world,const CooperativeTerrainInputSource &source) const noexcept;
   CooperativeTerrainGenerationPlanSource ReadTerrainGenerationPlanSource(const UWorld &world) const noexcept;
   bool IsTerrainGenerationPlanSourceCurrent(const UWorld &world,const CooperativeTerrainGenerationPlanSource &source) const noexcept;
+  GenerationColumnSourceBank::AdmittedSummary ReadTerrainWorkerAdmittedSource(const UWorld &world) const noexcept;
+  bool IsTerrainWorkerAdmittedSourceCurrent(const UWorld &world,const GenerationColumnSourceBank::AdmittedSummary &source) const noexcept;
   RuntimeTextInputSourceSnapshot ReadGenerationPlanTextStorage() const noexcept;
   struct GenerationPoolDomain {const void *identity{nullptr};std::size_t workers{},pending{},active{};};
   GenerationPoolDomain GetGenerationPoolDomain() const;

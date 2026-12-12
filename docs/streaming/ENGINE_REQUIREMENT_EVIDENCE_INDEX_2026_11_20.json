@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: actual checked six-term candidate R+H+E+G+Qs+Qc evaluated before production edits. Six real operand families all nonzero in actual cases;17 sums,public allocation/refusal+retry,complete direct grid,Preparing/escaped/retarget worker outputs,scheduler,async IO,legacy/spatial geometry/AIR,inactive/missing/raw/overflow controls PASS.17 Release routes+canonical and104-reference review. Next implement borrowed full Terrain union snapshot and real cooperative admitted-bank accessor,strict actual world/clock/frame/operation/environment/bank associations;reuse existing observer injection for all candidate allocation witnesses and add complete packet negative/lifecycle controls. Then source acceptance,T07 five-source same-world/frame/clock/context join,T08 C08. No production union/T02/C08/K02 or parent acceptance yet;all K03-K08/M07-M08/N15-N16/P3-P4/A/V and full S0-S6 scope retained. No current census/attempt totals/historical peaks as substitute.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08: T01-T06 accepted6/8. Production TerrainAdmittedUnionSource now binds actual checked R+H+E+G+Qs+Qc,world/manager clock/frame/operation/input/bank/environment and original owner validators.19 Release routes+canonical,17 actual sums and109-reference review PASS;owned layouts unchanged. Next T07:register finite actual Interest/Generation/IO/Relight/Terrain five-source same-world/frame/clock/context join,bind real producer/currentness and reject mixed/stale/missing/overflow packets. Then T08 C08 acceptance and K02 closure only after whole join proof. Preserve all K03-K08/M07-M08/N15-N16/P3-P4/A/V and complete S0-S6 scope. No current census/attempt totals/historical peaks or unknown-as-zero. Package35/42 and top-level23 remaining cards unchanged.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -15852,5 +15852,27 @@
     "C08_complete": false,
     "K02_complete": false,
     "parent_counts_unchanged": true
+  },
+  "next_action_before_creator_c08_union_binding_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: actual checked six-term candidate R+H+E+G+Qs+Qc evaluated before production edits. Six real operand families all nonzero in actual cases;17 sums,public allocation/refusal+retry,complete direct grid,Preparing/escaped/retarget worker outputs,scheduler,async IO,legacy/spatial geometry/AIR,inactive/missing/raw/overflow controls PASS.17 Release routes+canonical and104-reference review. Next implement borrowed full Terrain union snapshot and real cooperative admitted-bank accessor,strict actual world/clock/frame/operation/environment/bank associations;reuse existing observer injection for all candidate allocation witnesses and add complete packet negative/lifecycle controls. Then source acceptance,T07 five-source same-world/frame/clock/context join,T08 C08. No production union/T02/C08/K02 or parent acceptance yet;all K03-K08/M07-M08/N15-N16/P3-P4/A/V and full S0-S6 scope retained. No current census/attempt totals/historical peaks as substitute.",
+  "n14_m06_k02_creator_c08_union_binding_2026_12_12": {
+    "status": "PASS_PRODUCTION_TERRAIN_ADMITTED_UNION_SOURCE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_TERRAIN_UNION_BINDING_ACCEPTANCE_2026_12_12.json",
+      "bytes": 8550,
+      "sha256": "b66c6d97bb6a6716b2f9050b34e93b83e2923a979eec915d3f38b6993b123d1c"
+    },
+    "source_sha256": "e45a533be79d6cbea6f0c7160a6cea534579b288c6d8684146ac175a049ea952",
+    "production_terrain_source_ready": true,
+    "release_routes_pass": 19,
+    "actual_sums_checked": 17,
+    "borrowed_source_bytes": 2696,
+    "new_owned_fields": 0,
+    "new_heap_owners": 0,
+    "C08_cases_complete": 6,
+    "C08_cases_total": 8,
+    "five_source_join_complete": false,
+    "C08_complete": false,
+    "K02_complete": false,
+    "parent_package_counts_unchanged": true
   }
 }

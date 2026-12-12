@@ -53,6 +53,7 @@
 #include "Test/TerrainGridTextKeysFixture.h"
 #include "Test/TerrainGridConfigurationFixture.h"
 #include "Test/TerrainUnionFixture.h"
+#include "Test/TerrainUnionProtocolFixture.h"
 #include "Test/ColumnRecordBirthSourceFixture.h"
 #include "Test/ColumnRecordWorldWritersFixture.h"
 #include "Test/ColumnRecordWriterProvenanceFixture.h"
@@ -633,6 +634,19 @@ int main(int argc,char **argv){
     if(argc==3&&std::string(argv[1])=="--terrain-creator-io-async")
     {
       const auto result=cutum::TerrainIoInstallSourceProbe::RunCreatorIoAsync(argv[2]);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--terrain-union-protocol")
+    {
+      const auto result=cutum::CooperativeTerrainInputSourceProbe::RunTerrainUnionProtocol(argv[2]);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--terrain-union-source")
+    {
+      const auto result=cutum::CooperativeTerrainInputSourceProbe::RunTerrainUnion(argv[2],[](cutum::UWorld &world)->std::optional<uint64_t>{
+        const auto *streaming=world.GetStreamingService();if(!streaming)return std::nullopt;const auto source=streaming->ReadTerrainAdmittedUnionSource(world);
+        return streaming->IsTerrainAdmittedUnionSourceCurrent(world,source)?source.ColumnsUpper():std::nullopt;
+      });
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--terrain-union-candidate")

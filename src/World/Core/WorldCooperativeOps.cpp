@@ -1677,6 +1677,24 @@ CooperativeTerrainWorkerSource UWorldCooperativeSession::ReadTerrainWorkerSource
   return out;
 }
 
+GenerationColumnSourceBank::AdmittedSummary UWorldCooperativeSession::ReadTerrainWorkerAdmittedSource(const UWorld &world) const noexcept
+{
+  try
+  {
+    const auto worker=ReadTerrainWorkerSource(world);
+    if(!worker.Complete()||!WorkerSources||!world.BlockRegistry)return {};
+    const auto env=GenerationPlanEnvironment(*world.BlockRegistry);
+    auto out=WorkerSources->bank.ReadAdmitted(env);
+    out.known=out.known&&out.revision==worker.outputs.revision&&out.leased==worker.outputs.leased&&
+        env.Same(GenerationPlanEnvironment(*world.BlockRegistry));
+    return out;
+  }
+  catch(...){return {};}
+}
+
+bool UWorldCooperativeSession::IsTerrainWorkerAdmittedSourceCurrent(const UWorld &world,const GenerationColumnSourceBank::AdmittedSummary &source) const noexcept
+{return ReadTerrainWorkerSource(world).Complete()&&source.Same(ReadTerrainWorkerAdmittedSource(world));}
+
 bool UWorldCooperativeSession::IsTerrainWorkerSourceCurrent(const UWorld &world,const CooperativeTerrainWorkerSource &s) const noexcept
 {
   if(!s.Complete())return false;const auto c=ReadTerrainWorkerSource(world);

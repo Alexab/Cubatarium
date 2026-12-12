@@ -1,0 +1,154 @@
+{
+  "status": "PASS_PRODUCTION_TERRAIN_ADMITTED_UNION_SOURCE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/T02-T06",
+  "source_sha256": "e45a533be79d6cbea6f0c7160a6cea534579b288c6d8684146ac175a049ea952",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_TERRAIN_UNION_BINDING_CONTRACT_2026_12_12.json",
+    "bytes": 6302,
+    "sha256": "f0ca56d5cf103ef31a7aebfef0456386d136c765e43706a70e1385bfd7aa0137"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-r3\\verification.json",
+    "bytes": 30054,
+    "sha256": "15903f9e5e78ea8ae028378f05a90e0a1f8c487e3f194888d4ee9ae26fa1ef34"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-r3\\unit-build.outcome.json",
+    "bytes": 24,
+    "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
+  },
+  "canonical_release": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-r3\\release-provenance.json",
+    "bytes": 348525,
+    "sha256": "ebc2d59307dc01a3aadaf13719dcb5b849c7d42efe3fa806cba6e43007de430d"
+  },
+  "runtime_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-r3\\union.json",
+    "bytes": 5629,
+    "sha256": "9bda12d9c61c3191afa35d77aed68f98df1570c1ab463dda7a1e35aa5834b065"
+  },
+  "protocol_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-r3\\protocol.json",
+    "bytes": 3485,
+    "sha256": "4b80fa98e3c01f6cd1d6422b3bec558dbfca993486b2fd498925f0c133928c5a"
+  },
+  "release_routes": [
+    "union",
+    "protocol",
+    "candidate",
+    "config",
+    "runtime-text",
+    "typed-text",
+    "text",
+    "grid",
+    "lifecycle",
+    "direct",
+    "input-source",
+    "publication",
+    "input",
+    "generation",
+    "coop-direct",
+    "coop-worker",
+    "worker",
+    "handoff",
+    "core"
+  ],
+  "layout": {
+    "new_heap_owners": 0,
+    "new_owned_fields": 0,
+    "owned_layout": {
+      "K02_complete": false,
+      "M06_complete": false,
+      "block_world_bytes": 1616,
+      "manager_bytes": 1064,
+      "record_payload_bytes": 240,
+      "source_align": 8,
+      "source_bytes": 72,
+      "state_align": 8,
+      "state_bytes": 48,
+      "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+      "streamer_bytes": 1632,
+      "world_bytes": 19752
+    },
+    "session_bytes": 1960,
+    "union_source_bytes": 2696,
+    "worker_admitted_summary_bytes": 96
+  },
+  "actual_sums_checked": 17,
+  "reuse": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_T02B_ACCEPTANCE_2026_12_12.json",
+      "bytes": 9018,
+      "sha256": "502d14727ae2e8d78e53ce4c7de0f0e0b6eb63790bf25dd9919d8d23cdea179e"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_TWELVE_INPUT_BINDINGS_ACCEPTANCE_2026_12_12.json",
+      "bytes": 13570,
+      "sha256": "9265aa9ebe62211ab24ddc7a6cb64324666c8ea0b2b9a20d1f05098ec9e7e5aa"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_QUEUE_PUBLICATION_ACCEPTANCE_2026_12_12.json",
+      "bytes": 12473,
+      "sha256": "dbd4314ef653b7ed2bd47144dcf00314cce9fc9925226b16e8802709db8dcc22"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_GRID_INPUT_BINDING_ACCEPTANCE_2026_12_12.json",
+      "bytes": 6520,
+      "sha256": "94553e452f720b3bab0785d03a87bda005077971ac4ebd4468c7ca8182fddc76"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_TERRAIN_UNION_CANDIDATE_2026_12_12.json",
+      "bytes": 11319,
+      "sha256": "47a6140f2646f8f3e204adea4bb39e811e942c3c3044c4577f3771a03c595197"
+    }
+  ],
+  "reuse_reason": "Prewrite numeric state and all12 real producer input bindings remain exact;this step adds only borrowed query/currentness APIs. Existing prefab/format/provider/configuration input proofs feed the same generic retained R/physical/grid predicates;affected original runtime routes repeated. No full audit restarted.",
+  "original_cases_disposition": {
+    "T02": "PASS checked production R+H+E+G+Qs+Qc from actual retained/admitted and pending inputs;all components known/current or aggregate unknown,strict overflow. Candidate tested before code.",
+    "T03": "PASS actual prewrite admissions and dispatch/grid publications unchanged;aggregate queried at real cold allocation/AIR boundaries and actual current owners. Retarget and retired physical output retained;no quotas or work loss.",
+    "T04": "PASS public edit/refusal/retry,complete direct grid,gated Preparing/finalized worker,scheduler,async IO,legacy/spatial geometry/AIR;extra actual worker install,default synchronous generation,Save repair/refusal/automatic retry,vertical/loaded-only and inactive empty. Reuse unchanged exact prefab/JSON/source input contracts.",
+    "T05": "PASS actual frame/manager mutation/clear/operation/pool retirement/retarget/refusal/cancel/last-owner transitions and expired manager;old snapshots rejected;data and original recovery intent preserved.",
+    "T06": "PASS missing ingress/grid/retained/physical/Preparing plan,foreign world/service/clock/environment,forged values,mixed frame/operation/revision,component/sum overflow,raw unsupported cold source and explicit empty controls. Passive query counters and owner preservation checked.",
+    "T07": "OPEN actual Interest/Generation/IO/Relight/Terrain same-world/frame/clock/context five-source join.",
+    "T08": "OPEN full C08 acceptance after T07 and final receipt/index/ledger reconciliation."
+  },
+  "source_projections": "Removing only new read/currentness methods exactly recovers prior WorldStreaming.cpp/WorldCooperativeOps.cpp;headers recover by removing declarations/include only. Handoff and numeric state and complete independent candidate fixture exact unchanged. No producer/writer/admission/queue/callback/consumer or owned layout changes.",
+  "air_observer": "Read-only actual BeforeAttempt witness;no nested Scope/Snapshot while ordinary allocator mutex is held. Separate passive ordinary-new query measurements retained.",
+  "save_recovery_note": "Both actual Save ticks remain active without Failed and preserve original edit;refused repair retries automatically. Final fixture observed1 ordinary allocation attempt in refused tick recovery;this receipt does not claim whole recovery code allocates0. Query allocations are0. Save production code unchanged.",
+  "history": [
+    {
+      "note": "r1 compile FAIL isolated CLI adapter accessed private Streaming;uses public GetStreamingService after correction.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-r1\\unit-build.log",
+        "bytes": 21792,
+        "sha256": "ffa85135b54f6063efca8ff24b1518fa932cdb4322f6b00ea9b0271d96219c10"
+      }
+    },
+    {
+      "note": "r2 production union real allocation cases PASS;protocol positive setup lacked actual TerrainIngress transition. Correctly returned unknown.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-r2\\protocol.json",
+        "bytes": 129,
+        "sha256": "9f81fa9b8ce2411c5a49f8eadf89e655de93a6af294737a83381bbeef6fc0458"
+      }
+    },
+    {
+      "note": "Focused diagnostic: Handoff incomplete,IO/retained/callbacks valid;fixture now verifies missing domain unknown then publishes real required-domain transition.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-binding-diagnostic-r1\\protocol.json",
+        "bytes": 396,
+        "sha256": "3c2e71e6258178c89596d2d0a6061342cb9b08a82aba1f7434e2eab16aa46f13"
+      }
+    }
+  ],
+  "production_terrain_source_ready": true,
+  "T02_complete": true,
+  "T03_complete": true,
+  "T04_complete": true,
+  "T05_complete": true,
+  "T06_complete": true,
+  "five_source_join_complete": false,
+  "C08_complete": false,
+  "K02_complete": false,
+  "full_S0_S6_complete": false
+}

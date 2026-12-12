@@ -13,6 +13,7 @@
 #include "World/Streaming/MemoryBudgetController.h"
 #include "World/Streaming/RequiredWorldDomain.h"
 #include "World/Streaming/CooperativeTerrainHandoffSource.h"
+#include "World/Streaming/TerrainAdmittedUnionSource.h"
 #include "World/Streaming/ColumnRetentionOwnerSource.h"
 #include "World/Streaming/ColumnRelightProducerSource.h"
 #include "World/Streaming/ColumnRetrySampleSource.h"
@@ -52,6 +53,8 @@ public:
   void NoteTerrainLifecycleTransition() noexcept {if(TerrainLifecycleRevision!=UINT64_MAX)++TerrainLifecycleRevision;}
   CooperativeTerrainHandoffSource ReadCooperativeTerrainHandoffSource(const UWorld &world) const noexcept;
   bool IsCooperativeTerrainHandoffSourceCurrent(const UWorld &world,const CooperativeTerrainHandoffSource &source) const noexcept;
+  TerrainAdmittedUnionSource ReadTerrainAdmittedUnionSource(const UWorld &world) const noexcept;
+  bool IsTerrainAdmittedUnionSourceCurrent(const UWorld &world,const TerrainAdmittedUnionSource &source) const noexcept;
   MemberCallbackStorageSnapshot InspectStoredCallbacks(UWorld &world,bool known) const noexcept;
 
   UWorldStreaming();
