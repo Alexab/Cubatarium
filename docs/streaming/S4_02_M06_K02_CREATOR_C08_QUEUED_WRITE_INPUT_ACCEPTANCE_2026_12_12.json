@@ -1,0 +1,180 @@
+{
+  "status": "PASS_C08_BORROWED_WRITE_INPUT_PREREQUISITE_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/queued-input/write-extent",
+  "source_sha256": "8f4199ca866028beec8d08ff15f0296e28286322ed333c61410ae1886331679a",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_QUEUED_WRITE_INPUT_CONTRACT_2026_12_12.json",
+    "bytes": 5349,
+    "sha256": "cb707c36df140e4a21f346c7659eb311f30cd526f43c4c009d8fcc3973095378"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-r1\\verification.json",
+    "bytes": 13432,
+    "sha256": "22644191bfaf0a3bfe6bbf8ffaf6fa33d2f510ff1f80b10003ca752b0c89406b"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-r1\\unit-build.outcome.json",
+    "bytes": 198,
+    "sha256": "092acf46bae2e7193e10d9dcd5bcc87b44f6ca364b43489aa235439e40168246"
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "verdict": "PASS",
+      "evidence": "Exact old four builtin extent bodies,prefab/feature/cave/stage arithmetic projections;all remaining placement and stage code exact original projection."
+    },
+    {
+      "id": "E02",
+      "verdict": "PASS",
+      "evidence": {
+        "actual_pipeline_cases": 24,
+        "generators": 6,
+        "backends": 2,
+        "toggle_profiles": 2,
+        "direct_worker_offsets_and_checked_counts_equal": true
+      }
+    },
+    {
+      "id": "E03",
+      "verdict": "PASS",
+      "evidence": {
+        "warm_queries": 192,
+        "query_allocations": 0,
+        "captured_owner_counts_preserved": true,
+        "new_world_pipeline_or_context_in_view": false
+      }
+    },
+    {
+      "id": "E04",
+      "verdict": "PASS",
+      "evidence": "Real authored prefab [-34,24]x[-16,20] and surface search4 produce [-38,28]x[-20,24] in both paths;missing prefab contributes known empty;placement code exact original."
+    },
+    {
+      "id": "E05",
+      "verdict": "PASS",
+      "evidence": "Actual registered legacy strategy old WriteExtent remains known while new InputWriteExtent defaults unknown;input-aware strategy matches;missing strategy preserves original skip policy."
+    },
+    {
+      "id": "E06",
+      "verdict": "PASS_SCOPED_BORROWED_INPUT_NOT_LIFETIME_CERTIFICATE",
+      "evidence": "Explicit captured/later feature catalog identities and shared feature loop using input.Features;old numeric wide extent and held immutable prefab root survive current library replacement with narrow definition. View borrows current library;version binding remains OPEN."
+    },
+    {
+      "id": "E07",
+      "verdict": "PASS",
+      "evidence": {
+        "layout": {
+          "borrowed_view_bytes": 40,
+          "config_bytes": 24,
+          "descriptor_bytes": 56,
+          "strategy_interface_bytes": 8
+        },
+        "new_owned_fields": 0,
+        "new_heap_owners": 0,
+        "new_queues_or_quotas": 0,
+        "interface_note": "InputWriteExtent virtual contract added;old WriteExtent and Place semantics preserved by source projections and rebuilt Release consumers. Object byte sizes unchanged;no binary plugin ABI compatibility claim.",
+        "value_extent_not_stack_peak": true
+      }
+    },
+    {
+      "id": "E08",
+      "verdict": "PASS",
+      "evidence": "Six Release routes,canonical Release/provenance,49 independent references. No queue publication/lifetime or whole Terrain/global N PASS implied."
+    }
+  ],
+  "release_routes": {
+    "input": {
+      "status": "PASS_BORROWED_WRITE_INPUT_ONLY_QUEUE_PUBLICATION_OPEN",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-queued-write-input",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-r1\\input.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.2464105999970343
+      }
+    },
+    "config": {
+      "status": "PASS_SHARED_ACTUAL_FACTORY_CONFIG_ONLY_QUEUED_DOMAIN_OPEN",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-queued-config-source",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-r1\\config.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.09607269999833079
+      }
+    },
+    "generation": {
+      "status": "PASS_C04_ACTUAL_GENERATION_CREATOR_CONTEXTS",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-creator-generation-context",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-r1\\generation.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.48412699999607867
+      }
+    },
+    "coop-direct": {
+      "status": "PASS_COOPERATIVE_DIRECT_CREATOR_CONTEXT_ONLY",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-creator-cooperative-direct",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-r1\\coop-direct.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.3244955000045593
+      }
+    },
+    "coop-worker": {
+      "status": "PASS_COOPERATIVE_WORKER_CREATOR_CONTEXT_ONLY",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-creator-cooperative-worker",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-r1\\coop-worker.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.258591299992986
+      }
+    },
+    "worker": {
+      "status": "PASS_SCOPED_N12_II_K04_WORKER_OUTPUT_SOURCE",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--cooperative-terrain-worker-source",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-write-input-r1\\worker.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.30940849999751663
+      }
+    }
+  },
+  "canonical_release": {
+    "command": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "exit_code": 0,
+    "seconds": 13.819341999995231
+  },
+  "scope_limit": "This is executable borrowed input arithmetic only. Caller must hold matching resolved settings,effective immutable features,library version and provider contracts stable. No persisted descriptor,queue publication,library/strategy currentness certificate or full terrain/five-source union implemented here.",
+  "borrowed_write_input_complete": true,
+  "library_version_binding_complete": false,
+  "queued_plan_complete": false,
+  "T02_complete": false,
+  "C08_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08 queued-plan domains: shared actual config and world-free borrowed write-input arithmetic are Release-accepted(24 real pipeline comparisons,192 allocation-free warm reads,old builtin/placement/stage exact projections). Next publish real captured request footprint before enqueue using resolved pack defaults/stage mask and input view;bind descriptor to actual request/grid/physical lease and content/library/strategy identities. Keep planned and actual output roles distinct so existing exact private payload/source matching and old retained output proofs remain valid;do not relabel future plan as actual output. Legacy provider without input-only contract remains unknown for future proof and still executes normally. Library version binding and queue lifetime are OPEN. Then finish complete terrain numeric predecessor+admitted union,T04-T06 lifecycle/controls,T07 same-world/frame/clock/context five-source join,T08 C08 acceptance. Preserve accepted twelve entries/core/config and C01-C07/K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no audit restart."
+}

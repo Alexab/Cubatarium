@@ -18,6 +18,7 @@
 
 namespace cutum
 {
+struct WorldGenWriteInputView;
 
 enum class ObjectFeaturePool
 {
@@ -215,6 +216,12 @@ public:
   {
     return std::nullopt;
   }
+  // A queued-input bound requires a domain independent of mutable World
+  // state. Legacy providers keep working and remain explicitly unqualified
+  // for this separate proof until they implement the input-only contract.
+  virtual std::optional<WorldGenWriteExtent>
+  InputWriteExtent(const WorldGenWriteInputView &,const ObjectFeatureRule &) const
+  {return std::nullopt;}
   virtual bool Place(WorldGenContext &ctx, int x, int z, int surfaceY,
                      const ObjectFeatureRule &rule) const = 0;
 };

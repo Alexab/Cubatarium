@@ -1260,14 +1260,19 @@ class UScatterBlocksPlacementStrategy final
     : public IObjectFeaturePlacementStrategy
 {
 public:
-  std::optional<WorldGenWriteExtent>
-  WriteExtent(const WorldGenContext &, const ObjectFeatureRule &rule) const override
+  static std::optional<WorldGenWriteExtent> ReadInputExtent(const ObjectFeatureRule &rule)
   {
     WorldGenWriteExtent extent;
     const int radius = std::max(0, rule.Scatter.Radius);
     extent.IncludeRadius(radius, radius);
     return extent;
   }
+  std::optional<WorldGenWriteExtent>
+  WriteExtent(const WorldGenContext &, const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(rule);}
+  std::optional<WorldGenWriteExtent>
+  InputWriteExtent([[maybe_unused]] const WorldGenWriteInputView &input,const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(rule);}
 
   bool Place(WorldGenContext &ctx, int x, int z, int surfaceY,
              const ObjectFeatureRule &rule) const override
@@ -1285,8 +1290,7 @@ class UProceduralTreePlacementStrategy final
     : public IObjectFeaturePlacementStrategy
 {
 public:
-  std::optional<WorldGenWriteExtent>
-  WriteExtent(const WorldGenContext &ctx, const ObjectFeatureRule &rule) const override
+  static std::optional<WorldGenWriteExtent> ReadInputExtent(const ProceduralSettings &settings,const ObjectFeatureRule &rule)
   {
     const auto max_radius = [](int radius) {
       return std::clamp(static_cast<int64_t>(radius) + 1, int64_t{1}, int64_t{9});
@@ -1294,7 +1298,7 @@ public:
     const auto x = max_radius(rule.Tree.CrownRadiusX);
     const auto z = max_radius(rule.Tree.CrownRadiusZ);
     WorldGenWriteExtent extent;
-    if (ctx.Settings.WorldGenProfileVersion >= 3)
+    if (settings.WorldGenProfileVersion >= 3)
     {
       const auto foliage = std::clamp(std::max(x, z) - 1, int64_t{2}, int64_t{4});
       // Each umbrella arm shifts at most once per two trunk levels.
@@ -1312,6 +1316,12 @@ public:
     }
     return extent;
   }
+  std::optional<WorldGenWriteExtent>
+  WriteExtent(const WorldGenContext &ctx, const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(ctx.Settings,rule);}
+  std::optional<WorldGenWriteExtent>
+  InputWriteExtent([[maybe_unused]] const WorldGenWriteInputView &input,const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(input.Settings,rule);}
 
   bool Place(WorldGenContext &ctx, int x, int z, int surfaceY,
              const ObjectFeatureRule &rule) const override
@@ -1331,8 +1341,7 @@ class UProceduralShrubPlacementStrategy final
     : public IObjectFeaturePlacementStrategy
 {
 public:
-  std::optional<WorldGenWriteExtent>
-  WriteExtent(const WorldGenContext &, const ObjectFeatureRule &rule) const override
+  static std::optional<WorldGenWriteExtent> ReadInputExtent(const ObjectFeatureRule &rule)
   {
     const auto max_radius = [](int radius) {
       return std::clamp(static_cast<int64_t>(radius) + 1, int64_t{1}, int64_t{7});
@@ -1343,6 +1352,12 @@ public:
                          2 * max_radius(rule.Shrub.RadiusZ));
     return extent;
   }
+  std::optional<WorldGenWriteExtent>
+  WriteExtent(const WorldGenContext &, const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(rule);}
+  std::optional<WorldGenWriteExtent>
+  InputWriteExtent([[maybe_unused]] const WorldGenWriteInputView &input,const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(rule);}
 
   bool Place(WorldGenContext &ctx, int x, int z, int surfaceY,
              const ObjectFeatureRule &rule) const override
@@ -1362,13 +1377,18 @@ class UObjectPrefabPlacementStrategy final
     : public IObjectFeaturePlacementStrategy
 {
 public:
-  std::optional<WorldGenWriteExtent>
-  WriteExtent(const WorldGenContext &ctx, const ObjectFeatureRule &rule) const override
+  static std::optional<WorldGenWriteExtent> ReadInputExtent(const UObjectLibrary *objects,const ObjectFeatureRule &rule)
   {
     const int search = rule.Surface.Kind == SurfaceConstraintKind::WaterSurface
                            ? rule.Surface.NearWaterRadius : 0;
-    return GetPrefabWriteExtent(ctx, rule.ObjectName, search);
+    return GetPrefabWriteExtent(objects, rule.ObjectName, search);
   }
+  std::optional<WorldGenWriteExtent>
+  WriteExtent(const WorldGenContext &ctx, const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(ctx.Objects,rule);}
+  std::optional<WorldGenWriteExtent>
+  InputWriteExtent([[maybe_unused]] const WorldGenWriteInputView &input,const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(input.Objects,rule);}
 
   bool Place(WorldGenContext &ctx, int x, int z, int surfaceY,
              const ObjectFeatureRule &rule) const override
@@ -1833,12 +1853,12 @@ const ObjectFeatureConfig &GetObjectFeatures(const WorldGenContext &ctx)
 
 } // namespace
 
-WorldGenWriteExtent GetPrefabWriteExtent(const WorldGenContext &ctx,
+WorldGenWriteExtent GetPrefabWriteExtent(const UObjectLibrary *objects,
                                         const std::string &name,
                                         int anchor_search_radius)
 {
   WorldGenWriteExtent extent;
-  const auto prefab = ctx.Objects ? ctx.Objects->GetShared(name) : nullptr;
+  const auto prefab = objects ? objects->GetShared(name) : nullptr;
   if (!prefab)
     return extent;
   const int64_t search = std::max(0, anchor_search_radius);
@@ -1853,10 +1873,18 @@ WorldGenWriteExtent GetPrefabWriteExtent(const WorldGenContext &ctx,
   return extent;
 }
 
-std::optional<WorldGenWriteExtent>
-GetObjectFeatureWriteExtent(const WorldGenContext &ctx, ObjectFeaturePool pool)
+WorldGenWriteExtent GetPrefabWriteExtent(const WorldGenContext &ctx,const std::string &name,int search)
+{return GetPrefabWriteExtent(ctx.Objects,name,search);}
+WorldGenWriteExtent GetPrefabWriteExtent(const WorldGenWriteInputView &input,const std::string &name,int search)
+{return GetPrefabWriteExtent(input.Objects,name,search);}
+
+static std::optional<WorldGenWriteExtent> ReadStrategyWriteExtent(const IObjectFeaturePlacementStrategy &strategy,const WorldGenContext &ctx,const ObjectFeatureRule &rule)
+{return strategy.WriteExtent(ctx,rule);}
+static std::optional<WorldGenWriteExtent> ReadStrategyWriteExtent(const IObjectFeaturePlacementStrategy &strategy,const WorldGenWriteInputView &input,const ObjectFeatureRule &rule)
+{return strategy.InputWriteExtent(input,rule);}
+template<class Input> static std::optional<WorldGenWriteExtent>
+ReadFeatureWriteExtent(const Input &ctx,const ObjectFeatureConfig &config,ObjectFeaturePool pool)
 {
-  const auto &config = GetObjectFeatures(ctx);
   const std::vector<ObjectFeatureRule> *rules = nullptr;
   switch (pool)
   {
@@ -1876,13 +1904,17 @@ GetObjectFeatureWriteExtent(const WorldGenContext &ctx, ObjectFeaturePool pool)
     const auto strategy = UObjectFeaturePlacementStrategyRegistry::Find(rule.Mode);
     if (!strategy)
       continue;
-    const auto contribution = strategy->WriteExtent(ctx, rule);
+    const auto contribution = ReadStrategyWriteExtent(*strategy,ctx,rule);
     if (!contribution)
       return std::nullopt;
     extent.Include(*contribution);
   }
   return extent;
 }
+std::optional<WorldGenWriteExtent> GetObjectFeatureWriteExtent(const WorldGenContext &ctx,ObjectFeaturePool pool)
+{return ReadFeatureWriteExtent(ctx,GetObjectFeatures(ctx),pool);}
+std::optional<WorldGenWriteExtent> GetObjectFeatureWriteExtent(const WorldGenWriteInputView &input,ObjectFeaturePool pool)
+{return ReadFeatureWriteExtent(input,input.Features,pool);}
 
 ObjectFeatureChunkDiagnosticsScope::ObjectFeatureChunkDiagnosticsScope(
     bool enabled)
@@ -2277,9 +2309,9 @@ void EnsureBuiltinCaveFeatureStrategies()
 
 } // namespace
 
-bool CaveFeaturesWriteWithinTerrainColumn(const WorldGenContext &ctx)
+static bool CaveRulesWriteWithinTerrainColumn(const ObjectFeatureConfig &features)
 {
-  const auto &rules = GetObjectFeatures(ctx).CaveFeatures;
+  const auto &rules = features.CaveFeatures;
   if (rules.empty())
     return true;
   EnsureBuiltinCaveFeatureStrategies();
@@ -2291,6 +2323,11 @@ bool CaveFeaturesWriteWithinTerrainColumn(const WorldGenContext &ctx)
   }
   return true;
 }
+
+bool CaveFeaturesWriteWithinTerrainColumn(const WorldGenContext &ctx)
+{return CaveRulesWriteWithinTerrainColumn(GetObjectFeatures(ctx));}
+bool CaveFeaturesWriteWithinTerrainColumn(const WorldGenWriteInputView &input)
+{return CaveRulesWriteWithinTerrainColumn(input.Features);}
 
 template<class KeyFunction> static bool TryPlaceCaveFeaturesImpl(
     WorldGenContext &ctx, int x, int z, int surfaceY,

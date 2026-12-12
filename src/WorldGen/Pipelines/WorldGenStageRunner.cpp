@@ -287,16 +287,14 @@ uint32_t WorldGenStageSkipBit(WorldGenStageId id)
   return 1u << static_cast<uint32_t>(id);
 }
 
-std::optional<WorldGenWriteExtents>
-GetWorldGenWriteExtents(const UComposableWorldGenerator &generator)
+template<class Input> static std::optional<WorldGenWriteExtents>
+ReadWorldGenWriteExtents(const Input &ctx,const ComposableWorldGenConfig &config,const WorldGenStageMask &mask)
 {
-  const auto mode = generator.GetConfig().TerrainMode;
+  const auto mode = config.TerrainMode;
   if (mode == ComposableTerrainMode::Flat || mode == ComposableTerrainMode::LegacyHash)
     return WorldGenWriteExtents{};
 
-  const auto &ctx = generator.GetContext();
   const auto &settings = ctx.Settings;
-  const auto &mask = generator.GetStageMask();
   WorldGenWriteExtent common;
   int ravine_reach = 0;
   for (const auto stage : ResolvedStageOrder())
@@ -358,6 +356,11 @@ GetWorldGenWriteExtents(const UComposableWorldGenerator &generator)
   result.synchronous_sample.IncludeRadius(ravine_reach, ravine_reach);
   return result;
 }
+
+std::optional<WorldGenWriteExtents> GetWorldGenWriteExtents(const UComposableWorldGenerator &generator)
+{return ReadWorldGenWriteExtents(generator.GetContext(),generator.GetConfig(),generator.GetStageMask());}
+std::optional<WorldGenWriteExtents> GetWorldGenWriteExtents(const WorldGenWriteInputView &input,const ComposableWorldGenConfig &config,const WorldGenStageMask &mask)
+{return ReadWorldGenWriteExtents(input,config,mask);}
 
 void RunPostTerrainStagesExcluding(
     UComposableWorldGenerator &generator, const ColumnSampleContext &sample,

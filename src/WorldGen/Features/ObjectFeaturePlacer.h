@@ -1,6 +1,7 @@
 #pragma once
 
 #include "WorldGen/Core/WorldGenContext.h"
+#include "WorldGen/Core/WorldGenWriteInputView.h"
 #include "WorldGen/Features/ObjectFeatureConfig.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
 #include <cstdint>
@@ -86,7 +87,16 @@ void RegisterBuiltinObjectFeaturePlacementStrategies();
 // and object library held stable by the caller for the inspected operation.
 std::optional<WorldGenWriteExtent>
 GetObjectFeatureWriteExtent(const WorldGenContext &ctx, ObjectFeaturePool pool);
+std::optional<WorldGenWriteExtent>
+GetObjectFeatureWriteExtent(const WorldGenWriteInputView &input,ObjectFeaturePool pool);
 bool CaveFeaturesWriteWithinTerrainColumn(const WorldGenContext &ctx);
+bool CaveFeaturesWriteWithinTerrainColumn(const WorldGenWriteInputView &input);
+WorldGenWriteExtent GetPrefabWriteExtent(const UObjectLibrary *objects,
+                                        const std::string &name,
+                                        int anchor_search_radius = 0);
+WorldGenWriteExtent GetPrefabWriteExtent(const WorldGenWriteInputView &input,
+                                        const std::string &name,
+                                        int anchor_search_radius = 0);
 WorldGenWriteExtent GetPrefabWriteExtent(const WorldGenContext &ctx,
                                         const std::string &name,
                                         int anchor_search_radius = 0);
