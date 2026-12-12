@@ -1,3 +1,4 @@
+#include "Render/Mesh/DirtyDeferredDomain.h"
 #include "Render/Mesh/DirtyMotionDomain.h"
 #include "Render/Mesh/MeshPublicationThreadState.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
@@ -2673,8 +2674,24 @@ bool UChunkMeshCache::DeferRemeshCoord(const glm::ivec3 &coord)
   // A refused transfer stays in Dirty, owned by the caller until space returns.
   if (static_cast<int>(RemeshDeferredRing_.size()) >= kRemeshDeferredRingMax)
     return false;
-  RemeshDeferredSet_.insert(coord);
-  RemeshDeferredRing_.push_back(coord);
+  // Only release the caller's Dirty ticket after both indexes own it.
+  try
+  {
+    const auto entry = RemeshDeferredSet_.insert(coord);
+    try
+    {
+      RemeshDeferredRing_.push_back(coord);
+    }
+    catch (...)
+    {
+      RemeshDeferredSet_.erase(entry.first);
+      throw;
+    }
+  }
+  catch (const std::bad_alloc &)
+  {
+    return false;
+  }
   return true;
 }
 
@@ -2684,17 +2701,22 @@ void UChunkMeshCache::RequeueDeferredRemesh(int max_n)
   {
     return;
   }
-  const int capped = std::min(
-      max_n, std::max(1, static_cast<int>(RemeshDeferredRing_.size()) / 4));
-  for (int i = 0; i < capped && !RemeshDeferredRing_.empty(); ++i)
+  const auto capped = DirtyDeferredDomain::Budget(RemeshDeferredRing_.size(), max_n);
+  for (size_t i = 0; i < capped; ++i)
   {
     const glm::ivec3 c = RemeshDeferredRing_.front();
+    try
+    {
+      if (!Dirty.Contains(c))
+        Dirty.MarkDirty(c);
+    }
+    catch (const std::bad_alloc &)
+    {
+      // Retry this same head on the next drain, retaining both indexes.
+      break;
+    }
     RemeshDeferredRing_.pop_front();
     RemeshDeferredSet_.erase(c);
-    if (!Dirty.Contains(c))
-    {
-      Dirty.MarkDirty(c);
-    }
   }
 }
 

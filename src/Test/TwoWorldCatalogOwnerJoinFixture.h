@@ -15,6 +15,7 @@ namespace cutum
 // real cache selects its own builder and admits the real captured input.
 struct ChunkMeshCaptureAdmissionTestAccess
 {
+  static nlohmann::json DeferredRemesh();
   static UAsyncMeshBuilder &Builder(UChunkMeshCache &cache)
   {
     cache.EnsureAsyncBuilder();

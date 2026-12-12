@@ -80,6 +80,7 @@
 #include "Test/CoordinatorPhysicalWriterFixture.h"
 #include "Test/CoordinatorPipelineWriterFixture.h"
 #include "Test/DirtyMotionFixture.h"
+#include "Test/DirtyDeferredFixture.h"
 #include "Test/CoordinatorCoverageWriterFixture.h"
 #include "Test/BoundaryRepairPhysicalIngressFixture.h"
 #include "Test/BoundaryRepairLifecycleFixture.h"
@@ -175,6 +176,11 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==3&&std::string(argv[1])=="--dirty-deferred")
+    {
+      const auto result=ChunkMeshCaptureAdmissionTestAccess::DeferredRemesh();
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out?0:1;
+    }
     if(argc==4&&std::string(argv[1])=="--dirty-motion")
     {
       const auto selected=std::stoi(argv[2]);
