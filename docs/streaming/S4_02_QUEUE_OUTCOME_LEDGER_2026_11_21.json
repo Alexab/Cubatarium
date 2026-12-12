@@ -933,14 +933,40 @@
         "Q01"
       ],
       "source": "src/World/Streaming/ColumnFlowScheduler.h",
-      "observed": "Scheduler max1024 live/index entries, existing-key merge allowed at full, new-key refusal explicit. Owned/internal policy ingress retains refused intent in source-world records; bounded64-record readmission current native PASS. Dispatch/retry metadata source bounds48 each. World-record/stage cardinality and allocator byte accounting not closed."
+      "observed": "Q01 supported record domain N and allocator 304*(N+1), plus scheduler lifecycle and pressure. Combined default owner/admission and S4.02 remain open.",
+      "before_A05": "Scheduler max1024 live/index entries, existing-key merge allowed at full, new-key refusal explicit. Owned/internal policy ingress retains refused intent in source-world records; bounded64-record readmission current native PASS. Dispatch/retry metadata source bounds48 each. World-record/stage cardinality and allocator byte accounting not closed.",
+      "A05": {
+        "status": "PASS_J32_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "132b4400b935bcb070861990bdd33146c6bb770a9079bf03ff0ad9e2b65bdb41",
+          "bytes": 26965
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A05_J32"
+        }
+      }
     },
     {
       "queues": [
         "Q02"
       ],
       "source": "src/Render/Mesh/ChunkDirtySet.h",
-      "observed": "ReserveCapacity is reservation, not hard cap. Deferred/dirty producer bounds require LIMIT-C1."
+      "observed": "Q02 twelve-cell Dirty backing and per-call source bounds, deferred FIFO 256 and separate RAA, reentry and actual publication. Combined default owner/admission and S4.02 remain open.",
+      "before_A05": "ReserveCapacity is reservation, not hard cap. Deferred/dirty producer bounds require LIMIT-C1.",
+      "A05": {
+        "status": "PASS_J32_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "132b4400b935bcb070861990bdd33146c6bb770a9079bf03ff0ad9e2b65bdb41",
+          "bytes": 26965
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A05_J32"
+        }
+      }
     },
     {
       "queues": [
@@ -1166,7 +1192,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J32. Independent mapping of all 32 cases and committed witnesses. Retain broader smoke UNTESTED for S6; A06 next after A05 acceptance.",
+  "next_action": "S4.02 -> A06. Bind LIMIT-C1.Q03_Q05, Q04 and Q06: capture, CPU pool, legacy retry and GPU tails. Preserve accepted A05 and full remaining A/V scope, 35/42 and open S0-S6 exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -11382,5 +11408,18 @@
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j31-native-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J31_NATIVE"
     }
+  },
+  "a05_j32_mapping_2026_12_12": {
+    "status": "PASS_J32_MAPPING_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json",
+      "sha256": "132b4400b935bcb070861990bdd33146c6bb770a9079bf03ff0ad9e2b65bdb41",
+      "bytes": 26965
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A05_J32"
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J32. Independent mapping of all 32 cases and committed witnesses. Retain broader smoke UNTESTED for S6; A06 next after A05 acceptance."
   }
 }

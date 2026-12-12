@@ -6435,13 +6435,28 @@
       "certificate": "S4_02_A05_N14_M04_II_B05_CALLBACK_UNFINISHED9_PROGRESS_2026_12_11.json",
       "status": "MEASURED_ACTUAL_CALLBACK_CENSUS_ADMISSION9_NOT_PUBLICATION",
       "B05_qualified": false
+    },
+    {
+      "id": "S4.02.A05.LIMIT-C1.Q01_Q02",
+      "certificate": "S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json",
+      "sha256": "132b4400b935bcb070861990bdd33146c6bb770a9079bf03ff0ad9e2b65bdb41",
+      "status": "PASS_J32_MAPPING_REQUIRES_COMMITTED_WITNESS",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json",
+        "sha256": "132b4400b935bcb070861990bdd33146c6bb770a9079bf03ff0ad9e2b65bdb41",
+        "bytes": 26965
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A05_J32"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J32. Independent mapping of all 32 cases and committed witnesses. Retain broader smoke UNTESTED for S6; A06 next after A05 acceptance.",
+  "next_action": "S4.02 -> A06. Bind LIMIT-C1.Q03_Q05, Q04 and Q06: capture, CPU pool, legacy retry and GPU tails. Preserve accepted A05 and full remaining A/V scope, 35/42 and open S0-S6 exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16983,5 +16998,18 @@
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j31-native-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J31_NATIVE"
     }
+  },
+  "a05_j32_mapping_2026_12_12": {
+    "status": "PASS_J32_MAPPING_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json",
+      "sha256": "132b4400b935bcb070861990bdd33146c6bb770a9079bf03ff0ad9e2b65bdb41",
+      "bytes": 26965
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A05_J32"
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J32. Independent mapping of all 32 cases and committed witnesses. Retain broader smoke UNTESTED for S6; A06 next after A05 acceptance."
   }
 }
