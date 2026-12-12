@@ -1,0 +1,123 @@
+{
+  "status": "PASS_COMPLETE_UNSCHEDULED_GRID_INPUT_BINDING",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/T02/unscheduled-grid",
+  "source_sha256": "719caa39ae66a7dd564d6697c8f3469e808517b6207cf91db3436f12d2549e5c",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_CONFIG_BINDING_CONTRACT_2026_12_12.json",
+    "bytes": 5949,
+    "sha256": "f6422b5ca33f94b37b922e1146f6e961265c7c8d6616a1efb022839ebc25894d"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-r2\\verification.json",
+    "bytes": 28967,
+    "sha256": "a14e25f62062cc271a4a8d4042837759bf67036a14a2c581348b319ad3e3ae9c"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-r2\\unit-build.outcome.json",
+    "bytes": 24,
+    "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
+  },
+  "canonical_release": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-r2\\release-provenance.json",
+    "bytes": 348172,
+    "sha256": "507c66b9c98482bb3b455c3e0e9ae0b34cec756b6db17b4d40fd46365b3b584c"
+  },
+  "runtime_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-r2\\config.json",
+    "bytes": 955,
+    "sha256": "17a9e2f24de5c6a3ed91977f36c1fd2dfe3fdd05e74fb18141488613c92eeee5"
+  },
+  "grid_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-r2\\grid.json",
+    "bytes": 3063,
+    "sha256": "7511d5879c6e9078c5ce538eef9a104a8cf54023cc76253960a7937d14edd03f"
+  },
+  "text_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-r2\\text.json",
+    "bytes": 1756,
+    "sha256": "9603d7cf588b970105eefb0f99c4b66d8d1c6f797cba88702a62a4b90e3b5d0a"
+  },
+  "physical_queue_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-r2\\publication.json",
+    "bytes": 2839,
+    "sha256": "9ccd82224e2ac60124af5cae27edea5d5c4cdd83a00afece726ba5de029d91e4"
+  },
+  "release_routes": [
+    "config",
+    "runtime-text",
+    "typed-text",
+    "text",
+    "grid",
+    "lifecycle",
+    "direct",
+    "input-source",
+    "publication",
+    "input",
+    "generation",
+    "coop-direct",
+    "coop-worker",
+    "worker",
+    "handoff",
+    "core"
+  ],
+  "layout": {
+    "capture_bytes": 552,
+    "configuration_key_bytes": 16,
+    "new_heap_owners": 0,
+    "prior_capture_bytes": 536,
+    "prior_session_bytes": 1944,
+    "prior_source_bytes": 664,
+    "session_bytes": 1960,
+    "source_bytes": 680
+  },
+  "cases": {
+    "Y01": true,
+    "Y02": true,
+    "Y03": true,
+    "Y04": true,
+    "Y05": true,
+    "Y06": true
+  },
+  "configuration_fields_checked": 18,
+  "stage_bits_checked": 32,
+  "passive_queries": 8,
+  "query_allocations": 0,
+  "passive_provider_calls": 0,
+  "history": [
+    {
+      "note": "Expected before-fix: same-address changed config,mask,foreign World/Registry each left stale49;actual new config preparation63.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-baseline-r1\\baseline.json",
+        "bytes": 421,
+        "sha256": "c73d1bf656f76e20b059b40b6a3ac42ccfb8e8ca818db3f98606fd4be1870a8e"
+      }
+    },
+    {
+      "note": "config-binding-r1 deliberately stopped after source review caught mixed auto deduction size_t/long in new fixture. Only owned build tree stopped;no remaining compiler before edit,no runtime tests. Production source unchanged in retry.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-config-binding-r1\\unit-build.outcome.json",
+        "bytes": 24,
+        "sha256": "50d7caf03dd967e4363a5bc7babbf450452b31dd1ec7fb605b2abc6465759571"
+      }
+    }
+  ],
+  "input_dependency_map": {
+    "settings": "All scalar values via exact PipelineSettingsKey;three full strings via private exact key array.",
+    "owner_label": "Actual direct context or actual live default worker populator;exact text key.",
+    "registry": "Actual context reference rechecked;weak registry/catalog identities and process mutable-input revision.",
+    "objects": "Actual selected producer binding plus mutable library revision;not a replacement world binding on direct path.",
+    "features": "Effective resolved world features+settings revision,or immutable pinned/global feature weak identity;foreign nonempty override unsupported.",
+    "configuration": "Actual direct Config2 enums+16 flags and all32 StageMask bits encoded injectively in16 bytes;worker factory/config/mask derived by shared real reader from current settings+captured immutable content.",
+    "callbacks": "Exact builtin type and actual callback/retained storage qualification at publication and getter.",
+    "grid_and_lifecycle": "Actual checked grid/patch and selected route/cursors;operation/world/manager clock/frame/revisions;empty selected suffix known0;retarget and refused preparation unknown."
+  },
+  "source_projections": "Removing only fixed configuration helper/publication/comparison and World/Registry checks recovers exact prior production cpp. Actual Populate,StageRunner,physical bank,dispatch,scheduler and creator paths unchanged.",
+  "scope": "Complete unscheduled grid primitive on real direct and worker preparation paths;original signed49-column/9409-sample grid,configuration/text/content/library/provider/producer/retarget/refusal controls,retained physical outputs and old lifecycle regressions rechecked. This does not constitute a full Terrain union.",
+  "remaining": "T02 full terrain predecessor/admitted expression and production binding;T04-T06 actual multi-call lifecycle/refusal/overflow controls;T07 same-world/frame/clock/context five-source join;T08 C08 acceptance. All parent and other A/V/S work unchanged.",
+  "unscheduled_grid_complete": true,
+  "full_terrain_union_complete": false,
+  "T02_complete": false,
+  "C08_complete": false,
+  "K02_complete": false,
+  "full_S0_S6_complete": false
+}

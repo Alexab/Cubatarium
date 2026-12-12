@@ -1218,6 +1218,16 @@ namespace
 {
 bool SameGenerationPlanRect(const TerrainColumnRectangle &a,const TerrainColumnRectangle &b) noexcept
 {return a.min_x==b.min_x&&a.max_x==b.max_x&&a.min_z==b.min_z&&a.max_z==b.max_z;}
+std::array<uint32_t,4> GenerationPlanConfiguration(const UComposableWorldGenerator &actual) noexcept
+{
+  const auto &config=actual.GetConfig();
+  static_assert(sizeof(config.TerrainMode)==sizeof(uint32_t)&&sizeof(config.HeightPreset)==sizeof(uint32_t));
+  const std::array<bool,16> fields{config.UseBiomeSurface,config.Fluids,config.Ravines,config.Valleys,
+      config.Lakes,config.Caves,config.Ores,config.Vegetation,config.GroundCover,config.Decoration,
+      config.Structures,config.LavaPools,config.FirePatch,config.Geology,config.Aquifers,config.CaveFeatures};
+  uint32_t flags=0;for(size_t i=0;i<fields.size();++i)flags|=uint32_t(fields[i])<<i;
+  return {static_cast<uint32_t>(config.TerrainMode),static_cast<uint32_t>(config.HeightPreset),flags,actual.GetStageMask().Bits};
+}
 template<class A,class B> bool SameGenerationPlanOwner(const A &a,const B &b) noexcept
 {return !a.owner_before(b)&&!b.owner_before(a);}
 GenerationInputEnvironment GenerationPlanEnvironment(const UBlockRegistry &registry)
@@ -1306,6 +1316,7 @@ void UWorldCooperativeSession::PublishGenerationPlanSource(UWorld &world,const P
         if(!capture.resolved_revision||capture.resolved_revision==UINT64_MAX)return;
       }
       capture.producer=actual;capture.settings=MakePipelineSettingsKey(ctx.Settings);
+      capture.configuration=GenerationPlanConfiguration(*actual);
       const WorldGenWriteInputView view{ctx.Settings,ctx.Registry,ctx.Objects,*features,ctx.WorldgenOwnerPackId};
       for(int attempt=0;attempt<2;++attempt)
       {
@@ -1351,6 +1362,8 @@ CooperativeTerrainGenerationPlanSource UWorldCooperativeSession::ReadTerrainGene
     {
       const auto *actual=dynamic_cast<const UComposableWorldGenerator*>(world.WorldGen.get());
       if(!actual||out.capture.producer!=actual||actual->GetContext().Objects!=out.capture.objects||
+         &actual->GetContext().World!=&world.BlockWorld||&actual->GetContext().Registry!=world.BlockRegistry.get()||
+         out.capture.configuration!=GenerationPlanConfiguration(*actual)||
          !actual->InspectRetainedStorageForWorld(true,&world).supported||out.capture.settings!=MakePipelineSettingsKey(actual->GetContext().Settings))return out;
       if(!SameGenerationPlanText(Gen.PlanTextKeys,actual->GetContext().Settings,actual->GetContext().WorldgenOwnerPackId))return out;
       if(out.capture.resolved_revision&&(actual->GetContext().ObjectFeatures!=&world.GetResolvedObjectFeatures()||out.capture.resolved_revision!=world.GetWorldGenInputState().SettingsRevision()))return out;
@@ -1372,7 +1385,7 @@ bool UWorldCooperativeSession::IsTerrainGenerationPlanSourceCurrent(const UWorld
       s.epoch==c.epoch&&s.frame==c.frame&&s.manager_revision==c.manager_revision&&s.direct_rows==c.direct_rows&&s.direct_index==c.direct_index&&
       s.worker_rows==c.worker_rows&&s.worker_index==c.worker_index&&s.worker==c.worker&&s.grid_ready==c.grid_ready&&s.known==c.known&&
       SameGenerationPlanRect(s.patch,c.patch)&&a.revision==b.revision&&a.producer==b.producer&&a.objects==b.objects&&a.resolved_revision==b.resolved_revision&&
-      a.worker==b.worker&&a.known==b.known&&a.settings==b.settings&&a.environment.Same(b.environment)&&
+      a.worker==b.worker&&a.known==b.known&&a.settings==b.settings&&a.configuration==b.configuration&&a.environment.Same(b.environment)&&
       SameGenerationPlanRect(a.patch,b.patch)&&SameGenerationPlanRect(a.envelope,b.envelope)&&
       SameGenerationPlanOwner(a.pack,b.pack)&&SameGenerationPlanOwner(a.biomes,b.biomes)&&SameGenerationPlanOwner(a.features,b.features)&&SameGenerationPlanOwner(a.refs,b.refs);
 }

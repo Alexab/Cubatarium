@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: exact actual four text keys accepted on15 Release routes+canonical,40 passive queries allocate0,4 copy refusal controls,reset release and99-reference review. Next explicitly bind direct actual Config/StageMask and recheck actual context World/Registry at getter;cover same-address producer replacement/input reuse with finite cases before full grid qualification. Then close actual predecessor+admitted Terrain union,T04-T06 lifecycle,T07 same-world/frame/clock/context five-source join,T08 C08. Reuse accepted physical queue/direct/creator and text receipts;all K03-K08/M07-M08/N15-N16/P3-P4/A/V and complete S0-S6 scope retained. No parent completion counted.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: unscheduled grid primitive accepted with complete actual settings/text/owner-label/registry/catalog/object/feature/config/mask/callback/grid/lifecycle bindings,16 Release routes+canonical and107-reference source review. Next register finite production full Terrain expression from retained predecessor/admitted current terrain,actual ordinary/entry ingress,IO/cooperative file/spatial inputs,accepted pending grid and retained physical generation outputs;evaluate checked candidate before edits. Bind real whole-world source before first cold allocation,then T04-T06 multi-call/lifecycle/refusal/overflow controls,T07 same-world/frame/clock/context five-source join,T08 C08. Reuse accepted primitives;do not substitute current census,posthoc bounds,attempt counts or historical peaks. All K03-K08/M07-M08/N15-N16/P3-P4/A/V and full S0-S6 scope retained;no parent completion counted.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -8854,6 +8854,29 @@
     "session_bytes": 1944,
     "source_bytes": 664,
     "unscheduled_grid_complete": false,
+    "C08_complete": false,
+    "K02_complete": false,
+    "parent_counts_unchanged": true
+  },
+  "next_action_before_creator_c08_grid_input_binding_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: exact actual four text keys accepted on15 Release routes+canonical,40 passive queries allocate0,4 copy refusal controls,reset release and99-reference review. Next explicitly bind direct actual Config/StageMask and recheck actual context World/Registry at getter;cover same-address producer replacement/input reuse with finite cases before full grid qualification. Then close actual predecessor+admitted Terrain union,T04-T06 lifecycle,T07 same-world/frame/clock/context five-source join,T08 C08. Reuse accepted physical queue/direct/creator and text receipts;all K03-K08/M07-M08/N15-N16/P3-P4/A/V and complete S0-S6 scope retained. No parent completion counted.",
+  "n14_m06_k02_creator_c08_grid_input_binding_2026_12_12": {
+    "status": "PASS_COMPLETE_UNSCHEDULED_GRID_INPUT_BINDING",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_GRID_INPUT_BINDING_ACCEPTANCE_2026_12_12.json",
+      "bytes": 6520,
+      "sha256": "94553e452f720b3bab0785d03a87bda005077971ac4ebd4468c7ca8182fddc76"
+    },
+    "source_sha256": "719caa39ae66a7dd564d6697c8f3469e808517b6207cf91db3436f12d2549e5c",
+    "unscheduled_grid_complete": true,
+    "release_routes_pass": 16,
+    "configuration_fields_checked": 18,
+    "stage_bits_checked": 32,
+    "passive_queries": 8,
+    "passive_allocations": 0,
+    "fixed_configuration_key_bytes": 16,
+    "session_bytes": 1960,
+    "source_bytes": 680,
+    "full_terrain_union_complete": false,
     "C08_complete": false,
     "K02_complete": false,
     "parent_counts_unchanged": true

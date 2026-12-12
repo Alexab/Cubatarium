@@ -3,6 +3,7 @@
 #include "WorldGen/Core/GenerationQueuedInputSource.h"
 #include "WorldGen/Core/PipelineSettingsKey.h"
 #include "WorldGen/Core/WorldGenRefs.h"
+#include <array>
 
 namespace cutum
 {
@@ -19,6 +20,7 @@ struct CooperativeTerrainGenerationPlanCapture
   std::weak_ptr<const ObjectFeatureConfig> features;
   std::weak_ptr<const WorldGenRefsCatalog> refs;
   PipelineSettingsKey settings{};
+  std::array<uint32_t,4> configuration{}; // two enum values,16 flags,all stage bits
   TerrainColumnRectangle patch,envelope;
   const void *producer{};
   const void *objects{};
