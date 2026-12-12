@@ -443,6 +443,21 @@ int main(int argc, char **argv)
 {
   try
   {
+    if (argc == 3 && std::string(argv[1]) == "--delivery-overlap")
+    {
+      const std::filesystem::path report = argv[2];
+      const auto folder = report.string() + ".data";
+      const auto registry = cutum::io_codec_fixture::CheckReadRegistryStorage(folder + "-registry");
+      const auto index = cutum::io_codec_fixture::CheckDiskIndex(folder + "-index");
+      const auto commit = cutum::io_codec_fixture::CheckDiskIndexCommitRefusal(folder + "-commit");
+      auto result = cutum::RunAsyncIoDeliveryProbe(folder);
+      result["registry"] = registry;
+      result["index"] = index;
+      result["index_commit"] = commit;
+      std::ofstream out(report);
+      out << result.dump(2) << '\n';
+      return out ? 0 : 1;
+    }
     if(argc==3 && std::string(argv[1])=="--admission-source")
     {
       const std::filesystem::path report=argv[2];

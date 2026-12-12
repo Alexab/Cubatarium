@@ -843,7 +843,7 @@ struct AsyncIoStorageProbe
 
   static nlohmann::json CheckActiveCodecs(const std::string &folder, const glm::ivec3 &read_coord,
                                          const glm::ivec3 &save_column, UChunkStorageService &storage,
-                                         UBlockWorld &world, UBlockRegistry &registry, bool share_pool)
+                                         UBlockWorld &world, UBlockRegistry &registry, bool share_pool, bool observe_delivery = false)
   {
     const bool dedicated_writer = !share_pool && UAsyncChunkIO::HasBackgroundIoBudget();
     const auto reads = UAsyncChunkIO::LoadWorkerBudget() - !dedicated_writer;
@@ -885,13 +885,13 @@ struct AsyncIoStorageProbe
     Require(io.RequestSaveColumnLightFlags(folder, 730, {{read_coord.x, read_coord.z}}, "active-codecs"),
             "start the separate light flag writer");
     wait_for([&] { return trace.first_save_waiting.load(); });
-    const auto receipt = io.DrainSaves();
+    auto receipt = io.DrainSaves();
     Require(receipt.size() == 1 && receipt.front().success && receipt.front().saveBatchId == 715 &&
                 receipt.front().operation == AsyncSaveOperation::LightReceipts,
             "first drain transfers the real receipt acknowledgement");
     trace.resume_first_save.store(true);
     wait_for([&] { return parked(participants); });
-    const auto slice = io.DrainSaves();
+    auto slice = io.DrainSaves();
     Require(slice.size() == 1 && slice.front().success && slice.front().saveBatchId == 715 &&
                 slice.front().coord == save_column && slice.front().writeCredit == receipt.front().writeCredit,
             "the second drain transfers a distinct acknowledgement with the same write credit");
@@ -1011,11 +1011,99 @@ struct AsyncIoStorageProbe
     Require(io.WaitIdleFor(std::chrono::seconds(6)) &&
                 io.WaitForColumnLightFlagsSaveIdleFor(std::chrono::seconds(6)) &&
                 !trace.timed_out.load(), "active codec work finishes without reaching a fixture deadline");
-    const auto later = io.DrainSaves();
+    auto later = io.DrainSaves();
     Require(later.size() == 2 && std::all_of(later.begin(), later.end(), [&](const auto &ack) {
       return ack.success && ack.saveBatchId == 715 && ack.writeCredit == receipt.front().writeCredit;
     }), "all four operations finish with the exact shared save credit");
-    return {{"read_workers", reads}, {"participants", participants}, {"dedicated_writer", dedicated_writer},
+    nlohmann::json history = nlohmann::json::object();
+    if (observe_delivery)
+    {
+      io.WorkerProbe = nullptr;
+      auto loads = io.DrainLoads();
+      auto flags = io.DrainColumnLightFlagsSaves();
+      Require(loads.size() == reads && reads && std::all_of(loads.begin(), loads.end(),
+                  [](const auto &load) { return load.decodedBuffer != nullptr; }) &&
+              flags.size() == 1 && flags.front().revision == 730 && flags.front().success,
+              "predecessor read and flag results remain live");
+      std::vector<AsyncChunkLoadResult> successor;
+      std::vector<AsyncChunkSaveRequest> cleanup;
+      std::vector<AsyncColumnLightFlagsSaveResult> next_flags;
+      std::array batches{AsyncIoReturnedBatches{&loads, &receipt, &flags},
+                         AsyncIoReturnedBatches{&cleared_loads, &slice, nullptr},
+                         AsyncIoReturnedBatches{nullptr, &later, nullptr},
+                         AsyncIoReturnedBatches{&successor, &cleanup, &next_flags}};
+      using Counts = std::array<size_t, 4>;
+      using Rows = std::array<size_t, 3>;
+      const auto record = [&](const char *name, Counts credits, Rows ready, Rows held) {
+        AllocatorSourcePhase idle(NewRootStorageEpoch(), 0);
+        const auto live = io.ReadAdmissionSource();
+        const auto root = io.InspectBorrowedIoRoots(idle, storage, registry);
+        const auto inspect = [&] {
+          return io.InspectRetainedIo(queue_shared.data(), queue_shared.size(), &idle,
+                                      batches.data(), batches.size());
+        };
+        const auto combine = [&](const AsyncIoStorage &q) {
+          return JoinAsyncIoWorkers(idle, root, q, queue_shared.data(), q.shared_blocks,
+                                    nullptr, 0, scratch.data(), scratch.size());
+        };
+        const auto q = inspect();
+        const auto total = combine(q);
+        const auto backing = MeasureAsyncIoWithReturnedBacking(q);
+        Require(io.IsAdmissionSourceBound(live) && live.admitted == credits && live.completed == ready &&
+                q.completed == ready && q.returned == held && total.admitted_slots == credits &&
+                total.supported && backing.supported && !backing.overflow &&
+                total.requested == backing.requested + root.disk_index.requested, name);
+        StlSourceStorage vectors;
+        for (const auto &batch : batches)
+        {
+          if (batch.loads) vectors.VectorBacking(*batch.loads);
+          if (batch.saves) vectors.VectorBacking(*batch.saves);
+          if (batch.flags) vectors.VectorBacking(*batch.flags);
+        }
+        Require(vectors.bytes.supported && total.returned_slots == vectors.bytes.requested,
+                "every delivery vector retains independent capacity");
+        if (!loads.empty())
+        {
+          batches[0].loads = nullptr;
+          const auto missing = inspect();
+          Require(!combine(missing).supported, "missing load delivery leaves unmatched credit");
+          batches[0].loads = &loads;
+        }
+        history[name] = {{"credits", credits}, {"ready", ready}, {"held", held},
+                         {"returned_slots", total.returned_slots}, {"returned_payload", total.returned_backing},
+                         {"credit_aliases", q.returned_credit_aliases}, {"backing", backing.requested},
+                         {"index", root.disk_index.requested}, {"total", total.requested}};
+      };
+      record("held", {reads,4,1,0}, {}, {reads,4,1});
+      Require(!io.RequestSaveColumnLightFlags(folder, 731, {}) &&
+              io.RequestLoad(read_coord, storage, registry, folder, token, {}, 740) &&
+              io.RequestRemoveChunkSlices({8,0,0}, 0, 0, storage, folder, 741) &&
+              io.WaitIdleFor(std::chrono::seconds(6)), "successor ready under held flag pressure");
+      record("overlap", {reads+1,5,1,0}, {1,1,0}, {reads,4,1});
+      successor = io.DrainLoads();
+      cleanup = io.DrainSaves();
+      Require(successor.size() == 1 && successor.front().demandId == 740 && successor.front().decodedBuffer &&
+              cleanup.size() == 1 && cleanup.front().success && cleanup.front().saveBatchId == 741,
+              "current read and cleanup delivered");
+      receipt.clear();
+      slice.clear();
+      record("partial", {reads+1,5,1,0}, {}, {reads+1,3,1});
+      later.clear();
+      flags.clear();
+      loads.clear();
+      record("successor", {1,1,0,0}, {}, {1,1,0});
+      Require(io.RequestSaveColumnLightFlags(folder, 731, {}) &&
+              io.WaitForColumnLightFlagsSaveIdleFor(std::chrono::seconds(6)), "flag admission resumes");
+      next_flags = io.DrainColumnLightFlagsSaves();
+      Require(next_flags.size() == 1 && next_flags.front().revision == 731 && next_flags.front().success,
+              "new flag revision delivered");
+      record("resumed", {1,1,1,0}, {}, {1,1,1});
+      next_flags.clear();
+      successor.clear();
+      cleanup.clear();
+      record("retired", {}, {}, {});
+    }
+    return {{"delivery", history}, {"read_workers", reads}, {"participants", participants}, {"dedicated_writer", dedicated_writer},
             {"write_workers", writers},
             {"flag_workers", flag_writers}, {"codec_input_bytes", input}, {"codec_output_bytes", output},
             {"codec_scratch_bytes", scratch_bytes}, {"codec_stack_bytes", stack},
@@ -1614,7 +1702,7 @@ struct AsyncIoStorageProbe
       {"N11_complete",false},{"whole_N_qualified",false}};
   }
 
-  static nlohmann::json Run(const std::filesystem::path &root)
+  static nlohmann::json Run(const std::filesystem::path &root, bool delivery = false)
   {
     namespace fs = std::filesystem;
     Require(fs::create_directories(root), "I/O storage probe requires fresh output");
@@ -1636,6 +1724,7 @@ struct AsyncIoStorageProbe
     UChunkStorageService storage;
     auto snapshot = world.GetChunkManager().MakeTerrainSaveSnapshot(coord);
     Require(snapshot && storage.SaveChunk(coord, *snapshot, folder, registry), "I/O fixture saves baseline slice");
+
 
     AllocatorSourcePhase worker_phase(NewRootStorageEpoch(), 1);
     WorkerTrace worker_trace;
@@ -1776,6 +1865,21 @@ struct AsyncIoStorageProbe
                 fallback.CompletedLoadsEmpty() && fallback.CompletedSavesEmpty(),
             "cancelled jobs publish no results");
 
+    if (delivery)
+    {
+      nlohmann::json result;
+      result["queued"] = Describe(queued);
+      result["completed"] = Describe(completed);
+      result["drained"] = Describe(drained);
+      result["worker_stages"] = worker_stages;
+      result["joined"] = CheckJoinedExecution(folder, coord, storage, registry);
+      result["normal"] = CheckActiveCodecs(folder, coord, save_coord, storage, world, registry, false, true);
+      result["shared"] = CheckActiveCodecs(folder, coord, save_coord, storage, world, registry, true, true);
+      result["cancel"] = CheckJsonAndCancellation(folder, world, registry);
+      result["status"] = "PASS_Q10_DELIVERY_OVERLAP";
+      return result;
+    }
+
     const auto pool_lifetime = CheckPoolLifetime(root / "shutdown", folder, coord, storage, registry);
 
     return {{"schema", "async-io-storage.v1"}, {"status", "PASS"},
@@ -1801,6 +1905,11 @@ struct AsyncIoStorageProbe
             {"active_worker_storage_complete", false}};
   }
 };
+
+nlohmann::json RunAsyncIoDeliveryProbe(const std::filesystem::path &root)
+{
+  return AsyncIoStorageProbe::Run(root, true);
+}
 
 nlohmann::json RunAsyncIoStorageProbe(const std::filesystem::path &root)
 {

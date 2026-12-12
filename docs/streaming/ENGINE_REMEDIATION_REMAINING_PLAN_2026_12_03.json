@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A07. Q10 actual read/save/flag IO pending, worker, ready, returned and retry, index/registry and scratch overlap. Then A05 integrated queue admission and Q08/Q10 pressure/retirement composition. S4.02 and S6 remain open.",
+    "immediate_primary": "S4.02 -> A07. Join Q10 pending load/save maps, retry cooldown, dirty-save revision and terminal retirement with A05. Then compose Q08 and Q10 with shared credits and separate scratch. S4.02 and S6 remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -10014,12 +10014,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A07_Q08_ASYNC"
           }
+        },
+        {
+          "status": "PASS_A07_Q10_DELIVERY",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_DELIVERY_ACCEPTANCE_2026_12_13.json",
+            "sha256": "efbb5c7e61afd5d0ee9274d9113726ef0cafdae44c9ea6316af8a89e3bb46f8b",
+            "bytes": 18739
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A07_Q10_DELIVERY"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A07. Q10 actual read/save/flag IO pending, worker, ready, returned and retry, index/registry and scratch overlap. Then A05 integrated queue admission and Q08/Q10 pressure/retirement composition. S4.02 and S6 remain open.",
+      "next_action": "S4.02 -> A07. Join Q10 pending load/save maps, retry cooldown, dirty-save revision and terminal retirement with A05. Then compose Q08 and Q10 with shared credits and separate scratch. S4.02 and S6 remain open.",
       "q08_queues": {
         "status": "PASS_A07_Q08_QUEUES",
         "receipt": {
@@ -10042,6 +10054,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A07_Q08_ASYNC"
+        }
+      },
+      "q10_delivery": {
+        "status": "PASS_A07_Q10_DELIVERY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_DELIVERY_ACCEPTANCE_2026_12_13.json",
+          "sha256": "efbb5c7e61afd5d0ee9274d9113726ef0cafdae44c9ea6316af8a89e3bb46f8b",
+          "bytes": 18739
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A07_Q10_DELIVERY"
         }
       }
     },
@@ -14115,7 +14139,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A07. Q10 actual read/save/flag IO pending, worker, ready, returned and retry, index/registry and scratch overlap. Then A05 integrated queue admission and Q08/Q10 pressure/retirement composition. S4.02 and S6 remain open.",
+  "next_action": "S4.02 -> A07. Join Q10 pending load/save maps, retry cooldown, dirty-save revision and terminal retirement with A05. Then compose Q08 and Q10 with shared credits and separate scratch. S4.02 and S6 remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -17310,5 +17334,18 @@
       "status": "PASS_COMMITTED_A07_Q08_ASYNC"
     },
     "previous_action": "S4.02 -> A07. Join Q08 pending bands, asynchronous relight workers, returned results, pressure, retry and retirement with retained queue storage. Then Q10 read/save/flag IO, scratch, index and registry overlap and integrated A05 admission. S4.02 and S6 remain open."
+  },
+  "a07_q10_delivery_2026_12_13": {
+    "status": "PASS_A07_Q10_DELIVERY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_DELIVERY_ACCEPTANCE_2026_12_13.json",
+      "sha256": "efbb5c7e61afd5d0ee9274d9113726ef0cafdae44c9ea6316af8a89e3bb46f8b",
+      "bytes": 18739
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A07_Q10_DELIVERY"
+    },
+    "previous_action": "S4.02 -> A07. Q10 actual read/save/flag IO pending, worker, ready, returned and retry, index/registry and scratch overlap. Then A05 integrated queue admission and Q08/Q10 pressure/retirement composition. S4.02 and S6 remain open."
   }
 }
