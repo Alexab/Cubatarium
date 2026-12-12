@@ -1338,37 +1338,51 @@ bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
   UChunkGenerationRegistry *tokens =
       world.Streaming ? &world.Streaming->GetChunkGenTokens() : nullptr;
 
-  for (ChunkPopulateResult &result :
-       ParallelGen->Completed.DrainUpTo(static_cast<std::size_t>(budget) * 2))
+  auto ready = ParallelGen->Completed.DrainUpTo(static_cast<std::size_t>(budget) * 2);
+  size_t acknowledged = 0;
+  try
   {
-    if (result.discarded)
+    for (ChunkPopulateResult &result : ready)
     {
-      if (ParallelGen->InFlight > 0)
-      {
-        --ParallelGen->InFlight;
-      }
-      continue;
-    }
-    if (tokens)
-    {
-      const uint64_t current = tokens->Current(result.coord).sequence;
-      if (!result.token.IsValidFor(result.coord, current))
+      if (result.discarded)
       {
         if (ParallelGen->InFlight > 0)
         {
           --ParallelGen->InFlight;
         }
+        ++acknowledged;
         continue;
       }
+      if (tokens)
+      {
+        const uint64_t current = tokens->Current(result.coord).sequence;
+        if (!result.token.IsValidFor(result.coord, current))
+        {
+          if (ParallelGen->InFlight > 0)
+          {
+            --ParallelGen->InFlight;
+          }
+          ++acknowledged;
+          continue;
+        }
+      }
+      if(Gen.GenDoneColumns>INT_MAX-CHUNK_SIZE*CHUNK_SIZE)throw std::length_error("Cooperative worker progress overflow");
+      RecordWorkerInstallSource(result); // Actual cooperative worker preinstall source.
+      result.buffer.ApplyTo(world.BlockWorld);
+      Gen.GenDoneColumns += CHUNK_SIZE * CHUNK_SIZE;
+      if (ParallelGen->InFlight > 0)
+      {
+        --ParallelGen->InFlight;
+      }
+      ++acknowledged;
     }
-    if(Gen.GenDoneColumns>INT_MAX-CHUNK_SIZE*CHUNK_SIZE)throw std::length_error("Cooperative worker progress overflow");
-    RecordWorkerInstallSource(result); // Actual cooperative worker preinstall source.
-    result.buffer.ApplyTo(world.BlockWorld);
-    Gen.GenDoneColumns += CHUNK_SIZE * CHUNK_SIZE;
-    if (ParallelGen->InFlight > 0)
-    {
-      --ParallelGen->InFlight;
-    }
+  }
+  catch (...)
+  {
+    // Every selected value retains its original bounded physical lease.
+    // The preallocated ring also covers concurrent worker completions.
+    ParallelGen->Completed.PushRange(ready.data() + acknowledged, ready.size() - acknowledged);
+    throw;
   }
 
   int scheduled = 0;

@@ -1,0 +1,86 @@
+{
+  "status": "REGISTERED_BEFORE_C06_FIXTURE_AND_PRODUCTION_CHANGES",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C06",
+  "baseline_head": "45315983c1a151e63002d08221463c99acacc81d",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.cpp",
+      "bytes": 150710,
+      "sha256": "e839167f698c83c0f85b6840c8b99128173449edf7bab19b22aacf604006eaba"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.h",
+      "bytes": 15436,
+      "sha256": "c4f2d354a6c6ea93ce7fd090e6d8d1951ae40f3e48c43a210f950b92fab946bb"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-registration-r1\\preimages\\src\\World\\Core\\CooperativeParallelGenState.h",
+      "bytes": 902,
+      "sha256": "4713b03d67a360adafa167b072a7d030b162fa7ab2408875fef19c3b6f167172"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-registration-r1\\preimages\\src\\WorldGen\\Core\\CooperativePopulateDispatch.h",
+      "bytes": 1824,
+      "sha256": "b5ce0d468f9e2fcc61b1cf91c8afd7e5eef340925ed45091332d5ee3ed15a57d"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-registration-r1\\preimages\\src\\World\\Chunks\\ChunkBuffer.h",
+      "bytes": 9488,
+      "sha256": "eb1371abcbf891f9974c54b78f24ca0d51f39d0b2b9bd48d495b2657a1174040"
+    }
+  ],
+  "source_map": [
+    "BeginInputSource captures actual resident predecessor before operation Init/clear;NoteInputWorld sticky invalidates foreign consumer. Getters must stay passive.",
+    "AdvanceGeneration publishes checked actual direct generator envelope before direct GenerateColumn. Unknown/custom generator cannot qualify.",
+    "AdvanceParallelGeneration actual lease/current token -> RecordWorkerInstallSource -> buffer.ApplyTo -> progress/InFlight. Current selected DrainUpTo batch has no exception return path;observe real refusal before modifying.",
+    "LoadOneChunkFile legacy owned file -> actual LoadChunk;HandlePhaseSpatialChunks sync actual sealed input -> LoadTerrainColumn;save Init unresolved-column recovery -> actual synchronous LoadTerrainColumn. Async uses accepted C05.",
+    "Real Begin/clear,PrepareEnter and required lease/focus retarget preserve predecessor and retained physical results;reuse accepted N12 input/handoff/lifecycle semantics."
+  ],
+  "cases": [
+    {
+      "id": "J01",
+      "gate": "Actual two worker results,first/second install allocation refusal:current and suffix outputs/leases/InFlight conserved;existing preallocated ring recovery allocates0;ordinary retry exact data. Preserve pre-fix observation."
+    },
+    {
+      "id": "J02",
+      "gate": "Actual direct generation uses checked current input/direct source and same world/generator/registry context;custom/foreign remain Unsupported with data preserved."
+    },
+    {
+      "id": "J03",
+      "gate": "Actual worker apply Cooperative context only with same operation/world/clock,owned physical lease,private buffer observer/source/current token;copied/mutated/foreign/missing source conservative."
+    },
+    {
+      "id": "J04",
+      "gate": "Actual legacy single-slice,spatial synchronous and unresolved-save recovery disk installs use real operation input/storage/profile bindings;generic direct storage remains Unsupported. Async C05 reuse."
+    },
+    {
+      "id": "J05",
+      "gate": "Real Begin/clear/PrepareEnter/retarget predecessor capture and accepted physical outputs preserved. Passive getter never rewrites predecessor or clears unknown cold history."
+    },
+    {
+      "id": "J06",
+      "gate": "Affected stale/cancel/foreign/raw/copy and exception/nesting controls;no new quota or discarded accepted work."
+    },
+    {
+      "id": "J07",
+      "gate": "Measured current fixed session/source/manager/world/record and borrowed locals;all added fields priced;affected original N12 and C05 Release routes/provenance."
+    },
+    {
+      "id": "J08",
+      "gate": "Independent all8 mapping/controls,receipt/index/ledger/plan/commit/witness;C06 only,not numeric terrain or parent acceptance."
+    }
+  ],
+  "first_commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test --terrain-creator-cooperative-recovery <fresh-artifact>/raw.json"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "worker": 15,
+    "canonical": 2400
+  },
+  "first_artifact": "n14-m06-k02-creator-c06-baseline-r1",
+  "scope": "Full original C06 retained. C07,C08,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 remain mandatory. No accepted audit restart,agents,new quota or OS/disk enumeration."
+}

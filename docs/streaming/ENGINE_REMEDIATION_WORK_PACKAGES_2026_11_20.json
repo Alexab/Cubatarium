@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06: register finite actual cooperative input/direct/worker installs and real predecessor transition capture before edits;reuse accepted N12 input/entry/output/lifecycle receipts exactly. Do not infer closed terrain domain from context or reset unknown history in getters. Then C07 loaded-only/vertical physics/raw-custom omission closure and pricing,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J02: actual synchronous cooperative direct generation context only with checked current same-world/generator/registry Input+Direct source;custom/foreign remain Unsupported and preserve data. J01 selected-result recovery accepted,do not re-debug. Then J03 worker lease/private-buffer binding,J04 actual disk paths,J05 predecessor transitions,J06 controls,J07 pricing/affected Release,J08 C06 join;then C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -8393,5 +8393,27 @@
     "N14_complete": false,
     "A05_complete": false,
     "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06: register finite actual cooperative input/direct/worker installs and real predecessor transition capture before edits;reuse accepted N12 input/entry/output/lifecycle receipts exactly. Do not infer closed terrain domain from context or reset unknown history in getters. Then C07 loaded-only/vertical physics/raw-custom omission closure and pricing,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+  },
+  "next_action_before_creator_c06_j01_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06: register finite actual cooperative input/direct/worker installs and real predecessor transition capture before edits;reuse accepted N12 input/entry/output/lifecycle receipts exactly. Do not infer closed terrain domain from context or reset unknown history in getters. Then C07 loaded-only/vertical physics/raw-custom omission closure and pricing,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "n14_m06_k02_creator_c06_j01_acceptance_2026_12_12": {
+    "status": "PASS_C06_J01_COOPERATIVE_SELECTED_RESULT_RECOVERY_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J01_ACCEPTANCE_2026_12_12.json",
+      "bytes": 6139,
+      "sha256": "2e6d80825da28688236b7e01ed929271be3f507f13bcb9cdc2a9746dc4c13a3c"
+    },
+    "verification": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-recovery-r1\\verification.json",
+      "bytes": 14472,
+      "sha256": "b27f32c2adc8a0eb8999bd89753efe54e7d76239686927ddfaa06063c8374924"
+    },
+    "C06_cases_complete": 1,
+    "C06_cases_total": 8,
+    "C06_complete": false,
+    "K02_complete": false,
+    "M06_complete": false,
+    "N14_complete": false,
+    "A05_complete": false,
+    "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J02: actual synchronous cooperative direct generation context only with checked current same-world/generator/registry Input+Direct source;custom/foreign remain Unsupported and preserve data. J01 selected-result recovery accepted,do not re-debug. Then J03 worker lease/private-buffer binding,J04 actual disk paths,J05 predecessor transitions,J06 controls,J07 pricing/affected Release,J08 C06 join;then C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
   }
 }
