@@ -50,6 +50,65 @@ struct ColumnLiveDomain
     return Partition(source, *held);
   }
 
+  // Borrow the departing cooperative bank without extending the lifetime
+  // of either world. Only finalized output families can cross this boundary.
+  class Departure
+  {
+    friend struct ColumnLiveDomain;
+    std::weak_ptr<const uint64_t> clock;
+    std::weak_ptr<GenerationResultSourceOwner> bank;
+    uint64_t revision{}, columns{};
+    size_t leases{};
+    Departure() = default;
+  public:
+    Departure(const Departure &) = default;
+    std::optional<uint64_t> Remaining() const
+    {
+      if (!clock.expired()) return std::nullopt;
+      const auto root = bank.lock();
+      if (!root) return 0;
+      const auto now = root->bank.Read();
+      // One release advances the revision once. Acquiring, changing or
+      // republishing any slot advances it beyond the net release count.
+      if (now.overflow || now.preparing || now.unknown || now.leased > leases ||
+          now.revision < revision || now.revision - revision != leases - now.leased ||
+          now.columns_sum > columns) return std::nullopt;
+      return now.columns_sum;
+    }
+  };
+
+  template<class World>
+  static std::optional<Departure> Depart(World &world, const ColumnRetryProducerBound &source,
+      const ColumnRecordBirthSource &pre, const BoundaryProjection::Stamp &stamp)
+  {
+    if (!Handoff(world, source, pre, stamp)) return std::nullopt;
+    const auto &terrain = source.context.coarse.terrain;
+    const auto &worker = terrain.handoff.worker;
+    const auto &outputs = worker.outputs;
+    if (!worker.initialized || worker.root.expired() || outputs.overflow ||
+        outputs.unknown || outputs.preparing || terrain.cooperative.finalized != outputs.leased ||
+        terrain.cooperative.columns != outputs.columns_sum) return std::nullopt;
+    Departure result;
+    result.clock = pre.clock;
+    result.bank = worker.root;
+    result.revision = outputs.revision;
+    result.columns = outputs.columns_sum;
+    result.leases = outputs.leased;
+    return result;
+  }
+
+  template<class World>
+  static std::optional<Parts> Replacement(World &world, const ColumnRetryProducerBound &source,
+      const ColumnRecordBirthSource &pre, const BoundaryProjection::Stamp &stamp,
+      const Departure &departed)
+  {
+    auto parts = Handoff(world, source, pre, stamp);
+    const auto remaining = departed.Remaining();
+    if (!parts || !remaining || !Math::Add((*parts)[Startup], *remaining, (*parts)[Startup]) ||
+        !Sum(*parts)) return std::nullopt;
+    return parts;
+  }
+
 private:
   static std::optional<Parts> Partition(const ColumnRetryProducerBound &source,
       const ColumnSweepDomain::Limits &v)

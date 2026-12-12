@@ -1,0 +1,485 @@
+{
+  "status": "PASS_N16_BUDGETED_QUIESCE_AND_WORKER_OVERLAP",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N16_TRANSITION_2026_12_12.json",
+    "sha256": "e905a09d632f8f0a6c32fb52eb5ff463565dffb0453452cd6b51082d13ac4692",
+    "bytes": 1900
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n16_transition.py",
+    "sha256": "c1c343390777288cb5880e12a13715d4016f6889a1aec9b1f5bc31e6b0a7b275",
+    "bytes": 4814
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-transition-r2\\verification.json",
+    "sha256": "229e47d2d22dd657c65610596b912b8b3cd7fa48a4d8b63d10c2f19812b6b02f",
+    "bytes": 24580
+  },
+  "source_sha256": "9bb8eb864f266c12104f402d95fd2eb2cba87d4c557c61ceb8d930076fdfdd9b",
+  "seconds": {
+    "build": 99.10742010000104,
+    "union": 0.42801989999134094,
+    "terrain": 0.3761785999959102,
+    "lifecycle": 0.14856580000196118,
+    "protocol": 0.22464660000696313,
+    "five": 0.2916211999981897,
+    "desktop": 13.947393499998725
+  },
+  "handoffs": 40,
+  "phases": [
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "quiesce-begin",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 6,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "quiesce-tick",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "phase": 1,
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 7,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "quiesce-tick",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "phase": 2,
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 9,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "quiesce-tick",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "phase": 3,
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 10,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "quiesce-tick",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "phase": 4,
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 11,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "quiesce-tick",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "phase": 5,
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 12,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "quiesce-tick",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "phase": 6,
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 13,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "quiesce-tick",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "phase": 7,
+      "quiesced": true,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 15,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "quiesce-resume",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": true,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 16,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 4,
+      "frame": 1,
+      "label": "retired",
+      "parts": [
+        123,
+        0,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": true,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 17,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 3499
+    },
+    {
+      "entry": 0,
+      "frame": 0,
+      "label": "departing",
+      "parts": [
+        123,
+        2048,
+        1824,
+        65,
+        0,
+        785,
+        765
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        0,
+        1410,
+        0,
+        49,
+        0,
+        8
+      ],
+      "total": 5610
+    },
+    {
+      "entry": 0,
+      "frame": 0,
+      "label": "replacement",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 0,
+      "frame": 0,
+      "label": "replacement",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    },
+    {
+      "entry": 0,
+      "frame": 0,
+      "label": "replacement",
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "quiesced": false,
+      "records": 0,
+      "revision": 1,
+      "streaming_revision": 1,
+      "terrain": [
+        1,
+        1402,
+        0,
+        0,
+        0,
+        0
+      ],
+      "total": 5547
+    }
+  ],
+  "overlap": [
+    {
+      "old": 8,
+      "parts": [
+        123,
+        2048,
+        1824,
+        8,
+        1,
+        785,
+        766
+      ],
+      "total": 5555
+    },
+    {
+      "old": 7,
+      "parts": [
+        123,
+        2048,
+        1824,
+        7,
+        1,
+        785,
+        766
+      ],
+      "total": 5554
+    },
+    {
+      "old": 0,
+      "parts": [
+        123,
+        2048,
+        1824,
+        0,
+        1,
+        785,
+        766
+      ],
+      "total": 5547
+    }
+  ],
+  "history": {
+    "previous": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-transition-r1\\terrain.json",
+      "sha256": "935f262f4f871f2779e849ac1f4904c9fdd0043c6d31789a181cc09ecb77bfc3",
+      "bytes": 21444
+    },
+    "cause": "Departing fixture explicitly drives parallel grid with synchronous settings. ReadTerrainGenerationPlanSource selects worker queue by AsyncChunkGeneration. Match the executing producer before grid initialization.",
+    "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-transition-r2",
+    "commands": [
+      "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+      "world_owned_storage_test.exe --column-metadata-producer-bound <fresh-json>",
+      "world_owned_storage_test.exe --terrain-union-source <fresh-json>",
+      "world_owned_storage_test.exe --cooperative-terrain-lifecycle-source <fresh-json>",
+      "world_owned_storage_test.exe --terrain-union-protocol <fresh-json>",
+      "world_owned_storage_test.exe --column-five-source-bound <fresh-json>",
+      "python -B tools/release_build_with_provenance.py"
+    ]
+  },
+  "scope": "Release Flat terrain handoff and seven quiesce phases. Same-address replacement counts only the finalized predecessor cooperative bank carried by escaped outputs. No runtime policy change. Active default coordinator frame still required.",
+  "N16_complete": false,
+  "A05_cases": "15/32",
+  "P2_cases": "7/8",
+  "whole_N_qualified": false,
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-transition-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_N16_TRANSITION_ONLY"
+  },
+  "next_action": "S4.02 -> A05 -> P2 -> N16. Preserve 40 transition measurements. Bind the remaining actual default frame to coordinator recovery, drain, mesh pre/post delivery and schedule, relight install, face debt and transient ownership. Confirm current supported default in Release and required native paths before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open."
+}

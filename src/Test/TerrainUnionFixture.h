@@ -221,8 +221,73 @@ inline nlohmann::json CooperativeTerrainInputSourceProbe::RunTerrainUnion(const 
       next.SetEnterSessionPhase(EnterSessionPhase::Done);advance("entered");
       stream.QuiesceBackgroundWork(next,std::chrono::milliseconds(0));advance("paused");
       next.EnsureStreamingActiveAfterBackgroundQuiesce();advance("resumed");
+      UBackgroundQuiesceState background;
+      next.BeginBackgroundQuiesce(background);
+      advance("quiesce-begin");
+      for(int tick=0;tick<32;++tick)
+      {
+        const bool done=next.TickBackgroundQuiesce(background,std::chrono::milliseconds(0));
+        if(!done) CooperativeTerrainLifecycleSourceProbe::ReadyAllIo(next);
+        prior=handoff(next,"quiesce-tick");
+        out["handoffs"].back()["phase"]=int(background.phase);
+        Require(next.GetBlockWorld().GetBlock(edit)==8,"budgeted quiesce retained edit");
+        if(done)break;
+      }
+      Require(next.IsBackgroundQuiesceFinished(),"budgeted quiesce completion");
+      next.EnsureStreamingActiveAfterBackgroundQuiesce();advance("quiesce-resume");
       Require(stream.TryRetireTerrainWorkForWorldReplace(),"terrain replacement retirement");
       advance("retired");
+    }
+    if(observe)
+    {
+      std::optional<UWorld> slot;
+      auto &old=slot.emplace(nullptr,nullptr);
+      CooperativeTerrainHandoffSourceProbe::Configure(old,root/"departing");
+      old.Streaming->GetStreamer()->SetRequiredDataDomain({0,0,0},0,false);
+      auto workerSettings=old.GetProceduralSettings();
+      workerSettings.AsyncChunkGeneration=true;
+      old.SetProceduralSettings(workerSettings);
+      old.BeginCooperativeCreate("unused-replacement",false);
+      auto &session=*old.CoopSession;
+      session.InitGenerationGrid(old,true);
+      session.AdvanceParallelGeneration(old,4);
+      CooperativeTerrainWorkerSourceProbe::Wait(session);
+      auto retained=session.ParallelGen->Completed.DrainAll();
+      Require(retained.size()==8,"eight returned result families");
+      const auto source=handoff(old,"departing");
+      const auto birth=old.GetColumnRecords().ReadBirthSource();
+      const auto frame=BoundaryProjection::Read(old,glm::ivec3(0),1,glm::ivec3(0),0);
+      Require(bool(frame),"departing boundary");
+      const auto departure=ColumnLiveDomain::Depart(old,source,birth,frame->stamp);
+      Require(departure&&!departure->Remaining(),"no overlap authorization while old world lives");
+      const auto bank=source.context.coarse.terrain.handoff.worker.root;
+      const auto address=&old;
+      slot.reset();
+      auto &fresh=slot.emplace(nullptr,nullptr);
+      Require(&fresh==address&&birth.clock.expired()&&!bank.expired(),"same address, distinct lifetime");
+      CooperativeTerrainHandoffSourceProbe::Configure(fresh,root/"replacement");
+      fresh.Streaming->GetStreamer()->SetRequiredDataDomain({0,0,0},0,false);
+      Require(fresh.AddObject("stone",BlockCenter(edit)),"new world public terrain");
+      Require(!ColumnLiveDomain::Handoff(fresh,source,birth,frame->stamp),"expired world rejected");
+      const auto measure=[&](size_t expected){
+        const auto now=handoff(fresh,"replacement");
+        const auto current=fresh.GetColumnRecords().ReadBirthSource();
+        const auto boundary=BoundaryProjection::Read(fresh,glm::ivec3(0),1,glm::ivec3(0),0);
+        Require(bool(boundary),"replacement boundary");
+        const auto joined=ColumnLiveDomain::Replacement(fresh,now,current,boundary->stamp,*departure);
+        Require(joined&&departure->Remaining()==expected&&fresh.GetBlockWorld().GetBlock(edit)==8,
+                "fresh terrain and unreleased old columns");
+        out["overlap"].push_back({{"old",expected},{"parts",*joined},{"total",*ColumnLiveDomain::Sum(*joined)}});
+      };
+      measure(8);
+      retained.pop_back();measure(7);
+      auto loan=GenerationColumnSourceLease::TryCreate(bank.lock(),true);
+      Require(loan&&!departure->Remaining(),"unpublished replacement slot rejected");
+      loan.reset();
+      Require(!departure->Remaining(),"equal counts cannot hide a new admission");
+      retained.clear();
+      Require(bank.expired(),"no hidden result owner");
+      measure(0);
     }
     const glm::ivec3 raw(160001,1,160001);world.BlockWorld.SetBlock(raw,8);
     Require(world.BlockWorld.GetBlock(raw)==8&&!value(world),"raw cold data is preserved and cannot be repaired by a passive census");
