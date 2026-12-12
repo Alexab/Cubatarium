@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Join remaining world-level intake and aggregate 12-cell storage history across supported intervals. Preserve signed terrain, cooperative patch, relight, edit, delivery, movement cancellation, deferred transfer, reservation/RAA reconciliation, repair, rebuild, sparse traversal, mesh tick, settings retirement and successor rebind bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P4 -> J25. Verify remaining direct world callers against signed seam, resident, and explicit key bounds. Connect finite mixed history to supported live producer limits including retained capacity across repeated intervals. Reconcile all J25 gates before moving to J26. Preserve P1-P3, remaining A/V and S0-S6 exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16852,6 +16852,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-settings-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J25_SETTINGS"
+    }
+  },
+  "a05_j25_history_2026_12_12": {
+    "status": "PASS_J25_HISTORY_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J25_HISTORY_PROGRESS_2026_12_12.json",
+      "sha256": "fae6e5ed859f8d0ce27f43691ca6b33f602c4bdbb2a4d736361d18b2437638f2",
+      "bytes": 9632
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J25.IIb. Join remaining world-level intake and aggregate 12-cell storage history across supported intervals. Preserve signed terrain, cooperative patch, relight, edit, delivery, movement cancellation, deferred transfer, reservation/RAA reconciliation, repair, rebuild, sparse traversal, mesh tick, settings retirement and successor rebind bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-history-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J25_HISTORY"
     }
   }
 }

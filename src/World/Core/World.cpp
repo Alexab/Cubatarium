@@ -80,6 +80,7 @@
 #include "World/Mesh/Contracts/MeshApplyPolicy.h"
 #include "World/Mesh/WorldMeshDirtyPolicy.h"
 #include "World/Mesh/WorldMeshService.h"
+#include "World/Mesh/InitialMeshIntake.h"
 #include "World/Objects/ObjectLibrary.h"
 #include "World/Objects/ObjectUtil.h"
 #include "World/Persistence/WorldPersistence.h"
@@ -11713,9 +11714,7 @@ void UWorld::LoadInitialStreamingChunks()
   Persistence->LoadInitialTerrainColumns(*this, SpawnPoint,
                                          RenderDistanceChunks);
   CachedBlockCount = BlockWorld.CountNonAir();
-  BlockWorld.GetChunkManager().ForEachChunk(
-      [this](const UChunk &chunk)
-      { MeshService->MarkDirty(chunk.GetCoord()); });
+  InitialMeshIntake::Enqueue(BlockWorld.GetChunkManager(),*MeshService);
 }
 
 void UWorld::GenerateWorldBlocks()
