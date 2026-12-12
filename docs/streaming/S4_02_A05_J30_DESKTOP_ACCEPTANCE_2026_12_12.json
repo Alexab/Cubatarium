@@ -1,0 +1,114 @@
+{
+  "status": "PASS_J30_DESKTOP",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J30_DESKTOP_2026_12_12.json",
+    "sha256": "ec9e61eb06297fff325bfd9d8134c9f95935d02b0769f88ba28c08691e72f343",
+    "bytes": 1268
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j30-desktop-r1\\verification.json",
+    "sha256": "bcee80ae65e5436c28371501022299d203e9eafe8274d2d42164ca61b8d99bcb",
+    "bytes": 4126
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j30_desktop.py",
+    "sha256": "4e82a2bcb6e2d2e6ad89bf26b491c4a808021e00f51dd8a438d75e1fe8b7d99c",
+    "bytes": 2838
+  },
+  "result": {
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "574405308db41426977438c4cdc7c7d64b74e3e73b6ec61f1f9b8a3b4b0998d3",
+      "bytes": 22086144
+    },
+    "source": "2be82259b7cf5ac702825c7ae618ba0cebbc2f0bb54b94594b6f7be818c913e7",
+    "head": "9394b34cdb2c6b48244dfda92f6e5b64342b4eee",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "times": {
+      "desktop": 39.3956637000083,
+      "consumers": 2.927590000006603
+    },
+    "consumers": {
+      "targets": 22,
+      "tests": 25,
+      "routes": 77,
+      "reports": 66,
+      "layout": {
+        "compiler": 1952,
+        "fixed_source": 344,
+        "independent_world_coallocation_size": 20088,
+        "iterator_debug_level": 0,
+        "node": 304,
+        "root_coallocated": [
+          20088,
+          2600,
+          1112,
+          5200,
+          32
+        ],
+        "root_objects": [
+          20072,
+          2584,
+          1096,
+          5184,
+          16
+        ],
+        "root_supported": true,
+        "sentinel": 304,
+        "stl_update": 202609,
+        "stl_version": 145,
+        "world_coallocated_expected": 20088,
+        "world_expected": 20072
+      },
+      "scheduler": {
+        "prefixes": 2,
+        "replacement_allocations": 0,
+        "scheduler_empty_allocator_bytes": 16512,
+        "scheduler_full_allocator_bytes": 147584,
+        "scheduler_peak_allocator_bytes": 147584,
+        "scheduler_inline_bytes": 184,
+        "world_record_empty_allocator_bytes": 304,
+        "world_record_node_bytes": 304,
+        "world_record_store_inline_bytes": 440,
+        "column_record_payload_bytes": 240,
+        "intent_slot_bytes": 16
+      },
+      "record_bytes": 172160064,
+      "record_cuts": 13,
+      "world_refusals": 352,
+      "ring": [
+        40,
+        40
+      ]
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\postcommit-witness.json",
+    "sha256": "2e2372c1ddfef8b05c64a48e25e1c5fd54485f128eb96eb6d3c2f8a49c2fdf68",
+    "bytes": 654
+  },
+  "gate": {
+    "id": "J30",
+    "gate": "Canonical exact Windows Release/provenance and original consumers"
+  },
+  "argument": [
+    "Canonical Windows desktop Release build through provenance wrapper. Same build input snapshot as J29, exact EXE verified. Original P1, M07 and current consumer proofs revalidated after link including 22 binaries and 77 individual routes. No native run or J31 acceptance."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j30-desktop-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J30_DESKTOP"
+  },
+  "A05_cases_complete": 30,
+  "J30_complete": true,
+  "next_action": "S4.02 -> A05 -> P4 -> J31. Verify current desktop provenance, freeze native cases for signed-slice saturation/current successor and retained accepted lease/eviction/reentry. Preserve actual prior controls, config and source world. J32 independent mapping, remaining A/V and S0-S6 exits open."
+}

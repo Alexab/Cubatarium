@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J30. Canonical Windows Release build with provenance, verify exact command and bin/Cubatarium.exe, original affected consumers and frozen source join to J29. Preserve J31 native signed saturation/lease eviction/reentry, J32 independent mapping, remaining A/V and S0-S6 exits.",
+  "next_action": "S4.02 -> A05 -> P4 -> J31. Verify current desktop provenance, freeze native cases for signed-slice saturation/current successor and retained accepted lease/eviction/reentry. Preserve actual prior controls, config and source world. J32 independent mapping, remaining A/V and S0-S6 exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16956,6 +16956,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J29_RELEASE"
+    }
+  },
+  "a05_j30_desktop_2026_12_12": {
+    "status": "PASS_J30_DESKTOP",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J30_DESKTOP_ACCEPTANCE_2026_12_12.json",
+      "sha256": "170ac2d1d6c43899ad0cb25daaea128ea29b39a862e2494b45e69bb90c87e0e0",
+      "bytes": 4017
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J30. Canonical Windows Release build with provenance, verify exact command and bin/Cubatarium.exe, original affected consumers and frozen source join to J29. Preserve J31 native signed saturation/lease eviction/reentry, J32 independent mapping, remaining A/V and S0-S6 exits.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j30-desktop-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J30_DESKTOP"
     }
   }
 }

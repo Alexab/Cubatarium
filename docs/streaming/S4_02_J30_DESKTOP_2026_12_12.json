@@ -1,0 +1,24 @@
+{
+  "head": "9394b34cdb2c6b48244dfda92f6e5b64342b4eee",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\postcommit-witness.json",
+    "sha256": "2e2372c1ddfef8b05c64a48e25e1c5fd54485f128eb96eb6d3c2f8a49c2fdf68",
+    "bytes": 654
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j30-desktop-r1",
+  "scope": "J30 exact desktop Release build with original A05 consumers on same frozen source. No native J31 claim.",
+  "cases": [
+    "Verify same snapshot as J29 22 targets, 25 CTest names, 77 routes. Require exact Release build command, source, git and executable provenance, no input changes.",
+    "Revalidate J29 results and all registered binaries after desktop link. Recheck P1 original world mesh and column flow scheduler, M07 14 and all boundary routes via evidence, no skipped consumers."
+  ],
+  "commands": [
+    "python -B tools/release_build_with_provenance.py",
+    "python -B docs/streaming/readers/j29_release.py"
+  ],
+  "expected": "cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+  "timeout_seconds": [
+    2400,
+    120
+  ],
+  "reader": "python -B docs/streaming/readers/j30_desktop.py"
+}
