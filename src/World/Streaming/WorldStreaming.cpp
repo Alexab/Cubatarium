@@ -797,7 +797,7 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks0(UWorld &world)
               TerrainSliceInstallDomain::Addressable({coord.x,FloorDiv(settings.MinHeight,CHUNK_SIZE),coord.z},CHUNK_SIZE)&&
               TerrainSliceInstallDomain::Addressable({coord.x,FloorDiv(settings.MaxHeight,CHUNK_SIZE),coord.z},CHUNK_SIZE);
           const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
-              declared?TerrainCreationProducerKind::Io:TerrainCreationProducerKind::Unsupported);
+              declared?TerrainCreationProducerKind::Io:TerrainCreationProducerKind::Unsupported,uint64_t{1});
           return persistence.LoadTerrainColumn(coord, world.BlockWorld, *world.BlockRegistry,
                                               settings.MaxHeight, settings.MinHeight);
         }();
@@ -1025,7 +1025,8 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks2(UWorld &world)
           const auto ingress=Streamer?Streamer->GetTerrainIngressSource():TerrainIngressSource{};
           const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
               declared&&Streamer&&ingress.Complete()&&ingress.manager==&chunks&&ingress.owner==Streamer.get()?
-                TerrainCreationProducerKind::Streamer:TerrainCreationProducerKind::Unsupported);
+                TerrainCreationProducerKind::Streamer:TerrainCreationProducerKind::Unsupported,
+              declared?declared->CheckedCount():std::nullopt);
           world.WorldGen->GenerateColumn(x, z);
         }
         FrameStreamingGenMs +=

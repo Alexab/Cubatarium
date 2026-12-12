@@ -68,6 +68,7 @@ inline nlohmann::json RunTerrainCreatorContext(const std::filesystem::path &repo
     });
     require(w.AddObject("stone",BlockCenter(cell))&&w.GetBlockWorld().GetBlock(cell)==8&&supported&&witnessed==1&&queries==8,"actual public producer context precedes geometry allocation");
     manager.SetBeforeChunkAllocationFn({});const auto tagged=manager.ReadTerrainCreationSource();
+    require(manager.ReadTerrainAdmittedColumnSource().ColumnsUpper()&&manager.IsTerrainAdmittedColumnSourceCurrent(manager.ReadTerrainAdmittedColumnSource()),"actual public edit supplies current prewrite numeric input");
     require(tagged.producer_kind==Kind::None&&tagged.ProducerContextComplete()&&(tagged.producer_mask&1)&&!manager.IsTerrainCreationSourceCurrent(initial),"actual scope retires while retaining known producer evidence");
     // Both an allocation refusal and its retry go through the real public API.
     const auto second=cell+glm::ivec3(32,0,0);manager.SetBeforeChunkAllocationFn([&]{const auto s=manager.ReadTerrainCreationSource();require(s.producer_kind==Kind::PublicEdit&&s.ProducerContextComplete(),"actual refused producer still declared before allocation");throw std::bad_alloc{};});
@@ -95,7 +96,7 @@ inline nlohmann::json RunTerrainCreatorContext(const std::filesystem::path &repo
       struct BorrowedLibrary {UWorld &world;UObjectLibrary *previous;~BorrowedLibrary(){world.SetObjectLibrary(previous);}} borrow{w,w.GetObjectLibrary()};w.SetObjectLibrary(&library);
       struct HookReset {UChunkManager &manager;~HookReset(){manager.SetBeforeChunkAllocationFn({});}} hook_reset{manager};
       size_t prefab_witnesses=0;bool prefab_supported=true;const auto input_refs=input.use_count();
-      manager.SetBeforeChunkAllocationFn([&]{++prefab_witnesses;const auto s=manager.ReadTerrainCreationSource();prefab_supported&=s.ProducerContextComplete()&&s.producer_kind==Kind::PublicEdit&&(s.producer_mask&1);});
+      manager.SetBeforeChunkAllocationFn([&]{++prefab_witnesses;const auto s=manager.ReadTerrainCreationSource();const auto numeric=manager.ReadTerrainAdmittedColumnSource();prefab_supported&=s.ProducerContextComplete()&&s.producer_kind==Kind::PublicEdit&&(s.producer_mask&1)&&numeric.ColumnsUpper()&&manager.IsTerrainAdmittedColumnSourceCurrent(numeric);});
       const auto target=cell+glm::ivec3(128,0,0);
       require(w.PlaceObject("one",target)&&w.GetBlockWorld().GetBlock(target)==8&&prefab_witnesses==1&&prefab_supported&&input.use_count()==input_refs&&manager.ReadTerrainCreationSource().producer_kind==Kind::None,
         "actual PUBLIC prefab context precedes allocation and retains no input owner");

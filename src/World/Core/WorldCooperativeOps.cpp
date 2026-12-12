@@ -1377,7 +1377,8 @@ bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
             !worker.clock.owner_before(input.clock)&&!input.clock.owner_before(worker.clock)&&
             lease&&WorkerSources&&lease->owner==WorkerSources&&result.buffer.IsCooperativeGenerationSourceBoundTo(lease,result.coord);
         const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
-            known?TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported);
+            known?TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported,
+            known?std::optional<uint64_t>{result.buffer.GetGenerationColumnWriteSource().columns_upper}:std::nullopt);
         result.buffer.ApplyTo(world.BlockWorld);
       }
       Gen.GenDoneColumns += CHUNK_SIZE * CHUNK_SIZE;
@@ -1559,7 +1560,7 @@ bool UWorldCooperativeSession::LoadOneChunkFile(
       const bool declared=Input.LegacyKnown&&ChunkFileIndex<ChunkFiles.size()&&ChunkFiles[ChunkFileIndex]==path;
       const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
           IsCooperativeDiskInputCurrent(world,{cx,cy,cz},FolderPath,declared,false)?
-            TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported);
+            TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported,uint64_t{1});
       return world.GetChunkStorage().LoadChunk(glm::ivec3(cx,cy,cz),world.BlockWorld,FolderPath,*world.BlockRegistry);
     }();
     if (placed >= 0)
@@ -1613,7 +1614,7 @@ bool UWorldCooperativeSession::AdvanceGeneration(UWorld &world, int budget)
           IsTerrainDirectSourceCurrent(world,direct)&&direct.last_producer==reinterpret_cast<uintptr_t>(world.WorldGen.get())&&
           (Kind==WorldCoopKind::Load||Kind==WorldCoopKind::Create);
       const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
-          known?TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported);
+          known?TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported,direct.ColumnsUpper());
       world.WorldGen->GenerateColumn(entry.X, entry.Z);
     }
     ++Gen.GenColumnIndex;
@@ -2133,7 +2134,7 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
         {
           const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
               IsCooperativeDiskInputCurrent(world,*blocked,world.GetWorldFolderPath(),false,true)?
-                TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported);
+                TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported,uint64_t{1});
           world.GetChunkStorage().LoadTerrainColumn(*blocked,world.BlockWorld,world.GetWorldFolderPath(),
               *world.BlockRegistry,world.ProceduralTemplate.MaxHeight,world.ProceduralTemplate.MinHeight);
         }
@@ -2354,7 +2355,7 @@ void UWorldCooperativeSession::HandlePhaseSpatialChunks(UWorld &world,
         const bool declared=Input.SpatialPlan&&Input.SpatialRectangle.Contains(ground.x,ground.z);
         const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
             IsCooperativeDiskInputCurrent(world,ground,FolderPath,declared,true)?
-              TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported);
+              TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported,uint64_t{1});
         loaded_slices=world.GetChunkStorage().LoadTerrainColumn(ground,world.BlockWorld,FolderPath,*world.BlockRegistry,
             world.ProceduralTemplate.MaxHeight,world.ProceduralTemplate.MinHeight);
       }

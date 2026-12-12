@@ -5263,7 +5263,7 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
             const auto frame=load.decodedBuffer->ReadDecodedTerrainWriteSource(load.coord);
             const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
                 known_io_context(load.decodedBuffer->IsDecodedTerrainWriteSourceCurrent(frame))?
-                  TerrainCreationProducerKind::Io:TerrainCreationProducerKind::Unsupported);
+                  TerrainCreationProducerKind::Io:TerrainCreationProducerKind::Unsupported,uint64_t{1});
             chunk_input_changed = ApplyTerrainSliceLoad(
               world.BlockWorld, load.coord, load.decodedBuffer.get(), nullptr,
               load.token, current_sequence, result_cancelled,
@@ -5282,7 +5282,7 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
           if(air&&world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(TerrainColumnRectangle{ground.x,ground.x,ground.z,ground.z}); // Actual absent IO ingress preinstall source.
           {
             const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
-                known_io_context(bool(air))?TerrainCreationProducerKind::Io:TerrainCreationProducerKind::Unsupported);
+                known_io_context(bool(air))?TerrainCreationProducerKind::Io:TerrainCreationProducerKind::Unsupported,uint64_t{1});
             chunk_input_changed =
               air &&
               ApplyTerrainSliceLoad(world.BlockWorld, load.coord, nullptr, &*air,

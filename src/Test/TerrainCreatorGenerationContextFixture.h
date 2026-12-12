@@ -50,7 +50,9 @@ struct TerrainCreatorGenerationContextProbe
   {
     bool okay=true;size_t attempts=SIZE_MAX;
     {observation::Scope refuse(0);for(int i=0;i<8;++i)
-      {const auto s=chunks.ReadTerrainCreationSource();okay&=s.ProducerContextComplete()&&s.producer_kind==kind&&chunks.IsTerrainCreationSourceCurrent(s);++queries;}
+      {const auto s=chunks.ReadTerrainCreationSource();okay&=s.ProducerContextComplete()&&s.producer_kind==kind&&chunks.IsTerrainCreationSourceCurrent(s);
+        if(kind!=Kind::None){const auto numeric=chunks.ReadTerrainAdmittedColumnSource();okay&=bool(numeric.ColumnsUpper())&&chunks.IsTerrainAdmittedColumnSourceCurrent(numeric);}
+        ++queries;}
       attempts=observation::Snapshot().attempts;}
     return okay&&attempts==0;
   }

@@ -16069,7 +16069,7 @@ bool UWorld::AddObject(const std::string type_id, const glm::vec3 &position)
     return false;
   {
     const auto source=BlockWorld.GetChunkManager().BeginTerrainProducerInput(
-        GetFreeTerrainColumnsForEdit()?TerrainCreationProducerKind::PublicEdit:TerrainCreationProducerKind::Unsupported);
+        GetFreeTerrainColumnsForEdit()?TerrainCreationProducerKind::PublicEdit:TerrainCreationProducerKind::Unsupported,uint64_t{1});
     BlockWorld.SetBlock(blockPos, Id);
   }
   if (BlockWorld.GetBlock(blockPos) != Id)
@@ -16184,7 +16184,8 @@ bool UWorld::PlaceObject(const std::string &prefab_name,
 
   const ObjectPlacementStats stats = [&] {
     const auto source=BlockWorld.GetChunkManager().BeginTerrainProducerInput(
-        free?TerrainCreationProducerKind::PublicEdit:TerrainCreationProducerKind::Unsupported);
+        free?TerrainCreationProducerKind::PublicEdit:TerrainCreationProducerKind::Unsupported,
+        free?std::optional<uint64_t>{std::min(uint64_t(prefab->voxels.size()),uint64_t(*free))}:std::nullopt);
     return PlaceObjectAt(BlockWorld, *BlockRegistry, *prefab, anchorWorldPos, true);
   }();
   if (stats.placedCount == 0)

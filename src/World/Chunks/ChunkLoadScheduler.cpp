@@ -945,7 +945,8 @@ void UChunkLoadScheduler::Tick(UBlockWorld &world, int maxCommitsPerFrame,
         pending.resultSlot->source==GenerationSources&&pending.result.buffer.IsGenerationColumnSourceBoundTo(
             ResultSources,pending.resultSlot->ticket,pending.result.coord);
       const auto producer=world.GetChunkManager().BeginTerrainProducerInput(
-          declared?TerrainCreationProducerKind::Scheduler:TerrainCreationProducerKind::Unsupported);
+          declared?TerrainCreationProducerKind::Scheduler:TerrainCreationProducerKind::Unsupported,
+          declared?std::optional<uint64_t>{pending.result.buffer.GetGenerationColumnWriteSource().columns_upper}:std::nullopt);
       pending.result.buffer.ApplyTo(world);
     }
     catch(...)

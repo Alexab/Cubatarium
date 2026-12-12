@@ -1,0 +1,162 @@
+{
+  "status": "REGISTERED_BEFORE_TWELVE_INPUT_BINDINGS",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/T02-T03",
+  "head": "c98395364c89143b2fcbb3e36979c21620ac0a57",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-bindings-registration-r1\\preimages\\src\\World\\Core\\World.cpp",
+      "bytes": 674772,
+      "sha256": "75a0b24f84dea1aa4769449ad924d8230414fbaa7eb5c584344a25e1d8905d51"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-bindings-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.cpp",
+      "bytes": 156520,
+      "sha256": "320dab15acd3161079235e605682e001d29fb7b341b80e7a0fdc8ef9b04717cc"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-bindings-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "bytes": 401272,
+      "sha256": "c9ed2211e3b887649827aaf446f9719d2872203424c7b9aacad6dd8fb677ceab"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-bindings-registration-r1\\preimages\\src\\World\\Chunks\\ChunkLoadScheduler.cpp",
+      "bytes": 53314,
+      "sha256": "d0b01a31cb6b317a903a0895bd3bb198dfe8e342c2d3dd774fe7226a00d0870d"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-bindings-registration-r1\\preimages\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "bytes": 316007,
+      "sha256": "feaec84c3fa8d498a2fce7000ae4236c9130e92ac4ed40b43b6960d7724dc323"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-bindings-registration-r1\\preimages\\src\\Test\\TerrainCreatorGenerationContextFixture.h",
+      "bytes": 21407,
+      "sha256": "4ceba10e7f0cadbf46dec865bab57d7118d53ecd1f648d550166fa5f059be95b"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-bindings-registration-r1\\preimages\\src\\Test\\TerrainCreatorContextFixture.h",
+      "bytes": 13064,
+      "sha256": "e9b4b37eaf78b8330764fa7528e7597cd5c45afc638169456207ea90002cf85d"
+    }
+  ],
+  "rows": [
+    {
+      "id": "D01",
+      "file": "World.cpp",
+      "entry": "single edit",
+      "input": "single accepted block address",
+      "columns": "1",
+      "binding": "actual edit admission"
+    },
+    {
+      "id": "D02",
+      "file": "World.cpp",
+      "entry": "immutable prefab",
+      "input": "held prefab and full preflight",
+      "columns": "min(voxels.size,free)",
+      "binding": "same immutable placement and admission"
+    },
+    {
+      "id": "D03",
+      "file": "WorldStreaming.cpp",
+      "entry": "stored sync load",
+      "input": "validated column/profile/read source",
+      "columns": "1",
+      "binding": "same manager/storage/streamer"
+    },
+    {
+      "id": "D04",
+      "file": "WorldStreaming.cpp",
+      "entry": "stored sync generator",
+      "input": "actual declared ExpandedBlocks before GenerateColumn",
+      "columns": "declared.CheckedCount",
+      "binding": "same generator/registry/ingress"
+    },
+    {
+      "id": "D05",
+      "file": "ChunkLoadScheduler.cpp",
+      "entry": "scheduler install",
+      "input": "original private bound result payload",
+      "columns": "source.columns_upper if Supported",
+      "binding": "same physical result slot/ticket"
+    },
+    {
+      "id": "D06",
+      "file": "WorldPersistence.cpp",
+      "entry": "async decoded install",
+      "input": "private validated single-slice decoded delivery",
+      "columns": "1",
+      "binding": "same demand/token/credit/frame"
+    },
+    {
+      "id": "D07",
+      "file": "WorldPersistence.cpp",
+      "entry": "async absent install",
+      "input": "live revalidated absent single slice",
+      "columns": "1",
+      "binding": "same demand/token/credit/absence"
+    },
+    {
+      "id": "D08",
+      "file": "WorldCooperativeOps.cpp",
+      "entry": "worker install",
+      "input": "private original cooperative payload",
+      "columns": "source.columns_upper if Supported",
+      "binding": "same operation/physical family"
+    },
+    {
+      "id": "D09",
+      "file": "WorldCooperativeOps.cpp",
+      "entry": "legacy file",
+      "input": "actual retained candidate and validated coord",
+      "columns": "1",
+      "binding": "same operation/world/folder"
+    },
+    {
+      "id": "D10",
+      "file": "WorldCooperativeOps.cpp",
+      "entry": "direct GenerateColumn",
+      "input": "actual current prewrite direct patch",
+      "columns": "direct.ColumnsUpper",
+      "binding": "same actual generator and operation"
+    },
+    {
+      "id": "D11",
+      "file": "WorldCooperativeOps.cpp",
+      "entry": "save repair load",
+      "input": "actual unresolved target column",
+      "columns": "1",
+      "binding": "same save operation/streamer ingress"
+    },
+    {
+      "id": "D12",
+      "file": "WorldCooperativeOps.cpp",
+      "entry": "spatial disk load",
+      "input": "actual sealed spatial target column",
+      "columns": "1",
+      "binding": "same operation/world/folder"
+    }
+  ],
+  "rules": [
+    "Existing known/unsupported predicates unchanged;new numeric argument cannot override unsupported context.",
+    "P captured by manager before actual producer call;no passive recensus.",
+    "No extra queue,quota,per-record fields,or data loss.",
+    "Known actual preallocation witnesses query numeric source with existing context/currentness and zero allocations;None/vertical context retains separate scope.",
+    "T02b core and T02a physical outputs accepted;unscheduled plans,full terrain/five-source union and full C08 remain OPEN."
+  ],
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "existing creator context/generation/io-sync/io-async/physics/cooperative-direct/cooperative-worker/cooperative-disk routes at fresh paths",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_unit": 1200,
+    "desktop": 2400
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-c08-bindings-r1",
+  "C08_complete": false,
+  "T02_complete": false,
+  "full_S0_S6_complete": false
+}
