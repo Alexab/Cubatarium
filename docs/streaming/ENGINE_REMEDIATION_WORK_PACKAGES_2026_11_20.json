@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A08. Bind storage projections to actual admitted terrain, disk and mesh publication sources with checked ingress and residency. Join Q09 Q11 Q12 and joint receipts before A03. S4.02, S6 and stage exits remain open.",
+  "next_action": "S4.02 -> A08. Reconcile accepted sources against LIMIT-C1.Q09 and Q11_Q12 including retained/excess capacity and each admission boundary before closing A08. A03 follows. S4.02, S6 and stage exits remain open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -10252,5 +10252,18 @@
       "status": "PASS_COMMITTED_A08_STORAGE"
     },
     "previous_action": "S4.02 -> A08. Close remaining source bounds for generation, seed, shore and face FIFO history, admission and residency. Join accepted Q09 Q11 Q12 and joint native receipts, then A03. S4.02, S6 and stage exits remain open."
+  },
+  "a08_ingress_2026_12_13": {
+    "status": "PASS_A08_INGRESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_INGRESS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "535fc1c36cec0bfbc02e3d0e595c4a20da6cee64f19c004de9389db0269b55cd",
+      "bytes": 2307
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-ingress-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A08_INGRESS"
+    },
+    "previous_action": "S4.02 -> A08. Bind storage projections to actual admitted terrain, disk and mesh publication sources with checked ingress and residency. Join Q09 Q11 Q12 and joint receipts before A03. S4.02, S6 and stage exits remain open."
   }
 }

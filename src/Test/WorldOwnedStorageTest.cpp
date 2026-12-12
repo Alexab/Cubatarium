@@ -75,6 +75,7 @@
 #include "Test/BoundaryRepairEnvelopeFixture.h"
 #include "Test/FaceQueueStorageFixture.h"
 #include "Test/TerrainQueueStorageFixture.h"
+#include "Test/TerrainQueueIngressFixture.h"
 #include "Test/BoundarySpatialDomainFixture.h"
 #include "Test/BoundaryRepairOwnerPricingFixture.h"
 #include "Test/ColumnCoordinatorSourceContextFixture.h"
@@ -544,6 +545,11 @@ int main(int argc,char **argv){
       RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
       const auto result=cutum::CoordinatorCoverageWriterProbe::RunBoundaryIngress(argv[2],std::stoi(argv[3]));
       std::ofstream out(argv[4]);out<<result.dump(2)<<'\n';return out&&result["status"].get<std::string>().rfind("PASS",0)==0?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--terrain-queue-ingress")
+    {
+      const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunQueueIngress(argv[2]);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]=="PASS"?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--terrain-queue-storage")
     {
