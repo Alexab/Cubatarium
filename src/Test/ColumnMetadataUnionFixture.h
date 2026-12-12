@@ -51,6 +51,9 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::
     for(auto col:{load,save,deferred,target})
     {
       const auto s=current(col);seen|=s.queue.metadata.owners;Require(s.queue.metadata.owners&&p.HasTerrainColumnMetadataOwner(col),"actual metadata guard owns accepted input");
+      const auto storage = p.ReadRelightQueueStorage(world,s.queue,s.deferred,s.markers);
+      Require(storage && storage->retained_upper, "relight storage during real IO overlap");
+      out["storage_overlap"] = {{"upper",storage->retained_upper},{"lanes",s.queue.metadata.lanes}};
       owners.push_back({{"column",{col.x,col.z}},{"owner_bits",s.queue.metadata.owners},{"bound",independent(s)}});
     }
     Require(seen==63&&current(target).queue.metadata.marker_kinds==15,"all six actual metadata guards and four marker kinds");

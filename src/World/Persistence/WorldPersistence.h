@@ -254,6 +254,16 @@ public:
       const ColumnMetadataProducerBound &source) const noexcept;
   bool IsMarkerColumnAdmissionSourceCurrent(const UWorld &world,const MarkerColumnAdmissionSource &source) const noexcept;
   bool IsDeferredColumnAdmissionSourceCurrent(const UWorld &world,const DeferredColumnAdmissionSource &source) const noexcept;
+
+  // Retained allocator requests only. Container shells belong to the world layout.
+  struct RelightQueueStorage {
+    size_t fifo{}, keys{}, visible{}, deferred{}, markers{}, retained_upper{};
+    size_t deferred_node{}, marker_node{}, key_buckets{}, visible_buckets{};
+  };
+  std::optional<RelightQueueStorage> ReadRelightQueueStorage(
+      const UWorld &world, const ColumnMetadataQueueBound &queue,
+      const DeferredColumnAdmissionSource &deferred,
+      const MarkerColumnAdmissionSource &markers) const noexcept;
   TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
   const ColumnHistoryWindow &GetDeferredHistoryWindow() const
   {

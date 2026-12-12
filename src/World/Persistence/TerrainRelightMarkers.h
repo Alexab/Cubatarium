@@ -190,6 +190,15 @@ private:
   std::pmr::map<glm::ivec2, Entry, RelightColumnLess> Entries;
   UColumnRetirementOrder Retirement;
   std::size_t Markers{0};
+  static constexpr size_t NodeWidth() noexcept
+  {
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+    return sizeof(std::_Tree_node<typename decltype(Entries)::value_type, void *>);
+#else
+    return 0;
+#endif
+  }
+  friend class UWorldPersistence;
   ColumnCountAdmissionState Admissions;
 };
 } // namespace cutum

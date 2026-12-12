@@ -6525,13 +6525,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A06_MAPPING"
       }
+    },
+    {
+      "id": "S4.02.A07.Q08.retained-queues",
+      "certificate": "S4_02_A07_Q08_QUEUES_ACCEPTANCE_2026_12_12.json",
+      "sha256": "81833c3b066cf4430c95283ed2481e0889b241057c77b33f9dc3532f9bd796fd",
+      "status": "PASS_A07_Q08_QUEUES",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q08_QUEUES_ACCEPTANCE_2026_12_12.json",
+        "sha256": "81833c3b066cf4430c95283ed2481e0889b241057c77b33f9dc3532f9bd796fd",
+        "bytes": 7666
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A07_Q08_QUEUES"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A07. Join Q08 relight FIFO, bands and maps with Q10 asynchronous IO counts and bytes, including returned results, pending/retry, index, registry and codec scratch. Reuse A05 and A06. S4.02, S6 and all stage exits remain open.",
+  "next_action": "S4.02 -> A07. Join Q08 pending bands, asynchronous relight workers, returned results, pressure, retry and retirement with retained queue storage. Then Q10 read/save/flag IO, scratch, index and registry overlap and integrated A05 admission. S4.02 and S6 remain open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -17151,5 +17166,18 @@
       "status": "PASS_COMMITTED_A06_MAPPING"
     },
     "previous_action": "S4.02 -> A06. Reconcile all original A06 criteria and Q03-Q06 ledger rows including current Q04 semantic reuse, actual owner counts and byte distinctions. Only then advance to A07."
+  },
+  "a07_q08_queues_2026_12_12": {
+    "status": "PASS_A07_Q08_QUEUES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q08_QUEUES_ACCEPTANCE_2026_12_12.json",
+      "sha256": "81833c3b066cf4430c95283ed2481e0889b241057c77b33f9dc3532f9bd796fd",
+      "bytes": 7666
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A07_Q08_QUEUES"
+    },
+    "previous_action": "S4.02 -> A07. Join Q08 relight FIFO, bands and maps with Q10 asynchronous IO counts and bytes, including returned results, pending/retry, index, registry and codec scratch. Reuse A05 and A06. S4.02, S6 and all stage exits remain open."
   }
 }

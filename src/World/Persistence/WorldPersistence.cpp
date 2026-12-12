@@ -1,3 +1,4 @@
+#include "Core/Memory/StlSourceStorage.h"
 #include "World/Persistence/WorldPersistence.h"
 #include "App/Platform/Log.h"
 #include "App/SaveFailurePolicy.h"
@@ -4129,6 +4130,67 @@ int UWorldPersistence::GetPendingTerrainColumnRelightCount() const
 {
   return static_cast<int>(PendingTerrainColumnRelights.size() +
                           PendingTerrainColumnRelightsPriority.size());
+}
+
+std::optional<UWorldPersistence::RelightQueueStorage>
+UWorldPersistence::ReadRelightQueueStorage(
+    const UWorld &world, const ColumnMetadataQueueBound &queue,
+    const DeferredColumnAdmissionSource &deferred,
+    const MarkerColumnAdmissionSource &markers) const noexcept
+{
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  const auto &m = queue.metadata;
+  const auto d = deferred.ColumnsUpper(), n = markers.ColumnsUpper();
+  const auto kinds = markers.MarkerEntriesUpper();
+  if (!StlSourceStorage::SupportedProfile() || !d || !n || !kinds ||
+      !IsColumnMetadataQueueBoundCurrent(world, m.ground, queue) ||
+      !IsDeferredColumnAdmissionSourceCurrent(world, deferred) ||
+      !IsMarkerColumnAdmissionSourceCurrent(world, markers) ||
+      queue.shared_fifo_limit != 96 || queue.visible_limit != 8 ||
+      m.fifo_entries != m.lanes[4] || m.lanes[3] > *d ||
+      m.markers[1] > *n || m.markers[0] > *kinds)
+    return std::nullopt;
+
+  RelightQueueStorage out;
+  // Each deque can retain its own peak. Two coordinates per block, plus
+  // a partially occupied block at each end, fit a 64-slot doubling map.
+  static_assert(sizeof(glm::ivec2) == 8);
+  out.fifo = 2 * 64 * (2 * sizeof(glm::ivec2) + sizeof(void *));
+  out.key_buckets = PendingTerrainColumnRelightKeys.bucket_count();
+  out.visible_buckets = DeferredVisibleDrawGateRelightYBands.bucket_count();
+  // Default MSVC hash growth from 8 to 64 to 512. Price the whole
+  // bucket vector even after erasure, plus one sentinel per list.
+  if (out.key_buckets > 512 || out.visible_buckets > 64)
+    return std::nullopt;
+  using Key = decltype(PendingTerrainColumnRelightKeys)::value_type;
+  using Band = decltype(DeferredVisibleDrawGateRelightYBands)::value_type;
+  StlSourceStorage keys, visible, total;
+  keys.Buffer(512, 2 * sizeof(void *));
+  keys.Add(97 * sizeof(std::_List_node<Key, void *>));
+  visible.Buffer(64, 2 * sizeof(void *));
+  visible.Add(9 * sizeof(std::_List_node<Band, void *>));
+  out.keys = keys.bytes.requested;
+  out.visible = visible.bytes.requested;
+
+  using Far = decltype(DeferredFarRelightColumns)::value_type;
+  out.deferred_node = sizeof(std::_Tree_node<Far, void *>);
+  out.marker_node = UTerrainRelightMarkers::NodeWidth();
+  // Individual small node requests. All marker bits share a column node.
+  if (!out.marker_node || out.marker_node >= 4096 || out.deferred_node >= 4096 ||
+      *d >= SIZE_MAX / out.deferred_node || *n >= SIZE_MAX / out.marker_node ||
+      m.markers[2] != (m.markers[1] + 1) * out.marker_node)
+    return std::nullopt;
+  out.deferred = (*d + 1) * out.deferred_node;
+  out.markers = (*n + 1) * out.marker_node;
+  for (auto bytes : {out.fifo, out.keys, out.visible, out.deferred, out.markers})
+    total.Add(bytes);
+  if (!total.bytes.supported || total.bytes.overflow)
+    return std::nullopt;
+  out.retained_upper = total.bytes.requested;
+  return out;
+#else
+  return std::nullopt;
+#endif
 }
 
 TerrainRelightQueueSizes UWorldPersistence::GetTerrainRelightQueueSizes() const
