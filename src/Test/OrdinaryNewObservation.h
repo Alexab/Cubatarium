@@ -10,6 +10,8 @@
 namespace observation
 {
 struct Counts {size_t epoch{},live{},blocks{},peak{},attempts{},refusals{},max_request{},fail_after{SIZE_MAX},max_single{SIZE_MAX};bool active{};};
+// Passive per-thread measurement leaves concurrent IO workers unaffected.
+inline thread_local size_t ThreadAttempts{};
 inline Counts State;
 // Fixture-only read-only witness at the real ordinary allocation boundary.
 // The observer must not allocate or call Snapshot while Allocate holds the lock.
@@ -19,6 +21,7 @@ inline Counts Snapshot() { std::lock_guard lock(StateMutex); return State; }
 struct alignas(std::max_align_t) Header {size_t bytes,epoch;};
 constexpr size_t Prefix=(sizeof(Header)+15)/16*16;
 void *Allocate(size_t bytes) {
+  ++ThreadAttempts;
   if(bytes>SIZE_MAX-Prefix) throw std::bad_alloc{};
   std::lock_guard lock(StateMutex);
   const size_t epoch=State.active?State.epoch:0;

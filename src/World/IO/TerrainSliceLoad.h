@@ -26,6 +26,10 @@ bool ApplyTerrainSliceLoad(UBlockWorld &world, glm::ivec3 coord,
 class TerrainSliceLoadOwnership
 {
 public:
+  template<class Storage> void AddBackingStorage(Storage &out) const
+  {
+    out.VectorBacking(Air);
+  }
   size_t GetAirInstallCount() const { return Air.size(); }
   std::vector<glm::ivec3> RetireAir(UChunkManager &manager)
   {

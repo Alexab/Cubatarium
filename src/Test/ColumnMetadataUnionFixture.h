@@ -57,6 +57,8 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::
       owners.push_back({{"column",{col.x,col.z}},{"owner_bits",s.queue.metadata.owners},{"bound",independent(s)}});
     }
     Require(seen==63&&current(target).queue.metadata.marker_kinds==15,"all six actual metadata guards and four marker kinds");
+    out["pending_io"] = {{"read",TerrainReadAdmissionSourceProbe::View(p,world)},
+                         {"save",TerrainSaveAdmissionSourceProbe::View(p,world)}};
     const auto active=current(load);const auto clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();const auto refs=clock.use_count();const auto credits=active.coarse.terrain.handoff.io.saves.io.owners[1].use_count();bool passive=true;size_t attempts;
     {observation::Scope deny(0);for(int i=0;i<8;++i){const auto s=read(load);passive&=s.BookkeepingColumnsUpper()==active.BookkeepingColumnsUpper()&&p.IsColumnMetadataProducerBoundCurrent(world,load,focus,radius,s)&&clock.use_count()==refs&&active.coarse.terrain.handoff.io.saves.io.owners[1].use_count()==credits;}attempts=observation::Snapshot().attempts;}
     Require(passive&&!attempts,"eight passive complete union reads allocate0 and preserve credits");
@@ -441,6 +443,7 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::
               "only focus and sentinel remain");
       out["history_final_bytes"]=records.GetAllocationSnapshot().live_bytes;
     }
+    out["revision"] = TerrainSaveAdmissionSourceProbe::CheckEditDuringDelivery(world,save);
     out["status"]="PASS_K03_METADATA6_MARKER4_CURRENT_OWNER_PHASE_UNION";
   }
   catch(const std::exception &error){out["exception"]=error.what();}

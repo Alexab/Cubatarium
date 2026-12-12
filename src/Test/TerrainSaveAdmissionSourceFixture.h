@@ -22,11 +22,41 @@ struct TerrainSaveAdmissionSourceProbe
     const auto decoded=codec.Deserialize(codec.Serialize(coord,chunk).bytes,coord,*world.BlockRegistry);
     Require(ApplyTerrainSliceLoad(world.BlockWorld,coord,&decoded,nullptr,{ground,4},4,false),"actual validated signed terrain installed before save");
   }
+  static Json SaveBacking(const UWorldPersistence &p)
+  {
+    StlSourceStorage batches, markers, receipts, pending, stamps, folders, total;
+    size_t attempts;
+    {
+      const auto before = observation::ThreadAttempts;
+      batches.Hash(p.PendingAsyncColumnSaveSlices);
+      if (p.ChunkStorage) markers.Hash(p.ChunkStorage->PendingSaveColumns);
+      receipts.Hash(p.UnloadSaveReceipts);
+      for (const auto &[key, batch] : p.PendingAsyncColumnSaveSlices)
+        batch.AddBackingStorage(pending);
+      for (const auto &[key, receipt] : p.UnloadSaveReceipts)
+      {
+        receipt.stamp.AddBackingStorage(stamps);
+        folders.Text(receipt.folder);
+      }
+      for (auto part : {batches.bytes, markers.bytes, receipts.bytes, pending.bytes,
+                        stamps.bytes, folders.bytes})
+      {
+        if (!part.supported || part.overflow) total.bytes.supported = false;
+        total.Add(part.requested);
+      }
+      attempts = observation::ThreadAttempts - before;
+    }
+    Require(!attempts && total.bytes.supported, "passive save owner accounting");
+    return {{"batches",batches.bytes.requested},{"markers",markers.bytes.requested},
+            {"receipts",receipts.bytes.requested},{"pending",pending.bytes.requested},
+            {"stamps",stamps.bytes.requested},{"folders",folders.bytes.requested},
+            {"exclusive",total.bytes.requested},{"attempts",attempts}};
+  }
   static Json View(const UWorldPersistence &p,const UWorld &world)
   {
     const auto s=p.ReadTerrainSaveAdmissionSource(world);
     Require(s.Complete()&&p.IsTerrainSaveAdmissionSourceBound(world,s),"save source bound to actual owner and producer");
-    return {{"batches",s.batches},{"markers",s.markers},{"receipts",s.receipts},
+    return {{"backing",SaveBacking(p)},{"batches",s.batches},{"markers",s.markers},{"receipts",s.receipts},
       {"batch_limit",s.batch_limit},{"marker_limit",s.marker_limit},{"receipt_limit",s.receipt_limit},
       {"covered",s.covered},{"save_obligations_upper",*s.SaveObligationsUpper()},
       {"physical_writes",s.io_enabled?s.io.admitted[1]:0},{"ready_acks",s.io_enabled?s.io.completed[1]:0}};
@@ -36,6 +66,39 @@ struct TerrainSaveAdmissionSourceProbe
     auto &p=*world.Persistence;Require(p.AsyncChunkIo->WaitIdleFor(std::chrono::seconds(10)),"actual save workers finish");
     p.TickAsyncChunkIo(world,256,1000.0);
     Require(p.PendingAsyncColumnSaveSlices.empty() && !p.AsyncChunkIo->GetOutstandingWriteCount(),"actual ACK consumer retires batch and physical credit");
+  }
+  static Json CheckEditDuringDelivery(UWorld &world, glm::ivec3 ground)
+  {
+    auto &p = *world.Persistence;
+    auto &io = *p.AsyncChunkIo;
+    auto &manager = world.BlockWorld.GetChunkManager();
+    const auto first = ground * CHUNK_SIZE + glm::ivec3(3,1,1);
+    const auto second = first + glm::ivec3(1,0,0);
+    Require(world.AddObject("stone",BlockCenter(first)) && world.ModifiedChunks.count(ground),
+            "first public edit marks the terrain dirty");
+    Require(!p.TrySaveTerrainColumnForUnload(world,ground) &&
+            io.WaitIdleFor(std::chrono::seconds(10)), "older save reaches delivery");
+    const auto old = p.UnloadSaveReceipts.at(ground).batch;
+    const auto ready = View(p,world);
+    Require(old && ready["ready_acks"] == 2 && !p.UnloadSaveReceipts.at(ground).complete &&
+            p.UnloadSaveReceipts.at(ground).stamp.Matches(manager), "old data still current before edit");
+    Require(world.AddObject("stone",BlockCenter(second)) && world.ModifiedChunks.count(ground) &&
+            !p.UnloadSaveReceipts.at(ground).stamp.Matches(manager), "second edit invalidates in-flight stamp");
+    Finish(world);
+    const auto &prior = p.UnloadSaveReceipts.at(ground);
+    Require(prior.complete && prior.success && prior.batch == old && !prior.stamp.Matches(manager) &&
+            world.ModifiedChunks.count(ground), "old successful ACK cannot clear later edit");
+    Require(!p.TrySaveTerrainColumnForUnload(world,ground) && world.ModifiedChunks.count(ground) &&
+            p.ChunkStorage->IsColumnSavePending(ground), "require a new batch for the newer terrain");
+    const auto current = p.UnloadSaveReceipts.at(ground).batch;
+    Require(current && current != old, "distinct successor batch");
+    Finish(world);
+    Require(world.ModifiedChunks.count(ground) && p.UnloadSaveReceipts.at(ground).stamp.Matches(manager) &&
+            p.TrySaveTerrainColumnForUnload(world,ground) && !world.ModifiedChunks.count(ground) &&
+            !p.UnloadSaveReceipts.count(ground) && world.BlockWorld.GetBlock(second)==8,
+            "only current receipt allows unload and acknowledges the later edit");
+    return {{"older",old},{"current",current},{"ready",ready},{"terminal",View(p,world)},
+            {"dirty_after_old",true},{"dirty_after_current",false}};
   }
   static Json PoolLimits(const std::filesystem::path &report)
   {

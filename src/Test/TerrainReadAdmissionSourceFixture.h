@@ -1,4 +1,5 @@
 #pragma once
+#include "Core/Memory/StlSourceStorage.h"
 #include "World/Core/World.h"
 #include "World/Persistence/WorldPersistence.h"
 #include "World/IO/BinaryChunkSerializer.h"
@@ -54,10 +55,42 @@ struct TerrainReadAdmissionSourceProbe
     const auto path=storage.ChunkFilePath(world.Persistence->WorldFolderPath,coord,ChunkDiskFormat::Binary);
     std::ofstream out(path,std::ios::binary|std::ios::trunc);out.put('X');out.close();Require(out.good(),"controlled invalid frame belongs only to fixture");
   }
+  static Json ReadBacking(const UWorldPersistence &p)
+  {
+    StlSourceStorage plans, delays, slices, air, tokens, total;
+    size_t attempts, owners = 0;
+    {
+      const auto before = observation::ThreadAttempts;
+      plans.Hash(p.PendingAsyncColumnLoadSlices);
+      delays.Hash(p.FailedColumnRetryAfter);
+      for (const auto &[coord, state] : p.PendingAsyncColumnLoadSlices)
+      {
+        slices.Hash(state.consumed_slices);
+        state.installed_terrain.AddBackingStorage(air);
+        if (state.cancellation)
+        {
+          ++owners;
+          tokens.SharedObject<std::atomic<bool>>();
+        }
+      }
+      for (auto part : {plans.bytes, delays.bytes, slices.bytes, air.bytes})
+      {
+        if (!part.supported || part.overflow) total.bytes.supported = false;
+        total.Add(part.requested);
+      }
+      attempts = observation::ThreadAttempts - before;
+    }
+    Require(!attempts && total.bytes.supported && tokens.bytes.supported &&
+            owners == p.PendingAsyncColumnLoadSlices.size(), "passive plan accounting with cancellation owners");
+    return {{"plans",plans.bytes.requested},{"delays",delays.bytes.requested},
+            {"slices",slices.bytes.requested},{"air",air.bytes.requested},
+            {"exclusive",total.bytes.requested},{"attempts",attempts},
+            {"shared_cancellation",tokens.bytes.requested},{"owners",owners}};
+  }
   static Json View(const UWorldPersistence &p,const UWorld &world)
   {
     const auto s=p.ReadTerrainReadAdmissionSource(world);Require(s.Complete()&&p.IsTerrainReadAdmissionSourceBound(world,s),"actual read source bound to world and producer");
-    return {{"plans",s.plans},{"cooldowns",s.cooldowns},{"plan_limit",s.plan_limit},{"owner_limit",s.owner_limit},
+    return {{"backing",ReadBacking(p)},{"plans",s.plans},{"cooldowns",s.cooldowns},{"plan_limit",s.plan_limit},{"owner_limit",s.owner_limit},
       {"covered",s.covered},{"io_enabled",s.io_enabled},{"read_obligations_upper",*s.ReadObligationsUpper()},
       {"physical_loads",s.io_enabled?s.io.admitted[0]:0}};
   }
@@ -71,7 +104,7 @@ struct TerrainReadAdmissionSourceProbe
       {"boundary_checks",boundary},{"exception","actual terrain read-owner cap source boundary"},{"N11_complete",false}};
     const auto root=std::filesystem::path(report.string()+".data-"+std::to_string(Clock::now().time_since_epoch().count()));
     Require(std::filesystem::create_directories(root),"fresh read-admission output");
-    Json pressure,full,expired,retry;size_t query_attempts=SIZE_MAX;TerrainReadAdmissionSource retired_world;
+    Json pressure,full,expired,retry,mixed,cancelled;size_t query_attempts=SIZE_MAX;TerrainReadAdmissionSource retired_world;
     {
       UWorld world(nullptr,nullptr);Configure(world,root/"plans");auto &p=*world.Persistence;auto &io=*p.AsyncChunkIo;
       for(int x=0;x<34;++x)BadFrame(world,{x,0,0});
@@ -99,6 +132,7 @@ struct TerrainReadAdmissionSourceProbe
       for(int x=0;x<32;++x)p.CancelAsyncTerrainColumnLoad(world,{x,0,0});
       gate.release.store(true);Require(io.WaitIdleFor(std::chrono::seconds(5)),"cancelled actual readers retire");
       io.NoteLoadCancellation();io.DiscardCancelledLoads();Require(io.GetOutstandingLoadCount()==0&&p.PendingAsyncColumnLoadSlices.empty(),"plan and physical read owners retire independently");
+      cancelled=View(p,world);
       Require(world.BlockWorld.GetBlock({31*CHUNK_SIZE+1,-63,1})==8,"resident data survives cancelled plan pressure");
       const auto before=p.ReadTerrainReadAdmissionSource(world);p.SetWorldFolderPath((root/"new-folder").string());
       Require(!p.IsTerrainReadAdmissionSourceBound(world,before),"folder epoch invalidates prior read source");
@@ -111,6 +145,7 @@ struct TerrainReadAdmissionSourceProbe
       for(int wave=0;wave<8;++wave)
       {
         for(int i=0;i<32;++i){const int x=wave*32+i;Require(p.RequestAsyncTerrainColumnLoad(world,{x,0,1},20000+x)==TerrainColumnRead::Pending,"real resident read admitted within combined cap");}
+        if(wave==7)mixed=View(p,world);
         int ticks=0;while(!p.PendingAsyncColumnLoadSlices.empty()&&ticks++<16)
         {Require(io.WaitIdleFor(std::chrono::seconds(5)),"real invalid binary reads finish");p.TickAsyncChunkIo(world,256,1000.0);}
         Require(p.PendingAsyncColumnLoadSlices.empty()&&p.FailedColumnRetryAfter.size()==size_t((wave+1)*32),"exhausted real retry plans become exactly one cooldown each");
@@ -126,7 +161,7 @@ struct TerrainReadAdmissionSourceProbe
       Require(p.PendingAsyncColumnLoadSlices.empty()&&!io.GetOutstandingLoadCount()&&world.BlockWorld.GetBlock({1,-63,CHUNK_SIZE+1})==8,"retry cancellation preserves original resident data");
     }
     return {{"schema","terrain-read-admission-i04.v1"},{"status","PASS_SCOPED_N11_II_I04_READ_ADMISSION"},{"boundary_checks",boundary},
-      {"pressure",pressure},{"combined_full",full},{"after_expiry",expired},{"original_retry",retry},
+      {"pressure",pressure},{"cancelled",cancelled},{"mixed",mixed},{"combined_full",full},{"after_expiry",expired},{"original_retry",retry},
       {"source_query_count",8},{"source_query_requests",query_attempts},{"model_guards",true},{"foreign_and_folder_epoch_rejected",true},{"world_retirement_rejected",true},
       {"production_created_cooldowns",256},{"cooldown_deadlines_extended_for_pressure_only",true},{"original_data_retained",true},
       {"N11_complete",false},{"whole_N_qualified",false}};

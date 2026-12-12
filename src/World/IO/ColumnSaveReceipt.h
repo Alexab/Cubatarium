@@ -23,6 +23,10 @@ public:
     for (int cy = MinCy; cy <= MaxCy; ++cy)
       States.push_back(manager.CaptureTerrainSaveState({ground.x, cy, ground.z}));
   }
+  template<class Storage> void AddBackingStorage(Storage &out) const
+  {
+    out.VectorBacking(States);
+  }
   bool Matches(const UChunkManager &manager) const
   {
     if (States.empty() || Owner.lock() != manager.GetInputRevisionIdentity())
@@ -85,6 +89,11 @@ public:
     Remaining.insert(Light);
     for (int cy = min_cy; cy <= highest_cy; ++cy) Remaining.insert(cy);
     if (cleanup) Remaining.insert(Cleanup);
+  }
+  template<class Storage> void AddBackingStorage(Storage &out) const
+  {
+    out.Text(Folder);
+    out.Hash(Remaining);
   }
   bool Consume(const AsyncChunkSaveRequest &done)
   {
