@@ -1,0 +1,63 @@
+{
+  "status": "REGISTERED_BEFORE_REMAINING_C06_RECONCILIATION",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C06/J05-J08",
+  "frozen_registration": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-context-r1\\registration.json",
+    "bytes": 693074,
+    "sha256": "5126699dfe4fe7ba78191397e2c5f268b805f535e81fd14bd70e2990a2db8376"
+  },
+  "frozen_executable": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-context-r1\\tested-world_owned_storage_test.exe",
+    "bytes": 17143296,
+    "sha256": "d8253f9e24995b9c4b8de58c28a88b494149fae500fce3ee394560414cdef568"
+  },
+  "method": "No compile inputs change. Reuse accepted current J04 executable/canonical Release provenance and original-input/IO/sync/async/disk results. Execute only missing current N12 bounds/direct/worker/handoff/lifecycle and core creator nesting controls in one serialized frozen batch. Source projection permits exact accepted C06 J01-J04 fixture/source/layout reuse.",
+  "gates": [
+    {
+      "id": "J05",
+      "cases": [
+        "Actual Begin predecessor captured before data/clear;unchanged operation does not re-read new census.",
+        "Real Save/Load/Create resets preserve escaped physical root bank and invalidate old operation association.",
+        "PrepareEnter/required-domain/focus retarget preserve old input/data and physically owned outputs.",
+        "Passive getters never rewrite predecessor or clear unknown history;eight queries allocate0 and preserve owners."
+      ]
+    },
+    {
+      "id": "J06",
+      "cases": [
+        "Current stale/cancel/foreign/raw/copy controls from J02/J03/J04,actual refusal/retry J01/L02,L04/L05.",
+        "Core nested known/Unsupported,clear/exhaustion/exception controls on unchanged source-state implementation.",
+        "Original lifecycle registry replacement/world retirement/same-address/unknown callback/closed epoch controls with current actual runtime."
+      ]
+    },
+    {
+      "id": "J07",
+      "cases": [
+        "Current session1280/state40/source72/manager1056/world19744/record240 layouts and C06 source/scope borrowed values.",
+        "Observer48(original bit in padding),bufferStorage4680,physical lease152:current source/ABI exact projection. Preserve explicit I04 credit/result/job/buffer byte deltas in parent pricing.",
+        "All affected original N12 routes/current C05 source-bound results and current canonical Release/provenance. No new queue/quota/heap TLS owner;do not claim process or optimized stack peak."
+      ]
+    },
+    {
+      "id": "J08",
+      "cases": [
+        "Independent all8 C06 requirement-to-case mapping,all original controls/source restoration,receipt/index/ledger/plan/commit/witness. C06 only;C07/C08/numeric terrain remain open."
+      ]
+    }
+  ],
+  "fresh_routes": [
+    "--cooperative-terrain-bounds-source",
+    "--cooperative-terrain-direct-source",
+    "--cooperative-terrain-worker-source",
+    "--cooperative-terrain-handoff-source",
+    "--cooperative-terrain-lifecycle-source",
+    "--terrain-creator-context"
+  ],
+  "timeouts_seconds": {
+    "route": 1200,
+    "worker": 15,
+    "reader": 120
+  },
+  "artifacts": "fresh n14-m06-k02-creator-c06-finish-r1",
+  "scope": "No full accepted audit restart. Missing affected C06 evidence only. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits."
+}
