@@ -12926,7 +12926,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       const int in_flight = AsyncBuilder->GetInFlightCount();
       const int compact_horiz = (in_flight >= 16 || Dirty.GetCount() > 280)
                                     ? MeshFocusRadiusChunks
-                                    : MeshFocusRadiusChunks + 1;
+                                    : MeshScheduleBudget::OuterRadius(MeshFocusRadiusChunks);
       // Never compact underfeet (horiz==0); keep remesh only outside.
       if (StarveRemeshForHoles || in_flight >= 16 || Dirty.GetCount() > 280)
       {
@@ -14611,7 +14611,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
               AsyncBuilder ? AsyncBuilder->GetInFlightCount() : 0;
           const int drop_horiz = (dirty_n > 400 || in_flight >= 32)
                                      ? MeshFocusRadiusChunks
-                                     : MeshFocusRadiusChunks + 1;
+                                     : MeshScheduleBudget::OuterRadius(MeshFocusRadiusChunks);
           if (dirty_n > 400 && GreedyCache.find(*it) != GreedyCache.end() &&
               horiz > drop_horiz && !Dirty.IsPriorityRemesh(*it))
           {

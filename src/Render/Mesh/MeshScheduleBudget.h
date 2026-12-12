@@ -32,6 +32,10 @@ struct MeshScheduleBudget
   {
     return int(std::min<int64_t>(INT_MAX, ChunkRepairAxisDistance(a, b)));
   }
+  static constexpr int OuterRadius(int radius)
+  {
+    return radius == INT_MAX ? radius : radius + 1;
+  }
   static constexpr int VisibleCap(int requested, int schedule)
   {
     return requested >= 0 ? requested : std::clamp(schedule, 2, 12);

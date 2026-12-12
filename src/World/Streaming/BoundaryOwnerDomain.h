@@ -31,6 +31,21 @@ struct BoundaryOwnerDomain
     return result;
   }
 
+  // Predecessors that can transfer a key into Dirty during one rebuild.
+  // The held callback cap only bounds refreshes. Every held section can
+  // become eligible for its own transfer during spawn quiescence.
+  template<class Cache>
+  static std::array<size_t, 13> RebuildQueues(const Cache &cache) noexcept
+  {
+    return {cache.ActiveMeshSourceRevision.size(), cache.RemeshAfterApply.size(),
+            cache.PendingMeshDependencyInvalidations_.size(), cache.PendingStaleLightRemeshes_.size(),
+            cache.PublishedLightRefreshQueue_.size(), cache.GreedyCache.size(),
+            cache.SoftDeferHeld.size(), cache.RemeshDeferredRing_.size(),
+            cache.PendingCaptureSet_.size(), cache.PendingCaptureReady_.size(),
+            cache.GeometryAwaitingLight_.size(), cache.ReturnedMeshResults_.size(),
+            cache.EnterTerminalHeld.size()};
+  }
+
   struct Retained
   {
     uint64_t dependencies{}, stale{}, demand{}, queued{}, membership{}, seams{};

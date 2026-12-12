@@ -83,6 +83,7 @@
 #include "Test/DirtyDeferredFixture.h"
 #include "Test/DirtyReconcileFixture.h"
 #include "Test/DirtyRepairFixture.h"
+#include "Test/DirtyRebuildFixture.h"
 #include "Test/CoordinatorCoverageWriterFixture.h"
 #include "Test/BoundaryRepairPhysicalIngressFixture.h"
 #include "Test/BoundaryRepairLifecycleFixture.h"
@@ -188,6 +189,13 @@ int main(int argc,char **argv){
     {
       const auto result=ChunkMeshCaptureAdmissionTestAccess::DeferredRemesh();
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out?0:1;
+    }
+    if(argc==4&&std::string(argv[1])=="--dirty-rebuild")
+    {
+      const auto selected=std::stoi(argv[2]);
+      RootSourceGlContext context(selected==36?4:3,3);RefreshRenderBackendCapsFromGl();
+      const auto result=ChunkMeshCaptureAdmissionTestAccess::DirtyRebuild(selected);
+      std::ofstream out(argv[3]);out<<result.dump(2)<<'\n';return out?0:1;
     }
     if(argc==4&&std::string(argv[1])=="--dirty-reconcile")
     {
