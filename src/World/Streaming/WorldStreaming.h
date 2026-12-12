@@ -14,6 +14,7 @@
 #include "World/Streaming/RequiredWorldDomain.h"
 #include "World/Streaming/CooperativeTerrainHandoffSource.h"
 #include "World/Streaming/TerrainAdmittedUnionSource.h"
+#include "World/Streaming/ColumnCoarseProducerBound.h"
 #include "World/Streaming/ColumnRetentionOwnerSource.h"
 #include "World/Streaming/ColumnRelightProducerSource.h"
 #include "World/Streaming/ColumnRetrySampleSource.h"
@@ -76,6 +77,8 @@ public:
       glm::ivec3 focus,int radius) const noexcept;
   bool IsColumnRetentionOwnerSourceCurrent(const UWorld &world,glm::ivec2 column,glm::ivec3 focus,
       int radius,const ColumnRetentionOwnerSource &source) const noexcept;
+  ColumnCoarseProducerBound ReadColumnCoarseProducerBound(const UWorld &world,glm::ivec2 column,glm::ivec3 focus,int radius) const noexcept;
+  bool IsColumnCoarseProducerBoundCurrent(const UWorld &world,glm::ivec2 column,glm::ivec3 focus,int radius,const ColumnCoarseProducerBound &source) const noexcept;
   ColumnRetrySampleSource ReadColumnRetrySampleSource(const UWorld &world,uint64_t job_id,
       glm::ivec3 focus,int radius) const noexcept;
   bool IsColumnRetrySampleSourceCurrent(const UWorld &world,uint64_t job_id,glm::ivec3 focus,int radius,
@@ -167,6 +170,7 @@ private:
   std::optional<bool> QueryColumnRetentionOwnerCell(ColumnRetentionOwnerCell cell,const UWorld &world,
       glm::ivec2 column,glm::ivec3 focus,int radius) const noexcept;
   friend struct CooperativeTerrainLifecycleSourceProbe;
+  friend struct CooperativeTerrainInputSourceProbe;
   friend struct FocusRepairLifecycleCases;
   uint64_t TerrainLifecycleRevision{1};
   NameStorageEnvelope AppendTerrainStorageCensus(const UWorld &world, glm::ivec3 focus,

@@ -15,6 +15,7 @@ struct CooperativeTerrainInputSourceProbe
   static std::optional<std::array<uint64_t,6>> ReadTerrainUnionCandidate(UWorld &world) noexcept;
   static Json RunTerrainUnion(const std::filesystem::path &report,const TerrainUnionObserver &observe={});
   static Json RunTerrainUnionProtocol(const std::filesystem::path &report);
+  static Json RunFiveSourceJoin(const std::filesystem::path &report);
   static Json RunCreatorDiskBaseline(const std::filesystem::path &report,bool json=false,size_t failure_at=1);
   static Json RunCreatorDiskRecovery(const std::filesystem::path &report);
   static Json RunCreatorDiskContexts(const std::filesystem::path &report);

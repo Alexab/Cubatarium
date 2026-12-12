@@ -6342,6 +6342,28 @@ bool UWorldStreaming::IsColumnRetentionOwnerSourceCurrent(const UWorld &world,gl
   return source.Known()&&source.Same(ReadColumnRetentionOwnerSource(world,column,focus,radius));
 }
 
+ColumnCoarseProducerBound UWorldStreaming::ReadColumnCoarseProducerBound(const UWorld &world,glm::ivec2 column,glm::ivec3 focus,int radius) const noexcept
+{
+  ColumnCoarseProducerBound out;
+  try
+  {
+    out.guard=ReadColumnRetentionOwnerSource(world,column,focus,radius);out.covered|=1;
+    out.terrain=ReadTerrainAdmittedUnionSource(world);out.covered|=2;
+    out.covered|=4; // Actual generation source is retained inside terrain.handoff.
+    out.relight=ReadColumnRelightProducerSource(world);out.covered|=8;
+    out.covered|=16; // Actual IO source is retained inside terrain.handoff.
+    out.bound=true;if(!IsColumnCoarseProducerBoundCurrent(world,column,focus,radius,out))out.bound=false;
+  }
+  catch(...){out.bound=false;}
+  return out;
+}
+
+bool UWorldStreaming::IsColumnCoarseProducerBoundCurrent(const UWorld &world,glm::ivec2 column,glm::ivec3 focus,int radius,const ColumnCoarseProducerBound &s) const noexcept
+{
+  return s.ColumnsUpper()&&IsColumnRetentionOwnerSourceCurrent(world,column,focus,radius,s.guard)&&
+      IsTerrainAdmittedUnionSourceCurrent(world,s.terrain)&&IsColumnRelightProducerSourceCurrent(world,s.relight);
+}
+
 std::optional<bool> UWorldStreaming::QueryColumnRetryOwnerCell(ColumnRetryOwnerCell cell,const UWorld &world,
     const RelightJobSpec &job,glm::ivec3 focus,int radius) const noexcept
 {
