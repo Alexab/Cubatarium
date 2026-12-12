@@ -109,6 +109,15 @@ public:
   StorageSnapshot InspectStorage() const;
 
 private:
+  friend class UWorld;
+  AsyncRelightEnqueueTimings EnqueueWorldJob(const UBlockWorld &world,
+      RelightJobSpec spec, const UBlockRegistry &registry);
+  bool SubmitWorldDeferredJob(const UBlockWorld &world, const RelightJobSpec &request,
+      uint64_t job_id, const UBlockRegistry &registry, RelightRequestAdmission admission);
+  AsyncRelightEnqueueTimings EnqueueJobImpl(const UBlockWorld &world,
+      RelightJobSpec spec, const UBlockRegistry &registry);
+  bool SubmitDeferredJobImpl(const UBlockWorld &world, const RelightJobSpec &request,
+      uint64_t job_id, const UBlockRegistry &registry, RelightRequestAdmission admission);
   friend struct AsyncRelightLifecycleTestAccess;
   struct WorkSlot;
   AsyncRelightEnqueueTimings EnqueueWithSlot(const UBlockWorld &world,

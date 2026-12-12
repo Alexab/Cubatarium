@@ -38,11 +38,12 @@ public:
 
   void Append(std::vector<RelightJobSpec> jobs)
   {
-    for (auto &job : jobs) Jobs.push_back(std::move(job));
+    for (auto &job : jobs) { job.Admission = {}; Jobs.push_back(std::move(job)); }
   }
   void Append(std::list<RelightJobSpec> &jobs) noexcept
   {
-    Jobs.splice(Jobs.end(), jobs);
+    for (auto &job : jobs) job.Admission = {};
+    AppendOwned(jobs);
   }
   void Suspend() { Suspended = true; }
   void Resume() { Suspended = false; }
@@ -122,6 +123,9 @@ public:
     }
   }
 private:
+  friend class UAsyncRelightBuilder;
+  void AppendOwned(std::list<RelightJobSpec> &jobs) noexcept
+  { Jobs.splice(Jobs.end(), jobs); }
   bool Suspended{false};
   std::list<RelightJobSpec> Jobs;
   std::list<RelightJobSpec>::iterator NextToInspect{Jobs.end()};

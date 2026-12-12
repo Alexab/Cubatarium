@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M06_K04_REQUEST_PROVENANCE",
+        "current_substep": "N14_II_M06_K04_QUEUE_TRANSFER_ENVELOPE",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M05",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M06_K04_REQUEST_PROVENANCE",
+          "current_substep": "M06_K04_QUEUE_TRANSFER_ENVELOPE",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -7614,7 +7614,7 @@
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-interest-r2\\committed-progress-witness.json"
             },
-            "current_substep": "K04_3_WORLD_GENERIC_REQUEST_PROVENANCE",
+            "current_substep": "K04_4_ACTUAL_QUEUE_SOURCE_TRANSFER_BOUNDS",
             "K02_indexed_progress": {
               "status": "PASS_COMMITTED_M06_K02_GENERATION_IO_COMPONENTS_ONLY",
               "path": "S4.02/A05/N14/M06/K02/Generation+IO",
@@ -8450,21 +8450,21 @@
                 "bytes": 6690,
                 "sha256": "bbe91e2c182e10d3cc369e7de4c1a72b96f64e7762fec0666a6088c9e12eb4ef"
               },
-              "cases_complete": 2,
+              "cases_complete": 3,
               "cases_total": 8,
               "completed_cases": [
                 "K04.1",
-                "K04.2"
+                "K04.2",
+                "K04.3"
               ],
               "remaining_cases": [
-                "K04.3",
                 "K04.4",
                 "K04.5",
                 "K04.6",
                 "K04.7",
                 "K04.8"
               ],
-              "current_case": "K04.3",
+              "current_case": "K04.4",
               "source_map_acceptance": {
                 "status": "PASS_K04_1_ACTUAL_RETRY_SAMPLE_SOURCE_MAP_ONLY",
                 "receipt": {
@@ -8488,6 +8488,11 @@
                 "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_INPUT_ENVELOPE_ACCEPTANCE_2026_12_12.json",
                 "bytes": 2255,
                 "sha256": "b04a2a7696de37e6904cc5d7290e215cf1629673388c69fca6fbf0510537ca2b"
+              },
+              "request_provenance_receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_REQUEST_PROVENANCE_ACCEPTANCE_2026_12_12.json",
+                "bytes": 2503,
+                "sha256": "8de75605374358a42ee48dd089b0e6ce8d0bb3b4efa835a24a39e10936f63873"
               }
             }
           }
@@ -9218,7 +9223,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.3:K04.2 actual immutable capture-input envelope accepted2/8 after30 real Capture/CaptureSections cases across3 profiles,240 passive query pairs alloc0,10 negative controls,3 real CPU computations,nine affected Release routes and canonical provenance. Snapshot912->984 (+72 fixed per live snapshot,including WorkSlot/optional,carry to A06/A09/E12);prior persistence+32 unchanged. Next BEFORE CODE register actual world96 versus generic builder provenance,all entry paths,retained predecessors and stale-returned successor overlap with exact IDs/epochs and no new quotas. Per-capture descriptor is not a request queue/source-owner proof. Then K04.4 queue membership/transfers,K04.5 lease/sample targets,K04.6 complete union,K04.7/.8 frozen whole acceptance. Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;M06 stays3/8,N14 5/8,A05 13/32,35/42 packages,23 cards. No full audit restart;C_MATRIX/V12/A10 proof contracts still gate forecast.",
+      "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.4:K04.3 actual world admission provenance accepted3/8. Three new world producers retain actual96 gate;real96 accepted/97th refused. Generic97 remains accepted but unqualified;generic Enqueue(snapshot)/EnqueueJob/SubmitDeferredJob and public retry vector/list Append clear copied qualification,private actual world/owned transfer paths preserve. Actual deferred/returned successor IDs2->3->4 retain root2,exact flags/bands/payload and current builder epoch;foreign world/builder/clock/world epoch/ID and expired lifetime reject. 48 passive query pairs alloc0,30 K04.2 captures and seventeen affected Release routes/canonical provenance PASS. Spec104->192,snapshot984->1072,result744->832,World19752->19840:price+88 per retained spec/result/snapshot and +88 fixed world in A06/A09/E12,with prior persistence+32 and snapshot+72 preserved. Next BEFORE CODE register actual queue append/splice/drain/retire/suspend/resume and InFlight/RetryObligations/Discarded/Overflow/Completed/Returned source/input/output envelopes before writes,transient predecessor/successor copies and bounded-retention phases. Admission-event96 alone is not aggregate/generic/global queue qualification. Then K04.5 lease/sample targets,K04.6 whole union,K04.7/.8 frozen whole acceptance. Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;M06 stays3/8,N14 5/8,A05 13/32,35/42 packages,23 cards. No audit restart;C_MATRIX/V12/A10 proof contracts still gate forecast.",
       "next_action_before_creator_c04_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain+relight producer domains and complete five-source binding. Interest and now generation/IO numeric contributions accepted only with committed witnesses. Generation bound uses actual configured MetadataCapacity/state_capacity because IsPending subset of States;constructor fixture2048 is not a universal runtime cap(ordinary WorldStreaming can set area+reserve). Real capacity2 admits2 keys/refuses third;decrease below retained states rejects source qualification without clearing accepted work,restore/cancel real guards PASS. IO coarse guard bound is checked read plan_limit32+save batch_limit256+save marker_limit256=544 at actual supported profile,even idle;physical IO outputs/receipts retain separate N11 scope. Real parked cold plan protects key,old source currentness rejects,8 passive queries per component allocate0,preserve owners,actual cancel ACK releases guard,missing/overflow source controls PASS. Source change is method-only in2 existing snapshot types,no data/owner/record fields or admission/retirement behavior change;3 isolated test changes. Original M01 seven groups and canonical Release/provenance PASS;independent37 references/8 reader controls PASS. K02 has3/5 numeric components(Interest given radius,Generation pending state,IO indexed guard);terrain and relight plus same world/frame/context binding remain OPEN. Next before code register actual terrain predecessor+admitted ingress from N09/N12/N13 and relight protected-column contribution. Relight96 only covers ordinary terrain submissions;player relight/retry have distinct entry paths. Prove real column-center requests/InFlight/retry/returned lifetime conservation and completed/work-credit overlap,including refusal/cancel;do not substitute96,worker depth,current map size or peak for whole source. Then complete K02 five-source join/currentness/negative controls. M06 remains1/8(K01 complete,K02 in progress),N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08,M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits;M05 stays accepted by exact equivalent Interest and method-only source projections. No accepted audit/native replay,OS/disk enumeration,Debug,agents,new quotas,discarded accepted work or unsupported global-N/native-matrix/performance/GPU-parity PASS. C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast.",
       "next_action_before_creator_c05_i01_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05: register actual IO/decoded/ChunkBuffer apply owner/token/cancel/source bindings before edits;then C06 cooperative/predecessor transitions,C07 closure/controls,C08 numeric terrain+full5-source same-call join. K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14 and all stage exits remain mandatory. No accepted full audit restart.",
       "next_action_before_creator_c05_i02_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I02: real geometry/decoded-AIR/absent-AIR allocation+ownership-receipt refusal prefixes and post-install edit conservation. Preserve accepted I01 packet recovery. Register exact I02 failure sites/cases before changes;then I03-I08 real IO input scopes/same-world bindings,controls and full C05. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits remain mandatory. No accepted full audit restart.",
@@ -13348,7 +13353,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.3:K04.2 actual immutable capture-input envelope accepted2/8 after30 real Capture/CaptureSections cases across3 profiles,240 passive query pairs alloc0,10 negative controls,3 real CPU computations,nine affected Release routes and canonical provenance. Snapshot912->984 (+72 fixed per live snapshot,including WorkSlot/optional,carry to A06/A09/E12);prior persistence+32 unchanged. Next BEFORE CODE register actual world96 versus generic builder provenance,all entry paths,retained predecessors and stale-returned successor overlap with exact IDs/epochs and no new quotas. Per-capture descriptor is not a request queue/source-owner proof. Then K04.4 queue membership/transfers,K04.5 lease/sample targets,K04.6 complete union,K04.7/.8 frozen whole acceptance. Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;M06 stays3/8,N14 5/8,A05 13/32,35/42 packages,23 cards. No full audit restart;C_MATRIX/V12/A10 proof contracts still gate forecast.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.4:K04.3 actual world admission provenance accepted3/8. Three new world producers retain actual96 gate;real96 accepted/97th refused. Generic97 remains accepted but unqualified;generic Enqueue(snapshot)/EnqueueJob/SubmitDeferredJob and public retry vector/list Append clear copied qualification,private actual world/owned transfer paths preserve. Actual deferred/returned successor IDs2->3->4 retain root2,exact flags/bands/payload and current builder epoch;foreign world/builder/clock/world epoch/ID and expired lifetime reject. 48 passive query pairs alloc0,30 K04.2 captures and seventeen affected Release routes/canonical provenance PASS. Spec104->192,snapshot984->1072,result744->832,World19752->19840:price+88 per retained spec/result/snapshot and +88 fixed world in A06/A09/E12,with prior persistence+32 and snapshot+72 preserved. Next BEFORE CODE register actual queue append/splice/drain/retire/suspend/resume and InFlight/RetryObligations/Discarded/Overflow/Completed/Returned source/input/output envelopes before writes,transient predecessor/successor copies and bounded-retention phases. Admission-event96 alone is not aggregate/generic/global queue qualification. Then K04.5 lease/sample targets,K04.6 whole union,K04.7/.8 frozen whole acceptance. Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;M06 stays3/8,N14 5/8,A05 13/32,35/42 packages,23 cards. No audit restart;C_MATRIX/V12/A10 proof contracts still gate forecast.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -13933,7 +13938,7 @@
     "N14",
     "M06",
     "K04",
-    "K04.3"
+    "K04.4"
   ],
   "n14_m05_c01_committed_acceptance_2026_12_11": {
     "status": "PASS_COMMITTED_M05_C01_SOURCE_FREEZE_ONLY",
@@ -15576,6 +15581,32 @@
     "negative_controls": 10,
     "affected_release_routes": 9,
     "snapshot_fixed_delta": 72,
+    "K04_complete": false,
+    "parent_package_counts_unchanged": true
+  },
+  "next_action_before_m06_k04_provenance_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K04.3:K04.2 actual immutable capture-input envelope accepted2/8 after30 real Capture/CaptureSections cases across3 profiles,240 passive query pairs alloc0,10 negative controls,3 real CPU computations,nine affected Release routes and canonical provenance. Snapshot912->984 (+72 fixed per live snapshot,including WorkSlot/optional,carry to A06/A09/E12);prior persistence+32 unchanged. Next BEFORE CODE register actual world96 versus generic builder provenance,all entry paths,retained predecessors and stale-returned successor overlap with exact IDs/epochs and no new quotas. Per-capture descriptor is not a request queue/source-owner proof. Then K04.4 queue membership/transfers,K04.5 lease/sample targets,K04.6 complete union,K04.7/.8 frozen whole acceptance. Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;M06 stays3/8,N14 5/8,A05 13/32,35/42 packages,23 cards. No full audit restart;C_MATRIX/V12/A10 proof contracts still gate forecast.",
+  "n14_m06_k04_provenance_2026_12_12": {
+    "status": "PASS_K04_3_ACTUAL_WORLD_REQUEST_ADMISSION_LINEAGE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_REQUEST_PROVENANCE_ACCEPTANCE_2026_12_12.json",
+      "bytes": 2503,
+      "sha256": "8de75605374358a42ee48dd089b0e6ce8d0bb3b4efa835a24a39e10936f63873"
+    },
+    "source_sha256": "77ee522b7b410ffc77a699adf589ac24aac5df7d2e178f86c49ec2032d9209ac",
+    "K04_cases_complete": 3,
+    "K04_cases_total": 8,
+    "world_gate": 96,
+    "generic97_preserved": true,
+    "actual_successor_chain": [
+      2,
+      3,
+      4
+    ],
+    "query_pairs": 48,
+    "query_attempts": 0,
+    "affected_Release_routes": 17,
+    "per_spec_snapshot_result_fixed_delta": 88,
+    "world_fixed_delta": 88,
     "K04_complete": false,
     "parent_package_counts_unchanged": true
   }

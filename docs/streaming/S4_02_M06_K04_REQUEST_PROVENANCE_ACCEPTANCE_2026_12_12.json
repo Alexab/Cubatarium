@@ -1,0 +1,70 @@
+{
+  "status": "PASS_K04_3_ACTUAL_WORLD_REQUEST_ADMISSION_LINEAGE",
+  "path": "S4.02/A05/N14/M06/K04.3",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_REQUEST_PROVENANCE_CONTRACT_2026_12_12.json",
+    "bytes": 5293,
+    "sha256": "37d12da269488754d801bf03514c25df003e637ddf422b494fa3157c98ea9261"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-provenance-r4\\verification.json",
+    "bytes": 37811,
+    "sha256": "85819ed8668ad7d74f8ed068f92d769ffb11859128a788170c3b7904856a5648"
+  },
+  "source_sha256": "77ee522b7b410ffc77a699adf589ac24aac5df7d2e178f86c49ec2032d9209ac",
+  "gates": {
+    "P01": "PASS",
+    "P02": "PASS",
+    "P03": "PASS",
+    "P04": "PASS",
+    "P05": "PASS",
+    "P06": "PASS",
+    "P07": "PASS",
+    "P08": "PASS"
+  },
+  "world_gate": 96,
+  "generic97_preserved": true,
+  "three_real_new_producers": true,
+  "actual_successor_chain": [
+    2,
+    3,
+    4
+  ],
+  "query_pairs": 48,
+  "query_attempts": 0,
+  "affected_Release_routes": 17,
+  "canonical_Release_provenance": "PASS",
+  "original_engine_transitions_unchanged": true,
+  "layout": {
+    "admission": 88,
+    "spec_before": 104,
+    "spec_after": 192,
+    "snapshot_before": 984,
+    "snapshot_after": 1072,
+    "result_before": 744,
+    "result_after": 832,
+    "world_before": 19752,
+    "world_after": 19840,
+    "per_retained_copy_delta": 88,
+    "cumulative_snapshot_delta_from_912": 160,
+    "pricing_obligation": "A06/A09/E12 must price every spec/result/snapshot retained copy and +88 UWorld fixed owner;no new heap owners/queues/quotas or column-record fields. Prior persistence +32 and K04.2 snapshot +72 preserved."
+  },
+  "K04_cases_complete": 3,
+  "K04_cases_total": 8,
+  "K04_complete": false,
+  "M06_cases_complete": 3,
+  "N14_cases_complete": 5,
+  "A05_cases_complete": 13,
+  "accepted_packages": 35,
+  "total_packages": 42,
+  "remaining_cards": 23,
+  "whole_queue_qualified": false,
+  "whole_N_qualified": false,
+  "full_S0_S6_complete": false,
+  "next_case": "K04.4",
+  "limitations": [
+    "Immutable admission-event provenance only:limit96 is not a generic/global queue or output bound.",
+    "Aggregate ownership,source/input envelopes before writes,all phase/transfer/currentness and retained multiplicity are K04.4-.6.",
+    "Preserve K04.7/.8,K05-K08,M07-M08,N15-N16,P3-P4,A03-A11,V01-V14 and all S0-S6 exits."
+  ]
+}

@@ -1745,6 +1745,8 @@ private:
   friend struct CooperativeTerrainHandoffSourceProbe;
   friend struct TerrainCreatorGenerationContextProbe;
   friend struct CooperativeTerrainLifecycleSourceProbe;
+  RelightRequestAdmission MakeRelightAdmission(uint64_t job_id,
+      const RelightJobSpec *predecessor, RelightRequestAdmission::Path path) const noexcept;
   friend struct ColumnRecordNativeWriterProbe;
   friend struct CoordinatorPhysicalWriterProbe;
   friend struct CoordinatorCoverageWriterProbe;

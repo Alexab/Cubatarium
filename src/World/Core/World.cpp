@@ -9536,6 +9536,32 @@ void UWorld::TickPlayerRelightMeshBurst()
   }
 }
 
+RelightRequestAdmission UWorld::MakeRelightAdmission(uint64_t job_id,
+    const RelightJobSpec *predecessor, RelightRequestAdmission::Path path) const noexcept
+{
+  RelightRequestAdmission out;
+  if (!AsyncRelight || !job_id) return out;
+  const auto clock=BlockWorld.GetChunkManager().GetInputRevisionIdentity();
+  const auto world_epoch=GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+  if (predecessor)
+  {
+    const auto &prior=predecessor->GetAdmission();
+    if (!prior.Matches(this,AsyncRelight.get(),clock,world_epoch,predecessor->job_id) ||
+        job_id<=predecessor->job_id || path==RelightRequestAdmission::Path::NewWorld ||
+        path==RelightRequestAdmission::Path::Generic) return out;
+    out=prior;
+    out.PredecessorId=predecessor->job_id;
+  }
+  else
+  {
+    if (path!=RelightRequestAdmission::Path::NewWorld) return out;
+    out.World=this;out.Builder=AsyncRelight.get();out.Clock=clock;
+    out.WorldEpoch=world_epoch;out.RootId=job_id;out.Limit=kAsyncRelightRequestLimit;
+  }
+  out.JobId=job_id;out.Epoch=AsyncRelight->SubmitEpoch();out.Kind=path;
+  return out;
+}
+
 void UWorld::EnsureAsyncRelightBuilder()
 {
   if (!AsyncRelight)
@@ -9562,9 +9588,11 @@ bool UWorld::EnqueueAsyncPlayerRelight(
   spec.include_block_light = true;
   spec.frontier_iterations = kRelightFrontierIterationsEdit;
   spec.job_id = ++NextAsyncRelightJobId;
+  spec.Admission = MakeRelightAdmission(spec.job_id, nullptr,
+      RelightRequestAdmission::Path::NewWorld);
   AccumulateRelightEnqueueTimings(
       PhysicsTelemetryData,
-      AsyncRelight->EnqueueJob(BlockWorld, std::move(spec), *BlockRegistry));
+      AsyncRelight->EnqueueWorldJob(BlockWorld, std::move(spec), *BlockRegistry));
   return true;
 }
 
@@ -9690,6 +9718,8 @@ bool UWorld::EnqueueAsyncTerrainColumnRelight(
       AsyncRelight->HasDeferredColumnRequest(spec))
     return true;
   spec.job_id = ++NextAsyncRelightJobId;
+  spec.Admission = MakeRelightAdmission(spec.job_id, nullptr,
+      RelightRequestAdmission::Path::NewWorld);
   AsyncRelightColumnsInFlight[col] = spec.job_id;
   if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
   {
@@ -9720,7 +9750,7 @@ bool UWorld::EnqueueAsyncTerrainColumnRelight(
   }
   AccumulateRelightEnqueueTimings(
       PhysicsTelemetryData,
-      AsyncRelight->EnqueueJob(BlockWorld, std::move(spec), *BlockRegistry));
+      AsyncRelight->EnqueueWorldJob(BlockWorld, std::move(spec), *BlockRegistry));
   PhysicsTelemetryData.RelightCaptureFullN =
       AsyncRelight->GetLastCaptureFullChunks();
   PhysicsTelemetryData.RelightCaptureNeighborLightN =
@@ -9754,9 +9784,11 @@ bool UWorld::EnqueueAsyncChunkRelight(glm::ivec3 chunk_coord,
   spec.include_block_light = include_block_light;
   spec.frontier_iterations = frontier_iterations;
   spec.job_id = ++NextAsyncRelightJobId;
+  spec.Admission = MakeRelightAdmission(spec.job_id, nullptr,
+      RelightRequestAdmission::Path::NewWorld);
   AccumulateRelightEnqueueTimings(
       PhysicsTelemetryData,
-      AsyncRelight->EnqueueJob(BlockWorld, std::move(spec), *BlockRegistry));
+      AsyncRelight->EnqueueWorldJob(BlockWorld, std::move(spec), *BlockRegistry));
   return true;
 }
 
@@ -9927,7 +9959,8 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
           }
           try
           {
-            if (!AsyncRelight->SubmitDeferredJob(BlockWorld, original, job_id, *BlockRegistry))
+            if (!AsyncRelight->SubmitWorldDeferredJob(BlockWorld, original, job_id, *BlockRegistry,
+                    MakeRelightAdmission(job_id, &original, RelightRequestAdmission::Path::DeferredSuccessor)))
             {
               if (inserted)
                 AsyncRelightColumnsInFlight.erase(indexed);
@@ -10163,6 +10196,8 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
         auto retry = result.retry_spec;
         const auto successor = NextAsyncRelightJobId + 1;
         retry.job_id = successor;
+        retry.Admission = MakeRelightAdmission(successor, &result.retry_spec,
+            RelightRequestAdmission::Path::ReturnedSuccessor);
         if (retry.column_center_only && !retry.block_positions.empty())
         {
           const auto center = UChunkManager::WorldToChunk(retry.block_positions.front());
@@ -10186,7 +10221,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
                   " visible=" + std::to_string(retry.visible_draw_gate_repair));
         }
         AccumulateRelightEnqueueTimings(PhysicsTelemetryData,
-            AsyncRelight->EnqueueJob(BlockWorld, std::move(retry), *BlockRegistry));
+            AsyncRelight->EnqueueWorldJob(BlockWorld, std::move(retry), *BlockRegistry));
         NextAsyncRelightJobId = successor;
       }
       catch (const std::bad_alloc &)

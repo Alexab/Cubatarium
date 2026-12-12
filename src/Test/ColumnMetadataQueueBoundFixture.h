@@ -56,7 +56,7 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataQueueBound(const std::filesys
     Require(expired.metadata.clock.expired()&&!expired.QueuedColumnsUpper(),"real manager destruction expires source");
     pass("L03",{{"packet_rejections",rejects},{"actual_frame_cancel_foreign_expired",true},{"restored_positive",true}});
     p.ClearPendingRelights("k03-queue-bound-finished");const auto cleared=current();Require(!cleared.metadata.lanes[4]&&!cleared.metadata.lanes[5],"actual queue retirement");
-    Require(sizeof(UWorld)==19752&&sizeof(UChunkManager)==1064&&sizeof(ColumnRecord)==240,"accepted owned layout unchanged");
+    Require(sizeof(UWorld)==(19752+sizeof(RelightRequestAdmission))&&sizeof(UChunkManager)==1064&&sizeof(ColumnRecord)==240,"accepted core layouts plus priced relight request provenance");
     pass("L04",{{"source_bytes",sizeof(ColumnMetadataQueueBound)},{"metadata_source_bytes",sizeof(ColumnMetadataOwnerSource)},{"new_owned_fields",0},{"new_heap_owners",0},{"actual_clear",true},{"deferred_marker_total_qualified",false}});
     out["status"]="PASS_K03_SHARED_FIFO_VISIBLE_PRODUCER_BOUNDS_ONLY";
   }

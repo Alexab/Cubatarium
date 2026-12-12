@@ -72,7 +72,7 @@ inline nlohmann::json CooperativeTerrainInputSourceProbe::RunFiveSourceJoin(cons
     current(interest);Require(!scheduler->IsPending({generation.x,0,generation.y})&&!world.IsAsyncRelightColumnInFlight(light)&&!world.Persistence->HasTerrainColumnIoOwner({disk.x,0,disk.y}),"actual guard release/cancel ACK completes");
     ColumnCoarseProducerBound expired;{UWorld temporary(nullptr,nullptr);CooperativeTerrainHandoffSourceProbe::Configure(temporary,root/"temporary");temporary.Streaming->GetStreamer()->SetRequiredDataDomain({0,0,0},0,false);expired=temporary.Streaming->ReadColumnCoarseProducerBound(temporary,{0,0},{0,0,0},0);Require(expired.ColumnsUpper().has_value(),"actual temporary join");}
     Require(expired.guard.clock.expired()&&!expired.ColumnsUpper(),"real manager destruction expires borrowed join");
-    const auto layout=ReadTerrainCreatorSourceLayout();Require(layout["manager_bytes"]==1064&&layout["world_bytes"]==19752&&layout["record_payload_bytes"]==240&&sizeof(Session)==1960,"all owned layouts unchanged");
+    const auto layout=ReadTerrainCreatorSourceLayout();Require(layout["manager_bytes"]==1064&&layout["world_bytes"]==(19752+sizeof(RelightRequestAdmission))&&layout["record_payload_bytes"]==240&&sizeof(Session)==1960,"original core layouts plus priced relight request provenance");
     pass("F06",{{"actual_frame_cancel_ack",true},{"actual_expired_manager",true},{"source_bytes",sizeof(ColumnCoarseProducerBound)},{"new_owned_fields",0},{"new_heap_owners",0},{"base_layout",layout}});
     out["status"]="PASS_SAME_CONTEXT_FIVE_SOURCE_COARSE_BOUND_T07";
   }

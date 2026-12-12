@@ -247,6 +247,7 @@ UAsyncRelightBuilder::UAsyncRelightBuilder(std::size_t thread_count)
 void UAsyncRelightBuilder::Enqueue(UChunkRelightSnapshot snapshot,
                                    const UBlockRegistry &registry)
 {
+  snapshot.Spec.Admission = {};
   const uint64_t submit_epoch = Epoch.load(std::memory_order_acquire);
   const uint64_t job_id = snapshot.GetJobId() > 0
                               ? snapshot.GetJobId()
@@ -292,6 +293,21 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
     const UBlockWorld &world, RelightJobSpec spec,
     const UBlockRegistry &registry)
 {
+  spec.Admission = {};
+  return EnqueueJobImpl(world, std::move(spec), registry);
+}
+
+AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueWorldJob(
+    const UBlockWorld &world, RelightJobSpec spec,
+    const UBlockRegistry &registry)
+{
+  return EnqueueJobImpl(world, std::move(spec), registry);
+}
+
+AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJobImpl(
+    const UBlockWorld &world, RelightJobSpec spec,
+    const UBlockRegistry &registry)
+{
   auto work_slot = WorkSlot::TryAcquire(*this);
   if (work_slot)
     return EnqueueWithSlot(world, std::move(spec), registry, std::move(work_slot));
@@ -306,11 +322,26 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
 bool UAsyncRelightBuilder::SubmitDeferredJob(const UBlockWorld &world,
     const RelightJobSpec &request, uint64_t job_id, const UBlockRegistry &registry)
 {
+  return SubmitDeferredJobImpl(world,request,job_id,registry,{});
+}
+
+bool UAsyncRelightBuilder::SubmitWorldDeferredJob(const UBlockWorld &world,
+    const RelightJobSpec &request, uint64_t job_id, const UBlockRegistry &registry,
+    RelightRequestAdmission admission)
+{
+  return SubmitDeferredJobImpl(world,request,job_id,registry,std::move(admission));
+}
+
+bool UAsyncRelightBuilder::SubmitDeferredJobImpl(const UBlockWorld &world,
+    const RelightJobSpec &request, uint64_t job_id, const UBlockRegistry &registry,
+    RelightRequestAdmission admission)
+{
   auto work_slot = WorkSlot::TryAcquire(*this);
   if (!work_slot)
     return false;
   auto spec = request;
   spec.job_id = job_id;
+  spec.Admission = std::move(admission);
   EnqueueWithSlot(world, std::move(spec), registry, std::move(work_slot));
   return true;
 }
@@ -772,13 +803,13 @@ std::vector<RelightJobSpec> UAsyncRelightBuilder::TakeOverflowJobs()
 void UAsyncRelightBuilder::TransferDiscardedJobs(RelightRetryQueue &destination)
 {
   std::lock_guard<std::mutex> lock(DiscardedSourcesMutex);
-  destination.Append(DiscardedJobs);
+  destination.AppendOwned(DiscardedJobs);
 }
 
 void UAsyncRelightBuilder::TransferOverflowJobs(RelightRetryQueue &destination)
 {
   std::lock_guard<std::mutex> lock(InFlightMutex);
-  destination.Append(OverflowJobs);
+  destination.AppendOwned(OverflowJobs);
 }
 
 } // namespace cutum

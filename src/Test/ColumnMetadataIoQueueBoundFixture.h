@@ -54,7 +54,7 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataIoQueueBound(const std::files
     p.CancelTerrainColumnRelight(queued_key);current(queued,648);
     ColumnMetadataIoQueueBound expired;{UWorld temporary(nullptr,nullptr);expired=temporary.Persistence->ReadColumnMetadataIoQueueBound(temporary,{0,0,0});Require(expired.IndexedColumnsUpper()==104,"actual temporary composite");}
     Require(expired.queue.metadata.clock.expired()&&!expired.IndexedColumnsUpper(),"destroyed manager expires composite");
-    Require(sizeof(UWorld)==19752&&sizeof(UChunkManager)==1064&&sizeof(ColumnRecord)==240,"accepted owned layout unchanged");
+    Require(sizeof(UWorld)==(19752+sizeof(RelightRequestAdmission))&&sizeof(UChunkManager)==1064&&sizeof(ColumnRecord)==240,"accepted core layouts plus priced relight request provenance");
     pass("J04",{{"actual_returned_ack_guard",6},{"actual_ack_cancel_consumed",true},{"exact_positive_restore_after_actual_ack",true},{"resident_edit_and_stamp_preserved",true},{"actual_expired_manager",true},{"source_bytes",sizeof(ColumnMetadataIoQueueBound)},{"new_owned_fields",0},{"new_heap_owners",0},{"deferred_marker_total_qualified",false}});
     out["status"]="PASS_K03_FIVE_INDEXED_IO_QUEUE_PRODUCER_BOUNDS_ONLY";
   }

@@ -7,6 +7,7 @@
 #include "World/Lighting/GpuLightTransport.h"
 #include "World/Lighting/RelightContentCertificate.h"
 #include "World/Lighting/RelightCaptureInputDomain.h"
+#include "World/Lighting/RelightRequestAdmission.h"
 #include "World/Lighting/SectionLightVolume.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Math/WorldVerticalProfile.h"
@@ -59,6 +60,12 @@ struct RelightJobSpec
   /// targets can lie outside the terrain band; intermediate slices stay
   /// read-only.
   std::vector<glm::ivec3> light_sample_output_sections;
+  const RelightRequestAdmission &GetAdmission() const noexcept {return Admission;}
+private:
+  friend class UWorld;
+  friend class UAsyncRelightBuilder;
+  friend class RelightRetryQueue;
+  RelightRequestAdmission Admission;
 };
 
 struct RelightChunkLightData
@@ -243,6 +250,7 @@ public:
                      int block_level);
 
 private:
+  friend class UAsyncRelightBuilder;
   static UChunkRelightSnapshot
   CaptureImpl(const UBlockWorld &world, const RelightJobSpec &spec,
               const std::vector<glm::ivec3> *sections);
