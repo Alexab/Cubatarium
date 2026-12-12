@@ -10,6 +10,7 @@ namespace cutum
 {
 struct TerrainIoInstallSourceProbe
 {
+  static nlohmann::json RunCreatorIoRefusal(const std::filesystem::path &report);
   using Json=nlohmann::json;
   using Clock=std::chrono::steady_clock;
   static void Require(bool okay,const char *message){if(!okay)throw std::runtime_error(message);}

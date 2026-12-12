@@ -1,0 +1,19 @@
+{
+  "status": "OBSERVED_ACTUAL_IO_PACKET_LOSS_AND_PREMATURE_SLICE_ACK",
+  "case": "C05/I01",
+  "baseline": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-baseline-r1",
+  "before": {
+    "physical": 2,
+    "ready": 2
+  },
+  "after_first_geometry_allocation_refusal": {
+    "physical": 0,
+    "ready": 0,
+    "consumed_slices": 1,
+    "remaining_results": 2,
+    "terrain_columns": 0
+  },
+  "finite_fix_before_code": "Borrow selected batch until every result is acknowledged or returned. Track earliest unacknowledged result and whether its slice was inserted into consumed_slices. On exception erase only that exact current demand/cancellation slice marker,return current+suffix using existing physical credits/preallocated ring,propagate original exception. Mark progress at all original discard/duplicate branches and after original remaining_results decrement. Earlier acknowledged slices remain acknowledged. No new runtime fields,quota,queue or discarded work.",
+  "validation": "Same original I01 fixture must preserve exact credit/buffer/token/cancel identities and retry data without a new read. Recovery ordinary new requests0. Full C05 I02-I08 still required.",
+  "scope": "I01 recovery increment only;no C05 or numeric terrain acceptance."
+}

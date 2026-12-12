@@ -1,0 +1,72 @@
+{
+  "status": "REGISTERED_BEFORE_C05_CODE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C05",
+  "baseline_head": "7172b2e6595eb14de749afc39c30cab61969be2c",
+  "preimages": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-registration-r1\\registration.json",
+    "bytes": 3898,
+    "sha256": "ab6fb5841a2514b34f264c437bcb3c5ead7422d63de3cd8fdfa0b8916d53c0f3"
+  },
+  "source_map": [
+    "Sync stored load callback: real world.Persistence/ChunkStorage,one XZ ingress -> LoadTerrainColumn -> real binary/JSON decode or revalidated absent slice -> ApplyTerrainSliceLoad -> actual AIR/geometry install.",
+    "Async: admitted PendingAsyncColumnLoadSlices owner+cancel handle/token -> actual load result physical credit -> bounded selected batch -> exact current demand/cancellation/token -> consumed_slices insertion -> decoded or revalidated absent slice -> ApplyTerrainSliceLoad -> ownership receipt -> input invalidation -> remaining_results decrement/finalize.",
+    "Generic ApplyTerrainSliceLoad validates target/token/cancel and private decoded frame/AIR. These value checks alone do not prove a future producer domain. Do not tag every caller as known IO.",
+    "Direct storage LoadChunk/LoadTerrainColumn also used by WorldCooperativeOps;its actual retained input/phase contexts belong to C06. ApplyBufferToWorld has no production World caller in current source map;keep direct/custom raw calls unqualified."
+  ],
+  "cases": [
+    {
+      "id": "I01",
+      "gate": "Actual two-demand single-slice reads: first real geometry allocation refusal conserves both physical results and leaves no premature consumed_slices acknowledgement;retry installs exact same data without a new read. Preserve observed pre-fix failure."
+    },
+    {
+      "id": "I02",
+      "gate": "Real geometry and decoded/absent AIR allocation/receipt refusal prefixes. Protect accepted current/suffix result and actual owner intent;post-install failure cannot replay an immutable disk base over newer in-memory edits. Recovery uses existing credits/ring;no new quota or discarded work."
+    },
+    {
+      "id": "I03",
+      "gate": "Actual stored synchronous binary/JSON/known-absent column paths have supported Io context before cold creation only with checked one-column ingress and exact real world/manager/storage binding. Scope retires on refusal/return;foreign consumer and raw direct storage remain explicitly unqualified."
+    },
+    {
+      "id": "I04",
+      "gate": "Actual async decoded geometry/AIR and revalidated absent outputs: exact pending demand,shared cancellation handle,current token,validated target/frame and actual same-world ingress before Io context;scope ends before unrelated mesh/finalize work."
+    },
+    {
+      "id": "I05",
+      "gate": "Actual stale/cancelled/duplicate/foreign-frame/missing-source and parked-capacity outputs do not obtain supported context or lose original work/data. No class-name/codec-format-only tagging."
+    },
+    {
+      "id": "I06",
+      "gate": "Actual existing edited geometry/AIR and retry base conservation,partial signed-height columns,decoded data provenance and AIR cancellation ownership unchanged. Reuse accepted N11 semantics and fresh affected original routes."
+    },
+    {
+      "id": "I07",
+      "gate": "Passive current/source reads allocate0;fixed state/source/manager/world/record layouts unchanged or explicitly priced;new borrowed local source/scope sizes measured. No heap/TLS owner or per-record fields for classification."
+    },
+    {
+      "id": "I08",
+      "gate": "Independent all8 case mapping,registered controls and source restoration,current canonical Release/provenance,receipt/index/ledger/plan/commit/witness. C05 only,not numeric terrain or parent acceptance."
+    }
+  ],
+  "first_command": "LOCAL_ENV.ps1; cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8; world_owned_storage_test --terrain-creator-io-refusal <artifact>/raw.json",
+  "later_commands": [
+    "world_owned_storage_test --terrain-creator-io-context <artifact>/context.json [finite route to implement]",
+    "world_owned_storage_test --terrain-io-install-source <artifact>/original.json",
+    "world_owned_storage_test --terrain-io-default-owner-join <artifact>/join.json",
+    "world_owned_storage_test --terrain-creator-generation-context <artifact>/generation.json",
+    "world_owned_storage_test --terrain-creator-context <artifact>/public.json",
+    "world_owned_storage_test --terrain-creation-source <artifact>/creation.json",
+    "world_owned_storage_test --terrain-direct-handoff-source <artifact>/direct.json",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "case_process": 1200,
+    "worker_wait": 10,
+    "canonical_build": 2400
+  },
+  "first_artifact": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-c05-baseline-r1",
+  "scope": "C05 remains within original eight-phase creator contract. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding and complete S0-S6 remain mandatory. No accepted audit restart,agents,new quota or OS/disk enumeration. Only actual engine reads of fresh owned fixture worlds.",
+  "C05_complete": false,
+  "K02_complete": false,
+  "M06_complete": false
+}

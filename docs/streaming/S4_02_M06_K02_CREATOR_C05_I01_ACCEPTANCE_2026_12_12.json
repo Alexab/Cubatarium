@@ -1,0 +1,99 @@
+{
+  "status": "PASS_C05_I01_IO_PACKET_RECOVERY_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C05/I01",
+  "baseline_commit": "7172b2e6595eb14de749afc39c30cab61969be2c",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_EXECUTION_CONTRACT_2026_12_12.json",
+    "bytes": 5442,
+    "sha256": "f3574e02431dc74bf7bbe0320b7307bc7dad470b1411761aeb1f91900367874c"
+  },
+  "packet_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_IO_PACKET_ADDENDUM_2026_12_12.json",
+    "bytes": 1318,
+    "sha256": "44fcce636e9a308b1432dc3273039efbb852d10b23a7cd2493d6f25a1e9e9b85"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-recovery-r2\\verification.json",
+    "bytes": 16448,
+    "sha256": "481ff4a8230db3b7068219be18ed0738b016e9679b6ba3d1cf7430fed10af743"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c05_recovery_verify.py",
+    "bytes": 6927,
+    "sha256": "dd224084fc0957cc25d405dfb257e5e5e9e53772adf3b03e18b2904e47291d93"
+  },
+  "source_sha256": "a92621b287e0310006a8e8696b47a336c74705972af2f1ce2ac640c68e36b6fc",
+  "verified_references": 60,
+  "actual_before_fix": {
+    "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-baseline-r1",
+    "physical_before": 2,
+    "ready_before": 2,
+    "physical_after": 0,
+    "ready_after": 0,
+    "consumed_slices_after": 1,
+    "remaining_results": 2,
+    "installed_terrain_columns": 0
+  },
+  "actual_corrected": {
+    "C05_complete": false,
+    "K02_complete": false,
+    "actual_geometry_allocation_refusal": true,
+    "actual_same_results_retry": true,
+    "allocation_hook_calls": 1,
+    "consumed_slices_after": 0,
+    "ordinary_recovery_allocations": 0,
+    "physical_after": 2,
+    "physical_after_retry": 0,
+    "physical_before": 2,
+    "ready_after": 2,
+    "ready_before": 2,
+    "remaining_results_after": 2,
+    "same_results_preserved": true,
+    "status": "PASS_IO_RESULT_RECOVERY_ONLY_CONTEXT_OPEN",
+    "terrain_columns_after": 0
+  },
+  "production_change": "Only WorldPersistence::TickAsyncChunkIo selected-packet processing. Track earliest unacknowledged result and current newly inserted consumed-slice marker. On exception erase that marker only if the exact demand/cancellation owner still matches,return current+suffix to the existing credited completed ring,rethrow original exception. Mark progress at original obsolete/cancelled/duplicate/remaining0 branches and original remaining_results acknowledgement. Original token/cancel/admission,decode,apply,invalidation and finalization operations are unchanged.",
+  "fixed_owner_fields_added": 0,
+  "heap_or_TLS_owners_added": 0,
+  "queues_added": 0,
+  "quotas_changed": false,
+  "logical_new_bounded_automatic_scalars": [
+    "size_t return_from",
+    "bool pending_slice_marked"
+  ],
+  "full_stack_frame_bytes_claimed": false,
+  "historical_strengthened_fixture_attempt": {
+    "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-recovery-r1",
+    "status": "OBSERVED_SAME_UNCHANGED_PRODUCTION_FAILURE",
+    "reason": "A source-edit preimage assertion stopped the edit before production write. The stronger fixture then reran unchanged production,observed same lost results/early marker,and its positive-orchestrator assertion failed. Exact old packet and new fixture artifacts retained. No engine fix was tested in this attempt."
+  },
+  "fresh_Release_routes": [
+    "recovery",
+    "original-io",
+    "original-join",
+    "generation",
+    "context",
+    "original-creation",
+    "original-direct"
+  ],
+  "canonical_Release_current": true,
+  "desktop_native_run": false,
+  "reader_mutations_rejected": 7,
+  "scope": "I01 only. AIR ownership receipt preparation,all install/allocation prefixes,post-install partial/edit handling,known IO scopes and complete C05 I02-I08 remain OPEN. Legacy installed N13 source and all original S0-S6 scope retained. No whole numeric terrain/global bound acceptance.",
+  "C05_cases_complete": 1,
+  "C05_cases_total": 8,
+  "C05_complete": false,
+  "context_phases_complete": 4,
+  "context_phases_total": 8,
+  "K02_numeric_components_complete": 4,
+  "K02_numeric_components_total": 5,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "packages_complete": 35,
+  "packages_total": 42,
+  "execution_cards_remaining": 23,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I02: real geometry/decoded-AIR/absent-AIR allocation+ownership-receipt refusal prefixes and post-install edit conservation. Preserve accepted I01 packet recovery. Register exact I02 failure sites/cases before changes;then I03-I08 real IO input scopes/same-world bindings,controls and full C05. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits remain mandatory. No accepted full audit restart."
+}

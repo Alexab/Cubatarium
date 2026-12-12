@@ -5096,333 +5096,368 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     metrics.selected_loads_n = completed_loads.size();
     const auto result_apply_started = std::chrono::steady_clock::now();
     std::size_t next_load = 0;
-    while (next_load < completed_loads.size() &&
-           applied_slices < max_slice_applies)
+    std::size_t return_from = 0;
+    bool pending_slice_marked = false;
+    try
     {
-      if (apply_budget_expired())
-      {
-        break;
-      }
-      AsyncChunkLoadResult &load = completed_loads[next_load++];
-      ++applied_slices;
-      const glm::ivec3 ground(load.coord.x, 0, load.coord.z);
-      auto pending_it = PendingAsyncColumnLoadSlices.find(ground);
-      if (pending_it == PendingAsyncColumnLoadSlices.end())
-      {
-        if (load.cancellation &&
-            load.cancellation->load(std::memory_order_acquire))
-        {
-          TraceChunkResidency("disk_result_cancelled", load.coord, ground,
-                              load.demandId,
-                              &world.BlockWorld.GetChunkManager());
-          ++metrics.cancelled_discard_n;
-        }
-        if (apply_budget_expired())
-        {
-          break;
-        }
-        continue;
-      }
-
-      PendingAsyncColumnLoadState &state = pending_it->second;
-      const bool same_demand = load.demandId == state.demand_id &&
-                               load.cancellation == state.cancellation;
-      const bool result_cancelled =
-          !load.cancellation ||
-          load.cancellation->load(std::memory_order_acquire);
-      if (!same_demand || result_cancelled)
-      {
-        TraceChunkResidency(result_cancelled ? "disk_result_cancelled"
-                                             : "disk_result_stale",
-                            load.coord, ground, load.demandId,
-                            &world.BlockWorld.GetChunkManager());
-        LogWorldColumnSource(
-            "disk", "stale_result", ground,
-            "demand_id=" + std::to_string(load.demandId) +
-                " active_demand_id=" + std::to_string(state.demand_id) +
-                " same_owner=" + (same_demand ? "1" : "0") +
-                " cancelled=" + (result_cancelled ? "1" : "0"));
-        continue;
-      }
-      if (state.remaining_results == 0)
-        continue; // This completed owner is waiting for restore/finalization.
-      if (!state.consumed_slices.insert(load.coord).second)
-      {
-        TraceChunkResidency("disk_result_duplicate", load.coord, ground,
-                            load.demandId, &world.BlockWorld.GetChunkManager());
-        continue;
-      }
-      if (trace_async_io && prefer_field_input && applied_slices == 1 &&
-          field_input_required(load))
-        LogWorldColumnSource("disk", "field_input_promoted", ground,
-                             "slice_y=" + std::to_string(load.coord.y) +
-                                 " demand_id=" + std::to_string(load.demandId));
-      if (trace_async_io)
-      {
-        ++state.timing_slice_count;
-        state.format_detect_ms += load.formatDetectMs;
-        if (load.workerStartedAt != std::chrono::steady_clock::time_point{} &&
-            load.submittedAt != std::chrono::steady_clock::time_point{})
-        {
-          const double worker_queue_ms =
-              std::chrono::duration<double, std::milli>(load.workerStartedAt -
-                                                        load.submittedAt)
-                  .count();
-          state.worker_queue_ms += worker_queue_ms;
-          state.worker_queue_max_ms =
-              std::max(state.worker_queue_max_ms, worker_queue_ms);
-        }
-        state.file_open_ms += load.fileOpenMs;
-        state.file_read_ms += load.fileReadMs;
-        state.file_read_max_ms =
-            std::max(state.file_read_max_ms, load.fileReadMs);
-        state.deserialize_ms += load.deserializeMs;
-        state.deserialize_max_ms =
-            std::max(state.deserialize_max_ms, load.deserializeMs);
-        if (load.workerFinishedAt != std::chrono::steady_clock::time_point{})
-        {
-          const double result_wait_ms =
-              std::chrono::duration<double, std::milli>(
-                  std::chrono::steady_clock::now() - load.workerFinishedAt)
-                  .count();
-          state.result_wait_ms += result_wait_ms;
-          state.result_wait_max_ms =
-              std::max(state.result_wait_max_ms, result_wait_ms);
-        }
-      }
-      // The requested format is already carried with a successful worker
-      // result. Re-check the filesystem only after a read failure, where the
-      // file may have disappeared between request and open.
-      ChunkDiskFormat disk_format = load.format;
-      if (!load.success && load.format != ChunkDiskFormat::Absent)
-      {
-        const auto probe_started =
-            trace_async_io ? std::chrono::steady_clock::now()
-                           : std::chrono::steady_clock::time_point{};
-        disk_format =
-            ChunkStorage->DetectFormatOnDisk(WorldFolderPath, load.coord);
-        if (trace_async_io)
-        {
-          const double probe_ms =
-              std::chrono::duration<double, std::milli>(
-                  std::chrono::steady_clock::now() - probe_started)
-                  .count();
-          state.disk_probe_ms += probe_ms;
-          state.disk_probe_max_ms = std::max(state.disk_probe_max_ms, probe_ms);
-        }
-      }
-      const uint64_t current_sequence =
-          world.Streaming
-              ? world.Streaming->GetChunkGenTokens().Current(ground).sequence
-              : load.token.sequence;
-      const bool token_valid = load.token.IsValidFor(ground, current_sequence);
-      if (token_valid && load.columnLight && !result_cancelled)
-        for (const auto &receipt : *load.columnLight)
-          state.has_persisted_light =
-              PendingSectionLightRestores.Offer(receipt, load.token.sequence) ||
-              state.has_persisted_light;
-
-      const auto world_apply_started = std::chrono::steady_clock::now();
-      const auto owned_air_before =
-          state.installed_terrain.GetAirInstallCount();
-      bool chunk_input_changed = false;
-      const auto apply_started_at =
-          trace_async_io ? std::chrono::steady_clock::now()
-                         : std::chrono::steady_clock::time_point{};
-      if (!token_valid)
-      {
-        state.had_invalid_token = true;
-      }
-      else if (load.success && world.BlockRegistry && load.decodedBuffer)
-      {
-        if(world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(TerrainColumnRectangle{ground.x,ground.x,ground.z,ground.z}); // Actual decoded IO ingress preinstall source.
-        chunk_input_changed = ApplyTerrainSliceLoad(
-            world.BlockWorld, load.coord, load.decodedBuffer.get(), nullptr,
-            load.token, current_sequence, result_cancelled,
-            &state.installed_terrain);
-        if (!chunk_input_changed)
-          state.had_disk_read_failure = true;
-        else if (load.decodedBuffer->HasChunkLightData())
-          state.had_disk_light = true;
-      }
-      else if (disk_format == ChunkDiskFormat::Absent)
-      {
-        // Revalidate exact absence now, not just the worker's old observation.
-        const auto air = ChunkStorage->ReadKnownAbsentTerrainSlice(
-            WorldFolderPath, load.coord);
-        if(air&&world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(TerrainColumnRectangle{ground.x,ground.x,ground.z,ground.z}); // Actual absent IO ingress preinstall source.
-        chunk_input_changed =
-            air &&
-            ApplyTerrainSliceLoad(world.BlockWorld, load.coord, nullptr, &*air,
-                                  load.token, current_sequence,
-                                  result_cancelled, &state.installed_terrain);
-        if (!chunk_input_changed)
-          state.had_disk_read_failure = true;
-      }
-      else
-      {
-        state.had_disk_read_failure = true;
-      }
-      const bool installed_air =
-          state.installed_terrain.GetAirInstallCount() > owned_air_before;
-      if (chunk_input_changed && load.success && load.decodedBuffer)
-        AsyncChunkIo->NoteTerrainStorageConsumed(AsyncIoJobKind::Load, load.demandId, load.coord);
-      if (state.had_disk_read_failure || state.had_invalid_token)
-        world.BlockWorld.GetChunkManager().MarkTerrainColumnReadUnresolved(
-            ground);
-      if (load.injectedInvalidFrame && token_valid && load.success &&
-          load.decodedBuffer &&
-          !load.decodedBuffer->HasDecodedTerrainFrame(load.coord) &&
-          !chunk_input_changed)
-      {
-        TraceChunkResidency("disk_read_frame_rejected", load.coord, ground,
-                            state.demand_id,
-                            &world.BlockWorld.GetChunkManager());
-        if (ReadFailureProbe.CheckSaveOnce())
-          ObserveReadFailureSaveProbe(world, ground, state.demand_id);
-      }
-      if (installed_air)
-        TraceChunkResidency("disk_air_owned", load.coord, ground,
-                            state.demand_id,
-                            &world.BlockWorld.GetChunkManager());
-      if (chunk_input_changed && TraceChunkResidencyEnabled(load.coord))
-      {
-        auto &manager = world.BlockWorld.GetChunkManager();
-        TraceChunkResidency("disk_slice_read_valid", load.coord, ground,
-                            state.demand_id, &manager);
-        if (const auto *chunk = manager.GetChunk(load.coord))
-          TraceChunkResidency("disk_geometry_owner", load.coord, ground,
-                              chunk->GetIncarnation(), &manager);
-        else if (const auto field = manager.GetSectionLightField(load.coord))
-          TraceChunkResidency("disk_air_owner", load.coord, ground,
-                              field->GetIncarnation(), &manager);
-        if (ReadFailureEditCell &&
-            UChunkManager::WorldToChunk(*ReadFailureEditCell) == load.coord)
-          TraceChunkResidency("disk_read_edit_current", load.coord,
-                              *ReadFailureEditCell,
-                              manager.GetBlock(*ReadFailureEditCell), &manager);
-      }
-      if (chunk_input_changed && world.MeshService)
-      {
-        // Query caches must observe each installed slice, even while the
-        // remaining column results postpone all finalize/visual dirty work.
-        world.MeshService->InvalidateFluidSurfaceForColumn(ground, true);
-        // Disk slices are applied incrementally, before column finalization.
-        // Invalidate dependent drawable meshes at each successful slice so
-        // neighbors cannot keep a mesh captured against the old halo while
-        // the rest of this column is still loading.
-        const std::vector<glm::ivec3> changed_input_chunks{load.coord};
-        world.MeshService->QueueMeshDependencyInvalidations(
-            world.BlockWorld, changed_input_chunks, "disk_slice_apply");
-      }
-      metrics.world_apply_ms +=
-          std::chrono::duration<double, std::milli>(
-              std::chrono::steady_clock::now() - world_apply_started)
-              .count();
-      if (trace_async_io)
-      {
-        const double apply_ms =
-            std::chrono::duration<double, std::milli>(
-                std::chrono::steady_clock::now() - apply_started_at)
-                .count();
-        state.apply_ms += apply_ms;
-        state.apply_max_ms = std::max(state.apply_max_ms, apply_ms);
-        const double deserialize_apply_ms = load.deserializeMs + apply_ms;
-        state.deserialize_apply_ms += deserialize_apply_ms;
-        state.deserialize_apply_max_ms =
-            std::max(state.deserialize_apply_max_ms, deserialize_apply_ms);
-      }
-
-      --state.remaining_results;
-      const bool staged_result =
-          AirCancellationProbe.Enabled() && installed_air &&
-          std::any_of(completed_loads.begin() + next_load,
-                      completed_loads.end(),
-                      [&](const auto &ready)
-                      {
-                        return ready.demandId == state.demand_id &&
-                               ready.cancellation == state.cancellation;
-                      });
-      if (AirCancellationProbe.Enabled() &&
-          AirCancellationProbe.TryCancel(
-              ground, installed_air,
-              world.BlockWorld.GetChunkManager().HasResidentGeometryColumn(
-                  ground),
-              state.remaining_results, staged_result))
-      {
-        TraceChunkResidency("disk_air_probe_cancel", ground, ground,
-                            state.demand_id,
-                            &world.BlockWorld.GetChunkManager());
-        // Actual cancellation invalidates the request and removes only its
-        // exact AIR installs. A fresh request uses the normal disk IO path.
-        CancelAsyncTerrainColumnLoad(world, ground);
-        if (world.Streaming)
-          world.Streaming->GetChunkGenTokens().Bump(ground);
-        RequestAsyncTerrainColumnLoad(world, ground,
-                                      NextWorldColumnRequestId());
-        continue; // state/pending_it were erased by cancellation
-      }
-      if (state.remaining_results > 0)
+      while (next_load < completed_loads.size() &&
+             applied_slices < max_slice_applies)
       {
         if (apply_budget_expired())
         {
           break;
         }
-        continue;
-      }
-
-      // Keep the sole demand/install owner for one fair optional-cache round.
-      // A cache miss still takes ordinary recovery,never grants readiness.
-      static_assert(SectionLightRestoreQueue::MaxCount <= UINT16_MAX);
-      state.restore_visits_remaining = static_cast<uint16_t>(
-          state.has_persisted_light && !state.had_disk_read_failure &&
-                  !state.had_invalid_token
-              ? PendingSectionLightRestores.Size()
-              : 0);
-
-      if (apply_budget_expired())
-      {
-        break;
-      }
-    }
-    metrics.processed_loads_n = next_load;
-    metrics.applied_slices_n = applied_slices;
-    metrics.requeued_loads_n = completed_loads.size() - next_load;
-    metrics.result_processing_ms =
-        std::chrono::duration<double, std::milli>(
-            std::chrono::steady_clock::now() - result_apply_started)
-            .count();
-    if (applied_slices > 0)
-      PreferFieldInputLoadNext_ = !PreferFieldInputLoadNext_;
-    if (next_load < completed_loads.size())
-    {
-      const auto requeue_started = std::chrono::steady_clock::now();
-      std::size_t deferred_end = next_load;
-      for (std::size_t i = next_load; i < completed_loads.size(); ++i)
-      {
-        const auto &load = completed_loads[i];
-        if (load.cancellation &&
-            load.cancellation->load(std::memory_order_acquire))
+        AsyncChunkLoadResult &load = completed_loads[next_load++];
+        return_from = next_load - 1;
+        pending_slice_marked = false;
+        ++applied_slices;
+        const glm::ivec3 ground(load.coord.x, 0, load.coord.z);
+        auto pending_it = PendingAsyncColumnLoadSlices.find(ground);
+        if (pending_it == PendingAsyncColumnLoadSlices.end())
         {
-          TraceChunkResidency("disk_result_cancelled", load.coord,
-                              {load.coord.x, 0, load.coord.z}, load.demandId,
-                              &world.BlockWorld.GetChunkManager());
-          ++metrics.cancelled_discard_n;
+          if (load.cancellation &&
+              load.cancellation->load(std::memory_order_acquire))
+          {
+            TraceChunkResidency("disk_result_cancelled", load.coord, ground,
+                                load.demandId,
+                                &world.BlockWorld.GetChunkManager());
+            ++metrics.cancelled_discard_n;
+          }
+          return_from = next_load;
+          if (apply_budget_expired())
+          {
+            break;
+          }
           continue;
         }
-        // Keep the live suffix in order using the selected result backing.
-        if (i != deferred_end)
-          std::swap(completed_loads[deferred_end], completed_loads[i]);
-        ++deferred_end;
+
+        PendingAsyncColumnLoadState &state = pending_it->second;
+        const bool same_demand = load.demandId == state.demand_id &&
+                                 load.cancellation == state.cancellation;
+        const bool result_cancelled =
+            !load.cancellation ||
+            load.cancellation->load(std::memory_order_acquire);
+        if (!same_demand || result_cancelled)
+        {
+          TraceChunkResidency(result_cancelled ? "disk_result_cancelled"
+                                               : "disk_result_stale",
+                              load.coord, ground, load.demandId,
+                              &world.BlockWorld.GetChunkManager());
+          LogWorldColumnSource(
+              "disk", "stale_result", ground,
+              "demand_id=" + std::to_string(load.demandId) +
+                  " active_demand_id=" + std::to_string(state.demand_id) +
+                  " same_owner=" + (same_demand ? "1" : "0") +
+                  " cancelled=" + (result_cancelled ? "1" : "0"));
+          return_from = next_load;
+          continue;
+        }
+        if (state.remaining_results == 0)
+        {
+          return_from = next_load;
+          continue; // This completed owner is waiting for restore/finalization.
+        }
+        if (!state.consumed_slices.insert(load.coord).second)
+        {
+          TraceChunkResidency("disk_result_duplicate", load.coord, ground,
+                              load.demandId, &world.BlockWorld.GetChunkManager());
+          return_from = next_load;
+          continue;
+        }
+        pending_slice_marked = true;
+        if (trace_async_io && prefer_field_input && applied_slices == 1 &&
+            field_input_required(load))
+          LogWorldColumnSource("disk", "field_input_promoted", ground,
+                               "slice_y=" + std::to_string(load.coord.y) +
+                                   " demand_id=" + std::to_string(load.demandId));
+        if (trace_async_io)
+        {
+          ++state.timing_slice_count;
+          state.format_detect_ms += load.formatDetectMs;
+          if (load.workerStartedAt != std::chrono::steady_clock::time_point{} &&
+              load.submittedAt != std::chrono::steady_clock::time_point{})
+          {
+            const double worker_queue_ms =
+                std::chrono::duration<double, std::milli>(load.workerStartedAt -
+                                                          load.submittedAt)
+                    .count();
+            state.worker_queue_ms += worker_queue_ms;
+            state.worker_queue_max_ms =
+                std::max(state.worker_queue_max_ms, worker_queue_ms);
+          }
+          state.file_open_ms += load.fileOpenMs;
+          state.file_read_ms += load.fileReadMs;
+          state.file_read_max_ms =
+              std::max(state.file_read_max_ms, load.fileReadMs);
+          state.deserialize_ms += load.deserializeMs;
+          state.deserialize_max_ms =
+              std::max(state.deserialize_max_ms, load.deserializeMs);
+          if (load.workerFinishedAt != std::chrono::steady_clock::time_point{})
+          {
+            const double result_wait_ms =
+                std::chrono::duration<double, std::milli>(
+                    std::chrono::steady_clock::now() - load.workerFinishedAt)
+                    .count();
+            state.result_wait_ms += result_wait_ms;
+            state.result_wait_max_ms =
+                std::max(state.result_wait_max_ms, result_wait_ms);
+          }
+        }
+        // The requested format is already carried with a successful worker
+        // result. Re-check the filesystem only after a read failure, where the
+        // file may have disappeared between request and open.
+        ChunkDiskFormat disk_format = load.format;
+        if (!load.success && load.format != ChunkDiskFormat::Absent)
+        {
+          const auto probe_started =
+              trace_async_io ? std::chrono::steady_clock::now()
+                             : std::chrono::steady_clock::time_point{};
+          disk_format =
+              ChunkStorage->DetectFormatOnDisk(WorldFolderPath, load.coord);
+          if (trace_async_io)
+          {
+            const double probe_ms =
+                std::chrono::duration<double, std::milli>(
+                    std::chrono::steady_clock::now() - probe_started)
+                    .count();
+            state.disk_probe_ms += probe_ms;
+            state.disk_probe_max_ms = std::max(state.disk_probe_max_ms, probe_ms);
+          }
+        }
+        const uint64_t current_sequence =
+            world.Streaming
+                ? world.Streaming->GetChunkGenTokens().Current(ground).sequence
+                : load.token.sequence;
+        const bool token_valid = load.token.IsValidFor(ground, current_sequence);
+        if (token_valid && load.columnLight && !result_cancelled)
+          for (const auto &receipt : *load.columnLight)
+            state.has_persisted_light =
+                PendingSectionLightRestores.Offer(receipt, load.token.sequence) ||
+                state.has_persisted_light;
+
+        const auto world_apply_started = std::chrono::steady_clock::now();
+        const auto owned_air_before =
+            state.installed_terrain.GetAirInstallCount();
+        bool chunk_input_changed = false;
+        const auto apply_started_at =
+            trace_async_io ? std::chrono::steady_clock::now()
+                           : std::chrono::steady_clock::time_point{};
+        if (!token_valid)
+        {
+          state.had_invalid_token = true;
+        }
+        else if (load.success && world.BlockRegistry && load.decodedBuffer)
+        {
+          if(world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(TerrainColumnRectangle{ground.x,ground.x,ground.z,ground.z}); // Actual decoded IO ingress preinstall source.
+          chunk_input_changed = ApplyTerrainSliceLoad(
+              world.BlockWorld, load.coord, load.decodedBuffer.get(), nullptr,
+              load.token, current_sequence, result_cancelled,
+              &state.installed_terrain);
+          if (!chunk_input_changed)
+            state.had_disk_read_failure = true;
+          else if (load.decodedBuffer->HasChunkLightData())
+            state.had_disk_light = true;
+        }
+        else if (disk_format == ChunkDiskFormat::Absent)
+        {
+          // Revalidate exact absence now, not just the worker's old observation.
+          const auto air = ChunkStorage->ReadKnownAbsentTerrainSlice(
+              WorldFolderPath, load.coord);
+          if(air&&world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(TerrainColumnRectangle{ground.x,ground.x,ground.z,ground.z}); // Actual absent IO ingress preinstall source.
+          chunk_input_changed =
+              air &&
+              ApplyTerrainSliceLoad(world.BlockWorld, load.coord, nullptr, &*air,
+                                    load.token, current_sequence,
+                                    result_cancelled, &state.installed_terrain);
+          if (!chunk_input_changed)
+            state.had_disk_read_failure = true;
+        }
+        else
+        {
+          state.had_disk_read_failure = true;
+        }
+        const bool installed_air =
+            state.installed_terrain.GetAirInstallCount() > owned_air_before;
+        if (chunk_input_changed && load.success && load.decodedBuffer)
+          AsyncChunkIo->NoteTerrainStorageConsumed(AsyncIoJobKind::Load, load.demandId, load.coord);
+        if (state.had_disk_read_failure || state.had_invalid_token)
+          world.BlockWorld.GetChunkManager().MarkTerrainColumnReadUnresolved(
+              ground);
+        if (load.injectedInvalidFrame && token_valid && load.success &&
+            load.decodedBuffer &&
+            !load.decodedBuffer->HasDecodedTerrainFrame(load.coord) &&
+            !chunk_input_changed)
+        {
+          TraceChunkResidency("disk_read_frame_rejected", load.coord, ground,
+                              state.demand_id,
+                              &world.BlockWorld.GetChunkManager());
+          if (ReadFailureProbe.CheckSaveOnce())
+            ObserveReadFailureSaveProbe(world, ground, state.demand_id);
+        }
+        if (installed_air)
+          TraceChunkResidency("disk_air_owned", load.coord, ground,
+                              state.demand_id,
+                              &world.BlockWorld.GetChunkManager());
+        if (chunk_input_changed && TraceChunkResidencyEnabled(load.coord))
+        {
+          auto &manager = world.BlockWorld.GetChunkManager();
+          TraceChunkResidency("disk_slice_read_valid", load.coord, ground,
+                              state.demand_id, &manager);
+          if (const auto *chunk = manager.GetChunk(load.coord))
+            TraceChunkResidency("disk_geometry_owner", load.coord, ground,
+                                chunk->GetIncarnation(), &manager);
+          else if (const auto field = manager.GetSectionLightField(load.coord))
+            TraceChunkResidency("disk_air_owner", load.coord, ground,
+                                field->GetIncarnation(), &manager);
+          if (ReadFailureEditCell &&
+              UChunkManager::WorldToChunk(*ReadFailureEditCell) == load.coord)
+            TraceChunkResidency("disk_read_edit_current", load.coord,
+                                *ReadFailureEditCell,
+                                manager.GetBlock(*ReadFailureEditCell), &manager);
+        }
+        if (chunk_input_changed && world.MeshService)
+        {
+          // Query caches must observe each installed slice, even while the
+          // remaining column results postpone all finalize/visual dirty work.
+          world.MeshService->InvalidateFluidSurfaceForColumn(ground, true);
+          // Disk slices are applied incrementally, before column finalization.
+          // Invalidate dependent drawable meshes at each successful slice so
+          // neighbors cannot keep a mesh captured against the old halo while
+          // the rest of this column is still loading.
+          const std::vector<glm::ivec3> changed_input_chunks{load.coord};
+          world.MeshService->QueueMeshDependencyInvalidations(
+              world.BlockWorld, changed_input_chunks, "disk_slice_apply");
+        }
+        metrics.world_apply_ms +=
+            std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - world_apply_started)
+                .count();
+        if (trace_async_io)
+        {
+          const double apply_ms =
+              std::chrono::duration<double, std::milli>(
+                  std::chrono::steady_clock::now() - apply_started_at)
+                  .count();
+          state.apply_ms += apply_ms;
+          state.apply_max_ms = std::max(state.apply_max_ms, apply_ms);
+          const double deserialize_apply_ms = load.deserializeMs + apply_ms;
+          state.deserialize_apply_ms += deserialize_apply_ms;
+          state.deserialize_apply_max_ms =
+              std::max(state.deserialize_apply_max_ms, deserialize_apply_ms);
+        }
+
+        --state.remaining_results;
+        pending_slice_marked = false;
+        return_from = next_load;
+        const bool staged_result =
+            AirCancellationProbe.Enabled() && installed_air &&
+            std::any_of(completed_loads.begin() + next_load,
+                        completed_loads.end(),
+                        [&](const auto &ready)
+                        {
+                          return ready.demandId == state.demand_id &&
+                                 ready.cancellation == state.cancellation;
+                        });
+        if (AirCancellationProbe.Enabled() &&
+            AirCancellationProbe.TryCancel(
+                ground, installed_air,
+                world.BlockWorld.GetChunkManager().HasResidentGeometryColumn(
+                    ground),
+                state.remaining_results, staged_result))
+        {
+          TraceChunkResidency("disk_air_probe_cancel", ground, ground,
+                              state.demand_id,
+                              &world.BlockWorld.GetChunkManager());
+          // Actual cancellation invalidates the request and removes only its
+          // exact AIR installs. A fresh request uses the normal disk IO path.
+          CancelAsyncTerrainColumnLoad(world, ground);
+          if (world.Streaming)
+            world.Streaming->GetChunkGenTokens().Bump(ground);
+          RequestAsyncTerrainColumnLoad(world, ground,
+                                        NextWorldColumnRequestId());
+          continue; // state/pending_it were erased by cancellation
+        }
+        if (state.remaining_results > 0)
+        {
+          if (apply_budget_expired())
+          {
+            break;
+          }
+          continue;
+        }
+
+        // Keep the sole demand/install owner for one fair optional-cache round.
+        // A cache miss still takes ordinary recovery,never grants readiness.
+        static_assert(SectionLightRestoreQueue::MaxCount <= UINT16_MAX);
+        state.restore_visits_remaining = static_cast<uint16_t>(
+            state.has_persisted_light && !state.had_disk_read_failure &&
+                    !state.had_invalid_token
+                ? PendingSectionLightRestores.Size()
+                : 0);
+
+        if (apply_budget_expired())
+        {
+          break;
+        }
       }
-      metrics.requeued_loads_n = deferred_end - next_load;
-      AsyncChunkIo->RequeueLoads(completed_loads.data() + next_load, metrics.requeued_loads_n,
-                                 &metrics.result_requeue_mutex_wait_ms,
-                                 &metrics.result_requeue_mutex_held_ms);
-      metrics.result_requeue_ms =
+      metrics.processed_loads_n = next_load;
+      metrics.applied_slices_n = applied_slices;
+      metrics.requeued_loads_n = completed_loads.size() - next_load;
+      metrics.result_processing_ms =
           std::chrono::duration<double, std::milli>(
-              std::chrono::steady_clock::now() - requeue_started)
+              std::chrono::steady_clock::now() - result_apply_started)
               .count();
+      if (applied_slices > 0)
+        PreferFieldInputLoadNext_ = !PreferFieldInputLoadNext_;
+      if (next_load < completed_loads.size())
+      {
+        const auto requeue_started = std::chrono::steady_clock::now();
+        std::size_t deferred_end = next_load;
+        for (std::size_t i = next_load; i < completed_loads.size(); ++i)
+        {
+          const auto &load = completed_loads[i];
+          if (load.cancellation &&
+              load.cancellation->load(std::memory_order_acquire))
+          {
+            TraceChunkResidency("disk_result_cancelled", load.coord,
+                                {load.coord.x, 0, load.coord.z}, load.demandId,
+                                &world.BlockWorld.GetChunkManager());
+            ++metrics.cancelled_discard_n;
+            continue;
+          }
+          // Keep the live suffix in order using the selected result backing.
+          if (i != deferred_end)
+            std::swap(completed_loads[deferred_end], completed_loads[i]);
+          ++deferred_end;
+        }
+        metrics.requeued_loads_n = deferred_end - next_load;
+        AsyncChunkIo->RequeueLoads(completed_loads.data() + next_load, metrics.requeued_loads_n,
+                                   &metrics.result_requeue_mutex_wait_ms,
+                                   &metrics.result_requeue_mutex_held_ms);
+        metrics.result_requeue_ms =
+            std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - requeue_started)
+                .count();
+      }
+
+    }
+    catch (...)
+    {
+      if (pending_slice_marked)
+      {
+        const auto &failed = completed_loads[return_from];
+        const auto pending = PendingAsyncColumnLoadSlices.find({failed.coord.x, 0, failed.coord.z});
+        if (pending != PendingAsyncColumnLoadSlices.end() &&
+            pending->second.demand_id == failed.demandId &&
+            pending->second.cancellation == failed.cancellation)
+          pending->second.consumed_slices.erase(failed.coord);
+      }
+      // Physical read credits cover the borrowed batch and the existing ring.
+      // Keep the exact decoded data, tokens and cancellation owners for retry.
+      if (return_from < completed_loads.size())
+        AsyncChunkIo->RequeueLoads(completed_loads.data() + return_from,
+                                  completed_loads.size() - return_from);
+      throw;
     }
 
     // Applied and discarded results release credits before the next wave.
