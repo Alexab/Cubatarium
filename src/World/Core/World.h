@@ -1345,6 +1345,7 @@ public:
   /// At this limit, a producer retains its request until the world has room.
   static constexpr size_t kAsyncRelightRequestLimit = 96;
   bool HasAsyncRelightAdmissionRoom() const;
+  RelightCaptureInputDomain ReadDeferredRelightInput(uint64_t job_id) const noexcept;
   bool EnqueueAsyncTerrainColumnRelight(
       int world_x, int world_z, int min_y, int max_y,
       bool include_skylight = true, bool include_block_light = true,
@@ -1745,7 +1746,7 @@ private:
   friend struct CooperativeTerrainHandoffSourceProbe;
   friend struct TerrainCreatorGenerationContextProbe;
   friend struct CooperativeTerrainLifecycleSourceProbe;
-  RelightRequestAdmission MakeRelightAdmission(uint64_t job_id,
+  RelightRequestAdmission MakeRelightAdmission(const RelightJobSpec &input, uint64_t job_id,
       const RelightJobSpec *predecessor, RelightRequestAdmission::Path path) const noexcept;
   friend struct ColumnRecordNativeWriterProbe;
   friend struct CoordinatorPhysicalWriterProbe;

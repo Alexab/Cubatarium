@@ -9536,7 +9536,7 @@ void UWorld::TickPlayerRelightMeshBurst()
   }
 }
 
-RelightRequestAdmission UWorld::MakeRelightAdmission(uint64_t job_id,
+RelightRequestAdmission UWorld::MakeRelightAdmission(const RelightJobSpec &input, uint64_t job_id,
     const RelightJobSpec *predecessor, RelightRequestAdmission::Path path) const noexcept
 {
   RelightRequestAdmission out;
@@ -9558,6 +9558,10 @@ RelightRequestAdmission UWorld::MakeRelightAdmission(uint64_t job_id,
     out.World=this;out.Builder=AsyncRelight.get();out.Clock=clock;
     out.WorldEpoch=world_epoch;out.RootId=job_id;out.Limit=kAsyncRelightRequestLimit;
   }
+  const auto profile = BlockWorld.GetVerticalProfile();
+  out.MinY = profile.MinY;
+  out.MaxY = profile.MaxY;
+  out.Input = RelightCaptureInputDomain::Read(profile, input);
   out.JobId=job_id;out.Epoch=AsyncRelight->SubmitEpoch();out.Kind=path;
   return out;
 }
@@ -9588,7 +9592,7 @@ bool UWorld::EnqueueAsyncPlayerRelight(
   spec.include_block_light = true;
   spec.frontier_iterations = kRelightFrontierIterationsEdit;
   spec.job_id = ++NextAsyncRelightJobId;
-  spec.Admission = MakeRelightAdmission(spec.job_id, nullptr,
+  spec.Admission = MakeRelightAdmission(spec, spec.job_id, nullptr,
       RelightRequestAdmission::Path::NewWorld);
   AccumulateRelightEnqueueTimings(
       PhysicsTelemetryData,
@@ -9601,6 +9605,24 @@ bool UWorld::HasAsyncRelightJobIdRoom() const
   // Never reuse a world-owned job identity. A producer without another ID
   // keeps its request; player edits can use the existing synchronous path.
   return NextAsyncRelightJobId != (std::numeric_limits<uint64_t>::max)();
+}
+
+RelightCaptureInputDomain UWorld::ReadDeferredRelightInput(uint64_t job_id) const noexcept
+{
+  const auto *job = DeferredRelightRetries.FindJob(job_id);
+  if (!job || !AsyncRelight || !MeshService)
+    return {};
+  const auto &source = job->GetAdmission();
+  if (!source.Matches(this, AsyncRelight.get(),
+                      BlockWorld.GetChunkManager().GetInputRevisionIdentity(),
+                      MeshService->GetCache().GetCaptureStore().WorldEpoch(), job_id))
+    return {};
+  const auto *input = source.InputFor(BlockWorld.GetVerticalProfile());
+  if (!input || input->positions != job->block_positions.size() ||
+      input->air != job->known_air_output_sections.size() ||
+      input->samples != job->light_sample_output_sections.size())
+    return {};
+  return *input;
 }
 
 bool UWorld::HasAsyncRelightAdmissionRoom() const
@@ -9718,7 +9740,7 @@ bool UWorld::EnqueueAsyncTerrainColumnRelight(
       AsyncRelight->HasDeferredColumnRequest(spec))
     return true;
   spec.job_id = ++NextAsyncRelightJobId;
-  spec.Admission = MakeRelightAdmission(spec.job_id, nullptr,
+  spec.Admission = MakeRelightAdmission(spec, spec.job_id, nullptr,
       RelightRequestAdmission::Path::NewWorld);
   AsyncRelightColumnsInFlight[col] = spec.job_id;
   if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
@@ -9784,7 +9806,7 @@ bool UWorld::EnqueueAsyncChunkRelight(glm::ivec3 chunk_coord,
   spec.include_block_light = include_block_light;
   spec.frontier_iterations = frontier_iterations;
   spec.job_id = ++NextAsyncRelightJobId;
-  spec.Admission = MakeRelightAdmission(spec.job_id, nullptr,
+  spec.Admission = MakeRelightAdmission(spec, spec.job_id, nullptr,
       RelightRequestAdmission::Path::NewWorld);
   AccumulateRelightEnqueueTimings(
       PhysicsTelemetryData,
@@ -9960,7 +9982,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
           try
           {
             if (!AsyncRelight->SubmitWorldDeferredJob(BlockWorld, original, job_id, *BlockRegistry,
-                    MakeRelightAdmission(job_id, &original, RelightRequestAdmission::Path::DeferredSuccessor)))
+                    MakeRelightAdmission(original, job_id, &original, RelightRequestAdmission::Path::DeferredSuccessor)))
             {
               if (inserted)
                 AsyncRelightColumnsInFlight.erase(indexed);
@@ -10196,7 +10218,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
         auto retry = result.retry_spec;
         const auto successor = NextAsyncRelightJobId + 1;
         retry.job_id = successor;
-        retry.Admission = MakeRelightAdmission(successor, &result.retry_spec,
+        retry.Admission = MakeRelightAdmission(retry, successor, &result.retry_spec,
             RelightRequestAdmission::Path::ReturnedSuccessor);
         if (retry.column_center_only && !retry.block_positions.empty())
         {

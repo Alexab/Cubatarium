@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Lighting/RelightCaptureInputDomain.h"
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -39,7 +40,17 @@ public:
   uint64_t BuilderEpoch() const noexcept {return Epoch;}
   Path EntryPath() const noexcept {return Kind;}
 
+  // Same-call use on an immutable owner member only. A changed world
+  // profile requires a fresh capture plan on the next submission.
+  const RelightCaptureInputDomain *InputFor(const WorldVerticalProfile &profile) const noexcept
+  {
+    return Known() && Input.known && profile.MinY == MinY && profile.MaxY == MaxY
+        ? &Input : nullptr;
+  }
+
 private:
+  RelightCaptureInputDomain Input;
+  int MinY{}, MaxY{};
   friend class UWorld;
   const void *World{},*Builder{};
   std::weak_ptr<const uint64_t> Clock;
