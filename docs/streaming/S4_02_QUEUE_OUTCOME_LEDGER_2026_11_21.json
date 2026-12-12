@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A05 -> P2 -> N16. Preserve 40 transition measurements. Bind the remaining actual default frame to coordinator recovery, drain, mesh pre/post delivery and schedule, relight install, face debt and transient ownership. Confirm current supported default in Release and required native paths before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P2 -> N16. Retain default gameplay frames 1..310 and 40 handoffs. Resolve 20 epoch-zero owner gaps: 12 early cooperative relight reads without complete handoff, one phase input unavailable, seven revalidation gaps. Separate unpublished admission from changed producer snapshots. Prove complete supported default with bounded fresh same-call reads before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -10952,6 +10952,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-transition-r2\\postcommit-witness.json",
       "status": "PASS_COMMITTED_N16_TRANSITION_ONLY"
+    }
+  },
+  "a05_n16_frame_2026_12_12": {
+    "status": "PASS_GAMEPLAY_310_FRAMES_INCOMPLETE_STARTUP20",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N16_FRAME_PROGRESS_2026_12_12.json",
+      "sha256": "986d647428a2a25d324ecce8cd03d91268d0b0a34206db1f6da0c826e78726f5",
+      "bytes": 8695
+    },
+    "previous_action": "S4.02 -> A05 -> P2 -> N16. Preserve 40 transition measurements. Bind the remaining actual default frame to coordinator recovery, drain, mesh pre/post delivery and schedule, relight install, face debt and transient ownership. Confirm current supported default in Release and required native paths before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-frame-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_N16_GAMEPLAY_ONLY"
     }
   }
 }

@@ -64,8 +64,95 @@
 #include <unordered_set>
 #include <vector>
 
+#include "World/Streaming/ColumnFrameObservation.h"
+#include "World/Streaming/ColumnLiveDomain.h"
+#include <fstream>
+
 namespace cutum
 {
+void ColumnFrameObservation::Read(UWorld &world, Stage stage, int budget, int schedule,
+                                  uint64_t retry) noexcept
+{
+  static thread_local unsigned rows{};
+  if (!Path() || rows >= 4096) return;
+  ++rows;
+  try
+  {
+    const auto *stream = world.GetStreamingService();
+    const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+    const auto region = TryRepairFocusEnvelope(world.GetEffectiveRenderDistance(), focus);
+    std::ofstream out(Path(), std::ios::app);
+    out << world.GetStreamingFrameEpoch() << ',' << int(stage) << ',' << budget << ','
+        << schedule << ',' << retry << ',' << world.GetEffectiveRenderDistance();
+    if (!stream || !region) { out << ",owner\n"; return; }
+    const glm::ivec3 center(focus.x, 0, focus.z);
+    const int radius = region->radius;
+    const auto source = stream->ReadColumnRetryProducerBound(world, retry, center, radius);
+    const auto &store = world.GetColumnRecords();
+    const auto pre = store.ReadBirthSource();
+    const auto boundary = BoundaryProjection::Read(world, center, 1, center, stage == Face ? budget : 0);
+    if (!boundary) { out << ",boundary\n"; return; }
+    auto parts = ColumnLiveDomain::Handoff(world, source, pre, boundary->stamp, stage == Face ? budget : 0);
+    const auto previous = pre.TypedNodesUpper();
+    if (!parts || !previous)
+    {
+      out << ",owners," << source.bound << ',' << bool(source.context.coarse.terrain.Components())
+          << ',' << bool(source.context.coarse.Components()) << ',' << bool(source.PhaseUpper())
+          << ',' << bool(previous) << ',' << source.context.coarse.terrain.handoff.Complete()
+          << ',' << source.context.coarse.terrain.retained.creation.ProducerContextComplete() << '\n';
+      return;
+    }
+    const auto &mesh = world.GetMeshService();
+    const auto &cache = mesh.GetCache();
+    const auto &admission = mesh.GetMeshWorkAdmission();
+    const auto dirty = cache.GetDirtyCount();
+    const auto resident = world.GetBlockWorld().GetChunkManager().GetResidentChunkCount();
+    const auto &render = cache.GetRenderSettings();
+    const bool async = render.AsyncMeshing && render.GreedyMeshing;
+    std::optional<uint64_t> delta;
+    const auto include = [&](const auto &limits) {
+      if (limits && limits->nodes >= *previous) delta = limits->nodes - *previous;
+    };
+    if (stage == Face)
+      include(ColumnDirectFlow::Read(world, pre, focus));
+    else if (stage == Relight)
+      include(ColumnRelightInstallDomain::Read(world).Upper(world, budget));
+    else if (stage == Recovery || stage == Flow)
+    {
+      const auto &executor = GetColumnFlowExecutor();
+      const auto flow = executor.ReadRecordDomain(world, budget, center, radius);
+      if (executor.IsRecordDomainCurrent(world, budget, center, radius, flow))
+      {
+        if (stage == Flow) include(flow.Upper());
+        else include(world.ReadWorldRecordDomain(budget).WithDerived(flow));
+      }
+    }
+    else
+    {
+      const auto gpu = stream->GetEmergeCoordinator().ReadGpuRecordDomain(world);
+      const auto delivery = stage == Rebuild
+          ? MeshDeliveryBudget::Rebuild(budget, schedule, admission, true, false)
+          : stage == Async ? MeshDeliveryBudget::Async(budget)
+                           : MeshDeliveryBudget::Consume(budget, admission);
+      const auto work = stage == Rebuild
+          ? MeshScheduleBudget::Rebuild(dirty, resident, budget, schedule, 0, async)
+          : MeshScheduleBudget{};
+      const auto bound = gpu.Upper(delivery, work);
+      if (bound && gpu.delivery.source.predecessor.Same(pre)) delta = bound->records.keys;
+    }
+    if (!delta || !store.IsBirthSourceCurrent(pre))
+    { out << ",producer\n"; return; }
+    auto &records = (*parts)[ColumnLiveDomain::Records];
+    if (!ColumnLiveDomain::Math::Add(records, *delta, records) || !ColumnLiveDomain::Sum(*parts))
+    { out << ",overflow\n"; return; }
+    out << ",ok," << radius << ',' << *previous << ',' << *delta << ',' << dirty
+        << ',' << resident << ',' << async << ',' << admission.max_drain;
+    for (auto part : *parts) out << ',' << part;
+    out << ',' << *ColumnLiveDomain::Sum(*parts) << '\n';
+  }
+  catch (...) { /* Diagnostics cannot change the producer's outcome. */ }
+}
+
 ColumnGpuRecordDomain UChunkEmergeCoordinator::ReadGpuRecordDomain(const UWorld &world) const noexcept
 {
   ColumnGpuRecordDomain result;
@@ -889,6 +976,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   {
     InstallSoftDeferCallbacks(mesh_service);
   }
+  if (ColumnFrameObservation::Path())
+    ColumnFrameObservation::Read(world, ColumnFrameObservation::Face, std::clamp(LastBudget.MaxMeshSchedule, 1, 8), 0, world.DeferredRelightRetries.FrontJobId());
   DrainFaceDebtRepairs(world, std::clamp(LastBudget.MaxMeshSchedule, 1, 8));
   prep_softdefer_setup_ms = MeshPrepElapsedMs(prep_t);
   prep_t = std::chrono::high_resolution_clock::now();
@@ -3766,6 +3855,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         admit_n = std::min(admit_n, 1);
         recover_n = 0;
       }
+      if (ColumnFrameObservation::Path())
+        ColumnFrameObservation::Read(world, ColumnFrameObservation::Recovery, recover_n, admit_n, world.DeferredRelightRetries.FrontJobId());
       exec.TickDerived(world, focus_ground_horiz, focus_radius, moving,
                        missing_visible_mesh, visual_holes, idle_remesh_debt,
                        idle_focus_dirty_debt, pending_focus_n, recover_n,
@@ -5909,6 +6000,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     const int drain_n = (phase_abort_heavy && !abort_needs_drip)
                             ? (presentable_carve ? column_flow_drain_n : 0)
                             : std::max(1, column_flow_drain_n);
+    if (ColumnFrameObservation::Path())
+      ColumnFrameObservation::Read(world, ColumnFrameObservation::Flow, drain_n, column_flow_admit_batch, world.DeferredRelightRetries.FrontJobId());
     world.GetPhysicsTelemetryMutable().ColumnFlowDrainedN =
         exec.DrainBudget(world, drain_n, focus_ground_horiz, focus_radius,
                          column_flow_admit_batch);
@@ -6010,6 +6103,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         --stuck_escape_fm_budget;
       }
     }
+    if (ColumnFrameObservation::Path())
+      ColumnFrameObservation::Read(world, ColumnFrameObservation::PreGpu, consume_drain, consume_gpu, world.DeferredRelightRetries.FrontJobId());
     gpu_consume_done = mesh_service.ConsumeGpuApplyBacklog(
         world.GetBlockWorld(), registry, consume_drain, consume_gpu,
         consume_budget);
@@ -6542,6 +6637,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   {
     const MeshWorkAdmission &adm = mesh_service.GetMeshWorkAdmission();
     const int post_drain = std::max(mesh_drain, adm.max_drain);
+    if (ColumnFrameObservation::Path())
+      ColumnFrameObservation::Read(world, ColumnFrameObservation::Rebuild, mesh_drain, mesh_schedule, world.DeferredRelightRetries.FrontJobId());
     tick_stats = mesh_service.RebuildDirtyChunksWithStats(
         world.GetBlockWorld(), registry, mesh_drain, mesh_schedule,
         /*force_sync=*/false, /*max_sync_rebuild=*/0, sync_budget_ms,
@@ -6559,11 +6656,15 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         const MeshWorkAdmission &adm2 = mesh_service.GetMeshWorkAdmission();
         const int second_drain = FinalizeDrain(mesh_drain, adm2);
         const int second_n = std::min(4, watches);
+        if (ColumnFrameObservation::Path())
+          ColumnFrameObservation::Read(world, ColumnFrameObservation::SecondGpu, second_drain, second_n, world.DeferredRelightRetries.FrontJobId());
         tick_stats.Completed += mesh_service.ConsumeGpuApplyBacklog(
             world.GetBlockWorld(), registry, second_drain, second_n,
             mesh_service.GetMeshEmergeTotalBudgetMs() * 0.15);
       }
     }
+    if (ColumnFrameObservation::Path())
+      ColumnFrameObservation::Read(world, ColumnFrameObservation::Async, post_drain, 0, world.DeferredRelightRetries.FrontJobId());
     mesh_service.DrainAsyncMeshResults(world.GetBlockWorld(), registry,
                                        post_drain);
     {
@@ -6583,6 +6684,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         const int extra_gpu = std::max(2, std::min(4, queued_after_drain));
         const double extra_budget =
             mesh_service.GetMeshEmergeTotalBudgetMs() * 0.12;
+        if (ColumnFrameObservation::Path())
+          ColumnFrameObservation::Read(world, ColumnFrameObservation::ExtraGpu, extra_drain, extra_gpu, world.DeferredRelightRetries.FrontJobId());
         const int post_done = mesh_service.ConsumeGpuApplyBacklog(
             world.GetBlockWorld(), registry, extra_drain, extra_gpu,
             extra_budget);

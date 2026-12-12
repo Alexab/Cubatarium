@@ -1,4 +1,5 @@
 #include "World/Streaming/ColumnWorldRecordDomain.h"
+#include "World/Streaming/ColumnFrameObservation.h"
 #include "World/Streaming/ColumnRelightInstallDomain.h"
 #include "World/Streaming/IdleLightBand.h"
 #include "World/Streaming/ColumnWorldPass.h"
@@ -10007,6 +10008,9 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
   {
     return 0;
   }
+  if (ColumnFrameObservation::Path())
+    ColumnFrameObservation::Read(*this, ColumnFrameObservation::Relight, max_per_frame, 0,
+                                 DeferredRelightRetries.FrontJobId());
   using Install = ColumnRelightInstallDomain;
   const bool audit_relight =
       IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");

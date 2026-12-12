@@ -67,6 +67,7 @@ public:
     Jobs.clear();
     Inputs = {};
   }
+  uint64_t FrontJobId() const noexcept { return Jobs.empty() ? 0 : Jobs.front().job_id; }
   bool Empty() const { return Jobs.empty(); }
   bool IsSuspended() const { return Suspended; }
   size_t Size() const { return Jobs.size(); }

@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P2 -> N16. Preserve 40 transition measurements. Bind the remaining actual default frame to coordinator recovery, drain, mesh pre/post delivery and schedule, relight install, face debt and transient ownership. Confirm current supported default in Release and required native paths before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P2 -> N16. Retain default gameplay frames 1..310 and 40 handoffs. Resolve 20 epoch-zero owner gaps: 12 early cooperative relight reads without complete handoff, one phase input unavailable, seven revalidation gaps. Separate unpublished admission from changed producer snapshots. Prove complete supported default with bounded fresh same-call reads before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9601,6 +9601,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-transition-r2\\postcommit-witness.json",
       "status": "PASS_COMMITTED_N16_TRANSITION_ONLY"
+    }
+  },
+  "a05_n16_frame_2026_12_12": {
+    "status": "PASS_GAMEPLAY_310_FRAMES_INCOMPLETE_STARTUP20",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N16_FRAME_PROGRESS_2026_12_12.json",
+      "sha256": "986d647428a2a25d324ecce8cd03d91268d0b0a34206db1f6da0c826e78726f5",
+      "bytes": 8695
+    },
+    "previous_action": "S4.02 -> A05 -> P2 -> N16. Preserve 40 transition measurements. Bind the remaining actual default frame to coordinator recovery, drain, mesh pre/post delivery and schedule, relight install, face debt and transient ownership. Confirm current supported default in Release and required native paths before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-frame-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_N16_GAMEPLAY_ONLY"
     }
   }
 }

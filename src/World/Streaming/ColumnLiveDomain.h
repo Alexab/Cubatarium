@@ -40,12 +40,14 @@ struct ColumnLiveDomain
   // already includes the accepted grid, workers, scheduler and IO leases.
   template<class World>
   static std::optional<Parts> Handoff(World &world, const ColumnRetryProducerBound &source,
-      const ColumnRecordBirthSource &pre, const BoundaryProjection::Stamp &stamp)
+      const ColumnRecordBirthSource &pre, const BoundaryProjection::Stamp &stamp,
+      int face_budget = 0)
   {
+    if (face_budget < 0) return std::nullopt;
     const auto &guard = source.selected.guard;
     if (stamp.epoch != guard.world_epoch) return std::nullopt;
     const auto held = ColumnSweepDomain::Retained(world, guard.focus, guard.radius,
-        source, pre, &stamp, 0);
+        source, pre, &stamp, face_budget);
     if (!held) return std::nullopt;
     return Partition(source, *held);
   }
