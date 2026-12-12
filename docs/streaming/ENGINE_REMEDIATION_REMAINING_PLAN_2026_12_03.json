@@ -7614,7 +7614,7 @@
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-interest-r2\\committed-progress-witness.json"
             },
-            "current_substep": "TERRAIN_CREATOR_CONTEXT_C05_I07_THEN_I08_C06_C08_AND_COMPLETE_FIVE_SOURCE_BINDING",
+            "current_substep": "TERRAIN_CREATOR_CONTEXT_C05_I08_THEN_C06_C08_AND_COMPLETE_FIVE_SOURCE_BINDING",
             "K02_indexed_progress": {
               "status": "PASS_COMMITTED_M06_K02_GENERATION_IO_COMPONENTS_ONLY",
               "path": "S4.02/A05/N14/M06/K02/Generation+IO",
@@ -7668,7 +7668,7 @@
               "sha256": "7889017665386f02c2d4a96f71e15f4c29af5bb44d1eea759120de7aa602766b"
             },
             "creator_context_execution": {
-              "status": "IN_PROGRESS_C05_I07_ABI_BYTE_PRICING",
+              "status": "IN_PROGRESS_C05_I08_COMPLETE_CASE_JOIN",
               "contract": {
                 "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_TERRAIN_CREATOR_CONTEXT_CONTRACT_2026_12_12.json",
                 "bytes": 3295,
@@ -7705,13 +7705,13 @@
                 "sha256": "f91ebdab39c45aecb2f10f2491723c3dae837781facda73ea823684f4421dd52"
               },
               "C05_execution": {
-                "status": "IN_PROGRESS_C05_I07_ABI_BYTE_PRICING",
+                "status": "IN_PROGRESS_C05_I08_COMPLETE_CASE_JOIN",
                 "contract": {
                   "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_EXECUTION_CONTRACT_2026_12_12.json",
                   "bytes": 5442,
                   "sha256": "f3574e02431dc74bf7bbe0320b7307bc7dad470b1411761aeb1f91900367874c"
                 },
-                "cases_complete": 6,
+                "cases_complete": 7,
                 "cases_total": 8,
                 "completed_cases": [
                   "I01",
@@ -7719,10 +7719,10 @@
                   "I03",
                   "I04",
                   "I05",
-                  "I06"
+                  "I06",
+                  "I07"
                 ],
                 "remaining_cases": [
-                  "I07",
                   "I08"
                 ],
                 "I01_acceptance": {
@@ -7755,6 +7755,11 @@
                   "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I06_ACCEPTANCE_2026_12_12.json",
                   "bytes": 5094,
                   "sha256": "cda3e5148fae1d4cf62c24b9a6c44fb1fd304fd387e5a4fd56ae6ee08756cd14"
+                },
+                "I07_acceptance": {
+                  "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I07_ACCEPTANCE_2026_12_12.json",
+                  "bytes": 3265,
+                  "sha256": "c800215cc2a4b11ec8c38d3a36e2f5126da4d635b90df9f018656986bf5b9cf1"
                 }
               }
             }
@@ -8486,7 +8491,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I07: reconcile measured current ABI/byte pricing and allocation-free passive reads,including I04 inline delivery/credit/buffer growth and borrowed synchronous source values. Register finite pricing/gates before acceptance;then I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+      "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I08: independent all8 original-case mapping,source-bound actual results/registered controls,current canonical Release provenance,receipt/index/ledger/plan/commit/witness;accept C05 only. Then C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
       "next_action_before_creator_c04_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain+relight producer domains and complete five-source binding. Interest and now generation/IO numeric contributions accepted only with committed witnesses. Generation bound uses actual configured MetadataCapacity/state_capacity because IsPending subset of States;constructor fixture2048 is not a universal runtime cap(ordinary WorldStreaming can set area+reserve). Real capacity2 admits2 keys/refuses third;decrease below retained states rejects source qualification without clearing accepted work,restore/cancel real guards PASS. IO coarse guard bound is checked read plan_limit32+save batch_limit256+save marker_limit256=544 at actual supported profile,even idle;physical IO outputs/receipts retain separate N11 scope. Real parked cold plan protects key,old source currentness rejects,8 passive queries per component allocate0,preserve owners,actual cancel ACK releases guard,missing/overflow source controls PASS. Source change is method-only in2 existing snapshot types,no data/owner/record fields or admission/retirement behavior change;3 isolated test changes. Original M01 seven groups and canonical Release/provenance PASS;independent37 references/8 reader controls PASS. K02 has3/5 numeric components(Interest given radius,Generation pending state,IO indexed guard);terrain and relight plus same world/frame/context binding remain OPEN. Next before code register actual terrain predecessor+admitted ingress from N09/N12/N13 and relight protected-column contribution. Relight96 only covers ordinary terrain submissions;player relight/retry have distinct entry paths. Prove real column-center requests/InFlight/retry/returned lifetime conservation and completed/work-credit overlap,including refusal/cancel;do not substitute96,worker depth,current map size or peak for whole source. Then complete K02 five-source join/currentness/negative controls. M06 remains1/8(K01 complete,K02 in progress),N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08,M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits;M05 stays accepted by exact equivalent Interest and method-only source projections. No accepted audit/native replay,OS/disk enumeration,Debug,agents,new quotas,discarded accepted work or unsupported global-N/native-matrix/performance/GPU-parity PASS. C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast.",
       "next_action_before_creator_c05_i01_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05: register actual IO/decoded/ChunkBuffer apply owner/token/cancel/source bindings before edits;then C06 cooperative/predecessor transitions,C07 closure/controls,C08 numeric terrain+full5-source same-call join. K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14 and all stage exits remain mandatory. No accepted full audit restart.",
       "next_action_before_creator_c05_i02_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I02: real geometry/decoded-AIR/absent-AIR allocation+ownership-receipt refusal prefixes and post-install edit conservation. Preserve accepted I01 packet recovery. Register exact I02 failure sites/cases before changes;then I03-I08 real IO input scopes/same-world bindings,controls and full C05. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits remain mandatory. No accepted full audit restart.",
@@ -12616,7 +12621,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I07: reconcile measured current ABI/byte pricing and allocation-free passive reads,including I04 inline delivery/credit/buffer growth and borrowed synchronous source values. Register finite pricing/gates before acceptance;then I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I08: independent all8 original-case mapping,source-bound actual results/registered controls,current canonical Release provenance,receipt/index/ledger/plan/commit/witness;accept C05 only. Then C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -14027,5 +14032,27 @@
     "N14_complete": false,
     "A05_complete": false,
     "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I07: reconcile measured current ABI/byte pricing and allocation-free passive reads,including I04 inline delivery/credit/buffer growth and borrowed synchronous source values. Register finite pricing/gates before acceptance;then I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+  },
+  "next_action_before_creator_c05_i07_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I07: reconcile measured current ABI/byte pricing and allocation-free passive reads,including I04 inline delivery/credit/buffer growth and borrowed synchronous source values. Register finite pricing/gates before acceptance;then I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "n14_m06_k02_creator_c05_i07_acceptance_2026_12_12": {
+    "status": "PASS_C05_I07_CURRENT_ABI_AND_PRICING_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I07_ACCEPTANCE_2026_12_12.json",
+      "bytes": 3265,
+      "sha256": "c800215cc2a4b11ec8c38d3a36e2f5126da4d635b90df9f018656986bf5b9cf1"
+    },
+    "verification": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i07-r1\\verification.json",
+      "bytes": 9588,
+      "sha256": "b842c5e614d4d07630b8b6d7be9fe778f13baecd147631691cc880d01a0013dd"
+    },
+    "C05_cases_complete": 7,
+    "C05_cases_total": 8,
+    "C05_complete": false,
+    "K02_complete": false,
+    "M06_complete": false,
+    "N14_complete": false,
+    "A05_complete": false,
+    "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I08: independent all8 original-case mapping,source-bound actual results/registered controls,current canonical Release provenance,receipt/index/ledger/plan/commit/witness;accept C05 only. Then C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
   }
 }

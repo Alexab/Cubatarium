@@ -625,6 +625,11 @@ int main(int argc,char **argv){
       const auto sizes=cutum::UAsyncChunkIO::ReadLoadDeliveryLayout();
       const Json result={{"status","MEASURED_IO_DELIVERY_LAYOUT_ONLY"},{"credit_bytes",sizes[0]},{"load_job_bytes",sizes[1]},
         {"load_result_bytes",sizes[2]},{"buffer_storage_bytes",sizes[3]},{"io_object_bytes",sizeof(cutum::UAsyncChunkIO)},
+        {"slice_write_source_bytes",sizeof(cutum::TerrainSliceWriteSource)},
+        {"slice_install_domain_bytes",sizeof(cutum::TerrainSliceInstallDomain)},
+        {"read_source_value_bytes",sizeof(cutum::TerrainReadAdmissionSource)},
+        {"ingress_source_value_bytes",sizeof(cutum::TerrainIngressSource)},
+        {"scope_value_bytes",sizeof(cutum::TerrainCreationProducerScope)},
         {"base",cutum::ReadTerrainCreatorSourceLayout()}};
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out?0:1;
     }
