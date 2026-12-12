@@ -1,0 +1,12 @@
+{
+  "status": "REGISTERED_P05_FIXTURE_EVENT_CORRECTION_AFTER_FIRST_RUN",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C07/P05",
+  "failed_raw": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c07-closure-r1\\closure\\raw.json",
+    "bytes": 109,
+    "sha256": "ba7fc2517abcb1540c4b4e3e2af7d36e8625227652d7faea1d0cdaebadfacea9"
+  },
+  "reason": "EvaluateNeighbors fire branch inspects neighboring fire as source and changed_pos as flammable target. Fixture passed fire source as changed_pos;original MaterialReactionRulesTest passes target.",
+  "correction": "Use actual changed flammable cell(4,1,1) beside real fire(5,1,1). Keep data/source/no-new-column checks unchanged. No production change.",
+  "scope": "P05 fixture call semantics only;preserve r1 FAIL,all other C07 gates and original tests remain mandatory."
+}

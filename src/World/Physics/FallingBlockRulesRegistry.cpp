@@ -22,6 +22,10 @@ bool UFallingBlockRules::CanFall(const UBlockRegistry &registry,
   {
     return false;
   }
+  if (blockPos.y <= min_world_y)
+  {
+    return false;
+  }
   const glm::ivec3 below(blockPos.x, blockPos.y - 1, blockPos.z);
   return below.y >= min_world_y && world.IsAir(below);
 }

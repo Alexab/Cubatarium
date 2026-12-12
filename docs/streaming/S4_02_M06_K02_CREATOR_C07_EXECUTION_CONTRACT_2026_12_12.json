@@ -1,0 +1,94 @@
+{
+  "status": "REGISTERED_BEFORE_C07_FIXTURE_AND_PATCH",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C07",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c07-registration-r1\\preimages\\src\\World\\Physics\\FluidFillPolicy.cpp",
+      "bytes": 4230,
+      "sha256": "1e063b7b69785aefbf5b595da593d4b40136c23a64210c127a759d5ae6effc8e"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c07-registration-r1\\preimages\\src\\World\\Physics\\FallingBlockRules.cpp",
+      "bytes": 2287,
+      "sha256": "03e6ff7c7cb6db4d06340e0a927f678811e870f6d002497f11f2d2c08b704056"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c07-registration-r1\\preimages\\src\\World\\Physics\\FallingBlockRulesRegistry.cpp",
+      "bytes": 1946,
+      "sha256": "a0d09f0d11e2014b04928f518c41180c3bd92417a56baab41d291318d8f9b2a0"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c07-registration-r1\\preimages\\src\\World\\Physics\\MaterialReactionRules.cpp",
+      "bytes": 7029,
+      "sha256": "fcc2cfaa6d0d3ac256378151f94749a2bb0d3e065c33e8e79843e505d110e0e0"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c07-registration-r1\\preimages\\src\\World\\Physics\\FluidTransformSim.cpp",
+      "bytes": 27933,
+      "sha256": "7c4fc9d9f3679107570d520152228e1a045b49c13a05d881e93fb7b7c3bbc875"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c07-registration-r1\\preimages\\src\\World\\Chunks\\ChunkManager.cpp",
+      "bytes": 21612,
+      "sha256": "d59d5889f4256f3e3de2aa2914ce331250e574165e446bbb63ca826873d9a790"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c07-registration-r1\\preimages\\src\\World\\Chunks\\BlockQuery.h",
+      "bytes": 1189,
+      "sha256": "5d0ac40c10ca87cfcdb386399bf65a258a5edbb95858ddd295cb4bb6c36994bd"
+    }
+  ],
+  "source_map": [
+    "FluidFillPolicy CanReceive/Apply require actual HasChunk before SetBlock/SetFluidState:no missing slice/column creation.",
+    "Falling both definition/registry overloads move only same XZ,prepare lower geometry before clearing source;existing nonair source proves resident horizontal predecessor. Current below.y=blockPos.y-1 is evaluated before lower-bound comparison;observe actual INT_MIN predicate with real source and opposite loaded AIR before fixing.",
+    "Material air bridge requires QueryBlock.IsAir(known Air excludes Unloaded);direct liquid contact and fire target require actual nonair cell. Existing known AIR can materialize geometry but already owns horizontal column.",
+    "FluidTransform dry path requires actual liquid/permeable nonair geometry;clear existing fluid writes do not acquire a new horizontal owner.",
+    "Raw/custom SetBlock/SetFluid/EnsureChunk/direct buffer/codec remain unqualified for a new horizontal owner unless accepted actual producer scope;reuse accepted omission controls,do not tag all raw writers as known."
+  ],
+  "cases": [
+    {
+      "id": "P01",
+      "gate": "Finite remaining writer-to-common-factory source map,loaded-only/vertical/raw classifications,actual before-write resident owner predicates."
+    },
+    {
+      "id": "P02",
+      "gate": "Real fluid fill loaded geometry versus missing slice/column/known AIR;no new horizontal owner or unsupported data discard."
+    },
+    {
+      "id": "P03",
+      "gate": "Both real falling overloads:ordinary/signed vertical transition creates at most same-XZ slice;lower coordinate boundary checked before subtracting1. Preserve original coordinate observation."
+    },
+    {
+      "id": "P04",
+      "gate": "Real first lower-slice allocation refusal preserves source block and existing horizontal owner;normal retry exact data,source closure stable."
+    },
+    {
+      "id": "P05",
+      "gate": "Actual material direct contact/fire/known AIR bridge and missing target omissions:loaded-only or same existing horizontal owner. No codec/generator-wide known label."
+    },
+    {
+      "id": "P06",
+      "gate": "Explicit raw/custom/foreign target/context omission and sticky unknown history controls,passive current source reads0 allocation;reuse accepted C03-C06 exact dependencies."
+    },
+    {
+      "id": "P07",
+      "gate": "Actual fixed state/source/manager/world/record and source/scope pricing;all affected original Release physics/source routes and canonical provenance."
+    },
+    {
+      "id": "P08",
+      "gate": "Independent all8 mapping/registered controls/source restoration,receipt/index/ledger/plan/commit/witness. C07 only,not numeric terrain or parent acceptance."
+    }
+  ],
+  "first_commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test --terrain-creator-physics-minimum <fresh>/raw.json"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "canonical": 2400
+  },
+  "first_artifact": "n14-m06-k02-creator-c07-minimum-baseline-r1",
+  "scope": "Full C07 retained. Accepted C06 stays closed. C08 numeric terrain/full5source,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 remain mandatory. No full audit restart."
+}

@@ -1,0 +1,18 @@
+{
+  "status": "REGISTERED_AFTER_ACTUAL_MINIMUM_PREDICATE_OBSERVATION_BEFORE_PATCH",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C07/P03",
+  "baseline": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c07-minimum-baseline-r1\\baseline\\raw.json",
+    "bytes": 266,
+    "sha256": "91a62f77193301f6e3797a12f4927e25ec87828a84fc4c658fa80b9677947610"
+  },
+  "observation": "Actual Release definition and registry predicates both returned true for sourceY=INT_MIN and minWorldY=INT_MIN with oppositeY=INT_MAX loaded AIR. No data mutation executed in baseline.",
+  "repair": "Both CanFall overloads return false when blockPos.y<=min_world_y before computing blockPos.y-1. Original ordinary comparisons/data preparation and fall writes unchanged. TryApply reuses safe predicate.",
+  "gates": [
+    "Explicit/default-profile minimum guards for both definition/registry APIs preserve source/opposite data and source receipt.",
+    "Both ordinary/signed vertical methods keep same horizontal owner;preallocation context None stays complete because no new XZ is acquired.",
+    "Real lower allocation refusal preserves source block and horizontal owner;normal retry exact data.",
+    "Fluid loaded-only and material known-AIR/missing-target closure plus original physics/source Release tests and canonical provenance."
+  ],
+  "scope": "C07 original P01-P08 retained;C08/full S0-S6 remain mandatory. No new producer tag,quota or fixed-owner field."
+}
