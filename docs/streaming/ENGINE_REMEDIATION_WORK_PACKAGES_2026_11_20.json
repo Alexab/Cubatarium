@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J28. Check cross-owner and world lifecycle, same-coordinate successors, late CPU delivery, queued/kicked/dispatched GPU unload and neighboring leases. Reuse scoped Q02-R1/C1/C2 plus J25 retire, J26 backing, J27 pressure and current decor receipts. Preserve J29-J32, remaining A/V and S0-S6 exits.",
+  "next_action": "S4.02 -> A05 -> P4 -> J29. Freeze affected Release regression selection including actual layout, memory and lifecycle criteria. Reuse J25-J28 scoped checks at exact dependencies. Preserve J30-J32, remaining A/V and S0-S6 exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9978,6 +9978,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j27-pressure-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J27_PRESSURE"
+    }
+  },
+  "a05_j28_lifecycle_2026_12_12": {
+    "status": "PASS_J28_LIFECYCLE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J28_LIFECYCLE_ACCEPTANCE_2026_12_12.json",
+      "sha256": "ac313b83963420f0f5d488c78c36c6cab7445d8019a052f0f2a6455482d6e4c9",
+      "bytes": 3754
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J28. Check cross-owner and world lifecycle, same-coordinate successors, late CPU delivery, queued/kicked/dispatched GPU unload and neighboring leases. Reuse scoped Q02-R1/C1/C2 plus J25 retire, J26 backing, J27 pressure and current decor receipts. Preserve J29-J32, remaining A/V and S0-S6 exits.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j28-lifecycle-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J28_LIFECYCLE"
     }
   }
 }

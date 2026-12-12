@@ -1,0 +1,87 @@
+{
+  "status": "PASS_J28_LIFECYCLE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J28_LIFECYCLE_2026_12_12.json",
+    "sha256": "c32489fde630b4790e42476c522dd51876b74109215dfd42941c1079d7ec8cc3",
+    "bytes": 3226
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j28-lifecycle-r1\\verification.json",
+    "sha256": "b842851704eabd59e8fb97c2a8cec53404158062bac75bcb80e85f3a5be13128",
+    "bytes": 4016
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j28_lifecycle.py",
+    "sha256": "4319568352b431557a6918c7822a220d38453e189044eb0deacaf5428276ae4e",
+    "bytes": 5919
+  },
+  "result": {
+    "cpu_replacements": 4,
+    "packed_replacements": 9,
+    "gl": [
+      4,
+      3,
+      1024,
+      96
+    ],
+    "settings_cutoffs": [
+      22,
+      22,
+      22,
+      22,
+      22,
+      22
+    ],
+    "gpu_cancel": 21,
+    "old_gpu_new_cpu": 12,
+    "old_gpu_new_gpu": 3,
+    "pressure_keys": 257,
+    "turns": 20,
+    "builds": 257,
+    "dirty": 0,
+    "original_edges": 2,
+    "explicit_retirement": 255,
+    "coalescing": 5,
+    "admission": 3,
+    "retry_raa": 4,
+    "same_key": 4
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j27-pressure-r1\\postcommit-witness.json",
+    "sha256": "b2d9abfc1eaa782fba74a3ea20dc37bafba413f32c7d8d5f9ad2dd5d35e96037",
+    "bytes": 656
+  },
+  "parents": {
+    "Q02-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-acceptance-20261121.json",
+      "sha256": "403ff9a0bdc3820d2b24b7ad5aafc6e2022cbdf5a152aab9c51bca99dd7ab0c6",
+      "bytes": 1596
+    },
+    "Q02-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-admission-owner-debt-acceptance-20261121.json",
+      "sha256": "3eb68615f2138d6100e803a7cf9b532da3a07ad45d217d2ca6cc7ffecb5523f9",
+      "bytes": 2947
+    },
+    "Q02-C2": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-retry-raa-acceptance-20261121.json",
+      "sha256": "732f99543d899923b9d20e44a4100223e36ddabd5a00118814e2f17c2866eebe",
+      "bytes": 2352
+    }
+  },
+  "gate": {
+    "id": "J28",
+    "gate": "Actual cross-owner and world lifecycle/old-new successor controls;all needed Q02 lifecycle receipts reused"
+  },
+  "argument": [
+    "Actual CPU mesh work held at worker gate or completed before removal. Replace section and submit fresh dirty intent before releasing/draining the predecessor. Require unchanged request, no stale publication and one current successor.",
+    "Charged packed mesh results from real CPU workers. Explicit test adapter advances submission and dispatch ordering. Signed root y=-3, range -4..-2, peer y=1. Exact removal and column removal preserve peer and byte credit. Epoch reset retires both. Require released staging slots, pending bytes, pins and deferred ownership before same-coordinate replacement.",
+    "Actual driver GL queries, CPU/GPU handoffs, settings cutoffs, Q02 reuse and J27 pressure repeated. No claim that natural camera timing generates this ordering or that J31 native is complete."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j28-lifecycle-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J28_LIFECYCLE"
+  },
+  "A05_cases_complete": 28,
+  "J28_complete": true,
+  "next_action": "S4.02 -> A05 -> P4 -> J29. Freeze affected Release regression selection including actual layout, memory and lifecycle criteria. Reuse J25-J28 scoped checks at exact dependencies. Preserve J30-J32, remaining A/V and S0-S6 exits."
+}

@@ -5777,7 +5777,7 @@ static void TestSelectiveMeshLeaseWorkerLifecycle(
 
 static void TestCacheMeshRemovalLifetime(
     cutum::UBlockRegistry &registry,
-    const cutum::UBlockDefinitionStorage *definitions)
+    const cutum::UBlockDefinitionStorage *definitions, bool replaceBeforeDrain = false)
 {
   using namespace cutum;
   bool retired_all = true;
@@ -5827,11 +5827,38 @@ static void TestCacheMeshRemovalLifetime(
       if (column) cache.RemoveColumn(root, 0, 0);
       else cache.RemoveChunk(root);
       const bool owner_retired = !cache.HasCpuMeshBuildInFlight(root);
+      uint64_t successor = 0;
+      if (replaceBeforeDrain)
+      {
+        const auto first = world.GetChunkManager().GetChunk(root)->GetIncarnation();
+        world.GetChunkManager().RemoveChunk(root);
+        world.SetBlock({12,8,8},kStone);
+        Expect(world.GetChunkManager().GetChunk(root)->GetIncarnation() != first,
+               "CPU replacement changes incarnation");
+        cache.MarkDirtyPriority(root);
+        successor = cache.GetChunkMeshRevision(root);
+      }
       mesher.Release();
       Expect(cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)) && !mesher.timed_out,
              "cache eviction releases actual worker");
       cache.DrainAsyncMeshResults(world, registry, 8);
       cache.DrainAsyncMeshResults(world, registry, 8);
+      if (replaceBeforeDrain)
+      {
+        Expect(owner_retired && cache.IsChunkMeshDirty(root) && !cache.HasInflightMeshBuild(root) &&
+                   cache.GetPublishCount(root) == 0 && cache.GetChunkMeshRevision(root) == successor,
+               "late result preserves successor demand");
+        schedule();
+        Expect(cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)), "CPU replacement worker");
+        cache.DrainAsyncMeshResults(world, registry, 8);
+        const bool current = cache.IsPublishedMeshCurrentForInputs(root,world) &&
+            cache.GetPublishCount(root) == 1 && cache.GetChunkMeshRevision(root) == successor &&
+            !cache.HasPendingDirty() && !cache.IsRemeshAfterApplyPending(root);
+        std::cout << "cpu_replacement column=" << column << " completed=" << completed
+                  << " current=" << current << std::endl;
+        Expect(current,"CPU replacement publishes once");
+        continue;
+      }
       const bool clean = owner_retired && !cache.IsChunkMeshDirty(root) &&
           !cache.HasInflightMeshBuild(root) && !cache.HasDrawableGreedyMesh(root);
       retired_all = retired_all && clean;
@@ -6282,6 +6309,129 @@ static bool TestDeferredRemeshCapacity(
 }
 
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
+static void TestPackedSectionReplacement(cutum::UBlockRegistry &registry,
+                                         const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  using Access = ChunkMeshCaptureAdmissionTestAccess;
+  GLint major = 0, minor = 0, invocations = 0, bindings = 0;
+  glGetIntegerv(GL_MAJOR_VERSION, &major);
+  glGetIntegerv(GL_MINOR_VERSION, &minor);
+  glGetIntegerv(GL_MAX_COMPUTE_WORK_GROUP_INVOCATIONS, &invocations);
+  glGetIntegerv(GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS, &bindings);
+  Expect(glGetError() == GL_NO_ERROR && (major > 4 || (major == 4 && minor >= 3)) &&
+             invocations > 0 && bindings > 0, "section replacement needs packed compute");
+  std::cout << "replacement_gl " << major << '.' << minor << " invocations=" << invocations
+            << " bindings=" << bindings << std::endl;
+  for (int mode = 0; mode < 3; ++mode)
+    for (int phase = 0; phase < 3; ++phase)
+    {
+      auto &credits = UPipelineAdmission::Get();
+      const auto baseline = credits.GpuPendingBytes();
+      UBlockWorld world;
+      world.SetFluidDefinitions(definitions);
+      world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+      world.SetKnownOpenSkyAbsentQuery([](glm::ivec3){ return true; });
+      const glm::ivec3 root(-1,-3,1), peer(-1,1,1);
+      const auto point = [](glm::ivec3 key){ return key * CHUNK_SIZE + glm::ivec3(8); };
+      world.SetBlock(point(root), kStone);
+      world.SetBlock(point(peer), kStone);
+      DeferredTestMesher backend;
+      UChunkMeshCache cache;
+      auto settings = MakeFrustumMeshSettings();
+      settings.AsyncMeshing = settings.GpuPackedMeshing = true;
+      settings.FrustumCulling = false;
+      settings.Lighting = LightingMode::Flat;
+      cache.SetRenderSettings(settings);
+      cache.SetMesherBackend(&backend);
+      cache.SetMeshRebuildFocus(root, 4, 1);
+      Access::InitPacked(cache);
+      const auto submit = [&](glm::ivec3 key) {
+        cache.MarkDirtyPriority(key);
+        UFlatLightingPipeline flat;
+        flat.FillAllLoadedChunks(world);
+        const auto *chunk = world.GetChunkManager().GetChunk(key);
+        const auto revision = cache.GetChunkMeshRevision(key);
+        const auto epoch = cache.GetCaptureStore().WorldEpoch();
+        auto &demand = cache.GetRenderDemandStore();
+        demand.NoteDemand(key,revision,chunk->GetLightFieldRevision(),0,1.0,epoch,chunk->GetIncarnation());
+        demand.NoteLightCalculationSettled(key,epoch,chunk->GetIncarnation(),
+            chunk->GetLightFieldRevision(),chunk->GetBlockIdRevision());
+        auto snapshot = Access::CaptureForSchedule(cache,world,key,revision);
+        Expect(snapshot && Access::AdmitCpuThenAdvanceReceiptFrame(cache,*snapshot,registry) &&
+                   cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)), "section transfer worker");
+        cache.DrainAsyncMeshResults(world,registry,8);
+        Expect(cache.IsPendingGpuQueued(key) && cache.IsGpuExtractInFlight(key) &&
+                   credits.GpuPendingBytes() > baseline, "charged queued section");
+        return revision;
+      };
+      const auto first = world.GetChunkManager().GetChunk(root)->GetIncarnation();
+      submit(root);
+      const auto epoch = cache.GetCaptureStore().WorldEpoch();
+      const auto rootBytes = credits.GpuPendingBytes() - baseline;
+      if (phase)
+      {
+        auto &ticket = Access::KickOnly(cache,registry);
+        Expect(ticket.awaitingCounters, "dispatched section awaits counters");
+        if (phase == 2)
+          Expect(Access::AdvancePackedToKicked(cache,registry), "emitted section has a fence");
+      }
+      const auto peerRevision = submit(peer);
+      const auto both = credits.GpuPendingBytes();
+      cache.RequestRemeshAfterApply(root);
+      Access::ParkExistingRemesh(cache,root);
+      Expect(cache.PrioritizeScreenRayRepair(root) && cache.HasScreenRayRepairPin(root) &&
+                 cache.IsRemeshDeferred(root) && cache.GetPendingGpuAppliesCount() == 2 &&
+                 both > baseline + rootBytes && cache.IsPendingGpuQueued(root) == !phase &&
+                 Access::FreePackedSlots(cache) == (phase ? 1u : 2u), "two distinct section owners");
+      if (mode == 0) cache.RemoveChunk(root);
+      if (mode == 1) cache.RemoveColumn(root,-4,-2);
+      if (mode == 2)
+      {
+        cache.MarkAllDirty();
+        cache.GetRenderDemandStore().Clear();
+        world.Clear();
+      }
+      else world.GetChunkManager().RemoveChunk(root);
+      const bool retired = !cache.IsPendingGpuApply(root) && !cache.IsGpuExtractInFlight(root) &&
+          !cache.HasInflightMeshBuild(root) && !cache.IsRemeshAfterApplyPending(root) &&
+          !cache.IsRemeshDeferred(root) && !cache.IsChunkMeshDirty(root) &&
+          !cache.HasScreenRayRepairPin(root) && !cache.PrioritizeScreenRayRepair(root) &&
+          Access::FreePackedSlots(cache) == 2 && cache.GetPublishCount(root) == 0;
+      const bool neighbor = mode == 2 ?
+          cache.GetPendingGpuAppliesCount() == 0 && credits.GpuPendingBytes() == baseline :
+          cache.GetPendingGpuAppliesCount() == 1 && cache.IsPendingGpuQueued(peer) &&
+          cache.GetInflightSourceRevision(peer) == peerRevision &&
+          credits.GpuPendingBytes() == both - rootBytes;
+      std::cout << "replacement_boundary mode=" << mode << " phase=" << phase
+                << " retired=" << retired << " neighbor=" << neighbor << std::endl;
+      Expect(retired && neighbor && (cache.GetCaptureStore().WorldEpoch() != epoch) == (mode == 2),
+             "range retirement preserves outside ownership");
+      world.SetBlock(point(root) + glm::ivec3(1,0,0),kStone);
+      const auto second = world.GetChunkManager().GetChunk(root)->GetIncarnation();
+      Expect(mode == 2 || first != second, "local replacement gets new incarnation");
+      const auto revision = submit(root);
+      for (int n = 0; n < 8 && cache.GetPendingGpuAppliesCount(); ++n)
+      {
+        Access::DrainPacked(cache,world,registry);
+        glFinish();
+      }
+      const auto published = [&](glm::ivec3 k,uint64_t rev) {
+        return cache.GetPublishCount(k) == 1 && cache.GetChunkMeshRevision(k) == rev &&
+            cache.IsPublishedMeshCurrentForInputs(k,world) && cache.GetGpuMeshPipeline()->HasGpuMesh(k) &&
+            !cache.IsRemeshAfterApplyPending(k) && !cache.HasInflightMeshBuild(k);
+      };
+      const bool current = published(root,revision) && (mode == 2 ?
+          cache.GetPublishCount(peer) == 0 : published(peer,peerRevision));
+      const bool settled = !cache.HasPendingDirty() && !cache.GetPendingGpuAppliesCount() &&
+          !cache.GetRemeshDeferredCount() && credits.GpuPendingBytes() == baseline &&
+          glGetError() == GL_NO_ERROR;
+      std::cout << "replacement_publish mode=" << mode << " phase=" << phase
+                << " current=" << current << " settled=" << settled << std::endl;
+      Expect(current && settled, "old packed work cannot publish over replacement");
+    }
+}
+
 static void TestOldGpuNewGpuOwner(cutum::UBlockRegistry &registry,
                                   const cutum::UBlockDefinitionStorage *definitions)
 {
@@ -16366,6 +16516,7 @@ int main(int argc, char **argv)
         return 0;
       }
       TestPhysicalGeometryCapture(registry, definitions.get(), true);
+      TestPackedSectionReplacement(registry, definitions.get());
       TestGpuStagingSlotOwnership();
       TestGpuReadbackOwnership();
       TestGpuTicketStorageReplacement(registry, definitions.get());
@@ -16479,6 +16630,7 @@ int main(int argc, char **argv)
   Expect(admission_owner_ok && admission_debt_ok, "mesh admission rejects preserve credits owner and executable current debt");
   TestForgottenMeshJobLifetime(registry, definitions.get());
   TestCacheMeshRemovalLifetime(registry, definitions.get());
+  TestCacheMeshRemovalLifetime(registry, definitions.get(), true);
   TestCacheMeshCancellationLifetime(registry, definitions.get());
   TestCertifiedGeometrySurvivesInflightLight(registry, definitions.get());
   TestScreenRayFirstPublication(registry, definitions.get());
