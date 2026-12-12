@@ -1,0 +1,84 @@
+{
+  "head": "96bcd98097d258a95c109a2046908627b9db5f77",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
+    "sha256": "2eddca2be9ca58f1cae312bdf54d54b4a10ca205a709d608775b967f4fa0b1b9",
+    "bytes": 2496
+  },
+  "scope": "A08 Q09 generation. Real request, physical result, ready and pool pressure and cross-column footprint. Q11 Q12 and joint retirement remain open.",
+  "cases": [
+    "1024 active and request index, 1025th refused, immutable settings and capped metadata. Metadata, control, settings, result slot and live buffer backing measured separately.",
+    "A05 real wide prefab generation 7 ready + 1 worker + 2 queued and ninth start refused. Retained backing contains ready subset. Resume, 8 ready with 192 column upper, actual resident pressure returns original request then borrowed Tick, narrow recapture and terminal release.",
+    "Explicit refusal recovery and cancelled active owner retain physical storage until joined. Verify source invalidation, producer retirement, active and retained buffer controls, exact production write extents and same-count neighbor changes. Repeat mixed run on frozen input."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "catalog_worker_retirement_test",
+      "generation_column_source_test",
+      "--parallel",
+      "8"
+    ],
+    "scheduler": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--generation-scheduler-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\scheduler.json"
+    ],
+    "ownership": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--generation-buffer-ownership",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\ownership.json"
+    ],
+    "progress": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--resident-generation-progress",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\progress.json"
+    ],
+    "control": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--control-refusal",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\control.json"
+    ],
+    "retirement": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--producer-retirement",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\retirement.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--generation-scheduler-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\repeat.json"
+    ],
+    "extent": [
+      "build/desktop-msvc/Release/generation_column_source_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\extent.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "scheduler": 300,
+    "ownership": 300,
+    "progress": 300,
+    "control": 300,
+    "retirement": 300,
+    "repeat": 300,
+    "extent": 300
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "route JSON reports",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a08_q09_generation.py",
+  "reader_timeout": 120,
+  "acceptance": "Windows Release only. Original limits and tests retained. No sum of reservation with owned bytes. Count Tick backing only in live batch. No extrapolation of fixture extent to other generator inputs."
+}

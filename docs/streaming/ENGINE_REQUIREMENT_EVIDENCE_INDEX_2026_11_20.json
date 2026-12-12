@@ -6600,13 +6600,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A07_MAPPING"
       }
+    },
+    {
+      "id": "S4.02.A08.Q09.generation-overlap",
+      "certificate": "S4_02_A08_Q09_GENERATION_ACCEPTANCE_2026_12_13.json",
+      "sha256": "7751214075cd2a5bb4a7bad6460cebbb9a35c533469e9ad1e747948553d7aba9",
+      "status": "PASS_A08_Q09_GENERATION",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q09_GENERATION_ACCEPTANCE_2026_12_13.json",
+        "sha256": "7751214075cd2a5bb4a7bad6460cebbb9a35c533469e9ad1e747948553d7aba9",
+        "bytes": 24107
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A08_Q09_GENERATION"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A08. Bound generation outputs and cross-column writes for Q09, seed/seal and face repair for Q11/Q12. Verify saturation, resume and retirement before A03. S4.02, S6 and all stage exits remain open.",
+  "next_action": "S4.02 -> A08. Q11 physics seed, shore and intra-column sealing. Verify actual ingress, rollback when queue insertion fails, deduplication, retirement and storage. Then Q12 and joint pressure/retirement. S4.02, S6 and stage exits remain open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -17291,5 +17306,18 @@
       "status": "PASS_COMMITTED_A07_MAPPING"
     },
     "previous_action": "S4.02 -> A07. Compose Q08 and Q10 against A05 and A06 admissions, all ledger cases, retained/active/returned and transient ownership. Qualify only complete criteria. Then A08. S4.02 and S6 remain open."
+  },
+  "a08_q09_generation_2026_12_13": {
+    "status": "PASS_A08_Q09_GENERATION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q09_GENERATION_ACCEPTANCE_2026_12_13.json",
+      "sha256": "7751214075cd2a5bb4a7bad6460cebbb9a35c533469e9ad1e747948553d7aba9",
+      "bytes": 24107
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A08_Q09_GENERATION"
+    },
+    "previous_action": "S4.02 -> A08. Bound generation outputs and cross-column writes for Q09, seed/seal and face repair for Q11/Q12. Verify saturation, resume and retirement before A03. S4.02, S6 and all stage exits remain open."
   }
 }
