@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> P3 -> R23. Check removal, clear, retirement, stale world generation and same-coordinate replacement across actual stores. R24, P4, other A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P3 -> R24. Q01-R1 current values match original but full Flat publication failed at seed_arrival_bands. Verify both water cells and exact receiver membership before accepting. P4, other A/V and S0-S6 exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16631,6 +16631,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_R22"
+    }
+  },
+  "a05_r23_acceptance_2026_12_12": {
+    "status": "PASS_R23_CURRENT_FLOW_WORLD_LIFECYCLE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R23_ACCEPTANCE_2026_12_12.json",
+      "sha256": "3faa9e8289303b117e81030a9fcd9551989f8d5cc0e6190d8d0b48a587c1d115",
+      "bytes": 8582
+    },
+    "previous_action": "S4.02 -> A05 -> P3 -> R23. Check removal, clear, retirement, stale world generation and same-coordinate replacement across actual stores. R24, P4, other A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r23-flow-native-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_R23"
     }
   }
 }
