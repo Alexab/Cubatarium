@@ -139,10 +139,15 @@ struct CoordinatorPipelineWriterProbe
   }
   static Json Finish(Fixture &f)
   {
+    return Finish(f,[](auto &&consume){consume();});
+  }
+  template<class Observe>
+  static Json Finish(Fixture &f,Observe &&observe)
+  {
     auto &w=f.physical.world;auto &mesh=w.GetMeshService();size_t ticks=0;
     if(Full(f))while(ticks<2048&&(!w.HasCurrentChunkSlicePublication(f.physical.coord)||mesh.GetCache().GetPublishCount(f.physical.coord)<=f.physical.publication))
     {
-      InTime(f);UFrameDeadline::Get().BeginFrame(50);mesh.ConsumeGpuApplyBacklog(w.GetBlockWorld(),w.GetBlockRegistry(),4,4,50.0);
+      InTime(f);UFrameDeadline::Get().BeginFrame(50);observe([&]{mesh.ConsumeGpuApplyBacklog(w.GetBlockWorld(),w.GetBlockRegistry(),4,4,50.0);});
       ++ticks;std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
     Json result=Inspect(f);result["ticks"]=ticks;

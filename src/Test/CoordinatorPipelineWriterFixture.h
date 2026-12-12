@@ -1,6 +1,7 @@
 #pragma once
 #include "World/Streaming/ColumnGpuRecordDomain.h"
 #include "Test/Native/CoordinatorPipelineWriterCases.h"
+#include "World/Streaming/DirtyDeliveryDomain.h"
 
 namespace cutum::coordinator_pipeline_writer_fixture
 {
@@ -38,7 +39,7 @@ struct Witness
     ~Scope(){std::lock_guard lock(observation::StateMutex);observation::BeforeAttempt=nullptr;Active=nullptr;}
   };
 };
-inline Json Run(int selected,int prefix)
+inline Json Run(int selected,int prefix,bool checkDeferred=false)
 {
   Json out={{"schema","b05-original-pipeline-positive-allocation.v1"},{"status","FAIL"},{"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false}};
   try
@@ -82,6 +83,51 @@ inline Json Run(int selected,int prefix)
           {"minimum",packetSource.minimum},{"passes",phase.gpu_passes},{"attempts",upper->kick_attempts},
           {"reads",reads},{"revision",packetSource.revision}};
     }
+    using Delivery=DirtyDeliveryDomain;
+    const auto route=Shared::Full(f)?Delivery::Path::Consume:Delivery::Path::Async;
+    const auto limit=Delivery::Read(w,packetSource,route,1);
+    auto stale=packetSource;
+    ++stale.revision;
+    auto missing=packetSource;
+    missing.valid=false;
+    Shared::Native::Require(limit&&!Delivery::Read(w,stale,route,1)&&
+        !Delivery::Read(w,missing,route,1)&&!Delivery::Read(w,packetSource,route,-1)&&
+        !Delivery::Read(w,packetSource,route,INT_MAX),"same-call Dirty delivery inputs");
+    bool passive=true;
+    {
+      observation::Scope denied(0);
+      for(int i=0;i<8;++i)passive&=Delivery::Read(w,packetSource,route,1).has_value();
+      passive&=observation::Snapshot().attempts==0;
+    }
+    Shared::Native::Require(passive,"Dirty delivery projection allocates zero");
+    const auto &cache=w.GetMeshService().GetCache();
+    const auto checked=[&](const Delivery::Limits &bounds,auto &&invoke)
+    {
+      const auto before=cache.GetDirtyStorageSourceSnapshot();
+      uint64_t requests{};
+      const auto charge=[&](glm::ivec3) noexcept {return ++requests<=bounds.additional;};
+      ChunkDirtyIngress::Witness ingress(charge,bounds.storage);
+      {ChunkDirtyIngress::Scope scope(ingress);invoke();}
+      const auto after=cache.GetDirtyStorageSourceSnapshot();
+      Shared::Native::Require(ingress.valid&&before.Complete()&&after.Complete()&&
+          before.owner==bounds.storage.owner&&after.owner==before.owner&&
+          after.heap.requested<=bounds.storage.retained,"same cache delivery footprint");
+      for(size_t i=0;i<after.Count;++i)
+      {
+        const auto &cell=after.cells[i],&max=bounds.storage.cells[i];
+        Shared::Native::Require(cell.elements<=max.elements&&cell.capacity<=max.capacity&&
+            cell.requested<=max.requested&&cell.buffer_requested<=max.buffer_requested,
+            "delivery cell escaped its predicted storage");
+      }
+      out["dirty_delivery"].push_back({{"additional",bounds.additional},{"requests",requests},
+          {"retries",bounds.retries},{"deferred",bounds.deferred},{"packets",bounds.packets},
+          {"deliveries",bounds.deliveries},{"per_delivery",bounds.per_delivery},
+          {"pre",{before.cells[0].elements,before.cells[1].elements,before.cells[8].elements,before.cells[9].elements}},
+          {"coordinates",bounds.storage.coordinates},{"actual",after.heap.requested},{"bound",bounds.storage.retained}});
+    };
+    const auto &profile=w.GetProceduralSettings();
+    out["dirty_profile"]={profile.MinHeight,profile.MaxHeight,profile.SeaLevel};
+    out["dirty_credit"]={packetSource.cap,packetSource.minimum,packetSource.delivery.admission.max_drain};
     Witness watch{w,w.GetColumnRecords(),owner,w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};
     watch.expected=Shared::Full(f)?ColumnRecordProducerKind::CoordinatorPublishProgress:ColumnRecordProducerKind::CoordinatorLitCommitted;
     watch.api=Shared::Full(f)?ColumnRecordBirthCell::Publish:ColumnRecordBirthCell::Raw;
@@ -90,11 +136,11 @@ inline Json Run(int selected,int prefix)
     recovery.expected=watch.expected;recovery.api=watch.api;recovery.recovery_sources=true;
     const auto before_owner=Shared::Callbacks::DeliveryOwners(w,f.physical.coord);bool propagated=false;size_t refusals=0;
     out["initial_allocation_point"]=Shared::Callbacks::ReportPipelinePoint(Shared::Callbacks::PipelineAllocationPoint(w,f.physical.coord));
-    if(prefix<0){Witness::Scope observed(watch);Shared::Operation(f);}
+    if(prefix<0){checked(*limit,[&]{Witness::Scope observed(watch);Shared::Operation(f);});}
     else
     {
-      {observation::Scope denied(static_cast<size_t>(prefix));Witness::Scope observed(watch);
-        try{Shared::Operation(f);}catch(const std::bad_alloc &){propagated=true;}}
+      checked(*limit,[&]{observation::Scope denied(static_cast<size_t>(prefix));Witness::Scope observed(watch);
+        try{Shared::Operation(f);}catch(const std::bad_alloc &){propagated=true;}});
       refusals=observation::Snapshot().refusals;out["ordinary_refusals"]=refusals;out["bad_alloc_propagated"]=propagated;
       out["allocation_point_captured"]=watch.have_point;out["allocation_point"]=Shared::Callbacks::ReportPipelinePoint(watch.point);
       out["attempts"]=watch.attempts;out["request_sizes"]=Json::array();for(size_t n=0;n<std::min(watch.attempts,watch.sizes.size());++n)out["request_sizes"].push_back(watch.sizes[n]);
@@ -125,7 +171,11 @@ inline Json Run(int selected,int prefix)
     Shared::Native::Require(watch.attempts<watch.sizes.size(),"finite actual pipeline ordinary request sequence");
     Json sizes=Json::array();for(size_t n=0;n<watch.attempts;++n)sizes.push_back(watch.sizes[n]);out["request_sizes"]=sizes;
     Shared::Native::Require(!watch.foreign&&watch.semantic&&(prefix>=0||(watch.nodes==size_t(!f.accepted_record)&&Shared::OperationComplete(f,out["operation"]))),"actual main-thread pipeline operation/source/normal callback effects");
-    out["consumer"]=Shared::Finish(f);Shared::Native::Require(out["consumer"]["complete"],"actual current GPU/CPU physical consumer");
+    out["consumer"]=Shared::Finish(f,[&](auto &&consume){
+      const auto fresh=Delivery::Read(w,owner.ReadGpuRecordDomain(w),Delivery::Path::Consume,4);
+      Shared::Native::Require(fresh.has_value(),"fresh finish projection");
+      checked(*fresh,consume);
+    });Shared::Native::Require(out["consumer"]["complete"],"actual current GPU/CPU physical consumer");
     if(prefix>=0)
     {
       out["progress_preserved"]=Shared::Full(f)?out["consumer"]["progress"].get<unsigned>()>=f.before_progress+2:
@@ -139,6 +189,34 @@ inline Json Run(int selected,int prefix)
           !retired.waiting&&!retired.handoff&&!retired.reserved&&!retired.Same(packetSource),
           "consumer retires packet and previous source expires");
       out["gpu_source"]["retired"]=retired.reserved;
+    }
+    if(checkDeferred&&prefix<0)
+    {
+      auto &mesh=w.GetMeshService();
+      const auto coord=f.physical.coord;
+      size_t failures{};
+      {
+        observation::Scope denied(0);
+        mesh.RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),coord);
+        failures=observation::Snapshot().refusals;
+      }
+      const auto lane=[&]{
+        int32_t index{},size{};
+        return cache.GetDirtyQueueTrace(coord,index,size);
+      };
+      Shared::Native::Require(failures&&cache.IsChunkMeshDirty(coord)&&lane()==0,"refused immediate ticket is deferred");
+      for(int budget:{0,1})
+      {
+        const auto fresh=Delivery::Read(w,owner.ReadGpuRecordDomain(w),Delivery::Path::Async,budget);
+        Shared::Native::Require(fresh.has_value(),"deferred retry projection");
+        checked(*fresh,[&]{mesh.DrainAsyncMeshResults(w.GetBlockWorld(),w.GetBlockRegistry(),budget);});
+        Shared::Native::Require(cache.IsChunkMeshDirty(coord)&&lane()==budget&&
+            out["dirty_delivery"].back()["requests"]==budget,"exact deferred admission by drain budget");
+      }
+      mesh.GetCache().RemoveChunk(coord);
+      Shared::Native::Require(!cache.IsChunkMeshDirty(coord),"retire accepted deferred ticket");
+      out["deferred_refusals"]=failures;
+      out["deferred_retired"]=true;
     }
     out["physical_seconds"]=Shared::Seconds(f);out["profile"]=Shared::Full(f)?"full":"flat";
     out["gpu_progress_emitted"]=out["operation"]["progress"].get<unsigned>()>f.before_progress&&f.operation_kicks>0;

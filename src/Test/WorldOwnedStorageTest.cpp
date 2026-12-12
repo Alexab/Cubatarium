@@ -310,10 +310,10 @@ int main(int argc,char **argv){
       const auto result=cutum::coordinator_coverage_writer_fixture::Run(std::stoi(argv[2]),std::stoi(argv[3]));
       std::ofstream out(argv[4]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
-    if(argc==5&&std::string(argv[1])=="--column-coordinator-pipeline-writer")
+    if(argc==5&&(std::string(argv[1])=="--column-coordinator-pipeline-writer"||std::string(argv[1])=="--dirty-delivery-writer"))
     {
       const auto selected=std::stoi(argv[2]);RootSourceGlContext context(selected==36?4:3,3);RefreshRenderBackendCapsFromGl();
-      const auto result=cutum::coordinator_pipeline_writer_fixture::Run(selected,std::stoi(argv[3]));
+      const auto result=cutum::coordinator_pipeline_writer_fixture::Run(selected,std::stoi(argv[3]),std::string(argv[1])=="--dirty-delivery-writer");
       std::ofstream out(argv[4]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--column-coordinator-legacy-readiness-controls")

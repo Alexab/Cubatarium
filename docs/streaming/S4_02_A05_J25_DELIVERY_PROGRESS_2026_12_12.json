@@ -1,0 +1,242 @@
+{
+  "status": "PASS_J25_DELIVERY_INTERVALS_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_DELIVERY_R3_2026_12_12.json",
+    "sha256": "1327ae4d086d45bab49240d7494ab3dd352bd83525a7a8d77086a8db96430fd6",
+    "bytes": 6440
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r3\\verification.json",
+    "sha256": "4ce0d9dbc53d1698e77eebc30c9e2b8aa1214f5324418abcef6ce15399fd85a3",
+    "bytes": 9878
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_delivery.py",
+    "sha256": "403849d8815fcaad9a929b3bc6b71ad4bae9eba784801d714b5943ff7d84921a",
+    "bytes": 5287
+  },
+  "results": [
+    {
+      "name": "gpu",
+      "passes": 6,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "cpu",
+      "passes": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "gpu7",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": null,
+      "refusals": 1
+    },
+    {
+      "name": "cpu0",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": null,
+      "refusals": 1
+    }
+  ],
+  "prior_failure": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\build.outcome.json",
+      "sha256": "cec45fd51b3cd228e6b79e2e91cb0756256bea3799bdd0027507c5b3e203d7e0",
+      "bytes": 303
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\cpu.json",
+      "sha256": "f33e836a01e6acb39f40185cfc47a03fb827e21b05560137c6108413f18ca943",
+      "bytes": 5269
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\cpu.outcome.json",
+      "sha256": "c258a1616e16dfc4a41ca7c2f3f846f72bac11f2015a65589668a101fd3e4523",
+      "bytes": 372
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\cpu0.json",
+      "sha256": "80a9cda15100bbe09ebb766fcddb8d3284ff936b19d65a833810713fb9fff30f",
+      "bytes": 9218
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\cpu0.outcome.json",
+      "sha256": "eca2b1c911558c6a57a3d0b54f256fca264b5a2eef2b410f8efd1ce357678071",
+      "bytes": 372
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\gpu.json",
+      "sha256": "36d846853b83ea083f20f47fe9a7b267235fb6b04bb84a38d965f4d3172cdef9",
+      "bytes": 6419
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\gpu.outcome.json",
+      "sha256": "47503f8d2b087252e53f85df1d492d402246af6c4d4ff4b8a5bec337ffbe4cbe",
+      "bytes": 372
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\gpu7.outcome.json",
+      "sha256": "5a336773496620824191b09f9e78531a91f660e6ee3499f5c31477f5c145cbfc",
+      "bytes": 382
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\owner.json",
+      "sha256": "93a6362dd1407b3baf00201933012aace5f5d3d9d77679ead671dc647dcaf9bb",
+      "bytes": 3055
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\owner.outcome.json",
+      "sha256": "aaf3b8e9d27a3d840bc6a9082d85f9f001ae51559061a29d44134a6e11531971",
+      "bytes": 355
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\registration.json",
+      "sha256": "9c834eb2a46d27cb606c12aa8a44410fe6ed0eb1758ca4433ee94b4e40781c0e",
+      "bytes": 354553
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\storage.json",
+      "sha256": "11263b20e8d2a1a82e9ef0afb75c145b98ba8aa7ce5199140444022038403975",
+      "bytes": 84814
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\storage.outcome.json",
+      "sha256": "505ebc98ef88c1989ace1f68d296799092cabe42e8dbb3ab01220d30b31594ac",
+      "bytes": 333
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r2\\gpu7.log",
+      "sha256": "7d6ca54e59a5fc54ad56033431ba5a1bc50e5bc242429c2f981993380f793dd7",
+      "bytes": 762
+    }
+  ],
+  "assumptions": [
+    "One Async or Consume call. Fresh same-call source at initial operation and every Finish consume. Direct result and callback addresses counted separately. Retry snapshots use the producer admission capacity. The CPU and GPU routes have independent reservations.",
+    "Deferred immediate refusal verified independently in each positive route. Initial R2 combined fixture failed by treating a deferred link as missing and attempting another allocator epoch while previous requests were live. R3 keeps the original refusal controls in isolated processes.",
+    "Recovery between refusal and Finish includes separate scheduling outside the measured interval. No full-tick, native world matrix or J25 acceptance."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r3\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_DELIVERY"
+  },
+  "A05_cases_complete": 24,
+  "J25_complete": false,
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind remaining motion, rebuild scheduling and external ingress intervals including absent and successor targets. Preserve signed terrain, cooperative patch, relight and delivery bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open."
+}
