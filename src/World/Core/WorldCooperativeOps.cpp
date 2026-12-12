@@ -1558,8 +1558,19 @@ bool UWorldCooperativeSession::AdvanceGeneration(UWorld &world, int budget)
   while (processed < budget && Gen.GenColumnIndex < Gen.GenColumnQueue.size())
   {
     if(Gen.GenDoneColumns==INT_MAX)throw std::length_error("Cooperative direct progress overflow");
-    const GenColumnEntry &entry = Gen.GenColumnQueue[Gen.GenColumnIndex++];
-    world.WorldGen->GenerateColumn(entry.X, entry.Z);
+    const GenColumnEntry &entry = Gen.GenColumnQueue[Gen.GenColumnIndex];
+    {
+      const auto input=ReadTerrainInputSource(world);
+      const auto direct=ReadTerrainDirectSource(world);
+      const bool known=input.initialized&&input.active&&input.InputColumnsUpper()&&
+          IsTerrainInputSourceCurrent(world,input)&&direct.active&&direct.ColumnsUpper()&&
+          IsTerrainDirectSourceCurrent(world,direct)&&direct.last_producer==reinterpret_cast<uintptr_t>(world.WorldGen.get())&&
+          (Kind==WorldCoopKind::Load||Kind==WorldCoopKind::Create);
+      const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+          known?TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported);
+      world.WorldGen->GenerateColumn(entry.X, entry.Z);
+    }
+    ++Gen.GenColumnIndex;
     ++Gen.GenDoneColumns;
     ++processed;
     const double wall_ms = std::chrono::duration<double, std::milli>(

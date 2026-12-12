@@ -7,6 +7,8 @@ namespace cutum
 struct CooperativeTerrainDirectSourceProbe
 {
   using Json=nlohmann::json;using Session=UWorldCooperativeSession;using Rect=TerrainColumnRectangle;
+  static Json RunCreatorDirectBaseline(const std::filesystem::path &report);
+  static Json RunCreatorDirect(const std::filesystem::path &report);
   static void Require(bool okay,const char *message){if(!okay)throw std::runtime_error(message);}
   static WorldGenContext Context(UBlockWorld &world,UBlockRegistry &registry,const ProceduralSettings &settings)
   {WorldGenContext ctx(world,registry,settings);ctx.ResolveBlockIds();return ctx;}

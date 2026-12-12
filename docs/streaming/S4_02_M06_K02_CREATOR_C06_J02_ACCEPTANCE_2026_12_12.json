@@ -1,0 +1,236 @@
+{
+  "status": "PASS_C06_J02_ACTUAL_DIRECT_CREATOR_CONTEXT_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C06/J02",
+  "baseline_head": "fd5d4b57404d48e5f8f665a7e8077235f2a618ce",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J02_DIRECT_CONTRACT_2026_12_12.json",
+    "bytes": 2555,
+    "sha256": "bb390c67c4d2b8fb631d22d0b056796c0efc4555c25a61061ba1cfcc448cfb8a"
+  },
+  "cursor_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J02_CURSOR_ADDENDUM_2026_12_12.json",
+    "bytes": 846,
+    "sha256": "0fdd11b77713e36e04c91904303f68f314cdd22e801813e65122bd206290726e"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j02-fixed-r1\\verification.json",
+    "bytes": 16086,
+    "sha256": "88f8af7804c7634d8b8e2f775e9b3e2c792cc4a6475f189017a5f7269e698f2c"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c06_j02_verify.py",
+    "bytes": 8103,
+    "sha256": "761aa94202466a20f0c8e921c24c6ec346a66d5e898fed5526525fe36583b2c2"
+  },
+  "source_sha256": "07435881040ab644cf887db8b71f5cc21c85d129b97f5fd79c0c5c03a58a4838",
+  "verified_references": 44,
+  "reader_mutations_rejected": 13,
+  "baseline": {
+    "C06_complete": false,
+    "actual_refusal": true,
+    "allocation_witnesses": 1,
+    "completed_samples": 0,
+    "current_sample_preserved": false,
+    "resident_columns": 0,
+    "sample_index_after": 1,
+    "status": "OBSERVED_DIRECT_CURRENT_SAMPLE_SKIPPED"
+  },
+  "actual_cases": [
+    {
+      "detail": {
+        "C06_complete": false,
+        "actual_refusal": true,
+        "allocation_witnesses": 1,
+        "completed_samples": 0,
+        "current_sample_preserved": true,
+        "resident_columns": 0,
+        "same_sample_retry": true,
+        "sample_index_after": 0,
+        "scope_retired": true,
+        "status": "PASS_DIRECT_CURRENT_SAMPLE_RETAINED"
+      },
+      "id": "D01",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_cell": 9,
+        "expected_known": true,
+        "ordinary_query_allocations": 0,
+        "passive_queries": 8,
+        "preallocation_witnesses": 1
+      },
+      "id": "D02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_cell": 9,
+        "expected_known": true,
+        "ordinary_query_allocations": 0,
+        "passive_queries": 8,
+        "preallocation_witnesses": 1
+      },
+      "id": "D03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_cell": 9,
+        "expected_known": false,
+        "ordinary_query_allocations": 0,
+        "passive_queries": 0,
+        "preallocation_witnesses": 1
+      },
+      "id": "D03_incomplete",
+      "passed": true
+    },
+    {
+      "detail": [
+        {
+          "actual_data_retained": true,
+          "kind": 0,
+          "unsupported_before_creation": true
+        },
+        {
+          "actual_data_retained": true,
+          "kind": 1,
+          "unsupported_before_creation": true
+        },
+        {
+          "actual_data_retained": true,
+          "kind": 2,
+          "unsupported_before_creation": true
+        },
+        {
+          "actual_data_retained": true,
+          "kind": 3,
+          "unsupported_before_creation": true
+        }
+      ],
+      "id": "D04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_data_retained": true,
+        "foreign_operation_rejected": true,
+        "missing_operation_rejected": true
+      },
+      "id": "D05",
+      "passed": true
+    },
+    {
+      "detail": {
+        "earlier_unknown_history_preserved": true,
+        "old_data_retained": true
+      },
+      "id": "D06",
+      "passed": true
+    },
+    {
+      "detail": {
+        "base": {
+          "K02_complete": false,
+          "M06_complete": false,
+          "block_world_bytes": 1608,
+          "manager_bytes": 1056,
+          "record_payload_bytes": 240,
+          "source_align": 8,
+          "source_bytes": 72,
+          "state_align": 8,
+          "state_bytes": 40,
+          "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+          "streamer_bytes": 1632,
+          "world_bytes": 19744
+        },
+        "direct_source_bytes": 152,
+        "input_source_bytes": 168,
+        "scope_value_bytes": 24,
+        "session_bytes": 1280
+      },
+      "id": "D07",
+      "passed": true
+    }
+  ],
+  "measured_layout": {
+    "base": {
+      "K02_complete": false,
+      "M06_complete": false,
+      "block_world_bytes": 1608,
+      "manager_bytes": 1056,
+      "record_payload_bytes": 240,
+      "source_align": 8,
+      "source_bytes": 72,
+      "state_align": 8,
+      "state_bytes": 40,
+      "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+      "streamer_bytes": 1632,
+      "world_bytes": 19744
+    },
+    "direct_source_bytes": 152,
+    "input_source_bytes": 168,
+    "scope_value_bytes": 24,
+    "session_bytes": 1280
+  },
+  "borrowed_value_extents_bytes": 344,
+  "compiler_stack_frame_or_peak_claimed": false,
+  "original_production_body_restored_exactly": true,
+  "new_fixed_fields": 0,
+  "new_queues": 0,
+  "new_quotas": 0,
+  "production_change": "Only actual direct GenerateColumn call gains borrowed supported/Unsupported producer scope using current checked same-world Input/Direct sources. Queue cursor advances after success so first actual allocation refusal retries exact same sample. Existing source publication,budget,progress and all other production bodies preserved.",
+  "fresh_Release_routes": [
+    {
+      "id": "direct",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j02-fixed-r1\\direct\\raw.json",
+        "bytes": 3044,
+        "sha256": "240a7dffc68b6ecde468a838dd142880a80acc296248fb3b27fd134001d3ea0a"
+      },
+      "status": "PASS_COOPERATIVE_DIRECT_CREATOR_CONTEXT_ONLY"
+    },
+    {
+      "id": "original-direct",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j02-fixed-r1\\original-direct\\raw.json",
+        "bytes": 1033,
+        "sha256": "b1b9296b730bf6b9b087f6623981cf95cdabc3b2cb820800a42e1e0a807942f2"
+      },
+      "status": "PASS_SCOPED_N12_II_K03_DIRECT_WRITE_SOURCE"
+    },
+    {
+      "id": "original-input",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j02-fixed-r1\\original-input\\raw.json",
+        "bytes": 1004,
+        "sha256": "07ff24ca06ed0e5cdb46c423fc8dc4b9da64a11f7b728b40d455b5702c79a36a"
+      },
+      "status": "PASS_SCOPED_N12_I_K02_INPUT_PREDECESSOR_SOURCE"
+    },
+    {
+      "id": "recovery",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j02-fixed-r1\\recovery\\raw.json",
+        "bytes": 1017,
+        "sha256": "5bb6f87f0f88512a4eb06b0c640a1daa6d855bb8224ce5ca4c32ec858e0d31c2"
+      },
+      "status": "PASS_COOPERATIVE_RESULT_RECOVERY_ONLY_CONTEXT_OPEN"
+    }
+  ],
+  "canonical_Release_current": true,
+  "C06_cases_complete": 2,
+  "C06_cases_total": 8,
+  "C06_complete": false,
+  "context_phases_complete": 5,
+  "context_phases_total": 8,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "packages_complete": 35,
+  "packages_total": 42,
+  "execution_cards_remaining": 23,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J03: actual cooperative worker apply context only with same operation/world/clock,owned physical lease,private buffer observer/source/current token;copied/mutated/foreign/missing source remain unqualified and preserve data. J01 result recovery and J02 direct context/current-sample retry accepted;do not re-debug. Then J04 actual disk paths,J05 predecessor transitions,J06 controls,J07 pricing/affected Release,J08 C06 join;then C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+}

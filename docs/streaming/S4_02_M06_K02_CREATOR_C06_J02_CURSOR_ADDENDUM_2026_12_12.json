@@ -1,0 +1,11 @@
+{
+  "status": "REGISTERED_OBSERVED_DIRECT_CURSOR_CORRECTION_BEFORE_PATCH",
+  "baseline": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j02-baseline-r1\\baseline\\raw.json",
+    "bytes": 262,
+    "sha256": "b2c18a6565aeb5ff61b5fec565cd4b099254a59d71da731ebb4ecf1c225b9a7d"
+  },
+  "observation": "Actual first cold allocation refused,index1/completed0/resident0:current sample skipped.",
+  "repair": "Borrow original entry at current index;increment index only after successful GenerateColumn. Wrap only actual call in supported Cooperative or Unsupported scoped producer based on real current checked Input/Direct sources. Preserve all original progress,budget and source publication behavior.",
+  "scope": "C06/J02 only;do not claim J03-J08 or numeric terrain complete."
+}
