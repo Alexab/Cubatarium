@@ -1,0 +1,8 @@
+{
+  "status": "FIXTURE_ENGINE_COORDINATE_ROUND_TRIP_CORRECTION_ONLY",
+  "original_attempt": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-terrain-public-r1",
+  "observed": "Release compiled;real GL context and PUBLIC prefab P01-P03 PASS. Single-cell fixture used block+.5 although actual WorldPosToBlock rounds floor(world+.5),then checked the unshifted target and failed.",
+  "correction": "Use actual BlockCenter(cold/inside),assert WorldPosToBlock round trip before the same actual AddObject calls. No engine/admission/fixture limits changed. Preserve exact original FAIL/driver/fixture.",
+  "fresh_attempt": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-terrain-public-r2",
+  "production_changes": 0
+}

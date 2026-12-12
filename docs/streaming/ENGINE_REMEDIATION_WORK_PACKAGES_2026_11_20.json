@@ -8135,5 +8135,19 @@
     "K02_complete": false,
     "M06_complete": false,
     "production_changes": 0
+  },
+  "n14_m06_k02_terrain_public_admission_2026_12_12": {
+    "status": "PASS_ACTUAL_EXISTING_PUBLIC_TERRAIN_ADMISSION_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_TERRAIN_PUBLIC_PROGRESS_2026_12_12.json",
+      "bytes": 4818,
+      "sha256": "d1bea0cf19be15c105e1ccfe97c3ed3a93d10eb456383909339b4b18a2a4b9bc"
+    },
+    "public_cases": 6,
+    "K02_numeric_components_complete": 4,
+    "K02_numeric_components_total": 5,
+    "K02_complete": false,
+    "M06_complete": false,
+    "production_changes": 0
   }
 }

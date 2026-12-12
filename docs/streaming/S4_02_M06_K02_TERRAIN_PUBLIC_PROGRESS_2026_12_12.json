@@ -1,0 +1,56 @@
+{
+  "status": "PASS_ACTUAL_EXISTING_PUBLIC_TERRAIN_ADMISSION_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/public-edit-admission",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_TERRAIN_PUBLIC_ADMISSION_CONTRACT_2026_12_12.json",
+    "bytes": 2498,
+    "sha256": "b04f9535b84c5140155f41683d510d8e7da2053f0544d87c36ddce2f9aad23e3"
+  },
+  "fixture_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_TERRAIN_PUBLIC_FIXTURE_ADDENDUM_2026_12_12.json",
+    "bytes": 720,
+    "sha256": "c4ab2a0ce123e51169b4ecd23605ebff068c623e4491276d04223c08d9211e9b"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-terrain-public-r2\\verification.json",
+    "bytes": 8347,
+    "sha256": "d6686932ba7ff94a7f56ee284595c95306149f025539a852c271f40c257438fc"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_terrain_public_verify.py",
+    "bytes": 6939,
+    "sha256": "b415e7afbed95a5602b6e23e49f85cac38f74aff688daf200603254325fa3a08"
+  },
+  "source_sha256": "0bd38c261bc922f08cc5af05f87c5ab99b5d15cc048dcac76ffd50c288134a14",
+  "public_cases": 6,
+  "actual_test_ordinary_limit": 50,
+  "GL": {
+    "renderer": "AMD Radeon (TM) Graphics",
+    "version": "3.3.0 Core Profile Context 26.12.1.261116"
+  },
+  "GL_scope": "Actual hidden GLFW/GLEW context for genuine public edit side effects only. No desktop world-load/visual/native matrix/GPU parity/R8 driver acceptance claim.",
+  "observed": [
+    "Whole2-column cold prefab refused with1 free column,creation/input/data unchanged",
+    "Fitting prefab creates1 and fills actual50-column admission",
+    "Two voxels in1 new column consume1;full admission permits new cells in existing column",
+    "PUBLIC AddObject rejects cold target and accepts AIR inside existing column",
+    "Disabled/absent streamer returns optional unknown,not known0",
+    "Passive8 admission/source/input queries allocate0;real preflight allocation refusal preserves predecessor/input and retry honestly rejects"
+  ],
+  "verified_references": 28,
+  "negative_reader_controls": 8,
+  "production_changes": 0,
+  "test_compile_input_changes": 3,
+  "canonical_Release_current": true,
+  "new_game_quota": false,
+  "N12_N13_reopened": false,
+  "whole_terrain_bound_qualified": false,
+  "K02_numeric_components_complete": 4,
+  "K02_numeric_components_total": 5,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false,
+  "desktop_native_runs": 0,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain closed producer join,then all5-source binding. Existing PUBLIC edit admission now current Release-qualified in6 cases with real GL3.3 context:actual limit50,free1 rejects whole2-cold-column prefab without writes;one fitting column fills50;2 voxels sharing1 cold column use1;full admission still allows AIR writes in existing column through both UWorld::PlaceObject and AddObject while cold AddObject rejects;disabled/absent streamer optional admission unknown,not supported0;preflight ordinary refusal preserves data/source/immutable input and honest retry. No production change/new quota. Preserve immutable prior raw low-level probe(handoff1330 versus1331 actual columns),not a public-admission bug. Next BEFORE CODE register finite terrain factory/closed-profile contract with actual production caller association:1 accepted public edit guard(shared ordinary threshold,charge once),2 N09/N12 streamer/cooperative/worldgen producer footprints and old/predecessor outputs,3 N11/ChunkBuffer decoded-AIR/geometry/field install footprints,4 physics falling vertical same-XZ and loaded-only fluid/material closure(reuse accepted N13 behavior),5 explicit raw/custom callbacks need actual admitted target/input proof or unqualified source,never known0 or mere installed declarations. Trace only required creator interfaces/caller associations,not repeat accepted full audit. Then implement the readonly terrain source with checked predecessor+admitted union and real world/frame/context currentness,followed by all5 coarse source aggregation/missing/overflow/foreign controls. Do not equate public threshold alone,current residency,or declarations-so-far with full future ingress. K02 numeric4/5,M06 1/8,N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08/M07/M08/N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits;Relight4th component does not close all retry/output/index storage or A07. No OS/disk enumeration,Debug,agents,new quota or accepted-work deletion;no unsupported global-N/native-matrix/performance/GPU-parity PASS. V01 matrix,V12 numeric protocol,A10 final provider proof still gate forecast."
+}

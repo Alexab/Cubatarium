@@ -1,0 +1,22 @@
+{
+  "status": "REGISTERED_BEFORE_PUBLIC_PATH_FIXTURE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/public-edit-admission",
+  "baseline_head": "e8efdc13eb183d5301a568d4c235869c52f53824",
+  "cases": [
+    "P01: actual world-owned streamer ordinary admission,seed real predecessor to leave1 free column;actual ObjectLibrary immutable two-cold-column prefab;PUBLIC UWorld::PlaceObject rejects whole operation,retains predecessor and immutable input,creates0 columns",
+    "P02: actual fitting one-cold-column prefab fills the same existing limit;current values/guard/count and free0 agree",
+    "P03:2 prefab voxels sharing1 cold column with free1 admit exactly1;at free0,2 new cells in that existing column still admit without creating a column",
+    "P04: at free0 PUBLIC UWorld::AddObject rejects a cold target and accepts AIR inside an existing column;actual stone values and terrain count preserved",
+    "P05: actual disabled streaming and absent streamer return unknown optional admission,not a known zero;this does not qualify a closed future terrain source",
+    "P06:8 passive actual free-admission/current direct source/input queries allocate0,preserve strong owners;ordinary allocation refusal during oversized PUBLIC preflight preserves data/source/input;retry performs the same honest rejection"
+  ],
+  "context": "One actual hidden GLFW/GLEW context for genuine edit mesh side effects;query actual GL version/renderer. Worlds destroyed before context. This is Release public engine-path verification,not application world-load/visual/native matrix/GPU parity acceptance. Existing fixture's real deferred lighting setting retained;no edit/mesh methods mocked or replaced.",
+  "commands": ["LOCAL_ENV.ps1 then Release world_owned_storage_test build", "--column-terrain-public-admission <report>", "python -B tools/release_build_with_provenance.py"],
+  "timeouts_seconds": {"build_or_route": 1200, "canonical": 2400},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-terrain-public-r1",
+  "scope": "Qualify existing public admission only. Do not treat raw PlaceObjectAt or custom callbacks as routed through UWorld preflight. N09/N12 worldgen/IO/cooperative footprints and N13 installed predecessor remain separate. Fifth terrain numeric source and full K02 still OPEN until caller closure and full source join. No new quota or repeated accepted audit.",
+  "numeric_components_complete": 4,
+  "K02_complete": false,
+  "M06_complete": false,
+  "full_S0_S6_complete": false
+}
