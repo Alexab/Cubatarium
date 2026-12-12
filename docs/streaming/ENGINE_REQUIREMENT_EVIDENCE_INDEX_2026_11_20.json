@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. World single-operation, focus and derived note bounds checked. Next bind plan/relit inputs and coordinator groups. Join actual external invocation counts, World and Flow multiplicities and retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Plan and relit per-operation bounds checked including nested first mesh and emerge. Next bind coordinator soft-held, commit, face debt, publication and neighbor inputs, then join actual invocation counts and retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16254,5 +16254,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 277
+  },
+  "n14_m06_k05_relit_2026_12_12": {
+    "status": "PASS_K05_2_PLAN_AND_RELIT_BATCH",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_RELIT_PROGRESS_2026_12_12.json",
+      "sha256": "aabfe9f4449bd1b31a4cd2d616d9073d74c604835279272d3c3d7ed9f2b7c689",
+      "bytes": 9176
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. World single-operation, focus and derived note bounds checked. Next bind plan/relit inputs and coordinator groups. Join actual external invocation counts, World and Flow multiplicities and retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "e8284ee1562e0e9623f855fb3925a44aae8576ecf324a673b268405e8423554b",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 347
   }
 }

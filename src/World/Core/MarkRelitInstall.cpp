@@ -12,6 +12,7 @@
 #include "World/Streaming/ColumnFlowExecutor.h"
 #include "World/Streaming/ColumnRecord.h"
 #include "World/Streaming/ColumnRecordProducerProtocol.h"
+#include "World/Streaming/ColumnRelitRecordDomain.h"
 #include "World/Streaming/ColumnVisualState.h"
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
 #include "World/Streaming/MeshLightStalePolicy.h"
@@ -140,11 +141,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
     return;
   }
   // Unsupported block coordinates retain their existing pending owner.
-  const auto representable = [](glm::ivec3 coord)
-      { return RepairChunkBlockOrigin(coord).has_value(); };
-  if (!representable(ground) ||
-      !std::all_of(plan.mark_dirty_priority.begin(), plan.mark_dirty_priority.end(), representable) ||
-      !std::all_of(plan.mark_dirty.begin(), plan.mark_dirty.end(), representable))
+  if (!ColumnRelitRecordDomain::PlanSupported(plan, column, ground))
     return;
   UWorldMeshService *const mesh = MeshService.get();
   LightRepairAttemptRollback attempt_rollback;
@@ -632,9 +629,7 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
                                     bool visible_draw_gate_repair)
 {
   // A mixed supported/unsupported batch must not finalize only its valid band.
-  if (!std::all_of(relit_chunks.begin(), relit_chunks.end(),
-                   [](glm::ivec3 coord)
-                   { return RepairChunkBlockOrigin(coord).has_value(); }))
+  if (!ColumnRelitRecordDomain::Supported(relit_chunks, primary_grounds))
     return;
   ++PhysicsTelemetryData.MarkRelitInvokedN;
   const auto total_t0 = Clock::now();
@@ -759,7 +754,7 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
       YBand &band = bands[col];
       const int chunk_base_y = block_origin->y;
       band.min_y = std::min(band.min_y, chunk_base_y);
-      band.max_y = std::max(band.max_y, chunk_base_y + CHUNK_SIZE - 1);
+      band.max_y = std::max(band.max_y, ColumnRelitRecordDomain::LastBlock(chunk_base_y));
     }
     PhysicsTelemetryData.MarkRelitBandMs += ElapsedMs(band_t0, Clock::now());
     PhysicsTelemetryData.MarkRelitBandsN += static_cast<int>(bands.size());

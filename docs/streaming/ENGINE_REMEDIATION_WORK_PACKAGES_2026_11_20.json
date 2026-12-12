@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. World single-operation, focus and derived note bounds checked. Next bind plan/relit inputs and coordinator groups. Join actual external invocation counts, World and Flow multiplicities and retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Plan and relit per-operation bounds checked including nested first mesh and emerge. Next bind coordinator soft-held, commit, face debt, publication and neighbor inputs, then join actual invocation counts and retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9302,5 +9302,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 277
+  },
+  "n14_m06_k05_relit_2026_12_12": {
+    "status": "PASS_K05_2_PLAN_AND_RELIT_BATCH",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_RELIT_PROGRESS_2026_12_12.json",
+      "sha256": "aabfe9f4449bd1b31a4cd2d616d9073d74c604835279272d3c3d7ed9f2b7c689",
+      "bytes": 9176
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. World single-operation, focus and derived note bounds checked. Next bind plan/relit inputs and coordinator groups. Join actual external invocation counts, World and Flow multiplicities and retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "e8284ee1562e0e9623f855fb3925a44aae8576ecf324a673b268405e8423554b",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 347
   }
 }

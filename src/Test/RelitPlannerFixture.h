@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnRelitRecordDomain.h"
 #include "Test/Native/RelitPlannerCases.h"
 #include "Test/FocusRepairLifecycleFixture.h"
 #include "World/Streaming/ColumnRecordProducerProtocol.h"
@@ -77,6 +78,10 @@ inline Json Run(const std::string &kind,const std::string &profile,int prefix)
   {
     Native::Require((profile=="full"||profile=="flat")&&prefix>=-1&&prefix<64,"finite actual relit planner profile/cutoff");
     Native::Deadline deadline;Shared::Fixture fixture;Shared::Configure(fixture,kind,profile=="full"?LightingMode::Full:LightingMode::Flat);
+    const auto &records=fixture.physical.world.GetColumnRecords();
+    const auto bound=ColumnRelitRecordDomain::BatchUpper(records,{fixture.physical.coord},{{0,0}},
+        kind=="pending",kind=="pending",kind!="partial");
+    Native::Require(bound.has_value(),"actual typed planner predecessor");
     out["physical_setup"]=fixture.setup;Watch watch{fixture};bool propagated=false;size_t attempts{},refusals{};
     if(prefix<0){Watch::Scope observed(watch);Shared::Operation(fixture);attempts=watch.attempts;}
     else
@@ -85,6 +90,11 @@ inline Json Run(const std::string &kind,const std::string &profile,int prefix)
       try{Shared::Operation(fixture);}catch(const std::bad_alloc &){propagated=true;}
       const auto counts=observation::Snapshot();attempts=counts.attempts;refusals=counts.refusals;
     }
+    const auto live_bytes=records.GetAllocationSnapshot().live_bytes;
+    Native::Require(live_bytes<=bound->bytes&&watch.node_requests<=bound->keys,
+                    "relit pre-admission key and byte bound");
+    out["relit_domain"]={{"keys",bound->keys},{"snapshots",bound->snapshots},
+      {"calls",bound->calls},{"bytes",bound->bytes},{"live_bytes",live_bytes}};
     out["attempts"]=attempts;out["ordinary_refusals"]=refusals;out["bad_alloc_propagated"]=propagated;
     out["record_node_requests"]=watch.node_requests;out["source_before_node"]=watch.source_before;out["after_operation"]=Shared::Inspect(fixture);
     if(prefix<0)

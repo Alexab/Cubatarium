@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnRelitRecordDomain.h"
 #include "World/Streaming/ColumnWorldRecordDomain.h"
 #include "Test/ColumnFlowActualWriterFixture.h"
 
@@ -302,6 +303,65 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowSourceContexts(const std::filesys
         {"joined_calls",joined->calls},{"joined_nodes",joined->nodes},
         {"allocations",allocations},{"passed",true}};
       consumer.RetireWorld(&w);
+    }
+    {
+      using Domain=ColumnRelitRecordDomain;
+      UWorld w(nullptr,nullptr);configure(w);
+      auto &store=w.GetColumnRecords();
+      const glm::ivec3 ground(0),slice(0,-4,0);
+      const glm::ivec2 col(0);
+      const std::vector<glm::ivec3> chunks{slice,slice,{0,-3,0},{1,-4,0}};
+      const std::vector<glm::ivec2> grounds{col,col,{4,5}};
+      const auto input=store.ReadBirthSource();
+      const auto bound=Domain::BatchUpper(store,chunks,grounds,true,false,true);
+      Require(bound&&bound->keys==7&&bound->snapshots==4&&bound->terminals==3&&
+              bound->dirty==8&&bound->flow==4&&bound->calls==63&&bound->bytes==2432,
+              "repeated slices, seam and orphan");
+      const auto empty=Domain::BatchUpper(store,{},grounds,true,false,false);
+      const auto partial=Domain::BatchUpper(store,chunks,grounds,false,true,false);
+      Require(empty&&empty->calls==9&&empty->keys==3&&partial&&!partial->calls&&!partial->keys,
+              "empty finalize and partial primary path");
+      Require(!Domain::Project(store,UINT64_MAX,1,true,true,true)&&
+              !Domain::Project(store,1,UINT64_MAX,true,false,true)&&
+              !Domain::BatchUpper(missing.GetColumnRecords(),chunks,grounds,true,true,true),
+              "arithmetic and unknown source");
+      const auto top=RepairChunkBlockOrigin(INT_MAX/CHUNK_SIZE);
+      Require(top&&Domain::LastBlock(*top)==INT_MAX,"inclusive top block");
+      const auto invoked=w.GetPhysicsTelemetry().MarkRelitInvokedN;
+      const std::vector<glm::ivec2> mixed{col,{INT_MAX,INT_MIN}};
+      w.MarkRelitChunksForMesh(chunks,true,mixed,true,false,true);
+      w.MarkRelitChunksForMesh({slice,{0,INT_MAX,0}},true,grounds,true,false,true);
+      Require(!Domain::BatchUpper(store,chunks,mixed,true,false,true)&&
+              invoked==w.GetPhysicsTelemetry().MarkRelitInvokedN&&input.Same(store.ReadBirthSource()),
+              "unsupported batch never partially installs");
+      LitApplyColumnInput in{};in.column=col;in.is_primary=true;in.finalize_gate=true;
+      ColumnChunkSnapshot snapshot{};snapshot.coord=slice;
+      in.relit_chunks={snapshot,snapshot};
+      const auto planned=PlanColumnInstall(in);
+      const auto plan_bound=Domain::PlanUpper(store,planned,col,ground,true);
+      Require(plan_bound&&plan_bound->keys==1&&plan_bound->dirty<=4&&plan_bound->bytes==608,
+              "planner projected before execution");
+      auto wrong=planned;wrong.mark_dirty.push_back({1,-4,0});
+      w.ExecuteLitApplyPlan(wrong,col,ground,true,false);
+      Require(!Domain::PlanUpper(store,wrong,col,ground,true)&&input.Same(store.ReadBirthSource()),
+              "cross-column plan cannot partially install");
+      wrong=planned;wrong.enqueue_first_mesh=true;wrong.first_mesh_column={1,0};
+      Require(!Domain::PlanUpper(store,wrong,col,ground,true),"first mesh belongs to band");
+      bool passive=true;size_t allocations=0;
+      {observation::Scope refuse(0);
+        for(int i=0;i<8;++i)passive&=Domain::BatchUpper(store,chunks,grounds,true,false,true).has_value()&&
+                                    Domain::PlanUpper(store,planned,col,ground,true).has_value();
+        allocations=observation::Snapshot().attempts;}
+      Require(passive&&!allocations,"passive relit domain");
+      w.BlockWorld.SetBlock({1,-63,1},8);
+      w.ExecuteLitApplyPlan(planned,col,ground,true,false);
+      Require(store.Find(col)&&store.Size()==1&&store.GetAllocationSnapshot().live_bytes<=plan_bound->bytes&&
+              !store.IsBirthSourceCurrent(input),"actual plan entry and state handoff share one key");
+      const auto fresh=Domain::BatchUpper(store,chunks,grounds,true,false,true);
+      Require(fresh&&fresh->nodes==bound->nodes+1,"refresh after plan");
+      out["relit_domain"]={{"calls",bound->calls},{"keys",bound->keys},{"snapshots",bound->snapshots},
+        {"dirty",bound->dirty},{"bytes",bound->bytes},{"plan_calls",plan_bound->calls},
+        {"allocations",allocations},{"passed",true}};
     }
     UColumnRecordStore bytes;const auto sentinel=bytes.GetAllocationSnapshot().live_bytes;bytes.GetOrCreate(key);
     const auto node=bytes.GetAllocationSnapshot().live_bytes-sentinel;const auto fixed=UColumnRecordStore::GetBirthSourceInlineBytes();const auto root=GetRootStorageLayout();
