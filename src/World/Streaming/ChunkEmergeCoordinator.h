@@ -95,6 +95,7 @@ private:
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend struct CallbackRootSourceProbe;
   friend struct CoordinatorPhysicalWriterProbe;
+  friend struct BoundaryOwnerDomain;
   friend struct CoordinatorCoverageWriterProbe;
   friend struct BoundaryRepairEnvelopeProbe;
   friend struct BoundarySpatialDomain;

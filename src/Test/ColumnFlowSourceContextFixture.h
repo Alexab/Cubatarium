@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/BoundaryOwnerDomain.h"
 #include "World/Streaming/ColumnRelitRecordDomain.h"
 #include "World/Streaming/ColumnWorldRecordDomain.h"
 #include "Test/ColumnFlowActualWriterFixture.h"
@@ -342,6 +343,16 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowSourceContexts(const std::filesys
       Require(plan_bound&&plan_bound->keys==1&&plan_bound->dirty<=4&&plan_bound->bytes==608,
               "planner projected before execution");
       auto wrong=planned;wrong.mark_dirty.push_back({1,-4,0});
+      const auto projected=BoundaryOwnerDomain::Relit(planned,col,ground);
+      auto overlap=planned;
+      overlap.mark_dirty_priority={slice};overlap.mark_dirty={slice};
+      overlap.request_raa={slice};overlap.prefer_kick_gpu={slice};
+      const auto shared=BoundaryOwnerDomain::Relit(overlap,col,ground);
+      Require(projected&&shared&&shared->columns==1&&shared->visits==4&&
+              !BoundaryOwnerDomain::Relit(wrong,col,ground),"actual plan and overlapping same-key inputs");
+      out["boundary_plan"]={{"sections",projected->sections},{"dirty",plan_bound->dirty},
+        {"kick",planned.prefer_kick_gpu.size()},{"raa",planned.request_raa.size()},
+        {"overlap",shared->visits},{"columns",shared->columns}};
       w.ExecuteLitApplyPlan(wrong,col,ground,true,false);
       Require(!Domain::PlanUpper(store,wrong,col,ground,true)&&input.Same(store.ReadBirthSource()),
               "cross-column plan cannot partially install");

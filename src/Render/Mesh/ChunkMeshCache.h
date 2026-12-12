@@ -93,6 +93,7 @@ class UChunkMeshCache
   friend class UGeometryEngine;
   friend struct MemberCallbackStorageInspector;
   friend struct CoordinatorPhysicalWriterProbe;
+  friend struct BoundaryOwnerDomain;
   friend class UWorld;
   friend class UWorldMeshService;
   friend class UChunkEmergeCoordinator;

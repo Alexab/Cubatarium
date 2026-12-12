@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/BoundaryOwnerDomain.h"
 #include "World/Streaming/ColumnWorldPass.h"
 #include "World/Lighting/RelightResultInstall.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
@@ -90,6 +91,26 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
       if(positive){Plane(w,west);w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);Publish(f,west);}
       else{Plane(w,east);w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);Publish(f,east);}
     }
+    auto read_boundary = [&]()
+    {
+      const auto input=BoundaryOwnerDomain::Read(w,target,west_face,west,8);
+      Native::Require(input.has_value()&&input->coordinator==&owner,"actual boundary owner");
+      const auto &v=*input;
+      return Json{{"epoch",v.epoch},{"queue_epoch",v.queue_epoch},{"peer",v.peer_incarnation},
+        {"target",v.target_incarnation},{"coverage",{v.desired,v.published}},
+        {"attempt",{v.mask,v.attempted,v.attempted_peer,v.attempted_coverage}},
+        {"retained",{v.retained.dependencies,v.retained.stale,v.retained.demand,v.retained.queued,
+                      v.retained.membership,v.retained.seams}},{"entries",v.retained.Entries().value()},
+        {"drain",{v.drain.attempts,v.drain.transient_fronts,v.peer_light_notes,v.peer_record_calls}},
+        {"scan",{v.scan_columns,v.scan_sections,v.scan_neighbors,v.healed}},
+        {"callback",{v.horizontal,v.vertical,v.coalesce_calls,v.seam_sections}}};
+    };
+    if(prefix<0)
+    {
+      Native::Require(!BoundaryOwnerDomain::Read(w,target,6,west,8)&&
+                      !BoundaryOwnerDomain::Read(w,{INT_MIN,0,0},0,west,8),"invalid face or wrapped peer");
+      out["boundary"]["previous"]=read_boundary();
+    }
     const auto *old_west=w.BlockWorld.GetChunkManager().GetChunk(west);
     const auto old_west_incarnation=old_west?old_west->GetIncarnation():0;
     w.BlockWorld.GetChunkManager().RemoveChunk(west);
@@ -102,6 +123,7 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
       {"target_overlay_west",cache.HasActiveBoundaryOverlayFace(target,west_face)}};
     Native::Require(out["setup"]["capture_policy_baked"]&&!out["setup"]["west_known_air_absent"],"actual Baked capture with unknown absent west");
     Native::Require(mesh.HasDrawableGreedyMesh(target)&&cache.HasActiveBoundaryOverlayFace(target,west_face),"actual target publication carries missing-west overlay");
+    if(prefix<0)out["boundary"]["absent"]=read_boundary();
     if(positive||!approach)
     {Plane(w,west);w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);}
     if(approach&&positive&&w.RequiresLightingLitGate())
@@ -174,6 +196,7 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
         {"independent_publication_preserved",cache.GetPublishCount(corner)==corner_publication}};
     };
     owner.BeginFrame(w.GetProceduralSettings(),0.0f,1,16.0);
+    if(prefix<0)out["boundary"]["input"]=read_boundary();
     out["before"]=capture();out["focus"]={w.GetPreferredLoadFocusBlock().x,w.GetPreferredLoadFocusBlock().y,w.GetPreferredLoadFocusBlock().z};
     if(approach)
     {
@@ -197,6 +220,7 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
       catch(const std::bad_alloc &){propagated=true;}
       attempts=observation::State.attempts;refusals=observation::State.refusals;
     }
+    if(prefix<0)out["boundary"]["result"]=read_boundary();
     if(approach&&prefix<0)
     {
       Native::Require(direct.valid&&direct.ticks==1&&direct.limit,"one priced coordinator tick");

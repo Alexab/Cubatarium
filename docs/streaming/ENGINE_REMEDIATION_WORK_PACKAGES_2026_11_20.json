@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K06. Use the checked R02/R03/R04 per-input spatial projections. Next join R01 relit input, R05 callbacks/coalescing, R06 demand generations, R07 old/current retention and removed-peer restoration to the actual owners and pending peer-light inputs. Verify full seven-family overlap before K07-K08. Preserve M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K06. Combine R01-R07 source bounds for overlapping old/current queue and demand generations with checked addition and rejection of missing/currentness mismatches. Include target-light revision, simultaneous plan/peer/light/geometry, peer removal/restoration, callbacks and world replacement. Keep K07-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9484,5 +9484,18 @@
     "K06_complete": false,
     "M06_cases_complete": 5,
     "independent_refs": 19
+  },
+  "n14_m06_k06_owners_2026_12_12": {
+    "status": "PASS_K06_BOUNDARY_OWNER_INPUTS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K06_OWNERS_PROGRESS_2026_12_12.json",
+      "sha256": "b342e6d4346020a9f3bc2d1ef40fb2eee5bd0a062b397fe1d74d87ed407f77da",
+      "bytes": 1889
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K06. Use the checked R02/R03/R04 per-input spatial projections. Next join R01 relit input, R05 callbacks/coalescing, R06 demand generations, R07 old/current retention and removed-peer restoration to the actual owners and pending peer-light inputs. Verify full seven-family overlap before K07-K08. Preserve M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits.",
+    "source_sha256": "75944187f90c60a2a7c52d37bc0dcb5815ca9ee7ab2fc97dd760c288edeece2b",
+    "K06_complete": false,
+    "M06_cases_complete": 5,
+    "independent_refs": 41
   }
 }
