@@ -4,12 +4,13 @@
 
 namespace cutum
 {
-// Keep-dirty cancellation stages a replacement before retiring old owners.
+// Cancellation and settings changes stage a replacement before retiring owners.
 // Each source contributes at most one coordinate per entry. Overlapping
-// coordinates remain charged through the entire cancellation attempt.
-struct DirtyMotionDomain
+// coordinates remain charged through the entire transfer attempt.
+template<size_t N>
+struct DirtyReplacementDomain
 {
-  using Inputs = std::array<size_t,8>;
+  using Inputs = std::array<size_t,N>;
   struct Limits
   {
     ChunkDirtyStorageDomain storage;
@@ -68,4 +69,6 @@ struct DirtyMotionDomain
     Scope(const Scope &)=delete;
   };
 };
+using DirtyMotionDomain = DirtyReplacementDomain<8>;
+using DirtySettingsDomain = DirtyReplacementDomain<13>;
 }

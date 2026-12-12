@@ -9931,6 +9931,14 @@ bool UChunkMeshCache::TryRetireMeshWorkForSettings(
 
   // Preserve the original lanes, age and deferred priority hints if preparing
   // any replacement fails. Make a staging copy only if a lane must change.
+  auto *settings = DirtySettingsDomain::observer;
+  if (settings)
+    settings->Begin(Dirty, {ActiveMeshSourceRevision.size(), PendingCaptureSet_.size(),
+        PendingCaptureReady_.size(), GeometryAwaitingLight_.size(), ReturnedMeshResults_.size(),
+        size_t(bool(SynchronousMeshDelivery_)), PendingGpuApplies.size(), size_t(HasGpuDeliveryOwner()),
+        GpuExtractInFlight.size(), RemeshAfterApply.size(), SoftDeferHeld.size(),
+        capture_policy_changed ? GreedyCache.size() : 0,
+        capture_policy_changed ? PublishedLightRefreshPending_.size() : 0});
   std::optional<UChunkDirtySet> replacement;
   const auto stage_retry = [&](glm::ivec3 coord)
   {
@@ -9946,6 +9954,7 @@ bool UChunkMeshCache::TryRetireMeshWorkForSettings(
       replacement->MarkDirtyPriority(coord);
     else
       replacement->MarkDirty(coord);
+    if (settings) settings->Check(*replacement, true);
   };
   const auto has_other_mesh_owner = [&](glm::ivec3 coord, uint64_t revision)
   {
@@ -10018,11 +10027,22 @@ bool UChunkMeshCache::TryRetireMeshWorkForSettings(
   }
   catch (const std::bad_alloc &)
   {
+    if (settings)
+    {
+      settings->refused = true;
+      if (replacement) settings->Check(*replacement, true);
+      settings->Check(Dirty, false);
+    }
     return false;
   }
   static_assert(std::is_nothrow_move_assignable_v<UChunkDirtySet>);
   if (replacement)
     Dirty = std::move(*replacement);
+  if (settings)
+  {
+    settings->committed = true;
+    settings->Check(Dirty, false);
+  }
   if (!reset_mesh_work)
   {
     visit_packed_sources([&](glm::ivec3 coord, uint64_t revision)

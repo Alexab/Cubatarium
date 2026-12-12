@@ -1,0 +1,424 @@
+{
+  "status": "PASS_J25_SETTINGS_AND_REBIND_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_SETTINGS_2026_12_12.json",
+    "sha256": "bfb322af0688e072fdf9ddba77a23e34f9ab2bed61d0dc176d47e7d6c92d061e",
+    "bytes": 3783
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-settings-r1\\verification.json",
+    "sha256": "12729fb8f3daf1210251dc7a42a55fe05abf12b4c8307a5a669434e8bd709688",
+    "bytes": 88559
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_settings.py",
+    "sha256": "419c1c900834668643e914fc890e17f9336b826ee437792e58fff14fa7fb190b",
+    "bytes": 16521
+  },
+  "results": [
+    {
+      "name": "gpu",
+      "passes": 6,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "cpu",
+      "passes": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "gpu7",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": null,
+      "refusals": 1
+    },
+    {
+      "name": "cpu0",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": null,
+      "refusals": 1
+    }
+  ],
+  "settings": [
+    {
+      "gl": {
+        "compute": true,
+        "force_cpu": false,
+        "glsl": "4.60",
+        "major": 4,
+        "max_compute_invocations": 1024,
+        "max_ssbo_bindings": 96,
+        "minor": 3,
+        "probed": true,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "ssbo": true,
+        "version": "4.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "passes": [
+        {
+          "actual": 1620,
+          "before": 1620,
+          "both": 4516,
+          "checks": 2,
+          "coordinates": 4,
+          "dirty": false,
+          "held": true,
+          "policy": false,
+          "pre": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "refusals": 1,
+          "retained": 2824,
+          "sources": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "staged": 0,
+          "transient": 2896
+        },
+        {
+          "actual": 1712,
+          "before": 1620,
+          "both": 4516,
+          "checks": 3,
+          "coordinates": 4,
+          "dirty": true,
+          "held": false,
+          "policy": false,
+          "pre": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "refusals": 0,
+          "retained": 2824,
+          "sources": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "staged": 1,
+          "transient": 2896
+        },
+        {
+          "actual": 1828,
+          "before": 1828,
+          "both": 4724,
+          "checks": 2,
+          "coordinates": 4,
+          "dirty": true,
+          "held": false,
+          "policy": true,
+          "pre": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "refusals": 0,
+          "retained": 2824,
+          "sources": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "staged": 0,
+          "transient": 2896
+        }
+      ],
+      "paths": [
+        2,
+        [
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        4,
+        2824,
+        1828
+      ],
+      "selected": 36,
+      "status": "PASS_DIRTY_SETTINGS"
+    },
+    {
+      "gl": {
+        "compute": true,
+        "force_cpu": true,
+        "glsl": "4.60",
+        "major": 3,
+        "max_compute_invocations": 0,
+        "max_ssbo_bindings": 0,
+        "minor": 3,
+        "probed": true,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "ssbo": true,
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      },
+      "passes": [
+        {
+          "actual": 1620,
+          "before": 1620,
+          "both": 3792,
+          "checks": 2,
+          "coordinates": 2,
+          "dirty": false,
+          "held": true,
+          "policy": false,
+          "pre": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "refusals": 1,
+          "retained": 2136,
+          "sources": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "staged": 0,
+          "transient": 2172
+        },
+        {
+          "actual": 1712,
+          "before": 1620,
+          "both": 3792,
+          "checks": 3,
+          "coordinates": 2,
+          "dirty": true,
+          "held": false,
+          "policy": false,
+          "pre": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "refusals": 0,
+          "retained": 2136,
+          "sources": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "staged": 1,
+          "transient": 2172
+        }
+      ],
+      "paths": [
+        2,
+        [
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        4,
+        2824,
+        1828
+      ],
+      "selected": 37,
+      "status": "PASS_DIRTY_SETTINGS"
+    }
+  ],
+  "rebound": [
+    [
+      5,
+      11,
+      768477711
+    ],
+    [
+      5,
+      11,
+      768478067
+    ]
+  ],
+  "assumptions": [
+    "Settings retirement under retained CPU and GPU owners plus independent pin, delayed retry, two cache inventories and physical to baked transition. Counts from live owners before copying. Legacy inventory seeded for coverage.",
+    "A new geometry generation invalidates prior mesh tick bounds. Rebind checked on next tick for both profiles. Complete world intake, J25 and final matrix still open."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-settings-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_SETTINGS"
+  },
+  "A05_cases_complete": 24,
+  "J25_complete": false,
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Join remaining world-level intake and aggregate 12-cell storage history across supported intervals. Preserve signed terrain, cooperative patch, relight, edit, delivery, movement cancellation, deferred transfer, reservation/RAA reconciliation, repair, rebuild, sparse traversal, mesh tick, settings retirement and successor rebind bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open."
+}

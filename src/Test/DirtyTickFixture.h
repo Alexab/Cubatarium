@@ -73,6 +73,20 @@ inline nlohmann::json RunDirtyTick(int selected)
     Probe::Native::Require(first!=second && count==chunks.GetResidentChunkCount() &&
         !replacement.valid && !replacement.finished,"same-count successor must rebind");
     out["replacement"]={first,second,count,chunks.GetResidentChunkCount(),replacement.valid};
+    mesh.MarkDirtyPriority(key);
+    StreamingPressureCaps pressure;
+    owner.BeginFrame(w.GetProceduralSettings(),0.0f,1,16.0);
+    UFrameDeadline::Get().BeginFrame(50);
+    D::Report rebound;
+    {
+      D::Scope watch(rebound);
+      owner.TickMeshEmerge(w,pressure);
+    }
+    const auto *current=chunks.GetChunk(key);
+    Probe::Native::Require(rebound.valid && rebound.finished && rebound.used && rebound.peak &&
+        current && current->GetIncarnation()==second && blocks.GetBlock(point)==8,
+        "successor rebound with current geometry");
+    out["rebound"]={second,rebound.used,rebound.peak};
     out["status"]="PASS_DIRTY_TICK";
   }
   catch(const std::exception &error){out["exception"]=error.what();}

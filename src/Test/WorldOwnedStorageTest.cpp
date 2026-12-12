@@ -86,6 +86,7 @@
 #include "Test/DirtyRebuildFixture.h"
 #include "Test/DirtyTraversalFixture.h"
 #include "Test/DirtyTickFixture.h"
+#include "Test/DirtySettingsFixture.h"
 #include "Test/CoordinatorCoverageWriterFixture.h"
 #include "Test/BoundaryRepairPhysicalIngressFixture.h"
 #include "Test/BoundaryRepairLifecycleFixture.h"
@@ -181,6 +182,13 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==4&&std::string(argv[1])=="--dirty-settings")
+    {
+      const auto selected=std::stoi(argv[2]);
+      RootSourceGlContext context(selected==36?4:3,3);RefreshRenderBackendCapsFromGl();
+      const auto result=ChunkMeshCaptureAdmissionTestAccess::DirtySettings(selected);
+      std::ofstream out(argv[3]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
     if(argc==4&&std::string(argv[1])=="--dirty-tick")
     {
       const auto selected=std::stoi(argv[2]);
