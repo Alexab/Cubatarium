@@ -1,0 +1,136 @@
+{
+  "status": "PASS_A03_WORKERS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_WORKERS_R2_2026_12_13.json",
+    "sha256": "2c7e4daa6cbfdbfcf395dc59ca919619084b80cf63a4570899566c8662685acc",
+    "bytes": 7087
+  },
+  "previous": {
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_WORKERS_2026_12_13.json",
+      "sha256": "8b0a527290ed7fcedeb14601063c4bae203defc2ea7b1d56b5923d6e8dc550b3",
+      "bytes": 3095
+    },
+    "failure": "Both runs failed retired pool removal. UWorldCooperativeSession::CancelBackgroundWorkers cancels work but retains ParallelGen. ResetForOperation destroys the physical pool. Verify identity and counts at cancellation and again at actual reset.",
+    "artifacts": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\build.log",
+        "sha256": "ef42eeaf64a3f167547204c0c84204572d0ae93f2daf86667a5aebe338194535",
+        "bytes": 19906
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\build.outcome.json",
+        "sha256": "8535615280140e85b52469cad85b31d11b7949d01d2d59b0b350c687609c785b",
+        "bytes": 245
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\fixture-r1.txt",
+        "sha256": "48fa625d8c122f7dc36624c2fd544a850532959e00987e9fe425e96ccd1a4a37",
+        "bytes": 5529
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\profile.json",
+        "sha256": "bb93c6721cfae34c76f434d533477936177dd3dc62610f4cabd52470f75738c3",
+        "bytes": 213
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\profile.log",
+        "sha256": "6122a749f5787c8fca2d323bfba92ff5a512da933eea2d738300509136b804f5",
+        "bytes": 1142
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\profile.outcome.json",
+        "sha256": "1f7a44cf5f84de822f4a1d058f7321d7c3ee22d5dba75f25a1c581f2b2c9fef7",
+        "bytes": 280
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\registration.json",
+        "sha256": "722def667efcabf64ddf3bf1973008b393d6faef0048b86325040df3abab94a2",
+        "bytes": 359395
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\repeat.json",
+        "sha256": "6dc3d41dce6cb2d407a5abe941d6bb1c0d058120146aa270cb12619e903afec4",
+        "bytes": 66
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\repeat.log",
+        "sha256": "aecf34d009ac953a38e7e0da62e6bfb5cdabb773d13dbef2e840601737b1c3c4",
+        "bytes": 7046
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\repeat.outcome.json",
+        "sha256": "0aa0a1922458b8560aca021b1dcbd95264947c96e0f89267d72a8404c486d17b",
+        "bytes": 280
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\workers.json",
+        "sha256": "6dc3d41dce6cb2d407a5abe941d6bb1c0d058120146aa270cb12619e903afec4",
+        "bytes": 66
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\workers.log",
+        "sha256": "fca0c4757c448814a11dd79b982400be18ba8a8941f2db2636eb6c7fdb3dfecb",
+        "bytes": 7046
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\workers.outcome.json",
+        "sha256": "966b43a3ba205dc1520a79268f652a1f5bdf8ac25606d5966290c8f2ae162e64",
+        "bytes": 280
+      }
+    ]
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r2\\verification.json",
+    "sha256": "4d44fb8f2d5ecc79c8ff84c7ead7daeeb5fbb890d34ad884851b640d68018479",
+    "bytes": 3969
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_workers.py",
+    "sha256": "8863e2edc78e120464cc83ed74badcdc53e3cde32901e08206a300f8e1e4a353",
+    "bytes": 3027
+  },
+  "result": {
+    "counts": {
+      "cancelled_workers": 28,
+      "completed_roots": 25,
+      "coop_roots": 52,
+      "cooperative": 4,
+      "lazy_pools": 0,
+      "mesh": 11,
+      "pools": 11,
+      "relight": 3,
+      "reset_workers": 24,
+      "retired_pools": 3,
+      "returned_relight": 1,
+      "shared_roots": 32,
+      "whole_domain": false,
+      "workers": 36,
+      "worlds": 2
+    },
+    "repeat_identical": true,
+    "member_inputs": [
+      "T01",
+      "T04",
+      "RQ01",
+      "RQ02",
+      "RQ03"
+    ],
+    "whole_owner_domain": false
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+    "sha256": "8b592287c6144f0806c0c8af373e0682e31c9edc4d6d22b41fe4d4f908e372ba",
+    "bytes": 2511
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_WORKERS"
+  },
+  "next_action": "S4.02 -> A03. Bind G01-G04 resource, world, alias and escaped owners to real application and launcher roots. Join T01/T04 and RQ member inputs with explicit T02 T03 caller and construction lifetimes, R01-R06 and P01 before A04. S4.02, S6 and stage exits remain open.",
+  "argument": [
+    "The owner-thread visitor binds actual member pools once per distinct supplied world and reads the process work limit once. A missing lazy builder has no live completion owner. An existing lossless queue is unsupported. Returned deliveries coexist with the refilled ring. Scheduling overlap is separate from the shared pipeline cap.",
+    "Cancellation removes logical work while the physical cooperative pool remains charged until operation reset. The fixture verifies this lifetime, runtime positive overrides and refusal under saturation. These are member inputs only. The supplied world list does not prove complete root coverage. Caller, construction, publication and escaped history remain open."
+  ],
+  "A03_complete": false
+}

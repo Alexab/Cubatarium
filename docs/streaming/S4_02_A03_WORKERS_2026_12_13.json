@@ -1,0 +1,71 @@
+{
+  "head": "02485d3247456c10d4568884fcba34e6b5ab85de",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+    "sha256": "8b592287c6144f0806c0c8af373e0682e31c9edc4d6d22b41fe4d4f908e372ba",
+    "bytes": 2511
+  },
+  "scope": "A03 worker inputs T01, member lane of T04, RQ01-RQ03. No claim that a supplied world range closes the actual application root domain. No default capacities used for live queues.",
+  "rows": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "RQ01",
+    "RQ02",
+    "RQ03"
+  ],
+  "cases": [
+    "Read current member identities, named pool workers and actual completion slots including absent lazy components. Bind arbitrary supplied world ranges, reject missing entries and count aliases once. Shared work once per process. No heap allocations for worker read. Preserve unknown caller, construction, publication and history coverage.",
+    "Actual mesh and relight zero capacities refuse qualification. Change to positive overrides and verify weighted root counts. Real scheduler and IO pools, precise cooperative generation worker count and separate scheduling overlap. Exercise shared slot saturation, failed new claim, release, same request retry. No mutated process settings after exit.",
+    "World retirement and owner removal. Fresh process repeat plus previous Release terrain profile control."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "workers": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--catalog-worker-sources",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\workers.json"
+    ],
+    "profile": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-queue-profile",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\profile.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--catalog-worker-sources",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1\\repeat.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "workers": 180,
+    "profile": 180,
+    "repeat": 180
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "workers.json",
+    "profile.json",
+    "repeat.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a03_workers.py",
+  "reader_timeout": 120,
+  "acceptance": "Frozen Release and serial executions. Live member bindings and negative controls pass in both fresh runs. Do not mark A03 complete. T02 T03 and caller/constructor roots require independent sources."
+}
