@@ -198,6 +198,53 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowSourceContexts(const std::filesys
       out["drain_domain"]={{"rows",rows},{"corner",corner.Upper()->truth},{"allocations",allocations},
                            {"sync_nodes",w.ColumnRecords.Size()},{"passed",true}};
     }
+    {
+      using Domain=ColumnFlowRecordDomain;
+      UWorld w(nullptr,nullptr);configure(w);
+      UColumnFlowExecutor consumer;consumer.BindDecideWorld(&w);
+      const glm::ivec3 center(0),edge(INT_MIN,0,INT_MAX);
+      w.NotePendingLightBeforeMesh({1,0,0},-64,-49,"derived");
+      w.NoteColumnRepairNeeded({0,1});
+      std::vector<glm::ivec2> keys;
+      Require(w.CollectPendingLightFocusColumns(center,1,keys,1)==1&&keys[0]==glm::ivec2(1,0)&&
+              w.CollectStickyRemeshFocusColumns(center,1,keys,1)==1&&keys[0]==glm::ivec2(0,1)&&
+              !w.HasPendingLightBeforeMeshNear(edge,INT_MAX)&&
+              !w.CollectPendingLightFocusColumns(edge,INT_MAX,keys,1)&&
+              !w.CollectStickyRemeshFocusColumns(edge,1,keys,1),"signed collector distances");
+      const auto read=[&](int n){return consumer.ReadRecordDomain(w,n,center,1);};
+      Json rows=Json::array();
+      for(int n:{INT_MIN,-1,0,1,17,INT_MAX})
+      {
+        const auto bounds=read(n).DerivedUpper();
+        Require(bounds&&bounds->pending==9&&bounds->void_notes==24&&
+                bounds->repair_notes==bounds->sticky+16&&bounds->bytes==304*(bounds->nodes+1),
+                "derived caller limits");
+        rows.push_back({{"n",n},{"pending_limit",Domain::PendingLimit(n)},{"sticky",bounds->sticky},
+                        {"calls",bounds->calls},{"recovery",bounds->recovery}});
+      }
+      const auto before=read(INT_MAX);
+      const auto upper=before.DerivedUpper();
+      bool valid=true;size_t allocations=0;
+      {observation::Scope refuse(0);
+        for(int i=0;i<8;++i)valid&=read(INT_MAX).DerivedUpper().has_value();
+        allocations=observation::Snapshot().attempts;}
+      Require(valid&&!allocations&&!consumer.IsRecordDomainCurrent(w,0,center,1,before)&&
+              consumer.ReadRecordDomain(w,1,center,-1).DerivedUpper()->recovery==1&&
+              Domain::Priority(INT_MAX+100LL)==INT_MAX,"passive and fallback limits");
+      consumer.TickDerived(w,center,1,false,false,true,false,false,0,INT_MAX,INT_MAX);
+      Require(consumer.HasRepairTicket({1,0})&&w.ColumnRecords.Find({0,0})&&
+              !consumer.IsRecordDomainCurrent(w,INT_MAX,center,1,before)&&
+              w.ColumnRecords.GetAllocationSnapshot().live_bytes<=upper->bytes,
+              "real pending recovery and first mesh");
+      const auto prior=w.ColumnRecords.Size();
+      const auto external=item_for({5,5});
+      consumer.EnqueueForWorld(w,external);consumer.EnqueueForWorld(w,external);
+      Require(w.ColumnRecords.Size()==prior+1&&consumer.HasRepairTicket({5,5})&&
+              Domain::ExternalCalls(true)==3&&Domain::ExternalCalls(false)==1,"one external key");
+      out["derived_domain"]={{"rows",rows},{"allocations",allocations},{"external_keys",1},
+                             {"passed",true}};
+      consumer.RetireWorld(&w);
+    }
     UColumnRecordStore bytes;const auto sentinel=bytes.GetAllocationSnapshot().live_bytes;bytes.GetOrCreate(key);
     const auto node=bytes.GetAllocationSnapshot().live_bytes-sentinel;const auto fixed=UColumnRecordStore::GetBirthSourceInlineBytes();const auto root=GetRootStorageLayout();
     Require(sentinel==304&&node==304&&fixed==344&&root.supported&&root.objects[0]==20072&&root.coallocated[0]==20088&&

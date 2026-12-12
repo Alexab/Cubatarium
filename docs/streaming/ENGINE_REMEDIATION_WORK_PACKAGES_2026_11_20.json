@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct Flow drain/replay and stage sync bounded. Next join TickDerived and external intent inputs, actual pending/sticky and repair collector limits, signed selection and partial delivery. World, plan, coordinator groups and K05.3 still open. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct drain, stage sync, TickDerived direct and per-item external limits checked. Next bind actual World pending/emerge/render-ready and focus/settled repair inputs including nested notes, plan/relit and coordinator groups. Join external call multiplicities before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9276,5 +9276,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 261
+  },
+  "n14_m06_k05_derived_2026_12_12": {
+    "status": "PASS_K05_2_DERIVED_DIRECT_AND_EXTERNAL_PER_ITEM",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_DERIVED_PROGRESS_2026_12_12.json",
+      "sha256": "f87adbb73202b98bf82ea2fc46122ea401f457602665a4a5a0e8d4dc29bd6d15",
+      "bytes": 4598
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct Flow drain/replay and stage sync bounded. Next join TickDerived and external intent inputs, actual pending/sticky and repair collector limits, signed selection and partial delivery. World, plan, coordinator groups and K05.3 still open. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "df258e67611e2eda248e819bae22a9c105a436db8f1bf0b9553214c11d6ad31c",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 266
   }
 }

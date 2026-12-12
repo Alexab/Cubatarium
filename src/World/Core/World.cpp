@@ -1,3 +1,5 @@
+#include "World/Math/ChunkRepairEnvelope.h"
+#include "World/Streaming/ColumnInterestDomain.h"
 #include "World/Lighting/LightCalculationSettlement.h"
 #include "World/Persistence/OwnershipSnapshot.h"
 // #include <QPainter>
@@ -7376,10 +7378,9 @@ int UWorld::CountPendingLightBeforeMeshNear(glm::ivec3 focus_ground_horiz,
   int count = 0;
   for (const auto &entry : PendingLightBeforeMesh)
   {
-    const int dx = std::abs(entry.first.x - focus_ground_horiz.x);
-    const int dz = std::abs(entry.first.y - focus_ground_horiz.z);
-    if (std::max(dx, dz) <= radius_chunks)
+    if (ChunkRepairHorizontalDistance(entry.first, {focus_ground_horiz.x, focus_ground_horiz.z}) <= radius_chunks)
     {
+      if (count == INT_MAX) return count;
       ++count;
     }
   }
@@ -7405,17 +7406,16 @@ int UWorld::CollectPendingLightFocusColumns(glm::ivec3 focus_ground_horiz,
   entries.reserve(PendingLightBeforeMesh.size());
   for (const auto &entry : PendingLightBeforeMesh)
   {
-    const int dist = std::max(std::abs(entry.first.x - focus_ground_horiz.x),
-                              std::abs(entry.first.y - focus_ground_horiz.z));
+    const auto dist = ChunkRepairHorizontalDistance(entry.first, {focus_ground_horiz.x, focus_ground_horiz.z});
     if (dist > radius_chunks)
     {
       continue;
     }
-    entries.push_back({dist, entry.first});
+    entries.push_back({int(dist), entry.first});
   }
   std::sort(entries.begin(), entries.end(),
             [](const Entry &a, const Entry &b) { return a.dist < b.dist; });
-  const int n = std::min(max_cols, static_cast<int>(entries.size()));
+  const int n = int(std::min<size_t>(max_cols, entries.size()));
   out.reserve(static_cast<size_t>(n));
   for (int i = 0; i < n; ++i)
   {
@@ -7443,17 +7443,16 @@ int UWorld::CollectStickyRemeshFocusColumns(glm::ivec3 focus_ground_horiz,
   entries.reserve(StickyRemeshAfterLight.size());
   for (const glm::ivec2 &key : StickyRemeshAfterLight)
   {
-    const int dist = std::max(std::abs(key.x - focus_ground_horiz.x),
-                              std::abs(key.y - focus_ground_horiz.z));
+    const auto dist = ChunkRepairHorizontalDistance(key, {focus_ground_horiz.x, focus_ground_horiz.z});
     if (dist > radius_chunks)
     {
       continue;
     }
-    entries.push_back({dist, key});
+    entries.push_back({int(dist), key});
   }
   std::sort(entries.begin(), entries.end(),
             [](const Entry &a, const Entry &b) { return a.dist < b.dist; });
-  const int n = std::min(max_cols, static_cast<int>(entries.size()));
+  const int n = int(std::min<size_t>(max_cols, entries.size()));
   out.reserve(static_cast<size_t>(n));
   for (int i = 0; i < n; ++i)
   {
@@ -7480,14 +7479,13 @@ int UWorld::CollectStaleDarkFocusColumns(glm::ivec3 focus_ground_horiz,
   };
   std::vector<Entry> entries;
   entries.reserve(64);
-  for (int dx = -radius_chunks; dx <= radius_chunks; ++dx)
+  const auto ring = ColumnInterestDomain::Read(focus_ground_horiz, radius_chunks);
+  for (int64_t x = ring.min_x; x <= ring.max_x; ++x)
   {
-    for (int dz = -radius_chunks; dz <= radius_chunks; ++dz)
+    for (int64_t z = ring.min_z; z <= ring.max_z; ++z)
     {
-      const int dist = std::max(std::abs(dx), std::abs(dz));
-      // Era16: include underfeet (dist 0) — VisibleBlack Hide⇒Ticket DoD.
-      const glm::ivec2 key(focus_ground_horiz.x + dx,
-                           focus_ground_horiz.z + dz);
+      const glm::ivec2 key{int(x), int(z)};
+      const int dist = int(ChunkRepairHorizontalDistance(key, {focus_ground_horiz.x, focus_ground_horiz.z}));
       if (IsColumnStickyRemesh(key))
       {
         continue; // sticky path already tickets RemeshSeam
@@ -7519,7 +7517,7 @@ int UWorld::CollectStaleDarkFocusColumns(glm::ivec3 focus_ground_horiz,
   }
   std::sort(entries.begin(), entries.end(),
             [](const Entry &a, const Entry &b) { return a.dist < b.dist; });
-  const int n = std::min(max_cols, static_cast<int>(entries.size()));
+  const int n = int(std::min<size_t>(max_cols, entries.size()));
   out.reserve(static_cast<size_t>(n));
   for (int i = 0; i < n; ++i)
   {
@@ -7964,18 +7962,13 @@ int UWorld::CollectFullyDarkFocusColumns(glm::ivec3 focus_ground_horiz,
   };
   std::vector<Entry> entries;
   entries.reserve(64);
-  for (int dx = -radius_chunks; dx <= radius_chunks; ++dx)
+  const auto ring = ColumnInterestDomain::Read(focus_ground_horiz, radius_chunks);
+  for (int64_t x = ring.min_x; x <= ring.max_x; ++x)
   {
-    for (int dz = -radius_chunks; dz <= radius_chunks; ++dz)
+    for (int64_t z = ring.min_z; z <= ring.max_z; ++z)
     {
-      const int dist = std::max(std::abs(dx), std::abs(dz));
-      // Near-ring default; callers may pass radius>2 for VisibleBlack orphans.
-      if (dist > radius_chunks)
-      {
-        continue;
-      }
-      const glm::ivec2 key(focus_ground_horiz.x + dx,
-                           focus_ground_horiz.z + dz);
+      const glm::ivec2 key{int(x), int(z)};
+      const int dist = int(ChunkRepairHorizontalDistance(key, {focus_ground_horiz.x, focus_ground_horiz.z}));
       if (IsColumnStickyRemesh(key))
       {
         continue;
@@ -8025,7 +8018,7 @@ int UWorld::CollectFullyDarkFocusColumns(glm::ivec3 focus_ground_horiz,
   }
   std::sort(entries.begin(), entries.end(),
             [](const Entry &a, const Entry &b) { return a.dist < b.dist; });
-  const int n = std::min(max_cols, static_cast<int>(entries.size()));
+  const int n = int(std::min<size_t>(max_cols, entries.size()));
   out.reserve(static_cast<size_t>(n));
   for (int i = 0; i < n; ++i)
   {

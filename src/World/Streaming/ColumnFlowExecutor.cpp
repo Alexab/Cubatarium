@@ -1134,10 +1134,10 @@ void UColumnFlowExecutor::TickDerived(
   std::vector<glm::ivec2> sticky_cols;
   world.CollectPendingLightFocusColumns(focus_ground_horiz, focus_radius,
                                         pending_cols,
-                                        std::max(64, recover_n * 4));
+                                        ColumnFlowRecordDomain::PendingLimit(recover_n));
   world.CollectStickyRemeshFocusColumns(focus_ground_horiz, focus_radius,
                                         sticky_cols,
-                                        std::max(2, recover_n / 2));
+                                        ColumnFlowRecordDomain::StickyLimit(recover_n));
 
   // should_first_mesh FIRST: priority must beat RelightThenMesh (recover+50)
   // or DrainBudget spends the frame on Capture while the rim hole stays empty
@@ -1151,7 +1151,7 @@ void UColumnFlowExecutor::TickDerived(
     item.column = focus;
     item.kind = ColumnWorkKind::FirstMesh;
     item.priority =
-        ColumnFlowFirstMeshPriority(100 + admit_n, /*horiz=*/0, focus_radius);
+        ColumnFlowFirstMeshPriority(ColumnFlowRecordDomain::Priority(100LL + admit_n), /*horiz=*/0, focus_radius);
     item.scan_full_focus = true;
     item.cy = kColumnWorkWholeRemeshBandCy;
     Enqueue(item);
@@ -1187,8 +1187,7 @@ void UColumnFlowExecutor::TickDerived(
     {
       break;
     }
-    const int horiz =
-        std::max(std::abs(col.x - focus.x), std::abs(col.y - focus.y));
+    const auto horiz = ChunkRepairHorizontalDistance(col, focus);
     if (horiz > orphan_reticket_radius ||
         !SchedulerState.Contains(col, ColumnWorkKind::FirstMesh) ||
         !world.IsPendingLightBeforeMesh(col) ||
@@ -1208,8 +1207,8 @@ void UColumnFlowExecutor::TickDerived(
   // While missing FirstMesh, keep Relight priority below FirstMesh (≤99).
   if (!idle_remesh_debt && !idle_focus_dirty_debt && recover_n > 0)
   {
-    const int relight_hi = missing_visible_mesh ? 55 : (recover_n + 50);
-    const int promote_hi = missing_visible_mesh ? 45 : (recover_n + 20);
+    const int64_t relight_hi = missing_visible_mesh ? 55 : (recover_n + 50LL);
+    const int promote_hi = missing_visible_mesh ? 45 : ColumnFlowRecordDomain::Priority(recover_n + 20LL);
     int enq = 0;
     for (const glm::ivec2 &col : pending_cols)
     {
@@ -1217,11 +1216,10 @@ void UColumnFlowExecutor::TickDerived(
       {
         break;
       }
-      const int horiz =
-          std::max(std::abs(col.x - focus.x), std::abs(col.y - focus.y));
+      const auto horiz = ChunkRepairHorizontalDistance(col, focus);
       Enqueue(col, ColumnWorkKind::RelightThenMesh,
               ColumnFlowRelightPriorityUnderMiss(
-                  relight_hi - enq, horiz, focus_radius, missing_visible_mesh));
+                  ColumnFlowRecordDomain::Priority(relight_hi - enq), horiz, focus_radius, missing_visible_mesh));
       ++enq;
     }
     // One Promote/frame via coalesce — AdvanceColumn promotes focus radius.
@@ -1293,15 +1291,12 @@ void UColumnFlowExecutor::TickDerived(
                      ? 1
                      : ((!moving && visible_black_n >= 25) ? 6 : 3));
       const int kRingScan = (latch_debt_bias && moving) ? 1 : 4;
-      for (int dz = -kRingScan; dz <= kRingScan && ring_enq < kRingTopK; ++dz)
+      const auto ring = ColumnInterestDomain::Read(fg, kRingScan);
+      for (int64_t z = ring.min_z; z <= ring.max_z && ring_enq < kRingTopK; ++z)
       {
-        for (int dx = -kRingScan; dx <= kRingScan && ring_enq < kRingTopK; ++dx)
+        for (int64_t x = ring.min_x; x <= ring.max_x && ring_enq < kRingTopK; ++x)
         {
-          if (std::max(std::abs(dx), std::abs(dz)) > kRingScan)
-          {
-            continue;
-          }
-          const glm::ivec2 col(fg.x + dx, fg.z + dz);
+          const glm::ivec2 col{int(x), int(z)};
           if (col == focus)
           {
             continue;

@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Math/ChunkRepairEnvelope.h"
 #include <cstdint>
 // BUDGET_MS: 0.0  // perf-root P4: measure via Tracy; kill-switch required for new heuristics
 
@@ -93,11 +94,11 @@ inline void EnqueueVoidDarkRelightTickets(
     const std::vector<glm::ivec2> &void_dark_cols)
 {
   auto near_dist = [&](glm::ivec2 col) {
-    return std::max(std::abs(col.x - focus.x), std::abs(col.y - focus.y));
+    return ChunkRepairHorizontalDistance(col, focus);
   };
   for (const glm::ivec2 &col : void_dark_cols)
   {
-    const int d = near_dist(col);
+    const auto d = near_dist(col);
     const int prio_boost = d <= 2 ? 25 : 0;
     scheduler.Enqueue(col, ColumnWorkKind::RelightThenMesh, 50 + prio_boost);
   }
@@ -121,7 +122,7 @@ inline void EnqueueStickyStaleRepairTickets(
     const std::vector<glm::ivec2> &stale_dark_cols)
 {
   auto near_dist = [&](glm::ivec2 col) {
-    return std::max(std::abs(col.x - focus.x), std::abs(col.y - focus.y));
+    return ChunkRepairHorizontalDistance(col, focus);
   };
   for (const glm::ivec2 &col : sticky_cols)
   {
@@ -129,7 +130,7 @@ inline void EnqueueStickyStaleRepairTickets(
   }
   for (const glm::ivec2 &stale_col : stale_dark_cols)
   {
-    const int d = near_dist(stale_col);
+    const auto d = near_dist(stale_col);
     const int prio_boost = d <= 2 ? 20 : 0;
     scheduler.Enqueue(stale_col, ColumnWorkKind::RelightThenMesh,
                       28 + prio_boost);
