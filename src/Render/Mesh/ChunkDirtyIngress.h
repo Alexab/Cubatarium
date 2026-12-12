@@ -1,6 +1,7 @@
 #pragma once
 #include "Render/Mesh/ChunkDirtyStorageDomain.h"
 #include <climits>
+#include <type_traits>
 
 namespace cutum
 {
@@ -41,6 +42,21 @@ struct ChunkDirtyIngress
     Witness(Region input, std::optional<ChunkDirtyStorageDomain> projection)
       : region(input), limit(projection), valid(limit.has_value() && input.Size().has_value()) {}
 
+    // Borrow a pass-local predicate only for the lifetime of the observer.
+    const void *context{};
+    bool (*contains)(const void *, glm::ivec3) noexcept{};
+    template<class Predicate, std::enable_if_t<
+        std::is_nothrow_invocable_r_v<bool, const Predicate &, glm::ivec3>, int> = 0>
+    Witness(Predicate &predicate, std::optional<ChunkDirtyStorageDomain> projection)
+      : region{}, limit(projection), valid(limit.has_value()), context(&predicate),
+        contains([](const void *p, glm::ivec3 key) noexcept {
+          return (*static_cast<const Predicate *>(p))(key);
+        }) {}
+    bool Accepts(glm::ivec3 key) const
+    {
+      return contains ? contains(context,key) : region.Contains(key);
+    }
+
     void Check(const UChunkDirtySet &dirty) noexcept
     {
       if (!valid) return;
@@ -78,7 +94,7 @@ struct ChunkDirtyIngress
     {
       if (!watch) return;
       auto &calls = watch->calls[lane];
-      if (!watch->region.Contains(key) || calls == SIZE_MAX)
+      if (!watch->Accepts(key) || calls == SIZE_MAX)
         watch->valid = false;
       else
         ++calls;

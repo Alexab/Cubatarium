@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Compose actual per-pass producer ceilings, including absent target and retained predecessor transfers, with signed terrain and ingress bounds. Verify sustained history. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind remaining live streaming, delivery, relight and external ingress intervals including absent and successor targets. Preserve signed terrain and cooperative patch bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16696,6 +16696,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-ingress-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J25_INGRESS"
+    }
+  },
+  "a05_j25_cooperative_2026_12_12": {
+    "status": "PASS_J25_COOPERATIVE_PASS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J25_COOPERATIVE_PROGRESS_2026_12_12.json",
+      "sha256": "c8eb713c97cde7d99a87249393324bd615f90d3c1c9b6704925c7ea85d54d02d",
+      "bytes": 1959
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J25.IIb. Compose actual per-pass producer ceilings, including absent target and retained predecessor transfers, with signed terrain and ingress bounds. Verify sustained history. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-cooperative-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J25_COOPERATIVE"
     }
   }
 }

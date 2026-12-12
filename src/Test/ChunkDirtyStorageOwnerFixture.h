@@ -2,6 +2,7 @@
 #include "World/Core/World.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Streaming/DirtyStreamingReserve.h"
+#include "World/Streaming/CooperativeDirtyPatch.h"
 #include <nlohmann/json.hpp>
 #include <filesystem>
 #include <fstream>
@@ -138,6 +139,56 @@ inline int Run(const char *path)
     require(!DirtyStreamingReserve::Terrain(a,INT_MIN,INT_MAX,true).Size(),
             "full signed terrain fanout cannot fit the supported count");
     report["terrain_overflow_rejected"]=true;
+    auto creation=std::make_unique<UWorld>(nullptr,nullptr);
+    auto &mesh=creation->GetMeshService();
+    auto &cache2=mesh.GetCache();
+    auto &blocks=creation->GetBlockWorld();
+    auto &manager=blocks.GetChunkManager();
+    manager.SetBlock({-320,0,-320},static_cast<BlockId>(1));
+    manager.SetBlock({320,16,320},static_cast<BlockId>(1));
+    const glm::ivec3 pin{42,4,43}, removed{-2,-2,-2};
+    mesh.MarkDirtyPriority(pin);
+    require(cache2.PrioritizeScreenRayRepair(pin)&&cache2.GetDirtyCount()==1,"existing first pin");
+    const CooperativeDirtyPatch patch(-16,31,-16,15,-64,-1);
+    const auto pass=CooperativeDirtyPass::Read(*creation,patch,{2000,false});
+    require(pass.Current(*creation)&&!pass.Current(*live)&&patch.Coordinates()==80&&
+            pass.limit->coordinates==83&&manager.GetResidentChunkCount()==2,"physical plus seam union");
+    require(!CooperativeDirtyPatch(INT_MIN,INT_MAX,INT_MIN,INT_MAX,-64,0).Coordinates()&&
+            CooperativeDirtyPatch(-16,31,-16,15,0,-1).Coordinates()==40&&
+            CooperativeDirtyPatch(-16,31,-16,15,32,-1).Coordinates()==0,"large and clipped patch");
+    const auto belongs=[&](glm::ivec3 key) noexcept {return pass.Contains(*creation,key);};
+    Ingress::Witness repeated(belongs,pass.limit);
+    size_t stable{};
+    {
+      Ingress::Scope scope(repeated);
+      cache2.MarkAllDirtyFromWorld(blocks,false);
+      require(cache2.GetDirtyCount()==3,"visit physical positions outside patch");
+      for(int frame=0;frame<128;++frame)
+      {
+        if(frame)
+        {
+          cache2.RemoveChunk(removed);
+          require(cache2.GetDirtyCount()==82,"retire one seam target");
+        }
+        DirtyStreamingReserve{frame%2?size_t{320}:size_t{2000},false}.Apply(mesh);
+        pass.patch.Apply(mesh);
+        const auto now=cache2.GetDirtyStorageSourceSnapshot();
+        if(!frame)stable=now.heap.requested;
+        require(pass.Current(*creation)&&repeated.valid&&cache2.GetDirtyCount()==83&&
+                cache2.HasScreenRayRepairPin(pin)&&now.heap.requested==stable&&
+                stable<=pass.limit->retained,"sustained same-region reentry and retained capacity");
+      }
+    }
+    const auto calls=repeated.calls[Ingress::First]+repeated.calls[Ingress::Remesh];
+    require(calls==2+128*216,"physical and overlapping seam requests");
+    Ingress::Witness outside(belongs,pass.limit);
+    {Ingress::Scope scope(outside);mesh.MarkDirtyPriority({72,0,81});}
+    require(!outside.valid,"uncounted external coordinate");
+    manager.SetBlock({640,32,640},static_cast<BlockId>(1));
+    require(!pass.Current(*creation),"resident revision invalidates projection");
+    report["cooperative"]={{"frames",128},{"requests",calls},{"coordinates",pass.limit->coordinates},
+      {"retained",stable},{"bound",pass.limit->retained},{"patch",*patch.Coordinates()},
+      {"revision_rejected",true},{"outside_rejected",true}};
     report.update({{"status","PASS_SCOPED_ACTUAL_CACHE_DIRTY_BRIDGE"},{"failures",0},
       {"cells",after.Count},{"present",after.present},{"before",before.heap.requested},{"after",after.heap.requested},
       {"ordinary_new_buffers",observed},{"replaced_old_buffers",replaced_buffers},

@@ -1,6 +1,7 @@
 #include "World/Core/WorldCooperativeOps.h"
 #include "World/Streaming/ColumnStreamingDriver.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
+#include "World/Streaming/CooperativeDirtyPatch.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/JobThreadBudget.h"
@@ -636,22 +637,10 @@ void UWorldCooperativeSession::BeginMeshWarmupInner(UWorld &world)
                                                         false);
     if (Kind == WorldCoopKind::Create)
     {
-      const ProceduralSettings &settings = world.GetProceduralSettings();
-      const int remesh_min_y =
-          std::max(settings.MinHeight, settings.SeaLevel - CHUNK_SIZE);
-      const int remesh_max_y = settings.SeaLevel + CHUNK_SIZE * 2;
-      const int min_cx = FloorDiv(Gen.GenPatchMinX, CHUNK_SIZE);
-      const int max_cx = FloorDiv(Gen.GenPatchMaxX, CHUNK_SIZE);
-      const int min_cz = FloorDiv(Gen.GenPatchMinZ, CHUNK_SIZE);
-      const int max_cz = FloorDiv(Gen.GenPatchMaxZ, CHUNK_SIZE);
-      for (int cx = min_cx; cx <= max_cx; ++cx)
-      {
-        for (int cz = min_cz; cz <= max_cz; ++cz)
-        {
-          world.MarkTerrainChunkMeshDirty(glm::ivec3(cx, 0, cz), remesh_min_y,
-                                          remesh_max_y);
-        }
-      }
+      const auto &settings = world.GetProceduralSettings();
+      CooperativeDirtyPatch(Gen.GenPatchMinX, Gen.GenPatchMaxX, Gen.GenPatchMinZ,
+                            Gen.GenPatchMaxZ, settings.MinHeight, settings.SeaLevel)
+          .Apply(*world.MeshService);
     }
   }
   if (Kind == WorldCoopKind::Load)
@@ -3057,22 +3046,10 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
                                          Gen.GenPatchMaxX, Gen.GenPatchMinZ,
                                          Gen.GenPatchMaxZ))
   {
-    const ProceduralSettings &settings = world.GetProceduralSettings();
-    const int remesh_min_y =
-        std::max(settings.MinHeight, settings.SeaLevel - CHUNK_SIZE);
-    const int remesh_max_y = settings.SeaLevel + CHUNK_SIZE * 2;
-    const int min_cx = FloorDiv(Gen.GenPatchMinX, CHUNK_SIZE);
-    const int max_cx = FloorDiv(Gen.GenPatchMaxX, CHUNK_SIZE);
-    const int min_cz = FloorDiv(Gen.GenPatchMinZ, CHUNK_SIZE);
-    const int max_cz = FloorDiv(Gen.GenPatchMaxZ, CHUNK_SIZE);
-    for (int cx = min_cx; cx <= max_cx; ++cx)
-    {
-      for (int cz = min_cz; cz <= max_cz; ++cz)
-      {
-        world.MarkTerrainChunkMeshDirty(glm::ivec3(cx, 0, cz), remesh_min_y,
-                                        remesh_max_y);
-      }
-    }
+    const auto &settings = world.GetProceduralSettings();
+    CooperativeDirtyPatch(Gen.GenPatchMinX, Gen.GenPatchMaxX, Gen.GenPatchMinZ,
+                          Gen.GenPatchMaxZ, settings.MinHeight, settings.SeaLevel)
+        .Apply(*world.MeshService);
     mesh_done = false;
   }
   const size_t pending_now =

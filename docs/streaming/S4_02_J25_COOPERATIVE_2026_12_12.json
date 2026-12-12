@@ -1,0 +1,31 @@
+{
+  "head": "521232dc64cd7a25131ff9676f9dc903be4751db",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-ingress-r1\\postcommit-witness.json",
+    "sha256": "e26873ff6408048723d3f8efff4e08e07ec471e1316f0d19b619f631ca1271e9",
+    "bytes": 652
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-cooperative-r1",
+  "scope": "J25.IIb cooperative creation and warmup. Bind both patch loops and initial physical resident walk. No global limit claim.",
+  "cases": [
+    "Before the pass use actual physical chunks, signed grid endpoints, sea level and lower cutoff. Union includes one-column halo, not nine disjoint halos per column. Size overflow or changed resident generation cannot qualify.",
+    "Actual world service and cache. Two physical outliers, a preexisting priority pin, signed 3 by 2 patch, four slices, 128 repeated passes including removal, reentry and changing reserves. All ingress keys and 12 storage cells must fit one initial projection. Negative controls for wrong region, foreign world, changed revision and huge patch.",
+    "Retain entire previous reports except new cooperative rows. Windows Release only."
+  ],
+  "steps": [
+    "build",
+    "storage",
+    "owner"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_cooperative.py"
+}
