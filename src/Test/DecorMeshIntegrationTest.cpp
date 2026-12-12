@@ -10,6 +10,7 @@
 #include "Core/FrameDeadline.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Core/Memory/NameStorageSource.h"
+#include "World/Core/RuntimeTuning.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
@@ -5699,6 +5700,141 @@ static std::size_t TestMeshWorkerOverflow(
             << " attempts=" << measured.attempts << " refusals=" << measured.refusals
             << " credit_restored=1 exact=1 PASS\n";
   return measured.attempts;
+}
+
+static void TestCaptureAndCpuCompletionOwners(
+    cutum::UBlockRegistry &registry, const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  auto &slots = URuntimeTuning::Get().MeshCompletedSlots;
+  struct RestoreSlots
+  {
+    int &setting;
+    int previous;
+    ~RestoreSlots() { setting = previous; }
+  } restore{slots, slots};
+  auto &credits = UPipelineAdmission::Get();
+  const auto base = credits.ReadReservations();
+  Expect(base.snapshot_limit == 96u * 1024 * 1024 && base.result_limit == 128u * 1024 * 1024 &&
+             base.work_slot_limit == 8, "capture join runs at ordinary admission limits");
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  const auto coord = [](int i) { return glm::ivec3(i * 2, 0, 0); };
+  for (int i = 0; i < 5; ++i)
+    world.SetBlock(coord(i) * CHUNK_SIZE + glm::ivec3(8), kStone);
+  UMeshCaptureStore store;
+  store.SetLightInputsPolicy(MeshLightInputs::PhysicalField);
+  for (int i = 0; i < 512; ++i)
+    Expect(store.CaptureAndStore(world, coord(i), 1).has_value(), "populate capture slot");
+  const auto capture = store.InspectStorage();
+  const auto retained = base.snapshot_bytes + 512 * kEstimatedChunkSnapshotBytes;
+  Expect(capture.entries == 512 && capture.credits == 512 &&
+             credits.SnapshotPendingBytes() == retained, "all stored snapshots retain credits");
+  slots = 0;
+  {
+    UAsyncMeshBuilder fallback(1);
+    Expect(fallback.GetCompletedCapacity() == 6, "zero tuning selects six slots per worker");
+  }
+  slots = 11;
+  GatedPhysicalMesher warm, held;
+  warm.Release();
+  UAsyncMeshBuilder builder(1);
+  builder.SetMesher(&warm);
+  Expect(builder.GetCompletedCapacity() == 11, "positive capacity overrides the worker default");
+  const auto submit = [&](int i) {
+    auto snapshot = store.TryGet(world, coord(i), 1);
+    return snapshot && builder.Enqueue(std::move(*snapshot), registry);
+  };
+  const auto idle = [&] { return builder.WaitIdleFor(std::chrono::seconds(5)); };
+  for (int i = 0; i < 3; ++i)
+    Expect(submit(i) && idle(), "produce a current mesh in submission order");
+  auto first = builder.DrainCompleted(1);
+  Expect(first.size() == 1 && first.front().coord == coord(0), "retain first delivery outside ring");
+  builder.SetMesher(&held);
+  Expect(submit(3) && held.WaitEntered() && submit(4), "one running and one queued mesh");
+  const auto tasks = builder.InspectTaskStorage();
+  const auto live = credits.ReadReservations();
+  Expect(tasks.live_allocations == 2 && live.snapshot_bytes == retained + 2 * sizeof(ChunkMeshSnapshot) &&
+             live.work_slots == base.work_slots + 2, "independent queued and executing leases");
+  // These physical stone meshes have no GPU snapshot or cross-instance payload.
+  const auto charge = [](const MeshBuildResult &result) {
+    Expect(result.ResultCredit && result.ResultCredit->Held() && !result.PendingSnapshot &&
+               result.crossCenters.empty() && !result.batches.empty(), "real retained CPU geometry");
+    size_t bytes = sizeof(MeshBuildResult) + result.batches.capacity() * sizeof(GreedyMeshBatch);
+    for (const auto &batch : result.batches)
+      bytes += batch.indices.capacity() * sizeof(uint32_t) +
+               batch.vertices.capacity() * sizeof(GreedyMeshVertex);
+    return bytes;
+  };
+  StlSourceStorage ready, inactive, returned, ring;
+  returned.VectorBacking(first);
+  size_t sum = base.result_bytes;
+  for (const auto &result : first)
+  {
+    AddMeshResultBacking(returned, result);
+    sum += charge(result);
+  }
+  builder.InspectCompletedStorage([&](size_t capacity) { ring.Buffer(capacity, sizeof(MeshBuildResult)); },
+      [&](const MeshBuildResult &result, bool current) {
+        AddMeshResultBacking(current ? ready : inactive, result);
+        if (current)
+          sum += charge(result);
+        else
+          Expect(!result.ResultCredit, "inactive slot carries no result credit");
+      });
+  UAsyncMeshBuilder::DrainPreparationStorage preparation;
+  auto second = builder.DrainCompleted(1, &preparation);
+  Expect(preparation.prepared && preparation.take == 1 && preparation.ready == 2 &&
+             preparation.inactive == 9 && preparation.slot_capacity == 11 &&
+             preparation.mesh_task_bytes == tasks.live_bytes &&
+             preparation.ring_slots.requested == ring.bytes.requested &&
+             preparation.ready_backing.requested == ready.bytes.requested &&
+             preparation.inactive_backing.requested == inactive.bytes.requested &&
+             second.size() == 1 && second.front().coord == coord(1) &&
+             live.result_bytes == sum && credits.ResultPendingBytes() == sum,
+         "drain moves one lease without duplicating payload or changing the charged total");
+  held.Release();
+  Expect(idle() && !held.timed_out && builder.GetCompletedSize() == 3 &&
+             !builder.InspectTaskStorage().live_allocations &&
+             credits.SnapshotPendingBytes() == retained && credits.WorkSlotsInUse() == base.work_slots,
+         "worker leases retire independently from result and capture owners");
+  builder.SetCompletedCapacity(2);
+  const auto retry = builder.SnapshotOverflowRetries();
+  Expect(retry.size() == 1 && retry.front().coord == coord(2) &&
+             builder.OwnsOverflowRetry(retry.front()), "shrink transfers only the oldest ready owner");
+  builder.SetCompletedCapacity(13);
+  auto tail = builder.DrainCompleted(13);
+  Expect(builder.GetCompletedCapacity() == 13 && tail.size() == 2 &&
+             tail[0].coord == coord(3) && tail[1].coord == coord(4), "growth preserves both successors");
+  size_t delivered = base.result_bytes;
+  for (const auto *batch : {&first, &second, &tail})
+    for (const auto &result : *batch)
+      delivered += charge(result);
+  Expect(delivered == credits.ResultPendingBytes(), "only four returned results retain credit");
+  first.clear();
+  second.clear();
+  tail.clear();
+  Expect(credits.ResultPendingBytes() == base.result_bytes, "last delivery releases all result credits");
+  store.Invalidate(coord(2));
+  Expect(store.CaptureAndStore(world, coord(2), 1).has_value() && submit(2) && idle(),
+         "recapture evicted demand without a new edit");
+  auto recovered = builder.DrainCompleted(1);
+  Expect(recovered.size() == 1 && recovered.front().coord == coord(2) &&
+             !recovered.front().batches.empty() && builder.SnapshotOverflowRetries().empty(),
+         "actual successor supersedes the exact retry");
+  recovered.clear();
+  store.InvalidateAll();
+  const auto end = credits.ReadReservations();
+  Expect(!builder.HasPendingWork() && end.snapshot_bytes == base.snapshot_bytes &&
+             end.result_bytes == base.result_bytes && end.work_slots == base.work_slots &&
+             !store.InspectStorage().credits, "all capture and completion leases restored");
+  std::cout << "cpu_capture_join entries=" << capture.entries << " store=" << capture.backing.requested
+            << " snapshot=" << sizeof(ChunkMeshSnapshot) << " charged=" << live.snapshot_bytes - base.snapshot_bytes
+            << " tasks=" << tasks.live_bytes << " ring=" << ring.bytes.requested
+            << " ready=" << ready.bytes.requested << " inactive=" << inactive.bytes.requested
+            << " returned=" << returned.bytes.requested << " results=" << live.result_bytes - base.result_bytes
+            << " delivered=" << delivered - base.result_bytes << " retired=1\n";
 }
 
 static void TestSelectiveMeshLeaseWorkerLifecycle(
@@ -16677,6 +16813,7 @@ int main(int argc, char **argv)
   TestPublicationRefreshesDrawRefs(registry);
   TestNoDrawPhysicalResourceAdmission(registry, definitions.get());
   TestCachedPreviewAfterProofOnlyCompletion(registry, definitions.get());
+  TestCaptureAndCpuCompletionOwners(registry, definitions.get());
   TestSelectiveMeshLeaseWorkerLifecycle(registry, definitions.get());
   TestMeshCompletedDrainStorage(registry, definitions.get());
   TestMeshDrainRetryTableGrowth(registry, definitions.get());

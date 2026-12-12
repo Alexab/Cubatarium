@@ -1,0 +1,106 @@
+{
+  "status": "PASS_A06_CPU_JOIN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_CPU_JOIN_2026_12_12.json",
+    "sha256": "0425178f708423f58cac47b60165de0aff49bda1c459a6baeb5461fb75eb7a4d",
+    "bytes": 3323
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\verification.json",
+    "sha256": "722dcfa3fa2238c3ed1d314060eff4b88c1e4df610f6381931378dc339fc486b",
+    "bytes": 6077
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a06_cpu_join.py",
+    "sha256": "9a3e710111d57873c44a6477f9077ccae7c39c56f460fe098342ad3b2f3e1b5e",
+    "bytes": 5134
+  },
+  "result": {
+    "held": {
+      "entries": 512,
+      "store": 19899782,
+      "snapshot": 38400,
+      "charged": 33631232,
+      "tasks": 77360,
+      "ring": 66743,
+      "ready": 3120,
+      "inactive": 1584,
+      "returned": 7663,
+      "results": 22272,
+      "delivered": 29696,
+      "retired": 1
+    },
+    "stock": [
+      {
+        "quads": 12288,
+        "crosses": 0,
+        "attempts": 72,
+        "peak_requested": 4815312,
+        "largest_request": 2457919,
+        "end_requested": 0,
+        "result_credit": 2832696,
+        "stock_geometry_upper": 38345857
+      },
+      {
+        "quads": 13650,
+        "crosses": 683,
+        "attempts": 189,
+        "peak_requested": 3471472,
+        "largest_request": 728319,
+        "end_requested": 0,
+        "result_credit": 2599056,
+        "stock_geometry_upper": 38345857
+      }
+    ],
+    "drain": {
+      "retained_bytes": 414703,
+      "ready_backing": 49920,
+      "inactive_backing": 2816,
+      "ring_slots": 291111,
+      "prior_retries": 28712,
+      "tracked_jobs": 3200,
+      "task_bytes": 38680,
+      "task_allocator": 264,
+      "joined_observed": 633822,
+      "joined_upper": 634398
+    },
+    "resize": {
+      "refusals": 4,
+      "attempts": 4,
+      "observed_peak": 6455,
+      "replacement_shell_request": 6103,
+      "replacement_backing": 176,
+      "retirement_span": 176,
+      "allocation_upper": 6455
+    },
+    "staging": {
+      "earlier_retries": 512,
+      "staged": 32,
+      "buckets_before": 512,
+      "buckets_after": 1024,
+      "refusals": 111,
+      "observed_peak": 219119,
+      "refreshed_live": 23296,
+      "live_blocks": 97,
+      "retained_pmr_growth": 9472
+    },
+    "held_storage_subset": 20056252
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\postcommit-witness.json",
+    "sha256": "b9f2d5c949d2593615257ea63f50609bd32435dbe5d000120f6ae62f53ebbc50",
+    "bytes": 3111
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A06_CPU_JOIN"
+  },
+  "next_action": "S4.02 -> A06. Q06 GPU pending credits vs packed slots, readback and separate preallocated fields/store. Retain Q04 retry, pool and CPU join checks. Then integrated A06 disposition, no A06 or S6 acceptance yet.",
+  "argument": [
+    "Release CPU held checkpoint. Store 512 credited entries plus running and queued worker captures charge 512*65536 + 2*38400. The store hash includes its sentinel, buckets and 512 guards. Credits are a policy budget, not extra heap allocations. Task storage includes the two snapshots. Shared catalog or light backing, allocator tables and active mesher temporaries remain separate.",
+    "At the held drain boundary, two results ready, nine inactive and one returned. Ring allocation counted once at actual capacity. Inactive slots carry backing but no result lease. Independent geometry charge includes MeshBuildResult inline, batch capacity and each vertex/index buffer. Serial delivery transfers one result without reacquiring its credit. Four surviving returned results keep exactly their own credits after oldest eviction. Actual recapture and successor retire the victim. All leases back to baseline.",
+    "For positive runtime C, the queue constructs C slots independently of worker count. Zero setting at construction chooses 6*workers. Resize from C to positive D temporarily owns both arrays, drop=max(ready-D,0) terminal spans and fresh empty backing. Retained payload moves once. Use live capacity including any expansions, never infer C from byte quota. Original resize, cancellation and staging refusal tests retained.",
+    "The separately measured stock CPU pre-credit geometry upper bound applies per active stock builder, not to the result queue. Drain refusal tests join task and allocator tables with physical ring, stale retry rehash and preparation overlap. The held subset is a simultaneous component sum, never a global bound. Worker capture handoff direct fixture remains distinct from production enablement. GPU and combined admission proof remain open."
+  ],
+  "A06_complete": false
+}

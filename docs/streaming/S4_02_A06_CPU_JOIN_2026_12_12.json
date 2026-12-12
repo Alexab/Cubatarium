@@ -1,0 +1,81 @@
+{
+  "head": "e3ae32cd6c6a7437443b781d6f178518a3e2b3a4",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\postcommit-witness.json",
+    "sha256": "b9f2d5c949d2593615257ea63f50609bd32435dbe5d000120f6ae62f53ebbc50",
+    "bytes": 3111
+  },
+  "scope": "A06 Q03 Q04 Q05 CPU capture and completion ownership. No GPU or total memory verdict.",
+  "cases": [
+    "Runtime MeshCompletedSlots=0 fallback six for one worker and positive 11 independent of workers. Resize live queue to 2 then grow. Restore tuning.",
+    "512 real captures share 96MiB ledger with running and queued CPU tasks. At held barrier inspect store backing, task memory, work slots, ready and inactive slots, one simultaneous returned result. Independent exact result charges and storage by owner, no duplicate payload on drain.",
+    "Release workers, shrink and verify exact oldest retry, returned results keep credits until destruction. Recapture and complete victim. All leases back to baseline.",
+    "Release CTest including four capture boundaries, overflow, partial cancellation, resize and drain refusals and original Q04 pressure. Additional pre-credit mixed stock geometry bound, worker allocation, capture allocation and handoff, returned repair modes."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "decor_mesh_integration_test",
+      "--parallel",
+      "8"
+    ],
+    "decor": [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^decor_mesh_integration_test$",
+      "--no-tests=error",
+      "--timeout",
+      "300",
+      "-V"
+    ],
+    "mesh-pre-credit-memory": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--mesh-pre-credit-memory"
+    ],
+    "mesh-worker-allocation": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--mesh-worker-allocation"
+    ],
+    "capture-allocation-refusal": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--capture-allocation-refusal"
+    ],
+    "capture-worker-handoff": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--capture-worker-handoff"
+    ],
+    "mesh-boundary-and-repair": [
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "--mesh-boundary-and-repair"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1200,
+    "decor": 420,
+    "mesh-pre-credit-memory": 420,
+    "mesh-worker-allocation": 420,
+    "capture-allocation-refusal": 420,
+    "capture-worker-handoff": 420,
+    "mesh-boundary-and-repair": 420
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a06_cpu_join.py",
+  "reader_timeout": 120,
+  "acceptance": "All Release routes exit0, case-specific counters, source frozen during execution. Runtime examples and allocator requests do not replace general storage limits. Retain all failed attempts."
+}

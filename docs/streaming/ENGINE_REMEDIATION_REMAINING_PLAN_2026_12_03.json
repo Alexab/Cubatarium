@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A06. Join actual Q03 capture512 and shared byte charges to Q04 positive mutable completion capacity, worker/returned and transient drain storage. Preserve Q04 retry and Q05 producer proofs. Q06 GPU/readback separate. 3/25 and 35/42.",
+    "immediate_primary": "S4.02 -> A06. Q06 GPU pending credits vs packed slots, readback and separate preallocated fields/store. Retain Q04 retry, pool and CPU join checks. Then integrated A06 disposition, no A06 or S6 acceptance yet.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -9870,12 +9870,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A06_Q05_POOL"
           }
+        },
+        {
+          "status": "PASS_A06_CPU_JOIN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_CPU_JOIN_ACCEPTANCE_2026_12_12.json",
+            "sha256": "cb9db0405fa77ced3f9f4a77f253008785795b259b1bdcf5544bc7d6a90c6cd3",
+            "bytes": 5041
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A06_CPU_JOIN"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A06. Join actual Q03 capture512 and shared byte charges to Q04 positive mutable completion capacity, worker/returned and transient drain storage. Preserve Q04 retry and Q05 producer proofs. Q06 GPU/readback separate. 3/25 and 35/42.",
+      "next_action": "S4.02 -> A06. Q06 GPU pending credits vs packed slots, readback and separate preallocated fields/store. Retain Q04 retry, pool and CPU join checks. Then integrated A06 disposition, no A06 or S6 acceptance yet.",
       "q04_retry": {
         "status": "PASS_A06_Q04_RETRY_CURRENT_RELEASE",
         "receipt": {
@@ -9898,6 +9910,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A06_Q05_POOL"
+        }
+      },
+      "cpu_join": {
+        "status": "PASS_A06_CPU_JOIN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_CPU_JOIN_ACCEPTANCE_2026_12_12.json",
+          "sha256": "cb9db0405fa77ced3f9f4a77f253008785795b259b1bdcf5544bc7d6a90c6cd3",
+          "bytes": 5041
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_CPU_JOIN"
         }
       }
     },
@@ -13997,7 +14021,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A06. Join actual Q03 capture512 and shared byte charges to Q04 positive mutable completion capacity, worker/returned and transient drain storage. Preserve Q04 retry and Q05 producer proofs. Q06 GPU/readback separate. 3/25 and 35/42.",
+  "next_action": "S4.02 -> A06. Q06 GPU pending credits vs packed slots, readback and separate preallocated fields/store. Retain Q04 retry, pool and CPU join checks. Then integrated A06 disposition, no A06 or S6 acceptance yet.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -17127,5 +17151,18 @@
       "status": "PASS_COMMITTED_A06_Q05_POOL"
     },
     "previous_action": "S4.02 -> A06. Bind Q05 pool256 and each actual legacy Enqueue caller to finite production owner counts and terminal paths. Retain Q04 retry proof, join Q03 capture, Q04 completions, worker/returned/packed tails and Q06 GPU separately. 3/25 and 35/42."
+  },
+  "a06_cpu_join_2026_12_12": {
+    "status": "PASS_A06_CPU_JOIN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_CPU_JOIN_ACCEPTANCE_2026_12_12.json",
+      "sha256": "cb9db0405fa77ced3f9f4a77f253008785795b259b1bdcf5544bc7d6a90c6cd3",
+      "bytes": 5041
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A06_CPU_JOIN"
+    },
+    "previous_action": "S4.02 -> A06. Join actual Q03 capture512 and shared byte charges to Q04 positive mutable completion capacity, worker/returned and transient drain storage. Preserve Q04 retry and Q05 producer proofs. Q06 GPU/readback separate. 3/25 and 35/42."
   }
 }
