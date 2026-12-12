@@ -1154,6 +1154,18 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A07_Q08_QUEUES"
         }
+      },
+      "q08_async": {
+        "status": "PASS_A07_Q08_ASYNC",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q08_ASYNC_ACCEPTANCE_2026_12_13.json",
+          "sha256": "27df9217772cc197af266969f0813ec8293e8ebf63758118aa26d58aa4d78c87",
+          "bytes": 4844
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A07_Q08_ASYNC"
+        }
       }
     },
     {
@@ -1360,7 +1372,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A07. Join Q08 pending bands, asynchronous relight workers, returned results, pressure, retry and retirement with retained queue storage. Then Q10 read/save/flag IO, scratch, index and registry overlap and integrated A05 admission. S4.02 and S6 remain open.",
+  "next_action": "S4.02 -> A07. Q10 actual read/save/flag IO pending, worker, ready, returned and retry, index/registry and scratch overlap. Then A05 integrated queue admission and Q08/Q10 pressure/retirement composition. S4.02 and S6 remain open.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -11667,5 +11679,18 @@
       "status": "PASS_COMMITTED_A07_Q08_QUEUES"
     },
     "previous_action": "S4.02 -> A07. Join Q08 relight FIFO, bands and maps with Q10 asynchronous IO counts and bytes, including returned results, pending/retry, index, registry and codec scratch. Reuse A05 and A06. S4.02, S6 and all stage exits remain open."
+  },
+  "a07_q08_async_2026_12_13": {
+    "status": "PASS_A07_Q08_ASYNC",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q08_ASYNC_ACCEPTANCE_2026_12_13.json",
+      "sha256": "27df9217772cc197af266969f0813ec8293e8ebf63758118aa26d58aa4d78c87",
+      "bytes": 4844
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A07_Q08_ASYNC"
+    },
+    "previous_action": "S4.02 -> A07. Join Q08 pending bands, asynchronous relight workers, returned results, pressure, retry and retirement with retained queue storage. Then Q10 read/save/flag IO, scratch, index and registry overlap and integrated A05 admission. S4.02 and S6 remain open."
   }
 }

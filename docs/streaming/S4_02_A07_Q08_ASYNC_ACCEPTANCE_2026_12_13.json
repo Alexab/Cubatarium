@@ -1,0 +1,149 @@
+{
+  "status": "PASS_A07_Q08_ASYNC",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q08_ASYNC_2026_12_13.json",
+    "sha256": "8a005bf5ad23f41a89d7c6bb3a3e704007bd50e0f3b4d9df57b49c327ccb1b9a",
+    "bytes": 4310
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\verification.json",
+    "sha256": "c3cd91067ae5112a190cc31f394aa2387167a30e4f501a6f07bfc2ab1f31abd2",
+    "bytes": 10765
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a07_q08_async.py",
+    "sha256": "3932bfa994db11f560f2f90c87caa0a7635dc3fb839e08a6a9ffd3ce104c6064",
+    "bytes": 4453
+  },
+  "result": {
+    "pending": {
+      "empty": {
+        "attempts": 0,
+        "buckets": 8,
+        "columns": 0,
+        "fifo": 0,
+        "queue_upper": 15127,
+        "scan": 24,
+        "table": 192
+      },
+      "filled": {
+        "attempts": 0,
+        "buckets": 512,
+        "columns": 96,
+        "fifo": 96,
+        "queue_upper": 24343,
+        "scan": 2328,
+        "table": 14439
+      },
+      "half": {
+        "attempts": 0,
+        "buckets": 512,
+        "columns": 48,
+        "fifo": 48,
+        "queue_upper": 24343,
+        "scan": 1176,
+        "table": 11367
+      },
+      "repeat": {
+        "attempts": 0,
+        "buckets": 512,
+        "columns": 96,
+        "fifo": 96,
+        "queue_upper": 24343,
+        "scan": 2328,
+        "table": 14439
+      },
+      "retired": {
+        "attempts": 0,
+        "buckets": 512,
+        "columns": 0,
+        "fifo": 0,
+        "queue_upper": 15127,
+        "scan": 24,
+        "table": 8295
+      }
+    },
+    "pipeline": {
+      "exact": 1,
+      "observations": 0,
+      "captures": 2,
+      "capture_bytes": 127064,
+      "capture_peak": 127064,
+      "completed": 1,
+      "completed_slots": 1824,
+      "completed_bytes": 15143,
+      "retries": 3,
+      "retry_bytes": 2120,
+      "cancelled_capture": 0,
+      "retry_join_before": 2264,
+      "retry_join_after": 2264,
+      "work_slots": 2
+    },
+    "held": {
+      "returned": 15143,
+      "vector": 912,
+      "world": 288,
+      "pair": 30286,
+      "total": 162494,
+      "blocked": 3,
+      "resumed_mask": 7,
+      "terminal_slots": 0
+    },
+    "worker": {
+      "capture_requested_bytes": 63532,
+      "captures": 1,
+      "combined_requested_bytes": 95642,
+      "epoch": 1,
+      "job_id": 9702,
+      "own_capture_requested_bytes": 63532,
+      "ready_backing_requested_bytes": 15143,
+      "ready_count": 1,
+      "ready_slot_requested_bytes": 1824,
+      "schema": "relight-working-storage.v1",
+      "working_output_count": 1,
+      "working_output_requested_bytes": 15143
+    },
+    "pressure": {
+      "exact": 1,
+      "builder_owned": 1,
+      "world_owned": 1,
+      "shape_distinct": 1,
+      "blocked_allocations": 0,
+      "original_retained": 1,
+      "refunded": 1,
+      "delivered": 1,
+      "attempts": 3
+    },
+    "retirement": {
+      "bounded": 1,
+      "old_revisited": 1,
+      "allocations": 0,
+      "suspended": 1,
+      "refused": 1,
+      "splice_and_drain": 1,
+      "explicit_fifo": 1,
+      "reset": 1
+    },
+    "resize": {
+      "requested": 129,
+      "initial": 128,
+      "resized": 128,
+      "slot_bytes": 116775
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\postcommit-witness.json",
+    "sha256": "75e7279da17ca72f5efdc878fafca7c0acd92649e556ab2aea3dee26c068393e",
+    "bytes": 3578
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A07_Q08_ASYNC"
+  },
+  "next_action": "S4.02 -> A07. Q10 actual read/save/flag IO pending, worker, ready, returned and retry, index/registry and scratch overlap. Then A05 integrated queue admission and Q08/Q10 pressure/retirement composition. S4.02 and S6 remain open.",
+  "argument": [
+    "The async checkpoint spans two queued captures, ready ring backing and one ready payload, a drained vector with independent output backing, in-flight retries and the empty destination sentinel. Draining removes the predecessor obligation. Cancellation transfers the other three obligations, zero credit blocks their submission and a single credit suffices to drain each unique job.",
+    "Pending ranges and ordered repair scan measured on the same live FIFO at 96, 48 and 0, including bucket retention. No sum of independent checkpoints. Active worker and compute scratch are separate cases. Global admission and Q10 remain open."
+  ],
+  "A07_complete": false
+}

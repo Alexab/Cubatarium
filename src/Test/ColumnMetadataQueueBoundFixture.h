@@ -1,4 +1,5 @@
 #pragma once
+#include "Core/Memory/StlSourceStorage.h"
 #include "Test/ColumnMetadataOwnerSourceFixture.h"
 
 namespace cutum
@@ -108,6 +109,52 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataQueueBound(const std::filesys
         p.ReadMarkerColumnAdmissionSource(world)), "old deferred source rejected");
     p.ClearPendingRelights("q08-reset");
     storage("reset");
+    const auto pending = [&](const char *phase, size_t count) {
+      const auto &ranges = world.PendingLightBeforeMesh;
+      const auto &scan = world.PendingLightRepairScan;
+      Require(ranges.size() == count && scan.size() == count, "one scan entry per pending range");
+      for (auto it = scan.begin(); it != scan.end(); ++it)
+      {
+        const auto &range = ranges.at(*it);
+        Require(range.repair_scan_entry == it && range.Contains(-4) &&
+                !range.Contains(-3) && range.Contains(-2), "sparse signed pending sections");
+      }
+      StlSourceStorage table, list;
+      size_t attempts;
+      {
+        observation::Scope deny(0);
+        table.Hash(ranges);
+        list.List(scan);
+        attempts = observation::Snapshot().attempts;
+      }
+      Require(table.bytes.supported && list.bytes.supported && !attempts, "passive pending accounting");
+      const auto queue = p.ReadRelightQueueStorage(world,current(),
+          p.ReadDeferredColumnAdmissionSource(world),p.ReadMarkerColumnAdmissionSource(world));
+      Require(queue.has_value(), "same-world retained queue envelope");
+      out["pending"][phase] = {{"columns",count},{"buckets",ranges.bucket_count()},
+        {"table",table.bytes.requested},{"scan",list.bytes.requested},{"attempts",attempts},
+        {"fifo",current().metadata.fifo_entries},{"queue_upper",queue->retained_upper}};
+    };
+    pending("empty",0);
+    for (int i=0; i<96; ++i)
+    {
+      const glm::ivec3 col(100+i,0,100);
+      Require(p.EnqueueVisibleRelight(col.x*CHUNK_SIZE,col.z*CHUNK_SIZE,-64,-49,col,0,{}),
+              "pending FIFO admission");
+      world.NotePendingLightBeforeMesh(col,-64,-49,"q08-lower");
+      world.NotePendingLightBeforeMesh(col,-32,-17,"q08-upper");
+    }
+    pending("filled",96);
+    world.NotePendingLightBeforeMesh({100,0,100},-32,-17,"q08-repeat");
+    pending("repeat",96);
+    for (int i=0; i<96; ++i)
+    {
+      const glm::ivec2 col(100+i,100);
+      world.RetirePendingLightBeforeMesh(col);
+      p.CancelTerrainColumnRelight(col*CHUNK_SIZE);
+      if (i==47) pending("half",48);
+    }
+    pending("retired",0);
     Require(sizeof(UWorld)==(19752+sizeof(RelightRequestAdmission)+sizeof(RelightQueueInputs))&&sizeof(UChunkManager)==1064&&sizeof(ColumnRecord)==240,"accepted core layouts plus priced relight request provenance");
     pass("L04",{{"source_bytes",sizeof(ColumnMetadataQueueBound)},{"metadata_source_bytes",sizeof(ColumnMetadataOwnerSource)},{"new_owned_fields",0},{"new_heap_owners",0},{"actual_clear",true},{"deferred_marker_total_qualified",false}});
     out["status"]="PASS_K03_SHARED_FIFO_VISIBLE_PRODUCER_BOUNDS_ONLY";

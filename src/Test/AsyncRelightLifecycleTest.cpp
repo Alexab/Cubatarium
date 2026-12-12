@@ -937,16 +937,27 @@ bool TestPipelineStorageCheckpoint()
   UAsyncRelightBuilder builder(1);
   builder.SetCompletedCapacity(2);
   RelightJobSpec spec;
-  spec.job_id = 9601;
+  spec.job_id = 9600;
   spec.block_positions = {{4, -40, 4}};
   spec.min_world_y = -48;
   spec.max_world_y = -33;
   spec.column_center_only = true;
   spec.include_known_air_outputs = true;
   spec.known_air_output_sections = {{0, -3, 0}};
+  const auto original = spec;
   builder.EnqueueJob(world, spec, registry);
   if (!builder.WaitIdleFor(5s))
     return false;
+  spec.job_id = 9601;
+  builder.EnqueueJob(world, spec, registry);
+  if (!builder.WaitIdleFor(5s))
+    return false;
+  const auto pair = builder.InspectStorage();
+  const auto returned = builder.DrainCompleted(1);
+  if (pair.completed != 2 || pair.retries != 2 || returned.size() != 1 ||
+      !SameRequest(returned.front().retry_spec, original))
+    return false;
+  StlSourceStorage payload, vector;
   const auto ready = builder.InspectStorage();
   if (ready.completed != 1 || ready.captures != 0 || ready.retries != 1 ||
       ready.capture_backing.requested != 0 || ready.completed_backing.requested == 0)
@@ -974,6 +985,8 @@ bool TestPipelineStorageCheckpoint()
   observation::Counts allocations;
   {
     observation::Scope fail(0);
+    returned.front().AddOutputStorage(payload);
+    vector.VectorBacking(returned);
     simultaneous = builder.InspectStorage();
     allocations = observation::Snapshot();
   }
@@ -987,6 +1000,59 @@ bool TestPipelineStorageCheckpoint()
   const bool idle = builder.WaitIdleFor(5s);
   const auto joined_retry_before = cancelled.retry_storage.requested + empty_world.requested;
   const auto joined_retry_after = transferred.retry_storage.requested + deferred.requested;
+  if (!idle || world_retries.Size() != 3 || !payload.bytes.requested ||
+      pair.completed_backing.requested != ready.completed_backing.requested + payload.bytes.requested)
+    return false;
+  StlSourceStorage held;
+  for (const auto &term : {simultaneous.capture_backing, simultaneous.completed_slots,
+                           simultaneous.completed_backing, simultaneous.retry_storage,
+                           empty_world, payload.bytes, vector.bytes})
+  {
+    if (!term.supported || term.overflow)
+      return false;
+    held.Add(term.requested);
+  }
+  auto &admission = UPipelineAdmission::Get();
+  struct RestoreSlots {
+    size_t previous;
+    ~RestoreSlots() { UPipelineAdmission::Get().SetWorkSlotCap(previous); }
+  } restore{admission.ReadReservations().work_slot_limit};
+  const auto retry_count = world_retries.Size();
+  const auto submit = [&](const RelightJobSpec &job) {
+    return builder.SubmitDeferredJob(world, job, job.job_id, registry);
+  };
+  admission.SetWorkSlotCap(0);
+  world_retries.Drain(3, submit);
+  if (world_retries.Size() != retry_count || world_retries.InspectStorage().requested != deferred.requested ||
+      admission.WorkSlotsInUse() || builder.HasPendingWork())
+    return false;
+  admission.SetWorkSlotCap(1);
+  unsigned delivered = 0;
+  for (size_t i = 0; i < retry_count; ++i)
+  {
+    world_retries.Drain(1, submit);
+    if (!builder.WaitIdleFor(5s))
+      return false;
+    const auto batch = builder.DrainCompleted(1);
+    if (batch.size() != 1 || batch.front().chunks.empty())
+      return false;
+    auto expected = original;
+    expected.job_id = batch.front().job_id;
+    if (expected.job_id < 9601 || expected.job_id > 9603 ||
+        !SameRequest(batch.front().retry_spec, expected))
+      return false;
+    delivered |= 1u << (expected.job_id - 9601);
+  }
+  const auto end = builder.InspectStorage();
+  if (!held.bytes.supported || held.bytes.overflow || delivered != 7 || !world_retries.Empty() ||
+      end.captures || end.completed || end.retries || builder.HasPendingWork() ||
+      admission.WorkSlotsInUse() || !SameRequest(returned.front().retry_spec, original))
+    return false;
+  std::cout << "relight_held returned=" << payload.bytes.requested
+            << " vector=" << vector.bytes.requested << " world=" << empty_world.requested
+            << " pair=" << pair.completed_backing.requested << " total=" << held.bytes.requested
+            << " blocked=" << retry_count << " resumed_mask=" << delivered
+            << " terminal_slots=" << admission.WorkSlotsInUse() << '\n';
   const bool exact = idle && !allocations.attempts && one_capture.supported && one_capture.requested > 0 &&
       simultaneous.capture_backing.supported && simultaneous.completed_slots.supported &&
       simultaneous.completed_backing.supported && simultaneous.retry_storage.supported && deferred.supported &&
@@ -995,7 +1061,7 @@ bool TestPipelineStorageCheckpoint()
       simultaneous.completed == 1 && simultaneous.completed_backing.requested == ready.completed_backing.requested &&
       simultaneous.retries == 3 && work_slots == 2 && cancelled.captures == 0 &&
       cancelled.capture_backing.requested == 0 && cancelled.completed == 0 && cancelled.retries == 3 &&
-      transferred.retries == 0 && world_retries.Size() == 3 && joined_retry_before == joined_retry_after &&
+      transferred.retries == 0 && retry_count == 3 && joined_retry_before == joined_retry_after &&
       UPipelineAdmission::Get().ReadReservations().work_slots == 0;
   std::cout << "relight_pipeline_storage exact=" << exact << " observations=" << allocations.attempts
             << " captures=" << simultaneous.captures << " capture_bytes=" << simultaneous.capture_backing.requested
