@@ -1,0 +1,313 @@
+{
+  "status": "PASS_R24_Q01_P3_RECORD_ADMISSION",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_R24_FLOW_REFUSAL_R4_2026_12_12.json",
+    "sha256": "6754b2668bdbaa2415dea5c79a1e1d8fd6699e7bbb7ff5a7835c7c938bdc41e4",
+    "bytes": 9521
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\r24_flow.py",
+    "sha256": "f748680ac13414f605a2a03ff722cd313d59a31a5333a1fb3a3e0174e4afec6c",
+    "bytes": 8095
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r4\\verification.json",
+    "sha256": "aebf37a067470863e83c0889fc78ec90801d91bc2aec665232256658d20d8472",
+    "bytes": 13340
+  },
+  "source_sha256": "cdfe7d8f1f8301bfe73b483abdd8caab8a822f24ec31a7a4225fddcdedb4252e",
+  "seconds": 58.38676890000352,
+  "report": {
+    "overlay_passes": [
+      {
+        "dependency": false,
+        "inflight_after_drain": false,
+        "inflight_before_drain": true,
+        "overlay": false,
+        "pass": 0,
+        "publications_after": 4,
+        "publications_before": 3,
+        "scheduled": 1
+      }
+    ],
+    "prior_cases": {
+      "R17": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R17_ACCEPTANCE_2026_12_12.json",
+          "sha256": "876dfac08a37152844d01f728bb39efc4f196e3cabd5245d86556cb74b14db03",
+          "bytes": 2021
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r17-record-r1\\postcommit-witness.json",
+          "sha256": "a68c428d2ee09a646c0c563be4cbe5fe566b0da5bc8be18fa5afc424758f2a3a",
+          "bytes": 663
+        },
+        "head": "7eace6de7e2c41d96d3272063f65fd64b9c48084"
+      },
+      "R18": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R18_R19_ACCEPTANCE_2026_12_12.json",
+          "sha256": "6c92f86e6f7a0a96313d5def90ddeba14cb95f9285cc7c01fd1133e16540ccd2",
+          "bytes": 2603
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r18-r19-flow-r1\\postcommit-witness.json",
+          "sha256": "a46133c80d57049b677ed0aba17ae90f7c8986b3130dc07cf4862eb076b6f165",
+          "bytes": 677
+        },
+        "head": "83808f10688059f3fdfad7ac0332121b40196e23"
+      },
+      "R19": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R18_R19_ACCEPTANCE_2026_12_12.json",
+          "sha256": "6c92f86e6f7a0a96313d5def90ddeba14cb95f9285cc7c01fd1133e16540ccd2",
+          "bytes": 2603
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r18-r19-flow-r1\\postcommit-witness.json",
+          "sha256": "a46133c80d57049b677ed0aba17ae90f7c8986b3130dc07cf4862eb076b6f165",
+          "bytes": 677
+        },
+        "head": "83808f10688059f3fdfad7ac0332121b40196e23"
+      },
+      "R20": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R20_R21_ACCEPTANCE_2026_12_12.json",
+          "sha256": "8a705df958c9c24187fe91248b11bcc0bf950d3c462f01744527bb3f4df10fea",
+          "bytes": 3642
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r20-r21-sweep-r2\\postcommit-witness.json",
+          "sha256": "7fd2dff57ea69666504b21a7da5bae98bdbc28f496a7ced2e8c06f786e1f0727",
+          "bytes": 678
+        },
+        "head": "4df7f7c96907f88d3b10d9fee2d62d4d51e4fd48"
+      },
+      "R21": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R20_R21_ACCEPTANCE_2026_12_12.json",
+          "sha256": "8a705df958c9c24187fe91248b11bcc0bf950d3c462f01744527bb3f4df10fea",
+          "bytes": 3642
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r20-r21-sweep-r2\\postcommit-witness.json",
+          "sha256": "7fd2dff57ea69666504b21a7da5bae98bdbc28f496a7ced2e8c06f786e1f0727",
+          "bytes": 678
+        },
+        "head": "4df7f7c96907f88d3b10d9fee2d62d4d51e4fd48"
+      },
+      "R22": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R22_ACCEPTANCE_2026_12_12.json",
+          "sha256": "62f402c7e056bc9185ee64b75e70fe6e1772ffea914999a95f3fb881e824749e",
+          "bytes": 5183
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r22-cooldown-r1\\postcommit-witness.json",
+          "sha256": "4379167d8cee0d3d86f2e61a1bfeb29b6d36857d89d11b962f3776090f93d725",
+          "bytes": 666
+        },
+        "head": "db2bee777eafcb373a15b97e34c31c88a1e8305c"
+      },
+      "R23": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R23_ACCEPTANCE_2026_12_12.json",
+          "sha256": "3faa9e8289303b117e81030a9fcd9551989f8d5cc0e6190d8d0b48a587c1d115",
+          "bytes": 8582
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r23-flow-native-r1\\postcommit-witness.json",
+          "sha256": "234c3423fc9af7aeee8436902fb551b3559dbb85397910681c0c42099b61f884",
+          "bytes": 668
+        },
+        "head": "acbd446b40f7958616b5dafa89db97871e437048"
+      }
+    },
+    "originals": [
+      {
+        "id": "Q01-R1",
+        "queue": "Q01",
+        "status": "REUSE",
+        "required_result": "Zero admission retains unpublished demand without ghost running token; reissue publishes; seam no-op retires without token.",
+        "evidence": "build/desktop-msvc/s4-mesh-same-key-fixed-20261121-native/terrain-save-probe/report.json",
+        "original": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-fixed-20261121-native\\terrain-save-probe\\report.json",
+          "sha256": "21906510d9f1c0df20e157351f7b3e86af563df9bde9831debe8e7d2c01f2468",
+          "bytes": 5447
+        }
+      },
+      {
+        "id": "Q01-C1",
+        "queue": "Q01",
+        "status": "REUSE",
+        "required_result": "Upgrade/replace coalesces signed Y bands without losing requested work; remove/clear retires old ticket; repeated current demand completes.",
+        "evidence": "build/desktop-msvc/s4-flow-publication-acceptance-20261121.json",
+        "coverage_note": "Q01-C1: scheduler repro5 violations fixed by lossless scope union; local Release scheduler/audit tests PASS, remove/clear/ABA/exact signed scope/full-focus/urgency. Actual current CPU/Flat native6 cases same-kind/upgrade/dependent replacement x initial/reissue: real executor admission and both cy-3/+2 current drawable publications. Accepted ticket ingress adapter, no derived-producer/backend/Full-light/framebuffer/fairness/heap-cap claim.",
+        "original": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-flow-publication-acceptance-20261121.json",
+          "sha256": "3a6146575585c90d8c908ff96a2a61c7373dedba91eb5e1dabd3d93d09b19d5e",
+          "bytes": 2551
+        }
+      }
+    ],
+    "affected": "src/App/Platform/TerrainSaveFailureProbe.h",
+    "flat": {
+      "flow_unpublished_demand": {
+        "admitted_dispatch": 1,
+        "debt_retained": true,
+        "dirty": true,
+        "focus_x": 8,
+        "focus_z": 8,
+        "pending_stage": 4,
+        "refused_dispatch": 1,
+        "successor_queued": true
+      },
+      "flow_admission_refusal": {
+        "actual_inflight": false,
+        "dirty": false,
+        "dispatched": 1,
+        "inflight_job": 0,
+        "pending_token": 0,
+        "render_ready": true,
+        "stage": 6
+      },
+      "flow_seam_noop": {
+        "dirty": false,
+        "dispatched": 1,
+        "inflight_job": 0,
+        "pending_token": 0,
+        "stage": 6
+      },
+      "mesh_overflow_successor": {
+        "awaiting_field": false,
+        "cpu_inflight": false,
+        "dirty": false,
+        "drop_no_active": 0,
+        "gpu_pending": false,
+        "inflight": false,
+        "inputs_current": true,
+        "preview": false,
+        "publications_after": 3,
+        "publications_before": 2,
+        "section_current": true,
+        "stale_geom": 0,
+        "stale_light": 0,
+        "stale_revision": 0
+      },
+      "seed_arrival_bands": {
+        "actual_seed_completed": true,
+        "after_expected_duplicates": 12,
+        "after_upper_controls": 14,
+        "fluid_frontier_depth": 12,
+        "section_depths": [
+          6,
+          12
+        ],
+        "shore_coalesced": true,
+        "signed_sections": true
+      },
+      "flat_publication_steps": [
+        {
+          "complete": false,
+          "drawable": false,
+          "inputs_current": false,
+          "phase": "unpublished",
+          "physical": false,
+          "presentation_debt": 1,
+          "publications": 0,
+          "section_current": false
+        },
+        {
+          "complete": true,
+          "drawable": true,
+          "inputs_current": true,
+          "phase": "published",
+          "physical": false,
+          "presentation_debt": 0,
+          "publications": 1,
+          "section_current": true
+        },
+        {
+          "complete": false,
+          "drawable": true,
+          "inputs_current": false,
+          "phase": "stale_geometry",
+          "physical": false,
+          "presentation_debt": 1,
+          "publications": 1,
+          "section_current": false
+        },
+        {
+          "complete": true,
+          "drawable": true,
+          "inputs_current": true,
+          "phase": "replacement",
+          "physical": false,
+          "presentation_debt": 0,
+          "publications": 2,
+          "section_current": true
+        }
+      ]
+    },
+    "signed": [
+      {
+        "both_current": true,
+        "both_dirty": true,
+        "dispatched": 1,
+        "merged": true,
+        "mode": 0,
+        "round": 0
+      },
+      {
+        "both_current": true,
+        "both_dirty": true,
+        "dispatched": 1,
+        "merged": true,
+        "mode": 0,
+        "round": 1
+      },
+      {
+        "both_current": true,
+        "both_dirty": true,
+        "dispatched": 1,
+        "merged": true,
+        "mode": 1,
+        "round": 0
+      },
+      {
+        "both_current": true,
+        "both_dirty": true,
+        "dispatched": 1,
+        "merged": true,
+        "mode": 1,
+        "round": 1
+      },
+      {
+        "both_current": true,
+        "both_dirty": true,
+        "dispatched": 1,
+        "merged": true,
+        "mode": 2,
+        "round": 0
+      },
+      {
+        "both_current": true,
+        "both_dirty": true,
+        "dispatched": 1,
+        "merged": true,
+        "mode": 2,
+        "round": 1
+      }
+    ]
+  },
+  "scope": "Q01-R1 revalidated on CPU Flat. Q01-C1 same six signed results on R23 build. Changed only the separate Flat fixture for fluid membership, scoped test world storage and waiting for async face repair. Original liquid, stack overflow and overlay failures retained. Startup-only smoke UNTESTED. No J31, A05, global queue, performance or stage exit claim.",
+  "P3_complete": true,
+  "A05_cases": "24/32",
+  "P3_cases": "8/8",
+  "A05_complete": false,
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r4\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_R24_P3"
+  },
+  "next_action": "S4.02 -> A05 -> P4 -> J25. Bound Dirty coordinate and all 12 backing cell histories from supported live input domains. Preserve P1-P3, then J26-J32. Other A/V and S0-S6 exits open."
+}

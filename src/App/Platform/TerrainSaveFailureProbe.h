@@ -3483,7 +3483,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           ~DiskScanRestore() { SetPreferGpuFluidColumnScan(previous); UFrameDeadline::Get()=deadline; }
         } restore;
         UFrameDeadline::Get().BeginFrame(5000);
-        UWorld disk(nullptr,nullptr);
+        auto disk_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
+        auto &disk=*disk_fixture_owner;
         disk.SetSpawnPoint({8,-40,8});
         disk.ProceduralTemplate.MinHeight=-48; disk.ProceduralTemplate.MaxHeight=-17;
         disk.ProceduralTemplate.SeaLevel=-40;
@@ -3779,7 +3780,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         } restore;
         UFrameDeadline::Get().BeginFrame(5000);
         for(bool protected_case : {false,true}) {
-        UWorld cancelled(nullptr,nullptr);
+        auto cancelled_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
+        auto &cancelled=*cancelled_fixture_owner;
         cancelled.SetSpawnPoint({8,-40,8});
         cancelled.ProceduralTemplate.MinHeight=-48;
         cancelled.ProceduralTemplate.MaxHeight=-33;
@@ -3892,7 +3894,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         for (const bool gpu : {false,true}) {
           UFrameDeadline::Get().BeginFrame(5000);
           UGpuGreedyMesher gpu_backend;
-          UWorld replaced(nullptr,nullptr);
+          auto replaced_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
+          auto &replaced=*replaced_fixture_owner;
           replaced.SetSpawnPoint({8,-40,8});
           replaced.BlockWorld.SetVerticalProfile({-48,-33,-40});
           replaced.BlockRegistry=std::make_unique<UBlockRegistry>(nullptr,definitions);
@@ -3986,7 +3989,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           ~FifoDeadlineRestore() { UFrameDeadline::Get()=previous; }
         } restore;
         UFrameDeadline::Get().BeginFrame(5000);
-        UWorld fifo_world(nullptr,nullptr);
+        auto fifo_world_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
+        auto &fifo_world=*fifo_world_fixture_owner;
         fifo_world.SetSpawnPoint({8,-40,8});
         fifo_world.ProceduralTemplate.MinHeight=-48;
         fifo_world.ProceduralTemplate.MaxHeight=31;
@@ -4031,7 +4035,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           ~PressureDeadlineRestore() { UFrameDeadline::Get()=previous; }
         } restore;
         UFrameDeadline::Get().BeginFrame(5000);
-        UWorld fifo_world(nullptr,nullptr);
+        auto fifo_world_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
+        auto &fifo_world=*fifo_world_fixture_owner;
         fifo_world.SetSpawnPoint({56,-40,8});
         fifo_world.ProceduralTemplate.MinHeight=-48;
         fifo_world.ProceduralTemplate.MaxHeight=31;
@@ -4086,7 +4091,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           ~BoundaryDeadlineRestore() { UFrameDeadline::Get()=previous; }
         } restore;
         UFrameDeadline::Get().BeginFrame(5000);
-        UWorld fifo_world(nullptr,nullptr);
+        auto fifo_world_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
+        auto &fifo_world=*fifo_world_fixture_owner;
         fifo_world.SetSpawnPoint({-8,-40,-8});
         fifo_world.ProceduralTemplate.MinHeight=-48;
         fifo_world.ProceduralTemplate.MaxHeight=31;
@@ -4134,7 +4140,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         } restore;
         UFrameDeadline::Get().BeginFrame(5000);
         for(const bool first_mesh : {false,true}) {
-        UWorld fifo_world(nullptr,nullptr);
+        auto fifo_world_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
+        auto &fifo_world=*fifo_world_fixture_owner;
         fifo_world.SetSpawnPoint({8,24,8});
         fifo_world.ProceduralTemplate.MinHeight=-48;
         fifo_world.ProceduralTemplate.MaxHeight=31;
@@ -4197,7 +4204,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         } restore;
         UFrameDeadline::Get().BeginFrame(5000);
         for(const bool priority : {false,true}) {
-        UWorld fifo_world(nullptr,nullptr);
+        auto fifo_world_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
+        auto &fifo_world=*fifo_world_fixture_owner;
         fifo_world.SetSpawnPoint({152,-40,8});
         fifo_world.ProceduralTemplate.MinHeight=-48;
         fifo_world.ProceduralTemplate.MaxHeight=31;
@@ -4253,7 +4261,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         UFrameDeadline::Get().BeginFrame(5000);
         for(int mode=0;mode<3;++mode) {
         URuntimeTuning::Get().RelightFifoSoftCap=mode==0?1:96;
-        UWorld fifo_world(nullptr,nullptr);
+        auto fifo_world_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
+        auto &fifo_world=*fifo_world_fixture_owner;
         fifo_world.SetSpawnPoint({216,-40,8});
         fifo_world.ProceduralTemplate.MinHeight=-48;
         fifo_world.ProceduralTemplate.MaxHeight=31;
@@ -4329,7 +4338,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         } restore;
         UFrameDeadline::Get().BeginFrame(5000);
         for(const bool deferred : {false,true}) {
-        UWorld fifo_world(nullptr,nullptr);
+        auto fifo_world_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
+        auto &fifo_world=*fifo_world_fixture_owner;
         fifo_world.SetSpawnPoint({8,-40,8});
         fifo_world.ProceduralTemplate.MinHeight=-48;
         fifo_world.ProceduralTemplate.MaxHeight=31;
@@ -4376,7 +4386,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       {
         bool lifecycle_ok=true;
         for(const bool replace : {false,true}) {
-          UWorld pending_world(nullptr,nullptr);
+          auto pending_world_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
+          auto &pending_world=*pending_world_fixture_owner;
           pending_world.ProceduralTemplate.MinHeight=-48;
           pending_world.ProceduralTemplate.MaxHeight=-33;
           pending_world.BlockWorld.SetVerticalProfile({-48,-33,-40});
@@ -4408,7 +4419,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         require(lifecycle_ok,"temporary quiesce retains seed/seal owners; permanent world replacement retires them");
       }
       {
-        UWorld arrival(nullptr,nullptr);
+        auto arrival_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
+        auto &arrival=*arrival_fixture_owner;
         arrival.SetSpawnPoint({8,-40,8});
         arrival.ProceduralTemplate.MinHeight=-48; arrival.ProceduralTemplate.MaxHeight=31;
         arrival.ProceduralTemplate.SeaLevel=-40; arrival.ProceduralTemplate.FillWater=true;
@@ -4436,16 +4448,37 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         const bool shore=streaming.DeferredShoreSealQueue.size()==1 &&
             streaming.DeferredShoreSealQueued.count({0,0,0})==1 &&
             streaming.DeferredIntraChunkSealNeeded.count({0,0,0})==1;
-        arrival.BlockPhysicsService->ClearFluidQueue();
+        auto &physics=*arrival.BlockPhysicsService;
+        physics.ClearFluidQueue();
+        const auto initial=physics.GetFluidQueueStats();
+        std::vector<size_t> depths;
         for (auto work : streaming.DeferredPhysicsSeedQueue) {
-          require(SeedPhysicsOnChunkCommitted(arrival, *arrival.BlockPhysicsService, work,
+          require(SeedPhysicsOnChunkCommitted(arrival, physics, work,
                                              ChunkPhysicsSeedBudgets{}),
                   "both sparse generation bands complete in one slice");
+          depths.push_back(physics.GetFluidQueueStats().Depth);
         }
-        const auto depth=arrival.BlockPhysicsService->GetFluidQueueStats().Depth;
+        // Each isolated flowing cell can change itself and the five receivers
+        // beside and below it. Probe the actual set via duplicate suppression.
+        const auto seeded=physics.GetFluidQueueStats();
+        for (const int y : {-40,24})
+          for (const auto offset : {glm::ivec3(0),glm::ivec3(-1,0,0),glm::ivec3(1,0,0),
+                                    glm::ivec3(0,0,-1),glm::ivec3(0,0,1),glm::ivec3(0,-1,0)})
+            physics.PublishFluid(glm::ivec3(8,y,8)+offset);
+        const auto checked=physics.GetFluidQueueStats();
+        // An upper neighbour must be new. This also excludes disabled admission.
+        physics.PublishFluid({8,-39,8});
+        physics.PublishFluid({8,25,8});
+        const auto controls=physics.GetFluidQueueStats();
+        const bool frontier=initial.Depth==0 && depths==std::vector<size_t>{6,12} &&
+            seeded.Depth==12 && seeded.Enqueued-initial.Enqueued==12 &&
+            checked.Depth==12 && checked.Enqueued==seeded.Enqueued &&
+            controls.Depth==14 && controls.Enqueued==seeded.Enqueued+2 && controls.Dropped==initial.Dropped;
         report["seed_arrival_bands"]={{"signed_sections",bands},{"shore_coalesced",shore},
-            {"fluid_frontier_depth",depth},{"actual_seed_completed",depth==2}};
-        require(bands && shore && depth==2,
+            {"fluid_frontier_depth",seeded.Depth},{"section_depths",depths},
+            {"after_expected_duplicates",checked.Depth},{"after_upper_controls",controls.Depth},
+            {"actual_seed_completed",frontier}};
+        require(bands && shore && frontier,
                 "actual generation arrival seeds both signed sections and coalesces shore obligation");
       }
       {
@@ -5105,7 +5138,9 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           for(int frame=0;frame<8;++frame) {
             UFrameDeadline::Get().BeginFrame(5000);
             const auto stats=face_mesh.RebuildDirtyChunksWithStats(face_world.BlockWorld,*face_world.BlockRegistry,8,8);
-            face_mesh.DrainAsyncMeshResults(face_world.BlockWorld,*face_world.BlockRegistry,8);
+            require(face_cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+                  "face repair worker completes within the probe deadline");
+          face_mesh.DrainAsyncMeshResults(face_world.BlockWorld,*face_world.BlockRegistry,8);
             transition["frames"].push_back({{"scheduled",stats.Scheduled},{"sync",stats.SyncRebuilt},
                 {"completed",stats.Completed},{"publications",face_cache.GetPublishCount(target)},
                 {"inputs_current",face_cache.IsPublishedMeshCurrentForInputs(target,face_world.BlockWorld)},
@@ -5202,8 +5237,17 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         const auto overlay_before=face_cache.GetPublishCount(target);
         for(int pass=0;pass<8;++pass) {
           UFrameDeadline::Get().BeginFrame(5000);
-          face_mesh.RebuildDirtyChunksWithStats(face_world.BlockWorld,*face_world.BlockRegistry,8,8);
+          const auto stats=face_mesh.RebuildDirtyChunksWithStats(face_world.BlockWorld,*face_world.BlockRegistry,8,8);
+          const bool pending=face_mesh.HasInflightMeshBuild(target);
+          require(face_cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+                  "overlay repair worker completes within the probe deadline");
+          face_mesh.DrainAsyncMeshResults(face_world.BlockWorld,*face_world.BlockRegistry,8);
           repair.DrainFaceDebtRepairs(face_world,1);
+          report["overlay_passes"].push_back({{"pass",pass},{"scheduled",stats.Scheduled},
+              {"inflight_before_drain",pending},{"inflight_after_drain",face_mesh.HasInflightMeshBuild(target)},
+              {"publications_before",overlay_before},{"publications_after",face_cache.GetPublishCount(target)},
+              {"dependency",face_cache.HasPendingMeshDependencyInvalidation(target)},
+              {"overlay",face_cache.HasActiveBoundaryOverlay(target)}});
           if(!face_cache.HasActiveBoundaryOverlayFace(target,1) && repair.PendingFaceDebtRepairs_.empty()) break;
         }
         const bool overlay_current=face_cache.GetPublishCount(target)>overlay_before &&
