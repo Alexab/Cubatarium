@@ -1,0 +1,78 @@
+{
+  "base": "c85989dad",
+  "artifacts": "build\\desktop-msvc\\a09-diagnostic-thread-r1",
+  "source": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R4_2026_12_13.json",
+    "sha256": "1e64da328a6fa6790138417f3b4c57285339f501093d5788efc1a5fecc44a63f",
+    "bytes": 16197
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SKY_OWNER_PROGRESS_2026_12_13.json",
+    "sha256": "66a83dff2f30cec1737d429ad3f170d38f709adc51d1c1a31cf40c1a47ab1f09",
+    "bytes": 2725
+  },
+  "world": "bin/worlds/World_261",
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "build": "Recheck current desktop Release provenance before and after each run",
+  "reader": "python -B docs/streaming/readers/a09_diagnostic_thread.py",
+  "timeout_seconds": [
+    600,
+    120
+  ],
+  "phases": [
+    "menu",
+    "in-game",
+    "frame-60",
+    "terminal"
+  ],
+  "gates": [
+    "Native W261 stock only, menu through terminal. Real watchdog and delayed profiler plus timer before delayed sampling. No all-thread sampling.",
+    "Match registered owner counts and linked payload. Timer and profiler observed active, then retired. Watchdog singleton while active. Encoder one after start. Preserve all incomplete domains and separate smoke verdict."
+  ],
+  "stock": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-diagnostic-thread-r1\\stock",
+      "--qhd-window",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "8",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "510",
+      "--observe-bound-light"
+    ],
+    "env": {
+      "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-diagnostic-thread-r1\\stock-domain",
+      "CUBA_CATALOG_VISUAL_PHASES": "1",
+      "CUBA_QHD_RAY_LIGHT": "1",
+      "CUBA_STAGE_WATCHDOG_PATH": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-diagnostic-thread-r1\\watchdog.log",
+      "CUBA_SAMPLE_PROFILE": "1",
+      "CUBA_SAMPLE_PROFILE_ALL_THREADS": "0",
+      "CUBA_SAMPLE_PROFILE_INTERVAL_MS": "50",
+      "CUBA_SAMPLE_PROFILE_DELAY_SEC": "900",
+      "CUBA_SAMPLE_PROFILE_DUMP_AT_SEC": "45"
+    },
+    "case": "qhd2560x1440-desktop-gpu-full-mdi"
+  }
+}
