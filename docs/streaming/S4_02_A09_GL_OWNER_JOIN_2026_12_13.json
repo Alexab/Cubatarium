@@ -1,0 +1,220 @@
+{
+  "base": "183b4e166",
+  "inputs": {
+    "atlas": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ATLAS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "73f8a8b510d715cca051eb9a71c1495246d725a76459d05431df146ccf35999f",
+      "bytes": 15172
+    },
+    "phase": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PHASE_PROGRESS_2026_12_13.json",
+      "sha256": "8653ee7f86f0aad43585a2bfb88e6b5d51c84f67122b7c443bf4bc40087aa6e0",
+      "bytes": 24220
+    },
+    "stack_window": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "2dbb64b6b2a3245a62ade15102a75bd0324f7970b5cf2a85f3aeac81940aa45c",
+      "bytes": 6307
+    },
+    "stack_overlap": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "af709ae4129b3c62dcf94adc143a7a4bcb3193b0a28af989f8dfdace8f417f8f",
+      "bytes": 11485
+    },
+    "crt_current": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CRT_CURRENT_PROGRESS_2026_12_13.json",
+      "sha256": "5373b211dd96b414468e2cb84ede4e6accf20a6d54c04df03fcc9a88b446b189",
+      "bytes": 20711
+    },
+    "tls_current": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TLS_CURRENT_PROGRESS_2026_12_13.json",
+      "sha256": "b98bbf9bcabdb8f1f523d3ab2c80d524beae5473209d2a26ed34de27dacba540",
+      "bytes": 11761
+    },
+    "tls_coverage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TLS_COVERAGE_PROGRESS_2026_12_13.json",
+      "sha256": "25db4758c3a36f9f964f81be51009a7b135a51e0d2a29057813962389d60995d",
+      "bytes": 26780
+    },
+    "w58_detach": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_W58_DETACH_PROGRESS_2026_12_13.json",
+      "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
+      "bytes": 9584
+    },
+    "lab_pair": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_PAIR_PROGRESS_2026_12_13.json",
+      "sha256": "319f975813d1aafd06c70e647a97cda7340bebb358ff71b8b38d339a60b12468",
+      "bytes": 6454
+    },
+    "gpu": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GPU_PROGRESS_2026_12_13.json",
+      "sha256": "bb1dd0a61d1035cfec28e510cb9728f099b44a0a3ac1b48094a2e269bf334bcb",
+      "bytes": 7697
+    }
+  },
+  "runs": {
+    "full": {
+      "route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\full\\route.json",
+        "sha256": "687eba1dd4cafb2f23a6fa7f29c90476064835e7cb044ac2fc44c8f7f5b29820",
+        "bytes": 382271
+      },
+      "desktop-normal-shutdown.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\full\\desktop-normal-shutdown.json",
+        "sha256": "b58be1cf176247cf562c27c4d3901c9a84b7b5c5474927d690ebc51b28ef61e1",
+        "bytes": 1550479
+      },
+      "flight_sim_report.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\full\\flight_sim_report.json",
+        "sha256": "c9eaec25e41ed89e4b81f2b3ba6cefc83568d563d97a7030d62d26904c2e6be0",
+        "bytes": 2225
+      },
+      "smoke-verdict.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\full\\smoke-verdict.json",
+        "sha256": "a4a29d6a71a35a4e869da3a71034356e63523b89e3b23b870491e9f6ef524742",
+        "bytes": 4851
+      }
+    },
+    "flat": {
+      "route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\flat\\route.json",
+        "sha256": "bffff780c28aa388a2c5425382f74a152bee09c865ddb5c83fddcbf748a823da",
+        "bytes": 382368
+      },
+      "desktop-normal-shutdown.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\flat\\desktop-normal-shutdown.json",
+        "sha256": "7697c308b549cb2e92331ec12bc77a2d6a95767c2332cea4b1f30c07eb880289",
+        "bytes": 1550446
+      },
+      "flight_sim_report.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\flat\\flight_sim_report.json",
+        "sha256": "2780526b785c64aa0e3bea809062a2722162fb6ad7ff84943ddbc8ae6fd43208",
+        "bytes": 2225
+      },
+      "smoke-verdict.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\flat\\smoke-verdict.json",
+        "sha256": "89c360387178e3f0908828e63a07cffc866ca679fbea094cf45e672ef149d649",
+        "bytes": 4149
+      }
+    },
+    "stack_window": {
+      "route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\native\\route.json",
+        "sha256": "27de3afe3bd60a064b0f6ee087e6cf0ebab3e80745a756b9ba11667603b68de5",
+        "bytes": 382869
+      },
+      "desktop-normal-shutdown.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\native\\desktop-normal-shutdown.json",
+        "sha256": "af1543ecc35b78f352f0ab0d3189c53cd201f67077929d95833a99d7d818b0be",
+        "bytes": 1564207
+      },
+      "flight_sim_report.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\native\\flight_sim_report.json",
+        "sha256": "f1e4ef783a4f30b61175d7ee6f0fb45cede51cf093dc9fcaa9c40cb9bf452c19",
+        "bytes": 682344
+      },
+      "smoke-verdict.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\native\\smoke-verdict.json",
+        "sha256": "c6e66641d70286720692a0c1d2de73534bad461731868ba5ec2cae3eb12a6e3f",
+        "bytes": 3273
+      }
+    },
+    "stack_overlap": {
+      "route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\native\\route.json",
+        "sha256": "0984cde5585b012c63027b5d6d0554e81bf947648d57744e636cfa0bb6812718",
+        "bytes": 382874
+      },
+      "desktop-normal-shutdown.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\native\\desktop-normal-shutdown.json",
+        "sha256": "9da9dc3a095742934ec9d793ef9b899751de17ba53dcfc02605b8e20b99c902d",
+        "bytes": 1570662
+      },
+      "flight_sim_report.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\native\\flight_sim_report.json",
+        "sha256": "a7c06ca473423592a0b706078b6cd3319868dd63808dcd6b034438d72583b803",
+        "bytes": 682348
+      },
+      "smoke-verdict.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\native\\smoke-verdict.json",
+        "sha256": "57fcbc9130046ff70a49d138fe425be95a3d170fdee568c720cacbf0fa78e0d5",
+        "bytes": 3273
+      }
+    },
+    "crt_current": {
+      "route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\native\\route.json",
+        "sha256": "ac9bc2a46cdad92204e74c7e698c282c11b1d6359577b2ef3f919823c7c27618",
+        "bytes": 382864
+      },
+      "desktop-normal-shutdown.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\native\\desktop-normal-shutdown.json",
+        "sha256": "495c040a09a84fb138c542af3baf17ca210fb1e6a95a2c100acd4a9e3c82ad1b",
+        "bytes": 1570657
+      },
+      "flight_sim_report.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\native\\flight_sim_report.json",
+        "sha256": "3112df7d717779a4b160ae0c81e35d57110cd6680992756e7b692a07447c1d12",
+        "bytes": 682364
+      },
+      "smoke-verdict.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\native\\smoke-verdict.json",
+        "sha256": "fc2b2c40cc5bbd3a3a59cacc490608187f3476e5b33ec8e022321c37d21d61a9",
+        "bytes": 3273
+      }
+    },
+    "tls_current": {
+      "route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\native\\route.json",
+        "sha256": "2c816516cbd042818d74dcfdc068493972f0dc2e4e0cf5d163af76df51a8f746",
+        "bytes": 382864
+      },
+      "desktop-normal-shutdown.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\native\\desktop-normal-shutdown.json",
+        "sha256": "697f90c30c3d0d12a5df26a45a107f14ba0b20beaf37e6e9b80a94b9a57d2609",
+        "bytes": 1570662
+      },
+      "flight_sim_report.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\native\\flight_sim_report.json",
+        "sha256": "349fb49e157abe84b47ac5184a70f41b6a22942ea96a48af7b6e9c7941257128",
+        "bytes": 682378
+      },
+      "smoke-verdict.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\native\\smoke-verdict.json",
+        "sha256": "c77b9e38c5d3c7bcdfe6805e000bbf98f6634d61cd8a33d5181804a8f8ebef47",
+        "bytes": 3273
+      }
+    },
+    "tls_coverage": {
+      "route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\native\\route.json",
+        "sha256": "92687799c71fa44118fc4c042e5dab5332f27d839422ecae2aa60f2626ebd4bc",
+        "bytes": 382869
+      },
+      "desktop-normal-shutdown.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\native\\desktop-normal-shutdown.json",
+        "sha256": "dfceb3a03d437e63e99e62434693caec768d4bbc2d1ed52f4cbc553c630b2137",
+        "bytes": 1570862
+      },
+      "flight_sim_report.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\native\\flight_sim_report.json",
+        "sha256": "a8ca5c5a87695a5d536a4cc796beabe3e15baac3eee261e79f69926ac8fa6795",
+        "bytes": 682377
+      },
+      "smoke-verdict.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\native\\smoke-verdict.json",
+        "sha256": "e22ee447db53cddb1c60fadfebc8cdb913bdadb840c09171a9b2ff4bf6a17550",
+        "bytes": 3273
+      }
+    }
+  },
+  "artifacts": "build\\desktop-msvc\\a09-gl-owner-join-r1",
+  "command": "python -B docs/streaming/readers/a09_gl_owner_join.py",
+  "timeout_seconds": 90,
+  "gates": [
+    "Pin 13 W59-W71 certificates and seven individual Release reports. Bind route, executable source, fixture world, process and context per run. Six owners expire before context destruction. Count buffer roles and unique images once. Recompute uncompressed mip bytes. Require zero logical bytes, no surviving names, no failed queries or overflow.",
+    "Capture readback before/after, codec and file accounting only for runs with recorded witnesses. Missing stays UNTESTED. Do not mix earlier capture, GL payload and WDDM charges. Preserve W58 FAIL.",
+    "Reject mismatched PID, surviving owner, role mismatch, duplicate image, bad mip, surviving buffer, stalled capture or open output without changing inputs.",
+    "Cross-reference positive role sizes from pinned W59-61, Item Lab and repeated visual fixtures separately. No retroactive shutdown coverage."
+  ]
+}

@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09/A10: stop W58 GL teardown variants. Keep W58 FAIL under P_DRIVER, W75-W77 unsupported. Reconcile P_GL_RESOURCE W59-W71 logical buffers and images with existing same-phase desktop owner retirement reports; no additive driver charges. Preserve motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+    "immediate_primary": "S4.02 A09/A10 P_GL_RESOURCE: resolve evidence links for the eight roles without positive sizes in this selection via existing owner reports and producer paths first. Distinguish inactive roles from missing owner accounting. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12241,12 +12241,20 @@
             "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
             "bytes": 9584
           }
+        },
+        {
+          "status": "PASS_SELECTED_GL_RETIREMENT_7_RUNS_ONLY_P_GL_RESOURCE_INCOMPLETE",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_OWNER_JOIN_PROGRESS_2026_12_13.json",
+            "sha256": "2a6e0cc202b6135f57298dd2431e2ccc482d4dbb72773c778b3789dc6acec880",
+            "bytes": 25563
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09/A10: stop W58 GL teardown variants. Keep W58 FAIL under P_DRIVER, W75-W77 unsupported. Reconcile P_GL_RESOURCE W59-W71 logical buffers and images with existing same-phase desktop owner retirement reports; no additive driver charges. Preserve motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10 P_GL_RESOURCE: resolve evidence links for the eight roles without positive sizes in this selection via existing owner reports and producer paths first. Distinguish inactive roles from missing owner accounting. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12742,6 +12750,14 @@
           "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
           "bytes": 9584
         }
+      },
+      "gl_owner_join": {
+        "status": "PASS_SELECTED_GL_RETIREMENT_7_RUNS_ONLY_P_GL_RESOURCE_INCOMPLETE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_OWNER_JOIN_PROGRESS_2026_12_13.json",
+          "sha256": "2a6e0cc202b6135f57298dd2431e2ccc482d4dbb72773c778b3789dc6acec880",
+          "bytes": 25563
+        }
       }
     },
     {
@@ -12829,6 +12845,14 @@
             "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
             "bytes": 9584
           }
+        },
+        {
+          "status": "PASS_SELECTED_GL_RETIREMENT_7_RUNS_ONLY_P_GL_RESOURCE_INCOMPLETE",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_OWNER_JOIN_PROGRESS_2026_12_13.json",
+            "sha256": "2a6e0cc202b6135f57298dd2431e2ccc482d4dbb72773c778b3789dc6acec880",
+            "bytes": 25563
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -12851,7 +12875,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A09/A10: stop W58 GL teardown variants. Keep W58 FAIL under P_DRIVER, W75-W77 unsupported. Reconcile P_GL_RESOURCE W59-W71 logical buffers and images with existing same-phase desktop owner retirement reports; no additive driver charges. Preserve motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10 P_GL_RESOURCE: resolve evidence links for the eight roles without positive sizes in this selection via existing owner reports and producer paths first. Distinguish inactive roles from missing owner accounting. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -12898,6 +12922,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_W58_DETACH_PROGRESS_2026_12_13.json",
           "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
           "bytes": 9584
+        }
+      },
+      "gl_owner_join": {
+        "status": "PASS_SELECTED_GL_RETIREMENT_7_RUNS_ONLY_P_GL_RESOURCE_INCOMPLETE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_OWNER_JOIN_PROGRESS_2026_12_13.json",
+          "sha256": "2a6e0cc202b6135f57298dd2431e2ccc482d4dbb72773c778b3789dc6acec880",
+          "bytes": 25563
         }
       }
     },
@@ -17182,7 +17214,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09/A10: stop W58 GL teardown variants. Keep W58 FAIL under P_DRIVER, W75-W77 unsupported. Reconcile P_GL_RESOURCE W59-W71 logical buffers and images with existing same-phase desktop owner retirement reports; no additive driver charges. Preserve motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10 P_GL_RESOURCE: resolve evidence links for the eight roles without positive sizes in this selection via existing owner reports and producer paths first. Distinguish inactive roles from missing owner accounting. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -21917,5 +21949,14 @@
       "bytes": 9584
     },
     "previous_action": "S4.02 A09/A10 W58: reconcile original GPU retirement threshold against actual GL release and WDDM evidence; preserve failed threshold and W79 scope. W75-W77 require qualified current provider support. No W81. Preserve motion FAIL, V01 conflicts, V12 numbers and exits."
+  },
+  "a09_gl_owner_join_2026_12_13": {
+    "status": "PASS_SELECTED_GL_RETIREMENT_7_RUNS_ONLY_P_GL_RESOURCE_INCOMPLETE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_OWNER_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "2a6e0cc202b6135f57298dd2431e2ccc482d4dbb72773c778b3789dc6acec880",
+      "bytes": 25563
+    },
+    "previous_action": "S4.02 A09/A10: stop W58 GL teardown variants. Keep W58 FAIL under P_DRIVER, W75-W77 unsupported. Reconcile P_GL_RESOURCE W59-W71 logical buffers and images with existing same-phase desktop owner retirement reports; no additive driver charges. Preserve motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }
