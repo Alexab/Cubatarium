@@ -4,6 +4,7 @@
 #include "App/CatalogApplyEntry.h"
 #include <fstream>
 #include "WorldGen/Core/WorldGenBuildLifetime.h"
+#include "Core/UiPump.h"
 
 #include <algorithm>
 #include <chrono>
@@ -415,18 +416,23 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
         LastAppliedFingerprint, key, outer, world ? &*world : nullptr};
     const auto observer = caller.Observer();
     const auto before=caller.Storage();
+    const auto progress=UBlockingWorkPump::ReadSource();
     const bool ready=soleApply && entry.SoleApply() && CatalogApplyScope::ResourcesCurrent(core,entry);
     MergeRebuildOperationReceipt operation;
     core.BlockMergeRegistryInstance->Rebuild(
         packs, core.PlaceholderCacheInstance,
         core.ResourcePacks.PlaceholderTileSize, nullptr, &operation, &observer);
-    const bool returned=ready && operation.Qualified() && entry.MatchesApply(true) &&
+    const bool returned=ready && operation.Qualified() && progress.Current() && entry.MatchesApply(true) &&
         CatalogApplyScope::ResourcesCurrent(core,entry);
-    const auto joined=returned ? caller.JoinedUpper(before,entry,operation) : 0;
+    const auto joined=returned ? caller.JoinedUpper(before,entry,operation,progress.bytes) : 0;
     if (const auto *dir = std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
     {
       // Emit only after leaving the registry lock and both copy windows.
       const auto &p=entry.publications;
+      const auto end=UBlockingWorkPump::ReadSource();
+      std::ofstream draw(std::filesystem::path(dir)/"pack-progress.txt",std::ios::app);
+      draw << progress.epoch << ' ' << end.epoch << ' ' << progress.bytes << ' ' << end.bytes
+           << ' ' << progress.calls << ' ' << end.calls << ' ' << progress.frames << ' ' << end.frames << '\n';
       std::ofstream join(std::filesystem::path(dir)/"pack-join.txt",std::ios::app);
       join << ready << ' ' << returned << ' ' << operation.coverage << ' ' << operation.Qualified()
            << ' ' << operation.QualifiedPrefix() << ' ' << before.total << ' ' << p.library

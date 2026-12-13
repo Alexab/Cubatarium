@@ -59,7 +59,8 @@ struct MutableMergeRebuildSource
   bool tail_declared{},runtime_complete{};
   size_t runtime_expected{},runtime_visited{},runtime_attempted{},runtime_committed{},id_committed{};
   size_t missing_live{},missing_text{},descriptor_live{},missing_count{},missing_capacity{};
-  bool whole_declared{},whole_context_supported{};
+  bool whole_declared{};
+  UBlockingWorkPump::Source progress;
 
   static constexpr bool Supported() noexcept
   {
@@ -216,11 +217,11 @@ struct MutableMergeRebuildSource
   void PublishOperation() noexcept
   {if(operation_output)*operation_output=operation;}
   void BeginWholeOperation() noexcept
-  {whole_declared=true;whole_context_supported=!UBlockingWorkPump::HasInstalledHandler();}
+  {whole_declared=true;progress=UBlockingWorkPump::ReadSource();}
   void CompleteWholeOperation() noexcept
   {
     if(purpose!=Purpose::Rebuild)return;
-    const bool finished=whole_declared&&whole_context_supported&&!UBlockingWorkPump::HasInstalledHandler()&&
+    const bool finished=whole_declared&&progress.Current()&&
       known&&owner.MutableSource.known&&!owner.MutableSource.overflow&&generation!=UINT64_MAX&&owner.MutableSource.generation==generation+1&&
       operation.QualifiedPrefix()&&operation.coverage==MergeRebuildOperationReceipt::All&&
       manifest_active_committed&&load_started==load_expected&&load_completed==load_expected&&

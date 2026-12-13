@@ -146,7 +146,7 @@ struct PackRebuildCaller
   // Only the distinct, current publications and caller payload. The operation
   // already includes its registry, input manifests and placeholder cache.
   size_t JoinedUpper(const Terms &before,const CatalogApplyEntry &entry,
-                     const MergeRebuildOperationReceipt &op) const noexcept
+                     const MergeRebuildOperationReceipt &op,size_t progressBytes=0) const noexcept
   {
     if (!Complete() || !before.supported || !op.Qualified() || op.input_alias ||
         !op.input_extra || op.input_extra!=op.input_manifests ||
@@ -164,6 +164,7 @@ struct PackRebuildCaller
     if (!same(Storage())) return 0;
     const auto &p=entry.publications;
     NameStorageEnvelope sum{op.Qualified(),true,false};
+    NameStorageAdd(sum,progressBytes);
     for (size_t bytes : {before.total,p.library,p.gpu,entry.otherDefinitions,entry.callbacks})
       NameStorageAdd(sum,bytes);
     if (!p.sharedBase) NameStorageAdd(sum,p.cpu);

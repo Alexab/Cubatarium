@@ -13,6 +13,7 @@
 #include "Test/ApplicationOperationStorageFixture.h"
 #include "App/ApplicationActionLifetime.h"
 #include "App/PackRebuildCaller.h"
+#include "Core/UiPump.h"
 #include "WorldGen/Core/SettingsTextBudget.h"
 #include "Test/GuiContextStorageFixture.h"
 #include "Test/GuiGpuStorageFixture.h"
@@ -658,6 +659,17 @@ int main(int argc,char **argv){
     if(argc==3&&std::string(argv[1])=="--action-lifetime") {
       if(std::filesystem::exists(argv[2]))return 2;
       using Active=ExecutingApplicationAction;
+      const auto empty=UBlockingWorkPump::ReadSource();
+      bool nestedRejected=false,pumpThrew=false;
+      UBlockingWorkPump::Install([&](const char *,float){
+        nestedRejected=!UBlockingWorkPump::ReadSource().Current();
+        throw std::bad_alloc{};
+      },0);
+      const auto foreign=UBlockingWorkPump::ReadSource();
+      try { UBlockingWorkPump::Pump("fixture"); } catch (const std::bad_alloc &) { pumpThrew=true; }
+      UBlockingWorkPump::Clear();
+      require(pumpThrew && nestedRejected && !foreign.Current() && !empty.Current() &&
+          UBlockingWorkPump::ReadSource().Current(),"progress handler lifetime");
       using Probe=ApplicationOperationSourceProbe;
       UApplication app(nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr);
       const auto input=ApplicationOperationFixtureRequest(2);
@@ -823,6 +835,8 @@ int main(int argc,char **argv){
         entry.publications.sharedBase=false;
         distinctJoin=stable.JoinedUpper(initial,entry,op);
         require(sharedJoin==grown+1330 && distinctJoin==sharedJoin+20,"distinct publication payloads");
+        require(stable.JoinedUpper(initial,entry,op,80)==distinctJoin+80 &&
+                !stable.JoinedUpper(initial,entry,op,SIZE_MAX),"progress text charge");
         require(!caller.JoinedUpper(initial,entry,op),"changed assignment payload");
         --op.coverage;
         require(!stable.JoinedUpper(initial,entry,op),"missing operation family");

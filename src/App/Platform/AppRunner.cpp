@@ -11,6 +11,9 @@
 #include "App/Platform/SampleProfiler.h"
 #include "Core/StallTimer.h"
 #include "Core/UiPump.h"
+#include "Core/Memory/StlSourceStorage.h"
+#include <charconv>
+#include <string_view>
 #include "Creatures/Locomotion/CreatureLocomotionController.h"
 #include "Game/CreatureVisualQaSpawner.h"
 #include "Game/ModePolicy.h"
@@ -167,6 +170,61 @@ static std::string EscapeFlightReportJson(const std::string &s)
   return out;
 }
 
+// The launcher outlives this borrowed handler. Keep its only dynamic text
+// storage stable across PollEvents, all catalog phases and texture upload.
+class StartupProgress final
+{
+  IUPlatformWindow &window;
+  UTextRenderer &renderer;
+  std::string line;
+  bool Paint(const char *label,float fraction)
+  {
+    window.PollEvents();
+    const auto size=window.GetFramebufferSize();
+    if (size.x<=0 || size.y<=0) return false;
+    renderer.SetWindowSize(size.x,size.y);
+    glViewport(0,0,size.x,size.y);
+    glClearColor(0.06f,0.07f,0.09f,1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    const float h=static_cast<float>(size.y);
+    renderer.RenderTextCentered("Cubatarium",h*0.58f,1.6f);
+    const std::string_view text=label ? label : "Loading";
+    line.assign(text.data(),(std::min)(text.size(),size_t{48}));
+    if (fraction>=0)
+    {
+      char digits[4];
+      const auto percent=static_cast<int>((std::min)(fraction,1.0f)*100.0f);
+      const auto end=std::to_chars(digits,digits+sizeof(digits),percent).ptr;
+      line.push_back(' ');
+      line.append(digits,end);
+      line.push_back('%');
+    }
+    renderer.RenderTextCentered(line,h*0.46f,0.8f,glm::vec3(0.7f,0.75f,0.8f));
+    window.SwapBuffers();
+    return true;
+  }
+public:
+  StartupProgress(IUPlatformWindow &w,UTextRenderer &t):window(w),renderer(t)
+  {
+    line.reserve(64);
+    StlSourceStorage storage;
+    storage.Text(line);
+    size_t bytes=0;
+#if !defined(__ANDROID__)
+    if (typeid(w)==typeid(UDesktopPlatformWindow) && storage.bytes.supported && !storage.bytes.overflow)
+      bytes=storage.bytes.requested;
+#endif
+    UBlockingWorkPump::Attach(this,[](void *ctx,const char *label,float fraction) {
+      return static_cast<StartupProgress *>(ctx)->Paint(label,fraction);
+    },bytes);
+    try { UBlockingWorkPump::Pump("Starting"); }
+    catch (...) { UBlockingWorkPump::Clear(); throw; }
+  }
+  StartupProgress(const StartupProgress &)=delete;
+  StartupProgress &operator=(const StartupProgress &)=delete;
+  ~StartupProgress() { UBlockingWorkPump::Clear(); }
+};
+
 int RunCubatarium(IUPlatformWindow &window, IUPlatformPaths &paths)
 {
   try
@@ -213,36 +271,8 @@ int RunCubatarium(IUPlatformWindow &window, IUPlatformPaths &paths)
     // Startup does a lot of unavoidable main-thread work (pack merge, block
     // texture build). Keep the window responsive and show what is going on
     // instead of presenting a frozen blank window.
-    UBlockingWorkPump::Install(
-        [&window, text_renderer](const char *label, float fraction)
-        {
-          window.PollEvents();
-          const glm::ivec2 size = window.GetFramebufferSize();
-          if (size.x <= 0 || size.y <= 0)
-          {
-            return;
-          }
-          text_renderer->SetWindowSize(size.x, size.y);
-          glViewport(0, 0, size.x, size.y);
-          glClearColor(0.06f, 0.07f, 0.09f, 1.0f);
-          glClear(GL_COLOR_BUFFER_BIT);
-          const float h = static_cast<float>(size.y);
-          text_renderer->RenderTextCentered("Cubatarium", h * 0.58f, 1.6f);
-          std::string line = label ? label : "Loading";
-          if (fraction >= 0.0f)
-          {
-            line += "  " + std::to_string(static_cast<int>(fraction * 100.0f)) +
-                    "%";
-          }
-          text_renderer->RenderTextCentered(line, h * 0.46f, 0.8f,
-                                            glm::vec3(0.7f, 0.75f, 0.8f));
-          window.SwapBuffers();
-        });
-    struct PumpGuard
-    {
-      ~PumpGuard() { UBlockingWorkPump::Clear(); }
-    } pump_guard;
-    UBlockingWorkPump::Pump("Starting", -1.0f);
+    std::optional<StartupProgress> progress;
+    progress.emplace(window,*text_renderer);
     auto geometry_engine = std::make_shared<UGeometryEngine>(
         world, texture_base_instance, texture_cube_instance, text_renderer);
     CubatariumLogInfo("App", "Initializing geometry engine...");
@@ -294,7 +324,7 @@ int RunCubatarium(IUPlatformWindow &window, IUPlatformPaths &paths)
     }
 
     StallStageMark("Startup.tail");
-    UBlockingWorkPump::Clear();
+    progress.reset();
     window.Run();
 
     try
@@ -1930,7 +1960,11 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
 
     const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
     const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog,LauncherResourcesCurrent);
+    std::optional<StartupProgress> progress;
+    if (const auto *flag=std::getenv("CUBA_STARTUP_PROGRESS"); flag && std::string_view(flag)=="1")
+      progress.emplace(window,*text_renderer);
     application->Startup(paths.ResolveWritable("config.json").string());
+    progress.reset();
     WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"flight","menu");
     if (!application->StartupSucceeded())
     {
