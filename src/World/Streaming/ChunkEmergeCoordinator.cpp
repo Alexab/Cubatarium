@@ -515,6 +515,7 @@ void UChunkEmergeCoordinator::BeginFrame(const ProceduralSettings &procedural,
                                          int default_load_ops,
                                          double last_frame_ms)
 {
+  LimitedFramePending = false;
   LastBudget = ComputeBudget(procedural, movement_speed, default_load_ops,
                              last_frame_ms);
   GetColumnFlowExecutor().BeginFrame();
@@ -2496,8 +2497,14 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   }
   int mesh_drain = LastBudget.MaxMeshDrain;
   int mesh_schedule = LastBudget.MaxMeshSchedule;
-  const int initial_mesh_schedule = mesh_schedule;
-  const int initial_mesh_drain = mesh_drain;
+  // LastBudget may still contain the previous frame's final zero clamp.
+  const auto &authorization = LimitedFramePending ? LimitedFrameBudget : LastBudget;
+  const int initial_mesh_schedule = authorization.MaxMeshSchedule;
+  const int initial_mesh_drain = authorization.MaxMeshDrain;
+  auto &progress_stats = world.GetPhysicsTelemetryMutable();
+  progress_stats.MeshLimitedFrame = LimitedFramePending;
+  progress_stats.MeshPriorZero = mesh_schedule == 0 && mesh_drain == 0;
+  LimitedFramePending = false;
   bool idle_abort = false;
   world.GetPhysicsTelemetryMutable().MeshAbortProgressGranted = false;
   if (world.GetPhysicsTelemetry().PostRelightApplyMeshDrainFloor > 0)
@@ -6655,8 +6662,12 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     if (ColumnFrameObservation::Path())
       ColumnFrameObservation::Read(world, ColumnFrameObservation::Async, post_drain, 0, world.DeferredRelightRetries.FrontJobId());
     if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Async,post_drain);
-    mesh_service.DrainAsyncMeshResults(world.GetBlockWorld(), registry,
-                                       post_drain);
+    const auto delivery = mesh_service.DrainAsyncMeshResults(
+        world.GetBlockWorld(), registry, post_drain);
+    progress_stats.MeshAsyncBudget = post_drain;
+    progress_stats.MeshAsyncConsumed = delivery.consumed;
+    progress_stats.MeshAsyncCompleted = delivery.completed;
+    progress_stats.MeshAsyncDeferred = delivery.deferred;
     if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
     {
       const auto &pt = world.GetPhysicsTelemetry();

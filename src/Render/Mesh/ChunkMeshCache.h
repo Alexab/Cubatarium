@@ -290,7 +290,13 @@ public:
   void CancelInFlightOutsideHorizontalRadius(glm::ivec3 focus_ground_chunk,
                                              int radius_chunks,
                                              int keep_horiz_lease = 1);
-  void DrainAsyncMeshResults(UBlockWorld &world, UBlockRegistry &registry,
+  struct AsyncDrainStats
+  {
+    int consumed{};
+    int completed{};
+    bool deferred{};
+  };
+  AsyncDrainStats DrainAsyncMeshResults(UBlockWorld &world, UBlockRegistry &registry,
                              int max_per_frame);
   double GetLastFlatRebuildMs() const { return LastFlatRebuildMs; }
   double GetLastMeshSyncMs() const { return LastMeshSyncMs; }

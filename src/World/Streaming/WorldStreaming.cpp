@@ -4391,6 +4391,11 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
               : 0;
       world.PhysicsTelemetryData.PendingLightN =
           static_cast<int>(world.GetPendingLightBeforeMeshCount());
+      // BeginFrame is skipped on this path. Preserve the current authorization
+      // for idle mesh progress without resetting the column or repair state.
+      EmergeCoordinator->SetLimitedFrameBudget(EmergeCoordinator->ComputeBudget(
+          world.GetProceduralSettings(), world.LastMovementSpeed,
+          world.MaxLoadOpsPerFrame, world.GetLastMovementFrameMs()));
       world.PhysicsTelemetryData.AsyncChunkPreSchedulerMs = elapsed_main_ms();
       int bounded_commits = 0;
       if (ChunkScheduler && ready_before > 0)

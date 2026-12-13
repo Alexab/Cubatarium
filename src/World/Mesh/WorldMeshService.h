@@ -207,7 +207,7 @@ public:
       bool skip_gpu_consume = false);
   int ConsumeGpuApplyBacklog(UBlockWorld &world, UBlockRegistry &registry,
                              int max_drain, int gpu_max, double gpu_budget_ms);
-  void DrainAsyncMeshResults(UBlockWorld &world, UBlockRegistry &registry,
+  UChunkMeshCache::AsyncDrainStats DrainAsyncMeshResults(UBlockWorld &world, UBlockRegistry &registry,
                              int max_per_frame);
   void RebuildChunkImmediate(const UBlockWorld &world, UBlockRegistry &registry,
                              glm::ivec3 chunk_coord);

@@ -15769,12 +15769,12 @@ int UChunkMeshCache::DrainMeshCompletions(const UBlockWorld &world,
   return consumed;
 }
 
-void UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
+UChunkMeshCache::AsyncDrainStats UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
                                             UBlockRegistry &registry,
                                             int max_per_frame)
 {
   if (!ConfigureCapturePolicy(world))
-    return;
+    return {};
   AdmitDeferredSynchronousMeshes(world, max_per_frame);
   DrainMeshPublicationNotices(world, max_per_frame);
   const auto delivery = MeshDeliveryBudget::Async(max_per_frame);
@@ -15784,7 +15784,7 @@ void UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
     DrainSynchronousMeshDelivery(world, registry);
   if (!Render.AsyncMeshing || !Render.GreedyMeshing || !AsyncBuilder)
   {
-    return;
+    return {};
   }
   ConsumeMeshOverflowRetries(world);
   ConsumeDiscardedMeshRetries(world);
@@ -15794,11 +15794,12 @@ void UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
       WorkAdmission.mode == MeshWorkAdmission::Mode::DeepBacklog;
   if (UFrameDeadline::ShouldDeferProducer(apply_critical))
   {
-    return;
+    return {0, 0, true};
   }
   (void)DrainGeometryAwaitingLight(world, registry, max_per_frame);
   int completed = 0;
-  (void)DrainMeshCompletions(world, registry, max_per_frame, completed);
+  const int consumed = DrainMeshCompletions(world, registry, max_per_frame, completed);
+  return {consumed, completed, false};
 }
 
 void UChunkMeshCache::ResetImmediateMeshStats()

@@ -781,11 +781,11 @@ int UWorldMeshService::ConsumeGpuApplyBacklog(UBlockWorld &world,
                                       gpu_budget_ms);
 }
 
-void UWorldMeshService::DrainAsyncMeshResults(UBlockWorld &world,
+UChunkMeshCache::AsyncDrainStats UWorldMeshService::DrainAsyncMeshResults(UBlockWorld &world,
                                               UBlockRegistry &registry,
                                               int max_per_frame)
 {
-  Cache.DrainAsyncMeshResults(world, registry, max_per_frame);
+  return Cache.DrainAsyncMeshResults(world, registry, max_per_frame);
 }
 
 void UWorldMeshService::RebuildChunkImmediate(const UBlockWorld &world,

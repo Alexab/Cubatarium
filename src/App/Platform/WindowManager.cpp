@@ -1447,6 +1447,9 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
           row["streaming_frame_epoch"] = World->GetStreamingFrameEpoch();
           const auto &pt = World->GetPhysicsTelemetry();
           row["mesh"] = {{"abort",pt.PhaseAbortHeavy}, {"progress",pt.MeshAbortProgressGranted},
+                         {"limited",pt.MeshLimitedFrame}, {"prior_zero",pt.MeshPriorZero},
+                         {"post",pt.MeshAsyncBudget}, {"consumed",pt.MeshAsyncConsumed},
+                         {"completed",pt.MeshAsyncCompleted}, {"deferred",pt.MeshAsyncDeferred},
                          {"schedule",pt.AbortScheduleFinal}, {"drain",pt.AbortDrainFinal},
                          {"first",pt.MeshDirtyScheduleOkFmN}, {"remesh",pt.MeshDirtyScheduleOkRemeshN},
                          {"drained",pt.MeshDirtyDrainN}, {"pressure",pt.MeshPipelineBackpressureActive},

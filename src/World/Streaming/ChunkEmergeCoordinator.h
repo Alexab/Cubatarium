@@ -58,6 +58,12 @@ public:
   static FrameBudget CooperativeWarmupBudget(int coop_budget);
   static FrameBudget CreateMeshWarmupBudget(int coop_budget);
 
+  void SetLimitedFrameBudget(const FrameBudget &budget)
+  {
+    LimitedFrameBudget = budget;
+    LimitedFramePending = true;
+  }
+
   void BeginFrame(const ProceduralSettings &procedural, float movement_speed,
                   int default_load_ops, double last_frame_ms = 0.0);
 
@@ -104,6 +110,8 @@ private:
   void OnSoftDeferHeld(glm::ivec3 chunk_coord);
   void ResetFaceDebtEpoch(UWorld &world);
   FrameBudget LastBudget{};
+  FrameBudget LimitedFrameBudget{};
+  bool LimitedFramePending{false};
   void EnqueueFaceDebtRepair(glm::ivec3 coord);
   void DrainFaceDebtRepairs(UWorld &world, int budget);
   /// One-time SoftDefer/mesh-service callback installation (first
