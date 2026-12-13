@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 A09/A10 P_GL_RESOURCE: use existing W59-W71 lifetime and role receipts to check producer admission and transient old/current overlap, no further per-role sampling without a concrete gap. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10 W59: join pool growth bound to live pool counts and budget application at first publication and replacement, distinguish disabled caps. Reuse W60-W71 receipts for remaining owners. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13511,5 +13511,14 @@
       "bytes": 12067
     },
     "previous_action": "S4.02 A09/A10 P_GL_RESOURCE: resolve evidence links for the eight roles without positive sizes in this selection via existing owner reports and producer paths first. Distinguish inactive roles from missing owner accounting. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_pool_growth_2026_12_13": {
+    "status": "PASS_POOL_LOGICAL_OVERLAP_ONLY_P_GL_RESOURCE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_GROWTH_PROGRESS_2026_12_13.json",
+      "sha256": "c51819fb54d99a03c95d5a36e0750a0f643e35d2a0749d134092bc148ad9e74a",
+      "bytes": 3315
+    },
+    "previous_action": "S4.02 A09/A10 P_GL_RESOURCE: use existing W59-W71 lifetime and role receipts to check producer admission and transient old/current overlap, no further per-role sampling without a concrete gap. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }

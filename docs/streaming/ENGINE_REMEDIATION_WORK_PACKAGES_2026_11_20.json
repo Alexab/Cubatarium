@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 A09/A10 P_GL_RESOURCE: use existing W59-W71 lifetime and role receipts to check producer admission and transient old/current overlap, no further per-role sampling without a concrete gap. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10 W59: join pool growth bound to live pool counts and budget application at first publication and replacement, distinguish disabled caps. Reuse W60-W71 receipts for remaining owners. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11693,5 +11693,14 @@
       "bytes": 12067
     },
     "previous_action": "S4.02 A09/A10 P_GL_RESOURCE: resolve evidence links for the eight roles without positive sizes in this selection via existing owner reports and producer paths first. Distinguish inactive roles from missing owner accounting. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_pool_growth_2026_12_13": {
+    "status": "PASS_POOL_LOGICAL_OVERLAP_ONLY_P_GL_RESOURCE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_GROWTH_PROGRESS_2026_12_13.json",
+      "sha256": "c51819fb54d99a03c95d5a36e0750a0f643e35d2a0749d134092bc148ad9e74a",
+      "bytes": 3315
+    },
+    "previous_action": "S4.02 A09/A10 P_GL_RESOURCE: use existing W59-W71 lifetime and role receipts to check producer admission and transient old/current overlap, no further per-role sampling without a concrete gap. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }

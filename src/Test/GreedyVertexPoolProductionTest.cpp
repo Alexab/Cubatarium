@@ -2,7 +2,9 @@
 #include "Render/Engine/GreedyVertexPool.h"
 #include "Render/GlIncludes.h"
 #include "Render/Mesh/ChunkMeshCache.h"
+#include <algorithm>
 #include <cstring>
+#include <limits>
 #include <iostream>
 #include <unordered_map>
 #include <unordered_set>
@@ -50,6 +52,7 @@ std::unordered_map<GLuint, std::vector<unsigned char>> buffers;
 std::unordered_map<GLenum, GLuint> bound;
 std::unordered_map<uintptr_t, GLenum> fences;
 bool failFence = false;
+size_t peakStoreBytes = 0;
 void GLAPIENTRY Gen(GLsizei n, GLuint *out)
 {
   while (n--)
@@ -63,6 +66,10 @@ void GLAPIENTRY Data(GLenum target, GLsizeiptr size, const void *data, GLenum)
 {
   auto &b = buffers[bound[target]];
   b.resize(static_cast<size_t>(size));
+  size_t live = 0;
+  for (const auto &entry : buffers)
+    live += entry.second.size();
+  peakStoreBytes = (std::max)(peakStoreBytes, live);
   if (data)
     std::memcpy(b.data(), data, static_cast<size_t>(size));
 }
@@ -138,6 +145,36 @@ int main(int argc, char **argv)
       ++failures;
     }
   };
+  // Observe storage at allocation time, before the old GL name is deleted.
+  for (size_t v = 0; v <= 48; v += 16)
+    for (size_t i = 0; i <= 48; i += 16)
+      for (size_t requestV = 0; requestV <= 48; requestV += 16)
+        for (size_t requestI = 0; requestI <= 48; requestI += 16)
+        {
+          cutum::UGreedyVertexPool probe;
+          probe.SetMaxCapacityBytes(96);
+          check(probe.EnsureMinCapacity(v, i), "initial stores");
+          peakStoreBytes = v + i;
+          const auto nv = (std::max)(v, requestV);
+          const auto ni = (std::max)(i, requestI);
+          const auto expected = (std::max)({nv + ni, v + i + (nv > v ? nv : 0),
+                                             nv + i + (ni > i ? ni : 0)});
+          check(probe.EnsureMinCapacity(requestV, requestI) &&
+                    probe.CapacityBytes() == nv + ni && peakStoreBytes == expected,
+                "vertex then index replacement overlap");
+          const auto before = nextBuffer;
+          check(!probe.EnsureMinCapacity(97 - ni, ni) && nextBuffer == before,
+                "one byte over cap refused before allocation");
+          probe.SetMaxCapacityBytes(0);
+          const size_t oversized =
+              static_cast<size_t>((std::numeric_limits<GLsizeiptr>::max)()) + 1;
+          check(!probe.EnsureMinCapacity(oversized, 64) &&
+                    !probe.EnsureMinCapacity(64, oversized) && nextBuffer == before &&
+                    probe.CapacityBytes() == nv + ni,
+                "both GL sizes validated before vertex growth");
+          probe.Destroy();
+          check(buffers.empty(), "probe released stores");
+        }
   cutum::UGreedyVertexPool pool;
   cutum::GreedyMeshBatch batch;
   batch.vertices.resize(4);

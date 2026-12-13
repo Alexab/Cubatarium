@@ -169,6 +169,12 @@ bool UGreedyVertexPool::EnsureCapacity(size_t vertex_bytes, size_t index_bytes)
 {
   const size_t want_v = std::max(VertexCapacityBytes, vertex_bytes);
   const size_t want_i = std::max(IndexCapacityBytes, index_bytes);
+  // Validate both signed GL sizes before replacing either store, even
+  // when the combined capacity ceiling is disabled.
+  constexpr auto max_store =
+      static_cast<size_t>((std::numeric_limits<GLsizeiptr>::max)());
+  if (want_v > max_store || want_i > max_store)
+    return false;
   if (MaxCapacityBytes > 0 &&
       (want_v > MaxCapacityBytes || want_i > MaxCapacityBytes - want_v))
     return false; // Cap rejection must not alter either live buffer.

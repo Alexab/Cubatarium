@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09/A10 P_GL_RESOURCE: use existing W59-W71 lifetime and role receipts to check producer admission and transient old/current overlap, no further per-role sampling without a concrete gap. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+    "immediate_primary": "S4.02 A09/A10 W59: join pool growth bound to live pool counts and budget application at first publication and replacement, distinguish disabled caps. Reuse W60-W71 receipts for remaining owners. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12257,12 +12257,20 @@
             "sha256": "ed6b0e218ba62f47911015f9a1f6d58cc8b652d0d2d90847cd2950dda841bf26",
             "bytes": 12067
           }
+        },
+        {
+          "status": "PASS_POOL_LOGICAL_OVERLAP_ONLY_P_GL_RESOURCE_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_GROWTH_PROGRESS_2026_12_13.json",
+            "sha256": "c51819fb54d99a03c95d5a36e0750a0f643e35d2a0749d134092bc148ad9e74a",
+            "bytes": 3315
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09/A10 P_GL_RESOURCE: use existing W59-W71 lifetime and role receipts to check producer admission and transient old/current overlap, no further per-role sampling without a concrete gap. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10 W59: join pool growth bound to live pool counts and budget application at first publication and replacement, distinguish disabled caps. Reuse W60-W71 receipts for remaining owners. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12774,6 +12782,14 @@
           "sha256": "ed6b0e218ba62f47911015f9a1f6d58cc8b652d0d2d90847cd2950dda841bf26",
           "bytes": 12067
         }
+      },
+      "pool_growth": {
+        "status": "PASS_POOL_LOGICAL_OVERLAP_ONLY_P_GL_RESOURCE_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_GROWTH_PROGRESS_2026_12_13.json",
+          "sha256": "c51819fb54d99a03c95d5a36e0750a0f643e35d2a0749d134092bc148ad9e74a",
+          "bytes": 3315
+        }
       }
     },
     {
@@ -12877,6 +12893,14 @@
             "sha256": "ed6b0e218ba62f47911015f9a1f6d58cc8b652d0d2d90847cd2950dda841bf26",
             "bytes": 12067
           }
+        },
+        {
+          "status": "PASS_POOL_LOGICAL_OVERLAP_ONLY_P_GL_RESOURCE_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_GROWTH_PROGRESS_2026_12_13.json",
+            "sha256": "c51819fb54d99a03c95d5a36e0750a0f643e35d2a0749d134092bc148ad9e74a",
+            "bytes": 3315
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -12899,7 +12923,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A09/A10 P_GL_RESOURCE: use existing W59-W71 lifetime and role receipts to check producer admission and transient old/current overlap, no further per-role sampling without a concrete gap. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10 W59: join pool growth bound to live pool counts and budget application at first publication and replacement, distinguish disabled caps. Reuse W60-W71 receipts for remaining owners. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -12962,6 +12986,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_ROLES_PROGRESS_2026_12_13.json",
           "sha256": "ed6b0e218ba62f47911015f9a1f6d58cc8b652d0d2d90847cd2950dda841bf26",
           "bytes": 12067
+        }
+      },
+      "pool_growth": {
+        "status": "PASS_POOL_LOGICAL_OVERLAP_ONLY_P_GL_RESOURCE_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_GROWTH_PROGRESS_2026_12_13.json",
+          "sha256": "c51819fb54d99a03c95d5a36e0750a0f643e35d2a0749d134092bc148ad9e74a",
+          "bytes": 3315
         }
       }
     },
@@ -17246,7 +17278,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09/A10 P_GL_RESOURCE: use existing W59-W71 lifetime and role receipts to check producer admission and transient old/current overlap, no further per-role sampling without a concrete gap. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10 W59: join pool growth bound to live pool counts and budget application at first publication and replacement, distinguish disabled caps. Reuse W60-W71 receipts for remaining owners. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -21999,5 +22031,14 @@
       "bytes": 12067
     },
     "previous_action": "S4.02 A09/A10 P_GL_RESOURCE: resolve evidence links for the eight roles without positive sizes in this selection via existing owner reports and producer paths first. Distinguish inactive roles from missing owner accounting. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_pool_growth_2026_12_13": {
+    "status": "PASS_POOL_LOGICAL_OVERLAP_ONLY_P_GL_RESOURCE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_GROWTH_PROGRESS_2026_12_13.json",
+      "sha256": "c51819fb54d99a03c95d5a36e0750a0f643e35d2a0749d134092bc148ad9e74a",
+      "bytes": 3315
+    },
+    "previous_action": "S4.02 A09/A10 P_GL_RESOURCE: use existing W59-W71 lifetime and role receipts to check producer admission and transient old/current overlap, no further per-role sampling without a concrete gap. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }
