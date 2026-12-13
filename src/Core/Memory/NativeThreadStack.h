@@ -81,8 +81,15 @@ struct NativeThreadStackRow
 };
 using NativeThreadStackRows = std::array<NativeThreadStackRow, NativeThreadNames.size()>;
 
+struct RegisteredStackPeak
+{
+  std::array<std::size_t, NativeThreadNames.size()> active{}, reserved{};
+  std::size_t totalReserved{}, revision{};
+};
+
 struct NativeThreadStacks
 {
+  RegisteredStackPeak peak;
   NativeThreadStackRows rows;
   std::size_t registered{}, matched{}, processThreads{}, registryRevision{};
   bool processThreadsObserved{};
@@ -101,6 +108,7 @@ namespace native_thread_stack_detail
 inline SRWLOCK Lock = SRWLOCK_INIT;
 inline NativeThreadStackOwner *Head{};
 inline NativeThreadStackRows Rows{};
+inline RegisteredStackPeak Peak{};
 inline std::size_t Revision{};
 
 struct RegistryLock
@@ -176,6 +184,21 @@ public:
     row.peakActive = std::max(row.peakActive, ++row.active);
     row.reserved += Reservation;
     row.peakReserved = std::max(row.peakReserved, row.reserved);
+    // Reservations only grow on entry. Retain the actual cohort at the
+    // maximum, never a sum of peaks from different points in time.
+    std::size_t total = 0;
+    for (const auto &current : Rows)
+      total += current.reserved;
+    if (total > Peak.totalReserved)
+    {
+      Peak.revision = Revision;
+      Peak.totalReserved = total;
+      for (std::size_t i = 0; i < Rows.size(); ++i)
+      {
+        Peak.active[i] = Rows[i].active;
+        Peak.reserved[i] = Rows[i].reserved;
+      }
+    }
 #else
     (void)kind;
     (void)enabled;
@@ -251,6 +274,7 @@ inline NativeThreadStacks SampleThreadStacks(bool includeProcessThreads) noexcep
   using namespace native_thread_stack_detail;
   const RegistryLock lock;
   result.rows = Rows;
+  result.peak = Peak;
   result.registryRevision = Revision;
   for (const auto *owner = Head; owner; owner = owner->Next)
   {

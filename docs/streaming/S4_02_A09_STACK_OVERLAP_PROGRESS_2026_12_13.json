@@ -1,0 +1,324 @@
+{
+  "status": "PASS_REGISTERED_STACK_OVERLAPS_ONLY_PROVIDER_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_OVERLAP_2026_12_13.json",
+    "sha256": "515aeacdb130abf240fa5c07c560767685bfc87d6b831afee85a578e5aa24f1e",
+    "bytes": 2349
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_stack_overlap.py",
+    "sha256": "5293b25767fa593f5f360d7a79412ef515d8df2ea584daed149226476b47fc77",
+    "bytes": 4725
+  },
+  "command": "python -B docs/streaming/readers/a09_stack_overlap.py build\\desktop-msvc\\a09-stack-overlap-r1\\native",
+  "timeout_seconds": 60,
+  "result": {
+    "summary": {
+      "pid": 10308,
+      "world": "EngineSmoke_df3b34ffad7f461488db4a1d2d7194a0",
+      "phases": {
+        "before_window_initialization": {
+          "active": 1,
+          "reserved": 1048576,
+          "committed_within_reserved": 77824,
+          "guard_within_committed": 12288,
+          "template_within_loader": 35288,
+          "by_role": {
+            "main": 1
+          }
+        },
+        "after_window_initialization": {
+          "active": 1,
+          "reserved": 1048576,
+          "committed_within_reserved": 106496,
+          "guard_within_committed": 12288,
+          "template_within_loader": 35288,
+          "by_role": {
+            "main": 1
+          }
+        },
+        "before_owner_release": {
+          "active": 25,
+          "reserved": 26214400,
+          "committed_within_reserved": 1372160,
+          "guard_within_committed": 307200,
+          "template_within_loader": 882200,
+          "by_role": {
+            "audio": 1,
+            "job_pool": 23,
+            "main": 1
+          }
+        },
+        "after_owner_release": {
+          "active": 1,
+          "reserved": 1048576,
+          "committed_within_reserved": 552960,
+          "guard_within_committed": 12288,
+          "template_within_loader": 35288,
+          "by_role": {
+            "main": 1
+          }
+        },
+        "after_context_destroy": {
+          "active": 1,
+          "reserved": 1048576,
+          "committed_within_reserved": 552960,
+          "guard_within_committed": 12288,
+          "template_within_loader": 35288,
+          "by_role": {
+            "main": 1
+          }
+        }
+      },
+      "incomplete": {},
+      "smoke": "UNTESTED",
+      "controls_rejected": 20
+    },
+    "changes": {
+      "after_window_initialization": {},
+      "before_owner_release": {
+        "audio": {
+          "entered": 1,
+          "retired": 0,
+          "borrowed": 0
+        },
+        "frame_capture": {
+          "entered": 1,
+          "retired": 1,
+          "borrowed": 0
+        },
+        "job_pool": {
+          "entered": 23,
+          "retired": 0,
+          "borrowed": 0
+        }
+      },
+      "after_owner_release": {
+        "audio": {
+          "entered": 0,
+          "retired": 1,
+          "borrowed": 0
+        },
+        "job_pool": {
+          "entered": 0,
+          "retired": 23,
+          "borrowed": 0
+        }
+      },
+      "after_context_destroy": {}
+    },
+    "controls": [
+      "peak bytes",
+      "slots",
+      "retirement"
+    ],
+    "pool": {
+      "before_window_initialization": {
+        "callers": 1,
+        "covered": true,
+        "epoch": 1,
+        "stable": true,
+        "workers": 0
+      },
+      "after_window_initialization": {
+        "callers": 1,
+        "covered": true,
+        "epoch": 1,
+        "stable": true,
+        "workers": 0
+      },
+      "before_owner_release": {
+        "callers": 1,
+        "covered": true,
+        "epoch": 8,
+        "stable": true,
+        "workers": 23
+      },
+      "after_owner_release": {
+        "callers": 1,
+        "covered": true,
+        "epoch": 15,
+        "stable": true,
+        "workers": 0
+      },
+      "after_context_destroy": {
+        "callers": 1,
+        "covered": true,
+        "epoch": 15,
+        "stable": true,
+        "workers": 0
+      }
+    },
+    "reservation_peak": {
+      "owners": {
+        "audio": {
+          "active": 1,
+          "reserved_bytes": 1048576
+        },
+        "fluid_summary": {
+          "active": 0,
+          "reserved_bytes": 0
+        },
+        "frame_capture": {
+          "active": 1,
+          "reserved_bytes": 1048576
+        },
+        "frame_watchdog": {
+          "active": 0,
+          "reserved_bytes": 0
+        },
+        "job_pool": {
+          "active": 23,
+          "reserved_bytes": 24117248
+        },
+        "main": {
+          "active": 1,
+          "reserved_bytes": 1048576
+        },
+        "profiler": {
+          "active": 0,
+          "reserved_bytes": 0
+        },
+        "profiler_timer": {
+          "active": 0,
+          "reserved_bytes": 0
+        },
+        "sky_field": {
+          "active": 0,
+          "reserved_bytes": 0
+        }
+      },
+      "reserved_bytes": 27262976,
+      "revision": 26
+    },
+    "scope": "Peak registered reservation only. Pool slots sampled at checkpoints only. No commit peak, provider storage or cross-run maximum inferred."
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\NativeThreadStack.h",
+      "sha256": "310f07c6a99c39b85f2d3fcbfa2bce230c00129828170a4a54ac9ad360c21c07",
+      "bytes": 9750
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\WindowsMemoryCheckpoint.h",
+      "sha256": "afd5018f5abf1d430c280866dca5705fbc13eb33d901c060726003e7f8d97a03",
+      "bytes": 20313
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\ExecutableThreadTemplate.h",
+      "sha256": "9d7b572a544196a48b03fe39609fb737af61c16331396b8f4d9dde124a055fd1",
+      "bytes": 1162
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Jobs\\CatalogThreadLifetime.h",
+      "sha256": "6b5263f7ecd16ef771208f48d44f0f53894796dcc046cdcfed834edc9e236c84",
+      "bytes": 1627
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Jobs\\JobThreadPool.cpp",
+      "sha256": "5c535a3411c9e462228c6dd4a83fd2086aae1d44d32eb8441fcfbda61bfc87d1",
+      "bytes": 5985
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Jobs\\JobThreadBudget.h",
+      "sha256": "25b5a54519bde5d101bf58819fd593d6fe22ad494ab117fed159ca7945aec424",
+      "bytes": 417
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Jobs\\JobThreadBudget.cpp",
+      "sha256": "25cfb724251471439d386ed8572932c8ef44efac3fb5d66c8618ab7bbfbc6f56",
+      "bytes": 982
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\WindowManager.cpp",
+      "sha256": "d904b93049e52825c940dc48b4532abe9361860e555c4746708dd93141c03d8a",
+      "bytes": 101447
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Audio\\AudioDirector.cpp",
+      "sha256": "ccf30b50a4dd51eaaa36d9a1fa130407569bba8e4ccf4aeae8dc23160985c75f",
+      "bytes": 26637
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\IO\\AsyncChunkIO.h",
+      "sha256": "6d16d2d4d301ed7377318fa083d07380a3fbf5a69c3712c139b6c9b321c1b721",
+      "bytes": 23022
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "8ec85558118c174311767a63ea495f402a3f13f2d0b802662ca6ae0b8da88c39",
+      "bytes": 664157
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\CooperativeParallelGenState.h",
+      "sha256": "4713b03d67a360adafa167b072a7d030b162fa7ab2408875fef19c3b6f167172",
+      "bytes": 902
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\test-build.log",
+      "sha256": "c2e32577646a28635133f9c61aee4e4b631a9be5419a3858a949ea32fd7d8803",
+      "bytes": 20813
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\unit.log",
+      "sha256": "8025033c1119ee881186a5aaaa489cb5607b9e7f2e9202726f4afb8a64923ca3",
+      "bytes": 347
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\build.log",
+      "sha256": "b5d013855cd060a8b74e6a620717b368f3938ef92a13414074609b7686df8cce",
+      "bytes": 15990
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\release-provenance.json",
+      "sha256": "f9d6abe858a8271954a132d13583fec989d2742a8dae8e56d4ed4c2d664358af",
+      "bytes": 363806
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\first.json",
+      "sha256": "45bb20a232ca09c93b68bc7f71f74c1ebfdccb314ce18d5c05e2bb1eec5d2d74",
+      "bytes": 119717
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\repeat.json",
+      "sha256": "b316fc90d24b2a23d255027d14105bcfcb65c272887f01300c587408a685da53",
+      "bytes": 119718
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\native.log",
+      "sha256": "7b09d873587c28f81400dcc365ff7b277977ce0614db5f2dee644bfc23dac28a",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\native\\route.json",
+      "sha256": "0984cde5585b012c63027b5d6d0554e81bf947648d57744e636cfa0bb6812718",
+      "bytes": 382874
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\native\\flight_sim_report.json",
+      "sha256": "a7c06ca473423592a0b706078b6cd3319868dd63808dcd6b034438d72583b803",
+      "bytes": 682348
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\native\\smoke-verdict.json",
+      "sha256": "57fcbc9130046ff70a49d138fe425be95a3d170fdee568c720cacbf0fa78e0d5",
+      "bytes": 3273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "9da9dc3a095742934ec9d793ef9b899751de17ba53dcfc02605b8e20b99c902d",
+      "bytes": 1570662
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-overlap-r1\\checked.json",
+      "sha256": "a7341b6599e16c7a2e31da5dad7a9aab6e119020eab4f63ab408024d256fa920",
+      "bytes": 4226
+    }
+  ],
+  "scope": "W261 startup only, smoke UNTESTED exit 2. Registry high-water captured under the registration lock at owner entry. Pool admission is reserved before worker construction and retired after join; unknown on unjoined retirement. Separate source limits per instance: 8 mesh build, 4 each generation, load, relight and optional cooperative generation, 1 each mesh capture, column-light flags and optional background IO. Instance counts, old and replacement pools are not inferred from a snapshot. Commit within reservation, guard within commit, linked template within loader. No total or CRT layout inferred. No transfer to earlier windows.",
+  "next_action": "S4.02 A09/A10 P_THREAD: reconcile actual provider support and original W55-W57 proof requirements; keep scoped registry data distinct from unmeasured runtime backing. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

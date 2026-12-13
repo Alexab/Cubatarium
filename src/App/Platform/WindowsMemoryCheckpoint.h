@@ -6,6 +6,7 @@
 #include "Core/Memory/WindowsTlsVectorHistory.h"
 #include "Core/Memory/NativeThreadStack.h"
 #include "Core/Memory/ExecutableThreadTemplate.h"
+#include "Core/Jobs/CatalogThreadLifetime.h"
 #include <chrono>
 #include <optional>
 
@@ -16,6 +17,8 @@ struct WindowsMemoryCheckpoint
   WindowsProcessMemory before, after;
   std::optional<NativeThreadStacks> registeredStacks;
   bool registryStable{};
+  CatalogThreadLifetime poolSlots;
+  bool poolStable{};
   WindowsAddressSpace addressSpace;
   WindowsGpuMemory driver;
   std::optional<WindowsImageMemory> images;
@@ -42,6 +45,7 @@ inline WindowsMemoryCheckpoint ReadWindowsMemoryCheckpoint(WindowsMemoryDetail d
   std::size_t initialRevision{};
   if (sampleStacks)
   {
+    result.poolSlots = CatalogThreadLifetime::Read();
     const native_thread_stack_detail::RegistryLock lock;
     initialRevision = native_thread_stack_detail::Revision;
   }
@@ -75,6 +79,11 @@ inline WindowsMemoryCheckpoint ReadWindowsMemoryCheckpoint(WindowsMemoryDetail d
   if (result.registeredStacks)
     result.registryStable = result.registeredStacks->registryRevision == initialRevision &&
         native_thread_stack_detail::RevisionMatches(initialRevision);
+  if (result.registeredStacks)
+  {
+    const auto end = CatalogThreadLifetime::Read();
+    result.poolStable = end.known && result.poolSlots.known && end.epoch == result.poolSlots.epoch;
+  }
   result.elapsedMicros = std::chrono::duration_cast<std::chrono::microseconds>(
       std::chrono::steady_clock::now() - begin).count();
 #else
@@ -298,8 +307,23 @@ inline nlohmann::json DescribeWindowsMemoryCheckpoint(const WindowsMemoryCheckpo
       {"after", DescribeWindowsProcessCommit(checkpoint.after)},
       {"driver_complete", checkpoint.driver.complete}, {"whole_runtime_complete", false}};
   if (checkpoint.registeredStacks)
-    report["registered_stack_window"] =
-        DescribeRegisteredStackWindow(*checkpoint.registeredStacks, checkpoint.registryStable);
+  {
+    const auto &stacks = *checkpoint.registeredStacks;
+    auto window = DescribeRegisteredStackWindow(stacks, checkpoint.registryStable);
+    const auto &slots = checkpoint.poolSlots;
+    const bool joined = checkpoint.poolStable && checkpoint.registryStable &&
+        stacks.rows[static_cast<std::size_t>(NativeThreadKind::JobPool)].active <= slots.workers &&
+        stacks.rows[static_cast<std::size_t>(NativeThreadKind::Main)].active <= slots.callers;
+    window["pool"] = {{"stable", checkpoint.poolStable}, {"epoch", slots.epoch},
+                      {"workers", slots.workers}, {"callers", slots.callers}, {"covered", joined}};
+    auto roles = nlohmann::json::object();
+    for (std::size_t i = 0; i < stacks.rows.size(); ++i)
+      roles[NativeThreadNames[i]] = {{"active", stacks.peak.active[i]},
+                                     {"reserved_bytes", stacks.peak.reserved[i]}};
+    window["reservation_peak"] = {{"revision", stacks.peak.revision},
+        {"reserved_bytes", stacks.peak.totalReserved}, {"owners", std::move(roles)}};
+    report["registered_stack_window"] = std::move(window);
+  }
   if (checkpoint.images)
     report["module_images"] = DescribeWindowsImageMemory(*checkpoint.images);
   if (checkpoint.moduleTls)

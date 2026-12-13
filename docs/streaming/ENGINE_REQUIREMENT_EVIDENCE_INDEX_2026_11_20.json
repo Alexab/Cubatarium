@@ -8312,13 +8312,24 @@
         "sha256": "2dbb64b6b2a3245a62ade15102a75bd0324f7970b5cf2a85f3aeac81940aa45c",
         "bytes": 6307
       }
+    },
+    {
+      "id": "S4.02.A09.stack_overlap",
+      "certificate": "S4_02_A09_STACK_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "af709ae4129b3c62dcf94adc143a7a4bcb3193b0a28af989f8dfdace8f417f8f",
+      "status": "PASS_REGISTERED_STACK_OVERLAPS_ONLY_PROVIDER_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_OVERLAP_PROGRESS_2026_12_13.json",
+        "sha256": "af709ae4129b3c62dcf94adc143a7a4bcb3193b0a28af989f8dfdace8f417f8f",
+        "bytes": 11485
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A09/A10 P_THREAD: bind the matched registered cohort to engine launch and retirement bounds including transient seats outside these five samples. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10 P_THREAD: reconcile actual provider support and original W55-W57 proof requirements; keep scoped registry data distinct from unmeasured runtime backing. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -20459,5 +20470,14 @@
       "bytes": 6307
     },
     "previous_action": "S4.02 A09 W55-W57 and A10 P_THREAD: reconcile supported engine thread/stack declarations with matched Release checkpoint windows. Separate missing platform proof for W75-W77. No CRT layout transfer from MSVC 19.51 to 19.52, no W81. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits."
+  },
+  "a09_stack_overlap_2026_12_13": {
+    "status": "PASS_REGISTERED_STACK_OVERLAPS_ONLY_PROVIDER_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "af709ae4129b3c62dcf94adc143a7a4bcb3193b0a28af989f8dfdace8f417f8f",
+      "bytes": 11485
+    },
+    "previous_action": "S4.02 A09/A10 P_THREAD: bind the matched registered cohort to engine launch and retirement bounds including transient seats outside these five samples. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }
