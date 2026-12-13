@@ -8,11 +8,68 @@
 #include "App/Core.h"
 #include "App/Application.h"
 #include "Render/Engine/GeometryEngine.h"
+#include "Core/Memory/CreatureQueueStorage.h"
+#include "Core/Memory/VisualAssetCensus.h"
 #include <fstream>
 #include <iostream>
 namespace {
 using namespace cutum;
 void Require(bool b,const char *s){if(!b)throw std::runtime_error(s);}
+nlohmann::json CheckGeometryQueue()
+{
+  namespace obs = root_observation;
+  size_t rootBytes{}, backing{}, capacity{};
+  {
+    obs::Scope measured;
+    auto engine = std::make_shared<UGeometryEngine>(nullptr, nullptr, nullptr);
+    auto &queue = engine->GetCreatureDrawQueue();
+    AllocatorSourcePhase phase(NewRootStorageEpoch(), 1);
+    const auto root = CaptureSharedRootStorage(engine, phase, true);
+    const auto member = CaptureEmbeddedRootStorage(engine.get(), &queue, phase, true);
+    const auto *physical = obs::Holding(&queue, sizeof(queue));
+    Require(physical && physical == obs::Holding(engine.get(), sizeof(*engine)) &&
+            physical->bytes == root.requested && physical->address == root.allocation,
+            "queue resides in the observed geometry allocation");
+    rootBytes = physical->bytes;
+    std::array<size_t, RootStorageClasses> expected{};
+    expected[static_cast<size_t>(RootStorageClass::Geometry)] = 1;
+    const auto joined = JoinRootStorage(phase, {&root, &member, &member}, expected, true, true);
+    Require(joined.supported && joined.embedded_inline == sizeof(queue) && joined.requested == rootBytes,
+            "embedded queue is not an extra request");
+    auto charged = member;
+    charged.requested = sizeof(queue);
+    CreatureDrawQueue local;
+    Require(!JoinRootStorage(phase, {&root, &charged}, expected, true, true).supported &&
+            !CaptureEmbeddedRootStorage(engine.get(), &local, phase, true).supported,
+            "reject extra queue charge and unrelated local queue");
+    const auto before = obs::State.live;
+    {
+      CreatureDrawQueue::SourceRange range(&queue, DrawSource::Rigid, 37);
+      for (int i = 0; i < 37; ++i) queue.Push({});
+    }
+    const auto &v = queue.InspectRequests();
+    const auto *buffer = obs::Holding(v.data(), v.capacity() * sizeof(CreatureDrawRequest));
+    Require(buffer && buffer != physical, "vector backing has its own request");
+    backing = buffer->bytes;
+    capacity = v.capacity();
+    const auto verify = [&] {
+      Require(obs::State.live == before + backing && CreatureQueueStorage::Inspect(queue).retained == backing,
+              "only the vector backing is additional");
+      VisualAssetCensus owners;
+      engine->InspectVisualAssets(owners);
+      const auto result = owners.Result();
+      Require(result.supported && result.queueBytes == backing, "pass census matches allocator");
+    };
+    verify();
+    queue.Clear();
+    verify();
+    phase.Close();
+  }
+  Require(!obs::State.live && !obs::State.blocks, "geometry and queue retired together");
+  return {{"root_request",rootBytes},{"geometry_inline",sizeof(UGeometryEngine)},
+          {"pass_inline",sizeof(UCreatureDrawPass)},{"queue_inline",sizeof(CreatureDrawQueue)},
+          {"source_inline",sizeof(CreatureDrawSources)},{"capacity",capacity},{"backing",backing}};
+}
 template<class Factory> nlohmann::json ObserveFactory(Factory factory){
   using Owner=decltype(factory());using T=typename Owner::element_type;namespace obs=root_observation;
   {auto warm=factory();}{auto warm=factory();}
@@ -50,6 +107,7 @@ int main(int argc,char **argv){
     cases.push_back(ObserveFactory([]{return std::make_shared<UApplication>(nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr);}));
     cases.push_back(ObserveFactory([]{return std::make_shared<UGeometryEngine>(nullptr,nullptr,nullptr);}));
     cases.push_back(ObserveFactory([]{return std::make_shared<SectionRenderLightBindings>();}));
+    report["geometry_queue"] = CheckGeometryQueue();
     AllocatorSourcePhase phase(NewRootStorageEpoch(),1);auto owner=std::make_shared<UWorld>(nullptr,nullptr);
     auto unsupported=std::shared_ptr<UWorld>(new UWorld(nullptr,nullptr));
     auto allocated=std::allocate_shared<UWorld>(std::allocator<UWorld>{},nullptr,nullptr);

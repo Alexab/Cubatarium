@@ -1,6 +1,7 @@
 #pragma once
 
 #include "App/Platform/DesktopPlatformPaths.h"
+#include "Core/Memory/CreatureQueueStorage.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Definition/SkinDefinitionStorage.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
@@ -267,5 +268,25 @@ inline void Run(const fs::path &repository, const fs::path &reportPath, Json &re
   report["preview_rgba_equal"] = previewEqual;
   Require(sameCoverage && changedWorldRgb > 0 && previewEqual && glGetError() == GL_NO_ERROR,
           "different real preceding world colors leave the whole ordinary icon RGBA unchanged");
+  // Keep the two reference renders independent of the extra queue observation.
+  std::weak_ptr<const std::vector<glm::mat4>> palette;
+  size_t submissions = 0, backing = 0;
+  preview.SetQaEnvelopeProbe(std::nullopt, [&](CreatureDrawQueue &queue, const glm::mat4 &) {
+    ++submissions;
+    const auto storage = CreatureQueueStorage::FrameUpper(queue);
+    Require(&queue != &worldPass.GetDrawQueue() && queue.Size() == 1 && storage.supported &&
+            queue.InspectSources().initialCapacity == 0 && queue.InspectSources().total == 1,
+            "separate single-request preview queue");
+    palette = queue.InspectRequests().front().BoneMatrices;
+    backing = CreatureQueueStorage::Inspect(queue).retained;
+    Require(!palette.expired() && backing == sizeof(CreatureDrawRequest) &&
+            backing == storage.flushPeak, "preview request owns a live pose");
+  });
+  UGlTextureOwner observedIcon(preview.RenderToUniqueTexture("rat", "", size, yaw, pitch));
+  preview.SetQaEnvelopeProbe(std::nullopt);
+  Require(observedIcon.Get() && submissions == 1 && palette.expired() && glGetError() == GL_NO_ERROR,
+          "preview queue and visual release pose on return");
+  report["preview_queue"] = {{"inline",sizeof(CreatureDrawQueue)},{"backing",backing},
+                             {"pose_released",true},{"submissions",submissions}};
 }
 } // namespace cutum::creature_preview_isolation_fixture

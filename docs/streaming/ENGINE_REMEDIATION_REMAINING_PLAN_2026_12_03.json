@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09 W38-W50 close actor accounting checkpoint by reconciling changed inline CreatureDrawQueue size with containing pass, geometry engine and preview lifetimes. Reuse scoped actor tests, no more pose variants without a discrepancy. Keep W59-W71 transient upload, global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+    "immediate_primary": "S4.02 A09 W59-W71 reconcile transient item and GUI upload with detached owners and old/current framebuffer replacement. Reuse scoped item_stage, item_generation, preview_join and lab_pair evidence. Actor queue checkpoint complete within scope. Preserve native global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12401,12 +12401,20 @@
             "sha256": "b7086ff92ad1976c808c17fa3b0d01196871e7f8f4e6ec96808e0935ffa0510d",
             "bytes": 5631
           }
+        },
+        {
+          "status": "PASS_SCOPED_ACTOR_QUEUE_INLINE_AND_PREVIEW_A09_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_INLINE_PROGRESS_2026_12_13.json",
+            "sha256": "0373c3ec8f255527e8e02092f7b534a1e576471139b7d214e8f4fab069a2cbc1",
+            "bytes": 6678
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 W38-W50 close actor accounting checkpoint by reconciling changed inline CreatureDrawQueue size with containing pass, geometry engine and preview lifetimes. Reuse scoped actor tests, no more pose variants without a discrepancy. Keep W59-W71 transient upload, global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+      "next_action": "S4.02 A09 W59-W71 reconcile transient item and GUI upload with detached owners and old/current framebuffer replacement. Reuse scoped item_stage, item_generation, preview_join and lab_pair evidence. Actor queue checkpoint complete within scope. Preserve native global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -13053,6 +13061,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_RELOAD_PROGRESS_2026_12_13.json",
           "sha256": "b7086ff92ad1976c808c17fa3b0d01196871e7f8f4e6ec96808e0935ffa0510d",
           "bytes": 5631
+        }
+      },
+      "actor_inline": {
+        "status": "PASS_SCOPED_ACTOR_QUEUE_INLINE_AND_PREVIEW_A09_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_INLINE_PROGRESS_2026_12_13.json",
+          "sha256": "0373c3ec8f255527e8e02092f7b534a1e576471139b7d214e8f4fab069a2cbc1",
+          "bytes": 6678
         }
       }
     },
@@ -17742,7 +17758,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 W38-W50 close actor accounting checkpoint by reconciling changed inline CreatureDrawQueue size with containing pass, geometry engine and preview lifetimes. Reuse scoped actor tests, no more pose variants without a discrepancy. Keep W59-W71 transient upload, global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09 W59-W71 reconcile transient item and GUI upload with detached owners and old/current framebuffer replacement. Reuse scoped item_stage, item_generation, preview_join and lab_pair evidence. Actor queue checkpoint complete within scope. Preserve native global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -22666,5 +22682,14 @@
       "bytes": 5631
     },
     "previous_action": "S4.02 A09: join current and preceding palette identities at world/queue ownership boundaries using VisualAssetCensus and ActorStorageCensus, including content reload. No double-count of scratch or per-primitive aliases. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
+  },
+  "a09_actor_inline_2026_12_13": {
+    "status": "PASS_SCOPED_ACTOR_QUEUE_INLINE_AND_PREVIEW_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_INLINE_PROGRESS_2026_12_13.json",
+      "sha256": "0373c3ec8f255527e8e02092f7b534a1e576471139b7d214e8f4fab069a2cbc1",
+      "bytes": 6678
+    },
+    "previous_action": "S4.02 A09 W38-W50 close actor accounting checkpoint by reconciling changed inline CreatureDrawQueue size with containing pass, geometry engine and preview lifetimes. Reuse scoped actor tests, no more pose variants without a discrepancy. Keep W59-W71 transient upload, global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
   }
 }
