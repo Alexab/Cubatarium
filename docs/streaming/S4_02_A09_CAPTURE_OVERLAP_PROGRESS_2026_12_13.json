@@ -1,0 +1,89 @@
+{
+  "status": "PASS_W70_W71_CONTROLLED_CAPTURE_OVERLAP",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CAPTURE_OVERLAP_2026_12_13.json",
+    "sha256": "12aa14974c30b2f5c625acd3b318eafc4861b1fca24abbcbfe5d845a6b4d9f89",
+    "bytes": 1235
+  },
+  "runs": [
+    {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-capture-overlap-r1\\trial1.json",
+        "sha256": "644a9d2a711e46c018302d5d1d82d1e6f90c7e00e7a242497607607a83fdce40",
+        "bytes": 135587
+      },
+      "pending": {
+        "active_slots": 3,
+        "admitted_bytes": 171216,
+        "codec_live_request_bytes": 19024,
+        "codec_pending_request_bytes": 640,
+        "copied_slots": 3,
+        "encoder_path_bytes": 192,
+        "encoder_pixel_bytes": 18944,
+        "encoder_receipt": 1,
+        "frame_pixel_bytes": 151552,
+        "live_bytes": 170576,
+        "live_output_files": 0,
+        "metadata_bytes": 1536,
+        "queued_frames": 4,
+        "queued_path_bytes": 768,
+        "queued_pixel_bytes": 75776,
+        "queued_receipts": 4,
+        "slot_path_bytes": 576,
+        "slot_pixel_bytes": 56832,
+        "slot_receipts": 3,
+        "tracked_live_bytes": 172112,
+        "write_temporary_bytes": 0
+      },
+      "pack_bytes": 56832,
+      "cpu_with_pending": 172752,
+      "verified_receipts": 8
+    },
+    {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-capture-overlap-r1\\trial2.json",
+        "sha256": "d3613f51319351763883873829d0f15deb19d7bc096e9950ba5f9853d51075ca",
+        "bytes": 135583
+      },
+      "pending": {
+        "active_slots": 3,
+        "admitted_bytes": 171216,
+        "codec_live_request_bytes": 19024,
+        "codec_pending_request_bytes": 640,
+        "copied_slots": 3,
+        "encoder_path_bytes": 192,
+        "encoder_pixel_bytes": 18944,
+        "encoder_receipt": 1,
+        "frame_pixel_bytes": 151552,
+        "live_bytes": 170576,
+        "live_output_files": 0,
+        "metadata_bytes": 1536,
+        "queued_frames": 4,
+        "queued_path_bytes": 768,
+        "queued_pixel_bytes": 75776,
+        "queued_receipts": 4,
+        "slot_path_bytes": 576,
+        "slot_pixel_bytes": 56832,
+        "slot_receipts": 3,
+        "tracked_live_bytes": 172112,
+        "write_temporary_bytes": 0
+      },
+      "pack_bytes": 56832,
+      "cpu_with_pending": 172752,
+      "verified_receipts": 8
+    }
+  ],
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\FlightCaptureCpuStorageFixture.h",
+    "sha256": "dc69bfc1a1f6f5bad264f1539cb6b87385ed0b923d636feaa100b9154acbe8fa",
+    "bytes": 14728
+  },
+  "build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-capture-overlap-r1\\app-build.log",
+    "sha256": "bff220612b2960678ec8e3e743cb011a61ae1b4751bc2cc08574398ca059bc5b",
+    "bytes": 16348
+  },
+  "scope": "One fixed framebuffer per run. Pending request is not live. GL logical bytes separate from CPU. File refusal and standalone codec refusal are separate recovery cases. No provider ceiling.",
+  "next_action": "S4.02 A09 consolidate six visual groups against A10. Preserve W43-W50 admission, W59-W71 aggregate obligations, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

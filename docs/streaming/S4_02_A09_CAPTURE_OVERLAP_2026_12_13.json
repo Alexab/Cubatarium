@@ -1,0 +1,28 @@
+{
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-capture-overlap-r1/trial1.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-capture-overlap-r1/trial2.json"
+  ],
+  "timeout_seconds": [
+    900,
+    120,
+    120
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-capture-overlap-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RENDER_OVERLAP_PROGRESS_2026_12_13.json",
+    "sha256": "96d2b6856fe248c5297994c39518a8cbadbe3a6ded14e2996f10d80a21672a7b",
+    "bytes": 4295
+  },
+  "cases": [
+    "hold first live PNG allocation, fill queue, reject ninth frame",
+    "hold next pending allocation with full queue and three pack buffers",
+    "drain, file refusal recovery and codec retry"
+  ],
+  "gates": [
+    "eight CPU frames and eight receipts unchanged, three distinct GL stores sized to frames",
+    "pending request additional to live plus metadata",
+    "all eight persisted PNG hashes and sequence ids, no ninth, no backing after shutdown"
+  ]
+}

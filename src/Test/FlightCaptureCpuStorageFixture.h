@@ -20,34 +20,35 @@ class CodecGate
 public:
   static void Observe(void *context, size_t live, size_t pending) noexcept
   {
-    if (!live || pending)
+    if (!live)
       return;
     auto &gate = *static_cast<CodecGate *>(context);
     std::unique_lock lock(gate.Mutex);
-    if (gate.Entered)
+    const unsigned phase = pending ? 2 : 1;
+    if (gate.Entered + 1 != phase)
       return;
-    gate.Entered = true;
+    gate.Entered = phase;
     gate.Changed.notify_all();
-    gate.Changed.wait(lock, [&] { return gate.Released; });
+    gate.Changed.wait(lock, [&] { return gate.Released >= phase; });
   }
 
-  bool Wait()
+  bool Wait(unsigned phase = 1)
   {
     std::unique_lock lock(Mutex);
-    return Changed.wait_for(lock, std::chrono::seconds(10), [&] { return Entered; });
+    return Changed.wait_for(lock, std::chrono::seconds(10), [&] { return Entered >= phase; });
   }
 
-  void Release()
+  void Release(unsigned phase = 2)
   {
     std::lock_guard lock(Mutex);
-    Released = true;
+    Released = phase;
     Changed.notify_all();
   }
 
 private:
   std::mutex Mutex;
   std::condition_variable Changed;
-  bool Entered{}, Released{};
+  unsigned Entered{}, Released{};
 };
 
 inline nlohmann::json Run(const std::filesystem::path &reportPath)
@@ -121,6 +122,20 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
               live.MetadataBytes() == 8 * live.encoderPathBytes && live.TrackedLiveBytes() == live.LiveBytes() + live.MetadataBytes(),
           "observe concurrent MSVC path backing and the worker handle before drain");
 #endif
+  gate.Release(1);
+  Require(gate.Wait(2), "hold the next PNG request before allocation");
+  const auto pending = Probe::Cpu(capture);
+  const auto &request = pending.current;
+  TerrainGpuBufferCensus packs;
+  capture.InspectFlightCaptureGpuBuffers(packs);
+  const auto gpu = packs.Read();
+  Require(gpu.total.objects == 3 && gpu.total.bytes == 3 * bytes && gpu.references == 3 &&
+              request.activeSlots == 3 && request.copiedSlots == 3 && request.queuedFrames == 4 &&
+              request.slotReceipts == 3 && request.queuedReceipts == 4 && request.encoderReceipt == 1 &&
+              request.FrameBytes() == 8 * bytes && request.MetadataBytes() == live.MetadataBytes() &&
+              request.codecLiveRequestBytes == live.codecLiveRequestBytes && request.codecPendingRequestBytes &&
+              request.TrackedLiveBytes() == live.TrackedLiveBytes() && pending.acceptedFrames == 8 && !pending.persistedFrames,
+          "pending codec request overlaps the full readback queue without replacing live storage");
   gate.Release();
   FlightCaptureGpuCheckpoint checkpoint;
   Probe::Drain(capture, checkpoint);
@@ -160,27 +175,28 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
     Require(pixels && w == width && h == height && pixels.get()[0] == 0 && pixels.get()[1] == 255 &&
                 pixels.get()[bottomRow] == 255 && pixels.get()[bottomRow + 1] == 0,
             "PNG orientation preserves the asymmetric upper and lower frame colors");
+    std::ifstream png(file, std::ios::binary);
+    uint64_t checksum = 14695981039346656037ull;
+    for (char byte{}; png.get(byte);)
+    {
+      checksum ^= static_cast<unsigned char>(byte);
+      checksum *= 1099511628211ull;
+    }
+    Require(png.eof() && !png.bad(), "independently hash the persisted PNG bytes");
+    std::ostringstream hex;
+    hex << std::hex << std::setw(16) << std::setfill('0') << checksum;
+    std::ifstream receiptFile(file.string() + ".json", std::ios::binary);
+    nlohmann::json receipt;
+    receiptFile >> receipt;
+    Require(receipt.at("png_fnv1a64") == hex.str() && receipt.at("width") == width && receipt.at("height") == height &&
+                receipt.at("capture_index") == i && receipt.at("capture_id") == i && receipt.at("frame_sequence") == 100 + i &&
+                receipt.at("schema") == "diagnostic-capture-receipt.v1" && receipt.at("source") == "GL_BACK" &&
+                receipt.at("png") == file.filename().string() && receipt.at("yaw") == 27.5 && receipt.at("pitch") == -2.5 &&
+                receipt.at("position") == nlohmann::json::array({1.25, -12.5, 0.125}),
+            "capture receipt preserves the readback identity and pose and matches the persisted file");
   }
-  Require(!std::filesystem::exists(output / "8.png"), "no persisted output for the unadmitted frame");
-  std::ifstream png(output / "0.png", std::ios::binary);
-  uint64_t checksum = 14695981039346656037ull;
-  for (char byte{}; png.get(byte);)
-  {
-    checksum ^= static_cast<unsigned char>(byte);
-    checksum *= 1099511628211ull;
-  }
-  Require(png.eof() && !png.bad(), "independently hash the persisted PNG bytes");
-  std::ostringstream hex;
-  hex << std::hex << std::setw(16) << std::setfill('0') << checksum;
-  std::ifstream receiptFile(output / "0.png.json", std::ios::binary);
-  nlohmann::json receipt;
-  receiptFile >> receipt;
-  Require(receipt.at("png_fnv1a64") == hex.str() && receipt.at("width") == width && receipt.at("height") == height &&
-              receipt.at("capture_index") == 0 && receipt.at("capture_id") == 0 && receipt.at("frame_sequence") == 100 &&
-              receipt.at("schema") == "diagnostic-capture-receipt.v1" && receipt.at("source") == "GL_BACK" &&
-              receipt.at("png") == "0.png" && receipt.at("yaw") == 27.5 && receipt.at("pitch") == -2.5 &&
-              receipt.at("position") == nlohmann::json::array({1.25, -12.5, 0.125}),
-          "capture receipt preserves the readback identity and pose and matches the persisted file");
+  Require(!std::filesystem::exists(output / "8.png") && !std::filesystem::exists(output / "8.png.json"),
+          "no persisted output or receipt for the unadmitted frame");
 
   UWindowManager recovery;
   Probe::Attach(recovery);
@@ -228,7 +244,8 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
               !failed.reserved_request_bytes && EncodeRgbaPng(image, &published, sink) && published == 1 &&
               glGetError() == GL_NO_ERROR, "retire partial codec backing and retry the same image");
   return {{"status", "PASS"}, {"frame_pixel_bytes", bytes}, {"saturated", DescribeFlightCaptureCpuStorage(saturated)},
-          {"after_shutdown", DescribeFlightCaptureCpuStorage(drained)}, {"retired_gpu_buffers", checkpoint.afterShutdown.namesWithoutObject},
+          {"pending", DescribeFlightCaptureCpuStorage(pending)}, {"pack_bytes", gpu.total.bytes},
+          {"verified_receipts", 8}, {"after_shutdown", DescribeFlightCaptureCpuStorage(drained)}, {"retired_gpu_buffers", checkpoint.afterShutdown.namesWithoutObject},
           {"verified_images", 8}, {"verified_receipt", true}, {"codec_refusal_retried", true},
           {"file_open_refusal_recovered", true}, {"recovery_after_shutdown", DescribeFlightCaptureCpuStorage(retryStorage)}};
 }
