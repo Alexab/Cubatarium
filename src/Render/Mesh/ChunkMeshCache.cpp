@@ -7491,7 +7491,8 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     span.cz = coord.z;
     span.outcome = outcome;
     span.desired_geom_rev = MeshRevisions.Current(coord);
-    span.world_epoch = CaptureStore.WorldEpoch();
+    if (!span.world_epoch)
+      span.world_epoch = CaptureStore.WorldEpoch();
     if (const UChunk *chunk = world.GetChunkManager().GetChunk(coord))
     {
       span.desired_light_rev = chunk->GetLightFieldRevision();
@@ -10808,7 +10809,8 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     span.cy = result.coord.y;
     span.cz = result.coord.z;
     span.desired_geom_rev = MeshRevisions.Current(result.coord);
-    span.world_epoch = CaptureStore.WorldEpoch();
+    if (!span.world_epoch)
+      span.world_epoch = CaptureStore.WorldEpoch();
     if (const UChunk *chunk = world.GetChunkManager().GetChunk(result.coord))
     {
       span.desired_light_rev = chunk->GetLightFieldRevision();

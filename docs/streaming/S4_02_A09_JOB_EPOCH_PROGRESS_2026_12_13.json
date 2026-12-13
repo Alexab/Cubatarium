@@ -1,0 +1,2771 @@
+{
+  "status": "PASS_OBSERVED_WAIT_TERMINALS_ONLY_MOVING_GATE_FAIL",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_JOB_EPOCH_2026_12_13.json",
+    "sha256": "0d9bb7ec22b88886bbfbcdf2579a7a251241cb57343bf5f8bc872c08197c62db",
+    "bytes": 2762
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_job_epoch.py",
+    "sha256": "72f8ba5406db88a6b5dfd603d5b33ed903ab0e8b17cddcc9c66281dcaee589a6",
+    "bytes": 4537
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\join.json",
+    "sha256": "8449a1fc20431346131473ad98601e748be9c754e25a046791c427c81dbd5a79",
+    "bytes": 81068
+  },
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\stock.outcome.json",
+      "sha256": "be82ff1ce218a7f6faf6fc82ee630b8a59ecae9c723d41755f453a552c2a1e8e",
+      "bytes": 618
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\cpu.outcome.json",
+      "sha256": "b130b84ad18ebf8c595841c6945cfee04cef516f345de5dff55fdd2617fd779e",
+      "bytes": 646
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\release-provenance.json",
+      "sha256": "1066368e487d33ec32a79ddb3bdff72710f1b1d41f7a9ce7ba199c03df567885",
+      "bytes": 363007
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\unit.log",
+      "sha256": "d85540200bd5da35bad7cfe16ff53c062f38d4ff7fa5c663c12fa0f4952b1fec",
+      "bytes": 32
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\decor.log",
+      "sha256": "dfed1be55d11bb3a4e0a99964f83f97760f49295ddf0152c3b19445c711a30ee",
+      "bytes": 10732
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\build.log",
+      "sha256": "b79837ee87630ab8ed4141ad4ab7eb09b7d49f33562f7ea7583bec750a704032",
+      "bytes": 16109
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\test-build.log",
+      "sha256": "f9ffb59f7eb11a23451469acdd919db6dbed1a38d7961c1a176306a5720885d4",
+      "bytes": 3780
+    }
+  ],
+  "result": {
+    "stock": {
+      "prior": {
+        "exact_samples": [
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1075,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 1,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1083,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1092,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 0,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1099,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 1,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1107,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 3,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1114,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 4
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1120,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -11,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1129,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -11,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1136,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -11,
+            "miss_cy": -4,
+            "miss_cz": -1,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1166,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -12,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          }
+        ],
+        "perf": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-light-r1\\stock\\logs\\perf_20261213-115016_22256.jsonl",
+          "sha256": "c17a0fd0312f25c048d0c3f3c0c8cf47ddf9c9e6fce611bee1f72a8578033e96"
+        },
+        "outcomes": {
+          "cancelled/job_identity_replaced": 22,
+          "published/none": 115
+        },
+        "missing": [
+          {
+            "identity": [
+              0,
+              7714,
+              2681,
+              -23,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              7199,
+              2494,
+              -21,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              6836,
+              2390,
+              -20,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              6568,
+              2242,
+              -18,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              6214,
+              2180,
+              -17,
+              -4,
+              -1
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              6380,
+              2163,
+              -17,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5830,
+              2041,
+              -15,
+              -4,
+              -1
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5990,
+              2016,
+              -15,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5851,
+              2011,
+              -15,
+              -3,
+              1
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5280,
+              1823,
+              -12,
+              2,
+              5
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5396,
+              1799,
+              -12,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5155,
+              1737,
+              -11,
+              -4,
+              7
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5057,
+              1715,
+              -11,
+              -4,
+              -1
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5146,
+              1703,
+              -11,
+              -4,
+              6
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5115,
+              1706,
+              -11,
+              1,
+              0
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5077,
+              1693,
+              -11,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5149,
+              1685,
+              -11,
+              -4,
+              4
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5116,
+              1687,
+              -11,
+              -4,
+              3
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              4855,
+              1633,
+              -10,
+              -4,
+              -1
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5008,
+              1623,
+              -10,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              4823,
+              1540,
+              -9,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              4455,
+              1476,
+              -8,
+              -4,
+              -1
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              3603,
+              1309,
+              -6,
+              -1,
+              1
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              3602,
+              1305,
+              -6,
+              -2,
+              1
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              3744,
+              1285,
+              -6,
+              3,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              3741,
+              1283,
+              -6,
+              2,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              3745,
+              1279,
+              -6,
+              1,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              3743,
+              1276,
+              -6,
+              0,
+              -2
+            ],
+            "stages": []
+          }
+        ],
+        "controls": 959,
+        "observed": 165,
+        "periods": 118,
+        "longest_seconds": 20,
+        "distinct_coordinates": 8,
+        "longest": [
+          {
+            "frame_epoch": 1075,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -5,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1083,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -5,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1092,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 0,
+            "focus_cx": -5,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1099,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 1,
+            "focus_cx": -5,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1107,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 3,
+            "focus_cx": -5,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1114,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_cx": -6,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1120,
+            "focus_missing_mesh": 1,
+            "miss_cx": -11,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -6,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1129,
+            "focus_missing_mesh": 1,
+            "miss_cx": -11,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -6,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1136,
+            "focus_missing_mesh": 1,
+            "miss_cx": -11,
+            "miss_cy": -4,
+            "miss_cz": -1,
+            "focus_cx": -6,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1166,
+            "focus_missing_mesh": 1,
+            "miss_cx": -12,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -7,
+            "focus_cz": 3
+          }
+        ]
+      },
+      "current": {
+        "exact_samples": [
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1032,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1041,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1050,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1058,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 1,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1066,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 3,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1073,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 4
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1081,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -11,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1089,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -11,
+            "miss_cy": -4,
+            "miss_cz": -1,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1102,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 0,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 5
+          }
+        ],
+        "perf": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\stock\\logs\\perf_20261213-120351_3604.jsonl",
+          "sha256": "6af055991be10a9b80ce1b66ce55a05230a5a9e61d707f928ce1a0b10bada6f1"
+        },
+        "outcomes": {
+          "cancelled/job_identity_replaced": 50,
+          "published/none": 174
+        },
+        "missing": [],
+        "controls": 1568,
+        "observed": 224,
+        "periods": 115,
+        "longest_seconds": 18,
+        "distinct_coordinates": 7,
+        "longest": [
+          {
+            "frame_epoch": 1032,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -5,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1041,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -5,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1050,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -5,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1058,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 1,
+            "focus_cx": -5,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1066,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 3,
+            "focus_cx": -5,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1073,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_cx": -6,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1081,
+            "focus_missing_mesh": 1,
+            "miss_cx": -11,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -6,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1089,
+            "focus_missing_mesh": 1,
+            "miss_cx": -11,
+            "miss_cy": -4,
+            "miss_cz": -1,
+            "focus_cx": -6,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1102,
+            "focus_missing_mesh": 1,
+            "miss_cx": -10,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_cx": -6,
+            "focus_cz": 3
+          }
+        ]
+      },
+      "route": {
+        "last_miss": {
+          "coord": [
+            -23,
+            -4,
+            6
+          ],
+          "final_epoch": 1628,
+          "consecutive_clear_after": 493,
+          "eight_refresh_transition": true,
+          "window": [
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1619,
+              "near_focus_hole_probe_ran": 1,
+              "near_focus_hole_probe_result": 1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 5,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 1,
+              "focus_miss_pending_gpu_apply": 1,
+              "focus_miss_drawable_mesh": 0,
+              "focus_miss_satisfying_mesh": 0
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1620,
+              "near_focus_hole_probe_ran": 1,
+              "near_focus_hole_probe_result": 1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 5,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1621,
+              "near_focus_hole_probe_ran": 1,
+              "near_focus_hole_probe_result": 1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 6,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 1,
+              "focus_miss_pending_gpu_apply": 1,
+              "focus_miss_drawable_mesh": 0,
+              "focus_miss_satisfying_mesh": 0
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1622,
+              "near_focus_hole_probe_ran": 1,
+              "near_focus_hole_probe_result": 0,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 6,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 1,
+              "focus_miss_pending_gpu_apply": 1,
+              "focus_miss_drawable_mesh": 0,
+              "focus_miss_satisfying_mesh": 0
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1623,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 6,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1624,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 6,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1625,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 6,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1626,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 6,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1627,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 6,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1628,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 6,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1629,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 0,
+              "rim_witness_latched": 0,
+              "visual_holes": 0,
+              "miss_cx": 0,
+              "miss_cy": 0,
+              "miss_cz": 0,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 0,
+              "focus_miss_satisfying_mesh": 0
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1630,
+              "near_focus_hole_probe_ran": 1,
+              "near_focus_hole_probe_result": 0,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 0,
+              "rim_witness_latched": 0,
+              "visual_holes": 0,
+              "miss_cx": 0,
+              "miss_cy": 0,
+              "miss_cz": 0,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 0,
+              "focus_miss_satisfying_mesh": 0
+            }
+          ],
+          "related": [
+            {
+              "kind": "job_trace",
+              "frame_epoch": 1621,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "gpu_queued",
+              "elapsed_ms": 2.4327
+            },
+            {
+              "kind": "job_trace",
+              "frame_epoch": 1621,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "built",
+              "elapsed_ms": 0.0863
+            },
+            {
+              "kind": "job_trace",
+              "frame_epoch": 1621,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "started",
+              "elapsed_ms": 0.0238
+            },
+            {
+              "kind": "visual_lifecycle_trace",
+              "frame_epoch": 1621,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "gpu_queued",
+              "elapsed_ms": 2.4327
+            },
+            {
+              "kind": "visual_lifecycle_trace",
+              "frame_epoch": 1621,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "built",
+              "elapsed_ms": 0.0863
+            },
+            {
+              "kind": "visual_lifecycle_trace",
+              "frame_epoch": 1621,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "started",
+              "elapsed_ms": 0.0238
+            },
+            {
+              "kind": "job_trace",
+              "frame_epoch": 1622,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "gpu_kicked",
+              "elapsed_ms": 677.091
+            },
+            {
+              "kind": "visual_lifecycle_trace",
+              "frame_epoch": 1622,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "gpu_kicked",
+              "elapsed_ms": 677.091
+            },
+            {
+              "kind": "job_trace",
+              "frame_epoch": 1623,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "published",
+              "elapsed_ms": 1265.15
+            },
+            {
+              "kind": "job_trace",
+              "frame_epoch": 1623,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "gpu_ready",
+              "elapsed_ms": 1265.1
+            },
+            {
+              "kind": "job_trace",
+              "frame_epoch": 1623,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "gpu_counters_ready",
+              "elapsed_ms": 1260.22
+            },
+            {
+              "kind": "visual_lifecycle_trace",
+              "frame_epoch": 1623,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "published",
+              "elapsed_ms": 1265.15
+            },
+            {
+              "kind": "visual_lifecycle_trace",
+              "frame_epoch": 1623,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "gpu_ready",
+              "elapsed_ms": 1265.1
+            },
+            {
+              "kind": "visual_lifecycle_trace",
+              "frame_epoch": 1623,
+              "world_epoch": 4,
+              "incarnation": 7613,
+              "attempt_id": 6157,
+              "job_id": 2822,
+              "stage": "gpu_counters_ready",
+              "elapsed_ms": 1260.22
+            }
+          ]
+        },
+        "backend": "mesher=gpu_greedy store=mdi_vertex_pool cull=gpu_frustum",
+        "frames": 2122,
+        "tail_frames": 181,
+        "clean": true,
+        "tail_probe_count": 181,
+        "negative": true,
+        "selected": [
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1941,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 0,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 0,
+            "rim_witness_latched": 0,
+            "visual_holes": 0,
+            "miss_cx": 0,
+            "miss_cy": 0,
+            "miss_cz": 0,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1983,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 0,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 0,
+            "rim_witness_latched": 0,
+            "visual_holes": 0,
+            "miss_cx": 0,
+            "miss_cy": 0,
+            "miss_cz": 0,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 2031,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 0,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 0,
+            "rim_witness_latched": 0,
+            "visual_holes": 0,
+            "miss_cx": 0,
+            "miss_cy": 0,
+            "miss_cz": 0,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 2072,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 0,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 0,
+            "rim_witness_latched": 0,
+            "visual_holes": 0,
+            "miss_cx": 0,
+            "miss_cy": 0,
+            "miss_cz": 0,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 2119,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 0,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 0,
+            "rim_witness_latched": 0,
+            "visual_holes": 0,
+            "miss_cx": 0,
+            "miss_cy": 0,
+            "miss_cz": 0,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0
+          }
+        ],
+        "controls": true,
+        "aggregate": "UNTESTED",
+        "components": {
+          "runtime": "PASS",
+          "route": "PASS",
+          "startup": "PASS",
+          "visual": "UNTESTED",
+          "inspection": "PASS",
+          "route_path": "PASS",
+          "controller_replay": "PASS",
+          "build_provenance": "PASS",
+          "performance": "UNTESTED",
+          "normal_shutdown": "PASS"
+        },
+        "replayed_ticks": 1964,
+        "legacy_failed": {
+          "gates": [
+            "stream_pressure_red_rate_le_0_30",
+            "wall_ms_med_le_25",
+            "post_load_ring_not_ready_eq_0",
+            "miss_stuck_max_run_sec_le_4",
+            "opaque_idle_churn_max_le_120",
+            "cruise_schedule_ok_med_ge_2",
+            "mesh_schedule_retry_after_capture_gt_0",
+            "witness_latch_diet_share_ge_0_70",
+            "wall_ms_fly_le_120",
+            "effective_holes_blink_rate_le_0_05",
+            "policy_headers_have_budget",
+            "wall_ms_fly_le_33",
+            "wall_ms_fly_le_16_6",
+            "scene_ms_le_5",
+            "stream_phase_ms_le_5"
+          ],
+          "gates_stop": []
+        },
+        "legacy_pass": false,
+        "process_exit": 0,
+        "metrics": {
+          "visual_holes_rate": 0.0,
+          "post_stop_visible_black_max": 0.0,
+          "post_stop_mesh_missing_max": 0.0
+        },
+        "inputs": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\stock\\logs\\perf_20261213-120351_3604.jsonl",
+            "sha256": "6af055991be10a9b80ce1b66ce55a05230a5a9e61d707f928ce1a0b10bada6f1"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\release-provenance.json",
+            "sha256": "1066368e487d33ec32a79ddb3bdff72710f1b1d41f7a9ce7ba199c03df567885"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\stock\\route.json",
+            "sha256": "5f6189ee4eb10eba5627c92c6eeeba04d6ac0deee7f85ebec0cbf9e261af6c84"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\stock\\smoke-verdict.json",
+            "sha256": "6c20068cb20e94d77bd4a18e57c6e7cfaa4bd7a194e2d36893257c24fc8f3c25"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\stock\\legacy-gates.json",
+            "sha256": "0bf82ee94ac1b90096319488427fededfc72af05acd204218e5177a5cdca024b"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\stock\\controller-replay-evidence.json",
+            "sha256": "58acbc58e8aa0a53c8e306524e3318b7b6f856485139d39c3e52a74d09812e39"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\stock\\flight_sim_report.json",
+            "sha256": "8cf571064a7e584b46e22578ed94972f3085aae5a4bd06a38ff95104a85e8c67"
+          }
+        ]
+      }
+    },
+    "cpu": {
+      "prior": {
+        "exact_samples": [
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 717,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -6,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 729,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -6,
+            "miss_cy": -3,
+            "miss_cz": 1,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 739,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -6,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 767,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -7,
+            "miss_cy": -4,
+            "miss_cz": 0,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 774,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -7,
+            "miss_cy": -4,
+            "miss_cz": 7,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 781,
+            "near_focus_hole_probe_ran": 0,
+            "near_focus_hole_probe_result": -1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -7,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 5
+          }
+        ],
+        "perf": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-light-r1\\cpu\\logs\\perf_20261213-115515_22332.jsonl",
+          "sha256": "fc3bbd4280f0423a3af4527b5465470dab77d7aabeab6b0290f9d6cb777b7ca6"
+        },
+        "outcomes": {
+          "cancelled/job_identity_replaced": 8,
+          "published/none": 321,
+          "retired/stale_geometry_input": 36
+        },
+        "missing": [
+          {
+            "identity": [
+              0,
+              7509,
+              2579,
+              -23,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              7435,
+              2486,
+              -22,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              7199,
+              2388,
+              -21,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              7012,
+              2383,
+              -21,
+              -2,
+              3
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              6959,
+              2310,
+              -20,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              6568,
+              2151,
+              -18,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              6375,
+              2081,
+              -17,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              6182,
+              1981,
+              -16,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5895,
+              1905,
+              -15,
+              -4,
+              3
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5590,
+              1761,
+              -13,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5203,
+              1615,
+              -11,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              5008,
+              1552,
+              -10,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              4687,
+              1472,
+              -9,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              4425,
+              1280,
+              -7,
+              -4,
+              -2
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              3599,
+              1184,
+              -6,
+              1,
+              1
+            ],
+            "stages": []
+          },
+          {
+            "identity": [
+              0,
+              183,
+              19,
+              -1,
+              5,
+              5
+            ],
+            "stages": []
+          }
+        ],
+        "controls": 2555,
+        "observed": 381,
+        "periods": 108,
+        "longest_seconds": 12,
+        "distinct_coordinates": 6,
+        "longest": [
+          {
+            "frame_epoch": 717,
+            "focus_missing_mesh": 1,
+            "miss_cx": -6,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -1,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 729,
+            "focus_missing_mesh": 1,
+            "miss_cx": -6,
+            "miss_cy": -3,
+            "miss_cz": 1,
+            "focus_cx": -1,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 739,
+            "focus_missing_mesh": 1,
+            "miss_cx": -6,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_cx": -1,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 767,
+            "focus_missing_mesh": 1,
+            "miss_cx": -7,
+            "miss_cy": -4,
+            "miss_cz": 0,
+            "focus_cx": -2,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 774,
+            "focus_missing_mesh": 1,
+            "miss_cx": -7,
+            "miss_cy": -4,
+            "miss_cz": 7,
+            "focus_cx": -2,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 781,
+            "focus_missing_mesh": 1,
+            "miss_cx": -7,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_cx": -2,
+            "focus_cz": 3
+          }
+        ]
+      },
+      "current": {
+        "exact_samples": [
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1147,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -16,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1157,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -16,
+            "miss_cy": -4,
+            "miss_cz": -1,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1166,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -16,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1176,
+            "near_focus_hole_probe_ran": 0,
+            "near_focus_hole_probe_result": -1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -16,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1185,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -17,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1193,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -17,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1202,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -17,
+            "miss_cy": -4,
+            "miss_cz": -1,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1210,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -17,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1218,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -17,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1224,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -18,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 1,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1231,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -18,
+            "miss_cy": -4,
+            "miss_cz": -1,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 5
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1238,
+            "near_focus_hole_probe_ran": 0,
+            "near_focus_hole_probe_result": -1,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 1,
+            "rim_witness_latched": 1,
+            "visual_holes": 0,
+            "miss_cx": -18,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "distance": 5
+          }
+        ],
+        "perf": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\cpu\\logs\\perf_20261213-120844_22908.jsonl",
+          "sha256": "9c1b8df1a929cfe64cbf0b216778258b4093be401e24944c8f4831a929aeb2a3"
+        },
+        "outcomes": {
+          "published/none": 320,
+          "cancelled/job_identity_replaced": 10,
+          "retired/stale_geometry_input": 37
+        },
+        "missing": [],
+        "controls": 2569,
+        "observed": 367,
+        "periods": 118,
+        "longest_seconds": 24,
+        "distinct_coordinates": 11,
+        "longest": [
+          {
+            "frame_epoch": 1147,
+            "focus_missing_mesh": 1,
+            "miss_cx": -16,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -11,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1157,
+            "focus_missing_mesh": 1,
+            "miss_cx": -16,
+            "miss_cy": -4,
+            "miss_cz": -1,
+            "focus_cx": -11,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1166,
+            "focus_missing_mesh": 1,
+            "miss_cx": -16,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_cx": -11,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1176,
+            "focus_missing_mesh": 1,
+            "miss_cx": -16,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_cx": -11,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1185,
+            "focus_missing_mesh": 1,
+            "miss_cx": -17,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -12,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1193,
+            "focus_missing_mesh": 1,
+            "miss_cx": -17,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -12,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1202,
+            "focus_missing_mesh": 1,
+            "miss_cx": -17,
+            "miss_cy": -4,
+            "miss_cz": -1,
+            "focus_cx": -12,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1210,
+            "focus_missing_mesh": 1,
+            "miss_cx": -17,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_cx": -12,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1218,
+            "focus_missing_mesh": 1,
+            "miss_cx": -17,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_cx": -12,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1224,
+            "focus_missing_mesh": 1,
+            "miss_cx": -18,
+            "miss_cy": -4,
+            "miss_cz": -2,
+            "focus_cx": -13,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1231,
+            "focus_missing_mesh": 1,
+            "miss_cx": -18,
+            "miss_cy": -4,
+            "miss_cz": -1,
+            "focus_cx": -13,
+            "focus_cz": 3
+          },
+          {
+            "frame_epoch": 1238,
+            "focus_missing_mesh": 1,
+            "miss_cx": -18,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_cx": -13,
+            "focus_cz": 3
+          }
+        ]
+      },
+      "route": {
+        "last_miss": {
+          "coord": [
+            -23,
+            -4,
+            7
+          ],
+          "final_epoch": 1444,
+          "consecutive_clear_after": 188,
+          "eight_refresh_transition": true,
+          "window": [
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1435,
+              "near_focus_hole_probe_ran": 1,
+              "near_focus_hole_probe_result": 1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 1,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1436,
+              "near_focus_hole_probe_ran": 1,
+              "near_focus_hole_probe_result": 1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 5,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1437,
+              "near_focus_hole_probe_ran": 1,
+              "near_focus_hole_probe_result": 1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 7,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 1,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 0,
+              "focus_miss_satisfying_mesh": 0
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1438,
+              "near_focus_hole_probe_ran": 1,
+              "near_focus_hole_probe_result": 0,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 7,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1439,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 7,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1440,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 7,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1441,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 7,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1442,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 7,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1443,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 7,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1444,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 1,
+              "rim_witness_latched": 1,
+              "visual_holes": 0,
+              "miss_cx": -23,
+              "miss_cy": -4,
+              "miss_cz": 7,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 1,
+              "focus_miss_satisfying_mesh": 1
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1445,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 0,
+              "rim_witness_latched": 0,
+              "visual_holes": 0,
+              "miss_cx": 0,
+              "miss_cy": 0,
+              "miss_cz": 0,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 0,
+              "focus_miss_satisfying_mesh": 0
+            },
+            {
+              "kind": "miss_frame",
+              "frame_epoch": 1446,
+              "near_focus_hole_probe_ran": 0,
+              "near_focus_hole_probe_result": -1,
+              "near_focus_hole_probe_memo_hit": 0,
+              "focus_missing_mesh": 0,
+              "rim_witness_latched": 0,
+              "visual_holes": 0,
+              "miss_cx": 0,
+              "miss_cy": 0,
+              "miss_cz": 0,
+              "focus_miss_mesh_dirty": 0,
+              "focus_miss_build_in_flight": 0,
+              "focus_miss_pending_gpu_apply": 0,
+              "focus_miss_drawable_mesh": 0,
+              "focus_miss_satisfying_mesh": 0
+            }
+          ],
+          "related": [
+            {
+              "kind": "demand_transition_trace",
+              "frame_epoch": 1427,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6113,
+              "previous_attempt_id": 6113,
+              "stage": "admitted",
+              "event": "stage_advanced"
+            },
+            {
+              "kind": "demand_transition_trace",
+              "frame_epoch": 1427,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6113,
+              "previous_attempt_id": 0,
+              "stage": "created",
+              "event": "attempt_created"
+            },
+            {
+              "kind": "demand_transition_trace",
+              "frame_epoch": 1434,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6113,
+              "previous_attempt_id": 6113,
+              "stage": "admitted",
+              "event": "mesh_revision_bumped"
+            },
+            {
+              "kind": "demand_transition_trace",
+              "frame_epoch": 1434,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6113,
+              "previous_attempt_id": 6113,
+              "stage": "admitted",
+              "event": "target_advanced"
+            },
+            {
+              "kind": "demand_transition_trace",
+              "frame_epoch": 1434,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6113,
+              "previous_attempt_id": 6113,
+              "stage": "admitted",
+              "event": "target_advanced"
+            },
+            {
+              "kind": "demand_transition_trace",
+              "frame_epoch": 1434,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6113,
+              "previous_attempt_id": 6113,
+              "stage": "admitted",
+              "event": "light_calculation_settled"
+            },
+            {
+              "kind": "demand_transition_trace",
+              "frame_epoch": 1435,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6199,
+              "previous_attempt_id": 6113,
+              "stage": "created",
+              "event": "attempt_created"
+            },
+            {
+              "kind": "demand_transition_trace",
+              "frame_epoch": 1435,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6113,
+              "previous_attempt_id": 6113,
+              "stage": "cancelled",
+              "event": "install_cancelled"
+            },
+            {
+              "kind": "job_trace",
+              "frame_epoch": 1437,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6199,
+              "job_id": 2593,
+              "stage": "built",
+              "elapsed_ms": 2.705
+            },
+            {
+              "kind": "job_trace",
+              "frame_epoch": 1437,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6199,
+              "job_id": 2593,
+              "stage": "started",
+              "elapsed_ms": 0.0119
+            },
+            {
+              "kind": "visual_lifecycle_trace",
+              "frame_epoch": 1437,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6199,
+              "job_id": 2593,
+              "stage": "built",
+              "elapsed_ms": 2.705
+            },
+            {
+              "kind": "visual_lifecycle_trace",
+              "frame_epoch": 1437,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6199,
+              "job_id": 2593,
+              "stage": "started",
+              "elapsed_ms": 0.0119
+            },
+            {
+              "kind": "job_trace",
+              "frame_epoch": 1438,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6199,
+              "job_id": 2593,
+              "stage": "published",
+              "elapsed_ms": 308.035
+            },
+            {
+              "kind": "visual_lifecycle_trace",
+              "frame_epoch": 1438,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6199,
+              "job_id": 2593,
+              "stage": "published",
+              "elapsed_ms": 308.035
+            },
+            {
+              "kind": "demand_transition_trace",
+              "frame_epoch": 1438,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6199,
+              "previous_attempt_id": 6199,
+              "stage": "published",
+              "event": "install_published"
+            },
+            {
+              "kind": "demand_transition_trace",
+              "frame_epoch": 1438,
+              "world_epoch": 4,
+              "incarnation": 7604,
+              "attempt_id": 6199,
+              "previous_attempt_id": 6199,
+              "stage": "published",
+              "event": "install_published"
+            }
+          ]
+        },
+        "backend": "mesher=cpu_greedy store=cpu_staging cull=cpu_frustum",
+        "frames": 1633,
+        "tail_frames": 45,
+        "clean": true,
+        "tail_probe_count": 45,
+        "negative": true,
+        "selected": [
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1588,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 0,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 0,
+            "rim_witness_latched": 0,
+            "visual_holes": 0,
+            "miss_cx": 0,
+            "miss_cy": 0,
+            "miss_cz": 0,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1600,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 0,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 0,
+            "rim_witness_latched": 0,
+            "visual_holes": 0,
+            "miss_cx": 0,
+            "miss_cy": 0,
+            "miss_cz": 0,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1611,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 0,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 0,
+            "rim_witness_latched": 0,
+            "visual_holes": 0,
+            "miss_cx": 0,
+            "miss_cy": 0,
+            "miss_cz": 0,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1620,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 0,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 0,
+            "rim_witness_latched": 0,
+            "visual_holes": 0,
+            "miss_cx": 0,
+            "miss_cy": 0,
+            "miss_cz": 0,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0
+          },
+          {
+            "kind": "miss_frame",
+            "frame_epoch": 1632,
+            "near_focus_hole_probe_ran": 1,
+            "near_focus_hole_probe_result": 0,
+            "near_focus_hole_probe_memo_hit": 0,
+            "focus_missing_mesh": 0,
+            "rim_witness_latched": 0,
+            "visual_holes": 0,
+            "miss_cx": 0,
+            "miss_cy": 0,
+            "miss_cz": 0,
+            "focus_miss_mesh_dirty": 0,
+            "focus_miss_build_in_flight": 0,
+            "focus_miss_pending_gpu_apply": 0,
+            "focus_miss_drawable_mesh": 0,
+            "focus_miss_satisfying_mesh": 0
+          }
+        ],
+        "controls": true,
+        "aggregate": "UNTESTED",
+        "components": {
+          "runtime": "PASS",
+          "route": "PASS",
+          "startup": "PASS",
+          "visual": "UNTESTED",
+          "inspection": "PASS",
+          "route_path": "PASS",
+          "controller_replay": "PASS",
+          "build_provenance": "PASS",
+          "performance": "UNTESTED",
+          "normal_shutdown": "PASS"
+        },
+        "replayed_ticks": 1482,
+        "legacy_failed": {
+          "gates": [
+            "stream_pressure_red_rate_le_0_30",
+            "wall_ms_med_le_25",
+            "post_load_ring_not_ready_eq_0",
+            "mesh_async_floor_when_dirty",
+            "miss_stuck_max_run_sec_le_4",
+            "cruise_schedule_ok_med_ge_2",
+            "mesh_schedule_retry_after_capture_gt_0",
+            "witness_latch_diet_share_ge_0_70",
+            "wall_ms_fly_le_120",
+            "effective_holes_blink_rate_le_0_05",
+            "policy_headers_have_budget",
+            "wall_ms_fly_le_33",
+            "wall_ms_fly_le_16_6",
+            "scene_ms_le_5",
+            "stream_phase_ms_le_5"
+          ],
+          "gates_stop": []
+        },
+        "legacy_pass": false,
+        "process_exit": 0,
+        "metrics": {
+          "visual_holes_rate": 0.0,
+          "post_stop_visible_black_max": 0.0,
+          "post_stop_mesh_missing_max": 0.0
+        },
+        "inputs": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\cpu\\logs\\perf_20261213-120844_22908.jsonl",
+            "sha256": "9c1b8df1a929cfe64cbf0b216778258b4093be401e24944c8f4831a929aeb2a3"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\release-provenance.json",
+            "sha256": "1066368e487d33ec32a79ddb3bdff72710f1b1d41f7a9ce7ba199c03df567885"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\cpu\\route.json",
+            "sha256": "db941e8f510cef385ce3135853e1db34248d63c75759ae83d4c1ba8a0238529c"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\cpu\\smoke-verdict.json",
+            "sha256": "adb8eacf9cb707d3a8f81c5db73dbff5f3c9ad2d9cf1131336fdcbfe92ca7092"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\cpu\\legacy-gates.json",
+            "sha256": "00654d44440e546f00d140453a346ec0e14a7c4aa98f8dbde2dbcf320db7781d"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\cpu\\controller-replay-evidence.json",
+            "sha256": "8f22eee2e5e71cb4e27773ed734e50ddb7b151fbe2bcae89a87c368e9aa86fd1"
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\cpu\\flight_sim_report.json",
+            "sha256": "04fa72a30ce2e0c5e5cf6436d03f218eb7a6883ac6994a0cb4b5937aa9fa4cf6"
+          }
+        ]
+      }
+    }
+  },
+  "scope": "Strict identity and terminal outcome for recorded waiting jobs only. Historical zero epochs remain incomplete. Both original moving gates fail. No aggregate PASS.",
+  "next_action": "S4.02 -> A09 W38-W50. Next identify moving frontier latency from raw radius witnesses at distance 4-5 through first admission, build, lighting and publication. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+}

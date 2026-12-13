@@ -230,6 +230,9 @@ try
                                std::chrono::steady_clock::now()
                                    .time_since_epoch())
                                .count();
+  // A capture can precede its demand record. Trace the same world as the
+  // worker result even when the demand is absent or belongs to another slice.
+  stage_trace.world_epoch = snapshot.sourceWorldEpoch;
   stage_trace.source_geom_rev = snapshot.sourceRevision;
   stage_trace.source_light_rev =
       snapshot.inputStampsValid ? snapshot.inputStamps[0].light : 0;
@@ -238,7 +241,9 @@ try
     stage_trace.incarnation = snapshot.inputStamps[0].incarnation;
   }
   if (const ChunkRenderDemandRecord *demand =
-          RenderDemandStore ? RenderDemandStore->Find(coord) : nullptr)
+          RenderDemandStore ? RenderDemandStore->Find(coord) : nullptr;
+      demand && (!stage_trace.world_epoch || demand->world_epoch == stage_trace.world_epoch) &&
+      (!stage_trace.incarnation || demand->incarnation == stage_trace.incarnation))
   {
     stage_trace.attempt_id = demand->active_attempt_id;
     (void)StampChunkRenderDemandTrace(stage_trace, *RenderDemandStore, coord);

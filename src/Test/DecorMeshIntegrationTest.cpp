@@ -13474,6 +13474,29 @@ static void TestFirstComputedLightPublication(
                  completed[0].sourceWorldEpoch != completed[0].submitEpoch,
              "actual worker carries capture epoch independently of submission "
              "epoch");
+      const auto capture_epoch = worker_input.sourceWorldEpoch;
+      const auto incarnation = worker_input.inputStamps[0].incarnation;
+      Expect(capture_epoch && incarnation && completed.size() == 1 &&
+                 completed[0].stageTrace.world_epoch == capture_epoch &&
+                 completed[0].stageTrace.incarnation == incarnation &&
+                 !completed[0].stageTrace.attempt_id,
+             "a worker without a demand record traces its actual capture identity");
+      for (int mismatch = 0; mismatch < 3; ++mismatch)
+      {
+        auto demands = std::make_shared<UChunkRenderDemandStore>();
+        demands->NoteDemand(root, 1, 1, 0, 1.0, capture_epoch + (mismatch == 1),
+                            incarnation + (mismatch == 2));
+        const auto attempt = demands->Find(root)->active_attempt_id;
+        builder.SetRenderDemandStore(demands);
+        Expect(attempt && builder.Enqueue(worker_input, registry) &&
+                   builder.WaitIdleFor(std::chrono::seconds(5)),
+               "enqueue the same geometry against a versioned demand");
+        const auto rows = builder.DrainCompleted(1);
+        Expect(rows.size() == 1 && rows[0].stageTrace.world_epoch == capture_epoch &&
+                   rows[0].stageTrace.incarnation == incarnation &&
+                   rows[0].stageTrace.attempt_id == (mismatch ? 0 : attempt),
+               "only matching world and chunk identities supply a trace attempt");
+      }
       epoch_cache.SetPrepareRenderLightFn({});
       Expect(!ChunkMeshCaptureAdmissionTestAccess::PrepareOnly(
                  epoch_cache, world, input, registry) &&

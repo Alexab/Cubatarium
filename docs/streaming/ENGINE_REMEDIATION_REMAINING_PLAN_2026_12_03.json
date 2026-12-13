@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A09 W38-W50. Next reconcile unmatched waiting jobs with terminal traces and check maximum moving miss runs, then finish visual construction overlap. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+    "immediate_primary": "S4.02 -> A09 W38-W50. Next identify moving frontier latency from raw radius witnesses at distance 4-5 through first admission, build, lighting and publication. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12017,12 +12017,20 @@
             "sha256": "b0a095c3be609a304b4ab3cf2ac12df372382df652c77aa43a86f699efb956ae",
             "bytes": 71857
           }
+        },
+        {
+          "status": "PASS_OBSERVED_WAIT_TERMINALS_ONLY_MOVING_GATE_FAIL",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_JOB_EPOCH_PROGRESS_2026_12_13.json",
+            "sha256": "ffaa536628e95ef9fa1f71e9b1c5e4650e2906e5742d4ac80c7c3aeb4b627dc3",
+            "bytes": 89232
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A09 W38-W50. Next reconcile unmatched waiting jobs with terminal traces and check maximum moving miss runs, then finish visual construction overlap. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+      "next_action": "S4.02 -> A09 W38-W50. Next identify moving frontier latency from raw radius witnesses at distance 4-5 through first admission, build, lighting and publication. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12293,6 +12301,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIGHT_RETRY_PROGRESS_2026_12_13.json",
           "sha256": "b0a095c3be609a304b4ab3cf2ac12df372382df652c77aa43a86f699efb956ae",
           "bytes": 71857
+        }
+      },
+      "job_epoch": {
+        "status": "PASS_OBSERVED_WAIT_TERMINALS_ONLY_MOVING_GATE_FAIL",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_JOB_EPOCH_PROGRESS_2026_12_13.json",
+          "sha256": "ffaa536628e95ef9fa1f71e9b1c5e4650e2906e5742d4ac80c7c3aeb4b627dc3",
+          "bytes": 89232
         }
       }
     },
@@ -16313,7 +16329,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next reconcile unmatched waiting jobs with terminal traces and check maximum moving miss runs, then finish visual construction overlap. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next identify moving frontier latency from raw radius witnesses at distance 4-5 through first admission, build, lighting and publication. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -20652,5 +20668,14 @@
       "bytes": 71857
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next map geometry awaiting light to settlement and remint. Reproduce late light notification and bounded retry under both backends. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_job_epoch_2026_12_13": {
+    "status": "PASS_OBSERVED_WAIT_TERMINALS_ONLY_MOVING_GATE_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_JOB_EPOCH_PROGRESS_2026_12_13.json",
+      "sha256": "ffaa536628e95ef9fa1f71e9b1c5e4650e2906e5742d4ac80c7c3aeb4b627dc3",
+      "bytes": 89232
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next reconcile unmatched waiting jobs with terminal traces and check maximum moving miss runs, then finish visual construction overlap. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }
