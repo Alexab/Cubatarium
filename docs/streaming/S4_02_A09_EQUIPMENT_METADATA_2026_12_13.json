@@ -1,0 +1,20 @@
+{
+  "base": "ea4537b81",
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target legacy_fp_item_field_driver_test --parallel 8",
+  "test": "build/desktop-msvc/Release/legacy_fp_item_field_driver_test.exe . build/desktop-msvc/a09-equipment/{case}/report.json",
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120
+  ],
+  "gates": [
+    "Cold inspection creates no hash tables. Real wield and wear fill all four metadata tables. Count table backing, strings, wear bones and grip/fit objects.",
+    "Second submission preserves counts and bytes, six primitives and legacy GL checks.",
+    "Two independent Release reports with supported census and no unknown owners."
+  ]
+}

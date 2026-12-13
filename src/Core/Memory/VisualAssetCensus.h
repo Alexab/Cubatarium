@@ -31,6 +31,8 @@ struct VisualAssetCensusResult
 {
   std::array<VisualAssetCensusRow, static_cast<size_t>(VisualAssetKind::Count)> rows;
   size_t observerBytes{}, legacyTableBytes{}, legacyInlineBytes{}, queueBytes{};
+  std::array<size_t, 4> equipmentEntries{};
+  size_t equipmentTableBytes{}; // Included in legacyTableBytes.
   size_t unmeasuredReferences{}, nonowningMeshes{};
   bool supported{};
 };
@@ -133,6 +135,16 @@ public:
     }
   }
 
+  void AddEquipmentMetadata(size_t index, size_t count, size_t inlineBytes,
+                            const StlSourceStorage &storage) noexcept
+  {
+    LegacyInline.Add(inlineBytes);
+    LegacyTables.Add(storage.bytes.requested);
+    LegacyTables.bytes.supported &= storage.bytes.supported;
+    EquipmentTables.Add(storage.bytes.requested);
+    EquipmentEntries.at(index) = count;
+  }
+
   void AddQueue(const CreatureDrawQueue &queue)
   {
     Queues.Buffer(queue.InspectRequests().capacity(), sizeof(CreatureDrawRequest));
@@ -155,6 +167,8 @@ public:
     out.observerBytes = observer.bytes.requested;
     out.legacyTableBytes = LegacyTables.bytes.requested;
     out.legacyInlineBytes = LegacyInline.bytes.requested;
+    out.equipmentEntries = EquipmentEntries;
+    out.equipmentTableBytes = EquipmentTables.bytes.requested;
     out.queueBytes = Queues.bytes.requested;
     out.unmeasuredReferences = UnmeasuredReferences;
     out.nonowningMeshes = NonowningMeshes;
@@ -251,7 +265,8 @@ private:
     size_t totalReferences{};
   };
   std::map<std::shared_ptr<const void>, Entry, std::owner_less<>> Assets;
-  StlSourceStorage LegacyTables, LegacyInline, Queues;
+  std::array<size_t, 4> EquipmentEntries{};
+  StlSourceStorage EquipmentTables, LegacyTables, LegacyInline, Queues;
   size_t UnmeasuredReferences{}, NonowningMeshes{};
 };
 

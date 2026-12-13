@@ -1,0 +1,152 @@
+{
+  "status": "PASS_EQUIPMENT_METADATA_RETAINED_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_EQUIPMENT_METADATA_2026_12_13.json",
+    "sha256": "1884fa8c78e6983beccffa3010b7fa197296b435e84944406beb0df293433fec",
+    "bytes": 816
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-equipment\\first\\report.json",
+      "sha256": "3b9d574712d5899ed8f5afc4afe687348229f69554264b5df3f46a19a7d9de04",
+      "bytes": 22335
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-equipment\\repeat\\report.json",
+      "sha256": "439b50a959278b707ac4701913a4bfae1cc97418d4470153c2b746f9184018c5",
+      "bytes": 22336
+    }
+  ],
+  "driver": "AMD Radeon (TM) Graphics",
+  "samples": {
+    "cold": {
+      "assets": 0,
+      "controls": 0,
+      "equipment": 0,
+      "fp": 0,
+      "metadata": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "metadata_bytes": 0,
+      "nonowning": 0,
+      "payload": 0,
+      "queue_bytes": 0,
+      "queued": 0,
+      "supported": true,
+      "tables": 0,
+      "unknown": 0
+    },
+    "equipment": {
+      "assets": 3,
+      "controls": 648,
+      "equipment": 2,
+      "fp": 1,
+      "metadata": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "metadata_bytes": 1888,
+      "nonowning": 0,
+      "payload": 8784,
+      "queue_bytes": 0,
+      "queued": 0,
+      "supported": true,
+      "tables": 2496,
+      "unknown": 0
+    },
+    "first_person": {
+      "assets": 1,
+      "controls": 216,
+      "equipment": 0,
+      "fp": 1,
+      "metadata": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "metadata_bytes": 0,
+      "nonowning": 0,
+      "payload": 2928,
+      "queue_bytes": 0,
+      "queued": 0,
+      "supported": true,
+      "tables": 256,
+      "unknown": 0
+    },
+    "queued": {
+      "assets": 3,
+      "controls": 648,
+      "equipment": 2,
+      "fp": 1,
+      "metadata": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "metadata_bytes": 1888,
+      "nonowning": 0,
+      "payload": 8784,
+      "queue_bytes": 1296,
+      "queued": 6,
+      "supported": true,
+      "tables": 2496,
+      "unknown": 0
+    },
+    "repeat": {
+      "assets": 3,
+      "controls": 648,
+      "equipment": 2,
+      "fp": 1,
+      "metadata": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "metadata_bytes": 1888,
+      "nonowning": 0,
+      "payload": 8784,
+      "queue_bytes": 1296,
+      "queued": 6,
+      "supported": true,
+      "tables": 2496,
+      "unknown": 0
+    },
+    "retired": {
+      "assets": 3,
+      "controls": 648,
+      "equipment": 2,
+      "fp": 1,
+      "metadata": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "metadata_bytes": 1888,
+      "nonowning": 0,
+      "payload": 8784,
+      "queue_bytes": 0,
+      "queued": 0,
+      "supported": true,
+      "tables": 2496,
+      "unknown": 0
+    }
+  },
+  "prior_tables": 608,
+  "order": [
+    "wornPaths",
+    "resolvedPaths",
+    "wearFits",
+    "gripFits"
+  ],
+  "scope": "Metadata backing included once in legacy table bytes. Snapshot does not prove a global cap or cold parse peak.",
+  "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, remaining static geometry and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+}

@@ -33,6 +33,7 @@
 #include <iostream>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -150,14 +151,48 @@ WearLocal LoadWear(const std::string &itemId, size_t slot)
   return w;
 }
 
+// Inspecting a cold renderer must not allocate hash buckets or sentinels.
+template<class Value>
+struct EquipmentMetadata
+{
+  std::mutex mutex;
+  std::optional<std::unordered_map<std::string, Value>> table;
+  uint64_t revision{};
+
+  auto &Current()
+  {
+    if (!table)
+      table.emplace();
+    SyncItemModelCache(*table, revision);
+    return *table;
+  }
+
+  template<class Measure>
+  void Inspect(VisualAssetCensus &census, size_t index, Measure measure)
+  {
+    const std::lock_guard lock(mutex);
+    StlSourceStorage bytes;
+    if (table)
+    {
+      bytes.Hash(*table);
+      for (const auto &[key, value] : *table)
+      {
+        bytes.Text(key);
+        measure(bytes, value);
+      }
+    }
+    census.AddEquipmentMetadata(index, table ? table->size() : 0, sizeof(*this), bytes);
+  }
+};
+
+EquipmentMetadata<std::string> wornPaths, resolvedPaths;
+const UItemDefinitionStorage *resolvedDefinitions = nullptr;
+
 std::string ResolveWornGltfRel(const std::string &itemId,
                                IUPlatformPaths &paths)
 {
-  static std::mutex mutex;
-  static std::unordered_map<std::string, std::string> cache;
-  static uint64_t revision = 0;
-  std::lock_guard<std::mutex> lock(mutex);
-  SyncItemModelCache(cache, revision);
+  const std::lock_guard lock(wornPaths.mutex);
+  auto &cache = wornPaths.Current();
   const auto found = cache.find(itemId);
   if (found != cache.end())
     return found->second;
@@ -246,17 +281,13 @@ std::string ResolveGltfRelUncached(const std::string &itemId, bool worn)
 
 std::string ResolveGltfRel(const std::string &itemId, bool worn = false)
 {
-  static std::mutex mutex;
-  static std::unordered_map<std::string, std::string> cache;
-  static uint64_t revision = 0;
-  static const UItemDefinitionStorage *definitions = nullptr;
-  std::lock_guard<std::mutex> lock(mutex);
-  if (definitions != g_ItemDefinitions)
+  const std::lock_guard lock(resolvedPaths.mutex);
+  auto &cache = resolvedPaths.Current();
+  if (resolvedDefinitions != g_ItemDefinitions)
   {
     cache.clear();
-    definitions = g_ItemDefinitions;
+    resolvedDefinitions = g_ItemDefinitions;
   }
-  SyncItemModelCache(cache, revision);
   const auto key = itemId + (worn ? "|wear" : "|held");
   if (const auto found = cache.find(key); found != cache.end())
     return found->second;
@@ -549,16 +580,15 @@ struct WornItemLocal
   glm::vec3 itemLow{0.f}, itemHigh{0.f};
 };
 
+EquipmentMetadata<std::shared_ptr<WornItemLocal>> wearFits;
+
 // wear.json parsing and the mesh-extent fit walk are per-item constants:
 // build them once per (item, slot), drop on item definition reloads like the
 // other item model caches (SyncItemModelCache).
 const WornItemLocal &CachedWornItemLocal(const std::string &itemId, size_t slot)
 {
-  static std::mutex mu;
-  static std::unordered_map<std::string, std::shared_ptr<WornItemLocal>> cache;
-  static uint64_t cacheRevision = 0;
-  std::lock_guard<std::mutex> lock(mu);
-  SyncItemModelCache(cache, cacheRevision);
+  const std::lock_guard lock(wearFits.mutex);
+  auto &cache = wearFits.Current();
   const std::string key =
       ItemInspectionCacheKey(itemId) + "|" + std::to_string(slot);
   const auto it = cache.find(key);
@@ -842,14 +872,13 @@ struct WieldGripLocal
   glm::mat4 rotation{1.f}, fit{1.f};
 };
 
+EquipmentMetadata<std::shared_ptr<WieldGripLocal>> gripFits;
+
 const WieldGripLocal &CachedWieldGrip(const std::string &itemId,
                                       const CreatureGltfMeshAsset &asset)
 {
-  static std::mutex mutex;
-  static std::unordered_map<std::string, std::shared_ptr<WieldGripLocal>> cache;
-  static uint64_t revision = 0;
-  std::lock_guard<std::mutex> lock(mutex);
-  SyncItemModelCache(cache, revision);
+  const std::lock_guard lock(gripFits.mutex);
+  auto &cache = gripFits.Current();
   if (const auto found = cache.find(itemId); found != cache.end())
     return *found->second;
   auto entry = std::make_shared<WieldGripLocal>();
@@ -1027,6 +1056,18 @@ void ResolveWieldParams(const UItemDefinitionStorage *items,
 
 void WornEquipmentDrawer::InspectVisualAssets(VisualAssetCensus &census)
 {
+  const auto path = [](StlSourceStorage &out, const std::string &value) { out.Text(value); };
+  wornPaths.Inspect(census, 0, path);
+  resolvedPaths.Inspect(census, 1, path);
+  wearFits.Inspect(census, 2, [](StlSourceStorage &out, const auto &fit) {
+    out.SharedObject<WornItemLocal>();
+    out.VectorBacking(fit->wear.bones);
+    for (const auto &bone : fit->wear.bones)
+      out.Text(bone);
+  });
+  gripFits.Inspect(census, 3, [](StlSourceStorage &out, const auto &) {
+    out.SharedObject<WieldGripLocal>();
+  });
   EquipmentGltfAssets().Inspect(census, VisualAssetOwner::Equipment);
   EquipmentPartsAssets().Inspect(census, VisualAssetOwner::Equipment);
 }

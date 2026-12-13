@@ -168,6 +168,7 @@ inline nlohmann::json LegacyOwnerSample(const CreatureDrawQueue *queue = nullptr
   };
   return {{"supported", storage.supported}, {"unknown", storage.unmeasuredReferences},
           {"nonowning", storage.nonowningMeshes}, {"tables", storage.legacyTableBytes},
+          {"metadata", storage.equipmentEntries}, {"metadata_bytes", storage.equipmentTableBytes},
           {"queue_bytes", storage.queueBytes}, {"assets", mesh.detached},
           {"controls", mesh.detachedControlBytes}, {"payload", mesh.detachedPayloadBytes},
           {"fp", refs(VisualAssetOwner::Viewmodel)}, {"equipment", refs(VisualAssetOwner::Equipment)},
@@ -270,6 +271,22 @@ inline void RunLegacyLooseQueueControls(nlohmann::json &report,
   const auto equipmentCount = queue.Size();
   report["legacy_owners"]["equipment"] = LegacyOwnerSample();
   report["legacy_owners"]["queued"] = LegacyOwnerSample(&queue);
+  const auto &cold = report.at("legacy_owners").at("cold");
+  const auto &warm = report.at("legacy_owners").at("equipment");
+  Require(cold.at("metadata_bytes") == 0 && warm.at("metadata_bytes") > 0 &&
+          warm.at("supported") == true && warm.at("unknown") == 0,
+          "cold inspection is allocation free and active equipment is accounted");
+  for (const auto &count : warm.at("metadata"))
+    Require(count > 0, "worn and held paths and transforms each have live entries");
+  {
+    CreatureDrawQueue repeat;
+    WornEquipmentDrawer::SubmitWieldedFromCreature(repeat, actor, &items, vp, actorModel, bones);
+    WornEquipmentDrawer::SubmitFromCreature(repeat, actor, vp, actorModel, bones);
+    const auto sample = LegacyOwnerSample(&repeat);
+    Require(repeat.Size() == 6 && sample.at("metadata") == warm.at("metadata") &&
+            sample.at("metadata_bytes") == warm.at("metadata_bytes"), "stable equipment metadata");
+    report["legacy_owners"]["repeat"] = sample;
+  }
   Require(heldCount == 3 && equipmentCount == 6,
           "actual wield and worn fallbacks submit three genuine primitives each");
   queue.StampLight(0, carrierPair);

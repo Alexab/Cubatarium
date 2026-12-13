@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A09 W38-W50. Next renderer scratch, other static fallback and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+    "immediate_primary": "S4.02 -> A09 W38-W50. Next renderer scratch, remaining static geometry and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -11953,12 +11953,20 @@
             "sha256": "a3f38f33123db8e4614332b25e2ae93d6feda5a01990a6bace9f3c5608ce29aa",
             "bytes": 1683
           }
+        },
+        {
+          "status": "PASS_EQUIPMENT_METADATA_RETAINED_ONLY",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_EQUIPMENT_METADATA_PROGRESS_2026_12_13.json",
+            "sha256": "9b3a5d6e280ecdd1af8d3e3c22bab763d8ccb9446ab9afa51214f7e86a428cdd",
+            "bytes": 3574
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, other static fallback and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+      "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, remaining static geometry and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12165,6 +12173,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_FALLBACK_PROGRESS_2026_12_13.json",
           "sha256": "a3f38f33123db8e4614332b25e2ae93d6feda5a01990a6bace9f3c5608ce29aa",
           "bytes": 1683
+        }
+      },
+      "equipment_metadata": {
+        "status": "PASS_EQUIPMENT_METADATA_RETAINED_ONLY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_EQUIPMENT_METADATA_PROGRESS_2026_12_13.json",
+          "sha256": "9b3a5d6e280ecdd1af8d3e3c22bab763d8ccb9446ab9afa51214f7e86a428cdd",
+          "bytes": 3574
         }
       }
     },
@@ -16185,7 +16201,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, other static fallback and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, remaining static geometry and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -20452,5 +20468,14 @@
       "bytes": 1683
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next renderer scratch, fallback resources and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_equipment_metadata_2026_12_13": {
+    "status": "PASS_EQUIPMENT_METADATA_RETAINED_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_EQUIPMENT_METADATA_PROGRESS_2026_12_13.json",
+      "sha256": "9b3a5d6e280ecdd1af8d3e3c22bab763d8ccb9446ab9afa51214f7e86a428cdd",
+      "bytes": 3574
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next renderer scratch, other static fallback and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }
