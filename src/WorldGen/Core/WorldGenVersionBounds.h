@@ -14,6 +14,7 @@ struct WorldGenVersionBounds
   size_t packs{},features{},refs{};
   size_t packBytes{},decoderBytes{},pairBytes{};
   size_t detachedDiagnostics{},detachedBytes{};
+  size_t detachedRegistries{},registryBytes{},detachedImages{},imageBytes{};
 
   // Peak expired-only make_shared storage between owner samples, separate
   // from live payloads and from inline stack/static storage. Each source and
@@ -50,7 +51,7 @@ struct WorldGenVersionBounds
     WorldGenVersionBounds out;
     std::array<PackPublicationHistory::Entry,History::Capacity> retired;
     size_t count{};
-    if (!history->Packs.Read(retired.data(),retired.size(),count) ||
+    if (!history->Packs.ReadRetained(retired.data(),retired.size(),count,false) ||
         activePack.root!=UWorldGenPack::GetSnapshot()) return std::nullopt;
     auto pack=[&](const CatalogInputSourcePublication<WorldGenPack> &publication){
       const auto p=ReadPackRegistryInputFamily(publication).Current();
@@ -61,8 +62,40 @@ struct WorldGenVersionBounds
       return true;
     };
     if (!pack(activePack)) return std::nullopt;
+    StlSourceStorage registries,images;
     for (size_t i=0;i<count;++i)
-      if (!pack({retired[i].pack.lock(),retired[i].source})) return std::nullopt;
+    {
+      const auto &entry=retired[i];
+      if (auto root=entry.pack.lock())
+      {
+        if (!pack({root,entry.source})) return std::nullopt;
+        continue;
+      }
+      // One registry and optional image are freshly allocated per publish.
+      // Count their live allocation once even if many key aliases survive.
+      const auto registry=entry.registry.lock();
+      const auto image=entry.image.lock();
+      if (!registry && !image) return std::nullopt;
+      if (registry)
+      {
+        if (!entry.registryBody.supported || entry.registryBody.overflow) return std::nullopt;
+        registries.SharedObject<const UBiomeDefinitionRegistry>();
+        registries.Add(entry.registryBody.requested);
+        ++out.detachedRegistries;
+      }
+      if (image)
+      {
+        const auto decoded=image->DecodedRequestBytes();
+        if (!image->Data() || !decoded || decoded<image->ByteCount()) return std::nullopt;
+        images.SharedObject<WorldGenBiomeMapImage>();
+        images.Add(decoded);
+        ++out.detachedImages;
+      }
+    }
+    if (!registries.bytes.supported || registries.bytes.overflow ||
+        !images.bytes.supported || images.bytes.overflow) return std::nullopt;
+    out.registryBytes=registries.bytes.requested;
+    out.imageBytes=images.bytes.requested;
 
     // Features and slots rotate independently. The largest two components
     // need not have been active together. This pair bounds every combination

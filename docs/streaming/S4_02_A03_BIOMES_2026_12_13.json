@@ -1,0 +1,98 @@
+{
+  "head": "da52af3963c36788be21f370c7f7825800e37ea7",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-joint-r1\\postcommit-witness.json",
+    "sha256": "b335fa2f6ca478b49cb8c4181757d6748c81ad3cf6b7f5f6de51e6002d2a99e7",
+    "bytes": 4152
+  },
+  "scope": "S4.02 A03 G04/P01 detached biome keys and map images during observed worldgen swaps. No whole history claim.",
+  "cases": [
+    "Keep registry allocation source from actual compiler at publication, separate static size. Full-pack read remains strict. Independent child bounds reject missing and overflow. No source built by rereading assets.",
+    "Hold real aliasing biome keys and decoded image through two swaps. Check active parent no duplicate, two independent registries, callback aliases, image-only and registry-only release, factory and decoder charged exactly once against independent shape. Reject ambiguous externally supplied slots. Test release and stale read, no inferred coverage.",
+    "Repeat nine families and queue, preserve prior pack layout, composition, weak and cooperative controls."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "worldgen_scatter_block_resolve_test",
+      "catalog_worker_retirement_test",
+      "--parallel",
+      "8"
+    ],
+    "history": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--runtime-text-nine-families",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\history.json"
+    ],
+    "repeat2": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--runtime-text-nine-families",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\repeat2.json"
+    ],
+    "composition": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--catalog-owner-composition",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\composition.json"
+    ],
+    "pack": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--pack-registry-input-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\pack.json"
+    ],
+    "weak": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--pipeline-weak-shells",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\weak.json"
+    ],
+    "queued1": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--queued-versions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\queued1.json"
+    ],
+    "queued2": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--queued-versions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\queued2.json"
+    ],
+    "cooperative": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--cooperative-owners",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\cooperative.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "history": 240,
+    "repeat2": 240,
+    "composition": 240,
+    "pack": 240,
+    "weak": 240,
+    "queued1": 240,
+    "queued2": 240,
+    "cooperative": 240
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "history.json",
+    "repeat2.json",
+    "composition.json",
+    "queued1.json",
+    "queued2.json",
+    "cooperative.json",
+    "pack.json",
+    "weak.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a03_biomes.py",
+  "reader_timeout": 120,
+  "acceptance": "Unchanged sources, exit zero per command, all requested controls pass including old R23-R25, two successful independent runs. No new asset quota."
+}

@@ -31,6 +31,7 @@ struct CatalogMemberProjection
     const auto live=WorldGenVersionBounds::Read();
     const auto reserve=WorldGenVersionBounds::WeakReserve(true);
     if (!live || !reserve.supported || reserve.overflow) return std::nullopt;
+    if (roots.Escaped() && live->detachedRegistries) return std::nullopt;
     CatalogMemberProjection out;
     out.threads=*joined;
     out.versions=*live;

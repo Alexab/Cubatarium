@@ -6,6 +6,16 @@
 #include <fstream>
 namespace cutum::runtime_text_nine_families_fixture
 {
+// Test-only independent traversal of the allocation shapes. The runtime
+// projection receives the registry source from the original builder.
+struct RegistryShape
+{
+  StlSourceStorage storage;
+  template<class T> void Vector(const T &v) {storage.VectorBacking(v);}
+  template<class T> void Map(const T &v) {storage.Hash(v);}
+  void Text(const std::string &s) {storage.Text(s);}
+};
+
 inline nlohmann::json CheckWorldGenPublications(const std::filesystem::path &folder,
     CatalogInputHistory::CurrentInputs inputs)
 {
@@ -93,6 +103,68 @@ inline nlohmann::json CheckWorldGenPublications(const std::filesystem::path &fol
   catch (int) {}
   check(!before.Current() && Build::Read().Idle() && project(),"unwind and refresh");
 #if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  const auto terrain=folder/"biome-owners";
+  pack_registry_input_source_fixture::MakeInput(terrain,true);
+  const auto rotate=[&]{
+    check(UWorldGenPack::LoadFromDirectory(terrain.string()),"biome pack rotation");
+    ReleaseCallingThreadCatalogReads();
+  };
+  rotate();
+  auto pack=UWorldGenPack::GetSnapshot();
+  auto image=pack->BiomeMapImage;
+  check(image && pack->BiomeRegistry,"biome children");
+  auto makeKey=[](const auto &registry){
+    return BiomeKeyRef(std::shared_ptr<const BiomeKey>(registry,registry->Key(registry->Find("composition_surface"))));
+  };
+  RegistryShape shape;
+  pack->BiomeRegistry->InspectStorage(shape);
+  const auto registrySize=shape.storage.bytes.requested+sizeof(std::_Ref_count_obj2<const UBiomeDefinitionRegistry>);
+  const auto imageSize=image->DecodedRequestBytes()+sizeof(std::_Ref_count_obj2<WorldGenBiomeMapImage>);
+  std::weak_ptr<const UBiomeDefinitionRegistry> regWatch=pack->BiomeRegistry;
+  std::weak_ptr<const WorldGenBiomeMapImage> imageWatch=image;
+  std::function<bool()> readKey=[key=makeKey(pack->BiomeRegistry)]{return key.Get()=="composition_surface";};
+  auto copyKey=readKey;
+  rotate();
+  const auto together=project();
+  check(together && !together->binding.detached_registry_bytes && !together->binding.detached_image_bytes,
+        "pack already covers children");
+  pack.reset();
+  const auto separated=project();
+  check(separated && readKey() && copyKey() && separated->binding.detached_registry_bytes==registrySize &&
+        separated->binding.detached_image_bytes==imageSize && History::Read(capture(),sample) &&
+        !sample.oldPacks,"aliased keys and image after release");
+  auto ambiguous=separated->domain;
+  ambiguous.escaped_root_slots=1;
+  check(!CatalogInputHistory::ReadObserved(inputs,std::array<CatalogHeldInput,0>{},ambiguous),
+        "unknown alias overlap");
+  auto key2=makeKey(UWorldGenPack::GetSnapshot()->BiomeRegistry);
+  rotate();
+  const auto two=project();
+  check(two && two->binding.detached_registry_bytes==2*registrySize &&
+        two->binding.detached_image_bytes==imageSize,"two registries one image");
+  const auto budget=[&](size_t reg,size_t pixels){
+    auto b=two->binding;
+    b.detached_registry_bytes=reg;
+    b.detached_image_bytes=pixels;
+    return BindCatalogOwnerProfiles(BoundCatalogOwnerSource(two->domain),b,{},1);
+  };
+  const auto base=budget(0,0),with=budget(2*registrySize,imageSize);
+  check(!with.supported && !with.overflow && with.requested_heap_upper==base.requested_heap_upper+2*registrySize+imageSize &&
+        budget(SIZE_MAX,0).overflow && budget(0,SIZE_MAX).overflow,"child terms once and checked");
+  readKey={};
+  check(copyKey(),"callback copy holds registry");
+  copyKey={};
+  const auto separate=project();
+  check(regWatch.expired() && separate && separate->binding.detached_registry_bytes==registrySize &&
+        separate->binding.detached_image_bytes==imageSize && !key2.empty(),"registry only and image only records");
+  image.reset();
+  const auto finalKey=project();
+  check(imageWatch.expired() && finalKey && !finalKey->binding.detached_image_bytes &&
+        finalKey->binding.detached_registry_bytes==registrySize,"decoder release");
+  key2={};
+  const auto cleared=project();
+  check(cleared && !cleared->binding.detached_registry_bytes && !cleared->binding.detached_image_bytes &&
+        !cleared->binding.runtime_history_known && !cleared->binding.covered_rows,"biome retirement");
   auto parent=F::GetSnapshot();
   auto child=parent->Diagnostics.Snapshot();
   check(child && child->RuleCount()==2,"compiled decoration counters");
@@ -152,6 +224,8 @@ inline nlohmann::json CheckWorldGenPublications(const std::filesystem::path &fol
   children={};
   check(!project(),"lost child remains incomplete");
   return {{"pairs",2},{"independent_retirement",true},{"overflow_refused",true},
+          {"registry_bytes",registrySize},{"image_bytes",imageSize},{"joint_delta",with.requested_heap_upper-base.requested_heap_upper},
+          {"registry_source_static",PackPublicationHistory::RegistrySourceBytes()},{"biomes_retired",true},
           {"build_guard",true},{"build_bytes",Build::StaticBytes()},
           {"child_bytes",bytes},{"two_children",observed->detachedBytes},{"weak_reserve",reserve.requested},
           {"child_overflow",true},{"retired_bytes",none->binding.detached_diagnostic_bytes},

@@ -14,6 +14,7 @@ public:
     ImmutableCatalogInputSource source;
     std::weak_ptr<const UBiomeDefinitionRegistry> registry;
     std::weak_ptr<const WorldGenBiomeMapImage> image;
+    NameStorageEnvelope registryBody{0,false,false};
     bool Released() const noexcept
     { return pack.expired() && registry.expired() && image.expired(); }
   };
@@ -24,8 +25,14 @@ public:
   // False invalidates the entire output, including any previous sample.
   bool Read(Entry *out,size_t capacity,size_t &count);
   static constexpr size_t ObserverBytes() noexcept { return sizeof(Observer); }
+  static constexpr size_t RegistrySourceBytes() noexcept { return sizeof(ActiveRegistryBody); }
 private:
   friend class UWorldGenPack;
+  friend class WorldGenPublicationHistory;
+  friend struct WorldGenVersionBounds;
+  // Captured at registry construction. Protected by the pack publication lock.
+  static NameStorageEnvelope ActiveRegistryBody;
+  bool ReadRetained(Entry *out,size_t capacity,size_t &count,bool requirePack);
   static PackPublicationHistory *Observer;
   Entry *Storage;
   size_t Capacity;

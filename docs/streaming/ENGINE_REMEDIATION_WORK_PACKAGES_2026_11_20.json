@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A03 P01. Bind residual non-job callback and construction lifetimes beyond three worldgen loaders. Reconcile aliases, other admitted source maxima and arena terms before actual admission. Reuse joint member evidence. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile residual callback and construction lifetimes outside worldgen, remaining source families and arena terms. Bind detached terms and all members at fresh admission without inferring caller coverage. S4.02, S6 and all exits remain open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -10460,5 +10460,18 @@
       "status": "PASS_COMMITTED_A03_JOINT"
     },
     "previous_action": "S4.02 -> A03 P01. Join actual non-job callback and construction lifetimes, observer metadata and weak reserves with real world projection. Refresh at stable admission and reconcile all 18 rows together before A04. S4.02, S6 and exits remain open."
+  },
+  "a03_biomes_2026_12_13": {
+    "status": "PASS_A03_BIOMES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_BIOMES_ACCEPTANCE_2026_12_13.json",
+      "sha256": "be4fe703e4c0b8955633c9d569b1f9db668e8e35ad30ad7e04d00470efab7865",
+      "bytes": 6862
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_BIOMES"
+    },
+    "previous_action": "S4.02 -> A03 P01. Bind residual non-job callback and construction lifetimes beyond three worldgen loaders. Reconcile aliases, other admitted source maxima and arena terms before actual admission. Reuse joint member evidence. S4.02, S6 and exits remain open."
   }
 }

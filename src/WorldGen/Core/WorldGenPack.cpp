@@ -40,6 +40,7 @@ std::vector<BiomeKey> BuiltinBiomeKeys()
 } // namespace
 
 ImmutableCatalogInputSource UWorldGenPack::ActiveSource;
+NameStorageEnvelope PackPublicationHistory::ActiveRegistryBody{0,false,false};
 std::mutex UWorldGenPack::ActiveSourceMutex;
 
 std::shared_ptr<const WorldGenPack> UWorldGenPack::MakeInitial()
@@ -50,6 +51,7 @@ std::shared_ptr<const WorldGenPack> UWorldGenPack::MakeInitial()
       std::make_shared<const UBiomeDefinitionRegistry>(BuiltinBiomeKeys(),&registry);
   const std::shared_ptr<const WorldGenPack> root=pack;PackRegistryRetainedSource source;
   CaptureInputSource(ActiveSource,root,source.Finish(*pack,registry));
+  PackPublicationHistory::ActiveRegistryBody=registry;
   return pack;
 }
 
@@ -1292,7 +1294,7 @@ bool UWorldGenPack::LoadFromDirectory(const std::string &packDir)
   auto next = std::make_shared<const WorldGenPack>(std::move(pack));
   ImmutableCatalogInputSource nextSource;
   CaptureInputSource(nextSource,next,source.Finish(*next,registry)); // Actual successful pack birth source emission.
-  Publish(std::move(next),nextSource);
+  Publish(std::move(next),nextSource,registry);
   ActivePackDir.swap(nextDirectory);
   return true;
 }
@@ -1404,6 +1406,14 @@ void PackPublicationHistory::Prune() noexcept
     if (!Storage[i].Released())
     {
       if (live!=i) Storage[live]=std::move(Storage[i]);
+      auto &entry=Storage[live];
+      if (entry.pack.expired())
+      {
+        entry.pack.reset();
+        entry.source={};
+        if (entry.registry.expired()) entry.registry.reset();
+        if (entry.image.expired()) entry.image.reset();
+      }
       ++live;
     }
   while (Used>live) Storage[--Used]={};
@@ -1418,6 +1428,9 @@ void PackPublicationHistory::Retire(const Entry &entry) noexcept
 }
 
 bool PackPublicationHistory::Read(Entry *out,size_t capacity,size_t &count)
+{return ReadRetained(out,capacity,count,true);}
+
+bool PackPublicationHistory::ReadRetained(Entry *out,size_t capacity,size_t &count,bool requirePack)
 {
   std::lock_guard<std::mutex> lock(UWorldGenPack::ActiveSourceMutex);
   count=0;
@@ -1425,21 +1438,24 @@ bool PackPublicationHistory::Read(Entry *out,size_t capacity,size_t &count)
   Prune();
   if (Used>capacity || (Used && !out)) return false;
   for (size_t i=0;i<Used;++i)
-    if (Storage[i].pack.expired()) return false;
+    if (requirePack && Storage[i].pack.expired()) return false;
   for (size_t i=0;i<Used;++i) out[i]=Storage[i];
   count=Used;
   return true;
 }
 
-void UWorldGenPack::Publish(std::shared_ptr<const WorldGenPack> pack,const ImmutableCatalogInputSource &source)
+void UWorldGenPack::Publish(std::shared_ptr<const WorldGenPack> pack,const ImmutableCatalogInputSource &source,
+                            const NameStorageEnvelope &registryBody)
 {
   std::lock_guard<std::mutex> lock(ActiveSourceMutex);
+  const auto previousRegistry=PackPublicationHistory::ActiveRegistryBody;
+  PackPublicationHistory::ActiveRegistryBody=registryBody;
   if (auto *history=PackPublicationHistory::Observer)
   {
     auto old=std::atomic_exchange_explicit(&Active,std::move(pack),std::memory_order_acq_rel);
     if (old)
     {
-      PackPublicationHistory::Entry entry{old,ActiveSource,old->BiomeRegistry,old->BiomeMapImage};
+      PackPublicationHistory::Entry entry{old,ActiveSource,old->BiomeRegistry,old->BiomeMapImage,previousRegistry};
       old.reset();
       history->Retire(entry);
     }

@@ -363,7 +363,8 @@ private:
   static std::shared_ptr<const WorldGenPack> MakeInitial();
   static void CaptureInputSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const WorldGenPack> &root,const NameStorageEnvelope &body) noexcept;
   friend class PackPublicationHistory;
-  static void Publish(std::shared_ptr<const WorldGenPack> pack,const ImmutableCatalogInputSource &source);
+  static void Publish(std::shared_ptr<const WorldGenPack> pack,const ImmutableCatalogInputSource &source,
+                      const NameStorageEnvelope &registryBody);
   // Published via atomic load/store for cross-thread readers.
   static std::shared_ptr<const WorldGenPack> Active;
   static ImmutableCatalogInputSource ActiveSource;

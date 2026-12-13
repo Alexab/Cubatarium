@@ -46,11 +46,16 @@ public:
         snap.Pack->BiomeRegistry.owner_before(snap.Biomes)) return false;
     Sample s;
     std::array<PackPublicationHistory::Entry,Capacity> retired;
-    if (!Current->Packs.Read(retired.data(),Capacity,s.oldPacks)) return false;
+    size_t records{};
+    if (!Current->Packs.ReadRetained(retired.data(),Capacity,records,false)) return false;
     const auto active=UWorldGenPack::GetInputSourceSnapshot();
     s.pack=active.source;
-    for (size_t i=0;i<s.oldPacks;++i)
-      if (retired[i].pack.lock()==snap.Pack) s.pack=retired[i].source;
+    for (size_t i=0;i<records;++i)
+      if (auto held=retired[i].pack.lock())
+      {
+        ++s.oldPacks;
+        if (held==snap.Pack) s.pack=retired[i].source;
+      }
     using Kind=ImmutableCatalogInputSource::Kind;
     const auto packBody=s.pack.ReadFor(snap.Pack,Kind::Pack);
     if (!packBody.supported || packBody.overflow ||

@@ -42,6 +42,7 @@ struct CatalogOwnerProfileBinding
   // Detached revisions are outside the live catalog graph. Charge once,
   // independent of root slots, text copies and callback alias count.
   size_t detached_diagnostic_bytes{};
+  size_t detached_registry_bytes{},detached_image_bytes{};
   void Cover(CatalogOwnerRow row){covered_rows|=uint64_t{1}<<static_cast<size_t>(row);}
   void Supply(CatalogInputFamily family,RetainedCatalogEnvelope source){
     families[static_cast<size_t>(family)]=source;supplied_families|=uint64_t{1}<<static_cast<size_t>(family);
@@ -80,6 +81,8 @@ inline CatalogCandidateEnvelope BindCatalogOwnerProfiles(const CatalogOwnerSourc
   if(copies && text>SIZE_MAX/copies){out.overflow=true;out.requested_heap_upper=SIZE_MAX;}
   else detail::CandidateAdd(out.requested_heap_upper,copies*text,out.overflow);
   detail::CandidateAdd(out.requested_heap_upper,binding.detached_diagnostic_bytes,out.overflow);
+  detail::CandidateAdd(out.requested_heap_upper,binding.detached_registry_bytes,out.overflow);
+  detail::CandidateAdd(out.requested_heap_upper,binding.detached_image_bytes,out.overflow);
   if(actual_union.requested_heap_upper>out.requested_heap_upper)out.supported=false;
   detail::CandidateAdd(out.requested_heap_upper,new_source_requests,out.overflow);
   return out;

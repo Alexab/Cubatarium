@@ -113,6 +113,11 @@ struct CatalogInputHistory
     const auto bounds=WorldGenVersionBounds::Read();
     if (!bounds) return std::nullopt;
     result->binding.detached_diagnostic_bytes=bounds->detachedBytes;
+    // Untyped external slots have no identity to disprove an overlap.
+    if (members.escaped_root_slots && (bounds->detachedRegistries || bounds->detachedImages))
+      return std::nullopt;
+    result->binding.detached_registry_bytes=bounds->registryBytes;
+    result->binding.detached_image_bytes=bounds->imageBytes;
     auto &families=result->binding.families;
     auto &pack=families[static_cast<size_t>(Family::PackRegistry)];
     auto &pair=families[static_cast<size_t>(Family::FeaturesRefs)];
