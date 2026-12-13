@@ -708,7 +708,7 @@ int main(int argc,char **argv){
       other.Close();phase.Close();
       require(!join(),"closed phase");
       Probe::Clear(app);
-      size_t base{},copied{},grown{};
+      size_t base{},copied{},grown{},worldBytes{},forwardedBytes{},idBytes{},loadBytes{};
       {
         observation::Scope epoch;
         ResourcePacksConfig config;
@@ -751,6 +751,42 @@ int main(int argc,char **argv){
         observer.after(observer.context,phase,true);
         require(caller.Complete()&&grown>copied&&caller.terms[1].total==grown+900,
                 "second boundary reads retained capacity");
+        auto extended=make(argument);
+        auto worldEnabled=enabled;
+        auto worldSelection=active;
+        std::string worldFingerprint(100,'w');
+        PackRebuildCaller::WorldPacks world{worldEnabled,worldSelection.Primary,
+            worldSelection.Secondary,worldSelection.WorldgenOwner,worldFingerprint};
+        extended.world=&world;
+        worldBytes=observation::State.live-grown;
+        auto exact=[&](ForwardedPackInputs outer,size_t expected) {
+          extended.outer=outer;
+          const auto row=extended.Read(phase);
+          require(row.supported&&row.world==worldBytes&&row.forwarded==expected&&
+                  row.total==grown+worldBytes+expected+phase.compound,"world and forwarded owners");
+        };
+        exact({},0);
+        exact({&argument},0);
+        exact({&active},0);
+        exact({nullptr,&worldSelection.Primary,&worldFingerprint},0);
+        exact({nullptr,&config.DefaultPrimary},0);
+        exact({nullptr,&pendingIds},0);
+        {
+          auto incoming=argument;
+          forwardedBytes=observation::State.live-grown-worldBytes;
+          exact({&incoming},forwardedBytes);
+        }
+        {
+          auto cli=worldEnabled;
+          idBytes=observation::State.live-grown-worldBytes;
+          exact({nullptr,&cli},idBytes);
+          auto text=worldFingerprint;
+          loadBytes=observation::State.live-grown-worldBytes-idBytes;
+          exact({nullptr,nullptr,&text},loadBytes);
+          exact({nullptr,&cli,&text},idBytes+loadBytes);
+        }
+        extended.outer={&argument,&enabled};
+        require(!extended.Read(phase).supported,"incompatible forwarding routes");
         auto bad=make(argument);
         observer=bad.Observer();
         observer.before(observer.context,phase);
@@ -767,7 +803,9 @@ int main(int argc,char **argv){
         phase.compound=SIZE_MAX;
         require(!caller.Read(phase).total&&!caller.Read(phase).supported,"caller overflow");
       }
-      Json receipt={{"status","PASS"},{"pack_call",{base,copied,grown}},{"outer",outer},{"nested",nested},{"query_attempts",attempts},
+      Json receipt={{"status","PASS"},{"pack_call",{base,copied,grown}},
+          {"pack_world",{worldBytes,forwardedBytes,idBytes,loadBytes}},
+          {"outer",outer},{"nested",nested},{"query_attempts",attempts},
           {"unknown_rejected",unknown},{"exception",threw},{"successor",successor},{"retired",true}};
       std::ofstream out(argv[2]);out<<receipt.dump(2);out.close();return out?0:2;
     }

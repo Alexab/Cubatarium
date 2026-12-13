@@ -317,11 +317,11 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   {
     selection.WorldgenOwner = selection.Primary.front();
   }
-  return ApplyResourcePacks(core, selection);
+  return ApplyResourcePacks(core, selection, {nullptr, &enabledIds});
 }
 
 bool UResourcePackBootstrap::ApplyResourcePacks(
-    UCore &core, const ResourcePackSelection &selectionIn)
+    UCore &core, const ResourcePackSelection &selectionIn, ForwardedPackInputs outer)
 {
   const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Apply);
   if (!core.BlockMergeRegistryInstance)
@@ -385,10 +385,15 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   core.BlockMergeRegistryInstance->SetWorldgenOwnerPackId(
       selection.WorldgenOwner);
   {
+    std::optional<PackRebuildCaller::WorldPacks> world;
+    if (const auto *w = core.WorldInstance.get())
+      world.emplace(PackRebuildCaller::WorldPacks{w->GetResourcePacksEnabled(),
+          w->GetResourcePacksPrimary(), w->GetResourcePacksSecondary(),
+          w->GetWorldgenOwnerPackId(), w->GetCatalogFingerprint()});
     PackRebuildCaller caller{core.ResourcePacks, core.ActiveResourcePacksEnabled,
         core.PendingNewWorldResourcePacks, core.ActivePackSelection,
         core.PendingNewWorldPackSelection, selectionIn, selection, LastAppliedKey,
-        LastAppliedFingerprint, key};
+        LastAppliedFingerprint, key, outer, world ? &*world : nullptr};
     const auto observer = caller.Observer();
     MergeRebuildOperationReceipt operation;
     core.BlockMergeRegistryInstance->Rebuild(
@@ -402,7 +407,9 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
             << operation.input_extra << ' ' << packs.size();
       for (const auto &row : caller.terms)
         trace << ' ' << row.core << ' ' << row.borrowed << ' ' << row.local << ' '
-              << row.registry << ' ' << row.total << ' ' << row.alias;
+              << row.registry << ' ' << row.total << ' ' << row.alias << ' '
+              << row.world << ' ' << row.forwarded;
+      trace << ' ' << bool(outer.selection) << ' ' << bool(outer.ids) << ' ' << bool(outer.text);
       trace << '\n';
     }
   }
@@ -578,7 +585,7 @@ void UResourcePackBootstrap::ApplyResourcePacksAfterWorldDataLoaded(UCore &core)
   }
   const std::string storedFingerprint =
       core.WorldInstance->GetCatalogFingerprint();
-  ApplyResourcePacks(core, selection);
+  ApplyResourcePacks(core, selection, {nullptr, nullptr, &storedFingerprint});
   if (core.BlockMergeRegistryInstance && !storedFingerprint.empty())
   {
     const std::string currentFingerprint =

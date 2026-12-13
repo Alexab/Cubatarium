@@ -1329,7 +1329,8 @@ bool UCore::ApplyResourcePacksInMemory(const ResourcePackSelection &selectionIn)
   {
     selection.WorldgenOwner = selection.Primary.front();
   }
-  if (!ApplyResourcePacks(selection))
+  ResourcePacksReady = ResourcePackBootstrap.ApplyResourcePacks(*this, selection, {&selectionIn});
+  if (!ResourcePacksReady)
   {
     return false;
   }

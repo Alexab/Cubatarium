@@ -1220,21 +1220,17 @@ bool UApplication::ApplyWorldSettings(const ResourcePackSelection &selection,
     return false;
   }
 
-  ResourcePackSelection packs = selection;
-  if (packs.WorldgenOwner.empty() && !packs.Primary.empty())
-  {
-    packs.WorldgenOwner = packs.Primary.front();
-  }
-
-  const ResourcePackSelection current =
-      Core->GetCurrentWorldResourcePackSelection();
-  const bool packs_changed = packs.Primary != current.Primary ||
-                             packs.Secondary != current.Secondary ||
-                             packs.WorldgenOwner != current.WorldgenOwner;
+  const bool packs_changed = [&] {
+    const auto current = Core->GetCurrentWorldResourcePackSelection();
+    const auto &owner = selection.WorldgenOwner.empty() && !selection.Primary.empty()
+        ? selection.Primary.front() : selection.WorldgenOwner;
+    return selection.Primary != current.Primary || selection.Secondary != current.Secondary ||
+           owner != current.WorldgenOwner;
+  }();
 
   if (packs_changed)
   {
-    if (!Core->ApplyResourcePacksInMemory(packs))
+    if (!Core->ApplyResourcePacksInMemory(selection))
     {
       return false;
     }

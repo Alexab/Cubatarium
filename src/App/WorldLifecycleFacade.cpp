@@ -1,6 +1,7 @@
 #include "App/WorldLifecycleFacade.h"
 
 #include <algorithm>
+#include <utility>
 #include <cctype>
 #include <chrono>
 #include <cstdio>
@@ -475,16 +476,14 @@ UWorldLifecycleFacade::AllocateNextWorldName(const UCore &core) const
 
 std::string UWorldLifecycleFacade::SetupNewWorldForCreation(UCore &core)
 {
-  ResourcePackSelection selection = core.PendingNewWorldPackSelection;
-  const std::vector<std::string> legacyPacks =
-      core.PendingNewWorldResourcePacks;
-  core.PendingNewWorldPackSelection = {};
-  core.PendingNewWorldResourcePacks.clear();
+  ResourcePackSelection selection = std::exchange(core.PendingNewWorldPackSelection, {});
   if (selection.Primary.empty())
   {
+    const auto legacyPacks = std::exchange(core.PendingNewWorldResourcePacks, {});
     selection.Primary =
         core.ResourcePackBootstrap.NormalizeEnabledPackIds(core, legacyPacks);
   }
+  else core.PendingNewWorldResourcePacks.clear();
   if (selection.Primary.empty())
   {
     selection = core.GetDefaultResourcePackSelection();
@@ -606,7 +605,8 @@ bool UWorldLifecycleFacade::CreateWorldHeadless(UCore &core,
       core, selection.Primary);
   selection.Secondary = core.ResourcePackBootstrap.NormalizeEnabledPackIds(
       core, selection.Secondary);
-  if (!core.ResourcePackBootstrap.ApplyResourcePacks(core, selection))
+  if (!core.ResourcePackBootstrap.ApplyResourcePacks(core, selection,
+          {nullptr, &args.PrimaryPacks, &args.WorldgenOwnerPack}))
   {
     report.Error = "Failed to apply resource packs.";
     CubatariumLogError("World", "create FAILED: " + report.Error);
