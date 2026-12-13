@@ -16,6 +16,7 @@ inline nlohmann::json CheckMainMenuRequests(UApplication &app)
   auto shaders = std::make_shared<UShaderManager>();
   Require(context.Initialize(shaders, {}), "main menu storage fixture initializes");
   Json cases = Json::array();
+  AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
   for (const bool resume : {false, true})
   {
     Probe::SetMenuSession(app, resume);
@@ -42,6 +43,10 @@ inline nlohmann::json CheckMainMenuRequests(UApplication &app)
       const auto before = observation::State.attempts;
       observation::State.fail_after = before;
       const auto passive = app.InspectMainMenuStorage();
+      const auto widgets = app.InspectWidgetCallbacks(phase);
+      Require(widgets.supported && widgets.attached && (widgets.present & 1u) &&
+                  widgets.menuActions == ready.callbacks && widgets.bytes[0] == ready.callback_bytes,
+              "joined widget callbacks match modal and current session");
       Require(passive.supported && passive.requested == ready.requested &&
                   observation::State.attempts == before, "menu source inspection makes no allocation");
       observation::State.fail_after = SIZE_MAX;
@@ -58,6 +63,9 @@ inline nlohmann::json CheckMainMenuRequests(UApplication &app)
       else
         Probe::DetachMain(app);
       retired = app.InspectMainMenuStorage();
+      const auto detached = app.InspectWidgetCallbacks(phase);
+      Require(detached.supported && !detached.attached && !detached.menuActions,
+              "menu actions retire with the screen");
       peak = observation::State.peak;
       Require(retired.supported && !retired.present && !context.GetScreen() &&
                   !observation::State.live && !observation::State.blocks,
@@ -92,11 +100,20 @@ inline nlohmann::json CheckMainMenuRequests(UApplication &app)
   Require(!menu.InspectOwnedStorage(context, nullptr).supported, "missing menu action host rejects");
   const auto &root = menu.GetRoot()->GetChildren();
   auto &primary = static_cast<UGuiButton &>(*root[2]);
-  primary.SetOnClick([] {});
-  Require(!app.InspectMainMenuStorage().supported, "opaque menu handler rejects");
+  size_t invoked = 0;
+  context.AddMetricsChangedListener([&](const GuiMetrics &) { ++invoked; });
+  Require(!app.InspectWidgetCallbacks(phase).supported && !invoked, "reject unmodeled listener passively");
+  context.ClearMetricsChangedListeners();
+  Require(app.InspectWidgetCallbacks(phase).supported, "listener retirement restores the widget source");
+  primary.SetOnClick([&] { ++invoked; });
+  Require(!app.InspectMainMenuStorage().supported && !app.InspectWidgetCallbacks(phase).supported &&
+              !invoked, "opaque menu handler rejects without invocation");
   root[0]->AddChild(std::make_unique<UGuiWidget>());
-  Require(!app.InspectMainMenuStorage().bindings_match, "unexpected menu child rejects");
+  Require(!app.InspectMainMenuStorage().bindings_match && !app.InspectWidgetCallbacks(phase).supported,
+          "unexpected menu child rejects");
   Probe::DetachMain(app);
+  phase.Close();
+  Require(!app.InspectWidgetCallbacks(phase).supported, "expired widget phase rejects");
 
   auto button = std::make_unique<UGuiButton>(&context.GetTheme(), "Retire");
   button->SetBounds({0, 0, 10, 10});
@@ -114,6 +131,7 @@ inline nlohmann::json CheckMainMenuRequests(UApplication &app)
               !button && clicks == 1 && !repeated,
           "button clears press state before an action releases its owner");
   context.Shutdown();
-  return {{"status", "PASS"}, {"cases", cases}, {"opaque_controls", true}, {"release_order", true}};
+  return {{"status", "PASS"}, {"cases", cases}, {"opaque_controls", true}, {"release_order", true},
+          {"widget_join", true}, {"listener_retired", true}, {"unknown_invocations", invoked}};
 }
 } // namespace cutum

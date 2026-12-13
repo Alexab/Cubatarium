@@ -97,6 +97,7 @@ class UApplication : public IUGuiMenuHost
 public:
   MemberCallbackStorageSnapshot InspectStoredActionCallbacks(bool known) const noexcept;
   ApplicationOperationStorage InspectOperationStorage(const AllocatorSourcePhase &phase,bool known) const noexcept;
+  ApplicationWidgetCallbacks InspectWidgetCallbacks(const AllocatorSourcePhase &phase) const noexcept;
 
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
     out.BlockStorage(BlockDefinitions,"application");out.Core(Core.get());out.World(World.get());out.Geometry(Geometry.get());

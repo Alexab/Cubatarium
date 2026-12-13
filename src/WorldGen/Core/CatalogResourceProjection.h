@@ -20,6 +20,7 @@ struct CatalogResourceProjection
   uint64_t callbackMask{};
   CatalogOwnerProfileBinding observed;
   ExecutingApplicationAction::Storage actions;
+  ApplicationWidgetCallbacks widgets;
   UMeshCaptureWorker::DispatchStorage captureDispatch;
   UAsyncMeshBuilder::DispatchStorage meshDispatch;
   UAsyncRelightBuilder::DispatchStorage relightDispatch;
@@ -113,8 +114,12 @@ struct CatalogResourceProjection
     const auto actions=ExecutingApplicationAction::Join(app,phase,app.InspectOperationStorage(phase,true),callbacks);
     if (!actions || actions->additional>SIZE_MAX-callbacks.Requested()) return std::nullopt;
     out.actions=*actions;
+    out.widgets=app.InspectWidgetCallbacks(phase);
+    if (!out.widgets.supported || out.widgets.total>SIZE_MAX-callbacks.Requested()-actions->additional)
+      return std::nullopt;
     phase.Close();
-    out.closedRejected=!world->InspectStoredMemberCallbacks(geometry,&app,phase,true).Supported(MemberCallbackAll);
+    out.closedRejected=!world->InspectStoredMemberCallbacks(geometry,&app,phase,true).Supported(MemberCallbackAll) &&
+        !app.InspectWidgetCallbacks(phase).supported;
     out.callbackMask=callbacks.provided;
     out.callbacksKnown=callbacks.Supported(MemberCallbackAll);
     out.callbackBytes=callbacks.Requested();

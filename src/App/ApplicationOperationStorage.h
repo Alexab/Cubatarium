@@ -4,6 +4,16 @@
 #include "Core/Memory/NameStorageSource.h"
 namespace cutum {
 class UApplication;class UNewWorldScreen;class ULoadWorldScreen;
+// Stored callbacks only. Wrapper requests are already included in the
+// corresponding screen storage and must not be added to that storage again.
+struct ApplicationWidgetCallbacks
+{
+  enum Row : size_t { Menu, Progress, Hud, Console, Death, PlayerWindow, WorldGen, Count };
+  std::array<size_t,Count> bytes{};
+  size_t total{}, menuActions{}, progressActions{}, hudActions{}, windowActions{};
+  unsigned present{}, checked{};
+  bool context{}, attached{}, supported{};
+};
 enum class ApplicationActionKind:size_t {Empty,ReturnMenu,ShowMenu,RetrySave,ShutdownComplete,CreateWorld,LoadWorld,Unknown,ChooseSaveFolder};
 struct ApplicationActionLayout {std::array<size_t,7> captures{},implementations{};size_t function_inline{},runner_inline{},request_inline{};bool supported{};};
 ApplicationActionLayout GetApplicationActionLayout() noexcept;

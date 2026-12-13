@@ -1,0 +1,118 @@
+{
+  "status": "PASS_A03_WIDGETS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_WIDGETS_2026_12_13.json",
+    "sha256": "bfe78b6eebbf7e186253152befdb91f8cfbd631b4526b061d8f1d4e95569792c",
+    "bytes": 4272
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-widgets-r1\\verification.json",
+    "sha256": "f46220456fe3dff04ab9651d66b21e4bffdee08e95148fe6eb8f30042301d00b",
+    "bytes": 7818
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_widgets.py",
+    "sha256": "fc6176e408d4c59489d83ead473289ac1fa9da90ab7ada41b995597ac06f876b",
+    "bytes": 15912
+  },
+  "result": {
+    "menu": [
+      7,
+      8
+    ],
+    "progress": [
+      true,
+      true,
+      true
+    ],
+    "native": {
+      "menu": {
+        "attached": true,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 0,
+        "menu": 7,
+        "present": 1,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 0
+      },
+      "in-game": {
+        "attached": false,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 832,
+        "menu": 0,
+        "present": 124,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 21
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "f52ce403f3f264175d95b258d1ab469600d74ac990ed11e0f6df9943df80db17",
+      "bytes": 15438336
+    },
+    "times": {
+      "desktop": 96.5974525000056,
+      "units": 40.5475415999972,
+      "actions": 0.0737721000041347,
+      "repeat": 0.07758290000492707,
+      "members": 0.2152572000049986,
+      "operations": 0.7663859000022057,
+      "lease": 67.9040978999983
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "af2469ef67d3e965211fe6cd8994680b25a334284831fdecac4c9ebf7fde197a",
+      "bytes": 22423552
+    },
+    "source": "5734fa3e155bc758c4fe91d75b1311df54c2fbf917bbcfc5fb22afb69d43d83b",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r2\\postcommit-witness.json",
+    "sha256": "217386de5be5f63636a94d2c671f533870f3b69aa06fca57d0d6be5bb35598d0",
+    "bytes": 4510
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-widgets-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_WIDGETS"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including load/create screens and embedded controls, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Stable desktop phase checks context listeners, main menu, progress, HUD, console including popup, death, player window shell and world generation palette via existing owner-specific storage queries. Include only their callback request terms alongside member and deferred actions. Do not charge a second copy of screen backing.",
+    "Menu/modal, opaque handler, metrics listener, closed phase, detachment and progress folder choice controls. Unrecognized attached screens cannot qualify this view. This is not a full inventory of embedded child screen callbacks, transient executing widgets, all external roots or admission."
+  ],
+  "A03_complete": false
+}

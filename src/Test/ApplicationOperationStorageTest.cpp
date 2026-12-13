@@ -263,7 +263,8 @@ nlohmann::json CheckWorldProgressRequests(cutum::UApplication &app)
   Probe::Clear(app);
   const std::array<char, 128> capture{};
   active_screen().SetFailureActions([capture] { (void)capture; }, {});
-  Require(!observe().supported && observe().bindings_match, "opaque button handler remains unsupported");
+  Require(!observe().supported && observe().bindings_match && !app.InspectWidgetCallbacks(phase).supported,
+          "opaque button handler remains unsupported");
   slots[0]->AddChild(std::make_unique<UGuiWidget>());
   Require(!observe().bindings_match, "unexpected nested widget prevents complete subtree census");
   Probe::DetachProgress(app);
@@ -274,6 +275,10 @@ nlohmann::json CheckWorldProgressRequests(cutum::UApplication &app)
     active_screen().SetFailureActions(ApplicationScheduleRetrySaveAction{&app},
         ApplicationScheduleShowMenuAction{&app}, ApplicationScheduleChooseSaveFolderAction{&app});
     folder_choice = observe();
+    const auto joined = app.InspectWidgetCallbacks(phase);
+    Require(joined.supported && joined.attached && joined.progressActions == 3 &&
+                joined.bytes[ApplicationWidgetCallbacks::Progress] == folder_choice.callback_bytes,
+            "progress callbacks are distinct from deferred application actions");
     Require(folder_choice.supported && folder_choice.widgets == 9 &&
                 folder_choice.callback_present[2] && folder_choice.requested == observation::State.live,
             "save-folder choice adds one button and accounts for its live storage");
@@ -291,7 +296,7 @@ nlohmann::json CheckWorldProgressRequests(cutum::UApplication &app)
           {"working", WorldProgressStorageJson(working)}, {"failure", WorldProgressStorageJson(error)},
           {"recovered", WorldProgressStorageJson(recovered)}, {"build_peak", build_peak}, {"peak", peak},
           {"build_refusal_prefixes", build_attempts}, {"opaque_and_tree_controls", true},
-          {"scheduled_actions", true}, {"save_folder_choice", WorldProgressStorageJson(folder_choice)},
+          {"scheduled_actions", true}, {"widget_join", true}, {"save_folder_choice", WorldProgressStorageJson(folder_choice)},
           {"retired", true}};
 }
 }

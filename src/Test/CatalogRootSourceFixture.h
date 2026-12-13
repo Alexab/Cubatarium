@@ -147,6 +147,14 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
     {
       const auto &p=*projection;
       const auto resource=CatalogResourceProjection::Read(core,app,launcher,p,roots);
+      if (!resource)
+      {
+        AllocatorSourcePhase diagnostic(NewRootStorageEpoch(),1);
+        const auto w=app.InspectWidgetCallbacks(diagnostic);
+        report["widget_diagnostic"]={{"present",w.present},{"checked",w.checked},
+            {"attached",w.attached},{"context",w.context},{"supported",w.supported}};
+        diagnostic.Close();
+      }
       if (resource)
       {
         const auto &r=*resource;
@@ -154,6 +162,12 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
         const auto &docs=r.documents;
         const auto &names=r.retainedNames;
         const auto &actions=r.actions;
+        const auto &widgets=r.widgets;
+        report["widget_callbacks"]={{"present",widgets.present},{"checked",widgets.checked},
+            {"attached",widgets.attached},{"context",widgets.context},{"supported",widgets.supported},
+            {"menu",widgets.menuActions},{"progress",widgets.progressActions},{"hud",widgets.hudActions},
+            {"window",widgets.windowActions},{"bytes",widgets.bytes},{"total",widgets.total},
+            {"joined",widgets.total+r.callbackBytes+actions.additional}};
         const auto &capture=r.captureDispatch;
         const auto &builder=r.meshDispatch;
         const auto &light=r.relightDispatch;

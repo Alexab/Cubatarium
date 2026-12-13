@@ -6,9 +6,55 @@
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Screens/NewWorldScreen.h"
 #include "Gui/Screens/LoadWorldScreen.h"
+#include "Gui/Screens/MainMenuScreen.h"
 #include "Core/Memory/RootStorageSource.h"
 #include "World/Persistence/WorldSaveRelocation.h"
 namespace cutum {
+ApplicationWidgetCallbacks UApplication::InspectWidgetCallbacks(const AllocatorSourcePhase &phase) const noexcept
+{
+  using Rows=ApplicationWidgetCallbacks;
+  Rows out;
+  if (!phase.IsOpen() || !phase.epoch || phase.participants!=1 || !GuiContext) return out;
+  const auto *screen=GuiContext->GetScreen();
+  const auto gui=GuiContext->InspectOwnedStorage();
+  out.context=gui.supported && gui.bindings_match && !gui.listeners;
+  out.attached=screen!=nullptr;
+  if (!out.context || (screen && screen!=MainMenuScreen && screen!=ProgressScreen) ||
+      (ProgressScreen && screen!=ProgressScreen) || (MainMenuScreen && screen!=MainMenuScreen))
+    return out;
+  const auto add=[&](Rows::Row row,bool present,bool known,size_t bytes) {
+    if (present) out.present|=1u<<row;
+    if (!known || (!present && bytes) || bytes>SIZE_MAX-out.total) return;
+    out.checked|=1u<<row;
+    out.bytes[row]=bytes;
+    out.total+=bytes;
+  };
+  const auto menu=InspectMainMenuStorage();
+  add(Rows::Menu,menu.present,menu.supported && menu.bindings_match,menu.callback_bytes);
+  out.menuActions=menu.callbacks;
+  if (ProgressScreen)
+  {
+    const auto progress=ProgressScreen->InspectOwnedStorage(*GuiContext,this);
+    add(Rows::Progress,true,progress.supported && progress.bindings_match,progress.callback_bytes);
+    for (bool installed:progress.callback_present) out.progressActions+=installed;
+  }
+  else add(Rows::Progress,false,true,0);
+  const auto hud=InspectHudStorage();
+  add(Rows::Hud,hud.present,hud.supported && hud.bindings_match,hud.callback_bytes);
+  out.hudActions=hud.callbacks;
+  const auto console=InspectConsoleStorage();
+  add(Rows::Console,console.present,console.supported && console.bindings_match,console.callback_bytes);
+  const auto death=InspectDeathScreenStorage();
+  add(Rows::Death,death.present,death.supported && death.bindings_match,death.callback_bytes);
+  const auto window=InspectPlayerWindowStorage();
+  add(Rows::PlayerWindow,window.present,window.supported && window.bindings_match,window.callback_bytes);
+  out.windowActions=window.callbacks;
+  const auto palette=InspectWorldGenPaletteStorage();
+  add(Rows::WorldGen,palette.present,palette.supported && palette.bindingsMatch,palette.callbackBytes);
+  out.supported=out.checked==(1u<<Rows::Count)-1 && phase.IsOpen() && GuiContext->GetScreen()==screen;
+  return out;
+}
+
 void DispatchApplicationAction(std::function<void()> &slot,UApplication &app,const UGuiContext *gui)
 {
   const auto *screen=gui ? gui->GetScreen() : nullptr;
