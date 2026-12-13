@@ -7,6 +7,7 @@
 #include <nlohmann/json.hpp>
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 
 namespace cutum
 {
@@ -267,6 +268,39 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
     report["member_resources"]=domain->resource_roots;
     report["whole_supported"]=BoundCatalogOwnerSource(*domain).supported;
   }
+  using Resource=CatalogResourceProjection;
+  auto missing=launcher;
+  missing.application=nullptr;
+  size_t calls=0;
+  const auto count=[&](const auto &,const auto &) {++calls;return true;};
+  const bool invalid=!Resource::WithCurrentSources(core,app,missing,count);
+  bool busy=false;
+  {
+    const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Managed);
+    busy=!Resource::WithCurrentSources(core,app,launcher,count);
+  }
+  const bool refused=!Resource::WithCurrentSources(core,app,launcher,
+      [&](const auto &,const auto &) {++calls;return false;});
+  nlohmann::json samples=nlohmann::json::array();
+  ManagedCatalogDocument::LiveDocuments held;
+  const auto sample=[&](const CatalogMemberProjection &m,const Resource &r) {
+    held=r.documents;
+    samples.push_back({{"build",m.loaderRevision},{"revision",held.revision},
+        {"owners",held.owners},{"payload",held.payload},{"factory",r.documentFactories},
+        {"slots",m.total},{"history",r.observed.runtime_history_known}});
+    return true;
+  };
+  const bool before=Resource::WithCurrentSources(core,app,launcher,sample);
+  std::istringstream input(R"({"name":"retained catalog source for same-call refresh"})");
+  auto document=ManagedCatalogDocument::ReadStream(input,"refresh.json",CatalogJsonKind::Pack);
+  const auto payload=document->Payload().requested;
+  const bool added=Resource::WithCurrentSources(core,app,launcher,sample);
+  document.reset();
+  const bool stale=!held.Current();
+  const bool retired=Resource::WithCurrentSources(core,app,launcher,sample);
+  report["refresh"]={{"invalid",invalid},{"busy",busy},{"refused",refused},{"calls",calls},
+      {"before",before},{"added",added},{"retired",retired},{"stale",stale},
+      {"payload",payload},{"samples",samples}};
   std::ofstream(std::filesystem::path(dir)/(std::string(phase)+".json"))<<report.dump(2);
 }
 }

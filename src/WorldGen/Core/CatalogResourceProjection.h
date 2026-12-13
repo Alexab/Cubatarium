@@ -38,6 +38,38 @@ struct CatalogResourceProjection
   bool schedulerPresent{};
   uint64_t worldRevision{};
 
+  // Called on the launcher thread while its roots are stable. Never accept
+  // a caller's earlier projection. This supplies current terms only, not a
+  // history bound or a reservation across concurrent workers.
+  template<class Core,class App,class Launcher,class Consume>
+  static bool WithCurrentSources(const Core &core,const App &app,const Launcher &launcher,
+      Consume &&consume)
+  {
+    if (!launcher.core || launcher.core->get()!=&core ||
+        !launcher.application || launcher.application->get()!=&app ||
+        !launcher.world || !launcher.geometry) return false;
+    const CatalogMemberProjection::Boundary boundary;
+    if (!boundary.builds.Idle()) return false;
+    CatalogRootSources roots;
+    roots.Content(CaptureWorldGenContentSnapshot());
+    roots.Core(&core);
+    roots.Application(&app);
+    roots.World(launcher.world.get());
+    roots.Geometry(launcher.geometry.get());
+    roots.BlockStorage(launcher.blocks,"launcher");
+    roots.TextureBases(launcher.bases);
+    roots.TextureCubes(launcher.cubes);
+    roots.Library(launcher.objects);
+    const auto members=CatalogMemberProjection::Read(roots,boundary);
+    if (!members) return false;
+    const auto resource=Read(core,app,launcher,*members,roots);
+    if (!resource || !roots.Mesh().proof_owners.Current() ||
+        !resource->documents.Current() || !resource->retainedNames.Current() ||
+        !resource->cooperative.Current() || !resource->definitions.Current() ||
+        !resource->retiredPrefabs.Current() || !boundary.builds.Current()) return false;
+    return consume(*members,*resource);
+  }
+
   template<class Core,class App,class Launcher>
   static std::optional<CatalogResourceProjection> Read(const Core &core,const App &app,
       const Launcher &launcher,const CatalogMemberProjection &members,const CatalogRootSources &roots)
