@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A09. Map the fixed W01-W83 engine residuals to accepted evidence and exact gaps. Reuse A01-A08. Separate A10 provider obligations. No renewed W81 object enumeration. V06 now ready, preserve V01-V14 and all stage exits.",
+    "immediate_primary": "S4.02 -> A09 W04. Test cold logger rollback before glog startup and at the first banner. Preserve 13 groups W01-W83, keep engine and provider attribution separate. No W81 enumeration. A10, A11, V01-V14 and all stage exits remain.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -11643,7 +11643,7 @@
       "id": "A09",
       "package": "S4.02",
       "title": "Свести оставшийся engine-owned E12",
-      "status": "READY_FOR_EXECUTION",
+      "status": "IN_PROGRESS",
       "depends_on": [
         "A04",
         "A06",
@@ -11659,12 +11659,122 @@
         "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
         "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
       ],
-      "case_ids": [],
+      "case_ids": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W06",
+        "W07",
+        "W08",
+        "W09",
+        "W10",
+        "W11",
+        "W12",
+        "W13",
+        "W14",
+        "W15",
+        "W16",
+        "W17",
+        "W18",
+        "W19",
+        "W20",
+        "W21",
+        "W22",
+        "W23",
+        "W24",
+        "W25",
+        "W26",
+        "W27",
+        "W28",
+        "W29",
+        "W30",
+        "W31",
+        "W32",
+        "W33",
+        "W34",
+        "W35",
+        "W36",
+        "W37",
+        "W38",
+        "W39",
+        "W40",
+        "W41",
+        "W42",
+        "W43",
+        "W44",
+        "W45",
+        "W46",
+        "W47",
+        "W48",
+        "W49",
+        "W50",
+        "W51",
+        "W52",
+        "W53",
+        "W54",
+        "W55",
+        "W56",
+        "W57",
+        "W58",
+        "W59",
+        "W60",
+        "W61",
+        "W62",
+        "W63",
+        "W64",
+        "W65",
+        "W66",
+        "W67",
+        "W68",
+        "W69",
+        "W70",
+        "W71",
+        "W72",
+        "W73",
+        "W74",
+        "W75",
+        "W76",
+        "W77",
+        "W78",
+        "W79",
+        "W80",
+        "W81",
+        "W82",
+        "W83"
+      ],
       "closure_receipt": null,
-      "attempt_log": [],
+      "attempt_log": [
+        {
+          "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_OWNERS_ACCEPTANCE_2026_12_13.json",
+            "sha256": "460524b93e5198a22b7b66ad0ae7d5fbc707d4d6841af7da433f2193fddff3da",
+            "bytes": 21884
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A09_OWNERS"
+          }
+        }
+      ],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "next_action": "S4.02 -> A09 W04. Test cold logger rollback before glog startup and at the first banner. Preserve 13 groups W01-W83, keep engine and provider attribution separate. No W81 enumeration. A10, A11, V01-V14 and all stage exits remain.",
+      "owner_index": {
+        "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_OWNERS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "460524b93e5198a22b7b66ad0ae7d5fbc707d4d6841af7da433f2193fddff3da",
+          "bytes": 21884
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A09_OWNERS"
+        }
+      }
     },
     {
       "id": "A10",
@@ -15683,7 +15793,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A09. Map the fixed W01-W83 engine residuals to accepted evidence and exact gaps. Reuse A01-A08. Separate A10 provider obligations. No renewed W81 object enumeration. V06 now ready, preserve V01-V14 and all stage exits.",
+  "next_action": "S4.02 -> A09 W04. Test cold logger rollback before glog startup and at the first banner. Preserve 13 groups W01-W83, keep engine and provider attribution separate. No W81 enumeration. A10, A11, V01-V14 and all stage exits remain.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -19723,5 +19833,18 @@
       "status": "PASS_COMMITTED_A04_PROFILE"
     },
     "previous_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Use transition.familyUpper for BlockMerge, preserve caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits."
+  },
+  "a09_owners_2026_12_13": {
+    "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_OWNERS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "460524b93e5198a22b7b66ad0ae7d5fbc707d4d6841af7da433f2193fddff3da",
+      "bytes": 21884
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A09_OWNERS"
+    },
+    "previous_action": "S4.02 -> A09. Map the fixed W01-W83 engine residuals to accepted evidence and exact gaps. Reuse A01-A08. Separate A10 provider obligations. No renewed W81 object enumeration. V06 now ready, preserve V01-V14 and all stage exits."
   }
 }

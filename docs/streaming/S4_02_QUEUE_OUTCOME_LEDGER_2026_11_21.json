@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A09. Map the fixed W01-W83 engine residuals to accepted evidence and exact gaps. Reuse A01-A08. Separate A10 provider obligations. No renewed W81 object enumeration. V06 now ready, preserve V01-V14 and all stage exits.",
+  "next_action": "S4.02 -> A09 W04. Test cold logger rollback before glog startup and at the first banner. Preserve 13 groups W01-W83, keep engine and provider attribution separate. No W81 enumeration. A10, A11, V01-V14 and all stage exits remain.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -12798,5 +12798,18 @@
       "status": "PASS_COMMITTED_A04_PROFILE"
     },
     "previous_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Use transition.familyUpper for BlockMerge, preserve caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits."
+  },
+  "a09_owners_2026_12_13": {
+    "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_OWNERS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "460524b93e5198a22b7b66ad0ae7d5fbc707d4d6841af7da433f2193fddff3da",
+      "bytes": 21884
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A09_OWNERS"
+    },
+    "previous_action": "S4.02 -> A09. Map the fixed W01-W83 engine residuals to accepted evidence and exact gaps. Reuse A01-A08. Separate A10 provider obligations. No renewed W81 object enumeration. V06 now ready, preserve V01-V14 and all stage exits."
   }
 }
