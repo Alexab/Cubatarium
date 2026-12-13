@@ -79,6 +79,70 @@ inline nlohmann::json ObserveWorldViewmodel(UFpViewmodelRenderer *renderer)
           {"after", DescribeActorGpuBuffers(after)}};
 }
 
+struct LabOutputProbe final : UItemLabScreen::RefreshObserver
+{
+  explicit LabOutputProbe(UItemLabScreen &screen) : lab(screen) {}
+  UItemLabScreen &lab;
+  std::array<std::weak_ptr<const ItemRenderAsset>, 2> previous;
+  nlohmann::json rows = nlohmann::json::array();
+  unsigned invalidations{}, retiredPairs{}, rejections{};
+  GLuint refused{};
+  bool rejectNext{}, valid{true};
+
+  void Invalidated() override
+  {
+    ++invalidations;
+    valid &= previous[0].expired() && previous[1].expired();
+    VisualAssetCensus models;
+    lab.InspectVisualAssets(models);
+    const auto snapshot = models.Result();
+    const auto &item = snapshot.rows[static_cast<size_t>(VisualAssetKind::Item)];
+    valid &= snapshot.supported && !item.cached && !item.detached;
+    if (rows.size())
+      ++retiredPairs;
+  }
+
+  void Candidate(int panel, unsigned texture, const std::shared_ptr<const ItemRenderAsset> &asset) override
+  {
+    previous[panel] = asset;
+    RenderImageCensus outputs;
+    const auto left = lab.GetPreviewTexture(0), right = lab.GetPreviewTexture(1);
+    for (auto name : {left,right,texture})
+      outputs.Add(RenderImageRole::ItemLabColor, GL_TEXTURE_2D, name);
+    const auto images = outputs.Read();
+    VisualAssetCensus models;
+    lab.InspectVisualAssets(models);
+    const auto snapshot = models.Result();
+    const auto &item = snapshot.rows[static_cast<size_t>(VisualAssetKind::Item)];
+    TerrainGpuBufferCensus buffers;
+    lab.InspectGpuBuffers(buffers);
+    const auto stores = buffers.Read();
+    const size_t count = 1u + bool(left) + bool(right);
+    const auto modelsLive = item.detached + item.cached;
+    valid &= images.images.size() == count && !images.failedQueries && !images.overflow &&
+             ObservedTextureBytes(images, RenderImageRole::ItemLabColor, texture) == 512*512*4 &&
+             images.logicalBytes == count*512*512*4 && snapshot.supported &&
+             modelsLive > 0 && modelsLive <= 2 && stores.contextAvailable &&
+             !stores.failedQueries && !stores.overflow && stores.total.bytes > 0;
+    rows.push_back({{"id",lab.GetSelectedId()},{"panel",panel},{"outputs",count},
+                    {"output_bytes",images.logicalBytes},{"models",modelsLive},
+                    {"detached_payload",item.detachedPayloadBytes},{"buffer_bytes",stores.total.bytes}});
+    if (rejectNext)
+    {
+      rejectNext = false;
+      refused = texture;
+      throw std::runtime_error("Item Lab QA rejected pending panel output");
+    }
+  }
+
+  void Rejected(int panel) override
+  {
+    ++rejections;
+    valid &= panel == 0 && refused && !glIsTexture(refused);
+    refused = 0;
+  }
+};
+
 inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewmodelRenderer *viewmodel)
 {
   const auto census = [&] {
@@ -99,12 +163,13 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
       return GetVisualLoaderSources()[static_cast<size_t>(VisualLoaderKind::Item)].completed;
     };
     bool pairsPassed = true;
+    LabOutputProbe probe(*lab);
     lab->SetScene(0);
     for (const auto *id : {"bucket", "iron_pickaxe", "waterskin", "bucket"})
     {
       const auto before = itemLoads();
       lab->SelectItem(id);
-      lab->Update(0);
+      lab->UpdateObserved(0, &probe);
       const auto loaded = itemLoads() - before;
       VisualAssetCensus models;
       lab->InspectVisualAssets(models);
@@ -114,7 +179,7 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
       const bool rendered = lab->GetPreviewTexture(0) || lab->GetPreviewTexture(1);
       const auto repeat = itemLoads();
       lab->SelectItem(id);
-      lab->Update(0);
+      lab->UpdateObserved(0, &probe);
       const auto extra = itemLoads() - repeat;
       report["pairs"].push_back({{"id", lab->GetSelectedId()}, {"models", count},
           {"loads", loaded}, {"repeat_loads", extra}, {"supported", snapshot.supported},
@@ -123,6 +188,17 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
                      count >= 1 && count <= 2 && loaded > 0 && !extra;
     }
     report["pairs_passed"] = pairsPassed;
+    probe.rejectNext = true;
+    lab->SetMode(lab->GetMode());
+    lab->UpdateObserved(0, &probe);
+    const bool refused = !lab->GetPreviewTexture(0) && lab->GetPreviewTexture(1);
+    lab->SetMode(lab->GetMode());
+    lab->UpdateObserved(0, &probe);
+    const bool outputsPassed = probe.valid && probe.retiredPairs == 3 && probe.rejections == 1 &&
+        refused && lab->GetPreviewTexture(0) && lab->GetPreviewTexture(1) && probe.rows.size() == 20;
+    report["panel_outputs"] = {{"passed",outputsPassed},{"rows",probe.rows},
+        {"invalidations",probe.invalidations},{"retired_pairs",probe.retiredPairs},
+        {"rejections",probe.rejections},{"refused_panel_empty",refused}};
     const auto orbit = census().Read();
     bool studioPassed = true;
     for (const int scene : {1, 5})
@@ -179,7 +255,7 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
     report["lab_image_bytes"] = images.logicalBytes;
     report["retired_buffers"] = oldBuffers.namesWithoutObject;
     report["retired_images"] = oldImages.namesWithoutObject;
-    report["passed"] = labColor && pairsPassed && studioPassed && opened.total.objects > baseline.total.objects &&
+    report["passed"] = labColor && pairsPassed && outputsPassed && studioPassed && opened.total.objects > baseline.total.objects &&
         bytes(orbit, TerrainGpuBufferRole::PreviewSurfaceVertices) >
             bytes(opened, TerrainGpuBufferRole::PreviewSurfaceVertices) &&
         vertices && bytes(contacts, TerrainGpuBufferRole::PreviewOverlay) > 0 &&

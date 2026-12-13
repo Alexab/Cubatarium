@@ -31,6 +31,14 @@ public:
   ~UItemLabScreen();
   void Build(UGuiContext &ctx) override;
   void Update(double dt) override;
+  struct RefreshObserver
+  {
+    virtual void Invalidated() = 0;
+    virtual void Candidate(int panel, unsigned texture,
+                           const std::shared_ptr<const struct ItemRenderAsset> &asset) = 0;
+    virtual void Rejected(int panel) = 0;
+  };
+  void UpdateObserved(double dt, RefreshObserver *observer);
   void OnViewportChanged(int width, int height) override;
   bool BlocksGameInput() const override { return true; }
   void InspectVisualAssets(VisualAssetCensus &census) const;
@@ -90,7 +98,7 @@ public:
 private:
   void Layout();
   void RebuildList();
-  void Refresh();
+  void Refresh(RefreshObserver *observer);
   void RefreshStateControls();
   void Export();
   nlohmann::json ExportPanelMetadata(int panel);

@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 A09 W59-W71 reconcile retained panel output with transient item upload, old/current asset and detached owner during change. Use lab target, item_stage, item_generation and lab_pair evidence. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09 W59-W71 reconcile measured Lab output lifetimes with source item staging and GUI upload phases in one finite ledger. No more panel variants absent discrepancy. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11882,5 +11882,14 @@
       "bytes": 7938
     },
     "previous_action": "S4.02 A09 W59-W71 reconcile transient item and GUI upload with detached owners and old/current framebuffer replacement. Reuse scoped item_stage, item_generation, preview_join and lab_pair evidence. Actor queue checkpoint complete within scope. Preserve native global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
+  },
+  "a09_lab_output_2026_12_13": {
+    "status": "PASS_SCOPED_LAB_OUTPUT_OVERLAP_AND_ROLLBACK_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_OUTPUT_PROGRESS_2026_12_13.json",
+      "sha256": "96b18eaba7c8eee460edd5c7134ade8c954a3057dddd629d56acbf49e1d95d1e",
+      "bytes": 8039
+    },
+    "previous_action": "S4.02 A09 W59-W71 reconcile retained panel output with transient item upload, old/current asset and detached owner during change. Use lab target, item_stage, item_generation and lab_pair evidence. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
   }
 }

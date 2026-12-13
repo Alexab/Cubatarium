@@ -8631,13 +8631,24 @@
         "sha256": "29c6d063bf2a24cb9a05a3615b58e7b532f59d800c472d5b3e98f9197e946937",
         "bytes": 7938
       }
+    },
+    {
+      "id": "S4.02.A09.lab_output",
+      "certificate": "S4_02_A09_LAB_OUTPUT_PROGRESS_2026_12_13.json",
+      "sha256": "96b18eaba7c8eee460edd5c7134ade8c954a3057dddd629d56acbf49e1d95d1e",
+      "status": "PASS_SCOPED_LAB_OUTPUT_OVERLAP_AND_ROLLBACK_A09_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_OUTPUT_PROGRESS_2026_12_13.json",
+        "sha256": "96b18eaba7c8eee460edd5c7134ade8c954a3057dddd629d56acbf49e1d95d1e",
+        "bytes": 8039
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A09 W59-W71 reconcile retained panel output with transient item upload, old/current asset and detached owner during change. Use lab target, item_stage, item_generation and lab_pair evidence. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09 W59-W71 reconcile measured Lab output lifetimes with source item staging and GUI upload phases in one finite ledger. No more panel variants absent discrepancy. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -21030,5 +21041,14 @@
       "bytes": 7938
     },
     "previous_action": "S4.02 A09 W59-W71 reconcile transient item and GUI upload with detached owners and old/current framebuffer replacement. Reuse scoped item_stage, item_generation, preview_join and lab_pair evidence. Actor queue checkpoint complete within scope. Preserve native global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
+  },
+  "a09_lab_output_2026_12_13": {
+    "status": "PASS_SCOPED_LAB_OUTPUT_OVERLAP_AND_ROLLBACK_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_OUTPUT_PROGRESS_2026_12_13.json",
+      "sha256": "96b18eaba7c8eee460edd5c7134ade8c954a3057dddd629d56acbf49e1d95d1e",
+      "bytes": 8039
+    },
+    "previous_action": "S4.02 A09 W59-W71 reconcile retained panel output with transient item upload, old/current asset and detached owner during change. Use lab target, item_stage, item_generation and lab_pair evidence. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
   }
 }
