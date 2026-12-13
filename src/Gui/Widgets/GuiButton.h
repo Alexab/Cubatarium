@@ -51,6 +51,7 @@ private:
   friend class UCraftingScreen;
   friend class UWorldProgressScreen;
   friend class UMainMenuScreen;
+  friend class ULoadWorldScreen;
   friend class UDeathScreen;
   friend class UAnvilScreen;
   friend class UWorldGenPaletteScreen;

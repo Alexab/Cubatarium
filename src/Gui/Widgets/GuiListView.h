@@ -48,6 +48,7 @@ public:
 
 private:
   friend class UConsoleScreen;
+  friend class ULoadWorldScreen;
   const std::vector<std::string> &CurrentItems() const
   {
     return BorrowedItems ? *BorrowedItems : Items;

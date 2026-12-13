@@ -2,6 +2,8 @@
 #define NOMINMAX
 #endif
 #include "Test/RootSourceGlContext.h"
+#include "Gui/Core/GuiKeyCodes.h"
+#include "Gui/Widgets/GuiListView.h"
 #include "Test/OrdinaryNewObservation.h"
 #include "Test/ApplicationOperationStorageFixture.h"
 #include "App/ApplicationActionLifetime.h"
@@ -485,10 +487,13 @@ int main(int argc,char **argv){
         std::vector<std::string> worlds{std::string(120,'w')};
         std::string pack="fixture_primary_world_generation";
         std::string loaded,created;
+        size_t cancels{};
+        mutable size_t peeks{};
+        void ReturnToMainMenu() override {++cancels;}
         size_t calls{};
         void RefreshWorldList() override {}
         const std::vector<std::string> &GetWorldNames() const override {return worlds;}
-        std::vector<std::string> PeekWorldResourcePacks(const std::string &) const override {return {pack};}
+        std::vector<std::string> PeekWorldResourcePacks(const std::string &) const override {++peeks;return {pack};}
         ProceduralSettings LoadProceduralTemplate() const override {return {};}
         std::vector<InstalledPackInfo> ListInstalledResourcePacks() const override
         {
@@ -512,10 +517,57 @@ int main(int argc,char **argv){
       require(gui.Initialize(shaders,{}),"dialog context");
       AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
       Json receipt=Json::array();
+      const auto attach=[&](IUGuiMenuHost *host) {
+        gui.SetScreen(std::make_unique<ULoadWorldScreen>(host));
+        return gui.GetScreen()->GetRoot()->GetChildren().at(0)->GetChildren().at(1).get();
+      };
+      const auto list=[](UGuiWidget *frame) -> UGuiListView & {
+        return dynamic_cast<UGuiListView&>(*frame->GetChildren().at(0)->GetChildren().at(0));
+      };
+      const auto footer=[](UGuiWidget *frame,size_t i) -> UGuiButton & {
+        return dynamic_cast<UGuiButton&>(*frame->GetChildren().at(i));
+      };
+      const auto inspect=[&] {return app.InspectWidgetCallbacks(phase);};
+      const auto checkAttached=[&] {
+        const auto peeks=app.peeks;
+        const auto row=inspect();
+        require(row.supported && row.attached && row.menuActions==3 &&
+                row.present==(1u<<ApplicationWidgetCallbacks::Menu) &&
+                row.total==row.bytes[ApplicationWidgetCallbacks::Menu] &&
+                app.peeks==peeks && !app.calls && !app.cancels,"passive load dialog callbacks");
+      };
+      auto saved=std::move(app.worlds);
+      app.worlds.clear();
+      auto *frame=attach(&app);
+      checkAttached();
+      require(!footer(frame,1).Activate(),"no load with empty list");
+      app.worlds=std::move(saved);
+      app.worlds.push_back("second");
+      frame=attach(&app);
+      checkAttached();
+      const auto peeks=app.peeks;
+      require(list(frame).OnKey({GuiKey::Down}) && list(frame).GetSelectedIndex()==1 &&
+              app.peeks==peeks+1,"selected world updates subtitle");
+      require(footer(frame,2).Activate() && app.cancels==1,"cancel returns to menu");
+      bool invoked=false;
+      list(frame).SetOnSelectionChanged([&](int){invoked=true;});
+      require(!inspect().supported,"opaque selection rejected");
+      footer(attach(&app),1).SetOnClick([&]{invoked=true;});
+      require(!inspect().supported,"opaque load rejected");
+      footer(attach(&app),2).SetOnClick({});
+      require(!inspect().supported,"absent cancel rejected");
+      list(attach(&app)).AddChild(std::make_unique<UGuiButton>(&gui.GetTheme(),"extra"));
+      require(!inspect().supported && !invoked,"unexpected nested button rejected passively");
+      Host other;
+      attach(&other);
+      require(!inspect().supported,"reject unrelated host");
+      gui.SetScreen(nullptr);
+      require(inspect().supported && !inspect().menuActions && !inspect().attached,"load dialog retired");
       for (bool create : {false,true})
       {
         if (create) gui.SetScreen(std::make_unique<UNewWorldScreen>(&app));
         else gui.SetScreen(std::make_unique<ULoadWorldScreen>(&app));
+        require(inspect().supported==!create,"only recognized dialog supported");
         const auto find=[&](auto &self,UGuiWidget *widget)->UGuiButton* {
           auto *button=dynamic_cast<UGuiButton*>(widget);
           if (button && button->GetLabel()==(create?"Create":"Load")) return button;
@@ -552,7 +604,8 @@ int main(int argc,char **argv){
       phase.Close();
       gui.Shutdown();
       std::ofstream out(argv[2]);
-      out<<Json{{"status","PASS"},{"cases",receipt},{"calls",app.calls}}.dump(2);
+      out<<Json{{"status","PASS"},{"cases",receipt},{"calls",app.calls},{"cancel",app.cancels},
+                {"load_callbacks",3},{"rejections",5},{"selection",true},{"passive",!invoked}}.dump(2);
       out.close();
       return out?0:2;
     }

@@ -5,6 +5,7 @@
 #include "App/Core.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Screens/MainMenuScreen.h"
+#include "Gui/Screens/LoadWorldScreen.h"
 #include "Core/Memory/RootStorageSource.h"
 #include "World/Persistence/WorldSaveRelocation.h"
 namespace cutum {
@@ -17,7 +18,8 @@ ApplicationWidgetCallbacks UApplication::InspectWidgetCallbacks(const AllocatorS
   const auto gui=GuiContext->InspectOwnedStorage();
   out.context=gui.supported && gui.bindings_match && !gui.listeners;
   out.attached=screen!=nullptr;
-  if (!out.context || (screen && screen!=MainMenuScreen && screen!=ProgressScreen) ||
+  const auto *load=dynamic_cast<const ULoadWorldScreen *>(screen);
+  if (!out.context || (screen && !load && screen!=MainMenuScreen && screen!=ProgressScreen) ||
       (ProgressScreen && screen!=ProgressScreen) || (MainMenuScreen && screen!=MainMenuScreen))
     return out;
   const auto add=[&](Rows::Row row,bool present,bool known,size_t bytes) {
@@ -27,9 +29,19 @@ ApplicationWidgetCallbacks UApplication::InspectWidgetCallbacks(const AllocatorS
     out.bytes[row]=bytes;
     out.total+=bytes;
   };
-  const auto menu=InspectMainMenuStorage();
-  add(Rows::Menu,menu.present,menu.supported && menu.bindings_match,menu.callback_bytes);
-  out.menuActions=menu.callbacks;
+  if (load)
+  {
+    size_t bytes{};
+    const bool known=load->InspectCallbacks(*GuiContext,this,bytes);
+    add(Rows::Menu,true,known,bytes);
+    out.menuActions=known ? 3 : 0;
+  }
+  else
+  {
+    const auto menu=InspectMainMenuStorage();
+    add(Rows::Menu,menu.present,menu.supported && menu.bindings_match,menu.callback_bytes);
+    out.menuActions=menu.callbacks;
+  }
   if (ProgressScreen)
   {
     const auto progress=ProgressScreen->InspectOwnedStorage(*GuiContext,this);

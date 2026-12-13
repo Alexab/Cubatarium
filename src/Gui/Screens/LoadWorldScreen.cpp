@@ -1,4 +1,5 @@
 #include "App/StoredApplicationActions.h"
+#include "Core/Memory/CallbackStorageSource.h"
 #include "Gui/Screens/LoadWorldScreen.h"
 
 #include "Gui/Core/GuiContext.h"
@@ -71,6 +72,51 @@ ULoadWorldScreen::ULoadWorldScreen(IUGuiMenuHost *host)
 }
 
 void LoadWorldMenuAction::operator()()const {owner->LoadSelectedWorld(worldName);}
+
+void ULoadWorldScreen::Selection::operator()(int index) const
+{
+  UpdatePackSubtitle(owner->Host, owner->PackSubtitle, index);
+}
+
+void ULoadWorldScreen::Cancel::operator()() const
+{
+  if (owner->Host) owner->Host->ReturnToMainMenu();
+}
+
+bool ULoadWorldScreen::InspectCallbacks(const UGuiContext &ctx, const IUGuiMenuHost *expected,
+                                       size_t &bytes) const noexcept
+{
+  bytes = 0;
+  if (!expected || Host != expected || Context != &ctx || ctx.GetScreen() != this ||
+      typeid(*this) != typeid(ULoadWorldScreen) || !Root || typeid(*Root) != typeid(UGuiPanel))
+    return false;
+  // Establish ownership from the live tree before following any cached pointer.
+  const auto child = [](const UGuiWidget &parent, size_t index, size_t count, const auto *widget) {
+    const auto &children = parent.GetChildren();
+    return children.size() == count && widget && children[index].get() == widget &&
+           typeid(*children[index]) == typeid(std::remove_pointer_t<decltype(widget)>);
+  };
+  if (!child(*Root, 0, 1, Window) || !child(*Window, 0, 2, EmptyLabel) ||
+      !child(*Window, 1, 2, DialogFrame) || !child(*DialogFrame, 0, 3, BodyPanel) ||
+      !child(*DialogFrame, 1, 3, LoadBtn) || !child(*BodyPanel, 0, 2, List) ||
+      !child(*BodyPanel, 1, 2, PackSubtitle)) return false;
+  const auto &frame = *DialogFrame;
+  if (frame.FixedBody != BodyPanel || frame.Scroll || frame.TabBar || !frame.ScrollPages.empty() ||
+      !frame.ScrollPageMeasureFns.empty() || !frame.ScrollPageLayoutFns.empty() ||
+      frame.FooterButtons.size() != 2 || frame.FooterButtons[0] != LoadBtn ||
+      !child(frame, 2, 3, frame.FooterButtons[1]) || List->BorrowedItems) return false;
+  const auto *cancel = frame.FooterButtons[1];
+  if (!List->GetChildren().empty() || !PackSubtitle->GetChildren().empty() ||
+      !EmptyLabel->GetChildren().empty() || !LoadBtn->GetChildren().empty() ||
+      !cancel->GetChildren().empty()) return false;
+  const auto select = InspectKnownOwnerCallback<Selection>(List->OnSelectionChanged, this, true);
+  const auto load = InspectKnownOwnerCallback<Load>(LoadBtn->OnClick, this, true);
+  const auto back = InspectKnownOwnerCallback<Cancel>(cancel->OnClick, this, true);
+  if (!select.supported || !select.present || !load.supported || !load.present ||
+      !back.supported || !back.present) return false;
+  bytes = select.requests + load.requests + back.requests;
+  return true;
+}
 
 void ULoadWorldScreen::OnLoad()
 
@@ -174,8 +220,7 @@ void ULoadWorldScreen::Build(UGuiContext &ctx)
   {
     UpdatePackSubtitle(Host, PackSubtitle, 0);
   }
-  List->SetOnSelectionChanged(
-      [this](int index) { UpdatePackSubtitle(Host, PackSubtitle, index); });
+  List->SetOnSelectionChanged(Selection{this});
 
   frame->SetFixedBody(std::move(bodyPanel));
 
@@ -192,21 +237,10 @@ void ULoadWorldScreen::Build(UGuiContext &ctx)
   LoadBtn = loadBtn.get();
 
   loadBtn->SetEnabled(!worlds.empty());
-  loadBtn->SetOnClick([this]() { OnLoad(); });
+  loadBtn->SetOnClick(Load{this});
   frame->AddFooterButton(std::move(loadBtn));
 
-  frame
-      ->AddFooterButton(std::make_unique<UGuiButton>(&theme, "Cancel"))
-
-      .SetOnClick(
-          [this]()
-          {
-            if (Host)
-            {
-
-              Host->ReturnToMainMenu();
-            }
-          });
+  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, "Cancel")).SetOnClick(Cancel{this});
 
   window->AddChild(std::move(frame));
 
