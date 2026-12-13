@@ -27,7 +27,29 @@ StatusStackPolicy ParseStackPolicy(const std::string &raw)
   return StatusStackPolicy::Refresh;
 }
 
-bool ParseEffectFile(const std::filesystem::path &path, StatusEffectDef &out)
+CatalogJsonDocument ParseStatusDocument(std::ifstream &in, StatusParseSource &source)
+{
+  struct EndObservation
+  {
+    StatusParseSource &source;
+    ~EndObservation() { if (source.observe) source.observe(nullptr); }
+  } end{source};
+  ++source.files;
+  CatalogJsonReadWindow window;
+  window.context = &source;
+  window.before_window = [](void *context, const CatalogJsonSourceShape &shape) noexcept {
+    auto &sample = *static_cast<StatusParseSource *>(context);
+    if (shape.bytes)
+      ++sample.windows;
+    sample.supported &= shape.model_supported && !shape.overflow;
+    sample.upper = std::max(sample.upper, shape.requested_heap_upper);
+    if (sample.observe)
+      sample.observe(&shape);
+  };
+  return ParseAndCloseCatalogFileJson(in, CatalogJsonKind::StatusEffects, true, nullptr, &window);
+}
+
+bool ParseEffectFile(const std::filesystem::path &path, StatusEffectDef &out, StatusParseSource &source)
 {
   try
   {
@@ -36,7 +58,7 @@ bool ParseEffectFile(const std::filesystem::path &path, StatusEffectDef &out)
     {
       return false;
     }
-    const auto j = ParseAndCloseCatalogFileJson(in, CatalogJsonKind::StatusEffects);
+    const auto j = ParseStatusDocument(in, source);
     out.Id = j.value("id", path.stem().string());
     if (out.Id.empty())
     {
@@ -81,10 +103,10 @@ UStatusEffectCatalog &UStatusEffectCatalog::Get()
   return owner.Catalog;
 }
 
-UStatusEffectCatalog UStatusEffectCatalog::LoadFromDirectory(const std::string &dir)
+UStatusEffectCatalog UStatusEffectCatalog::LoadFromDirectory(const std::string &dir, StatusParseSource *source)
 {
   UStatusEffectCatalog catalog;
-  catalog.TryLoadFromModelsEffects(dir);
+  catalog.TryLoadFromModelsEffects(dir, source);
   catalog.EnsureBuiltins();
   return catalog;
 }
@@ -114,12 +136,15 @@ StatusEffectCatalogStorage UStatusEffectCatalog::InspectOwnedStorage() const noe
           JsonLoadAttempted, BuiltinsReady, table.bytes.supported};
 }
 
-void UStatusEffectCatalog::TryLoadFromModelsEffects(const std::string &dir)
+void UStatusEffectCatalog::TryLoadFromModelsEffects(const std::string &dir, StatusParseSource *source)
 {
   if (JsonLoadAttempted)
   {
     return;
   }
+  StatusParseSource local;
+  if (!source)
+    source = &local;
   namespace fs = std::filesystem;
   const fs::path root(dir);
   if (fs::is_directory(root))
@@ -129,7 +154,7 @@ void UStatusEffectCatalog::TryLoadFromModelsEffects(const std::string &dir)
       if (!entry.is_regular_file() || entry.path().extension() != ".json")
         continue;
       StatusEffectDef def;
-      if (ParseEffectFile(entry.path(), def))
+      if (ParseEffectFile(entry.path(), def, *source))
         Register(def);
     }
   }

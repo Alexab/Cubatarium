@@ -152,6 +152,24 @@ inline Json CheckRetainedVisualOwners()
           {"real_cache_reload_composed", true}};
 }
 
+struct ColdLoad
+{
+  size_t peak{}, retained{}, attempts{};
+  void Capture(size_t owned)
+  {
+    const auto sample = observation::Snapshot();
+    Require(sample.live == owned && sample.peak > sample.live && sample.live && sample.attempts,
+            "cold load separates construction peak from retained ownership before reuse");
+    peak = sample.peak;
+    retained = sample.live;
+    attempts = sample.attempts;
+  }
+  Json Report() const
+  {
+    return {{"peak", peak}, {"retained", retained}, {"attempts", attempts}};
+  }
+};
+
 inline Json CheckRigidModels(const std::filesystem::path &report)
 {
   auto root = report;
@@ -176,12 +194,14 @@ inline Json CheckRigidModels(const std::filesystem::path &report)
   write(2.f);
 
   size_t attempts = 0;
+  ColdLoad rigidCold;
   VisualAssetStorage loaded;
   {
     observation::Scope observed;
     auto parts = cache.LoadParts(directory, file);
     attempts = observation::State.attempts;
     loaded = cache.InspectOwnedStorage();
+    rigidCold.Capture(loaded.cpuBytes);
     Require(loaded.supported && loaded.live == 1 &&
                 loaded.cpuBytes == observation::State.live && parts &&
                 parts->size() == 1 && parts->front().Id == id &&
@@ -224,11 +244,42 @@ inline Json CheckRigidModels(const std::filesystem::path &report)
               successor->front().sizeBlocks.x == 5.f,
           "replacement publishes new parts while existing readers retain their earlier data");
   cache.Clear();
-  return {{"status", "PASS"}, {"table_bytes", loaded.tableBytes},
+  return {{"status", "PASS"}, {"cold", rigidCold.Report()}, {"table_bytes", loaded.tableBytes},
           {"control_bytes", loaded.controlBytes}, {"payload_bytes", loaded.payloadBytes},
           {"publication_refusal_index", attempts - 1},
           {"detached_bytes", loaded.controlBytes + loaded.payloadBytes}};
 }
+
+struct ParseWitness
+{
+  inline static size_t baseline{}, upper{}, requests{}, largest{};
+  inline static bool valid{};
+  static void Attempt(size_t bytes) noexcept
+  {
+    const auto live = observation::State.live;
+    ++requests;
+    if (live < baseline || bytes > upper || live - baseline > upper - bytes)
+      valid = false;
+    else
+      largest = std::max(largest, live - baseline + bytes);
+  }
+  static void Window(const CatalogJsonSourceShape *shape) noexcept
+  {
+    if (!shape)
+    {
+      observation::BeforeAttempt = nullptr;
+      return;
+    }
+    if (!observation::BeforeAttempt)
+    {
+      baseline = observation::State.live;
+      valid &= !shape->bytes;
+      observation::BeforeAttempt = Attempt;
+    }
+    upper = shape->requested_heap_upper;
+    valid &= shape->kind == CatalogJsonKind::StatusEffects && shape->model_supported && !shape->overflow;
+  }
+};
 
 inline Json CheckStatusCatalog(const std::filesystem::path &report)
 {
@@ -261,16 +312,26 @@ inline Json CheckStatusCatalog(const std::filesystem::path &report)
   const std::string longer = "effect_catalog_fixture_owned_identifier";
   {
     std::ofstream(root / "override.json") << Json{{"id", "bleed"}, {"health_per_tick", -7.5f}};
-    std::ofstream(root / "custom.json") << Json{{"id", longer}, {"stack", "stack"}, {"max_stacks", 3}};
+    std::ofstream(root / "custom.json") << Json{{"id", longer}, {"stack", "stack"}, {"max_stacks", 3}, {"description", std::string(9000, 'x')}};
   }
   size_t tableBytes = 0;
+  ColdLoad statusCold;
+  StatusParseSource source;
+  source.observe = ParseWitness::Window;
+  Require(!observation::BeforeAttempt, "status parser owns an isolated observer");
+  ParseWitness::valid = true;
+  ParseWitness::requests = ParseWitness::largest = 0;
   const auto input = root.string();
   {
     const auto before = GetCatalogJsonSourceSnapshot();
     observation::Scope observed;
     {
-      auto local = UStatusEffectCatalog::LoadFromDirectory(input);
+      auto local = UStatusEffectCatalog::LoadFromDirectory(input, &source);
       const auto status = local.InspectOwnedStorage();
+      statusCold.Capture(status.tableBytes);
+      Require(!observation::BeforeAttempt && ParseWitness::valid && ParseWitness::requests &&
+                  source.supported && source.files == 2 && source.windows == 4 && source.upper >= ParseWitness::largest,
+              "every status parser allocation fits the active input window before publication");
       Require(status.supported && status.tableBytes == observation::State.live && status.definitions == 3 &&
                   local.Find("bleed") && local.Find("bleed")->HealthPerTick == -7.5f && local.Find("slow") &&
                   local.Find(longer) && local.Find(longer)->Stack == StatusStackPolicy::Stack,
@@ -301,18 +362,21 @@ inline Json CheckStatusCatalog(const std::filesystem::path &report)
   const auto withMalformed = UStatusEffectCatalog::LoadFromDirectory(input);
   Require(withMalformed.InspectOwnedStorage().definitions == 3 && withMalformed.Find("slow"),
           "malformed content preserves the remaining effects and builtins");
-  return {{"status", "PASS"}, {"local_table_bytes", tableBytes}, {"local_definitions", 3},
+  return {{"status", "PASS"}, {"cold", statusCold.Report()}, {"local_table_bytes", tableBytes},
+          {"parser_windows", source.windows}, {"parser_upper", source.upper},
+          {"parser_peak", ParseWitness::largest}, {"parser_requests", ParseWitness::requests}, {"local_definitions", 3},
           {"cold_preserved", true}, {"cold_refusal_recovered", true}, {"shared_first_use", true},
           {"override_replacement_recovered", true}};
 }
 
 template<class Cache, class Loader>
-inline std::pair<size_t, size_t> CheckWeakAsset(Cache &cache, const Loader &load)
+inline std::pair<size_t, size_t> CheckWeakAsset(Cache &cache, ColdLoad &cold, const Loader &load)
 {
   cache.Clear();
   const auto baseline = cache.InspectOwnedStorage();
   observation::Scope epoch;
   auto asset = load();
+  cold.Capture(cache.InspectOwnedStorage().cpuBytes - baseline.cpuBytes);
   Require(bool(asset), "visual fixture loads the original model");
   Require(load().get() == asset.get(), "same visual key shares its live asset");
   const auto live = cache.InspectOwnedStorage();
@@ -460,11 +524,13 @@ inline Json CheckVisualSources()
   const auto alternate = path.parent_path() / "." / path.filename();
   ClearItemSurfaceAssets();
   const auto baseline = InspectItemSurfaceAssetStorage();
+  ColdLoad itemCold, gltfCold, boneCold;
   size_t itemPayload = 0, itemControl = 0, attempts = 0;
   {
     observation::Scope epoch;
     auto asset = FindItemSurfaceAsset(path, UItemDefinitionStorage::ContentRevision());
     attempts = observation::State.attempts;
+    itemCold.Capture(InspectItemSurfaceAssetStorage().cpuBytes - baseline.cpuBytes);
     Require(asset && FindItemSurfaceAsset(alternate, UItemDefinitionStorage::ContentRevision()) == asset,
             "canonical item asset is shared by both path spellings");
     const auto live = InspectItemSurfaceAssetStorage();
@@ -490,12 +556,13 @@ inline Json CheckVisualSources()
             "refused final alias request retires the unpublished item and its key");
   }
   auto &gltf = CreatureGltfCache::Instance();
-  const auto gltfStorage = CheckWeakAsset(gltf, [&] { return gltf.LoadFromPath(path); });
+  const auto gltfStorage = CheckWeakAsset(gltf, gltfCold, [&] { return gltf.LoadFromPath(path); });
   auto &bones = CreatureBoneSkeletonCache::Instance();
   const auto sourceDir = (root / "models/creatures/human").string();
-  const auto boneStorage = CheckWeakAsset(bones, [&] { return bones.Load("human", "geometry.geo.json", {}, sourceDir); });
+  const auto boneStorage = CheckWeakAsset(bones, boneCold, [&] { return bones.Load("human", "geometry.geo.json", {}, sourceDir); });
   const auto buffers = CheckGpu();
-  return {{"status", "PASS"}, {"item_payload_bytes", itemPayload}, {"item_control_bytes", itemControl},
+  return {{"status", "PASS"}, {"cold", {{"item", itemCold.Report()}, {"gltf", gltfCold.Report()}, {"bones", boneCold.Report()}}},
+          {"item_payload_bytes", itemPayload}, {"item_control_bytes", itemControl},
           {"gltf_payload_bytes", gltfStorage.first}, {"gltf_expired_control_bytes", gltfStorage.second},
           {"skeleton_payload_bytes", boneStorage.first}, {"skeleton_expired_control_bytes", boneStorage.second},
           {"skin_upload", {{"verified_bytes", 120}, {"map_refusal", true}, {"invalid_unmap", true}}},

@@ -7839,13 +7839,24 @@
         "sha256": "8e8030303772a7f507fe057634b8e61fee73492223f586fabd9934c7827ea81b",
         "bytes": 2141
       }
+    },
+    {
+      "id": "S4.02.A09.cold",
+      "certificate": "S4_02_A09_COLD_PROGRESS_2026_12_13.json",
+      "sha256": "e1d0ed0e6cc8ce152434a09340f8fbaa52db34280b9e1d1a74f0c3038345795d",
+      "status": "PASS_COLD_SAMPLES_AND_STATUS_PARSE_WINDOWS_ONLY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_COLD_PROGRESS_2026_12_13.json",
+        "sha256": "e1d0ed0e6cc8ce152434a09340f8fbaa52db34280b9e1d1a74f0c3038345795d",
+        "bytes": 2370
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next cold visual cache and status construction peak. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next reconcile W38-W50 visual source bounds against owner receipts and identify remaining unproven construction overlaps. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -19599,5 +19610,14 @@
       "bytes": 2141
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next renderer occlusion scratch and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_cold_2026_12_13": {
+    "status": "PASS_COLD_SAMPLES_AND_STATUS_PARSE_WINDOWS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_COLD_PROGRESS_2026_12_13.json",
+      "sha256": "e1d0ed0e6cc8ce152434a09340f8fbaa52db34280b9e1d1a74f0c3038345795d",
+      "bytes": 2370
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next cold visual cache and status construction peak. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }
