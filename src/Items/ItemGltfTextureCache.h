@@ -23,6 +23,7 @@ public:
   static void ClearForContextShutdown();
   static VisualTextureStorage InspectCurrentStorage();
   static void InspectRenderImages(class RenderImageCensus &out);
+  GLuint EquipmentFallback(const std::string &itemId);
 
   /// Absolute glTF path: inventory and worn variants can share a folder.
   GLuint Get(const std::filesystem::path &modelGltfAbs,
@@ -60,6 +61,7 @@ private:
   static bool IndexImageDirectory(const std::filesystem::path &dir, ModelTextures &out);
 
   std::mutex Mu;
+  std::array<VisualTexture, 4> EquipmentColors{};
   /// Key: normalized full glTF path. Material tables belong to a model.
   std::unordered_map<std::string, ModelTextures> ByModel;
   std::unordered_map<std::string, VisualTexture> LinearAlbedo;

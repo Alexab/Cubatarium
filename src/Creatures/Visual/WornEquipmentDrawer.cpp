@@ -462,43 +462,7 @@ std::shared_ptr<CreatureGltfMeshAsset> LoadItemGltf(const std::string &itemId,
 
 GLuint SolidColorTex(const std::string &itemId)
 {
-  static std::mutex mu;
-  static std::unordered_map<std::string, GLuint> cache;
-  std::lock_guard<std::mutex> lock(mu);
-  const auto it = cache.find(itemId);
-  if (it != cache.end())
-  {
-    return it->second;
-  }
-  unsigned char r = 160, g = 160, b = 170;
-  if (itemId.find("leather") != std::string::npos)
-  {
-    r = 120;
-    g = 78;
-    b = 42;
-  }
-  else if (itemId.find("iron") != std::string::npos)
-  {
-    r = 170;
-    g = 175;
-    b = 185;
-  }
-  else if (itemId.find("copper") != std::string::npos)
-  {
-    r = 184;
-    g = 115;
-    b = 51;
-  }
-  const unsigned char rgba[4] = {r, g, b, 255};
-  GLuint tex = 0;
-  glGenTextures(1, &tex);
-  glBindTexture(GL_TEXTURE_2D, tex);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE,
-               rgba);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-  cache[itemId] = tex;
-  return tex;
+  return ItemGltfTextureCache::Instance().EquipmentFallback(itemId);
 }
 
 glm::mat4 WearLocalMatrix(const WearLocal &w)

@@ -70,7 +70,9 @@ private:
 inline Json CheckItems(const std::filesystem::path &root)
 {
   auto &cache = ItemGltfTextureCache::Instance();
-  cache.Clear();
+  // This fixture requires an empty image census, including the swatches
+  // that ordinary model reloads retain for queued equipment draws.
+  ItemGltfTextureCache::ClearForContextShutdown();
   const auto dir = root / "model";
   const auto input = dir / "model.gltf";
   const auto red = dir / "images/old.png";
@@ -101,6 +103,7 @@ inline Json CheckItems(const std::filesystem::path &root)
   }
   const auto caller = ReadCallerState();
   const auto baseline = ItemGltfTextureCache::InspectCurrentStorage();
+  Require(!baseline.images && !baseline.rgbaBytes, "empty image baseline before alias fixture");
   size_t tableBytes = 0, rgbaBytes = 0, legacyAttempts = 0;
   {
     observation::Scope observed;

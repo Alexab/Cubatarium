@@ -5,6 +5,7 @@
 #include "Creatures/Visual/CreatureDrawQueue.h"
 #include "Game/Inventory/InventoryTypes.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
+#include "Render/Engine/RenderImageStorage.h"
 #include "Test/FpDigToolEventLifecycleFixture.h"
 #include "Test/FpArmMaterialDriverFixture.h"
 #include "Test/FpHeldBlockMaterialDriverFixture.h"
@@ -245,6 +246,51 @@ float UniformMvpError(UShaderProgram &program, const glm::mat4 &expected)
 
 void TestCases(const fs::path &repository, const fs::path &report_path, Json &report)
 {
+  {
+    auto &cache = ItemGltfTextureCache::Instance();
+    const char *names[] = {"other", "leather_iron", "iron_copper", "copper"};
+    using Pixel = std::array<unsigned char, 4>;
+    const Pixel expected[] = {{160,160,170,255}, {120,78,42,255}, {170,175,185,255}, {184,115,51,255}};
+    GLuint sentinel{}, unpack{};
+    glGenTextures(1, &sentinel);
+    glBindTexture(GL_TEXTURE_2D, sentinel);
+    glGenBuffers(1, &unpack);
+    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, unpack);
+    glPixelStorei(GL_UNPACK_SKIP_ROWS, 3);
+    GLuint ids[4]{};
+    for (size_t i = 0; i < 4; ++i)
+    {
+      ids[i] = cache.EquipmentFallback(names[i]);
+      GLint bound{}, buffer{}, rows{};
+      glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+      glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &buffer);
+      glGetIntegerv(GL_UNPACK_SKIP_ROWS, &rows);
+      Check(GLuint(bound) == sentinel && GLuint(buffer) == unpack && rows == 3, "fallback upload state");
+      glBindTexture(GL_TEXTURE_2D, ids[i]);
+      Pixel pixel{};
+      glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixel.data());
+      Check(pixel == expected[i] && glGetError() == GL_NO_ERROR, "fallback material color");
+      glBindTexture(GL_TEXTURE_2D, sentinel);
+    }
+    glPixelStorei(GL_UNPACK_SKIP_ROWS, 0);
+    glDeleteBuffers(1, &unpack);
+    glDeleteTextures(1, &sentinel);
+    cache.Clear();
+    for (int i = 0; i < 1024; ++i)
+      Check(cache.EquipmentFallback(names[i%4] + std::to_string(i)) == ids[i%4], "fallback reuse");
+    RenderImageCensus census;
+    cache.InspectRenderImages(census);
+    auto snapshot = census.Read();
+    auto storage = cache.InspectCurrentStorage();
+    Check(snapshot.images.size() == 4 && snapshot.logicalBytes == 16 &&
+          storage.images == 4 && storage.rgbaBytes == 16, "fallback image census");
+    cache.ClearForContextShutdown();
+    for (GLuint id : ids) Check(!glIsTexture(id), "fallback retirement");
+    Check(glIsTexture(cache.EquipmentFallback("iron")), "fallback recreation");
+    cache.ClearForContextShutdown();
+    report["fallback"] = {{"images", storage.images}, {"bytes", snapshot.logicalBytes},
+                          {"aliases", 1024}, {"retired", true}, {"recreated", true}};
+  }
   const auto source = repository / "models/items/raw_meat/_itemgen_reference";
   const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
   const auto assets = report_path.parent_path() / (report_path.stem().string() + "-assets-" + std::to_string(stamp));

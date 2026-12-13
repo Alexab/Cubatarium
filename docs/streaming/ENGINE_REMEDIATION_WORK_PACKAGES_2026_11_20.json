@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, fallback resources and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, other static fallback and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11198,5 +11198,14 @@
       "bytes": 5602
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next renderer scratch, hierarchy/glTF and fallback resources, cold cache and status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_fallback_2026_12_13": {
+    "status": "PASS_EQUIPMENT_SWATCHES_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_FALLBACK_PROGRESS_2026_12_13.json",
+      "sha256": "a3f38f33123db8e4614332b25e2ae93d6feda5a01990a6bace9f3c5608ce29aa",
+      "bytes": 1683
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next renderer scratch, fallback resources and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

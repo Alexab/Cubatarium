@@ -38,6 +38,23 @@ ItemGltfTextureCache::~ItemGltfTextureCache()
       image.Name.Release();
   for (auto &entry : LinearAlbedo)
     entry.second.Name.Release();
+  for (auto &image : EquipmentColors)
+    image.Name.Release();
+}
+
+GLuint ItemGltfTextureCache::EquipmentFallback(const std::string &itemId)
+{
+  // One texel per material, independent of the number of item definitions.
+  static constexpr unsigned char colors[][4] = {
+      {160, 160, 170, 255}, {120, 78, 42, 255}, {170, 175, 185, 255}, {184, 115, 51, 255}};
+  const size_t slot = itemId.find("leather") != std::string::npos ? 1 :
+                      itemId.find("iron") != std::string::npos ? 2 :
+                      itemId.find("copper") != std::string::npos ? 3 : 0;
+  std::lock_guard<std::mutex> lock(Mu);
+  auto &image = EquipmentColors[slot];
+  if (!image.Name.Get())
+    image = UploadVisualTexture(colors[slot], 1, 1, VisualTextureSampling::Nearest).Image;
+  return image.Name.Get();
 }
 
 ItemGltfTextureCache &ItemGltfTextureCache::Instance()
@@ -49,7 +66,13 @@ ItemGltfTextureCache &ItemGltfTextureCache::Instance()
 void ItemGltfTextureCache::ClearForContextShutdown()
 {
   if (auto *cache = PublishedCache.load(std::memory_order_acquire))
+  {
     cache->Clear();
+    // Queued draws can still borrow these names across ordinary catalog reloads.
+    std::lock_guard<std::mutex> lock(cache->Mu);
+    for (auto &image : cache->EquipmentColors)
+      image = VisualTexture{};
+  }
 }
 
 bool ItemGltfTextureCache::IndexImageDirectory(const std::filesystem::path &dir, ModelTextures &out)
@@ -307,6 +330,9 @@ VisualTextureStorage ItemGltfTextureCache::InspectCurrentStorage()
     images.Add(image.RgbaBytes);
     ++out.images;
   };
+  for (const auto &image : cache->EquipmentColors)
+    if (image.Name.Get())
+      recordImage(image);
   table.Hash(cache->ByModel);
   for (const auto &[key, model] : cache->ByModel)
   {
@@ -349,6 +375,9 @@ void ItemGltfTextureCache::InspectRenderImages(RenderImageCensus &out)
   if (!cache)
     return;
   std::lock_guard<std::mutex> lock(cache->Mu);
+  for (const auto &image : cache->EquipmentColors)
+    if (image.Name.Get())
+      out.Add(RenderImageRole::ModelTexture, GL_TEXTURE_2D, image.Name.Get());
   for (const auto &entry : cache->ByModel)
     for (const auto &image : entry.second.Images)
       out.Add(RenderImageRole::ModelTexture, GL_TEXTURE_2D, image.Name.Get());
@@ -393,6 +422,9 @@ ItemGltfTextureCache::MemoryStats ItemGltfTextureCache::InspectMemory(bool items
     }
     result.Dimensions.push_back(dimensions);
   };
+  for (const auto &image : EquipmentColors)
+    if (image.Name.Get())
+      query(image.Name.Get());
   for (const auto &[key, model] : ByModel)
     if (include(key))
       for (const auto &image : model.Images)
