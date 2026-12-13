@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S6.05 V01 W261 classify missing draw witnesses (241 stock, 157 CPU) by source candidates and actual binding path, preserve original mismatches and separate stock protected scheduling from idle path. No assumption of convergence. Preserve W58 and motion FAIL, A09-A11 V01-V14 V12 numbers all exits.",
+    "immediate_primary": "S6.05 V01 W261 obtain independent same-pixel draw identity and plane witness for remote rays without widening .002 plane tolerance. Preserve 4 geometry_content discrepancies in three sections (stock epoch 899, CPU 839) separately, no timing or visual PASS. Preserve W58 and motion FAIL, A09-A11 V01-V14 V12 numbers all exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12705,6 +12705,14 @@
             "sha256": "2293443244fc305e6cbb928f6e2a8082049a312258ae0ad01c236d7005086a0f",
             "bytes": 130330
           }
+        },
+        {
+          "status": "INCOMPLETE_249_PLANE_18_RAY_1_DISTANCE_1_WITNESS_4_GEOMETRY",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_DRAW_RESULT_2026_12_13.json",
+            "sha256": "dc2b2065afafb6ac413ce800e77798b142599838b7ad621543ff1be8bb9fdfa3",
+            "bytes": 188085
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -12779,7 +12787,7 @@
           "bytes": 6807
         }
       },
-      "next_action": "S6.05 V01 W261 classify missing draw witnesses (241 stock, 157 CPU) by source candidates and actual binding path, preserve original mismatches and separate stock protected scheduling from idle path. No assumption of convergence. Preserve W58 and motion FAIL, A09-A11 V01-V14 V12 numbers all exits.",
+      "next_action": "S6.05 V01 W261 obtain independent same-pixel draw identity and plane witness for remote rays without widening .002 plane tolerance. Preserve 4 geometry_content discrepancies in three sections (stock epoch 899, CPU 839) separately, no timing or visual PASS. Preserve W58 and motion FAIL, A09-A11 V01-V14 V12 numbers all exits.",
       "pose": {
         "status": "PASS_QHD_W261_ROUTE_ORIGIN_ONLY_LIGHTING_REFERENCE_AND_PERFORMANCE_OPEN",
         "receipt": {
@@ -12882,6 +12890,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PROGRESS_R3_RESULT_2026_12_13.json",
           "sha256": "2293443244fc305e6cbb928f6e2a8082049a312258ae0ad01c236d7005086a0f",
           "bytes": 130330
+        }
+      },
+      "draw": {
+        "status": "INCOMPLETE_249_PLANE_18_RAY_1_DISTANCE_1_WITNESS_4_GEOMETRY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_DRAW_RESULT_2026_12_13.json",
+          "sha256": "dc2b2065afafb6ac413ce800e77798b142599838b7ad621543ff1be8bb9fdfa3",
+          "bytes": 188085
         }
       }
     },
@@ -16765,7 +16781,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 W261 classify missing draw witnesses (241 stock, 157 CPU) by source candidates and actual binding path, preserve original mismatches and separate stock protected scheduling from idle path. No assumption of convergence. Preserve W58 and motion FAIL, A09-A11 V01-V14 V12 numbers all exits.",
+  "next_action": "S6.05 V01 W261 obtain independent same-pixel draw identity and plane witness for remote rays without widening .002 plane tolerance. Preserve 4 geometry_content discrepancies in three sections (stock epoch 899, CPU 839) separately, no timing or visual PASS. Preserve W58 and motion FAIL, A09-A11 V01-V14 V12 numbers all exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -21329,5 +21345,14 @@
       "bytes": 130330
     },
     "previous_action": "S6.05 V01 W261 map dirty capture -> builder -> deadline -> delivery -> GPU install -> draw before further changes. CPU 39 grants but zero remesh and 155/155 async deferred. Reconcile 2 stock + 1 CPU geometry_content differences. Preserve motion and W58 FAIL, A09-A11 V01-V14 V12 numbers all exits."
+  },
+  "v01_draw_2026_12_13": {
+    "status": "INCOMPLETE_249_PLANE_18_RAY_1_DISTANCE_1_WITNESS_4_GEOMETRY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_DRAW_RESULT_2026_12_13.json",
+      "sha256": "dc2b2065afafb6ac413ce800e77798b142599838b7ad621543ff1be8bb9fdfa3",
+      "bytes": 188085
+    },
+    "previous_action": "S6.05 V01 W261 classify missing draw witnesses (241 stock, 157 CPU) by source candidates and actual binding path, preserve original mismatches and separate stock protected scheduling from idle path. No assumption of convergence. Preserve W58 and motion FAIL, A09-A11 V01-V14 V12 numbers all exits."
   }
 }

@@ -295,6 +295,7 @@ int PixelProbeSampleY(int row, int height, int rows,
 
 struct OpaquePixelProbeCapture
 {
+  bool light_cap_reached{false};
   bool active{false};
   uint64_t probe_id{0};
   uint64_t visual_hole_event_frame_epoch{0};
@@ -2239,14 +2240,18 @@ void CaptureTransparentPixelProbe(
 
   struct CpuSurfaceSource
   {
+    uint8_t stages{};
+    uint16_t depth_steps{65535};
     GreedyVertexLightMatch match;
     uint32_t index_count{0};
   };
   const auto cpu_surface_source =
       [&](glm::ivec3 coord, glm::vec3 surface, glm::vec3 ray_origin,
-          glm::vec3 ray_direction, bool require_drawn_ray_hit)
+          glm::vec3 ray_direction, bool require_drawn_ray_hit, float sampled_depth)
   {
     CpuSurfaceSource source;
+    if (opaque_capture.light_cap_reached)
+      source.stages |= 128;
     const auto collect = [&](const std::vector<GreedyBatchRef> &refs)
     {
       for (const auto &ref : refs)
@@ -2256,6 +2261,7 @@ void CaptureTransparentPixelProbe(
         const auto *batch = cache.TryGetGreedyBatch(ref);
         if (!batch)
           continue;
+        source.stages |= 1;
         const auto captured = detail::CallingRenderThreadState().CpuWitnesses().find(
             {coord.x, coord.y, coord.z, ref.batchIndex, batch->blockId});
         const auto bound =
@@ -2263,6 +2269,10 @@ void CaptureTransparentPixelProbe(
                     captured->second.first == batch->renderLightBinding
                 ? captured->second.second
                 : nullptr;
+        if (captured != detail::CallingRenderThreadState().CpuWitnesses().end())
+          source.stages |= 2;
+        if (bound)
+          source.stages |= 4;
         // Recovery needs an actual same-frame submitted draw, not merely a
         // resident CPU batch near a voxel guessed from framebuffer depth.
         if (require_drawn_ray_hit &&
@@ -2270,6 +2280,7 @@ void CaptureTransparentPixelProbe(
              !bound->cpu_matches || bound->frame_epoch != frame_epoch ||
              bound->world_epoch != cache.GetCaptureStore().WorldEpoch()))
           continue;
+        source.stages |= 8;
         source.index_count += static_cast<uint32_t>(batch->indices.size());
         for (size_t i = 0; i + 2 < batch->indices.size(); i += 3)
         {
@@ -2291,10 +2302,24 @@ void CaptureTransparentPixelProbe(
             ray_point = ray_origin + ray_direction * hit.distance;
             const auto normal = glm::vec3(
                 GreedyFaceNormal(static_cast<int>(a.faceIndex + .5f)));
-            if (glm::length(ray_point - surface) >
-                    kOpaqueVertexLightMatchDistance ||
-                std::abs(glm::dot(ray_point - surface, normal)) > .002f)
+            source.stages |= 16;
+            if (glm::length(ray_point - surface) > kOpaqueVertexLightMatchDistance)
               continue;
+            source.stages |= 32;
+            // Diagnostic only. Project the actual intersection back through
+            // the draw matrix, independently of the face-plane acceptance.
+            const auto clip = view_projection * glm::vec4(ray_point, 1.f);
+            if (clip.w > 0.f)
+            {
+              const double z = .5 * (double(clip.z) / clip.w + 1.);
+              const double steps = std::abs(z - sampled_depth) * 16777215.;
+              if (steps < 65534.5)
+                source.depth_steps = std::min(source.depth_steps,
+                    static_cast<uint16_t>(steps + .5));
+            }
+            if (std::abs(glm::dot(ray_point - surface, normal)) > .002f)
+              continue;
+            source.stages |= 64;
           }
           const auto previous = source.match.distance;
           ConsiderGreedyVertexLightTriangle(surface, *batch, a, b, c,
@@ -2487,7 +2512,9 @@ void CaptureTransparentPixelProbe(
               false);
           const auto primary_cpu = cpu_surface_source(
               opaque_chunk, opaque_point, voxel_ray_origin, voxel_ray_direction,
-              BoundSectionLightProbeRequested());
+              BoundSectionLightProbeRequested(), opaque_depth);
+          record.renderer_pixel_primary_stages = primary_cpu.stages;
+          record.renderer_pixel_primary_depth_steps = primary_cpu.depth_steps;
           std::optional<CpuSurfaceSource> recovered_cpu;
           size_t tried_count = 1;
           // Recover a missing packed source or a primary CPU source whose
@@ -2507,7 +2534,7 @@ void CaptureTransparentPixelProbe(
                       voxel_ray_direction, true);
                   auto vertices = cpu_surface_source(candidate, opaque_point,
                                                      voxel_ray_origin,
-                                                     voxel_ray_direction, true);
+                                                     voxel_ray_direction, true, opaque_depth);
                   const size_t matches = size_t(alternative.match.valid) +
                                          size_t(vertices.match.valid);
                   if (matches)
@@ -5778,6 +5805,7 @@ void UGeometryEngine::DrawCubeGeometry()
                               camera->GetRenderPosition(), textures,
                               draw.meshRevision, draw.cullRevision);
       detail::CallingRenderThreadState().CaptureGpu = false;
+      pixel_probe_capture.light_cap_reached = BoundLightCaptures_ >= 512;
       CaptureBoundLight_ = false;
       {
         double cross_ms = 0.0;

@@ -830,6 +830,9 @@ struct VisualBlackTraceRecord
   /// opaque depth hit; source kind and payload validity disambiguate paths.
   /// 0=unobserved,1=CPU published vertices,2=actual packed draw SSBO words.
   uint8_t renderer_pixel_opaque_light_source_kind{0};
+  // Primary CPU batch, witness, binding, eligible, ray, proximity, plane, frame cap.
+  uint8_t renderer_pixel_primary_stages{0};
+  uint16_t renderer_pixel_primary_depth_steps{65535};
   BoundFieldPixelEvidence renderer_pixel_opaque_bound_field;
   uint8_t renderer_pixel_opaque_source_candidate_chunks{0};
   uint8_t renderer_pixel_opaque_source_neighbor_matches{0};
