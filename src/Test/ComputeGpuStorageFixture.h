@@ -8,6 +8,7 @@
 #include "Render/Gl/PersistentComputeStorage.h"
 #include "Render/Mesh/GpuFrustumCull.h"
 #include "Test/CreatureItemIconStorageFixture.h"
+#include "Test/EffectsGpuStorageFixture.h"
 #include "World/Core/World.h"
 #include "World/Lighting/GpuLightTransport.h"
 #include "World/Mesh/WorldMeshService.h"
@@ -40,6 +41,8 @@ public:
   size_t uploads{}, dispatches{}, generated{};
   TerrainGpuBufferCensus buffers;
   TerrainGpuBufferSnapshot atFirstDispatch;
+  const TerrainGpuBufferCensus *retained{};
+  TerrainGpuBufferSnapshot simultaneous;
 
 private:
   Role RoleForBuffers;
@@ -49,6 +52,14 @@ private:
   PFNGLGENBUFFERSPROC OriginalGenerate = __glewGenBuffers;
   static inline Calls *Active{};
 
+  void SampleWindow()
+  {
+    if (!retained) return;
+    auto all = *retained;
+    all.Include(buffers);
+    simultaneous = all.Read();
+  }
+
   static void GLAPIENTRY Upload(GLenum target, GLsizeiptr bytes, const void *data, GLenum usage)
   {
     auto &probe = *Active;
@@ -56,7 +67,10 @@ private:
     {
       probe.buffers.Add(probe.RoleForBuffers, static_cast<GLuint>(Binding(GL_SHADER_STORAGE_BUFFER_BINDING)));
       if (++probe.uploads == probe.Refuse)
+      {
+        probe.SampleWindow();
         bytes = -1;
+      }
     }
     probe.OriginalUpload(target, bytes, data, usage);
   }
@@ -65,7 +79,10 @@ private:
   {
     auto &probe = *Active;
     if (probe.dispatches++ == 0)
+    {
       probe.atFirstDispatch = probe.buffers.Read();
+      probe.SampleWindow();
+    }
     probe.OriginalDispatch(x, y, z);
   }
 
@@ -107,6 +124,42 @@ inline TerrainGpuBufferCensus Collect()
   return out;
 }
 
+// Keep real stores from the previous draw alive while compute work runs.
+// The offscreen target is retired before the measured interval begins.
+inline TerrainGpuBufferCensus PrepareDrawStores(UGeometryEngine &engine)
+{
+  const UGlStateScope restore(kGlMaskFpViewmodel3D);
+  using Fx = EffectsGpuStorageProbe;
+  Require(Fx::Sky(engine) && Fx::Cracks(engine) && Fx::Debris(engine) && Fx::Influence(engine) &&
+          Fx::Weather(engine) && engine.InitEngine(), "initialize the shared draw fixture");
+  PreviewRenderTarget target;
+  Require(target.Initialize(64), "create the draw fixture target");
+  glBindFramebuffer(GL_FRAMEBUFFER, target.Framebuffer);
+  glViewport(0, 0, 64, 64);
+  RenderBatch batch{};
+  batch.ModelMatrices = {glm::mat4(1.f), glm::mat4(1.f)};
+  batch.faceIndices = {0, 1};
+  for (const bool face : {false, true})
+    GeometryGpuStorageProbe::DrawBatch(engine, batch, face);
+  Fx::SpawnDebris(engine);
+  Fx::DrawDebris(engine);
+  TerrainGpuBufferCensus names;
+  engine.InspectGeometryGpuBuffers(names);
+  engine.InspectEffectsGpuBuffers(names);
+  const auto before = names.Read();
+  for (const bool face : {false, true})
+    GeometryGpuStorageProbe::DrawBatch(engine, RenderBatch{}, face);
+  const auto after = names.Read();
+  Require(before.total.objects == 20 && before.total.bytes == 1832 + 13872 &&
+          after.total.bytes == before.total.bytes && after.total.objects == before.total.objects &&
+          after.roles[size_t(Role::GeometryCubeInstances)].bytes == 128 &&
+          after.roles[size_t(Role::GeometryFaceInstances)].bytes == 160 &&
+          after.roles[size_t(Role::BlockDebris)].bytes == 4408 &&
+          !before.failedQueries && !after.failedQueries && glGetError() == GL_NO_ERROR,
+          "empty draws retain instance stores alongside grown effects");
+  return names;
+}
+
 inline nlohmann::json Run()
 {
   creature_item_icon_fixture::PlatformFixture platform;
@@ -115,6 +168,10 @@ inline nlohmann::json Run()
   auto &cache = world->GetMeshService().GetCache();
   Require(!Collect().Read().references, "compute stores begin empty in the current context");
   struct Cleanup { ~Cleanup() { ReleasePersistentComputeGpuStorage(); } } cleanup;
+  auto drawWorld = std::make_shared<UWorld>(nullptr, std::make_shared<UViewEngine>());
+  Require(drawWorld->AddUser("overlap_fixture") && drawWorld->GetCurrentUserCamera(), "bind overlap camera");
+  auto drawEngine = std::make_unique<UGeometryEngine>(drawWorld, nullptr, nullptr);
+  const auto drawNames = PrepareDrawStores(*drawEngine);
   GLint originalBuffer = Binding(GL_SHADER_STORAGE_BUFFER_BINDING);
   GLint originalProgram = Binding(GL_CURRENT_PROGRAM);
   const ComputeBufferBindings<4> restore;
@@ -244,24 +301,46 @@ inline nlohmann::json Run()
   std::vector<uint8_t> light{0xab};
   GpuLightTransportWork work;
   std::string reason;
+  auto window = Collect();
+  window.Include(drawNames);
+  const auto baseline = window.Read();
+  const auto checkWindow = [&](const TerrainGpuBufferSnapshot &sample, size_t names, size_t bytes) {
+    Require(sample.contextAvailable && !sample.failedQueries && !sample.overflow &&
+            !sample.namesWithoutObject && !sample.sharedAcrossRoles &&
+            sample.total.objects == 27 + names && sample.total.bytes == 15704 + 133888 + bytes &&
+            extent(sample, Role::LightTransportScratch) == bytes, "same-context draw and compute stores");
+  };
+  checkWindow(baseline, 0, 0);
+  TerrainGpuBufferSnapshot pending, dispatched;
   {
     Calls refused(Role::LightTransportScratch, 3);
+    refused.retained = &window;
     Require(!TryGpuTransportLight(input, light, work, reason) && reason == "compute_buffer_upload" &&
                 light == std::vector<uint8_t>{0xab} && !work.dispatches && !work.scratch_bytes && !refused.dispatches &&
                 refused.buffers.Read().namesWithoutObject == 3 && preserved(), "reject partial transport stores before any dispatch");
+    pending = refused.simultaneous;
+    checkWindow(pending, 3, 192);
+    checkWindow(window.Read(), 0, 0);
   }
   TerrainGpuBufferSnapshot transportPeak;
   {
     Calls retry(Role::LightTransportScratch);
+    retry.retained = &window;
     Require(TryGpuTransportLight(input, light, work, reason) && work.dispatches == 15 && work.readbacks == 1 &&
                 light.size() == 24 && light[0] == 0xf0 && light[1] == 0xe0 && retry.dispatches == 15 && preserved(),
             "light transport publishes nearby light after retry");
     transportPeak = retry.atFirstDispatch;
+    dispatched = retry.simultaneous;
+    checkWindow(dispatched, 4, 384);
     Require(transportPeak.total.objects == 4 && transportPeak.total.bytes == 384 &&
                 transportPeak.total.bytes == work.scratch_bytes && retry.buffers.Read().namesWithoutObject == 4,
             "measure actual transient transport extent and retire it before returning");
   }
 
+  checkWindow(window.Read(), 0, 0);
+  drawEngine.reset();
+  Require(drawNames.Read().namesWithoutObject == 20 && window.Read().total.bytes == 133888,
+          "engine releases its draw stores while compute owners remain");
   const auto retained = Collect();
   const auto live = retained.Read();
   Require(live.total.objects == 7 && extent(live, Role::FluidColumnScan) == columns * (height + 4) &&
@@ -305,6 +384,8 @@ inline nlohmann::json Run()
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, GLuint(originalBuffer));
   Require(glGetError() == GL_NO_ERROR, "compute lifecycle leaves a healthy context");
   return {{"status", "PASS"}, {"retained", DescribeComputeGpuBuffers(live)},
+          {"draw_overlap", {{"retained", baseline.total.bytes}, {"before_refusal", pending.total.bytes},
+                            {"at_dispatch", dispatched.total.bytes}, {"after_draw_release", live.total.bytes}}},
           {"max_height", maxHeight}, {"max_fluid_bytes", columns * (maxHeight + 4)},
           {"transport_at_first_dispatch", DescribeComputeGpuBuffers(transportPeak)},
           {"retired_compute_names", retired.namesWithoutObject}, {"fluid_refusal_dispatched", false},

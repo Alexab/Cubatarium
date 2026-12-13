@@ -1,0 +1,44 @@
+{
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-render-overlap-r1/trial1.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-render-overlap-r1/trial2.json"
+  ],
+  "timeout_seconds": [
+    900,
+    120,
+    120
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-render-overlap-r1",
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GUI_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "977b2db68eb9ed3331bd9cda2f569aa5e7ba5019113198e02b7815450cfb24a3",
+      "bytes": 5651
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GEOMETRY_STREAM_PROGRESS_2026_12_13.json",
+      "sha256": "e9d0bcb79b38d7e91dffb8faab55cfe83b341d21a4beb31580c5fd4d8579c507",
+      "bytes": 17470
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_EFFECTS_COMPUTE_PROGRESS_2026_12_13.json",
+      "sha256": "8c68fb400f99f79972463860d169cfd2aaea9be8efe318031294467ec54e0ab0",
+      "bytes": 6696
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_BATCH_MEMBERSHIP_PROGRESS_2026_12_13.json",
+      "sha256": "221006c00fbf006110e32c69564fcffca18cb1be9f9265f6aff71f2fe5966a33",
+      "bytes": 4262
+    }
+  ],
+  "cases": [
+    "W261 latest desktop shutdown by unique name and role",
+    "Release GL controlled coexistence: cube and face instance uploads then empty draws, five effects including grown debris, three persistent compute owners, light transport refusal and retry"
+  ],
+  "gates": [
+    "Independent GL queries at third pending transport upload and first dispatch in same context. Confirm two accepted stores plus one unallocated before refusal; no dispatch, old stores unchanged.",
+    "Check retained instance extents after empty draw. Deduplicate all names. Confirm four transient stores at dispatch and immediate release. Confirm engine and compute retirement separately.",
+    "Two runs, preserve context/binding, world fixture and fallback checks. Never aggregate native with fixture, exclude physical backing and global ceiling."
+  ]
+}

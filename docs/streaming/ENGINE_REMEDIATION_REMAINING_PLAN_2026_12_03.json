@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09 W67-W69 reconcile simultaneous geometry, effects and compute stores, retained previous-frame allocations and pending reservations with the latest same-context W261 shutdown and existing fixture receipts. Preserve W43-W50 admission, W59-W66 aggregate obligations, W70-W71, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+    "immediate_primary": "S4.02 A09 W70-W71 reconcile active encoder, queued captures, pack buffers, output receipts and transient requests through drain and refusal. Then consolidate six visual groups against A10. Preserve W43-W50 admission, W59-W69 aggregate obligations, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12513,12 +12513,20 @@
             "sha256": "977b2db68eb9ed3331bd9cda2f569aa5e7ba5019113198e02b7815450cfb24a3",
             "bytes": 5651
           }
+        },
+        {
+          "status": "PASS_SELECTED_DRAW_COMPUTE_OVERLAP_A09_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RENDER_OVERLAP_PROGRESS_2026_12_13.json",
+            "sha256": "96d2b6856fe248c5297994c39518a8cbadbe3a6ded14e2996f10d80a21672a7b",
+            "bytes": 4295
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 W67-W69 reconcile simultaneous geometry, effects and compute stores, retained previous-frame allocations and pending reservations with the latest same-context W261 shutdown and existing fixture receipts. Preserve W43-W50 admission, W59-W66 aggregate obligations, W70-W71, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+      "next_action": "S4.02 A09 W70-W71 reconcile active encoder, queued captures, pack buffers, output receipts and transient requests through drain and refusal. Then consolidate six visual groups against A10. Preserve W43-W50 admission, W59-W69 aggregate obligations, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -13277,6 +13285,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GUI_OVERLAP_PROGRESS_2026_12_13.json",
           "sha256": "977b2db68eb9ed3331bd9cda2f569aa5e7ba5019113198e02b7815450cfb24a3",
           "bytes": 5651
+        }
+      },
+      "render_overlap": {
+        "status": "PASS_SELECTED_DRAW_COMPUTE_OVERLAP_A09_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RENDER_OVERLAP_PROGRESS_2026_12_13.json",
+          "sha256": "96d2b6856fe248c5297994c39518a8cbadbe3a6ded14e2996f10d80a21672a7b",
+          "bytes": 4295
         }
       }
     },
@@ -17966,7 +17982,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 W67-W69 reconcile simultaneous geometry, effects and compute stores, retained previous-frame allocations and pending reservations with the latest same-context W261 shutdown and existing fixture receipts. Preserve W43-W50 admission, W59-W66 aggregate obligations, W70-W71, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09 W70-W71 reconcile active encoder, queued captures, pack buffers, output receipts and transient requests through drain and refusal. Then consolidate six visual groups against A10. Preserve W43-W50 admission, W59-W69 aggregate obligations, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23016,5 +23032,14 @@
       "bytes": 5651
     },
     "previous_action": "S4.02 A09 W63-W66 reconcile temporary GUI and actor GL owners, scratch and preview target overlap using existing W261 reports first. Keep W59-W62 aggregate bounds, W43-W50 admission, W67-W71, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats."
+  },
+  "a09_render_overlap_2026_12_13": {
+    "status": "PASS_SELECTED_DRAW_COMPUTE_OVERLAP_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RENDER_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "96d2b6856fe248c5297994c39518a8cbadbe3a6ded14e2996f10d80a21672a7b",
+      "bytes": 4295
+    },
+    "previous_action": "S4.02 A09 W67-W69 reconcile simultaneous geometry, effects and compute stores, retained previous-frame allocations and pending reservations with the latest same-context W261 shutdown and existing fixture receipts. Preserve W43-W50 admission, W59-W66 aggregate obligations, W70-W71, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats."
   }
 }
