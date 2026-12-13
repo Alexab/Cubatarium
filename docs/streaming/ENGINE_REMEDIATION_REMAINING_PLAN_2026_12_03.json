@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09 P_ENGINE bound simultaneous detached visual owners and temporary construction beyond measured paths. Join at matching phases. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+    "immediate_primary": "S4.02 A09 P_ENGINE address retained item geometry across source revision changes including simultaneous renderer owners. Keep visual loader temporaries, W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12137,12 +12137,20 @@
             "sha256": "5b69fd1b8b7bc018a3bf7618dd8c898b039ea996ff88653899f4b5e40226f824",
             "bytes": 19118
           }
+        },
+        {
+          "status": "PASS_ITEM_UPLOAD_STAGING_ONLY_DETACHED_HOLDERS_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_STAGE_PROGRESS_2026_12_13.json",
+            "sha256": "a68f3b372e1ab5afcd710c81ba8023083703f32e4dc8f6f4312fd55f0c559f37",
+            "bytes": 4022
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 P_ENGINE bound simultaneous detached visual owners and temporary construction beyond measured paths. Join at matching phases. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09 P_ENGINE address retained item geometry across source revision changes including simultaneous renderer owners. Keep visual loader temporaries, W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12533,6 +12541,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_DIAGNOSTIC_THREAD_PROGRESS_2026_12_13.json",
           "sha256": "5b69fd1b8b7bc018a3bf7618dd8c898b039ea996ff88653899f4b5e40226f824",
           "bytes": 19118
+        }
+      },
+      "item_stage": {
+        "status": "PASS_ITEM_UPLOAD_STAGING_ONLY_DETACHED_HOLDERS_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_STAGE_PROGRESS_2026_12_13.json",
+          "sha256": "a68f3b372e1ab5afcd710c81ba8023083703f32e4dc8f6f4312fd55f0c559f37",
+          "bytes": 4022
         }
       }
     },
@@ -16861,7 +16877,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 P_ENGINE bound simultaneous detached visual owners and temporary construction beyond measured paths. Join at matching phases. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09 P_ENGINE address retained item geometry across source revision changes including simultaneous renderer owners. Keep visual loader temporaries, W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -21479,5 +21495,14 @@
       "bytes": 19118
     },
     "previous_action": "S4.02 A09 qualify watchdog, profiler and timer lifetime on desktop. Retain unsupported W55-W57 and W58 FAIL, detached visual temporary owners, A10, A11, S6.05 V01 previous gaps, V12 and all exits. No W81."
+  },
+  "a09_item_stage_2026_12_13": {
+    "status": "PASS_ITEM_UPLOAD_STAGING_ONLY_DETACHED_HOLDERS_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_STAGE_PROGRESS_2026_12_13.json",
+      "sha256": "a68f3b372e1ab5afcd710c81ba8023083703f32e4dc8f6f4312fd55f0c559f37",
+      "bytes": 4022
+    },
+    "previous_action": "S4.02 A09 P_ENGINE bound simultaneous detached visual owners and temporary construction beyond measured paths. Join at matching phases. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81."
   }
 }

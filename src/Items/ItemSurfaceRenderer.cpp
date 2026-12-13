@@ -1,4 +1,5 @@
 #include "Items/ItemSurfaceRenderer.h"
+#include "Items/ItemSurfaceUpload.h"
 #include "Core/Memory/VisualAssetCensus.h"
 
 #include "Items/ItemGltfTextureCache.h"
@@ -182,30 +183,8 @@ ItemSurfaceRenderer::Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
   {
     Uploaded uploaded;
     uploaded.Asset = asset;
-    // One buffer set per asset avoids hundreds of tiny driver allocations.
-    // Local vertex values and primitive draw order remain unchanged; only
-    // indices are rebased into the concatenated vertex stream.
-    std::vector<float> vertices;
-    std::vector<unsigned> indices;
-    for (const auto &primitive : asset->Primitives)
-    {
-      const auto base = vertices.size() / 8;
-      uploaded.IndexByteOffsets.push_back(indices.size() * sizeof(unsigned));
-      for (const auto index : primitive.Indices)
-      {
-        if (base > std::numeric_limits<unsigned>::max() - index)
-          throw std::runtime_error("Item vertex index exceeds GPU range");
-        indices.push_back(unsigned(base) + index);
-      }
-      vertices.insert(vertices.end(), primitive.Vertices.begin(),
-                      primitive.Vertices.end());
-    }
     auto &buffer = uploaded.GeometryBuffer;
     constexpr auto maxBytes = static_cast<size_t>(std::numeric_limits<GLsizeiptr>::max());
-    if (vertices.size() > maxBytes / sizeof(float) || indices.size() > maxBytes / sizeof(unsigned))
-      return 0;
-    uploaded.VertexBytes = vertices.size() * sizeof(float);
-    uploaded.IndexBytes = indices.size() * sizeof(unsigned);
     glGenVertexArrays(1, &buffer.Vao);
     glGenBuffers(1, &buffer.Vbo);
     glGenBuffers(1, &buffer.Ebo);
@@ -228,13 +207,18 @@ ItemSurfaceRenderer::Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
       } restore;
       glBindVertexArray(buffer.Vao);
       glBindBuffer(GL_ARRAY_BUFFER, buffer.Vbo);
-      glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(uploaded.VertexBytes), vertices.data(), GL_STATIC_DRAW);
       glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffer.Ebo);
-      glBufferData(GL_ELEMENT_ARRAY_BUFFER, GLsizeiptr(uploaded.IndexBytes), indices.data(), GL_STATIC_DRAW);
-      GLint64 vertexBytes = 0, indexBytes = 0;
-      glGetBufferParameteri64v(GL_ARRAY_BUFFER, GL_BUFFER_SIZE, &vertexBytes);
-      glGetBufferParameteri64v(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &indexBytes);
-      if (vertexBytes != GLint64(uploaded.VertexBytes) || indexBytes != GLint64(uploaded.IndexBytes))
+      const auto upload = [](GLenum target, const auto &data, size_t &bytes)
+      {
+        bytes = data.size() * sizeof(data.front());
+        glBufferData(target, GLsizeiptr(bytes), data.data(), GL_STATIC_DRAW);
+        GLint64 actual = -1;
+        glGetBufferParameteri64v(target, GL_BUFFER_SIZE, &actual);
+        return actual == GLint64(bytes);
+      };
+      if (!StageItemSurface(*asset, maxBytes, uploaded.IndexByteOffsets,
+              [&](const auto &v) { return upload(GL_ARRAY_BUFFER, v, uploaded.VertexBytes); },
+              [&](const auto &i) { return upload(GL_ELEMENT_ARRAY_BUFFER, i, uploaded.IndexBytes); }))
         return 0;
       constexpr unsigned offsets[] = {0, 3, 5};
       constexpr int widths[] = {3, 2, 3};

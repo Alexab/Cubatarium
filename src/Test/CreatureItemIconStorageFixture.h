@@ -1,4 +1,6 @@
 #pragma once
+#include "Items/ItemSurfaceUpload.h"
+#include "Core/Memory/StlSourceStorage.h"
 
 #include "App/Platform/DesktopPlatformPaths.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
@@ -66,6 +68,85 @@ inline void CheckStagedTarget(const PreviewRendererStorage &before, const Previe
           "refused preview candidate retires all three names");
 }
 
+inline Json CheckItemStaging(const ItemRenderAsset &asset)
+{
+  size_t vertexBytes = 0, indexBytes = 0;
+  for (const auto &p : asset.Primitives)
+  {
+    vertexBytes += p.Vertices.size() * sizeof(float);
+    indexBytes += p.Indices.size() * sizeof(unsigned);
+  }
+  StlSourceStorage requests;
+  const auto offsetBytes = NameStorageBufferRequest(asset.Primitives.size(), sizeof(size_t), requests.bytes);
+  const auto vertexRequest = NameStorageBufferRequest(vertexBytes, 1, requests.bytes);
+  const auto indexRequest = NameStorageBufferRequest(indexBytes, 1, requests.bytes);
+  requests.Add(offsetBytes);
+  requests.Add(std::max(vertexRequest, indexRequest));
+  Require(requests.bytes.supported, "supported staging request profile");
+  const size_t expected = requests.bytes.requested;
+  Require(vertexBytes && indexBytes && offsetBytes, "nonempty item staging");
+  const auto vertices = [&](const auto &data) {
+    size_t i = 0;
+    for (const auto &p : asset.Primitives)
+      for (float v : p.Vertices)
+        if (i >= data.size() || data[i++] != v) return false;
+    return i == data.size() && observation::Snapshot().live == offsetBytes + vertexRequest;
+  };
+  const auto indices = [&](const auto &data) {
+    size_t base = 0, i = 0;
+    for (const auto &p : asset.Primitives)
+    {
+      for (unsigned v : p.Indices)
+        if (i >= data.size() || data[i++] != base + v) return false;
+      base += p.Vertices.size()/8;
+    }
+    return i == data.size() && observation::Snapshot().live == offsetBytes + indexRequest;
+  };
+  for (size_t cutoff = 0; cutoff <= 3; ++cutoff)
+  {
+    observation::Scope epoch(cutoff == 3 ? SIZE_MAX : cutoff);
+    {
+      std::vector<size_t> offsets;
+      if (cutoff < 3)
+      {
+        bool refused = false;
+        try { StageItemSurface(asset, SIZE_MAX, offsets, vertices, indices); }
+        catch (const std::bad_alloc &) { refused = true; }
+        observation::State.fail_after = SIZE_MAX;
+        Require(refused && !observation::Snapshot().live && offsets.empty(), "staging refusal retires scratch");
+      }
+      const bool staged = StageItemSurface(asset, SIZE_MAX, offsets, vertices, indices);
+      const auto counted = observation::Snapshot();
+      std::fprintf(stderr,"stage %zu ok=%d offsets=%zu/%zu live=%zu expected=%zu peak=%zu expected=%zu attempts=%zu\n",
+                   cutoff,int(staged),offsets.size(),asset.Primitives.size(),counted.live,offsetBytes,counted.peak,expected,counted.attempts);
+      Require(staged &&
+              offsets.size() == asset.Primitives.size() && observation::Snapshot().peak == expected &&
+              observation::Snapshot().live == offsetBytes, "staging peak includes exactly one scratch");
+      size_t bytes = 0;
+      for (size_t i = 0; i < offsets.size(); ++i)
+      {
+        Require(offsets[i] == bytes, "primitive index byte offset");
+        bytes += asset.Primitives[i].Indices.size() * sizeof(unsigned);
+      }
+    }
+    Require(!observation::Snapshot().live && !observation::Snapshot().blocks, "offsets retired");
+  }
+  ItemSurfaceUploadPlan plan;
+  Require(!plan.Add(7, 0, SIZE_MAX) && !plan.Add(8, SIZE_MAX, SIZE_MAX) &&
+          plan.Add(8, 1, 32) && !plan.Add(8, 1, 32), "staging bounds");
+  ItemRenderAsset invalid;
+  auto &p = invalid.Primitives.emplace_back();
+  p.Vertices.resize(8);
+  p.Indices.push_back(1);
+  std::vector<size_t> offsets;
+  int submissions = 0;
+  const auto reject = [&](const auto &) { ++submissions; return true; };
+  Require(!StageItemSurface(invalid, SIZE_MAX, offsets, reject, reject) &&
+          !submissions && offsets.empty(), "invalid local index rejected before upload");
+  return {{"vertices",vertexBytes},{"indices",indexBytes},{"offsets",offsetBytes},
+          {"vertex_request",vertexRequest},{"index_request",indexRequest},{"verified_peak",expected},{"refusal_retries",3},{"order_verified",true}};
+}
+
 inline Json Run(const std::filesystem::path &report)
 {
   PlatformFixture platform;
@@ -101,6 +182,7 @@ inline Json Run(const std::filesystem::path &report)
   Require(asset && std::any_of(asset->Bindings.begin(), asset->Bindings.end(), [](const auto &binding) {
     return binding.Channel == ItemVisualChannel::FillUnits && binding.Maximum >= 1.f;
   }), "fixture uses the live container surface with a fill channel");
+  const auto staging = CheckItemStaging(*asset);
   InventoryEntryRef filled;
   filled.Id = itemId;
   filled.contentsId = "water";
@@ -305,7 +387,7 @@ inline Json Run(const std::filesystem::path &report)
                 ReadCallerState() == before, "refused upload retires provisional names and preserves caller state");
   }
   textures->LoadFromCreatureAndSkinRoots((root / "absent").string(), {});
-  return {{"status", "PASS"}, {"cold_cpu_bytes", coldBytes}, {"pending_cpu_bytes", pendingBytes},
+  return {{"status", "PASS"}, {"staging", staging}, {"cold_cpu_bytes", coldBytes}, {"pending_cpu_bytes", pendingBytes},
           {"published_cpu_bytes", publishedBytes}, {"state_refusals", attempts},
           {"fallback_colors", lastItem.fallbackColorTexels}, {"item_surface_vertex_bytes", uploaded.surface.vertexBytes},
           {"item_surface_index_bytes", uploaded.surface.indexBytes}, {"staged_targets", true},
