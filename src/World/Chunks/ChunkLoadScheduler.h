@@ -196,12 +196,12 @@ private:
   {
     std::shared_ptr<SettingsBudgetState> budget;
     size_t charge{0};
-    SettingsReservation(std::shared_ptr<SettingsBudgetState> owner, size_t bytes)
-        : budget(std::move(owner)), charge(bytes) {}
+    SettingsReservation(std::shared_ptr<SettingsBudgetState> owner, size_t bytes);
+    void Resize(size_t bytes) noexcept;
     SettingsReservation(SettingsReservation &&other) noexcept
         : budget(std::move(other.budget)), charge(other.charge) {}
     SettingsReservation(const SettingsReservation &) = delete;
-    ~SettingsReservation() { if(budget) budget->used.fetch_sub(charge,std::memory_order_relaxed); }
+    ~SettingsReservation();
   };
   struct OwnedSettings
   {

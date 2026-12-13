@@ -2,6 +2,7 @@
 #include "WorldGen/Core/CatalogMemberProjection.h"
 #include "App/ApplicationActionLifetime.h"
 #include "WorldGen/Core/CooperativeSettingsStorage.h"
+#include "WorldGen/Core/GenerationTextStorage.h"
 #include "WorldGen/Core/PrefabPublicationHistory.h"
 #include "Core/Memory/MemberCallbackStorage.h"
 
@@ -31,6 +32,7 @@ struct CatalogResourceProjection
   size_t documentFactories{},settingsText{},nameText{};
   CatalogNameBuffer::State retainedNames;
   CooperativeSettingsStorage::State cooperative;
+  GenerationTextStorage::State generationText;
   PrefabPublicationHistory::Sample retiredPrefabs;
   DefinitionPublicationStorage::State definitions;
   size_t currentDefinition{},otherDefinitions{};
@@ -72,7 +74,7 @@ struct CatalogResourceProjection
     const auto resource=Read(core,app,launcher,*members,roots,stage);
     if (!resource || !roots.Mesh().proof_owners.Current() ||
         !resource->documents.Current() || !resource->retainedNames.Current() ||
-        !resource->cooperative.Current() || !resource->definitions.Current() ||
+        !resource->cooperative.Current() || !resource->generationText.Current() || !resource->definitions.Current() ||
         !resource->retiredPrefabs.Current() || !boundary.builds.Current()) return false;
     if (stage) *stage=Stage::Complete;
     return consume(*members,*resource);
@@ -127,6 +129,8 @@ struct CatalogResourceProjection
     out.retiredPrefabs=PrefabPublicationHistory::Read();
     if (!out.retiredPrefabs.revision) return std::nullopt;
     out.cooperative=CooperativeSettingsStorage::Read();
+    out.generationText=GenerationTextStorage::Read();
+    if (!out.generationText.Fits(members.threads.owners.thread_upper)) return std::nullopt;
     if (!out.cooperative.Fits(members.threads.domain.cooperative_workers)) return std::nullopt;
     out.documents=ManagedCatalogDocument::ReadLive();
     const auto &worldInputs=launcher.world->GetWorldGenInputState();
@@ -260,7 +264,8 @@ struct CatalogResourceProjection
           n.owners[1]>members.threads.owners.thread_upper) return std::nullopt;
       // Aggregate live requests bound a single thread's pair. Do not add
       // caller storage or scheduler reservations again to the source sum.
-      profile.Supply(Family::RuntimeText,{std::max({out.settingsText,allNames,out.cooperative.bytes}),0,true,false});
+      profile.Supply(Family::RuntimeText,{std::max({out.settingsText,allNames,out.cooperative.bytes,
+          out.generationText.scheduled,out.generationText.temporary}),0,true,false});
       profile.runtime_text_copies=members.threads.text.copies;
       profile.registry_name_threads=members.threads.text.name_threads;
     }
@@ -277,7 +282,7 @@ struct CatalogResourceProjection
     profile.Supply(Family::ManagedFiles,{out.documents.payload+out.documentFactories,0,true,false});
     const auto threads=CatalogThreadLifetime::Read();
     if (!threads.known || members.threads.epoch!=threads.epoch || !start.Current() ||
-        !out.cooperative.Current() || !out.retiredPrefabs.Current() ||
+        !out.cooperative.Current() || !out.generationText.Current() || !out.retiredPrefabs.Current() ||
         !out.definitions.Current()) return std::nullopt;
     return out;
   }

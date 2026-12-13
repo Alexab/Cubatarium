@@ -15,6 +15,7 @@
 #include "App/PackRebuildCaller.h"
 #include "Core/UiPump.h"
 #include "WorldGen/Core/SettingsTextBudget.h"
+#include <thread>
 #include "Test/GuiContextStorageFixture.h"
 #include "Test/GuiGpuStorageFixture.h"
 #include "Test/PreviewGpuStorageFixture.h"
@@ -857,6 +858,27 @@ int main(int argc,char **argv){
         require(!caller.Read(phase).total&&!caller.Read(phase).supported,"caller overflow");
       }
       Json workerText=Json::array();
+      const auto baselineText=GenerationTextStorage::Read();
+      require(baselineText.Fits(0) && !baselineText.temporary,"empty generation text");
+      GenerationTextStorage::State parallelText;
+      {
+        std::array<std::optional<USettingsTextBudget>,7> credits;
+        for (auto &lease:credits) lease.emplace(64);
+        const auto excess=GenerationTextStorage::Read();
+        require(excess.excess==1 && !excess.Fits(8),"thread copy excess");
+        credits.back().reset();
+        const auto six=GenerationTextStorage::Read();
+        require(six.Fits(1) && six.copies==6 && six.temporary==384,"six temporary copies");
+        std::thread worker([&]{
+          USettingsTextBudget lease(32);
+          parallelText=GenerationTextStorage::Read();
+        });
+        worker.join();
+        require(!six.Current() && !parallelText.Current() && parallelText.threads==2 &&
+            parallelText.Fits(2) && !parallelText.Fits(1) && parallelText.temporary==416,
+            "worker overlap and retirement");
+      }
+      require(GenerationTextStorage::Read().Fits(0) && !baselineText.Current(),"generation text restored");
       for (size_t length : {0,15,16,31,32,4079,4080,4095,4096,65536})
       {
         ProceduralSettings source;
@@ -875,6 +897,9 @@ int main(int argc,char **argv){
         {
           observation::Scope measure;
           USettingsTextBudget credit(source,label);
+          const auto liveText=GenerationTextStorage::Read();
+          require(liveText.temporary==bound && liveText.copies==size_t(bound!=0) &&
+              liveText.Fits(1),"live settings before copy");
           require(observation::State.attempts==0 && budget->UsedBytes()==bound+1,"credit before copy");
           auto copy=source;
           std::string owner;
@@ -882,14 +907,14 @@ int main(int argc,char **argv){
           actual=observation::State.live;
           require(actual==bound && copy.SeedText==source.SeedText && owner==label,"worker text request");
         }
-        require(budget->UsedBytes()==1 && !job->reserved,"worker text retired");
+        require(budget->UsedBytes()==1 && !job->reserved && GenerationTextStorage::Read().Fits(0),"worker text retired");
         bool refused=false;
         if (bound)
         {
           budget->Reserve(*peer,1);
           try { USettingsTextBudget credit(source,label); }
           catch(const UBufferBudgetExceeded &) { refused=true; }
-          require(refused && budget->UsedBytes()==2 && !job->reserved,"one byte short");
+          require(refused && budget->UsedBytes()==2 && !job->reserved && GenerationTextStorage::Read().Fits(0),"one byte short");
           budget->Release(*peer,1);
           try {
             USettingsTextBudget credit(source,label);
@@ -897,7 +922,7 @@ int main(int argc,char **argv){
             auto copy=source;
             require(false,"copy should fail");
           } catch(const std::bad_alloc &) {}
-          require(budget->UsedBytes()==1 && !job->reserved,"allocation refusal unwind");
+          require(budget->UsedBytes()==1 && !job->reserved && GenerationTextStorage::Read().Fits(0),"allocation refusal unwind");
           USettingsTextBudget retry(source,label);
           require(job->reserved==bound,"exact retry");
         }
@@ -905,7 +930,15 @@ int main(int argc,char **argv){
         require(!budget->UsedBytes() && !job->reserved,"all text credits returned");
         workerText.push_back({length,bound,actual,refused});
       }
+      // Isolated process, last control. Unrepresentable sums invalidate the
+      // source for the rest of the process even after both leases unwind.
+      {
+        USettingsTextBudget nearLimit(SIZE_MAX-1),extraCredit(2);
+        require(!GenerationTextStorage::Read().Fits(1),"temporary text overflow");
+      }
+      require(!GenerationTextStorage::Read().revision,"unknown remains unknown");
       Json receipt={{"status","PASS"},{"worker_text",workerText},{"pack_call",{base,copied,grown}},
+          {"parallel_text",{parallelText.threads,parallelText.copies,parallelText.temporary}},
           {"pack_world",{worldBytes,forwardedBytes,idBytes,loadBytes}},
           {"pack_join",{sharedJoin,distinctJoin}},
           {"outer",outer},{"nested",nested},{"query_attempts",attempts},

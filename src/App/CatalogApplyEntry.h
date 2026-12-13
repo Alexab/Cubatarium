@@ -19,7 +19,7 @@ struct CatalogApplyEntry
   CatalogOwnerSourceDomain domain;
   std::array<size_t,static_cast<size_t>(CatalogOwnerRow::Count)> slots{};
   size_t total{}, callbacks{};
-  std::array<uint64_t,7> revisions{};
+  std::array<uint64_t,8> revisions{};
   size_t definitions{}, gpuDefinition{}, otherDefinitions{};
   struct Publications
   {

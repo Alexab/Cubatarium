@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A03 P01. Same-call selected publications and pack caller now joined in qualified Rebuild. Resolve remaining external holders and worker contexts, and active action aliases. Desktop progress text and lifecycle checked with launcher renderer. Window events and graphics platform charges remain outside this payload. Reconcile all 18 rows against actual ingress and lifetimes before admission. Do not infer histories or permission from point checks. Then A04, A09, A10, A11. S6 and all exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile action aliases, external roots and owner construction lifetimes with member rows. Scheduler snapshot and job context text now feed the runtime family with revision checks. Window events and platform charges remain outside catalog payload. Do not equate present observations with full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -10811,5 +10811,18 @@
       "status": "PASS_COMMITTED_A03_STARTUPDRAW"
     },
     "previous_action": "S4.02 -> A03 P01. Same-call selected publications and pack caller now joined in qualified Rebuild. Resolve remaining external holders and worker contexts, active action aliases, and ordinary desktop pump coverage. Reconcile all 18 rows against actual ingress and lifetimes before admission. Do not infer histories or permission from point checks. Then A04, A09, A10, A11. S6 and all exits remain open."
+  },
+  "a03_jobtext_2026_12_13": {
+    "status": "PASS_A03_JOBTEXT",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_JOBTEXT_ACCEPTANCE_2026_12_13.json",
+      "sha256": "db94e26ce3cdfbf5d76e1f9abfcd30d94d91c836df1f358574a4010f0e2f3d17",
+      "bytes": 14707
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-jobtext-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_JOBTEXT"
+    },
+    "previous_action": "S4.02 -> A03 P01. Same-call selected publications and pack caller now joined in qualified Rebuild. Resolve remaining external holders and worker contexts, and active action aliases. Desktop progress text and lifecycle checked with launcher renderer. Window events and graphics platform charges remain outside this payload. Reconcile all 18 rows against actual ingress and lifetimes before admission. Do not infer histories or permission from point checks. Then A04, A09, A10, A11. S6 and all exits remain open."
   }
 }

@@ -112,11 +112,11 @@ static bool LauncherResourcesCurrent(const void *source,const CatalogApplyEntry 
       gpu.Stamp().child_identity} || p.versions!=std::array<uint64_t,4>{library.Stamp().revision,
       cpu.Stamp().revision,gpu.Stamp().revision,gpu.Stamp().child_revision} ||
       p.sharedBase!=gpu.HasPeer(cpu)) return false;
-  return proofs.Current() && entry.revisions==std::array<uint64_t,7>{
+  return proofs.Current() && entry.revisions==std::array<uint64_t,8>{
       ManagedCatalogDocument::ReadLive().revision,CatalogNameBuffer::Read().revision,
       CooperativeSettingsStorage::Read().revision,PrefabPublicationHistory::Read().revision,
       DefinitionPublicationStorage::Read().revision,proofs.revision,
-      launcher.world->GetWorldGenInputState().SettingsRevision()};
+      launcher.world->GetWorldGenInputState().SettingsRevision(),GenerationTextStorage::Read().revision};
 }
 
 static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
@@ -138,7 +138,7 @@ static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
         entry.source=app.StartupSucceeded() ? CatalogApplyEntry::Source::Members : CatalogApplyEntry::Source::Bootstrap;
         entry.revisions={resources.documents.revision,resources.retainedNames.revision,
             resources.cooperative.revision,resources.retiredPrefabs.revision,resources.definitions.revision,
-            resources.proofRevision,resources.worldRevision};
+            resources.proofRevision,resources.worldRevision,resources.generationText.revision};
         entry.definitions=resources.definitions.count;
         entry.gpuDefinition=resources.currentDefinition;
         entry.otherDefinitions=resources.otherDefinitions;

@@ -27,6 +27,27 @@
 namespace cutum
 {
 
+UChunkLoadScheduler::SettingsReservation::SettingsReservation(
+    std::shared_ptr<SettingsBudgetState> owner,size_t bytes):budget(std::move(owner))
+{
+  Resize(bytes);
+}
+
+void UChunkLoadScheduler::SettingsReservation::Resize(size_t bytes) noexcept
+{
+  constexpr size_t fixed=sizeof(OwnedSettings)+sizeof(ProceduralSettings);
+  GenerationTextStorage::Scheduled(charge ? charge-fixed : 0,bytes ? bytes-fixed : 0);
+  charge=bytes;
+}
+
+UChunkLoadScheduler::SettingsReservation::~SettingsReservation()
+{
+  if (!budget) return;
+  const auto released=charge;
+  Resize(0);
+  budget->used.fetch_sub(released,std::memory_order_relaxed);
+}
+
 namespace
 {
 
@@ -314,7 +335,7 @@ bool UChunkLoadScheduler::RequestLoad(glm::ivec3 coord, int priority,
   const size_t charge=fixed+2*strings; // immutable snapshot and one worker value copy
   if(charge>initial && !reserve(charge,charge-initial)) return false;
   if(charge<initial) SettingsBudget->used.fetch_sub(initial-charge,std::memory_order_relaxed);
-  owned->reservation.charge=charge;
+  owned->reservation.Resize(charge);
   PendingRequest pending;
   pending.coord = coord;
   pending.requestId = IsWorldColumnSourceTraceEnabled()

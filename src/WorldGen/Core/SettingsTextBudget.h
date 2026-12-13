@@ -2,6 +2,7 @@
 #include "Core/Memory/BufferAllocationBudget.h"
 #include "Core/Memory/NameStorageSource.h"
 #include "WorldGen/Core/RuntimeSettingsText.h"
+#include "WorldGen/Core/GenerationTextStorage.h"
 #include <string_view>
 
 namespace cutum
@@ -39,10 +40,15 @@ public:
   {
     if (Bytes == SIZE_MAX) throw UBufferBudgetExceeded{};
     if (Owner.budget && Bytes) Owner.budget->Reserve(*Owner.job,Bytes);
+    GenerationTextStorage::Temporary(Bytes,true);
   }
   explicit USettingsTextBudget(const ProceduralSettings &settings,std::string_view owner={})
       : USettingsTextBudget(AddTextCapacityBytes(FreshSettingsTextBound(settings),FreshStringTextBound(owner))) {}
-  ~USettingsTextBudget() {if(Owner.budget && Bytes) Owner.budget->Release(*Owner.job,Bytes);}
+  ~USettingsTextBudget()
+  {
+    GenerationTextStorage::Temporary(Bytes,false);
+    if(Owner.budget && Bytes) Owner.budget->Release(*Owner.job,Bytes);
+  }
   USettingsTextBudget(const USettingsTextBudget &)=delete;
   USettingsTextBudget &operator=(const USettingsTextBudget &)=delete;
 private:

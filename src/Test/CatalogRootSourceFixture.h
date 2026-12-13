@@ -1,5 +1,6 @@
 #pragma once
 #include "App/CatalogApplyEntry.h"
+#include "WorldGen/Core/SettingsTextBudget.h"
 #include "WorldGen/Core/CatalogRootSources.h"
 #include "WorldGen/Core/CatalogMemberProjection.h"
 #include "WorldGen/Core/CatalogResourceProjection.h"
@@ -203,6 +204,10 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
         report["retired_prefabs"]={{"revision",old.revision},{"count",old.count},{"total",old.total},
             {"largest",old.largest},{"factory",old.factory},{"weak_reserve",old.weakReserve},
             {"capacity",PrefabPublicationHistory::Capacity},{"inline_bytes",sizeof(PrefabPublicationHistory)}};
+        const auto &jobs=r.generationText;
+        report["job_text"]={{"revision",jobs.revision},{"threads",jobs.threads},{"copies",jobs.copies},
+            {"snapshots",jobs.snapshots},{"scheduled",jobs.scheduled},{"temporary",jobs.temporary},
+            {"static_bytes",GenerationTextStorage::StaticBytes()},{"tls_bytes",GenerationTextStorage::ThreadBytes()}};
         report["cooperative_text"]={{"revision",r.cooperative.revision},{"holders",r.cooperative.holders},
             {"bytes",r.cooperative.bytes},{"stable",r.cooperative.Stable()},
             {"static_bytes",CooperativeSettingsStorage::StaticBytes()}};
@@ -302,6 +307,26 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   flipped.publications.sharedBase=!flipped.publications.sharedBase;
   altered+=!CatalogApplyScope::ResourcesCurrent(core,flipped);
   const bool current=CatalogApplyScope::ResourcesCurrent(core,original);
+  {
+    const std::string label(65536,'w');
+    const auto charge=FreshStringTextBound(label);
+    CatalogApplyEntry activeText;
+    bool staleText=false;
+    {
+      USettingsTextBudget temporary(charge);
+      const std::string copy(label);
+      staleText=!CatalogApplyScope::ResourcesCurrent(core,original);
+      activeText=CatalogApplyScope::Read(core);
+      staleText=staleText && copy==label && CatalogApplyScope::ResourcesCurrent(core,activeText);
+    }
+    const auto refreshed=CatalogApplyScope::Read(core);
+    constexpr auto index=static_cast<size_t>(CatalogInputFamily::RuntimeText);
+    report["job_text_control"]={{"charge",charge},{"before",original.profile.families[index].requested_heap_upper},
+        {"active",activeText.profile.families[index].requested_heap_upper},
+        {"after",refreshed.profile.families[index].requested_heap_upper},
+        {"changed",staleText && !CatalogApplyScope::ResourcesCurrent(core,activeText) &&
+            CatalogApplyScope::ResourcesCurrent(core,refreshed)}};
+  }
   bool busyEntry=false;
   bool busy=false;
   {

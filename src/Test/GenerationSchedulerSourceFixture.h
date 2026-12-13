@@ -1,4 +1,5 @@
 #pragma once
+#include "WorldGen/Core/SettingsTextBudget.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "World/Chunks/TerrainColumnUtil.h"
 #include "World/Objects/ObjectLibrary.h"
@@ -288,15 +289,30 @@ struct GenerationSchedulerSourceProbe
       const auto refused=retry.GetGenerationOwnerSourceSnapshot();Require(refused.retained==1&&refused.source.empty==1,"physical empty result after refusal,not unknown-as-zero");
       retry.Tick(retryWorld,0,0);Require(retry.GetState({400,0,0})==ChunkLoadState::Requested&&!retry.GetRetainedGenerationResultCount(),"ordinary pressure return retains same request");
       retry.Tick(retryWorld,0,1);Wait(retry);retry.Tick(retryWorld,1,0);Require(retry.IsCommitted({400,0,0})&&pop.calls==2,"same request retries without new ingress");retry.CancelAllPending();
-      Require(retry.RequestLoad({500,0,0},0,settings),"active cancellation request");Require(retry.StartQueuedGenerationWorkers(1)==1,"active cancellation worker");pop.gate.Wait();
+      auto large=settings;
+      large.SeedText.assign(4096,'w');
+      const auto textBefore=GenerationTextStorage::Read();
+      const auto expectedText=2*FreshSettingsTextBound(large);
+      Require(retry.RequestLoad({500,0,0},0,large),"active cancellation request");
+      const auto queuedText=GenerationTextStorage::Read();
+      Require(queuedText.scheduled==textBefore.scheduled+expectedText &&
+          queuedText.snapshots==textBefore.snapshots+1 && !textBefore.Current(),"scheduler snapshot and request text");
+      Require(retry.StartQueuedGenerationWorkers(1)==1,"active cancellation worker");pop.gate.Wait();
       struct Release {catalog_queue_test::Gate &gate;~Release(){gate.Release();}} release{pop.gate};
       report["active"] = Storage(retry);
       retry.Cancel({500,0,0});const auto cancelled=retry.GetGenerationOwnerSourceSnapshot();
       Require(cancelled.CountsComplete()&&cancelled.retained==1&&cancelled.source.leased==1&&cancelled.source.unknown==1&&retry.BufferReservedBytes()>0,"cancelled physical owner retains source and buffer charge");
       report["cancelled"] = Storage(retry);
+      const auto cancelText=GenerationTextStorage::Read();
+      Require(cancelText.scheduled==queuedText.scheduled && cancelText.snapshots==queuedText.snapshots,
+          "physical worker still holds cancelled settings");
       pop.gate.Release();Wait(retry);auto expired=Observer(retry,{500,0,0});retry.Tick(retryWorld,1,0);retry.CancelAllPending();
       const auto retired=retry.GetGenerationOwnerSourceSnapshot();Require(!retired.retained&&!retired.source.leased&&!retry.BufferReservedBytes()&&!retry.SettingsPayloadBytes(),"all physical retry/cancel owners retire");
       report["released"] = Storage(retry);
+      const auto doneText=GenerationTextStorage::Read();
+      Require(doneText.scheduled==textBefore.scheduled && doneText.snapshots==textBefore.snapshots &&
+          !cancelText.Current() && doneText.Current(),"scheduler text retired");
+      report["job_text"]={textBefore.scheduled,queuedText.scheduled,cancelText.scheduled,doneText.scheduled,expectedText};
       pass("G06.3",{{"refused",View(refused)},{"cancelled",View(cancelled)},{"same_request_retry",true},{"retired",View(retired)}});
       pass("G06.4",{{"retired",View(retired)},{"same_slot_and_expiry",true},{"bank_root_separately_tracked",true}});
       report.update({{"status","PASS_SCOPED_N10_II_G05_G06_SOURCE_AND_OWNER_LIMITS"},{"failures",0},{"N10_complete",false}});code=0;
