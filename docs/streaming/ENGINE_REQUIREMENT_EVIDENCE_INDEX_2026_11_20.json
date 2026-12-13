@@ -7680,13 +7680,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A09_WORLDS"
       }
+    },
+    {
+      "id": "S4.02.A09.io",
+      "certificate": "S4_02_A09_IO_ACCEPTANCE_2026_12_13.json",
+      "sha256": "334335eda2b46e6149cb8f511baee5490f07f361a948d515093fc8dfcd979619",
+      "status": "PASS_A09_IO_REQUIRES_COMMITTED_WITNESS",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_IO_ACCEPTANCE_2026_12_13.json",
+        "sha256": "334335eda2b46e6149cb8f511baee5490f07f361a948d515093fc8dfcd979619",
+        "bytes": 9076
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A09_IO"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A09 W16-W20. Match save ownership, IO thread, codec scratch, old/current and drain lifetimes against A07. Retain scoped W01-W15 evidence, escaped owners and transient replacement obligations outside observed phases. Keep W21-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W21-W37. Reconcile shared GUI context, overlays, icons and callbacks. Keep transient frame and upload ownership separate. Reuse scoped W01-W20, retain unobserved lifetime obligations and W38-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -19307,5 +19322,18 @@
       "status": "PASS_COMMITTED_A09_WORLDS"
     },
     "previous_action": "S4.02 -> A09 W13-W15. Map live world, generator and callback aliases to A04 and application operations. Keep escaped owners and transient replacement candidates separate. Reuse W01-W12 within the registered and exercised domains, no extrapolated full process counts. Keep W16-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_io_2026_12_13": {
+    "status": "PASS_A09_IO_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_IO_ACCEPTANCE_2026_12_13.json",
+      "sha256": "334335eda2b46e6149cb8f511baee5490f07f361a948d515093fc8dfcd979619",
+      "bytes": 9076
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A09_IO"
+    },
+    "previous_action": "S4.02 -> A09 W16-W20. Match save ownership, IO thread, codec scratch, old/current and drain lifetimes against A07. Retain scoped W01-W15 evidence, escaped owners and transient replacement obligations outside observed phases. Keep W21-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

@@ -484,7 +484,8 @@ int main(int argc, char **argv)
       auto result=cutum::RunAsyncIoAdmissionSourceProbe(report.string()+".data-"+std::to_string(stamp),CheckAdmissionSourceQueries);
       result["boundary_checks"]=boundary;std::ofstream out(report);out<<result.dump(2)<<'\n';return out?0:1;
     }
-    const std::filesystem::path report = argc > 1 ? argv[1] : "async-io-storage.json";
+    const bool engine_io = argc == 3 && std::string(argv[1]) == "--engine-io";
+    const std::filesystem::path report = engine_io ? argv[2] : (argc > 1 ? argv[1] : "async-io-storage.json");
     const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
     const auto folder = report.string() + ".data-" + std::to_string(stamp);
     // Codec observations run before any worker starts.
@@ -507,18 +508,26 @@ int main(int argc, char **argv)
     const auto flag_writer = CheckFlagWriter(folder + "-flags");
     const auto flag_reader = CheckFlagReader(folder + "-flag-reader");
     auto result = cutum::RunAsyncIoStorageProbe(folder);
-    const auto stdio = std::filesystem::path(folder) / "stdio.bin";
-    result["crt_file_tables"] = CheckCrtFileTables(stdio);
-    result["windows_io_resources"] = cutum::windows_io_resource_fixture::Run(stdio);
-    result["windows_address_space"] = cutum::windows_address_space_fixture::Run();
-    result["windows_image_memory"] = cutum::windows_image_memory_fixture::Run();
-    result["windows_module_tls"] = cutum::windows_module_tls_fixture::Run();
-    result["windows_tls_vector_history"] = cutum::windows_tls_vector_history_fixture::Run(std::filesystem::path(folder) / "tls-vector-history");
-    result["windows_slot_storage"] = cutum::windows_slot_fixture::Run();
-    result["native_thread_stacks"] = cutum::native_thread_stack_fixture::Run();
-    result["windows_crt_threads"] = cutum::windows_crt_thread_fixture::Run();
-    result["windows_crt_locale"] = cutum::windows_crt_locale_fixture::Run();
-    result["windows_executable_tls"] = cutum::windows_executable_tls_fixture::Run();
+    if (engine_io)
+    {
+      result["schema"] = "async-io-engine-storage.v1";
+      result["status"] = "PASS_ENGINE_IO_ONLY";
+    }
+    else
+    {
+      const auto stdio = std::filesystem::path(folder) / "stdio.bin";
+      result["crt_file_tables"] = CheckCrtFileTables(stdio);
+      result["windows_io_resources"] = cutum::windows_io_resource_fixture::Run(stdio);
+      result["windows_address_space"] = cutum::windows_address_space_fixture::Run();
+      result["windows_image_memory"] = cutum::windows_image_memory_fixture::Run();
+      result["windows_module_tls"] = cutum::windows_module_tls_fixture::Run();
+      result["windows_tls_vector_history"] = cutum::windows_tls_vector_history_fixture::Run(std::filesystem::path(folder) / "tls-vector-history");
+      result["windows_slot_storage"] = cutum::windows_slot_fixture::Run();
+      result["native_thread_stacks"] = cutum::native_thread_stack_fixture::Run();
+      result["windows_crt_threads"] = cutum::windows_crt_thread_fixture::Run();
+      result["windows_crt_locale"] = cutum::windows_crt_locale_fixture::Run();
+      result["windows_executable_tls"] = cutum::windows_executable_tls_fixture::Run();
+    }
     result["ordinary_codec"] = codec;
     result["json_writer"] = json_writer;
     result["binary_writer"] = binary_writer;

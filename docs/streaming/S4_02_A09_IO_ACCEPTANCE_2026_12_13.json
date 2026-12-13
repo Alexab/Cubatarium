@@ -1,0 +1,234 @@
+{
+  "status": "PASS_A09_IO_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_IO_2026_12_13.json",
+    "sha256": "f005b01b5ae8bef4fce69c84ba340f9114284fc337411f1aab7deda9d24c01c9",
+    "bytes": 4455
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_io.py",
+    "sha256": "dbeae5ed2eec5e65c6581a204cfb482d44d337e183f93dbc24894d9b4fe4e5b9",
+    "bytes": 8375
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\verification.json",
+    "sha256": "d1c9a7aae2fdc314c4ceb920d4be3f3e26786038231005dcdc7028e3e656a602",
+    "bytes": 5718
+  },
+  "result": {
+    "refs": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\registration.json",
+        "sha256": "19061ae608777c1fac054efda27c3264013ffffd9800f614dfc8a57b7113d812",
+        "bytes": 362574
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\build.outcome.json",
+        "sha256": "d46f81f86a967cea83f45a9a315bddca99fcd16af888051a31c641ce3b521c0b",
+        "bytes": 791
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\io.outcome.json",
+        "sha256": "2cf2ea93a08713f49499cef0c8fe055a08db298d86570bfbffb0bbb16fa22ad9",
+        "bytes": 1005
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\io.json",
+        "sha256": "4380aec7c9cf3c3d615ae334f01d8106d8ace7f601d68aa2a946e7ed3985813f",
+        "bytes": 24737
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\delivery.outcome.json",
+        "sha256": "d429506f80234e7a06abc2ad2cb1b2ed1646154e1044d4e7d3c4494d9cfa2d94",
+        "bytes": 1030
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\delivery.json",
+        "sha256": "18c7fea9f3b02537ccafee64db26038c476042d607a43c858d6783c1031863a0",
+        "bytes": 12452
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\admission.outcome.json",
+        "sha256": "ae84814249e8179cf034f61007739878155916acc4d8b6c58ac62520a8fdd36e",
+        "bytes": 1030
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\admission.json",
+        "sha256": "7de932d66e02b478221c3b5a22f3d4a388982f2b99877c2a62ed2ed6ee0be9b5",
+        "bytes": 5591
+      }
+    ],
+    "source": "0940f4caffa9aaec161fc60cf13de1acd768c9e3ebd6b94d4bd5df8061414b5a",
+    "writes": 256,
+    "snapshot_bytes": 4489216,
+    "retained_after_drain": {
+      "active": 0,
+      "callable": 0,
+      "completed": [
+        0,
+        0,
+        0
+      ],
+      "completed_backing": 0,
+      "queued": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "queued_backing": 0,
+      "retained_supported": true,
+      "shared_aliases": 0,
+      "shared_blocks": 4,
+      "shared_bytes": 96,
+      "supported": true,
+      "unknown_jobs": 0,
+      "warmup_keys": 0,
+      "warmup_requested": 0
+    },
+    "codec_windows": [
+      {
+        "decode": {
+          "operation_peak": 26176,
+          "ordinary_live": 26176,
+          "output": 26176,
+          "scratch": 0
+        },
+        "encode": {
+          "operation_peak": 10678,
+          "ordinary_live": 10678,
+          "output": 10678,
+          "scratch": 0
+        },
+        "format": 1,
+        "windows": {
+          "file_input_peak": 155726,
+          "inline_light_bytes": 4096,
+          "overlong_allocation_attempts": 0
+        }
+      },
+      {
+        "decode": {
+          "operation_peak": 26180,
+          "ordinary_live": 26176,
+          "output": 26176,
+          "scratch": 0
+        },
+        "encode": {
+          "operation_peak": 13093,
+          "ordinary_live": 13093,
+          "output": 13093,
+          "scratch": 0
+        },
+        "format": 2,
+        "windows": {
+          "beyond_depth_peak": 10084,
+          "compact_error_peak": 5652,
+          "compact_literal_peak": 5348,
+          "compact_stream_peak": 5348,
+          "deep_peak": 10084,
+          "default_raw_diagnostic": true,
+          "dump_additional": 13093,
+          "dump_peak": 13093,
+          "literal_error_peak": 5652,
+          "literal_stream_bytes": 1310777,
+          "literal_stream_peak": 5348,
+          "long_token_peak": 5380,
+          "nesting": 16384,
+          "padded_stream_bytes": 9371690,
+          "padded_stream_peak": 5348,
+          "parse_additional": 26180,
+          "parse_peak": 26180,
+          "read_limits": {
+            "huge_numeric_peak": 15411,
+            "legacy_name_bytes": 65536,
+            "legacy_name_peak": 114226,
+            "long_key_peak": 5380,
+            "numeric_bytes": 4096,
+            "numeric_peak": 15411,
+            "numeric_precedence_peak": 114226,
+            "over_legacy_name_peak": 114226,
+            "over_numeric_peak": 15411,
+            "short_token_peak": 5380
+          }
+        }
+      }
+    ],
+    "workers": 6,
+    "joined": {
+      "admitted_slots": [
+        7,
+        2,
+        1,
+        1
+      ],
+      "background_participated": true,
+      "callable_bytes": 1672,
+      "captured_backing": 864,
+      "combined_upper": 179437,
+      "completion_slots": 110782,
+      "disk_index_requested": 1072,
+      "foreign_root_controls": true,
+      "idle_delivery_slots": 544,
+      "io_requested": 176710,
+      "local_backing": 55296,
+      "missing_and_foreign_delivery_rejected": true,
+      "negative_controls": true,
+      "participants": 6,
+      "queue_slots": 456,
+      "registry_merge_roots": 0,
+      "registry_placeholder_roots": 0,
+      "registry_references": 5,
+      "registry_upper": 2727,
+      "returned_backing": 5488,
+      "returned_slots": 432,
+      "shared_aliases": 10,
+      "shared_bytes": 648,
+      "storage_references": 2
+    },
+    "prior_revision": [
+      2,
+      3
+    ],
+    "active_worker_storage_complete": false
+  },
+  "criteria": [
+    "W16 six queue kinds, 256 terrain writes, shared payload, completion and return, cancel and drain, compare A07 limits and two waves.",
+    "W17 executing worker stages, dedicated and shared writer, partial deliveries and successor overlap, credit aliases, detached deliveries refused.",
+    "W18 binary and JSON encode/decode, snapshot ownership, light receipt verification and replacement, flag and registry ownership.",
+    "W19 ordinary codec temporary peaks, malformed input cleanup, checksum mismatch and save allocation refusals. Keep windows distinct.",
+    "W20 join registry and index once, foreign controls, worker retirement, normal shutdown and residual capacity."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_IO"
+  },
+  "next_action": "S4.02 -> A09 W21-W37. Reconcile shared GUI context, overlays, icons and callbacks. Keep transient frame and upload ownership separate. Reuse scoped W01-W20, retain unobserved lifetime obligations and W38-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\postcommit-witness.json",
+    "sha256": "df8ceb7cc2e52127cc5dc7390bde3d1e20fd30d20761cad861ccc61f6bf4531e",
+    "bytes": 2581
+  },
+  "A09_complete": false,
+  "scope": "Current Release engine IO fixtures and A07 scoped owner evidence. No external provider totals or W81. Keep active_worker_storage_complete false.",
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\AsyncIoStorageTest.cpp",
+    "sha256": "3288fc84ab46df8a4f38fe132dd910c4d10fc4387c63fedd6de5f01018176e7d",
+    "bytes": 29328
+  },
+  "a07": {
+    "PENDING": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_PENDING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "d4769ffcf71f2b0acda5ec272873dc8f5943e0db0ae2d473a5b81f5091fe5fb0",
+      "bytes": 14551
+    },
+    "DELIVERY": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_DELIVERY_ACCEPTANCE_2026_12_13.json",
+      "sha256": "efbb5c7e61afd5d0ee9274d9113726ef0cafdae44c9ea6316af8a89e3bb46f8b",
+      "bytes": 18739
+    }
+  },
+  "limits": "Engine IO fixture windows only. Four shared blocks remain while the drained queue is alive. Snapshot bytes and A07 pending maps belong to distinct observations. Codec peaks are separate from stack and process measurements. Full active worker and provider memory remains open. No desktop source changes or visual verdict."
+}
