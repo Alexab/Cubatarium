@@ -1510,6 +1510,7 @@ bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
   }
 
   world.SetCooperativeBulkGenerating(true);
+  CooperativeSettingsStorage::Scheduling scheduling;
   const ProceduralSettings settings = world.GetProceduralSettings();
   PublishGenerationPlanSource(world,&settings);
   const std::size_t max_inflight = ParallelGen->Pool.GetWorkerCount()*2;

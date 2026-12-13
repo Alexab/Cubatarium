@@ -152,6 +152,9 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
         const auto &profile=r.observed;
         const auto &docs=r.documents;
         const auto &names=r.retainedNames;
+        report["cooperative_text"]={{"revision",r.cooperative.revision},{"holders",r.cooperative.holders},
+            {"bytes",r.cooperative.bytes},{"stable",r.cooperative.Stable()},
+            {"static_bytes",CooperativeSettingsStorage::StaticBytes()}};
         report["name_storage"]={{"revision",names.revision},{"owners",names.owners},{"bytes",names.bytes},
             {"stable",names.Stable()},{"static_bytes",CatalogNameBuffer::StaticBytes()},
             {"scheduler",r.schedulerPresent},{"settings_reserved",r.settingsReserved},

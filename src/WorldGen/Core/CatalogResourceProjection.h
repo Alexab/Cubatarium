@@ -1,5 +1,6 @@
 #pragma once
 #include "WorldGen/Core/CatalogMemberProjection.h"
+#include "WorldGen/Core/CooperativeSettingsStorage.h"
 #include "Core/Memory/MemberCallbackStorage.h"
 
 namespace cutum
@@ -19,6 +20,7 @@ struct CatalogResourceProjection
   ManagedCatalogDocument::LiveDocuments documents;
   size_t documentFactories{},settingsText{},nameText{};
   CatalogNameBuffer::State retainedNames;
+  CooperativeSettingsStorage::State cooperative;
   size_t settingsReserved{},settingsLimit{};
   bool schedulerPresent{};
   uint64_t worldRevision{};
@@ -45,6 +47,8 @@ struct CatalogResourceProjection
     };
     const auto initial=sources();
     CatalogResourceProjection out;
+    out.cooperative=CooperativeSettingsStorage::Read();
+    if (!out.cooperative.Fits(members.threads.domain.cooperative_workers)) return std::nullopt;
     out.documents=ManagedCatalogDocument::ReadLive();
     const auto &worldInputs=launcher.world->GetWorldGenInputState();
     const std::shared_ptr<const WorldGenInputState> state(launcher.world,&worldInputs);
@@ -130,7 +134,7 @@ struct CatalogResourceProjection
           n.owners[1]>members.threads.owners.thread_upper) return std::nullopt;
       // Aggregate live requests bound a single thread's pair. Do not add
       // caller storage or scheduler reservations again to the source sum.
-      profile.Supply(Family::RuntimeText,{std::max(out.settingsText,allNames),0,true,false});
+      profile.Supply(Family::RuntimeText,{std::max({out.settingsText,allNames,out.cooperative.bytes}),0,true,false});
       profile.runtime_text_copies=members.threads.text.copies;
       profile.registry_name_threads=members.threads.text.name_threads;
     }
@@ -146,7 +150,8 @@ struct CatalogResourceProjection
     if (out.documentFactories>SIZE_MAX-out.documents.payload) return std::nullopt;
     profile.Supply(Family::ManagedFiles,{out.documents.payload+out.documentFactories,0,true,false});
     const auto threads=CatalogThreadLifetime::Read();
-    if (!threads.known || members.threads.epoch!=threads.epoch || !start.Current()) return std::nullopt;
+    if (!threads.known || members.threads.epoch!=threads.epoch || !start.Current() ||
+        !out.cooperative.Current()) return std::nullopt;
     return out;
   }
 };

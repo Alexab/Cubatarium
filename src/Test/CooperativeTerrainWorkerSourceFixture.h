@@ -181,8 +181,20 @@ struct CooperativeTerrainWorkerSourceProbe
     Gate gate;Resume resume{gate,&op};const auto mode=static_cast<ObjectFeatureRuleMode>(196);auto strategy=std::make_shared<FeatureGate>(gate);
     Require(UObjectFeatureTypeRegistry::Register("cooperative_source_gate",mode)&&UObjectFeaturePlacementStrategyRegistry::Register(mode,strategy),"register actual declared fixture feature");
     LoadGate(root/"gate-features.json","cooperative_source_gate",mode);auto captured=UObjectFeatureConfigStorage::GetSnapshot();std::weak_ptr<const ObjectFeatureConfig> weak_features=captured;
-    auto gated=Rich(simple);world.SetProceduralSettings(gated);op.InitGenerationGrid(world,false);op.AdvanceParallelGeneration(world,4);gate.WaitFor(op.ParallelGen->Pool.GetWorkerCount());
+    using Storage=CooperativeSettingsStorage;
+    const auto idle=Storage::Read();
+    Require(idle.Fits(0)&&!idle.bytes&&!idle.Fits(SIZE_MAX),"idle and overflow limits");
+    { Storage::Scheduling scheduling;Require(!Storage::Read().Stable(),"reject scheduling locals"); }
+    Require(!idle.Current(),"reject earlier interval");
+    auto gated=Rich(simple);gated.SeedText.assign(4096,'g');world.SetProceduralSettings(gated);op.InitGenerationGrid(world,false);op.AdvanceParallelGeneration(world,4);gate.WaitFor(op.ParallelGen->Pool.GetWorkerCount());
+    const auto heldText=Storage::Read();
+    const auto perRequest=ReadRuntimeTextInputSource(ProceduralSettings(gated)).payload.requested;
     const auto active=op.ReadTerrainWorkerSource(world);
+    if(!(heldText.Fits(active.workers)&&active.active+active.pending+active.ready==8&&
+        heldText.holders==active.active+active.pending&&perRequest>=4096&&heldText.bytes==heldText.holders*perRequest))
+      return {{"status","FAIL"},{"exception","live settings mismatch"},{"holders",heldText.holders},
+          {"bytes",heldText.bytes},{"per_request",perRequest},{"active",active.active},{"pending",active.pending},
+          {"ready",active.ready},{"scheduling",heldText.scheduling},{"revision",heldText.revision}};
     if(!(active.Complete()&&active.active==active.workers&&active.pending>0&&active.outputs.leased==8&&
       active.outputs.known==active.active+active.ready&&active.outputs.preparing==active.pending&&active.outputs.known+active.outputs.preparing==8&&
       active.outputs.columns_max==1&&active.OutputColumnsUpper()==active.outputs.known))
@@ -198,7 +210,9 @@ struct CooperativeTerrainWorkerSourceProbe
     {observation::Scope deny(0);for(int i=0;i<8;++i){const auto s=op.ReadTerrainWorkerSource(world);active_queries_okay&=s.OutputColumnsUpper()==active_upper&&!s.DeclaredOutputColumnsUpper()&&op.IsTerrainWorkerSourceCurrent(world,s);}active_queries=observation::Snapshot().attempts;}
     Require(active_queries_okay&&!active_queries&&op.WorkerSources.use_count()==active_root_owners&&captured.use_count()==active_input_owners,"eight active and queued source queries allocate0 and preserve physical/input owners");
     auto newer=simple;newer.Seed=999;world.SetProceduralSettings(newer);Require(UObjectFeatureConfigStorage::LoadFromFile("content/object_features.json"),"publish later catalog while actual jobs retain captured input");
+    Require(heldText.Current(),"replacing world settings preserves queued strings");
     gate.Release();Wait(op);Require(!gate.timeout&&!strategy->wrong_seed&&View(op,world,8).outputs.known==8&&!weak_features.expired(),"actual queued jobs preserve old settings and captured content");
+    Require(!heldText.Current()&&Storage::Read().Fits(0)&&!Storage::Read().bytes,"results release settings");
     Require(op.ReadTerrainWorkerSource(world).DeclaredOutputColumnsUpper()==8,"same captured queued requests now publish all admitted footprints");
     captured.reset();ReleaseCallingThreadCatalogReads();Require(weak_features.expired(),"actual completed outputs retain no captured content payload");
     op.ParallelGen->Completed.DrainAll().clear();View(op,world,0);
@@ -210,8 +224,12 @@ struct CooperativeTerrainWorkerSourceProbe
       ChunkPopulateResult Populate(const ChunkPopulateRequest &r)override{const int n=++calls;if(r.settings.Seed!=41)wrong=true;if(n==1){gate.Pause();DiagnosticWorker="inside ordinary-new refusal";observation::Scope deny(0);return UPipelineChunkPopulator::Populate(r);}DiagnosticWorker="normal retry or second request";return UPipelineChunkPopulator::Populate(r);}};
     Gate retry_gate;Resume retry_resume{retry_gate,&op};auto retry_settings=simple;retry_settings.Seed=41;retry_settings.SeedText=std::string(4096,'r');world.SetProceduralSettings(retry_settings);op.InitGenerationGrid(world,false);Require(op.EnsureParallelGenerationInfrastructure(world),"actual retry infrastructure");
     auto retry=std::make_unique<RefuseOnce>(*world.BlockRegistry,&objects,retry_gate);auto *retry_ptr=retry.get();op.ParallelGen->Populator=std::move(retry);op.AdvanceParallelGeneration(world,1);retry_gate.WaitFor(1);
+    const auto retryText=Storage::Read();
+    Require(retryText.Stable()&&retryText.holders>=1&&retryText.holders<=2&&retryText.bytes==retryText.holders*
+        ReadRuntimeTextInputSource(ProceduralSettings(retry_settings)).payload.requested,"retry owns original text");
     DiagnosticStage="retry concurrent setting change";world.SetProceduralSettings(newer);DiagnosticStage="retry worker completion";retry_gate.Release();Wait(op);Require(retry_ptr->calls>=3&&!retry_ptr->wrong&&!retry_gate.timeout,"same immutable captured request retries real ordinary allocation refusal");
     auto retried=op.ParallelGen->Completed.DrainAll();Require(retried.size()==2&&op.WorkerSources->bank.Read().known==2,"actual returned retry outputs publish final source");retried.clear();
+    Require(!retryText.Current()&&Storage::Read().Fits(0),"retry releases text");
     DiagnosticStage="submission refusal preparation";op.InitGenerationGrid(world,false);Require(op.EnsureParallelGenerationInfrastructure(world),"fresh default producer after retry");const auto before_index=op.Gen.GenChunkScheduleIndex;bool refused=false;
     {observation::Scope deny(0);try{op.AdvanceParallelGeneration(world,1);}catch(const std::bad_alloc &){refused=true;}}
     Require(refused&&op.Gen.GenChunkScheduleIndex==before_index&&!op.WorkerSources->bank.Read().leased,"submission refusal releases ticket and preserves actual grid demand");
@@ -237,7 +255,10 @@ struct CooperativeTerrainWorkerSourceProbe
     Require(UObjectFeatureTypeRegistry::Register("cooperative_cancel_gate",cancel_mode)&&UObjectFeaturePlacementStrategyRegistry::Register(cancel_mode,cancel_strategy),"register actual cancel feature");
     LoadGate(root/"cancel-features.json","cooperative_cancel_gate",cancel_mode);world.SetProceduralSettings(gated);auto retiring=std::make_unique<Session>();retiring->BeginLoad(world,"unused-worker-source");retiring->InitGenerationGrid(world,false);retiring->AdvanceParallelGeneration(world,4);cancel_gate.WaitFor(retiring->ParallelGen->Pool.GetWorkerCount());
     const auto pending=retiring->ReadTerrainWorkerSource(world);retiring->Cancel();const auto cancelled=retiring->ReadTerrainWorkerSource(world);Require(cancelled.outputs.leased==cancelled.workers&&cancelled.pending==0&&!retiring->IsTerrainWorkerSourceCurrent(world,pending),"actual queued cancellation retires only queued credits");
+    const auto cancelText=Storage::Read();
+    Require(cancelText.Stable()&&cancelText.holders==cancelled.workers&&cancelText.bytes==cancelled.workers*perRequest,"active text survives pending cancellation");
     std::weak_ptr<GenerationResultSourceOwner> retired_root=retiring->WorkerSources;std::thread retire([owner=std::move(retiring)]()mutable{owner.reset();});cancel_gate.Release();retire.join();Require(!cancel_gate.timeout&&retired_root.expired(),"real pool joins before completion/populator destruction and all credits retire");
+    Require(!cancelText.Current()&&Storage::Read().Fits(0)&&!Storage::Read().bytes,"last active copy retired");
     Require(UObjectFeatureConfigStorage::LoadFromFile("content/object_features.json"),"restore current fixture content after captured jobs finish");world.SetProceduralSettings(simple);
 
     size_t factory=0,model=0;AllocatorOwnerCensus::Snapshot census;std::weak_ptr<GenerationColumnSourceLease> weak_loan;std::weak_ptr<GenerationResultSourceOwner> weak_root;
@@ -262,6 +283,8 @@ struct CooperativeTerrainWorkerSourceProbe
       {"factory_bytes",factory},{"factory_model",model},{"allocator_protocol_kinds",AllocatorSourceKinds},{"source_query_count",8},{"source_query_requests",attempts},
       {"active_source_query_count",8},{"active_source_query_requests",active_queries},
       {"active_workers",active.workers},{"active_jobs",active.active},{"active_ready",active.ready},{"active_pending",active.pending},
+      {"settings",{{"per_request",perRequest},{"held",heldText.bytes},{"retry",retryText.bytes},
+          {"cancelled",cancelText.bytes},{"end",Storage::Read().bytes},{"stale_rejected",true}}},
       {"active_known",active.outputs.known},{"active_preparing",active.outputs.preparing},{"active_upper",active_upper},
       {"declared_future_output_checks",{{"completed_eight",true},{"actual_preparing_rejected",true},{"same_captured_completion",true},{"unknown_copy_rejected_data_retained",true},{"explicit_empty_move_copy_zero",true},{"late_empty_write_rejected",true},{"installed_predecessor_retained",true},{"missing_overflow_expired_rejected",true},{"passive_query_allocations",active_queries},{"whole_terrain_bound_qualified",false}}},
       {"empty_buffer_move_copy_late_write_last_owner",true},{"buffer_inline_bytes",sizeof(UChunkBuffer)},{"result_inline_bytes",sizeof(ChunkPopulateResult)},

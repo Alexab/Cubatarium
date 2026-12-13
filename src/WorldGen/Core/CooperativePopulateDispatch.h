@@ -2,6 +2,7 @@
 #include "Core/Jobs/JobThreadPool.h"
 #include "WorldGen/Core/IUChunkPopulator.h"
 #include "WorldGen/Core/CatalogThreadReads.h"
+#include "WorldGen/Core/CooperativeSettingsStorage.h"
 #include <thread>
 
 namespace cutum
@@ -14,8 +15,20 @@ inline void EnqueueCooperativePopulate(UJobThreadPool &pool,
 {
   if(!TerrainSliceInstallDomain::Addressable(request.chunkCoord,CHUNK_SIZE))
     throw std::length_error("Cooperative populate coordinate is unaddressable");
+  struct Input
+  {
+    // Release credit after the request, even on cancellation before dispatch.
+    CooperativeSettingsStorage::Credit credit;
+    ChunkPopulateRequest value;
+    explicit Input(const ChunkPopulateRequest &r):value(r) { credit.Bind(value.settings); }
+    Input(const Input &other):Input(other.value) {}
+    Input(Input &&)=default;
+  };
+  static_assert(std::is_nothrow_move_constructible_v<Input>);
+  CooperativeSettingsStorage::Scheduling scheduling;
   request.outputSource.PublishPlannedInput(populator->ReadQueuedInputSource(request));
-  pool.Enqueue([populator,request=ChunkPopulateRequest(request),completed] {
+  pool.Enqueue([populator,input=Input(request),completed] {
+    const auto &request=input.value;
     UCatalogThreadReadsScope reads;
     ChunkPopulateResult result;
     for(;;)
