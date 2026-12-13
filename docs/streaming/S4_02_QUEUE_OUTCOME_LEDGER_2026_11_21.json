@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A09 W51-W57. Join original CRT file, visual filesystem, IO, thread, locale and TLS certificates to current bounded engine owners and A10 provider obligations. No W81 enumeration. Preserve visual temporary holders outside measured paths, renderer scratch W59-W71, failed legacy and actor gates, worker gaps and 10/12s motion FAIL vs 4s before V11. Keep W58-W83, A10-A11, V01-V14 and all stage exits.",
+  "next_action": "S4.02 -> A09 W58. Join existing GPU resource measurement to A10 and W59-W71 renderer owners. Keep W55-W57 unsupported on MSVC 195237029 vs 195136260 until exact ABI evidence. Verify linked_executable_thread_template on next native registered cohort. No W81 enumeration. Preserve motion 10/12s FAIL vs 4s and worker gaps, temporary holders, W72-W83, A10-A11, V01-V14 and all stage exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13151,5 +13151,14 @@
       "bytes": 9326
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next reconcile original rows with retained and temporary owner receipts, including rigid and local status construction. Preserve 10/12s motion FAIL vs 4s and worker gaps before V11, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_thread_template_2026_12_13": {
+    "status": "PASS_ENGINE_THREAD_TEMPLATE_ONLY_W55_W57_INCOMPLETE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_TEMPLATE_PROGRESS_2026_12_13.json",
+      "sha256": "6acd1757f4acb1690f58a1b73721b652254f0359f42f05900a5af6d3e28d8b9f",
+      "bytes": 9442
+    },
+    "previous_action": "S4.02 -> A09 W51-W57. Join original CRT file, visual filesystem, IO, thread, locale and TLS certificates to current bounded engine owners and A10 provider obligations. No W81 enumeration. Preserve visual temporary holders outside measured paths, renderer scratch W59-W71, failed legacy and actor gates, worker gaps and 10/12s motion FAIL vs 4s before V11. Keep W58-W83, A10-A11, V01-V14 and all stage exits."
   }
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include "Core/Memory/ExecutableThreadTemplate.h"
 #include "Core/Memory/ActorStorageCensus.h"
 #include "App/Platform/IUPlatformWindow.h"
 #include "Render/Gl/PersistentComputeStorage.h"
@@ -125,6 +126,7 @@ inline nlohmann::json DescribeNativeThreadStacks()
   }
   const auto mainScopes = stacks.rows[static_cast<size_t>(NativeThreadKind::Main)].active;
   const auto crt = BoundWindowsCrtThreadStorage(stacks.registered, mainScopes);
+  const auto linked = MeasureExecutableThreadTemplate(stacks.registered);
   const auto tls = ObserveWindowsExecutableTls(stacks, crt);
   const auto tlsStatus = tls.status == ExecutableTlsStatus::Observed ? "PASS" :
       tls.status == ExecutableTlsStatus::CohortChanged ? "COHORT_CHANGED" :
@@ -139,6 +141,11 @@ inline nlohmann::json DescribeNativeThreadStacks()
       {"sampled_stacks", sampled}, {"reserved_bytes", reserved}, {"committed_bytes", committed},
       {"owners", std::move(owners)}, {"scope_inline_bytes", sizeof(NativeThreadStackOwner)},
       {"row_counters_inline_bytes", sizeof(stacks.rows)},
+      {"linked_executable_thread_template", {
+          {"status", linked.supported ? "PASS" : "UNSUPPORTED"},
+          {"registered_threads", stacks.registered}, {"initialized_per_thread", linked.initialized},
+          {"zero_fill_per_thread", linked.zeroFill}, {"payload_bytes", linked.payload},
+          {"add_to_loader_backing", false}, {"whole_runtime_complete", false}}},
       {"linked_crt_thread_storage", {
           {"schema", "windows-crt-thread-storage.v1"}, {"status", crt.supported ? "PASS" : "UNSUPPORTED"},
           {"primary_scopes", crt.primaryScopes}, {"worker_scopes", crt.workerScopes},

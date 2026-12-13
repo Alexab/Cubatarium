@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A09 W51-W57. Join original CRT file, visual filesystem, IO, thread, locale and TLS certificates to current bounded engine owners and A10 provider obligations. No W81 enumeration. Preserve visual temporary holders outside measured paths, renderer scratch W59-W71, failed legacy and actor gates, worker gaps and 10/12s motion FAIL vs 4s before V11. Keep W58-W83, A10-A11, V01-V14 and all stage exits.",
+    "immediate_primary": "S4.02 -> A09 W58. Join existing GPU resource measurement to A10 and W59-W71 renderer owners. Keep W55-W57 unsupported on MSVC 195237029 vs 195136260 until exact ABI evidence. Verify linked_executable_thread_template on next native registered cohort. No W81 enumeration. Preserve motion 10/12s FAIL vs 4s and worker gaps, temporary holders, W72-W83, A10-A11, V01-V14 and all stage exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12065,12 +12065,20 @@
             "sha256": "3e051671f5297b4ff37068033ca247945b42f3fe611397c3a15e9079063c0692",
             "bytes": 9326
           }
+        },
+        {
+          "status": "PASS_ENGINE_THREAD_TEMPLATE_ONLY_W55_W57_INCOMPLETE",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_TEMPLATE_PROGRESS_2026_12_13.json",
+            "sha256": "6acd1757f4acb1690f58a1b73721b652254f0359f42f05900a5af6d3e28d8b9f",
+            "bytes": 9442
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A09 W51-W57. Join original CRT file, visual filesystem, IO, thread, locale and TLS certificates to current bounded engine owners and A10 provider obligations. No W81 enumeration. Preserve visual temporary holders outside measured paths, renderer scratch W59-W71, failed legacy and actor gates, worker gaps and 10/12s motion FAIL vs 4s before V11. Keep W58-W83, A10-A11, V01-V14 and all stage exits.",
+      "next_action": "S4.02 -> A09 W58. Join existing GPU resource measurement to A10 and W59-W71 renderer owners. Keep W55-W57 unsupported on MSVC 195237029 vs 195136260 until exact ABI evidence. Verify linked_executable_thread_template on next native registered cohort. No W81 enumeration. Preserve motion 10/12s FAIL vs 4s and worker gaps, temporary holders, W72-W83, A10-A11, V01-V14 and all stage exits.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12389,6 +12397,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GENERATIONS_ACCEPTANCE_2026_12_13.json",
           "sha256": "3e051671f5297b4ff37068033ca247945b42f3fe611397c3a15e9079063c0692",
           "bytes": 9326
+        }
+      },
+      "thread_template": {
+        "status": "PASS_ENGINE_THREAD_TEMPLATE_ONLY_W55_W57_INCOMPLETE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_TEMPLATE_PROGRESS_2026_12_13.json",
+          "sha256": "6acd1757f4acb1690f58a1b73721b652254f0359f42f05900a5af6d3e28d8b9f",
+          "bytes": 9442
         }
       }
     },
@@ -16409,7 +16425,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A09 W51-W57. Join original CRT file, visual filesystem, IO, thread, locale and TLS certificates to current bounded engine owners and A10 provider obligations. No W81 enumeration. Preserve visual temporary holders outside measured paths, renderer scratch W59-W71, failed legacy and actor gates, worker gaps and 10/12s motion FAIL vs 4s before V11. Keep W58-W83, A10-A11, V01-V14 and all stage exits.",
+  "next_action": "S4.02 -> A09 W58. Join existing GPU resource measurement to A10 and W59-W71 renderer owners. Keep W55-W57 unsupported on MSVC 195237029 vs 195136260 until exact ABI evidence. Verify linked_executable_thread_template on next native registered cohort. No W81 enumeration. Preserve motion 10/12s FAIL vs 4s and worker gaps, temporary holders, W72-W83, A10-A11, V01-V14 and all stage exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -20802,5 +20818,14 @@
       "bytes": 9326
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next reconcile original rows with retained and temporary owner receipts, including rigid and local status construction. Preserve 10/12s motion FAIL vs 4s and worker gaps before V11, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_thread_template_2026_12_13": {
+    "status": "PASS_ENGINE_THREAD_TEMPLATE_ONLY_W55_W57_INCOMPLETE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_TEMPLATE_PROGRESS_2026_12_13.json",
+      "sha256": "6acd1757f4acb1690f58a1b73721b652254f0359f42f05900a5af6d3e28d8b9f",
+      "bytes": 9442
+    },
+    "previous_action": "S4.02 -> A09 W51-W57. Join original CRT file, visual filesystem, IO, thread, locale and TLS certificates to current bounded engine owners and A10 provider obligations. No W81 enumeration. Preserve visual temporary holders outside measured paths, renderer scratch W59-W71, failed legacy and actor gates, worker gaps and 10/12s motion FAIL vs 4s before V11. Keep W58-W83, A10-A11, V01-V14 and all stage exits."
   }
 }
