@@ -15,9 +15,10 @@ from engine_smoke_run import isolated_fixture, world_fingerprint
 
 d = r / "docs/streaming"
 b = r / "build/desktop-msvc/s4-blockmerge-source/a09-actors-r1"
-appearance = sys.argv[1:2] == ["--appearance"]
+rigs = sys.argv[1:2] == ["--rigs"]
+appearance = rigs or sys.argv[1:2] == ["--appearance"]
 if appearance:
-    b = b.parent / "a09-appearance-r1"
+    b = b.parent / ("a09-rigs-r1" if rigs else "a09-appearance-r1")
 actor = b / "actor"
 runtime = r / "bin"
 
@@ -89,6 +90,12 @@ def check_storage(row, worlds):
         assert row["sources"] >= row["shared_sources"]
         assert row["unique_sources"] == row["sources"] + row["cache_sources"] - row["shared_sources"]
         assert bool(row["cache_sources"]) == bool(row["control_bytes"])
+    if rigs:
+        fields += ("hierarchy_bytes", "skin_bytes", "clip_bytes", "name_bytes")
+        assert row["gltf"] + row["skeletons"] <= row["visuals"]
+        assert row["hierarchies"] <= row["skeletons"] and row["palettes"] <= row["gltf"]
+        assert bool(row["hierarchies"]) == bool(row["hierarchy_bytes"])
+        assert bool(row["gltf"]) == bool(row["clip_bytes"])
     assert row["selected_bytes"] == sum(row[k] for k in fields)
 
 
@@ -99,9 +106,21 @@ for phase in ("menu", "in-game", "frame-60", "terminal"):
     row = report["actor_storage"]
     assert row["supported"] and row["visuals"] >= row["references"] >= row["sources"]
     check_storage(row, report["worlds"])
+    if rigs:
+        assets = report["retained_visual_asset_storage"]
+        assert assets["status"] == "PASS" and not assets["unmeasured_references"]
+        assert assets["assets"]["palette"]["references"]["world"] == row["palettes"]
     phases[phase] = row
 print(phases)
 end = phases["terminal"]
+if rigs:
+    assert min(end[k] for k in ("hierarchies", "skin_bytes", "clip_bytes", "palettes")) > 0
+    for name in ("hierarchies", "gltf"):
+        try:
+            check_storage(dict(end, **{name: 0}), end["worlds"])
+        except AssertionError:
+            continue
+        raise AssertionError(name)
 if appearance:
     assert end["shared_sources"] > 0
     for key in ("unique_sources", "selected_bytes", "worlds"):

@@ -1,6 +1,8 @@
 #pragma once
 #include "Core/Memory/CreaturePoseStorage.h"
 #include "Creatures/Visual/CreatureVisualBoneSkeleton.h"
+#include "Creatures/Visual/BoneSkeleton/BoneSkeletonHierarchy.h"
+#include "Creatures/Visual/CreatureVisualGltf.h"
 #include "World/Core/World.h"
 #include <map>
 #include <set>
@@ -21,6 +23,8 @@ class ActorStorageCensus
   bool valid{true};
   StlSourceStorage table, controls, scratch;
   size_t entries{};
+  StlSourceStorage hierarchy, skin, clips, names;
+  size_t hierarchies{}, gltf{}, palettes{};
 
   void Track(const Source &source, bool cached)
   {
@@ -73,8 +77,46 @@ public:
       ++references;
       Track(source, false);
     }
+    if (const auto *base = dynamic_cast<const UCreatureVisualBase *>(&visual))
+    {
+      names.Text(base->SpeciesId);
+      names.Text(base->DefaultTextureKey);
+    }
+    if (const auto *g = dynamic_cast<const UCreatureVisualGltf *>(&visual))
+    {
+      ++gltf;
+      names.Text(g->LoadedSpecies);
+      names.Text(g->LoadedFile);
+      names.Text(g->LoadedDirectory);
+      names.Text(g->ModelFile);
+      clips.Text(g->ClipClock.Clip);
+      clips.Text(g->ClipClock.FadeClip);
+      clips.Hash(g->ClipClock.Phases);
+      for (const auto &phase : g->ClipClock.Phases)
+        clips.Text(phase.first);
+      skin.VectorBacking(g->SkinScratch.locals);
+      skin.VectorBacking(g->SkinScratch.globals);
+      skin.VectorBacking(g->SkinScratch.globalReady);
+      // The submitted palette may still be held by the previous draw queue.
+      // Its backing is joined in VisualAssetCensus, never added here.
+      palettes += bool(g->BoneMatrices);
+    }
     if (auto *s = dynamic_cast<const UCreatureVisualBoneSkeleton *>(&visual))
     {
+      names.Text(s->LoadedSpecies);
+      names.Text(s->LoadedFile);
+      names.Text(s->LoadedGeometry);
+      names.Text(s->LoadedDirectory);
+      names.Text(s->GeometryId);
+      names.Text(s->TextureStem);
+      if (const auto &h = s->Hierarchy)
+      {
+        ++hierarchies;
+        hierarchy.Add(sizeof(BoneSkeletonHierarchy));
+        hierarchy.VectorBacking(h->parentIndices);
+        valid &= h->parentIndices.size() == h->Geometry.bones.size();
+        MeasureSkeletonGeometry(h->Geometry, hierarchy);
+      }
       ++skeletons;
       bones += s->BonePose.bones.size() + s->CarryPose.bones.size();
       MeasurePoseBacking(s->BonePose, poses);
@@ -97,13 +139,17 @@ public:
       visible += uses.visible;
       both += uses.cached && uses.visible;
     }
-    for (auto *part : {&copies, &shared, &poses, &matrices, &bounds, &table, &controls, &scratch})
+    for (auto *part : {&copies, &shared, &poses, &matrices, &bounds, &table, &controls, &scratch,
+                       &hierarchy, &skin, &clips, &names})
     {
       ok &= part->bytes.supported && !part->bytes.overflow;
       total.Add(part->bytes.requested);
     }
     return {{"supported", ok && total.bytes.supported && !total.bytes.overflow},
             {"visuals", visuals.size()}, {"skeletons", skeletons}, {"bones", bones},
+            {"hierarchies", hierarchies}, {"gltf", gltf}, {"palettes", palettes},
+            {"hierarchy_bytes", hierarchy.bytes.requested}, {"skin_bytes", skin.bytes.requested},
+            {"clip_bytes", clips.bytes.requested}, {"name_bytes", names.bytes.requested},
             {"references", references}, {"sources", visible},
             {"worlds", worlds.size()}, {"entries", entries}, {"cache_sources", cached},
             {"shared_sources", both}, {"unique_sources", sources.size()},

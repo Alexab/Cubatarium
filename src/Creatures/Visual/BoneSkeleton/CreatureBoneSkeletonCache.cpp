@@ -1,5 +1,6 @@
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonCache.h"
 #include "Core/Memory/VisualAssetCensus.h"
+#include "Core/Memory/CreaturePoseStorage.h"
 
 #include "Creatures/Visual/BoneSkeleton/BoneSkeletonCubeMeshBuilder.h"
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonLoader.h"
@@ -34,18 +35,7 @@ void CreatureBoneSkeletonCache::Clear()
 
 void MeasureVisualPayload(const CreatureBoneSkeletonMeshAsset &asset, StlSourceStorage &out) noexcept
 {
-  const auto &geometry = asset.geometry;
-  out.Text(geometry.identifier);
-  out.Buffer(geometry.bones.capacity(), sizeof(BoneSkeletonBoneDef));
-  for (const auto &bone : geometry.bones)
-  {
-    out.Text(bone.name);
-    out.Text(bone.parent);
-    out.Buffer(bone.cubes.capacity(), sizeof(BoneSkeletonCubeDef));
-  }
-  out.Hash(geometry.boneIndexByName);
-  for (const auto &bone : geometry.boneIndexByName)
-    out.Text(bone.first);
+  MeasureSkeletonGeometry(asset.geometry, out);
   MeasureSkeletonMeshes(asset, out);
 }
 

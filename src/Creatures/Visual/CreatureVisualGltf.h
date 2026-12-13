@@ -16,6 +16,7 @@ std::unique_ptr<IUCreatureVisual> CreateCreatureVisualGltf();
 
 class UCreatureVisualGltf : public UCreatureVisualBase
 {
+  friend class ActorStorageCensus;
 public:
   void UpdatePose(const UCreature &creature,
                   const CreatureLocomotionFacts &facts,

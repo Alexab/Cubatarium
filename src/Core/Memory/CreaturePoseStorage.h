@@ -5,6 +5,21 @@
 
 namespace cutum
 {
+inline void MeasureSkeletonGeometry(const CreatureBoneSkeletonGeometry &geometry, StlSourceStorage &out) noexcept
+{
+  out.Text(geometry.identifier);
+  out.VectorBacking(geometry.bones);
+  for (const auto &bone : geometry.bones)
+  {
+    out.Text(bone.name);
+    out.Text(bone.parent);
+    out.VectorBacking(bone.cubes);
+  }
+  out.Hash(geometry.boneIndexByName);
+  for (const auto &bone : geometry.boneIndexByName)
+    out.Text(bone.first);
+}
+
 // Value backing only. Count shared appearance objects at their owner separately.
 inline void MeasureAppearanceBacking(const ResolvedCreatureAppearance &a, StlSourceStorage &s) noexcept
 {

@@ -38,6 +38,7 @@ inline float WrapGltfClipTime(float timeSec, float duration, bool loop)
 /// kFadeSec (frozen at the time it was left).
 class UGltfClipClock
 {
+  friend class ActorStorageCensus;
 public:
   static constexpr float kFadeSec = 0.15f;
 

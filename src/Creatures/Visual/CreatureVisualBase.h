@@ -17,6 +17,7 @@ struct CreatureDefinition;
 /// (audit 2.1 — this logic was copy-pasted across all four backends).
 class UCreatureVisualBase : public IUCreatureVisual
 {
+  friend class ActorStorageCensus;
 protected:
   glm::vec3 BodyOrigin{0.f};
   float BodyYawDeg{0.f};
