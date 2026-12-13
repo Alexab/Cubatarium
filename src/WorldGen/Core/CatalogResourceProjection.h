@@ -21,6 +21,7 @@ struct CatalogResourceProjection
   CatalogOwnerProfileBinding observed;
   ExecutingApplicationAction::Storage actions;
   UMeshCaptureWorker::DispatchStorage captureDispatch;
+  UAsyncMeshBuilder::DispatchStorage meshDispatch;
   CatalogRootSources::PublicationBounds publications;
   ManagedCatalogDocument::LiveDocuments documents;
   size_t documentFactories{},settingsText{},nameText{};
@@ -82,6 +83,9 @@ struct CatalogResourceProjection
     const auto dispatch=world->GetMeshService().GetCache().InspectCaptureDispatch();
     if (!dispatch || dispatch->workers>1) return std::nullopt;
     out.captureDispatch=*dispatch;
+    const auto mesh=world->GetMeshService().GetCache().InspectMeshDispatch();
+    if (!mesh || mesh->workers>8) return std::nullopt;
+    out.meshDispatch=*mesh;
     if (const auto *stream=world->GetStreamingService())
       if (const auto *scheduler=stream->GetChunkScheduler())
       {

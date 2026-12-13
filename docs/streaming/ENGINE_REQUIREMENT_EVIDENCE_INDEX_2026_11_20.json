@@ -7095,13 +7095,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-capture-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A03_CAPTURE"
       }
+    },
+    {
+      "id": "S4.02.A03.mesh-dispatch",
+      "certificate": "S4_02_A03_MESHDISPATCH_ACCEPTANCE_2026_12_13.json",
+      "sha256": "a8be4cfb928a714ae44f52f0a304d3107aacd765aafc4d3454f6f09324292d7d",
+      "status": "PASS_A03_MESHDISPATCH",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MESHDISPATCH_ACCEPTANCE_2026_12_13.json",
+        "sha256": "a8be4cfb928a714ae44f52f0a304d3107aacd765aafc4d3454f6f09324292d7d",
+        "bytes": 4346
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-meshdispatch-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A03_MESHDISPATCH"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside mesh building, mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -18215,5 +18230,18 @@
       "status": "PASS_COMMITTED_A03_CAPTURE"
     },
     "previous_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
+  },
+  "a03_meshdispatch_2026_12_13": {
+    "status": "PASS_A03_MESHDISPATCH",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MESHDISPATCH_ACCEPTANCE_2026_12_13.json",
+      "sha256": "a8be4cfb928a714ae44f52f0a304d3107aacd765aafc4d3454f6f09324292d7d",
+      "bytes": 4346
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-meshdispatch-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_MESHDISPATCH"
+    },
+    "previous_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
   }
 }

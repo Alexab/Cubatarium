@@ -46,6 +46,11 @@ struct MeshTaskDispatch
   void operator()() const { (*task)(); }
 };
 
+// The task type is local to EnqueueDetailed. Publish its stateless reader
+// once, without retaining any builder, job or catalog.
+using MeshDispatchReader = size_t (*)(const std::function<void()> *);
+std::atomic<MeshDispatchReader> ReadMeshDispatch{nullptr};
+
 std::size_t EstimateMeshResultBytes(const MeshBuildResult &result)
 {
   std::size_t bytes = sizeof(MeshBuildResult);
@@ -447,6 +452,19 @@ try
     using Dispatch = MeshTaskDispatch<Task>;
 #if defined(_WIN64) && defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
     static_assert(!std::_Is_large<std::_Func_impl_no_alloc<Dispatch, void>>);
+    static const bool registered = [] {
+      ReadMeshDispatch.store([](const std::function<void()> *fn) -> size_t {
+        if (fn)
+        {
+          const auto *job = fn->target<Dispatch>();
+          if (!job || !job->task || job->work_slot.get() != &UPipelineAdmission::Get() ||
+              !job->snapshot_credit || !job->snapshot_credit->Held()) return 0;
+        }
+        return sizeof(std::_Ref_count_obj_alloc3<Task, USharedCountingAllocator<Task>>);
+      }, std::memory_order_release);
+      return true;
+    }();
+    (void)registered;
 #endif
     auto task = std::allocate_shared<Task>(USharedCountingAllocator<Task>{TaskMemory}, std::move(run));
     queued = Pool.TryEnqueue(Dispatch{std::move(work_slot), std::move(snapshot_credit), std::move(task)}, jobId);
@@ -761,6 +779,37 @@ bool UAsyncMeshBuilder::FindFirstUndrawableInflightInHorizontalBand(
     return true;
   }
   return false;
+}
+
+std::optional<UAsyncMeshBuilder::DispatchStorage> UAsyncMeshBuilder::InspectDispatchStorage() const
+{
+  std::lock_guard<std::mutex> lock(InFlightMutex);
+  const auto read = ReadMeshDispatch.load(std::memory_order_acquire);
+  DispatchStorage out{};
+  bool valid = true;
+  Pool.InspectPendingJobs([&](const std::function<void()> &fn) {
+    if (!read || !read(&fn)) valid = false;
+  }, [&](JobThreadPoolSnapshot state, size_t bytes) {
+    // New submissions are excluded. Running jobs destroy their task before
+    // either lease, so earlier credit samples cover the later live tasks.
+    const auto credits = UPipelineAdmission::Get().ReadReservations();
+    const auto storage = TaskMemory->GetSnapshot();
+    out.workers = state.workers;
+    out.pending = state.pending;
+    out.active = state.active;
+    out.queueBytes = bytes;
+    out.tasks = storage.live_allocations;
+    out.taskBytes = storage.live_bytes;
+    const auto width = read ? read(nullptr) : 0;
+    if (!state.workers || state.active > state.workers || out.tasks < state.pending ||
+        out.tasks - state.pending > state.active || out.tasks > credits.work_slots ||
+        out.tasks > credits.work_slot_limit || out.tasks > credits.snapshot_bytes / sizeof(ChunkMeshSnapshot) ||
+        (out.tasks && (width < sizeof(ChunkMeshSnapshot) || out.tasks > SIZE_MAX / width)) ||
+        out.tasks * width != out.taskBytes) valid = false;
+    else out.snapshotReservation = out.tasks * sizeof(ChunkMeshSnapshot);
+  });
+  if (!valid) return std::nullopt;
+  return out;
 }
 
 void UAsyncMeshBuilder::WaitIdle() { Pool.WaitIdle(); }

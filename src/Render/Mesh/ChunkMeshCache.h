@@ -591,6 +591,10 @@ public:
   // The caller owns a stable census of the world volumes from this phase.
   PublicationStorage InspectPublicationStorage(
       const std::unordered_set<const SectionLightVolume *> &world_volumes) const;
+  std::optional<UAsyncMeshBuilder::DispatchStorage> InspectMeshDispatch() const {
+    if (!AsyncBuilder) return UAsyncMeshBuilder::DispatchStorage{};
+    return AsyncBuilder->InspectDispatchStorage();
+  }
   std::optional<UMeshCaptureWorker::DispatchStorage> InspectCaptureDispatch() const {
     if (!CaptureWorker) return UMeshCaptureWorker::DispatchStorage{};
     return CaptureWorker->InspectDispatchStorage();

@@ -439,9 +439,30 @@ static void TestRunningMeshCatalogJoin(const char *path)
   Require(SameFootprint(union_row, alias_row) && SameFootprint(current_row, omission_row),
           "repeated typed aliases charge once and omitting the running owner loses exactly one catalog");
 
+  const auto dispatch = [&](size_t pending, size_t active, size_t live) {
+    const auto row = builder.InspectDispatchStorage();
+    Require(row && row->workers == 1 && row->pending == pending && row->active == active &&
+                row->tasks == live && row->taskBytes == live * held.tasks.live_bytes &&
+                row->snapshotReservation == live * sizeof(ChunkMeshSnapshot),
+            "dispatch storage matches actual queued and running tasks through cancellation");
+    return Json{{"pending", row->pending}, {"active", row->active}, {"tasks", row->tasks},
+                {"task_bytes", row->taskBytes}, {"snapshot_reservation", row->snapshotReservation}};
+  };
+  const auto running_dispatch = dispatch(0, 1, 1);
+  auto second = ChunkMeshSnapshot::Capture(world, glm::ivec3(1, 0, 0), revision + 1,
+                                            nullptr, nullptr, MeshLightInputs::PhysicalField);
+  Require(builder.EnqueueDetailed(std::move(second), registry, true) == MeshEnqueueResult::Accepted,
+          "the sole worker remains held while the next mesh waits");
+  catalog_queue_test::ReleaseReads();
+  const auto queued_dispatch = dispatch(1, 1, 2);
+  const auto queued = Reservations(builder);
+  Require(queued.tracked == 2 && queued.admission.work_slots == held.admission.work_slots + 1 &&
+              queued.admission.snapshot_bytes == held.admission.snapshot_bytes + sizeof(ChunkMeshSnapshot),
+          "the second dispatch holds one additional slot and snapshot");
   builder.CancelPending();
   const auto cancel_ns = NowNs();
   const auto cancelled = Reservations(builder);
+  const auto cancelled_dispatch = dispatch(0, 1, 1);
   const bool old_live_after_cancel = !previous.expired();
   Require(old_live_after_cancel && owner.inspect_ns < cancel_ns && cancelled.tracked == 0 &&
               cancelled.completed == held.completed &&
@@ -461,6 +482,7 @@ static void TestRunningMeshCatalogJoin(const char *path)
   const auto late_discard_delta = builder.GetDiscardedLateCount() - late_before;
   const auto retry_debt = builder.SnapshotDiscardedRetries().size() + builder.SnapshotOverflowRetries().size();
   const auto after = Reservations(builder);
+  const auto idle_dispatch = dispatch(0, 0, 0);
   const bool old_expired_after_idle = previous.expired();
   const bool current_alive = !current.expired() && Address(definitions->GetCatalogSnapshot().get()) == current_catalog;
   const bool weak_visitor_alive = observation.retained_weak_visitor.Catalogs().Objects(CatalogObjectKind::Blocks) == 2;
@@ -475,6 +497,8 @@ static void TestRunningMeshCatalogJoin(const char *path)
 
   catalog_queue_test::WriteReport(path, {
       {"schema", "catalog-running-mesh-owner-join.v1"}, {"status", "PASS"},
+      {"dispatch", {running_dispatch, queued_dispatch, cancelled_dispatch, idle_dispatch}},
+      {"queued", ReportReservations(queued)},
       {"owner", {{"builder", owner.builder}, {"definitions", Address(definitions.get())},
                  {"job", owner.job}, {"submit_epoch", owner.submit_epoch}, {"source_revision", owner.source_revision},
                  {"coord", {owner.coord.x, owner.coord.y, owner.coord.z}}, {"snapshot_id", owner.snapshot},

@@ -16,6 +16,7 @@
 #include <functional>
 #include <glm/glm.hpp>
 #include <memory>
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -113,6 +114,11 @@ public:
     size_t completed_count{0}, completed_slots{0};
   };
   RetryStorageSnapshot GetRetryStorageSnapshot() const;
+  struct DispatchStorage
+  {
+    size_t workers{}, pending{}, active{}, tasks{}, taskBytes{}, snapshotReservation{}, queueBytes{};
+  };
+  std::optional<DispatchStorage> InspectDispatchStorage() const;
   UAllocationCountingResource::Snapshot InspectTaskStorage() const
   {
     return TaskMemory->GetSnapshot();

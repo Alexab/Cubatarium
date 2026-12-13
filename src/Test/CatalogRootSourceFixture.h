@@ -155,6 +155,10 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
         const auto &names=r.retainedNames;
         const auto &actions=r.actions;
         const auto &capture=r.captureDispatch;
+        const auto &builder=r.meshDispatch;
+        report["mesh_dispatch"]={{"workers",builder.workers},{"pending",builder.pending},
+            {"active",builder.active},{"tasks",builder.tasks},{"task_bytes",builder.taskBytes},
+            {"queue_bytes",builder.queueBytes},{"snapshot_reservation",builder.snapshotReservation}};
         report["capture_dispatch"]={{"workers",capture.workers},{"pending",capture.pending},
             {"active",capture.active},{"ready",capture.ready},{"packets",capture.packets},
             {"queue_bytes",capture.queueBytes},{"inline_size",capture.inlineSize}};
