@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next identify moving frontier latency from raw radius witnesses at distance 4-5 through first admission, build, lighting and publication. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Trace bounded first admission and light scheduling for resident radius witnesses (CPU -17,-4,7 observed 24 frames before start). Capture missing worker spans. Preserve 4s gate, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13106,5 +13106,14 @@
       "bytes": 89232
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next reconcile unmatched waiting jobs with terminal traces and check maximum moving miss runs, then finish visual construction overlap. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_frontier_2026_12_13": {
+    "status": "INCOMPLETE_FOUR_START_BUILD_SPANS_MOVING_GATE_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_FRONTIER_PROGRESS_2026_12_13.json",
+      "sha256": "2cfa1c312a00b02d3f5e169d20e85f3b6f0d8063eb6e60f35709181c05163e25",
+      "bytes": 17210
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next identify moving frontier latency from raw radius witnesses at distance 4-5 through first admission, build, lighting and publication. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }
