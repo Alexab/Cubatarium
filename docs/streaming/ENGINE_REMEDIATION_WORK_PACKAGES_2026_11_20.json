@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A09 W58. Join existing GPU resource measurement to A10 and W59-W71 renderer owners. Keep W55-W57 unsupported on MSVC 195237029 vs 195136260 until exact ABI evidence. Verify linked_executable_thread_template on next native registered cohort. No W81 enumeration. Preserve motion 10/12s FAIL vs 4s and worker gaps, temporary holders, W72-W83, A10-A11, V01-V14 and all stage exits.",
+  "next_action": "S4.02 -> A09 W59-W71. Reuse scoped terrain, images and mip results. Next atlas overlap/rollback and GUI/preview, actor/geometry/effects/compute and capture. W58 retirement FAIL remains with A10 P_DRIVER and matched totals. Before any further experiment map texture -> GL deletion -> context -> driver -> process using W79. No W81 enumeration. Preserve W55-W57 unsupported, W72-W83, motion FAIL, worker gaps, A10-A11, V01-V14 and all stage exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11342,5 +11342,14 @@
       "bytes": 9442
     },
     "previous_action": "S4.02 -> A09 W51-W57. Join original CRT file, visual filesystem, IO, thread, locale and TLS certificates to current bounded engine owners and A10 provider obligations. No W81 enumeration. Preserve visual temporary holders outside measured paths, renderer scratch W59-W71, failed legacy and actor gates, worker gaps and 10/12s motion FAIL vs 4s before V11. Keep W58-W83, A10-A11, V01-V14 and all stage exits."
+  },
+  "a09_gpu_2026_12_13": {
+    "status": "W58_RETIREMENT_FAIL_W59_W60_MIP_AND_W79_SCOPED_PASS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GPU_PROGRESS_2026_12_13.json",
+      "sha256": "bb1dd0a61d1035cfec28e510cb9728f099b44a0a3ac1b48094a2e269bf334bcb",
+      "bytes": 7697
+    },
+    "previous_action": "S4.02 -> A09 W58. Join existing GPU resource measurement to A10 and W59-W71 renderer owners. Keep W55-W57 unsupported on MSVC 195237029 vs 195136260 until exact ABI evidence. Verify linked_executable_thread_template on next native registered cohort. No W81 enumeration. Preserve motion 10/12s FAIL vs 4s and worker gaps, temporary holders, W72-W83, A10-A11, V01-V14 and all stage exits."
   }
 }

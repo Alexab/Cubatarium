@@ -16816,7 +16816,18 @@ int main(int argc, char **argv)
     }
 #if CUTUM_WINDOWS_GPU_MEMORY_API
     if (gpu_memory_driver)
-      return cutum::windows_gpu_memory_fixture::Run(window, argv[2], cold_gpu_memory);
+    {
+      try
+      {
+        return cutum::windows_gpu_memory_fixture::Run(window, argv[2], cold_gpu_memory);
+      }
+      catch (const std::exception &error)
+      {
+        std::cerr << "GPU memory fixture: " << error.what() << std::endl;
+        glfwTerminate();
+        return 1;
+      }
+    }
 #endif
     if(catalog_roots_driver){
       TestCatalogPublicationRoots(argv[2],true);

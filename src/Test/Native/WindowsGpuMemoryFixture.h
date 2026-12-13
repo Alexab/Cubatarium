@@ -100,6 +100,18 @@ inline int Run(GLFWwindow *window, const char *outPath, const WindowsMemoryCheck
   glfwDestroyWindow(window);
   glfwTerminate();
 
+  const auto recordFailure = [&](const WindowsMemoryCheckpoint *last)
+  {
+    nlohmann::json failed{{"status", "FAIL"}, {"gl_renderer", rendererName},
+        {"texture_bytes", TextureBytes}, {"verified_pixels", 2}, {"texture_retired", true},
+        {"cold", DescribeWindowsGpuMemory(cold.driver)}, {"warm", DescribeWindowsGpuMemory(warm.driver)},
+        {"live", DescribeWindowsGpuMemory(live.driver)}, {"texture_deleted", DescribeWindowsGpuMemory(deleted.driver)}};
+    if (last)
+      failed["context_retired"] = DescribeWindowsGpuMemory(last->driver);
+    std::ofstream(outPath) << failed.dump(2) << '\n';
+  };
+  if (!(cold.driver.complete && warm.driver.complete && live.driver.complete && deleted.driver.complete))
+    recordFailure(nullptr);
   Require(cold.driver.complete && warm.driver.complete && live.driver.complete && deleted.driver.complete,
           "observe every enumerated physical node and close all adapter query handles at each stage");
   std::optional<NodeAddress> growing;
@@ -120,6 +132,8 @@ inline int Run(GLFWwindow *window, const char *outPath, const WindowsMemoryCheck
             liveUsage = segment.usage;
           }
         }
+  if (!growing)
+    recordFailure(nullptr);
   Require(growing.has_value(), "the real upload increases current process usage on a hardware adapter segment");
   WindowsMemoryCheckpoint retired;
   std::optional<std::uint64_t> retiredUsage;
@@ -131,6 +145,8 @@ inline int Run(GLFWwindow *window, const char *outPath, const WindowsMemoryCheck
       break;
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
   }
+  if (!retired.driver.complete || !retiredUsage || *retiredUsage > liveUsage - ObservableTextureDelta)
+    recordFailure(&retired);
   Require(retired.driver.complete && retiredUsage && *retiredUsage <= liveUsage - ObservableTextureDelta,
           "observe an actual process usage decrease after graphics context retirement");
   const auto deletedUsage = CurrentUsage(deleted.driver, *growing);
