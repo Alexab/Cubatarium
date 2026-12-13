@@ -33,6 +33,7 @@ struct ResolvedCreatureAppearance;
 
 class UWorldEnvironment
 {
+  friend class ActorStorageCensus;
 public:
   explicit UWorldEnvironment(UWorld &owner);
 

@@ -7762,13 +7762,24 @@
         "sha256": "81fb970ecb4e051fa92d421a0975aaf6e12dcc249bd1836308e72e93b2d45451",
         "bytes": 4010
       }
+    },
+    {
+      "id": "S4.02.A09.appearance",
+      "certificate": "S4_02_A09_APPEARANCE_PROGRESS_2026_12_13.json",
+      "sha256": "cff244498e54366e8d47256513eb10bc88dd707d2044a53e28d33425451aaeb1",
+      "status": "PASS_SELECTED_CACHE_JOIN_ONLY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_APPEARANCE_PROGRESS_2026_12_13.json",
+        "sha256": "cff244498e54366e8d47256513eb10bc88dd707d2044a53e28d33425451aaeb1",
+        "bytes": 4854
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A09 W38-W50. Join world appearance cache and retained visual sources, address remaining renderer scratch, hierarchy/glTF, fallback and cold construction. Keep route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, hierarchy/glTF and fallback resources, cold cache and status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -19459,5 +19470,14 @@
       "bytes": 4010
     },
     "previous_action": "S4.02 -> A09 W38-W50. Bind appearance value and skeletal pose backing to actual actors, deduplicate shared source owners. Keep renderer scratch, fallback, cold construction, both route discrepancies, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_appearance_2026_12_13": {
+    "status": "PASS_SELECTED_CACHE_JOIN_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_APPEARANCE_PROGRESS_2026_12_13.json",
+      "sha256": "cff244498e54366e8d47256513eb10bc88dd707d2044a53e28d33425451aaeb1",
+      "bytes": 4854
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Join world appearance cache and retained visual sources, address remaining renderer scratch, hierarchy/glTF, fallback and cold construction. Keep route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

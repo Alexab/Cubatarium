@@ -15,6 +15,9 @@ from engine_smoke_run import isolated_fixture, world_fingerprint
 
 d = r / "docs/streaming"
 b = r / "build/desktop-msvc/s4-blockmerge-source/a09-actors-r1"
+appearance = sys.argv[1:2] == ["--appearance"]
+if appearance:
+    b = b.parent / "a09-appearance-r1"
 actor = b / "actor"
 runtime = r / "bin"
 
@@ -43,7 +46,7 @@ def restored():
     assert world_fingerprint(world) == spec["source_world_sha256"]
 
 
-if sys.argv[1:] == ["--run"]:
+if sys.argv[1 + int(appearance):] == ["--run"]:
     restored()
     b.mkdir()
     provenance = read(r / "build/desktop-msvc/release-provenance.json")
@@ -77,16 +80,36 @@ assert flight["strict_no_relocation"] and not flight["diagnostic_relocations_aft
 assert read(actor / "desktop-normal-shutdown.json")["context_released"]
 legacy = read(actor / "legacy-gates.json")
 assert legacy["process_rc"] == 0 and not legacy["hang_killed"]
+def check_storage(row, worlds):
+    fields = ("local_bytes", "shared_backing", "poses", "matrices", "bounds")
+    if appearance:
+        fields += ("cache_bytes", "control_bytes", "scratch_bytes")
+        assert row["worlds"] == worlds and row["cache_bytes"] > 0
+        assert row["entries"] >= row["cache_sources"] >= row["shared_sources"] >= 0
+        assert row["sources"] >= row["shared_sources"]
+        assert row["unique_sources"] == row["sources"] + row["cache_sources"] - row["shared_sources"]
+        assert bool(row["cache_sources"]) == bool(row["control_bytes"])
+    assert row["selected_bytes"] == sum(row[k] for k in fields)
+
+
 phases = {}
 for phase in ("menu", "in-game", "frame-60", "terminal"):
     report = read(b / "actor-domain" / ("flight-" + phase + ".json"))
     assert report["phase"] == phase
     row = report["actor_storage"]
     assert row["supported"] and row["visuals"] >= row["references"] >= row["sources"]
-    assert row["selected_bytes"] == sum(row[k] for k in ("local_bytes", "shared_backing", "poses", "matrices", "bounds"))
+    check_storage(row, report["worlds"])
     phases[phase] = row
 print(phases)
 end = phases["terminal"]
+if appearance:
+    assert end["shared_sources"] > 0
+    for key in ("unique_sources", "selected_bytes", "worlds"):
+        try:
+            check_storage(dict(end, **{key: end[key]+1}), end["worlds"])
+        except AssertionError:
+            continue
+        raise AssertionError(key)
 assert end["references"] > end["sources"] > 0 and end["shared_backing"] > 0
 assert end["skeletons"] >= 2 and end["bones"] and end["poses"] and end["matrices"]
 result = dict(phases=phases, legacy_pass=legacy["pass"], exit_code=read(b / "exit.json"),

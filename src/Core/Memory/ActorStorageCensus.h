@@ -1,6 +1,7 @@
 #pragma once
 #include "Core/Memory/CreaturePoseStorage.h"
 #include "Creatures/Visual/CreatureVisualBoneSkeleton.h"
+#include "World/Core/World.h"
 #include <map>
 #include <set>
 #include <nlohmann/json.hpp>
@@ -11,13 +12,54 @@ namespace cutum
 class ActorStorageCensus
 {
   using Source = std::shared_ptr<const ResolvedCreatureAppearance>;
-  std::map<Source, size_t, std::owner_less<>> sources;
+  struct Uses { bool cached{}, visible{}; };
+  std::map<Source, Uses, std::owner_less<>> sources;
+  std::set<const UWorld *> worlds;
   std::set<const IUCreatureVisual *> visuals;
   StlSourceStorage copies, shared, poses, matrices, bounds;
   size_t references{}, skeletons{}, bones{};
   bool valid{true};
+  StlSourceStorage table, controls, scratch;
+  size_t entries{};
+
+  void Track(const Source &source, bool cached)
+  {
+    if (!source || !source.use_count())
+    {
+      valid = false;
+      return;
+    }
+    auto [it, fresh] = sources.try_emplace(source);
+    valid &= it->first.get() == source.get();
+    if (fresh)
+      MeasureAppearanceBacking(*source, shared);
+    auto &uses = it->second;
+    // WorldEnvironment creates these roots with make_shared<const ...>.
+    if (cached && !uses.cached)
+      controls.SharedObject<const ResolvedCreatureAppearance>();
+    uses.cached |= cached;
+    uses.visible |= !cached;
+  }
 
 public:
+  void AddWorld(const UWorld &world)
+  {
+    if (!worlds.insert(&world).second)
+    {
+      valid = false;
+      return;
+    }
+    const auto &environment = world.Environment;
+    scratch.Text(environment.AppearanceKeyScratch);
+    table.Hash(environment.CreatureAppearanceCache);
+    for (const auto &[key, source] : environment.CreatureAppearanceCache)
+    {
+      ++entries;
+      table.Text(key);
+      Track(source, true);
+    }
+  }
+
   void Add(const IUCreatureVisual &visual)
   {
     if (!visuals.insert(&visual).second)
@@ -29,11 +71,7 @@ public:
     if (const auto &source = visual.AppearanceSource)
     {
       ++references;
-      auto [it, fresh] = sources.try_emplace(source, 0);
-      valid &= it->first.get() == source.get() && source.use_count() > 0;
-      ++it->second;
-      if (fresh)
-        MeasureAppearanceBacking(*source, shared);
+      Track(source, false);
     }
     if (auto *s = dynamic_cast<const UCreatureVisualBoneSkeleton *>(&visual))
     {
@@ -52,14 +90,25 @@ public:
   {
     StlSourceStorage total;
     bool ok = valid;
-    for (auto *part : {&copies, &shared, &poses, &matrices, &bounds})
+    size_t cached = 0, visible = 0, both = 0;
+    for (const auto &[source, uses] : sources)
+    {
+      cached += uses.cached;
+      visible += uses.visible;
+      both += uses.cached && uses.visible;
+    }
+    for (auto *part : {&copies, &shared, &poses, &matrices, &bounds, &table, &controls, &scratch})
     {
       ok &= part->bytes.supported && !part->bytes.overflow;
       total.Add(part->bytes.requested);
     }
     return {{"supported", ok && total.bytes.supported && !total.bytes.overflow},
             {"visuals", visuals.size()}, {"skeletons", skeletons}, {"bones", bones},
-            {"references", references}, {"sources", sources.size()},
+            {"references", references}, {"sources", visible},
+            {"worlds", worlds.size()}, {"entries", entries}, {"cache_sources", cached},
+            {"shared_sources", both}, {"unique_sources", sources.size()},
+            {"cache_bytes", table.bytes.requested}, {"control_bytes", controls.bytes.requested},
+            {"scratch_bytes", scratch.bytes.requested},
             {"local_bytes", copies.bytes.requested}, {"shared_backing", shared.bytes.requested},
             {"poses", poses.bytes.requested}, {"matrices", matrices.bytes.requested},
             {"bounds", bounds.bytes.requested}, {"selected_bytes", total.bytes.requested}};

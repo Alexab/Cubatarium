@@ -426,6 +426,7 @@ inline void WriteCatalogRuntimeDomain(const UCore &core,const UApplication &appl
     items = InspectItemSurfaceAssetStorage(&visual);
     for (const auto *world : out.member_worlds)
     {
+      actors.AddWorld(*world);
       if (const auto &defs = world->GetCreatureDefinitionStorage())
         defs->InspectVisualAssets(visual, VisualAssetOwner::World);
       world->ForEachCreature([&](const UCreature &creature)

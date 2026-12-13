@@ -1716,6 +1716,7 @@ public:
   void ClearCreaturesAndUsers();
 
   friend class UWorldViewBinding;
+  friend class ActorStorageCensus;
   friend class UMovementDiagnosticsRecorder;
   friend class UBlockPlacementService;
   friend class UBlockBreakService;
