@@ -296,7 +296,14 @@ void UInventoryIconService::DrainReadbacks(const InventoryIconIoProbe *probe)
       else
         pixels.clear();
     }
-    if (!pixels.empty() && WritePngRgba(CacheRoot / job.File, job.Size, pixels, probe))
+    bool written = false;
+    if (!pixels.empty())
+    {
+      // Retire the filename conversion before allocating PNG scratch.
+      const auto path = CacheRoot / job.File;
+      written = WritePngRgba(path, job.Size, pixels, probe);
+    }
+    if (written)
     {
       Entries.insert_or_assign(job.Key, Entry{job.Fingerprint, job.File, job.Size});
       ManifestDirty = true;

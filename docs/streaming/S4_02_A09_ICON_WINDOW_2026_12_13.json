@@ -1,0 +1,33 @@
+{
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-icon-window-r3/trial1.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-icon-window-r3/trial2.json",
+    "cmake --build build/desktop-msvc --config Release --target inventory_icon_fingerprint_test --parallel 8",
+    "build/desktop-msvc/Release/inventory_icon_fingerprint_test.exe",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeout_seconds": [
+    900,
+    120,
+    120,
+    300,
+    60,
+    1800
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-icon-window-r3",
+  "cases": [
+    "256 mixed readbacks, 512 square first then 255 x 16 square",
+    "refuse first two encoder allocations then retry ready work"
+  ],
+  "gates": [
+    "Reject 257, first two callbacks see 256 then 255 jobs and real live pack names, first manifest row visible on second callback",
+    "Independent ordinary requests reconcile service + input path and pixels; independent STBI live equals output request and retires; separate codec peak from publication sample",
+    "Two batches after refusal and retry leave 252 jobs; normal flush leaves 254. Cancel retires stores and release all ordinary allocations. No global maximum claim."
+  ],
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_WINDOW_PROGRESS_2026_12_13.json",
+    "sha256": "54526ea56bba3f90ead2619997e53f01da740158ac085a2febfa5d62342951c2",
+    "bytes": 34738
+  }
+}

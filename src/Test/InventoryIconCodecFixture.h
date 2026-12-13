@@ -62,6 +62,129 @@ inline void CheckPixels(GLuint texture)
             "decoded icon reaches GL with the original RGBA at every pixel");
 }
 
+struct EncodeWindow
+{
+  struct Row
+  {
+    InventoryIconStorage service{};
+    InventoryIconIoStorage io{};
+    size_t ordinary{}, codec{}, peak{};
+    GLuint buffer{};
+    bool live{};
+  };
+  std::array<Row, 2> rows{};
+  size_t count{};
+  UInventoryIconService *service{};
+  UStbiAllocationLedger *ledger{};
+
+  static void Observe(void *context, const InventoryIconIoStorage &io) noexcept
+  {
+    auto &sample = *static_cast<EncodeWindow *>(context);
+    const auto index = sample.count++;
+    if (index >= sample.rows.size() || io.phase != InventoryIconIoPhase::PngEncode)
+      return;
+    auto &row = sample.rows[index];
+    row.io = io;
+    row.service = sample.service->InspectOwnedStorage();
+    row.buffer = sample.service->InspectReadbackStorage().first_buffer;
+    row.live = glIsBuffer(row.buffer) == GL_TRUE;
+    row.ordinary = observation::Snapshot().live;
+    const auto codec = sample.ledger->GetSnapshot();
+    row.codec = codec.live_request_bytes;
+    row.peak = codec.peak_admitted_request_bytes;
+  }
+};
+
+inline Json CheckEncodeWindow(const std::filesystem::path &root, GLuint smallTexture, bool refuse)
+{
+  constexpr size_t largeBytes = 512 * 512 * 4;
+  constexpr size_t smallBytes = icon_lifecycle_fixture::Bytes;
+  UGlTextureOwner large;
+  {
+    UGlStateScope restore(kGlMaskIconFbo);
+    const UGlPixelUnpackScope unpack;
+    GLuint texture{};
+    glGenTextures(1, &texture);
+    large = UGlTextureOwner(texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    const std::vector<unsigned char> pixels(largeBytes, 97);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 512, 512, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+  }
+  EncodeWindow window;
+  const InventoryIconIoProbe probe{&window, EncodeWindow::Observe};
+  const auto ledger = std::make_shared<UStbiAllocationLedger>();
+  const auto blocked = std::make_shared<UStbiAllocationLedger>(SIZE_MAX, 0);
+  const auto bindings = icon_lifecycle_fixture::ReadBindings();
+  size_t remaining{};
+  {
+    observation::Scope scope;
+    auto service = UInventoryIconService::Create();
+    Require(service->Initialize(root), "initialize readback overlap service");
+    window.service = service.get();
+    window.ledger = ledger.get();
+    const auto enqueue = [&](size_t i) {
+      return service->StoreIconTexture("item", "icon-" + std::to_string(i), "", "frame",
+          i ? icon_lifecycle_fixture::Size : 512, i ? smallTexture : large.Get());
+    };
+    for (size_t i = 0; i < 256; ++i)
+      Require(enqueue(i), "fill mixed icon queue");
+    Require(!enqueue(256), "reject extra readback");
+    glFinish();
+    const auto full = service->InspectOwnedStorage();
+    const auto first = service->InspectReadbackStorage().first_buffer;
+    Require(full.supported && full.jobs == 256 && full.packBufferBytes == largeBytes + 255 * smallBytes &&
+            full.cpuBytes == observation::Snapshot().live, "queued service agrees with independent CPU requests");
+    if (refuse)
+    {
+      UStbiAllocationScope reject(blocked);
+      service->FlushManifest();
+      const auto failed = blocked->GetSnapshot();
+      const auto pending = service->InspectOwnedStorage();
+      Require(failed.refusals == 2 && !failed.live_request_bytes && !failed.reserved_request_bytes &&
+              !glIsBuffer(first) && pending.jobs == 254 && pending.packBufferBytes == 254 * smallBytes &&
+              !pending.entries && !pending.dirty && service->GetStats().PngWriteFailures == 2 &&
+              pending.cpuBytes == observation::Snapshot().live, "refused encodes retire two jobs without publication");
+    }
+    {
+      UStbiAllocationScope codec(ledger);
+      service->FlushManifest(&probe);
+    }
+    const auto done = ledger->GetSnapshot();
+    Require(window.count == 2 && !done.live_request_bytes && !done.reserved_request_bytes &&
+            !done.refusals && window.rows[0].buffer != window.rows[1].buffer,
+            "two successful sequential encodes release scratch");
+    remaining = refuse ? 252 : 254;
+    for (size_t i = 0; i < 2; ++i)
+    {
+      const auto &r = window.rows[i];
+      const auto bytes = !refuse && !i ? largeBytes : smallBytes;
+      Require(r.live && !glIsBuffer(r.buffer) && r.service.supported && r.service.jobs == remaining + 2 - i &&
+              r.service.entries == i && r.service.packBufferBytes == bytes + (r.service.jobs - 1) * smallBytes &&
+              r.io.supported && r.io.ordinaryBytes >= bytes && r.codec == r.io.codecBytes &&
+              r.codec > r.io.payloadBytes && r.io.payloadBytes && r.peak >= r.codec &&
+              r.ordinary == r.service.cpuBytes + r.io.ordinaryBytes,
+              "front pack, retained queue, CPU pixels and PNG output coexist once");
+    }
+    const auto pending = service->InspectOwnedStorage();
+    Require(pending.jobs == remaining && pending.entries == 2 && pending.dirty &&
+            pending.cpuBytes == observation::Snapshot().live && pending.packBufferBytes == remaining * smallBytes,
+            "flush retains only pending work and staged manifest entries");
+    const auto next = service->InspectReadbackStorage().first_buffer;
+    service->CancelPendingItemReadbacks();
+    Require(!glIsBuffer(next) && !service->InspectOwnedStorage().jobs &&
+            icon_lifecycle_fixture::ReadBindings() == bindings && glGetError() == GL_NO_ERROR,
+            "cancel releases remaining queue and restores GL state");
+  }
+  Require(!observation::Snapshot().live && !observation::Snapshot().blocks, "all observed service requests retired");
+  Json rows = Json::array();
+  for (const auto &r : window.rows)
+    rows.push_back({{"jobs", r.service.jobs}, {"pack_bytes", r.service.packBufferBytes},
+                    {"service_bytes", r.service.cpuBytes}, {"pixel_and_path_bytes", r.io.ordinaryBytes},
+                    {"ordinary_live", r.ordinary}, {"codec_live", r.codec}, {"published_bytes", r.io.payloadBytes},
+                    {"codec_peak_to_date", r.peak}});
+  return {{"callbacks", rows}, {"refusals", blocked->GetSnapshot().refusals}, {"remaining", remaining}};
+}
+
 inline Json Run(const std::filesystem::path &report)
 {
   auto root = report;
@@ -211,7 +334,9 @@ inline Json Run(const std::filesystem::path &report)
   for (size_t i = 1; i < unpackKeys.size(); ++i)
     glPixelStorei(unpackKeys[i], original[i]);
 
-  return {{"status", "PASS"}, {"manifest_parser_upper", parsed.parserUpper}, {"manifest_parse_peak", parsePeak},
+  return {{"status", "PASS"}, {"full_queue", CheckEncodeWindow(root / "full", source.Get(), false)},
+          {"after_refusal", CheckEncodeWindow(root / "retry", source.Get(), true)},
+          {"manifest_parser_upper", parsed.parserUpper}, {"manifest_parse_peak", parsePeak},
           {"manifest_write_bytes", writing.ordinaryBytes}, {"manifest_file_bytes", writingFile.ordinaryBytes},
           {"encoded_request_bytes", encoded.codecBytes}, {"encode_peak_bytes", encode.peak_admitted_request_bytes},
           {"encoded_bytes", encoded.payloadBytes}, {"decoded_request_bytes", decoded.codecBytes},
