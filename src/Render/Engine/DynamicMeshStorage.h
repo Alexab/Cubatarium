@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
+#include "Core/Memory/CreatureQueueStorage.h"
 #include "Creatures/Visual/CreatureMeshGpuHash.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Render/Engine/GeometryEngine.h"
@@ -39,7 +40,14 @@ struct DynamicMeshStorage
                            {"floats", m.mesh.interleavedPosUv.size()}, {"indices", m.mesh.indices.size()}});
       }
     }
+    const auto storage = CreatureQueueStorage::Inspect(queue);
+    Json next = nullptr;
+    if (storage.supported)
+      next = {{"retained_bytes", storage.retained}, {"capacity", storage.nextCapacity},
+              {"replacement_bytes", storage.replacement}, {"push_peak_bytes", storage.pushPeak},
+              {"flush_peak_bytes", storage.flushPeak}};
     return {{"resident", std::move(resident)}, {"queued", std::move(pending)},
+            {"after_one_append", std::move(next)},
             {"draw_requests", queue.Size()},
 #if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
             {"sort_scratch_upper_bytes", queue.SortScratchUpperBytes()},

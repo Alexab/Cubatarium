@@ -2,6 +2,7 @@
 #include "Items/ItemDrawRequest.h"
 #if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
 #include "Test/OrdinaryNewObservation.h"
+#include "Core/Memory/CreatureQueueStorage.h"
 #endif
 
 #include <iostream>
@@ -41,6 +42,71 @@ struct CountingSink final : cutum::ICreatureDrawSink
   void DrawBoxWireframe(const glm::mat4 &, const glm::vec4 &) override {}
   void DrawBillboard(const glm::mat4 &, GLuint, const glm::vec4 &) override {}
 };
+
+void CheckGrowth(size_t count, bool refuse, int &failures)
+{
+  using namespace cutum;
+  auto palette = std::make_shared<std::vector<glm::mat4>>(4);
+  CreatureDrawRequest request;
+  request.BoneMatrices = palette;
+  size_t growths = 0, peak = 0, retained = 0, flush = 0;
+  {
+    observation::Scope scope;
+    CreatureDrawQueue queue;
+    const auto &v = queue.InspectRequests();
+    for (size_t i = 0; i < count; ++i)
+    {
+      request.Mvp[0][0] = float(i);
+      const auto plan = CreatureQueueStorage::Inspect(queue);
+      Expect(plan.supported && plan.retained == observation::State.live, "current queue bytes", failures);
+      if (plan.replacement)
+      {
+        ++growths;
+        if (refuse)
+        {
+          const auto old = v.data();
+          observation::State.fail_after = observation::State.attempts;
+          bool failed = false;
+          try { queue.Push(request); }
+          catch (const std::bad_alloc &) { failed = true; }
+          observation::State.fail_after = SIZE_MAX;
+          Expect(failed && v.data() == old && v.size() == i && observation::State.live == retained &&
+                 palette.use_count() == static_cast<long>(i + 2), "failed append rollback", failures);
+        }
+      }
+      queue.Push(request);
+      peak = (std::max)(peak, plan.pushPeak);
+      retained = plan.replacement ? plan.replacement : plan.retained;
+      flush = plan.flushPeak;
+      Expect(v.capacity() == plan.nextCapacity && observation::State.live == retained &&
+             observation::State.peak == peak && observation::State.blocks == 1,
+             "one backing after overlapping growth", failures);
+      if (plan.replacement && plan.retained)
+        Expect(observation::State.peak > plan.replacement, "reject replacement alone", failures);
+    }
+    CountingSink sink;
+    queue.Flush(sink);
+    Expect(sink.calls == count && observation::State.live == retained &&
+           observation::State.peak == (std::max)(peak, flush) &&
+           observation::State.refusals == (refuse ? growths : 0), "flush phase peak", failures);
+    for (size_t i = 0; i < v.size(); ++i)
+      Expect(v[i].Mvp[0][0] == float(i) && v[i].BoneMatrices == palette, "retry preserves order", failures);
+    queue.DiscardSince(count / 2);
+    Expect(observation::State.live == retained && palette.use_count() == static_cast<long>(count/2 + 2),
+           "discard retains backing only for discarded slots", failures);
+    queue.Clear();
+    const auto attempts = observation::State.attempts;
+    Expect(observation::State.live == retained && palette.use_count() == 2, "clear retains backing", failures);
+    for (size_t i = 0; i < count; ++i)
+      queue.Push(request);
+    Expect(observation::State.attempts == attempts && observation::State.live == retained,
+           "reuse without allocation", failures);
+  }
+  Expect(!observation::State.live && !observation::State.blocks && palette.use_count() == 2,
+         "queue destruction", failures);
+  std::cout << "growth n=" << count << " refuse=" << refuse << " reallocations=" << growths
+            << " peak=" << peak << " retained=" << retained << " flush=" << flush << '\n';
+}
 
 void CheckSortScratch(size_t count, unsigned mode, int &failures)
 {
@@ -99,6 +165,13 @@ int main()
   for (size_t n : {0, 1, 23, 32, 33, 36, 37, 64, 65, 257, 4096})
     for (unsigned mode = 0; mode < 3; ++mode)
       CheckSortScratch(n, mode, failures);
+  for (size_t n : {0, 1, 18, 19, 36, 37, 4096})
+    for (bool refuse : {false,true})
+      CheckGrowth(n, refuse, failures);
+  Expect(!CreatureQueueStorage::Predict(3,2,10).supported &&
+         !CreatureQueueStorage::Predict(10,10,10).supported &&
+         !CreatureQueueStorage::Predict(SIZE_MAX/2,SIZE_MAX/2,SIZE_MAX).supported &&
+         CreatureQueueStorage::Predict(9,9,10).nextCapacity == 10, "growth limits", failures);
 #endif
 
   {

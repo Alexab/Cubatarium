@@ -1,0 +1,44 @@
+{
+  "base": "f4fce3078",
+  "headers": [
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\algorithm",
+      "sha256": "413212405b19ee1868472fba5492eb4e8f8708ea01b3e9972cc9ea1cd3c17100",
+      "bytes": 577377
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\xmemory",
+      "sha256": "e35ef7c550113f2c529a9df7fca9cb6e1d90d9f9c1cb9c2967d15aa54fc509c7",
+      "bytes": 115040
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\vector",
+      "sha256": "429fc180f95877f1fbfeffd4f0d1142544e0bd47a110e6828697205ba773606e",
+      "bytes": 168967
+    }
+  ],
+  "build": "cmake --build build/desktop-msvc --config Release --target creature_draw_queue_test --parallel 8",
+  "build_timeout": 900,
+  "test": "ctest --test-dir build/desktop-msvc -C Release -R ^creature_draw_queue_test$ --no-tests=error --output-on-failure --timeout 120 -V",
+  "test_timeout": 180,
+  "artifacts": "build\\desktop-msvc\\a09-actor-growth-r1",
+  "cases": [
+    0,
+    1,
+    18,
+    19,
+    36,
+    37,
+    4096
+  ],
+  "modes": [
+    "success",
+    "refuse each growth then retry"
+  ],
+  "gates": [
+    "Predict every vector reallocation, concurrent old and new ordinary requests including alignment, retained bytes after discard/clear and reuse, release at destruction. Shared palette must not multiply.",
+    "Observe production Push and Flush in the same epoch. Reject undersized peak and invalid or overflowing counts. Sort and growth peaks separate. Keep existing sort controls. Release desktop compile. No native run claimed."
+  ],
+  "desktop": "python -B tools/release_build_with_provenance.py",
+  "desktop_timeout": 1800
+}

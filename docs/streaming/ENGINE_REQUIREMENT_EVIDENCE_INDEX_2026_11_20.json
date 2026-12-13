@@ -8554,13 +8554,24 @@
         "sha256": "4d963da16f63b3a7a98ab936b838ab917c632472b4500a407ee65ec0b2a996f4",
         "bytes": 6400
       }
+    },
+    {
+      "id": "S4.02.A09.actor_growth",
+      "certificate": "S4_02_A09_ACTOR_GROWTH_PROGRESS_2026_12_13.json",
+      "sha256": "62c9eab023de97b9d86d2adbcefaf9da60dec6b95bdb2e0e3e3d4f222d881423",
+      "status": "PASS_SCOPED_ACTOR_QUEUE_GROWTH_RELEASE_A09_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_GROWTH_PROGRESS_2026_12_13.json",
+        "sha256": "62c9eab023de97b9d86d2adbcefaf9da60dec6b95bdb2e0e3e3d4f222d881423",
+        "bytes": 5009
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A09 actor queue: bound Push vector growth overlap and retained capacity after Clear for the actual MSVC draw request allocator. Join to queue census without counting palettes per alias or simultaneous sort and growth. A10 method, W58 FAIL and W75-77 gaps remain. No W81 or teardown repeats. Preserve A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits.",
+  "next_action": "S4.02 A09: derive producer request counts for CreatureDrawPass before discard, including per-actor palettes, equipment, items and retained capacity. Use checked phase peaks from actor_growth. No assumption that 4096 or observed values are maxima. Preserve A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -20890,5 +20901,14 @@
       "bytes": 6400
     },
     "previous_action": "S4.02 A09/A10 return checkpoint after V01 R5 attribution. Use provider_window gaps to isolate first unbounded engine owner with finite cases and bounds. No W81, inventory or W58 teardown repeats. S6.05 V01 next: capture selected CPU triangle and bound sample alongside depth-tested fragment identity. Keep 20 opposite faces, 39 ties, 259 missing captures, 4 geometry and 1 field mismatch, R2 launch, W58 and motion failures. Preserve A11, V01-V14, V12 numbers and all exits."
+  },
+  "a09_actor_growth_2026_12_13": {
+    "status": "PASS_SCOPED_ACTOR_QUEUE_GROWTH_RELEASE_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_GROWTH_PROGRESS_2026_12_13.json",
+      "sha256": "62c9eab023de97b9d86d2adbcefaf9da60dec6b95bdb2e0e3e3d4f222d881423",
+      "bytes": 5009
+    },
+    "previous_action": "S4.02 A09 actor queue: bound Push vector growth overlap and retained capacity after Clear for the actual MSVC draw request allocator. Join to queue census without counting palettes per alias or simultaneous sort and growth. A10 method, W58 FAIL and W75-77 gaps remain. No W81 or teardown repeats. Preserve A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits."
   }
 }
