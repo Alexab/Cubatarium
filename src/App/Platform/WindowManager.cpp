@@ -1051,7 +1051,7 @@ nlohmann::json ReadModernPendingCausalRequest()
   return request;
 }
 
-nlohmann::json ModernPendingCamera(const std::shared_ptr<UCamera> &camera, int width, int height)
+nlohmann::json RenderCameraEvidence(const std::shared_ptr<UCamera> &camera, int width, int height)
 {
   const auto vector = [](glm::vec3 v) { return nlohmann::json{v.x,v.y,v.z}; };
   const auto matrix = [](const glm::mat4 &value) {
@@ -1396,7 +1396,7 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
           int width{}, height{};
           glfwGetFramebufferSize(Window, &width, &height);
           const auto camera = World->GetCurrentUserCamera();
-          auto cameraInputs = camera ? ModernPendingCamera(camera, width, height) : nlohmann::json{};
+          auto cameraInputs = camera ? RenderCameraEvidence(camera, width, height) : nlohmann::json{};
           if (inspectionAnchor.is_null() && PendingDiagnosticCapture == std::optional<unsigned>{27} &&
               width == 1280 && height == 720 && camera)
             inspectionAnchor = cameraInputs;
@@ -1443,6 +1443,9 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
           const auto eye = camera->GetPosition();
           row["eye"] = {eye.x, eye.y, eye.z};
           row["angles"] = {camera->GetYaw(), camera->GetPitch()};
+          row["camera"] = RenderCameraEvidence(camera, fw, fh);
+          row["streaming_frame_epoch"] = World->GetStreamingFrameEpoch();
+          row["world_epoch"] = World->GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
         }
         *qhdReport << row.dump() << '\n';
         ++qhdFrames;
