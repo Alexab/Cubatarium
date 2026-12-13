@@ -13,6 +13,9 @@ namespace cutum
 {
 
 enum class VisualLoaderKind { Gltf, Skeleton, Rigid, Item, Count };
+inline constexpr size_t VisualLoaderKindCount = static_cast<size_t>(VisualLoaderKind::Count);
+inline constexpr std::array VisualLoaderNames{"gltf", "skeleton", "rigid", "item"};
+static_assert(VisualLoaderNames.size() == VisualLoaderKindCount);
 
 struct VisualLoaderSourceRow
 {
@@ -21,6 +24,10 @@ struct VisualLoaderSourceRow
   size_t jsonBytesMax{}, jsonHeapUpperMax{}, binaryBytesMax{}, binaryBackingMax{};
   size_t scratchBackingMax{}, pathUnitsMax{}, resourcePathBackingMax{};
   size_t resourceRoots{}, resourceFiles{};
+  // Indexed by the kinds already active at entry. The peak vector includes
+  // this call, while overlappingStarts excludes this call from its own kind.
+  std::array<size_t, VisualLoaderKindCount> overlappingStarts{}, peakVector{};
+  size_t peakTotal{};
 };
 
 using VisualLoaderSourceSnapshot =
@@ -67,6 +74,21 @@ public:
     auto &row = visual_loader_detail::Sources[Kind];
     ++row.attempts;
     row.peakActive = std::max(row.peakActive, ++row.active);
+    // The total can increase only at entry. Record one simultaneous sample
+    // under the same lock as the active counts, without allocating per load.
+    size_t total = 0;
+    for (size_t i = 0; i < VisualLoaderKindCount; ++i)
+    {
+      const auto active = visual_loader_detail::Sources[i].active;
+      total += active;
+      if (active > (i == Kind ? 1u : 0u)) ++row.overlappingStarts[i];
+    }
+    if (total > row.peakTotal)
+    {
+      row.peakTotal = total;
+      for (size_t i = 0; i < VisualLoaderKindCount; ++i)
+        row.peakVector[i] = visual_loader_detail::Sources[i].active;
+    }
   }
 
   VisualLoaderSource(const VisualLoaderSource &) = delete;

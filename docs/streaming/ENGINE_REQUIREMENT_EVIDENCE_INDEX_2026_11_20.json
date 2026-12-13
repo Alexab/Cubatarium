@@ -8730,13 +8730,24 @@
         "sha256": "ab42590f8c917974f9b63cb2aa1573e536a79b63f282257a47bdaec8ea7169ca",
         "bytes": 4301
       }
+    },
+    {
+      "id": "S4.02.A09.loader_counts",
+      "certificate": "S4_02_A09_LOADER_COUNTS_PROGRESS_2026_12_13.json",
+      "sha256": "203737e3f96f646de1be36797e9ec515fbd1a57f6247603b7c2e70f5f8c5c735",
+      "status": "PASS_OBSERVED_LOADER_CONCURRENCY_A09_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LOADER_COUNTS_PROGRESS_2026_12_13.json",
+        "sha256": "203737e3f96f646de1be36797e9ec515fbd1a57f6247603b7c2e70f5f8c5c735",
+        "bytes": 7030
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A09 W43-W50 map actual caller concurrency across glTF, rigid, skeleton, item caches and diagnostic owners. Use existing overlap receipts, no more same-key glTF variants without discrepancy. Preserve W59-W71 GL and GUI overlaps, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09 W59-W62 join actual texture atlas publication, live predecessor and rollback against GL owner evidence. Keep W43-W50 admission/concurrency ceiling open for A10, no observed high water substituted. Preserve W63-W71, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -21210,5 +21221,14 @@
       "bytes": 4301
     },
     "previous_action": "S4.02 A09 W43-W50 reconcile cold and replacement loader concurrency against actual catalog and worker entry points, accounting for retained predecessors and actor diagnostic holders. Preserve W59-W71 GL and GUI overlaps, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats."
+  },
+  "a09_loader_counts_2026_12_13": {
+    "status": "PASS_OBSERVED_LOADER_CONCURRENCY_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LOADER_COUNTS_PROGRESS_2026_12_13.json",
+      "sha256": "203737e3f96f646de1be36797e9ec515fbd1a57f6247603b7c2e70f5f8c5c735",
+      "bytes": 7030
+    },
+    "previous_action": "S4.02 A09 W43-W50 map actual caller concurrency across glTF, rigid, skeleton, item caches and diagnostic owners. Use existing overlap receipts, no more same-key glTF variants without discrepancy. Preserve W59-W71 GL and GUI overlaps, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats."
   }
 }

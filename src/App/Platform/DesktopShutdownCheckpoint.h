@@ -1,6 +1,7 @@
 #pragma once
 
 #include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Core/Memory/VisualLoaderSource.h"
 #include "Render/Engine/RenderImageStorageReport.h"
 #include "Render/Engine/TerrainGpuBufferReport.h"
 
@@ -60,7 +61,20 @@ inline nlohmann::json DescribeDesktopShutdown(const DesktopShutdownCheckpoint &r
   }
   for (std::size_t i = 0; i < DesktopShutdownOwnerNames.size(); ++i)
     owners[DesktopShutdownOwnerNames[i]] = {{"present_before", row.ownersBefore[i]}, {"retired_before_context", row.ownersRetired[i]}};
+  const auto sources = GetVisualLoaderSources();
+  auto loaders = nlohmann::json::object();
+  size_t jointPeak = 0;
+  for (size_t i = 0; i < sources.size(); ++i)
+  {
+    const auto &s = sources[i];
+    jointPeak = (std::max)(jointPeak, s.peakTotal);
+    loaders[VisualLoaderNames[i]] = {{"attempts", s.attempts}, {"completed", s.completed},
+        {"active", s.active}, {"peak_active", s.peakActive}, {"peak_at_entry", s.peakTotal},
+        {"peak_vector", s.peakVector}, {"overlapping_starts", s.overlappingStarts}};
+  }
   return {{"schema", "desktop-normal-shutdown.v1"}, {"status", row.Retired() ? "PASS" : "PARTIAL"},
+      {"visual_loader_concurrency", {{"order", VisualLoaderNames}, {"peak", jointPeak},
+                                     {"loaders", std::move(loaders)}}},
       {"world_epoch", row.worldEpoch}, {"buffer_identities", std::move(identities)},
       {"dynamic_mesh_storage", row.dynamicMeshStorage},
       {"owners", std::move(owners)}, {"context_before", row.contextBefore},

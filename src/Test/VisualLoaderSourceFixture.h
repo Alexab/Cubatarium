@@ -373,7 +373,8 @@ struct GltfWindow
 };
 
 template<class WriteBinary>
-Json CheckGltfPublication(const std::filesystem::path &model, size_t extent, WriteBinary writeBinary)
+Json CheckGltfPublication(const std::filesystem::path &model, size_t extent, WriteBinary writeBinary,
+                          const std::filesystem::path &itemPath)
 {
   const auto sources = [] {
     return GetVisualLoaderSources()[static_cast<size_t>(VisualLoaderKind::Gltf)];
@@ -430,6 +431,19 @@ Json CheckGltfPublication(const std::filesystem::path &model, size_t extent, Wri
         peak = observation::Snapshot().peak;
         Require(peak >= 2 * extent && sources().active == before.active + 1,
                 "two binary inputs overlap with one retained predecessor");
+        constexpr auto gltf = static_cast<size_t>(VisualLoaderKind::Gltf);
+        Require(sources().overlappingStarts[gltf] == before.overlappingStarts[gltf] + 1,
+                "second glTF entry sees the first active");
+        if (mode == "both_valid")
+        {
+          constexpr auto item = static_cast<size_t>(VisualLoaderKind::Item);
+          const auto prior = GetVisualLoaderSources()[item];
+          Require(bool(LoadItemRenderAsset(itemPath, true)), "load bucket alongside pending glTF");
+          const auto now = GetVisualLoaderSources()[item];
+          Require(now.overlappingStarts[gltf] == prior.overlappingStarts[gltf] + 1 &&
+                  now.peakTotal >= 2 && now.active == prior.active,
+                  "mixed loader overlap recorded at entry, even after the inner load retires");
+        }
         gate.resume.store(true);
         worker.join();
         if (workerError) std::rethrow_exception(workerError);
@@ -674,7 +688,7 @@ inline Json CheckVisualLoaderConstruction(const std::filesystem::path &report)
             "each production loader retires its stream and records the expected results");
   }
   return {{"status", "PASS"}, {"gltf_binary_bytes", fileBytes},
-          {"gltf_publication", CheckGltfPublication(model, fileBytes, writeBinary)},
+          {"gltf_publication", CheckGltfPublication(model, fileBytes, writeBinary, itemPath)},
           {"gltf_binary_requested", binaryRequest.bytes.requested},
           {"gltf_peak_requested", peak}, {"gltf_returned_requested", returned},
           {"item_overlap", CheckItemOverlap(itemPath, itemPeak, itemReturned)},
