@@ -1,0 +1,75 @@
+{
+  "status": "PASS_W63_BUNDLED_GLYPH_OVERLAP_AND_ROLLBACK_ONLY_P_GL_RESOURCE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLYPH_REPLACE_2026_12_13.json",
+    "sha256": "ed6319e6efc153a05e5416afdb27258631be69574d4ae9428f0128fa9975357e",
+    "bytes": 1238
+  },
+  "result": {
+    "glyph_overlap_bytes": 47192,
+    "new_glyph_bytes": 36872,
+    "new_glyphs": 123,
+    "old_glyph_bytes": 10320,
+    "old_glyphs": 123,
+    "refused_glyph": 33,
+    "retired_old_glyphs": 123
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GuiGpuStorageFixture.h",
+      "sha256": "1bd4a0f9fb5db0fc233f5447adc0fc57bac93c7319bba028982498ced02c5e73",
+      "bytes": 10795
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\TextRenderer.h",
+      "sha256": "c9a325a615959a279b5cf8dd64e0cb563b739caac64163736d8589b75c4a0def",
+      "bytes": 2571
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\TextRenderer.cpp",
+      "sha256": "fd26bbf938e7988f5ccc076bf4e1b933a8bf18bb3536a9ed0e2b6a6f91ccc52e",
+      "bytes": 18913
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\AppRunner.cpp",
+      "sha256": "66912c1471f920b3035d99f93b65331e57db52a21c39aadb8b46dfa5812f9bec",
+      "bytes": 175603
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-glyph-replace-r1\\build.log",
+      "sha256": "b24ac5036f4dd108184cd9101585118d0dedd83cca3941bfff23a11bc53c58aa",
+      "bytes": 20471
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-glyph-replace-r1\\first.log",
+      "sha256": "19158856e4158dc372f01bef0cf31983547a0dd695a96bca528d196d125d6f20",
+      "bytes": 83362
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-glyph-replace-r1\\repeat.log",
+      "sha256": "9611a16954012f7bf4677c52d27de22a85783ce689a444be7af91fd456d3ba8c",
+      "bytes": 83373
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-glyph-replace-r1\\first.json",
+      "sha256": "ccefab5e0920c036933b44fdb1b832fdb78c034a5aa72fe5b1222f108e33047f",
+      "bytes": 120082
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-glyph-replace-r1\\repeat.json",
+      "sha256": "80a180db3737109fb395b5d7bb00ac63825715f16358a85877fa40ce88476ca1",
+      "bytes": 120085
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "99e8e61e871e00c14647d13508207044eb4ea334f0890d77b24f06b11c18dd10",
+      "bytes": 15690240
+    }
+  ],
+  "scope": "Two Release trials using real GL. Injected refusal before 33rd image after generating its name. Repeated census during successful replacement. Per renderer up to two sets of 128 single-channel images, each dimension checked against GL_MAX_TEXTURE_SIZE before narrowing. VBO 96 bytes per set counted separately. Byte measurement specific to bundled 16 and 32 pixel fonts. FreeType scratch, other fonts, GL driver backing and GLES not measured.",
+  "next_action": "S4.02 A09/A10 W67 geometry admission and replacement. Carry W66 distinct asset counts and prior queue aliases, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

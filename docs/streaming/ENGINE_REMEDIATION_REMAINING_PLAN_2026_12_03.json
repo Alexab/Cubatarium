@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09/A10 W63 glyph admission and replacement. Carry W66 unique asset cardinality and queued old aliases, W67 geometry, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+    "immediate_primary": "S4.02 A09/A10 W67 geometry admission and replacement. Carry W66 distinct asset counts and prior queue aliases, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12297,12 +12297,20 @@
             "sha256": "b15c36975cf67a3bd085052bb9e40924d76acf671e1b22550420f566ca4300ae",
             "bytes": 6303
           }
+        },
+        {
+          "status": "PASS_W63_BUNDLED_GLYPH_OVERLAP_AND_ROLLBACK_ONLY_P_GL_RESOURCE_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLYPH_REPLACE_PROGRESS_2026_12_13.json",
+            "sha256": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
+            "bytes": 3488
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09/A10 W63 glyph admission and replacement. Carry W66 unique asset cardinality and queued old aliases, W67 geometry, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10 W67 geometry admission and replacement. Carry W66 distinct asset counts and prior queue aliases, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12846,6 +12854,14 @@
           "sha256": "b15c36975cf67a3bd085052bb9e40924d76acf671e1b22550420f566ca4300ae",
           "bytes": 6303
         }
+      },
+      "glyph_replace": {
+        "status": "PASS_W63_BUNDLED_GLYPH_OVERLAP_AND_ROLLBACK_ONLY_P_GL_RESOURCE_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLYPH_REPLACE_PROGRESS_2026_12_13.json",
+          "sha256": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
+          "bytes": 3488
+        }
       }
     },
     {
@@ -12989,6 +13005,14 @@
             "sha256": "b15c36975cf67a3bd085052bb9e40924d76acf671e1b22550420f566ca4300ae",
             "bytes": 6303
           }
+        },
+        {
+          "status": "PASS_W63_BUNDLED_GLYPH_OVERLAP_AND_ROLLBACK_ONLY_P_GL_RESOURCE_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLYPH_REPLACE_PROGRESS_2026_12_13.json",
+            "sha256": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
+            "bytes": 3488
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -13011,7 +13035,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A09/A10 W63 glyph admission and replacement. Carry W66 unique asset cardinality and queued old aliases, W67 geometry, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10 W67 geometry admission and replacement. Carry W66 distinct asset counts and prior queue aliases, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -13106,6 +13130,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_REVISION_PROGRESS_2026_12_13.json",
           "sha256": "b15c36975cf67a3bd085052bb9e40924d76acf671e1b22550420f566ca4300ae",
           "bytes": 6303
+        }
+      },
+      "glyph_replace": {
+        "status": "PASS_W63_BUNDLED_GLYPH_OVERLAP_AND_ROLLBACK_ONLY_P_GL_RESOURCE_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLYPH_REPLACE_PROGRESS_2026_12_13.json",
+          "sha256": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
+          "bytes": 3488
         }
       }
     },
@@ -17390,7 +17422,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09/A10 W63 glyph admission and replacement. Carry W66 unique asset cardinality and queued old aliases, W67 geometry, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10 W67 geometry admission and replacement. Carry W66 distinct asset counts and prior queue aliases, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -22179,5 +22211,14 @@
       "bytes": 6303
     },
     "previous_action": "S4.02 A09/A10 W66: bind unique skeletal and skin keys to admitted asset generation including preview and viewmodel sources, distinguish dynamic builders. Carry W63 glyph, W67 geometry, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_glyph_replace_2026_12_13": {
+    "status": "PASS_W63_BUNDLED_GLYPH_OVERLAP_AND_ROLLBACK_ONLY_P_GL_RESOURCE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLYPH_REPLACE_PROGRESS_2026_12_13.json",
+      "sha256": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
+      "bytes": 3488
+    },
+    "previous_action": "S4.02 A09/A10 W63 glyph admission and replacement. Carry W66 unique asset cardinality and queued old aliases, W67 geometry, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }

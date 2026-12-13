@@ -28,7 +28,9 @@ constexpr GLenum kGlyphUploadFormat = GL_RED;
 bool GlyphTexturesUseAlphaChannel = false;
 #endif
 
-bool UploadGlyphBitmap(int bitmapWidth, int bitmapRows, unsigned char *buffer)
+} // namespace
+
+bool UTextRenderer::UploadGlyphBitmap(int bitmapWidth, int bitmapRows, unsigned char *buffer)
 {
   glTexImage2D(GL_TEXTURE_2D, 0, kGlyphInternalFormat, bitmapWidth, bitmapRows, 0,
                kGlyphUploadFormat, GL_UNSIGNED_BYTE, buffer);
@@ -52,6 +54,8 @@ bool UploadGlyphBitmap(int bitmapWidth, int bitmapRows, unsigned char *buffer)
   return false;
 }
 
+namespace
+{
 void ConfigureGlyphTextureParameters()
 {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -96,8 +100,13 @@ bool UTextRenderer::Initialize(int fontSize)
 
 bool UTextRenderer::Initialize(const std::string &fontPath, int fontSize)
 {
+  return InitializeWithUpload(fontPath, fontSize, UploadGlyphBitmap);
+}
+
+bool UTextRenderer::InitializeWithUpload(const std::string &fontPath, int fontSize, GlyphUpload upload)
+{
   UTextRenderer pending;
-  if (!pending.InitializeResources(fontPath, fontSize))
+  if (!pending.InitializeResources(fontPath, fontSize, upload))
   {
     if (!TextShader)
       CubatariumLogError("Text", "Failed to initialize font: " + fontPath);
@@ -117,7 +126,7 @@ bool UTextRenderer::Initialize(const std::string &fontPath, int fontSize)
   return true;
 }
 
-bool UTextRenderer::InitializeResources(const std::string &fontPath, int fontSize)
+bool UTextRenderer::InitializeResources(const std::string &fontPath, int fontSize, GlyphUpload upload)
 {
   if (!InitializeFreeType())
   {
@@ -153,7 +162,7 @@ bool UTextRenderer::InitializeResources(const std::string &fontPath, int fontSiz
     return false;
 
   // Load characters using FreeType
-  if (!LoadCharacters(fontPath, fontSize))
+  if (!LoadCharacters(fontPath, fontSize, upload))
   {
     CubatariumLogInfo("Text", "Failed to load characters from: " + fontPath);
     return false;
@@ -368,7 +377,7 @@ void main()
   return textColorLocation >= 0 && projectionLocation >= 0 && textSamplerLocation >= 0;
 }
 
-bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize)
+bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize, GlyphUpload upload)
 {
   if (!ftInitialized)
   {
@@ -396,7 +405,10 @@ bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize)
   } binding;
 
   int texturedGlyphs = 0;
-  bool loggedGlError = false;
+  GLint maxSide{};
+  glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSide);
+  if (maxSide <= 0)
+    return false;
 
   // Load first 128 ASCII characters
   for (unsigned char c = 0; c < 128; c++)
@@ -409,6 +421,9 @@ bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize)
       continue;
     }
 
+    if (face->glyph->bitmap.width > static_cast<unsigned>(maxSide) ||
+        face->glyph->bitmap.rows > static_cast<unsigned>(maxSide))
+      return false;
     const auto bitmapWidth = static_cast<int>(face->glyph->bitmap.width);
     const auto bitmapRows = static_cast<int>(face->glyph->bitmap.rows);
 
@@ -420,24 +435,14 @@ bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize)
     {
       glGenTextures(1, &character.textureID);
       if (!character.textureID)
-        continue;
+        return false;
       glBindTexture(GL_TEXTURE_2D, character.textureID);
 
-      if (!UploadGlyphBitmap(bitmapWidth, bitmapRows, face->glyph->bitmap.buffer))
-      {
-        if (!loggedGlError)
-        {
-          CubatariumLogInfo("Text", "glTexImage2D failed for glyph upload");
-          loggedGlError = true;
-        }
-        glDeleteTextures(1, &character.textureID);
-        character.textureID = 0;
-      }
-      else
-      {
-        ConfigureGlyphTextureParameters();
-        ++texturedGlyphs;
-      }
+      // The pending renderer owns every generated texture until publication.
+      if (!upload(bitmapWidth, bitmapRows, face->glyph->bitmap.buffer))
+        return false;
+      ConfigureGlyphTextureParameters();
+      ++texturedGlyphs;
     }
   }
 

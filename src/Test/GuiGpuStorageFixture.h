@@ -9,6 +9,36 @@
 #include "Test/OrdinaryNewObservation.h"
 #include <filesystem>
 
+namespace cutum
+{
+struct GlyphUploadProbe
+{
+  static inline thread_local GlyphUploadProbe *active{};
+  RenderImageCensus combined;
+  RenderImageSnapshot overlap;
+  size_t uploads{}, stop{};
+
+  explicit GlyphUploadProbe(const RenderImageCensus &prior, size_t refuseAt = 0)
+      : combined(prior), stop(refuseAt) { active = this; }
+  ~GlyphUploadProbe() { active = nullptr; }
+  bool Run(UTextRenderer &renderer, const std::string &font)
+  {
+    return renderer.InitializeWithUpload(font, 32, [](int width, int rows, unsigned char *pixels) {
+      auto &probe = *active;
+      GLint name{};
+      glGetIntegerv(GL_TEXTURE_BINDING_2D, &name);
+      probe.combined.Add(RenderImageRole::TextGlyph, GL_TEXTURE_2D, GLuint(name));
+      if (++probe.uploads == probe.stop)
+        return false;
+      if (!UTextRenderer::UploadGlyphBitmap(width, rows, pixels))
+        return false;
+      probe.overlap = probe.combined.Read();
+      return true;
+    });
+  }
+};
+}
+
 namespace cutum::gui_gpu_storage_fixture
 {
 inline nlohmann::json Run()
@@ -129,9 +159,24 @@ inline nlohmann::json Run()
   }
   Require(previousText.Read().total.bytes == 96 && oldGlyphCensus.Read().logicalBytes == oldGlyphs.logicalBytes,
           "failed publications keep the exact old GL objects");
-  Require(text->Initialize(font, 32), "text can publish a new font size after failed attempts");
+  {
+    GlyphUploadProbe refused(oldGlyphCensus, 33);
+    Require(!refused.Run(*text, font) && refused.uploads == 33 &&
+                refused.overlap.images.size() == oldGlyphs.images.size() + 32 &&
+                refused.combined.Read().namesWithoutObject == 33 &&
+                oldGlyphCensus.Read().logicalBytes == oldGlyphs.logicalBytes &&
+                glIsProgram(GLuint(oldProgram)) && text->GetTextSize("World", 1.f) == oldSize,
+            "partial glyph upload retires every candidate and keeps the previous font");
+  }
+  GlyphUploadProbe retry(oldGlyphCensus);
+  Require(retry.Run(*text, font), "text can publish a new font size after failed attempts");
   const auto newGlyphCensus = glyphs();
   const auto newGlyphs = newGlyphCensus.Read();
+  Require(!retry.overlap.failedQueries && !retry.overlap.overflow &&
+              retry.uploads == newGlyphs.images.size() && retry.uploads <= 128 &&
+              retry.overlap.images.size() == oldGlyphs.images.size() + newGlyphs.images.size() &&
+              retry.overlap.logicalBytes == oldGlyphs.logicalBytes + newGlyphs.logicalBytes,
+          "both complete glyph sets coexist before publication");
   const auto retiredText = oldGlyphCensus.Read();
   Require(newGlyphs.logicalBytes > oldGlyphs.logicalBytes && text->GetTextSize("World", 1.f).x > oldSize.x &&
               retiredText.namesWithoutObject == oldGlyphs.images.size() && !retiredText.logicalBytes &&
@@ -162,6 +207,7 @@ inline nlohmann::json Run()
           {"retired", DescribeGuiGpuBuffers(retired)}, {"old_glyphs", oldGlyphs.images.size()},
           {"old_glyph_bytes", oldGlyphs.logicalBytes}, {"new_glyphs", newGlyphs.images.size()},
           {"new_glyph_bytes", newGlyphs.logicalBytes}, {"retired_old_glyphs", retiredText.namesWithoutObject},
+          {"glyph_overlap_bytes", retry.overlap.logicalBytes}, {"refused_glyph", 33},
           {"failed_font_preserved", true}, {"allocation_refusal_prefixes", {0, 32}},
           {"bindings_restored", true}, {"gui_restart", true}};
 }

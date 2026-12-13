@@ -68,8 +68,12 @@ private:
   GLint textSamplerLocation;
 
   bool CreateShader();
-  bool InitializeResources(const std::string &fontPath, int fontSize);
-  bool LoadCharacters(const std::string &fontPath, int fontSize);
+  friend struct GlyphUploadProbe;
+  using GlyphUpload = bool (*)(int, int, unsigned char *);
+  static bool UploadGlyphBitmap(int width, int rows, unsigned char *buffer);
+  bool InitializeWithUpload(const std::string &fontPath, int fontSize, GlyphUpload upload);
+  bool InitializeResources(const std::string &fontPath, int fontSize, GlyphUpload upload);
+  bool LoadCharacters(const std::string &fontPath, int fontSize, GlyphUpload upload);
   bool InitializeFreeType();
   void CleanupFreeType();
 
