@@ -5,11 +5,17 @@
 #include "Render/Engine/ViewEngine.h"
 #include "Test/CreatureItemIconStorageFixture.h"
 #include "World/Core/World.h"
+#include "Render/Camera/Camera.h"
+#include <cstring>
 
 namespace cutum
 {
 struct GeometryGpuStorageProbe
 {
+  static GLuint InstanceStore(UGeometryEngine &engine, bool face)
+  {
+    return face ? engine.instanceBlockVBO : engine.instanceVBO;
+  }
   static constexpr std::array Initializers{
       &UGeometryEngine::InitCubeBuffers, &UGeometryEngine::InitFaceQuadBuffers,
       &UGeometryEngine::InitPreviewBuffers, &UGeometryEngine::InitOutlineBuffers};
@@ -32,6 +38,20 @@ namespace cutum::geometry_gpu_storage_fixture
 using Role = TerrainGpuBufferRole;
 using gui_context_fixture::Require;
 using shared_content_preview_fixture::Binding;
+
+struct RejectInstanceMap
+{
+  PFNGLMAPBUFFERRANGEPROC original = __glewMapBufferRange;
+  static inline GLsizeiptr rejected{};
+  RejectInstanceMap() { rejected = 0; __glewMapBufferRange = Refuse; }
+  ~RejectInstanceMap() { __glewMapBufferRange = original; }
+  static void *GLAPIENTRY Refuse(GLenum target, GLintptr, GLsizeiptr bytes, GLbitfield)
+  {
+    if (target == GL_ARRAY_BUFFER)
+      rejected = bytes;
+    return nullptr;
+  }
+};
 
 struct RejectUpload
 {
@@ -134,8 +154,9 @@ inline nlohmann::json Run()
     glGetQueryObjectuiv(query, GL_QUERY_RESULT, &result);
     return result;
   };
-  RenderBatch batch;
+  RenderBatch batch{};
   batch.ModelMatrices = {glm::mat4(1.f), glm::mat4(1.f)};
+  batch.ModelMatrices[1][3][0] = 2.f;
   batch.faceIndices = {0, 1};
   const auto draw = [&](bool face) { return primitives([&] { GeometryGpuStorageProbe::DrawBatch(*engine, batch, face); }); };
   Require(draw(false) == 24 && preserved(), "draw two cube instances while preserving bindings");
@@ -152,6 +173,31 @@ inline nlohmann::json Run()
             "rejected same-size upload preserves the old store and issues zero draws");
   }
   Require(draw(true) == 4 && preserved(), "retry the same face batch after refusal");
+  const auto camera = world->GetCurrentUserCamera();
+  const auto vp = camera->GetProjection() * camera->GetViewMatrix();
+  for (bool quads : {false, true})
+  {
+    const size_t stride = quads ? 80 : 64;
+    {
+      RejectInstanceMap refusal;
+      Require(draw(quads) == 0 && refusal.rejected == GLsizeiptr(2 * stride) && preserved(),
+              "mapping refusal issues no draw and restores caller bindings");
+    }
+    Require(draw(quads) == (quads ? 4u : 24u) && preserved(), "retry both instance layouts");
+    std::array<unsigned char, 160> actual{};
+    glBindBuffer(GL_COPY_READ_BUFFER, GeometryGpuStorageProbe::InstanceStore(*engine, quads));
+    glGetBufferSubData(GL_COPY_READ_BUFFER, 0, GLsizeiptr(2 * stride), actual.data());
+    glBindBuffer(GL_COPY_READ_BUFFER, sentinelBuffer);
+    for (size_t i = 0; i < 2; ++i)
+    {
+      const auto matrix = quads ? batch.ModelMatrices[i] : vp * batch.ModelMatrices[i];
+      const float tail[4]{batch.faceIndices[i], 0, 0, 0};
+      const auto *record = actual.data() + i * stride;
+      Require(!std::memcmp(record, &matrix, sizeof(matrix)) &&
+                  (!quads || !std::memcmp(record + sizeof(matrix), tail, sizeof(tail))),
+              "exact instance matrix, face index and padding after retry");
+    }
+  }
   batch.ModelMatrices.pop_back();
   batch.faceIndices.pop_back();
   Require(draw(true) == 2 && bytes(collect().Read(), Role::GeometryFaceInstances) == 80, "shrink the same face instance store");
@@ -195,6 +241,6 @@ inline nlohmann::json Run()
   return {{"status", "PASS"}, {"base", DescribeGeometryGpuBuffers(base)}, {"cube", DescribeGeometryGpuBuffers(cube)},
           {"face", DescribeGeometryGpuBuffers(face)}, {"live", DescribeGeometryGpuBuffers(live)},
           {"retired_names", retired.namesWithoutObject}, {"refused_initializers", GeometryGpuStorageProbe::Initializers.size()},
-          {"same_size_refusal_retried", true}, {"alias", joined}};
+          {"mapped_layouts_verified", 2}, {"same_size_refusal_retried", true}, {"alias", joined}};
 }
 } // namespace cutum::geometry_gpu_storage_fixture

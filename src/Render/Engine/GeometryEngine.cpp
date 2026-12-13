@@ -6248,27 +6248,44 @@ void UGeometryEngine::DrawBatch(const RenderBatch &batch,
 
   const auto vp = camera->GetProjection() * camera->GetViewMatrix();
   const auto bytes = static_cast<GLsizeiptr>(count * stride);
+  // Stream directly into the new store. Never issue a draw against an
+  // earlier store after a failed allocation, or a partially written batch.
+  glBindBuffer(GL_ARRAY_BUFFER, drawFaceQuads ? instanceBlockVBO : instanceVBO);
+  glBufferData(GL_ARRAY_BUFFER, bytes, nullptr, GL_DYNAMIC_DRAW);
+  if (glGetError() != GL_NO_ERROR)
+  {
+    activeShader->Unuse();
+    return;
+  }
+  auto *output = static_cast<unsigned char *>(
+      glMapBufferRange(GL_ARRAY_BUFFER, 0, bytes, GL_MAP_WRITE_BIT));
+  if (!output)
+  {
+    glGetError();
+    activeShader->Unuse();
+    return;
+  }
   if (drawFaceQuads)
   {
-    std::vector<BlockDrawInstance> blockInstances;
-    blockInstances.reserve(count);
-    activeShader->SetMat4("uVP", vp);
     for (size_t i = 0; i < count; ++i)
-      blockInstances.push_back({batch.ModelMatrices[i], batch.faceIndices[i], {}});
-    glBindBuffer(GL_ARRAY_BUFFER, instanceBlockVBO);
-    glBufferData(GL_ARRAY_BUFFER, bytes, blockInstances.data(), GL_DYNAMIC_DRAW);
+    {
+      const BlockDrawInstance instance{batch.ModelMatrices[i], batch.faceIndices[i], {}};
+      std::memcpy(output + i * stride, &instance, sizeof(instance));
+    }
   }
   else
   {
-    std::vector<glm::mat4> instanceMVPs;
-    instanceMVPs.reserve(count);
-    for (const auto &model : batch.ModelMatrices)
-      instanceMVPs.push_back(vp * model);
-    glBindBuffer(GL_ARRAY_BUFFER, instanceVBO);
-    glBufferData(GL_ARRAY_BUFFER, bytes, instanceMVPs.data(), GL_DYNAMIC_DRAW);
+    for (size_t i = 0; i < count; ++i)
+    {
+      const auto mvp = vp * batch.ModelMatrices[i];
+      std::memcpy(output + i * stride, &mvp, sizeof(mvp));
+    }
   }
 
-  if (glGetError() == GL_NO_ERROR)
+  const bool ready = glUnmapBuffer(GL_ARRAY_BUFFER) == GL_TRUE;
+  if (drawFaceQuads && ready)
+    activeShader->SetMat4("uVP", vp);
+  if (glGetError() == GL_NO_ERROR && ready)
   {
     glBindVertexArray(vao);
     glDrawElementsInstanced(GL_TRIANGLES, indexCount, GL_UNSIGNED_INT, 0,

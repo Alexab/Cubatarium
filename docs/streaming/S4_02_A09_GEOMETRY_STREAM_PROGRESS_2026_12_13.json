@@ -1,0 +1,594 @@
+{
+  "status": "PASS_W67_INSTANCE_STREAM_ONLY_P_GL_RESOURCE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GEOMETRY_STREAM_2026_12_13.json",
+    "sha256": "267fe02f7e795d4c4d87c9e87a11576b459cdde06f3507b94974e3c25ff52fc3",
+    "bytes": 1150
+  },
+  "result": {
+    "alias": {
+      "failed_queries": 0,
+      "logical_bytes": 32,
+      "names_without_object": 0,
+      "overflow": false,
+      "references": 2,
+      "roles": {
+        "actor_viewmodel_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "actor_viewmodel_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "block_cracks": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "block_debris": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "blocklight_flood": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "creature_palette": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "creature_part_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "creature_part_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "creature_skeletal_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "creature_skeletal_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "creature_skinned_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "creature_skinned_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "cross_current": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "cross_staging": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "cross_template": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "equipment_scratch_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "equipment_scratch_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "fluid_column_scan": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_crosshair_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_cube_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_cube_instances": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_cube_vertices": {
+          "logical_bytes": 32,
+          "objects": 1
+        },
+        "geometry_face_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_face_instances": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_face_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_outline_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_outline_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_preview_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_preview_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "greedy_batch": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "greedy_compute": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "greedy_draw": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "greedy_pool": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "gui_colored": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "gui_textured": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "influence_lines": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "inventory_icon_readback": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "light_rows_alternate": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "light_rows_current": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "light_transport_scratch": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "mdi_scratch": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "overlay_quad": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "packed_compute": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "packed_pool": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "packed_readback": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "preview_cube_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "preview_cube_vertices": {
+          "logical_bytes": 32,
+          "objects": 1
+        },
+        "preview_overlay": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "preview_scratch_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "preview_scratch_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "preview_surface_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "preview_surface_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "preview_viewmodel_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "preview_viewmodel_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "sky_gradient": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "terrain_scratch": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "text_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "transparent_sort": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "viewmodel_scratch_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "viewmodel_scratch_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "viewmodel_surface_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "viewmodel_surface_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "weather_particles": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "window_capture": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "world_held_surface_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "world_held_surface_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        }
+      },
+      "schema": "selected-gpu-buffers.v1",
+      "shared_across_roles": 1,
+      "status": "PASS",
+      "unique_objects": 1,
+      "whole_runtime_complete": false
+    },
+    "base": {
+      "failed_queries": 0,
+      "logical_bytes": 1440,
+      "names_without_object": 0,
+      "overflow": false,
+      "references": 7,
+      "roles": {
+        "geometry_crosshair_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_cube_indices": {
+          "logical_bytes": 144,
+          "objects": 1
+        },
+        "geometry_cube_instances": {
+          "logical_bytes": 0,
+          "objects": 1
+        },
+        "geometry_cube_vertices": {
+          "logical_bytes": 480,
+          "objects": 1
+        },
+        "geometry_face_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_face_instances": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_face_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_outline_indices": {
+          "logical_bytes": 96,
+          "objects": 1
+        },
+        "geometry_outline_vertices": {
+          "logical_bytes": 96,
+          "objects": 1
+        },
+        "geometry_preview_indices": {
+          "logical_bytes": 144,
+          "objects": 1
+        },
+        "geometry_preview_vertices": {
+          "logical_bytes": 480,
+          "objects": 1
+        }
+      },
+      "schema": "geometry-gpu-buffers.v1",
+      "shared_across_roles": 0,
+      "status": "PASS",
+      "unique_objects": 7,
+      "whole_runtime_complete": false
+    },
+    "cube": {
+      "failed_queries": 0,
+      "logical_bytes": 1568,
+      "names_without_object": 0,
+      "overflow": false,
+      "references": 7,
+      "roles": {
+        "geometry_crosshair_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_cube_indices": {
+          "logical_bytes": 144,
+          "objects": 1
+        },
+        "geometry_cube_instances": {
+          "logical_bytes": 128,
+          "objects": 1
+        },
+        "geometry_cube_vertices": {
+          "logical_bytes": 480,
+          "objects": 1
+        },
+        "geometry_face_indices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_face_instances": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_face_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_outline_indices": {
+          "logical_bytes": 96,
+          "objects": 1
+        },
+        "geometry_outline_vertices": {
+          "logical_bytes": 96,
+          "objects": 1
+        },
+        "geometry_preview_indices": {
+          "logical_bytes": 144,
+          "objects": 1
+        },
+        "geometry_preview_vertices": {
+          "logical_bytes": 480,
+          "objects": 1
+        }
+      },
+      "schema": "geometry-gpu-buffers.v1",
+      "shared_across_roles": 0,
+      "status": "PASS",
+      "unique_objects": 7,
+      "whole_runtime_complete": false
+    },
+    "face": {
+      "failed_queries": 0,
+      "logical_bytes": 1832,
+      "names_without_object": 0,
+      "overflow": false,
+      "references": 10,
+      "roles": {
+        "geometry_crosshair_vertices": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_cube_indices": {
+          "logical_bytes": 144,
+          "objects": 1
+        },
+        "geometry_cube_instances": {
+          "logical_bytes": 128,
+          "objects": 1
+        },
+        "geometry_cube_vertices": {
+          "logical_bytes": 480,
+          "objects": 1
+        },
+        "geometry_face_indices": {
+          "logical_bytes": 24,
+          "objects": 1
+        },
+        "geometry_face_instances": {
+          "logical_bytes": 160,
+          "objects": 1
+        },
+        "geometry_face_vertices": {
+          "logical_bytes": 80,
+          "objects": 1
+        },
+        "geometry_outline_indices": {
+          "logical_bytes": 96,
+          "objects": 1
+        },
+        "geometry_outline_vertices": {
+          "logical_bytes": 96,
+          "objects": 1
+        },
+        "geometry_preview_indices": {
+          "logical_bytes": 144,
+          "objects": 1
+        },
+        "geometry_preview_vertices": {
+          "logical_bytes": 480,
+          "objects": 1
+        }
+      },
+      "schema": "geometry-gpu-buffers.v1",
+      "shared_across_roles": 0,
+      "status": "PASS",
+      "unique_objects": 10,
+      "whole_runtime_complete": false
+    },
+    "live": {
+      "failed_queries": 0,
+      "logical_bytes": 1816,
+      "names_without_object": 0,
+      "overflow": false,
+      "references": 11,
+      "roles": {
+        "geometry_crosshair_vertices": {
+          "logical_bytes": 64,
+          "objects": 1
+        },
+        "geometry_cube_indices": {
+          "logical_bytes": 144,
+          "objects": 1
+        },
+        "geometry_cube_instances": {
+          "logical_bytes": 128,
+          "objects": 1
+        },
+        "geometry_cube_vertices": {
+          "logical_bytes": 480,
+          "objects": 1
+        },
+        "geometry_face_indices": {
+          "logical_bytes": 24,
+          "objects": 1
+        },
+        "geometry_face_instances": {
+          "logical_bytes": 80,
+          "objects": 1
+        },
+        "geometry_face_vertices": {
+          "logical_bytes": 80,
+          "objects": 1
+        },
+        "geometry_outline_indices": {
+          "logical_bytes": 96,
+          "objects": 1
+        },
+        "geometry_outline_vertices": {
+          "logical_bytes": 96,
+          "objects": 1
+        },
+        "geometry_preview_indices": {
+          "logical_bytes": 144,
+          "objects": 1
+        },
+        "geometry_preview_vertices": {
+          "logical_bytes": 480,
+          "objects": 1
+        }
+      },
+      "schema": "geometry-gpu-buffers.v1",
+      "shared_across_roles": 0,
+      "status": "PASS",
+      "unique_objects": 11,
+      "whole_runtime_complete": false
+    },
+    "mapped_layouts_verified": 2,
+    "refused_initializers": 4,
+    "retired_names": 11,
+    "same_size_refusal_retried": true,
+    "status": "PASS"
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GeometryGpuStorageFixture.h",
+      "sha256": "6adac2977f0bec4411cb17aefaf35b0b973c4f9e87bb60dfeda45288033347e7",
+      "bytes": 11804
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.h",
+      "sha256": "1c3d9ac32e04e208dfd150b3bc617190efcb27a41058511968b53beec147c915",
+      "bytes": 19772
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "85800f390d88537dcfc8e38f11aaa6cdd29dcb070ab4badf7ac59c73c848ec46",
+      "bytes": 445997
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Chunks\\ChunkDimensions.h",
+      "sha256": "ef018d1a3f31f8c19d0eeb1024d1dec2e6b467fd31ac887f3fca59967675029a",
+      "bytes": 158
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "8ec85558118c174311767a63ea495f402a3f13f2d0b802662ca6ae0b8da88c39",
+      "bytes": 664157
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Mesh\\WorldMeshService.cpp",
+      "sha256": "bdaaa001a8ef630c31b45d34b2ec4bef7b0f73b92060fa201be45c100b9f735b",
+      "bytes": 54329
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-geometry-stream-r1\\build.log",
+      "sha256": "3787c3977b3bec4bd43c8872fdab3c548df1ac3a1544240d1658787867ea2020",
+      "bytes": 16370
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-geometry-stream-r1\\first.log",
+      "sha256": "5afd4d78d1d8385bf4d13111cf22ade2ef4aabc60951b74da178b69c3dd7af21",
+      "bytes": 83406
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-geometry-stream-r1\\repeat.log",
+      "sha256": "a63e0aff8c01527436f01095318a5e264dfe8897a2fac9532b6eb9b4b658a7bb",
+      "bytes": 83412
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-geometry-stream-r1\\first.json",
+      "sha256": "4d7493492afd3db6e996de58acb9b8edfaa50c4086f4e3ea54ca3c1097b03355",
+      "bytes": 120116
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-geometry-stream-r1\\repeat.json",
+      "sha256": "04ee4b54cbce19ccba12dac978c1602e0572b50f4974895e18fecbd1ac5e442f",
+      "bytes": 120118
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "6627e196c37fd5614274fef698b8b57707c3123bd42ef97c93a07387d671c21e",
+      "bytes": 15691264
+    }
+  ],
+  "scope": "Two Release trials on real GL. Allocation refusal, mapping refusal, retry, exact matrix/face records, primitive counts, shrink and retirement. CPU pack scratch reduced to one record per iteration. No native performance or GLES verdict.",
+  "bound": "Measured fixed set <= 1608 bytes (1440 base, 104 face and 64 crosshair). Add 64*Ncube and 80*Nface for last allocated instance counts, not current visibility. RebuildChunkLegacy emits at most one instance per cell. RebuildFlatInstanceList concatenates each selected entry once. Column filtering and material grouping do not increase counts. Each legacy batch at build time <= 4096 * selected chunks. DrawBatch checks signed GL limits. Face layout exercised directly, main fallback enters when UseFaceQuadDraw is false. Excludes driver mapping and retired backing. No global limit from this sample.",
+  "next_action": "S4.02 A09/A10 W68 effects admission and replacement then W69 compute. Carry W66 distinct asset counts and prior queue aliases, W67 retained batch counts, W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09/A10 W67 geometry admission and replacement. Carry W66 distinct asset counts and prior queue aliases, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+    "immediate_primary": "S4.02 A09/A10 W68 effects admission and replacement then W69 compute. Carry W66 distinct asset counts and prior queue aliases, W67 retained batch counts, W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12305,12 +12305,20 @@
             "sha256": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
             "bytes": 3488
           }
+        },
+        {
+          "status": "PASS_W67_INSTANCE_STREAM_ONLY_P_GL_RESOURCE_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GEOMETRY_STREAM_PROGRESS_2026_12_13.json",
+            "sha256": "e9d0bcb79b38d7e91dffb8faab55cfe83b341d21a4beb31580c5fd4d8579c507",
+            "bytes": 17470
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09/A10 W67 geometry admission and replacement. Carry W66 distinct asset counts and prior queue aliases, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10 W68 effects admission and replacement then W69 compute. Carry W66 distinct asset counts and prior queue aliases, W67 retained batch counts, W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12862,6 +12870,14 @@
           "sha256": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
           "bytes": 3488
         }
+      },
+      "geometry_stream": {
+        "status": "PASS_W67_INSTANCE_STREAM_ONLY_P_GL_RESOURCE_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GEOMETRY_STREAM_PROGRESS_2026_12_13.json",
+          "sha256": "e9d0bcb79b38d7e91dffb8faab55cfe83b341d21a4beb31580c5fd4d8579c507",
+          "bytes": 17470
+        }
       }
     },
     {
@@ -13013,6 +13029,14 @@
             "sha256": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
             "bytes": 3488
           }
+        },
+        {
+          "status": "PASS_W67_INSTANCE_STREAM_ONLY_P_GL_RESOURCE_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GEOMETRY_STREAM_PROGRESS_2026_12_13.json",
+            "sha256": "e9d0bcb79b38d7e91dffb8faab55cfe83b341d21a4beb31580c5fd4d8579c507",
+            "bytes": 17470
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -13035,7 +13059,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A09/A10 W67 geometry admission and replacement. Carry W66 distinct asset counts and prior queue aliases, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10 W68 effects admission and replacement then W69 compute. Carry W66 distinct asset counts and prior queue aliases, W67 retained batch counts, W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -13138,6 +13162,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLYPH_REPLACE_PROGRESS_2026_12_13.json",
           "sha256": "339ac02ee7ec4e16f3aeba598b73a8a8456222ae6d33c8a26407b8cda7b54811",
           "bytes": 3488
+        }
+      },
+      "geometry_stream": {
+        "status": "PASS_W67_INSTANCE_STREAM_ONLY_P_GL_RESOURCE_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GEOMETRY_STREAM_PROGRESS_2026_12_13.json",
+          "sha256": "e9d0bcb79b38d7e91dffb8faab55cfe83b341d21a4beb31580c5fd4d8579c507",
+          "bytes": 17470
         }
       }
     },
@@ -17422,7 +17454,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09/A10 W67 geometry admission and replacement. Carry W66 distinct asset counts and prior queue aliases, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10 W68 effects admission and replacement then W69 compute. Carry W66 distinct asset counts and prior queue aliases, W67 retained batch counts, W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -22220,5 +22252,14 @@
       "bytes": 3488
     },
     "previous_action": "S4.02 A09/A10 W63 glyph admission and replacement. Carry W66 unique asset cardinality and queued old aliases, W67 geometry, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_geometry_stream_2026_12_13": {
+    "status": "PASS_W67_INSTANCE_STREAM_ONLY_P_GL_RESOURCE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GEOMETRY_STREAM_PROGRESS_2026_12_13.json",
+      "sha256": "e9d0bcb79b38d7e91dffb8faab55cfe83b341d21a4beb31580c5fd4d8579c507",
+      "bytes": 17470
+    },
+    "previous_action": "S4.02 A09/A10 W67 geometry admission and replacement. Carry W66 distinct asset counts and prior queue aliases, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }
