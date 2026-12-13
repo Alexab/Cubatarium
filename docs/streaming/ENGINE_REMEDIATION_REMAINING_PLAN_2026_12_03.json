@@ -63,12 +63,14 @@
   "missing_contracts": [
     {
       "id": "C_PROVIDER",
-      "step": "A10",
+      "step": "V12",
       "status": "FINITE_METHOD_TABLE_PROPOSED_PROVIDER_BOUND_GAPS_OPEN",
       "deliverable": "Конечная таблица исходное обязательство→поддерживаемый domain→метод доказательства→PASS/FAIL для provider/UNATTRIBUTED. Никакого нового перечисления OS/disk objects и никакого снижения исходного критерия.",
       "source": "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
       "prior_status": "UNSPECIFIED_FINAL_PROOF_METHOD",
-      "proposal": "docs/streaming/S4_02_A10_PROVIDER_PROOF_METHOD_2026_12_11.json"
+      "proposal": "docs/streaming/S4_02_A10_PROVIDER_PROOF_METHOD_2026_12_11.json",
+      "execution": "V13",
+      "final_gate": "V14"
     },
     {
       "id": "C_MATRIX",
@@ -160,10 +162,9 @@
     ],
     "early_contracts": [
       "V01",
-      "V12",
-      "A10"
+      "V12"
     ],
-    "immediate_primary": "S4.02 A09 W43-50 derive simultaneous loader admission from production call sites, worker limits and retained generation lifetimes. Reuse visual events without adding separate peaks. Preserve aggregate A09, W58 FAIL, W75-77 gaps, A10 method, A11, motion failures, V01-V14 and all stage exits. No W81 or teardown repeats.",
+    "immediate_primary": "S4.02 A09 reconcile nine LIMIT-C1 cases with A01-A08 receipts and engine ownership evidence. Resolve only uncovered engine requirements. A10 check all 13 current source entries, then A11 Release. Provider method V12, execution V13, final gate V14.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -11651,9 +11652,8 @@
         "A08"
       ],
       "acceptance": [
-        "Зафиксирован конечный перечень residual owners из существующих W01–W83: logger, launch/stack/TLS/FLS, allocator shells, renderer scratch, temporary GL/GUI/upload и old/current candidates.",
-        "У каждой обязательной строки есть принятый certificate/source proof или исполненный принятый owner/lifetime receipt. Перечень недостающих тестов является только подготовкой; запланированный, но не выполненный тест оставляет A09 OPEN.",
-        "Новые W84/W85 не добавляются по одному обнаруженному имени объекта; новые блокирующие находки привязываются к исходному требованию с явной причиной."
+        "Use W01-W83 evidence for engine-owned resources only. Map every required engine lifetime, release, cancellation, replacement and recovery to source or executed receipt. Keep unresolved engine gaps open.",
+        "Reuse the six visual event groups. No new platform inventory, individual library allocation tracing or driver teardown variants."
       ],
       "source_refs": [
         "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
@@ -12542,7 +12542,7 @@
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 W43-50 derive simultaneous loader admission from production call sites, worker limits and retained generation lifetimes. Reuse visual events without adding separate peaks. Preserve aggregate A09, W58 FAIL, W75-77 gaps, A10 method, A11, motion failures, V01-V14 and all stage exits. No W81 or teardown repeats.",
+      "next_action": "S4.02 A09 reconcile nine LIMIT-C1 cases with A01-A08 receipts and engine ownership evidence. Resolve only uncovered engine requirements. A10 check all 13 current source entries, then A11 Release. Provider method V12, execution V13, final gate V14.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -13326,21 +13326,27 @@
           "sha256": "e2ae350a1e870798b2701a9ff9ca0ee09068f48a1378a06e3db3c0cab277ec91",
           "bytes": 2921
         }
+      },
+      "memory_handoff": {
+        "status": "APPROVED_SCHEDULING_ONLY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_S6_MEMORY_HANDOFF_2026_12_13.json",
+          "sha256": "c53a91319f7df1e6224eecab2996d0117d9ac3a71fbc5ba7e5cff78cc991ac7f",
+          "bytes": 8310
+        }
       }
     },
     {
       "id": "A10",
       "package": "S4.02",
-      "title": "Закрыть конечный provider/platform контракт и matched totals",
+      "title": "Verify engine queue, cache, loader and buffer limits",
       "status": "IN_PROGRESS_FINITE_PROPOSAL_EVIDENCE_OPEN",
       "depends_on": [
         "A09"
       ],
       "acceptance": [
-        "До реализации для provider-internal/UNATTRIBUTED доменов записаны точное исходное обязательство, способ доказательства и поддерживаемый профиль; отсутствие доказательства не объявляется PASS.",
-        "Существующие PSAPI/WDDM/stack/CRT/TLS/handle наблюдения сведены в совпадающие фазы. Engine requested bytes, physical process totals и kernel/driver charges различимы; двойного счёта нет.",
-        "Соблюдён W81 finite stop: новые перечисления дисковых/OS объектов и повторные directory scans не являются следующим шагом; runtime file locking не утверждается без evidence.",
-        "Контракт утверждён до приёмки; source proof не заменён одним наблюдаемым пиком процесса и исходный объём E12 не сокращён."
+        "Verify source limits and admission for engine queues, caches, loaders and temporary buffers, including overflow, retirement and recovery. No extrapolation from sampled peaks.",
+        "Reconcile all current ledger source entries, including Q04 reuse. Keep engine requests distinct from physical totals."
       ],
       "source_refs": [
         "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
@@ -13547,7 +13553,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "A09/A10: require source and ownership envelopes for unmodeled engine owners and independent provider evidence under the finite method, including W58 driver retirement and W75-W77 unsupported backing. No repeat inventory, teardown variants or W81. Preserve all A11 dependencies. Continue independent V01.",
+      "next_action": "Verify source limits and admission for engine queues, caches, loaders and temporary buffers, including overflow, retirement and recovery. No extrapolation from sampled peaks.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -13699,12 +13705,20 @@
           "sha256": "af011af190d61e7b071e7bf95d1b92406e657704d67370df4641ea1f6f724134",
           "bytes": 42648
         }
+      },
+      "memory_handoff": {
+        "status": "APPROVED_SCHEDULING_ONLY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_S6_MEMORY_HANDOFF_2026_12_13.json",
+          "sha256": "c53a91319f7df1e6224eecab2996d0117d9ac3a71fbc5ba7e5cff78cc991ac7f",
+          "bytes": 8310
+        }
       }
     },
     {
       "id": "A11",
       "package": "S4.02",
-      "title": "Принять S4.02 по полной таблице обязательств",
+      "title": "Accept S4.02 engine obligations on Release",
       "status": "WAITING_DEPENDENCIES",
       "depends_on": [
         "A01",
@@ -13719,10 +13733,8 @@
         "A10"
       ],
       "acceptance": [
-        "Все обязательные LIMIT-C1 подстроки и C05/C06/E11/E12 связаны с итоговыми положительными verdict/receipt; обязательных CHECK/BLOCKED/UNTESTED не осталось. Один конечный follow-up без выполнения не закрывает строку.",
-        "31 ledger row и 10 source limits сверены, Q04 reuse сопоставлен явно. Принятая работа имеет terminal outcome и актуальный successor.",
-        "На frozen Release проходят совместные source/counter/retirement и необходимые затронутые native regression случаи.",
-        "Полные S6.05/S6.06 матрицы остаются отдельными обязательствами; они не дублируются бесконечно внутри S4.02 и не считаются принятыми startup-образцом."
+        "Require positive engine verdicts for C05/C06/E11/E12 and LIMIT-C1, all 31 ledger rows and 13 current source entries. Preserve explicit inapplicability and Q04 reuse. Record outstanding external memory requirements under V12/V13.",
+        "Frozen Release source, counters, retirement and affected native regression checks must pass. No S6 long runs required for S4.02 package acceptance."
       ],
       "source_refs": [
         "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
@@ -13734,7 +13746,16 @@
       "attempt_log": [],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "memory_handoff": {
+        "status": "APPROVED_SCHEDULING_ONLY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_S6_MEMORY_HANDOFF_2026_12_13.json",
+          "sha256": "c53a91319f7df1e6224eecab2996d0117d9ac3a71fbc5ba7e5cff78cc991ac7f",
+          "bytes": 8310
+        }
+      },
+      "next_action": "Require positive engine verdicts for C05/C06/E11/E12 and LIMIT-C1, all 31 ledger rows and 13 current source entries. Preserve explicit inapplicability and Q04 reuse. Record outstanding external memory requirements under V12/V13."
     },
     {
       "id": "V01",
@@ -14418,7 +14439,8 @@
         "До candidate запуска утверждены maximum_ms, maximum_baseline_ratio, minimum_steady_periods для frontier и бюджеты frame latency/startup/memory/queues.",
         "Зафиксированы host/cache/power/storage/diagnostic profile, длительность и повторы длинных прогонов.",
         "Квалифицированный baseline переиспользован только при совпадающем protocol; значения не выбираются по результату candidate.",
-        "Исходные уже утверждённые пороги сохранены; незаданные значения явно представлены как unresolved, а не придуманы исполнителем."
+        "Исходные уже утверждённые пороги сохранены; незаданные значения явно представлены как unresolved, а не придуманы исполнителем.",
+        "Approve C_PROVIDER method and supported profile before measurement. Retain all original thresholds and unresolved decisions. Use existing platform evidence and matched S6 phases. No standalone OS, disk, library or driver investigations."
       ],
       "source_refs": [
         "docs/streaming/S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json",
@@ -14448,6 +14470,14 @@
           "sha256": "fcb4c2927dda1d1940382222b99cd255d77b69b0f49cff7eb4181423830a2596",
           "bytes": 21892
         }
+      },
+      "memory_handoff": {
+        "status": "APPROVED_SCHEDULING_ONLY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_S6_MEMORY_HANDOFF_2026_12_13.json",
+          "sha256": "c53a91319f7df1e6224eecab2996d0117d9ac3a71fbc5ba7e5cff78cc991ac7f",
+          "bytes": 8310
+        }
       }
     },
     {
@@ -14462,7 +14492,8 @@
       "acceptance": [
         "Все предусмотренные frozen нагрузки измерены на одинаковых hardware/profile/diagnostic load.",
         "Соблюдены оба frontier лимита и остальные заранее заданные бюджеты; startup, latency distribution, memory и queues имеют отдельные verdicts.",
-        "Наблюдаемые пики процесса не заменяют source proof C05/C06/E12. Native/performance/GL процессы не конкурируют."
+        "Наблюдаемые пики процесса не заменяют source proof C05/C06/E12. Native/performance/GL процессы не конкурируют.",
+        "Execute long matched memory runs including resource growth, recovery, queues and frame timing. Reconcile process and GPU totals separately from engine requests. Preserve original external E12 requirements and W58 FAIL, W75-W77 gaps until supported evidence resolves them. No peak-only proof."
       ],
       "source_refs": [
         "docs/streaming/S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json",
@@ -14473,7 +14504,15 @@
       "attempt_log": [],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "memory_handoff": {
+        "status": "APPROVED_SCHEDULING_ONLY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_S6_MEMORY_HANDOFF_2026_12_13.json",
+          "sha256": "c53a91319f7df1e6224eecab2996d0117d9ac3a71fbc5ba7e5cff78cc991ac7f",
+          "bytes": 8310
+        }
+      }
     },
     {
       "id": "V14",
@@ -14496,7 +14535,8 @@
       "acceptance": [
         "Каждое исходное requirement связано с commit/artifact/backend/verdict; mandatory FAIL/UNTESTED отсутствуют.",
         "Проверены stage exits S0–S6, совместимость миров, persisted certificates, бот без teleport, исходные save recovery и все native/performance/memory/parity/2k требования.",
-        "42/42 package flags сами по себе не закрывают цель. Финальные evidence index/checkpoint и локальные коммиты сохранены; интеграция ветки, если требуется, только no-ff."
+        "42/42 package flags сами по себе не закрывают цель. Финальные evidence index/checkpoint и локальные коммиты сохранены; интеграция ветки, если требуется, только no-ff.",
+        "Require V13 memory verdict and explicit disposition of every transferred E12 obligation before final stage exits. No unresolved mandatory failures or incomplete evidence."
       ],
       "source_refs": [
         "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
@@ -14507,7 +14547,15 @@
       "attempt_log": [],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "memory_handoff": {
+        "status": "APPROVED_SCHEDULING_ONLY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_S6_MEMORY_HANDOFF_2026_12_13.json",
+          "sha256": "c53a91319f7df1e6224eecab2996d0117d9ac3a71fbc5ba7e5cff78cc991ac7f",
+          "bytes": 8310
+        }
+      }
     }
   ],
   "draft_review": {
@@ -18014,7 +18062,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 W43-50 derive simultaneous loader admission from production call sites, worker limits and retained generation lifetimes. Reuse visual events without adding separate peaks. Preserve aggregate A09, W58 FAIL, W75-77 gaps, A10 method, A11, motion failures, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09 reconcile nine LIMIT-C1 cases with A01-A08 receipts and engine ownership evidence. Resolve only uncovered engine requirements. A10 check all 13 current source entries, then A11 Release. Provider method V12, execution V13, final gate V14.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23091,5 +23139,14 @@
       "bytes": 2921
     },
     "previous_action": "S4.02 A09 consolidate six visual groups against A10. Preserve W43-W50 admission, W59-W71 aggregate obligations, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats."
+  },
+  "memory_handoff_2026_12_13": {
+    "status": "APPROVED_SCHEDULING_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_S6_MEMORY_HANDOFF_2026_12_13.json",
+      "sha256": "c53a91319f7df1e6224eecab2996d0117d9ac3a71fbc5ba7e5cff78cc991ac7f",
+      "bytes": 8310
+    },
+    "previous_action": "S4.02 A09 W43-50 derive simultaneous loader admission from production call sites, worker limits and retained generation lifetimes. Reuse visual events without adding separate peaks. Preserve aggregate A09, W58 FAIL, W75-77 gaps, A10 method, A11, motion failures, V01-V14 and all stage exits. No W81 or teardown repeats."
   }
 }
