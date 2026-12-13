@@ -1704,6 +1704,22 @@ struct AsyncIoStorageProbe
 
   static nlohmann::json Run(const std::filesystem::path &root, bool delivery = false)
   {
+    CreditWitnesses witnesses{};
+    auto result = RunQueues(root, delivery, witnesses);
+    for (auto &counter : witnesses)
+    {
+      Require(counter.expired(), "destroying the I/O queue retires its credit counters");
+      counter.reset();
+    }
+    result["retired_credit_counters"] = witnesses.size();
+    return result;
+  }
+
+  using CreditWitnesses = std::array<std::weak_ptr<std::atomic<size_t>>, 8>;
+
+  static nlohmann::json RunQueues(const std::filesystem::path &root, bool delivery,
+                                  CreditWitnesses &witnesses)
+  {
     namespace fs = std::filesystem;
     Require(fs::create_directories(root), "I/O storage probe requires fresh output");
     const auto folder = root.string();
@@ -1888,6 +1904,19 @@ struct AsyncIoStorageProbe
                 retired_jobs->admitted == std::array<size_t, 4>{} &&
                 drained_jobs->admitted == std::array<size_t, 4>{},
             "cancelled and delivered queues retire all dispatch storage and credits");
+    // Take weak references only after the storage measurements. No worker
+    // or returned result should still share a counter with either queue.
+    witnesses = {io.OutstandingLoads, io.OutstandingWrites, io.OutstandingFlagSaves, io.OutstandingIndexWarmups,
+                 fallback.OutstandingLoads, fallback.OutstandingWrites, fallback.OutstandingFlagSaves,
+                 fallback.OutstandingIndexWarmups};
+    for (size_t i = 0; i < witnesses.size(); ++i)
+    {
+      const auto &counter = witnesses[i];
+      Require(counter.use_count() == 1 && counter.lock()->load() == 0, "drained queue owns its idle counter alone");
+      for (size_t j = 0; j < i; ++j)
+        Require(counter.owner_before(witnesses[j]) || witnesses[j].owner_before(counter),
+                "each queue and credit kind has a distinct owner");
+    }
     if (delivery)
     {
       nlohmann::json result;

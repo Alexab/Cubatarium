@@ -8829,13 +8829,24 @@
         "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
         "bytes": 3147
       }
+    },
+    {
+      "id": "S4.02.A09.io_retirement",
+      "certificate": "S4_02_A09_IO_RETIREMENT_PROGRESS_2026_12_13.json",
+      "sha256": "1c01d01ec1a584c5c3fc886ede2dc96c82f54a0f3c3bb826afc7a19a59c57700",
+      "status": "PASS_IO_COUNTER_RETIREMENT_AND_GROUP_LINKS_A09_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_IO_RETIREMENT_PROGRESS_2026_12_13.json",
+        "sha256": "1c01d01ec1a584c5c3fc886ede2dc96c82f54a0f3c3bb826afc7a19a59c57700",
+        "bytes": 16364
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A09 reconcile remaining engine-owned W01-W83 evidence against the approved handoff, excluding platform work. A10 reuse all 13 queue source entries and verify cache, loader and buffer admission. A11 reconcile 31 rows and frozen Release native regressions. V01-V14 remain mandatory.",
+  "next_action": "S4.02 A09 use linked engine groups to resolve remaining owner lifetimes. Next reconcile W01-W12 registered thread factors, replacement and logger lifetime with A03/A04 and committed allocator/storage receipts. Reuse W16-W20 counter retirement. Keep admission limits in A10, Release native in A11, external memory V12/V13/V14. No provider investigations.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -21390,5 +21401,14 @@
       "bytes": 3147
     },
     "previous_action": "S4.02 A09 use six remaining CHECK groups Q01 Q02 Q03_Q05 Q06 Q08 Q10 with A05-A07 and 13 source entries for engine limit review. Q04 REUSE, Q09 and Q11_Q12 accepted via A08. Preserve A09 engine ownership, A10, A11 Release, V01-V14 and memory handoff."
+  },
+  "a09_io_retirement_2026_12_13": {
+    "status": "PASS_IO_COUNTER_RETIREMENT_AND_GROUP_LINKS_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_IO_RETIREMENT_PROGRESS_2026_12_13.json",
+      "sha256": "1c01d01ec1a584c5c3fc886ede2dc96c82f54a0f3c3bb826afc7a19a59c57700",
+      "bytes": 16364
+    },
+    "previous_action": "S4.02 A09 reconcile remaining engine-owned W01-W83 evidence against the approved handoff, excluding platform work. A10 reuse all 13 queue source entries and verify cache, loader and buffer admission. A11 reconcile 31 rows and frozen Release native regressions. V01-V14 remain mandatory."
   }
 }
