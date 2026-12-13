@@ -152,6 +152,10 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
         const auto &profile=r.observed;
         const auto &docs=r.documents;
         const auto &names=r.retainedNames;
+        const auto &old=r.retiredPrefabs;
+        report["retired_prefabs"]={{"revision",old.revision},{"count",old.count},{"total",old.total},
+            {"largest",old.largest},{"factory",old.factory},{"weak_reserve",old.weakReserve},
+            {"capacity",PrefabPublicationHistory::Capacity},{"inline_bytes",sizeof(PrefabPublicationHistory)}};
         report["cooperative_text"]={{"revision",r.cooperative.revision},{"holders",r.cooperative.holders},
             {"bytes",r.cooperative.bytes},{"stable",r.cooperative.Stable()},
             {"static_bytes",CooperativeSettingsStorage::StaticBytes()}};

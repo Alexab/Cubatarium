@@ -1,6 +1,7 @@
 #pragma once
 #include "Test/PackRegistryInputSourceFixture.h"
 #include "Test/PrefabCompositionFixture.h"
+#include "WorldGen/Core/PrefabPublicationHistory.h"
 namespace cutum::prefab_library_input_source_fixture
 {
 using Json=nlohmann::json;namespace fs=std::filesystem;namespace pf=prefab_composition_fixture;namespace prior=catalog_input_family_source_fixture;
@@ -17,6 +18,79 @@ inline Measured Observe(const fs::path &path,const std::vector<ResourcePackManif
 }
 inline Json Receipt(const Measured &m)
 {return {{"pass",m.exact&&m.retired&&m.weak},{"source",prior::Envelope(m.source)},{"live_observed",m.live},{"factory",m.factory},{"definitions",m.definitions},{"attempts",m.attempts},{"weak_factory_only",m.weak},{"retired",m.retired}};}
+inline int History(const char *reportPath)
+{
+  using H=PrefabPublicationHistory;
+  const fs::path path(reportPath);
+  if(fs::exists(path))return 2;
+  Json report;
+  auto require=[](bool pass,const char *label){if(!pass)throw std::runtime_error(label);};
+  try
+  {
+    CubatariumSetSuppressErrorDialogs(true);
+    const auto folder=path.parent_path()/(path.stem().string()+"-objects");
+    require(fs::create_directory(folder),"fresh fixture");
+    pf::Write(folder/"item.json",pf::RichObject(0));
+    auto defs=std::make_shared<UBlockDefinitionStorage>();pf::Define(*defs,101);
+    UBlockRegistry registry(nullptr,defs);
+    require(!H::Read().revision,"absent observer");
+    H::Sample last;
+    {
+      H history(2);
+      auto library=std::make_shared<UObjectLibrary>();
+      library->LoadMerged(folder,{},registry);
+      auto first=library->GetInputSourceSnapshot("item");
+      const auto a=ReadPrefabDefinitionInputFamily(first).Current();
+      const auto empty=H::Read();
+      require(a.supported&&a.requested_heap_upper&&empty.Current()&&!empty.count&&
+          library->Get("item")==first.root.get(),"current aliases");
+      auto alias=first.root;
+      library->LoadMerged(folder,{},registry);
+      const auto one=H::Read();
+      require(!empty.Current()&&one.Current()&&one.count==1&&one.total==a.requested_heap_upper,
+          "reload counts old definition once");
+      first={};alias.reset();
+      require(one.Current(),"TLS keeps old definition");
+      auto second=library->GetInputSourceSnapshot("item");
+      const auto b=ReadPrefabDefinitionInputFamily(second).Current();
+      library->RebindBlockIds(registry);
+      require(one.Current()&&library->GetShared("item")==second.root,"no-op binding");
+      pf::Define(*defs,201,false);registry.Reload();library->RebindBlockIds(registry);
+      const auto refs=second.root.use_count();
+      H::Sample two;
+      size_t attempts{};
+      {observation::Scope deny(0);two=H::Read();attempts=observation::Snapshot().attempts;}
+      require(!one.Current()&&b.supported&&two.Current()&&two.count==2&&two.total==one.total+b.requested_heap_upper&&
+          two.largest==std::max(one.total,b.requested_heap_upper)&&!attempts&&refs==second.root.use_count()&&
+          two.weakReserve==2*two.factory&&two.factory==sizeof(std::_Ref_count_obj2<WorldObjectDefinition>),"rebind and passive query");
+      UObjectLibrary::ReleaseThreadRead();
+      require(!two.Current()&&H::Read().total==b.requested_heap_upper,"TLS release");
+      auto third=library->GetInputSourceSnapshot("item");
+      const auto c=ReadPrefabDefinitionInputFamily(third).Current();
+      library.reset();
+      const auto escaped=H::Read();
+      require(c.supported&&escaped.count==2&&escaped.total==b.requested_heap_upper+c.requested_heap_upper,"library teardown");
+      second={};third={};
+      last=H::Read();
+      require(last.Current()&&!last.count&&!last.total&&!last.largest,"last reader release");
+      report={{"reload",one.total},{"rebind",b.requested_heap_upper},{"combined",two.total},
+              {"escaped",escaped.total},{"factory",two.factory},{"query_attempts",attempts},{"end",last.total}};
+    }
+    require(!last.Current(),"closed interval");
+    {
+      H tiny(1);
+      UObjectLibrary library;
+      library.LoadMerged(folder,{},registry);auto x=library.GetShared("item");
+      library.LoadMerged(folder,{},registry);auto y=library.GetShared("item");
+      require(H::Read().count==1,"one observed slot");
+      library.LoadMerged(folder,{},registry);auto z=library.GetShared("item");
+      require(!H::Read().revision&&x&&y&&z&&x!=y&&y!=z&&x!=z,"overflow preserves publications");
+    }
+    report["overflow_rejected"]=true;report["status"]="PASS";
+  }
+  catch(const std::exception &e){report["status"]="FAIL";report["exception"]=e.what();}
+  std::ofstream out(path);out<<report.dump(2);out.close();return out&&report["status"]=="PASS"?0:1;
+}
 inline int Run(const char *reportPath)
 {
   if(!reportPath||!*reportPath)return 1;const fs::path output(reportPath);if(fs::exists(output))return 1;

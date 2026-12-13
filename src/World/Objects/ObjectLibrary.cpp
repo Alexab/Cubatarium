@@ -1,5 +1,6 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "World/Objects/ObjectLibrary.h"
+#include "WorldGen/Core/PrefabPublicationHistory.h"
 #include "WorldGen/Core/WorldGenBuildLifetime.h"
 #include "WorldGen/Core/GenerationQueuedInputSource.h"
 #include "App/Platform/Log.h"
@@ -20,7 +21,12 @@ using json = nlohmann::json;
 namespace cutum
 {
 UObjectLibrary::UObjectLibrary() {AdvanceWorldGenMutableInputRevision();}
-UObjectLibrary::~UObjectLibrary() {AdvanceWorldGenMutableInputRevision();}
+UObjectLibrary::~UObjectLibrary()
+{
+  // LoadMerged also retires the swapped-out index through its local library.
+  PrefabPublicationHistory::RetireIndex(Objects);
+  AdvanceWorldGenMutableInputRevision();
+}
 NameStorageEnvelope PrefabDefinitionRetainedSource::Finish(const WorldObjectDefinition &root) const noexcept
 {
   StlSourceStorage s;s.Text(root.Name);s.Text(root.DisplayName);s.Text(root.SourcePackId);s.VectorBacking(root.Tags);s.VectorBacking(root.voxels);
@@ -284,7 +290,7 @@ void UObjectLibrary::InstallDefinition(const std::shared_ptr<const WorldObjectDe
   const auto before=fresh?NameStorageEnvelope{0,StlSourceStorage::SupportedProfile(),false}:found->second.source.ReadFor(found->second.definition,ImmutableCatalogInputSource::Kind::Prefab);
   const auto after=source.ReadFor(root,ImmutableCatalogInputSource::Kind::Prefab);PrefabStoredDefinition next{root,source};
   if(fresh){found=Objects.emplace(root->Name,std::move(next)).first;EntrySource.Install(before,after,&found->first);}
-  else{found->second=std::move(next);EntrySource.Install(before,after);}
+  else{PrefabPublicationHistory::Retire(found->second);found->second=std::move(next);EntrySource.Install(before,after);}
   AdvanceWorldGenMutableInputRevision();
 }
 
@@ -372,6 +378,7 @@ void UObjectLibrary::RebindBlockIds(UBlockRegistry &registry)
   static_assert(noexcept(LoggedUnknownTypes.swap(*diagnostics)));
   for (auto &entry : pending)
   {
+    PrefabPublicationHistory::Retire(*entry.slot);
     *entry.slot = std::move(entry.next);
   }
   if (diagnostics)

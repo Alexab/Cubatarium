@@ -1,6 +1,7 @@
 #pragma once
 #include "WorldGen/Core/CatalogMemberProjection.h"
 #include "WorldGen/Core/CooperativeSettingsStorage.h"
+#include "WorldGen/Core/PrefabPublicationHistory.h"
 #include "Core/Memory/MemberCallbackStorage.h"
 
 namespace cutum
@@ -21,6 +22,7 @@ struct CatalogResourceProjection
   size_t documentFactories{},settingsText{},nameText{};
   CatalogNameBuffer::State retainedNames;
   CooperativeSettingsStorage::State cooperative;
+  PrefabPublicationHistory::Sample retiredPrefabs;
   size_t settingsReserved{},settingsLimit{};
   bool schedulerPresent{};
   uint64_t worldRevision{};
@@ -47,6 +49,8 @@ struct CatalogResourceProjection
     };
     const auto initial=sources();
     CatalogResourceProjection out;
+    out.retiredPrefabs=PrefabPublicationHistory::Read();
+    if (!out.retiredPrefabs.revision) return std::nullopt;
     out.cooperative=CooperativeSettingsStorage::Read();
     if (!out.cooperative.Fits(members.threads.domain.cooperative_workers)) return std::nullopt;
     out.documents=ManagedCatalogDocument::ReadLive();
@@ -100,7 +104,10 @@ struct CatalogResourceProjection
       if (body.overflow) return std::nullopt;
       if (!body.supported) continue;
       out.supplied|=uint64_t{1}<<static_cast<size_t>(expected[i]);
-      out.observed.Supply(expected[i],body);
+      auto bound=body;
+      if (expected[i]==Family::PrefabLibrary)
+        bound.requested_heap_upper=std::max(bound.requested_heap_upper,out.retiredPrefabs.largest);
+      out.observed.Supply(expected[i],bound);
       out.bytes[i]=body.requested_heap_upper;
       // GPU publication includes the base payload and its factory.
       if (i==2 && out.sharedBase) continue;
@@ -151,7 +158,7 @@ struct CatalogResourceProjection
     profile.Supply(Family::ManagedFiles,{out.documents.payload+out.documentFactories,0,true,false});
     const auto threads=CatalogThreadLifetime::Read();
     if (!threads.known || members.threads.epoch!=threads.epoch || !start.Current() ||
-        !out.cooperative.Current()) return std::nullopt;
+        !out.cooperative.Current() || !out.retiredPrefabs.Current()) return std::nullopt;
     return out;
   }
 };

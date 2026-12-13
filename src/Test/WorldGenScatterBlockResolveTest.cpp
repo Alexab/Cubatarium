@@ -525,6 +525,8 @@ int main(int argc,char **argv)
     return cutum::world_inputs_source_fixture::RunFull(argv[2]);
   if(argc==4&&std::string(argv[1])=="--world-inputs-source")
     return cutum::world_inputs_source_fixture::Run(argv[2],argv[3]);
+  if(argc==3&&std::string(argv[1])=="--prefab-publication-history")
+    return cutum::prefab_library_input_source_fixture::History(argv[2]);
   if(argc==3&&std::string(argv[1])=="--prefab-library-input-source")
     return cutum::prefab_library_input_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--pack-registry-input-source")

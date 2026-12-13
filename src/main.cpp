@@ -20,12 +20,14 @@
 #include "Core/Memory/NativeThreadStack.h"
 #include "Core/Jobs/CatalogThreadLifetime.h"
 #include "WorldGen/Core/WorldGenPublicationHistory.h"
+#include "WorldGen/Core/PrefabPublicationHistory.h"
 #include <cstdlib>
 #include <cstring>
 int main(int argc, char *argv[])
 {
   const cutum::NativeThreadStackOwner nativeStack(cutum::NativeThreadKind::Main);
   cutum::WorldGenPublicationHistory worldGenHistory;
+  cutum::PrefabPublicationHistory prefabHistory;
   const cutum::CatalogThreadLifetime::Caller catalogCaller;
 #ifdef _WIN32
   cutum::CubatariumInstallWindowsDiagnostics();
