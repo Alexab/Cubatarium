@@ -444,7 +444,10 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         probe_column_record_writers: bool = False,
         column_record_writer_case: str = "settled",
         probe_fast_generation_exit: bool = False,
-        hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None) -> dict:
+        hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None,
+        qhd_window: bool = False) -> dict:
+    if type(qhd_window) is not bool:
+        raise ValueError("QHD window must be explicit")
     if hidden_face_phase is not None and zero_blocklight_phase is not None:
         raise ValueError("hidden face and zero-blocklight controls are mutually exclusive")
     if type(normal_shutdown) is not bool:
@@ -686,6 +689,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "10",
             "CUBA_FLIGHT_CAPTURE_ENCODE_DELAY_MS": str(capture_encode_delay_ms),
         })
+        if qhd_window:
+            env["CUBA_FLIGHT_QHD_REPORT"] = str((artifacts / "window.jsonl").resolve())
         if hidden_face_phase is not None:
             env["CUBA_VISUAL_BLACK_TRACE_PIXEL_PROBE_STRIDE"] = "30"
         if zero_blocklight_phase is not None:
@@ -1102,6 +1107,10 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             world_actions=world_actions is not None,
             synchronous_meshing=synchronous_meshing,
             capture_backpressure=capture_encode_delay_ms > 0, walking=walking)
+        if qhd_window:
+            from engine_window_profile import sample
+            required.append("qhd_window")
+            verdict["components"]["qhd_window"] = sample(artifacts / "window.jsonl", report.get("resolution"))
         if scene and scene.get("custom_vertical_profile"):
             required.append("custom_vertical_profile")
         if debt_target is not None:
@@ -1322,6 +1331,7 @@ def main() -> int:
                         help="isolated config override, restored byte-for-byte after the run")
     parser.add_argument("--process-timeout", type=float,
                         help="explicit wall deadline for bounded diagnostics; timeout is a failure")
+    parser.add_argument("--qhd-window", action="store_true", help="verify 2560x1440 client and post-render viewport")
     parser.add_argument("--normal-shutdown", action="store_true",
                         help="require native desktop teardown and the resource retirement report")
     parser.add_argument("--probe-generation-shutdown", action="store_true",
@@ -1369,6 +1379,7 @@ def main() -> int:
                   face_repair_only=args.face_repair_only,
                   flow_only=args.flow_only,
                   normal_shutdown=args.normal_shutdown,
+                  qhd_window=args.qhd_window,
                   probe_generation_shutdown=args.probe_generation_shutdown,
                   probe_column_record_writers=args.probe_column_record_writers,
                   column_record_writer_case=args.column_record_writer_case,

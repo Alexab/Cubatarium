@@ -812,6 +812,14 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
   {
     glfwDefaultWindowHints();
     glfwWindowHint(GLFW_VISIBLE, visible ? GLFW_TRUE : GLFW_FALSE);
+    // A resizable decorated window may be clamped to the desktop work area.
+    // Only the hidden QHD flight requires an oversized fixed client surface.
+    if (const char *trace = std::getenv("CUBA_FLIGHT_QHD_REPORT");
+        !visible && trace && *trace && width == 2560 && height == 1440)
+    {
+      glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
+      glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+    }
     if (visible)
     {
       glfwWindowHint(GLFW_FOCUS_ON_SHOW, GLFW_TRUE);
@@ -1279,6 +1287,10 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
     modernMaterialWritten = true;
   };
   uint64_t rendered_frame_sequence = 0;
+  std::unique_ptr<std::ofstream> qhdReport;
+  uint64_t qhdFrames = 0;
+  if (const char *path = std::getenv("CUBA_FLIGHT_QHD_REPORT"); path && *path)
+    qhdReport = std::make_unique<std::ofstream>(path);
   while ((!glfwWindowShouldClose(Window) &&
           !(Application && Application->IsQuitRequested())) &&
          IsRunning)
@@ -1413,6 +1425,28 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
         Render();
       }
       ++rendered_frame_sequence;
+      if (qhdReport && World && Application && Application->GetState() == AppState::InGame)
+      {
+        int w{}, h{}, fw{}, fh{};
+        float sx{}, sy{};
+        GLint viewport[4]{}, target = -1;
+        glfwGetWindowSize(Window, &w, &h);
+        glfwGetFramebufferSize(Window, &fw, &fh);
+        glfwGetWindowContentScale(Window, &sx, &sy);
+        glGetIntegerv(GL_VIEWPORT, viewport);
+        glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
+        nlohmann::json row{{"frame", rendered_frame_sequence}, {"client", {w,h}},
+            {"framebuffer", {fw,fh}}, {"scale", {sx,sy}}, {"target", target},
+            {"viewport", {viewport[0],viewport[1],viewport[2],viewport[3]}}};
+        if (const auto camera = World->GetCurrentUserCamera())
+        {
+          const auto eye = camera->GetPosition();
+          row["eye"] = {eye.x, eye.y, eye.z};
+          row["angles"] = {camera->GetYaw(), camera->GetPitch()};
+        }
+        *qhdReport << row.dump() << '\n';
+        ++qhdFrames;
+      }
     }
     if (World)
     {
@@ -1651,6 +1685,11 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
     if (westWetProgress) westWetProgress->FinishFrame(World.get(), rendered_frame_sequence);
   }
   if (westWetProgress) westWetProgress->DisarmFrame();
+  if (qhdReport)
+  {
+    *qhdReport << nlohmann::json{{"frames", qhdFrames}}.dump() << '\n';
+    qhdReport.reset();
+  }
 
   StopFlightCapture(captureCheckpoint);
   finishModernMaterial();

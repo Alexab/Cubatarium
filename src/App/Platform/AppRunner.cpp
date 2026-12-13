@@ -1968,9 +1968,13 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
     checkpoint.beforeWindow = ReadWindowsMemoryCheckpoint(WindowsMemoryDetail::ModuleImages, &checkpoint.tlsHistory);
   }
   UDesktopPlatformWindow window;
+  const char *qhdReport = std::getenv("CUBA_FLIGHT_QHD_REPORT");
+  const bool qhd = qhdReport && *qhdReport;
+  const int flightWidth = qhd ? 2560 : 1280;
+  const int flightHeight = qhd ? 1440 : 720;
   const bool ok = options.VisibleWindow
-                      ? window.Initialize(1280, 720, "flight-sim")
-                      : window.InitializeHidden(1280, 720, "flight-sim");
+                      ? window.Initialize(flightWidth, flightHeight, "flight-sim")
+                      : window.InitializeHidden(flightWidth, flightHeight, "flight-sim");
   if (!ok)
   {
     std::cerr << "flight-sim: failed to initialize window" << std::endl;
@@ -2004,7 +2008,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       std::cerr << "flight-sim: text renderer init failed" << std::endl;
       return 1;
     }
-    text_renderer->SetWindowSize(1280, 720);
+    text_renderer->SetWindowSize(flightWidth, flightHeight);
 
     auto geometry_engine = std::make_shared<UGeometryEngine>(
         world, texture_base_instance, texture_cube_instance, text_renderer);

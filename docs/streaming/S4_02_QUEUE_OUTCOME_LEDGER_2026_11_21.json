@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "V01 next bind M_WINDOW and route-start requirements for original cases, then V12 numerical review. Keep A09/A10 14 obligations open through 8 domains in S6_INPUT_JOIN_PROGRESS_2026_12_13.json. No W81 enumeration. Preserve W58 FAIL, motion 10/12 vs 4 and worker gaps, A11, V01-V14 and all stage exits.",
+  "next_action": "V01 next join natural start pose to actual first bot observation and selected route, then bind QHD frontier command and reference captures. V12 target pending. Preserve A09/A10 14 obligations, W58 FAIL, motion 10/12 vs 4 and worker gaps, A11, V01-V14 and all stage exits. No W81 enumeration.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13196,5 +13196,14 @@
       "bytes": 21892
     },
     "previous_action": "S4.02 -> A09/A10. All 13 groups visited. Consolidate bounded engine gaps and provider rows against the 14 obligations, including unsupported 19.52 thread layout W55-W57 and W75-W77, W58 retirement FAIL, W80-W81 CRT provider and visual escapes. No W81 enumeration. Move independent V01/V12 criteria forward without waiting on opaque providers. Preserve motion FAIL 10/12 vs 4 and worker gaps, A11, V01-V14 and all stage exits."
+  },
+  "v01_window_2026_12_13": {
+    "status": "PASS_QHD_STARTUP_SURFACE_ONLY_V01_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "72bb228e8fd23c384b5665b79e04266d0159f5dc3e40890fa27891e0b742dc72",
+      "bytes": 6807
+    },
+    "previous_action": "V01 next bind M_WINDOW and route-start requirements for original cases, then V12 numerical review. Keep A09/A10 14 obligations open through 8 domains in S6_INPUT_JOIN_PROGRESS_2026_12_13.json. No W81 enumeration. Preserve W58 FAIL, motion 10/12 vs 4 and worker gaps, A11, V01-V14 and all stage exits."
   }
 }

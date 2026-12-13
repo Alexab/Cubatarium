@@ -1,0 +1,189 @@
+{
+  "status": "PASS_QHD_STARTUP_SURFACE_ONLY_V01_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_WINDOW_RETRY_2026_12_13.json",
+    "sha256": "825075480f47b048a62561a6c7005818d313dd4e51a05e9f16d6bcfc1be47211",
+    "bytes": 2283
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_WINDOW_2026_12_13.json",
+    "sha256": "f5461d831877094596be7abfd61205f54f519dfc57e0f5afc88d460e5873736d",
+    "bytes": 1705
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\build-final.log",
+      "sha256": "412306072008c61f1fdffe55b2c30b8cee1f5141fbc5bc501df7ee084ce01fa5",
+      "bytes": 15999
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\tests.log",
+      "sha256": "4a1090019522bcdc95722220d2bc2c865b8bfab7b2f4c29e8f5df02f95325918",
+      "bytes": 383
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\release-provenance.json",
+      "sha256": "3be804849fef3fff4cdca9aa2fdb98cad537cf9064f9a6bd6ba3592e4cba9f84",
+      "bytes": 363351
+    }
+  ],
+  "result": {
+    "stock": {
+      "window": {
+        "status": "PASS",
+        "frames": 463,
+        "first_rendered": {
+          "angles": [
+            180.0,
+            0.0
+          ],
+          "client": [
+            2560,
+            1440
+          ],
+          "eye": [
+            22.0,
+            -58.880001068115234,
+            51.0
+          ],
+          "frame": 38419,
+          "framebuffer": [
+            2560,
+            1440
+          ],
+          "scale": [
+            1.25,
+            1.25
+          ],
+          "target": 0,
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ]
+        },
+        "sha256": "33bab4a0d318e26e8ffd187aca2a03f3bf24b107054599caa064732ee35ebccb",
+        "scope": "Post-render target only. Route and reference acceptance separate."
+      },
+      "backend": "mesher=gpu_greedy store=mdi_vertex_pool cull=gpu_frustum",
+      "aggregate": "UNTESTED",
+      "prior_size": [
+        1924,
+        1055
+      ],
+      "reports": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\stock\\window.jsonl",
+          "sha256": "33bab4a0d318e26e8ffd187aca2a03f3bf24b107054599caa064732ee35ebccb",
+          "bytes": 83819
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\stock\\smoke-verdict.json",
+          "sha256": "92a4baaaa944b8710158ad6eacad9937f6196847c5c50a5a2e895d0e484f4783",
+          "bytes": 4080
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\stock\\flight_sim_report.json",
+          "sha256": "25320da2a0d9990ae50c914ced6f269b44495e234741074823c9f446a0432ef9",
+          "bytes": 2221
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\stock\\route.json",
+          "sha256": "ecf9b76a4799b96f9de98ed68c8169ecf88be2c3267fe3f881be7c13cb8ed08f",
+          "bytes": 382360
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\stock.outcome.json",
+          "sha256": "cd5c4b1211124986d9e3683a96e2dcfcb67fa8b5d9e7a847129a40381a848e9f",
+          "bytes": 501
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r1\\stock\\window.jsonl",
+          "sha256": "436e8ad91d1da4ce73bf22275bc0b65c51d9fec44c86a8b9e27b1a8e2d102e8e",
+          "bytes": 86353
+        }
+      ]
+    },
+    "cpu": {
+      "window": {
+        "status": "PASS",
+        "frames": 388,
+        "first_rendered": {
+          "angles": [
+            180.0,
+            0.0
+          ],
+          "client": [
+            2560,
+            1440
+          ],
+          "eye": [
+            22.0,
+            -58.880001068115234,
+            51.0
+          ],
+          "frame": 38666,
+          "framebuffer": [
+            2560,
+            1440
+          ],
+          "scale": [
+            1.25,
+            1.25
+          ],
+          "target": 0,
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ]
+        },
+        "sha256": "3c10ae5510d9b87e3f3b9d612d798093e6a21758292343eec4b816ff7d77b483",
+        "scope": "Post-render target only. Route and reference acceptance separate."
+      },
+      "backend": "mesher=cpu_greedy store=cpu_staging cull=cpu_frustum",
+      "aggregate": "UNTESTED",
+      "prior_size": [
+        1924,
+        1055
+      ],
+      "reports": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\cpu\\window.jsonl",
+          "sha256": "3c10ae5510d9b87e3f3b9d612d798093e6a21758292343eec4b816ff7d77b483",
+          "bytes": 70244
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\cpu\\smoke-verdict.json",
+          "sha256": "0ea284bf6b313424cf987032a818d7aaa2d8841d693f38675141831e9fd1a6b2",
+          "bytes": 4080
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\cpu\\flight_sim_report.json",
+          "sha256": "1d2836360762b8a9b0c763fd39ceca17f1c92d1e86d1a1ce2b71b66d69ae559f",
+          "bytes": 2218
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\cpu\\route.json",
+          "sha256": "4a61a60247f9ed057b9197dd0ae817740a312559f604b599ac8d2f12bc686445",
+          "bytes": 382384
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r2\\cpu.outcome.json",
+          "sha256": "77358195c8dde5f608e7f54396db199aed72a69e0610dacf375e54da97bb7486",
+          "bytes": 529
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-window-r1\\cpu\\window.jsonl",
+          "sha256": "55fdfcf2b2e3ede53093114e82282643fe9eaec6d718476a3929ed2feb025c68",
+          "bytes": 78027
+        }
+      ]
+    }
+  },
+  "scope": "Hidden QHD startup only on qualification world. First rendered camera is not the first bot route sample. Post-render target does not certify internal pass resolution. No matched performance or final W261 reference claim.",
+  "next_action": "V01 next join natural start pose to actual first bot observation and selected route, then bind QHD frontier command and reference captures. V12 target pending. Preserve A09/A10 14 obligations, W58 FAIL, motion 10/12 vs 4 and worker gaps, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "V01_complete": false
+}
