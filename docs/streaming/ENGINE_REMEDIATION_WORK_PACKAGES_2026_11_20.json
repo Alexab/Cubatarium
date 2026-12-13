@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A03. Finalize the row-by-row C06 decision with the checked desktop producer domain, 48 prior groups and P01 constructor intervals. Separate the source-count proof from A04 history and operation admission. Preserve A09-A11, S6 and final exits.",
+  "next_action": "S4.02 -> A04. Join A01-A03 before ordinary default-owner Rebuild. Establish actual caller, version and history inputs at admission. Require omission, alias, drift, refusal and recovery controls on one Release. Preserve A09-A11, S6 and final exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -10928,5 +10928,18 @@
       "status": "PASS_COMMITTED_A03_INGRESS"
     },
     "previous_action": "S4.02 -> A03. Reconcile P01 transient constructor and caller limits at actual producer ingress, including callers outside the launcher apply phase. Use the checked launcher domain, callback and 47 prior groups in the final row decision. No A04 admission or history from observations. Preserve A04, A09-A11, S6 and final exits."
+  },
+  "a03_mapping_2026_12_13": {
+    "status": "PASS_A03_MAPPING_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "db21d090d52093f3cdd73e440881aa78d7ee62985f9004d1f93a2fe068b81796",
+      "bytes": 25914
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_MAPPING"
+    },
+    "previous_action": "S4.02 -> A03. Finalize the row-by-row C06 decision with the checked desktop producer domain, 48 prior groups and P01 constructor intervals. Separate the source-count proof from A04 history and operation admission. Preserve A09-A11, S6 and final exits."
   }
 }

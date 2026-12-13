@@ -35,9 +35,9 @@
   },
   "progress": {
     "execution_steps_total": 25,
-    "execution_steps_complete": 6,
-    "note": "A01, A02, A05, A06, A07 and A08 accepted with required committed witnesses. 35/42 packages accepted. No time percentage.",
-    "execution_steps_remaining": 19
+    "execution_steps_complete": 7,
+    "note": "A01, A02, A03, A05, A06, A07 and A08 accepted with required committed witnesses. 35/42 packages accepted. No time percentage.",
+    "execution_steps_remaining": 18
   },
   "corrections": [
     {
@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03. Finalize the row-by-row C06 decision with the checked desktop producer domain, 48 prior groups and P01 constructor intervals. Separate the source-count proof from A04 history and operation admission. Preserve A09-A11, S6 and final exits.",
+    "immediate_primary": "S4.02 -> A04. Join A01-A03 before ordinary default-owner Rebuild. Establish actual caller, version and history inputs at admission. Require omission, alias, drift, refusal and recovery controls on one Release. Preserve A09-A11, S6 and final exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1473,7 +1473,7 @@
       "id": "A03",
       "package": "S4.02",
       "title": "Связать C06 с actual domain из 18 owner rows",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETE",
       "depends_on": [
         "A02",
         "A05",
@@ -1511,7 +1511,11 @@
         "R06",
         "P01"
       ],
-      "closure_receipt": null,
+      "closure_receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MAPPING_ACCEPTANCE_2026_12_13.json",
+        "sha256": "db21d090d52093f3cdd73e440881aa78d7ee62985f9004d1f93a2fe068b81796",
+        "bytes": 25914
+      },
       "attempt_log": [
         {
           "status": "PASS_A03_WORKERS",
@@ -2108,12 +2112,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-ingress-r2\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_INGRESS"
           }
+        },
+        {
+          "status": "PASS_A03_MAPPING_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MAPPING_ACCEPTANCE_2026_12_13.json",
+            "sha256": "db21d090d52093f3cdd73e440881aa78d7ee62985f9004d1f93a2fe068b81796",
+            "bytes": 25914
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_MAPPING"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03. Finalize the row-by-row C06 decision with the checked desktop producer domain, 48 prior groups and P01 constructor intervals. Separate the source-count proof from A04 history and operation admission. Preserve A09-A11, S6 and final exits.",
+      "next_action": "S4.02 -> A04. Join A01-A03 before ordinary default-owner Rebuild. Establish actual caller, version and history inputs at admission. Require omission, alias, drift, refusal and recovery controls on one Release. Preserve A09-A11, S6 and final exits.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -2701,13 +2717,17 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-ingress-r2\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_INGRESS"
         }
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A03_MAPPING"
       }
     },
     {
       "id": "A04",
       "package": "S4.02",
       "title": "Присоединить общий профиль к обычному default-owner пути",
-      "status": "WAITING_DEPENDENCIES",
+      "status": "READY_FOR_EXECUTION",
       "depends_on": [
         "A01",
         "A02",
@@ -2728,7 +2748,8 @@
       "attempt_log": [],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "next_action": "S4.02 -> A04. Join A01-A03 before ordinary default-owner Rebuild. Establish actual caller, version and history inputs at admission. Require omission, alias, drift, refusal and recovery controls on one Release. Preserve A09-A11, S6 and final exits."
     },
     {
       "id": "A05",
@@ -15583,7 +15604,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03. Finalize the row-by-row C06 decision with the checked desktop producer domain, 48 prior groups and P01 constructor intervals. Separate the source-count proof from A04 history and operation admission. Preserve A09-A11, S6 and final exits.",
+  "next_action": "S4.02 -> A04. Join A01-A03 before ordinary default-owner Rebuild. Establish actual caller, version and history inputs at admission. Require omission, alias, drift, refusal and recovery controls on one Release. Preserve A09-A11, S6 and final exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -19571,5 +19592,18 @@
       "status": "PASS_COMMITTED_A03_INGRESS"
     },
     "previous_action": "S4.02 -> A03. Reconcile P01 transient constructor and caller limits at actual producer ingress, including callers outside the launcher apply phase. Use the checked launcher domain, callback and 47 prior groups in the final row decision. No A04 admission or history from observations. Preserve A04, A09-A11, S6 and final exits."
+  },
+  "a03_mapping_2026_12_13": {
+    "status": "PASS_A03_MAPPING_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "db21d090d52093f3cdd73e440881aa78d7ee62985f9004d1f93a2fe068b81796",
+      "bytes": 25914
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_MAPPING"
+    },
+    "previous_action": "S4.02 -> A03. Finalize the row-by-row C06 decision with the checked desktop producer domain, 48 prior groups and P01 constructor intervals. Separate the source-count proof from A04 history and operation admission. Preserve A09-A11, S6 and final exits."
   }
 }
