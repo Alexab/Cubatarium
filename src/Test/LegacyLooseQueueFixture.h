@@ -368,6 +368,45 @@ inline void RunLegacyLooseQueueControls(nlohmann::json &report,
   Require(sink.BoundPairs.size() == 9 && carrierDraws == 6 && ambientDraws == 3 &&
               pendingDraws == 3 && glGetError() == GL_NO_ERROR,
           "world shader issues the three pending ambient draws and six unchanged equipment draws");
+  CreatureDrawQueue cubes;
+  const auto inspectCube = [&](const char *phase, size_t owners, size_t queued)
+  {
+    VisualAssetCensus census;
+    WornEquipmentDrawer::InspectVisualAssets(census);
+    census.AddQueue(cubes);
+    const auto storage = census.Result();
+    const auto &row = storage.rows[static_cast<size_t>(VisualAssetKind::LegacyParts)];
+    Require(storage.supported && !storage.nonowningMeshes && !storage.unmeasuredReferences &&
+                row.detached == owners &&
+                row.references[static_cast<size_t>(VisualAssetOwner::Equipment)] == owners &&
+                row.references[static_cast<size_t>(VisualAssetOwner::Queue)] == queued,
+            "fallback cube has one measured owner and the expected queue aliases");
+    const auto expected = owners * (sizeof(BoneSkeletonCubeMeshCpu) +
+                                    120 * sizeof(float) + 36 * sizeof(unsigned));
+    Require(row.detachedPayloadBytes == expected && (row.detachedControlBytes > 0) == (owners > 0),
+            "fallback cube storage counted once across aliases");
+    report["cube"][phase] = {{"owners", row.detached}, {"queued", queued},
+                            {"payload", row.detachedPayloadBytes}, {"control", row.detachedControlBytes}};
+  };
+  inspectCube("cold", 0, 0);
+  Require(!WornEquipmentDrawer::SubmitLoose(cubes, "fixture_missing_loose", vp, actorModel, glm::vec3(1)) &&
+          !WornEquipmentDrawer::SubmitCarried(cubes, "fixture_missing_carried", vp, actorModel,
+                                              glm::vec3(.5f), glm::vec3(1, 0, 0), 0) &&
+          cubes.Size() == 2, "missing loose and carried items submit fallback cubes");
+  {
+    const auto &mesh = cubes.InspectRequests()[0].SkeletalMesh;
+    const auto &other = cubes.InspectRequests()[1].SkeletalMesh;
+    Require(mesh && mesh == other && !mesh.owner_before(other) && !other.owner_before(mesh) &&
+            mesh.use_count() == 3 && mesh->interleavedPosUv.size() == 120 && mesh->indices.size() == 36,
+            "both cube draws borrow the same indexed geometry from a live owner");
+    constexpr int slots[] = {2, 0, 5, 4, 3, 1};
+    for (size_t i = 0; i < 24; ++i)
+      Require(mesh->interleavedPosUv[i*5+3] == (slots[i/4] + float(i%4 == 1 || i%4 == 2))/6.f &&
+              mesh->interleavedPosUv[i*5+4] == float(i%4 < 2), "cube atlas coordinates");
+  }
+  inspectCube("queued", 1, 2);
+  cubes.Clear();
+  inspectCube("cleared", 1, 0);
   result["status"] = "PASS";
 }
 } // namespace cutum

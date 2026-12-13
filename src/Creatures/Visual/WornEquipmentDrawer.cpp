@@ -353,6 +353,33 @@ BoneSkeletonCubeMeshCpu BuildBoxMesh(const glm::vec3 &center,
   return mesh;
 }
 
+// Publish only after construction. A cold census must not build the mesh,
+// and ordinary submissions use the function-local static without locking.
+std::mutex looseCubeMutex;
+std::shared_ptr<const LegacyItemPartsMesh> looseCubeOwner;
+
+const std::shared_ptr<const LegacyItemPartsMesh> &LooseCube()
+{
+  static const auto &cube = []() -> const std::shared_ptr<const LegacyItemPartsMesh> &
+  {
+    auto mesh = BuildBoxMesh(glm::vec3(0), glm::vec3(1));
+    const int slots[] = {2, 0, 5, 4, 3, 1};
+    for (size_t vertex = 0; vertex < 24; ++vertex)
+    {
+      auto &u = mesh.interleavedPosUv[vertex * 5 + 3];
+      auto &v = mesh.interleavedPosUv[vertex * 5 + 4];
+      u = (slots[vertex / 4] + u) / 6.f;
+      v = 1 - v;
+    }
+    auto parts = std::make_shared<LegacyItemPartsMesh>();
+    parts->meshes.push_back(std::move(mesh));
+    const std::lock_guard lock(looseCubeMutex);
+    looseCubeOwner = std::move(parts);
+    return looseCubeOwner;
+  }();
+  return cube;
+}
+
 std::vector<BoneSkeletonCubeMeshCpu> LoadPartsMeshes(const std::string &itemId)
 {
   std::vector<BoneSkeletonCubeMeshCpu> out;
@@ -1070,6 +1097,8 @@ void WornEquipmentDrawer::InspectVisualAssets(VisualAssetCensus &census)
   });
   EquipmentGltfAssets().Inspect(census, VisualAssetOwner::Equipment);
   EquipmentPartsAssets().Inspect(census, VisualAssetOwner::Equipment);
+  const std::lock_guard lock(looseCubeMutex);
+  census.Add(looseCubeOwner, VisualAssetOwner::Equipment);
 }
 
 bool WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
@@ -1105,23 +1134,11 @@ bool WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
   }
   else
   {
-    static const auto cube = []
-    {
-      auto mesh = BuildBoxMesh(glm::vec3(0), glm::vec3(1));
-      const int slots[] = {2, 0, 5, 4, 3, 1};
-      for (size_t vertex = 0; vertex < 24; ++vertex)
-      {
-        auto &u = mesh.interleavedPosUv[vertex * 5 + 3];
-        auto &v = mesh.interleavedPosUv[vertex * 5 + 4];
-        u = (slots[vertex / 4] + u) / 6.f;
-        v = 1 - v;
-      }
-      return mesh;
-    }();
+    const auto &cube = LooseCube();
     const auto world_model = model * glm::scale(glm::mat4(1), size);
     DrawMeshImmediateOrQueue(&queue, nullptr, vp * world_model,
                              blockTexture ? blockTexture : SolidColorTex(id),
-                             cube, false, {}, &world_model);
+                             cube->meshes.front(), false, cube, &world_model);
   }
   return false;
 }
