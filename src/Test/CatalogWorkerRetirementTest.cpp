@@ -45,6 +45,119 @@ struct CatalogWorkerRetirementProbe
 {
   static bool Wait(UChunkLoadScheduler &scheduler)
   {return scheduler.Pool.WaitIdleFor(std::chrono::seconds(10));}
+  static nlohmann::json GenerationControlLifetime()
+  {
+    using Scheduler = UChunkLoadScheduler;
+    using Census = AllocatorOwnerCensus;
+    using Kind = Census::Kind;
+    constexpr size_t slots = Scheduler::kMaxRetainedGenerationResults;
+    static_assert(slots == GenerationColumnSourceBank::Capacity && slots == 8);
+    const auto require = [](bool ok, const char *why) {
+      if (!ok) throw std::runtime_error(why);
+    };
+    struct Populator final : IUChunkPopulator
+    {
+      std::atomic<size_t> calls{};
+      ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override
+      {
+        ++calls;
+        ChunkPopulateResult result;
+        result.coord = request.chunkCoord;
+        result.token = request.token;
+        result.buffer.SetBlock(result.coord * CHUNK_SIZE, 8);
+        return result;
+      }
+    } populator;
+    UBlockWorld world;
+    UChunkGenerationRegistry tokens;
+    size_t callbacks = 0;
+    nlohmann::json phases = nlohmann::json::array();
+    Scheduler scheduler(populator, tokens);
+    ProceduralSettings settings;
+    settings.MaxHeight = 16;
+    const auto coord = [](size_t i) { return glm::ivec3(static_cast<int>(i), 0, 0); };
+    const auto widths = Census::RequestWidths();
+    const auto index = [](Kind k) { return static_cast<size_t>(k); };
+    const size_t pair = widths[index(Kind::JobCounted)] + widths[index(Kind::ResultGuard)];
+    const auto observe = [&](const char *name, size_t count, size_t queued) {
+      const auto source = scheduler.GetGenerationOwnerSourceSnapshot();
+      require(source.CountsComplete() && source.queued == queued && source.retained == count &&
+              source.ready == count && source.source.leased == count, "generation slot and source counts");
+      Census graph(128);
+      graph.Scheduler(scheduler);
+      const auto row = graph.Result(true);
+      require(row.supported && !row.overflow && row.blocks[index(Kind::ResultCounter)] == 1 &&
+              row.blocks[index(Kind::JobCounted)] == count && row.blocks[index(Kind::ResultGuard)] == count &&
+              row.blocks[index(Kind::SettingsValue)] == count + queued, "distinct scheduler owners");
+      require(row.covered_requests == count * pair &&
+              row.covered_requests == scheduler.GetControlAllocationSnapshot().live_bytes,
+              "covered job and result control bytes");
+      phases.push_back({{"phase",name},{"retained",count},{"queued",queued},{"additional",row.additional_requests},
+                        {"covered",row.covered_requests},{"blocks",row.blocks},{"excluded",row.covered}});
+      return row;
+    };
+    const auto idle = observe("idle", 0, 0);
+    for (size_t i = 0; i <= slots; ++i)
+      require(scheduler.RequestLoad(coord(i), static_cast<int>(i), settings), "generation admission");
+    observe("queued", 0, slots + 1);
+    for (size_t i = 0; i < slots; ++i)
+      require(scheduler.StartQueuedGenerationWorkers(1) == 1 && Wait(scheduler), "completion without apply");
+    require(scheduler.StartQueuedGenerationWorkers(1) == 0, "ninth request waits for result capacity");
+    const auto full = observe("full", slots, 1);
+    {
+      auto batch = scheduler.Completed.DrainAll();
+      require(batch.size() == slots && scheduler.StartQueuedGenerationWorkers(1) == 0,
+              "caller-held results retain physical capacity");
+      std::weak_ptr<UConcurrentAllocationCountingResource> origin = scheduler.ControlMemory;
+      Census omitted(128), joined(128);
+      omitted.Scheduler(scheduler);
+      joined.SchedulerWithReturned(scheduler, batch, origin);
+      const auto returned = joined.Result(true);
+      require(!omitted.Result(true).supported && returned.supported && returned.blocks == full.blocks &&
+              returned.covered == full.covered && returned.additional_requests == full.additional_requests &&
+              returned.covered_requests == full.covered_requests, "caller batch transfers ownership once");
+      std::array<bool, slots> seen{};
+      for (const auto &item : batch)
+      {
+        const auto &guard = item.resultSlot;
+        require(guard && guard->source == scheduler.GenerationSources && guard->count == scheduler.RetainedResults &&
+                !guard->count.owner_before(guard->source) && !guard->source.owner_before(guard->count) &&
+                guard->ticket.index < slots && !seen[guard->ticket.index], "distinct tickets on shared owner");
+        seen[guard->ticket.index] = true;
+      }
+      for (auto &item : batch) scheduler.Completed.Push(std::move(item));
+    }
+    scheduler.Cancel(coord(slots - 1), "retirement_fixture");
+    observe("cancel_waiting_for_tick", slots, 1);
+    scheduler.SetMarkDirtyFn([&](glm::ivec3 at, int, int, bool) {
+      if (++callbacks != 1) return;
+      const auto s = scheduler.GetGenerationOwnerSourceSnapshot();
+      Census incomplete(128);
+      incomplete.Scheduler(scheduler);
+      require(at == coord(0) && scheduler.IsCommitted(at) && s.ready == 0 && s.retained == slots &&
+              s.source.leased == slots && scheduler.GetTickBatchStorageSnapshot().count == slots &&
+              scheduler.GetControlAllocationSnapshot().live_bytes == full.covered_requests &&
+              !incomplete.Result(true).supported, "real Tick retains caller batch through installation");
+    });
+    scheduler.Tick(world, 1, 0);
+    require(callbacks == 1 && !scheduler.IsCommitted(coord(slots - 1)), "one install and one stale drop");
+    observe("deferred", slots - 2, 1);
+    require(scheduler.StartQueuedGenerationWorkers(1) == 1 && Wait(scheduler), "ninth request resumes");
+    observe("resumed", slots - 1, 0);
+    scheduler.Tick(world, static_cast<int>(slots), 0);
+    const auto final = observe("retired", 0, 0);
+    for (size_t i = 0; i <= slots; ++i)
+    {
+      const bool live = i != slots - 1;
+      require(scheduler.IsCommitted(coord(i)) == live && (world.GetBlock(coord(i) * CHUNK_SIZE) == 8) == live,
+              "exact committed terrain and cancelled column");
+    }
+    require(callbacks == slots && populator.calls == slots + 1 && final.blocks == idle.blocks &&
+            final.additional_requests == idle.additional_requests && !scheduler.SettingsPayloadBytes() &&
+            !scheduler.BufferReservedBytes() && !scheduler.Completed.DiscardedOverflow(), "all credits return to idle");
+    return {{"phases",phases},{"widths",widths},{"calls",populator.calls.load()},{"installed",callbacks},
+            {"caller_omission_rejected",true},{"tick_omission_rejected",true},{"final_credits_zero",true}};
+  }
   static nlohmann::json GenerationBufferOwnership()
   {
     const auto check = [](bool ok, const char *message) {
@@ -645,9 +758,10 @@ int main(int argc,char **argv)
   }
   if(argc==3 && std::string(argv[1])=="--returned-controls"){
     try {
-      const auto result=RunAllocatorReturnedControlsProbe({
+      auto result=RunAllocatorReturnedControlsProbe({
         [](){allocation_probe::measured_requests=allocation_probe::measured_bytes=0;allocation_probe::measure=true;},
         [](){allocation_probe::measure=false;return std::pair<size_t,size_t>{allocation_probe::measured_requests,allocation_probe::measured_bytes};}});
+      result["generation_control_lifetime"]=CatalogWorkerRetirementProbe::GenerationControlLifetime();
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';std::cout<<result.dump()<<std::endl;return out&&result["status"]=="PASS"?0:1;
     }catch(const std::exception &e){std::cerr<<e.what()<<std::endl;return 1;}
   }

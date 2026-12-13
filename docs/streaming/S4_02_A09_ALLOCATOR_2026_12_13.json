@@ -1,0 +1,137 @@
+{
+  "head": "dd1d7ba48d5fc4999b014de20f4de36f8e71207b",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-bound-r1\\postcommit-witness.json",
+    "sha256": "29dd7893a7ea0df943c929cd49551e1a863e12a895e6547075ab0b03e66e90f1",
+    "bytes": 2939
+  },
+  "source": "0450c875b2e69d372fc48919d02bf1fd8a66da78147be0283b3281bed892d27a",
+  "history": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W05_ALLOCATOR_OWNERS_CERTIFICATE_2026_11_26.json",
+      "sha256": "c2a568cd2c103398ee7d94f3f7b950f8eb98db26523c04a65bab9e9d1e819ffc",
+      "bytes": 35716
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W06_ALLOCATOR_CENSUS_CERTIFICATE_2026_11_26.json",
+      "sha256": "b2a994ffadecc295158374259732e017fc1e964d6ec3f3857ea353de5063e497",
+      "bytes": 35112
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W07_ALLOCATOR_WORKERS_CERTIFICATE_2026_11_26.json",
+      "sha256": "500a713a590018b3b38f5a9e6af62909f905a1d9d2b93ed2e0b6fd8e9bca1f03",
+      "bytes": 49036
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W08_RETURNED_CONTROLS_CERTIFICATE_2026_11_26.json",
+      "sha256": "8c29bfa5e239180d881888656bd15536a821c38e65a53987c615868bf9d490cf",
+      "bytes": 32290
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W09_PRODUCER_RETIREMENT_CERTIFICATE_2026_11_26.json",
+      "sha256": "797922b8797b70837dfa32a04cab73c7b8025e70f4abf64e50f367cb8cf9746a",
+      "bytes": 41255
+    }
+  ],
+  "before": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\CatalogWorkerRetirementTest.cpp",
+    "sha256": "d6f20b6d6f4e3d72e56864fb31cb899d3aa11f93903b88ee5c572fb27e7ed5d1",
+    "bytes": 44211
+  },
+  "commands": {
+    "units": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "catalog_worker_retirement_test",
+      "allocator_owner_source_test",
+      "--parallel",
+      "8"
+    ],
+    "allocator-owner": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\allocator_owner_source_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\allocator-owner.json"
+    ],
+    "control-refusal": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--control-refusal",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\control-refusal.json"
+    ],
+    "owner-census": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\allocator_owner_source_test.exe",
+      "--census",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\owner-census.json"
+    ],
+    "owner-graph": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--allocator-graph",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\owner-graph.json"
+    ],
+    "worker-threads": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--allocator-workers",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\worker-threads.json"
+    ],
+    "returned-controls": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--returned-controls",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\returned-controls.json"
+    ],
+    "producer-retirement": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--producer-retirement",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\producer-retirement.json"
+    ],
+    "generation-buffer-ownership": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--generation-buffer-ownership",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\generation-buffer-ownership.json"
+    ],
+    "resident-generation-progress": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--resident-generation-progress",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\resident-generation-progress.json"
+    ],
+    "generation-scheduler-source": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--generation-scheduler-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\generation-scheduler-source.json"
+    ],
+    "desktop": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ]
+  },
+  "timeout_seconds": {
+    "units": 900,
+    "allocator-owner": 180,
+    "control-refusal": 180,
+    "owner-census": 180,
+    "owner-graph": 180,
+    "worker-threads": 180,
+    "returned-controls": 180,
+    "producer-retirement": 180,
+    "generation-buffer-ownership": 180,
+    "resident-generation-progress": 180,
+    "generation-scheduler-source": 180,
+    "desktop": 1800
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1",
+  "reader": "python -B docs/streaming/readers/a09_allocator.py",
+  "outputs": [
+    "per-command outcomes, logs, 10 reports",
+    "release-provenance.json",
+    "verification.json"
+  ],
+  "cases": [
+    "W05 typed factory sizes, refusal and exact retry. W06 idle manager, alias, unsupported missing workers and caller cases. W07 worker packet cohort active to idle to join, no callback or covered control duplicate.",
+    "W08 one real scheduler, eight retained generation results, ninth blocked. Hold entire drained batch, require omitted caller rejection, exact counted bytes, distinct slots and one source owner. Restore same results to queue. Cancel one result. Observe first real Tick callback while drained. Resume ninth after deferred slots return. Exact world commits and zero credits after last Tick.",
+    "W08 retained result after scheduler retirement and weak-only expiry. W09 live reinit and exact retirement. Regression buffer ownership, resident progress and generation input source.",
+    "Every required Release command zero, preserve diagnostic failure history. Frozen source per attempt."
+  ],
+  "scope": "Current production scheduler and covered allocator cohorts, isolated Release fixtures. No global process peak, all-world aggregate or S6 verdict."
+}

@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A09 W05-W09. Join allocator-owner, control-refusal, owner-census, owner-graph, worker-threads, returned-controls and producer-retirement outcomes to actual admission, drain and caller retention. Exclude mirrored requests. Carry W01-W04 registered composition, keep outside seats, additional diagnostics and message/launch profile residuals visible for W10-W12, W51-W57 and A10. Preserve W01-W83, no W81 enumeration, A11, V01-V14 and all stage exits.",
+    "immediate_primary": "S4.02 -> A09 W10-W12. Join initialized pipeline storage, name and engine TLS source histories to worker entry, active, replacement, idle and release. Separate allocator and inline rows already covered in W01-W09 and carry unobserved cohorts to the lifetime join. Keep W13-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -11829,12 +11829,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-bound-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A09_BOUND"
           }
+        },
+        {
+          "status": "PASS_A09_ALLOCATOR_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ALLOCATOR_ACCEPTANCE_2026_12_13.json",
+            "sha256": "993199505bd33f255b359b5f9705444f99de34af7e2a0ce63d14276919073201",
+            "bytes": 9371
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A09_ALLOCATOR"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A09 W05-W09. Join allocator-owner, control-refusal, owner-census, owner-graph, worker-threads, returned-controls and producer-retirement outcomes to actual admission, drain and caller retention. Exclude mirrored requests. Carry W01-W04 registered composition, keep outside seats, additional diagnostics and message/launch profile residuals visible for W10-W12, W51-W57 and A10. Preserve W01-W83, no W81 enumeration, A11, V01-V14 and all stage exits.",
+      "next_action": "S4.02 -> A09 W10-W12. Join initialized pipeline storage, name and engine TLS source histories to worker entry, active, replacement, idle and release. Separate allocator and inline rows already covered in W01-W09 and carry unobserved cohorts to the lifetime join. Keep W13-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -11917,6 +11929,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-bound-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A09_BOUND"
+        }
+      },
+      "allocator": {
+        "status": "PASS_A09_ALLOCATOR_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ALLOCATOR_ACCEPTANCE_2026_12_13.json",
+          "sha256": "993199505bd33f255b359b5f9705444f99de34af7e2a0ce63d14276919073201",
+          "bytes": 9371
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A09_ALLOCATOR"
         }
       }
     },
@@ -15937,7 +15961,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A09 W05-W09. Join allocator-owner, control-refusal, owner-census, owner-graph, worker-threads, returned-controls and producer-retirement outcomes to actual admission, drain and caller retention. Exclude mirrored requests. Carry W01-W04 registered composition, keep outside seats, additional diagnostics and message/launch profile residuals visible for W10-W12, W51-W57 and A10. Preserve W01-W83, no W81 enumeration, A11, V01-V14 and all stage exits.",
+  "next_action": "S4.02 -> A09 W10-W12. Join initialized pipeline storage, name and engine TLS source histories to worker entry, active, replacement, idle and release. Separate allocator and inline rows already covered in W01-W09 and carry unobserved cohorts to the lifetime join. Keep W13-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -20068,5 +20092,18 @@
       "status": "PASS_COMMITTED_A09_BOUND"
     },
     "previous_action": "S4.02 -> A09 W01-W04. Compose named static, per-thread TLS, dynamic logger and startup scratch with actual A03/A04 launch assumptions and check residuals in one finite table. Then W05-W09 returned owners and worker allocations. Reuse scoped proofs and reserve provider internals for A10. Preserve W01-W83 and all A/V work. No W81 enumeration."
+  },
+  "a09_allocator_2026_12_13": {
+    "status": "PASS_A09_ALLOCATOR_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ALLOCATOR_ACCEPTANCE_2026_12_13.json",
+      "sha256": "993199505bd33f255b359b5f9705444f99de34af7e2a0ce63d14276919073201",
+      "bytes": 9371
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-allocator-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A09_ALLOCATOR"
+    },
+    "previous_action": "S4.02 -> A09 W05-W09. Join allocator-owner, control-refusal, owner-census, owner-graph, worker-threads, returned-controls and producer-retirement outcomes to actual admission, drain and caller retention. Exclude mirrored requests. Carry W01-W04 registered composition, keep outside seats, additional diagnostics and message/launch profile residuals visible for W10-W12, W51-W57 and A10. Preserve W01-W83, no W81 enumeration, A11, V01-V14 and all stage exits."
   }
 }
