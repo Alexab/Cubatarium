@@ -8598,13 +8598,24 @@
         "sha256": "f647a40f1430882e85204d8fd980d4db21b8e4f8dc544986c63434f1ee55440b",
         "bytes": 3760
       }
+    },
+    {
+      "id": "S4.02.A09.actor_reload",
+      "certificate": "S4_02_A09_ACTOR_RELOAD_PROGRESS_2026_12_13.json",
+      "sha256": "b7086ff92ad1976c808c17fa3b0d01196871e7f8f4e6ec96808e0935ffa0510d",
+      "status": "PASS_SCOPED_GLTF_QUEUE_RELOAD_OWNERS_A09_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_RELOAD_PROGRESS_2026_12_13.json",
+        "sha256": "b7086ff92ad1976c808c17fa3b0d01196871e7f8f4e6ec96808e0935ffa0510d",
+        "bytes": 5631
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A09: join current and preceding palette identities at world/queue ownership boundaries using VisualAssetCensus and ActorStorageCensus, including content reload. No double-count of scratch or per-primitive aliases. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09 W38-W50 close actor accounting checkpoint by reconciling changed inline CreatureDrawQueue size with containing pass, geometry engine and preview lifetimes. Reuse scoped actor tests, no more pose variants without a discrepancy. Keep W59-W71 transient upload, global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -20970,5 +20981,14 @@
       "bytes": 3760
     },
     "previous_action": "S4.02 A09: bound glTF palette replacement when queued primitives retain preceding pose. Verify retained predecessor, single shared palette per pose, clear/reuse and failure in Release. Keep global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
+  },
+  "a09_actor_reload_2026_12_13": {
+    "status": "PASS_SCOPED_GLTF_QUEUE_RELOAD_OWNERS_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_RELOAD_PROGRESS_2026_12_13.json",
+      "sha256": "b7086ff92ad1976c808c17fa3b0d01196871e7f8f4e6ec96808e0935ffa0510d",
+      "bytes": 5631
+    },
+    "previous_action": "S4.02 A09: join current and preceding palette identities at world/queue ownership boundaries using VisualAssetCensus and ActorStorageCensus, including content reload. No double-count of scratch or per-primitive aliases. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
   }
 }

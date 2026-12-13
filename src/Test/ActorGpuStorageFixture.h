@@ -5,6 +5,11 @@
 #include "Creatures/Visual/CreatureVisualSprite.h"
 #include "Creatures/Visual/CreatureTextureStorage.h"
 #include "Core/Memory/VisualAssetCensus.h"
+#include "Core/Memory/ActorStorageCensus.h"
+#include "Core/Memory/GltfPaletteStorage.h"
+#include "Creatures/Visual/Gltf/CreatureGltfCache.h"
+#include "Creatures/Locomotion/LocomotionTypes.h"
+#include "Pose/CreaturePoseParams.h"
 #include "App/Settings/RenderSettings.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
 #include "Render/Engine/DynamicMeshStorage.h"
@@ -164,6 +169,94 @@ inline nlohmann::json CheckMeshLifetime(CreatureMeshGpuCache &cache)
           {"revision_changed", changed}, {"after_reload", afterReload}, {"flushed_bytes", flushedBytes}};
 }
 
+inline nlohmann::json CheckPaletteReload(const CreatureDrawContext &context)
+{
+  CreatureDrawQueue queue;
+  auto ctx = context;
+  ctx.Queue = &queue;
+  auto &cache = CreatureGltfCache::Instance();
+  cache.Clear();
+  CreatureDefinition def{};
+  def.Id = "rat";
+  def.visual.sourceDirectory =
+      (IUPlatformPaths::Current().AssetRoot() / "models/creatures/rat").generic_string();
+  UCreature actor(2, def.Id, glm::vec3(0.f), glm::vec3(0.f));
+  UCreatureVisualGltf visual;
+  const auto update = [&] {
+    visual.UpdatePose(actor, CreatureLocomotionFacts{}, CreaturePoseParams{}, def, .04f);
+  };
+  const auto submit = [&] {
+    const auto first = queue.Size();
+    visual.SubmitDraw(ctx, glm::mat4(1.f));
+    const auto &v = queue.InspectRequests();
+    Require(v.size() == first + 1 && v.back().SkinnedPrimitive && v.back().BoneMatrices &&
+            !v.back().BoneMatrices->empty(), "real skinned rat submission");
+  };
+  nlohmann::json phases = nlohmann::json::array();
+  const auto check = [&](const char *name, size_t poses, size_t detachedMeshes) {
+    ActorStorageCensus actors;
+    actors.Add(visual);
+    const auto actorReport = actors.Report();
+    VisualAssetCensus owners;
+    const auto resident = cache.InspectOwnedStorage(&owners);
+    visual.InspectVisualAssets(owners);
+    owners.AddQueue(queue);
+    const auto live = owners.Result();
+    const auto &palette = live.rows[static_cast<size_t>(VisualAssetKind::Palette)];
+    const auto &mesh = live.rows[static_cast<size_t>(VisualAssetKind::Gltf)];
+    const auto rig = cache.Load(def.Id, "model.gltf", def.visual.sourceDirectory);
+    Require(rig && rig->hasSkin && resident.live == 1 && live.supported &&
+            actorReport.at("supported") == true && actorReport.at("palettes") == 1,
+            "one live skinned visual with measured scratch");
+    const auto expected = GltfPaletteStorage(*rig, poses - 1);
+    const auto scratch = actorReport.at("skin_bytes").get<size_t>();
+    const auto bytes = scratch + palette.detachedControlBytes + palette.detachedPayloadBytes;
+    Require(expected.supported && bytes == expected.requested && palette.detached == poses &&
+            palette.references[static_cast<size_t>(VisualAssetOwner::World)] == 1 &&
+            palette.references[static_cast<size_t>(VisualAssetOwner::Queue)] == queue.Size() &&
+            mesh.cached == 1 && mesh.shared == 1 && mesh.detached == detachedMeshes,
+            "unique pose owners plus one scratch across model generations");
+    if (poses > 1)
+      Require(bytes > GltfPaletteStorage(*rig, poses - 2).requested, "reject omitted pose");
+    if (queue.Size() > poses)
+      Require(bytes < GltfPaletteStorage(*rig, queue.Size() - 1).requested, "reject per-draw charge");
+    phases.push_back({{"phase", name}, {"poses", poses}, {"requests", queue.Size()},
+                      {"detached_meshes", detachedMeshes}, {"scratch", scratch}, {"bytes", bytes},
+                      {"nodes", rig->nodes.size()}, {"joints", rig->skin.jointNodes.size()}});
+  };
+  update();
+  submit();
+  submit();
+  const auto &v = queue.InspectRequests();
+  Require(v[0].BoneMatrices == v[1].BoneMatrices, "same pose shared across submissions");
+  check("shared", 1, 0);
+  const auto original = *v.front().BoneMatrices;
+  std::weak_ptr<const std::vector<glm::mat4>> first = v.front().BoneMatrices;
+  std::weak_ptr<const GltfPrimitiveCpu> oldMesh = v.front().SkinnedPrimitive;
+  update();
+  submit();
+  Require(v[2].BoneMatrices != v[0].BoneMatrices && v[2].SkinnedPrimitive == v[0].SkinnedPrimitive,
+          "pose changes independently of mesh");
+  check("replacement", 2, 0);
+  std::weak_ptr<const std::vector<glm::mat4>> second = v[2].BoneMatrices;
+  cache.Clear();
+  update();
+  submit();
+  Require(v[3].SkinnedPrimitive != v[0].SkinnedPrimitive && *v[0].BoneMatrices == original &&
+          v[3].BoneMatrices != v[2].BoneMatrices, "reload preserves queued mesh and matrices");
+  check("reload", 3, 1);
+  std::weak_ptr<const std::vector<glm::mat4>> latest = v[3].BoneMatrices;
+  queue.Clear();
+  Require(first.expired() && second.expired() && oldMesh.expired() && !latest.expired(),
+          "only world pose remains after clear");
+  check("release", 1, 0);
+  update();
+  submit();
+  Require(latest.lock() == v.front().BoneMatrices, "unique world pose reused");
+  check("reuse", 1, 0);
+  return phases;
+}
+
 inline nlohmann::json CheckQueueProducers(const std::filesystem::path &root,
                                           const UItemDefinitionStorage *items)
 {
@@ -237,7 +330,8 @@ inline nlohmann::json CheckQueueProducers(const std::filesystem::path &root,
   Require(state.expired() && empty.supported && empty.queueBytes == live.queueBytes &&
           empty.rows[static_cast<size_t>(VisualAssetKind::Item)].references[role] == 0 &&
           glGetError() == GL_NO_ERROR, "clear releases request state and retains queue capacity");
-  return {{"frame", frame}, {"queue_bytes", live.queueBytes}, {"item_owners", item.detached},
+  return {{"palette_reload", CheckPaletteReload(ctx)},
+          {"frame", frame}, {"queue_bytes", live.queueBytes}, {"item_owners", item.detached},
           {"draw_states", draw.detached}, {"mesh_owners", mesh.detached}};
 }
 

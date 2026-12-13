@@ -1,0 +1,30 @@
+{
+  "base": "7127df413",
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-actor-reload-r1/first.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-actor-reload-r1/repeat.json"
+  ],
+  "timeouts": [
+    900,
+    120,
+    120
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-actor-reload-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_PALETTE_PROGRESS_2026_12_13.json",
+    "sha256": "f647a40f1430882e85204d8fd980d4db21b8e4f8dc544986c63434f1ee55440b",
+    "bytes": 3760
+  },
+  "cases": [
+    "rat skinned rig",
+    "duplicate submission",
+    "pose replacement",
+    "cache clear with queue live",
+    "new rig generation",
+    "release and reuse"
+  ],
+  "gates": [
+    "Two Release GL fixture processes. Compare actual queue and world palette aliases, mesh generations, scratch and unique palette bytes to immutable rig source. Reject missing predecessor or duplicate charging. No full frame or global cap claim."
+  ]
+}
