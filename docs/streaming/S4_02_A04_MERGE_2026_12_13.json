@@ -1,0 +1,172 @@
+{
+  "commands": {
+    "desktop": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "units": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "application_operation_storage_test",
+      "worldgen_scatter_block_resolve_test",
+      "--parallel",
+      "8"
+    ],
+    "actions": [
+      "build/desktop-msvc/Release/application_operation_storage_test.exe",
+      "--action-lifetime",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\actions.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/application_operation_storage_test.exe",
+      "--action-lifetime",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\repeat.json"
+    ],
+    "operations": [
+      "build/desktop-msvc/Release/application_operation_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\operations.json"
+    ],
+    "lease": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\lease",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ],
+    "reapply": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\reapply",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ],
+    "whole": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--merge-rebuild-whole-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\whole.json"
+    ]
+  },
+  "expected": "cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+  "env": {
+    "CUBA_CATALOG_ROOT_SOURCE": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\roots"
+  },
+  "reapply_env": {
+    "CUBA_CATALOG_ROOT_SOURCE": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\forced",
+    "CUBA_PACK_REAPPLY": "1",
+    "CUBA_STARTUP_PROGRESS": "1"
+  },
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "timeout_seconds": {
+    "desktop": 1800,
+    "units": 1800,
+    "actions": 300,
+    "repeat": 300,
+    "operations": 300,
+    "lease": 1200,
+    "reapply": 1200,
+    "whole": 300
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1",
+  "head": "7b8dd1db913fea780c156fa464a894e826677433",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\postcommit-witness.json",
+    "sha256": "95a47a508cb800b42e5352684a00d3db33d808eacb263bda7e9b84286e3cccd8",
+    "bytes": 3498
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\CatalogApplyEntry.h",
+      "sha256": "b796bf0c8bf2531628b93192ac58272c7e9b7a9e551b1bb9076cbab6732b8fc4",
+      "bytes": 11410
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\PackRebuildCaller.h",
+      "sha256": "fc7a0addadfc09e0354a1a064622577a95d27cc14775ce5259fd34769f9ca059",
+      "bytes": 10490
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\AppRunner.cpp",
+      "sha256": "0eb95a547c05e744d2fd2b68e96755e031edf1a265c3cf5bfaf3849043e9dc4b",
+      "bytes": 173695
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\ResourcePackBootstrap.cpp",
+      "sha256": "c53b6517b880349c950f8aee98ff41143dcb8cee5dd8cb5eb56fd7b7b0995f2c",
+      "bytes": 31272
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\ResourcePacks\\MutableMergeRetainedSource.h",
+      "sha256": "c13bcc7c595d35679c2dda738f1252039806d585932f86e680220f4d293afdea",
+      "bytes": 60304
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\WorldGen\\Core\\MergeRebuildOperationSource.h",
+      "sha256": "d4bf582c69762ebb049ca1ade1939acb27d483b0854d60ea08575f7438b34636",
+      "bytes": 3564
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\WorldGen\\Core\\CatalogResourceProjection.h",
+      "sha256": "263aa520aaa197625e0c00aaf877fb77da1bd4bf84f41daa86ac2378eb416c0a",
+      "bytes": 17929
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\WorldGen\\Core\\CatalogRootSources.h",
+      "sha256": "f968668d890409b170d48db424328cb74137689a0df18b0e500062b457bd43be",
+      "bytes": 11176
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ApplicationOperationStorageTest.cpp",
+      "sha256": "4ebef6416b9caefbfa779b58882f69af6bab183f4a1b7e2aa2e690ad80f96b78",
+      "bytes": 75936
+    }
+  ],
+  "scope": "A04 ordinary BlockMerge transition and cache history only. No global history qualification.",
+  "cases": [
+    "Retain selected launcher registry and cache stamps. Validate Primary then Worldgen exactly once and current payload before Rebuild. Match locked entry in both manifest windows and exact successor at return.",
+    "Require shared child counted once, distinct old and incoming charged once each. Reject omission, generation or identity drift, invalid order, overflow and incorrect cache sum. Fresh retry succeeds.",
+    "Same Release caller controls twice, operations, whole eight families including refusals and unsupported source. Ordinary bootstrap, warm reuse and forced two Rebuild joins with prior preflight sums. Preserve previous smoke requirements."
+  ],
+  "reader": "python -B docs/streaming/readers/a04_merge.py",
+  "verification_timeout": 180
+}

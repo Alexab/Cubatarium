@@ -1,5 +1,6 @@
 #pragma once
 #include "App/CatalogApplyEntry.h"
+#include "App/PackMergeTransition.h"
 #include "App/ResourcePackBootstrap.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "ResourcePacks/ResourcePackResolver.h"
@@ -125,6 +126,7 @@ struct PackRebuildCaller
   bool running{}, failed{};
 
   const CatalogApplyEntry *construction{};
+  const PackMergeTransition *transition{};
   unsigned boundaries{};
   // Called under the merge lock. Read only lifetime counters here.
   bool Boundary() noexcept
@@ -140,7 +142,8 @@ struct PackRebuildCaller
     return {this, [](void *context, const MergeManifestAdmission &phase) noexcept {
       auto &self = *static_cast<PackRebuildCaller *>(context);
       if (self.failed || self.running || self.completed >= self.terms.size() ||
-          static_cast<size_t>(phase.phase) != self.completed || !self.Boundary())
+          static_cast<size_t>(phase.phase) != self.completed || !self.Boundary() ||
+          (self.transition && !self.transition->Matches(phase)))
       {
         self.failed = true;
         return;

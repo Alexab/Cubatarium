@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Keep caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
+    "immediate_primary": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Use transition.familyUpper for BlockMerge, preserve caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -2757,12 +2757,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A04_CALLER"
           }
+        },
+        {
+          "status": "PASS_A04_MERGE_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_MERGE_ACCEPTANCE_2026_12_13.json",
+            "sha256": "507088f82d23112007f3f06295bd6b0f11ac7257a946b27c17d1b5e0eb0c48b5",
+            "bytes": 14053
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A04_MERGE"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Keep caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
+      "next_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Use transition.familyUpper for BlockMerge, preserve caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
       "caller_sources": {
         "status": "PASS_A04_CALLER_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -2773,6 +2785,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A04_CALLER"
+        }
+      },
+      "merge_sources": {
+        "status": "PASS_A04_MERGE_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_MERGE_ACCEPTANCE_2026_12_13.json",
+          "sha256": "507088f82d23112007f3f06295bd6b0f11ac7257a946b27c17d1b5e0eb0c48b5",
+          "bytes": 14053
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A04_MERGE"
         }
       }
     },
@@ -15629,7 +15653,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Keep caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
+  "next_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Use transition.familyUpper for BlockMerge, preserve caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -19643,5 +19667,18 @@
       "status": "PASS_COMMITTED_A04_CALLER"
     },
     "previous_action": "S4.02 -> A04. Join A01-A03 before ordinary default-owner Rebuild. Establish actual caller, version and history inputs at admission. Require omission, alias, drift, refusal and recovery controls on one Release. Preserve A09-A11, S6 and final exits."
+  },
+  "a04_merge_2026_12_13": {
+    "status": "PASS_A04_MERGE_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_MERGE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "507088f82d23112007f3f06295bd6b0f11ac7257a946b27c17d1b5e0eb0c48b5",
+      "bytes": 14053
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A04_MERGE"
+    },
+    "previous_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Keep caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits."
   }
 }

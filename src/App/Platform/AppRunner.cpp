@@ -186,6 +186,10 @@ static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
         entry.domain=members.threads.domain;
         entry.threadEpoch=members.threads.epoch;
         entry.profile=resources.observed;
+        const auto &stamp=resources.mergeStamp;
+        entry.mergeOrigin={reinterpret_cast<uintptr_t>((*launcher.core)->GetBlockMergeRegistry().get()),
+            stamp.child_identity,stamp.revision,stamp.child_revision,
+            resources.publications.cacheIds,resources.publications.cacheRevisions};
         if (!ReadLauncherCallbacks(launcher,resources.actionPacks,entry.callbackOwners) ||
             entry.callbackOwners.memberBytes!=resources.callbackBytes ||
             entry.callbackOwners.actions.additional!=resources.actions.additional ||

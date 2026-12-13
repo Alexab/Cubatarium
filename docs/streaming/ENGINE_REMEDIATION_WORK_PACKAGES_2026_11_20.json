@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Keep caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
+  "next_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Use transition.familyUpper for BlockMerge, preserve caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -10954,5 +10954,18 @@
       "status": "PASS_COMMITTED_A04_CALLER"
     },
     "previous_action": "S4.02 -> A04. Join A01-A03 before ordinary default-owner Rebuild. Establish actual caller, version and history inputs at admission. Require omission, alias, drift, refusal and recovery controls on one Release. Preserve A09-A11, S6 and final exits."
+  },
+  "a04_merge_2026_12_13": {
+    "status": "PASS_A04_MERGE_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_MERGE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "507088f82d23112007f3f06295bd6b0f11ac7257a946b27c17d1b5e0eb0c48b5",
+      "bytes": 14053
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A04_MERGE"
+    },
+    "previous_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Keep caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits."
   }
 }

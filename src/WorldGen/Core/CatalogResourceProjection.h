@@ -32,6 +32,7 @@ struct CatalogResourceProjection
   UChunkLoadScheduler::DispatchStorage generationDispatch;
   UAsyncChunkIO::DispatchStorage ioDispatch;
   CatalogRootSources::PublicationBounds publications;
+  CatalogInputSourceStamp mergeStamp;
   ManagedCatalogDocument::LiveDocuments documents;
   size_t documentFactories{},settingsText{},nameText{};
   CatalogNameBuffer::State retainedNames;
@@ -208,6 +209,7 @@ struct CatalogResourceProjection
     }
     if (stage) *stage=Stage::Publications;
     const auto final=sources();
+    out.mergeStamp=final[0].Stamp();
     out.publicationVersions={final[1].Stamp().revision,final[2].Stamp().revision,
         final[3].Stamp().revision,final[3].Stamp().child_revision};
     out.gpuChild=final[3].Stamp().child_identity;

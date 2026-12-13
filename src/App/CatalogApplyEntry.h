@@ -56,6 +56,13 @@ struct CatalogApplyEntry
   WorldGenBuildLifetime::State builds;
   uint64_t threadEpoch{};
   CatalogOwnerProfileBinding profile;
+  struct MergeOrigin
+  {
+    uintptr_t registry{},child{};
+    uint64_t generation{},childGeneration{};
+    std::array<uintptr_t,2> caches{};
+    std::array<uint64_t,2> revisions{};
+  } mergeOrigin;
   CatalogOwnerSourceDomain domain;
   std::array<size_t,static_cast<size_t>(CatalogOwnerRow::Count)> slots{};
   size_t total{}, callbacks{};

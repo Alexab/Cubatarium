@@ -61,6 +61,9 @@ struct MergeManifestAdmission
   size_t additional{},compound{};
   size_t cache_domain{};
   bool input_alias{},supported{},overflow{};
+  // Captured at registry lock acquisition, before either manifest copy.
+  uintptr_t registry{},prior_cache{},input_cache{};
+  uint64_t generation{},prior_generation{},input_generation{};
 };
 inline NameStorageEnvelope ComposeMergeManifestPhase(size_t entry,size_t input,size_t added,
     bool supported,bool overflow) noexcept

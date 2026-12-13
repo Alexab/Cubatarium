@@ -67,6 +67,8 @@ public:
   {
     std::array<size_t,4> count{},upper{},decoder{};
     size_t cacheCount{},cacheUpper{},backing{};
+    std::array<uintptr_t,2> cacheIds{};
+    std::array<uint64_t,2> cacheRevisions{};
   };
   // Shared() admits each physical owner once, including aliases reached
   // from the launcher, world, render components and UI. Bound a single
@@ -100,6 +102,11 @@ public:
       const auto body=owner->GetRetainedSourceSnapshot();
       if (!body.known || body.overflow || body.generation!=entry.generation ||
           body.pixel_heap_upper>SIZE_MAX-body.structural_heap_upper) return std::nullopt;
+      if (out.cacheCount<out.cacheIds.size())
+      {
+        out.cacheIds[out.cacheCount]=reinterpret_cast<uintptr_t>(owner.get());
+        out.cacheRevisions[out.cacheCount]=body.generation;
+      }
       ++out.cacheCount;
       out.cacheUpper=std::max(out.cacheUpper,body.Qualified());
     }

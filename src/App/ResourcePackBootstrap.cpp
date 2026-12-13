@@ -500,6 +500,7 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   }
 
   core.BlockMergeRegistryInstance->SetPrimaryPackIds(selection.Primary);
+  const auto primary=core.BlockMergeRegistryInstance->GetInputFamilySourceSnapshot();
   core.BlockMergeRegistryInstance->SetWorldgenOwnerPackId(
       selection.WorldgenOwner);
   {
@@ -512,15 +513,24 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
         core.PendingNewWorldResourcePacks, core.ActivePackSelection,
         core.PendingNewWorldPackSelection, selectionIn, selection, LastAppliedKey,
         LastAppliedFingerprint, key, outer, world ? &*world : nullptr};
+    const auto worldgen=core.BlockMergeRegistryInstance->GetInputFamilySourceSnapshot();
+    const auto transition=PackMergeTransition::Prepare(entry,
+        reinterpret_cast<uintptr_t>(core.BlockMergeRegistryInstance.get()),primary,worldgen,
+        reinterpret_cast<uintptr_t>(core.PlaceholderCacheInstance.get()),
+        core.PlaceholderCacheInstance->GetRetainedSourceSnapshot());
+    caller.transition=&transition;
     const auto observer = caller.Observer(&entry);
     const auto progress=UBlockingWorkPump::ReadSource();
-    const bool ready=soleApply && entry.SoleApply() && CatalogApplyScope::ResourcesCurrent(core,entry);
+    const bool ready=transition.familyUpper && soleApply && entry.SoleApply() &&
+        CatalogApplyScope::ResourcesCurrent(core,entry);
     const auto profile=ready ? caller.Prepare(entry,progress.bytes) : PackRebuildCaller::CallerProfile{};
     MergeRebuildOperationReceipt operation;
     core.BlockMergeRegistryInstance->Rebuild(
         packs, core.PlaceholderCacheInstance,
         core.ResourcePacks.PlaceholderTileSize, nullptr, &operation, &observer);
-    const bool returned=ready && operation.Qualified() && progress.Current() && entry.MatchesApply(true) &&
+    const auto successor=core.BlockMergeRegistryInstance->GetInputFamilySourceSnapshot();
+    const bool returned=ready && transition.Committed(successor) && operation.Qualified() &&
+        progress.Current() && entry.MatchesApply(true) &&
         CatalogApplyScope::ResourcesCurrent(core,entry);
     const auto joined=returned ? caller.JoinedUpper(profile,entry,operation,progress.bytes) : 0;
     construction.boundaries=caller.boundaries;
@@ -529,6 +539,14 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
     if (const auto *dir = std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
     {
       // Emit only after leaving the registry lock and both copy windows.
+      std::ofstream history(std::filesystem::path(dir)/"merge-history.txt",std::ios::app);
+      history << entry.mergeOrigin.generation << ' ' << primary.current.generation << ' '
+              << worldgen.current.generation << ' ' << successor.current.generation << ' '
+              << transition.payload << ' ' << transition.cacheBytes << ' ' << transition.familyUpper
+              << ' ' << operation.entry_registry << ' ' << operation.cache_entry_peak << ' '
+              << caller.completed << ' ' << transition.Committed(successor) << ' '
+              << entry.wrappers.caches << ' ' << bool(transition.prior) << ' '
+              << (transition.prior==transition.input) << '\n';
       const auto &p=entry.publications;
       const auto end=UBlockingWorkPump::ReadSource();
       std::ofstream draw(std::filesystem::path(dir)/"pack-progress.txt",std::ios::app);

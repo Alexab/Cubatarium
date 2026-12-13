@@ -954,6 +954,72 @@ int main(int argc,char **argv){
         }
         CatalogApplyEntry entry;
         entry.profile.supplied_families=CatalogOwnerProfileBinding::AllFamilies;
+        {
+          using Transition=PackMergeTransition;
+          entry.mergeOrigin={11,12,5,3,{12,0},{3,0}};
+          entry.wrappers.caches=1;
+          auto &bound=entry.profile.families[static_cast<size_t>(CatalogInputFamily::BlockMerge)];
+          bound={40,0,true,false};
+          BlockMergeInputFamilySnapshot first{};
+          first.current.known=true;
+          first.current.generation=6;
+          first.current.kind=Transition::Kind::Primary;
+          first.current.retained_payload_upper=50;
+          first.cache_identity=12;
+          first.cache.known=true;
+          first.cache.generation=3;
+          first.cache.structural_heap_upper=10;
+          first.cache.pixel_heap_upper=20;
+          auto next=first;
+          next.current.kind=Transition::Kind::Worldgen;
+          next.current.generation=7;
+          auto incoming=first.cache;
+          const auto prepare=[&](uintptr_t id=12) {
+            return Transition::Prepare(entry,11,first,next,id,incoming);
+          };
+          const auto sharedCache=prepare();
+          require(sharedCache.familyUpper==80 && sharedCache.cacheBytes==30,"shared placeholder");
+          MergeManifestAdmission window{};
+          window.registry=11;
+          window.generation=7;
+          window.entry_registry=50;
+          window.prior_cache=window.input_cache=12;
+          window.prior_generation=window.input_generation=3;
+          window.cache_domain=30;
+          require(sharedCache.Matches(window),"locked registry");
+          ++window.generation;
+          require(!sharedCache.Matches(window),"locked version drift");
+          --window.generation;
+          ++window.cache_domain;
+          require(!sharedCache.Matches(window),"wrong cache sum");
+          --window.cache_domain;
+          ++window.input_cache;
+          require(!sharedCache.Matches(window),"replaced cache");
+          auto end=next;
+          end.current.kind=Transition::Kind::Rebuild;
+          require(!sharedCache.Committed(end),"missing successor");
+          ++end.current.generation;
+          require(sharedCache.Committed(end),"registry successor");
+          ++first.current.generation;
+          require(!prepare().familyUpper,"skipped primary");
+          --first.current.generation;
+          next.current.kind=Transition::Kind::Primary;
+          require(!prepare().familyUpper,"wrong selection order");
+          next.current.kind=Transition::Kind::Worldgen;
+          require(!prepare(13).familyUpper,"unlisted incoming cache");
+          entry.wrappers.caches=2;
+          entry.mergeOrigin.caches[1]=13;
+          entry.mergeOrigin.revisions[1]=3;
+          incoming.pixel_heap_upper=60;
+          require(prepare(13).familyUpper==150,"distinct retired and incoming cache");
+          ++incoming.generation;
+          require(!prepare(13).familyUpper,"cache revision drift");
+          --incoming.generation;
+          incoming.pixel_heap_upper=SIZE_MAX;
+          require(!prepare(13).familyUpper,"cache overflow");
+          incoming.pixel_heap_upper=60;
+          require(prepare(13).cacheBytes==100,"fresh cache retry");
+        }
         entry.publications={ {},{},10,20,30,true };
         entry.otherDefinitions=40;
         entry.callbacks=50;
@@ -1188,6 +1254,7 @@ int main(int argc,char **argv){
           {"construction",constructionChecks},
           {"pack_aliases",{aliasChecks,aliasBytes}},
           {"preflight",{sharedJoin,distinctJoin,aliasChecks}},
+          {"merge_transition",true},
           {"outer",outer},{"nested",nested},{"query_attempts",attempts},
           {"unknown_rejected",unknown},{"exception",threw},{"successor",successor},{"retired",true}};
       std::ofstream out(argv[2]);out<<receipt.dump(2);out.close();return out?0:2;

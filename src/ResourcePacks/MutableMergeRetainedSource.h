@@ -321,6 +321,12 @@ struct MutableMergeRebuildSource
   {
     MergeManifestAdmission out;
     out.phase=phase;out.entry_registry=operation.entry_registry;
+    out.registry=reinterpret_cast<uintptr_t>(&owner);
+    out.generation=generation;
+    out.prior_cache=atlas_old_cache_identity;
+    out.input_cache=atlas_input_cache_identity;
+    out.prior_generation=out.prior_cache ? atlas_old_cache_entry.generation : 0;
+    out.input_generation=out.input_cache ? atlas_input_cache_entry.generation : 0;
     out.input_manifests=operation.input_manifests;out.input_extra=operation.input_extra;
     out.old_active=operation.old_active;out.active_retained=operation.active_retained;
     out.input_alias=operation.input_alias;
