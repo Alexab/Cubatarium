@@ -1,4 +1,5 @@
 #include "App/StoredApplicationActions.h"
+#include "App/ApplicationActionLifetime.h"
 #include "World/Core/WorldOwnedCallbacks.h"
 #include "App/Application.h"
 #include "App/Platform/IUPlatformPaths.h"
@@ -597,9 +598,7 @@ void UApplication::OnWorldOperationFinished()
   {
     if (success && WorldOpOnComplete)
     {
-      auto callback = std::move(WorldOpOnComplete);
-      WorldOpOnComplete = nullptr;
-      callback();
+      DispatchApplicationAction(WorldOpOnComplete,*this,GuiContext.get());
     }
     else if (!success && WorldOpRunner->ShouldCloseApplication())
     {
@@ -666,9 +665,7 @@ void UApplication::OnWorldOperationFinished()
   }
   else if (WorldOpOnComplete)
   {
-    auto callback = std::move(WorldOpOnComplete);
-    WorldOpOnComplete = nullptr;
-    callback();
+    DispatchApplicationAction(WorldOpOnComplete,*this,GuiContext.get());
   }
   else
   {
@@ -1029,9 +1026,7 @@ void UApplication::RunPendingMenuAction()
 {
   if (PendingMenuAction)
   {
-    auto Action = std::move(PendingMenuAction);
-    PendingMenuAction = nullptr;
-    Action();
+    DispatchApplicationAction(PendingMenuAction,*this,GuiContext.get());
   }
 }
 

@@ -1,0 +1,100 @@
+{
+  "status": "PASS_A03_ACTIONS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ACTIONS_2026_12_13.json",
+    "sha256": "0ade6f2647ba89957de81b7e8e7a568d89e8d06703d9808062085781b9288c97",
+    "bytes": 4278
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actions-r1\\verification.json",
+    "sha256": "ec6d6e21ea0f41b4be9d047071a6429a73ca842c17a666d7364001705259f34f",
+    "bytes": 7791
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_actions.py",
+    "sha256": "ddf54b9e46964163a31b07c72f1b17682b4400eb30334d7e0101561c342c6b21",
+    "bytes": 12500
+  },
+  "result": {
+    "actions": {
+      "exception": true,
+      "nested": 53529,
+      "outer": 49346,
+      "query_attempts": 0,
+      "retired": true,
+      "status": "PASS",
+      "successor": true,
+      "unknown_rejected": true
+    },
+    "ordinary": 30,
+    "refusals": 411,
+    "native": {
+      "menu": {
+        "additional": 0,
+        "captured": 0,
+        "depth": 0,
+        "executing": 0,
+        "joined": 0,
+        "runner": 0,
+        "wrappers": 0
+      },
+      "in-game": {
+        "additional": 832,
+        "captured": 0,
+        "depth": 0,
+        "executing": 0,
+        "joined": 832,
+        "runner": 832,
+        "wrappers": 0
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "932c7b53f25bde0e6c607a608e35805742a7ac1ff395c951b716c961a9a076b8",
+      "bytes": 15433216
+    },
+    "members": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\member_callback_storage_test.exe",
+      "sha256": "71c8cb8a6584c2b0697436596eb4d42c4b7080c465e9b8851bfac5f966fbdd13",
+      "bytes": 13917696
+    },
+    "times": {
+      "desktop": 74.69139050001104,
+      "units": 39.01994699999341,
+      "actions": 0.07575040000665467,
+      "repeat": 0.07261659999494441,
+      "members": 0.2103212999936659,
+      "operations": 2.2475963000033516,
+      "lease": 67.81930740000098
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "39ea05ec71840394802325f8b475ead50ed3b7ad63bad62a871a8ecf817b5285",
+      "bytes": 22386176
+    },
+    "source": "c81a66ea7267036057c7963e7042d47f42218a97307c2483f133fd07fa25117f",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-resources-all-r2\\postcommit-witness.json",
+    "sha256": "8ae912c02021dc658fce396f9c2104c58d4e1e2de50a9d76aace2ea46eb7d14d",
+    "bytes": 3883
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actions-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_ACTIONS"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Inspect both stored action cells in the member phase. Count wrappers only in member storage. Separately include settings, pack selection, world name and runner payload. Track the moved callable until destruction at both completion sites and deferred menu dispatch.",
+    "Main-thread nesting, unknown actions, exception retirement, source staleness and replacement tested. Native boundary does not assert an executing action. Other widget actions, job closures, external owners and admission remain open."
+  ],
+  "A03_complete": false
+}

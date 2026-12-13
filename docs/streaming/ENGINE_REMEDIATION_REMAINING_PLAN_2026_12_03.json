@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03 P01. Reconcile queued/UI callbacks and external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+    "immediate_primary": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1776,12 +1776,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-resources-all-r2\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_RESOURCES_ALL"
           }
+        },
+        {
+          "status": "PASS_A03_ACTIONS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ACTIONS_ACCEPTANCE_2026_12_13.json",
+            "sha256": "0efe6da3aca05fa42253c54180b1e956c7391b82c19df919ca4d73daed791911",
+            "bytes": 4095
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actions-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_ACTIONS"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03 P01. Reconcile queued/UI callbacks and external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+      "next_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -2044,6 +2056,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-resources-all-r2\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_RESOURCES_ALL"
+        }
+      },
+      "action_sources": {
+        "status": "PASS_A03_ACTIONS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ACTIONS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "0efe6da3aca05fa42253c54180b1e956c7391b82c19df919ca4d73daed791911",
+          "bytes": 4095
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actions-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_ACTIONS"
         }
       }
     },
@@ -14927,7 +14951,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03 P01. Reconcile queued/UI callbacks and external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -18564,5 +18588,18 @@
       "status": "PASS_COMMITTED_A03_RESOURCES_ALL"
     },
     "previous_action": "S4.02 -> A03 P01. Reconcile remaining non-current merge and texture publications beyond prefab definitions and live immutable block catalogs and queued/UI callbacks, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
+  },
+  "a03_actions_2026_12_13": {
+    "status": "PASS_A03_ACTIONS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ACTIONS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "0efe6da3aca05fa42253c54180b1e956c7391b82c19df919ca4d73daed791911",
+      "bytes": 4095
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actions-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_ACTIONS"
+    },
+    "previous_action": "S4.02 -> A03 P01. Reconcile queued/UI callbacks and external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
   }
 }

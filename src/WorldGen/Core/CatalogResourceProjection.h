@@ -1,5 +1,6 @@
 #pragma once
 #include "WorldGen/Core/CatalogMemberProjection.h"
+#include "App/ApplicationActionLifetime.h"
 #include "WorldGen/Core/CooperativeSettingsStorage.h"
 #include "WorldGen/Core/PrefabPublicationHistory.h"
 #include "Core/Memory/MemberCallbackStorage.h"
@@ -18,6 +19,7 @@ struct CatalogResourceProjection
   bool sharedBase{},callbacksKnown{},closedRejected{};
   uint64_t callbackMask{};
   CatalogOwnerProfileBinding observed;
+  ExecutingApplicationAction::Storage actions;
   CatalogRootSources::PublicationBounds publications;
   ManagedCatalogDocument::LiveDocuments documents;
   size_t documentFactories{},settingsText{},nameText{};
@@ -88,6 +90,9 @@ struct CatalogResourceProjection
     const auto *geometry=launcher.geometry->GetWorldForStorage()==world ? launcher.geometry.get() : nullptr;
     AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
     const auto callbacks=world->InspectStoredMemberCallbacks(geometry,&app,phase,true);
+    const auto actions=ExecutingApplicationAction::Join(app,phase,app.InspectOperationStorage(phase,true),callbacks);
+    if (!actions || actions->additional>SIZE_MAX-callbacks.Requested()) return std::nullopt;
+    out.actions=*actions;
     phase.Close();
     out.closedRejected=!world->InspectStoredMemberCallbacks(geometry,&app,phase,true).Supported(MemberCallbackAll);
     out.callbackMask=callbacks.provided;

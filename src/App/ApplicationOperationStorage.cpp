@@ -1,4 +1,5 @@
 #include "App/ApplicationOperationStorage.h"
+#include "App/ApplicationActionLifetime.h"
 #include "App/StoredApplicationActions.h"
 #include "App/Application.h"
 #include "App/Core.h"
@@ -8,6 +9,13 @@
 #include "Core/Memory/RootStorageSource.h"
 #include "World/Persistence/WorldSaveRelocation.h"
 namespace cutum {
+void DispatchApplicationAction(std::function<void()> &slot,UApplication &app,const UGuiContext *gui)
+{
+  const auto *screen=gui ? gui->GetScreen() : nullptr;
+  ExecutingApplicationAction active(slot,app,dynamic_cast<const UNewWorldScreen*>(screen),
+      dynamic_cast<const ULoadWorldScreen*>(screen));
+  active.Invoke();
+}
 namespace {
 void Text(NameStorageEnvelope &e,const std::string &s) noexcept {const auto n=NameStorageExternalBytes(s);if(n)NameStorageAdd(e,NameStorageBufferRequest(n,1,e));}
 size_t Settings(const ProceduralSettings &s,NameStorageEnvelope &e) noexcept {NameStorageEnvelope local;local.supported=true;for(const auto *t:{&s.SeedText,&s.WorldGenPackId,&s.WorldGenPresetId})Text(local,*t);e.overflow=e.overflow || local.overflow;e.supported=e.supported && local.supported;return local.requested;}

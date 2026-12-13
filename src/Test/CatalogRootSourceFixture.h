@@ -153,6 +153,10 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
         const auto &profile=r.observed;
         const auto &docs=r.documents;
         const auto &names=r.retainedNames;
+        const auto &actions=r.actions;
+        report["action_storage"]={{"depth",actions.depth},{"executing",actions.executing},
+            {"wrappers",actions.wrappers},{"captured",actions.captured},{"runner",actions.runner},
+            {"additional",actions.additional},{"joined",r.callbackBytes+actions.additional}};
         const auto &pub=r.publications;
         report["publications"]={{"count",pub.count},{"upper",pub.upper},{"decoder",pub.decoder},
             {"cache_count",pub.cacheCount},{"cache_upper",pub.cacheUpper},{"backing",pub.backing}};

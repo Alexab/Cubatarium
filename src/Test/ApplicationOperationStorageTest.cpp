@@ -4,6 +4,7 @@
 #include "Test/RootSourceGlContext.h"
 #include "Test/OrdinaryNewObservation.h"
 #include "Test/ApplicationOperationStorageFixture.h"
+#include "App/ApplicationActionLifetime.h"
 #include "Test/GuiContextStorageFixture.h"
 #include "Test/GuiGpuStorageFixture.h"
 #include "Test/PreviewGpuStorageFixture.h"
@@ -470,6 +471,65 @@ static void CheckDeathScreenActions()
 int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==3&&std::string(argv[1])=="--action-lifetime") {
+      if(std::filesystem::exists(argv[2]))return 2;
+      using Active=ExecutingApplicationAction;
+      using Probe=ApplicationOperationSourceProbe;
+      UApplication app(nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr);
+      UNewWorldScreen create(&app);ULoadWorldScreen load(&app);
+      const auto input=ApplicationOperationFixtureRequest(2);
+      AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
+      const auto join=[&] {
+        return Active::Join(app,phase,app.InspectOperationStorage(phase,true),app.InspectStoredActionCallbacks(true));
+      };
+      size_t outer{},nested{},attempts{};
+      {
+        observation::Scope epoch;
+        auto createSlot=MakeApplicationActionFixture(5,app,create,load,input);
+        Active first(createSlot,app,&create,nullptr);
+        outer=observation::State.live;
+        require(!createSlot&&outer>0&&join()&&join()->additional==outer,"create settings and pack ownership");
+        {
+          auto loadSlot=MakeApplicationActionFixture(6,app,create,load,input);
+          Active second(loadSlot,app,nullptr,&load);
+          nested=observation::State.live;
+          const auto before=observation::State.attempts;
+          observation::State.fail_after=before;
+          const auto both=join();
+          attempts=observation::State.attempts-before;
+          observation::State.fail_after=SIZE_MAX;
+          require(!loadSlot&&both&&both->depth==2&&nested>outer&&both->executing==nested&&
+              both->additional==nested&&!both->wrappers&&!attempts,"nested load reads live allocation requests");
+        }
+        require(join()&&join()->depth==1&&join()->executing==outer&&observation::State.live==outer,"nested retirement");
+      }
+      require(!observation::State.live&&!observation::State.blocks&&join()&&!join()->depth,"last action released");
+      bool unknown=false,threw=false,successor=false;
+      Probe::SetPending(app,[&](){
+        unknown=!join();
+        Probe::SetPending(app,[&](){successor=true;});
+        throw 42;
+      });
+      require(!join(),"unknown pending callback");
+      try {Probe::ExecutePending(app);} catch(int value){threw=value==42;}
+      require(unknown&&threw&&Active::Read(app)&&!Active::Read(app)->depth,"exception unwinds execution");
+      Probe::ExecutePending(app);
+      require(successor&&join()&&!join()->additional,"successor survives unwind");
+      Probe::SetPending(app,ApplicationShowMenuAction{&app});
+      const auto stored=app.InspectOperationStorage(phase,true);
+      auto rows=app.InspectStoredActionCallbacks(true);
+      require(join()&&join()->wrappers==stored.Wrappers()&&!join()->additional,"stored wrapper counted once");
+      ++rows.rows[static_cast<size_t>(MemberCallbackCell::PendingAction)].requests;
+      require(!Active::Join(app,phase,stored,rows),"mismatched row");
+      AllocatorSourcePhase other(NewRootStorageEpoch(),1);
+      require(!Active::Join(app,other,stored,app.InspectStoredActionCallbacks(true)),"stale phase");
+      other.Close();phase.Close();
+      require(!join(),"closed phase");
+      Probe::Clear(app);
+      Json receipt={{"status","PASS"},{"outer",outer},{"nested",nested},{"query_attempts",attempts},
+          {"unknown_rejected",unknown},{"exception",threw},{"successor",successor},{"retired",true}};
+      std::ofstream out(argv[2]);out<<receipt.dump(2);out.close();return out?0:2;
+    }
     if(argc==3&&std::string(argv[1])=="--world-inputs-palette") {
       if(std::filesystem::exists(argv[2]))return 2;RootSourceGlContext gl;
       Json receipt={{"schema","world-inputs-palette-consumer.v1"},{"status","PASS"},
