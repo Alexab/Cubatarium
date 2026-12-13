@@ -24,6 +24,12 @@ namespace cutum
 {
 
 class UBlockRegistry;
+// Process totals for completed nonempty snapshots, independent of mesh backend.
+struct RelightTransportTotals
+{
+  uint64_t cpu, gpu, cpu_fallback;
+};
+RelightTransportTotals ReadRelightTransportTotals() noexcept;
 class UBlockWorld;
 
 struct RelightJobSpec

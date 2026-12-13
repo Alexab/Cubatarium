@@ -1,4 +1,5 @@
 #include "App/Platform/AppRunner.h"
+#include "World/Lighting/ChunkRelightSnapshot.h"
 #include "App/CatalogApplyEntry.h"
 #include "Gui/Core/GuiContext.h"
 #include "App/Diagnostics/DiagnosticFlightController.h"
@@ -3588,6 +3589,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
         }
         const glm::ivec2 report_resolution = window.GetFramebufferSize();
         report << "{\n";
+        const auto lighting = ReadRelightTransportTotals();
+        report << "  \"relight_snapshots_process_after_loop\": {\"cpu\": "
+               << lighting.cpu << ", \"gpu\": " << lighting.gpu
+               << ", \"cpu_fallback\": " << lighting.cpu_fallback << "},\n";
         if (native_thread_stack_detail::Enabled())
         {
           report << "  \"native_thread_stacks_after_loop\": " << DescribeNativeThreadStacks().dump() << ",\n";

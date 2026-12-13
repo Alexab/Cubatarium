@@ -4,6 +4,7 @@
 #include "Blocks/BlockRegistry.h"
 #include "World/Core/BlockWorld.h"
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <exception>
 #include <limits>
@@ -14,6 +15,7 @@ namespace cutum
 {
 namespace
 {
+std::atomic<uint64_t> cpuCompleted{0}, gpuCompleted{0}, fallbackCompleted{0};
 using Geometry = std::array<BlockId, CHUNK_VOLUME>;
 using LightData = std::array<uint8_t, CHUNK_VOLUME>;
 using ColumnBottoms = std::unordered_map<glm::ivec3, int, IVec3Hash>;
@@ -97,6 +99,13 @@ private:
 };
 
 } // namespace
+
+RelightTransportTotals ReadRelightTransportTotals() noexcept
+{
+  return {cpuCompleted.load(std::memory_order_relaxed),
+          gpuCompleted.load(std::memory_order_relaxed),
+          fallbackCompleted.load(std::memory_order_relaxed)};
+}
 
 UChunkRelightSnapshot::ComputeStorageLayout
 UChunkRelightSnapshot::GetComputeStorageLayout() noexcept
@@ -799,6 +808,14 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
                           SectionLightDomainHash(*data.padded_light, 0),
                           SectionLightDomainHash(*data.padded_light, 1)});
     result.content_certificate = std::move(certificate);
+  }
+  if (!Light.empty())
+  {
+    using Transport = RelightComputeResult::Transport;
+    auto &counter = result.transport == Transport::Gpu ? gpuCompleted
+                  : result.transport == Transport::CpuFallback ? fallbackCompleted
+                  : cpuCompleted;
+    counter.fetch_add(1, std::memory_order_relaxed);
   }
   return result;
 }

@@ -1,4 +1,5 @@
 #include "World/Lighting/LightingPipelineFactory.h"
+#include "Render/Backend/ForceCpuBackends.h"
 #include "World/Lighting/FlatLightingPipeline.h"
 #include "World/Lighting/FullLightingPipeline.h"
 #include "World/Lighting/GpuFullLightingPipeline.h"
@@ -14,11 +15,10 @@ ULightingPipelineFactory::Create(LightingMode mode)
     return std::make_unique<UFlatLightingPipeline>();
   }
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-  // Desktop: GPU lighting pipeline (delegates to Full until compute flood).
-  return std::make_unique<UGpuFullLightingPipeline>();
-#else
-  return std::make_unique<UFullLightingPipeline>();
+  if (!ForceCpuBackendsRequested())
+    return std::make_unique<UGpuFullLightingPipeline>();
 #endif
+  return std::make_unique<UFullLightingPipeline>();
 }
 
 } // namespace cutum

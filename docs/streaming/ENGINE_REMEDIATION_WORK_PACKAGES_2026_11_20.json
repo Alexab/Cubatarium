@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "V01 next verify actual lighting solver and fallback from producer evidence; GeometryEngine backend_lighting_mode follows mesher and cannot prove execution. Bind independent references and remaining case commands. Preserve W261 QHD 16/26s and earlier 10/12s motion FAIL vs 4, worker gaps, V12 pending numbers, A09/A10 14 obligations, W58 FAIL, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S6.05 V01 bind independent visual references and remaining case commands; distinguish process transport from installed light. Preserve W261 motion FAIL 16/26 and 10/12 vs 4; prior forced CPU runs cannot prove CPU-only lighting. V12 numbers pending, worker gaps, A09/A10 14 obligations, W58 FAIL, A11, V01-V14 and all stage exits. No W81 enumeration.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11396,5 +11396,14 @@
       "bytes": 12164
     },
     "previous_action": "V01 next join natural start pose to actual first bot observation and selected route, then bind QHD frontier command and reference captures. V12 target pending. Preserve A09/A10 14 obligations, W58 FAIL, motion 10/12 vs 4 and worker gaps, A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "v01_light_2026_12_13": {
+    "status": "PASS_W261_PROCESS_TRANSPORT_AFTER_FORCED_CPU_FIX_V01_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_LIGHT_PROGRESS_2026_12_13.json",
+      "sha256": "cf124261f240050fe081f43c41bb627a4692112e66da6c3436fdb7dfa092e62e",
+      "bytes": 13047
+    },
+    "previous_action": "V01 next verify actual lighting solver and fallback from producer evidence; GeometryEngine backend_lighting_mode follows mesher and cannot prove execution. Bind independent references and remaining case commands. Preserve W261 QHD 16/26s and earlier 10/12s motion FAIL vs 4, worker gaps, V12 pending numbers, A09/A10 14 obligations, W58 FAIL, A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

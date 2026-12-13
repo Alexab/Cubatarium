@@ -194,6 +194,7 @@ void Run(Fixture &fixture)
   clipped.SetPhase(1);
   clipped.world.SetVerticalProfile({-45,39,-17});
   auto clipped_gpu=clipped.Capture(), clipped_cpu=clipped_gpu;
+  const auto before=ReadRelightTransportTotals();
   const auto edge=clipped_gpu.Compute(clipped.registry,TryGpuTransportLight);
   Equal(clipped_cpu.Compute(clipped.registry),edge);
   Require(edge.transport==RelightComputeResult::Transport::Gpu,
@@ -205,6 +206,10 @@ void Run(Fixture &fixture)
       {{-1000,-3,0},{1000,-3,0}}), budget_cpu=budget_gpu;
   const auto budget=budget_gpu.Compute(sparse.registry,BudgetProbe);
   Equal(budget_cpu.Compute(sparse.registry),budget);
+  const auto after=ReadRelightTransportTotals();
+  Require(after.cpu==before.cpu+2 && after.gpu==before.gpu+1 &&
+          after.cpu_fallback==before.cpu_fallback+1,
+          "completed CPU, GPU and fallback snapshots counted separately");
   Require(BudgetCalls==0 && budget.transport==RelightComputeResult::Transport::CpuFallback &&
               budget.transport_fallback_reason=="snapshot_dense_domain_over_budget",
           "sparse over-budget bounding box falls back before allocation/dispatch");

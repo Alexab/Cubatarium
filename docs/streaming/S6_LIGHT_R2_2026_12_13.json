@@ -1,0 +1,106 @@
+{
+  "base": "1bd4358b0",
+  "artifacts": "build\\desktop-msvc\\s6-light-r2",
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "world": "bin/worlds/World_261",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "timeout_seconds": [
+    1800,
+    1800,
+    180,
+    600,
+    600
+  ],
+  "gates": [
+    "Producer qualification only. No matrix approval or final acceptance. Actual W261 fingerprint, seed, natural pose, exact route and yaw/pitch, first replay observation and rendered camera, sequence and strict no relocation. Keep measured deltas, no assumed pose correction.",
+    "Check QHD surface every in-game frame and real backend evidence, replay, normal shutdown, restored source/config and preserve all smoke and legacy failures.",
+    "Reject swapped profiles, wrong origin, changed route and first sequence. Never manufacture reference images from candidate."
+  ],
+  "stock": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-light-r2\\stock",
+      "--qhd-window",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "8",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "510"
+    ],
+    "env": {},
+    "case": "qhd2560x1440-desktop-gpu-full-mdi"
+  },
+  "cpu": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-light-r2\\cpu",
+      "--qhd-window",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "8",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "510",
+      "--force-cpu-backends",
+      "--no-packed-meshing"
+    ],
+    "env": {},
+    "case": "qhd2560x1440-desktop-cpu-full-direct"
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target gpu_relight_snapshot_driver_test --parallel 8",
+  "tests": [
+    "ctest --test-dir build/desktop-msvc -C Release -R \"^gpu_relight_snapshot(_gl33)?_driver_test$\" --no-tests=error --output-on-failure --timeout 180"
+  ],
+  "transport_gates": [
+    "Count completed nonempty snapshots by actual transport; driver clipped GPU and sparse fallback exact deltas with CPU peers",
+    "Require GPU on stock and CPU without GPU on forced route for profile evidence; missing evidence remains incomplete. No visual or timing acceptance."
+  ],
+  "prior_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-light-r1\\join.json",
+    "sha256": "5882e092ea35e9a7926ae8d71a43d52ab24d198abd4412ecf396ffe41b13041b",
+    "bytes": 8606
+  },
+  "fix": "Honor exact CUBATARIUM_FORCE_CPU=1 in desktop Full factory. Flat and GLES unchanged.",
+  "required": "stock GPU positive, forced CPU positive, GPU and fallback zero; repeat driver and paired route checks"
+}
