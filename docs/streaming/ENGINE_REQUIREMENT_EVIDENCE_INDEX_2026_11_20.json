@@ -8246,13 +8246,24 @@
         "sha256": "e31b5d02c1980e833c485e6376a3fb2a3a60337db975b92b1d41e9435c43c83e",
         "bytes": 3949
       }
+    },
+    {
+      "id": "S4.02.A09.preview_join",
+      "certificate": "S4_02_A09_PREVIEW_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "fc26741c2bfe53da2fe1d37089383349ae61b8f2d4082981b3c80cbafe6ab286",
+      "status": "PASS_PREVIEW_JOIN_SCOPED_VISUAL_HOLDERS_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PREVIEW_JOIN_PROGRESS_2026_12_13.json",
+        "sha256": "fc26741c2bfe53da2fe1d37089383349ae61b8f2d4082981b3c80cbafe6ab286",
+        "bytes": 3652
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A09 P_ENGINE reconcile simultaneous visual holders including independent preview assets and loader temporary storage. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09 P_ENGINE quantify temporary allocations during visual model decoding alongside retained payloads. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -20339,5 +20350,14 @@
       "bytes": 3949
     },
     "previous_action": "S4.02 A09 P_ENGINE address retained item geometry across source revision changes including simultaneous renderer owners. Keep visual loader temporaries, W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81."
+  },
+  "a09_preview_join_2026_12_13": {
+    "status": "PASS_PREVIEW_JOIN_SCOPED_VISUAL_HOLDERS_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PREVIEW_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "fc26741c2bfe53da2fe1d37089383349ae61b8f2d4082981b3c80cbafe6ab286",
+      "bytes": 3652
+    },
+    "previous_action": "S4.02 A09 P_ENGINE reconcile simultaneous visual holders including independent preview assets and loader temporary storage. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81."
   }
 }

@@ -1,0 +1,30 @@
+{
+  "base": "7cb9740c3",
+  "artifacts": "build\\desktop-msvc\\a09-preview-join-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_GENERATION_PROGRESS_2026_12_13.json",
+    "sha256": "e31b5d02c1980e833c485e6376a3fb2a3a60337db975b92b1d41e9435c43c83e",
+    "bytes": 3949
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test item_render_asset_test --parallel 8",
+  "tests": [
+    "ctest --test-dir build/desktop-msvc -C Release -R ^item_render_asset_test$ --no-tests=error --timeout 120",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-preview-join-r1/{case}.json"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120,
+    120,
+    120
+  ],
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "gates": [
+    "Real bucket inspection map + uploaded geometry + caller share one detached asset. Same path catalog independently cached with live caller.",
+    "Clear catalog, exact additive detached bytes vs individual footprints. Invalidate preview then drop callers and verify weak expiry and zero residue. Preserve GPU fixture assertions and repeat."
+  ]
+}

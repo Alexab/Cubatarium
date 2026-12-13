@@ -2,6 +2,8 @@
 
 #include "Gui/Preview/ItemLabOverlayRenderer.h"
 #include "Items/ItemRenderAsset.h"
+#include "Core/Memory/VisualAssetCensus.h"
+#include "Core/Memory/VisualAssetStorage.h"
 #include "Render/Engine/TerrainGpuBufferReport.h"
 #include "Test/CreatureItemIconStorageFixture.h"
 #include <fstream>
@@ -125,7 +127,7 @@ inline Json Run(const std::filesystem::path &reportPath)
   Require(collect().Read().total.bytes == triangle.total.bytes, "scratch census reflects smaller replacement");
 
   const auto bucket = IUPlatformPaths::Current().AssetRoot() / "models/items/bucket/model.gltf";
-  const auto asset = item->GetInspectionAsset(bucket);
+  auto asset = item->GetInspectionAsset(bucket);
   size_t vertexBytes{}, indexBytes{};
   for (const auto &primitive : asset->Primitives)
   {
@@ -164,7 +166,49 @@ inline Json Run(const std::filesystem::path &reportPath)
             "overlay retries successfully with the same extent");
   }
   Require(overlayCensus.Read().namesWithoutObject == 1, "overlay owner retires the actual buffer name");
+  ClearItemSurfaceAssets();
+  auto catalog = FindItemSurfaceAsset(bucket, UItemDefinitionStorage::ContentRevision());
+  Require(catalog && catalog != asset && item->GetInspectionAsset(bucket) == asset,
+          "inspection and gameplay load distinct models for the same path");
+  const auto snapshot = [&](bool preview, bool gameplay) {
+    VisualAssetCensus census;
+    if (preview)
+    {
+      item->InspectVisualAssets(census);
+      census.Add(asset, VisualAssetOwner::Diagnostic);
+    }
+    if (gameplay)
+    {
+      InspectItemSurfaceAssetStorage(&census);
+      census.Add(catalog, VisualAssetOwner::Diagnostic);
+    }
+    const auto result = census.Result();
+    Require(result.supported, "item owner snapshot covers each model");
+    return result.rows[static_cast<size_t>(VisualAssetKind::Item)];
+  };
+  const auto joined = snapshot(true, true);
+  Require(joined.cached == 1 && joined.shared == 1 && joined.detached == 1 &&
+              joined.references[static_cast<size_t>(VisualAssetOwner::Preview)] == 2 &&
+              joined.references[static_cast<size_t>(VisualAssetOwner::Diagnostic)] == 2,
+          "map and uploaded geometry share one independent inspection model");
+  ClearItemSurfaceAssets();
+  const auto both = snapshot(true, true);
+  const auto inspection = snapshot(true, false);
+  const auto game = snapshot(false, true);
+  Require(!both.cached && both.detached == 2 && inspection.detachedPayloadBytes &&
+              game.detachedPayloadBytes && joined.detachedPayloadBytes == inspection.detachedPayloadBytes &&
+              both.detachedPayloadBytes == inspection.detachedPayloadBytes + game.detachedPayloadBytes &&
+              both.detachedControlBytes == inspection.detachedControlBytes + game.detachedControlBytes,
+          "detached model storage is additive across independent owners");
+  std::weak_ptr<const ItemRenderAsset> previewWeak = asset, gameWeak = catalog;
+  catalog.reset();
+  asset.reset();
+  Require(gameWeak.expired() && !previewWeak.expired() &&
+              snapshot(true, true).detachedPayloadBytes == inspection.detachedPayloadBytes,
+          "preview survives last gameplay owner");
   item->Invalidate();
+  Require(previewWeak.expired() && !snapshot(true, true).detached,
+          "preview invalidation releases the last model owner");
   const auto invalidated = collect().Read();
   Require(invalidated.total.objects == 2 && actual.Read().namesWithoutObject == 4 && glIsTexture(rendered.Get()),
           "preview invalidation retires scratch and authored surfaces and preserves the caller-owned image");
@@ -179,6 +223,9 @@ inline Json Run(const std::filesystem::path &reportPath)
   return {{"status", "PASS"}, {"triangle", DescribePreviewGpuBuffers(triangle)},
           {"grown", DescribePreviewGpuBuffers(grown)}, {"with_surface", DescribePreviewGpuBuffers(withSurface)},
           {"invalidated", DescribePreviewGpuBuffers(invalidated)}, {"surface_bytes", {vertexBytes, indexBytes}},
+          {"model_join", {{"inspection", inspection.detachedPayloadBytes},
+                          {"gameplay", game.detachedPayloadBytes}, {"combined", both.detachedPayloadBytes},
+                          {"controls", both.detachedControlBytes}, {"retired", true}}},
           {"contact_vertices", contacts}, {"overlay_bytes", overlayBytes}, {"same_size_refusal_retried", true},
           {"caller_bindings_preserved", true}, {"retirement_and_external_output", true}};
 }
