@@ -1,0 +1,160 @@
+{
+  "status": "PASS_MIXED_ATLAS_REPLACEMENT_AND_ROLLBACK_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ATLAS_WINDOW_2026_12_13.json",
+    "sha256": "7a7a33c257b7c2d9b8c0080a949825f0364b709abbe96d0290d94c2d62f9062c",
+    "bytes": 3318
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\CMakeLists.txt",
+      "sha256": "cd4943527275172f8bb68238223fbb25ea9360a5520eb5aad42434c0f9e2a74e",
+      "bytes": 197575
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\TexturePublicationDriverTest.cpp",
+      "sha256": "032fcaa57ea501050b7396c9d3ff7f4b46e089813f4ce60b44240a30ede09c57",
+      "bytes": 55866
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Textures\\TextureCube.cpp",
+      "sha256": "57415458571fc66322b76cb2e1957e43252b92cd508f30e2e96ebf5ffb970d76",
+      "bytes": 38963
+    }
+  ],
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\initial-failure.json",
+      "sha256": "6ef77c64e816d18a43cc7124fb3177323828db65a080f9e8512b2900e02ec7ec",
+      "bytes": 900
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\build.log",
+      "sha256": "a833cd16b9c8717408a298296095c977e1382dcd6ae5f279d250be006362fd7b",
+      "bytes": 243
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\rebuild.log",
+      "sha256": "99dff32c5365065a228c7ff8915b293f0782a0da8144c775823c48a8f5154a4f",
+      "bytes": 2723
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\ctest.log",
+      "sha256": "ff7b56065f1ab7315cd1fc5e95b3f195ec3d417570f14821ff7e3a32b84c18cc",
+      "bytes": 780
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\mixed-window-1.json",
+      "sha256": "0677e6c43f018da8ff2b501ef0936bef19c8d59670980bbde0fa8532bd85cbe0",
+      "bytes": 1066
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\mixed-window-2.json",
+      "sha256": "0677e6c43f018da8ff2b501ef0936bef19c8d59670980bbde0fa8532bd85cbe0",
+      "bytes": 1066
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\gpu-peak-1.json",
+      "sha256": "70219b0515cd4d7992483bb68c4ddcb3937df4679ff4e894ec8f766a6768237f",
+      "bytes": 5369
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\gpu-peak-2.json",
+      "sha256": "70219b0515cd4d7992483bb68c4ddcb3937df4679ff4e894ec8f766a6768237f",
+      "bytes": 5369
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\late-in-place-1.json",
+      "sha256": "4d9859af2d79023dfd93e349a2ec2c40f89f42125219a483b40dade486dbe446",
+      "bytes": 1163
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\late-in-place-2.json",
+      "sha256": "4d9859af2d79023dfd93e349a2ec2c40f89f42125219a483b40dade486dbe446",
+      "bytes": 1163
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\gpu-publication-source-1.json",
+      "sha256": "cd363b93fefff922b450569d928da65495ab3d5ccf84a078d5a01b1d84952252",
+      "bytes": 5532
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\gpu-publication-source-2.json",
+      "sha256": "54427180dd8dd8a32a7b0149c42391ef9947721e058583ef2e95a81e41260f26",
+      "bytes": 5532
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\gpu-publication-typed-source-1.json",
+      "sha256": "92a38db6220b5f5f6a721c9abca7a1c5ff3bb204b2d3d2c78d5b5331c2c18ff7",
+      "bytes": 2730
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-atlas-window-r1\\gpu-publication-typed-source-2.json",
+      "sha256": "92a38db6220b5f5f6a721c9abca7a1c5ff3bb204b2d3d2c78d5b5331c2c18ff7",
+      "bytes": 2730
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\texture-publication-mixed-window.json",
+      "sha256": "0677e6c43f018da8ff2b501ef0936bef19c8d59670980bbde0fa8532bd85cbe0",
+      "bytes": 1066
+    }
+  ],
+  "result": {
+    "cases": [
+      {
+        "after_destruction": 0,
+        "clean": true,
+        "committed": 44832,
+        "empty_owner": 224,
+        "exact": true,
+        "failed_peak": 35806,
+        "failed_window": 44928,
+        "gl_retired": true,
+        "initial": 6528,
+        "ordinary_at_upload": 35806,
+        "pass": true,
+        "reject_transfer": true,
+        "restored": true,
+        "retry_peak": 35806,
+        "retry_window": 44928,
+        "rollback_requests": 1,
+        "scratch_requests": 1,
+        "upper": 314294
+      },
+      {
+        "after_destruction": 0,
+        "clean": true,
+        "committed": 44832,
+        "empty_owner": 224,
+        "exact": true,
+        "failed_peak": 35806,
+        "failed_window": 44928,
+        "gl_retired": true,
+        "initial": 6528,
+        "ordinary_at_upload": 35806,
+        "pass": true,
+        "reject_transfer": false,
+        "restored": true,
+        "retry_peak": 35806,
+        "retry_window": 44928,
+        "rollback_requests": 1,
+        "scratch_requests": 1,
+        "upper": 314294
+      }
+    ],
+    "status": "PASS"
+  },
+  "matching_modes": {
+    "mixed-window": "PASS",
+    "gpu-peak": "PASS",
+    "late-in-place": "PASS",
+    "gpu-publication-source": "PASS_SCOPED_GP1_ALL24_ACTUAL_PUBLICATION_SOURCES",
+    "gpu-publication-typed-source": "PASS_SCOPED_GP2_G25_G29_G31"
+  },
+  "repeat_runs": 2,
+  "ctest_passed": 3,
+  "initial_failure": "The first check required no ordinary requests before destruction. Clear retires GL names, leaving exactly two map sentinels. Both retired on owner destruction.",
+  "scope": "Real desktop GL Release fixture. Three reused, one resized, one untouched and one added. Seven names during staging. Largest upload scratch 24576 and rollback 6336 plus 39 per allocation on this ABI. No physical GPU, runtime global maximum or GLES result.",
+  "next_action": "S4.02 A09 W63-W66 reconcile temporary GUI and actor GL owners, scratch and preview target overlap using existing W261 reports first. Keep W59-W62 aggregate bounds, W43-W50 admission, W67-W71, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

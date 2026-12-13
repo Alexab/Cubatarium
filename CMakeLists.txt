@@ -4379,6 +4379,14 @@ if(NOT ANDROID AND TARGET glfw AND TARGET GLEW::GLEW)
     target_compile_definitions(texture_publication_driver_test PRIVATE GLEW_STATIC)
   endif()
   add_test(NAME texture_publication_driver_test COMMAND $<TARGET_FILE:texture_publication_driver_test>)
+  if(MSVC)
+    add_test(NAME texture_publication_mixed_window_test
+        COMMAND $<TARGET_FILE:texture_publication_driver_test> --mixed-window
+            ${CMAKE_CURRENT_BINARY_DIR}/texture-publication-mixed-window.json
+        CONFIGURATIONS Release)
+    set_tests_properties(texture_publication_mixed_window_test PROPERTIES
+        LABELS "gpu;integration;texture;memory" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  endif()
   add_test(NAME catalog_gpu_texture_owner_binding_test COMMAND $<TARGET_FILE:texture_publication_driver_test>
       ${CMAKE_CURRENT_BINARY_DIR}/catalog-gpu-texture-owner-binding.json)
   set_tests_properties(catalog_gpu_texture_owner_binding_test PROPERTIES LABELS "gpu;integration;catalog" SKIP_RETURN_CODE 77 TIMEOUT 120)

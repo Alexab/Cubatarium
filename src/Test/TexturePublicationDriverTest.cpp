@@ -290,6 +290,168 @@ struct LateAtlasUpdate
 
 inline LateAtlasUpdate *ObserveLateUpdate{};
 
+// Observe the staging interval before the first in-place edit. Both
+// candidates must already exist and all five old names must still be live.
+struct MixedWindow
+{
+  std::array<GLuint, 5> old{};
+  size_t scratch{}, rollback{}, ordinary{}, logical{};
+  bool valid{true};
+  static inline MixedWindow *active{};
+
+  static void Request(size_t bytes) noexcept
+  {
+    if (bytes == 24576 + 39) ++active->scratch;
+    if (bytes == 6336 + 39) ++active->rollback;
+  }
+
+  void Sample() noexcept
+  {
+    ordinary = observation::Snapshot().live;
+    valid &= CreatedCount == 2 && scratch == 1 && rollback == 1;
+    const std::array names{old[0], old[1], old[2], old[3], old[4], Created[0], Created[1]};
+    GLint saved{};
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &saved);
+    for (const auto name : names)
+    {
+      if (!glIsTexture(name) || std::count(names.begin(), names.end(), name) != 1)
+      {
+        valid = false;
+        continue;
+      }
+      glBindTexture(GL_TEXTURE_2D, name);
+      GLint w{}, h{}, bits{};
+      glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w);
+      glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
+      for (auto channel : {GL_TEXTURE_RED_SIZE, GL_TEXTURE_GREEN_SIZE, GL_TEXTURE_BLUE_SIZE, GL_TEXTURE_ALPHA_SIZE})
+      {
+        glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, channel, &bits);
+        valid &= bits == 8;
+      }
+      valid &= w > 0 && h > 0;
+      logical += size_t(w) * h * 4;
+    }
+    glBindTexture(GL_TEXTURE_2D, saved);
+  }
+};
+
+inline int MixedAtlasWindow(const char *path)
+{
+  Json cases = Json::array();
+  bool passed = true;
+  for (const bool reject : {true, false})
+  {
+    auto bases = std::make_shared<UTextureBaseStorage>();
+    auto owner = std::make_unique<UTextureCubeStorage>(bases);
+    auto &storage = *owner;
+    auto old = Author(*bases, 5, 2, 2, 3, 10, "old_");
+    old[2] = Author(*bases, 1, 16, 16, 17, 12, "old_big_").front();
+    auto next = Author(*bases, 2, 2, 2, 93, 10, "new_");
+    next.push_back(Author(*bases, 1, 16, 16, 107, 12, "new_big_").front());
+    next.push_back(Author(*bases, 1, 24, 24, 114, 13, "resized_").front());
+    next.push_back(Author(*bases, 1, 32, 32, 128, 15, "added_").front());
+    storage.PatchDescriptors(old);
+    const auto before = Snapshot(storage);
+    const auto bytes = [&] {
+      RenderImageCensus census;
+      storage.InspectRenderImages(census);
+      return census.Read().logicalBytes;
+    };
+    const auto initial = bytes();
+    const auto bound = BoundTexturePublicationSource(SourceDomain(storage, next, 24576));
+    MixedWindow failed;
+    for (size_t i = 0; i < old.size(); ++i)
+      failed.old[i] = storage.GetTextures().at(old[i].Id).GetTexture();
+    MixedWindow retry;
+    retry.old = failed.old;
+    LateAtlasUpdate late{failed.old[0], failed.old[1], 0, reject};
+    glGenBuffers(1, &late.PackBuffer);
+    late.ConfigurePack(true);
+    glBufferData(GL_PIXEL_PACK_BUFFER, 4, nullptr, GL_STATIC_DRAW);
+    const auto patch = [&](MixedWindow &window, LateAtlasUpdate *fault) {
+      ResetObservation();
+      observation::Scope scope;
+      struct Reset
+      {
+        ~Reset()
+        {
+          observation::BeforeAttempt = nullptr;
+          ObserveLateUpdate = nullptr;
+          MixedWindow::active = nullptr;
+        }
+      } reset;
+      MixedWindow::active = &window;
+      ObserveLateUpdate = fault;
+      observation::BeforeAttempt = MixedWindow::Request;
+      storage.PatchDescriptors(next);
+    };
+    bool rejected = false;
+    try { patch(failed, &late); }
+    catch (const std::runtime_error &) { rejected = true; }
+    const auto counts = observation::Snapshot();
+    const bool pack = late.PackStateRestored();
+    late.ConfigurePack(false);
+    const bool restored = Snapshot(storage) == before && bytes() == initial &&
+        CreatedCount == 2 && !glIsTexture(Created[0]) && !glIsTexture(Created[1]);
+    late.ConfigurePack(true);
+    patch(retry, nullptr);
+    const bool retryPack = late.PackStateRestored();
+    late.ConfigurePack(false);
+    glDeleteBuffers(1, &late.PackBuffer);
+    const auto committed = bytes();
+    const auto after = Snapshot(storage);
+    bool exact = after["textures"].size() == 6 && !glIsTexture(failed.old[3]);
+    for (const auto &desc : next)
+    {
+      const auto &image = after.at("textures").at(std::to_string(desc.Id));
+      const int side = desc.Id == 15 ? 32 : desc.Id == 13 ? 24 : desc.Id == 12 ? 16 : 2;
+      const auto data = image.at("rgba").get<std::vector<unsigned char>>();
+      exact &= data.size() == size_t(side) * side * 24 &&
+               image.at("w") == 6 * side && image.at("h") == side &&
+               storage.GetTypeIdByName(desc.Name) == desc.Id;
+      for (int face = 0; face < 6; ++face)
+      {
+        const auto expected = Pixels(side, side, 93 + 7 * (desc.Id - 10), face);
+        for (int y = 0; y < side && exact; ++y)
+          exact &= std::equal(expected.Rgba.begin() + y * side * 4, expected.Rgba.begin() + (y + 1) * side * 4,
+                              data.begin() + (y * 6 + face) * side * 4);
+      }
+    }
+    exact &= after["textures"]["14"] == before["textures"]["14"];
+    for (size_t i = 0; i < 3; ++i)
+      exact &= storage.GetTextures().at(old[i].Id).GetTexture() == failed.old[i];
+    const auto retryPeak = observation::Snapshot().peak;
+    storage.Clear();
+    const auto empty = observation::Snapshot();
+    const bool glClean = !bytes() && !Orphans(storage, false) &&
+        std::none_of(failed.old.begin(), failed.old.end(), [](GLuint name) { return glIsTexture(name); });
+    // The successful swap transfers both MSVC map sentinels to the live owner.
+    const auto layout = UTextureCubeStorage::GetPublicationSourceLayout();
+    owner.reset();
+    const auto released = observation::Snapshot();
+    const bool clean = glClean && empty.blocks == 2 &&
+        empty.live == layout.cube_node_bytes + layout.name_node_bytes && !released.live && !released.blocks;
+    const auto valid = [&](const MixedWindow &w) {
+      return w.valid && w.logical == 44928 && w.scratch == 1 && w.rollback == 1 &&
+             w.ordinary >= 24576 + 6336 + 78;
+    };
+    const bool ok = initial == 6528 && committed == 44832 && valid(failed) && valid(retry) &&
+        rejected && late.Injected && late.SawFirstWrite && pack && retryPack && restored && exact && clean &&
+        bound.supported && !bound.overflow && !counts.live && !counts.blocks &&
+        (std::max)(counts.peak, retryPeak) <= bound.ordinary_new_upper && glGetError() == GL_NO_ERROR;
+    passed &= ok;
+    cases.push_back({{"pass", ok}, {"reject_transfer", reject}, {"initial", initial},
+        {"failed_window", failed.logical}, {"retry_window", retry.logical}, {"committed", committed},
+        {"restored", restored}, {"exact", exact}, {"clean", clean}, {"ordinary_at_upload", retry.ordinary},
+        {"gl_retired", glClean}, {"empty_owner", empty.live}, {"after_destruction", released.live},
+        {"scratch_requests", retry.scratch}, {"rollback_requests", retry.rollback},
+        {"failed_peak", counts.peak}, {"retry_peak", retryPeak}, {"upper", bound.ordinary_new_upper}});
+  }
+  std::ofstream out(path);
+  out << Json{{"cases", cases}, {"status", passed ? "PASS" : "FAIL"}}.dump(2);
+  return passed && out ? 0 : 1;
+}
+
 inline int LateInPlace(const char *path)
 {
   Json cases = Json::array();
@@ -529,6 +691,8 @@ void ObserveTextureMutation(unsigned int name)noexcept
 }
 void ObserveTextureUploaded(unsigned int name)noexcept
 {
+  if (texture_publication_fixture::MixedWindow::active && texture_publication_fixture::CreatedCount == 2)
+    texture_publication_fixture::MixedWindow::active->Sample();
   if (auto *observer = texture_publication_fixture::ObservePeak)
     observer->Uploaded(name);
 }
@@ -539,7 +703,9 @@ int main(int argc,char **argv)
   GLFWwindow *window=glfwCreateWindow(32,32,"Texture publication verification",nullptr,nullptr);if(!window){glfwTerminate();return 77;}glfwMakeContextCurrent(window);glewExperimental=GL_TRUE;if(glewInit()!=GLEW_OK){glfwDestroyWindow(window);glfwTerminate();return 77;}while(glGetError()!=GL_NO_ERROR){}
   glPixelStorei(GL_PACK_ALIGNMENT,1);glPixelStorei(GL_UNPACK_ALIGNMENT,1);int result=1;
   try{
-    if(argc==3 && std::string(argv[1])=="--gpu-publication-typed-source")
+    if(argc==3 && std::string(argv[1])=="--mixed-window")
+      result=texture_publication_fixture::MixedAtlasWindow(argv[2]);
+    else if(argc==3 && std::string(argv[1])=="--gpu-publication-typed-source")
       result=cutum::gpu_publication_typed_source_fixture::Run(argv[2]);
     else if(argc==3 && std::string(argv[1])=="--gpu-publication-source")
       result=cutum::gpu_publication_source_fixture::Run(argv[2]);
