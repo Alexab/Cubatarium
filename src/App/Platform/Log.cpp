@@ -8,6 +8,7 @@
 
 #include <atomic>
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdlib>
 #include <exception>
@@ -18,7 +19,6 @@
 #include <mutex>
 #include <sstream>
 #include <string>
-#include <vector>
 
 #if defined(__ANDROID__)
 #include <android/log.h>
@@ -98,58 +98,63 @@ void EnsureLogsDirectory()
 
 void PruneOldLogs()
 {
-  EnsureLogsDirectory();
-  const auto logs_dir = LogsDirectory();
-  std::vector<std::filesystem::directory_entry> entries;
+  namespace fs = std::filesystem;
+  constexpr size_t kMaxFiles = 50;
+  constexpr auto kMaxAge = std::chrono::hours(24 * 14);
+  struct Candidate
+  {
+    fs::file_time_type modified;
+    fs::path path;
+  };
+  // The oldest candidate is the heap root. Keep one slot for the incoming
+  // file so that a failed path copy cannot evict a retained file.
+  std::array<Candidate, kMaxFiles + 1> entries;
+  const auto newer = [](const Candidate &a, const Candidate &b)
+  {
+    if (a.modified != b.modified)
+      return a.modified > b.modified;
+    return a.path.native() > b.path.native();
+  };
+  size_t count = 0;
+  const auto now = fs::file_time_type::clock::now();
   std::error_code ec;
-  for (const auto &entry : std::filesystem::directory_iterator(logs_dir, ec))
+  const auto logs_dir = LogsDirectory();
+  for (const auto &entry : fs::directory_iterator(logs_dir, ec))
   {
     if (!entry.is_regular_file(ec))
+      continue;
+
+    const auto &path = entry.path();
+    const auto ext = path.extension();
+    if (ext != ".dmp" && ext != ".log" && ext != ".jsonl")
     {
+      const auto filename = path.filename();
+      const auto &name = filename.native();
+      if (name.find(fs::path(".log.").native()) == fs::path::string_type::npos &&
+          name.find(fs::path("Cubatarium.").native()) != 0 &&
+          name.find(fs::path("perf_").native()) != 0)
+        continue;
+    }
+
+    const auto modified = entry.last_write_time(ec);
+    if (ec)
+      continue;
+    if (now - modified > kMaxAge)
+    {
+      fs::remove(path, ec);
       continue;
     }
-    const auto ext = entry.path().extension().string();
-    if (ext == ".dmp" || ext == ".log" || ext == ".jsonl" ||
-        entry.path().filename().string().find(".log.") != std::string::npos ||
-        entry.path().filename().string().find("Cubatarium.") == 0 ||
-        entry.path().filename().string().find("perf_") == 0)
-    {
-      entries.push_back(entry);
-    }
-  }
 
-  const auto now = std::filesystem::file_time_type::clock::now();
-  constexpr auto kMaxAge = std::chrono::hours(24 * 14);
-  for (auto it = entries.begin(); it != entries.end();)
-  {
-    const auto age = now - it->last_write_time(ec);
-    if (!ec && age > kMaxAge)
+    entries[count] = {modified, path};
+    ++count;
+    std::push_heap(entries.begin(), entries.begin() + count, newer);
+    if (count > kMaxFiles)
     {
-      std::filesystem::remove(it->path(), ec);
-      it = entries.erase(it);
+      std::pop_heap(entries.begin(), entries.begin() + count, newer);
+      --count;
+      fs::remove(entries[count].path, ec);
+      entries[count] = {};
     }
-    else
-    {
-      ++it;
-    }
-  }
-
-  constexpr size_t kMaxFiles = 50;
-  if (entries.size() <= kMaxFiles)
-  {
-    return;
-  }
-  std::sort(entries.begin(), entries.end(),
-            [](const std::filesystem::directory_entry &a,
-               const std::filesystem::directory_entry &b)
-            {
-              std::error_code local_ec;
-              return a.last_write_time(local_ec) < b.last_write_time(local_ec);
-            });
-  while (entries.size() > kMaxFiles)
-  {
-    std::filesystem::remove(entries.front().path(), ec);
-    entries.erase(entries.begin());
   }
 }
 
