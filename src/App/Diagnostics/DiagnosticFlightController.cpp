@@ -207,8 +207,12 @@ DiagnosticFlightController::Tick(const DiagnosticFlightObservation &o,
     }
     command.yaw = TurnToward(o.yaw, target_yaw, dt * 180.0f);
     command.pitch = TurnToward(o.pitch, target_pitch, dt * 90.0f);
-    if (std::abs(std::remainder(o.yaw - target_yaw, 360.0f)) < 2.0f &&
-        std::abs(o.pitch - target_pitch) < 2.0f)
+    // The capture uses this tick's command. A short frame can enter the
+    // settling window while still needing another rate-limited turn.
+    const float yaw_left = std::abs(std::remainder(o.yaw - target_yaw, 360.0f));
+    const float pitch_left = std::abs(o.pitch - target_pitch);
+    if (yaw_left < 2.0f && pitch_left < 2.0f &&
+        yaw_left <= dt * 180.0f && pitch_left <= dt * 90.0f)
     {
       if (InspectPoseStarted_ < 0.0)
       {

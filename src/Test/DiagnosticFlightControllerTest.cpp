@@ -44,6 +44,38 @@ static void Step(DiagnosticFlightController &bot,
 
 int main()
 {
+  for (const bool yaw_limited : {false, true})
+  {
+    DiagnosticFlightController bot;
+    bot.SetRoute({{{0,0,0}, true}}, true);
+    DiagnosticFlightObservation o{{21,74,51}, -43.75f, -45, 0, false};
+    bot.Tick(o, Clear);
+    // Inside the two-degree settling window, but a short tick cannot finish.
+    if (yaw_limited) o.yaw -= 1.0f;
+    else o.pitch += 1.0f;
+    int captured = 0;
+    for (int tick = 0; tick < 2000 && !bot.VisitedWaypoints(); ++tick)
+    {
+      const double dt = tick % 3 == 0 ? .003 : .019;
+      o.time += dt;
+      auto command = bot.Tick(o, Clear);
+      Expect(std::abs(command.yaw-o.yaw) <= 180*dt+.0001 &&
+             std::abs(command.pitch-o.pitch) <= 90*dt+.0001,
+             "inspection exceeded turn rate");
+      if (command.capture)
+      {
+        Expect(tick > 0 && command.captureId == captured &&
+               command.yaw == -43.75f + 90*(captured/3) &&
+               command.pitch == -45 + 45*(captured%3),
+               "inspection captured an unfinished turn");
+        ++captured;
+      }
+      o.yaw = command.yaw;
+      o.pitch = command.pitch;
+    }
+    Expect(captured == 12 && bot.VisitedWaypoints() == 1,
+           "variable tick panorama did not finish");
+  }
   {
     DiagnosticFlightController bot;
     DiagnosticFlightWaypoint point{{22, -44.88f, 51}, true};
