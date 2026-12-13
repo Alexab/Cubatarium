@@ -90,6 +90,10 @@ void ParkSpawnRingMeshWhileRelightDeferred(UWorld &world)
 UWorldCooperativeSession::GenerationPoolDomain UWorldCooperativeSession::GetGenerationPoolDomain() const
 {
   if(!ParallelGen)return {};
+  const auto jobs=InspectCooperativeDispatch(ParallelGen->Pool,ParallelGen->Populator.get(),
+                                             &ParallelGen->Completed);
+  if(jobs)return {&ParallelGen->Pool,jobs->pool.workers,jobs->pool.pending,jobs->pool.active,
+                  jobs->requestBytes,jobs->pendingBytes,jobs->activeUpper,true};
   const auto state=ParallelGen->Pool.GetSnapshot();
   return {&ParallelGen->Pool,state.workers,state.pending,state.active};
 }

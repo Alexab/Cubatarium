@@ -43,6 +43,11 @@ public:
   template<class Inspector> void InspectJobPools(Inspector &out) const
   {out.Pool("stream-generation",Pool,4);}
   static constexpr size_t kMaxRetainedGenerationResults = 8;
+  struct DispatchStorage
+  {
+    size_t workers{}, pending{}, active{}, retained{}, queueBytes{}, inlineSize{};
+  };
+  std::optional<DispatchStorage> InspectDispatchStorage() const;
   static constexpr size_t kMaxActiveGenerationRequests = 1024;
   static constexpr size_t kSettingsPayloadBudget = 16*1024*1024;
   size_t SettingsPayloadBytes() const { return SettingsBudget->used.load(std::memory_order_relaxed); }

@@ -59,7 +59,12 @@ public:
   GenerationColumnSourceBank::AdmittedSummary ReadTerrainWorkerAdmittedSource(const UWorld &world) const noexcept;
   bool IsTerrainWorkerAdmittedSourceCurrent(const UWorld &world,const GenerationColumnSourceBank::AdmittedSummary &source) const noexcept;
   RuntimeTextInputSourceSnapshot ReadGenerationPlanTextStorage() const noexcept;
-  struct GenerationPoolDomain {const void *identity{nullptr};std::size_t workers{},pending{},active{};};
+  struct GenerationPoolDomain
+  {
+    const void *identity{};
+    std::size_t workers{},pending{},active{},requestBytes{},pendingBytes{},activeUpper{};
+    bool dispatchKnown{};
+  };
   GenerationPoolDomain GetGenerationPoolDomain() const;
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
     out.BlockCatalog(Save.Catalog);const auto s=GetGenerationPoolDomain();

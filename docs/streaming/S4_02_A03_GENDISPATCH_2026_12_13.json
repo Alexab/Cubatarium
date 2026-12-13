@@ -1,0 +1,120 @@
+{
+  "head": "904a9aab56f7776291002b89b9fe9167664c472c",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-relightdispatch-r1\\postcommit-witness.json",
+    "sha256": "625b40b40fab96c6f78d76dff309db682cfb3f84c00084fa7b69a53953df33c5",
+    "bytes": 3993
+  },
+  "scope": "S4.02 A03 P01 stream generation and cooperative population dispatch lifetime. Reuse A08 output and settings ownership proofs. IO still separate.",
+  "cases": [
+    "C1 Keep scheduler dispatch inline in Release. Ensure task including settings and content retires before shared work credit. Validate queued task ownership, work and retained result limits. Gated 7 ready + 1 pending with ninth deferred, full ready, retired. Reject unrelated callbacks.",
+    "C2 Check cooperative pending callable requests and binding to actual populator and completion queue. Bound pending and returning wrappers separately from settings text. Test four queued versions, identity mismatch, cancellation, retirement, repeated scheduler and cooperative probes. Generation buffers, resident progress and control refusal tests pass.",
+    "C3 Native menu and game expose absent or validated generation worker terms alongside existing resource checks. Provenance, runtime, observation, startup and normal/generation shutdown PASS. Only unrequested route/inspection/visual/depth/performance may remain untested."
+  ],
+  "commands": {
+    "desktop": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "units": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "catalog_worker_retirement_test",
+      "--parallel",
+      "8"
+    ],
+    "generation-scheduler-source": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--generation-scheduler-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\generation-scheduler-source.json"
+    ],
+    "queued-versions": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--queued-versions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\queued-versions.json"
+    ],
+    "cooperative-owners": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--cooperative-owners",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\cooperative-owners.json"
+    ],
+    "generation-buffer-ownership": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--generation-buffer-ownership",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\generation-buffer-ownership.json"
+    ],
+    "resident-generation-progress": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--resident-generation-progress",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\resident-generation-progress.json"
+    ],
+    "control-refusal": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--control-refusal",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\control-refusal.json"
+    ],
+    "repeat-scheduler": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--generation-scheduler-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\repeat-scheduler.json"
+    ],
+    "repeat-queued": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--queued-versions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\repeat-queued.json"
+    ],
+    "lease": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\lease",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ]
+  },
+  "expected": "cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+  "env": {
+    "CUBA_CATALOG_ROOT_SOURCE": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\roots"
+  },
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "timeout_seconds": {
+    "desktop": 1800,
+    "units": 1800,
+    "generation-scheduler-source": 300,
+    "queued-versions": 300,
+    "cooperative-owners": 300,
+    "generation-buffer-ownership": 300,
+    "resident-generation-progress": 300,
+    "control-refusal": 300,
+    "repeat-scheduler": 300,
+    "repeat-queued": 300,
+    "lease": 1200
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1",
+  "reader": "python -B docs/streaming/readers/a03_gendispatch.py"
+}

@@ -26,6 +26,10 @@ struct GenerationSchedulerSourceProbe
     const auto control = scheduler.GetControlAllocationSnapshot();
     const auto ready = scheduler.InspectReadyStorage();
     const auto pool = scheduler.Pool.GetSnapshot();
+    const auto dispatch = scheduler.InspectDispatchStorage();
+    Require(dispatch && dispatch->pending==pool.pending && dispatch->active==pool.active &&
+            dispatch->retained==owners.retained && dispatch->workers==pool.workers,
+            "typed generation dispatch at stable scheduler barrier");
     const auto tick = scheduler.GetTickBatchStorageSnapshot();
     const size_t reserved = scheduler.BufferReservedBytes();
     Require(owners.CountsComplete() && ready.ready == owners.ready &&
@@ -46,6 +50,7 @@ struct GenerationSchedulerSourceProbe
             {"slot_width",sizeof(UChunkLoadScheduler::PendingResult)},
             {"tick_count",installing ? tick.count : 0},{"tick_capacity_bytes",installing ? tick.capacity_bytes : 0},
             {"pool_workers",pool.workers},{"running",pool.active},{"waiting",pool.pending},
+            {"dispatch_inline",dispatch->inlineSize},
             {"pool_queue_bytes",scheduler.Pool.GetQueueAllocationSnapshot().live_bytes}};
   }
   struct Fixture
@@ -139,6 +144,8 @@ struct GenerationSchedulerSourceProbe
             plan.columns>=192 && s.IsAdmittedGenerationOutputSourceCurrent(plan) &&
             pending["waiting"]==1 && pending["owners"]["queued"]==1 &&
             pending["owners"]["ready"]==7, "pre-dispatch stock output footprint");
+    s.Pool.Enqueue([]{});
+    Require(!s.InspectDispatchStorage(),"unrelated pending callable is not a generation task");
     resume.Open();
     Wait(s);
     const auto ready = s.GetAdmittedGenerationOutputSourceSnapshot();

@@ -122,7 +122,7 @@ private:
       observer.serial==ticket.serial&&observer.index==ticket.index&&
       owner->bank.IsPublished(ticket,Payload->State.GenerationSource);
   }
-  friend void EnqueueCooperativePopulate(UJobThreadPool &,IUChunkPopulator *,const ChunkPopulateRequest &,UCompletedJobQueue<ChunkPopulateResult> *);
+  friend struct CooperativePopulateDispatch;
   void RetainCooperativeSourceLease(const std::shared_ptr<GenerationColumnSourceLease> &lease)
   {CooperativeLoan=lease;if(Payload){Payload->SourceObserver=GenerationColumnSourceObserver(lease);Payload->SourceObserver.cooperative_original=true;}}
   friend class UWorldCooperativeSession;

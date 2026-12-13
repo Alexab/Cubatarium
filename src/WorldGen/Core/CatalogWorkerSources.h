@@ -25,6 +25,7 @@ struct CatalogWorkerSources
   // lifetime ends at consumption, replacement or retirement of the world.
   size_t receipt_limit{}, receipts{}, receipt_catalogs{}, signatures{};
   size_t sessions{}, session_catalogs{};
+  size_t cooperativePendingBytes{}, cooperativeActiveUpper{};
 
   template<class Range>
   static std::optional<CatalogWorkerSources> Read(const Range &roots)
@@ -167,6 +168,9 @@ private:
       const auto pool=session->GetGenerationPoolDomain();
       if (!pool.identity) return;
       Note("cooperative-generation",pool.identity,{pool.pending,pool.active,pool.workers},4);
+      valid=valid && pool.dispatchKnown && pool.pending<=2*pool.workers &&
+          Add(out.cooperativePendingBytes,pool.pendingBytes) &&
+          Add(out.cooperativeActiveUpper,pool.activeUpper);
       const auto s=session->ReadTerrainWorkerSource(world);
       // AdvanceParallelGeneration schedules one local request at a time.
       // BoundCatalogOwnerSource includes 2W in flight and W returning jobs.

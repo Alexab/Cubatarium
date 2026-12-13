@@ -4,17 +4,12 @@
 #include "WorldGen/Core/CatalogThreadReads.h"
 #include "WorldGen/Core/CooperativeSettingsStorage.h"
 #include <thread>
+#include <optional>
 
 namespace cutum
 {
-// The caller owns admission/InFlight and keeps populator/completed alive
-// through pool join. ChunkPopulateResult transfers buffers,not content pins.
-inline void EnqueueCooperativePopulate(UJobThreadPool &pool,
-    IUChunkPopulator *populator,const ChunkPopulateRequest &request,
-    UCompletedJobQueue<ChunkPopulateResult> *completed)
+struct CooperativePopulateDispatch
 {
-  if(!TerrainSliceInstallDomain::Addressable(request.chunkCoord,CHUNK_SIZE))
-    throw std::length_error("Cooperative populate coordinate is unaddressable");
   struct Input
   {
     // Release credit after the request, even on cancellation before dispatch.
@@ -25,9 +20,12 @@ inline void EnqueueCooperativePopulate(UJobThreadPool &pool,
     Input(Input &&)=default;
   };
   static_assert(std::is_nothrow_move_constructible_v<Input>);
-  CooperativeSettingsStorage::Scheduling scheduling;
-  request.outputSource.PublishPlannedInput(populator->ReadQueuedInputSource(request));
-  pool.Enqueue([populator,input=Input(request),completed] {
+  IUChunkPopulator *populator;
+  Input input;
+  UCompletedJobQueue<ChunkPopulateResult> *completed;
+
+  void operator()() const
+  {
     const auto &request=input.value;
     UCatalogThreadReadsScope reads;
     ChunkPopulateResult result;
@@ -49,6 +47,56 @@ inline void EnqueueCooperativePopulate(UJobThreadPool &pool,
       else lease->ReturnedNoStorage();
     }
     completed->Push(std::move(result));
+  }
+};
+
+struct CooperativeDispatchStorage
+{
+  JobThreadPoolSnapshot pool{};
+  size_t queueBytes{}, requestBytes{}, pendingBytes{}, activeUpper{};
+};
+
+inline std::optional<CooperativeDispatchStorage> InspectCooperativeDispatch(
+    const UJobThreadPool &pool, const IUChunkPopulator *populator,
+    const UCompletedJobQueue<ChunkPopulateResult> *completed)
+{
+  CooperativeDispatchStorage out{};
+#if defined(_WIN64) && defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  using Wrapper=std::_Func_impl_no_alloc<CooperativePopulateDispatch,void>;
+  static_assert(std::_Is_large<Wrapper>);
+  out.requestBytes=sizeof(Wrapper);
+#else
+  return std::nullopt;
+#endif
+  bool valid=true;
+  pool.InspectPendingJobs([&](const std::function<void()> &fn) {
+    const auto *job=fn.target<CooperativePopulateDispatch>();
+    if (!job || !populator || job->populator!=populator || !completed || job->completed!=completed)
+      valid=false;
+  },[&](JobThreadPoolSnapshot state,size_t bytes) {
+    out.pool=state;
+    out.queueBytes=bytes;
   });
+  // Returning workers may still own the wrapper. Settings text is charged
+  // separately by Input::credit and is not included in this allocation.
+  if (!valid || !out.pool.workers || out.pool.active>out.pool.workers ||
+      out.pool.active>SIZE_MAX/out.requestBytes ||
+      out.pool.pending>SIZE_MAX/out.requestBytes-out.pool.active) return std::nullopt;
+  out.pendingBytes=out.pool.pending*out.requestBytes;
+  out.activeUpper=out.pool.active*out.requestBytes;
+  return out;
+}
+
+// The caller owns admission/InFlight and keeps populator/completed alive
+// through pool join. ChunkPopulateResult transfers buffers,not content pins.
+inline void EnqueueCooperativePopulate(UJobThreadPool &pool,
+    IUChunkPopulator *populator,const ChunkPopulateRequest &request,
+    UCompletedJobQueue<ChunkPopulateResult> *completed)
+{
+  if(!TerrainSliceInstallDomain::Addressable(request.chunkCoord,CHUNK_SIZE))
+    throw std::length_error("Cooperative populate coordinate is unaddressable");
+  CooperativeSettingsStorage::Scheduling scheduling;
+  request.outputSource.PublishPlannedInput(populator->ReadQueuedInputSource(request));
+  pool.Enqueue(CooperativePopulateDispatch{populator,CooperativePopulateDispatch::Input(request),completed});
 }
 } // namespace cutum

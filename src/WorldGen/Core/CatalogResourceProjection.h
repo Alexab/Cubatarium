@@ -23,6 +23,7 @@ struct CatalogResourceProjection
   UMeshCaptureWorker::DispatchStorage captureDispatch;
   UAsyncMeshBuilder::DispatchStorage meshDispatch;
   UAsyncRelightBuilder::DispatchStorage relightDispatch;
+  UChunkLoadScheduler::DispatchStorage generationDispatch;
   CatalogRootSources::PublicationBounds publications;
   ManagedCatalogDocument::LiveDocuments documents;
   size_t documentFactories{},settingsText{},nameText{};
@@ -94,6 +95,9 @@ struct CatalogResourceProjection
       if (const auto *scheduler=stream->GetChunkScheduler())
       {
         out.schedulerPresent=true;
+        const auto jobs=scheduler->InspectDispatchStorage();
+        if (!jobs || jobs->workers>4) return std::nullopt;
+        out.generationDispatch=*jobs;
         out.settingsReserved=scheduler->SettingsPayloadBytes();
         out.settingsLimit=scheduler->SettingsPayloadLimit();
         if (out.settingsReserved>out.settingsLimit ||

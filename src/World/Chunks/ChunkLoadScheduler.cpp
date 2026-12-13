@@ -29,6 +29,23 @@ namespace cutum
 namespace
 {
 
+// Destruction is in reverse member order. The task (including catalog pins
+// and settings) must be gone before another pool can reuse its work slot.
+struct GenerationDispatch
+{
+  const UChunkLoadScheduler *owner;
+  std::shared_ptr<void> slot;
+  std::shared_ptr<void> task;
+  void (*invoke)(void *);
+
+  template<class Task>
+  GenerationDispatch(const UChunkLoadScheduler *scheduler, std::shared_ptr<void> credit,
+                     std::shared_ptr<Task> job) noexcept
+      : owner(scheduler), slot(std::move(credit)), task(std::move(job)),
+        invoke([](void *p) { (*static_cast<Task *>(p))(); }) {}
+  void operator()() const { invoke(task.get()); }
+};
+
 size_t StringCapacityCharge(const std::string &value)
 {
   const auto data=reinterpret_cast<uintptr_t>(value.data());
@@ -569,6 +586,30 @@ void UChunkLoadScheduler::Invalidate(glm::ivec3 coord)
   Cancel(coord, "invalidated");
 }
 
+std::optional<UChunkLoadScheduler::DispatchStorage> UChunkLoadScheduler::InspectDispatchStorage() const
+{
+  DispatchStorage out{};
+  out.inlineSize = sizeof(GenerationDispatch);
+  bool valid = true;
+  Pool.InspectPendingJobs([&](const std::function<void()> &fn) {
+    const auto *job = fn.target<GenerationDispatch>();
+    if (!job || job->owner != this || !job->task || !job->slot || !job->invoke) valid = false;
+  }, [&](JobThreadPoolSnapshot state, size_t bytes) {
+    out.workers = state.workers;
+    out.pending = state.pending;
+    out.active = state.active;
+    out.queueBytes = bytes;
+    out.retained = GetRetainedGenerationResultCount();
+    const auto credits = UPipelineAdmission::Get().ReadReservations();
+    // A worker can still be returning after handing off its result.
+    if (!state.workers || state.active > state.workers || state.pending > out.retained ||
+        out.retained > kMaxRetainedGenerationResults || state.pending > credits.work_slots ||
+        state.pending > credits.work_slot_limit) valid = false;
+  });
+  if (!valid) return std::nullopt;
+  return out;
+}
+
 bool UChunkLoadScheduler::ScheduleWorker(
     const PendingRequest &request, const int generation_start_cap_per_frame)
 {
@@ -635,7 +676,7 @@ bool UChunkLoadScheduler::ScheduleWorker(
        max_height, request_queue_live_at_schedule,
        request_queue_heap_at_schedule, worker_pending_at_submit,
        worker_active_at_submit, worker_count,
-       generation_start_cap_per_frame, work_slot = std::move(work_slot), result_slot]() mutable
+       generation_start_cap_per_frame, result_slot]() mutable
       {
         // Populate and its pins/borrowed views end before this guard. Retire
         // convenience roots while the callable still owns its work credit;
@@ -717,7 +758,10 @@ bool UChunkLoadScheduler::ScheduleWorker(
   // std::function receives only a small shared-owner dispatch wrapper.
   auto task=std::allocate_shared<decltype(worker)>(
       USharedCountingAllocator<decltype(worker)>{ControlMemory},std::move(worker));
-  if (!Pool.TryEnqueue([task=std::move(task)] {(*task)();})) return false;
+#if defined(_WIN64) && defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  static_assert(!std::_Is_large<std::_Func_impl_no_alloc<GenerationDispatch, void>>);
+#endif
+  if (!Pool.TryEnqueue(GenerationDispatch{this, std::move(work_slot), std::move(task)})) return false;
   States[request.coord].state = ChunkLoadState::Generating;
   // The task is already enqueued. Diagnostic allocation cannot roll back
   // ownership or turn successful submission into a second queued request.

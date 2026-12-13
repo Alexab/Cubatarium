@@ -90,6 +90,13 @@ static nlohmann::json TestQueuedVersions(const std::filesystem::path &output)
   const auto large=refBytes();
   const auto secondPair=ReadFeaturesRefsInputFamily(F::GetInputSourceSnapshot(),R::GetInputSourceSnapshot()).Current();
   enqueue(3);
+  const auto jobs=InspectCooperativeDispatch(pool,&populator,&completed);
+  UCompletedJobQueue<ChunkPopulateResult> unrelated;
+  Populator other;
+  Require(jobs && jobs->pool.pending==4 && jobs->pool.active==1 && jobs->requestBytes &&
+          jobs->pendingBytes==4*jobs->requestBytes && jobs->activeUpper==jobs->requestBytes &&
+          !InspectCooperativeDispatch(pool,&populator,&unrelated) &&
+          !InspectCooperativeDispatch(pool,&other,&completed),"bind exact cooperative dispatch endpoints");
   pack(10);features(20);refs(20);
   ReleaseCallingThreadCatalogReads();
   auto before=Bounds::Read();
@@ -112,6 +119,8 @@ static nlohmann::json TestQueuedVersions(const std::filesystem::path &output)
   const auto held=Bounds::Read();
   Require(held && held->packs==2 && held->features==2 && held->refs==2,"cancel cohort pending");
   pool.CancelPendingJobs();
+  const auto retired=InspectCooperativeDispatch(pool,&populator,&completed);
+  Require(retired && !retired->pendingBytes,"cancelled wrappers released");
   single();
   cancel.Release();
   Require(pool.WaitIdleFor(std::chrono::seconds(10)) && populator.calls==4 && completed.Size()==4,
@@ -120,5 +129,7 @@ static nlohmann::json TestQueuedVersions(const std::filesystem::path &output)
           {"pair",before->pairBytes},{"expected",initial.pairBytes-small+large},{"pack",before->packBytes},
           {"initial_pair",initial.pairBytes},{"second_pair",secondPair.requested_heap_upper},
           {"after_pair",after.pairBytes},{"after_pack",after.packBytes},{"completed",completed.Size()},
+          {"wrapper",jobs->requestBytes},{"pending_bytes",jobs->pendingBytes},
+          {"active_upper",jobs->activeUpper},{"endpoint_controls",true},
           {"cancel_retired",true},{"whole",false}};
 }
