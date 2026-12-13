@@ -2,7 +2,6 @@
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Pipeline/GlVertexBufferScope.h"
 
-#include "Core/Memory/NativeThreadStack.h"
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/UnderwaterFogPass.h"
@@ -80,8 +79,7 @@ void USkyGradientPass::DestroyBuffers()
     glDeleteTextures(1, &WeatherFieldTexture);
     WeatherFieldTexture = 0;
   }
-  WeatherFieldResolution = 0;
-  WeatherFieldPixels.clear();
+  Coverage.Invalidate();
   RetireVertexBuffers(SkyVao, {&SkyVbo});
 }
 
@@ -94,66 +92,18 @@ bool USkyGradientPass::UpdateWeatherFieldTexture(const UWorld &world,
                                  preset == PerformancePreset::Performance
                              ? 128
                              : 256;
-  constexpr float kWorldSize = 8192.0f;
   constexpr float kCenterQuantum = 512.0f;
   const glm::vec2 center(
       std::floor(camera_pos.x / kCenterQuantum) * kCenterQuantum +
           kCenterQuantum * 0.5f,
       std::floor(camera_pos.z / kCenterQuantum) * kCenterQuantum +
           kCenterQuantum * 0.5f);
-  const bool resized = resolution != WeatherFieldResolution;
-  const bool moved = center != WeatherFieldCenter;
-  const bool stale = WeatherFieldLastUpdateSec < 0.0f ||
-                     elapsed_sec - WeatherFieldLastUpdateSec >= 1.0f;
-  bool changed = false;
-  // Collect a finished background build.
-  if (PendingField.pixels.valid() &&
-      PendingField.pixels.wait_for(std::chrono::seconds(0)) ==
-          std::future_status::ready)
-  {
-    WeatherFieldPixels = PendingField.pixels.get();
-    WeatherFieldWorldSize = kWorldSize;
-    WeatherFieldResolution = PendingField.resolution;
-    WeatherFieldCenter = PendingField.center;
-    changed = !WeatherFieldPixels.empty();
-  }
-  // Start the next build when needed. The very first field is computed
-  // synchronously so the sky has valid data on frame one.
-  if ((resized || moved || stale) && !PendingField.pixels.valid())
-  {
-    WeatherFieldLastUpdateSec = elapsed_sec;
-    const UWorld::WeatherCoverageFieldRequest request =
-        world.MakeWeatherCoverageFieldRequest();
-    if (WeatherFieldPixels.empty() || request.uniform)
-    {
-      // Uniform fields cost nothing; the first field must not be late.
-      UWorld::ComputeWeatherCoverageField(request, center, kWorldSize,
-                                          resolution, WeatherFieldPixels);
-      WeatherFieldWorldSize = kWorldSize;
-      WeatherFieldResolution = resolution;
-      WeatherFieldCenter = center;
-      changed = true;
-    }
-    else
-    {
-      PendingField.center = center;
-      PendingField.resolution = resolution;
-      PendingField.pixels = std::async(
-          std::launch::async,
-          [request, center, resolution, world_size = kWorldSize]()
-          {
-            const NativeThreadStackOwner nativeStack(NativeThreadKind::SkyField);
-            std::vector<uint8_t> pixels;
-            UWorld::ComputeWeatherCoverageField(request, center, world_size,
-                                                resolution, pixels);
-            return pixels;
-          });
-    }
-  }
-  if (WeatherFieldPixels.empty())
-  {
+  const bool changed = Coverage.Update(world.MakeWeatherCoverageFieldRequest(),
+                                       center, resolution, elapsed_sec,
+                                       UWorld::ComputeWeatherCoverageField);
+  if (Coverage.Data().empty())
     return false;
-  }
+  const bool allocate = WeatherFieldTexture == 0;
   if (WeatherFieldTexture == 0)
   {
     glGenTextures(1, &WeatherFieldTexture);
@@ -162,7 +112,7 @@ bool USkyGradientPass::UpdateWeatherFieldTexture(const UWorld &world,
   {
     return false;
   }
-  if (changed)
+  if (changed || allocate)
   {
     glActiveTexture(RenderTextureUnitEnum(RenderTextureUnit::WeatherField));
     glBindTexture(GL_TEXTURE_2D, WeatherFieldTexture);
@@ -170,9 +120,9 @@ bool USkyGradientPass::UpdateWeatherFieldTexture(const UWorld &world,
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, WeatherFieldResolution,
-                 WeatherFieldResolution, 0, GL_RED,
-                 GL_UNSIGNED_BYTE, WeatherFieldPixels.data());
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, Coverage.Resolution(),
+                 Coverage.Resolution(), 0, GL_RED,
+                 GL_UNSIGNED_BYTE, Coverage.Data().data());
     glBindTexture(GL_TEXTURE_2D, 0);
     glActiveTexture(GL_TEXTURE0);
   }
@@ -231,8 +181,8 @@ void USkyGradientPass::Draw(
       "uWeatherField",
       RenderTextureUnitIndex(RenderTextureUnit::WeatherField));
   sky_shader->SetFloat("uWeatherFieldValid", weather_field_valid ? 1.0f : 0.0f);
-  sky_shader->SetVec2("uWeatherFieldCenter", WeatherFieldCenter);
-  sky_shader->SetFloat("uWeatherFieldWorldSize", WeatherFieldWorldSize);
+  sky_shader->SetVec2("uWeatherFieldCenter", Coverage.Center());
+  sky_shader->SetFloat("uWeatherFieldWorldSize", SkyCoverageField::WorldSize);
   sky_shader->SetMat3("uStarCelestialInv", env.StarCelestialInv);
   sky_shader->SetVec3("uCameraPos", camera_pos);
   constexpr int kMaxBodies = 4;
