@@ -1,0 +1,135 @@
+{
+  "status": "PASS_SCOPED_ITEM_REQUEST_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_REQUEST_2026_12_13.json",
+    "sha256": "74867194a797b3d00f797a716e3d30538e3e7ff4b7523515d7a58e170d231de0",
+    "bytes": 1559
+  },
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-request-r1\\build.log",
+      "sha256": "e1e711d847cc0340ec803bbc12cf2a947dbff955839aa6b9d6657c4e5905b652",
+      "bytes": 222
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-request-r1\\app-build.log",
+      "sha256": "07304928c467eb68f318dd812ab9ee402fa486ec42a745259897c4970dd97b88",
+      "bytes": 16348
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-request-r1\\link-fail.log",
+      "sha256": "5575ab1670784f05a23b8db071684e41da18bd30ba6343f7a79f89dd7f8a048d",
+      "bytes": 2183
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-request-r1\\test1.log",
+      "sha256": "4364b12343dafb9b1907352e79a96fb3e8924437c70749c27022aeb22c97ba8a",
+      "bytes": 4379
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-request-r1\\test2.log",
+      "sha256": "83fdddf6d06e58ac3db97e37af7affc62c6a42e8fdb64f62b2e00c60534768dd",
+      "bytes": 4379
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-request-r1\\first.json",
+      "sha256": "2eb91d3ca28f2de628a4c6fd4c735af5e8ae5b768b60a59da61c85f6debfeab4",
+      "bytes": 127017
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-request-r1\\repeat.json",
+      "sha256": "d812f77f667574c602792c40cf40bb9a66b59bc7271fdd915b7dc368de13b7d2",
+      "bytes": 127018
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CreatureDrawQueueTest.cpp",
+      "sha256": "49a23ee565578f6c5d64b52309c7463a54e47062451fa227b1d4e05502804212",
+      "bytes": 18498
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\SharedVisualSourceStorageFixture.h",
+      "sha256": "33cf3939ce3c8d0e8d34933d2f05ecfd7cd2b38a247dabd8f39f42e2fab09059",
+      "bytes": 37210
+    }
+  ],
+  "columns": [
+    "nodes_per_container",
+    "control",
+    "payload",
+    "backing"
+  ],
+  "trials": [
+    {
+      "rows": [
+        [
+          0,
+          432,
+          800,
+          432
+        ],
+        [
+          1,
+          432,
+          1200,
+          432
+        ],
+        [
+          16,
+          432,
+          9888,
+          432
+        ],
+        [
+          128,
+          432,
+          76309,
+          432
+        ]
+      ],
+      "census": {
+        "backing": 432,
+        "control": 432,
+        "payload": 9888
+      }
+    },
+    {
+      "rows": [
+        [
+          0,
+          432,
+          800,
+          432
+        ],
+        [
+          1,
+          432,
+          1200,
+          432
+        ],
+        [
+          16,
+          432,
+          9888,
+          432
+        ],
+        [
+          128,
+          432,
+          76309,
+          432
+        ]
+      ],
+      "census": {
+        "backing": 432,
+        "control": 432,
+        "payload": 9888
+      }
+    }
+  ],
+  "prior_failure": "Linking full census in isolated queue test lacked model loaders. Moved full census exercise to application storage fixture.",
+  "scope": "Controlled Release ordinary new retained requests. Two aliases, one discard, clear and destruction. No native distribution, producer temporary peak, driver or global maximum.",
+  "next_action": "S4.02 A09 W38-W50 join existing native ItemDraw counts and bytes to queue and cache ownership. Resolve remaining missing frame data across visual groups before more fixtures. Keep W59-W71 GL and GUI overlaps, W58 FAIL, W75-W77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14, motion and R2 failures and stage exits open. No W81 or teardown repeats.",
+  "A09_complete": false
+}

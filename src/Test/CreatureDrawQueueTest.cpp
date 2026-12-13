@@ -3,6 +3,7 @@
 #if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
 #include "Test/OrdinaryNewObservation.h"
 #include "Core/Memory/CreatureQueueStorage.h"
+#include "Core/Memory/VisualAssetCensus.h"
 #endif
 
 #include <iostream>
@@ -42,6 +43,62 @@ struct CountingSink final : cutum::ICreatureDrawSink
   void DrawBoxWireframe(const glm::mat4 &, const glm::vec4 &) override {}
   void DrawBillboard(const glm::mat4 &, GLuint, const glm::vec4 &) override {}
 };
+
+void CheckItemStorage(size_t count, int &failures)
+{
+  using namespace cutum;
+  const std::filesystem::path path(std::wstring(96, L'p'));
+  size_t control{}, payload{}, retained{};
+  {
+    observation::Scope scope;
+    {
+      CreatureDrawQueue queue;
+      auto item = std::make_shared<ItemDrawRequest>();
+      StlSourceStorage owner;
+      AddVisualAssetControl<ItemDrawRequest>(owner);
+      control = owner.bytes.requested;
+      const auto check = [&] {
+        StlSourceStorage measured;
+        MeasureVisualPayload(*item, measured);
+        Expect(measured.bytes.supported && measured.bytes.requested > payload &&
+               observation::State.live == control + measured.bytes.requested,
+               "item path and visual state storage", failures);
+        payload = measured.bytes.requested;
+      };
+      check();
+      item->Path = path;
+      check();
+      for (size_t i = 0; i < count; ++i)
+      {
+        const auto key = std::string(48, 'k') + std::to_string(i);
+        item->State.NodeTransforms.emplace(key, glm::mat4(1.f));
+        item->State.HiddenNodes.insert(key);
+        item->State.VisibleRoots.insert(key);
+      }
+      if (count) check();
+      for (int i = 0; i < 2; ++i)
+      {
+        CreatureDrawRequest draw;
+        draw.Kind = CreatureDrawKind::ItemSurface;
+        draw.ItemSurface = item;
+        queue.Push(std::move(draw));
+      }
+      item.reset();
+      retained = CreatureQueueStorage::Inspect(queue).retained;
+      Expect(observation::State.live == retained + control + payload,
+             "two surface references share one payload", failures);
+      queue.DiscardSince(1);
+      Expect(queue.Size() == 1 && observation::State.live == retained + control + payload,
+             "discard keeps shared item alive", failures);
+      queue.Clear();
+      Expect(observation::State.live == retained && observation::State.blocks == 1,
+             "clear retires final item and keeps vector", failures);
+    }
+    Expect(!observation::State.live && !observation::State.blocks, "item queue retired", failures);
+  }
+  std::cout << "item storage nodes=" << count << " control=" << control
+            << " payload=" << payload << " retained=" << retained << '\n';
+}
 
 void CheckSources(int &failures)
 {
@@ -224,6 +281,8 @@ int main()
     for (bool refuse : {false,true})
       CheckGrowth(n, refuse, failures);
   CheckSources(failures);
+  for (size_t count : {0, 1, 16, 128})
+    CheckItemStorage(count, failures);
   Expect(!CreatureQueueStorage::Predict(3,2,10).supported &&
          !CreatureQueueStorage::Predict(10,10,10).supported &&
          !CreatureQueueStorage::Predict(SIZE_MAX/2,SIZE_MAX/2,SIZE_MAX).supported &&

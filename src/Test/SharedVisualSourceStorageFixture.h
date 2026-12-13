@@ -21,6 +21,61 @@ using shared_content_preview_fixture::RefuseIndexUpload;
 using shared_content_preview_fixture::ReadCallerState;
 using Json = nlohmann::json;
 
+inline Json CheckItemQueueOwners()
+{
+  size_t payload{}, control{}, backing{};
+  {
+    observation::Scope scope;
+    CreatureDrawQueue queue;
+    auto item = std::make_shared<ItemDrawRequest>();
+    item->Path = std::filesystem::path(std::wstring(96, L'p'));
+    for (size_t i = 0; i < 16; ++i)
+    {
+      const auto key = std::string(48, 'k') + std::to_string(i);
+      item->State.NodeTransforms.emplace(key, glm::mat4(1.f));
+      item->State.HiddenNodes.insert(key);
+      item->State.VisibleRoots.insert(key);
+    }
+    for (int i = 0; i < 2; ++i)
+    {
+      CreatureDrawRequest draw;
+      draw.Kind = CreatureDrawKind::ItemSurface;
+      draw.ItemSurface = item;
+      queue.Push(std::move(draw));
+    }
+    item.reset();
+    const auto check = [&](size_t references) {
+      const auto live = observation::Snapshot().live;
+      VisualAssetCensus census;
+      census.AddQueue(queue);
+      const auto result = census.Result();
+      const auto &row = result.rows[static_cast<size_t>(VisualAssetKind::ItemDraw)];
+      if (references == 2)
+      {
+        payload = row.detachedPayloadBytes;
+        control = row.detachedControlBytes;
+        backing = result.queueBytes;
+        Require(payload && control && backing, "item draw has three distinct storage components");
+      }
+      Require(result.supported && result.queueBytes == backing &&
+              row.references[static_cast<size_t>(VisualAssetOwner::Queue)] == references &&
+              row.detached == (references ? 1u : 0u) &&
+              row.detachedControlBytes == (references ? control : 0) &&
+              row.detachedPayloadBytes == (references ? payload : 0) &&
+              live == backing + (references ? control + payload : 0) &&
+              observation::Snapshot().live == live + result.observerBytes,
+              "shared item command and observer agree with live allocation requests");
+    };
+    check(2);
+    queue.DiscardSince(1);
+    check(1);
+    queue.Clear();
+    check(0);
+  }
+  Require(!observation::Snapshot().live && !observation::Snapshot().blocks, "item queue released");
+  return {{"control", control}, {"payload", payload}, {"backing", backing}};
+}
+
 inline Json CheckRetainedVisualOwners()
 {
   const auto index = [](VisualAssetKind kind) { return static_cast<size_t>(kind); };
@@ -147,7 +202,8 @@ inline Json CheckRetainedVisualOwners()
     Require(predecessor.expired(), "clearing the final real draw releases the earlier cache payload");
     cache.Clear();
   }
-  return {{"status", "PASS"}, {"asset_bytes", assetsBytes}, {"queue_bytes", queueBytes},
+  return {{"status", "PASS"}, {"item_queue", CheckItemQueueOwners()},
+          {"asset_bytes", assetsBytes}, {"queue_bytes", queueBytes},
           {"observer_bytes", observerBytes}, {"external_factory_reported", true},
           {"real_cache_reload_composed", true}};
 }
