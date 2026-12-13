@@ -1,0 +1,32 @@
+{
+  "base": "b192947c8",
+  "artifacts": "build\\desktop-msvc\\a09-lab-pair-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_OVERLAP_PROGRESS_2026_12_13.json",
+    "sha256": "761128f77f6d976a4fba689c0d7ade528a650b82155121fb02ce0e07c9b84c30",
+    "bytes": 3546
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test item_render_asset_test --parallel 8",
+  "tests": [
+    "ctest --test-dir build/desktop-msvc -C Release -R ^item_render_asset_test$ --no-tests=error --timeout 120",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-lab-pair-r1/{case}.json",
+    "$env:CUBA_ITEM_LAB_PREVIEW_GPU_QA=\"$pwd/$b/lab.json\"\npython -B tools/engine_smoke_run.py --world World_261 --artifacts \"$b/native\" --startup-only --normal-shutdown --process-timeout 240 *> \"$b/native.log\"\nGet-Content \"$b/native.log\" -Tail 4\nexit $LASTEXITCODE"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120,
+    120,
+    120,
+    240
+  ],
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "gates": [
+    "Native isolated W261 startup plus existing Item Lab contact, GL retirement and readback checks. Orbit bucket -> iron_pickaxe -> waterskin -> bucket and repeat unchanged. Require selected item and texture, measured 1..2 models per pair, positive completed loads per transition and zero extra on repeat.",
+    "Local invalidation only on path change. Catalog guarded by AssetMutex; direct inspection synchronous on GUI update. No worker cap inferred. Repeat Release operation fixture and item unit."
+  ]
+}

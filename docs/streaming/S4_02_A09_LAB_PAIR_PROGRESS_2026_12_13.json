@@ -1,0 +1,166 @@
+{
+  "status": "PASS_LAB_PAIR_SCOPED_VISUAL_HOLDERS_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_PAIR_2026_12_13.json",
+    "sha256": "924e416014bdd45fe664970fdd6f9adacde91de4ec471b9fb0c3eff397ec39da",
+    "bytes": 1725
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Screens\\ItemLabScreen.cpp",
+      "sha256": "c2c50ce1a54ebd7c4dafabe482400726fc718ba7d43dae20bd2321d03c5b8aad",
+      "bytes": 29143
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\PreviewGpuQa.h",
+      "sha256": "481cecf75115d9d93d477616da88952adcf4f9048d1c9a031ee7185d6e0f55be",
+      "bytes": 8043
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemRenderAsset.cpp",
+      "sha256": "c8626fb5f0691e550dfd797e4035b88263547912f7cc383da5be850903d90092",
+      "bytes": 32986
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ItemPreviewRenderer.cpp",
+      "sha256": "86489c028abaed01d1888f04b49e59da7b06f13e2c1c3b54827fe69b2b53da97",
+      "bytes": 31675
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Application.cpp",
+      "sha256": "d97cebc71f2a3b836d4a0031fc9ce68179e8d41dc5df77cb7f5ddee4cc33eb6a",
+      "bytes": 157550
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ItemLabSceneRenderer.cpp",
+      "sha256": "5ae3e3f196e042181775fb5f82fd1b9f832fb0286be5e9def3fef3f000a17872",
+      "bytes": 15019
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\lab.json",
+      "sha256": "cd706b48f23a85e2691607cbbc5533327c1db4d2b83dd2d56c7841518d1d4702",
+      "bytes": 12137
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\native\\smoke-verdict.json",
+      "sha256": "c3778b2e07c120db3ab524e16d12445053c2af92bb6f875aaf22b1e9827ffb47",
+      "bytes": 3273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\native\\flight_sim_report.json",
+      "sha256": "a0c28da5aa03ca445dda3dcff02a09cb7711b2896df0a899d3a3a9d7a708a70f",
+      "bytes": 2312
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\native\\route.json",
+      "sha256": "2e861d23d936f7a716162362ea434c1ec667df3cdddba4796fc44fcc9052550e",
+      "bytes": 382905
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\native.log",
+      "sha256": "44da5015c314027058b577ab1c62e82a17a452a0e7aa364307e66e84ca4aceb0",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\first.json",
+      "sha256": "73a8e0f2b8b896102ad16a572b79e64b6d2e99c810d3bc2f91e38ba694358537",
+      "bytes": 119714
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\repeat.json",
+      "sha256": "1b3979446bdbdc74ff62d2ba21554405626ad3bfcbaf77c06cc89e6b520bfb6e",
+      "bytes": 119714
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\first.log",
+      "sha256": "5fc7f781a0c23e85a776897c71bd18ec34a2ba3a24c92b10aea61a72bb8601a6",
+      "bytes": 83056
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\repeat.log",
+      "sha256": "bba1f95e40c447ab57aaec9839014207271a09e1b604b3dc149382944c8d86ac",
+      "bytes": 83063
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\test-build.log",
+      "sha256": "a112810576946eec2a138e5dbab2c08cc941e8145d9db3cac561b1d094298f2e",
+      "bytes": 14674
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\unit.log",
+      "sha256": "e4503f56a3663218160a0751d47980f978d2063fc5c1b808401a64f585a584e9",
+      "bytes": 347
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\build.log",
+      "sha256": "fb6913df3f15e0adb553715f02bbeb384382b3c01b78b96af8fcde3f46567d9b",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-pair-r1\\release-provenance.json",
+      "sha256": "cb89ff74a87cb2c281247505f73f9ae3e0f5c79ce06de7d33ae72e519829d16e",
+      "bytes": 363806
+    }
+  ],
+  "result": [
+    {
+      "combined_peak": 142011,
+      "retained": 17463,
+      "retired": true,
+      "returned": 52389,
+      "single_peak": 62274
+    },
+    {
+      "combined_peak": 142011,
+      "retained": 17463,
+      "retired": true,
+      "returned": 52389,
+      "single_peak": 62274
+    }
+  ],
+  "pairs": [
+    {
+      "id": "bucket",
+      "loads": 2,
+      "models": 2,
+      "payload_bytes": 23903,
+      "rendered": true,
+      "repeat_loads": 0,
+      "supported": true
+    },
+    {
+      "id": "iron_pickaxe",
+      "loads": 2,
+      "models": 2,
+      "payload_bytes": 34398,
+      "rendered": true,
+      "repeat_loads": 0,
+      "supported": true
+    },
+    {
+      "id": "waterskin",
+      "loads": 2,
+      "models": 2,
+      "payload_bytes": 29446,
+      "rendered": true,
+      "repeat_loads": 0,
+      "supported": true
+    },
+    {
+      "id": "bucket",
+      "loads": 2,
+      "models": 2,
+      "payload_bytes": 23903,
+      "rendered": true,
+      "repeat_loads": 0,
+      "supported": true
+    }
+  ],
+  "smoke_status": "UNTESTED",
+  "smoke_exit": 2,
+  "scope": "W261 startup only; route, inspection, visual and performance untested. ItemRenderAsset.cpp 667-695 holds AssetMutex through catalog decode, at most one catalog decode across callers. Direct load bypasses that mutex. ItemLabScreen::Refresh selects two paths then synchronously calls GetInspectionAsset for each through GUI UpdateItemLab. Export reads the current pair. Previous pair invalidated before replacement. One direct decode at a time per synchronous screen, no global worker cap inferred. Orbit model count excludes global texture caches, other scenes and external owners.",
+  "next_action": "S4.02 A09 P_ENGINE consolidate E12 remaining provider and engine terms at package level; no further single-item samples unless a concrete missing invariant requires them. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+  "A09_complete": false
+}

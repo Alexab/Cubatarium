@@ -1,6 +1,8 @@
 #pragma once
 
 #include "App/Application.h"
+#include "Core/Memory/VisualAssetCensus.h"
+#include "Core/Memory/VisualLoaderSource.h"
 #include "Gui/Cache/InventoryIconService.h"
 #include "Game/Inventory/InventoryTypes.h"
 #include "Gui/Preview/PreviewRenderResources.h"
@@ -92,9 +94,34 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
   {
     const auto opened = census().Read();
     lab->OnViewportChanged(1280, 720);
-    lab->SelectItem("bucket");
+    const auto itemLoads = [] {
+      return GetVisualLoaderSources()[static_cast<size_t>(VisualLoaderKind::Item)].completed;
+    };
+    bool pairsPassed = true;
     lab->SetScene(0);
-    lab->Update(0);
+    for (const auto *id : {"bucket", "iron_pickaxe", "waterskin", "bucket"})
+    {
+      const auto before = itemLoads();
+      lab->SelectItem(id);
+      lab->Update(0);
+      const auto loaded = itemLoads() - before;
+      VisualAssetCensus models;
+      lab->InspectVisualAssets(models);
+      const auto snapshot = models.Result();
+      const auto &row = snapshot.rows[static_cast<size_t>(VisualAssetKind::Item)];
+      const auto count = row.detached + row.cached;
+      const bool rendered = lab->GetPreviewTexture(0) || lab->GetPreviewTexture(1);
+      const auto repeat = itemLoads();
+      lab->SelectItem(id);
+      lab->Update(0);
+      const auto extra = itemLoads() - repeat;
+      report["pairs"].push_back({{"id", lab->GetSelectedId()}, {"models", count},
+          {"loads", loaded}, {"repeat_loads", extra}, {"supported", snapshot.supported},
+          {"rendered", rendered}, {"payload_bytes", row.detachedPayloadBytes}});
+      pairsPassed &= lab->GetSelectedId() == id && rendered && snapshot.supported &&
+                     count >= 1 && count <= 2 && loaded > 0 && !extra;
+    }
+    report["pairs_passed"] = pairsPassed;
     const auto orbit = census().Read();
     lab->SetScene(6);
     lab->Update(0);
@@ -123,7 +150,7 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
     report["lab_image_bytes"] = images.logicalBytes;
     report["retired_buffers"] = oldBuffers.namesWithoutObject;
     report["retired_images"] = oldImages.namesWithoutObject;
-    report["passed"] = opened.total.objects > baseline.total.objects &&
+    report["passed"] = pairsPassed && opened.total.objects > baseline.total.objects &&
         bytes(orbit, TerrainGpuBufferRole::PreviewSurfaceVertices) >
             bytes(opened, TerrainGpuBufferRole::PreviewSurfaceVertices) &&
         vertices && bytes(contacts, TerrainGpuBufferRole::PreviewOverlay) > 0 &&

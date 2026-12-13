@@ -472,6 +472,14 @@ void UItemLabScreen::Refresh()
     return;
   const auto assets = ResolveItemLabAssets(platform->AssetRoot(),
                                            definition->ModelPath, Selected);
+  // Keep the inspection models and their uploads for the displayed pair
+  // across camera edits. Retire the previous pair before loading either side.
+  if (Paths[0] != assets.Reference || Paths[1] != assets.Candidate)
+  {
+    Preview->Invalidate();
+    ScenesRenderer->Invalidate();
+    MetricsCache.clear();
+  }
   PublishedPath = assets.Published;
   Paths[0] = assets.Reference;
   Paths[1] = assets.Candidate;
