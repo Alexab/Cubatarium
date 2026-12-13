@@ -18,6 +18,7 @@
 
 namespace cutum
 {
+class PhysicsEditInvalidations;
 
 class UBlockRegistry;
 class UBlockWorld;
@@ -212,7 +213,8 @@ public:
                              glm::ivec3 chunk_coord);
   /// Invalidate inflight/async apply for edit neighborhood (face neighbors).
   void InvalidateEditMeshNeighborhood(
-      const std::vector<glm::ivec3> &block_positions);
+      const std::vector<glm::ivec3> &block_positions,
+      PhysicsEditInvalidations *batch = nullptr);
   void ResetImmediateMeshStats();
   void BeginHoleQueryFrame(glm::ivec3 focus_ground_chunk);
   void SetPendingLightFocusPressure(int n);

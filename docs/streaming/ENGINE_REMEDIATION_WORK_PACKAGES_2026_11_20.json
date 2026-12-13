@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 isolate physics light_edits per-column overlap before coalescing mesh invalidation in one simulation tick. Preserve live replacement and separate per-column light solves, original 4 geometry differences and 450 missing observations, current 1 difference and 335 missing. Keep W261 motion FAIL, W58 FAIL, A09-A11 V01-V14 V12 numbers and stage exits open. No W81 enumeration.",
+  "next_action": "S6.05 V01 isolate cross-tick dirty queue and publication for CPU (-4,3,-1) epoch 839. 413 later retained bumps with published rev 1 despite zero same-epoch duplicates. Check admission vs scheduling, replacement delivery and retirement before further fixes. Preserve four current geometry differences and 290 missing witnesses, all prior FAIL including W261 motion and W58, A09-A11 V01-V14 V12 numbers and stage exits. No W81 enumeration.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11459,5 +11459,14 @@
       "bytes": 125117
     },
     "previous_action": "S6.05 V01 fix DiagnosticFlightController early inspection captures 2 and 11 before paired retest. Test exact commanded yaw/pitch under variable dt without snapping or relocation. Trace physics edit column overlap and deferred replacement for repeated neighborhood bumps, including live work. Preserve frame 25895, 450 unverified samples, four historic differences, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers, V01-V14 and stage exits. No W81 enumeration."
+  },
+  "v01_edit_2026_12_13": {
+    "status": "PASS_W261_OBSERVED_DUPLICATES_ZERO_BOTH_PROFILES_GEOMETRY_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_EDIT_PROGRESS_2026_12_13.json",
+      "sha256": "0fdc802ba9e86bf1d9ac4a59ce5cffbc74e3229e1cd0190002219d78f6245278",
+      "bytes": 133042
+    },
+    "previous_action": "S6.05 V01 isolate physics light_edits per-column overlap before coalescing mesh invalidation in one simulation tick. Preserve live replacement and separate per-column light solves, original 4 geometry differences and 450 missing observations, current 1 difference and 335 missing. Keep W261 motion FAIL, W58 FAIL, A09-A11 V01-V14 V12 numbers and stage exits open. No W81 enumeration."
   }
 }

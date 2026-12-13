@@ -27,6 +27,28 @@ int main()
   using cutum::EvaluateEditMeshRemesh;
 
   {
+    const std::vector<glm::ivec3> blocks{{-1,47,-1},{0,47,-1},{-1,47,0},{800,80,800}};
+    const auto expected = cutum::CollectEditRemeshChunkCoords(blocks,true,false);
+    for (int tick = 0; tick < 2; ++tick)
+    {
+      cutum::PhysicsEditInvalidations batch;
+      auto pending = expected;
+      int repeated = 0;
+      for (auto block : blocks)
+        for (auto section : cutum::CollectEditRemeshChunkCoords({block},true,false))
+          if (batch.NeedsInvalidation(section))
+            Expect(pending.erase(section) == 1, "duplicate or unexpected invalidation");
+          else
+            ++repeated;
+      Expect(pending.empty() && repeated > 0, "physics tick must cover the exact section union");
+    }
+    cutum::PhysicsEditInvalidations full;
+    for (int x = 0; x < 512; ++x)
+      Expect(full.NeedsInvalidation({x,0,0}), "capacity must never hide a new section");
+    Expect(!full.NeedsInvalidation({0,0,0}), "retain the first invalidation at capacity");
+  }
+
+  {
     EditMeshRemeshInput in;
     in.BlockPositions = {{8, 64, 8}};
     in.SyncNeighborChunks = true;

@@ -210,6 +210,7 @@ class UItemDefinitionStorage;
 class UUser;
 class UCamera;
 class UWorldMeshService;
+class PhysicsEditInvalidations;
 class UChunkStorageService;
 class UWorldPersistence;
 class WorldSaveRelocation;
@@ -1823,7 +1824,8 @@ private:
   void ApplyBreakSiteFluidFlood(glm::ivec3 blockPos,
                                 std::vector<glm::ivec3> &mesh_touch_blocks);
   void UpdateEditRelightTelemetry();
-  void ApplyEditFastRelight(const std::vector<glm::ivec3> &block_positions);
+  void ApplyEditFastRelight(const std::vector<glm::ivec3> &block_positions,
+                            PhysicsEditInvalidations *batch = nullptr);
   bool EnqueueAsyncPlayerRelight(const std::vector<glm::ivec3> &block_positions,
                                  int min_world_y);
   bool HasAsyncRelightJobIdRoom() const;

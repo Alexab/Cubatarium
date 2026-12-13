@@ -4,6 +4,7 @@
 #include "World/Core/World.h"
 #include "World/Math/GridMath.h"
 #include "World/Mesh/WorldMeshService.h"
+#include "World/Mesh/EditMeshRemeshPolicy.h"
 #include "World/Physics/FallingBlockRules.h"
 #include "World/Physics/PhysicsChunkDistance.h"
 #include <algorithm>
@@ -374,6 +375,7 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
   // Simulation and wake order are unchanged. Solve against the final terrain
   // of this tick before any immediate mesh samples light. One source column
   // per call keeps distant edits out of a shared dense transport domain.
+  PhysicsEditInvalidations invalidations;
   for (auto &[column, positions] : light_edits)
   {
     std::sort(positions.begin(), positions.end(), [](const auto &a, const auto &b)
@@ -381,7 +383,7 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
       return std::tie(a.x, a.y, a.z) < std::tie(b.x, b.y, b.z);
     });
     positions.erase(std::unique(positions.begin(), positions.end()), positions.end());
-    world.ApplyEditFastRelight(positions);
+    world.ApplyEditFastRelight(positions, &invalidations);
   }
   for (const auto &edit : visual_edits)
   {

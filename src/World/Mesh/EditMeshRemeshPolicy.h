@@ -2,12 +2,32 @@
 
 #include "World/Chunks/Chunk.h"
 #include "World/Math/GridMath.h"
+#include <array>
 #include <glm/glm.hpp>
 #include <unordered_set>
 #include <vector>
 
 namespace cutum
 {
+
+// Only shared across the column solves of one completed physics mutation
+// batch. No mesh can be submitted between those synchronous light solves.
+class PhysicsEditInvalidations
+{
+public:
+  bool NeedsInvalidation(glm::ivec3 section)
+  {
+    for (size_t i = 0; i < count; ++i)
+      if (seen[i] == section) return false;
+    // At capacity, allow redundant work rather than dropping a new owner.
+    if (count < seen.size()) seen[count++] = section;
+    return true;
+  }
+
+private:
+  std::array<glm::ivec3, 128> seen;
+  size_t count{0};
+};
 
 struct EditMeshRemeshDecision
 {

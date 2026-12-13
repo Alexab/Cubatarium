@@ -9438,7 +9438,7 @@ void UWorld::PromotePendingLightBeforeMesh(
 }
 
 void UWorld::ApplyEditFastRelight(
-    const std::vector<glm::ivec3> &block_positions)
+    const std::vector<glm::ivec3> &block_positions, PhysicsEditInvalidations *batch)
 {
   if (LightingRelightDeferred || !BlockRegistry || block_positions.empty())
   {
@@ -9448,7 +9448,7 @@ void UWorld::ApplyEditFastRelight(
   // can paint dig faces dark after place Immediate (manual 092611).
   if (MeshService)
   {
-    MeshService->InvalidateEditMeshNeighborhood(block_positions);
+    MeshService->InvalidateEditMeshNeighborhood(block_positions, batch);
   }
   const auto t0 = std::chrono::high_resolution_clock::now();
   // Incremental remove+flood (no chunk Clear). Immediate after this samples
