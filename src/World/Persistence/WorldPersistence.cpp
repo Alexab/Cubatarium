@@ -1980,6 +1980,11 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
       }
   }
   const size_t outside_range = deferred_before - candidates.size();
+  // Give existing inner work first access to ordinary FIFO slots. The
+  // independent oldest-request pass still considers both rings together.
+  if (pin_horiz > RelightMissPinMaxHoriz())
+    std::partition(candidates.begin(), candidates.end(), [&](glm::ivec2 col)
+    { return distance_to_focus(col) <= RelightMissPinMaxHoriz(); });
 
   const auto transfer_to_fifo = [&](glm::ivec2 column, DeferredFarRelightEntry entry)
   {
@@ -2061,7 +2066,7 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
       continue;
     }
     // Use the same live-FIFO predicate as EnqueueTerrainColumnRelightImpl.
-    // The wider deferral pin (currently four) is a service horizon, not the
+    // The wider retry radius is a service horizon, not the
     // FIFO's tighter nh<=1 pressure admission rule.
     const int fifo_n = GetPendingTerrainColumnRelightCount();
     const bool queued_before = IsTerrainColumnRelightQueued(world_key);
@@ -2632,7 +2637,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
     RelightFifoTrimFocusCz = focus_chunk.z;
     const glm::ivec3 focus_horiz(focus_chunk.x, 0, focus_chunk.z);
     AdmitDeferredFarRelightColumns(world, focus_horiz,
-                                   RelightMissPinMaxHoriz());
+        DeferredRelightServiceRadius(world.GetStreamingFocusRadius()));
   }
   {
     const auto &phys = world.GetPhysicsTelemetry();

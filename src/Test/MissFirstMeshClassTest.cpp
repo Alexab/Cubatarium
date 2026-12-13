@@ -2264,6 +2264,11 @@ int main()
     using cutum::ShouldPreferMissFinalizeBand;
     Expect(RelightMissPinMaxHoriz() == 4,
            "Era40: miss pin max horiz = LitDrawable ring");
+    Expect(cutum::DeferredRelightServiceRadius(2) == 4 &&
+           cutum::DeferredRelightServiceRadius(4) == 4 &&
+           cutum::DeferredRelightServiceRadius(5) == 5 &&
+           cutum::DeferredRelightServiceRadius(64) == 5,
+           "Deferred light retry adds at most one streaming rim");
     Expect(ShouldForceMissColumnFifoEnqueue(true, true, false),
            "Era40: force enqueue miss+pending even if not in FIFO");
     Expect(ShouldForceMissColumnFifoEnqueue(false, false, false, 12),

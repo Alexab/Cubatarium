@@ -7916,13 +7916,24 @@
         "sha256": "6d3984cc06c85a3a20220cb5bf9f76f77c96b7984f81b0a7fdca2c899f855f80",
         "bytes": 19917
       }
+    },
+    {
+      "id": "S4.02.A09.rim",
+      "certificate": "S4_02_A09_RIM_PROGRESS_2026_12_13.json",
+      "sha256": "68aa2f055e8247f641298a619ce747f6160d2def3cfc92c8216ec3976494a498",
+      "status": "PASS_RIM_TRANSFER_ONLY_MOVING_GATE_FAIL",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RIM_PROGRESS_2026_12_13.json",
+        "sha256": "68aa2f055e8247f641298a619ce747f6160d2def3cfc92c8216ec3976494a498",
+        "bytes": 58592
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A09 W38-W50. Inspect deferred_far migration to visible and bounded admission to existing relight FIFO when columns enter radius 5. Test fairness and admission under saturation before fresh paired routes with worker spans. Preserve 4s gate, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next finish visual construction overlap proof. Carry 10s stock and 12s CPU vs 4s and prior worker span gaps into bounded admission and light scheduling follow-up before V11. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -19739,5 +19750,14 @@
       "bytes": 19917
     },
     "previous_action": "S4.02 -> A09 W38-W50. Trace bounded first admission and light scheduling for resident radius witnesses (CPU -17,-4,7 observed 24 frames before start). Capture missing worker spans. Preserve 4s gate, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_rim_2026_12_13": {
+    "status": "PASS_RIM_TRANSFER_ONLY_MOVING_GATE_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RIM_PROGRESS_2026_12_13.json",
+      "sha256": "68aa2f055e8247f641298a619ce747f6160d2def3cfc92c8216ec3976494a498",
+      "bytes": 58592
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Inspect deferred_far migration to visible and bounded admission to existing relight FIFO when columns enter radius 5. Test fairness and admission under saturation before fresh paired routes with worker spans. Preserve 4s gate, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

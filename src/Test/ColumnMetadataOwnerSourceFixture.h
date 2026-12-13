@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/RelightFifoPolicy.h"
 #include "Test/ColumnRetentionOwnerSourceFixture.h"
 #include "Test/TerrainSaveAdmissionSourceFixture.h"
 #include "Test/TerrainIoInstallSourceFixture.h"
@@ -30,6 +31,35 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadata(const std::filesystem::path 
         Require(w.Persistence->EnqueueVisibleRelight(key.x,key.y,-64,-49,ground(col),0,{},&outcome)&&outcome==1,"actual FIFO admission within original96");protected_columns.push_back(col);}
       Require(w.Persistence->GetTerrainRelightQueueSizes().fifo_keys==96,"actual full96 FIFO");return protected_columns;};
 
+    {
+      UWorld w(nullptr,nullptr);
+      TerrainIoInstallSourceProbe::Registry(w);
+      auto &p = *w.Persistence;
+      const auto keys = fill(w);
+      const glm::ivec2 rim(-5,4), outside(-6,4);
+      for (auto col : {rim, outside})
+      {
+        birth(w,col);
+        p.DeferFarRelightColumn(col,-70,-41,true,"rim-retry");
+        w.NotePendingLightBeforeMesh(ground(col),-70,-41,"rim-retry");
+      }
+      const int radius = DeferredRelightServiceRadius(5);
+      Require(p.AdmitDeferredFarRelightColumns(w,focus,radius)==0,
+              "full FIFO retains deferred work");
+      current(w,rim,8);
+      for (auto key : keys)
+        p.CancelTerrainColumnRelight(block(key));
+      Require(p.AdmitDeferredFarRelightColumns(w,focus,RelightMissPinMaxHoriz())==0,
+              "pin alone excludes first streaming rim");
+      Require(p.AdmitDeferredFarRelightColumns(w,focus,radius)==1,
+              "retry enters available FIFO on first streaming rim");
+      current(w,outside,8);
+      current(w,rim,16);
+      const auto info=p.GetTerrainColumnRelightQueueInfo(block(rim));
+      Require(info.in_deque && info.min_world_y==-70 && info.max_world_y==-41,
+              "rim transfer preserves vertical coverage");
+      p.ClearPendingRelights("rim-retry-finished");
+    }
     UWorld boundary_world(nullptr,nullptr);auto protected_columns=fill(boundary_world);auto &bp=*boundary_world.Persistence;
     const glm::ivec2 boundary_col(-40,50);const auto boundary_key=block(boundary_col);uint8_t boundary_outcome=0;
     Require(bp.EnqueueVisibleRelight(boundary_key.x,boundary_key.y,-64,-49,ground(boundary_col),0,protected_columns,&boundary_outcome)&&boundary_outcome==9,"actual visible reserve admission");

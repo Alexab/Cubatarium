@@ -263,6 +263,13 @@ inline int RelightMissPinMaxHoriz(int ring = kVisualStageLitDrawableHoriz)
   return ring;
 }
 
+// Permit retry on the first streaming rim without expanding the miss pin.
+inline int DeferredRelightServiceRadius(int focus_radius)
+{
+  const int pin = RelightMissPinMaxHoriz();
+  return pin + (focus_radius > pin ? 1 : 0);
+}
+
 /// P1: far FIFO overflow must not pop the pinned miss / PromoteRelightHold key.
 inline bool ShouldProtectRelightFifoPinKey(int victim_cx, int victim_cz,
                                            bool pin_valid, int pin_cx,
