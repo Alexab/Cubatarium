@@ -5,6 +5,38 @@
 
 namespace cutum::windows_tls_vector_history_fixture
 {
+inline nlohmann::json CheckCoverage()
+{
+  using io_codec_fixture::Require;
+  WindowsTlsVectorHistory history;
+  auto row = history.Observe(WindowsModuleTlsStorage{});
+  auto cases = nlohmann::json::object();
+  const auto verify = [&](const char *name, const char *status)
+  {
+    const auto report = DescribeWindowsReplacedTlsVectors(row);
+    const bool complete = report.at("status") == "PASS";
+    Require(report.at("status") == status &&
+                (complete ? report.at("confirmed_retained") == report.at("retained")
+                          : report.at("confirmed_retained").is_null()),
+            "incomplete TLS history cannot publish a measured zero");
+    cases[name] = report;
+  };
+  verify("unsupported", "UNSUPPORTED");
+  row.supported = true;
+  verify("unsampled", "PARTIAL");
+  row.sampled = true;
+  verify("measured_zero", "PASS");
+  row.retained = {1, 88, 8};
+  row.observedReplacements = row.trackedVectors = 1;
+  verify("retained", "PASS");
+  row.limitReached = true;
+  verify("limited", "PARTIAL");
+  row.limitReached = false;
+  row.unconfirmed = 1;
+  verify("unconfirmed", "PARTIAL");
+  return cases;
+}
+
 inline nlohmann::json Run(const std::filesystem::path &root)
 {
 #if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE

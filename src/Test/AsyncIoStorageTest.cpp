@@ -450,6 +450,15 @@ int main(int argc, char **argv)
 {
   try
   {
+    if (argc == 3 && std::string(argv[1]) == "--tls-coverage")
+    {
+      const auto cases = cutum::windows_tls_vector_history_fixture::CheckCoverage();
+      const auto tls = cutum::windows_executable_tls_fixture::Run();
+      std::ofstream out(argv[2]);
+      out << nlohmann::json{{"cases", cases}, {"tls", tls}}.dump(2) << '\n';
+      out.close();
+      return out && tls.at("status") == "PASS" ? 0 : 1;
+    }
     if (argc == 3 && std::string(argv[1]) == "--registered-tls")
     {
       const auto tls = cutum::windows_executable_tls_fixture::Run();

@@ -171,12 +171,16 @@ inline nlohmann::json DescribeWindowsModuleTls(const WindowsModuleTlsStorage &tl
 
 inline nlohmann::json DescribeWindowsReplacedTlsVectors(const WindowsReplacedTlsVectors &row)
 {
+  // Raw counters remain available for diagnostics. Only a complete sample
+  // can distinguish zero retained bytes from an unavailable measurement.
+  const bool complete = row.supported && row.sampled && !row.unconfirmed && !row.limitReached;
+  const nlohmann::json retained{{"blocks", row.retained.blocks}, {"data_bytes", row.retained.dataBytes},
+                                {"heap_overhead_bytes", row.retained.overheadBytes}};
   return {{"schema", "windows-replaced-tls-vectors.v1"},
-      {"status", row.sampled && !row.unconfirmed && !row.limitReached ? "PASS" : "PARTIAL"},
+      {"status", !row.supported ? "UNSUPPORTED" : complete ? "PASS" : "PARTIAL"},
       {"sampled", row.sampled}, {"limit_reached", row.limitReached}, {"tracked_vectors", row.trackedVectors},
       {"observed_replacements", row.observedReplacements}, {"released", row.released}, {"unconfirmed", row.unconfirmed},
-      {"retained", {{"blocks", row.retained.blocks}, {"data_bytes", row.retained.dataBytes},
-                    {"heap_overhead_bytes", row.retained.overheadBytes}}}};
+      {"retained", retained}, {"confirmed_retained", complete ? retained : nlohmann::json(nullptr)}};
 }
 
 inline nlohmann::json DescribeWindowsSlotStorage(const WindowsSlotStorage &row)

@@ -8,7 +8,7 @@ struct WindowsReplacedTlsVectors
 {
   std::size_t trackedVectors{}, observedReplacements{}, released{}, unconfirmed{};
   WindowsTlsBlockStorage retained;
-  bool sampled{}, limitReached{};
+  bool sampled{}, limitReached{}, supported{};
 };
 
 // Track vector addresses witnessed in earlier checkpoints. A block counts as
@@ -22,7 +22,8 @@ public:
     WindowsReplacedTlsVectors result;
 #if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE
     using namespace windows_module_tls_detail;
-    if (!current.complete)
+    result.supported = current.supported;
+    if (!current.supported || !current.complete)
       return result;
     constexpr std::size_t limit = 4096;
     struct Candidate : NativeThreadTlsBlock
