@@ -10,6 +10,8 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 HISTORICAL = ROOT / "docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json"
 DEFAULT = ROOT / "docs/streaming/S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json"
+SEAL = ROOT / "docs/streaming/S6_MATRIX_M_SAVE_SEAL_PROGRESS_2026_12_03.json"
+PERFORMANCE = ROOT / "docs/streaming/S6_PERFORMANCE_PRELAUNCH_DECISION_2026_12_11.json"
 CONTROLS = {
     "negative-hidden-face", "negative-zero-blocklight", "negative-stale-removal",
     "negative-air-without-field", "negative-wrong-binding", "negative-corrupt-reference",
@@ -25,6 +27,53 @@ BINDING_HASHES = (
     "source_snapshot_sha256", "release_provenance_sha256", "effective_config_sha256",
     "save_snapshot_sha256", "reference_manifest_sha256",
 )
+
+
+def verify_save_inputs(candidate, matrix_bytes, decision, fingerprint):
+    """Recheck only sealed source worlds. Prepared routes and final copies need their own checks."""
+    pin = decision["matrix_candidate"]
+    if (pin["sha256"] != sha256(matrix_bytes).hexdigest() or pin["bytes"] != len(matrix_bytes)
+            or candidate != json.loads(matrix_bytes)):
+        raise ValueError("V12 matrix binding")
+    raw = SEAL.read_bytes()
+    seal = json.loads(raw)
+    if seal["status"] != "PASS_SEALED_SOURCE_INPUTS_ONLY" or set(candidate["saves"]) != {"W261", "W164"}:
+        raise ValueError("source membership")
+    result = {}
+    for key, entry in candidate["saves"].items():
+        original = seal["worlds"][key]
+        pose = original["natural_saved_pose"]
+        expected = original["fingerprint_copied"]
+        path = Path(original["sealed_source_path"])
+        if (entry["seal_receipt"] != {"path": SEAL.relative_to(ROOT).as_posix(),
+                                      "bytes": len(raw), "sha256": sha256(raw).hexdigest()}
+                or entry["id"] != key or entry["world"] != original["world"]
+                or entry["seed"] != original["seed"] or entry["sealed_source_path"] != str(path)
+                or entry["pose"] != (pose["position"] if key == "W261" else pose)
+                or entry["exact_final_snapshot_sha256"] != expected or original["fingerprint_before"] != expected):
+            raise ValueError(f"seal identity:{key}")
+        if fingerprint(path) != expected:
+            raise ValueError(f"source content:{key}")
+        result[key] = dict(seed=entry["seed"], sha256=expected, natural_pose=pose, cases=[])
+    rows = {r["id"]: r for r in candidate["rows"]}
+    for row in candidate["rows"]:
+        source = result[row["save_profile"]]
+        if row["seed"] != source["seed"]:
+            raise ValueError(f"case seed:{row['id']}")
+        source["cases"].append(row["id"])
+    profiles = decision["long_profiles"]
+    if len(profiles) != 2 or {p["save_profile"] for p in profiles} != set(result):
+        raise ValueError("long profile membership")
+    for profile in profiles:
+        key = profile["save_profile"]
+        case = "long-matched-" + key.lower()
+        row = rows[case]
+        if (profile["case_id"] != case or row["save_profile"] != key
+                or profile["source_snapshot_sha256"] != result[key]["sha256"]
+                or profile["seed"] != result[key]["seed"] or profile["phases"] != row["phases"]
+                or row["pose"] != candidate["saves"][key]["pose"]):
+            raise ValueError(f"long profile identity:{key}")
+    return {"status": "PASS_SEALED_INPUTS_ONLY", "sources": result, "route_start_verified": False}
 
 
 def assess(candidate, historical):
@@ -63,6 +112,8 @@ def assess(candidate, historical):
         if not isinstance(phases, list):
             phases = []
         need(row.get("save_profile") in saves, f"save:{case}")
+        save = saves.get(row.get("save_profile"), {})
+        need(type(row.get("seed")) is int and row["seed"] == save.get("seed"), f"seed:{case}")
         need(row.get("backend_profile") in profiles, f"backend:{case}")
         if row.get("route", {}).get("kind") == "CPU_functional_integration_test":
             need(profiles.get(row.get("backend_profile"), {}).get("execution_kind") == "cpu_functional",
@@ -92,6 +143,9 @@ def assess(candidate, historical):
                      and all(isinstance(binding.get(k), str)
                              and re.fullmatch(r"[0-9a-f]{64}", binding[k]) for k in BINDING_HASHES))
         ready = row.get("execution_ready")
+        if bound:
+            need(binding["save_snapshot_sha256"] == save.get("exact_final_snapshot_sha256"),
+                 f"save_binding:{case}")
         need(type(ready) is bool, f"ready_flag:{case}")
         if ready:
             need(bound and not row.get("blocking_fields"), f"unbound_ready:{case}")
@@ -168,11 +222,17 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=DEFAULT)
     parser.add_argument("--structure-only", action="store_true")
+    parser.add_argument("--verify-save-inputs", action="store_true")
     args = parser.parse_args(argv)
     try:
-        candidate = json.loads(args.manifest.read_text(encoding="utf-8"))
+        matrix_bytes = args.manifest.read_bytes()
+        candidate = json.loads(matrix_bytes)
         raw = HISTORICAL.read_bytes()
         result = assess(candidate, json.loads(raw))
+        if args.verify_save_inputs:
+            from engine_smoke_run import world_fingerprint
+            result["save_inputs"] = verify_save_inputs(
+                candidate, matrix_bytes, json.loads(PERFORMANCE.read_bytes()), world_fingerprint)
         if candidate.get("historical_freeze", {}).get("sha256") != sha256(raw).hexdigest():
             result["errors"].append("historical_freeze_hash")
             result["structure_verdict"] = "FAIL"

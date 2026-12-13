@@ -2,7 +2,8 @@ import copy
 import json
 import unittest
 
-from engine_s6_execution_contract import DEFAULT, HISTORICAL, assess
+from hashlib import sha256
+from engine_s6_execution_contract import DEFAULT, HISTORICAL, PERFORMANCE, assess, verify_save_inputs
 
 
 class MatrixContractTests(unittest.TestCase):
@@ -26,6 +27,42 @@ class MatrixContractTests(unittest.TestCase):
         self.assertEqual(result["execution_verdict"], "INCOMPLETE")
         self.assertEqual((result["case_count"], result["functional_phase_slots"]), (50, 84))
         self.assertFalse(result["S6_complete"])
+
+    def test_source_controls(self):
+        source = self.candidate["saves"]
+        def lookup(path):
+            return next(s["exact_final_snapshot_sha256"] for s in source.values()
+                        if s["sealed_source_path"] == str(path))
+
+        def verify(matrix, change=None, read=lookup):
+            raw = json.dumps(matrix).encode()
+            decision = json.loads(PERFORMANCE.read_bytes())
+            decision["matrix_candidate"].update(bytes=len(raw), sha256=sha256(raw).hexdigest())
+            if change:
+                change(decision)
+            return verify_save_inputs(matrix, raw, decision, read)
+
+        checked = verify(self.candidate)
+        self.assertEqual(sum(len(s["cases"]) for s in checked["sources"].values()), 50)
+        self.assertFalse(checked["route_start_verified"])
+        for field in ("seed", "pose", "sealed_source_path", "exact_final_snapshot_sha256", "seal_receipt"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "seal identity"):
+                matrix = self.mutated()
+                matrix["saves"]["W164"][field] = None
+                verify(matrix)
+        with self.assertRaisesRegex(ValueError, "source content"):
+            verify(self.candidate, read=lambda _: "0"*64)
+        with self.assertRaisesRegex(ValueError, "matrix binding"):
+            verify(self.candidate, lambda d: d["matrix_candidate"].update(sha256="0"*64))
+        with self.assertRaisesRegex(ValueError, "long profile membership"):
+            verify(self.candidate, lambda d: d["long_profiles"].pop())
+        with self.assertRaisesRegex(ValueError, "long profile identity"):
+            verify(self.candidate, lambda d: d["long_profiles"][0].update(case_id="long-matched-w164"))
+
+    def test_crossed_source(self):
+        matrix = self.mutated()
+        matrix["rows"][0]["seed"] = matrix["saves"]["W164"]["seed"]
+        self.reject(matrix, "seed:startup")
 
     def test_missing_core(self):
         v = self.mutated(); v["rows"] = [r for r in v["rows"] if r["id"] != "startup"]

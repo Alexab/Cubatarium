@@ -7993,13 +7993,24 @@
         "sha256": "8653ee7f86f0aad43585a2bfb88e6b5d51c84f67122b7c443bf4bc40087aa6e0",
         "bytes": 24220
       }
+    },
+    {
+      "id": "S4.02.A09.input_join",
+      "certificate": "S6_INPUT_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "fcb4c2927dda1d1940382222b99cd255d77b69b0f49cff7eb4181423830a2596",
+      "status": "PASS_SEALED_INPUTS_ONLY_A10_V01_V12_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_INPUT_JOIN_PROGRESS_2026_12_13.json",
+        "sha256": "fcb4c2927dda1d1940382222b99cd255d77b69b0f49cff7eb4181423830a2596",
+        "bytes": 21892
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A09/A10. All 13 groups visited. Consolidate bounded engine gaps and provider rows against the 14 obligations, including unsupported 19.52 thread layout W55-W57 and W75-W77, W58 retirement FAIL, W80-W81 CRT provider and visual escapes. No W81 enumeration. Move independent V01/V12 criteria forward without waiting on opaque providers. Preserve motion FAIL 10/12 vs 4 and worker gaps, A11, V01-V14 and all stage exits.",
+  "next_action": "V01 next bind M_WINDOW and route-start requirements for original cases, then V12 numerical review. Keep A09/A10 14 obligations open through 8 domains in S6_INPUT_JOIN_PROGRESS_2026_12_13.json. No W81 enumeration. Preserve W58 FAIL, motion 10/12 vs 4 and worker gaps, A11, V01-V14 and all stage exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -19879,5 +19890,14 @@
       "bytes": 24220
     },
     "previous_action": "S4.02 -> A09 W72-W81. Join existing process phase and shutdown receipts to finite A10 method. No new W81 enumeration. Preserve W55-W57 unsupported, W58 retirement FAIL, escaped/transient renderer roots and provider overlap, W82-W83, motion FAIL 10/12 vs 4 and worker gaps, A10-A11, V01-V14 and all stage exits."
+  },
+  "a09_input_join_2026_12_13": {
+    "status": "PASS_SEALED_INPUTS_ONLY_A10_V01_V12_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_INPUT_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "fcb4c2927dda1d1940382222b99cd255d77b69b0f49cff7eb4181423830a2596",
+      "bytes": 21892
+    },
+    "previous_action": "S4.02 -> A09/A10. All 13 groups visited. Consolidate bounded engine gaps and provider rows against the 14 obligations, including unsupported 19.52 thread layout W55-W57 and W75-W77, W58 retirement FAIL, W80-W81 CRT provider and visual escapes. No W81 enumeration. Move independent V01/V12 criteria forward without waiting on opaque providers. Preserve motion FAIL 10/12 vs 4 and worker gaps, A11, V01-V14 and all stage exits."
   }
 }
