@@ -180,6 +180,28 @@ inline nlohmann::json Run()
             "fluid compute retry returns the independent column tops");
   }
 
+  constexpr int maxHeight = 32768;
+  {
+    std::vector<uint8_t> tall(columns * (maxHeight + 1));
+    tall[0] = tall[columns * maxHeight - 1] = tall[columns * maxHeight] = 1;
+    std::vector<int16_t> reference(columns, -1);
+    reference.front() = 0;
+    reference.back() = 32767;
+    Require(TryGpuScanFluidColumns(tall.data(), maxHeight, tops) && tops == reference,
+            "CPU scan represents the highest valid fluid row");
+    tops.clear();
+    Require(TryGpuDispatchFluidColumns(tall.data(), maxHeight, tops) && tops == reference &&
+                extent(Collect().Read(), Role::FluidColumnScan) == columns * (maxHeight + 4) && preserved(),
+            "compute matches the CPU boundary and both retained stores");
+    tops = {17};
+    const auto before = GpuFluidColumnScanDispatchCount();
+    Require(!TryGpuScanFluidColumns(tall.data(), maxHeight + 1, tops) &&
+                !TryGpuDispatchFluidColumns(tall.data(), maxHeight + 1, tops) &&
+                tops == std::vector<int16_t>{17} && GpuFluidColumnScanDispatchCount() == before,
+            "both paths reject unrepresentable heights before publication");
+    Require(TryGpuDispatchFluidColumns(flags.data(), height, tops) && tops == expected && preserved(),
+            "normal fluid scan after maximum and refusal");
+  }
   std::vector<GreedyBatchRef> refs(4);
   for (int i = 0; i < 4; ++i)
     refs[i].chunkCoord.x = i;
@@ -283,6 +305,7 @@ inline nlohmann::json Run()
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, GLuint(originalBuffer));
   Require(glGetError() == GL_NO_ERROR, "compute lifecycle leaves a healthy context");
   return {{"status", "PASS"}, {"retained", DescribeComputeGpuBuffers(live)},
+          {"max_height", maxHeight}, {"max_fluid_bytes", columns * (maxHeight + 4)},
           {"transport_at_first_dispatch", DescribeComputeGpuBuffers(transportPeak)},
           {"retired_compute_names", retired.namesWithoutObject}, {"fluid_refusal_dispatched", false},
           {"sort_refusal_dispatched", false}, {"transport_refusal_dispatched", false}, {"context_recreation", true}};

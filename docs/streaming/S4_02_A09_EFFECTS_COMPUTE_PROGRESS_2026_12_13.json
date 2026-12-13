@@ -1,0 +1,155 @@
+{
+  "status": "PASS_W68_W69_SELECTED_STORES_ONLY_P_GL_RESOURCE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_EFFECTS_COMPUTE_2026_12_13.json",
+    "sha256": "3aa63217f3aaed4f07214e0ab37f83c9148f1c8c0731d28cca5f64a30ae419c0",
+    "bytes": 1912
+  },
+  "effects_upper": {
+    "sky_gradient": 80,
+    "block_cracks": 624,
+    "influence_lines": 1536,
+    "block_debris": 12856,
+    "weather_particles": 98056
+  },
+  "compute_upper": {
+    "fluid_column_scan": 8389632,
+    "transparent_sort": 65536,
+    "blocklight_flood": 65536
+  },
+  "lines": [
+    64,
+    65,
+    161,
+    0
+  ],
+  "max_height": 32768,
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Effects\\InfluenceFxPass.cpp",
+      "sha256": "6e49c698957adfcadc81ac43bc1eecc01ccb5f16ee1ef70f8f937f121d2a2ad2",
+      "bytes": 3937
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Effects\\InfluenceFxSystem.cpp",
+      "sha256": "811e015cb7835eb328f0c61a0ff7e743b857ede1187007a400a5d64433e5ba0c",
+      "bytes": 3203
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\GpuFluidColumnScan.cpp",
+      "sha256": "5d602c6722bce9ac99cf2b1d3e4e546c6b7314f646d50ba5621b5b9d48712117",
+      "bytes": 7343
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\GpuFluidColumnScan.h",
+      "sha256": "36b8a5117eaffb164f608aecb4f88abf8b9cb20194c1dfb0b8a5cec345705a19",
+      "bytes": 1981
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GpuFluidColumnScanPreferStub.cpp",
+      "sha256": "8542ed9220ff0b8d6de8ea2f0777cd0ba68dea3cb760d05ca79cf9f139cf8a8e",
+      "bytes": 643
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\EffectsGpuStorageFixture.h",
+      "sha256": "fcb2a80d6cef9a5d874745f6f2ad89a05ab6e6a4defdc64e568eacc781156efa",
+      "bytes": 14064
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ComputeGpuStorageFixture.h",
+      "sha256": "aa75f83be0a823bf5044472d7cb94a97e9aae154caf515866144b41479de2e2a",
+      "bytes": 13413
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Weather\\WeatherParticleSystem.h",
+      "sha256": "4e292f5a011ff8574b5cef1e0b04d37888ee9d035db223e69abc97d7203c14e6",
+      "bytes": 1279
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Weather\\WeatherParticleSystem.cpp",
+      "sha256": "61436df1eebf6e342f85bb4a98d67e8c5c67477abac3c5a27d6b8cf723c8bfc2",
+      "bytes": 4849
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Weather\\WeatherRenderPass.cpp",
+      "sha256": "48e81a89f0ef697ae1c544cd7032fed4465097cfbd955c5f9140a1dde286cceb",
+      "bytes": 11626
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Blocks\\BlockBreakParticleSystem.h",
+      "sha256": "fc2a7115179b8cd7f2bf1e016ac189accf03c2d394cd774c43b4117f18feb069",
+      "bytes": 1697
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Blocks\\BlockBreakParticleSystem.cpp",
+      "sha256": "e4ee00509934762b96f03bd533cf343cdcd669a26d271845f8a1b591c134e359",
+      "bytes": 4913
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Blocks\\BlockBreakFxPass.cpp",
+      "sha256": "27e982a070d49fd3a070fc46caa71f9320dd9c470e2aec13dfed8dc483665934",
+      "bytes": 8416
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Pipeline\\GpuTransparentSort.cpp",
+      "sha256": "d710621976c6d79f7e68f8aa42d38e20b52278d4cb1bb2fd1c5cf2999e780e9d",
+      "bytes": 6519
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\GpuBlocklightFlood.cpp",
+      "sha256": "66ba9683bc3ae8145d918e1d78cb7b8a8c3d23227722702d0809186973c94eb3",
+      "bytes": 6219
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-effects-compute-r1\\build.log",
+      "sha256": "d1b906b88500c1fa18720c2e05ed2774de817be8cf434329ba8d4348953e5f42",
+      "bytes": 20511
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-effects-compute-r1\\first.log",
+      "sha256": "74c9cdca6b9c528e703eaece412e4e397a852836dea9176b47d2731d1e2007f2",
+      "bytes": 83478
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-effects-compute-r1\\repeat.log",
+      "sha256": "598c225e7e920e15e8e6c918a9aff144806be0fab17a6c64d63afb162a3bbf46",
+      "bytes": 83488
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-effects-compute-r1\\first.json",
+      "sha256": "9f1fb7a11df4dd6304401f405bb807fe2202ea5e73179c57e60e7b7fcf5177a6",
+      "bytes": 120250
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-effects-compute-r1\\repeat.json",
+      "sha256": "8675aaa31ef85ccdc9b8b297e6150bbcb0fd14c7eb02ed6ffa126372b5f45274",
+      "bytes": 120252
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-effects-compute-r1\\unit-build.log",
+      "sha256": "6e47b615679fb7abcc27f225f100571fd00095a6f4cb9495f2a383d4331754ce",
+      "bytes": 289
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-effects-compute-r1\\unit.log",
+      "sha256": "8563a1d487d279221f570870ee1209d2e5940065b2e82e5306569ead00fa5d4c",
+      "bytes": 305
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "3df5cfdf293edd571aeedd75fa55d45d163f79bbd3400e4125b60f6745017193",
+      "bytes": 15700992
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\gpu_fluid_column_scan_test.exe",
+      "sha256": "84299ac9910a0ead11f1eaef64d77afa9b0c78df8b5a63c41506fb4ca2c418cd",
+      "bytes": 268800
+    }
+  ],
+  "scope": "Logical GL stores on this build per effects owner and per persistent compute context. Debris capacity N+N/2+16 with N<=256, weather <=3500. Fixed 64-line scratch on stack, repeated draws. CPU event queue not bounded here. Scan 256 columns with one flag byte per row and four output bytes per column. Driver scan measured at max then shrunk. No simultaneous peak, transport, driver retention, performance or GLES claim.",
+  "next_action": "S4.02 A09/A10: reconcile P_GL_RESOURCE with existing provider admission contract, identify missing independent maxima for W66 distinct asset counts and prior queue aliases, W67 retained batch counts and transport scratch. Preserve W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

@@ -96,7 +96,7 @@ void ReleaseFluidColumnScanGpuStorage(const void *context)
 bool TryGpuDispatchFluidColumns(const uint8_t *fluid_flags, int height,
                                 std::vector<int16_t> &out_top_y)
 {
-  if (!fluid_flags || height <= 0 || height > std::numeric_limits<int16_t>::max() + 1 || !ComputeStorageAvailable())
+  if (!fluid_flags || height <= 0 || height > kMaxFluidScanHeight || !ComputeStorageAvailable())
     return false;
   const auto &caps = GetActiveRenderBackendCaps();
   if (!caps.HasCompute || !caps.HasSsbo)
@@ -215,7 +215,8 @@ bool TryGpuScanFluidColumns(const uint8_t *fluid_flags, int height,
   // avoids sync GL readback hitch on cruise. Android uses real GLES compute.
   if (caps.Platform == RenderPlatformKind::Desktop)
   {
-    ScanFluidColumnsCpu(fluid_flags, height, out_top_y);
+    if (!ScanFluidColumnsCpu(fluid_flags, height, out_top_y))
+      return false;
     ++gFluidScanDispatches;
     return true;
   }

@@ -1,5 +1,6 @@
 #pragma once
 #include "Test/RenderImageRoleCheck.h"
+#include "Render/Effects/InfluenceFxSystem.h"
 #include "Render/Pipeline/WeatherDepthCapture.h"
 
 #include "App/Platform/FlightCaptureGpuCheckpoint.h"
@@ -16,6 +17,7 @@ struct EffectsGpuStorageProbe
   static bool Cracks(UGeometryEngine &engine) { return engine.BlockCrackPass.EnsureCube(); }
   static bool Debris(UGeometryEngine &engine) { return engine.BlockBreakFx.EnsureGpu(); }
   static bool Influence(UGeometryEngine &engine) { return engine.InfluenceFx.EnsureLineBuffers(); }
+  static void DrawLines(UGeometryEngine &engine) { engine.InfluenceFx.UpdateAndRender(glm::mat4(1.f), 0.f); }
   static bool Weather(UGeometryEngine &engine) { return engine.WeatherPass.EnsureParticleBuffers(); }
 
   static void SpawnDebris(UGeometryEngine &engine)
@@ -140,6 +142,30 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
   Require(drawTarget.Initialize(64), "build the effect draw target");
   glBindFramebuffer(GL_FRAMEBUFFER, drawTarget.Framebuffer);
   glViewport(0, 0, 64, 64);
+  auto &fx = UInfluenceFxSystem::Get();
+  Require(fx.GetBeams().empty() && fx.GetBursts().empty(), "isolated effects queue");
+  const auto checkLines = [&](GLuint expected) {
+    glBeginQuery(GL_PRIMITIVES_GENERATED, query);
+    Effects::DrawLines(*engine);
+    glEndQuery(GL_PRIMITIVES_GENERATED);
+    GLuint lines{};
+    glGetQueryObjectuiv(query, GL_QUERY_RESULT, &lines);
+    Require(lines == expected && bindings() && extent(effectNames().Read(), Role::InfluenceLines) == 1536,
+            "line batching preserves every primitive within the initial store");
+  };
+  InfluenceEvent event;
+  event.TargetPos.x = .5f;
+  for (int i = 0; i < 64; ++i)
+    fx.OnInfluenceEvent(event);
+  checkLines(64);
+  fx.OnInfluenceEvent(event);
+  checkLines(65);
+  event.Effects.Target.FlashStrength = 1.f;
+  for (int i = 0; i < 32; ++i)
+    fx.OnInfluenceEvent(event);
+  checkLines(161);
+  fx.Update(1.f);
+  checkLines(0);
   Effects::SpawnDebris(*engine);
   const auto measureDraw = [&] {
     glBeginQuery(GL_PRIMITIVES_GENERATED, query);
@@ -244,7 +270,8 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
   glDeleteVertexArrays(1, &sentinelVao);
   glDeleteQueries(1, &query);
   return {{"status", "PASS"}, {"weather_depth", weatherBytes}, {"initial_effects", DescribeEffectsGpuBuffers(initial)}, {"grown_effects", DescribeEffectsGpuBuffers(grown)},
-          {"refused_initializers", initials.size()}, {"retired_effect_names", retired.namesWithoutObject}, {"debris_primitives_after_retry", 160},
+          {"line_counts", {64, 65, 161, 0}}, {"refused_initializers", initials.size()},
+          {"retired_effect_names", retired.namesWithoutObject}, {"debris_primitives_after_retry", 160},
           {"capture_before_shutdown", DescribeEffectsGpuBuffers(captureCheckpoint.beforeShutdown)},
           {"capture_retired_names", captureCheckpoint.afterShutdown.namesWithoutObject}, {"capture_frame_bytes", framebufferBytes},
           {"persisted_capture_images", colors.size()}};
