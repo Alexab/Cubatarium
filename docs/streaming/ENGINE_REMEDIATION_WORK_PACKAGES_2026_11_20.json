@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A09 W04. Bind dynamic log text histories including username backing, directory/flags, borrowed argv lifetime and serial config overlap to launch inputs. Keep W02-W04 static/TLS profile once, separate stream/CRT and platform terms to A10. Preserve W01-W83, no W81 enumeration. Other A09 groups, A10, A11, V01-V14 and all stage exits remain.",
+  "next_action": "S4.02 -> A09 W04. Resolve engine startup scratch for LogsDirectory and PruneOldLogs from source, including vector growth before the 50-file policy and temporary path/name strings. Use only isolated synthetic fixtures, no W81 or OS inventory. Join retained strings once, keep platform internals in A10. Preserve W01-W83, remaining A09 groups, A10, A11, V01-V14 and all stage exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11032,5 +11032,18 @@
       "status": "PASS_COMMITTED_A09_SITES"
     },
     "previous_action": "S4.02 -> A09 W04. Bind W02 static, TLS and configuration terms to active log sites, cleaner and utility lifetimes. Keep the reconstructed prefab main-thread comparison separate from the original worker sample. Keep CRT internal terms in A10. No W81 enumeration. Remaining A09 owners, A10, A11, V01-V14 and all stage exits stay open."
+  },
+  "a09_text_2026_12_13": {
+    "status": "PASS_A09_TEXT_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TEXT_ACCEPTANCE_2026_12_13.json",
+      "sha256": "6c7931d1de84639fc06300c07543beab471ce0d01de3e3d8ea0c6f103228c5bd",
+      "bytes": 12374
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A09_TEXT"
+    },
+    "previous_action": "S4.02 -> A09 W04. Bind dynamic log text histories including username backing, directory/flags, borrowed argv lifetime and serial config overlap to launch inputs. Keep W02-W04 static/TLS profile once, separate stream/CRT and platform terms to A10. Preserve W01-W83, no W81 enumeration. Other A09 groups, A10, A11, V01-V14 and all stage exits remain."
   }
 }

@@ -1,0 +1,88 @@
+{
+  "head": "9d489c5eac17c9975593fcb1c5935b58883f4663",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-sites-r1\\postcommit-witness.json",
+    "sha256": "e6de94c151cc27b28f910428c90c5e8c877c59188cf7f98a09edc3921d794aea",
+    "bytes": 2626
+  },
+  "source": "061a34c82daa68a174334f1a3b8a75a0987beffaac29d7d74e423892dc8ba99f",
+  "inputs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\log_allocation_lifecycle_test.vcxproj",
+      "sha256": "f806153d8eafb7891b601cef059a5b7cdfbd663144d58d5d565cd977d25cf993",
+      "bytes": 20566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-build\\Release\\glog.lib",
+      "sha256": "b0c4ab37eccc3041c3a5515157a2b5402aaba869fbde928368949fac47165514",
+      "bytes": 2696950
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-src\\src\\utilities.h",
+      "sha256": "c791afa1d24fbfa4ae3a1d0b3c29f3c10cb76b705034eb151155165893849900",
+      "bytes": 8607
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-src\\src\\utilities.cc",
+      "sha256": "c4df4314ae5a26ef78ed61b40bf8693e2b4e1a9a1de44ef5832dfa5d79a78f1c",
+      "bytes": 9501
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-src\\src\\flags.cc",
+      "sha256": "60a30c5b166f4729b6244fdb1b6484f2377707fcbe324d5dfe5199efb97f51a0",
+      "bytes": 6594
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-src\\src\\base\\commandlineflags.h",
+      "sha256": "258d5b9aaa581a8fce458610e043388e4a4a79467989f4887dee7fcba5f0cc9d",
+      "bytes": 6369
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\_deps\\cubatarium_glog-src\\src\\logging.cc",
+      "sha256": "373e4553e2a17ee5e839d45852aa4c28c7e0d0e67c4e904065f9171b8c9d696c",
+      "bytes": 108727
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\Log.cpp",
+      "sha256": "616c10a2370b205509c3df5d56c34e56c590652d0ea3f1df1ed51aff2e95064e",
+      "bytes": 17027
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\WorkerJobKind.cpp",
+      "sha256": "3aa501bc75684d14995dcf55237967263ffad6a1a6bad3e65a737360625dfb83",
+      "bytes": 488
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\GlogResourceSource.h",
+      "sha256": "f854d69077fe2854b1898b5cb164382aa1eb48c2063bf8bed7db067c364578f6",
+      "bytes": 4196
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\main.cpp",
+      "sha256": "f60da6f39e222e9431f1728767a2d03c51a70044c59d94ae1a09a4c97d74c706",
+      "bytes": 13113
+    }
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1",
+  "command": "python -B docs/streaming/readers/a09_text.py",
+  "steps": [
+    "cl /O2 /MT /std:c++17 /DNDEBUG adapter, worker, test with Release glog.lib",
+    "text.exe phase with isolated synthetic startup strings and local fixture cwd"
+  ],
+  "timeout_seconds": [
+    180,
+    60
+  ],
+  "outputs": [
+    "build.log",
+    "per-case json/log",
+    "verification.json"
+  ],
+  "cases": [
+    "missing and 15/16/63 user lengths, initial logdir GLOG/GOOGLE/TEST/empty precedence, short and long app names, null fallback, actual argv0, repeated init and exact shutdown",
+    "4094/4095/4096 string alignment, six flag slots, cold cache and shutdown ownership",
+    "throw in prefix while old flag backing held and new flag installed, exact pointer restoration and success retry, long to short reinit, directory delimiter, unchanged username after shutdown",
+    "source upper before init, old flag charged during swap, username once, invalid unknown, undercoverage and overflow rejected"
+  ],
+  "scope": "Desktop MSVC Release, named retained strings and serial flag replacement in standard logger. Isolated synthetic environment. Excludes startup filesystem scratch, stream internals, external callbacks and process totals."
+}
