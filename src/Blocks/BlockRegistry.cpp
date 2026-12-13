@@ -181,8 +181,14 @@ BlockId UBlockRegistry::GetIdByTypeName(const std::string &Name) const
   return BLOCK_AIR;
 }
 
+namespace
+{
+using RegistryName=CatalogNameBuffer::Local<CatalogNameBuffer::Source::Registry>;
+RegistryName &CallingRegistryName() noexcept {thread_local RegistryName name;return name;}
+}
+
 std::string &UBlockRegistry::ThreadNameKeep()
-{thread_local std::string name;return name;}
+{return CallingRegistryName().Value();}
 
 const std::string &UBlockRegistry::GetThreadNameForCensus()
 {return ThreadNameKeep();}
@@ -203,19 +209,18 @@ RuntimeTextInputSourceSnapshot UBlockRegistry::GetCallingThreadNameInputSourceSn
 }
 
 void UBlockRegistry::ReleaseThreadName() noexcept
-{std::string{}.swap(ThreadNameKeep());}
+{CallingRegistryName().Clear();}
 
 const std::string &UBlockRegistry::GetTypeNameById(BlockId Id) const
 {
   static const std::string empty;
-  auto &cached_name=ThreadNameKeep();
+  auto &cached_name=CallingRegistryName();
 #ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
   if (MergeRegistry)
   {
     if (const std::string *name = MergeRegistry->GetTypeNameById(Id))
     {
-      cached_name = *name;
-      return cached_name;
+      return cached_name.Assign(*name);
     }
   }
 #endif
@@ -224,8 +229,7 @@ const std::string &UBlockRegistry::GetTypeNameById(BlockId Id) const
     const auto catalog = Definitions->GetCatalogSnapshot();
     if (const BlockDefinition *def = FindDefinition(catalog, Id))
     {
-      cached_name = def->Name;
-      return cached_name;
+      return cached_name.Assign(def->Name);
     }
   }
   {

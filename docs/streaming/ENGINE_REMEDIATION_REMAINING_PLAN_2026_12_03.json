@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03 P01. Reconcile retained non-current resource publications and queued/UI callbacks, worker text and other arena terms. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+    "immediate_primary": "S4.02 -> A03 P01. Reconcile retained non-current resource publications and queued/UI callbacks, worker and cooperative settings copies beyond scheduler reservation. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1704,12 +1704,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-inputs-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_INPUTS"
           }
+        },
+        {
+          "status": "PASS_A03_NAMES",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_NAMES_ACCEPTANCE_2026_12_13.json",
+            "sha256": "1bba6d9623b8c7afd6360e72659bb466bbffb6e28c80d2c8cb79b33305ff58eb",
+            "bytes": 23564
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-names-r4\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_NAMES"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03 P01. Reconcile retained non-current resource publications and queued/UI callbacks, worker text and other arena terms. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+      "next_action": "S4.02 -> A03 P01. Reconcile retained non-current resource publications and queued/UI callbacks, worker and cooperative settings copies beyond scheduler reservation. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -1900,6 +1912,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-inputs-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_INPUTS"
+        }
+      },
+      "name_sources": {
+        "status": "PASS_A03_NAMES",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_NAMES_ACCEPTANCE_2026_12_13.json",
+          "sha256": "1bba6d9623b8c7afd6360e72659bb466bbffb6e28c80d2c8cb79b33305ff58eb",
+          "bytes": 23564
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-names-r4\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_NAMES"
         }
       }
     },
@@ -14783,7 +14807,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03 P01. Reconcile retained non-current resource publications and queued/UI callbacks, worker text and other arena terms. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile retained non-current resource publications and queued/UI callbacks, worker and cooperative settings copies beyond scheduler reservation. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -18342,5 +18366,18 @@
       "status": "PASS_COMMITTED_A03_INPUTS"
     },
     "previous_action": "S4.02 -> A03 P01. Complete remaining world inputs, managed arena and runtime text publication history and reconcile queued/UI callback and construction owners beyond the stored 35. Bind residuals at fresh owner boundary, no inferred coverage. S4.02, S6 and exits remain open."
+  },
+  "a03_names_2026_12_13": {
+    "status": "PASS_A03_NAMES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_NAMES_ACCEPTANCE_2026_12_13.json",
+      "sha256": "1bba6d9623b8c7afd6360e72659bb466bbffb6e28c80d2c8cb79b33305ff58eb",
+      "bytes": 23564
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-names-r4\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_NAMES"
+    },
+    "previous_action": "S4.02 -> A03 P01. Reconcile retained non-current resource publications and queued/UI callbacks, worker text and other arena terms. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
   }
 }

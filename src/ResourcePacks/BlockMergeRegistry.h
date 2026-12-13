@@ -7,6 +7,7 @@
 #include "ResourcePacks/ResourceBlockSource.h"
 #include "ResourcePacks/TextureOverrideSource.h"
 #include "WorldGen/Core/RuntimeTextInputSource.h"
+#include "WorldGen/Core/CatalogNameBuffer.h"
 #include <array>
 #include <memory>
 #include <optional>
@@ -156,14 +157,14 @@ public:
     std::shared_lock lock(CatalogMutex);
     const auto it=IdToName.find(id);
     if(it==IdToName.end())return nullptr;
-    cached_name=it->second;return &cached_name;
+    return &cached_name.Assign(it->second);
   }
   // Calling-thread borrowed source;no catalog lookup or publication is made.
-  static const std::string &CallingThreadTypeNameForStorage() noexcept {return CallingThreadMutableTypeName();}
+  static const std::string &CallingThreadTypeNameForStorage() noexcept {return CallingThreadMutableTypeName().Value();}
   static RuntimeTextInputSourceSnapshot GetCallingThreadNameInputSourceSnapshot() noexcept
-  {return ReadRuntimeLabelInputSource(CallingThreadMutableTypeName());}
+  {return ReadRuntimeLabelInputSource(CallingThreadTypeNameForStorage());}
   static void ReleaseCallingThreadTypeName() noexcept
-  {std::string{}.swap(CallingThreadMutableTypeName());}
+  {CallingThreadMutableTypeName().Clear();}
 
   const std::vector<MergedCubeDesc> &GetCubeDescriptors() const
   {
@@ -236,7 +237,8 @@ private:
   friend DefinitionPublicationInput InspectDefinitionPublication(const UBlockMergeRegistry &merge);
   DefinitionPublicationInput InspectDefinitionPublicationLocked() const;
   friend struct RuntimeNameStorageProbe;
-  static std::string &CallingThreadMutableTypeName() noexcept {thread_local std::string name;return name;}
+  using MergeName=CatalogNameBuffer::Local<CatalogNameBuffer::Source::Merge>;
+  static MergeName &CallingThreadMutableTypeName() noexcept {thread_local MergeName name;return name;}
   struct PendingBlock
   {
     std::string RegistryName;

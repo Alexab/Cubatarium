@@ -151,6 +151,11 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
         const auto &r=*resource;
         const auto &profile=r.observed;
         const auto &docs=r.documents;
+        const auto &names=r.retainedNames;
+        report["name_storage"]={{"revision",names.revision},{"owners",names.owners},{"bytes",names.bytes},
+            {"stable",names.Stable()},{"static_bytes",CatalogNameBuffer::StaticBytes()},
+            {"scheduler",r.schedulerPresent},{"settings_reserved",r.settingsReserved},
+            {"settings_limit",r.settingsLimit},{"default_limit",UChunkLoadScheduler::kSettingsPayloadBudget}};
         nlohmann::json payloads=nlohmann::json::array();
         for (const auto &family:profile.families) payloads.push_back(family.requested_heap_upper);
         report["current_inputs"]={{"mask",profile.supplied_families},{"bytes",payloads},

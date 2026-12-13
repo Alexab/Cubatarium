@@ -1,6 +1,7 @@
 #pragma once
 #include "Test/RuntimeTextSourceFixture.h"
 #include <thread>
+#include <future>
 namespace cutum::runtime_text_typed_source_fixture
 {
 using Json=nlohmann::json;namespace rt=runtime_text_source_fixture;
@@ -106,6 +107,33 @@ inline int Run(const char *reportPath)
     rt::ReleaseNames();const bool retiredNames=!nameSource.Current().supported&&!nameFrame.CurrentFamilies();auto emptySource=Read(names);const bool emptyKnown=emptySource.Current().supported&&!emptySource.Current().requested_heap_upper;
     names->GetTypeNameById(row.Id);check("R18",nameAliasOk&&unchanged&&retiredNames&&emptyKnown&&!emptySource.Current().supported&&Read(names).Current().supported);
     auto parentSource=Read(names);bool foreignRejected=false,foreignZero=false;
+    {
+      const auto initial=CatalogNameBuffer::Read();
+      std::promise<void> release;
+      auto ready=release.get_future().share();
+      std::array<std::promise<RuntimeTextInputSourceSnapshot>,2> published;
+      const auto work=[&](size_t i){
+        names->GetTypeNameById(row.Id);
+        published[i].set_value(UBlockRegistry::GetCallingThreadNameInputSourceSnapshot());
+        ready.wait();
+        if (!i) rt::ReleaseNames(); // Other worker retires through TLS destruction.
+      };
+      std::thread a(work,0),b(work,1);
+      auto one=published[0].get_future().get(),two=published[1].get_future().get();
+      const auto overlap=CatalogNameBuffer::Read();
+      const bool stable=overlap.Current() && !initial.Current();
+      release.set_value();a.join();b.join();
+      const auto end=CatalogNameBuffer::Read();
+      if (!stable || !end.Current() || overlap.Current() || initial.bytes!=end.bytes ||
+          initial.owners!=end.owners || !one.payload.supported || !two.payload.supported ||
+          !one.requests[0] || !one.requests[3] || one.requests!=two.requests ||
+          overlap.bytes[0]!=initial.bytes[0]+2*one.requests[3] ||
+          overlap.bytes[1]!=initial.bytes[1]+2*one.requests[0] ||
+          overlap.owners[0]!=initial.owners[0]+2 || overlap.owners[1]!=initial.owners[1]+2)
+        throw std::runtime_error("worker name storage and retirement");
+      report["name_storage"]={{"initial",initial.bytes},{"overlap",overlap.bytes},{"end",end.bytes},
+          {"per_worker",one.payload.requested},{"stale_rejected",true},{"retired",true}};
+    }
     std::thread foreign([&]{rt::CheckedScope epoch(0);foreignRejected=!parentSource.Current().supported;foreignZero=!observation::Snapshot().attempts&&!observation::Snapshot().refusals;});foreign.join();
     CatalogInputVersionSource workerSource;uint64_t firstIncarnation{},secondIncarnation{};bool workerCurrent=false,reentryRejected=false;
     std::thread first([&]{names->GetTypeNameById(row.Id);workerSource=Read(names);firstIncarnation=workerSource.Stamp().child_revision;workerCurrent=workerSource.Current().supported;});first.join();

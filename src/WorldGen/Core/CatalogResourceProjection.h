@@ -18,6 +18,9 @@ struct CatalogResourceProjection
   CatalogOwnerProfileBinding observed;
   ManagedCatalogDocument::LiveDocuments documents;
   size_t documentFactories{},settingsText{},nameText{};
+  CatalogNameBuffer::State retainedNames;
+  size_t settingsReserved{},settingsLimit{};
+  bool schedulerPresent{};
   uint64_t worldRevision{};
 
   template<class Core,class App,class Launcher>
@@ -53,6 +56,15 @@ struct CatalogResourceProjection
     out.sharedBase=initial[3].HasPeer(initial[2]);
     if (initial[3].SharesIdentity(initial[2])!=out.sharedBase) return std::nullopt;
     const auto *world=launcher.world.get();
+    if (const auto *stream=world->GetStreamingService())
+      if (const auto *scheduler=stream->GetChunkScheduler())
+      {
+        out.schedulerPresent=true;
+        out.settingsReserved=scheduler->SettingsPayloadBytes();
+        out.settingsLimit=scheduler->SettingsPayloadLimit();
+        if (out.settingsReserved>out.settingsLimit ||
+            out.settingsLimit<UChunkLoadScheduler::kSettingsPayloadBudget) return std::nullopt;
+      }
     const auto *geometry=launcher.geometry->GetWorldForStorage()==world ? launcher.geometry.get() : nullptr;
     AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
     const auto callbacks=world->InspectStoredMemberCallbacks(geometry,&app,phase,true);
@@ -102,16 +114,23 @@ struct CatalogResourceProjection
     profile.detached_registry_bytes=v.registryBytes;
     profile.detached_image_bytes=v.imageBytes;
     const auto worldPayload=worldSource.Current();
+    out.retainedNames=CatalogNameBuffer::Read();
     const auto settings=settingsSource.Current();
     const auto names=nameSource.Current();
     if (worldPayload.overflow || settings.overflow || names.overflow ||
         out.worldRevision!=worldInputs.SettingsRevision()) return std::nullopt;
     if (worldPayload.supported) profile.Supply(Family::WorldInputs,worldPayload);
-    if (settings.supported && names.supported)
+    if (settings.supported && names.supported && out.retainedNames.Current())
     {
       out.settingsText=settings.requested_heap_upper;
       out.nameText=names.requested_heap_upper;
-      profile.Supply(Family::RuntimeText,{std::max(out.settingsText,out.nameText),0,true,false});
+      const auto &n=out.retainedNames;
+      const auto allNames=n.bytes[0]+n.bytes[1];
+      if (out.nameText>allNames || n.owners[0]>members.threads.owners.thread_upper ||
+          n.owners[1]>members.threads.owners.thread_upper) return std::nullopt;
+      // Aggregate live requests bound a single thread's pair. Do not add
+      // caller storage or scheduler reservations again to the source sum.
+      profile.Supply(Family::RuntimeText,{std::max(out.settingsText,allNames),0,true,false});
       profile.runtime_text_copies=members.threads.text.copies;
       profile.registry_name_threads=members.threads.text.name_threads;
     }
