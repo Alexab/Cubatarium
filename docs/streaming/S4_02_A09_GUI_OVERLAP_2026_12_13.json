@@ -1,0 +1,44 @@
+{
+  "commands": [
+    "python -B tools/release_build_with_provenance.py",
+    "python -B tools/engine_smoke_run.py --world World_261 --artifacts build/desktop-msvc/a09-gui-overlap-r1/native --startup-only --normal-shutdown --process-timeout 300"
+  ],
+  "timeout_seconds": [
+    1800,
+    420
+  ],
+  "env": {
+    "CUBA_ITEM_LAB_PREVIEW_GPU_QA": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gui-overlap-r1\\lab.json"
+  },
+  "artifacts": "build\\desktop-msvc\\a09-gui-overlap-r1",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_FRAME_PROGRESS_2026_12_13.json",
+      "sha256": "17199c9edce75c9f09b5c0097da34ee106ded0eb90c2a0626bb28a322869f160",
+      "bytes": 4327
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LOADER_COUNTS_PROGRESS_2026_12_13.json",
+      "sha256": "203737e3f96f646de1be36797e9ec515fbd1a57f6247603b7c2e70f5f8c5c735",
+      "bytes": 7030
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ICON_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "a6d2e3205dfd14c516266f0ad1cd4241f0f58cc2159cf8eaeb101538938a80b1",
+      "bytes": 5585
+    }
+  ],
+  "cases": [
+    "W63-W66 single native GL context, Item Lab contact scene, two real pack jobs, cancellation then panel close"
+  ],
+  "gates": [
+    "Observe GUI, preview, item pack and actor buffer identities together with application images; namespace-aware duplicate reference control cannot increase bytes or unique count.",
+    "Cancel removes exactly two 512x512 RGBA pack buffers preserving all other stores. Closing Lab retires exactly Lab names. Keep CPU service bytes and logical GPU totals separate.",
+    "Retain Item Lab, viewmodel, publication, startup, normal shutdown, build provenance and config restoration checks. Startup-only UNTESTED expected; physical and aggregate peaks remain open."
+  ]
+}

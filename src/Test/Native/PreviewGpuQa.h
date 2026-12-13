@@ -1,5 +1,6 @@
 #pragma once
 #include "Test/RenderImageRoleCheck.h"
+#include "Test/Native/PreviewStorageWindow.h"
 
 #include "App/Application.h"
 #include "Core/Memory/VisualAssetCensus.h"
@@ -17,6 +18,8 @@
 namespace cutum
 {
 inline nlohmann::json ObservePreviewReadback(const RenderImageSnapshot &images, GLuint texture,
+                                             const UApplication &app, const UItemLabScreen &lab,
+                                             PreviewStorageWindow &window,
                                              const std::filesystem::path &root)
 {
   const auto source = std::find_if(images.images.begin(), images.images.end(), [&](const auto &image) {
@@ -34,7 +37,9 @@ inline nlohmann::json ObservePreviewReadback(const RenderImageSnapshot &images, 
   service->InspectReadbackGpuBuffers(live);
   const auto queued = live.Read();
   const auto owner = service->InspectOwnedStorage();
+  window.Queued(app, lab, live);
   service->CancelPendingItemReadbacks();
+  window.Cancelled();
   const auto retired = live.Read();
   TerrainGpuBufferCensus current;
   service->InspectReadbackGpuBuffers(current);
@@ -44,7 +49,7 @@ inline nlohmann::json ObservePreviewReadback(const RenderImageSnapshot &images, 
       !current.Read().references && glIsTexture(texture);
   return {{"status", pass ? "PASS" : "FAIL"}, {"source_side", size},
           {"queued", DescribeIconReadbackGpuBuffers(queued)}, {"retired_names", retired.namesWithoutObject},
-          {"pack_buffer_bytes_upper", owner.packBufferBytesUpper}};
+          {"service_cpu_bytes", owner.cpuBytes}, {"pack_buffer_bytes_upper", owner.packBufferBytesUpper}};
 }
 
 inline nlohmann::json ObserveWorldViewmodel(UFpViewmodelRenderer *renderer)
@@ -282,9 +287,11 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
     const GLuint preview = lab->GetPreviewTexture(0) ? lab->GetPreviewTexture(0) : lab->GetPreviewTexture(1);
     const auto labColor = ObservedTextureBytes(images, RenderImageRole::ItemLabColor, preview);
     report["item_lab_color"] = labColor;
-    report["icon_readback"] = ObservePreviewReadback(images, preview,
+    PreviewStorageWindow window;
+    report["icon_readback"] = ObservePreviewReadback(images, preview, app, *lab, window,
         std::filesystem::path(path).parent_path() / "preview-readback-cache");
     app.ToggleItemLab();
+    report["storage_window"] = window.Closed();
     const auto closed = census().Read();
     const auto oldBuffers = contactCensus.Read();
     const auto oldImages = labImages.Read();
@@ -307,7 +314,7 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
         report["baseline"] == report["closed"] && images.logicalBytes &&
         oldImages.namesWithoutObject == images.images.size() &&
         oldBuffers.namesWithoutObject == contacts.total.objects - baseline.total.objects &&
-        report["icon_readback"]["status"] == "PASS" &&
+        report["icon_readback"]["status"] == "PASS" && report["storage_window"]["passed"] == true &&
         !contacts.failedQueries && !images.failedQueries && !oldBuffers.failedQueries &&
         !oldImages.failedQueries && glGetError() == GL_NO_ERROR;
   }
