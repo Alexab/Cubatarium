@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 A09 P_ENGINE consolidate E12 remaining provider and engine terms at package level; no further single-item samples unless a concrete missing invariant requires them. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09 W55-W57 and A10 P_THREAD: reconcile supported engine thread/stack declarations with matched Release checkpoint windows. Separate missing platform proof for W75-W77. No CRT layout transfer from MSVC 19.51 to 19.52, no W81. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13430,5 +13430,14 @@
       "bytes": 6454
     },
     "previous_action": "S4.02 A09 P_ENGINE map actual render-thread and worker loader admission to E12 bounds; separate catalog serialization from inspection calls and retained model counts. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81."
+  },
+  "a09_a10_checkpoint_2026_12_13": {
+    "status": "INCOMPLETE_A09_A10_15_WINDOWS_W58_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_A10_CHECKPOINT_PROGRESS_2026_12_13.json",
+      "sha256": "74cd4290033be9ee0f623c6515e36a7de43df1b57556073ce98a866ad27c2af1",
+      "bytes": 15026
+    },
+    "previous_action": "S4.02 A09 P_ENGINE consolidate E12 remaining provider and engine terms at package level; no further single-item samples unless a concrete missing invariant requires them. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81."
   }
 }

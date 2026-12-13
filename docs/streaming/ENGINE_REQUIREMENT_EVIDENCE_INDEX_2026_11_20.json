@@ -8290,13 +8290,24 @@
         "sha256": "319f975813d1aafd06c70e647a97cda7340bebb358ff71b8b38d339a60b12468",
         "bytes": 6454
       }
+    },
+    {
+      "id": "S4.02.A09.a10_checkpoint",
+      "certificate": "S4_02_A09_A10_CHECKPOINT_PROGRESS_2026_12_13.json",
+      "sha256": "74cd4290033be9ee0f623c6515e36a7de43df1b57556073ce98a866ad27c2af1",
+      "status": "INCOMPLETE_A09_A10_15_WINDOWS_W58_FAIL",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_A10_CHECKPOINT_PROGRESS_2026_12_13.json",
+        "sha256": "74cd4290033be9ee0f623c6515e36a7de43df1b57556073ce98a866ad27c2af1",
+        "bytes": 15026
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A09 P_ENGINE consolidate E12 remaining provider and engine terms at package level; no further single-item samples unless a concrete missing invariant requires them. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09 W55-W57 and A10 P_THREAD: reconcile supported engine thread/stack declarations with matched Release checkpoint windows. Separate missing platform proof for W75-W77. No CRT layout transfer from MSVC 19.51 to 19.52, no W81. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -20419,5 +20430,14 @@
       "bytes": 6454
     },
     "previous_action": "S4.02 A09 P_ENGINE map actual render-thread and worker loader admission to E12 bounds; separate catalog serialization from inspection calls and retained model counts. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81."
+  },
+  "a09_a10_checkpoint_2026_12_13": {
+    "status": "INCOMPLETE_A09_A10_15_WINDOWS_W58_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_A10_CHECKPOINT_PROGRESS_2026_12_13.json",
+      "sha256": "74cd4290033be9ee0f623c6515e36a7de43df1b57556073ce98a866ad27c2af1",
+      "bytes": 15026
+    },
+    "previous_action": "S4.02 A09 P_ENGINE consolidate E12 remaining provider and engine terms at package level; no further single-item samples unless a concrete missing invariant requires them. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81."
   }
 }
