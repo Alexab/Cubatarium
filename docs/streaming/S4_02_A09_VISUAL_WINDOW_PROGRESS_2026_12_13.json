@@ -1,0 +1,1158 @@
+{
+  "status": "PASS_SELECTED_PHASE_COMPOSITION_ONLY_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_WINDOW_2026_12_13.json",
+    "sha256": "7419d8266ac429a64d4c8e977133304647e5564b5e9029100ac5c843b44bc307",
+    "bytes": 7852
+  },
+  "table": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_WINDOW_2026_12_13.md",
+    "sha256": "9a3cc12b08c845f07a47e17a95f27aae9f815ba5440eab4cd3fadb9e75ca5561",
+    "bytes": 4434
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_visual_window.py",
+    "sha256": "4b0b4e03c19a52d985d1f1ac4e37fe383a3a9e8588bf0afcd10e96f270f6cbd6",
+    "bytes": 9246
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GreedyGpuBackend.cpp",
+      "sha256": "04e259a5677da7572ecf109da29be831c71c5e01fd31c4addd585172dfc78456",
+      "bytes": 11573
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GreedyGpuPublication.cpp",
+      "sha256": "77065f63a5971fca0a24f0ee5f90bf48bc35ae7c426b376fd7fd2aa0b4434277",
+      "bytes": 39193
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\TerrainGpuBuffers.h",
+      "sha256": "9664d67e4e53ed4622ae9f354bbce714e5e7742fa63bfc3eedd666a0dea9eed5",
+      "bytes": 6566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\RenderImageStorage.h",
+      "sha256": "6ecd74fe716a9661da90d1ed456bbed76c5470d3e02cfc991f23199d4971fb78",
+      "bytes": 9848
+    }
+  ],
+  "result": {
+    "phases": {
+      "menu": {
+        "cpu": {
+          "actors": 192,
+          "model_caches": 5400,
+          "detached": 0,
+          "queue": 0,
+          "legacy_tables": 0,
+          "mesh_tables": 368,
+          "texture_tables": 23007,
+          "icon_service": 188972,
+          "object_icons": 24295,
+          "other_icons": 10664
+        },
+        "selected_cpu": 252898,
+        "observer_excluded": 544,
+        "palette_owners": 0,
+        "palette_queue_refs": 0,
+        "mesh_buffer_bytes": 0,
+        "texture_rgba_bytes": {
+          "creature": 13127680,
+          "items": 0
+        }
+      },
+      "in-game": {
+        "cpu": {
+          "actors": 9656,
+          "model_caches": 80486,
+          "detached": 0,
+          "queue": 216,
+          "legacy_tables": 0,
+          "mesh_tables": 2440,
+          "texture_tables": 24207,
+          "icon_service": 189700,
+          "object_icons": 24391,
+          "other_icons": 12640
+        },
+        "selected_cpu": 343736,
+        "observer_excluded": 1088,
+        "palette_owners": 0,
+        "palette_queue_refs": 0,
+        "mesh_buffer_bytes": 13104,
+        "texture_rgba_bytes": {
+          "creature": 13127680,
+          "items": 699048
+        }
+      },
+      "frame-60": {
+        "cpu": {
+          "actors": 9656,
+          "model_caches": 80486,
+          "detached": 0,
+          "queue": 216,
+          "legacy_tables": 0,
+          "mesh_tables": 2440,
+          "texture_tables": 24207,
+          "icon_service": 189700,
+          "object_icons": 24391,
+          "other_icons": 12640
+        },
+        "selected_cpu": 343736,
+        "observer_excluded": 1088,
+        "palette_owners": 0,
+        "palette_queue_refs": 0,
+        "mesh_buffer_bytes": 13104,
+        "texture_rgba_bytes": {
+          "creature": 13127680,
+          "items": 699048
+        }
+      },
+      "terminal": {
+        "cpu": {
+          "actors": 30896,
+          "model_caches": 762750,
+          "detached": 7768,
+          "queue": 2808,
+          "legacy_tables": 0,
+          "mesh_tables": 2664,
+          "texture_tables": 24207,
+          "icon_service": 189700,
+          "object_icons": 24391,
+          "other_icons": 12640
+        },
+        "selected_cpu": 1057824,
+        "observer_excluded": 2720,
+        "palette_owners": 7,
+        "palette_queue_refs": 6,
+        "mesh_buffer_bytes": 119088,
+        "texture_rgba_bytes": {
+          "creature": 13127680,
+          "items": 699048
+        }
+      }
+    },
+    "graphics": {
+      "roles": {
+        "buffers": {
+          "actor_viewmodel_indices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "actor_viewmodel_vertices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "block_cracks": {
+            "separate": [
+              "first/effects_gpu_storage/grown_effects",
+              "first/effects_gpu_storage/initial_effects",
+              "repeat/effects_gpu_storage/grown_effects",
+              "repeat/effects_gpu_storage/initial_effects"
+            ]
+          },
+          "block_debris": {
+            "separate": [
+              "first/effects_gpu_storage/grown_effects",
+              "first/effects_gpu_storage/initial_effects",
+              "repeat/effects_gpu_storage/grown_effects",
+              "repeat/effects_gpu_storage/initial_effects"
+            ]
+          },
+          "blocklight_flood": {
+            "separate": [
+              "first/compute_gpu_storage/retained",
+              "repeat/compute_gpu_storage/retained"
+            ]
+          },
+          "creature_palette": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "creature_part_indices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "creature_part_vertices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "creature_skeletal_indices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "creature_skeletal_vertices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "creature_skinned_indices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "creature_skinned_vertices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "cross_current": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "cross_staging": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "cross_template": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "equipment_scratch_indices": {
+            "separate": [
+              "first/actor_gpu_storage/equipment_quad",
+              "first/actor_gpu_storage/equipment_triangle",
+              "repeat/actor_gpu_storage/equipment_quad",
+              "repeat/actor_gpu_storage/equipment_triangle"
+            ]
+          },
+          "equipment_scratch_vertices": {
+            "separate": [
+              "first/actor_gpu_storage/equipment_quad",
+              "first/actor_gpu_storage/equipment_triangle",
+              "repeat/actor_gpu_storage/equipment_quad",
+              "repeat/actor_gpu_storage/equipment_triangle"
+            ]
+          },
+          "fluid_column_scan": {
+            "separate": [
+              "first/compute_gpu_storage/retained",
+              "repeat/compute_gpu_storage/retained"
+            ]
+          },
+          "geometry_crosshair_vertices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "geometry_cube_indices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "geometry_cube_instances": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "geometry_cube_vertices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "geometry_face_indices": {
+            "separate": [
+              "first/geometry_gpu_storage/face",
+              "first/geometry_gpu_storage/live",
+              "repeat/geometry_gpu_storage/face",
+              "repeat/geometry_gpu_storage/live"
+            ]
+          },
+          "geometry_face_instances": {
+            "separate": [
+              "first/geometry_gpu_storage/face",
+              "first/geometry_gpu_storage/live",
+              "repeat/geometry_gpu_storage/face",
+              "repeat/geometry_gpu_storage/live"
+            ]
+          },
+          "geometry_face_vertices": {
+            "separate": [
+              "first/geometry_gpu_storage/face",
+              "first/geometry_gpu_storage/live",
+              "repeat/geometry_gpu_storage/face",
+              "repeat/geometry_gpu_storage/live"
+            ]
+          },
+          "geometry_outline_indices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "geometry_outline_vertices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "geometry_preview_indices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "geometry_preview_vertices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "greedy_batch": {
+            "alias": "Two pooled batches only. No standalone batch witnessed."
+          },
+          "greedy_compute": {
+            "separate_bytes": 39712
+          },
+          "greedy_draw": {
+            "shutdown": [
+              "full",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "greedy_pool": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "gui_colored": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "gui_textured": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "influence_lines": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "inventory_icon_readback": {
+            "separate": [
+              "Item Lab/readback"
+            ]
+          },
+          "light_rows_alternate": {
+            "shutdown": [
+              "full",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "light_rows_current": {
+            "shutdown": [
+              "full",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "light_transport_scratch": {
+            "separate": [
+              "first/compute_gpu_storage/transport_at_first_dispatch",
+              "repeat/compute_gpu_storage/transport_at_first_dispatch"
+            ]
+          },
+          "mdi_scratch": {
+            "shutdown": [
+              "full",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "overlay_quad": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "packed_compute": {
+            "shutdown": [
+              "full",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "packed_pool": {
+            "shutdown": [
+              "full",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "packed_readback": {
+            "shutdown": [
+              "full",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "preview_cube_indices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "preview_cube_vertices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "preview_overlay": {
+            "separate": [
+              "Item Lab/contacts"
+            ]
+          },
+          "preview_scratch_indices": {
+            "separate": [
+              "first/preview_gpu_storage/grown",
+              "first/preview_gpu_storage/triangle",
+              "first/preview_gpu_storage/with_surface",
+              "repeat/preview_gpu_storage/grown",
+              "repeat/preview_gpu_storage/triangle",
+              "repeat/preview_gpu_storage/with_surface"
+            ]
+          },
+          "preview_scratch_vertices": {
+            "separate": [
+              "first/preview_gpu_storage/grown",
+              "first/preview_gpu_storage/triangle",
+              "first/preview_gpu_storage/with_surface",
+              "repeat/preview_gpu_storage/grown",
+              "repeat/preview_gpu_storage/triangle",
+              "repeat/preview_gpu_storage/with_surface"
+            ]
+          },
+          "preview_surface_indices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "preview_surface_vertices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "preview_viewmodel_indices": {
+            "separate": [
+              "Item Lab/contacts"
+            ]
+          },
+          "preview_viewmodel_vertices": {
+            "separate": [
+              "Item Lab/contacts"
+            ]
+          },
+          "sky_gradient": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "terrain_scratch": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "text_vertices": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "transparent_sort": {
+            "separate": [
+              "first/compute_gpu_storage/retained",
+              "repeat/compute_gpu_storage/retained"
+            ]
+          },
+          "viewmodel_scratch_indices": {
+            "separate": [
+              "first/actor_gpu_storage/first_viewmodel",
+              "first/actor_gpu_storage/second_viewmodel",
+              "repeat/actor_gpu_storage/first_viewmodel",
+              "repeat/actor_gpu_storage/second_viewmodel"
+            ]
+          },
+          "viewmodel_scratch_vertices": {
+            "separate": [
+              "first/actor_gpu_storage/first_viewmodel",
+              "first/actor_gpu_storage/second_viewmodel",
+              "repeat/actor_gpu_storage/first_viewmodel",
+              "repeat/actor_gpu_storage/second_viewmodel"
+            ]
+          },
+          "viewmodel_surface_indices": {
+            "shutdown": [
+              "item_frame"
+            ]
+          },
+          "viewmodel_surface_vertices": {
+            "shutdown": [
+              "item_frame"
+            ]
+          },
+          "weather_particles": {
+            "separate": [
+              "first/effects_gpu_storage/grown_effects",
+              "first/effects_gpu_storage/initial_effects",
+              "repeat/effects_gpu_storage/grown_effects",
+              "repeat/effects_gpu_storage/initial_effects"
+            ]
+          },
+          "window_capture": {
+            "separate": [
+              "first/effects_gpu_storage/capture_before_shutdown",
+              "repeat/effects_gpu_storage/capture_before_shutdown"
+            ]
+          },
+          "world_held_surface_indices": {
+            "shutdown": [
+              "full",
+              "flat"
+            ]
+          },
+          "world_held_surface_vertices": {
+            "shutdown": [
+              "full",
+              "flat"
+            ]
+          }
+        },
+        "images": {
+          "block_atlas": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "block_icon": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "cloud_field": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "content_color": {
+            "separate": [
+              "W60.json/initial",
+              "W60.json/resized"
+            ]
+          },
+          "content_depth": {
+            "separate": [
+              "W60.json/initial",
+              "W60.json/resized"
+            ]
+          },
+          "creature_icon": {
+            "separate_bytes": 16384
+          },
+          "creature_preview_color": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "creature_preview_depth": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "creature_texture": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "fluid_surfaces": {
+            "shutdown": [
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "icon_target_color": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "icon_target_depth": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "item_albedo": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "item_icon": {
+            "separate_bytes": 16384
+          },
+          "item_lab_color": {
+            "separate_bytes": 1048576
+          },
+          "item_preview_color": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "item_preview_depth": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "light_atlas": {
+            "shutdown": [
+              "full",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "light_metadata": {
+            "shutdown": [
+              "full",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "model_texture": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "object_icon": {
+            "separate_bytes": 16384
+          },
+          "opaque_depth": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "skin_icon": {
+            "separate_bytes": 4
+          },
+          "text_glyph": {
+            "shutdown": [
+              "full",
+              "flat",
+              "stack_window",
+              "stack_overlap",
+              "crt_current",
+              "tls_current",
+              "tls_coverage",
+              "item_frame"
+            ]
+          },
+          "weather_depth": {
+            "separate_bytes": 256
+          }
+        }
+      },
+      "counts": {
+        "shutdown": 60,
+        "separate": 23,
+        "separate_bytes": 7,
+        "alias": 1
+      },
+      "item_frame": {
+        "pid": 12336,
+        "buffers": 161,
+        "images": 2082,
+        "buffer_bytes": 173639980,
+        "image_bytes": 63257248,
+        "levels": 2132,
+        "active_buffers": [
+          "actor_viewmodel_indices",
+          "actor_viewmodel_vertices",
+          "creature_palette",
+          "creature_part_indices",
+          "creature_part_vertices",
+          "creature_skeletal_indices",
+          "creature_skeletal_vertices",
+          "creature_skinned_indices",
+          "creature_skinned_vertices",
+          "cross_current",
+          "cross_staging",
+          "cross_template",
+          "geometry_crosshair_vertices",
+          "geometry_cube_indices",
+          "geometry_cube_instances",
+          "geometry_cube_vertices",
+          "geometry_outline_indices",
+          "geometry_outline_vertices",
+          "geometry_preview_indices",
+          "geometry_preview_vertices",
+          "greedy_draw",
+          "greedy_pool",
+          "gui_colored",
+          "gui_textured",
+          "influence_lines",
+          "light_rows_alternate",
+          "light_rows_current",
+          "mdi_scratch",
+          "overlay_quad",
+          "packed_compute",
+          "packed_pool",
+          "packed_readback",
+          "preview_cube_indices",
+          "preview_cube_vertices",
+          "preview_surface_indices",
+          "preview_surface_vertices",
+          "sky_gradient",
+          "terrain_scratch",
+          "text_vertices",
+          "viewmodel_surface_indices",
+          "viewmodel_surface_vertices"
+        ],
+        "active_images": [
+          "block_atlas",
+          "block_icon",
+          "cloud_field",
+          "creature_preview_color",
+          "creature_preview_depth",
+          "creature_texture",
+          "fluid_surfaces",
+          "icon_target_color",
+          "icon_target_depth",
+          "item_albedo",
+          "item_preview_color",
+          "item_preview_depth",
+          "light_atlas",
+          "light_metadata",
+          "model_texture",
+          "opaque_depth",
+          "text_glyph"
+        ]
+      },
+      "dynamic_subset": {
+        "actors": {
+          "resident_keys": 34,
+          "queued_requests": 14,
+          "queued_keys": 12,
+          "resident_bytes": 131328,
+          "before_reset_upper": 131328,
+          "retired_on_lookup": 0,
+          "new_bytes": 0,
+          "after_admission": 131328
+        },
+        "geometry": {
+          "active": 0,
+          "retained_cpu_payload": 0,
+          "allocated_gl_bytes": 0
+        },
+        "matched_names": 69
+      },
+      "physical_retirement": "W58 FAIL"
+    },
+    "rejected": [
+      "phase",
+      "palette",
+      "alias",
+      "cache",
+      "actor",
+      "icons",
+      "texture",
+      "missing role",
+      "pool"
+    ],
+    "certificates": {
+      "W38": "SCOPED_SHARED_PREVIEW_PASS_E12_OPEN",
+      "W39": "SCOPED_OBJECT_ICONS_PASS_E12_OPEN",
+      "W40": "SCOPED_ICON_SERVICE_PASS_E12_OPEN",
+      "W41": "SCOPED_ICON_CODECS_PASS_E12_OPEN",
+      "W42": "SCOPED_CREATURE_ITEM_ICON_PASS_E12_OPEN",
+      "W43": "SCOPED_SHARED_VISUAL_AND_STATUS_PASS_E12_OPEN",
+      "W44": "SCOPED_SHARED_TEXTURE_SOURCES_PASS_E12_OPEN",
+      "W45": "SCOPED_RIGID_MODEL_AND_DRAW_OWNERSHIP_PASS_E12_OPEN",
+      "W46": "SCOPED_RETAINED_VISUAL_OWNERS_PASS_E12_OPEN",
+      "W47": "SCOPED_VISUAL_LOADER_SOURCES_PASS_E12_OPEN",
+      "W48": "SCOPED_VISUAL_MODEL_BUILD_PASS_E12_OPEN",
+      "W49": "SCOPED_VISUAL_FILE_BUFFERS_PASS_E12_OPEN",
+      "W50": "SCOPED_ITEM_SCENE_TRAVERSAL_PASS_E12_OPEN",
+      "W59": "SCOPED_TERRAIN_GPU_BUFFER_PASS_E12_OPEN",
+      "W60": "SCOPED_RENDER_IMAGE_PASS_E12_OPEN",
+      "W61": "SCOPED_ASSET_TEXTURE_PASS_E12_OPEN",
+      "W62": "SCOPED_ATLAS_ROLLBACK_PASS_E12_OPEN",
+      "W63": "SCOPED_GUI_GPU_STORAGE_PASS_E12_OPEN",
+      "W64": "SCOPED_PREVIEW_GPU_STORAGE_PASS_E12_OPEN",
+      "W65": "SCOPED_PREVIEW_READBACK_PASS_E12_OPEN",
+      "W66": "SCOPED_ACTOR_GPU_STORAGE_PASS_E12_OPEN",
+      "W67": "SCOPED_GEOMETRY_GPU_STORAGE_PASS_E12_OPEN",
+      "W68": "SCOPED_EFFECTS_WINDOW_CAPTURE_GPU_PASS_E12_OPEN",
+      "W69": "SCOPED_COMPUTE_GPU_STORAGE_PASS_E12_OPEN",
+      "W70": "SCOPED_FLIGHT_CAPTURE_CPU_STORAGE_PASS_E12_OPEN",
+      "W71": "SCOPED_FLIGHT_CAPTURE_OUTPUT_STORAGE_PASS_E12_OPEN"
+    },
+    "legacy_pass": false,
+    "exit_code": 1,
+    "gates": {
+      "W38-W50": "Include cold visual cache and status catalog construction, renderer scratch, actor appearance/pose, fallback graphics, warmed equipment/viewmodel and enabled foot diagnostics. Require real native route evidence.",
+      "W59-W71": "Map every required actual transient GL/GUI/upload/readback owner, borrowed identities, old/current framebuffer and retirement. Keep logical descriptions distinct from physical driver retention."
+    },
+    "scope": "Selected CPU requests per historical probe. No transient, physical or cross-run total."
+  },
+  "scope": "Selected CPU requests per historical probe. No transient, physical or cross-run total.",
+  "next_action": "S4.02 A09 W38-W42 plus W65 reconcile icon service admission, readback and active codec storage under simultaneous jobs. Use actual queue limits and prior evidence. Follow remaining six row groups in visual window table. Preserve W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

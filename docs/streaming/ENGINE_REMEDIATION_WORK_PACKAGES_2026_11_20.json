@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 A09 consolidate W38-W50 remaining actor visibility, appearance and diagnostic requirements with W59-W71 GL and GUI overlaps. No more loose queue variants absent discrepancy. Keep W58 FAIL, W75-W77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14, motion and R2 failures and stage exits open. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09 W38-W42 plus W65 reconcile icon service admission, readback and active codec storage under simultaneous jobs. Use actual queue limits and prior evidence. Follow remaining six row groups in visual window table. Preserve W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11936,5 +11936,14 @@
       "bytes": 4327
     },
     "previous_action": "S4.02 A09 W38-W50 join existing native ItemDraw counts and bytes to queue and cache ownership. Resolve remaining missing frame data across visual groups before more fixtures. Keep W59-W71 GL and GUI overlaps, W58 FAIL, W75-W77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14, motion and R2 failures and stage exits open. No W81 or teardown repeats."
+  },
+  "a09_visual_window_2026_12_13": {
+    "status": "PASS_SELECTED_PHASE_COMPOSITION_ONLY_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "54526ea56bba3f90ead2619997e53f01da740158ac085a2febfa5d62342951c2",
+      "bytes": 34738
+    },
+    "previous_action": "S4.02 A09 consolidate W38-W50 remaining actor visibility, appearance and diagnostic requirements with W59-W71 GL and GUI overlaps. No more loose queue variants absent discrepancy. Keep W58 FAIL, W75-W77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14, motion and R2 failures and stage exits open. No W81 or teardown repeats."
   }
 }
