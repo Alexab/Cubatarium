@@ -10,11 +10,13 @@
 #include "Core/Memory/EngineThreadStorage.h"
 #include <nlohmann/json.hpp>
 #include <condition_variable>
+#include <functional>
 #include <stdexcept>
 
 namespace cutum {
 struct AllocatorProbeRefusal {
   void (*set)(bool){};size_t (*attempts)(){};
+  std::function<bool(int,size_t)> prepareStorage{};
 };
 inline nlohmann::json RunAllocatorWorkerThreadProbe(AllocatorProbeRefusal refusal={},bool exclusive_work_slot_domain=false){
   using Json=nlohmann::json;using Kind=AllocatorOwnerCensus::Kind;
@@ -104,6 +106,7 @@ inline nlohmann::json RunAllocatorWorkerThreadProbe(AllocatorProbeRefusal refusa
   const auto stbi_before=GetStbiProcessAllocationSnapshot().live_request_bytes;
   Json cases=Json::array();bool all_controls=true;size_t fresh_queries=0;
   for(int mode=0;mode<3;++mode){
+    if(refusal.prepareStorage)settings.Seed=100+mode;
     AllocatorSourcePhase active_phase(1001+100*mode,workers+1),idle_phase(1002+100*mode,workers+1);
     bridge.active_phase=&active_phase;bridge.idle_phase=&idle_phase;bridge.mode=mode;bridge.disabled=false;
     bridge.active_ready=bridge.idle_ready=0;bridge.release_active=bridge.release_idle=false;
@@ -157,6 +160,7 @@ inline nlohmann::json RunAllocatorWorkerThreadProbe(AllocatorProbeRefusal refusa
         !ActiveBufferBudgetJobSource.origin && !ActiveBufferBudgetJobSource.scheduler_settings_slot &&
         ActiveBufferBudgetJobSource.profile==BufferJobSourceProfile::Unknown && !detail::ActivePopulationAllocatorObserver;
       PipelineAllocatorThreadView state;bool clean=source_clear;
+      if(refusal.prepareStorage)clean=clean && refusal.prepareStorage(mode,i);
       if(refusal.set)refusal.set(true);
       try{if(clean){state=InspectPipelineCallingThreadAllocators(census);census.ExportInto(bridge.post_task[i],post_phase,i+1,state.initialized && !state.resident_fields);
         ExportPipelineStorage(bridge.storage[i],storage_phase,i);ExportRuntimeNameStorage(bridge.names[i],storage_phase,i);ExportEngineThreadStorage(bridge.engine[i],storage_phase,i,true,true);}}

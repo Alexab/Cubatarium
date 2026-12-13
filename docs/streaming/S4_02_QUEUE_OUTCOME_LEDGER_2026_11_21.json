@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A09 W10-W12. Join initialized pipeline storage, name and engine TLS source histories to worker entry, active, replacement, idle and release. Separate allocator and inline rows already covered in W01-W09 and carry unobserved cohorts to the lifetime join. Keep W13-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W13-W15. Map live world, generator and callback aliases to A04 and application operations. Keep escaped owners and transient replacement candidates separate. Reuse W01-W12 within the registered and exercised domains, no extrapolated full process counts. Keep W16-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -12902,5 +12902,18 @@
       "status": "PASS_COMMITTED_A09_ALLOCATOR"
     },
     "previous_action": "S4.02 -> A09 W05-W09. Join allocator-owner, control-refusal, owner-census, owner-graph, worker-threads, returned-controls and producer-retirement outcomes to actual admission, drain and caller retention. Exclude mirrored requests. Carry W01-W04 registered composition, keep outside seats, additional diagnostics and message/launch profile residuals visible for W10-W12, W51-W57 and A10. Preserve W01-W83, no W81 enumeration, A11, V01-V14 and all stage exits."
+  },
+  "a09_storage_2026_12_13": {
+    "status": "PASS_A09_STORAGE_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STORAGE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e4ca3ed150cc13eecf900fe80c926ce16d89004463d99b02bb8a20873771abfd",
+      "bytes": 6527
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A09_STORAGE"
+    },
+    "previous_action": "S4.02 -> A09 W10-W12. Join initialized pipeline storage, name and engine TLS source histories to worker entry, active, replacement, idle and release. Separate allocator and inline rows already covered in W01-W09 and carry unobserved cohorts to the lifetime join. Keep W13-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

@@ -3595,6 +3595,8 @@ endif()
 
 cubatarium_add_test(NAME catalog_worker_retirement_test
     SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
+        src/ResourcePacks/BlockMergeRegistry.cpp
+        src/ResourcePacks/PlaceholderTextureCache.cpp
         src/Core/Jobs/JobThreadPool.cpp
         src/Core/Jobs/JobThreadBudget.cpp
         src/Core/Jobs/PipelineAdmission.cpp
@@ -3614,6 +3616,9 @@ set_tests_properties(allocator_owner_graph_test PROPERTIES LABELS "integration;m
 add_test(NAME allocator_worker_threads_test COMMAND $<TARGET_FILE:catalog_worker_retirement_test>
     --allocator-workers ${CMAKE_CURRENT_BINARY_DIR}/allocator-worker-threads.json)
 set_tests_properties(allocator_worker_threads_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
+add_test(NAME worker_storage_lifetime_test COMMAND $<TARGET_FILE:catalog_worker_retirement_test>
+    --worker-storage ${CMAKE_CURRENT_BINARY_DIR}/worker-storage-lifetime.json)
+set_tests_properties(worker_storage_lifetime_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 180)
 add_test(NAME allocator_returned_controls_test COMMAND $<TARGET_FILE:catalog_worker_retirement_test>
     --returned-controls ${CMAKE_CURRENT_BINARY_DIR}/allocator-returned-controls.json)
 set_tests_properties(allocator_returned_controls_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)

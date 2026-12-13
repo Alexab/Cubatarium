@@ -20,6 +20,7 @@
 #include "Test/CatalogQueueOwnersCommon.h"
 #include "Test/AllocatorOwnerGraphFixture.h"
 #include "Test/AllocatorWorkerThreadFixture.h"
+#include "Test/RuntimeNameStorageFixture.h"
 #include "Test/GenerationProducerRetirementFixture.h"
 
 // Ordinary-new refusal is thread-local. Concurrent worker setup is never
@@ -45,6 +46,95 @@ struct CatalogWorkerRetirementProbe
 {
   static bool Wait(UChunkLoadScheduler &scheduler)
   {return scheduler.Pool.WaitIdleFor(std::chrono::seconds(10));}
+  static nlohmann::json WorkerStorage(AllocatorProbeRefusal probe)
+  {
+    using Json = nlohmann::json;
+    struct Sample
+    {
+      std::thread::id thread;
+      uint64_t builds{};
+      size_t pipeline{}, names{}, engine{}, flags{}, merge{}, publication{};
+      std::weak_ptr<const BoundSectionLightCapture> capture;
+      bool replaced{};
+    };
+    RuntimeNameStorageProbe::Inputs inputs;
+    std::array<std::array<Sample,4>,3> samples{};
+    const std::array<BlockId,3> ids{5,1,8};
+    const std::array<size_t,3> lengths{8192,7,16000};
+    // Runs after the real scheduler returns its results, before each worker
+    // freezes its storage packet. Never use the visit index as a thread ID.
+    probe.prepareStorage = [&](int mode, size_t index) {
+      auto &row = samples[mode][index];
+      row.thread = std::this_thread::get_id();
+      AllocatorOwnerCensus census(128);
+      const auto view = InspectPipelineCallingThreadAllocators(census);
+      const auto pipeline = InspectCallingThreadPipelineStorage();
+      if (!view.pipeline_present || !pipeline.idle || !pipeline.supported) return false;
+      row.builds = view.builds;
+      for (const auto bytes : pipeline.requests) row.pipeline += bytes;
+      const auto &flag = inputs.flags[4+mode];
+      const auto start = InspectCallingThreadRuntimeNames();
+      const auto growth = BoundEnvironmentFlagInsertion(start,flag.size(),true,true);
+      if (IsEnvironmentFlagEnabled(flag.c_str()) != IsEnvironmentFlagEnabledUncached(flag.c_str())) return false;
+      const auto inserted = InspectCallingThreadRuntimeNames();
+      if (!growth.supported || growth.overflow || inserted.flags != start.flags+1 ||
+          inserted.Total() > growth.requested) return false;
+      const auto bound = BoundMergeNameAssignment(inserted,lengths[mode],true,true,true);
+      const auto *name = inputs.first->GetTypeNameById(ids[mode]);
+      const auto names = InspectCallingThreadRuntimeNames();
+      if (!name || name->size()!=lengths[mode] || !bound.supported || bound.overflow ||
+          names.Total()>bound.requested) return false;
+      row.names = names.Total();
+      row.flags = names.flags;
+      row.merge = names.merge_name;
+      // Synthetic CPU-only storage. No graphics context or GPU work.
+      auto &trace = detail::CallingMeshPublicationThreadState().LastState;
+      trace = *name;
+      auto &entry = detail::CallingRenderThreadState().CpuWitnesses()[{0,0,0,0,BlockId{1}}];
+      std::weak_ptr<const BoundSectionLightCapture> previous = entry.second;
+      const bool hadPrevious = !previous.expired();
+      entry.second = std::make_shared<BoundSectionLightCapture>();
+      row.capture = entry.second;
+      row.replaced = hadPrevious && previous.expired();
+      const auto engine = InspectCallingThreadEngineStorage(true,true);
+      row.engine = engine.Total();
+      row.publication = engine.requests[static_cast<size_t>(EngineThreadCell::PublicationTrace)];
+      return engine.supported && !engine.overflow && engine.capture_owners==1 && !row.capture.expired();
+    };
+    auto result = RunAllocatorWorkerThreadProbe(probe,true);
+    const auto workers = result.at("workers").get<size_t>();
+    for (size_t mode=0;mode<samples.size();++mode)
+    {
+      const auto &group = samples[mode];
+      auto &summary = result["cases"][mode];
+      size_t pipeline=0,names=0,engine=0;
+      for (size_t i=0;i<workers;++i)
+      {
+        const auto &row = group[i];
+        if (!row.capture.expired() || row.builds!=mode+1 || row.replaced!=(mode!=0))
+          throw std::runtime_error("pipeline replacement or capture retirement");
+        for (size_t j=0;j<i;++j)
+          if (group[j].thread==row.thread) throw std::runtime_error("duplicate storage participant");
+        if (mode)
+        {
+          const auto &prior = samples[mode-1];
+          const auto end = prior.begin()+workers;
+          const auto old = std::find_if(prior.begin(),end,[&](const Sample &s){return s.thread==row.thread;});
+          if (old==end || row.flags!=old->flags+1 || (mode==1 && row.publication!=old->publication))
+            throw std::runtime_error("worker identity or retained string history");
+        }
+        pipeline+=row.pipeline;names+=row.names;engine+=row.engine;
+        summary["storage_rows"].push_back({{"builds",row.builds},{"pipeline",row.pipeline},{"names",row.names},
+            {"engine",row.engine},{"flags",row.flags},{"merge",row.merge},{"publication",row.publication},
+            {"replaced",row.replaced},{"retired",row.capture.expired()}});
+      }
+      if (summary["pipeline_storage_additional"]!=pipeline || summary["name_storage_additional"]!=names ||
+          summary["engine_storage_additional"]!=engine || !names || !engine)
+        throw std::runtime_error("worker packet union differs from owner snapshots");
+    }
+    result["storage_scope"]="Synthetic name and CPU capture loads between production jobs. Three seeds on the same workers.";
+    return result;
+  }
   static nlohmann::json GenerationControlLifetime()
   {
     using Scheduler = UChunkLoadScheduler;
@@ -765,9 +855,11 @@ int main(int argc,char **argv)
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';std::cout<<result.dump()<<std::endl;return out&&result["status"]=="PASS"?0:1;
     }catch(const std::exception &e){std::cerr<<e.what()<<std::endl;return 1;}
   }
-  if(argc==3 && std::string(argv[1])=="--allocator-workers"){
+  if(argc==3 && (std::string_view(argv[1])=="--allocator-workers" || std::string_view(argv[1])=="--worker-storage")){
     try {
-      const auto result=RunAllocatorWorkerThreadProbe({[](bool enabled){if(enabled)allocation_probe::attempts=0;allocation_probe::refuse=enabled;},[](){return allocation_probe::attempts;}},true);
+      const AllocatorProbeRefusal probe{[](bool enabled){if(enabled)allocation_probe::attempts=0;allocation_probe::refuse=enabled;},[](){return allocation_probe::attempts;}};
+      const auto result=std::string_view(argv[1])=="--worker-storage" ?
+          CatalogWorkerRetirementProbe::WorkerStorage(probe) : RunAllocatorWorkerThreadProbe(probe,true);
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';std::cout<<result.dump()<<std::endl;return out&&result["status"]=="PASS"?0:1;
     }catch(const std::exception &e){std::cerr<<e.what()<<std::endl;return 1;}
   }
