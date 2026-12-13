@@ -15,11 +15,17 @@ inline int Run(const char *reportPath)
   try{
     namespace prior=catalog_input_family_source_fixture;namespace pf=prefab_composition_fixture;namespace pack=pack_registry_input_source_fixture;
     const auto folder=output.parent_path()/(output.stem().string()+"-owned-files");if(!fs::create_directory(folder))throw std::runtime_error("fresh typed9 files");
+    const auto beforeResources=CatalogBuildLifetime::Read();
     UBlockingWorkPump::Clear();auto merge=prior::Prepare(folder/"merge");pack::MakeInput(folder/"pack",true);
     if(!UWorldGenPack::LoadFromDirectory((folder/"pack").string()))throw std::runtime_error("actual typed9 pack");
     VisualLoaderSource visual(VisualLoaderKind::Rigid);auto document=visual.ReadManagedDocument(folder/"pack/pack.json",CatalogJsonKind::Pack);
     auto definitions=std::make_shared<UBlockDefinitionStorage>();pf::Define(*definitions,101);UBlockRegistry registry(nullptr,definitions);
     pf::Write(folder/"prefab/item.json",pf::RichObject(0));auto library=std::make_shared<UObjectLibrary>();library->LoadMerged(folder/"prefab",{},registry);
+    const auto afterResources=CatalogBuildLifetime::Read();
+    if(!afterResources.Idle() || beforeResources.Current() ||
+       afterResources.started[4]<=beforeResources.started[4] || afterResources.started[5]<=beforeResources.started[5])
+      throw std::runtime_error("real merge and prefab construction intervals");
+    report["resource_intervals"]=true;
     auto world=std::make_shared<WorldGenInputState>();std::string error;if(!world->ParseSettings(world_inputs_source_fixture::TypedInput("typed9"),error))throw std::runtime_error("actual typed9 world settings");
     auto cpu=std::make_shared<UTextureBaseStorage>();cpu->Register(std::string(69,'c'),std::string(91,'p'));
     auto base=std::make_shared<UTextureBaseStorage>();base->Register(std::string(71,'g'),std::string(93,'p'));

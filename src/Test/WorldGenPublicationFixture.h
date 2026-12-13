@@ -97,7 +97,12 @@ inline nlohmann::json CheckWorldGenPublications(const std::filesystem::path &fol
   try
   {
     Build first(Build::Kind::Features),second(Build::Kind::Refs),third(Build::Kind::Features);
-    check(Build::Read().active==std::array<uint64_t,3>{0,2,1} && !project(),"overlapping construction");
+    check(Build::Read().active==std::array<uint64_t,Build::Kinds>{0,2,1} && !project(),"overlapping construction");
+    for (size_t i=3;i<Build::Kinds;++i)
+    {
+      Build outer(static_cast<Build::Kind>(i));
+      check(!Build::Read().Idle() && Build::Read().active[i]==1,"resource construction interval");
+    }
     throw 1;
   }
   catch (int) {}

@@ -6945,13 +6945,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A03_BIOMES"
       }
+    },
+    {
+      "id": "S4.02.A03.resource-sources",
+      "certificate": "S4_02_A03_RESOURCES_ACCEPTANCE_2026_12_13.json",
+      "sha256": "42ad8b32eb6538c3d1033c696c255926ba08d223587fbda54adaec9eb46c1b9c",
+      "status": "PASS_A03_RESOURCES",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_RESOURCES_ACCEPTANCE_2026_12_13.json",
+        "sha256": "42ad8b32eb6538c3d1033c696c255926ba08d223587fbda54adaec9eb46c1b9c",
+        "bytes": 18697
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-resources-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A03_RESOURCES"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A03 P01. Reconcile residual callback and construction lifetimes outside worldgen, remaining source families and arena terms. Bind detached terms and all members at fresh admission without inferring caller coverage. S4.02, S6 and all exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Complete remaining world inputs, managed arena and runtime text publication history and reconcile queued/UI callback and construction owners beyond the stored 35. Bind residuals at fresh owner boundary, no inferred coverage. S4.02, S6 and exits remain open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -17935,5 +17950,18 @@
       "status": "PASS_COMMITTED_A03_BIOMES"
     },
     "previous_action": "S4.02 -> A03 P01. Bind residual non-job callback and construction lifetimes beyond three worldgen loaders. Reconcile aliases, other admitted source maxima and arena terms before actual admission. Reuse joint member evidence. S4.02, S6 and exits remain open."
+  },
+  "a03_resources_2026_12_13": {
+    "status": "PASS_A03_RESOURCES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_RESOURCES_ACCEPTANCE_2026_12_13.json",
+      "sha256": "42ad8b32eb6538c3d1033c696c255926ba08d223587fbda54adaec9eb46c1b9c",
+      "bytes": 18697
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-resources-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_RESOURCES"
+    },
+    "previous_action": "S4.02 -> A03 P01. Reconcile residual callback and construction lifetimes outside worldgen, remaining source families and arena terms. Bind detached terms and all members at fresh admission without inferring caller coverage. S4.02, S6 and all exits remain open."
   }
 }

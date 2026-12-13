@@ -1,6 +1,7 @@
 #include "Core/UiPump.h"
 #include "Core/StallTimer.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
+#include "WorldGen/Core/WorldGenBuildLifetime.h"
 #include "ResourcePacks/MutableMergeRetainedSource.h"
 #include "ResourcePacks/MergeAtlasSourceFrame.h"
 #include "Core/Memory/GenerationString.h"
@@ -116,6 +117,7 @@ void UBlockMergeRegistry::Rebuild(
     MergeRebuildOperationReceipt *operationSource,const MergeManifestObserver *operationObserver,
     const MergeOperationPhaseObserver *phaseObserver,const MergeAtlasObserver *atlasObserver,const MergeTailObserver *tailObserver)
 {
+  const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Merge);
   std::unique_lock lock(CatalogMutex);
   if(operationSource)*operationSource={};
   MutableMergeRebuildSource source(*this);

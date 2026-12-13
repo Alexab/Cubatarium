@@ -1,6 +1,7 @@
 #pragma once
 #include "WorldGen/Core/CatalogRootSources.h"
 #include "WorldGen/Core/CatalogMemberProjection.h"
+#include "WorldGen/Core/CatalogResourceProjection.h"
 #include "WorldGen/Core/WorldGenPublicationHistory.h"
 #include "WorldGen/Core/CatalogThreadReads.h"
 #include <nlohmann/json.hpp>
@@ -144,6 +145,20 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
     if (projection)
     {
       const auto &p=*projection;
+      const auto resource=CatalogResourceProjection::Read(core,app,launcher,p);
+      if (resource)
+      {
+        const auto &r=*resource;
+        auto staleProjection=p;
+        staleProjection.loaderRevision=0;
+        report["resource_projection"]={{"bytes",r.bytes},{"distinct",r.distinctBytes},
+            {"supplied",r.supplied},{"shared_base",r.sharedBase},{"started",boundary.builds.started},
+            {"callbacks_known",r.callbacksKnown},{"callback_mask",r.callbackMask},
+            {"cells",r.callbackCells},{"present",r.present},{"callback_bytes",r.callbackBytes},
+            {"closed_rejected",r.closedRejected},{"stale_rejected",!CatalogResourceProjection::Read(core,app,launcher,staleProjection)},
+            {"registry_bytes",p.versions.registryBytes},{"image_bytes",p.versions.imageBytes},
+            {"registry_source_static",PackPublicationHistory::RegistrySourceBytes()}};
+      }
       const auto &v=p.versions;
       const auto &d=p.threads.domain;
       auto stale=boundary;

@@ -1,4 +1,5 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
+#include "WorldGen/Core/WorldGenBuildLifetime.h"
 // #include <QPainter>
 // #include <QJsonDocument>
 // #include <QJsonObject>
@@ -564,6 +565,7 @@ void UTextureCubeStorage::PatchDescriptors(const std::vector<MergedCubeDesc> &de
 }
 void UTextureCubeStorage::PublishDescriptors(const std::vector<MergedCubeDesc> &descriptors,bool replace,const std::vector<BlockId> *removed)
 {
+  const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Publish);
   TexturePublication prepared(*this,replace);size_t processed=0;
   if(removed)for(const auto id:*removed)prepared.Remove(id);
   for(const auto &desc:descriptors){

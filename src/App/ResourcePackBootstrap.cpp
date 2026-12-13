@@ -1,5 +1,6 @@
 #include "Core/StallTimer.h"
 #include "App/ResourcePackBootstrap.h"
+#include "WorldGen/Core/WorldGenBuildLifetime.h"
 
 #include <algorithm>
 #include <chrono>
@@ -144,6 +145,7 @@ void UResourcePackBootstrap::InitPlaceholderCache(UCore &core)
 
 void UResourcePackBootstrap::RebuildBlockTexturesFromMergeRegistry(UCore &core)
 {
+  const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Textures);
   if (!core.BlockMergeRegistryInstance || !core.BlockDefinitionsInstance ||
       !core.TextureBaseStorageInstance || !core.TextureCubeStorageInstance)
   {
@@ -319,6 +321,7 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
 bool UResourcePackBootstrap::ApplyResourcePacks(
     UCore &core, const ResourcePackSelection &selectionIn)
 {
+  const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Apply);
   if (!core.BlockMergeRegistryInstance)
   {
     CubatariumLogError("Packs", "ApplyResourcePacks: no BlockMergeRegistry");

@@ -10,12 +10,17 @@ namespace cutum
 class WorldGenBuildLifetime
 {
 public:
-  enum class Kind { Pack, Features, Refs };
+  enum class Kind { Pack, Features, Refs, Apply, Merge, Prefabs, Rebind, Textures, Publish, Count };
+  static constexpr size_t Kinds=static_cast<size_t>(Kind::Count);
   struct State
   {
     uint64_t revision{1};
-    std::array<uint64_t,3> active{};
-    bool Idle() const noexcept {return revision && !active[0] && !active[1] && !active[2];}
+    std::array<uint64_t,Kinds> active{},started{};
+    bool Idle() const noexcept
+    {
+      for (auto count:active) if (count) return false;
+      return revision!=0;
+    }
     bool Current() const
     {
       const auto now=WorldGenBuildLifetime::Read();
@@ -43,10 +48,11 @@ private:
     if (!Counts.revision || !++Counts.revision) return;
     if (index>=Counts.active.size()) {Counts.revision=0;return;}
     auto &n=Counts.active[index];
-    if (begin) ++n;
+    if (begin) {++n;++Counts.started[index];}
     else if (n) --n;
     else Counts.revision=0;
   }
 };
 inline WorldGenBuildLifetime::State WorldGenBuildLifetime::Counts{};
+using CatalogBuildLifetime=WorldGenBuildLifetime;
 }

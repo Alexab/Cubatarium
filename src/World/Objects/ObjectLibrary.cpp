@@ -1,5 +1,6 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "World/Objects/ObjectLibrary.h"
+#include "WorldGen/Core/WorldGenBuildLifetime.h"
 #include "WorldGen/Core/GenerationQueuedInputSource.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
@@ -102,6 +103,7 @@ void UObjectLibrary::LoadMerged(
     const std::filesystem::path &baseFolder,
     const std::vector<ResourcePackManifest> &packs, UBlockRegistry &registry)
 {
+  const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Prefabs);
   std::lock_guard writer(MutationMutex);
   UObjectLibrary prepared;
   prepared.LoadDirectory(baseFolder, "", ObjectOrigin::Builtin, registry);
@@ -298,6 +300,7 @@ std::shared_ptr<WorldObjectDefinition> UObjectLibrary::CloneForRebind(const Worl
 
 void UObjectLibrary::RebindBlockIds(UBlockRegistry &registry)
 {
+  const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Rebind);
   std::lock_guard writer(MutationMutex);
   std::unique_lock lock(ObjectsMutex);
   using Pending = PrefabRebindPending;

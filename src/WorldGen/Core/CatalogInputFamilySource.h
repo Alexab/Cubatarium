@@ -246,6 +246,11 @@ public:
   CatalogInputFamily InputFamily() const noexcept {return Family;}
   const void *ObjectIdentity() const noexcept {return Target;}
   const void *PeerObjectIdentity() const noexcept {return PeerTarget;}
+  bool HasPeer(const CatalogInputVersionSource &other) const noexcept
+  {
+    return PeerTarget && PeerTarget==other.Target && !PeerControl.expired() &&
+        !PeerControl.owner_before(other.Control) && !other.Control.owner_before(PeerControl);
+  }
   bool SameObjects(const CatalogInputVersionSource &other) const noexcept {return Target==other.Target&&PeerTarget==other.PeerTarget;}
   CatalogInputSourceStamp Stamp() const noexcept {return Captured.stamp;}
   bool SameControl(const CatalogInputVersionSource &other) const noexcept
