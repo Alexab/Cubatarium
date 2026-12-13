@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A09 W38-W50. Next renderer scratch, cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+    "immediate_primary": "S4.02 -> A09 W38-W50. Next renderer occlusion scratch and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -11969,12 +11969,20 @@
             "sha256": "150d48a308e3bf98b0216c83a58cd32214ab2609d3326f92f6668440b622607d",
             "bytes": 1454
           }
+        },
+        {
+          "status": "PASS_SKINNED_VERTEX_PACKING_WINDOWS_GL_ONLY",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SKIN_UPLOAD_PROGRESS_2026_12_13.json",
+            "sha256": "ad74b7b566d6c2650e9511bb6375737c57a888cd1eedec50b089d922bc5fe38e",
+            "bytes": 3815
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+      "next_action": "S4.02 -> A09 W38-W50. Next renderer occlusion scratch and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12197,6 +12205,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CUBE_PROGRESS_2026_12_13.json",
           "sha256": "150d48a308e3bf98b0216c83a58cd32214ab2609d3326f92f6668440b622607d",
           "bytes": 1454
+        }
+      },
+      "skin_upload": {
+        "status": "PASS_SKINNED_VERTEX_PACKING_WINDOWS_GL_ONLY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SKIN_UPLOAD_PROGRESS_2026_12_13.json",
+          "sha256": "ad74b7b566d6c2650e9511bb6375737c57a888cd1eedec50b089d922bc5fe38e",
+          "bytes": 3815
         }
       }
     },
@@ -16217,7 +16233,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next renderer occlusion scratch and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -20502,5 +20518,14 @@
       "bytes": 1454
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next renderer scratch, remaining static geometry and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_skin_upload_2026_12_13": {
+    "status": "PASS_SKINNED_VERTEX_PACKING_WINDOWS_GL_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SKIN_UPLOAD_PROGRESS_2026_12_13.json",
+      "sha256": "ad74b7b566d6c2650e9511bb6375737c57a888cd1eedec50b089d922bc5fe38e",
+      "bytes": 3815
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next renderer scratch, cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

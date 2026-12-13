@@ -11,6 +11,7 @@
 #include "Test/CreatureItemIconStorageFixture.h"
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include <chrono>
+#include <cstring>
 #include <thread>
 
 namespace cutum::shared_visual_source_fixture
@@ -335,6 +336,31 @@ inline void CheckRetiredGpuNames(const std::array<GLuint, 3> &names)
               !glIsBuffer(names[1]) && !glIsBuffer(names[2]), "refused upload retires every provisional GL name");
 }
 
+struct RefuseSkinMapping
+{
+  PFNGLMAPBUFFERRANGEPROC map = __glewMapBufferRange;
+  inline static PFNGLUNMAPBUFFERPROC unmap{};
+  explicit RefuseSkinMapping(bool refuseMap)
+  {
+    unmap = __glewUnmapBuffer;
+    if (refuseMap)
+      __glewMapBufferRange = RefuseMap;
+    else
+      __glewUnmapBuffer = InvalidContents;
+  }
+  ~RefuseSkinMapping()
+  {
+    __glewMapBufferRange = map;
+    __glewUnmapBuffer = unmap;
+  }
+  static void *GLAPIENTRY RefuseMap(GLenum, GLintptr, GLsizeiptr, GLbitfield) { return nullptr; }
+  static GLboolean GLAPIENTRY InvalidContents(GLenum target)
+  {
+    unmap(target);
+    return GL_FALSE;
+  }
+};
+
 inline std::pair<size_t, size_t> CheckGpu()
 {
   auto &cache = CreatureMeshGpuCache::Instance();
@@ -344,8 +370,8 @@ inline std::pair<size_t, size_t> CheckGpu()
   skeletal.indices = {0, 1, 2};
   GltfPrimitiveCpu skinned;
   skinned.mesh = skeletal;
-  skinned.jointIndices.assign(12, 0);
-  skinned.jointWeights = {1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0};
+  skinned.jointIndices = {1, 2, 3, 4, 5, 6, 7, 8, 9};
+  skinned.jointWeights = {.5f, .25f, .125f, .125f, 1, 0, 0, 0, 1};
   const auto caller = ReadCallerState();
   {
     RefuseIndexUpload refused;
@@ -358,6 +384,16 @@ inline std::pair<size_t, size_t> CheckGpu()
     Require(!cache.GetOrCreateGltfSkinnedMeshVao(skinned, count) && !count, "refuse skinned index upload");
   }
   CheckRetiredGpuNames(RefuseIndexUpload::Observed);
+  for (bool refuseMap : {true, false})
+  {
+    RefuseIndexUpload observe(false);
+    RefuseSkinMapping refused(refuseMap);
+    count = 99;
+    Require(!cache.GetOrCreateGltfSkinnedMeshVao(skinned, count) && !count &&
+                !cache.InspectOwnedStorage().skinned && ReadCallerState() == caller,
+            "mapping refusal or invalid contents leave no published skinned mesh");
+    CheckRetiredGpuNames(RefuseIndexUpload::Observed);
+  }
   const auto baseline = cache.InspectOwnedStorage();
   Require(!baseline.skeletal && !baseline.skinned && ReadCallerState() == caller, "refused work leaves the GPU cache unpublished and restores bindings");
   {
@@ -387,6 +423,20 @@ inline std::pair<size_t, size_t> CheckGpu()
     glBindBuffer(GL_ARRAY_BUFFER, GLuint(vbo));
     GLint64 component = 0;
     glGetBufferParameteri64v(GL_ARRAY_BUFFER, GL_BUFFER_SIZE, &component);
+    if (vao == animated)
+    {
+      std::array<unsigned char, 120> expected{}, actual{};
+      for (size_t i = 0; i < 3; ++i)
+        std::memcpy(expected.data() + 40*i, skeletal.interleavedPosUv.data() + 5*i, 20);
+      for (size_t i = 0; i < 9; ++i)
+      {
+        expected[40*(i/4) + 20 + i%4] = skinned.jointIndices[i];
+        std::memcpy(expected.data() + 40*(i/4) + 24 + 4*(i%4), &skinned.jointWeights[i], 4);
+      }
+      glGetBufferSubData(GL_ARRAY_BUFFER, 0, actual.size(), actual.data());
+      Require(component == 120 && actual == expected && glGetError() == GL_NO_ERROR,
+              "mapped skin upload preserves each channel and zero fills missing components");
+    }
     vertex += component;
     glGetBufferParameteri64v(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &component);
     index += component;
@@ -448,6 +498,7 @@ inline Json CheckVisualSources()
   return {{"status", "PASS"}, {"item_payload_bytes", itemPayload}, {"item_control_bytes", itemControl},
           {"gltf_payload_bytes", gltfStorage.first}, {"gltf_expired_control_bytes", gltfStorage.second},
           {"skeleton_payload_bytes", boneStorage.first}, {"skeleton_expired_control_bytes", boneStorage.second},
+          {"skin_upload", {{"verified_bytes", 120}, {"map_refusal", true}, {"invalid_unmap", true}}},
           {"vertex_buffer_bytes", buffers.first}, {"index_buffer_bytes", buffers.second},
           {"alias_refusal_recovered", true}, {"detached_item_retired", true}, {"gpu_refusals_recovered", true}};
 }

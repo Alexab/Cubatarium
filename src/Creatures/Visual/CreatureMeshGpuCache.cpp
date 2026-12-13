@@ -6,6 +6,7 @@
 #include "Render/GlIncludes.h"
 #include <algorithm>
 #include <cstdint>
+#include <cstring>
 #include <limits>
 
 namespace cutum
@@ -20,6 +21,33 @@ struct SkinnedVertex
   uint8_t joints[4];
   float weights[4];
 };
+
+// Pack directly into the new VBO. Only one vertex is live on the CPU
+// beyond the original glTF channels, regardless of primitive size.
+bool PackSkinnedBuffer(const GltfPrimitiveCpu &mesh, size_t bytes) noexcept
+{
+  static_assert(sizeof(SkinnedVertex) == 40);
+  auto *destination = static_cast<unsigned char *>(
+      glMapBufferRange(GL_ARRAY_BUFFER, 0, GLsizeiptr(bytes), GL_MAP_WRITE_BIT));
+  if (!destination)
+    return false;
+  const auto vertCount = bytes / sizeof(SkinnedVertex);
+  for (size_t i = 0; i < vertCount; ++i)
+  {
+    SkinnedVertex vertex;
+    const auto *source = mesh.mesh.interleavedPosUv.data() + i * 5;
+    std::copy_n(source, 3, vertex.pos);
+    std::copy_n(source + 3, 2, vertex.uv);
+    for (size_t j = 0; j < 4; ++j)
+    {
+      const size_t component = i * 4 + j;
+      vertex.joints[j] = component < mesh.jointIndices.size() ? mesh.jointIndices[component] : 0;
+      vertex.weights[j] = component < mesh.jointWeights.size() ? mesh.jointWeights[component] : 0.f;
+    }
+    std::memcpy(destination + i * sizeof(vertex), &vertex, sizeof(vertex));
+  }
+  return glUnmapBuffer(GL_ARRAY_BUFFER) == GL_TRUE;
+}
 
 constexpr auto MaxBufferBytes = static_cast<size_t>(std::numeric_limits<GLsizeiptr>::max());
 
@@ -126,7 +154,7 @@ GLuint CreatureMeshGpuCache::GetOrCreateSkeletalMeshVao(const BoneSkeletonCubeMe
   if (mesh.interleavedPosUv.size() > MaxBufferBytes / sizeof(float) || mesh.interleavedPosUv.size() % 5)
     return 0;
   return UploadBuffers(SkeletalCache, hash, mesh.interleavedPosUv.data(),
-      mesh.interleavedPosUv.size() * sizeof(float), mesh.indices, false);
+      mesh.interleavedPosUv.size() * sizeof(float), mesh.indices, nullptr);
 }
 
 GLuint CreatureMeshGpuCache::GetOrCreateGltfSkinnedMeshVao(
@@ -144,22 +172,8 @@ GLuint CreatureMeshGpuCache::GetOrCreateGltfSkinnedMeshVao(
   const size_t vertCount = mesh.mesh.interleavedPosUv.size() / 5;
   if (vertCount == 0 || mesh.mesh.interleavedPosUv.size() % 5 || vertCount > MaxBufferBytes / sizeof(SkinnedVertex))
     return 0;
-  std::vector<SkinnedVertex> vertices(vertCount);
-  for (size_t i = 0; i < vertCount; ++i)
-  {
-    auto &vertex = vertices[i];
-    const auto *source = mesh.mesh.interleavedPosUv.data() + i * 5;
-    std::copy_n(source, 3, vertex.pos);
-    std::copy_n(source + 3, 2, vertex.uv);
-    for (size_t j = 0; j < 4; ++j)
-    {
-      const size_t component = i * 4 + j;
-      vertex.joints[j] = component < mesh.jointIndices.size() ? mesh.jointIndices[component] : 0;
-      vertex.weights[j] = component < mesh.jointWeights.size() ? mesh.jointWeights[component] : 0.f;
-    }
-  }
-  const auto vao = UploadBuffers(GltfSkinnedCache, hash, vertices.data(),
-      vertices.size() * sizeof(SkinnedVertex), mesh.mesh.indices, true);
+  const auto vao = UploadBuffers(GltfSkinnedCache, hash, nullptr,
+      vertCount * sizeof(SkinnedVertex), mesh.mesh.indices, &mesh);
   if (vao)
     outIndexCount = mesh.mesh.indices.size();
   return vao;
@@ -230,7 +244,7 @@ void CreatureMeshGpuCache::DestroyAll()
 }
 
 GLuint CreatureMeshGpuCache::UploadBuffers(MeshTable &table, size_t hash, const void *vertices,
-    size_t vertexBytes, const std::vector<unsigned int> &indices, bool skinned)
+    size_t vertexBytes, const std::vector<unsigned int> &indices, const GltfPrimitiveCpu *skinned)
 {
   if (!vertexBytes || indices.empty() || indices.size() > MaxBufferBytes / sizeof(unsigned int) ||
       indices.size() > static_cast<size_t>(std::numeric_limits<GLsizei>::max()))
@@ -258,6 +272,9 @@ GLuint CreatureMeshGpuCache::UploadBuffers(MeshTable &table, size_t hash, const 
     glGetBufferParameteri64v(GL_ARRAY_BUFFER, GL_BUFFER_SIZE, &verticesReady);
     glGetBufferParameteri64v(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &indicesReady);
     if (verticesReady != GLint64(vertexBytes) || indicesReady != GLint64(indexBytes))
+      return 0;
+
+    if (skinned && !PackSkinnedBuffer(*skinned, vertexBytes))
       return 0;
 
     const auto stride = GLsizei(skinned ? sizeof(SkinnedVertex) : 5 * sizeof(float));

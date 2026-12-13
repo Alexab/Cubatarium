@@ -50,7 +50,7 @@ private:
   mutable std::mutex CacheMutex;
 
   static GLuint UploadBuffers(MeshTable &table, size_t hash, const void *vertices,
-      size_t vertexBytes, const std::vector<unsigned int> &indices, bool skinned);
+      size_t vertexBytes, const std::vector<unsigned int> &indices, const GltfPrimitiveCpu *skinned);
   static void DeleteBuffers(const MeshBuffers &buffers) noexcept;
 };
 

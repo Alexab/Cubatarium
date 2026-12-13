@@ -7817,13 +7817,24 @@
         "sha256": "150d48a308e3bf98b0216c83a58cd32214ab2609d3326f92f6668440b622607d",
         "bytes": 1454
       }
+    },
+    {
+      "id": "S4.02.A09.skin_upload",
+      "certificate": "S4_02_A09_SKIN_UPLOAD_PROGRESS_2026_12_13.json",
+      "sha256": "ad74b7b566d6c2650e9511bb6375737c57a888cd1eedec50b089d922bc5fe38e",
+      "status": "PASS_SKINNED_VERTEX_PACKING_WINDOWS_GL_ONLY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SKIN_UPLOAD_PROGRESS_2026_12_13.json",
+        "sha256": "ad74b7b566d6c2650e9511bb6375737c57a888cd1eedec50b089d922bc5fe38e",
+        "bytes": 3815
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next renderer occlusion scratch and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -19559,5 +19570,14 @@
       "bytes": 1454
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next renderer scratch, remaining static geometry and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_skin_upload_2026_12_13": {
+    "status": "PASS_SKINNED_VERTEX_PACKING_WINDOWS_GL_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SKIN_UPLOAD_PROGRESS_2026_12_13.json",
+      "sha256": "ad74b7b566d6c2650e9511bb6375737c57a888cd1eedec50b089d922bc5fe38e",
+      "bytes": 3815
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next renderer scratch, cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }
