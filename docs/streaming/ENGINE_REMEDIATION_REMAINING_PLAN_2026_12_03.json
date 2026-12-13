@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S4.02 A09 use six remaining CHECK groups Q01 Q02 Q03_Q05 Q06 Q08 Q10 with A05-A07 and 13 source entries for engine limit review. Q04 REUSE, Q09 and Q11_Q12 accepted via A08. Preserve A09 engine ownership, A10, A11 Release, V01-V14 and memory handoff.",
+    "immediate_primary": "S4.02 A09 reconcile remaining engine-owned W01-W83 evidence against the approved handoff, excluding platform work. A10 reuse all 13 queue source entries and verify cache, loader and buffer admission. A11 reconcile 31 rows and frozen Release native regressions. V01-V14 remain mandatory.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12545,12 +12545,20 @@
             "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
             "bytes": 5242
           }
+        },
+        {
+          "status": "PASS_ENGINE_QUEUE_LIMITS_A09_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 use six remaining CHECK groups Q01 Q02 Q03_Q05 Q06 Q08 Q10 with A05-A07 and 13 source entries for engine limit review. Q04 REUSE, Q09 and Q11_Q12 accepted via A08. Preserve A09 engine ownership, A10, A11 Release, V01-V14 and memory handoff.",
+      "next_action": "S4.02 A09 reconcile remaining engine-owned W01-W83 evidence against the approved handoff, excluding platform work. A10 reuse all 13 queue source entries and verify cache, loader and buffer admission. A11 reconcile 31 rows and frozen Release native regressions. V01-V14 remain mandatory.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -13350,6 +13358,14 @@
           "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
           "bytes": 5242
         }
+      },
+      "queue_limits": {
+        "status": "PASS_ENGINE_QUEUE_LIMITS_A09_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+          "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+          "bytes": 3147
+        }
       }
     },
     {
@@ -13728,6 +13744,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_S6_MEMORY_HANDOFF_2026_12_13.json",
           "sha256": "c53a91319f7df1e6224eecab2996d0117d9ac3a71fbc5ba7e5cff78cc991ac7f",
           "bytes": 8310
+        }
+      },
+      "queue_limits": {
+        "status": "PASS_ENGINE_QUEUE_LIMITS_A09_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+          "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+          "bytes": 3147
         }
       }
     },
@@ -18078,7 +18102,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 use six remaining CHECK groups Q01 Q02 Q03_Q05 Q06 Q08 Q10 with A05-A07 and 13 source entries for engine limit review. Q04 REUSE, Q09 and Q11_Q12 accepted via A08. Preserve A09 engine ownership, A10, A11 Release, V01-V14 and memory handoff.",
+  "next_action": "S4.02 A09 reconcile remaining engine-owned W01-W83 evidence against the approved handoff, excluding platform work. A10 reuse all 13 queue source entries and verify cache, loader and buffer admission. A11 reconcile 31 rows and frozen Release native regressions. V01-V14 remain mandatory.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23173,5 +23197,14 @@
       "bytes": 5242
     },
     "previous_action": "S4.02 A09 reconcile nine LIMIT-C1 cases with A01-A08 receipts and engine ownership evidence. Resolve only uncovered engine requirements. A10 check all 13 current source entries, then A11 Release. Provider method V12, execution V13, final gate V14."
+  },
+  "a09_queue_limits_2026_12_13": {
+    "status": "PASS_ENGINE_QUEUE_LIMITS_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+      "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+      "bytes": 3147
+    },
+    "previous_action": "S4.02 A09 use six remaining CHECK groups Q01 Q02 Q03_Q05 Q06 Q08 Q10 with A05-A07 and 13 source entries for engine limit review. Q04 REUSE, Q09 and Q11_Q12 accepted via A08. Preserve A09 engine ownership, A10, A11 Release, V01-V14 and memory handoff."
   }
 }

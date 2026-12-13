@@ -152,7 +152,7 @@ Json Interval(size_t reserve)
 int main(int argc,char **argv)
 {
   using namespace cutum;
-  if(argc!=2||std::filesystem::exists(argv[1]))return 2;
+  if(argc>2||(argc==2&&std::filesystem::exists(argv[1])))return 2;
   Json report={{"schema","chunk-dirty-storage-source-p1.v1"},{"cases",Json::array()},
     {"boundary_checks",Json::array()},{"global_cardinality_qualified",false}};
   int code=1;
@@ -291,6 +291,12 @@ int main(int argc,char **argv)
   }
   catch(const std::exception &error)
   {observation::State.fail_after=SIZE_MAX;report["status"]="FAIL";report["failures"]=1;report["exception"]=error.what();}
+  // CTest runs without a report path. Keep file output for evidence runs.
+  if(argc==1)
+  {
+    std::cout<<report.dump(2)<<'\n';
+    return std::cout?code:2;
+  }
   std::ofstream out(argv[1],std::ios::binary);out<<report.dump(2)<<'\n';out.close();
   std::cout<<report["status"]<<'\n';return out?code:2;
 }

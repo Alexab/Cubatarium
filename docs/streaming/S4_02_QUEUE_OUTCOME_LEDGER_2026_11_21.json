@@ -659,7 +659,7 @@
       "subcases": [
         {
           "id": "LIMIT-C1.Q01",
-          "status": "CHECK",
+          "status": "PASS",
           "required_result": "Scheduler1024/admission and world-owned projection lifetime PASS. With the current insertion-ordered retirement and admission counters, the Release MSVC store uses 96 inline bytes and requests 304*(N+1) bytes for records and the sentinel. The general live world-record cardinality N remains open. Upstream OS and process footprint are part of S6.06. LIMIT remains CHECK.",
           "record_retirement_order_evidence": "S4_02_Q08_MOVING_RETIREMENT_CERTIFICATE_2026_11_27.json",
           "partial_evidence": "build/desktop-msvc/s4-flow-storage-acceptance-20261121.json",
@@ -707,11 +707,17 @@
               "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
               "bytes": 5242
             }
+          },
+          "before_limit_join": "CHECK",
+          "queue_limits": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
           }
         },
         {
           "id": "LIMIT-C1.Q02",
-          "status": "CHECK",
+          "status": "PASS",
           "required_result": "Dirty/deferred/RAA producer count and storage envelope; retain exact live demand on pressure, release on eviction/reset; distinguish existing deferred256 cap from global Dirty.",
           "limit_join": {
             "card": "A05",
@@ -720,11 +726,17 @@
               "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
               "bytes": 5242
             }
+          },
+          "before_limit_join": "CHECK",
+          "queue_limits": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
           }
         },
         {
           "id": "LIMIT-C1.Q03_Q05",
-          "status": "CHECK",
+          "status": "PASS",
           "required_result": "Compose existing capture512/shared snapshot96MiB/result128MiB/work8 credits and TryEnqueue pending256 with actual callers; legacy Enqueue not bounded by that cap.",
           "relight_shared_admission_evidence": "build/desktop-msvc/s4-relight-shared-admission-acceptance-20261121.json",
           "partial_result": "Mesh/relight/generation active compute now obey shared work slots and bounded TryEnqueue; relight and generation denial/current successors have current native receipts. Overall payload-byte/count composition remains CHECK: existing mesh snapshot/result credits do not cover all relight/gen captured and ready payloads; those envelopes remain Q08/Q09.",
@@ -768,6 +780,12 @@
               "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
               "bytes": 5242
             }
+          },
+          "before_limit_join": "CHECK",
+          "queue_limits": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
           }
         },
         {
@@ -788,7 +806,7 @@
         },
         {
           "id": "LIMIT-C1.Q06",
-          "status": "CHECK",
+          "status": "PASS",
           "required_result": "GPU pending actual256MiB credits/slots/readback and producer envelope; account for preallocated buffers/independent field memory separately.",
           "limit_join": {
             "card": "A06",
@@ -797,11 +815,17 @@
               "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
               "bytes": 5242
             }
+          },
+          "before_limit_join": "CHECK",
+          "queue_limits": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
           }
         },
         {
           "id": "LIMIT-C1.Q08",
-          "status": "CHECK",
+          "status": "PASS",
           "required_result": "Deferred relight FIFO/maps and pending bands: live-column producer envelope, storage/release under pressure/quiesce/eviction.",
           "deferred_interest_evidence": "S4_02_Q08_DEFERRED_INTEREST_CERTIFICATE_2026_11_27.json",
           "marker_interest_evidence": "S4_02_Q08_MARKER_INTEREST_CERTIFICATE_2026_11_27.json",
@@ -849,6 +873,12 @@
               "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
               "bytes": 5242
             }
+          },
+          "before_limit_join": "CHECK",
+          "queue_limits": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
           }
         },
         {
@@ -925,7 +955,7 @@
         },
         {
           "id": "LIMIT-C1.Q10",
-          "status": "CHECK",
+          "status": "PASS",
           "required_result": "Load/save/flag IO queued-running-completed payload count/bytes, pending maps/retry producer envelope and release; avoid dropping unsaved data.",
           "read_admission_evidence": "S4_02_Q10_READ_ADMISSION_CERTIFICATE_2026_11_27.json",
           "read_admission_result": "Each I/O instance admits at most 256 slice reads from queued job through executing, completed, drained and requeued results. A world retains at most 32 column plans. A compact signed-Y plan resumes unsent slices in admission order without treating pressure as absent terrain. The native fixture fills both limits, coalesces a live demand, refuses a new saved column and installs it through the normal streamer after capacity returns. A separate out-of-profile save fixture verifies bounded submissions and cancellation without changing the file on disk. The existing terrain resolver still rejects an invalid column extent.",
@@ -982,6 +1012,12 @@
               "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
               "bytes": 5242
             }
+          },
+          "before_limit_join": "CHECK",
+          "queue_limits": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
           }
         },
         {
@@ -1020,6 +1056,11 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A05_J32"
         }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
       }
     },
     {
@@ -1040,6 +1081,11 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A05_J32"
         }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
       }
     },
     {
@@ -1071,6 +1117,11 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A06_MAPPING"
         }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
       }
     },
     {
@@ -1103,6 +1154,11 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A06_MAPPING"
         }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
       }
     },
     {
@@ -1146,6 +1202,11 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A06_MAPPING"
         }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
       }
     },
     {
@@ -1177,6 +1238,11 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A06_MAPPING"
         }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
       }
     },
     {
@@ -1208,6 +1274,11 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A06_MAPPING"
         }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
       }
     },
     {
@@ -1276,6 +1347,11 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A07_MAPPING"
         }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
       }
     },
     {
@@ -1283,7 +1359,12 @@
         "Q10"
       ],
       "source": "src/World/IO/AsyncChunkIO.h",
-      "observed": "Legacy Enqueue for background IO; completed load/save queues and separate light-flags pool. Must inspect producer envelope before claiming bounded memory."
+      "observed": "Legacy Enqueue for background IO; completed load/save queues and separate light-flags pool. Must inspect producer envelope before claiming bounded memory.",
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
     },
     {
       "queues": [
@@ -1314,6 +1395,11 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A06_MAPPING"
         }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
       }
     },
     {
@@ -1357,6 +1443,11 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A08_MAPPING"
         }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
       }
     },
     {
@@ -1448,6 +1539,11 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A08_MAPPING"
         }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
       }
     },
     {
@@ -1539,6 +1635,11 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A08_MAPPING"
         }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
       }
     }
   ],
@@ -1707,7 +1808,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 A09 use six remaining CHECK groups Q01 Q02 Q03_Q05 Q06 Q08 Q10 with A05-A07 and 13 source entries for engine limit review. Q04 REUSE, Q09 and Q11_Q12 accepted via A08. Preserve A09 engine ownership, A10, A11 Release, V01-V14 and memory handoff.",
+  "next_action": "S4.02 A09 reconcile remaining engine-owned W01-W83 evidence against the approved handoff, excluding platform work. A10 reuse all 13 queue source entries and verify cache, loader and buffer admission. A11 reconcile 31 rows and frozen Release native regressions. V01-V14 remain mandatory.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13927,5 +14028,14 @@
       "bytes": 5242
     },
     "previous_action": "S4.02 A09 reconcile nine LIMIT-C1 cases with A01-A08 receipts and engine ownership evidence. Resolve only uncovered engine requirements. A10 check all 13 current source entries, then A11 Release. Provider method V12, execution V13, final gate V14."
+  },
+  "a09_queue_limits_2026_12_13": {
+    "status": "PASS_ENGINE_QUEUE_LIMITS_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+      "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+      "bytes": 3147
+    },
+    "previous_action": "S4.02 A09 use six remaining CHECK groups Q01 Q02 Q03_Q05 Q06 Q08 Q10 with A05-A07 and 13 source entries for engine limit review. Q04 REUSE, Q09 and Q11_Q12 accepted via A08. Preserve A09 engine ownership, A10, A11 Release, V01-V14 and memory handoff."
   }
 }

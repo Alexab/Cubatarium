@@ -1,0 +1,67 @@
+{
+  "status": "PASS_ENGINE_QUEUE_LIMITS_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_2026_12_13.json",
+    "sha256": "34f285981b1b0ae9cf81fd66e38b3cea50f259ef68c6783693a2b4d144c1fb49",
+    "bytes": 5961
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_queue_limits.py",
+    "sha256": "6f240b2ce1cd1b58000b467103999c9023745f91e170222ac307dd6da9149b21",
+    "bytes": 6391
+  },
+  "join_reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_limit_join.py",
+    "sha256": "39e3a40fd3aa354255d4a6ff40fcde04e95f26338343349c10eecf37b3e98c3f",
+    "bytes": 5791
+  },
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\ChunkDirtyStorageSourceTest.cpp",
+    "sha256": "0bd84a0235c32da9ae2c625d274659e07dd20360fa1931e4476d79e04ad4dc91",
+    "bytes": 16493
+  },
+  "result": {
+    "sources": 13,
+    "parents": 10,
+    "legacy_calls": 13,
+    "negative_controls": 3,
+    "release": 16,
+    "groups": [
+      "LIMIT-C1.Q01",
+      "LIMIT-C1.Q02",
+      "LIMIT-C1.Q03_Q05",
+      "LIMIT-C1.Q06",
+      "LIMIT-C1.Q08",
+      "LIMIT-C1.Q10"
+    ]
+  },
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-queue-limits-r2\\0.log",
+      "sha256": "7c564182516e1e88a4fb8f32f9448e052a8d8c6ce718edb6f6d60b8fddb03e09",
+      "bytes": 2186
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-queue-limits-r2\\1.log",
+      "sha256": "06c5eec261e3f2a8e1a6302d29f483a0c3dcac3d528d861f1231c8841d26767e",
+      "bytes": 2530
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-queue-limits-r2\\dirty.json",
+      "sha256": "11263b20e8d2a1a82e9ef0afb75c145b98ba8aa7ce5199140444022038403975",
+      "bytes": 84814
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-queue-limits-r2\\refusal.log",
+      "sha256": "901719d1db8b640c7c3908e39052202c655d018aa0c9829b4f59e091635d8bcf",
+      "bytes": 83
+    }
+  ],
+  "scope": "Six LIMIT-C1 queue requirements only. A05 R17-R24 record domain and lifecycle, J25-J31 Dirty/RAA pressure and publication. A06 capture/work/legacy producers and GPU cancellation with distinct packed backing. A07 relight retention, admission, save acknowledgment and retirement. Historical native UNTESTED components remain open. No aggregate S4.02 or physical memory claim.",
+  "changes": [
+    "AsyncMeshBuilder dispatch observation and stage identity, no capacity change",
+    "IO headers expose dispatch diagnostics",
+    "Generation settings reservation tracks text and allocator charge, streaming scheduling changed. Reused A08 plus fresh generation retirement, progress and buffer tests. Native matrix remains open."
+  ],
+  "next_action": "S4.02 A09 reconcile remaining engine-owned W01-W83 evidence against the approved handoff, excluding platform work. A10 reuse all 13 queue source entries and verify cache, loader and buffer admission. A11 reconcile 31 rows and frozen Release native regressions. V01-V14 remain mandatory."
+}

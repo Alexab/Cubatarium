@@ -40,7 +40,14 @@ def join(cases, reports):
     for case, (group, number) in zip(cases, GROUPS.items()):
         original = case.get('before_limit_join', case['status'])
         require(original == ('REUSE' if group == 'Q04' else 'CHECK'), group)
-        require(case['status'] == original or (number == 8 and case['status'] == 'PASS'), group)
+        if case['status'] != original:
+            require(case['status'] == 'PASS', group)
+            if number != 8:
+                link = case['queue_limits']
+                verify(link)
+                accepted = read(link['path'])
+                require(accepted['status'] == 'PASS_ENGINE_QUEUE_LIMITS_A09_OPEN'
+                        and case['id'] in accepted['result']['groups'], group)
         ids = []
         for row in reports[number - 1]['mapping']:
             key = row['id']

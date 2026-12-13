@@ -1,0 +1,135 @@
+{
+  "cases": [
+    "LIMIT-C1.Q01",
+    "LIMIT-C1.Q02",
+    "LIMIT-C1.Q03_Q05",
+    "LIMIT-C1.Q06",
+    "LIMIT-C1.Q08",
+    "LIMIT-C1.Q10"
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnFlowScheduler.h",
+      "sha256": "abeea2309f8b7d40fb6dacfe6ed59afbcaad2736f46d7409540d741350ad7c46",
+      "bytes": 6881
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "d7d01d979c9657be200e065e1cbb2f4a0c27ac776f3713bb7a48951eee4e3f32",
+      "bytes": 9503
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\MeshCaptureStore.h",
+      "sha256": "bd4a0dca0a7554454edcbe1689fe4863aa7463244b830e2b46f42e5b14db742c",
+      "bytes": 5273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Jobs\\PipelineAdmission.h",
+      "sha256": "373d600982f7776933a65810c1c9a4d16c3e9410feb07450b76d41425e7c34d4",
+      "bytes": 3286
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\AsyncMeshBuilder.h",
+      "sha256": "a7e42cb5736f04794c5c726527113dd8e8603eb26b715fe62394ad7983534269",
+      "bytes": 11545
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Jobs\\JobThreadPool.h",
+      "sha256": "0c18c115a91d1dfd63247c868c33ed0c8934050f0b0e9b05801a8e5869f7e1c5",
+      "bytes": 28817
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\GpuMeshPipeline.h",
+      "sha256": "eaa2d0191cf0a87d4f8555c53e6ef83e20d40442c1ed4b68c5b988881d5c70ac",
+      "bytes": 10181
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.h",
+      "sha256": "11cc2070f124b25148c737415075280f3a8826c843911ea700d60b1db00274f9",
+      "bytes": 28928
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\IO\\AsyncChunkIO.h",
+      "sha256": "6d16d2d4d301ed7377318fa083d07380a3fbf5a69c3712c139b6c9b321c1b721",
+      "bytes": 23022
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\AsyncMeshBuilder.cpp",
+      "sha256": "6bf81e6b0a2cc3a2c49a52828868fedeeb09b5ee9a286ca2948befcb71551e01",
+      "bytes": 44796
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Chunks\\ChunkLoadScheduler.h",
+      "sha256": "2f151c640abe0d0c33fc03d7a5b2e46734363ae48aed91907164880db9b17ec5",
+      "bytes": 15322
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "sha256": "8c72e8c60fbeeb74825f42676b42ff194023ec2a57530be1b85d148e07c2d133",
+      "bytes": 402153
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+      "sha256": "fe51ab4bc748bde7427ecce8c8e52add3fc1ffb13e1f9ff84e32dff8af19cb1f",
+      "bytes": 353399
+    }
+  ],
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+    "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+    "bytes": 5242
+  },
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target column_flow_scheduler_test chunk_dirty_storage_source_test completed_job_queue_test pipeline_retained_storage_test async_relight_lifecycle_test catalog_worker_retirement_test decor_mesh_integration_test --parallel 8",
+    "ctest --test-dir build/desktop-msvc -C Release --timeout 120 --output-on-failure -R \"^(column_flow_scheduler_test|chunk_dirty_storage_source_test|completed_job_queue_test|pipeline_retained_storage_test|async_relight_lifecycle_test|async_relight_storage_test|async_relight_resize_test|async_relight_overflow_refusal_test|async_relight_pipeline_storage_test|generation_producer_retirement_test|scheduler_control_refusal_test|resident_generation_progress_test|generation_buffer_ownership_test|mesh_worker_overflow_refusal_test|mesh_worker_allocation_refusal_test|catalog_mesh_queue_owners_test)$\"",
+    "python -B docs/streaming/readers/a09_queue_limits.py",
+    "build/desktop-msvc/Release/chunk_dirty_storage_source_test.exe build/desktop-msvc/a09-queue-limits-r2/dirty.json",
+    "build/desktop-msvc/Release/chunk_dirty_storage_source_test.exe build/desktop-msvc/a09-queue-limits-r2/dirty.json"
+  ],
+  "tests": [
+    "column_flow_scheduler_test",
+    "chunk_dirty_storage_source_test",
+    "completed_job_queue_test",
+    "pipeline_retained_storage_test",
+    "async_relight_lifecycle_test",
+    "async_relight_storage_test",
+    "async_relight_resize_test",
+    "async_relight_overflow_refusal_test",
+    "async_relight_pipeline_storage_test",
+    "generation_producer_retirement_test",
+    "scheduler_control_refusal_test",
+    "resident_generation_progress_test",
+    "generation_buffer_ownership_test",
+    "mesh_worker_overflow_refusal_test",
+    "mesh_worker_allocation_refusal_test",
+    "catalog_mesh_queue_owners_test"
+  ],
+  "timeout_seconds": [
+    1200,
+    1920,
+    60,
+    120,
+    120
+  ],
+  "artifacts": [
+    "build\\desktop-msvc\\a09-queue-limits-r2",
+    "S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json"
+  ],
+  "gates": [
+    "all 16 Release tests",
+    "A05-A08 accepted verification and matched results",
+    "13 source hashes plus review of changed admission and lifecycle code",
+    "reject changed limits, unreleased slots and stale save acknowledgment",
+    "CTest no-argument execution plus explicit new JSON success and existing report refusal exit 2 with unchanged hash"
+  ],
+  "first_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-queue-limits-r1\\1.log",
+    "sha256": "c6712ca3cafbc2ef4bf5fa0af948602fe1f490c6d64be1d511f9b3c948494e12",
+    "bytes": 2653
+  },
+  "first_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-queue-limits-r1\\0.log",
+    "sha256": "72376182c5574a1cc456aa7deafbce93bc6b34316469e9ad5efbb73784861012",
+    "bytes": 2809
+  }
+}
