@@ -571,6 +571,8 @@ int main(int argc,char **argv)
     return cutum::texture_override_input_source_fixture::Run(argv[2]);
   if(argc==3 && std::string(argv[1])=="--resource-block-load-source")
     return cutum::resource_block_load_source_fixture::Run(argv[2]);
+  if (argc == 3 && std::string(argv[1]) == "--definition-history")
+    return cutum::block_emission_publication_fixture::CheckHistory(argv[2]);
   if (argc == 3 && std::string(argv[1]) == "--block-definition-load-source")
     return cutum::headless_definition_load_source_fixture::Run(argv[2]);
   if (argc == 3 && std::string(argv[1]) == "--block-definition-prepared-source")

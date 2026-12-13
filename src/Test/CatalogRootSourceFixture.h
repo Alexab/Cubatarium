@@ -153,6 +153,9 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
         const auto &docs=r.documents;
         const auto &names=r.retainedNames;
         const auto &old=r.retiredPrefabs;
+        report["definition_storage"]={{"revision",r.definitions.revision},{"count",r.definitions.count},
+            {"upper",r.definitions.upper},{"unknown",r.definitions.unknown},{"current",r.currentDefinition},
+            {"other",r.otherDefinitions},{"static_bytes",DefinitionPublicationStorage::StaticBytes()}};
         report["retired_prefabs"]={{"revision",old.revision},{"count",old.count},{"total",old.total},
             {"largest",old.largest},{"factory",old.factory},{"weak_reserve",old.weakReserve},
             {"capacity",PrefabPublicationHistory::Capacity},{"inline_bytes",sizeof(PrefabPublicationHistory)}};

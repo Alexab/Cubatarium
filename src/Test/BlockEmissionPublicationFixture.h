@@ -39,6 +39,70 @@ inline BlockDefinition StartDefinition()
   return definition;
 }
 
+inline int CheckHistory(const char *path)
+{
+  using Storage=DefinitionPublicationStorage;
+  if(std::filesystem::exists(path)) return 2;
+  nlohmann::json result;
+  try
+  {
+    UBlockDefinitionStorage::ReleaseThreadReads();
+    const auto base=Storage::Read();
+    Check(base.Current(),"baseline");
+    auto invalid=base;
+    Check(invalid.Add(0)&&!invalid.Known(),"unknown upper");
+    auto saturated=base;
+    saturated.upper=SIZE_MAX;
+    Check(!saturated.Add(1)&&!saturated.Known(),"overflow");
+    std::shared_ptr<const BlockDefinitionCatalog> escaped;
+    {
+      UBlockDefinitionStorage storage;
+      auto empty=storage.GetCatalogSnapshot();
+      const auto first=Storage::Read();
+      Check(first.count==base.count+1&&first.upper==base.upper+empty->RetainedPublicationSourceUpper()&&
+            !base.Current(),"initial publication");
+      const auto d=StartDefinition();
+      storage.ReplaceAll({{d.Id,d}},{{d.Name,d.Id}});
+      empty.reset();
+      auto original=storage.GetCatalogSnapshot();
+      const auto before=Storage::Read();
+      Check(!first.Current()&&before.count==base.count+1&&before.upper==base.upper+original->RetainedPublicationSourceUpper(),"replacement");
+      {
+        UBlockDefinitionStorage alias(storage);
+        BlockDefinitionCatalog detached(*original),assigned;
+        assigned=detached;
+        Check(storage.GetById(d.Id)&&storage.GetByName(d.Name)&&storage.GetByIdFast(d.Id)&&
+              !detached.RetainedPublicationSourceUpper()&&!assigned.RetainedPublicationSourceUpper()&&before.Current(),"aliases and detached copies");
+        auto changed=storage.TryReplaceEmission(original,d.Id,6);
+        escaped=storage.GetCatalogSnapshot();
+        const auto both=Storage::Read();
+        Check(changed.Status==BlockEmissionPublicationStatus::Published&&SameGeometryCatalog(escaped,original)&&
+              !before.Current()&&both.count==base.count+2&&both.upper==before.upper+escaped->RetainedPublicationSourceUpper(),"distinct emission versions");
+        Check(storage.TryReplaceEmission(original,d.Id,5).Status==BlockEmissionPublicationStatus::Conflict&&
+              storage.TryReplaceEmission(escaped,d.Id,6).Status==BlockEmissionPublicationStatus::Unchanged&&both.Current(),"conflict and unchanged");
+        result={{"old",before.upper-base.upper},{"new",both.upper-before.upper},{"both",both.upper-base.upper}};
+        original.reset();
+      }
+      const auto tls=Storage::Read();
+      Check(tls.count==base.count+2,"thread references retain predecessor");
+      UBlockDefinitionStorage::ReleaseThreadReads();
+      Check(!tls.Current()&&Storage::Read().count==base.count+1,"release TLS");
+    }
+    Storage::State held;
+    size_t attempts{};
+    {observation::Scope deny(0);held=Storage::Read();attempts=observation::Snapshot().attempts;}
+    Check(held.Current()&&!attempts&&held.count==base.count+1&&held.upper==base.upper+escaped->RetainedPublicationSourceUpper(),"external owner only");
+    escaped.reset();
+    const auto end=Storage::Read();
+    Check(!held.Current()&&end.Current()&&end.count==base.count&&end.upper==base.upper,"last release");
+    result["query_attempts"]=attempts;
+    result["end_delta"]=end.upper-base.upper;
+    result["status"]="PASS";
+  }
+  catch(const std::exception &error){result["status"]="FAIL";result["exception"]=error.what();}
+  std::ofstream out(path);out<<result.dump(2);out.close();return out&&result["status"]=="PASS"?0:1;
+}
+
 inline void CheckStorage()
 {
   UBlockDefinitionStorage storage;

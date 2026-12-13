@@ -20,8 +20,7 @@ UBlockDefinitionStorage::MakeInitialCatalog()
 {
   const auto source = BoundInitialDefinitionCatalog();
   auto catalog = std::make_shared<BlockDefinitionCatalog>();
-  if (source.supported && !source.overflow)
-    catalog->PublicationSourceUpper = source.requested_heap_upper;
+  catalog->Publication.Bind(source.supported && !source.overflow ? source.requested_heap_upper : 0);
   return catalog;
 }
 
@@ -132,8 +131,7 @@ void UBlockDefinitionStorage::Load(const std::string &modelsPath)
   const auto initialSource = BoundInitialDefinitionCatalog();
   HeadlessDefinitionSourceState source(initialSource);
   auto catalog = std::make_shared<BlockDefinitionCatalog>();
-  if (initialSource.supported && !initialSource.overflow)
-    catalog->PublicationSourceUpper = initialSource.requested_heap_upper;
+  size_t sourceUpper=initialSource.supported && !initialSource.overflow ? initialSource.requested_heap_upper : 0;
   try
   {
     for (const auto &entry : fs::directory_iterator(modelsPath))
@@ -162,7 +160,7 @@ void UBlockDefinitionStorage::Load(const std::string &modelsPath)
       // Same-file, read-only source handoff BEFORE def's empty DigGroups,
       // decoded strings, Types growth, or either fresh catalog map insertion.
       const auto declaration = source.Admit(fileSource);
-      catalog->PublicationSourceUpper = declaration.supported && !declaration.overflow
+      sourceUpper = declaration.supported && !declaration.overflow
           ? declaration.requested_heap_upper : 0;
       BlockDefinition def;
       def.Name = d.value("name", "");
@@ -211,6 +209,7 @@ void UBlockDefinitionStorage::Load(const std::string &modelsPath)
   {
     std::cerr << "UBlockDefinitionStorage::Load: " << ex.what() << std::endl;
   }
+  catalog->Publication.Bind(sourceUpper);
   Publish(std::shared_ptr<const BlockDefinitionCatalog>(std::move(catalog)));
 }
 
@@ -233,7 +232,7 @@ void UBlockDefinitionStorage::PublishReplacement(
   auto catalog = std::make_shared<BlockDefinitionCatalog>();
   catalog->ById = std::move(newById);
   catalog->NameToId = std::move(newNameToId);
-  catalog->PublicationSourceUpper = sourceUpper;
+  catalog->Publication.Bind(sourceUpper);
   Publish(std::shared_ptr<const BlockDefinitionCatalog>(std::move(catalog)));
 }
 
@@ -272,8 +271,7 @@ BlockEmissionPublication UBlockDefinitionStorage::TryReplaceEmission(
   auto successor = std::make_shared<BlockDefinitionCatalog>(*expected);
   successor->ById.at(id).Lighting.Emission = emission;
   successor->GeometryLineage = expected->GeometryLineage;
-  if (source.supported && !source.overflow)
-    successor->PublicationSourceUpper = source.requested_heap_upper;
+  successor->Publication.Bind(source.supported && !source.overflow ? source.requested_heap_upper : 0);
   std::shared_ptr<const BlockDefinitionCatalog> current(std::move(successor));
   auto observed = expected;
   if (!std::atomic_compare_exchange_strong_explicit(

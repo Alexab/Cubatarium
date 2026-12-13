@@ -2,6 +2,7 @@
 #define BLOCKDEFINITIONSTORAGE_H
 
 #include "Blocks/BlockDefinition.h"
+#include "Blocks/DefinitionPublicationStorage.h"
 #include <atomic>
 #include <array>
 #include <cstddef>
@@ -16,6 +17,10 @@ namespace cutum
 
 struct BlockDefinitionCatalog
 {
+private:
+  // Destroyed last so the charge covers destruction of both maps.
+  DefinitionPublicationStorage Publication;
+public:
   BlockDefinitionCatalog() = default;
   BlockDefinitionCatalog(const BlockDefinitionCatalog &other)
       : ById(other.ById), NameToId(other.NameToId)
@@ -29,7 +34,7 @@ struct BlockDefinitionCatalog
       ById.swap(next.ById);
       NameToId.swap(next.NameToId);
       GeometryLineage = next.GeometryLineage;
-      PublicationSourceUpper = 0;
+      Publication.Reset();
     }
     return *this;
   }
@@ -43,7 +48,7 @@ struct BlockDefinitionCatalog
   /// the producing path has no source declaration. Detached copies start at zero.
   std::size_t RetainedPublicationSourceUpper() const noexcept
   {
-    return PublicationSourceUpper;
+    return Publication.Upper();
   }
 
 private:
@@ -61,7 +66,6 @@ private:
     return previous + 1;
   }
   uint64_t GeometryLineage{NextGeometryRevision()};
-  std::size_t PublicationSourceUpper{};
 };
 
 inline uint64_t GeometryCatalogRevision(

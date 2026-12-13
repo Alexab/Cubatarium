@@ -23,6 +23,8 @@ struct CatalogResourceProjection
   CatalogNameBuffer::State retainedNames;
   CooperativeSettingsStorage::State cooperative;
   PrefabPublicationHistory::Sample retiredPrefabs;
+  DefinitionPublicationStorage::State definitions;
+  size_t currentDefinition{},otherDefinitions{};
   size_t settingsReserved{},settingsLimit{};
   bool schedulerPresent{};
   uint64_t worldRevision{};
@@ -49,6 +51,15 @@ struct CatalogResourceProjection
     };
     const auto initial=sources();
     CatalogResourceProjection out;
+    const auto storage=core.GetBlockDefinitionStorage();
+    const auto active=storage ? storage->GetCatalogSnapshot() : nullptr;
+    if (!active || initial[3].Stamp().child_identity!=reinterpret_cast<uintptr_t>(active.get()))
+      return std::nullopt;
+    out.definitions=DefinitionPublicationStorage::Read();
+    out.currentDefinition=active->RetainedPublicationSourceUpper();
+    if (!out.definitions.Known() || !out.definitions.count || !out.currentDefinition ||
+        out.currentDefinition>out.definitions.upper) return std::nullopt;
+    out.otherDefinitions=out.definitions.upper-out.currentDefinition;
     out.retiredPrefabs=PrefabPublicationHistory::Read();
     if (!out.retiredPrefabs.revision) return std::nullopt;
     out.cooperative=CooperativeSettingsStorage::Read();
@@ -107,6 +118,12 @@ struct CatalogResourceProjection
       auto bound=body;
       if (expected[i]==Family::PrefabLibrary)
         bound.requested_heap_upper=std::max(bound.requested_heap_upper,out.retiredPrefabs.largest);
+      if (expected[i]==Family::GpuPublication)
+      {
+        // The current GPU child already includes its own catalog factory.
+        if (bound.requested_heap_upper<out.currentDefinition) return std::nullopt;
+        bound.requested_heap_upper=std::max(bound.requested_heap_upper,out.otherDefinitions);
+      }
       out.observed.Supply(expected[i],bound);
       out.bytes[i]=body.requested_heap_upper;
       // GPU publication includes the base payload and its factory.
@@ -158,7 +175,8 @@ struct CatalogResourceProjection
     profile.Supply(Family::ManagedFiles,{out.documents.payload+out.documentFactories,0,true,false});
     const auto threads=CatalogThreadLifetime::Read();
     if (!threads.known || members.threads.epoch!=threads.epoch || !start.Current() ||
-        !out.cooperative.Current() || !out.retiredPrefabs.Current()) return std::nullopt;
+        !out.cooperative.Current() || !out.retiredPrefabs.Current() ||
+        !out.definitions.Current()) return std::nullopt;
     return out;
   }
 };
