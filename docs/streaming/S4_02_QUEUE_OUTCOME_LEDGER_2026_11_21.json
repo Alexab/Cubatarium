@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 A09/A10 P_GL_RESOURCE: resolve evidence links for the eight roles without positive sizes in this selection via existing owner reports and producer paths first. Distinguish inactive roles from missing owner accounting. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10 P_GL_RESOURCE: use existing W59-W71 lifetime and role receipts to check producer admission and transient old/current overlap, no further per-role sampling without a concrete gap. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13502,5 +13502,14 @@
       "bytes": 25563
     },
     "previous_action": "S4.02 A09/A10: stop W58 GL teardown variants. Keep W58 FAIL under P_DRIVER, W75-W77 unsupported. Reconcile P_GL_RESOURCE W59-W71 logical buffers and images with existing same-phase desktop owner retirement reports; no additive driver charges. Preserve motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_gl_roles_2026_12_13": {
+    "status": "PASS_SEVEN_GL_ROLE_EXTENTS_AND_POOL_ALIAS_ONLY_P_GL_RESOURCE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_ROLES_PROGRESS_2026_12_13.json",
+      "sha256": "ed6b0e218ba62f47911015f9a1f6d58cc8b652d0d2d90847cd2950dda841bf26",
+      "bytes": 12067
+    },
+    "previous_action": "S4.02 A09/A10 P_GL_RESOURCE: resolve evidence links for the eight roles without positive sizes in this selection via existing owner reports and producer paths first. Distinguish inactive roles from missing owner accounting. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }

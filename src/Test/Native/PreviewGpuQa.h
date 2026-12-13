@@ -1,4 +1,5 @@
 #pragma once
+#include "Test/RenderImageRoleCheck.h"
 
 #include "App/Application.h"
 #include "Core/Memory/VisualAssetCensus.h"
@@ -132,6 +133,8 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
     lab->InspectRenderImages(labImages);
     const auto images = labImages.Read();
     const GLuint preview = lab->GetPreviewTexture(0) ? lab->GetPreviewTexture(0) : lab->GetPreviewTexture(1);
+    const auto labColor = ObservedTextureBytes(images, RenderImageRole::ItemLabColor, preview);
+    report["item_lab_color"] = labColor;
     report["icon_readback"] = ObservePreviewReadback(images, preview,
         std::filesystem::path(path).parent_path() / "preview-readback-cache");
     app.ToggleItemLab();
@@ -150,7 +153,7 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
     report["lab_image_bytes"] = images.logicalBytes;
     report["retired_buffers"] = oldBuffers.namesWithoutObject;
     report["retired_images"] = oldImages.namesWithoutObject;
-    report["passed"] = pairsPassed && opened.total.objects > baseline.total.objects &&
+    report["passed"] = labColor && pairsPassed && opened.total.objects > baseline.total.objects &&
         bytes(orbit, TerrainGpuBufferRole::PreviewSurfaceVertices) >
             bytes(opened, TerrainGpuBufferRole::PreviewSurfaceVertices) &&
         vertices && bytes(contacts, TerrainGpuBufferRole::PreviewOverlay) > 0 &&

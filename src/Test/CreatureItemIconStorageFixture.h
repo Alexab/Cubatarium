@@ -1,4 +1,5 @@
 #pragma once
+#include "Test/RenderImageRoleCheck.h"
 #include "Items/ItemSurfaceUpload.h"
 #include "Core/Memory/StlSourceStorage.h"
 
@@ -269,6 +270,7 @@ inline Json Run(const std::filesystem::path &report)
             "seed completes before retained allocation observation");
   }
 
+  std::uint64_t itemBytes{}, skinBytes{}, speciesBytes{};
   size_t coldBytes = 0, pendingBytes = 0, publishedBytes = 0, attempts = 0;
   const auto inspect = [&](const UGuiIconSource *source, const UContentPreviewRenderer *content,
                            const std::shared_ptr<UCreaturePreviewRenderer> &creature)
@@ -311,6 +313,14 @@ inline Json Run(const std::filesystem::path &report)
                   published.creature.skins.borrowed == 1 && !published.creature.skins.ownedTexels && icon && glIsTexture(icon),
               "completed disk hit retires state input and counts the fingerprint and owned texture");
       publishedBytes = published.cpuBytes;
+      {
+        RenderImageCensus census;
+        source.InspectRenderImages(census);
+        const auto live = census.Read();
+        skinBytes = ObservedTextureBytes(live, RenderImageRole::SkinIcon, skin);
+        itemBytes = ObservedTextureBytes(live, RenderImageRole::ItemIcon, icon);
+        Require(skinBytes && itemBytes && skin != icon, "borrowed skin and owned item have distinct images");
+      }
       source.ClearItemIconCache();
       source.ClearCreatureIconCache();
       const auto cleared = inspect(&source, &content, creature);
@@ -343,6 +353,16 @@ inline Json Run(const std::filesystem::path &report)
   auto creature = UCreaturePreviewRenderer::Create(species, skins, textures, shaders);
   auto item = UItemPreviewRenderer::Create(items, shaders);
   Require(creature->Initialize() && item->Initialize(), "initialize both real preview renderers");
+  {
+    UGuiIconSource source({}, {}, std::make_unique<UCreatureIconCache>(creature, service));
+    const auto icon = source.GetCreatureIconTexture("fixture_missing_species");
+    RenderImageCensus census;
+    source.InspectRenderImages(census);
+    speciesBytes = ObservedTextureBytes(census.Read(), RenderImageRole::CreatureIcon, icon);
+    Require(speciesBytes > 0, "fallback creature icon has measured storage");
+    source.ClearCreatureIconCache();
+    Require(!glIsTexture(icon) && glIsTexture(skin), "creature cache releases fallback and preserves skin");
+  }
   const auto itemStorage = [&] { return item->InspectOwnedStorage(items.get(), shaders.get()); };
   const auto creatureStorage = [&] { return creature->InspectOwnedStorage(species.get(), skins.get(), textures.get(), shaders.get()); };
   const auto itemBefore = itemStorage();
@@ -455,7 +475,8 @@ inline Json Run(const std::filesystem::path &report)
   }
   textures->LoadFromCreatureAndSkinRoots((root / "absent").string(), {});
   const auto generations = CheckItemGeneration(*shaders, assetRoot / model);
-  return {{"status", "PASS"}, {"generations", generations}, {"staging", staging}, {"cold_cpu_bytes", coldBytes}, {"pending_cpu_bytes", pendingBytes},
+  return {{"status", "PASS"}, {"item_icon", itemBytes}, {"skin_icon", skinBytes},
+          {"creature_icon", speciesBytes}, {"generations", generations}, {"staging", staging}, {"cold_cpu_bytes", coldBytes}, {"pending_cpu_bytes", pendingBytes},
           {"published_cpu_bytes", publishedBytes}, {"state_refusals", attempts},
           {"fallback_colors", lastItem.fallbackColorTexels}, {"item_surface_vertex_bytes", uploaded.surface.vertexBytes},
           {"item_surface_index_bytes", uploaded.surface.indexBytes}, {"staged_targets", true},

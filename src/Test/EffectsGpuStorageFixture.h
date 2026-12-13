@@ -1,4 +1,6 @@
 #pragma once
+#include "Test/RenderImageRoleCheck.h"
+#include "Render/Pipeline/WeatherDepthCapture.h"
 
 #include "App/Platform/FlightCaptureGpuCheckpoint.h"
 #include "App/Platform/WindowManager.h"
@@ -62,6 +64,23 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
 {
   creature_item_icon_fixture::PlatformFixture platform;
   const UGlStateScope state(kGlMaskFpViewmodel3D | GlStateBit::ColorMask);
+  std::uint64_t weatherBytes{};
+  {
+    UWeatherDepthCapture depth;
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, 8, 8);
+    depth.CaptureFromDefaultFramebuffer();
+    RenderImageCensus census;
+    depth.InspectRenderImages(census);
+    const auto live = census.Read();
+    Require(depth.IsValid() && live.images.size() == 1, "capture weather depth");
+    const auto name = live.images.front().name;
+    weatherBytes = ObservedTextureBytes(live, RenderImageRole::WeatherDepth, name);
+    Require(weatherBytes == 8 * 8 * 4 && glGetError() == GL_NO_ERROR, "weather depth extent");
+    depth.DestroyGpuResources();
+    Require(!depth.IsValid() && !glIsTexture(name) && census.Read().namesWithoutObject == 1,
+            "weather depth texture retires");
+  }
   const GLint originalArray = Binding(GL_ARRAY_BUFFER_BINDING);
   const GLint originalPack = Binding(GL_PIXEL_PACK_BUFFER_BINDING);
   const std::array<GLenum, 4> packFields{GL_PACK_ALIGNMENT, GL_PACK_ROW_LENGTH, GL_PACK_SKIP_ROWS, GL_PACK_SKIP_PIXELS};
@@ -224,7 +243,7 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
   glDeleteBuffers(1, &sentinelBuffer);
   glDeleteVertexArrays(1, &sentinelVao);
   glDeleteQueries(1, &query);
-  return {{"status", "PASS"}, {"initial_effects", DescribeEffectsGpuBuffers(initial)}, {"grown_effects", DescribeEffectsGpuBuffers(grown)},
+  return {{"status", "PASS"}, {"weather_depth", weatherBytes}, {"initial_effects", DescribeEffectsGpuBuffers(initial)}, {"grown_effects", DescribeEffectsGpuBuffers(grown)},
           {"refused_initializers", initials.size()}, {"retired_effect_names", retired.namesWithoutObject}, {"debris_primitives_after_retry", 160},
           {"capture_before_shutdown", DescribeEffectsGpuBuffers(captureCheckpoint.beforeShutdown)},
           {"capture_retired_names", captureCheckpoint.afterShutdown.namesWithoutObject}, {"capture_frame_bytes", framebufferBytes},

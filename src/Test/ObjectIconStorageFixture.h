@@ -1,4 +1,5 @@
 #pragma once
+#include "Test/RenderImageRoleCheck.h"
 
 #include "Gui/Core/GuiIconSource.h"
 #include "Test/SharedContentPreviewStorageFixture.h"
@@ -129,10 +130,17 @@ inline Json Run(const std::filesystem::path &reportPath)
   const auto beforeEntries = inspect(source);
   GLuint objectIcon = 0, blockIcon = 0;
   size_t entryBytes = 0;
+  std::uint64_t objectBytes{};
   {
     observation::Scope epoch;
     objectIcon = source.GetObjectIconTexture(objectName);
     blockIcon = source.GetBlockIconTexture(blockName);
+    {
+      RenderImageCensus census;
+      source.InspectRenderImages(census);
+      objectBytes = ObservedTextureBytes(census.Read(), RenderImageRole::ObjectIcon, objectIcon);
+      Require(objectBytes > 0, "published object icon has measured GL storage");
+    }
     const auto contents = inspect(source);
     entryBytes = contents.cpuBytes - beforeEntries.cpuBytes;
     Require(objectIcon && blockIcon && objectIcon != blockIcon && objectIcon != atlas && blockIcon != atlas &&
@@ -182,7 +190,7 @@ inline Json Run(const std::filesystem::path &reportPath)
   glClearColor(original.clear[0], original.clear[1], original.clear[2], original.clear[3]);
   UObjectLibrary::ReleaseThreadRead();
   textures->Clear();
-  return {{"status", "PASS"}, {"fallback_bytes", fallbackBytes}, {"cold_bytes", coldBytes},
+  return {{"status", "PASS"}, {"object_icon", objectBytes}, {"fallback_bytes", fallbackBytes}, {"cold_bytes", coldBytes},
           {"cold_queue_bytes", queuedBytes}, {"entry_bytes", entryBytes}, {"object_cache_bytes", ready.cacheBytes},
           {"vertex_bytes", ready.vertexBytes}, {"index_bytes", ready.indexBytes}, {"target_texels", ready.targetTexels},
           {"depth_samples", ready.depthSamples}, {"duplicate_allocate0", true}, {"retained_queue_retry", true},
