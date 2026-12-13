@@ -2496,6 +2496,10 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   }
   int mesh_drain = LastBudget.MaxMeshDrain;
   int mesh_schedule = LastBudget.MaxMeshSchedule;
+  const int initial_mesh_schedule = mesh_schedule;
+  const int initial_mesh_drain = mesh_drain;
+  bool idle_abort = false;
+  world.GetPhysicsTelemetryMutable().MeshAbortProgressGranted = false;
   if (world.GetPhysicsTelemetry().PostRelightApplyMeshDrainFloor > 0)
   {
     mesh_drain = std::max(
@@ -6385,6 +6389,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     {
       mesh_schedule = 0;
       mesh_drain = 0;
+      idle_abort = true;
     }
     LastBudget.MaxMeshSchedule = mesh_schedule;
     LastBudget.MaxMeshDrain = mesh_drain;
@@ -6481,12 +6486,23 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         pipeline_outstanding >= output_slot_limit
             ? 0
             : static_cast<int>(output_slot_limit - pipeline_outstanding);
-    const size_t requested_schedule =
-        static_cast<size_t>(std::max(0, mesh_schedule));
     const size_t backpressure_threshold =
         output_slot_limit > static_cast<size_t>(kBackpressuredScheduleCap)
             ? output_slot_limit - static_cast<size_t>(kBackpressuredScheduleCap)
             : 0;
+    if (idle_abort && mesh_schedule == 0 && mesh_drain == 0)
+    {
+      const auto progress = MeshProgressOnIdleAbort(
+          mesh_service.GetMeshWorkAdmission(), world.GetStreamingFrameEpoch(),
+          initial_mesh_schedule, initial_mesh_drain, mesh_service.GetDirtyCount() != 0,
+          completed_waiting != 0 || queued_gpu != 0, pipeline_outstanding >= backpressure_threshold);
+      mesh_schedule = LastBudget.MaxMeshSchedule = progress.schedule;
+      mesh_drain = LastBudget.MaxMeshDrain = progress.drain;
+      world.GetPhysicsTelemetryMutable().MeshAbortProgressGranted =
+          mesh_schedule != 0 || mesh_drain != 0;
+    }
+    const size_t requested_schedule =
+        static_cast<size_t>(std::max(0, mesh_schedule));
     const bool output_backpressure_active =
         pipeline_outstanding >= backpressure_threshold ||
         pipeline_outstanding + requested_schedule > output_slot_limit;

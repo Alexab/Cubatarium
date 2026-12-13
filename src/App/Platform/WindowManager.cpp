@@ -1445,6 +1445,12 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
           row["angles"] = {camera->GetYaw(), camera->GetPitch()};
           row["camera"] = RenderCameraEvidence(camera, fw, fh);
           row["streaming_frame_epoch"] = World->GetStreamingFrameEpoch();
+          const auto &pt = World->GetPhysicsTelemetry();
+          row["mesh"] = {{"abort",pt.PhaseAbortHeavy}, {"progress",pt.MeshAbortProgressGranted},
+                         {"schedule",pt.AbortScheduleFinal}, {"drain",pt.AbortDrainFinal},
+                         {"first",pt.MeshDirtyScheduleOkFmN}, {"remesh",pt.MeshDirtyScheduleOkRemeshN},
+                         {"drained",pt.MeshDirtyDrainN}, {"pressure",pt.MeshPipelineBackpressureActive},
+                         {"waiting",pt.MeshPipelineCompletedWaitingN}, {"headroom",pt.MeshPipelineOutputHeadroomN}};
           row["world_epoch"] = World->GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
         }
         *qhdReport << row.dump() << '\n';

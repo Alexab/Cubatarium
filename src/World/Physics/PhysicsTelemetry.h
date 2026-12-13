@@ -216,6 +216,7 @@ struct PhysicsTelemetry
   /// Phase 5.3: empty-column backlog + abort/skip latches.
   int EmptyBacklogN{0};
   int PhaseAbortHeavy{0};
+  bool MeshAbortProgressGranted{false};
   int SkipEmptyEmerge{0};
   int AbortScheduleFinal{0};
   int AbortDrainFinal{0};

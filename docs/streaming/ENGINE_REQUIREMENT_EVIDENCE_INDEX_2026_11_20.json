@@ -8125,13 +8125,24 @@
         "sha256": "93d3dd78a12a4e2a8f2b6f14a5d2ad819c49d0a9493462af713cd2bc4077f839",
         "bytes": 126503
       }
+    },
+    {
+      "id": "S6.05.V01.progress",
+      "certificate": "S6_PROGRESS_RESULT_2026_12_13.json",
+      "sha256": "e460e9e71926d12fc8847984ad4f8b850eb0bd0af6cc661c3131a3a945e837b7",
+      "status": "INCOMPLETE_W261_GRANTS_OUTSIDE_WINDOW_ONLY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PROGRESS_RESULT_2026_12_13.json",
+        "sha256": "e460e9e71926d12fc8847984ad4f8b850eb0bd0af6cc661c3131a3a945e837b7",
+        "bytes": 124286
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01 isolate remaining stream phase work and bounded scheduling under persistent phase_abort_heavy. Preserve existing budgets, admission, first mesh and backpressure. CPU 15/15 sampled periods zero schedule/drain despite lower resync cost. W261 stock epoch 1019 section (0,5,5) bound field revision 7 vs 13 current; 307 missing captures. Preserve original differences, motion FAIL, W58 FAIL, A09-A11 V01-V14 V12 numbers and stage exits.",
+  "next_action": "S6.05 V01 trace frame admission and actual async completions; no grants in W261 epochs 839..1248. Preserve prior FAIL, W58, W261 motion, A09-A11 V01-V14 V12 numbers and all stage exits. No W81 enumeration.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -20119,5 +20130,14 @@
       "bytes": 126503
     },
     "previous_action": "S6.05 V01 isolate cross-tick dirty queue and publication for CPU (-4,3,-1) epoch 839. 413 later retained bumps with published rev 1 despite zero same-epoch duplicates. Check admission vs scheduling, replacement delivery and retirement before further fixes. Preserve four current geometry differences and 290 missing witnesses, all prior FAIL including W261 motion and W58, A09-A11 V01-V14 V12 numbers and stage exits. No W81 enumeration."
+  },
+  "v01_progress_2026_12_13": {
+    "status": "INCOMPLETE_W261_GRANTS_OUTSIDE_WINDOW_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PROGRESS_RESULT_2026_12_13.json",
+      "sha256": "e460e9e71926d12fc8847984ad4f8b850eb0bd0af6cc661c3131a3a945e837b7",
+      "bytes": 124286
+    },
+    "previous_action": "S6.05 V01 isolate remaining stream phase work and bounded scheduling under persistent phase_abort_heavy. Preserve existing budgets, admission, first mesh and backpressure. CPU 15/15 sampled periods zero schedule/drain despite lower resync cost. W261 stock epoch 1019 section (0,5,5) bound field revision 7 vs 13 current; 307 missing captures. Preserve original differences, motion FAIL, W58 FAIL, A09-A11 V01-V14 V12 numbers and stage exits."
   }
 }

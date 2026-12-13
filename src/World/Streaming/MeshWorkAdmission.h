@@ -1597,6 +1597,25 @@ inline void ApplyRemeshAdmitBackpressure(MeshWorkAdmission &adm,
   }
 }
 
+struct MeshAbortProgress
+{
+  int schedule{0};
+  int drain{0};
+};
+
+// Only the otherwise idle abort path may borrow a single asynchronous slot
+// from its original frame allocation. Never displace a protected lane.
+inline MeshAbortProgress MeshProgressOnIdleAbort(
+    const MeshWorkAdmission &adm, uint64_t epoch, int initial_schedule,
+    int initial_drain, bool dirty, bool waiting, bool output_pressure)
+{
+  if (epoch == 0 || epoch % 4 != 0 ||
+      adm.mode != MeshWorkAdmission::Mode::Normal || adm.enforce_schedule_lanes)
+    return {};
+  return {dirty && initial_schedule > 0 && !output_pressure ? 1 : 0,
+          waiting && initial_drain > 0 ? 1 : 0};
+}
+
 inline int FinalizeSchedule(int proposed_schedule, const MeshWorkAdmission &adm)
 {
   proposed_schedule = std::max(0, proposed_schedule);

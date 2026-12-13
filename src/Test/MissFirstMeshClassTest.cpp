@@ -58,6 +58,22 @@ int main()
   using cutum::IsNearFocusMissUrgent;
   using cutum::IsSoftDeferEmptyPlaceholder;
   using cutum::MeshWorkAdmission;
+  for (unsigned flags = 0; flags < 256; ++flags)
+  {
+    MeshWorkAdmission admission{};
+    admission.mode = static_cast<MeshWorkAdmission::Mode>(flags & 3);
+    admission.enforce_schedule_lanes = (flags & 4) != 0;
+    for (uint64_t epoch = 0; epoch <= 8; ++epoch)
+    {
+      const auto grant = cutum::MeshProgressOnIdleAbort(
+          admission, epoch, flags & 8, flags & 16, flags & 32, flags & 64, flags & 128);
+      const bool eligible = !(flags & 7) && (epoch == 4 || epoch == 8);
+      Expect(grant.schedule == int(eligible && (flags & 168) == 40),
+             "idle abort schedule respects original cap, queue and pressure");
+      Expect(grant.drain == int(eligible && (flags & 80) == 80),
+             "idle abort drains completed work even under output pressure");
+    }
+  }
   using cutum::MeshWorkAdmissionInput;
   using cutum::ShouldColdAsyncImmEscape;
   using cutum::ShouldEnqueueSoftDeferEmptyFirstMesh;
