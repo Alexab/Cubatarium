@@ -7515,13 +7515,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-merge-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A04_MERGE"
       }
+    },
+    {
+      "id": "S4.02.A04.profile",
+      "certificate": "S4_02_A04_PROFILE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e965d442392ca61557a2eef0570816ac4428b06b5e4e4810766a467ca9d37c8e",
+      "status": "PASS_A04_PROFILE_REQUIRES_COMMITTED_WITNESS",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_PROFILE_ACCEPTANCE_2026_12_13.json",
+        "sha256": "e965d442392ca61557a2eef0570816ac4428b06b5e4e4810766a467ca9d37c8e",
+        "bytes": 20923
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A04_PROFILE"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Use transition.familyUpper for BlockMerge, preserve caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
+  "next_action": "S4.02 -> A09. Map the fixed W01-W83 engine residuals to accepted evidence and exact gaps. Reuse A01-A08. Separate A10 provider obligations. No renewed W81 object enumeration. V06 now ready, preserve V01-V14 and all stage exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -18999,5 +19014,18 @@
       "status": "PASS_COMMITTED_A04_MERGE"
     },
     "previous_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Keep caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits."
+  },
+  "a04_profile_2026_12_13": {
+    "status": "PASS_A04_PROFILE_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_PROFILE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e965d442392ca61557a2eef0570816ac4428b06b5e4e4810766a467ca9d37c8e",
+      "bytes": 20923
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A04_PROFILE"
+    },
+    "previous_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Use transition.familyUpper for BlockMerge, preserve caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits."
   }
 }

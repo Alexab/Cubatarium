@@ -13,6 +13,7 @@
 #include "Test/ApplicationOperationStorageFixture.h"
 #include "App/ApplicationActionLifetime.h"
 #include "App/PackRebuildCaller.h"
+#include "App/CatalogRebuildProfile.h"
 #include "WorldGen/Core/CatalogLoaderCalls.h"
 #include "Blocks/BlockRegistry.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -1062,6 +1063,67 @@ int main(int argc,char **argv){
         sharedJoin=stable.JoinedUpper(shared,entry,op);
         require(shared.upper && shared.independentCpu==0 && shared.upper+op.Qualified()==sharedJoin,
                 "shared preflight");
+        {
+          auto sample=entry;
+          auto &history=sample.worldHistory;
+          auto &binding=sample.profile;
+          auto &domain=sample.domain;
+          domain.worlds=domain.world_memos=1;
+          domain.thread_domain_known=domain.completed_capacities_positive=true;
+          sample.total=BoundCatalogOwnerSource(domain).catalog_root_slots;
+          sample.checkedRows=CatalogOwnerProfileBinding::AllRows;
+          sample.revisions[6]=history.revision=1;
+          history.known=true;
+          const auto settings=ComposeRuntimeTextInputRequests({64,32,0,0},true);
+          require(history.Add(CatalogWorldHistory::Template,&sample,settings) &&
+              !history.Add(CatalogWorldHistory::Generator,&sample,settings),"reject repeated world owner");
+          sample.callbackOwners.world=reinterpret_cast<uintptr_t>(&sample);
+          const auto copies=BoundCatalogRuntimeTextCopies(domain);
+          binding.runtime_text_copies=copies.copies;
+          binding.registry_name_threads=copies.name_threads;
+          for (auto &family:binding.families) family={0,0,true,false};
+          PackMergeTransition merge;
+          merge.payload=800;
+          merge.cacheBytes=100;
+          merge.familyUpper=900;
+          const auto check=[&]{return CatalogRebuildProfile::Prepare(sample,shared,merge,true);};
+          const auto good=check();
+          auto result=op;
+          result.entry_registry=800;
+          result.cache_entry_peak=100;
+          require(good.retained && good.text==96 && good.Complete(result,sharedJoin)==good.retained+300,
+                  "single registry and operation charge");
+          for (size_t i=0;i<sample.slots.size();++i)
+          {
+            sample.checkedRows^=uint64_t{1}<<i;
+            require(!check().retained,"missing owner");
+            sample.checkedRows^=uint64_t{1}<<i;
+          }
+          for (size_t i=0;i<binding.families.size();++i)
+          {
+            binding.supplied_families^=uint64_t{1}<<i;
+            require(!check().retained,"missing input");
+            binding.supplied_families^=uint64_t{1}<<i;
+          }
+          auto changed=history;
+          ++changed.diagnosticRevision;
+          require(!history.Same(changed),"diagnostic owner drift");
+          changed=history;
+          std::swap(changed.requests[0][0],changed.requests[0][1]);
+          require(!history.Same(changed),"equal total changed storage");
+          history.known=false;
+          require(!check().retained,"missing history");
+          history.known=true;
+          ++history.revision;
+          require(!check().retained,"stale world");
+          --history.revision;
+          merge.familyUpper=SIZE_MAX;
+          require(!check().retained,"profile overflow");
+          merge.familyUpper=900;
+          require(!good.Complete(result,0) && !good.Complete(op,sharedJoin) &&
+              !CatalogRebuildProfile::Prepare(sample,shared,merge,false).retained &&
+              check().retained==good.retained,"profile refusal and recovery");
+        }
         for (auto &revision:entry.revisions)
         {
           ++revision;
@@ -1255,6 +1317,7 @@ int main(int argc,char **argv){
           {"pack_aliases",{aliasChecks,aliasBytes}},
           {"preflight",{sharedJoin,distinctJoin,aliasChecks}},
           {"merge_transition",true},
+          {"profile_controls",{{"rows",18},{"families",9},{"drift",true},{"recovered",true}}},
           {"outer",outer},{"nested",nested},{"query_attempts",attempts},
           {"unknown_rejected",unknown},{"exception",threw},{"successor",successor},{"retired",true}};
       std::ofstream out(argv[2]);out<<receipt.dump(2);out.close();return out?0:2;

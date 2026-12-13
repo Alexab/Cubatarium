@@ -1,6 +1,7 @@
 #include "Core/StallTimer.h"
 #include "App/ResourcePackBootstrap.h"
 #include "App/PackRebuildCaller.h"
+#include "App/CatalogRebuildProfile.h"
 #include "WorldGen/Core/CatalogLoaderCalls.h"
 #include "App/CatalogApplyEntry.h"
 #include <fstream>
@@ -524,6 +525,7 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
     const bool ready=transition.familyUpper && soleApply && entry.SoleApply() &&
         CatalogApplyScope::ResourcesCurrent(core,entry);
     const auto profile=ready ? caller.Prepare(entry,progress.bytes) : PackRebuildCaller::CallerProfile{};
+    const auto source=CatalogRebuildProfile::Prepare(entry,profile,transition,ready);
     MergeRebuildOperationReceipt operation;
     core.BlockMergeRegistryInstance->Rebuild(
         packs, core.PlaceholderCacheInstance,
@@ -535,10 +537,19 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
     const auto joined=returned ? caller.JoinedUpper(profile,entry,operation,progress.bytes) : 0;
     construction.boundaries=caller.boundaries;
     construction.merged=true;
-    construction.valid=joined && caller.boundaries==4;
+    const auto qualified=source.Complete(operation,joined);
+    construction.valid=qualified && caller.boundaries==4;
     if (const auto *dir = std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
     {
       // Emit only after leaving the registry lock and both copy windows.
+      std::ofstream binding(std::filesystem::path(dir)/"rebuild-profile.txt",std::ios::app);
+      binding << source.rows << ' ' << source.families << ' ' << source.slots << ' ' << source.text
+              << ' ' << source.world << ' ' << source.registry << ' ' << source.actual << ' '
+              << source.retained << ' ' << qualified << ' ' << entry.worldHistory.known << ' '
+              << entry.worldHistory.textUpper << ' ' << entry.checkedRows << ' '
+              << entry.domain.constructing_workers << ' ' << entry.domain.calling_threads;
+      for (auto owner:entry.worldHistory.owners) binding << ' ' << bool(owner);
+      binding << '\n';
       std::ofstream history(std::filesystem::path(dir)/"merge-history.txt",std::ios::app);
       history << entry.mergeOrigin.generation << ' ' << primary.current.generation << ' '
               << worldgen.current.generation << ' ' << successor.current.generation << ' '

@@ -97,13 +97,14 @@
 
 namespace cutum
 {
-static bool LauncherRowsCurrent(const CatalogLauncherRootsView &launcher,const CatalogApplyEntry &entry)
+static bool LauncherRowsCurrent(const CatalogLauncherRootsView &launcher,const CatalogApplyEntry &entry,
+                                uint64_t *coverage=nullptr)
 {
   const auto *world=launcher.world.get();
   if (!world || !entry.external.Matches(entry.live,entry.domain.escaped_root_slots,
                                         WorldGenPublicationHistory::Capacity)) return false;
   const auto workers=CatalogWorkerSources::Read(std::array<const UWorld *,1>{world});
-  if (!workers || !entry.RowsMatch(*workers)) return false;
+  if (!workers || !entry.RowsMatch(*workers,coverage)) return false;
   const auto &d=entry.domain;
   LightFieldOwnerSource light;
   const auto credits=UPipelineAdmission::Get().ReadReservations();
@@ -146,7 +147,8 @@ static bool LauncherResourcesCurrent(const void *source,const CatalogApplyEntry 
     return false;
   const auto proofs=SectionNoSurfaceProof::Owners();
   CatalogCallbackOwners now;
-  if (!ReadLauncherCallbacks(launcher,entry.actionPacks,now) ||
+  if (!entry.worldHistory.Same(CatalogWorldHistory::Read(*launcher.world)) ||
+      !ReadLauncherCallbacks(launcher,entry.actionPacks,now) ||
       !entry.callbackOwners.Same(now) || entry.callbacks!=now.total ||
       !LauncherRowsCurrent(launcher,entry)) return false;
   const auto &p=entry.publications;
@@ -186,6 +188,7 @@ static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
         entry.domain=members.threads.domain;
         entry.threadEpoch=members.threads.epoch;
         entry.profile=resources.observed;
+        entry.worldHistory=CatalogWorldHistory::Read(*launcher.world);
         const auto &stamp=resources.mergeStamp;
         entry.mergeOrigin={reinterpret_cast<uintptr_t>((*launcher.core)->GetBlockMergeRegistry().get()),
             stamp.child_identity,stamp.revision,stamp.child_revision,
@@ -216,7 +219,7 @@ static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
             resources.captureDispatch.workers,resources.relightDispatch.workers,
             resources.ioDispatch.workers,members.threads.shells.requested_upper};
         entry.wrappers=resources.wrappers;
-        return LauncherRowsCurrent(launcher,entry);
+        return LauncherRowsCurrent(launcher,entry,&entry.checkedRows);
       },&stage);
   entry.stage=static_cast<unsigned>(stage);
   return read;

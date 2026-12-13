@@ -41,6 +41,7 @@ class UWorldCooperativeSession
 {
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend struct CooperativeTerrainBoundsSourceProbe;
+  friend struct WorldOwnedStorageInspector;
   friend struct CooperativeTerrainInputSourceProbe;
   friend struct CooperativeTerrainDirectSourceProbe;
   friend struct CooperativeTerrainWorkerSourceProbe;

@@ -1,6 +1,7 @@
 #pragma once
 #include "App/ApplicationActionLifetime.h"
 #include "App/CatalogCallbackOwners.h"
+#include "World/Core/CatalogWorldHistory.h"
 #include "WorldGen/Core/LiveCatalogCharge.h"
 #include "WorldGen/Core/CatalogWrapperCharge.h"
 #include "WorldGen/Core/CatalogOwnerProfileBinding.h"
@@ -56,6 +57,8 @@ struct CatalogApplyEntry
   WorldGenBuildLifetime::State builds;
   uint64_t threadEpoch{};
   CatalogOwnerProfileBinding profile;
+  CatalogWorldHistory worldHistory;
+  uint64_t checkedRows{};
   struct MergeOrigin
   {
     uintptr_t registry{},child{};
@@ -104,8 +107,9 @@ struct CatalogApplyEntry
     size_t generation{},mesh{},capture{},relight{},io{},weakBytes{};
   } producers;
   template<class Workers>
-  bool RowsMatch(const Workers &w) const
+  bool RowsMatch(const Workers &w,uint64_t *coverage=nullptr) const
   {
+    if (coverage) *coverage=0;
     const auto &d=domain;
     const auto o=BoundCatalogOwnerSource(d);
     const auto text=BoundCatalogRuntimeTextCopies(d);
@@ -149,7 +153,15 @@ struct CatalogApplyEntry
       2*d.installed_fields+d.world_memos,d.mesh_geometry_cells+d.mesh_light_cells+2*d.binding_leases,
       d.capture_snapshots+2*(d.awaiting_results+d.pending_gpu),2*d.backend_leases,d.no_surface_proofs,
       w.receipt_limit+w.worlds+w.sessions,0};
-    return expected==slots && total==o.catalog_root_slots;
+    if (total!=o.catalog_root_slots) return false;
+    uint64_t checked{};
+    for (size_t i=0;i<slots.size();++i)
+    {
+      if (expected[i]!=slots[i]) return false;
+      checked|=uint64_t{1}<<i;
+    }
+    if (coverage) *coverage=checked;
+    return true;
   }
 
   using Kind=WorldGenBuildLifetime::Kind;
