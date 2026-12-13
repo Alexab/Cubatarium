@@ -309,6 +309,7 @@ void UCreatureVisualBoneSkeleton::SubmitDraw(const CreatureDrawContext &ctx,
       continue;
     const glm::mat4 boneMat = bodyMat * CachedBoneMatrices[boneIdx];
     const BoneSkeletonBoneMeshCpu &boneMesh = MeshAsset->boneMeshes[boneIdx];
+    CreatureDrawQueue::SourceRange cubes(&queue, DrawSource::Bone, boneMesh.cubes.size());
     for (const BoneSkeletonCubeMeshCpu &cube : boneMesh.cubes)
     {
       if (cube.interleavedPosUv.empty() || cube.indices.empty())
@@ -372,6 +373,7 @@ void UCreatureVisualBoneSkeleton::SubmitDraw(const CreatureDrawContext &ctx,
         continue;
       const glm::mat4 boneMat = bodyMat * CachedBoneMatrices[boneIdx];
       const BoneSkeletonBoneMeshCpu &boneMesh = MeshAsset->boneMeshes[boneIdx];
+      CreatureDrawQueue::SourceRange overlay(&queue, DrawSource::Bone, boneMesh.cubes.size());
       for (const BoneSkeletonCubeMeshCpu &cube : boneMesh.cubes)
       {
         if (cube.interleavedPosUv.empty())

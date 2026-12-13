@@ -277,6 +277,7 @@ void UCreatureVisualRigid::SubmitDraw(const CreatureDrawContext &ctx,
     audit->Pose.ViewProjection = viewProj;
   if (drawTextured && creatureTextures)
   {
+    CreatureDrawQueue::SourceRange parts(&queue, DrawSource::Rigid, Appearance.Parts.size());
     for (const ResolvedCreaturePart &part : Appearance.Parts)
     {
       const glm::mat4 model = drawPart(part);
@@ -329,6 +330,7 @@ void UCreatureVisualRigid::SubmitDraw(const CreatureDrawContext &ctx,
   }
   else if (Appearance.useWireframeFallback || !drawTextured)
   {
+    CreatureDrawQueue::SourceRange fallback(&queue, DrawSource::Rigid, 1);
     const glm::vec3 localCenter(0.0f, SizeBlocks.y * 0.5f, 0.0f);
     const glm::mat4 model = BuildRigidPartModel(
         BodyOrigin, BodyYawDeg, localCenter, SizeBlocks, nullptr);
@@ -341,6 +343,7 @@ void UCreatureVisualRigid::SubmitDraw(const CreatureDrawContext &ctx,
 
   if (settings.CreatureWireframeOverlay && drawTextured)
   {
+    CreatureDrawQueue::SourceRange overlay(&queue, DrawSource::Rigid, Appearance.Parts.size());
     for (const ResolvedCreaturePart &part : Appearance.Parts)
     {
       CreatureDrawRequest req;

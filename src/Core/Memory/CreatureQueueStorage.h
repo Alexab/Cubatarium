@@ -51,5 +51,37 @@ struct CreatureQueueStorage
     const auto &v = queue.InspectRequests();
     return Predict(v.size(), v.capacity(), v.max_size());
   }
+
+  // Treat every submitted range as visible. Capacity only grows, even if a
+  // later clip test removes an entire actor. Skip non-growing appends.
+  static CreatureQueueStorage FrameUpper(const CreatureDrawQueue &queue) noexcept
+  {
+    const auto &s = queue.InspectSources();
+    const auto &v = queue.InspectRequests();
+    if (!s.valid || s.covered != s.pushed || s.pushed > s.total || v.size() > s.pushed ||
+        s.total > v.max_size() || s.initialCapacity > v.capacity())
+      return {};
+    size_t capacity = s.initialCapacity;
+    size_t peak = 0;
+    while (capacity < s.total)
+    {
+      const auto step = Predict(capacity, capacity, v.max_size());
+      if (!step.supported || step.nextCapacity <= capacity)
+        return {};
+      peak = (std::max)(peak, step.pushPeak);
+      capacity = step.nextCapacity;
+    }
+    if (capacity < v.capacity())
+      return {};
+    auto out = Predict(s.total ? s.total - 1 : 0, capacity, v.max_size());
+    if (!out.supported)
+      return {};
+    out.nextCapacity = capacity;
+    out.replacement = 0;
+    out.pushPeak = (std::max)(peak, out.retained);
+    if (!s.total)
+      out.flushPeak = out.retained;
+    return out;
+  }
 };
 } // namespace cutum

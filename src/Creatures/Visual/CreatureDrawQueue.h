@@ -6,6 +6,7 @@
 #include "Creatures/Visual/CreatureDrawSink.h"
 #include "Items/ItemDrawVisibility.h"
 #include <algorithm>
+#include <array>
 #include <vector>
 
 namespace cutum
@@ -31,13 +32,66 @@ inline void SortCreatureDrawRequests(std::vector<CreatureDrawRequest> &requests)
   std::stable_sort(requests.begin(), requests.end(), CreatureDrawRequestLess);
 }
 
+enum class DrawSource { Rigid, Sprite, Gltf, Bone, Worn, Held, WorldItem, Count };
+
+struct CreatureDrawSources
+{
+  std::array<size_t, static_cast<size_t>(DrawSource::Count)> upper{};
+  size_t initialCapacity{}, total{}, pushed{}, covered{};
+  bool valid{true};
+};
+
 class CreatureDrawQueue
 {
 public:
-  void Clear() { Requests.clear(); }
+  void Clear()
+  {
+    Requests.clear();
+    Sources = {};
+    Sources.initialCapacity = Requests.capacity();
+  }
+  const CreatureDrawSources &InspectSources() const noexcept { return Sources; }
+
+  // Declare a non-nested producer loop before it emits requests. Discarding
+  // clipped draws later cannot undo the storage needed to submit them.
+  class SourceRange
+  {
+  public:
+    SourceRange(CreatureDrawQueue *queue, DrawSource source, size_t count, size_t copies = 1) noexcept
+        : state(queue ? &queue->Sources : nullptr)
+    {
+      if (!state) return;
+      first = state->pushed;
+      const auto index = static_cast<size_t>(source);
+      if (index >= state->upper.size() || (count && copies > (SIZE_MAX - state->total) / count))
+      {
+        state->valid = false;
+        return;
+      }
+      bound = count * copies;
+      state->upper[index] += bound;
+      state->total += bound;
+    }
+    SourceRange(const SourceRange &) = delete;
+    SourceRange &operator=(const SourceRange &) = delete;
+    ~SourceRange()
+    {
+      if (!state) return;
+      if (state->covered != first || state->pushed < first || state->pushed - first > bound)
+        state->valid = false;
+      state->covered = state->pushed;
+    }
+  private:
+    CreatureDrawSources *state;
+    size_t first{}, bound{};
+  };
   void Push(CreatureDrawRequest request)
   {
     Requests.push_back(std::move(request));
+    if (Sources.pushed == SIZE_MAX)
+      Sources.valid = false;
+    else
+      ++Sources.pushed;
   }
   /// Gives every request pushed since `first` the creature's local light.
   void StampLight(size_t first, const glm::vec2 &light)
@@ -111,6 +165,7 @@ public:
   }
 
 private:
+  CreatureDrawSources Sources;
   std::vector<CreatureDrawRequest> Requests;
 };
 

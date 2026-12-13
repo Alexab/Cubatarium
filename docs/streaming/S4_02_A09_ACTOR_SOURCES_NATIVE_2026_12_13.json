@@ -1,0 +1,32 @@
+{
+  "command": [
+    "python",
+    "-B",
+    "tools/engine_smoke_run.py",
+    "--world",
+    "World_261",
+    "--artifacts",
+    "build/desktop-msvc/a09-actor-sources-r1/native",
+    "--startup-only",
+    "--normal-shutdown",
+    "--fly-seconds",
+    "8",
+    "--idle-seconds",
+    "3",
+    "--stop-seconds",
+    "5",
+    "--process-timeout",
+    "300"
+  ],
+  "env": {
+    "CUBA_REGISTERED_STACK_CHECKPOINTS": "1"
+  },
+  "timeout": 420,
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "gate": "World_261 Release startup and normal shutdown PASS. Expect aggregate UNTESTED. Verify frame source sum >= successful pushes >= retained size, capacity and phase peaks for observed producers. No extrapolation to unobserved producers.",
+  "artifacts": "build\\desktop-msvc\\a09-actor-sources-r1\\native"
+}

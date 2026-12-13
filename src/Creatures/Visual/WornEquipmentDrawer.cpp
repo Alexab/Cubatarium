@@ -672,6 +672,7 @@ void SubmitAuthoredWear(CreatureDrawQueue *queue,
   {
     if (section.Slot != slot)
       continue;
+    CreatureDrawQueue::SourceRange attachments(queue, DrawSource::Worn, section.Bones.size());
     for (const auto &bone : section.Bones)
     {
       glm::mat4 pose(1.f);
@@ -756,6 +757,8 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
         articulatedLegs = true;
       }
     }
+  CreatureDrawQueue::SourceRange wornRange(queue, DrawSource::Worn, wearBones.size(),
+                                          surface ? 1 : asset->primitives.size());
   for (const std::string &originalBone : wearBones)
   {
     std::string boneName = originalBone;
@@ -1004,6 +1007,7 @@ void SubmitItemOnSingleBone(CreatureDrawQueue *queue, UShaderProgram *shader,
           glm::inverse(boneMat) *
           ItemBowModelMatrix(*surface, glm::vec3(boneMat * glm::vec4(palm, 1)),
                              head, scale);
+    CreatureDrawQueue::SourceRange heldSurface(queue, DrawSource::Held, 1);
     QueueItemSurface(queue, surface, surfacePath, viewProj,
                      bodyMat * boneMat * local, false, inputs);
     return;
@@ -1025,6 +1029,7 @@ void SubmitItemOnSingleBone(CreatureDrawQueue *queue, UShaderProgram *shader,
     }
     const std::filesystem::path gltfAbs = ResolveGltfAbs(itemId);
     const glm::mat4 mvp = viewProj * bodyMat * boneMat * local;
+    CreatureDrawQueue::SourceRange heldMeshes(queue, DrawSource::Held, asset->primitives.size());
     for (const GltfPrimitiveCpu &prim : asset->primitives)
     {
       if (prim.mesh.interleavedPosUv.empty() || prim.mesh.indices.empty())
@@ -1051,6 +1056,7 @@ void SubmitItemOnSingleBone(CreatureDrawQueue *queue, UShaderProgram *shader,
   wear.offset.y += .05f;
   wearLocal = WearLocalMatrix(wear);
   const glm::mat4 mvp = viewProj * bodyMat * boneMat * wearLocal * partsFit->fit;
+  CreatureDrawQueue::SourceRange heldParts(queue, DrawSource::Held, partsFit->meshes.size());
   for (const auto &mesh : partsFit->meshes)
   {
     DrawMeshImmediateOrQueue(queue, shader, mvp, fallbackTex, mesh, immediate,
@@ -1112,6 +1118,7 @@ bool WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
   const auto surfacePath = ResolveGltfAbs(id);
   if (const auto surface = FindSurface(surfacePath))
   {
+    CreatureDrawQueue::SourceRange loose(&queue, DrawSource::WorldItem, 1);
     QueueItemSurface(&queue, surface, surfacePath, vp,
                      model * ItemLooseLocalMatrix(*surface, size, onSupport),
                      true, inputs, {}, light_sample_instance);
@@ -1120,6 +1127,7 @@ bool WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
   if (auto asset = LoadItemGltf(id))
   {
     const auto path = ResolveGltfAbs(id);
+    CreatureDrawQueue::SourceRange looseMeshes(&queue, DrawSource::WorldItem, asset->primitives.size());
     for (const auto &prim : asset->primitives)
     {
       auto tex = ItemGltfTextureCache::Instance().Get(path, prim.textureStem);
@@ -1135,6 +1143,7 @@ bool WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
   else
   {
     const auto &cube = LooseCube();
+    CreatureDrawQueue::SourceRange looseCube(&queue, DrawSource::WorldItem, 1);
     const auto world_model = model * glm::scale(glm::mat4(1), size);
     DrawMeshImmediateOrQueue(&queue, nullptr, vp * world_model,
                              blockTexture ? blockTexture : SolidColorTex(id),
@@ -1151,6 +1160,7 @@ bool WornEquipmentDrawer::SubmitCarried(
   const auto path = ResolveGltfAbs(id);
   if (const auto asset = FindSurface(path))
   {
+    CreatureDrawQueue::SourceRange carried(&queue, DrawSource::WorldItem, 1);
     QueueItemSurface(&queue, asset, path, vp,
                      model * ItemCarryLocalMatrix(*asset, carrierRight), true,
                      inputs, {}, light_sample_instance);

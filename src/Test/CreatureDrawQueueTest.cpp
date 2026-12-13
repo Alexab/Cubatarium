@@ -43,6 +43,61 @@ struct CountingSink final : cutum::ICreatureDrawSink
   void DrawBillboard(const glm::mat4 &, GLuint, const glm::vec4 &) override {}
 };
 
+void CheckSources(int &failures)
+{
+  using namespace cutum;
+  using Range = CreatureDrawQueue::SourceRange;
+  using Storage = CreatureQueueStorage;
+  for (bool clip : {false,true})
+  {
+    observation::Scope scope;
+    CreatureDrawQueue queue;
+    for (size_t i = 0; i < 7; ++i)
+    {
+      const auto first = queue.Size();
+      {
+        Range parts(&queue, static_cast<DrawSource>(i), i+1, 3);
+        for (size_t j = 0; j < (i+1)*3; ++j)
+          queue.Push({});
+      }
+      if (clip && i % 2 == 0) queue.DiscardSince(first);
+    }
+    const auto plan = Storage::FrameUpper(queue);
+    const auto &s = queue.InspectSources();
+    Expect(plan.supported && s.total == 84 && s.pushed == 84 && s.covered == 84 &&
+           s.upper == std::array<size_t,7>{3,6,9,12,15,18,21} &&
+           queue.Size() == (clip ? 36 : 84), "source ranges before clip", failures);
+    Expect(observation::State.peak <= plan.pushPeak && (clip || observation::State.peak == plan.pushPeak),
+           "growth projection", failures);
+    CountingSink sink;
+    queue.Flush(sink);
+    Expect(observation::State.peak <= (std::max)(plan.pushPeak, plan.flushPeak) &&
+           observation::State.live + queue.SortScratchUpperBytes() <= plan.flushPeak,
+           "sort projection", failures);
+    const auto capacity = queue.InspectRequests().capacity();
+    queue.Clear();
+    const auto empty = Storage::FrameUpper(queue);
+    Expect(empty.supported && empty.nextCapacity == capacity && empty.flushPeak == observation::State.live &&
+           !s.pushed && !s.total, "retained empty queue", failures);
+    { Range one(&queue, DrawSource::Sprite, 1); queue.Push({}); }
+    Expect(Storage::FrameUpper(queue).pushPeak == observation::State.live, "reuse projection", failures);
+  }
+  CreatureDrawQueue queue;
+  queue.Push({});
+  Expect(!Storage::FrameUpper(queue).supported, "untracked push", failures);
+  queue.Clear();
+  { Range one(&queue, DrawSource::Sprite, 1); queue.Push({}); queue.Push({}); }
+  Expect(!Storage::FrameUpper(queue).supported, "producer underestimate", failures);
+  queue.Clear();
+  { Range overflow(&queue, DrawSource::Worn, SIZE_MAX, 2); }
+  Expect(!Storage::FrameUpper(queue).supported, "attachment product overflow", failures);
+  queue.Clear();
+  { Range huge(&queue, DrawSource::WorldItem, SIZE_MAX); }
+  { Range extra(&queue, DrawSource::Held, 1); }
+  Expect(!Storage::FrameUpper(queue).supported, "source sum overflow", failures);
+  std::cout << "queue sources: 7 families, visible and clipped, retained reuse, 4 rejection controls\n";
+}
+
 void CheckGrowth(size_t count, bool refuse, int &failures)
 {
   using namespace cutum;
@@ -168,6 +223,7 @@ int main()
   for (size_t n : {0, 1, 18, 19, 36, 37, 4096})
     for (bool refuse : {false,true})
       CheckGrowth(n, refuse, failures);
+  CheckSources(failures);
   Expect(!CreatureQueueStorage::Predict(3,2,10).supported &&
          !CreatureQueueStorage::Predict(10,10,10).supported &&
          !CreatureQueueStorage::Predict(SIZE_MAX/2,SIZE_MAX/2,SIZE_MAX).supported &&

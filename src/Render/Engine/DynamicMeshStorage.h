@@ -41,6 +41,17 @@ struct DynamicMeshStorage
       }
     }
     const auto storage = CreatureQueueStorage::Inspect(queue);
+    const auto &sources = queue.InspectSources();
+    const auto frame = CreatureQueueStorage::FrameUpper(queue);
+    Json envelope = nullptr;
+    if (frame.supported)
+      envelope = {{"initial_capacity", sources.initialCapacity}, {"submitted", sources.pushed},
+                  {"request_upper", sources.total}, {"capacity_upper", frame.nextCapacity},
+                  {"push_upper_bytes", frame.pushPeak}, {"flush_upper_bytes", frame.flushPeak},
+                  {"rigid", sources.upper[0]}, {"sprite", sources.upper[1]},
+                  {"gltf", sources.upper[2]}, {"bone", sources.upper[3]},
+                  {"worn", sources.upper[4]}, {"held", sources.upper[5]},
+                  {"world_item", sources.upper[6]}};
     Json next = nullptr;
     if (storage.supported)
       next = {{"retained_bytes", storage.retained}, {"capacity", storage.nextCapacity},
@@ -48,6 +59,7 @@ struct DynamicMeshStorage
               {"flush_peak_bytes", storage.flushPeak}};
     return {{"resident", std::move(resident)}, {"queued", std::move(pending)},
             {"after_one_append", std::move(next)},
+            {"frame_sources", std::move(envelope)},
             {"draw_requests", queue.Size()},
 #if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
             {"sort_scratch_upper_bytes", queue.SortScratchUpperBytes()},

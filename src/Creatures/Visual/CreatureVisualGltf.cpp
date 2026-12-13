@@ -268,6 +268,7 @@ void UCreatureVisualGltf::SubmitDraw(const CreatureDrawContext &ctx,
   auto *audit = USkinnedCreatureFieldAuditScope::Current;
   if (audit && audit->Visual != this)
     audit = nullptr;
+  CreatureDrawQueue::SourceRange primitives(&queue, DrawSource::Gltf, MeshAsset->primitives.size());
   for (const GltfPrimitiveCpu &prim : MeshAsset->primitives)
   {
     const GLuint tex = ResolveCreatureSpeciesTexture(
