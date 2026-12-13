@@ -23,6 +23,7 @@ class CatalogRootSources
   std::vector<const UWorld *> worlds;
   CatalogMeshSources mesh;
   std::optional<UAsyncRelightBuilder::DispatchStorage> relightDispatch;
+  std::optional<UAsyncChunkIO::DispatchStorage> ioDispatch;
   std::vector<std::weak_ptr<const void>> resources;
   std::vector<CatalogInputVersionSource> publications;
   struct Cache
@@ -246,7 +247,14 @@ public:
   // Service inputs are read once by CatalogWorkerSources on this world range.
   template<class T> void MeshService(const T *p) {if (p) mesh.Cache(p->GetCache());}
   template<class T> void Streaming(const T &) {}
-  template<class T> void Persistence(const T &) {}
+  void Persistence(const UWorldPersistence *p)
+  {
+    if (!p) ioDispatch=UAsyncChunkIO::DispatchStorage{};
+    else if (!worlds.empty() && worlds.back()->HasBlockRegistry())
+      ioDispatch=p->InspectIoDispatch(worlds.back()->GetBlockRegistry());
+    else ioDispatch.reset();
+  }
+  auto SingleWorldIo() const { return worlds.size()==1 ? ioDispatch : std::nullopt; }
   void Relight(const UAsyncRelightBuilder *builder)
   {
     if (builder) relightDispatch=builder->InspectDispatchStorage();

@@ -1777,6 +1777,15 @@ struct AsyncIoStorageProbe
     io.RequestRemoveChunkSlices({4, 0, 4}, 0, 1, storage, folder, 203);
     io.RequestRemoveTerrainColumn({5, 0, 5}, 16, 0, storage, folder);
     const auto queued = Inspect(io);
+    const auto dispatch = io.InspectDispatchStorage(storage, registry);
+    UBlockRegistry other_registry(nullptr);
+    UChunkStorageService other_storage;
+    Require(dispatch && dispatch->pending == queued.queued && dispatch->active == parked &&
+                dispatch->callableBytes == queued.callable_bytes &&
+                dispatch->admitted == std::array<size_t, 4>{2, 5, 1, 1} &&
+                !io.InspectDispatchStorage(other_storage, registry) &&
+                !io.InspectDispatchStorage(storage, other_registry),
+            "bind all pending I/O to its original world, route and four credit sources");
     Require(queued.retained_supported && !queued.supported && queued.active == parked,
             "queued source is supported while active worker storage remains open");
     Require(queued.queued == std::array<size_t, 6>{2, 1, 2, 1, 1, 2} &&
@@ -1851,10 +1860,17 @@ struct AsyncIoStorageProbe
     fallback.RequestSave(coord, storage, folder, world, registry, {coord, 2}, 401);
     refused.reset();
     auto fallback_queued = Inspect(fallback);
+    const auto shared_jobs = fallback.InspectDispatchStorage(storage, registry);
+    Require(shared_jobs && !shared_jobs->separateBackground &&
+                shared_jobs->pending == fallback_queued.queued &&
+                shared_jobs->callableBytes == fallback_queued.callable_bytes &&
+                shared_jobs->admitted == std::array<size_t, 4>{1, 1, 0, 0},
+            "shared pool accounts once for load and write dispatch");
     Require(fallback_queued.retained_supported && fallback_queued.pools[0].pending == 2 &&
                 fallback_queued.pools[1].pending == 0 && !weak_refused.expired(),
             "fallback load pool retains the actual read and save");
     fallback.LoadPool.Enqueue([] {});
+    Require(!fallback.InspectDispatchStorage(storage, registry), "reject foreign pending dispatch");
     Require(Inspect(fallback).unknown_jobs == 1 && !Inspect(fallback).retained_supported,
             "foreign queued callable is reported unsupported");
     fallback.CancelPending();
@@ -1865,9 +1881,20 @@ struct AsyncIoStorageProbe
                 fallback.CompletedLoadsEmpty() && fallback.CompletedSavesEmpty(),
             "cancelled jobs publish no results");
 
+    const auto retired_jobs = fallback.InspectDispatchStorage(storage, registry);
+    const auto drained_jobs = io.InspectDispatchStorage(storage, registry);
+    Require(retired_jobs && drained_jobs && !retired_jobs->active && !drained_jobs->active &&
+                !retired_jobs->callableBytes && !drained_jobs->callableBytes &&
+                retired_jobs->admitted == std::array<size_t, 4>{} &&
+                drained_jobs->admitted == std::array<size_t, 4>{},
+            "cancelled and delivered queues retire all dispatch storage and credits");
     if (delivery)
     {
       nlohmann::json result;
+      result["dispatch"] = {{"pending", dispatch->pending}, {"admitted", dispatch->admitted},
+          {"callable_bytes", dispatch->callableBytes}, {"active", dispatch->active},
+          {"shared", shared_jobs->pending}, {"foreign_rejected", true},
+          {"world_controls", true}, {"retired", true}};
       result["queued"] = Describe(queued);
       result["completed"] = Describe(completed);
       result["drained"] = Describe(drained);

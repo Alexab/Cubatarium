@@ -7140,13 +7140,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A03_GENDISPATCH"
       }
+    },
+    {
+      "id": "S4.02.A03.io-dispatch",
+      "certificate": "S4_02_A03_IODISPATCH_ACCEPTANCE_2026_12_13.json",
+      "sha256": "7caba59a23c15be43767a539b1d1e07c8207240a06c85f2dc219363e21c55c94",
+      "status": "PASS_A03_IODISPATCH",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_IODISPATCH_ACCEPTANCE_2026_12_13.json",
+        "sha256": "7caba59a23c15be43767a539b1d1e07c8207240a06c85f2dc219363e21c55c94",
+        "bytes": 4629
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r2\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A03_IODISPATCH"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A03 P01. Reconcile IO callbacks for load, save and light flags with existing retained IO ownership, UI callbacks outside application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile UI callbacks outside application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -18299,5 +18314,18 @@
       "status": "PASS_COMMITTED_A03_GENDISPATCH"
     },
     "previous_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside relight, mesh building, mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
+  },
+  "a03_iodispatch_2026_12_13": {
+    "status": "PASS_A03_IODISPATCH",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_IODISPATCH_ACCEPTANCE_2026_12_13.json",
+      "sha256": "7caba59a23c15be43767a539b1d1e07c8207240a06c85f2dc219363e21c55c94",
+      "bytes": 4629
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_IODISPATCH"
+    },
+    "previous_action": "S4.02 -> A03 P01. Reconcile IO callbacks for load, save and light flags with existing retained IO ownership, UI callbacks outside application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
   }
 }

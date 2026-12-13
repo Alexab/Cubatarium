@@ -252,6 +252,15 @@ public:
   static constexpr size_t kMaxOutstandingFlagSaves = 1;
   static constexpr size_t kMaxOutstandingIndexWarmups = 1;
   AsyncIoAdmissionSource ReadAdmissionSource() const;
+  struct DispatchStorage
+  {
+    std::array<size_t, static_cast<size_t>(AsyncIoJobKind::Count)> pending{};
+    std::array<size_t, kAsyncIoCreditKinds> admitted{};
+    size_t workers{}, active{}, callableBytes{}, queueBytes{};
+    bool separateBackground{};
+  };
+  std::optional<DispatchStorage> InspectDispatchStorage(
+      const UChunkStorageService &storage, const UBlockRegistry &registry) const;
   // Requires this live submitting owner; does not certify a world/frame epoch.
   bool IsAdmissionSourceBound(const AsyncIoAdmissionSource &source) const noexcept;
   size_t GetOutstandingLoadCount() const noexcept

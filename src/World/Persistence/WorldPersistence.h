@@ -136,6 +136,12 @@ public:
   bool IsTerrainIoRootBindingCurrent(const UWorld &world,const TerrainIoInstallSource &source,
       const AllocatorSourcePhase &phase,const AsyncIoRootBinding &binding) const;
   MemberCallbackStorageSnapshot InspectStoredLightObserver(bool known) const noexcept;
+  std::optional<UAsyncChunkIO::DispatchStorage> InspectIoDispatch(const UBlockRegistry &registry) const
+  {
+    if (!AsyncChunkIo) return UAsyncChunkIO::DispatchStorage{};
+    if (!ChunkStorage) return std::nullopt;
+    return AsyncChunkIo->InspectDispatchStorage(*ChunkStorage, registry);
+  }
 
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
     out.Io(AsyncChunkIo.get());out.BlockCatalog(LightSignatureCatalog);

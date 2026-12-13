@@ -3,6 +3,7 @@
 #include "Blocks/BlockRegistry.h"
 #include "Core/Environment.h"
 #include "Core/Memory/CallbackStorageSource.h"
+#include <type_traits>
 #include "Core/Memory/NameStorageSource.h"
 #include "Core/Memory/RootStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
@@ -1185,6 +1186,21 @@ struct AsyncIoStorageInspector
 {
   using Io = UAsyncChunkIO;
 
+  // Keep the full retained-storage inspection and the lightweight owner
+  // check on exactly the same set of supported production callables.
+  template<class Visit>
+  static bool VisitPending(const std::function<void()> &fn, Visit &&visit)
+  {
+    if (const auto *load = fn.target<Io::LoadJob>()) visit(*load, AsyncIoJobKind::Load);
+    else if (const auto *save = fn.target<Io::SaveJob>()) visit(*save, AsyncIoJobKind::Save);
+    else if (const auto *receipts = fn.target<Io::SaveReceiptsJob>()) visit(*receipts, AsyncIoJobKind::Receipts);
+    else if (const auto *flags = fn.target<Io::SaveFlagsJob>()) visit(*flags, AsyncIoJobKind::Flags);
+    else if (const auto *warmup = fn.target<Io::IndexWarmupJob>()) visit(*warmup, AsyncIoJobKind::Warmup);
+    else if (const auto *cleanup = fn.target<Io::CleanupJob>()) visit(*cleanup, AsyncIoJobKind::Cleanup);
+    else return false;
+    return true;
+  }
+
   explicit AsyncIoStorageInspector(const Io &io, AsyncIoStorageIdentity *scratch,
                                    size_t scratch_count)
       : Owner(io), Scratch(scratch), ScratchCount(scratch ? scratch_count : 0)
@@ -1444,35 +1460,14 @@ private:
     Result.retained_supported = false;
   }
 
-  template<class Job> const Job *Target(const std::function<void()> &fn, AsyncIoJobKind kind)
-  {
-    const auto *job = fn.target<Job>();
-    if (job)
-    {
-      ++Result.queued[static_cast<size_t>(kind)];
-      Add(Result.callable_bytes, KnownCallbackRequestBytes<Job>(fn));
-    }
-    return job;
-  }
-
   void Pending(const std::function<void()> &fn)
   {
-    if (!RootOwnerRepresentationSupported)
-      return;
-    if (const auto *job = Target<Io::LoadJob>(fn, AsyncIoJobKind::Load))
-      Capture(*job);
-    else if (const auto *job = Target<Io::SaveJob>(fn, AsyncIoJobKind::Save))
-      Capture(*job);
-    else if (const auto *job = Target<Io::SaveReceiptsJob>(fn, AsyncIoJobKind::Receipts))
-      Capture(*job);
-    else if (const auto *job = Target<Io::SaveFlagsJob>(fn, AsyncIoJobKind::Flags))
-      Capture(*job);
-    else if (const auto *job = Target<Io::IndexWarmupJob>(fn, AsyncIoJobKind::Warmup))
-      Capture(*job);
-    else if (const auto *job = Target<Io::CleanupJob>(fn, AsyncIoJobKind::Cleanup))
-      Capture(*job);
-    else
-      UnknownJob();
+    if (!RootOwnerRepresentationSupported) return;
+    if (!VisitPending(fn, [&](const auto &job, AsyncIoJobKind kind) {
+      ++Result.queued[static_cast<size_t>(kind)];
+      Add(Result.callable_bytes, KnownCallbackRequestBytes<std::decay_t<decltype(job)>>(fn));
+      Capture(job);
+    })) UnknownJob();
   }
 
   void Borrow(AsyncIoBorrowedRoot &root, const void *object, const void *lifetime = nullptr)
@@ -1662,6 +1657,86 @@ private:
   bool InspectingReturned{false};
   AsyncIoStorage Result;
 };
+
+std::optional<UAsyncChunkIO::DispatchStorage> UAsyncChunkIO::InspectDispatchStorage(
+    const UChunkStorageService &storage, const UBlockRegistry &registry) const
+{
+  if (!RootOwnerRepresentationSupported) return std::nullopt;
+  DispatchStorage out{};
+  out.separateBackground = bool(BackgroundIoPool);
+  const auto *background = BackgroundIoPool ? BackgroundIoPool.get() : &LoadPool;
+  const std::array counters{&OutstandingLoads, &OutstandingWrites, &OutstandingFlagSaves, &OutstandingIndexWarmups};
+  std::array<size_t, kAsyncIoCreditKinds> pending{};
+  bool valid = true;
+  const auto add = [&](size_t &total, size_t n) {
+    if (n > SIZE_MAX - total) valid = false;
+    else total += n;
+  };
+  const auto inspect = [&](const UJobThreadPool &pool, const auto &finish) {
+    pool.InspectPendingJobs([&](const std::function<void()> &fn) {
+      if (!AsyncIoStorageInspector::VisitPending(fn, [&](const auto &job, AsyncIoJobKind kind) {
+        using Job = std::decay_t<decltype(job)>;
+        auto family = AsyncIoCreditKind::Write;
+        const UJobThreadPool *route = background;
+        if constexpr (std::is_same_v<Job, LoadJob>)
+        {
+          family = AsyncIoCreditKind::Load;
+          route = &LoadPool;
+          if (&job.registry != &registry || job.storage_identity != storage.GetKnownAirEvidenceIdentity())
+            valid = false;
+        }
+        else if constexpr (std::is_same_v<Job, SaveFlagsJob>)
+        {
+          family = AsyncIoCreditKind::Flags;
+          route = &ColumnLightFlagsPool;
+        }
+        else if constexpr (std::is_same_v<Job, IndexWarmupJob>)
+        {
+          family = AsyncIoCreditKind::Warmup;
+          if (&job.storage != &storage) valid = false;
+        }
+        else if constexpr (std::is_same_v<Job, CleanupJob>)
+        {
+          if (&job.storage != &storage) valid = false;
+          if (job.cleanup.template target<RemoveSlices>())
+            add(out.callableBytes, KnownCallbackRequestBytes<RemoveSlices>(job.cleanup));
+          else if (job.cleanup.template target<RemoveColumn>())
+            add(out.callableBytes, KnownCallbackRequestBytes<RemoveColumn>(job.cleanup));
+          else valid = false;
+        }
+        const auto i = static_cast<size_t>(family);
+        if (job.owner != this || route != &pool || !job.credit || !job.credit->slots ||
+            job.credit->outstanding != *counters[i]) valid = false;
+        add(pending[i], 1);
+        add(out.pending[static_cast<size_t>(kind)], 1);
+        add(out.callableBytes, KnownCallbackRequestBytes<Job>(fn));
+      })) valid = false;
+    }, [&](JobThreadPoolSnapshot state, size_t bytes) {
+      if (!state.workers || state.active > state.workers) valid = false;
+      add(out.workers, state.workers);
+      add(out.active, state.active);
+      add(out.queueBytes, bytes);
+      finish();
+    });
+  };
+  // Match InspectRetainedIo lock order. Shared multi-slice credits already
+  // count all slots. Do not charge the entire batch for every waiting job.
+  const auto flags = [&] {
+    inspect(ColumnLightFlagsPool, [&] {
+      const auto source = ReadAdmissionSource();
+      if (!IsAdmissionSourceBound(source)) valid = false;
+      out.admitted = source.admitted;
+      for (size_t i = 0; i < pending.size(); ++i)
+        if (pending[i] > out.admitted[i]) valid = false;
+    });
+  };
+  inspect(LoadPool, [&] {
+    if (BackgroundIoPool) inspect(*BackgroundIoPool, flags);
+    else flags();
+  });
+  if (!valid) return std::nullopt;
+  return out;
+}
 
 AsyncIoStorage UAsyncChunkIO::InspectRetainedIo(AsyncIoStorageIdentity *scratch,
                                                size_t scratch_count,

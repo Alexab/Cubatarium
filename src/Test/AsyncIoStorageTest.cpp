@@ -13,6 +13,7 @@
 #include "Test/WindowsExecutableTlsFixture.h"
 #include "Test/WindowsIoResourceFixture.h"
 #include "World/IO/AsyncChunkIO.h"
+#include "Blocks/BlockRegistry.h"
 #include "World/IO/ColumnLightFlagReader.h"
 #include "World/Lighting/LightCacheCertificate.h"
 #include "World/Persistence/WorldPersistence.h"
@@ -32,6 +33,8 @@ namespace
 {
 bool CheckAdmissionSourceQueries(const cutum::UAsyncChunkIO &io,size_t &attempts)
 {
+  cutum::UBlockRegistry registry(nullptr);
+  cutum::UChunkStorageService storage;
   std::array<cutum::AsyncIoAdmissionSource,8> sources;
   const auto initial=io.ReadAdmissionSource();
   std::array<long,4> refs{};
@@ -42,6 +45,10 @@ bool CheckAdmissionSourceQueries(const cutum::UAsyncChunkIO &io,size_t &attempts
     for(auto &source:sources)
     {
       source=io.ReadAdmissionSource();okay&=source.Complete() && io.IsAdmissionSourceBound(source);
+      const auto jobs=io.InspectDispatchStorage(storage,registry);
+      // RunAdmissionSource parks every worker, including the flag writer.
+      okay&=jobs && jobs->workers && jobs->active==jobs->workers && !jobs->callableBytes &&
+             jobs->pending==std::array<size_t,6>{} && jobs->admitted==source.admitted;
       for(size_t i=0;i<refs.size();++i)okay&=source.owners[i].use_count()==refs[i];
     }
     attempts=observation::Snapshot().attempts;

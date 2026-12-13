@@ -24,6 +24,7 @@ struct CatalogResourceProjection
   UAsyncMeshBuilder::DispatchStorage meshDispatch;
   UAsyncRelightBuilder::DispatchStorage relightDispatch;
   UChunkLoadScheduler::DispatchStorage generationDispatch;
+  UAsyncChunkIO::DispatchStorage ioDispatch;
   CatalogRootSources::PublicationBounds publications;
   ManagedCatalogDocument::LiveDocuments documents;
   size_t documentFactories{},settingsText{},nameText{};
@@ -91,6 +92,9 @@ struct CatalogResourceProjection
     const auto relight=roots.SingleWorldRelight();
     if (!relight || relight->workers>4) return std::nullopt;
     out.relightDispatch=*relight;
+    const auto io=roots.SingleWorldIo();
+    if (!io || io->workers>6) return std::nullopt;
+    out.ioDispatch=*io;
     if (const auto *stream=world->GetStreamingService())
       if (const auto *scheduler=stream->GetChunkScheduler())
       {

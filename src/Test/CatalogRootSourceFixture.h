@@ -158,6 +158,10 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
         const auto &builder=r.meshDispatch;
         const auto &light=r.relightDispatch;
         const auto &gen=r.generationDispatch;
+        const auto &io=r.ioDispatch;
+        report["io_dispatch"]={{"workers",io.workers},{"active",io.active},
+            {"pending",io.pending},{"admitted",io.admitted},{"separate",io.separateBackground},
+            {"queue_bytes",io.queueBytes},{"callable_bytes",io.callableBytes}};
         report["generation_dispatch"]={{"workers",gen.workers},{"active",gen.active},
             {"pending",gen.pending},{"retained",gen.retained},{"present",r.schedulerPresent},
             {"queue_bytes",gen.queueBytes},{"inline_size",gen.inlineSize}};

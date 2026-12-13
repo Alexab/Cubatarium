@@ -1,0 +1,96 @@
+{
+  "head": "319ac44f62bbc3ac86ac7e5c5d382eb2c8909df8",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\postcommit-witness.json",
+    "sha256": "87753e12a5e450b94f95433dc8d02e7313dfb79766fb50cc1c5f78a7cbe9f580",
+    "bytes": 5015
+  },
+  "scope": "S4.02 A03 P01 real IO dispatch binding at catalog observation. Reuse A07 IO retained, active and returned evidence. No platform enumeration.",
+  "cases": [
+    "C1 Under stable queue locks classify load, save, light receipts, flags, warmup and cleanup, including shared load pool. Validate queue routing, actual IO owner and four credit counters, registry and storage joins. Compare callable bytes to retained view without double charging. Preserve active count separately, not full active payload claim.",
+    "C2 Twice run the six-kind controlled delivery and shared route, mismatch and unknown controls, cancellation and drained retirement. Verify eight no-allocation admission queries, four source limits and pending/returned/retired credits.",
+    "C3 Native menu and game expose absent or validated IO terms alongside existing resource checks. Provenance, runtime, observation, startup and normal/generation shutdown PASS. Only unrequested route/inspection/visual/depth/performance may remain untested.",
+    "R1 admission asserted active zero in a fixture that parks every worker including flags. Assert active equals worker count, zero pending wrappers, unchanged strong counts and zero allocations. Repeat all commands."
+  ],
+  "commands": {
+    "desktop": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "units": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "async_io_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "delivery": [
+      "build/desktop-msvc/Release/async_io_storage_test.exe",
+      "--delivery-overlap",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r2\\delivery.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/async_io_storage_test.exe",
+      "--delivery-overlap",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r2\\repeat.json"
+    ],
+    "admission": [
+      "build/desktop-msvc/Release/async_io_storage_test.exe",
+      "--admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r2\\admission.json"
+    ],
+    "lease": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r2\\lease",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ]
+  },
+  "expected": "cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+  "env": {
+    "CUBA_CATALOG_ROOT_SOURCE": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r2\\roots"
+  },
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "timeout_seconds": {
+    "desktop": 1800,
+    "units": 1800,
+    "delivery": 300,
+    "repeat": 300,
+    "admission": 300,
+    "lease": 1200
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r2",
+  "reader": "python -B docs/streaming/readers/a03_iodispatch.py",
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r1\\failure.json",
+    "sha256": "483c5e1414a06f1ac0fd1a6533e86eff613fe29b1ca367484b7e4581dad4772b",
+    "bytes": 4461
+  }
+}
