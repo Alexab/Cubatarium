@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 A09/A10 W58: reconcile original GPU retirement threshold against actual GL release and WDDM evidence; preserve failed threshold and W79 scope. W75-W77 require qualified current provider support. No W81. Preserve motion FAIL, V01 conflicts, V12 numbers and exits.",
+  "next_action": "S4.02 A09/A10: stop W58 GL teardown variants. Keep W58 FAIL under P_DRIVER, W75-W77 unsupported. Reconcile P_GL_RESOURCE W59-W71 logical buffers and images with existing same-phase desktop owner retirement reports; no additive driver charges. Preserve motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11666,5 +11666,14 @@
       "bytes": 26780
     },
     "previous_action": "S4.02 A09/A10: W55-W57 selected registered CRT, locale and executable TLS observations qualified on MSVC 19.52. Reconcile residual obligations against W75-W77 P_THREAD and P_ALLOCATOR with explicit proof gaps; no W81 or new OS/disk enumeration. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits."
+  },
+  "a09_w58_detach_2026_12_13": {
+    "status": "FAIL_W58_WDDM_RETIREMENT_GL_NAMES_AND_BINDINGS_RELEASED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_W58_DETACH_PROGRESS_2026_12_13.json",
+      "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
+      "bytes": 9584
+    },
+    "previous_action": "S4.02 A09/A10 W58: reconcile original GPU retirement threshold against actual GL release and WDDM evidence; preserve failed threshold and W79 scope. W75-W77 require qualified current provider support. No W81. Preserve motion FAIL, V01 conflicts, V12 numbers and exits."
   }
 }

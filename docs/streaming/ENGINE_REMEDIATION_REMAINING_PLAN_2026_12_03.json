@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09/A10 W58: reconcile original GPU retirement threshold against actual GL release and WDDM evidence; preserve failed threshold and W79 scope. W75-W77 require qualified current provider support. No W81. Preserve motion FAIL, V01 conflicts, V12 numbers and exits.",
+    "immediate_primary": "S4.02 A09/A10: stop W58 GL teardown variants. Keep W58 FAIL under P_DRIVER, W75-W77 unsupported. Reconcile P_GL_RESOURCE W59-W71 logical buffers and images with existing same-phase desktop owner retirement reports; no additive driver charges. Preserve motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12233,12 +12233,20 @@
             "sha256": "25db4758c3a36f9f964f81be51009a7b135a51e0d2a29057813962389d60995d",
             "bytes": 26780
           }
+        },
+        {
+          "status": "FAIL_W58_WDDM_RETIREMENT_GL_NAMES_AND_BINDINGS_RELEASED",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_W58_DETACH_PROGRESS_2026_12_13.json",
+            "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
+            "bytes": 9584
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09/A10 W58: reconcile original GPU retirement threshold against actual GL release and WDDM evidence; preserve failed threshold and W79 scope. W75-W77 require qualified current provider support. No W81. Preserve motion FAIL, V01 conflicts, V12 numbers and exits.",
+      "next_action": "S4.02 A09/A10: stop W58 GL teardown variants. Keep W58 FAIL under P_DRIVER, W75-W77 unsupported. Reconcile P_GL_RESOURCE W59-W71 logical buffers and images with existing same-phase desktop owner retirement reports; no additive driver charges. Preserve motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12726,6 +12734,14 @@
           "sha256": "25db4758c3a36f9f964f81be51009a7b135a51e0d2a29057813962389d60995d",
           "bytes": 26780
         }
+      },
+      "w58_detach": {
+        "status": "FAIL_W58_WDDM_RETIREMENT_GL_NAMES_AND_BINDINGS_RELEASED",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_W58_DETACH_PROGRESS_2026_12_13.json",
+          "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
+          "bytes": 9584
+        }
       }
     },
     {
@@ -12805,6 +12821,14 @@
             "sha256": "25db4758c3a36f9f964f81be51009a7b135a51e0d2a29057813962389d60995d",
             "bytes": 26780
           }
+        },
+        {
+          "status": "FAIL_W58_WDDM_RETIREMENT_GL_NAMES_AND_BINDINGS_RELEASED",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_W58_DETACH_PROGRESS_2026_12_13.json",
+            "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
+            "bytes": 9584
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -12827,7 +12851,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A09/A10 W58: reconcile original GPU retirement threshold against actual GL release and WDDM evidence; preserve failed threshold and W79 scope. W75-W77 require qualified current provider support. No W81. Preserve motion FAIL, V01 conflicts, V12 numbers and exits.",
+      "next_action": "S4.02 A09/A10: stop W58 GL teardown variants. Keep W58 FAIL under P_DRIVER, W75-W77 unsupported. Reconcile P_GL_RESOURCE W59-W71 logical buffers and images with existing same-phase desktop owner retirement reports; no additive driver charges. Preserve motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -12866,6 +12890,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TLS_COVERAGE_PROGRESS_2026_12_13.json",
           "sha256": "25db4758c3a36f9f964f81be51009a7b135a51e0d2a29057813962389d60995d",
           "bytes": 26780
+        }
+      },
+      "w58_detach": {
+        "status": "FAIL_W58_WDDM_RETIREMENT_GL_NAMES_AND_BINDINGS_RELEASED",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_W58_DETACH_PROGRESS_2026_12_13.json",
+          "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
+          "bytes": 9584
         }
       }
     },
@@ -17150,7 +17182,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09/A10 W58: reconcile original GPU retirement threshold against actual GL release and WDDM evidence; preserve failed threshold and W79 scope. W75-W77 require qualified current provider support. No W81. Preserve motion FAIL, V01 conflicts, V12 numbers and exits.",
+  "next_action": "S4.02 A09/A10: stop W58 GL teardown variants. Keep W58 FAIL under P_DRIVER, W75-W77 unsupported. Reconcile P_GL_RESOURCE W59-W71 logical buffers and images with existing same-phase desktop owner retirement reports; no additive driver charges. Preserve motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -21876,5 +21908,14 @@
       "bytes": 26780
     },
     "previous_action": "S4.02 A09/A10: W55-W57 selected registered CRT, locale and executable TLS observations qualified on MSVC 19.52. Reconcile residual obligations against W75-W77 P_THREAD and P_ALLOCATOR with explicit proof gaps; no W81 or new OS/disk enumeration. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits."
+  },
+  "a09_w58_detach_2026_12_13": {
+    "status": "FAIL_W58_WDDM_RETIREMENT_GL_NAMES_AND_BINDINGS_RELEASED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_W58_DETACH_PROGRESS_2026_12_13.json",
+      "sha256": "b127a264689666d6ef5d1a89e1b1d9176b1c182f73d41e73877a177979ff9104",
+      "bytes": 9584
+    },
+    "previous_action": "S4.02 A09/A10 W58: reconcile original GPU retirement threshold against actual GL release and WDDM evidence; preserve failed threshold and W79 scope. W75-W77 require qualified current provider support. No W81. Preserve motion FAIL, V01 conflicts, V12 numbers and exits."
   }
 }

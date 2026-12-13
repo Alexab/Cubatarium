@@ -77,35 +77,61 @@ inline std::vector<std::uint32_t> UploadVerifiedTexture(TextureTarget &target)
   return pixels;
 }
 
-inline int Run(GLFWwindow *window, const char *outPath, const WindowsMemoryCheckpoint &cold)
+inline int Run(GLFWwindow *window, const char *outPath, const WindowsMemoryCheckpoint &cold,
+               bool explicitDetach)
 {
   const auto *renderer = reinterpret_cast<const char *>(glGetString(GL_RENDERER));
   Require(renderer != nullptr, "identify the driver of the current OpenGL context");
   const std::string rendererName(renderer);
   const auto warm = ReadWindowsMemoryCheckpoint();
   WindowsMemoryCheckpoint live;
-  GLuint textureName{};
+  GLuint textureName{}, framebufferName{};
   {
     TextureTarget target;
     // The live process checkpoint includes the authored CPU upload source.
     const auto uploadSource = UploadVerifiedTexture(target);
     textureName = target.texture;
+    framebufferName = target.framebuffer;
     live = ReadWindowsMemoryCheckpoint();
+    if (explicitDetach)
+    {
+      glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+      glBindTexture(GL_TEXTURE_2D, 0);
+      GLint type{};
+      glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                            GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE, &type);
+      Require(type == GL_NONE && glGetError() == GL_NO_ERROR, "detach the live texture before deletion");
+    }
   }
   glFinish();
-  Require(!glIsTexture(textureName) && glGetError() == GL_NO_ERROR,
+  GLint boundTexture{}, drawFramebuffer{}, readFramebuffer{};
+  glGetIntegerv(GL_TEXTURE_BINDING_2D, &boundTexture);
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFramebuffer);
+  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFramebuffer);
+  Require(!boundTexture && !drawFramebuffer && !readFramebuffer && !glIsFramebuffer(framebufferName) &&
+              !glIsTexture(textureName) && glGetError() == GL_NO_ERROR,
           "retire the OpenGL object before measuring the separate driver charge");
   const auto deleted = ReadWindowsMemoryCheckpoint();
   glfwMakeContextCurrent(nullptr);
   glfwDestroyWindow(window);
   glfwTerminate();
 
+  std::vector<std::optional<std::uint64_t>> samples;
+  samples.reserve(12);
+  const auto diagnostics = [&] {
+    auto values = nlohmann::json::array();
+    for (const auto &sample : samples)
+      values.push_back(sample ? nlohmann::json(*sample) : nlohmann::json(nullptr));
+    return nlohmann::json{{"explicit_detach", explicitDetach}, {"framebuffer_retired", true},
+        {"bindings_cleared", true}, {"retirement_samples", std::move(values)}};
+  };
   const auto recordFailure = [&](const WindowsMemoryCheckpoint *last)
   {
     nlohmann::json failed{{"status", "FAIL"}, {"gl_renderer", rendererName},
         {"texture_bytes", TextureBytes}, {"verified_pixels", 2}, {"texture_retired", true},
         {"cold", DescribeWindowsGpuMemory(cold.driver)}, {"warm", DescribeWindowsGpuMemory(warm.driver)},
         {"live", DescribeWindowsGpuMemory(live.driver)}, {"texture_deleted", DescribeWindowsGpuMemory(deleted.driver)}};
+    failed["gl_retirement"] = diagnostics();
     if (last)
       failed["context_retired"] = DescribeWindowsGpuMemory(last->driver);
     std::ofstream(outPath) << failed.dump(2) << '\n';
@@ -141,6 +167,7 @@ inline int Run(GLFWwindow *window, const char *outPath, const WindowsMemoryCheck
   {
     retired = ReadWindowsMemoryCheckpoint();
     retiredUsage = CurrentUsage(retired.driver, *growing);
+    samples.push_back(retired.driver.complete ? retiredUsage : std::nullopt);
     if (retired.driver.complete && retiredUsage && *retiredUsage <= liveUsage - ObservableTextureDelta)
       break;
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
@@ -154,6 +181,7 @@ inline int Run(GLFWwindow *window, const char *outPath, const WindowsMemoryCheck
   const nlohmann::json report{
       {"schema", "windows-gpu-memory-fixture.v1"}, {"status", "PASS"}, {"gl_renderer", rendererName},
       {"texture_bytes", TextureBytes}, {"verified_pixels", 2}, {"texture_retired", true},
+      {"gl_retirement", diagnostics()},
       {"observed_adapter", {{"luid_high", growing->luidHigh}, {"luid_low", growing->luidLow},
           {"physical_adapter_index", growing->index}, {"segment", growing->nonLocal ? "non_local" : "local"}}},
       {"warm_usage_bytes", warmUsage}, {"live_usage_bytes", liveUsage},

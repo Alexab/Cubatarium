@@ -16637,7 +16637,8 @@ int main(int argc, char **argv)
       packed_expired_lit || packed_live_lit ||
       (argc == 2 && std::string_view(argv[1]) == "--gpu-geometry-light-lifecycle-driver");
   const bool catalog_roots_driver=argc==3 && std::string(argv[1])=="--catalog-publication-roots-driver";
-  const bool gpu_memory_driver = argc == 3 && std::string(argv[1]) == "--windows-gpu-memory";
+  const bool detach_gpu_texture = argc == 3 && std::string(argv[1]) == "--windows-gpu-memory-detach";
+  const bool gpu_memory_driver = detach_gpu_texture || (argc == 3 && std::string(argv[1]) == "--windows-gpu-memory");
   const bool terrain_buffers_driver = argc == 3 && std::string(argv[1]) == "--terrain-gpu-buffers";
   const bool legacy_face_storage_driver =
       argc == 2 && std::string_view(argv[1]) == "--gpu-legacy-face-storage-driver";
@@ -16819,7 +16820,7 @@ int main(int argc, char **argv)
     {
       try
       {
-        return cutum::windows_gpu_memory_fixture::Run(window, argv[2], cold_gpu_memory);
+        return cutum::windows_gpu_memory_fixture::Run(window, argv[2], cold_gpu_memory, detach_gpu_texture);
       }
       catch (const std::exception &error)
       {
