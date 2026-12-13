@@ -154,6 +154,10 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
         const auto &docs=r.documents;
         const auto &names=r.retainedNames;
         const auto &actions=r.actions;
+        const auto &capture=r.captureDispatch;
+        report["capture_dispatch"]={{"workers",capture.workers},{"pending",capture.pending},
+            {"active",capture.active},{"ready",capture.ready},{"packets",capture.packets},
+            {"queue_bytes",capture.queueBytes},{"inline_size",capture.inlineSize}};
         report["action_storage"]={{"depth",actions.depth},{"executing",actions.executing},
             {"wrappers",actions.wrappers},{"captured",actions.captured},{"runner",actions.runner},
             {"additional",actions.additional},{"joined",r.callbackBytes+actions.additional}};

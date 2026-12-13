@@ -54,6 +54,11 @@ public:
   };
 
   static constexpr size_t kMaxOutstanding = 64;
+  struct DispatchStorage
+  {
+    size_t workers{}, pending{}, active{}, ready{}, packets{}, queueBytes{}, inlineSize{};
+  };
+  std::optional<DispatchStorage> InspectDispatchStorage() const;
 
   // The consumer does not reenter this worker. If it throws, the exact
   // completed packet stays at the head for the next delivery attempt.
@@ -82,6 +87,13 @@ public:
 
 private:
   friend struct MeshCaptureWorkerTestAccess;
+  struct Dispatch
+  {
+    UMeshCaptureWorker *owner;
+    glm::ivec3 coord;
+    uint64_t id;
+    void operator()() const;
+  };
   struct CaptureOwner
   {
     std::unique_ptr<CompletedCapture> packet;

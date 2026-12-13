@@ -246,7 +246,23 @@ bool ValidateOutstandingLimit(UBlockWorld &world)
                   admission.SnapshotPendingBytes() == limit * kEstimatedChunkSnapshotBytes,
               "the full pending set refuses a new packet without dropping an owner"))
     return false;
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  const auto full = worker.InspectDispatchStorage();
+  if (!Expect(full && full->workers == 1 && full->active == 1 && full->pending == limit &&
+              full->packets == limit && !full->ready && full->inlineSize && full->queueBytes,
+              "each pending dispatch refers to its own retained packet")) return false;
+  worker.CancelCoord(coord(1));
+  const auto fewer = worker.InspectDispatchStorage();
+  if (!Expect(fewer && fewer->pending == limit - 1 && fewer->packets == limit - 1 &&
+              submit(1) && worker.InspectDispatchStorage().has_value(),
+              "replacement at same coordinate uses fresh packet identity")) return false;
+#endif
   gate.Open();
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  const auto ready = worker.InspectDispatchStorage();
+  if (!Expect(ready && ready->packets == limit && ready->ready == limit &&
+              !ready->active && !ready->pending, "ready packets outlive dispatch")) return false;
+#endif
   if (!Expect(worker.GetInFlightCount() == 0 && !submit(limit) &&
                   admission.SnapshotPendingBytes() == limit * kEstimatedChunkSnapshotBytes,
               "ready packets consume the same outstanding allowance"))
@@ -258,6 +274,20 @@ bool ValidateOutstandingLimit(UBlockWorld &world)
   if (!Expect(admission.SnapshotPendingBytes() == 0 && worker.DrainCompleted(1).empty(),
               "cancelling a saturated cohort retires every reservation exactly once"))
     return false;
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  {
+    WorkerGate blocker(worker);
+    auto &pool = MeshCaptureWorkerTestAccess::Pool(worker);
+    pool.Enqueue([] {});
+    if (!Expect(!worker.InspectDispatchStorage(), "foreign pending target rejected")) return false;
+    worker.CancelPending();
+    const auto retired = worker.InspectDispatchStorage();
+    if (!Expect(retired && !retired->pending && !retired->ready && !retired->packets,
+                "all queued owners retired")) return false;
+  }
+  std::cout << "dispatch pending=" << full->pending << " ready=" << ready->ready
+            << " inline=" << full->inlineSize << " replacement=1 foreign_rejected=1 retired=1\n";
+#endif
   std::cout << "capture_worker_outstanding limit=" << limit << " queued_and_ready=1 retry_after_cancel=1\n";
   return true;
 }

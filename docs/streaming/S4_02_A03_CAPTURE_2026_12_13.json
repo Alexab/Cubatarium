@@ -1,0 +1,85 @@
+{
+  "head": "c5dc9f0fbcbc5d23b40d8e10bf28c67bec6c3084",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actions-r1\\postcommit-witness.json",
+    "sha256": "d6b8fe3a336cc95163d4f54a18fd679bd03db9cba70c1faf4f1c86387a254431",
+    "bytes": 3886
+  },
+  "scope": "S4.02 A03 P01 real mesh capture queue callback storage through ready, cancellation and reuse. No extrapolation to other pools.",
+  "cases": [
+    "C1 Single private production ingress with typed inline owner, coordinate and job ID only, zero extra callback requests on MSVC Release through worker move. Validate queued owner and packet identity under capture then pool lock. Separate worker active allowance, ready packets and queue backing, never add snapshot or stack bytes twice.",
+    "C2 Twice run integration including 64 pending, refusal, cancellation and replacement, 64 ready, retirement and unknown queued callback rejection. Retain allocation and delivery controls, token validation PASS.",
+    "C3 Native menu and game expose absent or validated capture worker terms alongside existing resource checks. Provenance, runtime, observation, startup and normal/generation shutdown PASS. Only unrequested route/inspection/visual/depth/performance may remain untested."
+  ],
+  "commands": {
+    "desktop": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "units": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "capture_worker_integration_test",
+      "capture_token_validation_test",
+      "--parallel",
+      "8"
+    ],
+    "capture": [
+      "build/desktop-msvc/Release/capture_worker_integration_test.exe"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/capture_worker_integration_test.exe"
+    ],
+    "tokens": [
+      "build/desktop-msvc/Release/capture_token_validation_test.exe"
+    ],
+    "lease": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-capture-r1\\lease",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ]
+  },
+  "expected": "cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+  "env": {
+    "CUBA_CATALOG_ROOT_SOURCE": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-capture-r1\\roots"
+  },
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "timeout_seconds": {
+    "desktop": 1800,
+    "units": 1800,
+    "capture": 300,
+    "repeat": 300,
+    "tokens": 300,
+    "lease": 1200
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-capture-r1",
+  "reader": "python -B docs/streaming/readers/a03_capture.py"
+}

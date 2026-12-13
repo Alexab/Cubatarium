@@ -1,0 +1,88 @@
+{
+  "status": "PASS_A03_CAPTURE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CAPTURE_2026_12_13.json",
+    "sha256": "5a33def4d14af795b56187d1b91a0096d5b8dfb262b042b3194386d8e452ac8c",
+    "bytes": 3515
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-capture-r1\\verification.json",
+    "sha256": "21abec084b2bb26d5018bf92a0581e26e71ce72ecead59d86745259d2ea70f8d",
+    "bytes": 6052
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_capture.py",
+    "sha256": "48c4381c12cb0e78eedb33f43da81a73e3073b17eaed89a93cef89999c4e0bad",
+    "bytes": 12349
+  },
+  "result": {
+    "inline_size": 32,
+    "native": {
+      "menu": {
+        "active": 0,
+        "inline_size": 32,
+        "packets": 0,
+        "pending": 0,
+        "queue_bytes": 16,
+        "ready": 0,
+        "workers": 1
+      },
+      "in-game": {
+        "active": 0,
+        "inline_size": 32,
+        "packets": 0,
+        "pending": 0,
+        "queue_bytes": 16,
+        "ready": 0,
+        "workers": 1
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\capture_worker_integration_test.exe",
+      "sha256": "52c40822fe5d84751e6a86217bfe19d04f855c0cbd710dfa473d9f9f7c0d9b48",
+      "bytes": 667648
+    },
+    "tokens": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\capture_token_validation_test.exe",
+      "sha256": "9e50785f49db9d845a1140c41a52b065a0bfa81a19f675172a796e22bb9380d5",
+      "bytes": 659968
+    },
+    "times": {
+      "desktop": 149.2351406999951,
+      "units": 56.06923300000199,
+      "capture": 0.023104300009435974,
+      "repeat": 0.018318900009035133,
+      "tokens": 0.01171200000680983,
+      "lease": 69.8577179999993
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "b48653f5c1046b874f57eec85b1fc458102d390882fe25b2365f38dfca81fceb",
+      "bytes": 22388736
+    },
+    "source": "48ba57d3a22430c24641e890cfa395cb4aa2a1ad127b9acbab6c14187487cda7",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actions-r1\\postcommit-witness.json",
+    "sha256": "d6b8fe3a336cc95163d4f54a18fd679bd03db9cba70c1faf4f1c86387a254431",
+    "bytes": 3886
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-capture-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_CAPTURE"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Single UMeshCaptureWorker submission site stores a non-owning Dispatch inline in the queue cell and worker stack. A cancelled active dispatch can outlive its packet. A ready packet can outlive its dispatch. Queue backing belongs to queue accounting, no incremental wrapper requests.",
+    "Inspected pending typed owner, coordinate and job ID with both locks. Active bound uses private production ingress and worker count, not inspection of an executing function. Gated test worker is a separate fixture occupant. Native absent pool contributes zero. Other queues, external owners and fresh admission remain open."
+  ],
+  "A03_complete": false
+}

@@ -1,4 +1,5 @@
 #include "Render/Mesh/MeshCaptureWorker.h"
+#include "Core/Memory/CallbackStorageSource.h"
 
 namespace cutum
 {
@@ -44,15 +45,7 @@ try
   const auto slot = Captures_.try_emplace(coord, CaptureOwner{std::move(packet)}).first;
   try
   {
-    if (Pool->TryEnqueue([this, coord, id] {
-          std::lock_guard<std::mutex> lock(Mutex);
-          const auto owner = Captures_.find(coord);
-          if (owner != Captures_.end() && owner->second.packet->job_id == id)
-          {
-            Ready_.push_back(coord);
-            owner->second.ready = true;
-          }
-        }, id))
+    if (Pool->TryEnqueue(Dispatch{this, coord, id}, id))
       return true;
   }
   catch (const std::bad_alloc &)
@@ -65,6 +58,53 @@ try
 catch (const std::bad_alloc &)
 {
   return false;
+}
+
+void UMeshCaptureWorker::Dispatch::operator()() const
+{
+  std::lock_guard<std::mutex> lock(owner->Mutex);
+  const auto entry = owner->Captures_.find(coord);
+  if (entry != owner->Captures_.end() && entry->second.packet->job_id == id)
+  {
+    owner->Ready_.push_back(coord);
+    entry->second.ready = true;
+  }
+}
+
+std::optional<UMeshCaptureWorker::DispatchStorage> UMeshCaptureWorker::InspectDispatchStorage() const
+{
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  // The only production submission above moves inline from the deque into
+  // the worker stack. Neither wrapper owns a second copy of the packet.
+  static_assert(!std::_Is_large<std::_Func_impl_no_alloc<Dispatch, void>>);
+  std::lock_guard<std::mutex> lock(Mutex);
+  DispatchStorage out{};
+  out.inlineSize = sizeof(Dispatch);
+  out.ready = Ready_.size();
+  out.packets = Captures_.size();
+  if (out.packets > kMaxOutstanding || out.ready > out.packets) return std::nullopt;
+  bool valid = true;
+  Pool->InspectPendingJobs([&](const std::function<void()> &fn) {
+    const auto cell = InspectKnownOwnerCallback<Dispatch>(fn, this, true);
+    const auto *job = fn.target<Dispatch>();
+    if (!cell.supported || cell.requests || !job) { valid = false; return; }
+    const auto entry = Captures_.find(job->coord);
+    if (entry == Captures_.end() || entry->second.ready ||
+        entry->second.packet->job_id != job->id) valid = false;
+  }, [&](JobThreadPoolSnapshot state, size_t bytes) {
+    out.workers = state.workers;
+    out.active = state.active;
+    out.pending = state.pending;
+    out.queueBytes = bytes;
+  });
+  // A cancelled or just published job can still occupy a worker.
+  const size_t waiting = out.packets - out.ready;
+  if (!valid || !out.workers || out.active > out.workers ||
+      out.pending > waiting || waiting - out.pending > out.active) return std::nullopt;
+  return out;
+#else
+  return std::nullopt;
+#endif
 }
 
 void UMeshCaptureWorker::PumpUntilIdle(std::chrono::milliseconds max_wait)

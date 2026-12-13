@@ -20,6 +20,7 @@ struct CatalogResourceProjection
   uint64_t callbackMask{};
   CatalogOwnerProfileBinding observed;
   ExecutingApplicationAction::Storage actions;
+  UMeshCaptureWorker::DispatchStorage captureDispatch;
   CatalogRootSources::PublicationBounds publications;
   ManagedCatalogDocument::LiveDocuments documents;
   size_t documentFactories{},settingsText{},nameText{};
@@ -78,6 +79,9 @@ struct CatalogResourceProjection
     out.sharedBase=initial[3].HasPeer(initial[2]);
     if (initial[3].SharesIdentity(initial[2])!=out.sharedBase) return std::nullopt;
     const auto *world=launcher.world.get();
+    const auto dispatch=world->GetMeshService().GetCache().InspectCaptureDispatch();
+    if (!dispatch || dispatch->workers>1) return std::nullopt;
+    out.captureDispatch=*dispatch;
     if (const auto *stream=world->GetStreamingService())
       if (const auto *scheduler=stream->GetChunkScheduler())
       {
