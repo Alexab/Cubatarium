@@ -246,6 +246,133 @@ struct UAsyncRelightBuilder::WorkSlot
   NameStorageEnvelope backing;
 };
 
+// The slot already pins the snapshot and its builder. Read diagnostics
+// before FinishCapture releases it, without copying them into the queue.
+struct UAsyncRelightBuilder::Dispatch
+{
+  const UBlockRegistry *registry;
+  uint64_t job_id, submit_epoch;
+  std::shared_ptr<WorkSlot> work_slot;
+  bool from_world, audit_relight;
+
+  void operator()() const
+  {
+    const auto &snapshot = *work_slot->snapshot;
+    const int captured_full_n = snapshot.GetCapturedFullChunks();
+    const int captured_neighbor_light_n = snapshot.GetCapturedNeighborLightChunks();
+    const int captured_geometry_halo_n = snapshot.GetCapturedGeometryHaloChunks();
+    const int captured_sky_context_n = snapshot.GetCapturedSkyContextChunks();
+    const double sky_context_capture_ms = snapshot.GetSkyContextCaptureMs();
+    const auto compute_started = audit_relight ? std::chrono::steady_clock::now()
+                                               : std::chrono::steady_clock::time_point{};
+    if (audit_relight)
+    {
+      CubatariumLogInfo("RelightAudit",
+                        "worker_start job=" + std::to_string(job_id));
+    }
+    RelightComputeResult result = work_slot->snapshot->Compute(*registry);
+    const double compute_ms = !audit_relight ? 0.0 :
+        std::chrono::duration<double, std::milli>(
+            std::chrono::steady_clock::now() - compute_started)
+            .count();
+    result.job_id = job_id;
+    result.submitEpoch = submit_epoch;
+    work_slot->FinishCapture(result);
+    if (audit_relight)
+    {
+      CubatariumLogInfo(
+          "RelightAudit",
+          "worker_done job=" + std::to_string(job_id) +
+              " compute_ms=" + std::to_string(compute_ms) + " full=" +
+              std::to_string(captured_full_n) + " neighbor_light=" +
+              std::to_string(captured_neighbor_light_n) +
+              " geometry_halo=" + std::to_string(captured_geometry_halo_n) +
+              " inputs_complete=" + std::to_string(result.inputs_complete) +
+              " unknown_inputs=" +
+              std::to_string(result.unknown_input_chunks) +
+              " sky_context=" + std::to_string(captured_sky_context_n) +
+              " sky_context_ms=" + std::to_string(sky_context_capture_ms) +
+              " chunks=" + std::to_string(result.chunks.size()) +
+              " read_set=" + std::to_string(result.read_set.size()) +
+              " frontier_unfinished=" +
+              std::to_string(result.frontier_unfinished) +
+              " sky_seed_candidates=" +
+              std::to_string(result.sky_flood_work.candidate_seeds) +
+              " sky_seeds=" +
+              std::to_string(result.sky_flood_work.queued_seeds) +
+              " sky_neighbor_visits=" +
+              std::to_string(result.sky_flood_work.neighbor_visits) +
+              " sky_saturated_tiles=" +
+              std::to_string(result.sky_flood_work.saturated_tiles) +
+              " block_seeds=" +
+              std::to_string(result.block_flood_work.queued_seeds) +
+              " block_neighbor_visits=" +
+              std::to_string(result.block_flood_work.neighbor_visits));
+      unsigned reported_unknown = 0;
+      for (const auto &stamp : result.read_set)
+        if ((stamp.readsContent || stamp.readsLight) &&
+            !stamp.incarnation &&
+            stamp.missingEvidence != MissingChunkEvidence::KnownAir)
+        {
+          CubatariumLogInfo("RelightUnknownInput",
+                            "job=" + std::to_string(job_id) + " coord=(" +
+                                std::to_string(stamp.coord.x) + "," +
+                                std::to_string(stamp.coord.y) + "," +
+                                std::to_string(stamp.coord.z) + ")");
+          if (++reported_unknown == 8)
+            break;
+        }
+    }
+    work_slot->Owner.PublishResult(std::move(result));
+  }
+};
+
+void UAsyncRelightBuilder::Submit(Dispatch job)
+{
+#if defined(_WIN64) && defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  static_assert(!std::_Is_large<std::_Func_impl_no_alloc<Dispatch, void>>);
+#endif
+  const auto id = job.job_id, epoch = job.submit_epoch;
+  try
+  {
+    if (Pool.TryEnqueue(std::move(job))) return;
+  }
+  catch (const std::bad_alloc &) {} // The retry node is already registered.
+  ReturnUnsubmittedJob(id, epoch);
+}
+
+std::optional<UAsyncRelightBuilder::DispatchStorage> UAsyncRelightBuilder::InspectDispatchStorage() const
+{
+  DispatchStorage out{};
+  out.inlineSize = sizeof(Dispatch);
+  bool valid = true;
+  Pool.InspectPendingJobs([&](const std::function<void()> &fn) {
+    const auto *job = fn.target<Dispatch>();
+    if (!job || !job->registry || !job->work_slot || &job->work_slot->Owner != this ||
+        !job->work_slot->snapshot || !job->work_slot->Input)
+    {
+      valid = false;
+      return;
+    }
+    if (job->from_world) ++out.world;
+    else ++out.precaptured;
+  }, [&](JobThreadPoolSnapshot state, size_t bytes) {
+    // Cancellation destroys pending slots under the same queue -> capture
+    // lock order. A running slot may retire before the worker goes idle.
+    const auto credits = UPipelineAdmission::Get().ReadReservations();
+    const auto inputs = ReadWorkerInputs();
+    out.workers = state.workers;
+    out.active = state.active;
+    out.queueBytes = bytes;
+    out.inputs = inputs.Count();
+    if (!state.workers || state.active > state.workers || out.world + out.precaptured != state.pending ||
+        out.inputs < state.pending || out.inputs - state.pending > state.active ||
+        out.inputs > credits.work_slots || out.inputs > credits.work_slot_limit) valid = false;
+  });
+  if (!valid) return std::nullopt;
+  return out;
+}
+
 UAsyncRelightBuilder::UAsyncRelightBuilder(std::size_t thread_count)
     : WorkerCount(static_cast<int>(ResolveRelightWorkerCount(thread_count))),
       Pool(ResolveRelightWorkerCount(thread_count), "Relight")
@@ -291,19 +418,7 @@ void UAsyncRelightBuilder::Enqueue(UChunkRelightSnapshot snapshot,
       std::chrono::duration_cast<std::chrono::milliseconds>(
           std::chrono::steady_clock::now().time_since_epoch()).count());
 
-  if (!Pool.TryEnqueue([this, registryPtr = &registry,
-                job_id,
-                submit_epoch, work_slot = std::move(work_slot)]() mutable
-               {
-                 // Compute uses the pinned immutable material catalog throughout
-                 // the flood; the registry is only a fallback for legacy callers.
-                 RelightComputeResult result = work_slot->snapshot->Compute(*registryPtr);
-                 result.job_id = job_id;
-                 result.submitEpoch = submit_epoch;
-                 work_slot->FinishCapture(result);
-                 PublishResult(std::move(result));
-               }))
-    ReturnUnsubmittedJob(job_id, submit_epoch);
+  Submit({&registry, job_id, submit_epoch, std::move(work_slot), false, false});
 }
 
 AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
@@ -467,79 +582,7 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueWithSlot(
           capture_started.time_since_epoch()).count());
 
   const auto submit_started = std::chrono::steady_clock::now();
-  auto run =
-      [this, registry = &registry,
-       job_id, submit_epoch,
-       work_slot = std::move(work_slot), audit_relight, captured_full_n,
-       captured_neighbor_light_n, captured_geometry_halo_n,
-       captured_sky_context_n, sky_context_capture_ms]() mutable
-      {
-        const auto compute_started = std::chrono::steady_clock::now();
-        if (audit_relight)
-        {
-          CubatariumLogInfo("RelightAudit",
-                            "worker_start job=" + std::to_string(job_id));
-        }
-        RelightComputeResult result = work_slot->snapshot->Compute(*registry);
-        const double compute_ms =
-            std::chrono::duration<double, std::milli>(
-                std::chrono::steady_clock::now() - compute_started)
-                .count();
-        result.job_id = job_id;
-        result.submitEpoch = submit_epoch;
-        work_slot->FinishCapture(result);
-        if (audit_relight)
-        {
-          CubatariumLogInfo(
-              "RelightAudit",
-              "worker_done job=" + std::to_string(job_id) +
-                  " compute_ms=" + std::to_string(compute_ms) + " full=" +
-                  std::to_string(captured_full_n) + " neighbor_light=" +
-                  std::to_string(captured_neighbor_light_n) +
-                  " geometry_halo=" + std::to_string(captured_geometry_halo_n) +
-                  " inputs_complete=" + std::to_string(result.inputs_complete) +
-                  " unknown_inputs=" +
-                  std::to_string(result.unknown_input_chunks) +
-                  " sky_context=" + std::to_string(captured_sky_context_n) +
-                  " sky_context_ms=" + std::to_string(sky_context_capture_ms) +
-                  " chunks=" + std::to_string(result.chunks.size()) +
-                  " read_set=" + std::to_string(result.read_set.size()) +
-                  " frontier_unfinished=" +
-                  std::to_string(result.frontier_unfinished) +
-                  " sky_seed_candidates=" +
-                  std::to_string(result.sky_flood_work.candidate_seeds) +
-                  " sky_seeds=" +
-                  std::to_string(result.sky_flood_work.queued_seeds) +
-                  " sky_neighbor_visits=" +
-                  std::to_string(result.sky_flood_work.neighbor_visits) +
-                  " sky_saturated_tiles=" +
-                  std::to_string(result.sky_flood_work.saturated_tiles) +
-                  " block_seeds=" +
-                  std::to_string(result.block_flood_work.queued_seeds) +
-                  " block_neighbor_visits=" +
-                  std::to_string(result.block_flood_work.neighbor_visits));
-          unsigned reported_unknown = 0;
-          for (const auto &stamp : result.read_set)
-            if ((stamp.readsContent || stamp.readsLight) &&
-                !stamp.incarnation &&
-                stamp.missingEvidence != MissingChunkEvidence::KnownAir)
-            {
-              CubatariumLogInfo("RelightUnknownInput",
-                                "job=" + std::to_string(job_id) + " coord=(" +
-                                    std::to_string(stamp.coord.x) + "," +
-                                    std::to_string(stamp.coord.y) + "," +
-                                    std::to_string(stamp.coord.z) + ")");
-              if (++reported_unknown == 8)
-                break;
-            }
-        }
-        PublishResult(std::move(result));
-      };
-  bool queued = false;
-  try { queued = Pool.TryEnqueue(std::move(run)); }
-  catch (const std::bad_alloc &) {} // Transfer the already registered request below.
-  if (!queued)
-    ReturnUnsubmittedJob(job_id, submit_epoch);
+  Submit({&registry, job_id, submit_epoch, std::move(work_slot), true, audit_relight});
   const auto submit_complete = std::chrono::steady_clock::now();
   timings.queue_submit_ms =
       std::chrono::duration<double, std::milli>(submit_complete -

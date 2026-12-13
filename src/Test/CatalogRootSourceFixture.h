@@ -156,6 +156,10 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
         const auto &actions=r.actions;
         const auto &capture=r.captureDispatch;
         const auto &builder=r.meshDispatch;
+        const auto &light=r.relightDispatch;
+        report["relight_dispatch"]={{"workers",light.workers},{"active",light.active},
+            {"precaptured",light.precaptured},{"world",light.world},{"inputs",light.inputs},
+            {"queue_bytes",light.queueBytes},{"inline_size",light.inlineSize}};
         report["mesh_dispatch"]={{"workers",builder.workers},{"pending",builder.pending},
             {"active",builder.active},{"tasks",builder.tasks},{"task_bytes",builder.taskBytes},
             {"queue_bytes",builder.queueBytes},{"snapshot_reservation",builder.snapshotReservation}};

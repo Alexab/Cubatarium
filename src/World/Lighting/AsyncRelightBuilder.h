@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <list>
 #include <mutex>
+#include <optional>
 #include <unordered_map>
 #include <vector>
 
@@ -110,6 +111,11 @@ public:
   };
   StorageSnapshot InspectStorage() const;
   RelightInputTotals ReadWorkerInputs() const;
+  struct DispatchStorage
+  {
+    size_t workers{}, active{}, precaptured{}, world{}, inputs{}, queueBytes{}, inlineSize{};
+  };
+  std::optional<DispatchStorage> InspectDispatchStorage() const;
 
 private:
   friend class UWorld;
@@ -123,6 +129,8 @@ private:
       uint64_t job_id, const UBlockRegistry &registry, RelightRequestAdmission admission);
   friend struct AsyncRelightLifecycleTestAccess;
   struct WorkSlot;
+  struct Dispatch;
+  void Submit(Dispatch job);
   AsyncRelightEnqueueTimings EnqueueWithSlot(const UBlockWorld &world,
       RelightJobSpec spec, const UBlockRegistry &registry, std::shared_ptr<WorkSlot> work_slot);
   void RegisterJob(RelightJobSpec spec, uint64_t submit_epoch, int64_t submitted_ms);

@@ -22,6 +22,7 @@ class CatalogRootSources
   std::vector<Identity> seen;
   std::vector<const UWorld *> worlds;
   CatalogMeshSources mesh;
+  std::optional<UAsyncRelightBuilder::DispatchStorage> relightDispatch;
   std::vector<std::weak_ptr<const void>> resources;
   std::vector<CatalogInputVersionSource> publications;
   struct Cache
@@ -114,6 +115,10 @@ public:
   size_t Resources() const {return resources.size()+registries;}
   size_t Escaped() const {return retired.size();}
   size_t Worlds() const {return worlds.size();}
+  auto SingleWorldRelight() const
+  {
+    return worlds.size()==1 ? relightDispatch : std::nullopt;
+  }
   const CatalogMeshSources &Mesh() const {return mesh;}
   bool Valid() const {return valid;}
 
@@ -242,7 +247,11 @@ public:
   template<class T> void MeshService(const T *p) {if (p) mesh.Cache(p->GetCache());}
   template<class T> void Streaming(const T &) {}
   template<class T> void Persistence(const T &) {}
-  template<class T> void Relight(const T &) {}
+  void Relight(const UAsyncRelightBuilder *builder)
+  {
+    if (builder) relightDispatch=builder->InspectDispatchStorage();
+    else relightDispatch=UAsyncRelightBuilder::DispatchStorage{};
+  }
   template<class T> void Coop(const T &) {}
   template<class T> void RelightResult(const T &) {}
 };

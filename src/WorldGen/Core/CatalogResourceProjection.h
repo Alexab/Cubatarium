@@ -22,6 +22,7 @@ struct CatalogResourceProjection
   ExecutingApplicationAction::Storage actions;
   UMeshCaptureWorker::DispatchStorage captureDispatch;
   UAsyncMeshBuilder::DispatchStorage meshDispatch;
+  UAsyncRelightBuilder::DispatchStorage relightDispatch;
   CatalogRootSources::PublicationBounds publications;
   ManagedCatalogDocument::LiveDocuments documents;
   size_t documentFactories{},settingsText{},nameText{};
@@ -86,6 +87,9 @@ struct CatalogResourceProjection
     const auto mesh=world->GetMeshService().GetCache().InspectMeshDispatch();
     if (!mesh || mesh->workers>8) return std::nullopt;
     out.meshDispatch=*mesh;
+    const auto relight=roots.SingleWorldRelight();
+    if (!relight || relight->workers>4) return std::nullopt;
+    out.relightDispatch=*relight;
     if (const auto *stream=world->GetStreamingService())
       if (const auto *scheduler=stream->GetChunkScheduler())
       {

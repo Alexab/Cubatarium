@@ -982,12 +982,14 @@ bool TestPipelineStorageCheckpoint()
   builder.Enqueue(std::move(captured), registry);
   builder.EnqueueJob(world, spec, registry);
   UAsyncRelightBuilder::StorageSnapshot simultaneous;
+  std::optional<UAsyncRelightBuilder::DispatchStorage> dispatch;
   observation::Counts allocations;
   {
     observation::Scope fail(0);
     returned.front().AddOutputStorage(payload);
     vector.VectorBacking(returned);
     simultaneous = builder.InspectStorage();
+    dispatch = builder.InspectDispatchStorage();
     allocations = observation::Snapshot();
   }
   const auto work_slots = UPipelineAdmission::Get().ReadReservations().work_slots;
@@ -999,6 +1001,13 @@ bool TestPipelineStorageCheckpoint()
   release.set_value();
   const bool idle = builder.WaitIdleFor(5s);
   const auto joined_retry_before = cancelled.retry_storage.requested + empty_world.requested;
+  const auto drained_dispatch = builder.InspectDispatchStorage();
+  if (!dispatch || dispatch->precaptured != 1 || dispatch->world != 1 || dispatch->inputs != 2 ||
+      !dispatch->queueBytes || !drained_dispatch || drained_dispatch->inputs ||
+      drained_dispatch->active || drained_dispatch->world || drained_dispatch->precaptured)
+    return false;
+  std::cout << "relight_dispatch precaptured=1 world=1 inputs=2 retired=0 inline="
+            << dispatch->inlineSize << " allocations=" << allocations.attempts << '\n';
   const auto joined_retry_after = transferred.retry_storage.requested + deferred.requested;
   if (!idle || world_retries.Size() != 3 || !payload.bytes.requested ||
       pair.completed_backing.requested != ready.completed_backing.requested + payload.bytes.requested)
@@ -1503,6 +1512,7 @@ int main(int argc,char **argv)
   }
   overlapping.CancelPending();
   const auto cancelled_inputs = overlapping.ReadWorkerInputs();
+  const auto retained = overlapping.InspectDispatchStorage();
   recovered = overlapping.TakeDiscardedJobs();
   const bool exact_running = recovered.size() == 1 &&
                              SameRequest(recovered.front(), spec);
@@ -1527,6 +1537,9 @@ int main(int argc,char **argv)
     for (int i=0; i<8; ++i)
     {
       const auto input = overlapping.ReadWorkerInputs().Upper();
+      const auto jobs = overlapping.InspectDispatchStorage();
+      passive &= jobs && jobs->active == 2 && jobs->world == 1 && jobs->precaptured == 0 &&
+                 jobs->inputs == 2;
       passive &= input && input->targets==6;
     }
     passive &= observation::Snapshot().attempts==0;
@@ -1546,7 +1559,10 @@ int main(int argc,char **argv)
   RunningRelease = {};
   const bool successor_tracked = overlapping.HasInFlightJob(spec.job_id);
   const auto retired_inputs = overlapping.ReadWorkerInputs();
-  if (!charged || retired_inputs.Count() || !retired_inputs.Upper() ||
+  const auto retired_jobs = overlapping.InspectDispatchStorage();
+  if (!retained || retained->inputs != 1 || retained->active != 1 || retained->world ||
+      !retired_jobs || retired_jobs->inputs || retired_jobs->active ||
+      !charged || retired_inputs.Count() || !retired_inputs.Upper() ||
       retired_inputs.Upper()->all_reads)
   {
     std::cerr << "FAIL: physical worker inputs across cancellation\n";

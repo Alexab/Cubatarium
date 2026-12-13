@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside mesh building, mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+    "immediate_primary": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside relight, mesh building, mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1812,12 +1812,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-meshdispatch-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_MESHDISPATCH"
           }
+        },
+        {
+          "status": "PASS_A03_RELIGHTDISPATCH",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_RELIGHTDISPATCH_ACCEPTANCE_2026_12_13.json",
+            "sha256": "aeac457c58d3fa7a5c15e81bdb8e7b4036bb1a525fa247a9a0a38af647872430",
+            "bytes": 4073
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-relightdispatch-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_RELIGHTDISPATCH"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside mesh building, mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+      "next_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside relight, mesh building, mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -2116,6 +2128,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-meshdispatch-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_MESHDISPATCH"
+        }
+      },
+      "relight_dispatch_sources": {
+        "status": "PASS_A03_RELIGHTDISPATCH",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_RELIGHTDISPATCH_ACCEPTANCE_2026_12_13.json",
+          "sha256": "aeac457c58d3fa7a5c15e81bdb8e7b4036bb1a525fa247a9a0a38af647872430",
+          "bytes": 4073
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-relightdispatch-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_RELIGHTDISPATCH"
         }
       }
     },
@@ -14999,7 +15023,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside mesh building, mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside relight, mesh building, mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -18675,5 +18699,18 @@
       "status": "PASS_COMMITTED_A03_MESHDISPATCH"
     },
     "previous_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
+  },
+  "a03_relightdispatch_2026_12_13": {
+    "status": "PASS_A03_RELIGHTDISPATCH",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_RELIGHTDISPATCH_ACCEPTANCE_2026_12_13.json",
+      "sha256": "aeac457c58d3fa7a5c15e81bdb8e7b4036bb1a525fa247a9a0a38af647872430",
+      "bytes": 4073
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-relightdispatch-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_RELIGHTDISPATCH"
+    },
+    "previous_action": "S4.02 -> A03 P01. Reconcile remaining UI and worker queue callbacks outside mesh building, mesh capture, application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
   }
 }
