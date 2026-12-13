@@ -7740,13 +7740,24 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-legacy-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A09_LEGACY"
       }
+    },
+    {
+      "id": "S4.02.A09.pose",
+      "certificate": "S4_02_A09_POSE_PROGRESS_2026_12_13.json",
+      "sha256": "3824a56ebf66d4065f8eaf25a2718875987696513bd1ed9e853d6d644c641c4e",
+      "status": "PASS_VALUE_BACKING_ONLY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POSE_PROGRESS_2026_12_13.json",
+        "sha256": "3824a56ebf66d4065f8eaf25a2718875987696513bd1ed9e853d6d644c641c4e",
+        "bytes": 1310
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A09 W38-W50 OPEN. Next quantify actor appearance and pose backing, renderer scratch, fallback resources, cold cache and status construction and temporary owners. Reuse scoped legacy GL and native foot and route evidence. Preserve both mesh discrepancies and failed legacy gates for phase-matched reconciliation. Keep W51-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Bind appearance value and skeletal pose backing to actual actors, deduplicate shared source owners. Keep renderer scratch, fallback, cold construction, both route discrepancies, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -19419,5 +19430,14 @@
       "status": "PASS_COMMITTED_A09_LEGACY"
     },
     "previous_action": "S4.02 -> A09 W38-W50 OPEN. Preserve both 304-block motor routes, 240 foot observations and viewmodel bones/items. Next isolate legacy equipment and viewmodel cache consumers without player relocation. Join cold construction, renderer scratch, appearance/pose, fallback and temporary holders. Carry both routes legacy mesh discrepancies into phase-matched gate reconciliation before final acceptance. Retain W51-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_pose_2026_12_13": {
+    "status": "PASS_VALUE_BACKING_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POSE_PROGRESS_2026_12_13.json",
+      "sha256": "3824a56ebf66d4065f8eaf25a2718875987696513bd1ed9e853d6d644c641c4e",
+      "bytes": 1310
+    },
+    "previous_action": "S4.02 -> A09 W38-W50 OPEN. Next quantify actor appearance and pose backing, renderer scratch, fallback resources, cold cache and status construction and temporary owners. Reuse scoped legacy GL and native foot and route evidence. Preserve both mesh discrepancies and failed legacy gates for phase-matched reconciliation. Keep W51-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

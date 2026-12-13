@@ -10,6 +10,7 @@
 #include "Gui/Widgets/GuiCheckList.h"
 #include "Gui/Widgets/GuiListView.h"
 #include "Test/OrdinaryNewObservation.h"
+#include "Core/Memory/CreaturePoseStorage.h"
 #include "Test/ApplicationOperationStorageFixture.h"
 #include "App/ApplicationActionLifetime.h"
 #include "App/PackRebuildCaller.h"
@@ -491,6 +492,54 @@ static void CheckDeathScreenActions()
 int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if (argc == 3 && std::string(argv[1]) == "--pose-storage")
+    {
+      if (std::filesystem::exists(argv[2])) return 2;
+      std::array<size_t, 4> live{};
+      {
+        observation::Scope watch;
+        ResolvedCreatureAppearance a;
+        BoneSkeletonPose pose;
+        auto check = [&](size_t i, const ResolvedCreatureAppearance *copy = nullptr) {
+          auto before = observation::Snapshot();
+          StlSourceStorage storage;
+          MeasureAppearanceBacking(a, storage);
+          MeasurePoseBacking(pose, storage);
+          if (copy) MeasureAppearanceBacking(*copy, storage);
+          require(storage.bytes.supported && storage.bytes.requested == before.live &&
+                  observation::Snapshot().attempts == before.attempts, "pose backing mismatch");
+          live[i] = before.live;
+        };
+        check(0);
+        a.appearanceKey.assign(5120, 'a');
+        a.effectiveSkinId = a.geometryFileOverride = a.defaultTextureKey =
+            a.visualBackend = a.textureLayout = std::string(64, 'b');
+        a.Parts.resize(32);
+        for (auto &part : a.Parts)
+          part.partId = part.textureAssetKey = part.baseTextureAssetKey =
+              part.LimbKind = part.LimbAxis = std::string(48, 'p');
+        for (int i = 0; i < 80; ++i)
+        {
+          auto key = std::string(32, 'k') + std::to_string(i);
+          a.skinTextureOverrides[key] = std::string(80, 'v');
+          pose.bones.try_emplace(key);
+        }
+        check(1);
+        {
+          auto copy = a;
+          check(2, &copy);
+        }
+        pose.bones.clear();
+        a.Parts.clear();
+        a.skinTextureOverrides.clear();
+        check(3);
+      }
+      require(!observation::Snapshot().live && live[0] < live[3] && live[3] < live[1] &&
+              live[1] < live[2], "pose backing retirement");
+      std::ofstream output(argv[2]);
+      output << Json{{"status","PASS"},{"live",live}}.dump() << std::endl;
+      return output ? 0 : 1;
+    }
     if(argc==3&&std::string(argv[1])=="--world-dialog-retirement") {
       if(std::filesystem::exists(argv[2]))return 2;
       RootSourceGlContext gl;
