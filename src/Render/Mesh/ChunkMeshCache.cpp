@@ -2999,14 +2999,19 @@ void UChunkMeshCache::InvalidateMeshCapture(glm::ivec3 chunk_coord)
 
 void UChunkMeshCache::InvalidateInFlightMeshBuild(glm::ivec3 chunk_coord)
 {
+  InvalidateInFlightMeshBuild(chunk_coord, MeshRevisionBumpReason::InvalidatedInFlight);
+}
+
+void UChunkMeshCache::InvalidateInFlightMeshBuild(glm::ivec3 chunk_coord,
+                                                 MeshRevisionBumpReason reason)
+{
   DropPublishedLightRefresh(chunk_coord);
   DropGeometryAwaitingLight(chunk_coord);
   DropReturnedMeshResult(chunk_coord);
   DropGpuDelivery(chunk_coord);
   ActiveMeshSourceRevision.erase(chunk_coord);
   RemeshAfterApply.erase(chunk_coord);
-  BumpChunkMeshRevision(chunk_coord,
-                        MeshRevisionBumpReason::InvalidatedInFlight);
+  BumpChunkMeshRevision(chunk_coord, reason);
 }
 
 bool UChunkMeshCache::HasDirtyWithinHorizontalRadius(glm::ivec3 center_chunk,
@@ -4154,7 +4159,7 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
       Dirty.MarkDirtyPriority(coord);
       try
       {
-        InvalidateInFlightMeshBuild(coord);
+        InvalidateInFlightMeshBuild(coord, MeshRevisionBumpReason::InvalidatePublishedLightRetry);
       }
       catch (const std::bad_alloc &)
       {
@@ -4963,7 +4968,7 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
       }
       else
       {
-        InvalidateInFlightMeshBuild(chunkCoord);
+        InvalidateInFlightMeshBuild(chunkCoord, MeshRevisionBumpReason::InvalidateOrphanedBuild);
         if (AsyncBuilder)
         {
           AsyncBuilder->ForgetInflight(chunkCoord);
@@ -15817,7 +15822,7 @@ void UChunkMeshCache::RebuildChunkImmediate(const UBlockWorld &world,
       if (!TryAdmitSynchronousMesh(*chunk, /*immediate=*/true, /*promote_priority=*/true))
         return;
     }
-    InvalidateInFlightMeshBuild(chunkCoord);
+    InvalidateInFlightMeshBuild(chunkCoord, MeshRevisionBumpReason::InvalidateImmediateRebuild);
     return;
   }
   MeshScheduleBudget::Begin(MeshScheduleBudget::Pass::Immediate, 1);
@@ -15894,7 +15899,7 @@ bool UChunkMeshCache::TryAdmitSynchronousMesh(const UChunk &chunk, bool immediat
       {
         // Retire any build with pre-edit inputs while the resident section
         // keeps the replacement request.
-        InvalidateInFlightMeshBuild(coord);
+        InvalidateInFlightMeshBuild(coord, MeshRevisionBumpReason::InvalidateDeferredEdit);
       }
       catch (const std::bad_alloc &)
       {
@@ -16059,7 +16064,7 @@ UChunkMeshCache::SynchronousRebuildResult UChunkMeshCache::TryRebuildSynchronous
   {
     // A completion built before an explicit edit must never overwrite it.
     if (immediate)
-      InvalidateInFlightMeshBuild(coord);
+      InvalidateInFlightMeshBuild(coord, MeshRevisionBumpReason::InvalidateImmediateEdit);
     if (!ConfigureCapturePolicy(world))
       return SynchronousRebuildResult::DeferredBatch;
     physical = CaptureStore.LightInputsPolicy() == MeshLightInputs::PhysicalField;
@@ -16438,7 +16443,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
     std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
     if ((physical_publication && HasInflightMeshBuild(chunkCoord)) ||
         MeshRevisions.Current(chunkCoord) == 0)
-      InvalidateInFlightMeshBuild(chunkCoord);
+      InvalidateInFlightMeshBuild(chunkCoord, MeshRevisionBumpReason::InvalidateSynchronousBuild);
     // Sysreset v2: sync rebuild must see BoundaryOverlay (heal sticky faces).
     // Publication/demand revisions use the registry's work generation. Content
     // and light provenance remain in the independently validated snapshot;

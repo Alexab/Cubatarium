@@ -154,7 +154,14 @@ enum class MeshRevisionBumpReason : uint8_t
   PriorityWorldStreamingCommit,
   PriorityWorldCoreCommit,
   FaceDebtMaterialRetry,
-  PriorityLightDependencyRepair
+  PriorityLightDependencyRepair,
+  InvalidatePublishedLightRetry,
+  InvalidateOrphanedBuild,
+  InvalidateImmediateRebuild,
+  InvalidateDeferredEdit,
+  InvalidateImmediateEdit,
+  InvalidateSynchronousBuild,
+  InvalidateEditNeighborhood,
 };
 
 struct DemandTransitionSpan

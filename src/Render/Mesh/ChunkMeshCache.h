@@ -1063,6 +1063,7 @@ public:
   /// Drop stale async apply for this chunk (revision bump + clear
   /// RemeshAfterApply).
   void InvalidateInFlightMeshBuild(glm::ivec3 chunk_coord);
+  void InvalidateInFlightMeshBuild(glm::ivec3 chunk_coord, MeshRevisionBumpReason reason);
   uint64_t GetInflightSourceRevision(glm::ivec3 chunk_coord) const;
   size_t GetInstanceCount() const { return Instances.size(); }
   size_t GetGreedyVertexCount() const;

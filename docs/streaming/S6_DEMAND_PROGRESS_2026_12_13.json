@@ -1,0 +1,3329 @@
+{
+  "status": "INCOMPLETE_EDIT_NEIGHBORHOOD_REPEATS_STOCK_EXACT_GRID_FAIL_2_11",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_DEMAND_2026_12_13.json",
+    "sha256": "d9a1a8bf5aaf4bd7bf91384faa9a3f8d34b293634b5b01db412e7acc301284d6",
+    "bytes": 5704
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_demand.py",
+    "sha256": "5c161504f013d47696352dfd9be2f7b03446e1c8e1cb30d18830278d55901839",
+    "bytes": 7306
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-demand-r1\\demand-join.json",
+    "sha256": "b3b5ef3b0ecd425882cee822c3bdfefd394d620db191f264d715fa850a42fc6a",
+    "bytes": 91953
+  },
+  "result": {
+    "prior": {
+      "gap": {
+        "frame": 25895,
+        "epoch": 926,
+        "pixel": [
+          832,
+          450
+        ],
+        "inspection": false,
+        "section": [
+          -14,
+          3,
+          6
+        ],
+        "world_epoch": 4,
+        "incarnation": 4950,
+        "drawable": 0,
+        "draw_ready": 0,
+        "published_geom_rev": 0,
+        "published_light_rev": 0,
+        "mesh_revision": 1,
+        "source_candidate_chunks": 2,
+        "source_neighbor_matches": 0
+      },
+      "surface": [
+        -216.31,
+        47.5016,
+        95.8225
+      ],
+      "crossing": [
+        -216.31369103483013,
+        47.5,
+        95.82506455118892
+      ],
+      "candidates": [
+        [
+          -14,
+          3,
+          6
+        ],
+        [
+          -14,
+          2,
+          6
+        ]
+      ],
+      "status": "INCOMPLETE",
+      "reason": "No original draw witness identifying the triangle"
+    },
+    "scope": "Sparse transition observations only. No final convergence or visual acceptance.",
+    "stock": {
+      "history": {
+        "records": [
+          {
+            "section": [
+              -4,
+              3,
+              -1
+            ],
+            "epoch": 1019,
+            "world": 4,
+            "incarnation": 749,
+            "draw_revision": 1,
+            "mesh_revision": 470,
+            "demand": {
+              "demand_present": 1,
+              "demand_has_active_attempt": 1,
+              "demand_has_settled_light": 0,
+              "demand_active_stage": 0,
+              "demand_desired_geom_rev": 470,
+              "demand_published_geom_rev": 1,
+              "demand_desired_light_rev": 3,
+              "demand_published_light_rev": 5,
+              "demand_settled_light_rev": 0,
+              "demand_attempt_age_ms": 0,
+              "demand_progress_age_ms": 0,
+              "mesh_dirty_queue_kind": 0,
+              "mesh_dirty_queue_index": -1,
+              "mesh_dirty_queue_size": 0,
+              "mesh_dirty_queue_age_frames": 0,
+              "mesh_work_owner_flags": 0,
+              "relight_owner_flags": 201
+            },
+            "observed_bumps": 0,
+            "later_bumps": 0,
+            "later_published": [],
+            "retained_stages": {
+              "retired": 3,
+              "built": 4,
+              "started": 4,
+              "published": 1,
+              "awaiting_light": 1
+            },
+            "reasons": {}
+          }
+        ],
+        "reasons": {
+          "visual_rebuild_queue": 392,
+          "invalidated_inflight": 3492,
+          "mark_dirty_enqueued": 85,
+          "priority_world_core_repair": 9
+        },
+        "frequent_or_watched": [
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -5,
+              2,
+              0,
+              4,
+              2882
+            ],
+            "n": 1297,
+            "first": 935,
+            "last": 1516,
+            "epochs": 582,
+            "first_before": 18,
+            "last_after": 1315,
+            "published": [
+              2
+            ],
+            "reasons": {
+              "invalidated_inflight": 1164,
+              "visual_rebuild_queue": 131,
+              "mark_dirty_enqueued": 2
+            },
+            "queues": {
+              "0": 264,
+              "3": 1033
+            },
+            "scheduled": 2
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              2,
+              4,
+              4,
+              4,
+              74
+            ],
+            "n": 1165,
+            "first": 935,
+            "last": 1516,
+            "epochs": 582,
+            "first_before": 751,
+            "last_after": 1916,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidated_inflight": 1164,
+              "mark_dirty_enqueued": 1
+            },
+            "queues": {
+              "0": 1164,
+              "3": 1
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -5,
+              2,
+              1,
+              4,
+              2890
+            ],
+            "n": 714,
+            "first": 935,
+            "last": 1516,
+            "epochs": 582,
+            "first_before": 11,
+            "last_after": 725,
+            "published": [
+              2
+            ],
+            "reasons": {
+              "invalidated_inflight": 582,
+              "visual_rebuild_queue": 130,
+              "mark_dirty_enqueued": 2
+            },
+            "queues": {
+              "0": 131,
+              "3": 583
+            },
+            "scheduled": 1
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -5,
+              3,
+              0,
+              4,
+              2881
+            ],
+            "n": 714,
+            "first": 935,
+            "last": 1516,
+            "epochs": 582,
+            "first_before": 10,
+            "last_after": 724,
+            "published": [
+              2
+            ],
+            "reasons": {
+              "invalidated_inflight": 582,
+              "visual_rebuild_queue": 131,
+              "mark_dirty_enqueued": 1
+            },
+            "queues": {
+              "0": 132,
+              "3": 582
+            },
+            "scheduled": 1
+          }
+        ],
+        "missing": [
+          {
+            "draw_ready": 1,
+            "refs": 1,
+            "vertex_valid": 0,
+            "candidates": 1,
+            "n": 145
+          },
+          {
+            "draw_ready": 1,
+            "refs": 3,
+            "vertex_valid": 0,
+            "candidates": 1,
+            "n": 183
+          },
+          {
+            "draw_ready": 1,
+            "refs": 3,
+            "vertex_valid": 0,
+            "candidates": 2,
+            "n": 1
+          }
+        ]
+      },
+      "grid": {
+        "exact_grid": "FAIL",
+        "faults": [
+          {
+            "id": 2,
+            "frame": 24399,
+            "expected": [
+              -43.75,
+              45
+            ],
+            "actual": [
+              -43.75,
+              44.881168365478516
+            ],
+            "receipt": {
+              "schema": "diagnostic-capture-receipt.v1",
+              "capture_id": 2,
+              "frame_sequence": 24399,
+              "source": "GL_BACK",
+              "position": [
+                21.532993,
+                74.1187,
+                51.19837
+              ],
+              "yaw": -43.75,
+              "pitch": 44.88117,
+              "png_fnv1a64": "715494a54255019f",
+              "width": 2560,
+              "height": 1440,
+              "capture_index": 3,
+              "png": "inspection_0002.png"
+            }
+          },
+          {
+            "id": 11,
+            "frame": 24665,
+            "expected": [
+              226.25,
+              45
+            ],
+            "actual": [
+              226.25,
+              44.83954620361328
+            ],
+            "receipt": {
+              "schema": "diagnostic-capture-receipt.v1",
+              "capture_id": 11,
+              "frame_sequence": 24665,
+              "source": "GL_BACK",
+              "position": [
+                21.532993,
+                74.1187,
+                51.19837
+              ],
+              "yaw": 226.25,
+              "pitch": 44.839546,
+              "png_fnv1a64": "6566ce6ad1d9212c",
+              "width": 2560,
+              "height": 1440,
+              "capture_index": 12,
+              "png": "inspection_0011.png"
+            }
+          }
+        ],
+        "transport": {
+          "counts": {
+            "cpu": 1052,
+            "gpu": 1059,
+            "cpu_fallback": 923
+          },
+          "requested_transport_observed": true,
+          "scope": "Process through flight loop exit, including loading. No per-frame or installed-light claim."
+        },
+        "total": null,
+        "differences": [],
+        "evidence": {
+          "summary": {
+            "perf": "fad1b7b829e998463a4bf1ddacea3108ec3805f40d4c7e8d7dc665de5cd82afd",
+            "components": {
+              "runtime": "PASS",
+              "route": "PASS",
+              "startup": "PASS",
+              "visual": "UNTESTED",
+              "inspection": "PASS",
+              "route_path": "PASS",
+              "controller_replay": "PASS",
+              "build_provenance": "PASS",
+              "performance": "UNTESTED",
+              "qhd_window": "PASS",
+              "normal_shutdown": "PASS"
+            },
+            "inspection": {
+              "window_sha256": "48b5da24fa4acb6c37d42768685901e3d451999979e8414740b49540d9e5f660"
+            }
+          }
+        }
+      },
+      "live": {
+        "reasons": {
+          "mark_dirty_enqueued": 75,
+          "invalidate_edit_neighborhood": 6772,
+          "visual_rebuild_queue": 34
+        },
+        "frequent_or_watched": [
+          {
+            "edit_bumps": 1782,
+            "edit_epochs": 594,
+            "additional_in_epoch": 1188,
+            "max_per_epoch": 3,
+            "edit_with_dirty": 1761,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              3,
+              -1,
+              4,
+              749
+            ],
+            "n": 1789,
+            "first": 962,
+            "last": 1555,
+            "epochs": 594,
+            "first_before": 251,
+            "last_after": 2040,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 1782,
+              "visual_rebuild_queue": 7
+            },
+            "queues": {
+              "0": 21,
+              "3": 1768
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 1188,
+            "edit_epochs": 594,
+            "additional_in_epoch": 594,
+            "max_per_epoch": 2,
+            "edit_with_dirty": 372,
+            "edit_inflight": 0,
+            "owner": [
+              2,
+              4,
+              4,
+              4,
+              74
+            ],
+            "n": 1190,
+            "first": 962,
+            "last": 1555,
+            "epochs": 594,
+            "first_before": 685,
+            "last_after": 1875,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 1188,
+              "mark_dirty_enqueued": 2
+            },
+            "queues": {
+              "0": 816,
+              "3": 374
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 594,
+            "edit_epochs": 594,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 584,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              2,
+              -1,
+              4,
+              750
+            ],
+            "n": 600,
+            "first": 962,
+            "last": 1555,
+            "epochs": 594,
+            "first_before": 40,
+            "last_after": 640,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 594,
+              "visual_rebuild_queue": 6
+            },
+            "queues": {
+              "0": 10,
+              "3": 590
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 594,
+            "edit_epochs": 594,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 584,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              3,
+              -2,
+              4,
+              741
+            ],
+            "n": 600,
+            "first": 962,
+            "last": 1555,
+            "epochs": 594,
+            "first_before": 59,
+            "last_after": 659,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 594,
+              "visual_rebuild_queue": 6
+            },
+            "queues": {
+              "0": 10,
+              "3": 590
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 594,
+            "edit_epochs": 594,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 584,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              2,
+              -2,
+              4,
+              742
+            ],
+            "n": 600,
+            "first": 962,
+            "last": 1555,
+            "epochs": 594,
+            "first_before": 59,
+            "last_after": 659,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 594,
+              "visual_rebuild_queue": 6
+            },
+            "queues": {
+              "0": 10,
+              "3": 590
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 594,
+            "edit_epochs": 594,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 587,
+            "edit_inflight": 590,
+            "owner": [
+              -5,
+              2,
+              -2,
+              4,
+              2867
+            ],
+            "n": 599,
+            "first": 962,
+            "last": 1555,
+            "epochs": 594,
+            "first_before": 66,
+            "last_after": 665,
+            "published": [
+              2
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 594,
+              "visual_rebuild_queue": 5
+            },
+            "queues": {
+              "0": 7,
+              "3": 592
+            },
+            "scheduled": 2
+          },
+          {
+            "edit_bumps": 594,
+            "edit_epochs": 594,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 589,
+            "edit_inflight": 1,
+            "owner": [
+              -5,
+              3,
+              -1,
+              4,
+              2875
+            ],
+            "n": 598,
+            "first": 962,
+            "last": 1555,
+            "epochs": 594,
+            "first_before": 49,
+            "last_after": 647,
+            "published": [
+              2
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 594,
+              "visual_rebuild_queue": 4
+            },
+            "queues": {
+              "0": 5,
+              "3": 593
+            },
+            "scheduled": 1
+          },
+          {
+            "edit_bumps": 594,
+            "edit_epochs": 594,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 12,
+            "edit_inflight": 0,
+            "owner": [
+              -3,
+              3,
+              -2,
+              4,
+              825
+            ],
+            "n": 596,
+            "first": 962,
+            "last": 1555,
+            "epochs": 594,
+            "first_before": 105,
+            "last_after": 701,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 594,
+              "mark_dirty_enqueued": 2
+            },
+            "queues": {
+              "0": 582,
+              "3": 14
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 238,
+            "edit_epochs": 238,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 158,
+            "edit_inflight": 0,
+            "owner": [
+              2,
+              4,
+              3,
+              4,
+              64
+            ],
+            "n": 240,
+            "first": 962,
+            "last": 1553,
+            "epochs": 238,
+            "first_before": 234,
+            "last_after": 474,
+            "published": [
+              119
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 238,
+              "mark_dirty_enqueued": 2
+            },
+            "queues": {
+              "0": 80,
+              "3": 160
+            },
+            "scheduled": 0
+          }
+        ],
+        "records": [],
+        "scope": "Demand only. Grid FAIL"
+      }
+    },
+    "cpu": {
+      "history": {
+        "records": [
+          {
+            "section": [
+              -3,
+              3,
+              -1
+            ],
+            "epoch": 839,
+            "world": 4,
+            "incarnation": 453,
+            "draw_revision": 1,
+            "mesh_revision": 559,
+            "demand": {
+              "demand_present": 1,
+              "demand_has_active_attempt": 1,
+              "demand_has_settled_light": 0,
+              "demand_active_stage": 0,
+              "demand_desired_geom_rev": 559,
+              "demand_published_geom_rev": 1,
+              "demand_desired_light_rev": 3,
+              "demand_published_light_rev": 3,
+              "demand_settled_light_rev": 0,
+              "demand_attempt_age_ms": 0,
+              "demand_progress_age_ms": 0,
+              "mesh_dirty_queue_kind": 0,
+              "mesh_dirty_queue_index": -1,
+              "mesh_dirty_queue_size": 0,
+              "mesh_dirty_queue_age_frames": 0,
+              "mesh_work_owner_flags": 0,
+              "relight_owner_flags": 96
+            },
+            "observed_bumps": 0,
+            "later_bumps": 0,
+            "later_published": [],
+            "retained_stages": {
+              "published": 1,
+              "built": 1,
+              "started": 1
+            },
+            "reasons": {}
+          },
+          {
+            "section": [
+              -4,
+              3,
+              -2
+            ],
+            "epoch": 839,
+            "world": 4,
+            "incarnation": 741,
+            "draw_revision": 1,
+            "mesh_revision": 123,
+            "demand": {
+              "demand_present": 1,
+              "demand_has_active_attempt": 1,
+              "demand_has_settled_light": 0,
+              "demand_active_stage": 0,
+              "demand_desired_geom_rev": 123,
+              "demand_published_geom_rev": 1,
+              "demand_desired_light_rev": 3,
+              "demand_published_light_rev": 5,
+              "demand_settled_light_rev": 0,
+              "demand_attempt_age_ms": 0,
+              "demand_progress_age_ms": 0,
+              "mesh_dirty_queue_kind": 3,
+              "mesh_dirty_queue_index": 92,
+              "mesh_dirty_queue_size": 107,
+              "mesh_dirty_queue_age_frames": 43,
+              "mesh_work_owner_flags": 1,
+              "relight_owner_flags": 224
+            },
+            "observed_bumps": 519,
+            "later_bumps": 396,
+            "later_published": [
+              1
+            ],
+            "retained_stages": {
+              "published": 1,
+              "awaiting_light": 1,
+              "built": 1,
+              "started": 1
+            },
+            "reasons": {
+              "invalidated_inflight": 502,
+              "visual_rebuild_queue": 17
+            }
+          },
+          {
+            "section": [
+              -4,
+              2,
+              -2
+            ],
+            "epoch": 839,
+            "world": 4,
+            "incarnation": 742,
+            "draw_revision": 1,
+            "mesh_revision": 123,
+            "demand": {
+              "demand_present": 1,
+              "demand_has_active_attempt": 1,
+              "demand_has_settled_light": 0,
+              "demand_active_stage": 0,
+              "demand_desired_geom_rev": 123,
+              "demand_published_geom_rev": 1,
+              "demand_desired_light_rev": 4,
+              "demand_published_light_rev": 5,
+              "demand_settled_light_rev": 0,
+              "demand_attempt_age_ms": 0,
+              "demand_progress_age_ms": 0,
+              "mesh_dirty_queue_kind": 3,
+              "mesh_dirty_queue_index": 91,
+              "mesh_dirty_queue_size": 107,
+              "mesh_dirty_queue_age_frames": 43,
+              "mesh_work_owner_flags": 1,
+              "relight_owner_flags": 224
+            },
+            "observed_bumps": 519,
+            "later_bumps": 396,
+            "later_published": [
+              1
+            ],
+            "retained_stages": {
+              "published": 1,
+              "awaiting_light": 1,
+              "built": 1,
+              "started": 1
+            },
+            "reasons": {
+              "invalidated_inflight": 502,
+              "visual_rebuild_queue": 17
+            }
+          }
+        ],
+        "reasons": {
+          "invalidated_inflight": 7413,
+          "mark_dirty_enqueued": 64,
+          "visual_rebuild_queue": 285,
+          "priority_world_core_repair": 48,
+          "priority_dirty_enqueued": 8
+        },
+        "frequent_or_watched": [
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              3,
+              -1,
+              4,
+              749
+            ],
+            "n": 1658,
+            "first": 674,
+            "last": 1230,
+            "epochs": 557,
+            "first_before": 31,
+            "last_after": 1689,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "visual_rebuild_queue": 57,
+              "invalidated_inflight": 1601
+            },
+            "queues": {
+              "3": 1517,
+              "0": 141
+            },
+            "scheduled": 4
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -1,
+              4,
+              5,
+              4,
+              119
+            ],
+            "n": 1128,
+            "first": 674,
+            "last": 1230,
+            "epochs": 557,
+            "first_before": 641,
+            "last_after": 1769,
+            "published": [
+              249
+            ],
+            "reasons": {
+              "visual_rebuild_queue": 12,
+              "invalidated_inflight": 1112,
+              "mark_dirty_enqueued": 4
+            },
+            "queues": {
+              "3": 346,
+              "0": 782
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -3,
+              3,
+              -2,
+              4,
+              825
+            ],
+            "n": 581,
+            "first": 674,
+            "last": 1230,
+            "epochs": 557,
+            "first_before": 20,
+            "last_after": 601,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "visual_rebuild_queue": 23,
+              "invalidated_inflight": 556,
+              "mark_dirty_enqueued": 2
+            },
+            "queues": {
+              "3": 68,
+              "0": 513
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              3,
+              4,
+              3,
+              4,
+              202
+            ],
+            "n": 558,
+            "first": 675,
+            "last": 1230,
+            "epochs": 556,
+            "first_before": 332,
+            "last_after": 890,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidated_inflight": 556,
+              "mark_dirty_enqueued": 2
+            },
+            "queues": {
+              "0": 513,
+              "3": 45
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              1,
+              3,
+              5,
+              4,
+              157
+            ],
+            "n": 556,
+            "first": 675,
+            "last": 1230,
+            "epochs": 556,
+            "first_before": 157,
+            "last_after": 713,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidated_inflight": 556
+            },
+            "queues": {
+              "0": 556
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -5,
+              2,
+              -2,
+              4,
+              2859
+            ],
+            "n": 520,
+            "first": 731,
+            "last": 1230,
+            "epochs": 500,
+            "first_before": 2,
+            "last_after": 522,
+            "published": [
+              2
+            ],
+            "reasons": {
+              "invalidated_inflight": 500,
+              "visual_rebuild_queue": 20
+            },
+            "queues": {
+              "0": 21,
+              "3": 499
+            },
+            "scheduled": 1
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              3,
+              -2,
+              4,
+              741
+            ],
+            "n": 519,
+            "first": 729,
+            "last": 1230,
+            "epochs": 502,
+            "first_before": 1,
+            "last_after": 520,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidated_inflight": 502,
+              "visual_rebuild_queue": 17
+            },
+            "queues": {
+              "0": 29,
+              "3": 490
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              2,
+              -2,
+              4,
+              742
+            ],
+            "n": 519,
+            "first": 729,
+            "last": 1230,
+            "epochs": 502,
+            "first_before": 1,
+            "last_after": 520,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidated_inflight": 502,
+              "visual_rebuild_queue": 17
+            },
+            "queues": {
+              "0": 29,
+              "3": 490
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -5,
+              3,
+              -1,
+              4,
+              2866
+            ],
+            "n": 510,
+            "first": 741,
+            "last": 1230,
+            "epochs": 490,
+            "first_before": 2,
+            "last_after": 512,
+            "published": [
+              2
+            ],
+            "reasons": {
+              "invalidated_inflight": 490,
+              "visual_rebuild_queue": 20
+            },
+            "queues": {
+              "0": 21,
+              "3": 489
+            },
+            "scheduled": 1
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              2,
+              -1,
+              4,
+              750
+            ],
+            "n": 508,
+            "first": 701,
+            "last": 1230,
+            "epochs": 491,
+            "first_before": 1,
+            "last_after": 509,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "mark_dirty_enqueued": 1,
+              "invalidated_inflight": 490,
+              "visual_rebuild_queue": 17
+            },
+            "queues": {
+              "3": 478,
+              "0": 30
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              2,
+              4,
+              3,
+              4,
+              64
+            ],
+            "n": 224,
+            "first": 677,
+            "last": 1228,
+            "epochs": 223,
+            "first_before": 186,
+            "last_after": 410,
+            "published": [
+              97
+            ],
+            "reasons": {
+              "invalidated_inflight": 222,
+              "mark_dirty_enqueued": 2
+            },
+            "queues": {
+              "0": 198,
+              "3": 26
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              3,
+              0,
+              4,
+              757
+            ],
+            "n": 137,
+            "first": 690,
+            "last": 750,
+            "epochs": 61,
+            "first_before": 1,
+            "last_after": 138,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidated_inflight": 112,
+              "visual_rebuild_queue": 25
+            },
+            "queues": {
+              "0": 51,
+              "3": 86
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              2,
+              1,
+              4,
+              766
+            ],
+            "n": 132,
+            "first": 699,
+            "last": 751,
+            "epochs": 53,
+            "first_before": 1,
+            "last_after": 133,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidated_inflight": 106,
+              "visual_rebuild_queue": 26
+            },
+            "queues": {
+              "0": 54,
+              "3": 78
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              2,
+              2,
+              4,
+              774
+            ],
+            "n": 81,
+            "first": 699,
+            "last": 753,
+            "epochs": 55,
+            "first_before": 1,
+            "last_after": 82,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidated_inflight": 55,
+              "visual_rebuild_queue": 26
+            },
+            "queues": {
+              "0": 29,
+              "3": 52
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 0,
+            "edit_epochs": 0,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 0,
+            "edit_with_dirty": 0,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              3,
+              1,
+              4,
+              765
+            ],
+            "n": 78,
+            "first": 699,
+            "last": 751,
+            "epochs": 53,
+            "first_before": 1,
+            "last_after": 79,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidated_inflight": 53,
+              "visual_rebuild_queue": 25
+            },
+            "queues": {
+              "0": 27,
+              "3": 51
+            },
+            "scheduled": 0
+          }
+        ],
+        "missing": [
+          {
+            "draw_ready": 1,
+            "refs": 1,
+            "vertex_valid": 0,
+            "candidates": 1,
+            "n": 45
+          },
+          {
+            "draw_ready": 1,
+            "refs": 3,
+            "vertex_valid": 0,
+            "candidates": 1,
+            "n": 76
+          }
+        ]
+      },
+      "grid": {
+        "total": {
+          "missing_capture": 187,
+          "current_draw": 1260,
+          "geometry_content": 1
+        },
+        "views": {
+          "current_draw": 8,
+          "missing_capture": 3
+        },
+        "remote": {
+          "missing_capture": 173,
+          "current_draw": 483,
+          "geometry_content": 1
+        },
+        "materials": {
+          "378": 231,
+          "469": 4,
+          "377": 4,
+          "549": 457,
+          "560": 182,
+          "427": 36,
+          "2445": 9,
+          "2444": 1,
+          "2442": 5,
+          "2304": 176,
+          "2450": 1,
+          "2301": 12,
+          "1435": 116,
+          "417": 7,
+          "2309": 3,
+          "2461": 1,
+          "409": 4,
+          "401": 6,
+          "419": 1,
+          "597": 1,
+          "2446": 3
+        },
+        "differences": [
+          {
+            "reason": "geometry_content",
+            "frame": 24205,
+            "epoch": 839,
+            "pixel": [
+              2496,
+              450
+            ],
+            "section": [
+              -4,
+              3,
+              -1
+            ],
+            "bound": {
+              "schema": "bound-section-light-pixel.v1",
+              "requested": true,
+              "captured": true,
+              "valid": true,
+              "cpu_matches": true,
+              "packed": 1,
+              "program": 25,
+              "atlas_texture": 131,
+              "table_texture": 132,
+              "handle": [
+                376,
+                0,
+                1,
+                0
+              ],
+              "frame_epoch": 839,
+              "world_epoch": 4,
+              "field_incarnation": 749,
+              "field_revision": 7,
+              "geometry_incarnation": 749,
+              "geometry_content": 8019,
+              "draw_table": false,
+              "draw_table_buffer": 0,
+              "draw_table_row": 0,
+              "indirect_buffer": 0,
+              "indirect_command": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "geometry_command": [
+                354,
+                477114,
+                317448
+              ]
+            },
+            "current": {
+              "incarnation": 749,
+              "chunk_content_revision": 8033,
+              "field_incarnation": 749,
+              "field_light_rev": 7,
+              "mesh_revision": 377,
+              "published_geom_rev": 1,
+              "published_light_rev": 7,
+              "draw_ready": 1
+            }
+          }
+        ],
+        "identity_controls": 1260,
+        "previous": {
+          "missing_capture": 1471,
+          "draw_revision_join": 39
+        },
+        "evidence": {
+          "summary": {
+            "surfaces": 1448,
+            "no_surface": 3216,
+            "publication_gaps": [
+              {
+                "frame": 24265,
+                "epoch": 899,
+                "pixel": [
+                  1216,
+                  1170
+                ],
+                "inspection": false,
+                "section": [
+                  1,
+                  4,
+                  2
+                ],
+                "world_epoch": 0,
+                "incarnation": 0,
+                "drawable": 0,
+                "draw_ready": 0,
+                "published_geom_rev": 0,
+                "published_light_rev": 0,
+                "mesh_revision": 0,
+                "source_candidate_chunks": 1,
+                "source_neighbor_matches": 0
+              }
+            ],
+            "joined": 4664,
+            "unresolved": {},
+            "sampled_frames": 53,
+            "max_direction_error": 4.466739288260405e-06,
+            "max_origin_error": 0.00033164964468490366,
+            "sampled_inspections": 24,
+            "transport": {
+              "counts": {
+                "cpu": 3334,
+                "gpu": 0,
+                "cpu_fallback": 0
+              },
+              "requested_transport_observed": true,
+              "scope": "Process through flight loop exit, including loading. No per-frame or installed-light claim."
+            },
+            "components": {
+              "runtime": "PASS",
+              "route": "PASS",
+              "startup": "PASS",
+              "visual": "UNTESTED",
+              "inspection": "PASS",
+              "route_path": "PASS",
+              "controller_replay": "PASS",
+              "build_provenance": "PASS",
+              "performance": "UNTESTED",
+              "qhd_window": "PASS",
+              "normal_shutdown": "PASS"
+            },
+            "perf": "6d88d8344530265ba4616dbfa95d1e7b4d02176ffd106973b6b2e0cdcacc72f0",
+            "inspection": {
+              "views": [
+                {
+                  "id": 0,
+                  "frame": 23487,
+                  "eye": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    -43.75,
+                    -45
+                  ],
+                  "png_sha256": "fb29a32f9c38955144094ff823b704c379f106312103e551e799d72f677b8ca2",
+                  "receipt_sha256": "e830998ff97472375daf8659bc3fd50b703cc1dd55a65c49c41716abeae186af",
+                  "epoch": 121,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      -0.5410028220426486,
+                      -0.6225595571656096,
+                      -0.5654516286329455
+                    ],
+                    [
+                      0.5413152323158911,
+                      -0.6225595571656096,
+                      0.5651525608581749
+                    ],
+                    [
+                      -0.09144443884695305,
+                      -0.0002162415967925438,
+                      -0.9958101565276074
+                    ],
+                    [
+                      0.9908736155115867,
+                      -0.0002162415967925438,
+                      0.13479403296351306
+                    ]
+                  ]
+                },
+                {
+                  "id": 1,
+                  "frame": 23503,
+                  "eye": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    -43.75,
+                    0
+                  ],
+                  "png_sha256": "f4e277fdd342bba3d5310c89552985054a4a1d529ec74a10f5874b33d2f13ae4",
+                  "receipt_sha256": "bec2100fbfc807f6bc5a2145fa063d055717e411dcddb8b30b1d9dc363c36dcb",
+                  "epoch": 137,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      -0.22305233845961103,
+                      -0.44006317866483,
+                      -0.8698230010129102
+                    ],
+                    [
+                      0.8592657158989285,
+                      -0.44006317866483,
+                      0.26078118847821025
+                    ],
+                    [
+                      -0.22305233845961103,
+                      0.44006317866483,
+                      -0.8698230010129102
+                    ],
+                    [
+                      0.8592657158989285,
+                      0.44006317866483,
+                      0.26078118847821025
+                    ]
+                  ]
+                },
+                {
+                  "id": 2,
+                  "frame": 23521,
+                  "eye": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    -43.75,
+                    45
+                  ],
+                  "png_sha256": "3839fb9b6fda9c070d33083de3a71a2b9eccd574edfe708e5502ca2a4ef6a40a",
+                  "receipt_sha256": "ac9f4fe6ec4a0b9536ef40cf3c3152cf73aee542f2f9011a3a45e3b260eb188d",
+                  "epoch": 155,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      -0.09144443884695305,
+                      0.0002162415967925438,
+                      -0.9958101565276074
+                    ],
+                    [
+                      0.9908736155115867,
+                      0.0002162415967925438,
+                      0.13479403296351306
+                    ],
+                    [
+                      -0.5410028220426486,
+                      0.6225595571656096,
+                      -0.5654516286329455
+                    ],
+                    [
+                      0.5413152323158911,
+                      0.6225595571656096,
+                      0.5651525608581749
+                    ]
+                  ]
+                },
+                {
+                  "id": 3,
+                  "frame": 23546,
+                  "eye": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    46.25,
+                    -45
+                  ],
+                  "png_sha256": "74d5c4f9635116e49c584044efb281caa046160752c1c57943dbce522eb56dbb",
+                  "receipt_sha256": "8672dd0ee4474cef273ffe2beb09d666e88b449c6d9003e79463a24dd7c3ce09",
+                  "epoch": 180,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      0.5654516286329453,
+                      -0.6225595571656096,
+                      -0.5410028220426486
+                    ],
+                    [
+                      -0.5651525608581749,
+                      -0.6225595571656096,
+                      0.541315232315891
+                    ],
+                    [
+                      0.9958101565276073,
+                      -0.0002162415967925438,
+                      -0.09144443884695315
+                    ],
+                    [
+                      -0.13479403296351297,
+                      -0.0002162415967925438,
+                      0.9908736155115865
+                    ]
+                  ]
+                },
+                {
+                  "id": 4,
+                  "frame": 23559,
+                  "eye": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    46.25,
+                    0
+                  ],
+                  "png_sha256": "75587694682038710d4b7682ac3f06667aa82a5eca205e49a9e311835b7df78b",
+                  "receipt_sha256": "7155091388e97ef96106d69f2d0122247f79c013f6a8e1a430f17ed8b211f9e6",
+                  "epoch": 193,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      0.86982300101291,
+                      -0.44006317866483,
+                      -0.22305233845961106
+                    ],
+                    [
+                      -0.26078118847821014,
+                      -0.44006317866483,
+                      0.8592657158989285
+                    ],
+                    [
+                      0.86982300101291,
+                      0.44006317866483,
+                      -0.22305233845961106
+                    ],
+                    [
+                      -0.26078118847821014,
+                      0.44006317866483,
+                      0.8592657158989285
+                    ]
+                  ]
+                },
+                {
+                  "id": 5,
+                  "frame": 23568,
+                  "eye": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    46.25,
+                    45
+                  ],
+                  "png_sha256": "c6a90c43bc5d3e8d170ab6fe3aaaf5b2ddc9410a99f2a0f8941b199cafcbb339",
+                  "receipt_sha256": "d42f7e32b1bb078b201900c6d171d5b45ce84d904b51a9d46a71409a69bf09fe",
+                  "epoch": 202,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      0.9958101565276073,
+                      0.0002162415967925438,
+                      -0.09144443884695315
+                    ],
+                    [
+                      -0.13479403296351297,
+                      0.0002162415967925438,
+                      0.9908736155115865
+                    ],
+                    [
+                      0.5654516286329453,
+                      0.6225595571656096,
+                      -0.5410028220426486
+                    ],
+                    [
+                      -0.5651525608581749,
+                      0.6225595571656096,
+                      0.541315232315891
+                    ]
+                  ]
+                },
+                {
+                  "id": 6,
+                  "frame": 23586,
+                  "eye": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    136.25,
+                    -45
+                  ],
+                  "png_sha256": "cf132e09784275958193fdfc91a473f8e79f7d5bc3748282f54d644a56f5c667",
+                  "receipt_sha256": "39fe6ce796b49656a537abde28e6dc8ef866edd9de66d0a8d69f6d0b706909fd",
+                  "epoch": 220,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      0.5410028220426486,
+                      -0.6225595571656096,
+                      0.5654516286329453
+                    ],
+                    [
+                      -0.541315232315891,
+                      -0.6225595571656096,
+                      -0.5651525608581749
+                    ],
+                    [
+                      0.09144443884695315,
+                      -0.0002162415967925438,
+                      0.9958101565276073
+                    ],
+                    [
+                      -0.9908736155115865,
+                      -0.0002162415967925438,
+                      -0.13479403296351297
+                    ]
+                  ]
+                },
+                {
+                  "id": 7,
+                  "frame": 23598,
+                  "eye": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    136.25,
+                    0
+                  ],
+                  "png_sha256": "0dde0a737db4710af1d155ea01bb47d0d3ad985b105a1c081796ced7007c8447",
+                  "receipt_sha256": "d7f47a95e09b5f8c23186c40cfac11f90b31c8285f756607083d71e2a15de120",
+                  "epoch": 232,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      0.22305233845961106,
+                      -0.44006317866483,
+                      0.86982300101291
+                    ],
+                    [
+                      -0.8592657158989285,
+                      -0.44006317866483,
+                      -0.26078118847821014
+                    ],
+                    [
+                      0.22305233845961106,
+                      0.44006317866483,
+                      0.86982300101291
+                    ],
+                    [
+                      -0.8592657158989285,
+                      0.44006317866483,
+                      -0.26078118847821014
+                    ]
+                  ]
+                },
+                {
+                  "id": 8,
+                  "frame": 23607,
+                  "eye": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    136.25,
+                    45
+                  ],
+                  "png_sha256": "53121cd33dc58c1cf3adc7f4e70fdfcbc5df49af5a3d73ecb48222fc821bf8c8",
+                  "receipt_sha256": "e564172c696d103b850a8705a15cf2b9883f5d1167206f54889de0145706b499",
+                  "epoch": 241,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      0.09144443884695315,
+                      0.0002162415967925438,
+                      0.9958101565276073
+                    ],
+                    [
+                      -0.9908736155115865,
+                      0.0002162415967925438,
+                      -0.13479403296351297
+                    ],
+                    [
+                      0.5410028220426486,
+                      0.6225595571656096,
+                      0.5654516286329453
+                    ],
+                    [
+                      -0.541315232315891,
+                      0.6225595571656096,
+                      -0.5651525608581749
+                    ]
+                  ]
+                },
+                {
+                  "id": 9,
+                  "frame": 23629,
+                  "eye": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    226.25,
+                    -45
+                  ],
+                  "png_sha256": "d8fa37b219d1dbf60ad2aafb4f92af0a299d31c16d29c0010a5616c77c9fd181",
+                  "receipt_sha256": "1a1815e6b4110b791d56767a83b68385d8b2ac0c0cad4f29ad9a563873fb5891",
+                  "epoch": 263,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      -0.5654516286329454,
+                      -0.6225595571656096,
+                      0.5410028220426486
+                    ],
+                    [
+                      0.5651525608581749,
+                      -0.6225595571656096,
+                      -0.5413152323158912
+                    ],
+                    [
+                      -0.9958101565276074,
+                      -0.0002162415967925438,
+                      0.09144443884695325
+                    ],
+                    [
+                      0.13479403296351286,
+                      -0.0002162415967925438,
+                      -0.9908736155115865
+                    ]
+                  ]
+                },
+                {
+                  "id": 10,
+                  "frame": 23645,
+                  "eye": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    226.25,
+                    0
+                  ],
+                  "png_sha256": "f324f666776fc365a2aa7927bea6039a329715b62a2a51bcdc787fbf812df8ab",
+                  "receipt_sha256": "89869f63a54e464a9633922d12c15162379bb4e60baf638ad25e6bb5f993ce79",
+                  "epoch": 279,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      -0.8698230010129101,
+                      -0.44006317866483,
+                      0.22305233845961117
+                    ],
+                    [
+                      0.2607811884782101,
+                      -0.44006317866483,
+                      -0.8592657158989286
+                    ],
+                    [
+                      -0.8698230010129101,
+                      0.44006317866483,
+                      0.22305233845961117
+                    ],
+                    [
+                      0.2607811884782101,
+                      0.44006317866483,
+                      -0.8592657158989286
+                    ]
+                  ]
+                },
+                {
+                  "id": 11,
+                  "frame": 23663,
+                  "eye": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    226.25,
+                    45
+                  ],
+                  "png_sha256": "fcd1c130f92b8b8842838d125d4a343c4ce1afb9b6f6f8ef26726541b11d0e52",
+                  "receipt_sha256": "4c1802d658d458e9cdf68e69c2edc728f8909aa611ba298888de9b98de7c0a70",
+                  "epoch": 297,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    21.53299331665039,
+                    74.117431640625,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      -0.9958101565276074,
+                      0.0002162415967925438,
+                      0.09144443884695325
+                    ],
+                    [
+                      0.13479403296351286,
+                      0.0002162415967925438,
+                      -0.9908736155115865
+                    ],
+                    [
+                      -0.5654516286329454,
+                      0.6225595571656096,
+                      0.5410028220426486
+                    ],
+                    [
+                      0.5651525608581749,
+                      0.6225595571656096,
+                      -0.5413152323158912
+                    ]
+                  ]
+                },
+                {
+                  "id": 12,
+                  "frame": 24164,
+                  "eye": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    180,
+                    -45
+                  ],
+                  "png_sha256": "b8d554af9d13ac1896d7e3d5f33e4ef4f4f28b95bedf17928c8aa5d909c43a39",
+                  "receipt_sha256": "2dc5a70476f09cb4f68ccbff0e368e855202e9ded50ba4f952bb7b822063a6ad",
+                  "epoch": 798,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      -0.000216241596792446,
+                      -0.6225595571656096,
+                      0.7825723934699792
+                    ],
+                    [
+                      -0.00021624159679264156,
+                      -0.6225595571656096,
+                      -0.7825723934699792
+                    ],
+                    [
+                      -0.6225595571656095,
+                      -0.0002162415967925438,
+                      0.7825723934699792
+                    ],
+                    [
+                      -0.6225595571656097,
+                      -0.0002162415967925438,
+                      -0.7825723934699792
+                    ]
+                  ]
+                },
+                {
+                  "id": 13,
+                  "frame": 24176,
+                  "eye": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    180,
+                    0
+                  ],
+                  "png_sha256": "efcad4c027495db23047b859d4793d2be51ac3124d644f622aea12d1771255f5",
+                  "receipt_sha256": "1f05e05e1c4dcb2c3f12b0e2f061039b3bf8f37697b7ad3ca25f8fd46ec5884a",
+                  "epoch": 810,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      -0.44036899046376315,
+                      -0.44006317866483,
+                      0.7825723934699793
+                    ],
+                    [
+                      -0.4403689904637633,
+                      -0.44006317866483,
+                      -0.7825723934699791
+                    ],
+                    [
+                      -0.44036899046376315,
+                      0.44006317866483,
+                      0.7825723934699793
+                    ],
+                    [
+                      -0.4403689904637633,
+                      0.44006317866483,
+                      -0.7825723934699791
+                    ]
+                  ]
+                },
+                {
+                  "id": 14,
+                  "frame": 24190,
+                  "eye": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    180,
+                    45
+                  ],
+                  "png_sha256": "23a38ae9b9bba0a6e0a99e6d721f0a952e71010b52ac004a4a54a686d315af9f",
+                  "receipt_sha256": "59ac68d0b4fa769dbd210e73f9376be772bc1da9f7cd4ccccfdebeb8f9c7e3af",
+                  "epoch": 824,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      -0.6225595571656095,
+                      0.0002162415967925438,
+                      0.7825723934699792
+                    ],
+                    [
+                      -0.6225595571656097,
+                      0.0002162415967925438,
+                      -0.7825723934699792
+                    ],
+                    [
+                      -0.000216241596792446,
+                      0.6225595571656096,
+                      0.7825723934699792
+                    ],
+                    [
+                      -0.00021624159679264156,
+                      0.6225595571656096,
+                      -0.7825723934699792
+                    ]
+                  ]
+                },
+                {
+                  "id": 15,
+                  "frame": 24212,
+                  "eye": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    270,
+                    -45
+                  ],
+                  "png_sha256": "f3841a91829d98ed56e605843c087eda97ee48ea27253dd61b928cbe4ee841a2",
+                  "receipt_sha256": "0fbddc759cdb3129673e63c0acad483b6c31266518e1bc9f414462dd6e2f6077",
+                  "epoch": 846,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      -0.7825723934699792,
+                      -0.6225595571656096,
+                      -0.0002162415967923971
+                    ],
+                    [
+                      0.7825723934699792,
+                      -0.6225595571656096,
+                      -0.00021624159679269045
+                    ],
+                    [
+                      -0.7825723934699794,
+                      -0.0002162415967925438,
+                      -0.6225595571656094
+                    ],
+                    [
+                      0.782572393469979,
+                      -0.0002162415967925438,
+                      -0.6225595571656098
+                    ]
+                  ]
+                },
+                {
+                  "id": 16,
+                  "frame": 24224,
+                  "eye": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    270,
+                    0
+                  ],
+                  "png_sha256": "4928699c93e6047b482c9ace8bd8f6289257f7f535459af1b69bb57af0b0e2ac",
+                  "receipt_sha256": "640ff6c92f10016a516e398c23ba2a21effe7c5ad63bbc28238a808f40dbaaac",
+                  "epoch": 858,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      -0.7825723934699793,
+                      -0.44006317866483,
+                      -0.4403689904637631
+                    ],
+                    [
+                      0.7825723934699791,
+                      -0.44006317866483,
+                      -0.4403689904637633
+                    ],
+                    [
+                      -0.7825723934699793,
+                      0.44006317866483,
+                      -0.4403689904637631
+                    ],
+                    [
+                      0.7825723934699791,
+                      0.44006317866483,
+                      -0.4403689904637633
+                    ]
+                  ]
+                },
+                {
+                  "id": 17,
+                  "frame": 24238,
+                  "eye": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    270,
+                    45
+                  ],
+                  "png_sha256": "14027c1f6ac11692acbd4d58128e1e17af5be15c624df2e889d08cfb1b86d6a9",
+                  "receipt_sha256": "7351c9bb4b70c28166087455f274d9d2846ca1a8121ae65092d71fc42badeac4",
+                  "epoch": 872,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      -0.7825723934699794,
+                      0.0002162415967925438,
+                      -0.6225595571656094
+                    ],
+                    [
+                      0.782572393469979,
+                      0.0002162415967925438,
+                      -0.6225595571656098
+                    ],
+                    [
+                      -0.7825723934699792,
+                      0.6225595571656096,
+                      -0.0002162415967923971
+                    ],
+                    [
+                      0.7825723934699792,
+                      0.6225595571656096,
+                      -0.00021624159679269045
+                    ]
+                  ]
+                },
+                {
+                  "id": 18,
+                  "frame": 24260,
+                  "eye": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    360,
+                    -45
+                  ],
+                  "png_sha256": "2b8ff64cd462463a8faaba43604368f394e2ac849298e2ea27f83fa950fcfda1",
+                  "receipt_sha256": "716907a490e9cb6b660ec89991b0de2a6c733333afad944e3b72e0d7eef08a16",
+                  "epoch": 894,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      0.00021624159679234822,
+                      -0.6225595571656096,
+                      -0.7825723934699792
+                    ],
+                    [
+                      0.00021624159679273935,
+                      -0.6225595571656096,
+                      0.7825723934699792
+                    ],
+                    [
+                      0.6225595571656094,
+                      -0.0002162415967925438,
+                      -0.7825723934699794
+                    ],
+                    [
+                      0.6225595571656098,
+                      -0.0002162415967925438,
+                      0.782572393469979
+                    ]
+                  ]
+                },
+                {
+                  "id": 19,
+                  "frame": 24269,
+                  "eye": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    360,
+                    0
+                  ],
+                  "png_sha256": "d30b4f790f1b1604702fd12bfbed7e6d75f570e8b1f0c96619cb6f53e9996424",
+                  "receipt_sha256": "c3be5d560027b941cc0e04f2b7e8052b303869e9293b528437c4034c1240a32f",
+                  "epoch": 903,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      0.44036899046376304,
+                      -0.44006317866483,
+                      -0.7825723934699793
+                    ],
+                    [
+                      0.44036899046376343,
+                      -0.44006317866483,
+                      0.7825723934699791
+                    ],
+                    [
+                      0.44036899046376304,
+                      0.44006317866483,
+                      -0.7825723934699793
+                    ],
+                    [
+                      0.44036899046376343,
+                      0.44006317866483,
+                      0.7825723934699791
+                    ]
+                  ]
+                },
+                {
+                  "id": 20,
+                  "frame": 24280,
+                  "eye": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    360,
+                    45
+                  ],
+                  "png_sha256": "bc10afbcd9eb477b25780aacf376fd60cd002b2c7d89d6f3aed4df4e17243e26",
+                  "receipt_sha256": "58e53f33e67cae97b1c64c8e59344847746abe616aa89297b02f0340954f73d5",
+                  "epoch": 914,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      0.6225595571656094,
+                      0.0002162415967925438,
+                      -0.7825723934699794
+                    ],
+                    [
+                      0.6225595571656098,
+                      0.0002162415967925438,
+                      0.782572393469979
+                    ],
+                    [
+                      0.00021624159679234822,
+                      0.6225595571656096,
+                      -0.7825723934699792
+                    ],
+                    [
+                      0.00021624159679273935,
+                      0.6225595571656096,
+                      0.7825723934699792
+                    ]
+                  ]
+                },
+                {
+                  "id": 21,
+                  "frame": 24300,
+                  "eye": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    450,
+                    -45
+                  ],
+                  "png_sha256": "d5129ec487d33ab71eca3ccc93e6f4ab422513d6016eaa1202090e4ecc21e4c2",
+                  "receipt_sha256": "a056ac916c71d72603822619bb36fd18869b0d23e80d6fd4bec58cc02a405edb",
+                  "epoch": 934,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      0.7825723934699792,
+                      -0.6225595571656096,
+                      0.00021624159679229933
+                    ],
+                    [
+                      -0.7825723934699792,
+                      -0.6225595571656096,
+                      0.00021624159679278822
+                    ],
+                    [
+                      0.7825723934699794,
+                      -0.0002162415967925438,
+                      0.6225595571656094
+                    ],
+                    [
+                      -0.782572393469979,
+                      -0.0002162415967925438,
+                      0.6225595571656098
+                    ]
+                  ]
+                },
+                {
+                  "id": 22,
+                  "frame": 24311,
+                  "eye": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    450,
+                    0
+                  ],
+                  "png_sha256": "6b77dc5ed0a32721900a9d56cd4629629bb5fbb20b3c2da33f47589aa4945fa8",
+                  "receipt_sha256": "6aca704962b36824566340bdcc017b6e5b673d6cc64803169a23f112935074ac",
+                  "epoch": 945,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      0.7825723934699793,
+                      -0.44006317866483,
+                      0.440368990463763
+                    ],
+                    [
+                      -0.7825723934699791,
+                      -0.44006317866483,
+                      0.44036899046376343
+                    ],
+                    [
+                      0.7825723934699793,
+                      0.44006317866483,
+                      0.440368990463763
+                    ],
+                    [
+                      -0.7825723934699791,
+                      0.44006317866483,
+                      0.44036899046376343
+                    ]
+                  ]
+                },
+                {
+                  "id": 23,
+                  "frame": 24325,
+                  "eye": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "angles": [
+                    450,
+                    45
+                  ],
+                  "png_sha256": "e8526d93c66e4f691180edfeb312dae1f13989db792e1438cc6c8c044c13d012",
+                  "receipt_sha256": "b0d766c9c27d7837b0c65264b70b910459594f60b8a8478baa8b4764ebde99f4",
+                  "epoch": 959,
+                  "world": 4,
+                  "sampled": true,
+                  "origin": [
+                    -154.17225646972656,
+                    74.51742553710938,
+                    51.19837188720703
+                  ],
+                  "corners": [
+                    [
+                      0.7825723934699794,
+                      0.0002162415967925438,
+                      0.6225595571656094
+                    ],
+                    [
+                      -0.782572393469979,
+                      0.0002162415967925438,
+                      0.6225595571656098
+                    ],
+                    [
+                      0.7825723934699792,
+                      0.6225595571656096,
+                      0.00021624159679229933
+                    ],
+                    [
+                      -0.7825723934699792,
+                      0.6225595571656096,
+                      0.00021624159679278822
+                    ]
+                  ]
+                }
+              ],
+              "window_sha256": "161566c00bd72e194f10777916d8c5c6ec04415646c2ddd2dd504f462884cd53"
+            },
+            "visual": "INCOMPLETE"
+          },
+          "counts": {
+            "missing_capture": 187,
+            "draw_revision_join": 1260,
+            "geometry_content": 1
+          },
+          "outside32": {
+            "missing_capture": 173,
+            "draw_revision_join": 483,
+            "geometry_content": 1
+          },
+          "inspections": {
+            "draw_revision_join": 8,
+            "missing_capture": 3
+          },
+          "examples": {
+            "missing_capture": {
+              "frame": 24625,
+              "section": [
+                -4,
+                5,
+                8
+              ],
+              "evidence": {
+                "schema": "bound-section-light-pixel.v1",
+                "requested": true,
+                "captured": false,
+                "valid": false,
+                "cpu_matches": false,
+                "packed": 0,
+                "program": 0,
+                "atlas_texture": 0,
+                "table_texture": 0,
+                "handle": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "frame_epoch": 0,
+                "world_epoch": 0,
+                "field_incarnation": 0,
+                "field_revision": 0,
+                "geometry_incarnation": 0,
+                "geometry_content": 0,
+                "draw_table": false,
+                "draw_table_buffer": 0,
+                "draw_table_row": 0,
+                "indirect_buffer": 0,
+                "indirect_command": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "geometry_command": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pixel": [
+                192,
+                90
+              ]
+            },
+            "draw_revision_join": {
+              "frame": 24300,
+              "section": [
+                -10,
+                2,
+                4
+              ],
+              "evidence": {
+                "schema": "bound-section-light-pixel.v1",
+                "requested": true,
+                "captured": true,
+                "valid": true,
+                "cpu_matches": true,
+                "packed": 0,
+                "program": 25,
+                "atlas_texture": 131,
+                "table_texture": 132,
+                "handle": [
+                  340,
+                  1,
+                  1,
+                  0
+                ],
+                "frame_epoch": 934,
+                "world_epoch": 4,
+                "field_incarnation": 5082,
+                "field_revision": 1,
+                "geometry_incarnation": 3912,
+                "geometry_content": 5390,
+                "draw_table": false,
+                "draw_table_buffer": 0,
+                "draw_table_row": 0,
+                "indirect_buffer": 0,
+                "indirect_command": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "geometry_command": [
+                  264,
+                  235566,
+                  156928
+                ]
+              },
+              "pixel": [
+                1280,
+                720
+              ]
+            },
+            "geometry_content": {
+              "frame": 24205,
+              "section": [
+                -4,
+                3,
+                -1
+              ],
+              "evidence": {
+                "schema": "bound-section-light-pixel.v1",
+                "requested": true,
+                "captured": true,
+                "valid": true,
+                "cpu_matches": true,
+                "packed": 1,
+                "program": 25,
+                "atlas_texture": 131,
+                "table_texture": 132,
+                "handle": [
+                  376,
+                  0,
+                  1,
+                  0
+                ],
+                "frame_epoch": 839,
+                "world_epoch": 4,
+                "field_incarnation": 749,
+                "field_revision": 7,
+                "geometry_incarnation": 749,
+                "geometry_content": 8019,
+                "draw_table": false,
+                "draw_table_buffer": 0,
+                "draw_table_row": 0,
+                "indirect_buffer": 0,
+                "indirect_command": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "geometry_command": [
+                  354,
+                  477114,
+                  317448
+                ]
+              },
+              "pixel": [
+                2496,
+                450
+              ]
+            }
+          },
+          "section_field_identities": 181,
+          "controls": 3780,
+          "scope": "Draw-time capture and current revisions only. Independent field incarnation and material expected values still required."
+        },
+        "scope": "Live field identity plus draw and revision checks. No independent expected lighting or pixel verdict."
+      },
+      "live": {
+        "records": [
+          {
+            "section": [
+              -4,
+              3,
+              -1
+            ],
+            "epoch": 839,
+            "world": 4,
+            "incarnation": 749,
+            "draw_revision": 1,
+            "mesh_revision": 377,
+            "demand": {
+              "demand_present": 1,
+              "demand_has_active_attempt": 1,
+              "demand_has_settled_light": 0,
+              "demand_active_stage": 0,
+              "demand_desired_geom_rev": 377,
+              "demand_published_geom_rev": 1,
+              "demand_desired_light_rev": 3,
+              "demand_published_light_rev": 7,
+              "demand_settled_light_rev": 0,
+              "demand_attempt_age_ms": 0,
+              "demand_progress_age_ms": 0,
+              "mesh_dirty_queue_kind": 3,
+              "mesh_dirty_queue_index": 79,
+              "mesh_dirty_queue_size": 108,
+              "mesh_dirty_queue_age_frames": 37,
+              "mesh_work_owner_flags": 1,
+              "relight_owner_flags": 224
+            },
+            "observed_bumps": 165,
+            "later_bumps": 0,
+            "later_published": [],
+            "retained_stages": {
+              "retired": 1,
+              "built": 2,
+              "started": 2,
+              "published": 1,
+              "awaiting_light": 1
+            },
+            "reasons": {
+              "invalidate_edit_neighborhood": 144,
+              "visual_rebuild_queue": 21
+            }
+          }
+        ],
+        "reasons": {
+          "invalidate_edit_neighborhood": 7188,
+          "mark_dirty_enqueued": 128,
+          "visual_rebuild_queue": 232,
+          "invalidate_published_light_retry": 1,
+          "priority_world_core_repair": 57,
+          "priority_dirty_enqueued": 10
+        },
+        "frequent_or_watched": [
+          {
+            "edit_bumps": 1920,
+            "edit_epochs": 640,
+            "additional_in_epoch": 1280,
+            "max_per_epoch": 3,
+            "edit_with_dirty": 534,
+            "edit_inflight": 0,
+            "owner": [
+              -1,
+              4,
+              5,
+              4,
+              119
+            ],
+            "n": 1960,
+            "first": 626,
+            "last": 1265,
+            "epochs": 640,
+            "first_before": 267,
+            "last_after": 2227,
+            "published": [
+              58
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 1920,
+              "visual_rebuild_queue": 37,
+              "mark_dirty_enqueued": 3
+            },
+            "queues": {
+              "3": 574,
+              "0": 1386
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 1282,
+            "edit_epochs": 641,
+            "additional_in_epoch": 641,
+            "max_per_epoch": 3,
+            "edit_with_dirty": 143,
+            "edit_inflight": 0,
+            "owner": [
+              -1,
+              4,
+              6,
+              4,
+              304
+            ],
+            "n": 1321,
+            "first": 625,
+            "last": 1265,
+            "epochs": 641,
+            "first_before": 226,
+            "last_after": 1547,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 1282,
+              "visual_rebuild_queue": 37,
+              "mark_dirty_enqueued": 2
+            },
+            "queues": {
+              "3": 182,
+              "0": 1139
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 1006,
+            "edit_epochs": 503,
+            "additional_in_epoch": 503,
+            "max_per_epoch": 2,
+            "edit_with_dirty": 966,
+            "edit_inflight": 0,
+            "owner": [
+              -5,
+              2,
+              0,
+              4,
+              2875
+            ],
+            "n": 1026,
+            "first": 763,
+            "last": 1265,
+            "epochs": 503,
+            "first_before": 2,
+            "last_after": 1028,
+            "published": [
+              2
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 1006,
+              "visual_rebuild_queue": 20
+            },
+            "queues": {
+              "0": 40,
+              "3": 986
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 641,
+            "edit_epochs": 641,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 103,
+            "edit_inflight": 0,
+            "owner": [
+              3,
+              4,
+              3,
+              4,
+              202
+            ],
+            "n": 644,
+            "first": 625,
+            "last": 1265,
+            "epochs": 641,
+            "first_before": 266,
+            "last_after": 910,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 641,
+              "visual_rebuild_queue": 1,
+              "mark_dirty_enqueued": 2
+            },
+            "queues": {
+              "0": 538,
+              "3": 106
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 524,
+            "edit_epochs": 524,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 502,
+            "edit_inflight": 0,
+            "owner": [
+              -5,
+              2,
+              -2,
+              4,
+              2859
+            ],
+            "n": 546,
+            "first": 742,
+            "last": 1265,
+            "epochs": 524,
+            "first_before": 2,
+            "last_after": 548,
+            "published": [
+              2
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 524,
+              "visual_rebuild_queue": 22
+            },
+            "queues": {
+              "0": 22,
+              "3": 524
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 514,
+            "edit_epochs": 514,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 494,
+            "edit_inflight": 0,
+            "owner": [
+              -5,
+              3,
+              -1,
+              4,
+              2866
+            ],
+            "n": 534,
+            "first": 752,
+            "last": 1265,
+            "epochs": 514,
+            "first_before": 2,
+            "last_after": 536,
+            "published": [
+              2
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 514,
+              "visual_rebuild_queue": 20
+            },
+            "queues": {
+              "0": 20,
+              "3": 514
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 503,
+            "edit_epochs": 503,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 483,
+            "edit_inflight": 0,
+            "owner": [
+              -5,
+              2,
+              1,
+              4,
+              2883
+            ],
+            "n": 523,
+            "first": 763,
+            "last": 1265,
+            "epochs": 503,
+            "first_before": 2,
+            "last_after": 525,
+            "published": [
+              2
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 503,
+              "visual_rebuild_queue": 20
+            },
+            "queues": {
+              "0": 20,
+              "3": 503
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 502,
+            "edit_epochs": 502,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 482,
+            "edit_inflight": 0,
+            "owner": [
+              -5,
+              3,
+              0,
+              4,
+              2874
+            ],
+            "n": 522,
+            "first": 764,
+            "last": 1265,
+            "epochs": 502,
+            "first_before": 2,
+            "last_after": 524,
+            "published": [
+              2
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 502,
+              "visual_rebuild_queue": 20
+            },
+            "queues": {
+              "0": 20,
+              "3": 502
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 144,
+            "edit_epochs": 63,
+            "additional_in_epoch": 81,
+            "max_per_epoch": 3,
+            "edit_with_dirty": 86,
+            "edit_inflight": 2,
+            "owner": [
+              -4,
+              3,
+              -1,
+              4,
+              749
+            ],
+            "n": 165,
+            "first": 708,
+            "last": 770,
+            "epochs": 63,
+            "first_before": 1,
+            "last_after": 166,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 144,
+              "visual_rebuild_queue": 21
+            },
+            "queues": {
+              "0": 58,
+              "3": 107
+            },
+            "scheduled": 2
+          },
+          {
+            "edit_bumps": 65,
+            "edit_epochs": 65,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 38,
+            "edit_inflight": 0,
+            "owner": [
+              -3,
+              3,
+              -2,
+              4,
+              825
+            ],
+            "n": 83,
+            "first": 708,
+            "last": 772,
+            "epochs": 65,
+            "first_before": 1,
+            "last_after": 84,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 65,
+              "visual_rebuild_queue": 18
+            },
+            "queues": {
+              "0": 27,
+              "3": 56
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 29,
+            "edit_epochs": 29,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 20,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              2,
+              -2,
+              4,
+              742
+            ],
+            "n": 34,
+            "first": 741,
+            "last": 769,
+            "epochs": 29,
+            "first_before": 1,
+            "last_after": 35,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 29,
+              "visual_rebuild_queue": 5
+            },
+            "queues": {
+              "0": 9,
+              "3": 25
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 28,
+            "edit_epochs": 28,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 20,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              3,
+              -2,
+              4,
+              741
+            ],
+            "n": 33,
+            "first": 741,
+            "last": 768,
+            "epochs": 28,
+            "first_before": 1,
+            "last_after": 34,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 28,
+              "visual_rebuild_queue": 5
+            },
+            "queues": {
+              "0": 8,
+              "3": 25
+            },
+            "scheduled": 0
+          },
+          {
+            "edit_bumps": 19,
+            "edit_epochs": 19,
+            "additional_in_epoch": 0,
+            "max_per_epoch": 1,
+            "edit_with_dirty": 12,
+            "edit_inflight": 0,
+            "owner": [
+              -4,
+              2,
+              -1,
+              4,
+              750
+            ],
+            "n": 21,
+            "first": 752,
+            "last": 770,
+            "epochs": 19,
+            "first_before": 1,
+            "last_after": 22,
+            "published": [
+              1
+            ],
+            "reasons": {
+              "invalidate_edit_neighborhood": 19,
+              "visual_rebuild_queue": 2
+            },
+            "queues": {
+              "0": 7,
+              "3": 14
+            },
+            "scheduled": 0
+          }
+        ],
+        "missing": [
+          {
+            "draw_ready": 0,
+            "refs": 0,
+            "vertex_valid": 0,
+            "candidates": 1,
+            "n": 1
+          },
+          {
+            "draw_ready": 1,
+            "refs": 1,
+            "vertex_valid": 0,
+            "candidates": 1,
+            "n": 58
+          },
+          {
+            "draw_ready": 1,
+            "refs": 2,
+            "vertex_valid": 0,
+            "candidates": 2,
+            "n": 1
+          },
+          {
+            "draw_ready": 1,
+            "refs": 3,
+            "vertex_valid": 0,
+            "candidates": 1,
+            "n": 126
+          },
+          {
+            "draw_ready": 1,
+            "refs": 3,
+            "vertex_valid": 0,
+            "candidates": 2,
+            "n": 1
+          }
+        ]
+      }
+    }
+  },
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-demand-r1\\unit.log",
+      "sha256": "40e4ef8ece641803447f9e8c98264434447e7e70a5b7a7bc7f81baaf5c75c8b1",
+      "bytes": 362
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-demand-r1\\release-provenance.json",
+      "sha256": "a89286c1989ef98ed83a5669d708c590aa7ce61eeea43f67ecf2b8dbc6d764d3",
+      "bytes": 363583
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-demand-r1\\stock.outcome.json",
+      "sha256": "8e48ebd0a009701fb9b073ba52f1450d87c553e0babaa6e500392b0303229738",
+      "bytes": 692
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-demand-r1\\cpu.outcome.json",
+      "sha256": "656a5fba0d581309a4097f92c6c2ffc47407992b8a07f8c2f99d26c659b57049",
+      "bytes": 746
+    }
+  ],
+  "finding": "Stock (-4,3,-1) 1782 edit neighborhood invalidations in 594 retained epochs with published revision 1. Sparse observations do not prove terminal loss. CPU and stock demand history independent of exact inspection failure.",
+  "next_action": "S6.05 V01 fix DiagnosticFlightController early inspection captures 2 and 11 before paired retest. Test exact commanded yaw/pitch under variable dt without snapping or relocation. Trace physics edit column overlap and deferred replacement for repeated neighborhood bumps, including live work. Preserve frame 25895, 450 unverified samples, four historic differences, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers, V01-V14 and stage exits. No W81 enumeration.",
+  "V01_complete": false
+}

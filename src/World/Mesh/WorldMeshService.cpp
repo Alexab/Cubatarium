@@ -801,7 +801,7 @@ void UWorldMeshService::InvalidateEditMeshNeighborhood(
   const auto chunks = CollectEditRemeshChunkCoords(block_positions, true, false);
   for (const glm::ivec3 &chunk_coord : chunks)
   {
-    Cache.InvalidateInFlightMeshBuild(chunk_coord);
+    Cache.InvalidateInFlightMeshBuild(chunk_coord, MeshRevisionBumpReason::InvalidateEditNeighborhood);
   }
 }
 

@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S6.05 V01 trace four drawn-vs-current geometry differences stock epoch 1019 and CPU 839 through demand, queue, publication, render retention. Distinguish legitimate transitional draw from stale geometry. Classify 450 missing captures without raising 512 cap. Independent references, V01-V14, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers and stage exits remain. Historical seam unresolved. No W81 enumeration.",
+    "immediate_primary": "S6.05 V01 fix DiagnosticFlightController early inspection captures 2 and 11 before paired retest. Test exact commanded yaw/pitch under variable dt without snapping or relocation. Trace physics edit column overlap and deferred replacement for repeated neighborhood bumps, including live work. Preserve frame 25895, 450 unverified samples, four historic differences, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers, V01-V14 and stage exits. No W81 enumeration.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12649,6 +12649,14 @@
             "sha256": "9ed98db90539d07d67198ecb5fd50cd73664cfff6baf755ddef10d16c89223a9",
             "bytes": 98025
           }
+        },
+        {
+          "status": "INCOMPLETE_EDIT_NEIGHBORHOOD_REPEATS_STOCK_EXACT_GRID_FAIL_2_11",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_DEMAND_PROGRESS_2026_12_13.json",
+            "sha256": "deacf811d0835dc551d37b8d91e76475341476df948c031028e5456a77ed9c2b",
+            "bytes": 100892
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -12723,7 +12731,7 @@
           "bytes": 6807
         }
       },
-      "next_action": "S6.05 V01 trace four drawn-vs-current geometry differences stock epoch 1019 and CPU 839 through demand, queue, publication, render retention. Distinguish legitimate transitional draw from stale geometry. Classify 450 missing captures without raising 512 cap. Independent references, V01-V14, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers and stage exits remain. Historical seam unresolved. No W81 enumeration.",
+      "next_action": "S6.05 V01 fix DiagnosticFlightController early inspection captures 2 and 11 before paired retest. Test exact commanded yaw/pitch under variable dt without snapping or relocation. Trace physics edit column overlap and deferred replacement for repeated neighborhood bumps, including live work. Preserve frame 25895, 450 unverified samples, four historic differences, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers, V01-V14 and stage exits. No W81 enumeration.",
       "pose": {
         "status": "PASS_QHD_W261_ROUTE_ORIGIN_ONLY_LIGHTING_REFERENCE_AND_PERFORMANCE_OPEN",
         "receipt": {
@@ -12770,6 +12778,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_GRID_PROGRESS_2026_12_13.json",
           "sha256": "9ed98db90539d07d67198ecb5fd50cd73664cfff6baf755ddef10d16c89223a9",
           "bytes": 98025
+        }
+      },
+      "demand": {
+        "status": "INCOMPLETE_EDIT_NEIGHBORHOOD_REPEATS_STOCK_EXACT_GRID_FAIL_2_11",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_DEMAND_PROGRESS_2026_12_13.json",
+          "sha256": "deacf811d0835dc551d37b8d91e76475341476df948c031028e5456a77ed9c2b",
+          "bytes": 100892
         }
       }
     },
@@ -16653,7 +16669,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 trace four drawn-vs-current geometry differences stock epoch 1019 and CPU 839 through demand, queue, publication, render retention. Distinguish legitimate transitional draw from stale geometry. Classify 450 missing captures without raising 512 cap. Independent references, V01-V14, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers and stage exits remain. Historical seam unresolved. No W81 enumeration.",
+  "next_action": "S6.05 V01 fix DiagnosticFlightController early inspection captures 2 and 11 before paired retest. Test exact commanded yaw/pitch under variable dt without snapping or relocation. Trace physics edit column overlap and deferred replacement for repeated neighborhood bumps, including live work. Preserve frame 25895, 450 unverified samples, four historic differences, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers, V01-V14 and stage exits. No W81 enumeration.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -21154,5 +21170,14 @@
       "bytes": 98025
     },
     "previous_action": "S6.05 V01 opt-in QHD draw selection by sampled rays across materials and distances, retain 512 cap and legacy floor coverage. Require current field incarnation, independent surface/material reference and remaining commands. Keep frame 25895 unresolved. Preserve A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "v01_demand_2026_12_13": {
+    "status": "INCOMPLETE_EDIT_NEIGHBORHOOD_REPEATS_STOCK_EXACT_GRID_FAIL_2_11",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_DEMAND_PROGRESS_2026_12_13.json",
+      "sha256": "deacf811d0835dc551d37b8d91e76475341476df948c031028e5456a77ed9c2b",
+      "bytes": 100892
+    },
+    "previous_action": "S6.05 V01 trace four drawn-vs-current geometry differences stock epoch 1019 and CPU 839 through demand, queue, publication, render retention. Distinguish legitimate transitional draw from stale geometry. Classify 450 missing captures without raising 512 cap. Independent references, V01-V14, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers and stage exits remain. Historical seam unresolved. No W81 enumeration."
   }
 }

@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S6.05 V01 trace four drawn-vs-current geometry differences stock epoch 1019 and CPU 839 through demand, queue, publication, render retention. Distinguish legitimate transitional draw from stale geometry. Classify 450 missing captures without raising 512 cap. Independent references, V01-V14, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers and stage exits remain. Historical seam unresolved. No W81 enumeration.",
+  "next_action": "S6.05 V01 fix DiagnosticFlightController early inspection captures 2 and 11 before paired retest. Test exact commanded yaw/pitch under variable dt without snapping or relocation. Trace physics edit column overlap and deferred replacement for repeated neighborhood bumps, including live work. Preserve frame 25895, 450 unverified samples, four historic differences, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers, V01-V14 and stage exits. No W81 enumeration.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13259,5 +13259,14 @@
       "bytes": 98025
     },
     "previous_action": "S6.05 V01 opt-in QHD draw selection by sampled rays across materials and distances, retain 512 cap and legacy floor coverage. Require current field incarnation, independent surface/material reference and remaining commands. Keep frame 25895 unresolved. Preserve A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "v01_demand_2026_12_13": {
+    "status": "INCOMPLETE_EDIT_NEIGHBORHOOD_REPEATS_STOCK_EXACT_GRID_FAIL_2_11",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_DEMAND_PROGRESS_2026_12_13.json",
+      "sha256": "deacf811d0835dc551d37b8d91e76475341476df948c031028e5456a77ed9c2b",
+      "bytes": 100892
+    },
+    "previous_action": "S6.05 V01 trace four drawn-vs-current geometry differences stock epoch 1019 and CPU 839 through demand, queue, publication, render retention. Distinguish legitimate transitional draw from stale geometry. Classify 450 missing captures without raising 512 cap. Independent references, V01-V14, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers and stage exits remain. Historical seam unresolved. No W81 enumeration."
   }
 }
