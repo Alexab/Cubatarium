@@ -9,7 +9,7 @@
 
 namespace cutum::windows_crt_locale_fixture
 {
-#if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE
+#if CUTUM_WINDOWS_CRT_THREAD_LAYOUT
 using io_codec_fixture::Require;
 using native_thread_stack_fixture::ParkedThread;
 using windows_crt_thread_fixture::CountTrackedBusyBlocks;
@@ -64,7 +64,7 @@ template<class T> inline const T *ReadLocaleMember(const __crt_locale_data *loca
 
 inline nlohmann::json Run()
 {
-#if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE
+#if CUTUM_WINDOWS_CRT_THREAD_LAYOUT
   using namespace windows_crt_locale_profile;
   const auto observed = ObserveWindowsCrtLocale();
   auto startup = Current();

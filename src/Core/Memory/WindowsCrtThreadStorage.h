@@ -10,10 +10,19 @@
 #include <windows.h>
 #endif
 
-#if CUBATARIUM_CRT_FILE_TABLE_PROFILE && defined(_WIN64) && defined(_M_X64) && \
-    defined(_MSC_FULL_VER) && _MSC_FULL_VER == 195136260 && !defined(_DLL) && !defined(_DEBUG)
-#define CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE 1
+// W55/W56 have independent size and lifetime checks. The Windows loader,
+// slot and file probes still require their separately qualified profile.
+#if CUBATARIUM_CRT_FILE_TABLE_PROFILE && defined(_WIN64) && defined(_M_X64) && defined(_MT) && \
+    defined(_MSC_FULL_VER) && !defined(_DLL) && !defined(_DEBUG) && \
+    (_MSC_FULL_VER == 195136260 || _MSC_FULL_VER == 195237029)
+#define CUTUM_WINDOWS_CRT_THREAD_LAYOUT 1
 extern "C" const IMAGE_TLS_DIRECTORY64 _tls_used;
+#else
+#define CUTUM_WINDOWS_CRT_THREAD_LAYOUT 0
+#endif
+
+#if CUTUM_WINDOWS_CRT_THREAD_LAYOUT && _MSC_FULL_VER == 195136260
+#define CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE 1
 #else
 #define CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE 0
 #endif
@@ -22,7 +31,7 @@ namespace cutum
 {
 namespace windows_crt_thread_profile
 {
-// Layouts of the x64 static UCRT 10.0.26100.0 and VCRuntime 14.51.36231.
+// Layouts of the x64 static UCRT 10.0.26100.0 and VCRuntime 14.51.36231 or 14.52.37025.
 inline constexpr std::size_t UcrtPtdBytes = 968, VcrtPtdBytes = 128, LaunchParameterBytes = 40;
 inline constexpr std::size_t ErrnoOffset = 32, LaunchContextOffset = 960;
 inline constexpr std::size_t TimeStructBytes = 36, NarrowTimeTextBytes = 26, WideTimeTextBytes = 52;
@@ -45,7 +54,7 @@ inline WindowsCrtThreadStorage BoundWindowsCrtThreadStorage(std::size_t primaryS
                                                           std::size_t mainScopes) noexcept
 {
   WindowsCrtThreadStorage result;
-#if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE
+#if CUTUM_WINDOWS_CRT_THREAD_LAYOUT
   using namespace windows_crt_thread_profile;
   if (mainScopes > 1 || mainScopes > primaryScopes ||
       _tls_used.EndAddressOfRawData < _tls_used.StartAddressOfRawData)

@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09/A10 P_THREAD: reconcile actual provider support and original W55-W57 proof requirements; keep scoped registry data distinct from unmeasured runtime backing. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+    "immediate_primary": "S4.02 A09/A10 P_THREAD W57: qualify executable TLS backing independently from W55/W56 on current Release, without enabling W75-W77 or any new OS/disk enumeration. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12209,12 +12209,20 @@
             "sha256": "af709ae4129b3c62dcf94adc143a7a4bcb3193b0a28af989f8dfdace8f417f8f",
             "bytes": 11485
           }
+        },
+        {
+          "status": "PASS_W55_W56_SELECTED_MSVC_195237029_ONLY_W57_UNSUPPORTED",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CRT_CURRENT_PROGRESS_2026_12_13.json",
+            "sha256": "5373b211dd96b414468e2cb84ede4e6accf20a6d54c04df03fcc9a88b446b189",
+            "bytes": 20711
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09/A10 P_THREAD: reconcile actual provider support and original W55-W57 proof requirements; keep scoped registry data distinct from unmeasured runtime backing. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10 P_THREAD W57: qualify executable TLS backing independently from W55/W56 on current Release, without enabling W75-W77 or any new OS/disk enumeration. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12678,6 +12686,14 @@
           "sha256": "af709ae4129b3c62dcf94adc143a7a4bcb3193b0a28af989f8dfdace8f417f8f",
           "bytes": 11485
         }
+      },
+      "crt_current": {
+        "status": "PASS_W55_W56_SELECTED_MSVC_195237029_ONLY_W57_UNSUPPORTED",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CRT_CURRENT_PROGRESS_2026_12_13.json",
+          "sha256": "5373b211dd96b414468e2cb84ede4e6accf20a6d54c04df03fcc9a88b446b189",
+          "bytes": 20711
+        }
       }
     },
     {
@@ -12733,6 +12749,14 @@
             "sha256": "af709ae4129b3c62dcf94adc143a7a4bcb3193b0a28af989f8dfdace8f417f8f",
             "bytes": 11485
           }
+        },
+        {
+          "status": "PASS_W55_W56_SELECTED_MSVC_195237029_ONLY_W57_UNSUPPORTED",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CRT_CURRENT_PROGRESS_2026_12_13.json",
+            "sha256": "5373b211dd96b414468e2cb84ede4e6accf20a6d54c04df03fcc9a88b446b189",
+            "bytes": 20711
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -12755,7 +12779,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A09/A10 P_THREAD: reconcile actual provider support and original W55-W57 proof requirements; keep scoped registry data distinct from unmeasured runtime backing. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10 P_THREAD W57: qualify executable TLS backing independently from W55/W56 on current Release, without enabling W75-W77 or any new OS/disk enumeration. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -12770,6 +12794,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_OVERLAP_PROGRESS_2026_12_13.json",
           "sha256": "af709ae4129b3c62dcf94adc143a7a4bcb3193b0a28af989f8dfdace8f417f8f",
           "bytes": 11485
+        }
+      },
+      "crt_current": {
+        "status": "PASS_W55_W56_SELECTED_MSVC_195237029_ONLY_W57_UNSUPPORTED",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CRT_CURRENT_PROGRESS_2026_12_13.json",
+          "sha256": "5373b211dd96b414468e2cb84ede4e6accf20a6d54c04df03fcc9a88b446b189",
+          "bytes": 20711
         }
       }
     },
@@ -17054,7 +17086,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09/A10 P_THREAD: reconcile actual provider support and original W55-W57 proof requirements; keep scoped registry data distinct from unmeasured runtime backing. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10 P_THREAD W57: qualify executable TLS backing independently from W55/W56 on current Release, without enabling W75-W77 or any new OS/disk enumeration. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -21753,5 +21785,14 @@
       "bytes": 11485
     },
     "previous_action": "S4.02 A09/A10 P_THREAD: bind the matched registered cohort to engine launch and retirement bounds including transient seats outside these five samples. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_crt_current_2026_12_13": {
+    "status": "PASS_W55_W56_SELECTED_MSVC_195237029_ONLY_W57_UNSUPPORTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CRT_CURRENT_PROGRESS_2026_12_13.json",
+      "sha256": "5373b211dd96b414468e2cb84ede4e6accf20a6d54c04df03fcc9a88b446b189",
+      "bytes": 20711
+    },
+    "previous_action": "S4.02 A09/A10 P_THREAD: reconcile actual provider support and original W55-W57 proof requirements; keep scoped registry data distinct from unmeasured runtime backing. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }

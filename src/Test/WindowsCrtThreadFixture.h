@@ -7,7 +7,7 @@
 #include <cstring>
 #include <ctime>
 
-#if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE
+#if CUTUM_WINDOWS_CRT_THREAD_LAYOUT
 #include <malloc.h>
 struct __acrt_ptd;
 struct __vcrt_ptd;
@@ -17,7 +17,7 @@ extern "C" __vcrt_ptd *__cdecl __vcrt_getptd_noinit();
 
 namespace cutum::windows_crt_thread_fixture
 {
-#if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE
+#if CUTUM_WINDOWS_CRT_THREAD_LAYOUT
 using io_codec_fixture::Require;
 using native_thread_stack_fixture::ParkedThread;
 
@@ -107,7 +107,7 @@ inline std::size_t CountTrackedBusyBlocks(const std::array<std::uintptr_t, Size>
 
 inline nlohmann::json Run()
 {
-#if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE
+#if CUTUM_WINDOWS_CRT_THREAD_LAYOUT
   using namespace windows_crt_thread_profile;
   const auto layout = BoundWindowsCrtThreadStorage(3, 1);
   Require(layout.supported && layout.ucrtPtdUpper == 3 * UcrtPtdBytes &&

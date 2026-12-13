@@ -450,6 +450,15 @@ int main(int argc, char **argv)
 {
   try
   {
+    if (argc == 3 && std::string(argv[1]) == "--crt-thread-locale")
+    {
+      const auto threads = cutum::windows_crt_thread_fixture::Run();
+      const auto locale = cutum::windows_crt_locale_fixture::Run();
+      std::ofstream out(argv[2]);
+      out << nlohmann::json{{"threads", threads}, {"locale", locale}}.dump(2) << '\n';
+      out.close();
+      return out && threads.at("status") == "PASS" && locale.at("status") == "PASS" ? 0 : 1;
+    }
     if (argc == 3 && std::string(argv[1]) == "--delivery-overlap")
     {
       const std::filesystem::path report = argv[2];

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Memory/WindowsCrtThreadStorage.h"
-#if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE
+#if CUTUM_WINDOWS_CRT_THREAD_LAYOUT
 #include <locale.h>
 extern "C" __crt_locale_data __acrt_initial_locale_data;
 extern "C" __crt_multibyte_data __acrt_initial_multibyte_data;
@@ -28,7 +28,7 @@ struct WindowsCrtLocaleStorage
 inline WindowsCrtLocaleStorage ObserveWindowsCrtLocale() noexcept
 {
   WindowsCrtLocaleStorage result;
-#if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE
+#if CUTUM_WINDOWS_CRT_THREAD_LAYOUT
   using namespace windows_crt_locale_profile;
   static_assert(sizeof(__crt_locale_pointers) == PairBytes);
   static_assert(sizeof(lconv) == ConversionBytes);
