@@ -709,7 +709,7 @@ int main(int argc,char **argv){
       other.Close();phase.Close();
       require(!join(),"closed phase");
       Probe::Clear(app);
-      size_t base{},copied{},grown{},worldBytes{},forwardedBytes{},idBytes{},loadBytes{};
+      size_t base{},copied{},grown{},worldBytes{},forwardedBytes{},idBytes{},loadBytes{},sharedJoin{},distinctJoin{};
       {
         observation::Scope epoch;
         ResourcePacksConfig config;
@@ -798,6 +798,44 @@ int main(int argc,char **argv){
         observer.before(observer.context,phase);
         observer.after(observer.context,phase,false);
         require(aborted.failed&&!aborted.Complete(),"aborted assignment");
+        auto stable=make(argument);
+        const auto initial=stable.Storage();
+        observer=stable.Observer();
+        for (auto step:{MergeManifestPhase::ActiveAssignment,MergeManifestPhase::SortedCopy})
+        {
+          phase.phase=step;
+          observer.before(observer.context,phase);
+          observer.after(observer.context,phase,true);
+        }
+        CatalogApplyEntry entry;
+        entry.profile.supplied_families=CatalogOwnerProfileBinding::AllFamilies;
+        entry.publications={ {},{},10,20,30,true };
+        entry.otherDefinitions=40;
+        entry.callbacks=50;
+        MergeRebuildOperationReceipt op;
+        op.manifest_peak=900;
+        op.input_extra=op.input_manifests=700;
+        op.whole_upper=1200;
+        op.prefix_peak=1000;
+        op.coverage=MergeRebuildOperationReceipt::All;
+        op.whole_supported=op.complete=op.prefix_supported=op.manifest_supported=true;
+        sharedJoin=stable.JoinedUpper(initial,entry,op);
+        entry.publications.sharedBase=false;
+        distinctJoin=stable.JoinedUpper(initial,entry,op);
+        require(sharedJoin==grown+1330 && distinctJoin==sharedJoin+20,"distinct publication payloads");
+        require(!caller.JoinedUpper(initial,entry,op),"changed assignment payload");
+        --op.coverage;
+        require(!stable.JoinedUpper(initial,entry,op),"missing operation family");
+        ++op.coverage;
+        entry.callbacks=SIZE_MAX;
+        require(!stable.JoinedUpper(initial,entry,op),"joined payload overflow");
+        entry.callbacks=50;
+        entry.actionMayOwnPacks=true;
+        stable.outer.selection=&argument;
+        require(!stable.JoinedUpper(initial,entry,op),"ambiguous action selection");
+        stable.outer={};
+        normalized.Primary.reserve(400);
+        require(!stable.JoinedUpper(initial,entry,op),"changed return payload");
         phase.supported=false;
         require(!caller.Read(phase).total,"unsupported manifest");
         phase.supported=true;
@@ -855,6 +893,7 @@ int main(int argc,char **argv){
       }
       Json receipt={{"status","PASS"},{"worker_text",workerText},{"pack_call",{base,copied,grown}},
           {"pack_world",{worldBytes,forwardedBytes,idBytes,loadBytes}},
+          {"pack_join",{sharedJoin,distinctJoin}},
           {"outer",outer},{"nested",nested},{"query_attempts",attempts},
           {"unknown_rejected",unknown},{"exception",threw},{"successor",successor},{"retired",true}};
       std::ofstream out(argv[2]);out<<receipt.dump(2);out.close();return out?0:2;

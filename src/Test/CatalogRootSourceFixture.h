@@ -289,13 +289,25 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
     changed.revisions[i]^=1;
     altered+=!CatalogApplyScope::ResourcesCurrent(core,changed);
   }
+  for (size_t i=0;i<original.publications.versions.size();++i)
+  {
+    auto changed=original;
+    ++changed.publications.versions[i];
+    altered+=!CatalogApplyScope::ResourcesCurrent(core,changed);
+    changed=original;
+    ++changed.publications.identities[i];
+    altered+=!CatalogApplyScope::ResourcesCurrent(core,changed);
+  }
+  auto flipped=original;
+  flipped.publications.sharedBase=!flipped.publications.sharedBase;
+  altered+=!CatalogApplyScope::ResourcesCurrent(core,flipped);
   const bool current=CatalogApplyScope::ResourcesCurrent(core,original);
   bool busyEntry=false;
   bool busy=false;
   {
     const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Managed);
     busyEntry=CatalogApplyScope::Read(core).source==CatalogApplyEntry::Source::Incomplete &&
-              !original.SoleApply();
+              !original.SoleApply() && !original.MatchesApply(true);
     busy=!Resource::WithCurrentSources(core,app,launcher,count);
   }
   const bool refused=!Resource::WithCurrentSources(core,app,launcher,

@@ -414,13 +414,24 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
         core.PendingNewWorldPackSelection, selectionIn, selection, LastAppliedKey,
         LastAppliedFingerprint, key, outer, world ? &*world : nullptr};
     const auto observer = caller.Observer();
+    const auto before=caller.Storage();
+    const bool ready=soleApply && entry.SoleApply() && CatalogApplyScope::ResourcesCurrent(core,entry);
     MergeRebuildOperationReceipt operation;
     core.BlockMergeRegistryInstance->Rebuild(
         packs, core.PlaceholderCacheInstance,
         core.ResourcePacks.PlaceholderTileSize, nullptr, &operation, &observer);
+    const bool returned=ready && operation.Qualified() && entry.MatchesApply(true) &&
+        CatalogApplyScope::ResourcesCurrent(core,entry);
+    const auto joined=returned ? caller.JoinedUpper(before,entry,operation) : 0;
     if (const auto *dir = std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
     {
       // Emit only after leaving the registry lock and both copy windows.
+      const auto &p=entry.publications;
+      std::ofstream join(std::filesystem::path(dir)/"pack-join.txt",std::ios::app);
+      join << ready << ' ' << returned << ' ' << operation.coverage << ' ' << operation.Qualified()
+           << ' ' << operation.QualifiedPrefix() << ' ' << before.total << ' ' << p.library
+           << ' ' << p.cpu << ' ' << p.gpu << ' ' << p.sharedBase << ' ' << entry.otherDefinitions
+           << ' ' << entry.callbacks << ' ' << joined << '\n';
       std::ofstream trace(std::filesystem::path(dir) / "pack-call.txt", std::ios::app);
       trace << caller.Complete() << ' ' << operation.QualifiedManifest() << ' '
             << operation.input_extra << ' ' << packs.size();

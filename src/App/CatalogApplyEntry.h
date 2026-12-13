@@ -21,18 +21,35 @@ struct CatalogApplyEntry
   size_t total{}, callbacks{};
   std::array<uint64_t,7> revisions{};
   size_t definitions{}, gpuDefinition{}, otherDefinitions{};
+  struct Publications
+  {
+    std::array<uint64_t,4> versions{};
+    std::array<uintptr_t,4> identities{};
+    size_t library{},cpu{},gpu{};
+    bool sharedBase{};
+  } publications;
+  bool actionMayOwnPacks{};
   bool separateDefinition{};
   unsigned stage{};
 
-  bool SoleApply() const
+  bool MatchesApply(bool mergeReturned) const
   {
     if ((source != Source::Members && source != Source::Bootstrap) || !builds.Idle()) return false;
     const auto now=WorldGenBuildLifetime::Read();
     const auto threads=CatalogThreadLifetime::Read();
-    return now.revision && now.revision==builds.revision+1 &&
-        now.active[static_cast<size_t>(WorldGenBuildLifetime::Kind::Apply)]==1 &&
-        threads.known && threadEpoch==threads.epoch && CatalogThreadLifetime::Calling();
+    if (!now.revision || now.revision<=builds.revision ||
+        now.revision-builds.revision!=(mergeReturned ? 3 : 1) ||
+        !threads.known || threadEpoch!=threads.epoch || !CatalogThreadLifetime::Calling()) return false;
+    for (size_t i=0;i<now.active.size();++i)
+    {
+      const bool apply=i==static_cast<size_t>(WorldGenBuildLifetime::Kind::Apply);
+      const bool merge=i==static_cast<size_t>(WorldGenBuildLifetime::Kind::Merge);
+      if (now.active[i]!=size_t(apply) ||
+          now.started[i]-builds.started[i]!=size_t(apply || (merge && mergeReturned))) return false;
+    }
+    return true;
   }
+  bool SoleApply() const { return MatchesApply(false); }
 };
 
 // The launcher owns the referenced handles until this scope retires. A

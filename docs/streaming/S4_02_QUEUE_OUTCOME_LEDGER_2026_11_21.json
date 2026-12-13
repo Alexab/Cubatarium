@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and worker context storage beyond the checked settings copies, cache ownership and text retirement. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Apply entry captures launcher member terms and checks the sole loader transition. Cold and live sources check seven revisions at the pack decision. Join with caller storage without overlap, retaining concurrent lifetime and coverage constraints. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Same-call selected publications and pack caller now joined in qualified Rebuild. Resolve remaining external holders and worker contexts, active action aliases, and ordinary desktop pump coverage. Reconcile all 18 rows against actual ingress and lifetimes before admission. Do not infer histories or permission from point checks. Then A04, A09, A10, A11. S6 and all exits remain open.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -12603,5 +12603,18 @@
       "status": "PASS_COMMITTED_A03_BOOTENTRY"
     },
     "previous_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and worker context storage beyond the checked settings copies, cache ownership and text retirement. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Apply entry captures launcher member terms and checks the sole loader transition. Establish separate bootstrap inputs, revalidate changing resource lifetimes through admission, and join with caller storage without overlap. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
+  },
+  "a03_rebuildjoin_2026_12_13": {
+    "status": "PASS_A03_REBUILDJOIN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_REBUILDJOIN_ACCEPTANCE_2026_12_13.json",
+      "sha256": "542b72db084698f90f5687889eb28610dc8a281ae2a4f97b7fc21e656d2a27a4",
+      "bytes": 12917
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-rebuildjoin-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_REBUILDJOIN"
+    },
+    "previous_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and worker context storage beyond the checked settings copies, cache ownership and text retirement. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Apply entry captures launcher member terms and checks the sole loader transition. Cold and live sources check seven revisions at the pack decision. Join with caller storage without overlap, retaining concurrent lifetime and coverage constraints. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
   }
 }

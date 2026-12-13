@@ -1,4 +1,5 @@
 #pragma once
+#include "App/CatalogApplyEntry.h"
 #include "App/ResourcePackBootstrap.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "ResourcePacks/ResourcePackResolver.h"
@@ -28,7 +29,7 @@ struct PackRebuildCaller
     size_t core{}, borrowed{}, local{}, registry{}, total{}, world{}, forwarded{};
     bool alias{}, supported{};
   };
-  Terms Read(const MergeManifestAdmission &phase) const noexcept
+  Terms Storage() const noexcept
   {
     StlSourceStorage storage;
     const auto ids = [&](const auto &values) {
@@ -88,19 +89,27 @@ struct PackRebuildCaller
     if (outer.text && !(world && (outer.text == &world->owner || outer.text == &world->fingerprint)))
       storage.Text(*outer.text);
     out.forwarded = storage.bytes.requested - before;
-    out.registry = phase.compound;
-    storage.Add(phase.compound);
     out.supported = !(outer.selection && (outer.ids || outer.text)) &&
         storage.bytes.supported && !storage.bytes.overflow &&
-        phase.supported && !phase.overflow && phase.compound && !phase.input_alias &&
-        phase.input_extra == phase.input_manifests && phase.input_extra &&
-        phase.compound >= phase.input_extra && &normalized != &argument &&
+        &normalized != &argument &&
         &normalized != &active && &normalized != &pending;
     if (out.supported) out.total = storage.bytes.requested;
     return out;
   }
 
+  Terms Read(const MergeManifestAdmission &phase) const noexcept
+  {
+    auto out=Storage();
+    out.registry=phase.compound;
+    out.supported=out.supported && phase.supported && !phase.overflow && !phase.input_alias &&
+        phase.input_extra && phase.input_extra==phase.input_manifests &&
+        phase.compound>=phase.input_extra && phase.compound<=SIZE_MAX-out.total;
+    out.total=out.supported ? out.total+phase.compound : 0;
+    return out;
+  }
+
   std::array<Terms, 2> terms{};
+  std::array<size_t,2> manifestInputs{};
   size_t completed{};
   bool running{}, failed{};
 
@@ -115,6 +124,7 @@ struct PackRebuildCaller
         return;
       }
       auto &row = self.terms[self.completed];
+      self.manifestInputs[self.completed]=phase.input_extra;
       row = self.Read(phase);
       self.failed = !row.supported;
       self.running = true;
@@ -132,5 +142,32 @@ struct PackRebuildCaller
     }};
   }
   bool Complete() const noexcept { return !failed && !running && completed == terms.size(); }
+
+  // Only the distinct, current publications and caller payload. The operation
+  // already includes its registry, input manifests and placeholder cache.
+  size_t JoinedUpper(const Terms &before,const CatalogApplyEntry &entry,
+                     const MergeRebuildOperationReceipt &op) const noexcept
+  {
+    if (!Complete() || !before.supported || !op.Qualified() || op.input_alias ||
+        !op.input_extra || op.input_extra!=op.input_manifests ||
+        op.QualifiedManifest()!=(std::max)(terms[0].registry,terms[1].registry) ||
+        op.QualifiedManifest()>op.QualifiedPrefix() ||
+        entry.profile.supplied_families!=CatalogOwnerProfileBinding::AllFamilies ||
+        (entry.actionMayOwnPacks && (outer.selection || outer.ids))) return 0;
+    const auto same=[&](const Terms &t) {
+      return t.supported && t.total>=t.registry && t.total-t.registry==before.total &&
+          t.core==before.core && t.borrowed==before.borrowed && t.alias==before.alias &&
+          t.local==before.local && t.world==before.world && t.forwarded==before.forwarded;
+    };
+    for (size_t i=0;i<terms.size();++i)
+      if (!same(terms[i]) || manifestInputs[i]!=op.input_extra) return 0;
+    if (!same(Storage())) return 0;
+    const auto &p=entry.publications;
+    NameStorageEnvelope sum{op.Qualified(),true,false};
+    for (size_t bytes : {before.total,p.library,p.gpu,entry.otherDefinitions,entry.callbacks})
+      NameStorageAdd(sum,bytes);
+    if (!p.sharedBase) NameStorageAdd(sum,p.cpu);
+    return sum.supported && !sum.overflow ? sum.requested : 0;
+  }
 };
 }

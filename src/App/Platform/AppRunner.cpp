@@ -100,6 +100,15 @@ static bool LauncherResourcesCurrent(const void *source,const CatalogApplyEntry 
       (*launcher.application)->StartupSucceeded()!=(entry.source==CatalogApplyEntry::Source::Members))
     return false;
   const auto proofs=SectionNoSurfaceProof::Owners();
+  const auto &p=entry.publications;
+  const auto library=ReadPrefabLibraryInputFamily(launcher.objects);
+  const auto cpu=ReadCpuTextureInputFamily(launcher.bases);
+  const auto gpu=ReadGpuPublicationInputFamily(launcher.cubes);
+  if (p.identities!=std::array<uintptr_t,4>{reinterpret_cast<uintptr_t>(launcher.objects.get()),
+      reinterpret_cast<uintptr_t>(launcher.bases.get()),reinterpret_cast<uintptr_t>(launcher.cubes.get()),
+      gpu.Stamp().child_identity} || p.versions!=std::array<uint64_t,4>{library.Stamp().revision,
+      cpu.Stamp().revision,gpu.Stamp().revision,gpu.Stamp().child_revision} ||
+      p.sharedBase!=gpu.HasPeer(cpu)) return false;
   return proofs.Current() && entry.revisions==std::array<uint64_t,7>{
       ManagedCatalogDocument::ReadLive().revision,CatalogNameBuffer::Read().revision,
       CooperativeSettingsStorage::Read().revision,PrefabPublicationHistory::Read().revision,
@@ -131,6 +140,11 @@ static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
         entry.gpuDefinition=resources.currentDefinition;
         entry.otherDefinitions=resources.otherDefinitions;
         entry.separateDefinition=resources.separateDefinition;
+        entry.publications={resources.publicationVersions,
+            {reinterpret_cast<uintptr_t>(launcher.objects.get()),reinterpret_cast<uintptr_t>(launcher.bases.get()),
+             reinterpret_cast<uintptr_t>(launcher.cubes.get()),resources.gpuChild},
+            resources.bytes[1],resources.bytes[2],resources.bytes[3],resources.sharedBase};
+        entry.actionMayOwnPacks=resources.actionMayOwnPacks;
         return true;
       },&stage);
   entry.stage=static_cast<unsigned>(stage);

@@ -39,6 +39,9 @@ struct CatalogResourceProjection
   uint64_t worldRevision{};
   uint64_t proofRevision{};
   bool separateDefinition{};
+  std::array<uint64_t,4> publicationVersions{};
+  uintptr_t gpuChild{};
+  bool actionMayOwnPacks{};
   enum class Stage { Roots, Members, Definitions, Dispatch, Callbacks, Widgets, Publications, Inputs, Complete };
 
   // Called on the launcher thread while its roots are stable. Never accept
@@ -165,9 +168,12 @@ struct CatalogResourceProjection
     AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
     if (stage) *stage=Stage::Callbacks;
     const auto callbacks=world->InspectStoredMemberCallbacks(geometry,&app,phase,true);
-    const auto actions=ExecutingApplicationAction::Join(app,phase,app.InspectOperationStorage(phase,true),callbacks);
+    const auto operations=app.InspectOperationStorage(phase,true);
+    const auto actions=ExecutingApplicationAction::Join(app,phase,operations,callbacks);
     if (!actions || actions->additional>SIZE_MAX-callbacks.Requested()) return std::nullopt;
     out.actions=*actions;
+    out.actionMayOwnPacks=actions->depth || actions->captured ||
+        operations.runner.requests[3] || operations.runner.requests[4];
     if (stage) *stage=Stage::Widgets;
     out.widgets=app.InspectWidgetCallbacks(phase);
     if (!out.widgets.supported || out.widgets.total>SIZE_MAX-callbacks.Requested()-actions->additional)
@@ -192,6 +198,9 @@ struct CatalogResourceProjection
     }
     if (stage) *stage=Stage::Publications;
     const auto final=sources();
+    out.publicationVersions={final[1].Stamp().revision,final[2].Stamp().revision,
+        final[3].Stamp().revision,final[3].Stamp().child_revision};
+    out.gpuChild=final[3].Stamp().child_identity;
     const auto all=roots.Publications(final);
     if (!all || roots.Resources()!=members.threads.domain.resource_roots) return std::nullopt;
     out.publications=*all;
