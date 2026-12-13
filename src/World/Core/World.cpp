@@ -3652,98 +3652,49 @@ bool UWorld::ShouldDrawProvisionalLightPreview(glm::ivec3 chunk_coord) const
       demand->incarnation == chunk->GetIncarnation();
   const uint64_t field_light_rev = chunk ? chunk->GetLightFieldRevision() : 0;
   const MeshPublishRevs published = cache.GetMeshPublishRevs(chunk_coord);
-  const bool field_settled_current =
-      HasCurrentChunkSliceLightSettlement(chunk_coord);
-  const bool drawable_light_stale =
-      chunk && (published.light_rev < field_light_rev ||
-                cache.GetMeshedLightRevision(chunk_coord) < field_light_rev);
-  if (field_settled_current && drawable_light_stale)
-  {
-    // The settled field is the source of truth, but the drawable image can
-    // still carry zero/stale vertex light. Keep its geometry visible with the
-    // shader's ambient fallback until a mesh at this light revision publishes.
-    return true;
-  }
+  const auto meshed = cache.GetMeshedLightRevision(chunk_coord);
+  const bool stale = chunk && (published.light_rev < field_light_rev ||
+                               meshed < field_light_rev);
+  const bool revisions_match =
+      (!demand || (demand_identity_current &&
+                   demand->desired_light_rev <= demand->published_light_rev)) &&
+      published.light_rev == field_light_rev && meshed == field_light_rev;
+  // A stale drawable still needs the ambient fallback once its field settles.
+  // Mixed meshes with a dark face also require the repair policy below.
+  return NeedsDynamicLightPreview(
+      stale, cache.ChunkHasFullyDarkFace(chunk_coord), revisions_match,
+      [&] { return HasCurrentChunkSliceLightSettlement(chunk_coord); },
+      [&](bool field_settled_current)
+      {
+        const bool demand_owns_light_repair =
+            demand_identity_current && demand->has_active_attempt &&
+            demand->desired_light_rev > demand->published_light_rev;
+        bool deferred_relight_owned = false;
+        if (Persistence)
+        {
+          const auto queue =
+              Persistence->GetTerrainColumnRelightQueueInfo(column * CHUNK_SIZE);
+          deferred_relight_owned = queue.deferred_far || queue.deferred_visible;
+        }
+        const bool relight_owned = IsTerrainColumnRelightQueued(column) ||
+                                   deferred_relight_owned ||
+                                   IsAsyncRelightColumnInFlight(column) ||
+                                   GetColumnFlowExecutor().HasRepairTicket(column);
+        const bool mesh_repair_owned =
+            cache.IsChunkMeshDirty(chunk_coord) ||
+            cache.HasInflightMeshBuild(chunk_coord) ||
+            cache.IsRemeshAfterApplyPending(chunk_coord) ||
+            cache.IsPendingGpuApply(chunk_coord) ||
+            cache.IsPendingGpuQueued(chunk_coord) ||
+            cache.IsPendingGpuKickedOrDispatched(chunk_coord) ||
+            cache.IsGpuExtractInFlight(chunk_coord);
 
-  // ChunkHasFullyDarkFace is an any-face census (it deliberately excludes
-  // bottom faces), not proof that every drawable face is dark. A mixed mesh
-  // can still contain zero-light vertices; do not suppress its preview just
-  // because a different face in the same chunk is lit.
-  if (!cache.ChunkHasFullyDarkFace(chunk_coord))
-  {
-    return false;
-  }
-
-  const bool demand_light_current =
-      !demand || (demand_identity_current &&
-                  demand->desired_light_rev <= demand->published_light_rev);
-  const bool settled_mesh_light_current =
-      field_settled_current && demand_light_current &&
-      published.light_rev == field_light_rev &&
-      cache.GetMeshedLightRevision(chunk_coord) == field_light_rev;
-  const bool demand_owns_light_repair =
-      demand_identity_current && demand->has_active_attempt &&
-      demand->desired_light_rev > demand->published_light_rev;
-  bool deferred_relight_owned = false;
-  if (Persistence)
-  {
-    const auto queue =
-        Persistence->GetTerrainColumnRelightQueueInfo(column * CHUNK_SIZE);
-    deferred_relight_owned = queue.deferred_far || queue.deferred_visible;
-  }
-  const bool relight_owned = IsTerrainColumnRelightQueued(column) ||
-                             deferred_relight_owned ||
-                             IsAsyncRelightColumnInFlight(column) ||
-                             GetColumnFlowExecutor().HasRepairTicket(column);
-  const bool mesh_repair_owned =
-      cache.IsChunkMeshDirty(chunk_coord) ||
-      cache.HasInflightMeshBuild(chunk_coord) ||
-      cache.IsRemeshAfterApplyPending(chunk_coord) ||
-      cache.IsPendingGpuApply(chunk_coord) ||
-      cache.IsPendingGpuQueued(chunk_coord) ||
-      cache.IsPendingGpuKickedOrDispatched(chunk_coord) ||
-      cache.IsGpuExtractInFlight(chunk_coord);
-
-  // FirstMesh and deferred-far relight owners can publish a dark provisional
-  // image before the slice has a settlement proof. Column PendingLight is not
-  // guaranteed to cover those owners. M316 captured black ocean tiles in this
-  // exact state; keep a mixed dark mesh on the shader's ambient fallback until
-  // the slice settles and its replacement publishes.
-  const bool unsettled_repair_owned =
-      !field_settled_current && (relight_owned || mesh_repair_owned);
-  const bool light_repair_pending = IsPendingLightBeforeMesh(column) ||
-                                    demand_owns_light_repair ||
-                                    unsettled_repair_owned;
-  static const bool old_preview_policy =
-      std::getenv("CUBA_PREVIEW_OLD_POLICY") != nullptr;
-  if (old_preview_policy && !light_repair_pending)
-  {
-    return false;
-  }
-  if (settled_mesh_light_current)
-  {
-    return false;
-  }
-  if (!light_repair_pending)
-  {
-    // A drawable with zero-light faces and no settled matching light image
-    // used to fall through to the hide gate in IsChunkSliceRenderReady, which
-    // turned retained meshes (and every dig/place remesh of them) into
-    // see-through holes whenever no repair owner was visible. An ambient
-    // preview is strictly better than a hole, and the preview flag also makes
-    // the slice request its own relight (provisional_preview_needs_lighting).
-    return true;
-  }
-
-  // PendingLight and its FIFO key are column-scoped, while Capture advances
-  // through Y-bands. A dark slice outside the current band is still waiting
-  // behind the same column repair; don't hide its existing mesh between bands.
-  // A settled field alone is not enough to suppress this preview: M148 showed
-  // a field at light revision 1 with an active demand for revision 1, while
-  // both the meshed and published image remained at revision 0. Keep the
-  // existing mesh visible with the shader fallback until that image catches
-  // up; only a settled, matching published mesh ends the preview.
-  return relight_owned || mesh_repair_owned || demand_owns_light_repair;
+        static const bool old_preview_policy =
+            std::getenv("CUBA_PREVIEW_OLD_POLICY") != nullptr;
+        return DarkFaceNeedsPreview(field_settled_current, IsPendingLightBeforeMesh(column),
+                                    demand_owns_light_repair, relight_owned,
+                                    mesh_repair_owned, old_preview_policy);
+      });
 }
 
 bool UWorld::IsChunkSliceRenderReady(glm::ivec3 chunk_coord) const
