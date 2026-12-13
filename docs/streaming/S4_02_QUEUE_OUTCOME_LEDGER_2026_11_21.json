@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 A09/A10 W59: join pool growth bound to live pool counts and budget application at first publication and replacement, distinguish disabled caps. Reuse W60-W71 receipts for remaining owners. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10: join W60-W69 image and buffer producer limits with old/current overlap, reuse W70-W71 capture lifetimes. Pool bound conditional on positive cap and prior resident capacity. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13520,5 +13520,14 @@
       "bytes": 3315
     },
     "previous_action": "S4.02 A09/A10 P_GL_RESOURCE: use existing W59-W71 lifetime and role receipts to check producer admission and transient old/current overlap, no further per-role sampling without a concrete gap. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_pool_budget_2026_12_13": {
+    "status": "PASS_TWO_PASS_RESERVES_AND_CAP_TRANSITIONS_ONLY_P_GL_RESOURCE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_BUDGET_PROGRESS_2026_12_13.json",
+      "sha256": "9adafa7ec31964907579a04096a7fe5d7ca27a09de9352943da2904092b87135",
+      "bytes": 5253
+    },
+    "previous_action": "S4.02 A09/A10 W59: join pool growth bound to live pool counts and budget application at first publication and replacement, distinguish disabled caps. Reuse W60-W71 receipts for remaining owners. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }

@@ -16174,7 +16174,59 @@ static void TestTerrainGpuBuffers(const char *path)
   Expect(!glIsBuffer(destructorBuffer) && glGetError() == GL_NO_ERROR,
          "a packed owner releases GL storage on destruction in its owning context");
 
+  const auto checkPassBudgets = [&](IUMeshGpuStore &store) {
+    constexpr size_t mib = 1024 * 1024;
+    auto &tuning = URuntimeTuning::Get();
+    const int oldReserve = tuning.GpuVertexPoolReserveMb;
+    const int oldLimit = tuning.GpuVertexPoolMaxMb;
+    tuning.GpuVertexPoolReserveMb = 2;
+    UChunkMeshCache mesh;
+    GreedyGpuPassCache opaque, cutout, transparent;
+    opaque.passId = GreedyGpuPassId::Opaque;
+    cutout.passId = GreedyGpuPassId::Cutout;
+    transparent.passId = GreedyGpuPassId::Transparent;
+    const auto observe = [&] {
+      TerrainGpuBufferCensus census;
+      opaque.InspectGpuBuffers(census);
+      cutout.InspectGpuBuffers(census);
+      transparent.InspectGpuBuffers(census);
+      return census.Read();
+    };
+    nlohmann::json rows = nlohmann::json::array();
+    uint64_t revision = 0;
+    for (int limit : {3, 1, 0})
+    {
+      tuning.GpuVertexPoolMaxMb = limit;
+      ++revision;
+      for (auto *pass : {&opaque, &transparent})
+      {
+        store.RefreshPassRefs(*pass, mesh, {}, revision, revision, revision, false);
+        auto &pool = pass->VertexPool;
+        Expect(pool.GetMaxCapacityBytes() == limit * mib && pool.CapacityBytes() == 2 * mib,
+               "refresh applies per-pass cap without shrinking existing stores");
+        if (limit == 1)
+          Expect(!pool.EnsureMinCapacity(2 * mib, mib), "lowered cap rejects growth");
+      }
+      const auto now = observe();
+      const auto &stores = size(now, Role::GreedyPool);
+      Expect(now.contextAvailable && !now.failedQueries && !now.overflow &&
+                 !cutout.VertexPool.CapacityBytes() && stores.objects == 4 && stores.bytes == 4 * mib,
+             "opaque and transparent own separate pairs of GL stores");
+      rows.push_back({{"cap_bytes_per_pool", opaque.VertexPool.GetMaxCapacityBytes()},
+                      {"objects", stores.objects}, {"combined_bytes", stores.bytes}});
+    }
+    store.DestroyAll(opaque, cutout, transparent);
+    const auto closed = observe();
+    Expect(closed.contextAvailable && !closed.failedQueries && !closed.total.objects,
+           "destroy all pass stores");
+    tuning.GpuVertexPoolReserveMb = oldReserve;
+    tuning.GpuVertexPoolMaxMb = oldLimit;
+    return rows;
+  };
+  UCpuStagingGpuStore cpuStore;
+  UMdiVertexPoolStore mdiStore;
   const nlohmann::json report{{"status", "PASS"}, {"schema", "terrain-gpu-buffer-lifecycle.v1"},
+      {"cpu_pass_limits", checkPassBudgets(cpuStore)}, {"mdi_pass_limits", checkPassBudgets(mdiStore)},
       {"first", DescribeTerrainGpuBuffers(first)}, {"held", DescribeTerrainGpuBuffers(held)},
       {"aliased", DescribeTerrainGpuBuffers(aliased)}, {"retired", DescribeTerrainGpuBuffers(retired)},
       {"stale", DescribeTerrainGpuBuffers(stale)}, {"packed_pool_expected", expectedPacked},
