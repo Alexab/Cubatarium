@@ -450,6 +450,14 @@ int main(int argc, char **argv)
 {
   try
   {
+    if (argc == 3 && std::string(argv[1]) == "--registered-tls")
+    {
+      const auto tls = cutum::windows_executable_tls_fixture::Run();
+      std::ofstream out(argv[2]);
+      out << tls.dump(2) << '\n';
+      out.close();
+      return out && tls.at("status") == "PASS" ? 0 : 1;
+    }
     if (argc == 3 && std::string(argv[1]) == "--crt-thread-locale")
     {
       const auto threads = cutum::windows_crt_thread_fixture::Run();

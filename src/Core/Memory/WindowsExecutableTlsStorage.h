@@ -5,9 +5,17 @@
 #include <algorithm>
 #include <vector>
 
+// Own-image TLS is measured from the registered cells in this run. This
+// does not qualify module vectors, slot storage or other CRT internals.
+#if CUTUM_WINDOWS_CRT_THREAD_LAYOUT && (_MSC_FULL_VER == 195136260 || _MSC_FULL_VER == 195237029)
+#define CUTUM_WINDOWS_EXECUTABLE_TLS_PROFILE 1
+#else
+#define CUTUM_WINDOWS_EXECUTABLE_TLS_PROFILE 0
+#endif
+
 namespace cutum
 {
-#if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE
+#if CUTUM_WINDOWS_EXECUTABLE_TLS_PROFILE
 struct WindowsTlsHeapScan
 {
   std::size_t matched{};
@@ -94,7 +102,7 @@ inline WindowsExecutableTlsStorage ObserveWindowsExecutableTls(const NativeThrea
                                                                const WindowsCrtThreadStorage &crt)
 {
   WindowsExecutableTlsStorage result;
-#if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE
+#if CUTUM_WINDOWS_EXECUTABLE_TLS_PROFILE
   using namespace native_thread_stack_detail;
   if (!crt.supported || crt.primaryScopes != stacks.registered)
     return result;

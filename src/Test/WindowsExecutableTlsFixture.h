@@ -5,7 +5,7 @@
 
 namespace cutum::windows_executable_tls_fixture
 {
-#if CUTUM_WINDOWS_STATIC_THREAD_CRT_PROFILE
+#if CUTUM_WINDOWS_EXECUTABLE_TLS_PROFILE
 using io_codec_fixture::Require;
 using native_thread_stack_detail::CallingExecutableTlsAnchor;
 using native_thread_stack_fixture::ParkedThread;

@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 A09/A10 P_THREAD W57: qualify executable TLS backing independently from W55/W56 on current Release, without enabling W75-W77 or any new OS/disk enumeration. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
+  "next_action": "S4.02 A09/A10: W55-W57 selected registered CRT, locale and executable TLS observations qualified on MSVC 19.52. Reconcile residual obligations against W75-W77 P_THREAD and P_ALLOCATOR with explicit proof gaps; no W81 or new OS/disk enumeration. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11648,5 +11648,14 @@
       "bytes": 20711
     },
     "previous_action": "S4.02 A09/A10 P_THREAD: reconcile actual provider support and original W55-W57 proof requirements; keep scoped registry data distinct from unmeasured runtime backing. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_tls_current_2026_12_13": {
+    "status": "PASS_W57_REGISTERED_EXECUTABLE_TLS_ONLY_PROVIDER_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TLS_CURRENT_PROGRESS_2026_12_13.json",
+      "sha256": "b98bbf9bcabdb8f1f523d3ab2c80d524beae5473209d2a26ed34de27dacba540",
+      "bytes": 11761
+    },
+    "previous_action": "S4.02 A09/A10 P_THREAD W57: qualify executable TLS backing independently from W55/W56 on current Release, without enabling W75-W77 or any new OS/disk enumeration. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits."
   }
 }
