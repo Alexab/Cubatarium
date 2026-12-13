@@ -360,7 +360,8 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   const bool reuse = !force_reapply && !LastAppliedKey.empty() && key == LastAppliedKey &&
       !core.BlockMergeRegistryInstance->HasRuntimeOverlay() &&
       !core.BlockMergeRegistryInstance->GetCubeDescriptors().empty();
-  const bool soleApply=entry.SoleApply();
+  const bool current=CatalogApplyScope::ResourcesCurrent(core,entry);
+  const bool soleApply=current && entry.SoleApply();
   if (const auto *dir=std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
   {
     std::ofstream trace(std::filesystem::path(dir)/"apply-entry.txt",std::ios::app);
@@ -370,6 +371,9 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
           << ' ' << entry.profile.runtime_history_known;
     for (auto count:entry.slots) trace << ' ' << count;
     for (const auto &family:entry.profile.families) trace << ' ' << family.requested_heap_upper;
+    trace << ' ' << entry.stage << ' ' << current << ' ' << entry.separateDefinition << ' '
+          << entry.definitions << ' ' << entry.gpuDefinition << ' ' << entry.otherDefinitions;
+    for (auto revision:entry.revisions) trace << ' ' << revision;
     trace << '\n';
   }
   if (reuse)

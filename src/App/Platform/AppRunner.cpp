@@ -93,17 +93,27 @@
 
 namespace cutum
 {
+static bool LauncherResourcesCurrent(const void *source,const CatalogApplyEntry &entry)
+{
+  const auto &launcher=*static_cast<const CatalogLauncherRootsView *>(source);
+  if (!launcher.world || !launcher.application || !*launcher.application ||
+      (*launcher.application)->StartupSucceeded()!=(entry.source==CatalogApplyEntry::Source::Members))
+    return false;
+  const auto proofs=SectionNoSurfaceProof::Owners();
+  return proofs.Current() && entry.revisions==std::array<uint64_t,7>{
+      ManagedCatalogDocument::ReadLive().revision,CatalogNameBuffer::Read().revision,
+      CooperativeSettingsStorage::Read().revision,PrefabPublicationHistory::Read().revision,
+      DefinitionPublicationStorage::Read().revision,proofs.revision,
+      launcher.world->GetWorldGenInputState().SettingsRevision()};
+}
+
 static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
 {
   const auto &launcher=*static_cast<const CatalogLauncherRootsView *>(source);
   if (!launcher.core || !*launcher.core || !launcher.application || !*launcher.application) return false;
   const auto &app=**launcher.application;
-  if (!app.StartupSucceeded())
-  {
-    entry.source=CatalogApplyEntry::Source::Bootstrap;
-    return true;
-  }
-  return CatalogResourceProjection::WithCurrentSources(**launcher.core,app,launcher,
+  CatalogResourceProjection::Stage stage{};
+  const bool read=CatalogResourceProjection::WithCurrentSources(**launcher.core,app,launcher,
       [&](const CatalogMemberProjection &members,const CatalogResourceProjection &resources) {
         if (members.loaderRevision!=entry.builds.revision || !resources.callbacksKnown ||
             resources.observed.supplied_families!=CatalogOwnerProfileBinding::AllFamilies) return false;
@@ -113,9 +123,18 @@ static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
         entry.threadEpoch=members.threads.epoch;
         entry.profile=resources.observed;
         entry.callbacks=resources.callbackBytes+resources.actions.additional+resources.widgets.total;
-        entry.source=CatalogApplyEntry::Source::Members;
+        entry.source=app.StartupSucceeded() ? CatalogApplyEntry::Source::Members : CatalogApplyEntry::Source::Bootstrap;
+        entry.revisions={resources.documents.revision,resources.retainedNames.revision,
+            resources.cooperative.revision,resources.retiredPrefabs.revision,resources.definitions.revision,
+            resources.proofRevision,resources.worldRevision};
+        entry.definitions=resources.definitions.count;
+        entry.gpuDefinition=resources.currentDefinition;
+        entry.otherDefinitions=resources.otherDefinitions;
+        entry.separateDefinition=resources.separateDefinition;
         return true;
-      });
+      },&stage);
+  entry.stage=static_cast<unsigned>(stage);
+  return read;
 }
 
 static std::string EscapeFlightReportJson(const std::string &s)
@@ -240,7 +259,7 @@ int RunCubatarium(IUPlatformWindow &window, IUPlatformPaths &paths)
     StallStageMark("UCore+Application ctor");
     CubatariumLogInfo("App", "Starting application...");
     const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
-    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog);
+    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog,LauncherResourcesCurrent);
     application->Startup(paths.ResolveWritable("config.json").string());
     WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"desktop","menu");
     if (!application->StartupSucceeded())
@@ -370,7 +389,7 @@ int RunEnterGameSmoke(IUPlatformPaths &paths, int in_game_frames)
     window.SetApplication(application);
 
     const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
-    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog);
+    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog,LauncherResourcesCurrent);
     application->Startup(paths.ResolveWritable("config.json").string());
     WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"enter-game-smoke","menu");
     if (!application->StartupSucceeded())
@@ -542,7 +561,7 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
     window.SetApplication(application);
 
     const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
-    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog);
+    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog,LauncherResourcesCurrent);
     application->Startup(paths.ResolveWritable("config.json").string());
     WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"autoload","menu");
     if (!application->StartupSucceeded())
@@ -1896,7 +1915,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
     window.SetApplication(application);
 
     const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
-    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog);
+    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog,LauncherResourcesCurrent);
     application->Startup(paths.ResolveWritable("config.json").string());
     WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"flight","menu");
     if (!application->StartupSucceeded())

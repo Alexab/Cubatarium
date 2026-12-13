@@ -37,17 +37,20 @@ struct CatalogResourceProjection
   size_t settingsReserved{},settingsLimit{};
   bool schedulerPresent{};
   uint64_t worldRevision{};
+  uint64_t proofRevision{};
+  bool separateDefinition{};
+  enum class Stage { Roots, Members, Definitions, Dispatch, Callbacks, Widgets, Publications, Inputs, Complete };
 
   // Called on the launcher thread while its roots are stable. Never accept
   // a caller's earlier projection. This supplies current terms only, not a
   // history bound or a reservation across concurrent workers.
   template<class Core,class App,class Launcher,class Consume>
   static bool WithCurrentSources(const Core &core,const App &app,const Launcher &launcher,
-      Consume &&consume)
+      Consume &&consume,Stage *stage=nullptr)
   {
     if (!launcher.core || launcher.core->get()!=&core ||
         !launcher.application || launcher.application->get()!=&app ||
-        !launcher.world || !launcher.geometry) return false;
+        !launcher.world || !launcher.world->HasBlockRegistry() || !launcher.geometry) return false;
     const CatalogMemberProjection::Boundary boundary;
     if (!boundary.builds.Idle()) return false;
     CatalogRootSources roots;
@@ -60,19 +63,22 @@ struct CatalogResourceProjection
     roots.TextureBases(launcher.bases);
     roots.TextureCubes(launcher.cubes);
     roots.Library(launcher.objects);
+    if (stage) *stage=Stage::Members;
     const auto members=CatalogMemberProjection::Read(roots,boundary);
     if (!members) return false;
-    const auto resource=Read(core,app,launcher,*members,roots);
+    const auto resource=Read(core,app,launcher,*members,roots,stage);
     if (!resource || !roots.Mesh().proof_owners.Current() ||
         !resource->documents.Current() || !resource->retainedNames.Current() ||
         !resource->cooperative.Current() || !resource->definitions.Current() ||
         !resource->retiredPrefabs.Current() || !boundary.builds.Current()) return false;
+    if (stage) *stage=Stage::Complete;
     return consume(*members,*resource);
   }
 
   template<class Core,class App,class Launcher>
   static std::optional<CatalogResourceProjection> Read(const Core &core,const App &app,
-      const Launcher &launcher,const CatalogMemberProjection &members,const CatalogRootSources &roots)
+      const Launcher &launcher,const CatalogMemberProjection &members,const CatalogRootSources &roots,
+      Stage *stage=nullptr)
   {
     const auto start=CatalogBuildLifetime::Read();
     if (!start.Idle() || start.revision!=members.loaderRevision ||
@@ -92,15 +98,29 @@ struct CatalogResourceProjection
     };
     const auto initial=sources();
     CatalogResourceProjection out;
+    if (stage) *stage=Stage::Definitions;
+    out.proofRevision=roots.Mesh().proof_owners.revision;
     const auto storage=core.GetBlockDefinitionStorage();
     const auto active=storage ? storage->GetCatalogSnapshot() : nullptr;
-    if (!active || initial[3].Stamp().child_identity!=reinterpret_cast<uintptr_t>(active.get()))
-      return std::nullopt;
+    if (!active) return std::nullopt;
+    // LoadConfig creates the core catalog before the first texture rebuild.
+    // Until then only the launcher's original catalog may be the GPU child.
+    auto gpu=active;
+    if (initial[3].Stamp().child_identity!=reinterpret_cast<uintptr_t>(active.get()))
+    {
+      if (app.StartupSucceeded() || !launcher.blocks) return std::nullopt;
+      gpu=launcher.blocks->GetCatalogSnapshot();
+      if (!gpu || initial[3].Stamp().child_identity!=reinterpret_cast<uintptr_t>(gpu.get()) ||
+          (!gpu.owner_before(active) && !active.owner_before(gpu))) return std::nullopt;
+      out.separateDefinition=true;
+    }
     out.definitions=DefinitionPublicationStorage::Read();
-    out.currentDefinition=active->RetainedPublicationSourceUpper();
+    out.currentDefinition=gpu->RetainedPublicationSourceUpper();
     if (!out.definitions.Known() || !out.definitions.count || !out.currentDefinition ||
         out.currentDefinition>out.definitions.upper) return std::nullopt;
     out.otherDefinitions=out.definitions.upper-out.currentDefinition;
+    if (out.separateDefinition && (out.definitions.count<2 || !active->RetainedPublicationSourceUpper() ||
+        active->RetainedPublicationSourceUpper()>out.otherDefinitions)) return std::nullopt;
     out.retiredPrefabs=PrefabPublicationHistory::Read();
     if (!out.retiredPrefabs.revision) return std::nullopt;
     out.cooperative=CooperativeSettingsStorage::Read();
@@ -116,6 +136,7 @@ struct CatalogResourceProjection
     out.sharedBase=initial[3].HasPeer(initial[2]);
     if (initial[3].SharesIdentity(initial[2])!=out.sharedBase) return std::nullopt;
     const auto *world=launcher.world.get();
+    if (stage) *stage=Stage::Dispatch;
     const auto dispatch=world->GetMeshService().GetCache().InspectCaptureDispatch();
     if (!dispatch || dispatch->workers>1) return std::nullopt;
     out.captureDispatch=*dispatch;
@@ -142,10 +163,12 @@ struct CatalogResourceProjection
       }
     const auto *geometry=launcher.geometry->GetWorldForStorage()==world ? launcher.geometry.get() : nullptr;
     AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
+    if (stage) *stage=Stage::Callbacks;
     const auto callbacks=world->InspectStoredMemberCallbacks(geometry,&app,phase,true);
     const auto actions=ExecutingApplicationAction::Join(app,phase,app.InspectOperationStorage(phase,true),callbacks);
     if (!actions || actions->additional>SIZE_MAX-callbacks.Requested()) return std::nullopt;
     out.actions=*actions;
+    if (stage) *stage=Stage::Widgets;
     out.widgets=app.InspectWidgetCallbacks(phase);
     if (!out.widgets.supported || out.widgets.total>SIZE_MAX-callbacks.Requested()-actions->additional)
       return std::nullopt;
@@ -167,6 +190,7 @@ struct CatalogResourceProjection
       }
       out.present+=row.present;
     }
+    if (stage) *stage=Stage::Publications;
     const auto final=sources();
     const auto all=roots.Publications(final);
     if (!all || roots.Resources()!=members.threads.domain.resource_roots) return std::nullopt;
@@ -202,6 +226,7 @@ struct CatalogResourceProjection
     if (out.sharedBase && !out.bytes[3]) out.distinctBytes=0;
     // Per-family bounds, not a sum of overlapping world subobjects.
     // A selected caller and world do not prove the full runtime history.
+    if (stage) *stage=Stage::Inputs;
     const auto &v=members.versions;
     auto &profile=out.observed;
     profile.Supply(Family::PackRegistry,{v.packBytes,v.decoderBytes,true,false});

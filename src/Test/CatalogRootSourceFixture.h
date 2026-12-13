@@ -282,6 +282,14 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
     nested=CatalogApplyScope::Read(core).source==CatalogApplyEntry::Source::Missing;
   }
   const auto restored=CatalogApplyScope::Read(core);
+  size_t altered=0;
+  for (size_t i=0;i<original.revisions.size();++i)
+  {
+    auto changed=original;
+    changed.revisions[i]^=1;
+    altered+=!CatalogApplyScope::ResourcesCurrent(core,changed);
+  }
+  const bool current=CatalogApplyScope::ResourcesCurrent(core,original);
   bool busyEntry=false;
   bool busy=false;
   {
@@ -310,6 +318,7 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   const bool stale=!held.Current();
   const bool retired=Resource::WithCurrentSources(core,app,launcher,sample);
   report["apply_controls"]={{"members",original.source==CatalogApplyEntry::Source::Members},
+      {"altered",altered},{"current",current},{"released",!CatalogApplyScope::ResourcesCurrent(core,original)},
       {"nested",nested},{"restored",restored.source==CatalogApplyEntry::Source::Members &&
           restored.builds.revision==original.builds.revision && restored.total==original.total},
       {"busy",busyEntry},{"stale",!original.SoleApply() && !original.builds.Current()}};

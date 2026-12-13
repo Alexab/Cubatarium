@@ -19,10 +19,14 @@ struct CatalogApplyEntry
   CatalogOwnerSourceDomain domain;
   std::array<size_t,static_cast<size_t>(CatalogOwnerRow::Count)> slots{};
   size_t total{}, callbacks{};
+  std::array<uint64_t,7> revisions{};
+  size_t definitions{}, gpuDefinition{}, otherDefinitions{};
+  bool separateDefinition{};
+  unsigned stage{};
 
   bool SoleApply() const
   {
-    if (source != Source::Members || !builds.Idle()) return false;
+    if ((source != Source::Members && source != Source::Bootstrap) || !builds.Idle()) return false;
     const auto now=WorldGenBuildLifetime::Read();
     const auto threads=CatalogThreadLifetime::Read();
     return now.revision && now.revision==builds.revision+1 &&
@@ -40,13 +44,22 @@ class CatalogApplyScope
   const UCore *core;
   const void *view;
   using Reader=bool (*)(const void *,CatalogApplyEntry &);
+  using Validator=bool (*)(const void *,const CatalogApplyEntry &);
   Reader reader;
+  Validator validator;
 public:
-  CatalogApplyScope(const UCore &owner,const void *roots,Reader read)
-      :core(&owner),view(roots),reader(read) { Current=this; }
+  CatalogApplyScope(const UCore &owner,const void *roots,Reader read,Validator validate=nullptr)
+      :core(&owner),view(roots),reader(read),validator(validate) { Current=this; }
   ~CatalogApplyScope() { Current=previous; }
   CatalogApplyScope(const CatalogApplyScope &)=delete;
   CatalogApplyScope &operator=(const CatalogApplyScope &)=delete;
+  static bool ResourcesCurrent(const UCore &owner,const CatalogApplyEntry &entry)
+  {
+    const auto *scope=Current;
+    return scope && !scope->previous && scope->core==&owner && scope->view && scope->validator &&
+        (entry.source==CatalogApplyEntry::Source::Bootstrap || entry.source==CatalogApplyEntry::Source::Members) &&
+        scope->validator(scope->view,entry);
+  }
   static CatalogApplyEntry Read(const UCore &owner)
   {
     const auto *scope=Current;
@@ -61,7 +74,9 @@ public:
       if (scope->reader(scope->view,entry) && entry.builds.Current()) return entry;
     }
     catch (const std::bad_alloc &) { /* Missing observation cannot grant admission. */ }
+    const auto stage=entry.stage;
     entry={};
+    entry.stage=stage;
     entry.source=CatalogApplyEntry::Source::Incomplete;
     return entry;
   }
