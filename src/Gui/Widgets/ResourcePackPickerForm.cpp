@@ -1,4 +1,5 @@
 #include "Gui/Widgets/ResourcePackPickerForm.h"
+#include "Gui/Core/GuiOwnerAction.h"
 #include "Gui/Widgets/GuiCheckList.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
@@ -197,7 +198,7 @@ void UResourcePackPickerForm::SyncListItems()
     {
       return;
     }
-    list->SetOnChanged([this]() { UpdateWarnings(); });
+    list->SetOnChanged(GuiOwnerAction{this, +[](UResourcePackPickerForm *self) { self->UpdateWarnings(); }});
   };
   wireList(PrimaryList);
   wireList(SecondaryList);

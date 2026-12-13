@@ -47,6 +47,7 @@ public:
   bool ScrollAtPoint(int x, int y, const GuiScrollEvent &event) override;
 
 private:
+  friend class UNewWorldScreen;
   friend class UConsoleScreen;
   friend class ULoadWorldScreen;
   const std::vector<std::string> &CurrentItems() const

@@ -48,6 +48,7 @@ public:
   int GetPreferredHeight() const override;
 
 private:
+  friend class UNewWorldScreen;
   friend class UCraftingScreen;
   friend class UWorldProgressScreen;
   friend class UMainMenuScreen;

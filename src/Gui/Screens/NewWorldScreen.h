@@ -28,6 +28,8 @@ public:
   ~UNewWorldScreen();
 
   void Build(UGuiContext &ctx) override;
+  bool InspectCallbacks(const UGuiContext &ctx, const IUGuiMenuHost *expected,
+                        size_t &count, size_t &bytes) const noexcept;
   void Update(double dt) override;
   void OnViewportChanged(int width, int height) override;
 

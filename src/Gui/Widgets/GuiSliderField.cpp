@@ -1,3 +1,4 @@
+#include "Gui/Core/GuiOwnerAction.h"
 #include "Gui/Widgets/GuiSliderField.h"
 
 #include "Gui/Core/GuiTheme.h"
@@ -17,17 +18,17 @@ UGuiSliderField::UGuiSliderField(const GuiTheme *theme) : Theme(theme)
 {
   auto slider = std::make_unique<UGuiSlider>(theme);
   Slider = slider.get();
-  Slider->SetOnValueChanged([this](float v) { Apply(v, true, true); });
+  Slider->SetOnValueChanged(GuiOwnerAction{this, +[](UGuiSliderField *self, float v) { self->Apply(v, true, true); }});
   AddChild(std::move(slider));
 
   auto input = std::make_unique<UGuiTextInput>(theme);
   Input = input.get();
-  Input->SetOnEdited([this]() { OnTextEdited(); });
+  Input->SetOnEdited(GuiOwnerAction{this, +[](UGuiSliderField *self) { self->OnTextEdited(); }});
   AddChild(std::move(input));
 
   auto reset = std::make_unique<UGuiButton>(theme, "Reset");
   Reset = reset.get();
-  Reset->SetOnClick([this]() { Apply(Default, true, true); });
+  Reset->SetOnClick(GuiOwnerAction{this, +[](UGuiSliderField *self) { self->Apply(self->Default, true, true); }});
   AddChild(std::move(reset));
 
   Configure(0.f, 1.f, 0.01f, 2);

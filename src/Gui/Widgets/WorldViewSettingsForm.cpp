@@ -1,3 +1,4 @@
+#include "Gui/Core/GuiOwnerAction.h"
 #include "Gui/Widgets/WorldViewSettingsForm.h"
 
 #include "Gui/Core/GuiTheme.h"
@@ -131,7 +132,7 @@ void UWorldViewSettingsForm::BuildInto(UGuiPanel &panel)
   ProjectionList->SetSelectedIndex(
       FormSettings.Projection == WorldProjectionMode::OrthographicIsometric ? 1
                                                                             : 0);
-  ProjectionList->SetOnSelectionChanged([this](int) { UpdateFieldVisibility(); });
+  ProjectionList->SetOnSelectionChanged(GuiOwnerAction{this, +[](UWorldViewSettingsForm *self, int) { self->UpdateFieldVisibility(); }});
   panel.AddChild(std::move(list));
 
   auto orthoLabel = std::make_unique<UGuiLabel>(Theme, "Ortho size (blocks)");

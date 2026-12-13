@@ -45,6 +45,7 @@ public:
   void LayoutGrid(const GuiRect &area, const GuiGridSpec &spec) const;
 
 private:
+  friend class UNewWorldScreen;
   void AddWidgetsTo(UGuiPanel &panel);
   void OnGeneratorSelected(int index);
   void OnPresetSelected(int index);

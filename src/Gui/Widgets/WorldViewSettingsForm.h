@@ -29,6 +29,7 @@ public:
   void Layout(const GuiRect &area) const;
 
 private:
+  friend class UNewWorldScreen;
   void UpdateFieldVisibility();
 
   const GuiTheme *Theme;

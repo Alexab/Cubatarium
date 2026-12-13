@@ -7215,13 +7215,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-loadui-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A03_LOADUI"
       }
+    },
+    {
+      "id": "S4.02.A03.create-dialog",
+      "certificate": "S4_02_A03_CREATEUI_ACCEPTANCE_2026_12_13.json",
+      "sha256": "474d6cd37a895973bfc32e30006bf84c04356b0a085b3e4ef0f46e9bf87aa5c1",
+      "status": "PASS_A03_CREATEUI",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CREATEUI_ACCEPTANCE_2026_12_13.json",
+        "sha256": "474d6cd37a895973bfc32e30006bf84c04356b0a085b3e4ef0f46e9bf87aa5c1",
+        "bytes": 6990
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-createui-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A03_CREATEUI"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including new-world and embedded controls beyond the accepted load dialog and create/load handoff, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and remaining worker contexts beyond scheduler and cooperative request copies. Establish reachable admission callers and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -18439,5 +18454,18 @@
       "status": "PASS_COMMITTED_A03_LOADUI"
     },
     "previous_action": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including attached dialog and embedded controls beyond accepted create/load handoff, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
+  },
+  "a03_createui_2026_12_13": {
+    "status": "PASS_A03_CREATEUI",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CREATEUI_ACCEPTANCE_2026_12_13.json",
+      "sha256": "474d6cd37a895973bfc32e30006bf84c04356b0a085b3e4ef0f46e9bf87aa5c1",
+      "bytes": 6990
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-createui-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_CREATEUI"
+    },
+    "previous_action": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including new-world and embedded controls beyond the accepted load dialog and create/load handoff, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
   }
 }

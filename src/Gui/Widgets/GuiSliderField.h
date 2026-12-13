@@ -43,6 +43,7 @@ public:
   std::string FormatValue(float value) const;
 
 private:
+  friend class UNewWorldScreen;
   float Snap(float value) const;
   void Apply(float value, bool notify, bool updateText);
   void OnTextEdited();

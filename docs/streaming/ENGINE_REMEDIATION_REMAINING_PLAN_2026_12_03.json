@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including new-world and embedded controls beyond the accepted load dialog and create/load handoff, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+    "immediate_primary": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and remaining worker contexts beyond scheduler and cooperative request copies. Establish reachable admission callers and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1904,12 +1904,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-loadui-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_LOADUI"
           }
+        },
+        {
+          "status": "PASS_A03_CREATEUI",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CREATEUI_ACCEPTANCE_2026_12_13.json",
+            "sha256": "474d6cd37a895973bfc32e30006bf84c04356b0a085b3e4ef0f46e9bf87aa5c1",
+            "bytes": 6990
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-createui-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_CREATEUI"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including new-world and embedded controls beyond the accepted load dialog and create/load handoff, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+      "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and remaining worker contexts beyond scheduler and cooperative request copies. Establish reachable admission callers and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -2292,6 +2304,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-loadui-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_LOADUI"
+        }
+      },
+      "createui_sources": {
+        "status": "PASS_A03_CREATEUI",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CREATEUI_ACCEPTANCE_2026_12_13.json",
+          "sha256": "474d6cd37a895973bfc32e30006bf84c04356b0a085b3e4ef0f46e9bf87aa5c1",
+          "bytes": 6990
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-createui-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_CREATEUI"
         }
       }
     },
@@ -15175,7 +15199,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including new-world and embedded controls beyond the accepted load dialog and create/load handoff, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and remaining worker contexts beyond scheduler and cooperative request copies. Establish reachable admission callers and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -18942,5 +18966,18 @@
       "status": "PASS_COMMITTED_A03_LOADUI"
     },
     "previous_action": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including attached dialog and embedded controls beyond accepted create/load handoff, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
+  },
+  "a03_createui_2026_12_13": {
+    "status": "PASS_A03_CREATEUI",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CREATEUI_ACCEPTANCE_2026_12_13.json",
+      "sha256": "474d6cd37a895973bfc32e30006bf84c04356b0a085b3e4ef0f46e9bf87aa5c1",
+      "bytes": 6990
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-createui-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_CREATEUI"
+    },
+    "previous_action": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including new-world and embedded controls beyond the accepted load dialog and create/load handoff, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
   }
 }

@@ -32,6 +32,7 @@ public:
   int GetPreferredHeight() const override;
 
 private:
+  friend class UNewWorldScreen;
   friend class UPlayerWindowScreen;
   friend class UWorldGenPaletteScreen;
   const GuiTheme *Theme;

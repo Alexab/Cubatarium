@@ -41,6 +41,7 @@ public:
   int GetPreferredHeight() const override;
 
 private:
+  friend class UNewWorldScreen;
   const GuiTheme *Theme;
   std::string Label;
   bool Checked{false};

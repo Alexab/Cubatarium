@@ -3,6 +3,11 @@
 #endif
 #include "Test/RootSourceGlContext.h"
 #include "Gui/Core/GuiKeyCodes.h"
+#include "Gui/Widgets/GuiTabBar.h"
+#include "Gui/Widgets/GuiSliderField.h"
+#include "Gui/Widgets/GuiScrollView.h"
+#include "Gui/Widgets/GuiPanel.h"
+#include "Gui/Widgets/GuiCheckList.h"
 #include "Gui/Widgets/GuiListView.h"
 #include "Test/OrdinaryNewObservation.h"
 #include "Test/ApplicationOperationStorageFixture.h"
@@ -563,11 +568,49 @@ int main(int argc,char **argv){
       require(!inspect().supported,"reject unrelated host");
       gui.SetScreen(nullptr);
       require(inspect().supported && !inspect().menuActions && !inspect().attached,"load dialog retired");
+      const auto attachCreate=[&](IUGuiMenuHost *host) {
+        gui.SetScreen(std::make_unique<UNewWorldScreen>(host));
+        return gui.GetScreen()->GetRoot()->GetChildren().at(0)->GetChildren().at(0).get();
+      };
+      const auto body=[](UGuiWidget *dialog) {
+        return dynamic_cast<UGuiScrollView&>(*dialog->GetChildren().at(0)).Content().GetChildren().at(0).get();
+      };
+      const auto findControl=[](auto &self,UGuiWidget *node,auto *example)->decltype(example) {
+        if (auto *match=dynamic_cast<decltype(example)>(node)) return match;
+        for (const auto &child:node->GetChildren())
+          if (auto *match=self(self,child.get(),example)) return match;
+        return nullptr;
+      };
+      frame=attachCreate(&app);
+      const auto basic=inspect();
+      require(basic.supported && basic.attached && basic.menuActions==99 &&
+              basic.present==(1u<<ApplicationWidgetCallbacks::Menu) && basic.total==0,
+              "all creation form and slider captures inline");
+      auto *tabs=findControl(findControl,body(frame),static_cast<UGuiTabBar*>(nullptr));
+      require(tabs && tabs->GetActiveTab()==0,"basic tab");
+      const auto bounds=tabs->GetBounds();
+      require(tabs->OnMouseDown({bounds.X+bounds.W*3/4,bounds.Y+1}) && tabs->GetActiveTab()==1 &&
+              inspect().supported && inspect().menuActions==basic.menuActions,"advanced tab");
+      require(footer(frame,2).Activate() && app.cancels==2 && !app.calls,"cancel create");
+      auto *field=findControl(findControl,body(attachCreate(&app)),static_cast<UGuiSliderField*>(nullptr));
+      require(field && !field->IsVisible(),"hidden advanced field");
+      footer(field,2).SetOnClick([&]{invoked=true;});
+      require(!inspect().supported,"hidden reset handler rejected");
+      auto *pack=findControl(findControl,body(attachCreate(&app)),static_cast<UGuiCheckList*>(nullptr));
+      require(pack,"pack control");
+      pack->SetOnChanged([&]{invoked=true;});
+      require(!inspect().supported,"unknown pack handler rejected");
+      body(attachCreate(&app))->AddChild(std::make_unique<UGuiButton>(&gui.GetTheme(),"extra"));
+      require(!inspect().supported && !invoked,"unmodeled creation button rejected");
+      attachCreate(&other);
+      require(!inspect().supported,"wrong creation host");
+      gui.SetScreen(nullptr);
+      require(inspect().supported && !inspect().menuActions,"creation dialog retired");
       for (bool create : {false,true})
       {
         if (create) gui.SetScreen(std::make_unique<UNewWorldScreen>(&app));
         else gui.SetScreen(std::make_unique<ULoadWorldScreen>(&app));
-        require(inspect().supported==!create,"only recognized dialog supported");
+        require(inspect().supported && inspect().menuActions==(create?99:3),"recognized dialog");
         const auto find=[&](auto &self,UGuiWidget *widget)->UGuiButton* {
           auto *button=dynamic_cast<UGuiButton*>(widget);
           if (button && button->GetLabel()==(create?"Create":"Load")) return button;
@@ -605,6 +648,7 @@ int main(int argc,char **argv){
       gui.Shutdown();
       std::ofstream out(argv[2]);
       out<<Json{{"status","PASS"},{"cases",receipt},{"calls",app.calls},{"cancel",app.cancels},
+                {"create_callbacks",basic.menuActions},{"create_rejections",4},{"advanced",true},
                 {"load_callbacks",3},{"rejections",5},{"selection",true},{"passive",!invoked}}.dump(2);
       out.close();
       return out?0:2;

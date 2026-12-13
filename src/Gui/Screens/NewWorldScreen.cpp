@@ -1,3 +1,10 @@
+#include "Gui/Core/GuiOwnerAction.h"
+#include "Core/Memory/CallbackStorageSource.h"
+#include "Gui/Widgets/GuiCheckbox.h"
+#include "Gui/Widgets/GuiCheckList.h"
+#include "Gui/Widgets/GuiSliderField.h"
+#include "Gui/Widgets/GuiSlider.h"
+#include "Gui/Widgets/GuiTextInput.h"
 #include "App/StoredApplicationActions.h"
 #include "Gui/Screens/NewWorldScreen.h"
 #include "Gui/Core/GuiMetrics.h"
@@ -132,6 +139,125 @@ WorldDifficulty UNewWorldScreen::ReadSelectedDifficulty() const
   }
 }
 
+namespace
+{
+struct CreationCallbacks
+{
+  size_t count{}, bytes{};
+  template<class Owner, class... Args>
+  bool Add(const std::function<void(Args...)> &fn, const Owner *owner)
+  {
+    using Action = GuiOwnerAction<Owner, Args...>;
+    const auto source = InspectKnownOwnerCallback<Action>(fn, owner, true);
+    if (!source.supported || !source.present || !fn.template target<Action>()->invoke ||
+        source.requests > SIZE_MAX - bytes || count == SIZE_MAX) return false;
+    ++count;
+    bytes += source.requests;
+    return true;
+  }
+};
+}
+
+bool UNewWorldScreen::InspectCallbacks(const UGuiContext &ctx, const IUGuiMenuHost *expected,
+                                       size_t &count, size_t &bytes) const noexcept
+{
+  count = bytes = 0;
+  if (!expected || expected != Host || Context != &ctx || ctx.GetScreen() != this ||
+      typeid(*this) != typeid(UNewWorldScreen) || !Root || typeid(*Root) != typeid(UGuiPanel) ||
+      !WorldForm || !ViewForm || !PackForm) return false;
+  const auto child = [](const UGuiWidget &parent, size_t index, size_t n, const auto *widget) {
+    const auto &items = parent.GetChildren();
+    return items.size() == n && widget && items[index].get() == widget &&
+           typeid(*items[index]) == typeid(std::remove_pointer_t<decltype(widget)>);
+  };
+  if (!child(*Root, 0, 1, Window) || !child(*Window, 0, 1, DialogFrame) ||
+      !child(*DialogFrame, 0, 3, BodyScroll) || !BodyScroll->GetChildren().empty() ||
+      !child(BodyScroll->Content(), 0, 1, WorldPage)) return false;
+  const auto &frame = *DialogFrame;
+  if (frame.FixedBody != BodyScroll || frame.Scroll || frame.TabBar || !frame.ScrollPages.empty() ||
+      !frame.ScrollPageMeasureFns.empty() || !frame.ScrollPageLayoutFns.empty() ||
+      frame.FooterButtons.size() != 2) return false;
+  CreationCallbacks actions;
+  for (size_t i = 0; i < 2; ++i)
+  {
+    const auto *button = frame.FooterButtons[i];
+    if (!child(frame, i + 1, 3, button) || !button->GetChildren().empty() ||
+        !actions.Add(button->OnClick, this)) return false;
+  }
+  if (!actions.Add(BodyScroll->AfterScrollLayout, this) ||
+      !actions.Add(WorldForm->OnLayoutChanged, this) ||
+      !actions.Add(ViewForm->OnLayoutChanged, this) ||
+      !actions.Add(PackForm->OnLayoutChanged, this)) return false;
+
+  // Hidden controls still own callbacks. Walk the scroll content including
+  // the view and pack panels, without relying on the focus or visibility list.
+  size_t sliders{}, boxes{}, lists{}, packs{}, tabs{}, inputs{};
+  const auto visit = [&](auto &self, const UGuiWidget &node, unsigned depth) -> bool {
+    if (typeid(node) == typeid(UGuiPanel))
+    {
+      if (depth > 2) return false;
+      for (const auto &item : node.GetChildren())
+        if (!item || !self(self, *item, depth + 1)) return false;
+      return true;
+    }
+    if (typeid(node) == typeid(UGuiSliderField))
+    {
+      const auto &field = static_cast<const UGuiSliderField &>(node);
+      ++sliders;
+      return child(field, 0, 3, field.Slider) && child(field, 1, 3, field.Input) &&
+          child(field, 2, 3, field.Reset) && field.Slider->GetChildren().empty() &&
+          field.Input->GetChildren().empty() && field.Reset->GetChildren().empty() &&
+          !field.OnChanged && !field.Slider->OnCommit &&
+          actions.Add(field.Slider->OnValueChanged, &field) &&
+          actions.Add(field.Input->OnEdited, &field) && actions.Add(field.Reset->OnClick, &field);
+    }
+    if (!node.GetChildren().empty()) return false;
+    if (typeid(node) == typeid(UGuiLabel)) return true;
+    if (typeid(node) == typeid(UGuiTabBar))
+    {
+      ++tabs;
+      return &node == MainTabs && actions.Add(MainTabs->OnTabChanged, this);
+    }
+    if (typeid(node) == typeid(UGuiTextInput))
+    {
+      ++inputs;
+      return !static_cast<const UGuiTextInput &>(node).OnEdited;
+    }
+    if (typeid(node) == typeid(UGuiListView))
+    {
+      ++lists;
+      const auto &list = static_cast<const UGuiListView &>(node);
+      if (list.BorrowedItems) return false;
+      if (&list == GameModeList || &list == DifficultyList || &list == WorldForm->CaveStyleList)
+        return !list.OnSelectionChanged;
+      if (&list == ViewForm->ProjectionList) return actions.Add(list.OnSelectionChanged, ViewForm.get());
+      return (&list == WorldForm->GeneratorList || &list == WorldForm->PresetList ||
+              &list == WorldForm->WorldGenPackList || &list == WorldForm->TerrainBackendList) &&
+             actions.Add(list.OnSelectionChanged, WorldForm.get());
+    }
+    if (typeid(node) == typeid(UGuiCheckList))
+    {
+      ++packs;
+      const auto &list = static_cast<const UGuiCheckList &>(node);
+      return (&list == PackForm->PrimaryList || &list == PackForm->SecondaryList) &&
+             actions.Add(list.OnChanged, PackForm.get());
+    }
+    if (typeid(node) != typeid(UGuiCheckbox)) return false;
+    ++boxes;
+    const auto &box = static_cast<const UGuiCheckbox &>(node);
+    if (&box == ViewForm->ShowFpWieldCheckbox) return !box.OnChanged && !box.OnDescriptionHover;
+    const bool hint = &box == WorldForm->UnifiedHeightFieldBox || &box == WorldForm->AnalyticValleysBox ||
+                      &box == WorldForm->MudflowErosionBox || &box == WorldForm->DensityRefineParityBox;
+    return actions.Add(box.OnChanged, WorldForm.get()) &&
+           (hint ? actions.Add(box.OnDescriptionHover, WorldForm.get()) : !box.OnDescriptionHover);
+  };
+  if (!visit(visit, *WorldPage, 0) || sliders != 22 || boxes != 16 || lists != 8 ||
+      packs != 2 || tabs != 1 || inputs != 2) return false;
+  count = actions.count;
+  bytes = actions.bytes;
+  return true;
+}
+
 void UNewWorldScreen::Build(UGuiContext &ctx)
 {
   int w = ctx.GetRenderer().GetWindowWidth();
@@ -162,7 +288,7 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   scroll->SetScrollbarMode(GuiScrollbarMode::Auto);
   BodyScroll = scroll.get();
   scroll->SetAfterScrollLayout(
-      [this](UGuiScrollView &sv) { LayoutWorldPageInScroll(sv); });
+      GuiOwnerAction{this, +[](UNewWorldScreen *self, UGuiScrollView &sv) { self->LayoutWorldPageInScroll(sv); }});
 
   auto body = std::make_unique<UGuiPanel>(&theme);
   body->SetDrawBackground(false);
@@ -173,7 +299,7 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   MainTabs = tabs.get();
   tabs->SetTabs({"Basic", "Advanced"});
   tabs->SetActiveTab(ActiveTab);
-  tabs->SetOnTabChanged([this](int tab) { SetActiveTab(tab); });
+  tabs->SetOnTabChanged(GuiOwnerAction{this, +[](UNewWorldScreen *self, int tab) { self->SetActiveTab(tab); }});
   body->AddChild(std::move(tabs));
 
   auto viewSection = std::make_unique<UGuiLabel>(&theme, "View:");
@@ -184,7 +310,7 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   ViewPanel = viewPanel.get();
   ViewForm = std::make_unique<UWorldViewSettingsForm>(&theme);
   ViewForm->SetSettings(WorldViewSettings{});
-  ViewForm->SetOnLayoutChanged([this]() { RequestBodyRelayout(); });
+  ViewForm->SetOnLayoutChanged(GuiOwnerAction{this, +[](UNewWorldScreen *self) { self->RequestBodyRelayout(); }});
   ViewForm->BuildInto(*viewPanel);
   body->AddChild(std::move(viewPanel));
 
@@ -220,7 +346,7 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   WorldForm->SetSettings(procSnap);
   WorldForm->SetForNewWorldDefaults();
   WorldForm->UseExternalTabs();
-  WorldForm->SetOnLayoutChanged([this]() { RequestBodyRelayout(); });
+  WorldForm->SetOnLayoutChanged(GuiOwnerAction{this, +[](UNewWorldScreen *self) { self->RequestBodyRelayout(); }});
   WorldForm->BuildInto(*body);
   WorldForm->SetActiveTab(ActiveTab);
 
@@ -235,7 +361,7 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
                           : std::vector<InstalledPackInfo>{});
   PackForm->SetSelection(Host ? Host->GetDefaultResourcePackSelection()
                               : ResourcePackSelection{});
-  PackForm->SetOnLayoutChanged([this]() { RequestBodyRelayout(); });
+  PackForm->SetOnLayoutChanged(GuiOwnerAction{this, +[](UNewWorldScreen *self) { self->RequestBodyRelayout(); }});
   PackForm->BuildInto(*packPanel);
   body->AddChild(std::move(packPanel));
   ApplyTabVisibility();
@@ -244,16 +370,10 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   frame->SetFixedBody(std::move(scroll));
 
   frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, "Create"))
-      .SetOnClick([this]() { OnCreate(); });
+      .SetOnClick(GuiOwnerAction{this, +[](UNewWorldScreen *self) { self->OnCreate(); }});
   frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, "Cancel"))
       .SetOnClick(
-          [this]()
-          {
-            if (Host)
-            {
-              Host->ReturnToMainMenu();
-            }
-          });
+          GuiOwnerAction{this, +[](UNewWorldScreen *self) { if (self->Host) self->Host->ReturnToMainMenu(); }});
 
   window->AddChild(std::move(frame));
   backdrop->AddChild(std::move(window));

@@ -49,6 +49,7 @@ public:
   bool ConsumesScrollDragAt(int x, int y) const override;
 
 private:
+  friend class UNewWorldScreen;
   int ContentHeight() const;
   int MaxScrollY() const;
   void ClampScroll();
