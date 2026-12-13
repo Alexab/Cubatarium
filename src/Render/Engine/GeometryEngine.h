@@ -275,9 +275,9 @@ private:
   void DrawSkyGradientSimple();  // Simple version without VBO
 
   // New optimized methods
-  void PrepareRenderBatchesFromBlocks(
-      const std::vector<BlockInstance> &instances,
-      const std::map<size_t, UTextureCube> &textures);
+  bool PrepareRenderBatchesFromBlocks(
+      const std::vector<const BlockInstance *> &instances,
+      const std::map<size_t, UTextureCube> &textures, uint64_t revision, bool allowReuse);
   void RenderBatches(
       const glm::mat4 &mvp_matrix); // Replace QMatrix4x4 with glm::mat4
   void

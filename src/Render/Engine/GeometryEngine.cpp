@@ -5678,14 +5678,6 @@ void UGeometryEngine::DrawCubeGeometry()
   }
   const uint64_t meshRevision = mesh_service->GetMeshRevision();
   const bool useGreedyMesh = Render.UseFaceQuadDraw();
-  const size_t renderCount =
-      useGreedyMesh
-          ? mesh_service->GetGreedyVertexCount()
-          : mesh_service
-                ->PrepareFaceInstances(WorldInstance->GetBlockWorld(),
-                                       WorldInstance->GetBlockRegistry(),
-                                       camera)
-                .size();
   const bool useBatchCache = Render.BatchCache && !useGreedyMesh;
 
   if (useGreedyMesh)
@@ -6007,33 +5999,19 @@ void UGeometryEngine::DrawCubeGeometry()
   }
   else
   {
-    auto blockInstances = mesh_service->PrepareFaceInstances(
-        WorldInstance->GetBlockWorld(), WorldInstance->GetBlockRegistry(),
-        camera);
-    blockInstances.erase(
-        std::remove_if(blockInstances.begin(), blockInstances.end(),
-                       [&](const BlockInstance &inst)
-                       {
-                         const glm::vec3 world_pos(inst.model[3]);
-                         const glm::ivec3 chunk =
-                             UChunkManager::WorldToChunk(glm::ivec3(
-                                 static_cast<int>(std::floor(world_pos.x)),
-                                 static_cast<int>(std::floor(world_pos.y)),
-                                 static_cast<int>(std::floor(world_pos.z))));
-                         const glm::ivec3 ground(chunk.x, 0, chunk.z);
-                         return !WorldInstance->GetColumnRenderableState(
-                             {ground.x, ground.z}).draw_ok;
-                       }),
-        blockInstances.end());
-    if (!useBatchCache || !BlockBatchesValid ||
-        renderCount != CachedInstanceCount ||
-        meshRevision != CachedMeshRevision)
+    const auto &blockInstances = mesh_service->PrepareFaceInstances(
+        WorldInstance->GetBlockWorld(), WorldInstance->GetBlockRegistry(), camera);
+    // Borrow only for this call. Batches retain values, never cache pointers.
+    std::vector<const BlockInstance *> ready;
+    ready.reserve(blockInstances.size());
+    for (const auto &instance : blockInstances)
     {
-      PrepareRenderBatchesFromBlocks(blockInstances, textures);
-      CachedInstanceCount = renderCount;
-      CachedMeshRevision = meshRevision;
-      BlockBatchesValid = true;
+      const glm::vec3 pos(instance.model[3]);
+      const auto chunk = UChunkManager::WorldToChunk(glm::ivec3(glm::floor(pos)));
+      if (WorldInstance->GetColumnRenderableState({chunk.x, chunk.z}).draw_ok)
+        ready.push_back(&instance);
     }
+    PrepareRenderBatchesFromBlocks(ready, textures, meshRevision, useBatchCache);
     glm::mat4 dummy_mvp = camera->GetMvpMatrix();
     RenderBatches(dummy_mvp);
   }
@@ -6142,36 +6120,75 @@ void UGeometryEngine::SetRenderSettings(const RenderSettings &settings)
   DestroyFaceQuadBuffers();
 }
 
-void UGeometryEngine::PrepareRenderBatchesFromBlocks(
-    const std::vector<BlockInstance> &instances,
-    const std::map<size_t, UTextureCube> &textures)
+bool UGeometryEngine::PrepareRenderBatchesFromBlocks(
+    const std::vector<const BlockInstance *> &instances,
+    const std::map<size_t, UTextureCube> &textures, uint64_t revision, bool allowReuse)
 {
+  // Culling and column readiness may change independently of mesh revision.
+  if (allowReuse && BlockBatchesValid && CachedInstanceCount == instances.size() &&
+      CachedMeshRevision == revision)
+  {
+    struct Cursor
+    {
+      const RenderBatch *batch;
+      size_t next{};
+    };
+    std::unordered_map<size_t, Cursor> cursors;
+    for (const auto &batch : renderBatches)
+      cursors.emplace(batch.blockTypeId, Cursor{&batch});
+    const auto matches = [&](const BlockInstance *instance) {
+      const auto id = static_cast<size_t>(instance->Id);
+      const auto found = cursors.find(id);
+      if (found == cursors.end())
+        return false;
+      auto &cursor = found->second;
+      const auto &batch = *cursor.batch;
+      const auto i = cursor.next++;
+      if (i == 0)
+      {
+        const auto texture = textures.find(id);
+        if (texture == textures.end() || texture->second.GetTextureId() != batch.textureID)
+          return false;
+      }
+      return i < batch.ModelMatrices.size() && batch.ModelMatrices[i] == instance->model &&
+             batch.faceIndices[i] == static_cast<float>(instance->faceIndex) &&
+             batch.quadSizes[i] == instance->quadSize;
+    };
+    if (std::all_of(instances.begin(), instances.end(), matches) &&
+        std::all_of(cursors.begin(), cursors.end(), [](const auto &entry) {
+          return entry.second.next == entry.second.batch->ModelMatrices.size();
+        }))
+      return false;
+  }
+
+  BlockBatchesValid = false;
   renderBatches.clear();
   std::unordered_map<size_t, RenderBatch> batchMap;
-
-  for (const auto &instance : instances)
+  size_t retained = 0;
+  for (const auto *instance : instances)
   {
-    const size_t textureId = static_cast<size_t>(instance.Id);
-    auto &batch = batchMap[textureId];
-    batch.blockTypeId = textureId;
-    if (batch.textureID == 0)
+    const auto id = static_cast<size_t>(instance->Id);
+    auto &batch = batchMap[id];
+    if (batch.ModelMatrices.empty())
     {
-      const auto texIt = textures.find(textureId);
-      if (texIt == textures.end())
-      {
+      const auto texture = textures.find(id);
+      if (texture == textures.end())
         continue;
-      }
-      batch.textureID = texIt->second.GetTextureId();
+      batch.blockTypeId = id;
+      batch.textureID = texture->second.GetTextureId();
     }
-    batch.ModelMatrices.push_back(instance.model);
-    batch.faceIndices.push_back(static_cast<float>(instance.faceIndex));
-    batch.quadSizes.push_back(instance.quadSize);
+    batch.ModelMatrices.push_back(instance->model);
+    batch.faceIndices.push_back(static_cast<float>(instance->faceIndex));
+    batch.quadSizes.push_back(instance->quadSize);
+    ++retained;
   }
-
   for (auto &pair : batchMap)
-  {
-    renderBatches.push_back(std::move(pair.second));
-  }
+    if (!pair.second.ModelMatrices.empty())
+      renderBatches.push_back(std::move(pair.second));
+  CachedInstanceCount = retained;
+  CachedMeshRevision = revision;
+  BlockBatchesValid = true;
+  return true;
 }
 
 void UGeometryEngine::RenderBatches(const glm::mat4 &mvp_matrix)

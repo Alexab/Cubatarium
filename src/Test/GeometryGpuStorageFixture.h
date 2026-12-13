@@ -12,6 +12,12 @@ namespace cutum
 {
 struct GeometryGpuStorageProbe
 {
+  static const auto &Batches(const UGeometryEngine &engine) { return engine.renderBatches; }
+  static bool Prepare(UGeometryEngine &engine, const std::vector<const BlockInstance *> &ready,
+                      const std::map<size_t, UTextureCube> &textures)
+  {
+    return engine.PrepareRenderBatchesFromBlocks(ready, textures, 7, true);
+  }
   static GLuint InstanceStore(UGeometryEngine &engine, bool face)
   {
     return face ? engine.instanceBlockVBO : engine.instanceVBO;
@@ -198,6 +204,45 @@ inline nlohmann::json Run()
               "exact instance matrix, face index and padding after retry");
     }
   }
+  {
+    using Probe = GeometryGpuStorageProbe;
+    BlockInstance left{}, right{};
+    left.Id = right.Id = static_cast<BlockId>(1);
+    right.model[3][0] = float(CHUNK_SIZE);
+    std::map<size_t, UTextureCube> textures;
+    textures[1].SetTexture(0);
+    textures[2].SetTexture(0);
+    const auto &cached = Probe::Batches(*engine);
+    const auto prepare = [&](std::vector<const BlockInstance *> ready) {
+      return Probe::Prepare(*engine, ready, textures);
+    };
+    Require(prepare({&left}) && !prepare({&left}) && prepare({&right}) &&
+                cached.size() == 1 && cached.front().ModelMatrices.size() == 1 &&
+                cached.front().ModelMatrices.front() == right.model,
+            "equal visible counts and revision cannot reuse a different column");
+    Require(primitives([&] { Probe::DrawBatch(*engine, cached.front(), false); }) == 12,
+            "draw only the newly ready cube");
+    glm::mat4 uploaded{};
+    glBindBuffer(GL_COPY_READ_BUFFER, Probe::InstanceStore(*engine, false));
+    glGetBufferSubData(GL_COPY_READ_BUFFER, 0, sizeof(uploaded), &uploaded);
+    glBindBuffer(GL_COPY_READ_BUFFER, sentinelBuffer);
+    Require(uploaded == vp * right.model && preserved(), "replacement matrix reaches the GPU");
+    right.faceIndex = 3;
+    Require(prepare({&right}), "face change invalidates reuse");
+    right.quadSize.x = 2.f;
+    Require(prepare({&right}), "quad size change invalidates reuse");
+    textures[1].SetTexture(target.Color);
+    Require(prepare({&right}) && cached.front().textureID == target.Color, "texture rebinding");
+    right.Id = static_cast<BlockId>(2);
+    Require(prepare({&left, &right}) && !prepare({&right, &left}) &&
+                prepare({&right, &right}) && cached.size() == 1 && cached[0].blockTypeId == 2,
+            "compare ordered payloads per material and detect changed multiplicity");
+    textures.erase(2);
+    Require(prepare({&right, &right}) && cached.empty(), "missing material drops stale geometry");
+    textures[2].SetTexture(0);
+    Require(prepare({&right}) && prepare({}) && cached.empty(), "retry then empty visibility");
+    Require(draw(false) == 24 && preserved(), "restore original cube layout");
+  }
   batch.ModelMatrices.pop_back();
   batch.faceIndices.pop_back();
   Require(draw(true) == 2 && bytes(collect().Read(), Role::GeometryFaceInstances) == 80, "shrink the same face instance store");
@@ -241,6 +286,7 @@ inline nlohmann::json Run()
   return {{"status", "PASS"}, {"base", DescribeGeometryGpuBuffers(base)}, {"cube", DescribeGeometryGpuBuffers(cube)},
           {"face", DescribeGeometryGpuBuffers(face)}, {"live", DescribeGeometryGpuBuffers(live)},
           {"retired_names", retired.namesWithoutObject}, {"refused_initializers", GeometryGpuStorageProbe::Initializers.size()},
-          {"mapped_layouts_verified", 2}, {"same_size_refusal_retried", true}, {"alias", joined}};
+          {"mapped_layouts_verified", 2}, {"ready_column_replacement_verified", true},
+          {"same_size_refusal_retried", true}, {"alias", joined}};
 }
 } // namespace cutum::geometry_gpu_storage_fixture
