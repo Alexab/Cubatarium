@@ -4,6 +4,8 @@
 #include "Core/Memory/WindowsPlatformResources.h"
 #include "Core/Memory/WindowsSlotStorage.h"
 #include "Core/Memory/WindowsTlsVectorHistory.h"
+#include "Core/Memory/NativeThreadStack.h"
+#include "Core/Memory/ExecutableThreadTemplate.h"
 #include <chrono>
 #include <optional>
 
@@ -12,6 +14,8 @@ namespace cutum
 struct WindowsMemoryCheckpoint
 {
   WindowsProcessMemory before, after;
+  std::optional<NativeThreadStacks> registeredStacks;
+  bool registryStable{};
   WindowsAddressSpace addressSpace;
   WindowsGpuMemory driver;
   std::optional<WindowsImageMemory> images;
@@ -33,9 +37,19 @@ inline WindowsMemoryCheckpoint ReadWindowsMemoryCheckpoint(WindowsMemoryDetail d
 #ifdef _WIN32
   result.processId = GetCurrentProcessId();
   const auto begin = std::chrono::steady_clock::now();
+  const bool sampleStacks = detail == WindowsMemoryDetail::ModuleImages &&
+      IsEnvironmentFlagEnabledUncached("CUBA_REGISTERED_STACK_CHECKPOINTS");
+  std::size_t initialRevision{};
+  if (sampleStacks)
+  {
+    const native_thread_stack_detail::RegistryLock lock;
+    initialRevision = native_thread_stack_detail::Revision;
+  }
   result.before = ReadWindowsProcessMemory(/*includeShared=*/true);
   if (detail == WindowsMemoryDetail::ModuleImages)
   {
+    if (sampleStacks)
+      result.registeredStacks = SampleThreadStacks(false);
     result.images = ReadWindowsImageMemory(result.addressSpace);
     // An exiting worker can change the FLS ring between matched checkpoint
     // reads. Resample the pair with the same thread IDs before recording it.
@@ -58,6 +72,9 @@ inline WindowsMemoryCheckpoint ReadWindowsMemoryCheckpoint(WindowsMemoryDetail d
     result.addressSpace = ReadWindowsAddressSpace();
   result.driver = ReadWindowsGpuMemory();
   result.after = ReadWindowsProcessMemory(/*includeShared=*/true);
+  if (result.registeredStacks)
+    result.registryStable = result.registeredStacks->registryRevision == initialRevision &&
+        native_thread_stack_detail::RevisionMatches(initialRevision);
   result.elapsedMicros = std::chrono::duration_cast<std::chrono::microseconds>(
       std::chrono::steady_clock::now() - begin).count();
 #else
@@ -244,6 +261,31 @@ inline nlohmann::json DescribeWindowsPlatformResources(const WindowsPlatformReso
                        {"user", number(row.user)}, {"peak_user", number(row.peakUser)}}}};
 }
 
+inline nlohmann::json DescribeRegisteredStackWindow(const NativeThreadStacks &sample, bool stable)
+{
+  auto owners = nlohmann::json::object();
+  const auto linked = MeasureExecutableThreadTemplate(sample.registered);
+  bool covered = sample.registered && sample.rows[static_cast<size_t>(NativeThreadKind::Main)].active == 1;
+  std::size_t active = 0;
+  for (std::size_t i = 0; i < sample.rows.size(); ++i)
+  {
+    const auto &row = sample.rows[i];
+    active += row.active;
+    covered &= row.active == row.sampled && row.entered == row.active + row.retired &&
+        row.guard <= row.committed && row.committed <= row.reserved && (!row.active || row.committed);
+    owners[NativeThreadNames[i]] = {{"active", row.active}, {"sampled", row.sampled},
+        {"entered", row.entered}, {"retired", row.retired}, {"borrowed", row.borrowed},
+        {"reserved_bytes", row.reserved}, {"committed_bytes", row.committed}, {"guard_bytes", row.guard}};
+  }
+  return {{"status", !stable ? "COHORT_CHANGED" :
+               covered && active == sample.registered && linked.supported ? "PASS" : "INCOMPLETE"},
+          {"registry_revision", sample.registryRevision}, {"stable", stable},
+          {"registered", sample.registered}, {"owners", std::move(owners)},
+          {"linked_template", {{"supported", linked.supported}, {"initialized_bytes", linked.initialized},
+              {"zero_fill_bytes", linked.zeroFill}, {"payload_within_loader_bytes", linked.payload}}},
+          {"scope", "registered engine stacks only; guard within commit within reservation"}};
+}
+
 inline nlohmann::json DescribeWindowsMemoryCheckpoint(const WindowsMemoryCheckpoint &checkpoint)
 {
   const bool complete = checkpoint.before.extendedObserved && checkpoint.after.extendedObserved &&
@@ -255,6 +297,9 @@ inline nlohmann::json DescribeWindowsMemoryCheckpoint(const WindowsMemoryCheckpo
       {"address_space", DescribeWindowsAddressSpace(checkpoint.addressSpace)},
       {"after", DescribeWindowsProcessCommit(checkpoint.after)},
       {"driver_complete", checkpoint.driver.complete}, {"whole_runtime_complete", false}};
+  if (checkpoint.registeredStacks)
+    report["registered_stack_window"] =
+        DescribeRegisteredStackWindow(*checkpoint.registeredStacks, checkpoint.registryStable);
   if (checkpoint.images)
     report["module_images"] = DescribeWindowsImageMemory(*checkpoint.images);
   if (checkpoint.moduleTls)

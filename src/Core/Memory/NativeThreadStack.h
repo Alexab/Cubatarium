@@ -132,6 +132,7 @@ inline bool Enabled() noexcept
   static const bool enabled = [] {
     const char *directory = std::getenv("CUBA_CATALOG_RUNTIME_DOMAIN");
     return (directory && *directory) ||
+           IsEnvironmentFlagEnabledUncached("CUBA_REGISTERED_STACK_CHECKPOINTS") ||
            IsEnvironmentFlagEnabledUncached("CUBATARIUM_WORLD_MEMORY_PHASES");
   }();
   return enabled;
@@ -205,7 +206,7 @@ public:
 
 private:
 #ifdef _WIN32
-  friend NativeThreadStacks InspectNativeThreadStacks() noexcept;
+  friend NativeThreadStacks SampleThreadStacks(bool includeProcessThreads) noexcept;
   friend bool native_thread_stack_detail::CopyTlsAnchors(std::size_t, NativeThreadTlsBlock *,
                                                          std::size_t) noexcept;
   friend std::size_t native_thread_stack_detail::RegisteredThreadKind(DWORD) noexcept;
@@ -243,7 +244,7 @@ inline std::size_t native_thread_stack_detail::RegisteredThreadKind(DWORD id) no
 }
 #endif
 
-inline NativeThreadStacks InspectNativeThreadStacks() noexcept
+inline NativeThreadStacks SampleThreadStacks(bool includeProcessThreads) noexcept
 {
   NativeThreadStacks result{};
 #ifdef _WIN32
@@ -263,6 +264,8 @@ inline NativeThreadStacks InspectNativeThreadStacks() noexcept
       row.guard += stack.guard;
     }
   }
+  if (!includeProcessThreads)
+    return result;
   const auto snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
   if (snapshot == INVALID_HANDLE_VALUE)
     return result;
@@ -292,5 +295,9 @@ inline NativeThreadStacks InspectNativeThreadStacks() noexcept
   CloseHandle(snapshot);
 #endif
   return result;
+}
+inline NativeThreadStacks InspectNativeThreadStacks() noexcept
+{
+  return SampleThreadStacks(true);
 }
 } // namespace cutum

@@ -1,0 +1,159 @@
+{
+  "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_WINDOW_2026_12_13.json",
+    "sha256": "2dec8335869b0ba23e23f14648b73244bcf6f748c92ca9457eb39395efb3e8c1",
+    "bytes": 1826
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_stack_window.py",
+    "sha256": "930aa37bd64bda88b424ec9d71881438641c87953147d2ff0630d5d5bb8d11f2",
+    "bytes": 3893
+  },
+  "command": "python -B docs/streaming/readers/a09_stack_window.py build\\desktop-msvc\\a09-stack-window-r1\\native",
+  "timeout_seconds": 60,
+  "result": {
+    "pid": 8428,
+    "world": "EngineSmoke_dadc8583112d4642981bf3f56b99f380",
+    "phases": {
+      "before_window_initialization": {
+        "active": 1,
+        "reserved": 1048576,
+        "committed_within_reserved": 77824,
+        "guard_within_committed": 12288,
+        "template_within_loader": 35288,
+        "by_role": {
+          "main": 1
+        }
+      },
+      "after_window_initialization": {
+        "active": 1,
+        "reserved": 1048576,
+        "committed_within_reserved": 102400,
+        "guard_within_committed": 12288,
+        "template_within_loader": 35288,
+        "by_role": {
+          "main": 1
+        }
+      },
+      "before_owner_release": {
+        "active": 25,
+        "reserved": 26214400,
+        "committed_within_reserved": 1376256,
+        "guard_within_committed": 307200,
+        "template_within_loader": 882200,
+        "by_role": {
+          "audio": 1,
+          "job_pool": 23,
+          "main": 1
+        }
+      },
+      "after_owner_release": {
+        "active": 1,
+        "reserved": 1048576,
+        "committed_within_reserved": 552960,
+        "guard_within_committed": 12288,
+        "template_within_loader": 35288,
+        "by_role": {
+          "main": 1
+        }
+      },
+      "after_context_destroy": {
+        "active": 1,
+        "reserved": 1048576,
+        "committed_within_reserved": 552960,
+        "guard_within_committed": 12288,
+        "template_within_loader": 35288,
+        "by_role": {
+          "main": 1
+        }
+      }
+    },
+    "incomplete": {},
+    "smoke": "UNTESTED",
+    "controls_rejected": 20
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\NativeThreadStack.h",
+      "sha256": "8631c532cc84d486b800a3fb8ceb3a9358898517c5f4c92b2ed2c58196a2a61b",
+      "bytes": 8986
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\WindowsMemoryCheckpoint.h",
+      "sha256": "70fca43f9f7de7701785f8286db5970f89a63842a990c2361717cc46f7620ff9",
+      "bytes": 18962
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\ExecutableThreadTemplate.h",
+      "sha256": "9d7b572a544196a48b03fe39609fb737af61c16331396b8f4d9dde124a055fd1",
+      "bytes": 1162
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\test-build.log",
+      "sha256": "2b1e57f1c4f0c9ee52ef5f08db25735a09c1c09843c47ca1502fdf7e86ccd9e1",
+      "bytes": 20813
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\unit.log",
+      "sha256": "e4503f56a3663218160a0751d47980f978d2063fc5c1b808401a64f585a584e9",
+      "bytes": 347
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\build.log",
+      "sha256": "bc0d346fcc1ac4f318a2d322119371132ff5ebce0c13ec99fd86fc05477e1e2b",
+      "bytes": 15990
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\release-provenance.json",
+      "sha256": "db19a24b77ff177b99be1cd91d581e4f44e70ac1445c76f1d49ba42c766d846b",
+      "bytes": 363806
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\first.json",
+      "sha256": "c53fccf852995144be6b967e26118053e8e26212c9a0012d3b46a946871a32db",
+      "bytes": 119716
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\repeat.json",
+      "sha256": "0c587c6964fac1d4f21e4d7ed46fe4f154fab31e22057dde3cfdb7aa88bd9496",
+      "bytes": 119717
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\native.log",
+      "sha256": "302022811d7dbd3766c7c49c6f23cf90ac35cd0b6627f2eb6fce51b2b8083e1a",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\native\\route.json",
+      "sha256": "27de3afe3bd60a064b0f6ee087e6cf0ebab3e80745a756b9ba11667603b68de5",
+      "bytes": 382869
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\native\\flight_sim_report.json",
+      "sha256": "f1e4ef783a4f30b61175d7ee6f0fb45cede51cf093dc9fcaa9c40cb9bf452c19",
+      "bytes": 682344
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\native\\smoke-verdict.json",
+      "sha256": "c6e66641d70286720692a0c1d2de73534bad461731868ba5ec2cae3eb12a6e3f",
+      "bytes": 3273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "af1543ecc35b78f352f0ab0d3189c53cd201f67077929d95833a99d7d818b0be",
+      "bytes": 1564207
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-stack-window-r1\\checked.json",
+      "sha256": "0f3cc76835ae9cfd12fc5bf2767f295d1998ee7d4479aab4e526b1b151006ae8",
+      "bytes": 1534
+    }
+  ],
+  "scope": "W261 startup only, smoke UNTESTED exit 2. Registered stacks only at five stable registry windows. Commit within reservation, guard within commit, linked template within loader. No total or CRT layout inferred. No transfer to earlier windows.",
+  "next_action": "S4.02 A09/A10 P_THREAD: bind the matched registered cohort to engine launch and retirement bounds including transient seats outside these five samples. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

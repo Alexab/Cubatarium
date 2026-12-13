@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09 W55-W57 and A10 P_THREAD: reconcile supported engine thread/stack declarations with matched Release checkpoint windows. Separate missing platform proof for W75-W77. No CRT layout transfer from MSVC 19.51 to 19.52, no W81. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
+    "immediate_primary": "S4.02 A09/A10 P_THREAD: bind the matched registered cohort to engine launch and retirement bounds including transient seats outside these five samples. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12193,12 +12193,20 @@
             "sha256": "74cd4290033be9ee0f623c6515e36a7de43df1b57556073ce98a866ad27c2af1",
             "bytes": 15026
           }
+        },
+        {
+          "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_WINDOW_PROGRESS_2026_12_13.json",
+            "sha256": "2dbb64b6b2a3245a62ade15102a75bd0324f7970b5cf2a85f3aeac81940aa45c",
+            "bytes": 6307
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 W55-W57 and A10 P_THREAD: reconcile supported engine thread/stack declarations with matched Release checkpoint windows. Separate missing platform proof for W75-W77. No CRT layout transfer from MSVC 19.51 to 19.52, no W81. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
+      "next_action": "S4.02 A09/A10 P_THREAD: bind the matched registered cohort to engine launch and retirement bounds including transient seats outside these five samples. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12646,6 +12654,14 @@
           "sha256": "74cd4290033be9ee0f623c6515e36a7de43df1b57556073ce98a866ad27c2af1",
           "bytes": 15026
         }
+      },
+      "stack_window": {
+        "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_WINDOW_PROGRESS_2026_12_13.json",
+          "sha256": "2dbb64b6b2a3245a62ade15102a75bd0324f7970b5cf2a85f3aeac81940aa45c",
+          "bytes": 6307
+        }
       }
     },
     {
@@ -12685,6 +12701,14 @@
             "sha256": "74cd4290033be9ee0f623c6515e36a7de43df1b57556073ce98a866ad27c2af1",
             "bytes": 15026
           }
+        },
+        {
+          "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_WINDOW_PROGRESS_2026_12_13.json",
+            "sha256": "2dbb64b6b2a3245a62ade15102a75bd0324f7970b5cf2a85f3aeac81940aa45c",
+            "bytes": 6307
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -12707,7 +12731,15 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A09 W55-W57 and A10 P_THREAD: reconcile supported engine thread/stack declarations with matched Release checkpoint windows. Separate missing platform proof for W75-W77. No CRT layout transfer from MSVC 19.51 to 19.52, no W81. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits."
+      "next_action": "S4.02 A09/A10 P_THREAD: bind the matched registered cohort to engine launch and retirement bounds including transient seats outside these five samples. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "stack_window": {
+        "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_WINDOW_PROGRESS_2026_12_13.json",
+          "sha256": "2dbb64b6b2a3245a62ade15102a75bd0324f7970b5cf2a85f3aeac81940aa45c",
+          "bytes": 6307
+        }
+      }
     },
     {
       "id": "A11",
@@ -16990,7 +17022,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 W55-W57 and A10 P_THREAD: reconcile supported engine thread/stack declarations with matched Release checkpoint windows. Separate missing platform proof for W75-W77. No CRT layout transfer from MSVC 19.51 to 19.52, no W81. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
+  "next_action": "S4.02 A09/A10 P_THREAD: bind the matched registered cohort to engine launch and retirement bounds including transient seats outside these five samples. Keep unsupported W55-W57 and W75-W77 provider backing, W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -21671,5 +21703,14 @@
       "bytes": 15026
     },
     "previous_action": "S4.02 A09 P_ENGINE consolidate E12 remaining provider and engine terms at package level; no further single-item samples unless a concrete missing invariant requires them. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81."
+  },
+  "a09_stack_window_2026_12_13": {
+    "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "2dbb64b6b2a3245a62ade15102a75bd0324f7970b5cf2a85f3aeac81940aa45c",
+      "bytes": 6307
+    },
+    "previous_action": "S4.02 A09 W55-W57 and A10 P_THREAD: reconcile supported engine thread/stack declarations with matched Release checkpoint windows. Separate missing platform proof for W75-W77. No CRT layout transfer from MSVC 19.51 to 19.52, no W81. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits."
   }
 }
