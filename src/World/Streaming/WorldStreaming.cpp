@@ -1,3 +1,4 @@
+#include "World/Streaming/MissProbeHold.h"
 #include "World/Streaming/WorldStreaming.h"
 #include "World/Streaming/ColumnRetryProducerBound.h"
 #include "World/Streaming/FastGenerationExitObservation.h"
@@ -1616,7 +1617,6 @@ void UWorldStreaming::RefreshStreamingPressure(
   const bool rim_probe_throttle =
       rp.last_missing_near && prev_miss_horiz >= 3 &&
       !pending_underfeet_early && last_unfinished_hint <= 3;
-  bool missing_near = rp.last_missing_near;
   bool missing_near_probe_result = false;
   bool missing_near_probe_memo_hit = false;
   glm::ivec3 missing_near_probe_coord{0};
@@ -1691,7 +1691,6 @@ void UWorldStreaming::RefreshStreamingPressure(
         world.GetMeshService().HasMissingGreedyMeshInHorizontalRadius(
             world.GetBlockWorld(), focus_ground, miss_probe_radius,
             &missing_near_probe_coord, &missing_near_probe_memo_hit);
-    missing_near = missing_near_probe_result;
     pt.PrepRefreshMissRadiusQueryMs += lap_ms(miss_radius_query_t0);
     if (missing_near_probe_result)
     {
@@ -1700,25 +1699,15 @@ void UWorldStreaming::RefreshStreamingPressure(
     }
     if ((moving_for_telemetry || rim_probe_throttle) && !enter_miss_probe)
     {
-      rp.miss_probe_cd = missing_near ? 0 : 8;
+      rp.miss_probe_cd = missing_near_probe_result ? 0 : 8;
     }
   }
   else if (moving_for_telemetry || rim_probe_throttle)
   {
     --rp.miss_probe_cd;
   }
-  if (missing_near)
-  {
-    rp.miss_positive_hold = 8;
-  }
-  else if (rp.miss_positive_hold > 0)
-  {
-    --rp.miss_positive_hold;
-    if (rp.miss_positive_hold > 0)
-    {
-      missing_near = rp.last_missing_near;
-    }
-  }
+  bool missing_near = AdvanceMissProbeHold(
+      run_miss_probe, missing_near_probe_result, rp.miss_positive_hold);
   rp.last_missing_near = missing_near;
   // Follow one exact raw miss across frames. The radius query usually selects
   // the outer frontier; this probe answers whether that same chunk becomes
@@ -3703,6 +3692,7 @@ void UWorldStreaming::RefreshStreamingPressure(
         world.Persistence->SetRelightFifoPin(glm::ivec2(0), false);
       }
       rp.last_missing_near = false;
+      rp.miss_positive_hold = 0;
     }
   }
   // I9-B1 / I12-A1: cruise fast-path — skip expensive darkface/facing scans.

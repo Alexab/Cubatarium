@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A09 W38-W50. Next trace last_missing_near refresh and MissCx selection through mesh publication and final sample. Require per-frame evidence on both routes including CPU tail, no period substitution. Reconcile visual construction overlap and temporary holders separately. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+    "immediate_primary": "S4.02 -> A09 W38-W50. Next map geometry awaiting light to settlement and remint. Reproduce late light notification and bounded retry under both backends. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12001,12 +12001,20 @@
             "sha256": "7c304e6c570d56c0d4c22c0a705db92b558ffc8be35c040deba255bae9974da5",
             "bytes": 21526
           }
+        },
+        {
+          "status": "PASS_HOLD_POLICY_ONLY_NATIVE_TAIL_FAIL",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_MISS_HOLD_PROGRESS_2026_12_13.json",
+            "sha256": "6392173894aaa4230554700976c87f9f5668cda37cf88179be74d29ae94174a5",
+            "bytes": 41547
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A09 W38-W50. Next trace last_missing_near refresh and MissCx selection through mesh publication and final sample. Require per-frame evidence on both routes including CPU tail, no period substitution. Reconcile visual construction overlap and temporary holders separately. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+      "next_action": "S4.02 -> A09 W38-W50. Next map geometry awaiting light to settlement and remint. Reproduce late light notification and bounded retry under both backends. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12261,6 +12269,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_JOIN_PROGRESS_2026_12_13.json",
           "sha256": "7c304e6c570d56c0d4c22c0a705db92b558ffc8be35c040deba255bae9974da5",
           "bytes": 21526
+        }
+      },
+      "miss_hold": {
+        "status": "PASS_HOLD_POLICY_ONLY_NATIVE_TAIL_FAIL",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_MISS_HOLD_PROGRESS_2026_12_13.json",
+          "sha256": "6392173894aaa4230554700976c87f9f5668cda37cf88179be74d29ae94174a5",
+          "bytes": 41547
         }
       }
     },
@@ -16281,7 +16297,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next trace last_missing_near refresh and MissCx selection through mesh publication and final sample. Require per-frame evidence on both routes including CPU tail, no period substitution. Reconcile visual construction overlap and temporary holders separately. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next map geometry awaiting light to settlement and remint. Reproduce late light notification and bounded retry under both backends. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -20602,5 +20618,14 @@
       "bytes": 21526
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next reconcile W38-W50 visual source bounds against owner receipts and identify remaining unproven construction overlaps. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_miss_hold_2026_12_13": {
+    "status": "PASS_HOLD_POLICY_ONLY_NATIVE_TAIL_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_MISS_HOLD_PROGRESS_2026_12_13.json",
+      "sha256": "6392173894aaa4230554700976c87f9f5668cda37cf88179be74d29ae94174a5",
+      "bytes": 41547
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next trace last_missing_near refresh and MissCx selection through mesh publication and final sample. Require per-frame evidence on both routes including CPU tail, no period substitution. Reconcile visual construction overlap and temporary holders separately. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

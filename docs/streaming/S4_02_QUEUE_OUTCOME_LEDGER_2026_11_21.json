@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next trace last_missing_near refresh and MissCx selection through mesh publication and final sample. Require per-frame evidence on both routes including CPU tail, no period substitution. Reconcile visual construction overlap and temporary holders separately. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next map geometry awaiting light to settlement and remint. Reproduce late light notification and bounded retry under both backends. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13079,5 +13079,14 @@
       "bytes": 21526
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next reconcile W38-W50 visual source bounds against owner receipts and identify remaining unproven construction overlaps. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_miss_hold_2026_12_13": {
+    "status": "PASS_HOLD_POLICY_ONLY_NATIVE_TAIL_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_MISS_HOLD_PROGRESS_2026_12_13.json",
+      "sha256": "6392173894aaa4230554700976c87f9f5668cda37cf88179be74d29ae94174a5",
+      "bytes": 41547
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next trace last_missing_near refresh and MissCx selection through mesh publication and final sample. Require per-frame evidence on both routes including CPU tail, no period substitution. Reconcile visual construction overlap and temporary holders separately. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

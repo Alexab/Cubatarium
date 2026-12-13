@@ -4440,6 +4440,31 @@ void UFramePerfMonitor::OnInGameFrame(UWorld &world, double swap_wait_ms,
   n.perf_collect_ms = std::chrono::duration<double, std::milli>(
                           std::chrono::steady_clock::now() - collect_begin)
                           .count();
+  // Independent of the spike sampling cap and period aggregation.
+  static const bool traceMissFrames = [] {
+    const char *value = std::getenv("CUBA_MISS_FRAME_TRACE");
+    return value && value[0] == '1' && !value[1];
+  }();
+  if (traceMissFrames)
+  {
+    s.Jsonl << "{\"kind\":\"miss_frame\""
+            << ",\"frame_epoch\":" << n.frame_epoch
+            << ",\"near_focus_hole_probe_ran\":" << n.near_focus_hole_probe_ran
+            << ",\"near_focus_hole_probe_result\":" << n.near_focus_hole_probe_result
+            << ",\"near_focus_hole_probe_memo_hit\":" << n.near_focus_hole_probe_memo_hit
+            << ",\"focus_missing_mesh\":" << n.focus_missing_mesh
+            << ",\"rim_witness_latched\":" << n.rim_witness_latched
+            << ",\"visual_holes\":" << n.visual_holes
+            << ",\"miss_cx\":" << n.miss_cx
+            << ",\"miss_cy\":" << n.miss_cy
+            << ",\"miss_cz\":" << n.miss_cz
+            << ",\"focus_miss_mesh_dirty\":" << n.focus_miss_mesh_dirty
+            << ",\"focus_miss_build_in_flight\":" << n.focus_miss_build_in_flight
+            << ",\"focus_miss_pending_gpu_apply\":" << n.focus_miss_pending_gpu_apply
+            << ",\"focus_miss_drawable_mesh\":" << n.focus_miss_drawable_mesh
+            << ",\"focus_miss_satisfying_mesh\":" << n.focus_miss_satisfying_mesh
+            << "}\n";
+  }
   const bool frame_visual_holes = n.visual_holes != 0;
   if (frame_visual_holes && !s.LastFrameVisualHoles)
   {

@@ -1,3 +1,4 @@
+#include "World/Streaming/MissProbeHold.h"
 #include "Render/Camera/GpuPassRefreshPolicy.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
@@ -2972,6 +2973,27 @@ int main()
            "I11-A1: completion drain when schedule_ok !drawable");
     Expect(!ShouldEscalateMissWitnessCompletionDrain(true, 3, 0, true, 90),
            "I11-A1: no completion drain without schedule_ok");
+    {
+      using cutum::AdvanceMissProbeHold;
+      int remaining = 0;
+      Expect(!AdvanceMissProbeHold(false, true, remaining), "skipped cold query has no witness");
+      for (int i = 0; i < 16; ++i)
+        Expect(AdvanceMissProbeHold(true, true, remaining) && remaining == 8,
+               "new misses keep real debt visible");
+      for (int i = 1; i <= 18; ++i)
+      {
+        const bool ran = (i - 1) % 9 == 0;
+        Expect(AdvanceMissProbeHold(ran, false, remaining) == (i < 8),
+               "negative rim query and throttled frames expire without relatching");
+      }
+      AdvanceMissProbeHold(true, true, remaining);
+      for (int i = 0; i < 7; ++i)
+        Expect(AdvanceMissProbeHold(true, false, remaining), "preserve short negative grace");
+      Expect(AdvanceMissProbeHold(true, true, remaining) && remaining == 8,
+             "genuine new miss renews the hold");
+      remaining = 0;
+      Expect(!AdvanceMissProbeHold(false, false, remaining), "retired witness stays retired");
+    }
     using cutum::ShouldRetireStaleRimMissWitness;
     Expect(ShouldRetireStaleRimMissWitness(3, 0, false, 350, 0),
            "I13-B1: retire stale rim witness at 300f+");
