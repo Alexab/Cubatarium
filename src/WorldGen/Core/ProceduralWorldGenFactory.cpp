@@ -21,20 +21,14 @@ UProceduralWorldGenFactory::Create(WorldGenContext ctx)
   const auto *pinned=GetPinnedWorldGenContent();
   if (!pinned || !pinned->Pack)
   {
-    USettingsTextBudget selector_budget(ExternalStringCapacityBytes(ctx.Settings.WorldGenPackId));
-    std::string packId = ctx.Settings.WorldGenPackId;
-    if (packId.empty())
+    std::string_view selector = ctx.Settings.WorldGenPackId;
+    if (selector.empty())
     {
-      if (const WorldGeneratorDescriptor *descriptor =
-              UWorldGeneratorRegistry::Find(ctx.Settings.Generator))
-      {
-        packId = descriptor->PackId ? descriptor->PackId : "default";
-      }
-      else
-      {
-        packId = "default";
-      }
+      const auto *descriptor = UWorldGeneratorRegistry::Find(ctx.Settings.Generator);
+      selector = descriptor && descriptor->PackId ? descriptor->PackId : "default";
     }
+    USettingsTextBudget selector_budget(FreshStringTextBound(selector));
+    const std::string packId(selector);
     if (!UWorldGenPack::LoadPackId(packId))
     {
       UWorldGenPack::LoadPackId("default");

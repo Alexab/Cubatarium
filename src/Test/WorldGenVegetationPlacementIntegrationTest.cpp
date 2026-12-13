@@ -21,6 +21,7 @@
 #include "WorldGen/Features/ValleyCarver.h"
 #include "WorldGen/Core/WorldGeneratorDescriptor.h"
 #include "WorldGen/Core/RuntimeSettingsText.h"
+#include "WorldGen/Core/SettingsTextBudget.h"
 #include "WorldGen/Core/WorldGenRefs.h"
 #include "WorldGen/Core/WorldGenSets.h"
 #include "WorldGen/Features/ObjectFeatureConfig.h"
@@ -3085,7 +3086,7 @@ int main(int argc, char **argv)
     auto pressure=request;pressure.settings.Seed^=1;
     pressure.settings.SeedText=std::string(64*1024,'s');pressure.settings.WorldGenPresetId=std::string(64*1024,'r');
     pressure.settings.WorldGenPackId=std::string(64*1024,'p');
-    auto quota=std::make_shared<cutum::UBufferAllocationBudget>(2*cutum::RuntimeSettingsTextCapacityBytes(pressure.settings)+1);
+    auto quota=std::make_shared<cutum::UBufferAllocationBudget>(2*cutum::FreshSettingsTextBound(pressure.settings)+1);
     auto peer=std::make_shared<cutum::BufferBudgetJob>();quota->Reserve(*peer,1);
     const auto before_refusal=builds();bool refused=false;
     {
@@ -3279,7 +3280,7 @@ int main(int argc, char **argv)
         "real successful population releases thread scratch cache and large seed display text");
     const std::string owner_name="minetest_default_16";
     auto refresh_quota=std::make_shared<cutum::UBufferAllocationBudget>(
-        2*cutum::RuntimeSettingsTextCapacityBytes(request.settings)+cutum::ExternalStringCapacityBytes(owner_name)+1);
+        2*cutum::FreshSettingsTextBound(request.settings)+cutum::FreshStringTextBound(owner_name)+1);
     auto refresh_peer=std::make_shared<cutum::BufferBudgetJob>(); refresh_quota->Reserve(*refresh_peer,1);
     bool refresh_refused=false;
     {

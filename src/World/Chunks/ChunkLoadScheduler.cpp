@@ -1,3 +1,4 @@
+#include "WorldGen/Core/SettingsTextBudget.h"
 #include "World/Chunks/ChunkLoadScheduler.h"
 #include "World/Chunks/TerrainIngressSource.h"
 #include "World/Chunks/ChunkManager.h"
@@ -61,31 +62,6 @@ size_t SettingsStringCapacity(const ProceduralSettings &settings)
     charge+=next;
   }
   return charge;
-}
-
-size_t FreshSettingsTextBound(const ProceduralSettings &settings)
-{
-  size_t bytes=0;
-  const size_t inline_capacity=std::string{}.capacity();
-  for(const auto *value:{&settings.SeedText,&settings.WorldGenPackId,&settings.WorldGenPresetId}) {
-    if(value->size()<=inline_capacity) continue;
-    // MSVC xstring::_Construct starts from SSO and _Calculate_growth rounds
-    // char capacity with mask15. It copies size(), never caller reserve().
-#ifdef _MSVC_STL_VERSION
-    const size_t capacity=value->size()|size_t{15};
-    if(capacity==std::numeric_limits<size_t>::max()) return capacity;
-    NameStorageEnvelope envelope{0,true,false};
-    const size_t next=NameStorageBufferRequest(capacity+1,1,envelope);
-    if(envelope.overflow) return SIZE_MAX;
-#else
-    // Conservative fresh-copy envelope for the other supported desktop STLs.
-    if(value->size()>=std::numeric_limits<size_t>::max()/2) return std::numeric_limits<size_t>::max();
-    const size_t next=2*(value->size()+1);
-#endif
-    if(next>std::numeric_limits<size_t>::max()-bytes) return std::numeric_limits<size_t>::max();
-    bytes+=next;
-  }
-  return bytes;
 }
 
 bool IsWorldColumnSourceTraceEnabled()

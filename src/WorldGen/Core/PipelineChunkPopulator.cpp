@@ -680,7 +680,7 @@ UPipelineChunkPopulator::Populate(const ChunkPopulateRequest &request)
 
   UObjectLibrary *objects = request.objects ? request.objects : Objects;
   // Context cleanup runs before this lease ends, including on quota unwind.
-  USettingsTextBudget context_settings_budget(settings,ExternalStringCapacityBytes(WorldgenOwnerPackId));
+  USettingsTextBudget context_settings_budget(settings,WorldgenOwnerPackId);
   ThreadLocalPipelineState &tls = GetThreadLocalPipeline();
   // Refresh can refuse during block-name resolution after copying settings.
   // Install text cleanup before Ensure, while its reservation is still alive.

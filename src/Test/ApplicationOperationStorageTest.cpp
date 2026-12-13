@@ -13,6 +13,7 @@
 #include "Test/ApplicationOperationStorageFixture.h"
 #include "App/ApplicationActionLifetime.h"
 #include "App/PackRebuildCaller.h"
+#include "WorldGen/Core/SettingsTextBudget.h"
 #include "Test/GuiContextStorageFixture.h"
 #include "Test/GuiGpuStorageFixture.h"
 #include "Test/PreviewGpuStorageFixture.h"
@@ -803,7 +804,56 @@ int main(int argc,char **argv){
         phase.compound=SIZE_MAX;
         require(!caller.Read(phase).total&&!caller.Read(phase).supported,"caller overflow");
       }
-      Json receipt={{"status","PASS"},{"pack_call",{base,copied,grown}},
+      Json workerText=Json::array();
+      for (size_t length : {0,15,16,31,32,4079,4080,4095,4096,65536})
+      {
+        ProceduralSettings source;
+        source.SeedText.assign(length,'s');
+        source.WorldGenPackId.assign(length,'p');
+        source.WorldGenPresetId.assign(length,'r');
+        std::string label(length,'l');
+        source.SeedText.reserve(131072);
+        label.reserve(131072);
+        const auto bound=FreshSettingsTextBound(source)+FreshStringTextBound(label);
+        auto budget=std::make_shared<UBufferAllocationBudget>(bound+1);
+        auto job=std::make_shared<BufferBudgetJob>(),peer=std::make_shared<BufferBudgetJob>();
+        UBufferBudgetScope scope({budget,job});
+        budget->Reserve(*peer,1);
+        size_t actual{};
+        {
+          observation::Scope measure;
+          USettingsTextBudget credit(source,label);
+          require(observation::State.attempts==0 && budget->UsedBytes()==bound+1,"credit before copy");
+          auto copy=source;
+          std::string owner;
+          owner=label;
+          actual=observation::State.live;
+          require(actual==bound && copy.SeedText==source.SeedText && owner==label,"worker text request");
+        }
+        require(budget->UsedBytes()==1 && !job->reserved,"worker text retired");
+        bool refused=false;
+        if (bound)
+        {
+          budget->Reserve(*peer,1);
+          try { USettingsTextBudget credit(source,label); }
+          catch(const UBufferBudgetExceeded &) { refused=true; }
+          require(refused && budget->UsedBytes()==2 && !job->reserved,"one byte short");
+          budget->Release(*peer,1);
+          try {
+            USettingsTextBudget credit(source,label);
+            observation::Scope deny(0);
+            auto copy=source;
+            require(false,"copy should fail");
+          } catch(const std::bad_alloc &) {}
+          require(budget->UsedBytes()==1 && !job->reserved,"allocation refusal unwind");
+          USettingsTextBudget retry(source,label);
+          require(job->reserved==bound,"exact retry");
+        }
+        budget->Release(*peer,1);
+        require(!budget->UsedBytes() && !job->reserved,"all text credits returned");
+        workerText.push_back({length,bound,actual,refused});
+      }
+      Json receipt={{"status","PASS"},{"worker_text",workerText},{"pack_call",{base,copied,grown}},
           {"pack_world",{worldBytes,forwardedBytes,idBytes,loadBytes}},
           {"outer",outer},{"nested",nested},{"query_attempts",attempts},
           {"unknown_rejected",unknown},{"exception",threw},{"successor",successor},{"retired",true}};
