@@ -16,6 +16,8 @@ inline Counts State;
 // Fixture-only read-only witness at the real ordinary allocation boundary.
 // The observer must not allocate or call Snapshot while Allocate holds the lock.
 inline void (*BeforeAttempt)(size_t) noexcept = nullptr;
+// Optional worker rendezvous after the request is counted and the lock released.
+inline thread_local void (*AfterRequest)(size_t live) noexcept = nullptr;
 inline std::mutex StateMutex;
 inline Counts Snapshot() { std::lock_guard lock(StateMutex); return State; }
 struct alignas(std::max_align_t) Header {size_t bytes,epoch;};
@@ -23,7 +25,7 @@ constexpr size_t Prefix=(sizeof(Header)+15)/16*16;
 void *Allocate(size_t bytes) {
   ++ThreadAttempts;
   if(bytes>SIZE_MAX-Prefix) throw std::bad_alloc{};
-  std::lock_guard lock(StateMutex);
+  std::unique_lock lock(StateMutex);
   const size_t epoch=State.active?State.epoch:0;
   if(BeforeAttempt)BeforeAttempt(bytes);
   if(epoch) {
@@ -35,6 +37,11 @@ void *Allocate(size_t bytes) {
   if(!memory) throw std::bad_alloc{};
   ::new(memory) Header{bytes,epoch};
   if(epoch) {State.live+=bytes;++State.blocks;State.peak=std::max(State.peak,State.live);}
+  if(epoch && AfterRequest) {
+    const auto live = State.live;
+    lock.unlock();
+    AfterRequest(live);
+  }
   return memory+Prefix;
 }
 void Free(void *pointer) noexcept {

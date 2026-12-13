@@ -1,0 +1,30 @@
+{
+  "base": "6917d4f21",
+  "artifacts": "build\\desktop-msvc\\a09-item-overlap-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_VIEW_PROGRESS_2026_12_13.json",
+    "sha256": "6a32bd8192e86be68355ebf4bd68b64eef1cb163058cc9ad35a2409b0910a5b5",
+    "bytes": 3671
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test item_render_asset_test --parallel 8",
+  "tests": [
+    "ctest --test-dir build/desktop-msvc -C Release -R ^item_render_asset_test$ --no-tests=error --timeout 120",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-item-overlap-r1/{case}.json"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120,
+    120,
+    120
+  ],
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "gates": [
+    "One retained authored item, two independent LoadItemRenderAsset calls on same file. Hold worker at measured request threshold after observer unlock. Require live loader, second completion during hold, two active maximum or greater, exact joint ordinary-new peak = retained + 2 * isolated peak in same epoch.",
+    "Check three returned controls and payloads and staged retirement to zero. Repeat twice, preserve preview and geometry. Controlled overlap only, no claim of game scheduling or global cap. Worker wait bounded by process timeout 120s."
+  ]
+}

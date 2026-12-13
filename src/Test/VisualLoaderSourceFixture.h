@@ -3,6 +3,8 @@
 #include "Core/Memory/VisualFilesystemSource.h"
 #include "Core/Memory/VisualLoaderSource.h"
 #include "Items/ItemSceneCursor.h"
+#include <atomic>
+#include <thread>
 #include "Creatures/Visual/BoneSkeleton/BoneSkeletonCubeMeshBuilder.h"
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonLoader.h"
 #include "Creatures/Visual/Gltf/CreatureGltfLoader.h"
@@ -325,6 +327,91 @@ inline Json CheckSkeletonMeshConstruction()
           {"cubes", sample.cubes}, {"refusal_prefixes", attempts}};
 }
 
+// A controlled overlap, independent of the catalog mutex and GL scheduling.
+struct ItemOverlap
+{
+  std::atomic<bool> start{}, held{}, resume{}, done{};
+  size_t target{};
+  static inline thread_local ItemOverlap *current{};
+
+  static void Pause(size_t live) noexcept
+  {
+    auto &gate = *current;
+    if (live != gate.target)
+      return;
+    observation::AfterRequest = nullptr;
+    gate.held.store(true);
+    while (!gate.resume.load())
+      std::this_thread::yield();
+  }
+};
+
+inline Json CheckItemOverlap(const std::filesystem::path &path, size_t peak, size_t retained)
+{
+  ItemOverlap gate;
+  gate.target = retained + peak;
+  std::shared_ptr<ItemRenderAsset> workerModel;
+  const auto index = static_cast<size_t>(VisualLoaderKind::Item);
+  const auto before = GetVisualLoaderSources()[index];
+  std::thread worker([&] {
+    while (!gate.start.load())
+      std::this_thread::yield();
+    ItemOverlap::current = &gate;
+    observation::AfterRequest = &ItemOverlap::Pause;
+    try { workerModel = LoadItemRenderAsset(path, true); }
+    catch (...) { workerModel.reset(); }
+    observation::AfterRequest = nullptr;
+    ItemOverlap::current = nullptr;
+    gate.done.store(true);
+  });
+  size_t combined{};
+  {
+    observation::Scope observed;
+    std::shared_ptr<ItemRenderAsset> first, second;
+    try
+    {
+      first = LoadItemRenderAsset(path);
+      Require(first && observation::Snapshot().live == retained, "one retained item");
+      gate.start.store(true);
+      while (!gate.held.load() && !gate.done.load())
+        std::this_thread::yield();
+      Require(gate.held.load() && observation::Snapshot().live == gate.target &&
+                  GetVisualLoaderSources()[index].active == before.active + 1,
+              "first preview suspended at its live decode peak");
+      second = LoadItemRenderAsset(path, true);
+      const auto during = GetVisualLoaderSources()[index];
+      const auto counts = observation::Snapshot();
+      combined = counts.peak;
+      Require(second && during.active == before.active + 1 &&
+                  during.completed == before.completed + 2 && during.peakActive >= before.active + 2 &&
+                  counts.live == gate.target + retained && combined == retained + 2 * peak,
+              "second preview completes inside the first decode with one retained model");
+    }
+    catch (...)
+    {
+      gate.start.store(true);
+      gate.resume.store(true);
+      worker.join();
+      workerModel.reset();
+      throw;
+    }
+    gate.resume.store(true);
+    worker.join();
+    const auto after = GetVisualLoaderSources()[index];
+    Require(workerModel && after.active == before.active && after.completed == before.completed + 3 &&
+                observation::Snapshot().live == 3 * retained && observation::Snapshot().peak == combined,
+            "three independent returned item models");
+    first.reset();
+    Require(observation::Snapshot().live == 2 * retained, "retire initial item");
+    workerModel.reset();
+    Require(observation::Snapshot().live == retained, "retire worker item");
+    second.reset();
+    Require(!observation::Snapshot().live && !observation::Snapshot().blocks, "all item requests retired");
+  }
+  return {{"retained", retained}, {"single_peak", peak}, {"combined_peak", combined},
+          {"returned", 3 * retained}, {"retired", true}};
+}
+
 inline Json CheckVisualLoaderConstruction(const std::filesystem::path &report)
 {
   auto folder = report;
@@ -469,6 +556,7 @@ inline Json CheckVisualLoaderConstruction(const std::filesystem::path &report)
   return {{"status", "PASS"}, {"gltf_binary_bytes", fileBytes},
           {"gltf_binary_requested", binaryRequest.bytes.requested},
           {"gltf_peak_requested", peak}, {"gltf_returned_requested", returned},
+          {"item_overlap", CheckItemOverlap(itemPath, itemPeak, itemReturned)},
           {"item_peak_requested", itemPeak}, {"item_returned_requested", itemReturned},
           {"item_resource_roots", item.resourceRoots - previousItem.resourceRoots},
           {"item_resource_files", item.resourceFiles - previousItem.resourceFiles},
