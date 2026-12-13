@@ -1,0 +1,45 @@
+{
+  "base": "1c41060ed",
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_PAIR_PROGRESS_2026_12_13.json",
+      "sha256": "319f975813d1aafd06c70e647a97cda7340bebb358ff71b8b38d339a60b12468",
+      "bytes": 6454
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_STAGE_PROGRESS_2026_12_13.json",
+      "sha256": "a68f3b372e1ab5afcd710c81ba8023083703f32e4dc8f6f4312fd55f0c559f37",
+      "bytes": 4022
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_GENERATION_PROGRESS_2026_12_13.json",
+      "sha256": "e31b5d02c1980e833c485e6376a3fb2a3a60337db975b92b1d41e9435c43c83e",
+      "bytes": 3949
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PREVIEW_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "fc26741c2bfe53da2fe1d37089383349ae61b8f2d4082981b3c80cbafe6ab286",
+      "bytes": 3652
+    }
+  ],
+  "commands": [
+    "python -B tools/release_build_with_provenance.py",
+    "python -B tools/engine_smoke_run.py --world World_261 --artifacts build\\desktop-msvc\\a09-lab-target-r2\\native --startup-only --normal-shutdown --process-timeout 240"
+  ],
+  "env": {
+    "CUBA_ITEM_LAB_PREVIEW_GPU_QA": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-target-r2\\lab.json"
+  },
+  "timeouts": [
+    1800,
+    360
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-lab-target-r2",
+  "gates": [
+    "Release W261 native Item Lab bucket scenes 1 and 5. Require source matches, 1 and 3 draws, live 512x512 output, both panels when present, no GL errors. Keep existing contact, readback and closure checks."
+  ],
+  "prior_run": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_TARGET_2026_12_13.json",
+    "sha256": "fe8b58794c89487bb45ecabe9fc1209d1821f4dfe81be8e87ac552bd735f33a7",
+    "bytes": 2375
+  }
+}

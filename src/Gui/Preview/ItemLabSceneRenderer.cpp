@@ -9,6 +9,7 @@
 #include "Gui/Preview/CreaturePreviewRenderer.h"
 #include "Gui/Preview/ItemLabOverlayRenderer.h"
 #include "Gui/Preview/ItemPreviewRenderer.h"
+#include "Gui/Preview/PreviewRenderResources.h"
 #include "Items/FpViewmodelRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemDrawRequest.h"
@@ -32,28 +33,9 @@ public:
   explicit UStudioTarget(int width = 512, int height = 512,
                          bool silhouette = false)
   {
-    glGenTextures(1, &Texture);
-    glBindTexture(GL_TEXTURE_2D, Texture);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA,
-                 GL_UNSIGNED_BYTE, nullptr);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glGenFramebuffers(1, &Fbo);
-    glBindFramebuffer(GL_FRAMEBUFFER, Fbo);
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                           Texture, 0);
-    glGenRenderbuffers(1, &Depth);
-    glBindRenderbuffer(GL_RENDERBUFFER, Depth);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
-                              GL_RENDERBUFFER, Depth);
-    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
-    {
-      glDeleteFramebuffers(1, &Fbo);
-      glDeleteRenderbuffers(1, &Depth);
-      glDeleteTextures(1, &Texture);
+    if (!Target.Initialize(width, height, GL_RGBA8))
       throw std::runtime_error("Item Lab framebuffer incomplete");
-    }
+    glBindFramebuffer(GL_FRAMEBUFFER, Target.Framebuffer);
     glViewport(0, 0, width, height);
     glDisable(GL_SCISSOR_TEST);
     glDisable(GL_BLEND);
@@ -68,20 +50,8 @@ public:
       glClearColor(.08f, .09f, .12f, 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   }
-  ~UStudioTarget()
-  {
-    glDeleteFramebuffers(1, &Fbo);
-    glDeleteRenderbuffers(1, &Depth);
-    if (Texture)
-      glDeleteTextures(1, &Texture);
-  }
-  unsigned Take()
-  {
-    const auto result = Texture;
-    Texture = 0;
-    return result;
-  }
-  unsigned Texture{0}, Fbo{0}, Depth{0};
+  unsigned Take() { return Target.TakeColor(); }
+  PreviewRenderTarget Target;
 };
 class UStudioSink final : public ICreatureDrawSink
 {
@@ -301,7 +271,7 @@ unsigned UItemLabSceneRenderer::Render(
     FpViewmodelDrawParams params;
     params.FramebufferW = 1280;
     params.FramebufferH = 720;
-    params.TargetFramebuffer = fp.Fbo;
+    params.TargetFramebuffer = fp.Target.Framebuffer;
     params.SpeciesId = "human";
     params.Definition = Creature->GetSpecies()->Get("human");
     params.Appearance = std::make_shared<ResolvedCreatureAppearance>(
@@ -329,7 +299,7 @@ unsigned UItemLabSceneRenderer::Render(
       throw std::runtime_error(
           "FP scene did not submit the selected item surface");
     UStudioTarget result(512, 512, p.Mode == 1);
-    Blit(fp.Texture, result.Fbo, 1280, 720, 0, 112, 512, 288);
+    Blit(fp.Target.Color, result.Target.Framebuffer, 1280, 720, 0, 112, 512, 288);
     return result.Take();
   }
   UStudioTarget result(512, 512, p.Mode == 1);
@@ -356,7 +326,7 @@ unsigned UItemLabSceneRenderer::Render(
         throw std::runtime_error(
             "Item Lab thumbnail has incorrect native dimensions");
       }
-      Blit(icon, result.Fbo, size, size, 80 + column * 160 - size / 2,
+      Blit(icon, result.Target.Framebuffer, size, size, 80 + column * 160 - size / 2,
            256 - size / 2, size, size);
       glDeleteTextures(1, &icon);
       ++column;

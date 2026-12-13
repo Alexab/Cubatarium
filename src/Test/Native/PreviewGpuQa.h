@@ -124,6 +124,32 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
     }
     report["pairs_passed"] = pairsPassed;
     const auto orbit = census().Read();
+    bool studioPassed = true;
+    for (const int scene : {1, 5})
+    {
+      lab->SetScene(scene);
+      lab->Update(0);
+      UGlStateScope state(static_cast<GlStateMask>(GlStateBit::ViewportFb));
+      for (int panel = 0; panel < 2; ++panel)
+      {
+        const auto texture = lab->GetPreviewTexture(panel);
+        GLint width{}, height{};
+        if (texture && glIsTexture(texture))
+        {
+          glBindTexture(GL_TEXTURE_2D, texture);
+          glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &width);
+          glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &height);
+        }
+        const auto draws = lab->GetSceneDrawCount(panel);
+        const bool ok = lab->GetScene() == scene && lab->GetSelectedId() == "bucket" &&
+            lab->SceneSourceMatches(panel) && draws == (scene == 1 ? 1u : 3u) &&
+            width == 512 && height == 512;
+        report["studio"].push_back({{"scene",scene},{"panel",panel},{"draws",draws},
+                                    {"width",width},{"height",height},{"passed",ok}});
+        studioPassed &= ok;
+      }
+    }
+    report["studio_passed"] = studioPassed;
     lab->SetScene(6);
     lab->Update(0);
     const auto contactCensus = census();
@@ -153,7 +179,7 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
     report["lab_image_bytes"] = images.logicalBytes;
     report["retired_buffers"] = oldBuffers.namesWithoutObject;
     report["retired_images"] = oldImages.namesWithoutObject;
-    report["passed"] = labColor && pairsPassed && opened.total.objects > baseline.total.objects &&
+    report["passed"] = labColor && pairsPassed && studioPassed && opened.total.objects > baseline.total.objects &&
         bytes(orbit, TerrainGpuBufferRole::PreviewSurfaceVertices) >
             bytes(opened, TerrainGpuBufferRole::PreviewSurfaceVertices) &&
         vertices && bytes(contacts, TerrainGpuBufferRole::PreviewOverlay) > 0 &&

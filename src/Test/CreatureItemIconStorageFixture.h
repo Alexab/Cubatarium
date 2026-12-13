@@ -12,6 +12,7 @@
 #include "Gui/Core/GuiIconSource.h"
 #include "Gui/Preview/CreaturePreviewRenderer.h"
 #include "Gui/Preview/ItemPreviewRenderer.h"
+#include "Gui/Preview/PreviewRenderResources.h"
 #include "Test/SharedContentPreviewStorageFixture.h"
 #include "ThirdParty/stb_image_write.h"
 
@@ -213,6 +214,54 @@ inline Json CheckItemGeneration(UShaderManager &shaders, const std::filesystem::
               !glIsBuffer(a[2]) && !glIsBuffer(b[2]), "both GPU sets released");
   return {{"owners",2},{"explicit_clear",2},{"revision_change",2},
           {"retries",4},{"last_holder_retired",true}};
+}
+
+inline Json CheckLabTargets()
+{
+  const auto caller = ReadCallerState();
+  GLuint unpack{};
+  glGenBuffers(1, &unpack);
+  glBindBuffer(GL_PIXEL_UNPACK_BUFFER, unpack);
+  glBufferData(GL_PIXEL_UNPACK_BUFFER, 4, nullptr, GL_STATIC_DRAW);
+  const auto bound = ReadCallerState();
+  Require(unpack && glGetError() == GL_NO_ERROR, "small caller pixel buffer");
+  PreviewRenderTarget fp, result;
+  Require(fp.Initialize(1280, 720, GL_RGBA8) && ReadCallerState() == bound,
+          "rectangular target ignores and restores pixel unpack buffer");
+  const std::array<GLuint, 2> retained{fp.Color, fp.Depth};
+  const auto scene = fp.Framebuffer;
+  {
+    RefuseDepthStore refuse;
+    Require(!result.Initialize(512, 512, GL_RGBA8), "reject failed lab depth storage");
+  }
+  Require(RefuseDepthStore::Observed && !glIsRenderbuffer(RefuseDepthStore::Observed) &&
+          !result.Framebuffer && ReadCallerState() == bound, "depth refusal restores bindings");
+  constexpr size_t peak = (1280 * 720 + 512 * 512) * 7;
+  for (bool reject : {true, false})
+  {
+    RefuseFramebuffer observe(reject, retained);
+    Require(result.Initialize(512, 512, GL_RGBA8) == !reject, "lab publication outcome");
+    const auto &snapshot = RefuseFramebuffer::Extents;
+    const auto &names = RefuseFramebuffer::Observed;
+    Require(snapshot.images.size() == 4 && !snapshot.failedQueries && snapshot.logicalBytes == peak &&
+            glIsFramebuffer(scene) && glIsTexture(fp.Color) && glIsRenderbuffer(fp.Depth) &&
+            ReadCallerState() == bound, "both lab attachment pairs overlap");
+    if (reject)
+      Require(!glIsFramebuffer(names[0]) && !glIsTexture(names[1]) && !glIsRenderbuffer(names[2]),
+              "failed candidate retired");
+  }
+  const auto framebuffer = result.Framebuffer, depth = result.Depth;
+  const auto output = result.TakeColor();
+  result.Reset();
+  fp.Reset();
+  Require(!glIsFramebuffer(framebuffer) && !glIsRenderbuffer(depth) && glIsTexture(output) &&
+          !glIsFramebuffer(scene) && !glIsTexture(retained[0]) && !glIsRenderbuffer(retained[1]),
+          "only transferred output remains");
+  glDeleteTextures(1, &output);
+  glBindBuffer(GL_PIXEL_UNPACK_BUFFER, GLuint(caller.unpack));
+  glDeleteBuffers(1, &unpack);
+  Require(ReadCallerState() == caller && glGetError() == GL_NO_ERROR, "restore lab caller");
+  return {{"logical_peak", peak}, {"transferred_bytes", 512 * 512 * 4}, {"unpack_bytes", 4}};
 }
 
 inline Json Run(const std::filesystem::path &report)
@@ -475,7 +524,7 @@ inline Json Run(const std::filesystem::path &report)
   }
   textures->LoadFromCreatureAndSkinRoots((root / "absent").string(), {});
   const auto generations = CheckItemGeneration(*shaders, assetRoot / model);
-  return {{"status", "PASS"}, {"item_icon", itemBytes}, {"skin_icon", skinBytes},
+  return {{"status", "PASS"}, {"lab_targets", CheckLabTargets()}, {"item_icon", itemBytes}, {"skin_icon", skinBytes},
           {"creature_icon", speciesBytes}, {"generations", generations}, {"staging", staging}, {"cold_cpu_bytes", coldBytes}, {"pending_cpu_bytes", pendingBytes},
           {"published_cpu_bytes", publishedBytes}, {"state_refusals", attempts},
           {"fallback_colors", lastItem.fallbackColorTexels}, {"item_surface_vertex_bytes", uploaded.surface.vertexBytes},

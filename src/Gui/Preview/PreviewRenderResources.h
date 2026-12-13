@@ -8,18 +8,23 @@
 namespace cutum
 {
 
-inline bool AllocatePreviewColor(int size, GLint format = GL_RGBA)
+inline bool AllocatePreviewColor(int width, int height, GLint format)
 {
   GLint unpack = 0;
   glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &unpack);
   if (unpack)
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
-  glTexImage2D(GL_TEXTURE_2D, 0, format, size, size, 0, GL_RGBA,
+  glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, GL_RGBA,
                GL_UNSIGNED_BYTE, nullptr);
   const bool allocated = glGetError() == GL_NO_ERROR;
   if (unpack)
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, GLuint(unpack));
   return allocated;
+}
+
+inline bool AllocatePreviewColor(int size, GLint format = GL_RGBA)
+{
+  return AllocatePreviewColor(size, size, format);
 }
 
 struct PreviewRenderTarget
@@ -31,6 +36,13 @@ struct PreviewRenderTarget
 
   bool Initialize(int size)
   {
+    return Initialize(size, size, GL_RGBA);
+  }
+
+  bool Initialize(int width, int height, GLint format)
+  {
+    if (width <= 0 || height <= 0)
+      return false;
     UGlStateScope state(static_cast<GlStateMask>(GlStateBit::ViewportFb));
     PreviewRenderTarget next;
     glGenFramebuffers(1, &next.Framebuffer);
@@ -39,7 +51,7 @@ struct PreviewRenderTarget
     if (!next.Framebuffer || !next.Color || !next.Depth)
       return false;
     glBindTexture(GL_TEXTURE_2D, next.Color);
-    if (!AllocatePreviewColor(size))
+    if (!AllocatePreviewColor(width, height, format))
       return false;
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -52,7 +64,7 @@ struct PreviewRenderTarget
     GLint previous = 0;
     glGetIntegerv(GL_RENDERBUFFER_BINDING, &previous);
     glBindRenderbuffer(GL_RENDERBUFFER, next.Depth);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, size, size);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
     const bool depthAllocated = glGetError() == GL_NO_ERROR;
     glBindRenderbuffer(GL_RENDERBUFFER, GLuint(previous));
     if (!depthAllocated)
@@ -63,6 +75,8 @@ struct PreviewRenderTarget
     Swap(next);
     return true;
   }
+
+  GLuint TakeColor() noexcept { return std::exchange(Color, 0); }
 
   void Swap(PreviewRenderTarget &other) noexcept
   {

@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 A09 W59-W71 reconcile transient item and GUI upload with detached owners and old/current framebuffer replacement. Reuse scoped item_stage, item_generation, preview_join and lab_pair evidence. Actor queue checkpoint complete within scope. Preserve native global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09 W59-W71 reconcile retained panel output with transient item upload, old/current asset and detached owner during change. Use lab target, item_stage, item_generation and lab_pair evidence. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13691,5 +13691,14 @@
       "bytes": 6678
     },
     "previous_action": "S4.02 A09 W38-W50 close actor accounting checkpoint by reconciling changed inline CreatureDrawQueue size with containing pass, geometry engine and preview lifetimes. Reuse scoped actor tests, no more pose variants without a discrepancy. Keep W59-W71 transient upload, global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
+  },
+  "a09_lab_target_2026_12_13": {
+    "status": "PASS_SCOPED_LAB_TARGET_OVERLAP_AND_NATIVE_PANELS_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_TARGET_PROGRESS_2026_12_13.json",
+      "sha256": "29c6d063bf2a24cb9a05a3615b58e7b532f59d800c472d5b3e98f9197e946937",
+      "bytes": 7938
+    },
+    "previous_action": "S4.02 A09 W59-W71 reconcile transient item and GUI upload with detached owners and old/current framebuffer replacement. Reuse scoped item_stage, item_generation, preview_join and lab_pair evidence. Actor queue checkpoint complete within scope. Preserve native global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
   }
 }
