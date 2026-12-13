@@ -1,4 +1,5 @@
 #include "App/Platform/AppRunner.h"
+#include "App/CatalogApplyEntry.h"
 #include "App/Diagnostics/DiagnosticFlightController.h"
 #include "App/Diagnostics/DiagnosticFlightReplay.h"
 #include "App/Diagnostics/DiagnosticWorldActions.h"
@@ -92,6 +93,31 @@
 
 namespace cutum
 {
+static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
+{
+  const auto &launcher=*static_cast<const CatalogLauncherRootsView *>(source);
+  if (!launcher.core || !*launcher.core || !launcher.application || !*launcher.application) return false;
+  const auto &app=**launcher.application;
+  if (!app.StartupSucceeded())
+  {
+    entry.source=CatalogApplyEntry::Source::Bootstrap;
+    return true;
+  }
+  return CatalogResourceProjection::WithCurrentSources(**launcher.core,app,launcher,
+      [&](const CatalogMemberProjection &members,const CatalogResourceProjection &resources) {
+        if (members.loaderRevision!=entry.builds.revision || !resources.callbacksKnown ||
+            resources.observed.supplied_families!=CatalogOwnerProfileBinding::AllFamilies) return false;
+        entry.slots=members.slots;
+        entry.total=members.total;
+        entry.domain=members.threads.domain;
+        entry.threadEpoch=members.threads.epoch;
+        entry.profile=resources.observed;
+        entry.callbacks=resources.callbackBytes+resources.actions.additional+resources.widgets.total;
+        entry.source=CatalogApplyEntry::Source::Members;
+        return true;
+      });
+}
+
 static std::string EscapeFlightReportJson(const std::string &s)
 {
 
@@ -213,8 +239,10 @@ int RunCubatarium(IUPlatformWindow &window, IUPlatformPaths &paths)
 
     StallStageMark("UCore+Application ctor");
     CubatariumLogInfo("App", "Starting application...");
+    const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
+    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog);
     application->Startup(paths.ResolveWritable("config.json").string());
-    WriteCatalogRuntimeDomain(*core,*application,{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window},"desktop","menu");
+    WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"desktop","menu");
     if (!application->StartupSucceeded())
     {
       CubatariumLogError("App",
@@ -341,8 +369,10 @@ int RunEnterGameSmoke(IUPlatformPaths &paths, int in_game_frames)
         geometry_engine->GetShaderManager(), block_definitions);
     window.SetApplication(application);
 
+    const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
+    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog);
     application->Startup(paths.ResolveWritable("config.json").string());
-    WriteCatalogRuntimeDomain(*core,*application,{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window},"enter-game-smoke","menu");
+    WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"enter-game-smoke","menu");
     if (!application->StartupSucceeded())
     {
       std::cerr << "enter-game-smoke: startup failed" << std::endl;
@@ -372,7 +402,7 @@ int RunEnterGameSmoke(IUPlatformPaths &paths, int in_game_frames)
           if (application->GetState() == AppState::InGame)
           {
             ++ingame_frames_seen;
-            if(ingame_frames_seen==1)WriteCatalogRuntimeDomain(*core,*application,{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window},"enter-game-smoke","in-game");
+            if(ingame_frames_seen==1)WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"enter-game-smoke","in-game");
           }
           return ingame_frames_seen >= in_game_frames;
         });
@@ -511,8 +541,10 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
         geometry_engine->GetShaderManager(), block_definitions);
     window.SetApplication(application);
 
+    const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
+    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog);
     application->Startup(paths.ResolveWritable("config.json").string());
-    WriteCatalogRuntimeDomain(*core,*application,{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window},"autoload","menu");
+    WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"autoload","menu");
     if (!application->StartupSucceeded())
     {
       std::cerr << "autoload-last-world: startup failed" << std::endl;
@@ -599,7 +631,7 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
               }
             }
             ++ingame_frames_seen;
-            if(ingame_frames_seen==1)WriteCatalogRuntimeDomain(*core,*application,{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window},"autoload","in-game");
+            if(ingame_frames_seen==1)WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"autoload","in-game");
             if (ingame_frames_seen >= opt.InGameFrames)
             {
               exit_reason = "ingame_ok";
@@ -1863,8 +1895,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
         geometry_engine->GetShaderManager(), block_definitions);
     window.SetApplication(application);
 
+    const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
+    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog);
     application->Startup(paths.ResolveWritable("config.json").string());
-    WriteCatalogRuntimeDomain(*core,*application,{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window},"flight","menu");
+    WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"flight","menu");
     if (!application->StartupSucceeded())
     {
       std::cerr << "flight-sim: startup failed" << std::endl;
@@ -2192,7 +2226,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
           if (application->GetState() == AppState::InGame)
           {
             ++ingame_frames_seen;
-            if(ingame_frames_seen==1)WriteCatalogRuntimeDomain(*core,*application,{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window},"flight","in-game");
+            if(ingame_frames_seen==1)WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"flight","in-game");
             if (!ingame_clock_started)
             {
               world->GetBlockWorld().GetChunkManager().ForEachChunk(

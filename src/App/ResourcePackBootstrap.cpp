@@ -1,6 +1,7 @@
 #include "Core/StallTimer.h"
 #include "App/ResourcePackBootstrap.h"
 #include "App/PackRebuildCaller.h"
+#include "App/CatalogApplyEntry.h"
 #include <fstream>
 #include "WorldGen/Core/WorldGenBuildLifetime.h"
 
@@ -323,6 +324,7 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
 bool UResourcePackBootstrap::ApplyResourcePacks(
     UCore &core, const ResourcePackSelection &selectionIn, ForwardedPackInputs outer)
 {
+  const auto entry=CatalogApplyScope::Read(core);
   const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Apply);
   if (!core.BlockMergeRegistryInstance)
   {
@@ -355,9 +357,22 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
 
   const std::string key = PackSetKey(selection, packs);
   static const bool force_reapply = std::getenv("CUBA_PACK_REAPPLY") != nullptr;
-  if (!force_reapply && !LastAppliedKey.empty() && key == LastAppliedKey &&
+  const bool reuse = !force_reapply && !LastAppliedKey.empty() && key == LastAppliedKey &&
       !core.BlockMergeRegistryInstance->HasRuntimeOverlay() &&
-      !core.BlockMergeRegistryInstance->GetCubeDescriptors().empty())
+      !core.BlockMergeRegistryInstance->GetCubeDescriptors().empty();
+  const bool soleApply=entry.SoleApply();
+  if (const auto *dir=std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
+  {
+    std::ofstream trace(std::filesystem::path(dir)/"apply-entry.txt",std::ios::app);
+    trace << static_cast<int>(entry.source) << ' ' << reuse << ' ' << soleApply << ' '
+          << entry.builds.revision << ' ' << entry.threadEpoch << ' ' << entry.domain.worlds
+          << ' ' << entry.total << ' ' << entry.callbacks << ' ' << entry.profile.supplied_families
+          << ' ' << entry.profile.runtime_history_known;
+    for (auto count:entry.slots) trace << ' ' << count;
+    for (const auto &family:entry.profile.families) trace << ' ' << family.requested_heap_upper;
+    trace << '\n';
+  }
+  if (reuse)
   {
     // Same packs as the last full apply: catalog, textures, prefabs, items and
     // creature overlays are already current. Only re-announce to the world.

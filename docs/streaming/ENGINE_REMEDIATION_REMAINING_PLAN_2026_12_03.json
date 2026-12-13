@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and worker context storage beyond the checked settings copies, cache ownership and text retirement. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+    "immediate_primary": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and worker context storage beyond the checked settings copies, cache ownership and text retirement. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Apply entry captures launcher member terms and checks the sole loader transition. Establish separate bootstrap inputs, revalidate changing resource lifetimes through admission, and join with caller storage without overlap. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1952,12 +1952,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-worktext-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_WORKTEXT"
           }
+        },
+        {
+          "status": "PASS_A03_APPLYENTRY",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_APPLYENTRY_ACCEPTANCE_2026_12_13.json",
+            "sha256": "4b2a85a61de24548bb4f23d4af7726af21857c5a4715ca15e3ce3c93be95474a",
+            "bytes": 11584
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-applyentry-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_APPLYENTRY"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and worker context storage beyond the checked settings copies, cache ownership and text retirement. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+      "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and worker context storage beyond the checked settings copies, cache ownership and text retirement. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Apply entry captures launcher member terms and checks the sole loader transition. Establish separate bootstrap inputs, revalidate changing resource lifetimes through admission, and join with caller storage without overlap. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -2388,6 +2400,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-worktext-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_WORKTEXT"
+        }
+      },
+      "applyentry_sources": {
+        "status": "PASS_A03_APPLYENTRY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_APPLYENTRY_ACCEPTANCE_2026_12_13.json",
+          "sha256": "4b2a85a61de24548bb4f23d4af7726af21857c5a4715ca15e3ce3c93be95474a",
+          "bytes": 11584
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-applyentry-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_APPLYENTRY"
         }
       }
     },
@@ -15271,7 +15295,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and worker context storage beyond the checked settings copies, cache ownership and text retirement. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and worker context storage beyond the checked settings copies, cache ownership and text retirement. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Apply entry captures launcher member terms and checks the sole loader transition. Establish separate bootstrap inputs, revalidate changing resource lifetimes through admission, and join with caller storage without overlap. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -19090,5 +19114,18 @@
       "status": "PASS_COMMITTED_A03_WORKTEXT"
     },
     "previous_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and remaining worker contexts beyond scheduler and cooperative request copies. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
+  },
+  "a03_applyentry_2026_12_13": {
+    "status": "PASS_A03_APPLYENTRY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_APPLYENTRY_ACCEPTANCE_2026_12_13.json",
+      "sha256": "4b2a85a61de24548bb4f23d4af7726af21857c5a4715ca15e3ce3c93be95474a",
+      "bytes": 11584
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-applyentry-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_APPLYENTRY"
+    },
+    "previous_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and worker context storage beyond the checked settings copies, cache ownership and text retirement. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
   }
 }

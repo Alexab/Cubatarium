@@ -1,4 +1,5 @@
 #pragma once
+#include "App/CatalogApplyEntry.h"
 #include "WorldGen/Core/CatalogRootSources.h"
 #include "WorldGen/Core/CatalogMemberProjection.h"
 #include "WorldGen/Core/CatalogResourceProjection.h"
@@ -274,9 +275,19 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   size_t calls=0;
   const auto count=[&](const auto &,const auto &) {++calls;return true;};
   const bool invalid=!Resource::WithCurrentSources(core,app,missing,count);
+  const auto original=CatalogApplyScope::Read(core);
+  bool nested=false;
+  {
+    const CatalogApplyScope inner(core,nullptr,nullptr);
+    nested=CatalogApplyScope::Read(core).source==CatalogApplyEntry::Source::Missing;
+  }
+  const auto restored=CatalogApplyScope::Read(core);
+  bool busyEntry=false;
   bool busy=false;
   {
     const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Managed);
+    busyEntry=CatalogApplyScope::Read(core).source==CatalogApplyEntry::Source::Incomplete &&
+              !original.SoleApply();
     busy=!Resource::WithCurrentSources(core,app,launcher,count);
   }
   const bool refused=!Resource::WithCurrentSources(core,app,launcher,
@@ -298,6 +309,10 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   document.reset();
   const bool stale=!held.Current();
   const bool retired=Resource::WithCurrentSources(core,app,launcher,sample);
+  report["apply_controls"]={{"members",original.source==CatalogApplyEntry::Source::Members},
+      {"nested",nested},{"restored",restored.source==CatalogApplyEntry::Source::Members &&
+          restored.builds.revision==original.builds.revision && restored.total==original.total},
+      {"busy",busyEntry},{"stale",!original.SoleApply() && !original.builds.Current()}};
   report["refresh"]={{"invalid",invalid},{"busy",busy},{"refused",refused},{"calls",calls},
       {"before",before},{"added",added},{"retired",retired},{"stale",stale},
       {"payload",payload},{"samples",samples}};
