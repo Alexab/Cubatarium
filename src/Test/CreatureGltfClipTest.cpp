@@ -3,6 +3,11 @@
 #include "Creatures/Visual/Gltf/GltfDistancePlayback.h"
 #include "Creatures/Visual/Gltf/GltfKeyframeInterval.h"
 #include "Gui/Preview/CreatureGltfPreviewBounds.h"
+#if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
+#include "Core/Memory/GltfPaletteStorage.h"
+#include "Creatures/Visual/CreatureDrawQueue.h"
+#include "Test/OrdinaryNewObservation.h"
+#endif
 
 #include <cmath>
 #include <cstdlib>
@@ -23,9 +28,104 @@ static bool Near(float a, float b, float eps = 1e-4f)
   return std::abs(a - b) < eps;
 }
 
+#if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
+static void CheckPaletteStorage(size_t joints)
+{
+  using namespace cutum;
+  CreatureGltfMeshAsset rig;
+  rig.hasSkin = true;
+  rig.nodes.resize(joints + 1);
+  for (size_t i = 0; i < joints; ++i)
+    rig.skin.jointNodes.push_back(int(i));
+  GltfAnimationCpu clip;
+  auto &channel = clip.channels.emplace_back();
+  channel.path = "translation";
+  channel.keyTimes = {0.f, 1.f};
+  channel.keyVec3 = {{0.f,0.f,0.f},{1.f,0.f,0.f}};
+  const auto cold = GltfPaletteStorage(rig, 0);
+  const auto overlap = GltfPaletteStorage(rig, 2);
+  Expect(cold.supported && overlap.supported && !GltfPaletteStorage(rig, SIZE_MAX).supported,
+         "checked palette source budget");
+  CreatureDrawQueue queue;
+  for (int i = 0; i < 6; ++i) queue.Push({});
+  queue.Clear(); // separate request storage from palette allocations
+  for (size_t fail = 0; fail < 5; ++fail)
+  {
+    observation::Scope scope(fail);
+    GltfSkinScratch scratch;
+    std::shared_ptr<std::vector<glm::mat4>> current;
+    bool refused = false;
+    try { UpdateGltfDrawPalette(rig, &clip, .25f, nullptr, 0, 0, scratch, current); }
+    catch (const std::bad_alloc &) { refused = true; }
+    Expect(refused && !current && observation::State.refusals == 1, "cold publication on failure");
+    observation::State.fail_after = SIZE_MAX;
+    UpdateGltfDrawPalette(rig, &clip, .25f, nullptr, 0, 0, scratch, current);
+    Expect(observation::State.live == cold.requested && observation::State.peak == cold.requested &&
+           Near(current->front()[3].x, .25f), "cold retry reuses completed scratch");
+  }
+  {
+    observation::Scope scope;
+    GltfSkinScratch scratch;
+    std::shared_ptr<std::vector<glm::mat4>> current;
+    auto &state = observation::State;
+    const auto update = [&](float time) {
+      UpdateGltfDrawPalette(rig, &clip, time, nullptr, 0, 0, scratch, current);
+    };
+    update(0.f);
+    const auto first = current.get();
+    const auto attempts = state.attempts;
+    update(.25f);
+    Expect(attempts == 5 && state.attempts == attempts && current.get() == first, "unique reuse");
+    for (size_t pose = 0; pose < 2; ++pose)
+    {
+      {
+        CreatureDrawQueue::SourceRange range(&queue, DrawSource::Gltf, 3);
+        for (int i = 0; i < 3; ++i)
+        {
+          CreatureDrawRequest request;
+          request.Kind = CreatureDrawKind::SkinnedMesh;
+          request.BoneMatrices = current;
+          queue.Push(std::move(request));
+        }
+      }
+      const auto previous = current.get();
+      const auto bytes = state.live;
+      Expect(current.use_count() == 4 && bytes == GltfPaletteStorage(rig, pose).requested,
+             "one palette per pose regardless of primitive count");
+      state.fail_after = state.attempts + pose;
+      bool refused = false;
+      try { update(.75f); }
+      catch (const std::bad_alloc &) { refused = true; }
+      Expect(refused && current.get() == previous && state.live == bytes &&
+             Near(current->front()[3].x, .25f * (pose+1)), "preserve preceding pose");
+      state.fail_after = SIZE_MAX;
+      update(.25f * (pose+2));
+      Expect(current.get() != previous, "queued palette must remain immutable");
+    }
+    for (size_t i = 0; i < 6; ++i)
+      Expect(Near(queue.InspectRequests()[i].BoneMatrices->front()[3].x, i < 3 ? .25f : .5f),
+             "earlier draw still samples its own pose");
+    Expect(state.peak == overlap.requested && state.live == overlap.requested &&
+           state.peak > GltfPaletteStorage(rig, 1).requested, "reject omitted predecessor");
+    queue.Clear();
+    const auto before = state.attempts;
+    update(.125f);
+    Expect(state.live == cold.requested && state.attempts == before &&
+           Near(current->front()[3].x, .125f), "release queue and reuse current pose");
+  }
+  Expect(!observation::State.live && !observation::State.blocks, "palette teardown");
+  std::cout << "palette joints=" << joints << " cold=" << cold.requested
+            << " overlap=" << overlap.requested << " refusals=7\n";
+}
+#endif
+
 int main()
 {
   using namespace cutum;
+#if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
+  for (size_t joints : {1, 63, 64, 96})
+    CheckPaletteStorage(joints);
+#endif
   size_t intervalChecks = 0;
   {
     // Integrated world travel, including tiny speeds and actual pauses, must

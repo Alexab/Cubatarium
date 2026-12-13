@@ -187,15 +187,11 @@ void UCreatureVisualGltf::UpdatePose(const UCreature &creature,
           ClipClock.GetFadeClip().empty()
               ? nullptr
               : findAnimation(ClipClock.GetFadeClip());
-      if (!BoneMatrices || BoneMatrices.use_count() > 1)
-      {
-        BoneMatrices = std::make_shared<std::vector<glm::mat4>>();
-      }
-      ComputeGltfSkinMatricesInto(
+      UpdateGltfDrawPalette(
           *MeshAsset, ActiveAnimation, ClipClock.GetTime(), fadeAnimation,
           ClipClock.GetFadeTime(),
           fadeAnimation ? ClipClock.GetFadeWeight() : 0.f, SkinScratch,
-          *BoneMatrices);
+          BoneMatrices);
       HasBonePalette = true;
     }
     else if (ActiveAnimation)

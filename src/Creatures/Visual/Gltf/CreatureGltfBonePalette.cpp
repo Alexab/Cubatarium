@@ -169,4 +169,21 @@ void ComputeGltfSkinMatricesInto(const CreatureGltfMeshAsset &asset,
   }
 }
 
+void UpdateGltfDrawPalette(const CreatureGltfMeshAsset &asset,
+                           const GltfAnimationCpu *animation, float time,
+                           const GltfAnimationCpu *fade, float fadeTime, float weight,
+                           GltfSkinScratch &scratch,
+                           std::shared_ptr<std::vector<glm::mat4>> &current)
+{
+  if (current && current.use_count() == 1)
+  {
+    ComputeGltfSkinMatricesInto(asset, animation, time, fade, fadeTime, weight, scratch, *current);
+    return;
+  }
+  // Publish only after all scratch and matrix allocations have succeeded.
+  auto next = std::make_shared<std::vector<glm::mat4>>();
+  ComputeGltfSkinMatricesInto(asset, animation, time, fade, fadeTime, weight, scratch, *next);
+  current = std::move(next);
+}
+
 } // namespace cutum
