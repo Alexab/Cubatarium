@@ -5991,6 +5991,8 @@ void UFramePerfMonitor::Shutdown()
               << r.renderer_pixel_opaque_meshed_light_rev
               << ",\"renderer_pixel_opaque_field_light_rev\":"
               << r.renderer_pixel_opaque_field_light_rev
+              << ",\"renderer_pixel_opaque_field_incarnation\":"
+              << r.renderer_pixel_opaque_field_incarnation
               << ",\"renderer_pixel_opaque_source_index_count\":"
               << r.renderer_pixel_opaque_source_index_count
               << ",\"renderer_pixel_opaque_light_source_kind\":"
@@ -6601,6 +6603,8 @@ void UFramePerfMonitor::Shutdown()
             << r.renderer_pixel_opaque_meshed_light_rev
             << ",\"renderer_pixel_opaque_field_light_rev\":"
             << r.renderer_pixel_opaque_field_light_rev
+            << ",\"renderer_pixel_opaque_field_incarnation\":"
+            << r.renderer_pixel_opaque_field_incarnation
             << ",\"renderer_pixel_opaque_source_index_count\":"
             << r.renderer_pixel_opaque_source_index_count
             << ",\"renderer_pixel_opaque_light_source_kind\":"

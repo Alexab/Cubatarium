@@ -39,6 +39,7 @@
 #include "Render/Engine/WestWetPacketObservation.h"
 #include "Render/Engine/WestTransparentPacketObservation.h"
 #include "Render/Engine/FramebufferSurfaceCell.h"
+#include "Render/Engine/PixelProbeSection.h"
 #include "Render/Engine/GreedyGpuBackend.h"
 #include "Render/Engine/HorizonFogColor.h"
 #include "Render/Engine/IUFluidSurfaceProvider.h"
@@ -302,6 +303,57 @@ struct OpaquePixelProbeCapture
   uint8_t trigger_flags{0};
   std::array<uint32_t, kPixelProbeSampleCount> rgba{};
   std::array<float, kPixelProbeSampleCount> depth{};
+};
+
+struct ProbeSectionGrid
+{
+  std::array<CameraSpaceRay, kPixelProbeSampleCount> rays;
+  size_t count{0};
+  bool Includes(glm::vec3 origin) const
+  {
+    for (size_t i = 0; i < count; ++i)
+    {
+      const auto &r = rays[i];
+      if (PixelRayIntersectsSection(r.origin, r.direction,
+                                    r.near_distance + r.segment_distance, origin))
+        return true;
+    }
+    return false;
+  }
+};
+
+thread_local const ProbeSectionGrid *activeProbeGrid = nullptr;
+
+struct ProbeGridScope
+{
+  const ProbeSectionGrid *previous{activeProbeGrid};
+  std::unique_ptr<ProbeSectionGrid> grid;
+  ProbeGridScope(bool capture, const UCamera &camera, const OpaquePixelProbeCapture &probe)
+  {
+    activeProbeGrid = nullptr;
+    if (!capture) return;
+    const auto *flag = std::getenv("CUBA_QHD_RAY_LIGHT");
+    if (!flag || flag[0] != '1' || flag[1] || !std::getenv("CUBA_FLIGHT_QHD_REPORT")) return;
+    GLint viewport[4]{};
+    glGetIntegerv(GL_VIEWPORT, viewport);
+    const int w = viewport[2], h = viewport[3];
+    if (w != 2560 || h != 1440 || probe.rows > kPixelProbeDenseRows) return;
+    ScreenRayTransform transform{};
+    if (!BuildScreenRayTransform(camera.GetViewMatrix(), camera.GetProjection(), transform))
+      return;
+    grid = std::make_unique<ProbeSectionGrid>();
+    for (int row = 0; row < probe.rows; ++row)
+      for (int col = 0; col < PixelProbeColumns(); ++col)
+      {
+        const auto x = PixelProbeSampleX(col, w);
+        const auto y = PixelProbeSampleY(row, h, probe.rows, probe.screen_ray_aligned_rows);
+        if (ScreenNdcToCameraSpaceRay(transform, (2.f*x+1)/w-1, (2.f*y+1)/h-1,
+                                      grid->rays[grid->count]))
+          ++grid->count;
+      }
+    activeProbeGrid = grid.get();
+  }
+  ~ProbeGridScope() { activeProbeGrid = previous; }
 };
 
 std::unique_ptr<full_transparent_field::Paint> BeginFullTransparentField(
@@ -2526,6 +2578,8 @@ void CaptureTransparentPixelProbe(
                 opaque_chunk_data->GetContentRevision();
             record.renderer_pixel_opaque_field_light_rev =
                 opaque_chunk_data->GetLightFieldRevision();
+            record.renderer_pixel_opaque_field_incarnation =
+                opaque_chunk_data->GetSectionLightField().GetIncarnation();
           }
 
           const auto cpu_source = recovered_cpu ? *recovered_cpu : primary_cpu;
@@ -5718,6 +5772,7 @@ void UGeometryEngine::DrawCubeGeometry()
       CaptureBoundLight_ = pixel_probe_capture.probe_id != 0 &&
                            BoundSectionLightProbeRequested();
       BoundLightCaptures_ = 0;
+      ProbeGridScope gridScope(CaptureBoundLight_, *camera, pixel_probe_capture);
       detail::CallingRenderThreadState().CpuWitnesses().clear();
       DrawGreedyOpaqueBatches(draw.cache, opaqueCutoutRefs, vp,
                               camera->GetRenderPosition(), textures,
@@ -6794,15 +6849,16 @@ void UGeometryEngine::DrawGreedyGpuBatches(
                                      std::optional<uint32_t> row,
                                      uint32_t command_buffer = 0)
   {
-    if (!CaptureBoundLight_ || !physical_light || BoundLightCaptures_ >= 512 ||
-        (batch.blockId != 560 && batch.blockId != 376))
+    if (!CaptureBoundLight_ || !physical_light || BoundLightCaptures_ >= 512)
       return;
     const auto origin = batch.chunkCoord * CHUNK_SIZE;
     const auto delta = glm::max(
         glm::max(glm::vec3(origin) - glm::vec3(.5f) - camera_position,
                  camera_position - (glm::vec3(origin) + glm::vec3(15.5f))),
         glm::vec3(0.0f));
-    if (glm::dot(delta, delta) > 32.0f * 32.0f)
+    if (activeProbeGrid ? !activeProbeGrid->Includes(glm::vec3(origin))
+                        : ((batch.blockId != 560 && batch.blockId != 376) ||
+                           glm::dot(delta, delta) > 32.0f * 32.0f))
       return;
     const auto &binding = batch.renderLightBinding;
     if (!binding || !binding->IsLive() || !binding->LightSnapshot().Volume())
@@ -8661,8 +8717,9 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
           glm::vec3(0.0f));
       if (CaptureBoundLight_ && trace && direct_light_words &&
           BoundLightCaptures_ < 512 &&
-          (range.blockId == 560 || range.blockId == 376) &&
-          glm::dot(delta, delta) <= 32.0f * 32.0f)
+          (activeProbeGrid ? activeProbeGrid->Includes(glm::vec3(origin))
+                           : ((range.blockId == 560 || range.blockId == 376) &&
+                              glm::dot(delta, delta) <= 32.0f * 32.0f)))
       {
         ++BoundLightCaptures_;
         if (!BoundLightProbe_)

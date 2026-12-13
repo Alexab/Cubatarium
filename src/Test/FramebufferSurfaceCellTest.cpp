@@ -1,4 +1,5 @@
 #include "Render/Engine/FramebufferSurfaceCell.h"
+#include "Render/Engine/PixelProbeSection.h"
 #include <cstdlib>
 #include <iostream>
 
@@ -15,6 +16,15 @@ static void Expect(glm::ivec3 actual, glm::ivec3 expected)
 }
 int main()
 {
+  const glm::vec3 eye(-144.512085f,74.37574f,51.19837f);
+  const glm::vec3 direction(-.809405f,-.302965f,.503067f);
+  if (!PixelRayIntersectsSection(eye,direction,512,{-224,48,96}) ||
+      !PixelRayIntersectsSection(eye,direction,512,{-224,32,96}) ||
+      PixelRayIntersectsSection(eye,direction,32,{-224,32,96}) ||
+      PixelRayIntersectsSection(eye,-direction,512,{-224,32,96}) ||
+      !PixelRayIntersectsSection({-10,15.5f,0},{1,0,0},32,{0,0,0}) ||
+      PixelRayIntersectsSection({-10,15.6f,0},{1,0,0},32,{0,0,0}))
+    return 1;
   // Actual native refusal: normal depth error exceeds the normal component
   // of the old ray bias. Retain both candidates until a drawn triangle proves
   // which section owns the hit; never snap the framebuffer point itself.

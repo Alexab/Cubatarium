@@ -817,6 +817,7 @@ struct VisualBlackTraceRecord
   uint64_t renderer_pixel_opaque_published_geom_rev{0};
   uint64_t renderer_pixel_opaque_published_light_rev{0};
   uint64_t renderer_pixel_opaque_field_light_rev{0};
+  uint64_t renderer_pixel_opaque_field_incarnation{0};
   uint32_t renderer_pixel_opaque_source_index_count{0};
   /// Closest CPU mesh triangle or actual packed draw-SSBO quad light at the
   /// opaque depth hit; source kind and payload validity disambiguate paths.

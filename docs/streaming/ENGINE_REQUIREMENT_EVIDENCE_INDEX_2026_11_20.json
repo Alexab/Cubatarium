@@ -8070,13 +8070,24 @@
         "sha256": "a87b345c9eeaefd6ae161b087920825a207e622d82140c55f564b37c72f15c68",
         "bytes": 80814
       }
+    },
+    {
+      "id": "S6.05.V01.grid",
+      "certificate": "S6_GRID_PROGRESS_2026_12_13.json",
+      "sha256": "9ed98db90539d07d67198ecb5fd50cd73664cfff6baf755ddef10d16c89223a9",
+      "status": "INCOMPLETE_W261_CURRENT_DRAWS_2636_OF_3090_GEOMETRY_DIFFERENCES_4_MISSING_450",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_GRID_PROGRESS_2026_12_13.json",
+        "sha256": "9ed98db90539d07d67198ecb5fd50cd73664cfff6baf755ddef10d16c89223a9",
+        "bytes": 98025
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01 opt-in QHD draw selection by sampled rays across materials and distances, retain 512 cap and legacy floor coverage. Require current field incarnation, independent surface/material reference and remaining commands. Keep frame 25895 unresolved. Preserve A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S6.05 V01 trace four drawn-vs-current geometry differences stock epoch 1019 and CPU 839 through demand, queue, publication, render retention. Distinguish legitimate transitional draw from stale geometry. Classify 450 missing captures without raising 512 cap. Independent references, V01-V14, A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers and stage exits remain. Historical seam unresolved. No W81 enumeration.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -20019,5 +20030,14 @@
       "bytes": 80814
     },
     "previous_action": "S6.05 V01 isolate W261 stock frame 25895 epoch 926 GL pixel 832,450 depth near Y=47.5. Require actual drawn surface source, independent scene references and remaining case commands. Preserve A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "v01_grid_2026_12_13": {
+    "status": "INCOMPLETE_W261_CURRENT_DRAWS_2636_OF_3090_GEOMETRY_DIFFERENCES_4_MISSING_450",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_GRID_PROGRESS_2026_12_13.json",
+      "sha256": "9ed98db90539d07d67198ecb5fd50cd73664cfff6baf755ddef10d16c89223a9",
+      "bytes": 98025
+    },
+    "previous_action": "S6.05 V01 opt-in QHD draw selection by sampled rays across materials and distances, retain 512 cap and legacy floor coverage. Require current field incarnation, independent surface/material reference and remaining commands. Keep frame 25895 unresolved. Preserve A09-A11 W58 FAIL, W261 motion FAIL, V12 numbers, V01-V14 and all stage exits. No W81 enumeration."
   }
 }
