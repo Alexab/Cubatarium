@@ -3,7 +3,7 @@
 #include "Core/Memory/AllocatorSourcePacket.h"
 #include "Core/Memory/NameStorageSource.h"
 namespace cutum {
-class UApplication;class UNewWorldScreen;class ULoadWorldScreen;
+class UApplication;
 // Stored callbacks only. Wrapper requests are already included in the
 // corresponding screen storage and must not be added to that storage again.
 struct ApplicationWidgetCallbacks
@@ -25,7 +25,7 @@ struct ApplicationActionStorage {
   size_t Total() const noexcept {NameStorageEnvelope e;NameStorageAdd(e,callback.requests);NameStorageAdd(e,Captured());return e.requested;}
   bool Supported() const noexcept {return callback.supported && !overflow;}
 };
-ApplicationActionStorage InspectApplicationAction(const std::function<void()> &fn,const UApplication *application,const UNewWorldScreen *create_screen,const ULoadWorldScreen *load_screen,bool history_known) noexcept;
+ApplicationActionStorage InspectApplicationAction(const std::function<void()> &fn,const UApplication *application,bool history_known) noexcept;
 struct WorldOperationStorage {
   uintptr_t object{},core{},world{};std::array<size_t,6> requests{};
   bool supported{},present{},active{},overflow{};size_t stage{};

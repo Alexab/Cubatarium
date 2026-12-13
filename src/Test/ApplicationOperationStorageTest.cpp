@@ -476,12 +476,91 @@ static void CheckDeathScreenActions()
 int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==3&&std::string(argv[1])=="--world-dialog-retirement") {
+      if(std::filesystem::exists(argv[2]))return 2;
+      RootSourceGlContext gl;
+      struct Host final : UApplication
+      {
+        Host():UApplication(nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr) {}
+        std::vector<std::string> worlds{std::string(120,'w')};
+        std::string pack="fixture_primary_world_generation";
+        std::string loaded,created;
+        size_t calls{};
+        void RefreshWorldList() override {}
+        const std::vector<std::string> &GetWorldNames() const override {return worlds;}
+        std::vector<std::string> PeekWorldResourcePacks(const std::string &) const override {return {pack};}
+        ProceduralSettings LoadProceduralTemplate() const override {return {};}
+        std::vector<InstalledPackInfo> ListInstalledResourcePacks() const override
+        {
+          InstalledPackInfo entry;
+          entry.Id=pack;
+          entry.DisplayName=pack;
+          entry.Role=WorldgenRole::Primary;
+          return {entry};
+        }
+        ResourcePackSelection GetDefaultResourcePackSelection() const override {return {{pack},{},pack};}
+        void LoadSelectedWorld(const std::string &name) override {++calls;loaded=name;}
+        void CreateNewWorldWithSettings(const ProceduralSettings &,const ResourcePackSelection &packs,
+            const WorldViewSettings &,WorldGameMode,WorldDifficulty) override
+        {
+          ++calls;
+          if (packs.Primary.size()==1 && packs.WorldgenOwner==packs.Primary.front()) created=packs.WorldgenOwner;
+        }
+      } app;
+      auto &gui=app.GetGui();
+      auto shaders=std::make_shared<UShaderManager>();
+      require(gui.Initialize(shaders,{}),"dialog context");
+      AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
+      Json receipt=Json::array();
+      for (bool create : {false,true})
+      {
+        if (create) gui.SetScreen(std::make_unique<UNewWorldScreen>(&app));
+        else gui.SetScreen(std::make_unique<ULoadWorldScreen>(&app));
+        const auto find=[&](auto &self,UGuiWidget *widget)->UGuiButton* {
+          auto *button=dynamic_cast<UGuiButton*>(widget);
+          if (button && button->GetLabel()==(create?"Create":"Load")) return button;
+          for (const auto &child:widget->GetChildren())
+            if (auto *found=self(self,child.get())) return found;
+          return nullptr;
+        };
+        auto *button=find(find,gui.GetScreen()->GetRoot());
+        require(button && button->Activate(),"activate real dialog footer");
+        const auto before=app.InspectOperationStorage(phase,true).actions[0];
+        require(before.Supported() && before.Captured() &&
+                before.kind==(create?ApplicationActionKind::CreateWorld:ApplicationActionKind::LoadWorld),
+                "dialog posted a typed action");
+        const auto expected=create?app.pack:app.worlds.front();
+        gui.SetScreen(nullptr);
+        if (create) app.pack="replacement";
+        else app.worlds.front()="replacement";
+        const auto pending=app.InspectOperationStorage(phase,true);
+        const auto joined=ExecutingApplicationAction::Join(app,phase,pending,app.InspectStoredActionCallbacks(true));
+        require(!gui.GetScreen() && pending.supported && joined &&
+                pending.actions[0].target==before.target && pending.actions[0].captured==before.captured &&
+                joined->captured==before.Captured() && joined->wrappers==before.callback.requests,
+                "detached screen leaves the retained action and payload intact");
+        const auto calls=app.calls;
+        ApplicationOperationSourceProbe::ExecutePending(app);
+        ApplicationOperationSourceProbe::ExecutePending(app);
+        const auto retired=ExecutingApplicationAction::Read(app);
+        const auto cleared=app.InspectOperationStorage(phase,true);
+        require(app.calls==calls+1 && (create?app.created:app.loaded)==expected &&
+                cleared.supported && !cleared.actions[0].callback.present &&
+                retired && !retired->depth,"original selection delivered once after detach");
+        receipt.push_back({{"create",create},{"captured",before.Captured()},{"delivered_once",true}});
+      }
+      phase.Close();
+      gui.Shutdown();
+      std::ofstream out(argv[2]);
+      out<<Json{{"status","PASS"},{"cases",receipt},{"calls",app.calls}}.dump(2);
+      out.close();
+      return out?0:2;
+    }
     if(argc==3&&std::string(argv[1])=="--action-lifetime") {
       if(std::filesystem::exists(argv[2]))return 2;
       using Active=ExecutingApplicationAction;
       using Probe=ApplicationOperationSourceProbe;
       UApplication app(nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr);
-      UNewWorldScreen create(&app);ULoadWorldScreen load(&app);
       const auto input=ApplicationOperationFixtureRequest(2);
       AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
       const auto join=[&] {
@@ -490,13 +569,13 @@ int main(int argc,char **argv){
       size_t outer{},nested{},attempts{};
       {
         observation::Scope epoch;
-        auto createSlot=MakeApplicationActionFixture(5,app,create,load,input);
-        Active first(createSlot,app,&create,nullptr);
+        auto createSlot=MakeApplicationActionFixture(5,app,input);
+        Active first(createSlot,app);
         outer=observation::State.live;
         require(!createSlot&&outer>0&&join()&&join()->additional==outer,"create settings and pack ownership");
         {
-          auto loadSlot=MakeApplicationActionFixture(6,app,create,load,input);
-          Active second(loadSlot,app,nullptr,&load);
+          auto loadSlot=MakeApplicationActionFixture(6,app,input);
+          Active second(loadSlot,app);
           nested=observation::State.live;
           const auto before=observation::State.attempts;
           observation::State.fail_after=before;
@@ -550,21 +629,21 @@ int main(int argc,char **argv){
     const auto statusCatalog=shared_visual_source_fixture::CheckStatusCatalog(argc>1?argv[1]:"application-operation-storage.json");
     RootSourceGlContext gl;UWorld world(nullptr,nullptr);UCore core(nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr);UApplication application(nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr);
     auto guiGpuStorage = gui_gpu_storage_fixture::Run();
-    UNewWorldScreen create(&application);ULoadWorldScreen load(&application);auto report=RunApplicationOperationStorageProbe(application,core,world);Json observations=Json::array();size_t prefixes{},checks{};
-    CheckOriginalCaptureTypes(&create,ApplicationOperationFixtureRequest(2));
+    auto report=RunApplicationOperationStorageProbe(application,core,world);Json observations=Json::array();size_t prefixes{},checks{};
+    CheckOriginalCaptureTypes(nullptr,ApplicationOperationFixtureRequest(2));
     for(int variant=0;variant<3;++variant){const auto input=ApplicationOperationFixtureRequest(variant);
       for(size_t kind=1;kind<=6;++kind){
-        auto prepared=MakeApplicationActionFixture(kind,application,create,load,input); // stable source input,not measured again
+        auto prepared=MakeApplicationActionFixture(kind,application,input); // stable source input,not measured again
         size_t attempts{},selected{};
-        {observation::Scope epoch;std::function<void()> fn=prepared;const auto s=InspectApplicationAction(fn,&application,&create,&load,true);attempts=observation::State.attempts;selected=s.Total();require(s.Supported() && selected==observation::State.live,"actual callback copy ordinary request equality");++checks;
-          const auto before=observation::State.attempts;observation::State.fail_after=before;const auto query=InspectApplicationAction(fn,&application,&create,&load,true);
+        {observation::Scope epoch;std::function<void()> fn=prepared;const auto s=InspectApplicationAction(fn,&application,true);attempts=observation::State.attempts;selected=s.Total();require(s.Supported() && selected==observation::State.live,"actual callback copy ordinary request equality");++checks;
+          const auto before=observation::State.attempts;observation::State.fail_after=before;const auto query=InspectApplicationAction(fn,&application,true);
           require(query.Supported() && query.Total()==selected && observation::State.attempts==before,"action query allocate0 under persistent refusal");observation::State.fail_after=SIZE_MAX;
-          void *extra=::operator new(73);require(InspectApplicationAction(fn,&application,&create,&load,true).Total()!=observation::State.live,"unmodeled callback allocation control");::operator delete(extra);
-          std::function<void()> executing=std::move(fn);require(!fn && InspectApplicationAction(executing,&application,&create,&load,true).Total()==observation::State.live,"member-to-execution move retains exact owned source");executing={};require(!observation::State.live && !observation::State.blocks,"action retirement0");}
-        for(size_t prefix=0;prefix<attempts;++prefix){observation::Scope epoch;std::function<void()> destination=prepared;const auto old=InspectApplicationAction(destination,&application,&create,&load,true);const auto before=observation::State.attempts;observation::State.fail_after=before+prefix;bool refused=false;
+          void *extra=::operator new(73);require(InspectApplicationAction(fn,&application,true).Total()!=observation::State.live,"unmodeled callback allocation control");::operator delete(extra);
+          std::function<void()> executing=std::move(fn);require(!fn && InspectApplicationAction(executing,&application,true).Total()==observation::State.live,"member-to-execution move retains exact owned source");executing={};require(!observation::State.live && !observation::State.blocks,"action retirement0");}
+        for(size_t prefix=0;prefix<attempts;++prefix){observation::Scope epoch;std::function<void()> destination=prepared;const auto old=InspectApplicationAction(destination,&application,true);const auto before=observation::State.attempts;observation::State.fail_after=before+prefix;bool refused=false;
           try{destination=prepared;}catch(const std::bad_alloc&){refused=true;}observation::State.fail_after=SIZE_MAX;
-          const auto after=InspectApplicationAction(destination,&application,&create,&load,true);require(refused && after.Supported() && after.target==old.target && after.Total()==old.Total() && after.Total()==observation::State.live,"refused callback replacement preserves exact old source");
-          destination=prepared;require(InspectApplicationAction(destination,&application,&create,&load,true).Total()==observation::State.live,"same-input callback retry");destination={};require(!observation::State.live && !observation::State.blocks,"callback refusal/retry retirement0");++prefixes;}
+          const auto after=InspectApplicationAction(destination,&application,true);require(refused && after.Supported() && after.target==old.target && after.Total()==old.Total() && after.Total()==observation::State.live,"refused callback replacement preserves exact old source");
+          destination=prepared;require(InspectApplicationAction(destination,&application,true).Total()==observation::State.live,"same-input callback retry");destination={};require(!observation::State.live && !observation::State.blocks,"callback refusal/retry retirement0");++prefixes;}
         observations.push_back({{"variant",variant},{"kind",kind},{"attempts",attempts},{"selected",selected}});
       }
       auto warm=std::make_unique<UWorldOperationRunner>(core,world);warm->Start(input);warm.reset();size_t attempts{};
@@ -580,7 +659,7 @@ int main(int argc,char **argv){
     ApplicationOperationSourceProbe::SetPending(application,[&](){AllocatorSourcePhase phase(NewRootStorageEpoch(),1);slot_cleared=application.InspectOperationStorage(phase,true).actions[0].kind==ApplicationActionKind::Empty;++invoked;ApplicationOperationSourceProbe::SetPending(application,[&](){++invoked;});});
     ApplicationOperationSourceProbe::ExecutePending(application);AllocatorSourcePhase phase(NewRootStorageEpoch(),1);successor_held=application.InspectOperationStorage(phase,true).actions[0].callback.present;
     ApplicationOperationSourceProbe::ExecutePending(application);require(slot_cleared && successor_held && invoked==2,"actual move-before-invoke and newly scheduled successor preserved");
-    for(size_t kind=1;kind<=4;++kind){ApplicationOperationSourceProbe::SetPending(application,MakeApplicationActionFixture(kind,application,create,load,ApplicationOperationFixtureRequest(0)));const auto source=application.InspectOperationStorage(phase,true);
+    for(size_t kind=1;kind<=4;++kind){ApplicationOperationSourceProbe::SetPending(application,MakeApplicationActionFixture(kind,application,ApplicationOperationFixtureRequest(0)));const auto source=application.InspectOperationStorage(phase,true);
       require(source.supported && static_cast<size_t>(source.actions[0].kind)==kind && application.InspectStoredActionCallbacks(true).rows[33].supported,"actual active application member source");}
     ApplicationOperationSourceProbe::Clear(application);phase.Close();require(!application.InspectOperationStorage(phase,true).supported,"actual closed application source phase");
     report["ordinary_cases"]=observations;report["ordinary_equality_checks"]=checks;report["refusal_prefixes"]=prefixes;report["query_allocate0"]=true;report["move_before_invoke_successor"]=true;report["selected_final_live"]=observation::State.live;

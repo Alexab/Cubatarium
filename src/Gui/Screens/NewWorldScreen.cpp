@@ -53,7 +53,7 @@ UNewWorldScreen::~UNewWorldScreen() = default;
 
 void CreateWorldMenuAction::operator()()const
 {
-  owner->Host->CreateNewWorldWithSettings(settings,packs,view,gameMode,difficulty);
+  owner->CreateNewWorldWithSettings(settings,packs,view,gameMode,difficulty);
 }
 
 void UNewWorldScreen::OnCreate()
@@ -95,7 +95,7 @@ void UNewWorldScreen::OnCreate()
   {
     packs.WorldgenOwner = packs.Primary.front();
   }
-  auto create = CreateWorldMenuAction{this,settings,packs,view,gameMode,difficulty};
+  auto create = CreateWorldMenuAction{Host,settings,packs,view,gameMode,difficulty};
   Host->SaveIfNeededAndProceed(create);
 }
 

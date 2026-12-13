@@ -5,7 +5,6 @@
 
 namespace cutum
 {
-class UGuiContext;
 // UI-thread dispatch moves the target out of its slot before invocation.
 // Only retain its measured size. The callback may replace its own screen.
 class ExecutingApplicationAction
@@ -25,9 +24,8 @@ class ExecutingApplicationAction
   Frame frame;
   std::function<void()> action;
 public:
-  ExecutingApplicationAction(std::function<void()> &slot,const UApplication &app,
-      const UNewWorldScreen *create,const ULoadWorldScreen *load) noexcept
-      :frame(app,InspectApplicationAction(slot,&app,create,load,true)),action(std::move(slot))
+  ExecutingApplicationAction(std::function<void()> &slot,const UApplication &app) noexcept
+      :frame(app,InspectApplicationAction(slot,&app,true)),action(std::move(slot))
   { slot=nullptr; }
   ExecutingApplicationAction(const ExecutingApplicationAction &)=delete;
   ExecutingApplicationAction &operator=(const ExecutingApplicationAction &)=delete;
@@ -74,5 +72,5 @@ public:
     return out;
   }
 };
-void DispatchApplicationAction(std::function<void()> &slot,UApplication &app,const UGuiContext *gui);
+void DispatchApplicationAction(std::function<void()> &slot,UApplication &app);
 }

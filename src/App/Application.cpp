@@ -598,7 +598,7 @@ void UApplication::OnWorldOperationFinished()
   {
     if (success && WorldOpOnComplete)
     {
-      DispatchApplicationAction(WorldOpOnComplete,*this,GuiContext.get());
+      DispatchApplicationAction(WorldOpOnComplete,*this);
     }
     else if (!success && WorldOpRunner->ShouldCloseApplication())
     {
@@ -665,7 +665,7 @@ void UApplication::OnWorldOperationFinished()
   }
   else if (WorldOpOnComplete)
   {
-    DispatchApplicationAction(WorldOpOnComplete,*this,GuiContext.get());
+    DispatchApplicationAction(WorldOpOnComplete,*this);
   }
   else
   {
@@ -1026,7 +1026,7 @@ void UApplication::RunPendingMenuAction()
 {
   if (PendingMenuAction)
   {
-    DispatchApplicationAction(PendingMenuAction,*this,GuiContext.get());
+    DispatchApplicationAction(PendingMenuAction,*this);
   }
 }
 

@@ -70,7 +70,7 @@ ULoadWorldScreen::ULoadWorldScreen(IUGuiMenuHost *host)
 {
 }
 
-void LoadWorldMenuAction::operator()()const {owner->Host->LoadSelectedWorld(worldName);}
+void LoadWorldMenuAction::operator()()const {owner->LoadSelectedWorld(worldName);}
 
 void ULoadWorldScreen::OnLoad()
 
@@ -100,7 +100,7 @@ void ULoadWorldScreen::OnLoad()
 
   const std::string worldName = names[static_cast<size_t>(idx)];
 
-  Host->SaveIfNeededAndProceed(LoadWorldMenuAction{this,worldName});
+  Host->SaveIfNeededAndProceed(LoadWorldMenuAction{Host,worldName});
 }
 
 void ULoadWorldScreen::Build(UGuiContext &ctx)

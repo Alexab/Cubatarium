@@ -4,8 +4,6 @@
 #include "App/Application.h"
 #include "App/Core.h"
 #include "Gui/Core/GuiContext.h"
-#include "Gui/Screens/NewWorldScreen.h"
-#include "Gui/Screens/LoadWorldScreen.h"
 #include "Gui/Screens/MainMenuScreen.h"
 #include "Core/Memory/RootStorageSource.h"
 #include "World/Persistence/WorldSaveRelocation.h"
@@ -55,11 +53,9 @@ ApplicationWidgetCallbacks UApplication::InspectWidgetCallbacks(const AllocatorS
   return out;
 }
 
-void DispatchApplicationAction(std::function<void()> &slot,UApplication &app,const UGuiContext *gui)
+void DispatchApplicationAction(std::function<void()> &slot,UApplication &app)
 {
-  const auto *screen=gui ? gui->GetScreen() : nullptr;
-  ExecutingApplicationAction active(slot,app,dynamic_cast<const UNewWorldScreen*>(screen),
-      dynamic_cast<const ULoadWorldScreen*>(screen));
+  ExecutingApplicationAction active(slot,app);
   active.Invoke();
 }
 namespace {
@@ -83,7 +79,7 @@ ApplicationActionLayout GetApplicationActionLayout() noexcept {
   out.implementations={KnownCallbackRequestBytes<ApplicationReturnMenuAction>(empty),KnownCallbackRequestBytes<ApplicationShowMenuAction>(empty),KnownCallbackRequestBytes<ApplicationRetrySaveAction>(empty),KnownCallbackRequestBytes<ApplicationShutdownCompleteAction>(empty),KnownCallbackRequestBytes<CreateWorldMenuAction>(empty),KnownCallbackRequestBytes<LoadWorldMenuAction>(empty),KnownCallbackRequestBytes<ApplicationChooseSaveFolderAction>(empty)};
   out.function_inline=sizeof(empty);out.runner_inline=sizeof(UWorldOperationRunner);out.request_inline=sizeof(WorldRunnerRequest);out.supported=RootOwnerRepresentationSupported;return out;
 }
-ApplicationActionStorage InspectApplicationAction(const std::function<void()> &fn,const UApplication *application,const UNewWorldScreen *create_screen,const ULoadWorldScreen *load_screen,bool known) noexcept {
+ApplicationActionStorage InspectApplicationAction(const std::function<void()> &fn,const UApplication *application,bool known) noexcept {
   ApplicationActionStorage out;out.callback.cell=reinterpret_cast<uintptr_t>(&fn);out.callback.present=bool(fn);out.callback.supported=known && RootOwnerRepresentationSupported;
   if(!fn){out.kind=ApplicationActionKind::Empty;return out;}if(!out.callback.supported)return out;
   if(CaptureAction<ApplicationReturnMenuAction>(out,fn,application,ApplicationActionKind::ReturnMenu) || CaptureAction<ApplicationShowMenuAction>(out,fn,application,ApplicationActionKind::ShowMenu) ||
@@ -91,14 +87,12 @@ ApplicationActionStorage InspectApplicationAction(const std::function<void()> &f
     CaptureAction<ApplicationShutdownCompleteAction>(out,fn,application,ApplicationActionKind::ShutdownComplete) ||
     CaptureAction<ApplicationChooseSaveFolderAction>(out,fn,application,ApplicationActionKind::ChooseSaveFolder))return out;
   NameStorageEnvelope e;e.supported=true;
-  if(CaptureAction<CreateWorldMenuAction>(out,fn,create_screen,ApplicationActionKind::CreateWorld)){
+  if(CaptureAction<CreateWorldMenuAction>(out,fn,static_cast<const IUGuiMenuHost*>(application),ApplicationActionKind::CreateWorld)){
     if(!out.callback.supported)return out;
-    if(!create_screen->HasActionHostForStorage(application)){out.callback.supported=false;return out;}
     const auto &capture=*fn.target<CreateWorldMenuAction>();out.borrowed_host=reinterpret_cast<uintptr_t>(application);
     out.captured[0]=Settings(capture.settings,e);NameStorageEnvelope v,t;v.supported=t.supported=true;Packs(capture.packs,v,t);out.captured[1]=v.requested;out.captured[2]=t.requested;out.overflow=e.overflow || v.overflow || t.overflow;
-  }else if(CaptureAction<LoadWorldMenuAction>(out,fn,load_screen,ApplicationActionKind::LoadWorld)){
+  }else if(CaptureAction<LoadWorldMenuAction>(out,fn,static_cast<const IUGuiMenuHost*>(application),ApplicationActionKind::LoadWorld)){
     if(!out.callback.supported)return out;
-    if(!load_screen->HasActionHostForStorage(application)){out.callback.supported=false;return out;}
     Text(e,fn.target<LoadWorldMenuAction>()->worldName);out.captured[3]=e.requested;out.borrowed_host=reinterpret_cast<uintptr_t>(application);out.overflow=e.overflow;
   }else out.callback.supported=false;
   NameStorageEnvelope sum;sum.supported=true;NameStorageAdd(sum,out.callback.requests);for(auto n:out.captured)NameStorageAdd(sum,n);out.overflow=out.overflow || sum.overflow;if(out.overflow)out.callback.supported=false;return out;
@@ -118,17 +112,16 @@ WorldOperationStorage UWorldOperationRunner::InspectOwnedStorage(const UCore *co
 }
 ApplicationOperationStorage UApplication::InspectOperationStorage(const AllocatorSourcePhase &phase,bool known)const noexcept {
   ApplicationOperationStorage out;out.application=reinterpret_cast<uintptr_t>(this);out.epoch=phase.epoch;out.thread=std::this_thread::get_id();known=known && phase.IsOpen() && phase.epoch && phase.participants==1;
-  const auto *screen=known && GuiContext?GuiContext->GetScreen():nullptr;
-  const auto *create=dynamic_cast<const UNewWorldScreen*>(screen);const auto *load=dynamic_cast<const ULoadWorldScreen*>(screen);
-  out.actions[0]=InspectApplicationAction(PendingMenuAction,this,create,load,known);out.actions[1]=InspectApplicationAction(WorldOpOnComplete,this,create,load,known);
+
+  out.actions[0]=InspectApplicationAction(PendingMenuAction,this,known);out.actions[1]=InspectApplicationAction(WorldOpOnComplete,this,known);
   out.runner.supported=known;if(WorldOpRunner)out.runner=WorldOpRunner->InspectOwnedStorage(Core.get(),World.get(),known);
   NameStorageEnvelope total;total.supported=true;NameStorageAdd(total,out.runner.Total());for(const auto &a:out.actions)NameStorageAdd(total,a.Total());
   out.overflow=total.overflow || out.runner.overflow;out.supported=known && !out.overflow && out.runner.supported;for(const auto &a:out.actions)out.supported=out.supported && a.Supported();return out;
 }
 MemberCallbackStorageSnapshot UApplication::InspectStoredActionCallbacks(bool known)const noexcept {
-  MemberCallbackStorageSnapshot out;const auto *screen=known && GuiContext?GuiContext->GetScreen():nullptr;const auto *create=dynamic_cast<const UNewWorldScreen*>(screen);const auto *load=dynamic_cast<const ULoadWorldScreen*>(screen);
-  out.Set(MemberCallbackCell::PendingAction,InspectApplicationAction(PendingMenuAction,this,create,load,known).callback);
-  out.Set(MemberCallbackCell::OperationComplete,InspectApplicationAction(WorldOpOnComplete,this,create,load,known).callback);
+  MemberCallbackStorageSnapshot out;
+  out.Set(MemberCallbackCell::PendingAction,InspectApplicationAction(PendingMenuAction,this,known).callback);
+  out.Set(MemberCallbackCell::OperationComplete,InspectApplicationAction(WorldOpOnComplete,this,known).callback);
 #if defined(_MSVC_STL_VERSION)
   if(PendingMenuAction && !out.rows[33].supported)out.unknown_types[33]=PendingMenuAction.target_type().raw_name();
   if(WorldOpOnComplete && !out.rows[34].supported)out.unknown_types[34]=WorldOpOnComplete.target_type().raw_name();
