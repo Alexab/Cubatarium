@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09 reconcile W38-W50 and W59-W71 scoped receipts against provider window, identify remaining simultaneous owner bounds for A10. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+    "immediate_primary": "S4.02 A09 W38-W50 join existing native DynamicMeshStorage frame observations to actual initial capacity, submitted counts and retained queue bytes. Identify missing same-frame fields before any new run. Keep W59-W71 GL and GUI overlaps, W58 FAIL, W75-W77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14, motion and R2 failures and stage exits open. No W81 or teardown repeats.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12433,12 +12433,20 @@
             "sha256": "46d967ca0afceb36046cf23e88c01d7ff23b32408805aabb609a663023d1a390",
             "bytes": 7871
           }
+        },
+        {
+          "status": "PASS_CONDITIONAL_QUEUE_WINDOWS_A09_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_WINDOW_PROGRESS_2026_12_13.json",
+            "sha256": "4b9c3420261dfa2c69e22c577edc2b3fb6c8c1852db346c3efb34800b9c36184",
+            "bytes": 3712
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 reconcile W38-W50 and W59-W71 scoped receipts against provider window, identify remaining simultaneous owner bounds for A10. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+      "next_action": "S4.02 A09 W38-W50 join existing native DynamicMeshStorage frame observations to actual initial capacity, submitted counts and retained queue bytes. Identify missing same-frame fields before any new run. Keep W59-W71 GL and GUI overlaps, W58 FAIL, W75-W77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14, motion and R2 failures and stage exits open. No W81 or teardown repeats.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -13117,6 +13125,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_LEDGER_PROGRESS_2026_12_13.json",
           "sha256": "46d967ca0afceb36046cf23e88c01d7ff23b32408805aabb609a663023d1a390",
           "bytes": 7871
+        }
+      },
+      "queue_window": {
+        "status": "PASS_CONDITIONAL_QUEUE_WINDOWS_A09_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_WINDOW_PROGRESS_2026_12_13.json",
+          "sha256": "4b9c3420261dfa2c69e22c577edc2b3fb6c8c1852db346c3efb34800b9c36184",
+          "bytes": 3712
         }
       }
     },
@@ -17806,7 +17822,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 reconcile W38-W50 and W59-W71 scoped receipts against provider window, identify remaining simultaneous owner bounds for A10. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09 W38-W50 join existing native DynamicMeshStorage frame observations to actual initial capacity, submitted counts and retained queue bytes. Identify missing same-frame fields before any new run. Keep W59-W71 GL and GUI overlaps, W58 FAIL, W75-W77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14, motion and R2 failures and stage exits open. No W81 or teardown repeats.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -22766,5 +22782,14 @@
       "bytes": 7871
     },
     "previous_action": "S4.02 A09 W59-W71 reconcile measured Lab output lifetimes with source item staging and GUI upload phases in one finite ledger. No more panel variants absent discrepancy. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
+  },
+  "a09_queue_window_2026_12_13": {
+    "status": "PASS_CONDITIONAL_QUEUE_WINDOWS_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "4b9c3420261dfa2c69e22c577edc2b3fb6c8c1852db346c3efb34800b9c36184",
+      "bytes": 3712
+    },
+    "previous_action": "S4.02 A09 reconcile W38-W50 and W59-W71 scoped receipts against provider window, identify remaining simultaneous owner bounds for A10. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
   }
 }
