@@ -88,6 +88,61 @@ struct CatalogApplyEntry
   bool separateDefinition{};
   unsigned stage{};
 
+  // Checked against the actual launcher world. The thread and text rows
+  // are factors, not additional retained roots. No admission flags are set.
+  struct ProducerCounts
+  {
+    size_t generation{},mesh{},capture{},relight{},io{},weakBytes{};
+  } producers;
+  template<class Workers>
+  bool RowsMatch(const Workers &w) const
+  {
+    const auto &d=domain;
+    const auto o=BoundCatalogOwnerSource(d);
+    const auto text=BoundCatalogRuntimeTextCopies(d);
+    const auto weak=BoundPipelineWeakShells(o.thread_upper,true,true);
+    const auto threads=CatalogThreadLifetime::Read();
+    const auto &p=producers;
+    const auto &by=w.workersByPool;
+    if (o.overflow || text.overflow || !weak.supported || weak.overflow ||
+        !d.completed_capacities_positive || !d.thread_domain_known || !d.calling_threads ||
+        !threads.known || threads.epoch!=threadEpoch || threads.callers!=d.calling_threads ||
+        threads.workers!=d.pool_workers+d.constructing_workers || !CatalogThreadLifetime::Calling() ||
+        p.weakBytes!=weak.requested_upper || profile.registry_name_threads!=text.name_threads ||
+        profile.runtime_text_copies!=text.copies || profile.supplied_families!=CatalogOwnerProfileBinding::AllFamilies ||
+        profile.detached_diagnostic_bytes!=live.diagnostics ||
+        profile.detached_registry_bytes!=live.registries || profile.detached_image_bytes!=live.images ||
+        !builds.Idle() || d.construction_root_slots || d.worlds!=1 || d.world_memos!=1 ||
+        !d.resource_roots || !wrappers.Total(d.resource_roots) || !actionPacks.Covered(callbacks))
+      return false;
+    const auto &documents=profile.families[static_cast<size_t>(CatalogInputFamily::ManagedFiles)];
+    for (const auto &family:profile.families) if (!family.supported || family.overflow) return false;
+    if (!live.Total() || documents.requested_heap_upper!=live.documents+live.documentFactories ||
+        p.generation>4 || p.mesh>8 || p.capture>1 || p.relight>4 || p.io>6 || w.cooperative>4 ||
+        p.generation!=by[0] || p.mesh!=by[1] || p.capture!=by[2] || p.relight!=by[3] ||
+        by[4]>4 || by[5]>1 || by[6]>1 || p.io!=by[4]+by[5]+by[6] || w.cooperative!=by[7] ||
+        p.generation+p.mesh+p.capture+p.relight+p.io+w.cooperative!=w.workers ||
+        bool(p.mesh)!=bool(w.mesh_capacity) || bool(p.relight)!=bool(w.relight_capacity) ||
+        w.worlds!=d.worlds || w.workers!=d.pool_workers || w.work_limit!=d.shared_work_slots ||
+        w.cooperative!=d.cooperative_workers || w.scheduling!=d.cooperative_scheduling_locals ||
+        w.mesh_returned>SIZE_MAX-w.mesh_capacity || w.relight_returned>SIZE_MAX-w.relight_capacity ||
+        w.mesh_capacity+w.mesh_returned!=d.mesh_completed_slots ||
+        w.relight_capacity+w.relight_returned!=d.relight_completed_slots ||
+        w.receipt_limit!=d.save_receipts || w.sessions!=d.cooperative_sessions ||
+        d.persistence_owners!=d.worlds || !w.Domain()) return false;
+
+    // Independent row-by-row comparison prevents compensating changes
+    // between different producers from preserving a valid-looking sum.
+    const decltype(slots) expected{
+      3,d.resource_roots,2*d.worlds,external.parentAliases,
+      4*w.work_limit,11*o.thread_upper,0,0,
+      4*(3*w.cooperative+w.scheduling),2*d.mesh_completed_slots,d.relight_completed_slots,
+      2*d.installed_fields+d.world_memos,d.mesh_geometry_cells+d.mesh_light_cells+2*d.binding_leases,
+      d.capture_snapshots+2*(d.awaiting_results+d.pending_gpu),2*d.backend_leases,d.no_surface_proofs,
+      w.receipt_limit+w.worlds+w.sessions,0};
+    return expected==slots && total==o.catalog_root_slots;
+  }
+
   using Kind=WorldGenBuildLifetime::Kind;
   bool MatchesConstruction(bool merging, bool merged, unsigned prefabs=0,
                            unsigned rebinds=0, unsigned textures=0, bool retired=false,

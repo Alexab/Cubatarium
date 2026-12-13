@@ -96,6 +96,25 @@
 
 namespace cutum
 {
+static bool LauncherRowsCurrent(const CatalogLauncherRootsView &launcher,const CatalogApplyEntry &entry)
+{
+  const auto *world=launcher.world.get();
+  if (!world || !entry.external.Matches(entry.live,entry.domain.escaped_root_slots,
+                                        WorldGenPublicationHistory::Capacity)) return false;
+  const auto workers=CatalogWorkerSources::Read(std::array<const UWorld *,1>{world});
+  if (!workers || !entry.RowsMatch(*workers)) return false;
+  const auto &d=entry.domain;
+  LightFieldOwnerSource light;
+  const auto credits=UPipelineAdmission::Get().ReadReservations();
+  return light.Add(world->GetBlockWorld().GetChunkManager()) && d.installed_fields==light.fields &&
+      d.no_surface_proofs==SectionNoSurfaceProof::Owners().slots &&
+      d.capture_snapshots==CatalogMeshSources::Captures && d.awaiting_results==CatalogMeshSources::Awaiting &&
+      d.pending_gpu==credits.gpu_pending_limit/CatalogMeshSources::PacketMinimum &&
+      credits.work_slot_limit==d.shared_work_slots && credits.work_slots<=credits.work_slot_limit &&
+      credits.snapshot_bytes<=credits.snapshot_limit && credits.result_bytes<=credits.result_limit &&
+      credits.gpu_pending_bytes<=credits.gpu_pending_limit;
+}
+
 static bool LauncherResourcesCurrent(const void *source,const CatalogApplyEntry &entry)
 {
   const auto &launcher=*static_cast<const CatalogLauncherRootsView *>(source);
@@ -107,7 +126,7 @@ static bool LauncherResourcesCurrent(const void *source,const CatalogApplyEntry 
   AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
   const auto observed=ExecutingApplicationAction::Packs(app,app.InspectOperationStorage(phase,true));
   if (!observed || !(*observed==entry.actionPacks) || !observed->Covered(entry.callbacks) ||
-      !entry.live.Total()) return false;
+      !LauncherRowsCurrent(launcher,entry)) return false;
   const auto &p=entry.publications;
   const auto maps=launcher.world->GetBlockRegistry().ReadMapSource();
   const auto &wrappers=entry.wrappers;
@@ -162,11 +181,11 @@ static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
         const auto &v=members.versions;
         entry.external={v.packs,v.features,v.refs,v.detachedRegistries,v.detachedImages,
             v.detachedDiagnostics,resources.documents.owners,v.parentAliases,v.detachedAliases};
-        if (!entry.external.Matches(entry.live,entry.domain.escaped_root_slots,
-                                    WorldGenPublicationHistory::Capacity)) return false;
+        entry.producers={resources.generationDispatch.workers,resources.meshDispatch.workers,
+            resources.captureDispatch.workers,resources.relightDispatch.workers,
+            resources.ioDispatch.workers,members.threads.shells.requested_upper};
         entry.wrappers=resources.wrappers;
-        if (!entry.actionPacks.Covered(entry.callbacks)) return false;
-        return true;
+        return LauncherRowsCurrent(launcher,entry);
       },&stage);
   entry.stage=static_cast<unsigned>(stage);
   return read;

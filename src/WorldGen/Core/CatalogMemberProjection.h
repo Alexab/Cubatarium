@@ -39,6 +39,8 @@ struct CatalogMemberProjection
     if (joined->domain.escaped_root_slots!=aliases.size()) return std::nullopt;
     out.threads.domain.escaped_root_slots=live->parentAliases;
     out.threads.owners=BoundCatalogOwnerSource(out.threads.domain);
+    out.threads.text=BoundCatalogRuntimeTextCopies(out.threads.domain);
+    if (out.threads.text.overflow) return std::nullopt;
     out.versions=*live;
     out.weakReserve=reserve.requested;
     out.loaderRevision=start.builds.revision;

@@ -20,6 +20,7 @@ namespace cutum
 struct CatalogWorkerSources
 {
   size_t worlds{}, pools{}, workers{}, work_limit{}, cooperative{}, scheduling{};
+  std::array<size_t,8> workersByPool{};
   size_t mesh_capacity{}, relight_capacity{}, mesh_returned{}, relight_returned{};
   // R06. A completed write may leave an unload receipt behind. Its
   // lifetime ends at consumption, replacement or retirement of the world.
@@ -104,7 +105,8 @@ private:
           state.workers>cap || state.active>state.workers ||
           std::find(seen.begin(),seen.end(),identity)!=seen.end()) {valid=false; return;}
       seen[i]=identity;
-      valid=valid && Add(out.pools,1) && Add(out.workers,state.workers);
+      valid=valid && Add(out.pools,1) && Add(out.workers,state.workers) &&
+          Add(out.workersByPool[i],state.workers);
     }
     void Pool(const char *kind,const UJobThreadPool &pool,size_t cap)
     { Note(kind,&pool,pool.GetSnapshot(),cap); }

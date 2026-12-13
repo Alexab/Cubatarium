@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A03. Reconcile all 18 rows into a checked production owner domain with per-row ingress, capacity, alias, saturation, resume and retirement gates. Account for other constructing owners and external callbacks not covered by the observed Apply operation. Do not equate history observation with admission. Preserve A04, A09-A11, S6 and final exits.",
+  "next_action": "S4.02 -> A03. Use the checked launcher row domain and 46 linked source groups for final per-row reconciliation. Resolve retained external callbacks and constructor limits beyond stable launcher phases. No whole history or A04 admission from current samples. Preserve A04, A09-A11, S6 and final exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -12707,5 +12707,18 @@
       "status": "PASS_COMMITTED_A03_ESCAPED"
     },
     "previous_action": "S4.02 -> A03. Use verified Apply/Merge intervals and idle projections to reconcile independent external roots, other construction owners and ingress limits across all 18 rows. Distinguish borrowed aliases from retained publications. Grant coverage only where saturation, resume and retirement are established. Preserve A04, A09-A11, S6 and final exits."
+  },
+  "a03_rowdomain_2026_12_13": {
+    "status": "PASS_A03_ROWDOMAIN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ROWDOMAIN_ACCEPTANCE_2026_12_13.json",
+      "sha256": "dee8b3e4f0540eae0c88dfd389d1d40ad355d12a1f6a6c263bf37d21d8e540f5",
+      "bytes": 62778
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-rowdomain-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_ROWDOMAIN"
+    },
+    "previous_action": "S4.02 -> A03. Reconcile all 18 rows into a checked production owner domain with per-row ingress, capacity, alias, saturation, resume and retirement gates. Account for other constructing owners and external callbacks not covered by the observed Apply operation. Do not equate history observation with admission. Preserve A04, A09-A11, S6 and final exits."
   }
 }

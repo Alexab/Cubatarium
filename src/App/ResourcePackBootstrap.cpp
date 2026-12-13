@@ -421,6 +421,17 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
     std::ofstream trace(std::filesystem::path(dir)/"apply-entry.txt",std::ios::app);
     const auto &live=entry.live;
     const auto &ext=entry.external;
+    const auto &jobs=entry.producers;
+    const auto &domain=entry.domain;
+    std::ofstream owners(std::filesystem::path(dir)/"owner-domain.txt",std::ios::app);
+    owners << entry.builds.revision << ' ' << current << ' ' << jobs.generation << ' ' << jobs.mesh
+           << ' ' << jobs.capture << ' ' << jobs.relight << ' ' << jobs.io << ' ' << domain.cooperative_workers
+           << ' ' << domain.pool_workers << ' ' << domain.constructing_workers << ' ' << domain.calling_threads
+           << ' ' << jobs.weakBytes << ' ' << entry.profile.registry_name_threads << ' '
+           << entry.profile.runtime_text_copies << ' ' << domain.shared_work_slots << ' '
+           << domain.cooperative_scheduling_locals << ' ' << domain.mesh_completed_slots << ' '
+           << domain.relight_completed_slots << ' ' << domain.save_receipts << ' '
+           << domain.cooperative_sessions << ' ' << entry.total << '\n';
     std::ofstream external(std::filesystem::path(dir)/"external.txt",std::ios::app);
     external << entry.builds.revision << ' ' << ext.packs << ' ' << ext.features << ' '
              << ext.refs << ' ' << ext.registries << ' ' << ext.images << ' '

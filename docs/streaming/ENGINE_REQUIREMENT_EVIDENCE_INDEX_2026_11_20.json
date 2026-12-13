@@ -7425,13 +7425,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-escaped-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A03_ESCAPED"
       }
+    },
+    {
+      "id": "S4.02.A03.rowdomain",
+      "certificate": "S4_02_A03_ROWDOMAIN_ACCEPTANCE_2026_12_13.json",
+      "sha256": "dee8b3e4f0540eae0c88dfd389d1d40ad355d12a1f6a6c263bf37d21d8e540f5",
+      "status": "PASS_A03_ROWDOMAIN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ROWDOMAIN_ACCEPTANCE_2026_12_13.json",
+        "sha256": "dee8b3e4f0540eae0c88dfd389d1d40ad355d12a1f6a6c263bf37d21d8e540f5",
+        "bytes": 62778
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-rowdomain-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A03_ROWDOMAIN"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A03. Reconcile all 18 rows into a checked production owner domain with per-row ingress, capacity, alias, saturation, resume and retirement gates. Account for other constructing owners and external callbacks not covered by the observed Apply operation. Do not equate history observation with admission. Preserve A04, A09-A11, S6 and final exits.",
+  "next_action": "S4.02 -> A03. Use the checked launcher row domain and 46 linked source groups for final per-row reconciliation. Resolve retained external callbacks and constructor limits beyond stable launcher phases. No whole history or A04 admission from current samples. Preserve A04, A09-A11, S6 and final exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -18831,5 +18846,18 @@
       "status": "PASS_COMMITTED_A03_ESCAPED"
     },
     "previous_action": "S4.02 -> A03. Use verified Apply/Merge intervals and idle projections to reconcile independent external roots, other construction owners and ingress limits across all 18 rows. Distinguish borrowed aliases from retained publications. Grant coverage only where saturation, resume and retirement are established. Preserve A04, A09-A11, S6 and final exits."
+  },
+  "a03_rowdomain_2026_12_13": {
+    "status": "PASS_A03_ROWDOMAIN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ROWDOMAIN_ACCEPTANCE_2026_12_13.json",
+      "sha256": "dee8b3e4f0540eae0c88dfd389d1d40ad355d12a1f6a6c263bf37d21d8e540f5",
+      "bytes": 62778
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-rowdomain-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_ROWDOMAIN"
+    },
+    "previous_action": "S4.02 -> A03. Reconcile all 18 rows into a checked production owner domain with per-row ingress, capacity, alias, saturation, resume and retirement gates. Account for other constructing owners and external callbacks not covered by the observed Apply operation. Do not equate history observation with admission. Preserve A04, A09-A11, S6 and final exits."
   }
 }

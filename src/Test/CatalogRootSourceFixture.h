@@ -297,6 +297,33 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
     nested=CatalogApplyScope::Read(core).source==CatalogApplyEntry::Source::Missing;
   }
   const auto restored=CatalogApplyScope::Read(core);
+  size_t rejectedRows{}, rejectedFactors{};
+  const auto reject=[&](auto change) {
+    auto candidate=original;
+    change(candidate);
+    return !CatalogApplyScope::ResourcesCurrent(core,candidate);
+  };
+  for (size_t i=0;i<original.slots.size();++i)
+    rejectedRows+=reject([&](auto &e){ ++e.slots[i]; --e.slots[i ? 0 : 1]; });
+  rejectedFactors+=reject([](auto &e){e.domain.completed_capacities_positive=false;});
+  rejectedFactors+=reject([](auto &e){e.domain.thread_domain_known=false;});
+  rejectedFactors+=reject([](auto &e){++e.domain.constructing_workers;});
+  rejectedFactors+=reject([](auto &e){++e.domain.mesh_completed_slots;});
+  rejectedFactors+=reject([](auto &e){++e.domain.relight_completed_slots;});
+  rejectedFactors+=reject([](auto &e){++e.domain.shared_work_slots;});
+  rejectedFactors+=reject([](auto &e){++e.domain.save_receipts;});
+  rejectedFactors+=reject([](auto &e){e.domain.binding_leases=SIZE_MAX;});
+  rejectedFactors+=reject([](auto &e){++e.producers.weakBytes;});
+  rejectedFactors+=reject([](auto &e){++e.producers.capture;});
+  rejectedFactors+=reject([](auto &e){++e.profile.runtime_text_copies;});
+  rejectedFactors+=reject([](auto &e){++e.profile.registry_name_threads;});
+  rejectedFactors+=reject([](auto &e){e.profile.supplied_families^=1;});
+  rejectedFactors+=reject([](auto &e){e.profile.families[0].supported=false;});
+  rejectedFactors+=reject([](auto &e){++e.profile.detached_registry_bytes;});
+  rejectedFactors+=reject([](auto &e){++e.external.diagnostics;});
+  rejectedFactors+=reject([](auto &e){++e.domain.construction_root_slots;});
+  rejectedFactors+=reject([](auto &e){++e.threadEpoch;});
+  report["row_controls"]={rejectedRows,rejectedFactors,CatalogApplyScope::ResourcesCurrent(core,original)};
   size_t altered=0;
   for (size_t i=0;i<original.revisions.size();++i)
   {
