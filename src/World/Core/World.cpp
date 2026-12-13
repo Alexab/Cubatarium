@@ -12457,10 +12457,19 @@ void UWorld::MaintainRequiredWorldInputs(int data_budget,
         sample_epoch, StreamingFrameEpoch, 8,
         [&](glm::ivec3 coord)
         {
-          if (!RequiresLightingLitGate() ||
-              BlockWorld.HasCompleteLightSamplingCalculation(
-                  coord, BlockRegistry->GetDefinitionsCatalogSnapshot()))
+          if (!RequiresLightingLitGate())
             return;
+          if (BlockWorld.HasCompleteLightSamplingCalculation(
+                  coord, BlockRegistry->GetDefinitionsCatalogSnapshot()))
+          {
+            // A neighbor repair can complete the physical field after the
+            // earlier settlement was invalidated. Record current proof before
+            // waking retained geometry, without scheduling a second mesh.
+            if (MeshService->GetCache().IsGeometryAwaitingLight(coord) &&
+                !HasCurrentChunkSliceLightSettlement(coord))
+              NoteChunkSliceLightCalculationSettled(coord);
+            return;
+          }
           for (int dz = -1; dz <= 1; ++dz)
             for (int dx = -1; dx <= 1; ++dx)
               if (!IsTerrainColumnCompleteFast({coord.x + dx, 0, coord.z + dz}))

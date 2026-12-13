@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next map geometry awaiting light to settlement and remint. Reproduce late light notification and bounded retry under both backends. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next reconcile unmatched waiting jobs with terminal traces and check maximum moving miss runs, then finish visual construction overlap. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11270,5 +11270,14 @@
       "bytes": 41547
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next trace last_missing_near refresh and MissCx selection through mesh publication and final sample. Require per-frame evidence on both routes including CPU tail, no period substitution. Reconcile visual construction overlap and temporary holders separately. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_light_retry_2026_12_13": {
+    "status": "PASS_LIGHT_RETRY_TARGET_AND_BOTH_TAILS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIGHT_RETRY_PROGRESS_2026_12_13.json",
+      "sha256": "b0a095c3be609a304b4ab3cf2ac12df372382df652c77aa43a86f699efb956ae",
+      "bytes": 71857
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next map geometry awaiting light to settlement and remint. Reproduce late light notification and bounded retry under both backends. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

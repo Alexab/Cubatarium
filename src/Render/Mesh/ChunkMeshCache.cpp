@@ -10716,6 +10716,25 @@ int UChunkMeshCache::DrainGeometryAwaitingLight(const UBlockWorld &world,
     }
     if (!settled)
     {
+      // Retention removes the Dirty producer. Keep this in-focus consumer
+      // visible to the bounded world light service until its field arrives.
+      // Never create a new demand identity from an old geometry candidate.
+      const auto epoch = CaptureStore.WorldEpoch();
+      auto &store = GetRenderDemandStore();
+      const auto *record = store.Find(coord);
+      if (MeshFocusValid && !IsOutsideScheduleFocus(coord) && chunk &&
+          record && record->world_epoch == epoch &&
+          record->incarnation == chunk->GetIncarnation())
+      {
+        try
+        {
+          store.RequestLightSample(coord, epoch, MeshFocusFrameEpoch, 8);
+        }
+        catch (const std::bad_alloc &)
+        {
+          // The retained result remains the retry owner on the next visit.
+        }
+      }
       retry();
       continue;
     }

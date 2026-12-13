@@ -12010,6 +12010,36 @@ static void TestGeometryLightQueueCapacity(
   Expect(cache.IsGeometryAwaitingLight(last) &&
              cache.GetGeometryAwaitingLightCount() == 32,
          "eviction releases queue capacity for a waiting successor");
+  {
+    auto &store = cache.GetRenderDemandStore();
+    const auto epoch = cache.GetCaptureStore().WorldEpoch();
+    const auto *target = world.GetChunkManager().GetChunk(last);
+    store.NoteDemand(last, cache.GetChunkMeshRevision(last),
+                     target->GetLightFieldRevision(), 0, 1.0, epoch,
+                     target->GetIncarnation());
+    const auto drainRound = [&] {
+      for (int i = 0; i < 32; ++i)
+        Expect(!ChunkMeshCaptureAdmissionTestAccess::DrainAwaitingLight(cache, world, registry),
+               "a light request cannot replace physical calculation proof");
+    };
+    cache.SetMeshRebuildFocus({0, 0, 0}, 4, 100);
+    drainRound();
+    Expect(!store.HasLightSampleDemand(last, epoch, 100),
+           "out-of-focus retained geometry does not extend its light lease");
+    cache.SetMeshRebuildFocus(last, 4, 101);
+    drainRound();
+    const auto leases = store.GetLightSampleQueueSize();
+    Expect(store.HasLightSampleDemand(last, epoch, 109) &&
+               !store.HasLightSampleDemand(last, epoch, 110),
+           "current retained geometry requests a bounded light retry");
+    cache.SetMeshRebuildFocus(last, 4, 102);
+    drainRound();
+    Expect(store.GetLightSampleQueueSize() == leases &&
+               store.HasLightSampleDemand(last, epoch, 110) &&
+               cache.GetGeometryAwaitingLightCount() == 32 &&
+               !cache.GetPublishCount(last) && mesher.builds == 34,
+           "light retry coalesces without duplicating or publishing geometry");
+  }
   RelightJobSpec spec;
   spec.min_world_y = world.GetVerticalProfile().MinY;
   spec.max_world_y = world.GetVerticalProfile().MaxY;

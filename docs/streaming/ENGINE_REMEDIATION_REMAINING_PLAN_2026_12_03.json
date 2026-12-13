@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A09 W38-W50. Next map geometry awaiting light to settlement and remint. Reproduce late light notification and bounded retry under both backends. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+    "immediate_primary": "S4.02 -> A09 W38-W50. Next reconcile unmatched waiting jobs with terminal traces and check maximum moving miss runs, then finish visual construction overlap. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12009,12 +12009,20 @@
             "sha256": "6392173894aaa4230554700976c87f9f5668cda37cf88179be74d29ae94174a5",
             "bytes": 41547
           }
+        },
+        {
+          "status": "PASS_LIGHT_RETRY_TARGET_AND_BOTH_TAILS_ONLY",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIGHT_RETRY_PROGRESS_2026_12_13.json",
+            "sha256": "b0a095c3be609a304b4ab3cf2ac12df372382df652c77aa43a86f699efb956ae",
+            "bytes": 71857
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A09 W38-W50. Next map geometry awaiting light to settlement and remint. Reproduce late light notification and bounded retry under both backends. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+      "next_action": "S4.02 -> A09 W38-W50. Next reconcile unmatched waiting jobs with terminal traces and check maximum moving miss runs, then finish visual construction overlap. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12277,6 +12285,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_MISS_HOLD_PROGRESS_2026_12_13.json",
           "sha256": "6392173894aaa4230554700976c87f9f5668cda37cf88179be74d29ae94174a5",
           "bytes": 41547
+        }
+      },
+      "light_retry": {
+        "status": "PASS_LIGHT_RETRY_TARGET_AND_BOTH_TAILS_ONLY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIGHT_RETRY_PROGRESS_2026_12_13.json",
+          "sha256": "b0a095c3be609a304b4ab3cf2ac12df372382df652c77aa43a86f699efb956ae",
+          "bytes": 71857
         }
       }
     },
@@ -16297,7 +16313,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next map geometry awaiting light to settlement and remint. Reproduce late light notification and bounded retry under both backends. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next reconcile unmatched waiting jobs with terminal traces and check maximum moving miss runs, then finish visual construction overlap. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -20627,5 +20643,14 @@
       "bytes": 41547
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next trace last_missing_near refresh and MissCx selection through mesh publication and final sample. Require per-frame evidence on both routes including CPU tail, no period substitution. Reconcile visual construction overlap and temporary holders separately. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_light_retry_2026_12_13": {
+    "status": "PASS_LIGHT_RETRY_TARGET_AND_BOTH_TAILS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIGHT_RETRY_PROGRESS_2026_12_13.json",
+      "sha256": "b0a095c3be609a304b4ab3cf2ac12df372382df652c77aa43a86f699efb956ae",
+      "bytes": 71857
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next map geometry awaiting light to settlement and remint. Reproduce late light notification and bounded retry under both backends. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }
