@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S4.02 A09 reconcile nine LIMIT-C1 cases with A01-A08 receipts and engine ownership evidence. Resolve only uncovered engine requirements. A10 check all 13 current source entries, then A11 Release. Provider method V12, execution V13, final gate V14.",
+    "immediate_primary": "S4.02 A09 use six remaining CHECK groups Q01 Q02 Q03_Q05 Q06 Q08 Q10 with A05-A07 and 13 source entries for engine limit review. Q04 REUSE, Q09 and Q11_Q12 accepted via A08. Preserve A09 engine ownership, A10, A11 Release, V01-V14 and memory handoff.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12537,12 +12537,20 @@
             "sha256": "e2ae350a1e870798b2701a9ff9ca0ee09068f48a1378a06e3db3c0cab277ec91",
             "bytes": 2921
           }
+        },
+        {
+          "status": "PASS_LIMIT_MAPPING_AND_CAPTURE_RELEASE_A09_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+            "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+            "bytes": 5242
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 reconcile nine LIMIT-C1 cases with A01-A08 receipts and engine ownership evidence. Resolve only uncovered engine requirements. A10 check all 13 current source entries, then A11 Release. Provider method V12, execution V13, final gate V14.",
+      "next_action": "S4.02 A09 use six remaining CHECK groups Q01 Q02 Q03_Q05 Q06 Q08 Q10 with A05-A07 and 13 source entries for engine limit review. Q04 REUSE, Q09 and Q11_Q12 accepted via A08. Preserve A09 engine ownership, A10, A11 Release, V01-V14 and memory handoff.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -13333,6 +13341,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_S6_MEMORY_HANDOFF_2026_12_13.json",
           "sha256": "c53a91319f7df1e6224eecab2996d0117d9ac3a71fbc5ba7e5cff78cc991ac7f",
           "bytes": 8310
+        }
+      },
+      "limit_join": {
+        "status": "PASS_LIMIT_MAPPING_AND_CAPTURE_RELEASE_A09_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+          "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+          "bytes": 5242
         }
       }
     },
@@ -18062,7 +18078,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 reconcile nine LIMIT-C1 cases with A01-A08 receipts and engine ownership evidence. Resolve only uncovered engine requirements. A10 check all 13 current source entries, then A11 Release. Provider method V12, execution V13, final gate V14.",
+  "next_action": "S4.02 A09 use six remaining CHECK groups Q01 Q02 Q03_Q05 Q06 Q08 Q10 with A05-A07 and 13 source entries for engine limit review. Q04 REUSE, Q09 and Q11_Q12 accepted via A08. Preserve A09 engine ownership, A10, A11 Release, V01-V14 and memory handoff.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23148,5 +23164,14 @@
       "bytes": 8310
     },
     "previous_action": "S4.02 A09 W43-50 derive simultaneous loader admission from production call sites, worker limits and retained generation lifetimes. Reuse visual events without adding separate peaks. Preserve aggregate A09, W58 FAIL, W75-77 gaps, A10 method, A11, motion failures, V01-V14 and all stage exits. No W81 or teardown repeats."
+  },
+  "a09_limit_join_2026_12_13": {
+    "status": "PASS_LIMIT_MAPPING_AND_CAPTURE_RELEASE_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+      "bytes": 5242
+    },
+    "previous_action": "S4.02 A09 reconcile nine LIMIT-C1 cases with A01-A08 receipts and engine ownership evidence. Resolve only uncovered engine requirements. A10 check all 13 current source entries, then A11 Release. Provider method V12, execution V13, final gate V14."
   }
 }

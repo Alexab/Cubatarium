@@ -1,0 +1,75 @@
+{
+  "cases": [
+    "LIMIT-C1.Q01",
+    "LIMIT-C1.Q02",
+    "LIMIT-C1.Q03_Q05",
+    "LIMIT-C1.Q04",
+    "LIMIT-C1.Q06",
+    "LIMIT-C1.Q08",
+    "LIMIT-C1.Q09",
+    "LIMIT-C1.Q10",
+    "LIMIT-C1.Q11_Q12"
+  ],
+  "inputs": [
+    {
+      "path": "docs/streaming/S4_02_A01_WHOLE_OPERATION_SOURCE_2026_12_03.json",
+      "size_bytes": 42323,
+      "sha256": "ceac94b3ba142636c1f1a1ccc6910f8e185ea5bbd9b4502827a4010c83a99c53"
+    },
+    {
+      "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_INPUT_SOURCE_2026_12_04.json",
+      "size_bytes": 36959,
+      "sha256": "8de78385b436ea6a5e43614f2b93a4488f4b411699616add17f670c6141ee8c8"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "db21d090d52093f3cdd73e440881aa78d7ee62985f9004d1f93a2fe068b81796",
+      "bytes": 25914
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_PROFILE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e965d442392ca61557a2eef0570816ac4428b06b5e4e4810766a467ca9d37c8e",
+      "bytes": 20923
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json",
+      "sha256": "132b4400b935bcb070861990bdd33146c6bb770a9079bf03ff0ad9e2b65bdb41",
+      "bytes": 26965
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+      "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+      "bytes": 16708
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "d2e44bb0911f9c1b12fffb152040b7cb736be290a93605257d1090fbc7599b63",
+      "bytes": 18958
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+      "bytes": 16201
+    }
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target capture_worker_integration_test decor_mesh_integration_test --parallel 8",
+    "ctest --test-dir build/desktop-msvc -C Release --timeout 120 --output-on-failure -R \"^(capture_worker_integration_test|mesh_capture_(policy_refusal|allocation_refusal|worker_handoff)_test)$\"",
+    "python -B docs/streaming/readers/a09_limit_join.py"
+  ],
+  "timeout_seconds": [
+    900,
+    480,
+    60
+  ],
+  "artifacts": [
+    "build\\desktop-msvc\\a09-limit-join-r1",
+    "S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json"
+  ],
+  "gates": [
+    "8 accepted receipts, A03-A08 committed witnesses",
+    "9 groups matched, Q04 reuse, Q03-N1 remains fixture only",
+    "verify original evidence hashes and historical header, check current Release configuration and four tests",
+    "reject missing case, changed limit or lost reuse"
+  ]
+}
