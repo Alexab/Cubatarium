@@ -40,6 +40,12 @@ struct DynamicMeshStorage
       }
     }
     return {{"resident", std::move(resident)}, {"queued", std::move(pending)},
+            {"draw_requests", queue.Size()},
+#if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
+            {"sort_scratch_upper_bytes", queue.SortScratchUpperBytes()},
+#else
+            {"sort_scratch_upper_bytes", nullptr},
+#endif
             {"skeletal_revision", cache.SkeletalRevision},
             {"item_revision", UItemDefinitionStorage::ContentRevision()}};
   }

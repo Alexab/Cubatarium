@@ -58,6 +58,17 @@ public:
   void Flush(ICreatureDrawSink &sink);
 
   size_t Size() const { return Requests.size(); }
+#if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
+  // MSVC 14.52 stable_sort uses insertion sort or one temporary buffer.
+  // This is additional heap payload only. The queue retains its capacity.
+  size_t SortScratchUpperBytes() const noexcept
+  {
+    const size_t slots = Size() - Size() / 2;
+    constexpr size_t width = sizeof(CreatureDrawRequest);
+    // slots <= Requests.size() so the product fits for this live vector.
+    return Size() <= 32 || slots <= 4096 / width ? 0 : slots * width;
+  }
+#endif
   const std::vector<CreatureDrawRequest> &InspectRequests() const { return Requests; }
   /// Query before Flush sorts the queue; `first` begins one actor's requests.
   bool RangeIntersectsClip(size_t first)const

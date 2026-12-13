@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09/A10 return checkpoint after V01 R5 attribution. Use provider_window gaps to isolate first unbounded engine owner with finite cases and bounds. No W81, inventory or W58 teardown repeats. S6.05 V01 next: capture selected CPU triangle and bound sample alongside depth-tested fragment identity. Keep 20 opposite faces, 39 ties, 259 missing captures, 4 geometry and 1 field mismatch, R2 launch, W58 and motion failures. Preserve A11, V01-V14, V12 numbers and all exits.",
+    "immediate_primary": "S4.02 A09 actor queue: bound Push vector growth overlap and retained capacity after Clear for the actual MSVC draw request allocator. Join to queue census without counting palettes per alias or simultaneous sort and growth. A10 method, W58 FAIL and W75-77 gaps remain. No W81 or teardown repeats. Preserve A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12353,12 +12353,20 @@
             "sha256": "af011af190d61e7b071e7bf95d1b92406e657704d67370df4641ea1f6f724134",
             "bytes": 42648
           }
+        },
+        {
+          "status": "PASS_SCOPED_MSVC_1952_ACTOR_FLUSH_SORT_SCRATCH_A09_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_SORT_PROGRESS_2026_12_13.json",
+            "sha256": "4d963da16f63b3a7a98ab936b838ab917c632472b4500a407ee65ec0b2a996f4",
+            "bytes": 6400
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "A09/A10: require source and ownership envelopes for unmodeled engine owners and independent provider evidence under the finite method, including W58 driver retirement and W75-W77 unsupported backing. No repeat inventory, teardown variants or W81. Preserve all A11 dependencies. Continue independent V01.",
+      "next_action": "S4.02 A09 actor queue: bound Push vector growth overlap and retained capacity after Clear for the actual MSVC draw request allocator. Join to queue census without counting palettes per alias or simultaneous sort and growth. A10 method, W58 FAIL and W75-77 gaps remain. No W81 or teardown repeats. Preserve A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12957,6 +12965,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PROVIDER_WINDOW_PROGRESS_2026_12_13.json",
           "sha256": "af011af190d61e7b071e7bf95d1b92406e657704d67370df4641ea1f6f724134",
           "bytes": 42648
+        }
+      },
+      "actor_sort": {
+        "status": "PASS_SCOPED_MSVC_1952_ACTOR_FLUSH_SORT_SCRATCH_A09_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_SORT_PROGRESS_2026_12_13.json",
+          "sha256": "4d963da16f63b3a7a98ab936b838ab917c632472b4500a407ee65ec0b2a996f4",
+          "bytes": 6400
         }
       }
     },
@@ -17646,7 +17662,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09/A10 return checkpoint after V01 R5 attribution. Use provider_window gaps to isolate first unbounded engine owner with finite cases and bounds. No W81, inventory or W58 teardown repeats. S6.05 V01 next: capture selected CPU triangle and bound sample alongside depth-tested fragment identity. Keep 20 opposite faces, 39 ties, 259 missing captures, 4 geometry and 1 field mismatch, R2 launch, W58 and motion failures. Preserve A11, V01-V14, V12 numbers and all exits.",
+  "next_action": "S4.02 A09 actor queue: bound Push vector growth overlap and retained capacity after Clear for the actual MSVC draw request allocator. Join to queue census without counting palettes per alias or simultaneous sort and growth. A10 method, W58 FAIL and W75-77 gaps remain. No W81 or teardown repeats. Preserve A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -22516,5 +22532,14 @@
       "bytes": 14839
     },
     "previous_action": "S6.05 V01 W261: trace actual triangle through draw and depth test to bound light sample. Compare CPU closest triangle to the captured plane, face, chunk and command for 20 conflicts including 3 section mismatches. Preserve 39 ties without assuming fragment order. Keep 259 missing captures, 4 geometry content and 1 field revision mismatch, R2 launch FAIL, W58 and motion FAIL. Return to S4.02 A09/A10 after this V01 block. Keep A11, V01-V14, V12 numbers and all exits open."
+  },
+  "a09_actor_sort_2026_12_13": {
+    "status": "PASS_SCOPED_MSVC_1952_ACTOR_FLUSH_SORT_SCRATCH_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_SORT_PROGRESS_2026_12_13.json",
+      "sha256": "4d963da16f63b3a7a98ab936b838ab917c632472b4500a407ee65ec0b2a996f4",
+      "bytes": 6400
+    },
+    "previous_action": "S4.02 A09/A10 return checkpoint after V01 R5 attribution. Use provider_window gaps to isolate first unbounded engine owner with finite cases and bounds. No W81, inventory or W58 teardown repeats. S6.05 V01 next: capture selected CPU triangle and bound sample alongside depth-tested fragment identity. Keep 20 opposite faces, 39 ties, 259 missing captures, 4 geometry and 1 field mismatch, R2 launch, W58 and motion failures. Preserve A11, V01-V14, V12 numbers and all exits."
   }
 }

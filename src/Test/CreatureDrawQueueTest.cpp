@@ -1,5 +1,8 @@
 #include "Creatures/Visual/CreatureDrawQueue.h"
 #include "Items/ItemDrawRequest.h"
+#if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
+#include "Test/OrdinaryNewObservation.h"
+#endif
 
 #include <iostream>
 #include <vector>
@@ -26,12 +29,77 @@ cutum::CreatureDrawRequest MakeRequest(cutum::CreatureDrawKind kind,
   return request;
 }
 
+#if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
+struct CountingSink final : cutum::ICreatureDrawSink
+{
+  size_t calls{};
+  void SetCreatureFog(float) override { ++calls; }
+  void DrawTexturedPart(const glm::mat4 &, GLuint, cutum::CreaturePartMesh) override {}
+  void DrawBoneSkeletonMesh(const glm::mat4 &, GLuint, const cutum::BoneSkeletonCubeMeshCpu &) override {}
+  void DrawSkinnedMesh(const glm::mat4 &, GLuint, const cutum::GltfPrimitiveCpu &,
+                       const std::shared_ptr<const std::vector<glm::mat4>> &) override {}
+  void DrawBoxWireframe(const glm::mat4 &, const glm::vec4 &) override {}
+  void DrawBillboard(const glm::mat4 &, GLuint, const glm::vec4 &) override {}
+};
+
+void CheckSortScratch(size_t count, unsigned mode, int &failures)
+{
+  using namespace cutum;
+  CreatureDrawQueue queue;
+  auto palette = std::make_shared<std::vector<glm::mat4>>(4);
+  std::weak_ptr<const std::vector<glm::mat4>> owner = palette;
+  std::vector<size_t> expected;
+  for (size_t i = 0; i < count; ++i)
+  {
+    auto req = MakeRequest(static_cast<CreatureDrawKind>(i % 6), unsigned((count-i)%7), float(i));
+    req.BoneMatrices = palette;
+    queue.Push(std::move(req));
+    expected.push_back(i);
+  }
+  palette.reset();
+  const auto &requests = queue.InspectRequests();
+  const auto capacity = requests.capacity();
+  std::stable_sort(expected.begin(), expected.end(), [&](size_t a, size_t b) {
+    return CreatureDrawRequestLess(requests[a], requests[b]);
+  });
+  const size_t upper = queue.SortScratchUpperBytes();
+  CountingSink sink;
+  {
+    observation::Scope scope(mode == 2 ? 0 : SIZE_MAX, mode == 1 ? upper / 2 : SIZE_MAX);
+    queue.Flush(sink);
+  }
+  const auto s = observation::Snapshot();
+  constexpr auto width = sizeof(CreatureDrawRequest);
+  const size_t peak = mode == 0 ? upper : mode == 1 ? upper / width / 2 * width : 0;
+  Expect(!s.live && !s.blocks && s.max_request == upper && s.peak == peak,
+         "sort scratch upper and release", failures);
+  Expect(s.refusals == (!upper || !mode ? 0 : mode == 1 ? 1 : s.attempts) &&
+         s.attempts == s.refusals + (peak != 0), "scratch fallback", failures);
+  if (upper && !mode)
+    Expect(s.peak > upper - 1, "reject undersized sort budget", failures);
+  Expect(sink.calls == count && queue.Size() == count && requests.capacity() == capacity,
+         "flush preserves queue storage", failures);
+  for (size_t i = 0; i < requests.size() && i < expected.size(); ++i)
+    Expect(requests[i].Mvp[0][0] == float(expected[i]) && requests[i].BoneMatrices == owner.lock(),
+           "stable order and shared owner", failures);
+  Expect(owner.use_count() == static_cast<long>(count), "palette aliases", failures);
+  queue.Clear();
+  Expect(owner.expired() && !queue.SortScratchUpperBytes(), "clear releases aliases", failures);
+  std::cout << "sort n=" << count << " mode=" << mode << " width=" << width
+            << " upper=" << upper << " peak=" << s.peak << " refused=" << s.refusals << '\n';
+}
+#endif
 } // namespace
 
 int main()
 {
   using namespace cutum;
   int failures = 0;
+#if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
+  for (size_t n : {0, 1, 23, 32, 33, 36, 37, 64, 65, 257, 4096})
+    for (unsigned mode = 0; mode < 3; ++mode)
+      CheckSortScratch(n, mode, failures);
+#endif
 
   {
     CreatureDrawQueue queue;
