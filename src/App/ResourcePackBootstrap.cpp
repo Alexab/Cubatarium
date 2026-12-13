@@ -1,5 +1,7 @@
 #include "Core/StallTimer.h"
 #include "App/ResourcePackBootstrap.h"
+#include "App/PackRebuildCaller.h"
+#include <fstream>
 #include "WorldGen/Core/WorldGenBuildLifetime.h"
 
 #include <algorithm>
@@ -382,9 +384,28 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   core.BlockMergeRegistryInstance->SetPrimaryPackIds(selection.Primary);
   core.BlockMergeRegistryInstance->SetWorldgenOwnerPackId(
       selection.WorldgenOwner);
-  core.BlockMergeRegistryInstance->Rebuild(
-      packs, core.PlaceholderCacheInstance,
-      core.ResourcePacks.PlaceholderTileSize);
+  {
+    PackRebuildCaller caller{core.ResourcePacks, core.ActiveResourcePacksEnabled,
+        core.PendingNewWorldResourcePacks, core.ActivePackSelection,
+        core.PendingNewWorldPackSelection, selectionIn, selection, LastAppliedKey,
+        LastAppliedFingerprint, key};
+    const auto observer = caller.Observer();
+    MergeRebuildOperationReceipt operation;
+    core.BlockMergeRegistryInstance->Rebuild(
+        packs, core.PlaceholderCacheInstance,
+        core.ResourcePacks.PlaceholderTileSize, nullptr, &operation, &observer);
+    if (const auto *dir = std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
+    {
+      // Emit only after leaving the registry lock and both copy windows.
+      std::ofstream trace(std::filesystem::path(dir) / "pack-call.txt", std::ios::app);
+      trace << caller.Complete() << ' ' << operation.QualifiedManifest() << ' '
+            << operation.input_extra << ' ' << packs.size();
+      for (const auto &row : caller.terms)
+        trace << ' ' << row.core << ' ' << row.borrowed << ' ' << row.local << ' '
+              << row.registry << ' ' << row.total << ' ' << row.alias;
+      trace << '\n';
+    }
+  }
   StallStageMark("packs.MergeRegistry.Rebuild");
   core.ActivePackSelection = selection;
   core.ActiveResourcePacksEnabled = selection.AllIds();

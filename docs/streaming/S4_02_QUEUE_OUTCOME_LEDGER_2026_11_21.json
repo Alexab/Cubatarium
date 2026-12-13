@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and remaining worker contexts beyond scheduler and cooperative request copies. Establish reachable admission callers and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and remaining worker contexts beyond scheduler and cooperative request copies. Reconcile the wider caller including enabled-ID forwarding, world selection copies and action aliases beyond the two PackRebuildCaller manifest windows and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -12538,5 +12538,18 @@
       "status": "PASS_COMMITTED_A03_CREATEUI"
     },
     "previous_action": "S4.02 -> A03 P01. Reconcile UI owners outside the seven stored widget groups, including new-world and embedded controls beyond the accepted load dialog and create/load handoff, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
+  },
+  "a03_packcall_2026_12_13": {
+    "status": "PASS_A03_PACKCALL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_PACKCALL_ACCEPTANCE_2026_12_13.json",
+      "sha256": "1f5111f9b798473a564e0c172868a2564e29ecb5758ee0f55df6c850232c65df",
+      "bytes": 7304
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-packcall-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_PACKCALL"
+    },
+    "previous_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and remaining worker contexts beyond scheduler and cooperative request copies. Establish reachable admission callers and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open."
   }
 }

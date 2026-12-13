@@ -12,6 +12,7 @@
 #include "Test/OrdinaryNewObservation.h"
 #include "Test/ApplicationOperationStorageFixture.h"
 #include "App/ApplicationActionLifetime.h"
+#include "App/PackRebuildCaller.h"
 #include "Test/GuiContextStorageFixture.h"
 #include "Test/GuiGpuStorageFixture.h"
 #include "Test/PreviewGpuStorageFixture.h"
@@ -707,7 +708,66 @@ int main(int argc,char **argv){
       other.Close();phase.Close();
       require(!join(),"closed phase");
       Probe::Clear(app);
-      Json receipt={{"status","PASS"},{"outer",outer},{"nested",nested},{"query_attempts",attempts},
+      size_t base{},copied{},grown{};
+      {
+        observation::Scope epoch;
+        ResourcePacksConfig config;
+        config.DefaultPrimary.reserve(160);
+        config.DefaultPrimary.emplace_back(5000,'d');
+        config.DefaultSecondary.emplace_back(60,'s');
+        config.DefaultEnabled.reserve(7);
+        config.PlaceholderBackground.reserve(100);
+        std::vector<std::string> enabled=config.DefaultPrimary,pendingIds=config.DefaultSecondary;
+        ResourcePackSelection active{enabled,pendingIds,std::string(80,'o')},pending=active;
+        ResourcePackSelection normalized=active;
+        std::string lastKey(100,'l'),fingerprint(64,'f'),key(130,'k');
+        lastKey.clear();
+        MergeManifestAdmission phase;
+        phase.supported=true;
+        phase.compound=900;
+        phase.input_extra=phase.input_manifests=700;
+        const auto make=[&](const ResourcePackSelection &argument) {
+          return PackRebuildCaller{config,enabled,pendingIds,active,pending,argument,
+                                   normalized,lastKey,fingerprint,key};
+        };
+        base=observation::State.live;
+        for(const auto *alias:{&active,&pending})
+        {
+          const auto row=make(*alias).Read(phase);
+          require(row.supported&&row.alias&&!row.borrowed&&row.total==base+900,"core selection alias");
+        }
+        ResourcePackSelection argument=active;
+        copied=observation::State.live;
+        auto caller=make(argument);
+        auto observer=caller.Observer();
+        observer.before(observer.context,phase);
+        require(!caller.Complete()&&caller.terms[0].total==copied+900&&
+                caller.terms[0].borrowed==copied-base,"equal distinct selection");
+        observer.after(observer.context,phase,true);
+        normalized.Secondary.reserve(200);
+        grown=observation::State.live;
+        phase.phase=MergeManifestPhase::SortedCopy;
+        observer.before(observer.context,phase);
+        observer.after(observer.context,phase,true);
+        require(caller.Complete()&&grown>copied&&caller.terms[1].total==grown+900,
+                "second boundary reads retained capacity");
+        auto bad=make(argument);
+        observer=bad.Observer();
+        observer.before(observer.context,phase);
+        require(bad.failed&&!bad.Complete(),"out of order");
+        phase.phase=MergeManifestPhase::ActiveAssignment;
+        auto aborted=make(argument);
+        observer=aborted.Observer();
+        observer.before(observer.context,phase);
+        observer.after(observer.context,phase,false);
+        require(aborted.failed&&!aborted.Complete(),"aborted assignment");
+        phase.supported=false;
+        require(!caller.Read(phase).total,"unsupported manifest");
+        phase.supported=true;
+        phase.compound=SIZE_MAX;
+        require(!caller.Read(phase).total&&!caller.Read(phase).supported,"caller overflow");
+      }
+      Json receipt={{"status","PASS"},{"pack_call",{base,copied,grown}},{"outer",outer},{"nested",nested},{"query_attempts",attempts},
           {"unknown_rejected",unknown},{"exception",threw},{"successor",successor},{"retired",true}};
       std::ofstream out(argv[2]);out<<receipt.dump(2);out.close();return out?0:2;
     }
