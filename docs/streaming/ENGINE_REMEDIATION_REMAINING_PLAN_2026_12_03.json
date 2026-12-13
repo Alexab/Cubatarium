@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03. Use the checked launcher row domain and 46 linked source groups for final per-row reconciliation. Resolve retained external callbacks and constructor limits beyond stable launcher phases. No whole history or A04 admission from current samples. Preserve A04, A09-A11, S6 and final exits.",
+    "immediate_primary": "S4.02 -> A03. Reconcile P01 transient constructor and caller limits at actual producer ingress, including callers outside the launcher apply phase. Use the checked launcher domain, callback and 47 prior groups in the final row decision. No A04 admission or history from observations. Preserve A04, A09-A11, S6 and final exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -2084,12 +2084,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-rowdomain-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_ROWDOMAIN"
           }
+        },
+        {
+          "status": "PASS_A03_CALLBACKS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CALLBACKS_ACCEPTANCE_2026_12_13.json",
+            "sha256": "3e3e14c62c22a24e3843dc750291abad7e103b84d10e46b4770554547adc22fe",
+            "bytes": 84452
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-callbacks-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_CALLBACKS"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03. Use the checked launcher row domain and 46 linked source groups for final per-row reconciliation. Resolve retained external callbacks and constructor limits beyond stable launcher phases. No whole history or A04 admission from current samples. Preserve A04, A09-A11, S6 and final exits.",
+      "next_action": "S4.02 -> A03. Reconcile P01 transient constructor and caller limits at actual producer ingress, including callers outside the launcher apply phase. Use the checked launcher domain, callback and 47 prior groups in the final row decision. No A04 admission or history from observations. Preserve A04, A09-A11, S6 and final exits.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -2652,6 +2664,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-rowdomain-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_ROWDOMAIN"
+        }
+      },
+      "callbacks_sources": {
+        "status": "PASS_A03_CALLBACKS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CALLBACKS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "3e3e14c62c22a24e3843dc750291abad7e103b84d10e46b4770554547adc22fe",
+          "bytes": 84452
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-callbacks-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_CALLBACKS"
         }
       }
     },
@@ -15535,7 +15559,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03. Use the checked launcher row domain and 46 linked source groups for final per-row reconciliation. Resolve retained external callbacks and constructor limits beyond stable launcher phases. No whole history or A04 admission from current samples. Preserve A04, A09-A11, S6 and final exits.",
+  "next_action": "S4.02 -> A03. Reconcile P01 transient constructor and caller limits at actual producer ingress, including callers outside the launcher apply phase. Use the checked launcher domain, callback and 47 prior groups in the final row decision. No A04 admission or history from observations. Preserve A04, A09-A11, S6 and final exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -19497,5 +19521,18 @@
       "status": "PASS_COMMITTED_A03_ROWDOMAIN"
     },
     "previous_action": "S4.02 -> A03. Reconcile all 18 rows into a checked production owner domain with per-row ingress, capacity, alias, saturation, resume and retirement gates. Account for other constructing owners and external callbacks not covered by the observed Apply operation. Do not equate history observation with admission. Preserve A04, A09-A11, S6 and final exits."
+  },
+  "a03_callbacks_2026_12_13": {
+    "status": "PASS_A03_CALLBACKS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CALLBACKS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "3e3e14c62c22a24e3843dc750291abad7e103b84d10e46b4770554547adc22fe",
+      "bytes": 84452
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-callbacks-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_CALLBACKS"
+    },
+    "previous_action": "S4.02 -> A03. Use the checked launcher row domain and 46 linked source groups for final per-row reconciliation. Resolve retained external callbacks and constructor limits beyond stable launcher phases. No whole history or A04 admission from current samples. Preserve A04, A09-A11, S6 and final exits."
   }
 }

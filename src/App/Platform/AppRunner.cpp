@@ -1,5 +1,6 @@
 #include "App/Platform/AppRunner.h"
 #include "App/CatalogApplyEntry.h"
+#include "Gui/Core/GuiContext.h"
 #include "App/Diagnostics/DiagnosticFlightController.h"
 #include "App/Diagnostics/DiagnosticFlightReplay.h"
 #include "App/Diagnostics/DiagnosticWorldActions.h"
@@ -115,6 +116,28 @@ static bool LauncherRowsCurrent(const CatalogLauncherRootsView &launcher,const C
       credits.gpu_pending_bytes<=credits.gpu_pending_limit;
 }
 
+static bool ReadLauncherCallbacks(const CatalogLauncherRootsView &launcher,
+                                  const ExecutingApplicationAction::PackSources &expected,
+                                  CatalogCallbackOwners &out)
+{
+  if (!launcher.core || !*launcher.core || !launcher.world || !launcher.geometry ||
+      !launcher.application || !*launcher.application) return false;
+  const auto &app=**launcher.application;
+  const auto &world=*launcher.world;
+  const auto *geometry=launcher.geometry->GetWorldForStorage()==&world ? launcher.geometry.get() : nullptr;
+  AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
+  const auto members=world.InspectStoredMemberCallbacks(geometry,&app,phase,true);
+  const auto operations=app.InspectOperationStorage(phase,true);
+  const auto active=ExecutingApplicationAction::Join(app,phase,operations,members);
+  const auto packs=ExecutingApplicationAction::Packs(app,operations);
+  if (!active || !packs || !(*packs==expected)) return false;
+  const auto ui=app.InspectWidgetCallbacks(phase);
+  if (!ui.supported) return false;
+  const auto owned=world.InspectOwnedGeneratorsAndCallbacks(launcher.core->get(),&app,true);
+  return out.Capture(members,owned,ui,*active,&app.GetGui(),app.GetGui().GetScreen()) &&
+      phase.IsOpen() && packs->Covered(out.total);
+}
+
 static bool LauncherResourcesCurrent(const void *source,const CatalogApplyEntry &entry)
 {
   const auto &launcher=*static_cast<const CatalogLauncherRootsView *>(source);
@@ -122,10 +145,9 @@ static bool LauncherResourcesCurrent(const void *source,const CatalogApplyEntry 
       (*launcher.application)->StartupSucceeded()!=(entry.source==CatalogApplyEntry::Source::Members))
     return false;
   const auto proofs=SectionNoSurfaceProof::Owners();
-  const auto &app=**launcher.application;
-  AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
-  const auto observed=ExecutingApplicationAction::Packs(app,app.InspectOperationStorage(phase,true));
-  if (!observed || !(*observed==entry.actionPacks) || !observed->Covered(entry.callbacks) ||
+  CatalogCallbackOwners now;
+  if (!ReadLauncherCallbacks(launcher,entry.actionPacks,now) ||
+      !entry.callbackOwners.Same(now) || entry.callbacks!=now.total ||
       !LauncherRowsCurrent(launcher,entry)) return false;
   const auto &p=entry.publications;
   const auto maps=launcher.world->GetBlockRegistry().ReadMapSource();
@@ -163,7 +185,11 @@ static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
         entry.domain=members.threads.domain;
         entry.threadEpoch=members.threads.epoch;
         entry.profile=resources.observed;
-        entry.callbacks=resources.callbackBytes+resources.actions.additional+resources.widgets.total;
+        if (!ReadLauncherCallbacks(launcher,resources.actionPacks,entry.callbackOwners) ||
+            entry.callbackOwners.memberBytes!=resources.callbackBytes ||
+            entry.callbackOwners.actions.additional!=resources.actions.additional ||
+            entry.callbackOwners.widgets.bytes!=resources.widgets.bytes) return false;
+        entry.callbacks=entry.callbackOwners.total;
         entry.source=app.StartupSucceeded() ? CatalogApplyEntry::Source::Members : CatalogApplyEntry::Source::Bootstrap;
         entry.revisions={resources.documents.revision,resources.retainedNames.revision,
             resources.cooperative.revision,resources.retiredPrefabs.revision,resources.definitions.revision,

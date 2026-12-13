@@ -1,5 +1,6 @@
 #pragma once
 #include "App/ApplicationActionLifetime.h"
+#include "App/CatalogCallbackOwners.h"
 #include "WorldGen/Core/LiveCatalogCharge.h"
 #include "WorldGen/Core/CatalogWrapperCharge.h"
 #include "WorldGen/Core/CatalogOwnerProfileBinding.h"
@@ -68,6 +69,7 @@ struct CatalogApplyEntry
     bool sharedBase{};
   } publications;
   ExecutingApplicationAction::PackSources actionPacks;
+  CatalogCallbackOwners callbackOwners;
   LiveCatalogCharge live;
   struct External
   {

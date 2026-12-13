@@ -324,6 +324,24 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   rejectedFactors+=reject([](auto &e){++e.domain.construction_root_slots;});
   rejectedFactors+=reject([](auto &e){++e.threadEpoch;});
   report["row_controls"]={rejectedRows,rejectedFactors,CatalogApplyScope::ResourcesCurrent(core,original)};
+  size_t changedCells{},changedOwners{},changedGroups{},changedContext{};
+  for (size_t i=0;i<original.callbackOwners.cells.size();++i)
+  {
+    changedCells+=reject([&](auto &e){e.callbackOwners.cells[i].cell^=1;});
+    changedOwners+=reject([&](auto &e){e.callbackOwners.cells[i].owner^=1;});
+  }
+  for (size_t i=0;i<ApplicationWidgetCallbacks::Count;++i)
+    changedGroups+=reject([&](auto &e){++e.callbackOwners.widgets.bytes[i];});
+  changedContext+=reject([](auto &e){++e.callbackOwners.generator;});
+  changedContext+=reject([](auto &e){++e.callbackOwners.world;});
+  changedContext+=reject([](auto &e){++e.callbackOwners.gui;});
+  changedContext+=reject([](auto &e){++e.callbackOwners.screen;});
+  changedContext+=reject([](auto &e){++e.callbackOwners.actions.depth;});
+  changedContext+=reject([](auto &e){++e.callbackOwners.actions.runner;});
+  changedContext+=reject([](auto &e){++e.callbackOwners.actions.executing;});
+  changedContext+=reject([](auto &e){++e.callbacks;});
+  report["callback_controls"]={changedCells,changedOwners,changedGroups,changedContext,
+                               CatalogApplyScope::ResourcesCurrent(core,original)};
   size_t altered=0;
   for (size_t i=0;i<original.revisions.size();++i)
   {

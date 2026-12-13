@@ -421,6 +421,13 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
     std::ofstream trace(std::filesystem::path(dir)/"apply-entry.txt",std::ios::app);
     const auto &live=entry.live;
     const auto &ext=entry.external;
+    const auto &cb=entry.callbackOwners;
+    std::ofstream callbacks(std::filesystem::path(dir)/"callback-owners.txt",std::ios::app);
+    callbacks << entry.builds.revision << ' ' << current << ' ' << cb.cells.size() << ' '
+              << cb.memberBytes << ' ' << cb.generatorBytes << ' ' << cb.worldBytes << ' '
+              << cb.widgets.checked << ' ' << cb.widgets.total << ' ' << cb.actions.wrappers << ' '
+              << cb.actions.captured << ' ' << cb.actions.runner << ' ' << cb.actions.executing << ' '
+              << cb.actions.additional << ' ' << cb.total << '\n';
     const auto &jobs=entry.producers;
     const auto &domain=entry.domain;
     std::ofstream owners(std::filesystem::path(dir)/"owner-domain.txt",std::ios::app);

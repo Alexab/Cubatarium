@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A03. Use the checked launcher row domain and 46 linked source groups for final per-row reconciliation. Resolve retained external callbacks and constructor limits beyond stable launcher phases. No whole history or A04 admission from current samples. Preserve A04, A09-A11, S6 and final exits.",
+  "next_action": "S4.02 -> A03. Reconcile P01 transient constructor and caller limits at actual producer ingress, including callers outside the launcher apply phase. Use the checked launcher domain, callback and 47 prior groups in the final row decision. No A04 admission or history from observations. Preserve A04, A09-A11, S6 and final exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -10902,5 +10902,18 @@
       "status": "PASS_COMMITTED_A03_ROWDOMAIN"
     },
     "previous_action": "S4.02 -> A03. Reconcile all 18 rows into a checked production owner domain with per-row ingress, capacity, alias, saturation, resume and retirement gates. Account for other constructing owners and external callbacks not covered by the observed Apply operation. Do not equate history observation with admission. Preserve A04, A09-A11, S6 and final exits."
+  },
+  "a03_callbacks_2026_12_13": {
+    "status": "PASS_A03_CALLBACKS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CALLBACKS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "3e3e14c62c22a24e3843dc750291abad7e103b84d10e46b4770554547adc22fe",
+      "bytes": 84452
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-callbacks-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_CALLBACKS"
+    },
+    "previous_action": "S4.02 -> A03. Use the checked launcher row domain and 46 linked source groups for final per-row reconciliation. Resolve retained external callbacks and constructor limits beyond stable launcher phases. No whole history or A04 admission from current samples. Preserve A04, A09-A11, S6 and final exits."
   }
 }
