@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A09 W13-W15. Map live world, generator and callback aliases to A04 and application operations. Keep escaped owners and transient replacement candidates separate. Reuse W01-W12 within the registered and exercised domains, no extrapolated full process counts. Keep W16-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W16-W20. Match save ownership, IO thread, codec scratch, old/current and drain lifetimes against A07. Retain scoped W01-W15 evidence, escaped owners and transient replacement obligations outside observed phases. Keep W21-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11097,5 +11097,18 @@
       "status": "PASS_COMMITTED_A09_STORAGE"
     },
     "previous_action": "S4.02 -> A09 W10-W12. Join initialized pipeline storage, name and engine TLS source histories to worker entry, active, replacement, idle and release. Separate allocator and inline rows already covered in W01-W09 and carry unobserved cohorts to the lifetime join. Keep W13-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_worlds_2026_12_13": {
+    "status": "PASS_A09_WORLDS_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_WORLDS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "ccbc45b0d43d7156dac8a74c0241f180a5f05d8d23816ccf4d127e7e82edbd7a",
+      "bytes": 10852
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A09_WORLDS"
+    },
+    "previous_action": "S4.02 -> A09 W13-W15. Map live world, generator and callback aliases to A04 and application operations. Keep escaped owners and transient replacement candidates separate. Reuse W01-W12 within the registered and exercised domains, no extrapolated full process counts. Keep W16-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

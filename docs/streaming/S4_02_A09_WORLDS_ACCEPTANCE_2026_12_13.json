@@ -1,0 +1,241 @@
+{
+  "status": "PASS_A09_WORLDS_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_WORLDS_2026_12_13.json",
+    "sha256": "7e21936bfb85e620f3e6ddafe7a5f2c8d1bf5825834d86eafae553a30c3ce6c5",
+    "bytes": 6311
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_worlds.py",
+    "sha256": "25e8f08919aa1ad589a1e77cfd45245d21258f9bd5a8a13963453452db57739f",
+    "bytes": 10179
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\verification.json",
+    "sha256": "c37f646d014efeeef0fd17aea56d430d36338819e6221654176c342447f268a9",
+    "bytes": 7874
+  },
+  "result": {
+    "phases": {
+      "menu": {
+        "shells": 29032,
+        "world_children": 6192,
+        "member_cells": 33,
+        "callbacks": 0,
+        "runner": 0,
+        "owner_slots": 10803,
+        "apply_slots": 10608
+      },
+      "in-game": {
+        "shells": 29032,
+        "world_children": 6192,
+        "member_cells": 35,
+        "callbacks": 832,
+        "runner": 832,
+        "owner_slots": 19504,
+        "apply_slots": 10870
+      }
+    },
+    "callbacks": [
+      [
+        7,
+        1,
+        45,
+        0,
+        0,
+        0,
+        127,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        39,
+        1,
+        45,
+        0,
+        0,
+        0,
+        127,
+        0,
+        0,
+        0,
+        832,
+        0,
+        832,
+        832
+      ]
+    ],
+    "fixture_worlds": 12,
+    "nested": 53529,
+    "snapshot_rejections": 8,
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "refs": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\units.outcome.json",
+        "sha256": "6cbf30ad5454454bc86efd306073e12b4242c9e7693b06e6ab9ca59c39c5b2a3",
+        "bytes": 714
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\worldowned.outcome.json",
+        "sha256": "7bd27fd7dac46dd9bdc9099b73e8cad4ba899f8afa44938f70f4aef101a7a571",
+        "bytes": 567
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\worldowned.json",
+        "sha256": "436ce97c5c2508af588ae396bc699b8e90339a9343b6747398b288c68c89a313",
+        "bytes": 15602
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\member-callbacks.outcome.json",
+        "sha256": "d69d9878ce32b82d2bbf14e52c9d4afb5088509b7a0e14f2aaeeaf982c3327b5",
+        "bytes": 609
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\member-callbacks.json",
+        "sha256": "99ecae592afa611ec06e008b1af7f8203f2e80dd2c0d961faa251a448c899e81",
+        "bytes": 1647
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\root-storage.outcome.json",
+        "sha256": "0de00edb124fb6332551e23cdb756deeb4313b35080b527e2277308d3118bd9e",
+        "bytes": 599
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\root-storage.json",
+        "sha256": "21fe9f06d58c4e3df36ea6487cfcb2a23104575869ae92bf8741c52776f3285a",
+        "bytes": 1765
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\actions.outcome.json",
+        "sha256": "4e2fe8dd34a3c3eb3a6e31c2d13ff4368966e5362316e30a3656093b688039b7",
+        "bytes": 593
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\actions.json",
+        "sha256": "38acac398e85681e9c1bc1d82559b7b72ea0fff35cbd32a94890fa8686426504",
+        "bytes": 1437
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\operations.outcome.json",
+        "sha256": "aa95fdb194fe9631a562b2d027a8f4172d4fd32024c98a49fdb999a8223894df",
+        "bytes": 576
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\operations.json",
+        "sha256": "f3c3813ace7f4b814db2485023cb9537aa9cb07db16acb2045de4e5c370a6527",
+        "bytes": 117771
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\whole.outcome.json",
+        "sha256": "6f73d33e7e26047b2d914403456d6c9f8919c6a81c663c53991d2e61075393e9",
+        "bytes": 604
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\whole.json",
+        "sha256": "b6600bbabd81ddda2eff541444814218b13fb07af2fb8ca25c1af40c60ce6294",
+        "bytes": 51186
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\repeat.outcome.json",
+        "sha256": "3ff3f0bf2549cb577a1b54cb792e25f71249078dea5ceba0829485fb6e2f7c0c",
+        "bytes": 591
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\repeat.json",
+        "sha256": "38acac398e85681e9c1bc1d82559b7b72ea0fff35cbd32a94890fa8686426504",
+        "bytes": 1437
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\reapply.outcome.json",
+        "sha256": "3421599da145bedebb4bf5a85b1d2feb455ace7687dafdc8c4346fc1a905449b",
+        "bytes": 959
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\reapply\\smoke-verdict.json",
+        "sha256": "4c3cd109ae39d0ae8584b7cc2ac60d76d105358658a8f624c952351ed9eac056",
+        "bytes": 3411
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\roots\\callback-owners.txt",
+        "sha256": "282636b6a10d8d47597914d4d2fec05654ace6b83b0dcb1f496358adbc081319",
+        "bytes": 71
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\roots\\apply-entry.txt",
+        "sha256": "c6ead84e21f668ee669463534451c8611b837289941751bffacee83b210d789b",
+        "bytes": 313
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\roots\\owner-domain.txt",
+        "sha256": "c4493aadb4579b4fea1e21f81314f6db1f1a77a8f896f3474bc352ac8235df9e",
+        "bytes": 112
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\roots\\rebuild-profile.txt",
+        "sha256": "d1c429410f88051a1a1fd36756a6ab80093a4e25250babecd9a5465c719a9fe3",
+        "bytes": 180
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\roots\\pack-preflight.txt",
+        "sha256": "0f5f126ec761e69af925c851fe11f7b000467b70452d26eb662fb0b4023a91da",
+        "bytes": 110
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\roots\\menu.json",
+        "sha256": "c649ba0604d057c3b7ce37489d18e501cbc111ad7f67e5e0df99a767538142ec",
+        "bytes": 13139
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\domain\\flight-menu.json",
+        "sha256": "d416f812b2c09af113b653160f52b5c2fec9b1626153f2f6758dcdc036db2e57",
+        "bytes": 1387430
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\roots\\in-game.json",
+        "sha256": "f057d9e4b8c52deeefcabb00f0ece712a65c576e196d05c610f709ba96eaccb1",
+        "bytes": 13247
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\domain\\flight-in-game.json",
+        "sha256": "d3264a7738b452fe23d76f9795250de3585efd484cd63824d67d330333c82967",
+        "bytes": 1395018
+      }
+    ],
+    "source": "6451f53e20a87e2d6667f2c65a2e8ae6abe0c5b74a1931833806ec3908da0d8c"
+  },
+  "criteria": [
+    "W13 generation, lighting and ten callback cells. Match borrowed context, source request totals and retirement.",
+    "W14 five root kinds and 35 member slots, weak and repeated identities counted once. Parent and embedded shells separate.",
+    "W15 move/execute, nested and replacement, exception and retirement. Separate executing, runner, captured bytes and member wrappers.",
+    "Release menu and in-game root and domain snapshots, forced pack reapply. Match A04 owner totals and aliases to active world. Reject duplicates, omitted and invalid inputs. Exact configuration and world restoration. Require normal generation shutdown and provenance."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_WORLDS"
+  },
+  "next_action": "S4.02 -> A09 W16-W20. Match save ownership, IO thread, codec scratch, old/current and drain lifetimes against A07. Retain scoped W01-W15 evidence, escaped owners and transient replacement obligations outside observed phases. Keep W21-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\postcommit-witness.json",
+    "sha256": "e7989751e2b464f77f783d9f0a2e742d2b3dd5d5f592fe47d825d8bf4328ed2f",
+    "bytes": 3226
+  },
+  "A09_complete": false,
+  "scope": "Current launcher, two native phases and selected fixture transitions. Exclude GPU and process totals. No W81 or full visual verdict.",
+  "provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\release-provenance.json",
+    "sha256": "bc2ab3a126d2d7a3c4f9e2a10947f81a9637f6c85341973bbd05f48a06c589f1",
+    "bytes": 362545
+  },
+  "limits": "Two launcher phases and two pack applications. Matched callback components, not identical owner epochs. Native runner present in game, nested action and replacement observed in fixtures. No extrapolation to escaped owners, all transient peaks or process memory. Startup-only aggregate UNTESTED, runtime, provenance, observation, startup and normal and generation shutdown PASS."
+}
