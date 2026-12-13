@@ -5721,9 +5721,13 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           std::atomic<int> calls{0},seed{0};
           std::shared_future<void> settings_gate;
           std::promise<void> *settings_entered{nullptr};
+          size_t worker_text_bytes{};
           ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override {
             ++calls; seed=static_cast<int>(request.settings.Seed);
-            if(settings_entered) { settings_entered->set_value(); settings_gate.wait(); }
+            if(settings_entered) {
+              worker_text_bytes=ReadRuntimeTextInputSource(request.settings).payload.requested;
+              settings_entered->set_value(); settings_gate.wait();
+            }
             ChunkPopulateResult result; result.coord=request.chunkCoord; result.token=request.token;
             result.buffer.SetBlock({request.chunkCoord.x*CHUNK_SIZE+8,-40,
                 request.chunkCoord.z*CHUNK_SIZE+8},8);
@@ -6121,17 +6125,29 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           for(const auto *text:{&s.SeedText,&s.WorldGenPackId,&s.WorldGenPresetId}) {
             const auto data=reinterpret_cast<uintptr_t>(text->data());
             const auto object=reinterpret_cast<uintptr_t>(text);
-            if(data<object || data-object>=sizeof(*text)) bytes+=text->capacity()+1;
+            if(data<object || data-object>=sizeof(*text)) {
+              const auto raw=text->capacity()+1;
+              bytes+=raw;
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+              if(raw>=std::_Big_allocation_threshold) bytes+=std::_Non_user_size;
+#endif
+            }
           }
           return bytes;
         };
-        bool canonical_charge=true,caller_capacity_ignored=true;
+        const size_t fixed_charge=sizeof(UChunkLoadScheduler::OwnedSettings)+sizeof(ProceduralSettings);
+        const bool worker_exact=populator.worker_text_bytes==external_text(ProceduralSettings(byte_settings)) &&
+            charged_before==byte_admitted*(fixed_charge+2*populator.worker_text_bytes);
+        bool canonical_charge=worker_exact,caller_capacity_ignored=true;
         size_t boundary_cases=0;
-        for(const size_t length:{0u,1u,15u,16u,17u,31u,32u,47u,48u,255u,256u,65536u}) {
+        for(const size_t length:{0u,1u,15u,16u,17u,31u,32u,47u,48u,255u,256u,4079u,4080u,4095u,4096u,65536u}) {
           spare_settings.SeedText.assign(length,'s');
           spare_settings.WorldGenPackId.assign(length,'p');
           spare_settings.WorldGenPresetId.assign(length,'r');
           const ProceduralSettings canonical(spare_settings);
+          ChunkPopulateRequest worker{};
+          worker.settings=canonical;
+          canonical_charge=canonical_charge && external_text(worker.settings)==external_text(canonical);
           const auto before=scheduler.SettingsBudget->snapshots_created.load();
           const bool accepted=scheduler.RequestLoad({8999,0,0},0,spare_settings);
           if(accepted) {
@@ -6163,6 +6179,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         const bool oversized_reentry=scheduler.RequestLoad({9001,0,0},0,oversized);
         scheduler.CancelAllPending();
         report["generation_settings_bytes"]={{"base_budget",UChunkLoadScheduler::kSettingsPayloadBudget},
+            {"worker_exact",worker_exact},{"worker_text_bytes",populator.worker_text_bytes},
+            {"fixed_charge",fixed_charge},{"charged_before",charged_before},
             {"accepted_before_byte_refusal",byte_admitted},{"normal_peak_charge",normal_byte_peak},
             {"snapshots_created",copies_for_admission},{"refusal_before_copy",refusal_before_copy},
             {"copy_boundary_cases",boundary_cases},{"canonical_capacity_charge",canonical_charge},

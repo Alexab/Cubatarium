@@ -35,7 +35,7 @@ size_t StringCapacityCharge(const std::string &value)
   const auto object=reinterpret_cast<uintptr_t>(&value);
   return data>=object && data-object<sizeof(value) ? 0 : value.capacity()+1;
 }
-size_t SettingsStringCharge(const ProceduralSettings &settings)
+size_t SettingsStringCapacity(const ProceduralSettings &settings)
 {
   size_t charge=0;
   for(const auto *value:{&settings.SeedText,&settings.WorldGenPackId,&settings.WorldGenPresetId}) {
@@ -57,7 +57,9 @@ size_t FreshSettingsTextBound(const ProceduralSettings &settings)
 #ifdef _MSVC_STL_VERSION
     const size_t capacity=value->size()|size_t{15};
     if(capacity==std::numeric_limits<size_t>::max()) return capacity;
-    const size_t next=capacity+1;
+    NameStorageEnvelope envelope{0,true,false};
+    const size_t next=NameStorageBufferRequest(capacity+1,1,envelope);
+    if(envelope.overflow) return SIZE_MAX;
 #else
     // Conservative fresh-copy envelope for the other supported desktop STLs.
     if(value->size()>=std::numeric_limits<size_t>::max()/2) return std::numeric_limits<size_t>::max();
@@ -310,7 +312,11 @@ bool UChunkLoadScheduler::RequestLoad(glm::ivec3 coord, int priority,
   if(!reserve(initial,initial)) return false;
   SettingsReservation credit(SettingsBudget,initial);
   auto owned=std::make_shared<OwnedSettings>(settings,std::move(credit));
-  const size_t strings=SettingsStringCharge(owned->value);
+  // Charge the allocator request, including MSVC large-buffer alignment.
+  // The metadata diagnostic below intentionally reports raw capacity only.
+  const auto payload=ReadRuntimeTextInputSource(owned->value).payload;
+  if(payload.overflow) return false;
+  const size_t strings=payload.requested;
   if(strings>(std::numeric_limits<size_t>::max()-fixed)/2) return false;
   const size_t charge=fixed+2*strings; // immutable snapshot and one worker value copy
   if(charge>initial && !reserve(charge,charge-initial)) return false;
@@ -1122,7 +1128,7 @@ UChunkLoadScheduler::MetadataStorageSnapshot UChunkLoadScheduler::GetMetadataSto
   MetadataStorageSnapshot snapshot{MetadataMemory.GetSnapshot(),0};
   // The ordered index shares each authoritative request's immutable settings.
   for(const auto &entry:QueuedRequests)
-    snapshot.pending_string_capacity_bytes+=SettingsStringCharge(entry.second.settings->value);
+    snapshot.pending_string_capacity_bytes+=SettingsStringCapacity(entry.second.settings->value);
   return snapshot;
 }
 
