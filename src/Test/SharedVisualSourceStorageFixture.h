@@ -234,6 +234,38 @@ inline Json CheckRigidModels(const std::filesystem::path &report)
                 observation::State.live == 0 && observation::State.blocks == 0,
             "refused rigid publication leaves no cache entry or payload");
   }
+  size_t overlapPeak{};
+  {
+    observation::Scope observed;
+    auto reader = cache.LoadParts(directory, file);
+    cache.Clear();
+    const size_t detached = loaded.controlBytes + loaded.payloadBytes;
+    Require(reader && observation::Snapshot().live == detached, "rigid reader survives invalidation");
+    {
+      std::lock_guard lock(observation::StateMutex);
+      observation::State.fail_after = observation::State.attempts + attempts - 1;
+    }
+    bool refused = false;
+    try { cache.LoadParts(directory, file); }
+    catch (const std::bad_alloc &) { refused = true; }
+    {
+      std::lock_guard lock(observation::StateMutex);
+      observation::State.fail_after = SIZE_MAX;
+    }
+    Require(refused && !cache.InspectOwnedStorage().cpuBytes &&
+                observation::Snapshot().live == detached && reader->front().Id == id,
+            "rigid refusal retains only earlier reader");
+    auto retry = cache.LoadParts(directory, file);
+    overlapPeak = observation::Snapshot().peak;
+    Require(retry && retry != reader && observation::Snapshot().live == detached + loaded.cpuBytes &&
+                overlapPeak == detached + rigidCold.peak,
+            "rigid retry peak includes exactly one detached generation");
+    reader.reset();
+    Require(observation::Snapshot().live == loaded.cpuBytes, "rigid retry independently owned");
+    cache.Clear();
+    retry.reset();
+    Require(!observation::Snapshot().live && !observation::Snapshot().blocks, "rigid overlap retired");
+  }
   auto predecessor = cache.LoadParts(directory, file);
   Require(bool(predecessor), "refused rigid publication can be retried");
   write(5.f);
@@ -246,7 +278,7 @@ inline Json CheckRigidModels(const std::filesystem::path &report)
   cache.Clear();
   return {{"status", "PASS"}, {"cold", rigidCold.Report()}, {"table_bytes", loaded.tableBytes},
           {"control_bytes", loaded.controlBytes}, {"payload_bytes", loaded.payloadBytes},
-          {"publication_refusal_index", attempts - 1},
+          {"publication_refusal_index", attempts - 1}, {"overlap_peak", overlapPeak},
           {"detached_bytes", loaded.controlBytes + loaded.payloadBytes}};
 }
 
@@ -314,7 +346,7 @@ inline Json CheckStatusCatalog(const std::filesystem::path &report)
     std::ofstream(root / "override.json") << Json{{"id", "bleed"}, {"health_per_tick", -7.5f}};
     std::ofstream(root / "custom.json") << Json{{"id", longer}, {"stack", "stack"}, {"max_stacks", 3}, {"description", std::string(9000, 'x')}};
   }
-  size_t tableBytes = 0;
+  size_t tableBytes = 0, overlapPeak = 0;
   ColdLoad statusCold;
   StatusParseSource source;
   source.observe = ParseWitness::Window;
@@ -357,13 +389,32 @@ inline Json CheckStatusCatalog(const std::filesystem::path &report)
             "status parser records two actual files and all local source requests retire");
   }
   {
+    observation::Scope observed;
+    {
+      auto firstTable = UStatusEffectCatalog::LoadFromDirectory(input);
+      const auto *held = firstTable.Find(longer);
+      Require(held && observation::Snapshot().live == tableBytes, "first local table retained");
+      {
+        auto secondTable = UStatusEffectCatalog::LoadFromDirectory(input);
+        const auto *secondEntry = secondTable.Find(longer);
+        overlapPeak = observation::Snapshot().peak;
+        Require(secondEntry && secondEntry != held && secondTable.InspectOwnedStorage().tableBytes == tableBytes &&
+                    observation::Snapshot().live == 2 * tableBytes && overlapPeak == tableBytes + statusCold.peak,
+                "second local catalog construction includes earlier table once");
+      }
+      Require(firstTable.Find(longer) == held && held->MaxStacks == 3 && observation::Snapshot().live == tableBytes,
+              "earlier definition remains valid after temporary table retires");
+    }
+    Require(!observation::Snapshot().live && !observation::Snapshot().blocks, "local tables retired");
+  }
+  {
     std::ofstream(root / "unreadable_definition.json") << "{\"id\": [";
   }
   const auto withMalformed = UStatusEffectCatalog::LoadFromDirectory(input);
   Require(withMalformed.InspectOwnedStorage().definitions == 3 && withMalformed.Find("slow"),
           "malformed content preserves the remaining effects and builtins");
   return {{"status", "PASS"}, {"cold", statusCold.Report()}, {"local_table_bytes", tableBytes},
-          {"parser_windows", source.windows}, {"parser_upper", source.upper},
+          {"parser_windows", source.windows}, {"parser_upper", source.upper}, {"overlap_peak", overlapPeak},
           {"parser_peak", ParseWitness::largest}, {"parser_requests", ParseWitness::requests}, {"local_definitions", 3},
           {"cold_preserved", true}, {"cold_refusal_recovered", true}, {"shared_first_use", true},
           {"override_replacement_recovered", true}};
