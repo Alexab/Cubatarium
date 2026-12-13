@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09/A10: join W60-W69 image and buffer producer limits with old/current overlap, reuse W70-W71 capture lifetimes. Pool bound conditional on positive cap and prior resident capacity. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+    "immediate_primary": "S4.02 A09/A10: resolve remaining dynamic GL admission by producer. Start with W66 actor cache admission, simultaneous replacement and eviction. Carry W63 glyph, W67 geometry, W68 effects and W69 compute dynamic producer bounds forward. W65 preview and pack scoped, W70-71 captures reused. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12273,12 +12273,20 @@
             "sha256": "9adafa7ec31964907579a04096a7fe5d7ca27a09de9352943da2904092b87135",
             "bytes": 5253
           }
+        },
+        {
+          "status": "PASS_W60_W71_SCOPED_JOIN_ONLY_P_GL_RESOURCE_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RESOURCE_JOIN_PROGRESS_2026_12_13.json",
+            "sha256": "4ae5354741a51498de38ddf77bd47afd6ae88064e8baf687c77ae7d833b25f93",
+            "bytes": 3291
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09/A10: join W60-W69 image and buffer producer limits with old/current overlap, reuse W70-W71 capture lifetimes. Pool bound conditional on positive cap and prior resident capacity. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10: resolve remaining dynamic GL admission by producer. Start with W66 actor cache admission, simultaneous replacement and eviction. Carry W63 glyph, W67 geometry, W68 effects and W69 compute dynamic producer bounds forward. W65 preview and pack scoped, W70-71 captures reused. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12806,6 +12814,14 @@
           "sha256": "9adafa7ec31964907579a04096a7fe5d7ca27a09de9352943da2904092b87135",
           "bytes": 5253
         }
+      },
+      "resource_join": {
+        "status": "PASS_W60_W71_SCOPED_JOIN_ONLY_P_GL_RESOURCE_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RESOURCE_JOIN_PROGRESS_2026_12_13.json",
+          "sha256": "4ae5354741a51498de38ddf77bd47afd6ae88064e8baf687c77ae7d833b25f93",
+          "bytes": 3291
+        }
       }
     },
     {
@@ -12925,6 +12941,14 @@
             "sha256": "9adafa7ec31964907579a04096a7fe5d7ca27a09de9352943da2904092b87135",
             "bytes": 5253
           }
+        },
+        {
+          "status": "PASS_W60_W71_SCOPED_JOIN_ONLY_P_GL_RESOURCE_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RESOURCE_JOIN_PROGRESS_2026_12_13.json",
+            "sha256": "4ae5354741a51498de38ddf77bd47afd6ae88064e8baf687c77ae7d833b25f93",
+            "bytes": 3291
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -12947,7 +12971,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A09/A10: join W60-W69 image and buffer producer limits with old/current overlap, reuse W70-W71 capture lifetimes. Pool bound conditional on positive cap and prior resident capacity. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10: resolve remaining dynamic GL admission by producer. Start with W66 actor cache admission, simultaneous replacement and eviction. Carry W63 glyph, W67 geometry, W68 effects and W69 compute dynamic producer bounds forward. W65 preview and pack scoped, W70-71 captures reused. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -13026,6 +13050,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_BUDGET_PROGRESS_2026_12_13.json",
           "sha256": "9adafa7ec31964907579a04096a7fe5d7ca27a09de9352943da2904092b87135",
           "bytes": 5253
+        }
+      },
+      "resource_join": {
+        "status": "PASS_W60_W71_SCOPED_JOIN_ONLY_P_GL_RESOURCE_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RESOURCE_JOIN_PROGRESS_2026_12_13.json",
+          "sha256": "4ae5354741a51498de38ddf77bd47afd6ae88064e8baf687c77ae7d833b25f93",
+          "bytes": 3291
         }
       }
     },
@@ -17310,7 +17342,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09/A10: join W60-W69 image and buffer producer limits with old/current overlap, reuse W70-W71 capture lifetimes. Pool bound conditional on positive cap and prior resident capacity. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10: resolve remaining dynamic GL admission by producer. Start with W66 actor cache admission, simultaneous replacement and eviction. Carry W63 glyph, W67 geometry, W68 effects and W69 compute dynamic producer bounds forward. W65 preview and pack scoped, W70-71 captures reused. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -22081,5 +22113,14 @@
       "bytes": 5253
     },
     "previous_action": "S4.02 A09/A10 W59: join pool growth bound to live pool counts and budget application at first publication and replacement, distinguish disabled caps. Reuse W60-W71 receipts for remaining owners. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_resource_join_2026_12_13": {
+    "status": "PASS_W60_W71_SCOPED_JOIN_ONLY_P_GL_RESOURCE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RESOURCE_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "4ae5354741a51498de38ddf77bd47afd6ae88064e8baf687c77ae7d833b25f93",
+      "bytes": 3291
+    },
+    "previous_action": "S4.02 A09/A10: join W60-W69 image and buffer producer limits with old/current overlap, reuse W70-W71 capture lifetimes. Pool bound conditional on positive cap and prior resident capacity. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }

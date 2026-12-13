@@ -1,0 +1,86 @@
+{
+  "status": "PASS_W60_W71_SCOPED_JOIN_ONLY_P_GL_RESOURCE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RESOURCE_JOIN_2026_12_13.json",
+    "sha256": "f276851025a4edb555c286ccc45af29b742be5c648dc03ce397110c7daac6104",
+    "bytes": 3598
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_resource_join.py",
+    "sha256": "1024c021847a62f1330c2a847a5b83c831f72b1109a1e4d132b4f5d2ac6bc185",
+    "bytes": 6178
+  },
+  "result": {
+    "preview_observed": {
+      "refused_resize": 487424,
+      "successful_resize": 1863680
+    },
+    "preview_two_targets_upper_at_32_24_bits": 3670016,
+    "mixed_pack_bytes": 1309696,
+    "per_service_pack_upper": 268435456,
+    "rollback_cases": 2,
+    "W71_saturated_current": {
+      "active_slots": 3,
+      "admitted_bytes": 170576,
+      "codec_live_request_bytes": 19024,
+      "codec_pending_request_bytes": 0,
+      "copied_slots": 3,
+      "encoder_path_bytes": 192,
+      "encoder_pixel_bytes": 18944,
+      "encoder_receipt": 1,
+      "frame_pixel_bytes": 151552,
+      "live_bytes": 170576,
+      "live_output_files": 0,
+      "metadata_bytes": 1536,
+      "queued_frames": 4,
+      "queued_path_bytes": 768,
+      "queued_pixel_bytes": 75776,
+      "queued_receipts": 4,
+      "slot_path_bytes": 576,
+      "slot_pixel_bytes": 56832,
+      "slot_receipts": 3,
+      "tracked_live_bytes": 172112,
+      "write_temporary_bytes": 0
+    },
+    "scope": "Independent historical samples. No global maximum, physical residency or cross-run total.",
+    "rejected": [
+      [
+        "missing candidate",
+        "successful_resize"
+      ],
+      [
+        "overflow",
+        "queue"
+      ],
+      [
+        "excess queue",
+        "queue"
+      ],
+      [
+        "duplicate frame",
+        "frame"
+      ]
+    ]
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Cache\\InventoryIconService.cpp",
+      "sha256": "eacd70df7802dff809dfc632239759ab55acb561786e57bc6f2da1735c77a06a",
+      "bytes": 25625
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ContentPreviewRenderer.cpp",
+      "sha256": "4f7512c7b2d76f72cc9d0d3526c170c7cb7d955377bb4626f854b262ef9bee38",
+      "bytes": 15051
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\PreviewRenderResources.h",
+      "sha256": "a7bcc57ce978bf518174b1f6fb77145dc7d698367170b12809cc0e7a58ba283e",
+      "bytes": 6754
+    }
+  ],
+  "limits": "Color/depth bound applies to one current and one candidate content preview using sampled single-sample formats only. Readback limit per inventory service. Historical retry/retirement does not establish maxima for dynamic owners. W71 includes W70 frame terms once.",
+  "next_action": "S4.02 A09/A10: resolve remaining dynamic GL admission by producer. Start with W66 actor cache admission, simultaneous replacement and eviction. Carry W63 glyph, W67 geometry, W68 effects and W69 compute dynamic producer bounds forward. W65 preview and pack scoped, W70-71 captures reused. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}
