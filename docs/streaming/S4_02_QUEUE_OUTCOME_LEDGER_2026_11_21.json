@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A03. Reconcile P01 transient constructor and caller limits at actual producer ingress, including callers outside the launcher apply phase. Use the checked launcher domain, callback and 47 prior groups in the final row decision. No A04 admission or history from observations. Preserve A04, A09-A11, S6 and final exits.",
+  "next_action": "S4.02 -> A03. Finalize the row-by-row C06 decision with the checked desktop producer domain, 48 prior groups and P01 constructor intervals. Separate the source-count proof from A04 history and operation admission. Preserve A09-A11, S6 and final exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -12733,5 +12733,18 @@
       "status": "PASS_COMMITTED_A03_CALLBACKS"
     },
     "previous_action": "S4.02 -> A03. Use the checked launcher row domain and 46 linked source groups for final per-row reconciliation. Resolve retained external callbacks and constructor limits beyond stable launcher phases. No whole history or A04 admission from current samples. Preserve A04, A09-A11, S6 and final exits."
+  },
+  "a03_ingress_2026_12_13": {
+    "status": "PASS_A03_INGRESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_INGRESS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "fc91e8ca1446c794b135624b87a520d94e75e89bde454da8724824881b00009e",
+      "bytes": 90458
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-ingress-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_INGRESS"
+    },
+    "previous_action": "S4.02 -> A03. Reconcile P01 transient constructor and caller limits at actual producer ingress, including callers outside the launcher apply phase. Use the checked launcher domain, callback and 47 prior groups in the final row decision. No A04 admission or history from observations. Preserve A04, A09-A11, S6 and final exits."
   }
 }

@@ -1,3 +1,4 @@
+#include "WorldGen/Core/WorldGenBuildLifetime.h"
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "WorldGen/Core/MergePublicationEnvelope.h"
 #include "WorldGen/Core/HeadlessDefinitionSourceEnvelope.h"
@@ -18,6 +19,7 @@ using json = nlohmann::json;
 std::shared_ptr<const BlockDefinitionCatalog>
 UBlockDefinitionStorage::MakeInitialCatalog()
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Definitions);
   const auto source = BoundInitialDefinitionCatalog();
   auto catalog = std::make_shared<BlockDefinitionCatalog>();
   catalog->Publication.Bind(source.supported && !source.overflow ? source.requested_heap_upper : 0);
@@ -127,6 +129,7 @@ UBlockDefinitionStorage::GetByName(const std::string &Name) const
 
 void UBlockDefinitionStorage::Load(const std::string &modelsPath)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Definitions);
   // Initial source exists before this Load candidate's first allocation.
   const auto initialSource = BoundInitialDefinitionCatalog();
   HeadlessDefinitionSourceState source(initialSource);
@@ -217,6 +220,7 @@ void UBlockDefinitionStorage::ReplaceAll(
     std::unordered_map<BlockId, BlockDefinition> newById,
     std::unordered_map<std::string, BlockId> newNameToId)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Definitions);
   // Argument materialization has already happened. Count its owned backings
   // for the retained version without treating them as new body allocations.
   const auto source = BoundPreparedDefinitionPublication(newById, newNameToId);
@@ -229,6 +233,7 @@ void UBlockDefinitionStorage::PublishReplacement(
     std::unordered_map<std::string, BlockId> &&newNameToId,
     std::size_t sourceUpper)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Replacement);
   auto catalog = std::make_shared<BlockDefinitionCatalog>();
   catalog->ById = std::move(newById);
   catalog->NameToId = std::move(newNameToId);
@@ -240,6 +245,7 @@ BlockEmissionPublication UBlockDefinitionStorage::TryReplaceEmission(
     const std::shared_ptr<const BlockDefinitionCatalog> &expected, BlockId id,
     int emission)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Definitions);
   BlockEmissionPublication publication;
   publication.Id = id;
   publication.Emission = emission;

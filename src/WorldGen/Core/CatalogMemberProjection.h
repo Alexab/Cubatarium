@@ -13,7 +13,7 @@ struct CatalogMemberProjection
   CatalogThreadSources threads;
   WorldGenVersionBounds versions;
   size_t weakReserve{},total{};
-  uint64_t loaderRevision{};
+  uint64_t loaderRevision{},candidateRevision{};
   struct Boundary
   {
     WorldGenBuildLifetime::State builds=WorldGenBuildLifetime::Read();
@@ -44,6 +44,7 @@ struct CatalogMemberProjection
     out.versions=*live;
     out.weakReserve=reserve.requested;
     out.loaderRevision=start.builds.revision;
+    out.candidateRevision=start.builds.candidateRevision;
     const auto &d=out.threads.domain;
     const auto &o=out.threads.owners;
     if (!d.completed_capacities_positive || !d.thread_domain_known || o.overflow ||

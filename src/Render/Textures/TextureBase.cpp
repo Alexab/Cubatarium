@@ -1,3 +1,4 @@
+#include "WorldGen/Core/WorldGenBuildLifetime.h"
 #include "Render/Textures/TextureBase.h"
 #include <filesystem>
 #include <iostream>
@@ -64,6 +65,7 @@ UTextureBaseStorage &UTextureBaseStorage::operator=(UTextureBaseStorage &&other)
 
 void UTextureBaseStorage::Load(const std::string &textures_path)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::CpuStorage);
   UTextureBaseStorage prepared;
   try
   {
@@ -119,6 +121,7 @@ void UTextureBaseStorage::MergePrepared(UTextureBaseStorage &&prepared) noexcept
 void UTextureBaseStorage::Register(const std::string &stem,
                                    const std::string &file_path)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::CpuRow);
   UTextureBase candidate(stem,file_path);auto found=BaseTextures.find(stem);
   if(found==BaseTextures.end()){const auto stored=BaseTextures.emplace(stem,std::move(candidate));AddRowSource(stored.first->first,stored.first->second);}
   else{RemoveRowSource(found->first,found->second);found->second=std::move(candidate);AddRowSource(found->first,found->second);}AdvanceRevision();
@@ -127,6 +130,7 @@ void UTextureBaseStorage::Register(const std::string &stem,
 void UTextureBaseStorage::RegisterPixels(const std::string &stem,
                                          TexturePixelData pixels)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::CpuRow);
   UTextureBase candidate(stem,std::move(pixels));auto found=BaseTextures.find(stem);
   if(found==BaseTextures.end()){const auto stored=BaseTextures.emplace(stem,std::move(candidate));
     AddRowSource(stored.first->first,stored.first->second); // Actual successful CPU pixel registration source emission.

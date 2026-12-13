@@ -403,6 +403,7 @@ UTextureCubeStorage::PublicationSourceLayout UTextureCubeStorage::GetPublication
 
 void UTextureCubeStorage::Load(const std::string &textures_path)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::CubeLoad);
   TexturePublication prepared(*this,false);
   try{
     for(const auto &entry:fs::directory_iterator(textures_path)){

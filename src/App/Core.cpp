@@ -83,11 +83,12 @@ void ApplyStandardPhysicsDefaults(PhysicsProfile &profile,
 
 const UBlockDefinitionStorage &UCore::Blocks() const
 {
-  static const UBlockDefinitionStorage kEmpty;
   if (BlockDefinitionsInstance)
   {
     return *BlockDefinitionsInstance;
   }
+  // The fallback owns a published catalog for the rest of the process.
+  static const UBlockDefinitionStorage kEmpty;
   return kEmpty;
 }
 

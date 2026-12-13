@@ -244,6 +244,7 @@ bool UObjectLibrary::LoadFile(const std::string &path, UBlockRegistry &registry,
                               ObjectOrigin origin,
                               const std::string &sourcePackId)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::PrefabFile);
   std::ifstream file(path);
   if (!file.is_open())
   {

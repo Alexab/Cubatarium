@@ -178,7 +178,8 @@ static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
   CatalogResourceProjection::Stage stage{};
   const bool read=CatalogResourceProjection::WithCurrentSources(**launcher.core,app,launcher,
       [&](const CatalogMemberProjection &members,const CatalogResourceProjection &resources) {
-        if (members.loaderRevision!=entry.builds.revision || !resources.callbacksKnown ||
+        if (members.loaderRevision!=entry.builds.revision ||
+            members.candidateRevision!=entry.builds.candidateRevision || !resources.callbacksKnown ||
             resources.observed.supplied_families!=CatalogOwnerProfileBinding::AllFamilies) return false;
         entry.slots=members.slots;
         entry.total=members.total;

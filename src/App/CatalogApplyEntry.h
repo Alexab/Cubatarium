@@ -157,7 +157,9 @@ struct CatalogApplyEntry
     const auto now=WorldGenBuildLifetime::Read();
     const auto threads=CatalogThreadLifetime::Read();
     const uint64_t transitions=1+retired+merging+2*(uint64_t(models)+packs+merged+prefabs+rebinds+2*textures);
-    if (!now.revision || now.revision<=builds.revision ||
+    if (!now.SameInterval(builds) || now.depth!=unsigned(!retired)+unsigned(merging) ||
+        (retired && now.applyExit!=now.candidateRevision) ||
+        now.revision<=builds.revision ||
         now.revision-builds.revision!=transitions ||
         !threads.known || (refreshEpoch ? refreshEpoch : threadEpoch)!=threads.epoch ||
         !CatalogThreadLifetime::Calling()) return false;

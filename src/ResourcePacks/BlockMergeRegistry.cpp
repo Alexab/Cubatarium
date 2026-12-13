@@ -699,6 +699,7 @@ std::string UBlockMergeRegistry::ComputeCatalogFingerprint() const
 
 BlockId UBlockMergeRegistry::CreateSyntheticBlock(const std::string &name)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Overlay);
   if (name.empty() || IsReservedBlockName(name))
   {
     return BLOCK_AIR;
@@ -823,6 +824,7 @@ BlockId UBlockMergeRegistry::ResolveName(const std::string &name)
 BlockId UBlockMergeRegistry::RegisterRuntimeBlock(
     const BlockDefinition &def, const std::array<std::string, 6> &stems)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Overlay);
   std::unique_lock lock(CatalogMutex);
   if (def.Name.empty() || IsReservedBlockName(def.Name))
   {
@@ -848,6 +850,7 @@ BlockId UBlockMergeRegistry::RegisterRuntimeBlock(
 
 RuntimeOverlayFlushResult UBlockMergeRegistry::FlushRuntimeOverlay()
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Overlay);
   std::unique_lock lock(CatalogMutex);
   RuntimeOverlayFlushResult result;
   if (!RuntimeOverlayDirty)
@@ -959,6 +962,7 @@ BlockEmissionPublication UBlockMergeRegistry::UpdateCommittedRuntimeEmission(
 
 void UBlockMergeRegistry::UnregisterRuntimeBlock(const std::string &name)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Overlay);
   std::unique_lock lock(CatalogMutex);
   MutableMergeRebuildSource source(*this,MutableMergeRebuildSource::Purpose::Mutation,MutableMergeSourceCertificate::Kind::RuntimeUnregister);
   RuntimeOverlay.erase(std::remove_if(RuntimeOverlay.begin(),
@@ -987,6 +991,7 @@ DefinitionPublicationInput UBlockMergeRegistry::InspectDefinitionPublicationLock
 void UBlockMergeRegistry::PopulateBlockDefinitionStorage(
     UBlockDefinitionStorage &out) const
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Definitions);
   std::shared_lock lock(CatalogMutex);
   std::size_t sourceUpper = 0;
   if constexpr (StlSourceStorage::SupportedProfile())
@@ -1016,6 +1021,7 @@ void UBlockMergeRegistry::PopulateBlockDefinitionStorage(
 void UBlockMergeRegistry::PopulateTextureBaseStorage(
     UTextureBaseStorage &out) const
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::CpuStorage);
   std::shared_lock lock(CatalogMutex);
   UTextureBaseStorage prepared;
   RegisterTextureSources(prepared);
@@ -1038,6 +1044,7 @@ void UBlockMergeRegistry::RegisterMissingTextureStems(
     UTextureBaseStorage &out,
     const std::vector<MergedCubeDesc> &descriptors) const
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::CpuStorage);
   std::shared_lock lock(CatalogMutex);
   const auto &have=out.GetBaseTextures();
   bool anyMissing=false;

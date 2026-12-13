@@ -91,6 +91,7 @@ struct CatalogResourceProjection
   {
     const auto start=CatalogBuildLifetime::Read();
     if (!start.Idle() || start.revision!=members.loaderRevision ||
+        start.candidateRevision!=members.candidateRevision ||
         members.threads.domain.worlds!=1 || !launcher.world || !launcher.geometry ||
         !launcher.bases || !launcher.cubes || !launcher.objects) return std::nullopt;
     const auto same=[](const auto &a,const auto &b) {

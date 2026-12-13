@@ -66,6 +66,49 @@ inline int Run(const char *reportPath)
     auto cpu=std::make_shared<UTextureBaseStorage>();cpu->Register(std::string(69,'c'),std::string(91,'p'));
     auto base=std::make_shared<UTextureBaseStorage>();base->Register(std::string(71,'g'),std::string(93,'p'));
     auto gpu=std::make_shared<UTextureCubeStorage>(base);gpu->SetBlockDefinitions(definitions);
+    {
+      using Lifetime=CatalogBuildLifetime;
+      using Kind=Lifetime::Kind;
+      using Candidate=Lifetime::Candidate;
+      const auto real=Lifetime::Read();
+      const auto count=[&](Candidate c) {
+        const auto i=static_cast<size_t>(c);
+        return real.candidates[i]-beforeResources.candidates[i];
+      };
+      if (!real.Idle() || real.conflicts!=beforeResources.conflicts ||
+          count(Candidate::Definitions)<1 || !count(Candidate::Replacement) ||
+          !count(Candidate::PrefabFile) || count(Candidate::CpuRow)<2 || afterResources.Current())
+        throw std::runtime_error("real catalog candidate ingress");
+      const auto trial=[](unsigned mode) {
+        const auto start=Lifetime::Read();
+        try {
+          Lifetime apply(Kind::Apply),textures(Kind::Textures),storage(Candidate::CpuStorage);
+          if (mode==1) {
+            std::thread other([]{ Lifetime row(Candidate::CpuRow); });
+            other.join();
+          }
+          Lifetime row(Candidate::CpuRow);
+          const auto held=Lifetime::Read();
+          if (held.depth!=Lifetime::MaxDepth || held.Idle() || start.Current())
+            throw std::runtime_error("live candidate boundary");
+          if (mode==2) {Lifetime nested(Candidate::CpuRow);}
+          if (mode==3) throw 3;
+        } catch (int code) {if (code!=3) throw;}
+        const auto end=Lifetime::Read();
+        if (!end.Current() || end.applyExit!=end.candidateRevision ||
+            end.SameInterval(start)!=(mode==0 || mode==3))
+          throw std::runtime_error("constructor overlap, unwind or retry");
+      };
+      trial(0);trial(1);trial(2);trial(3);trial(0);
+      const auto stale=Lifetime::Read();
+      { Lifetime other(Candidate::CubeLoad); }
+      { Lifetime apply(Kind::Apply); }
+      if (Lifetime::Read().SameInterval(stale)) throw std::runtime_error("stale independent constructor");
+      report["candidate_ingress"]={{"definitions",count(Candidate::Definitions)},
+        {"replace",count(Candidate::Replacement)},{"files",count(Candidate::PrefabFile)},
+        {"cpu_rows",count(Candidate::CpuRow)},{"depth",Lifetime::MaxDepth},
+        {"overlap_rejected",true},{"stale_rejected",true},{"retry_idle",Lifetime::Read().Idle()}};
+    }
     auto request=std::make_shared<ChunkPopulateRequest>();request->settings.SeedText.assign(8193,'s');request->settings.WorldGenPackId.assign(61,'p');request->settings.WorldGenPresetId.assign(4097,'r');
     std::shared_ptr<const ProceduralSettings> requestSettings(request,&request->settings);
     const std::array<CatalogInputVersionSource,9> sources{

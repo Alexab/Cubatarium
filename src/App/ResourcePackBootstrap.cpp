@@ -349,6 +349,14 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
         if (!dir || !*dir) return;
         const bool idle=start.MatchesConstruction(false,merged,prefabs,rebinds,textures,true,packs,models,refreshEpoch);
         const auto end=CatalogBuildLifetime::Read();
+        std::ofstream ingress(std::filesystem::path(dir)/"ingress.txt",std::ios::app);
+        ingress << start.builds.revision << ' ' << start.builds.candidateRevision << ' '
+                << end.applyEntry << ' ' << end.applyExit << ' ' << end.candidateRevision << ' '
+                << end.depth << ' ' << end.conflicts-start.builds.conflicts << ' '
+                << end.SameInterval(start.builds) << ' ' << end.Idle();
+        for (size_t i=0;i<end.candidates.size();++i)
+          ingress << ' ' << end.candidates[i]-start.builds.candidates[i];
+        ingress << '\n';
         std::ofstream trace(std::filesystem::path(dir)/"construction.txt",std::ios::app);
         trace << start.builds.revision << ' ' << merged << ' ' << boundaries << ' '
               << prefabs << ' ' << rebinds << ' ' << textures << ' ' << valid << ' '
