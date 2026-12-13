@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A09 W38-W50. Trace bounded first admission and light scheduling for resident radius witnesses (CPU -17,-4,7 observed 24 frames before start). Capture missing worker spans. Preserve 4s gate, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Inspect deferred_far migration to visible and bounded admission to existing relight FIFO when columns enter radius 5. Test fairness and admission under saturation before fresh paired routes with worker spans. Preserve 4s gate, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11297,5 +11297,14 @@
       "bytes": 17210
     },
     "previous_action": "S4.02 -> A09 W38-W50. Next identify moving frontier latency from raw radius witnesses at distance 4-5 through first admission, build, lighting and publication. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_relight_owner_2026_12_13": {
+    "status": "PARTIAL_DEFERRED_RELIGHT_OBSERVED_MOTION_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RELIGHT_OWNER_PROGRESS_2026_12_13.json",
+      "sha256": "6d3984cc06c85a3a20220cb5bf9f76f77c96b7984f81b0a7fdca2c899f855f80",
+      "bytes": 19917
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Trace bounded first admission and light scheduling for resident radius witnesses (CPU -17,-4,7 observed 24 frames before start). Capture missing worker spans. Preserve 4s gate, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

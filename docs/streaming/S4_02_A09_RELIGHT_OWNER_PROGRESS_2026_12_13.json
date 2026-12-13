@@ -1,0 +1,782 @@
+{
+  "status": "PARTIAL_DEFERRED_RELIGHT_OBSERVED_MOTION_FAIL",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RELIGHT_OWNER_2026_12_13.json",
+    "sha256": "88d452802f85a83c2c76e3f5d5c08de73cdda52dee3eee14cd1ad74c6f93ff09",
+    "bytes": 1108
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_relight_owner.py",
+    "sha256": "a31284d989793a6f233bbb2275ffa00ce3ad760284cc2533d1344a2a38d88a2d",
+    "bytes": 3255
+  },
+  "results": {
+    "stock": [
+      {
+        "coord": [
+          -11,
+          -4,
+          -2
+        ],
+        "identity": [
+          4,
+          5203,
+          1676,
+          -11,
+          -4,
+          -2
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1070,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          }
+        ]
+      },
+      {
+        "coord": [
+          -11,
+          -4,
+          -1
+        ],
+        "identity": [
+          4,
+          5049,
+          1718,
+          -11,
+          -4,
+          -1
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1070,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          }
+        ]
+      },
+      {
+        "coord": [
+          -10,
+          -4,
+          -2
+        ],
+        "identity": [
+          4,
+          5008,
+          1604,
+          -10,
+          -4,
+          -2
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1030,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          }
+        ]
+      },
+      {
+        "coord": [
+          -10,
+          -4,
+          1
+        ],
+        "identity": [
+          4,
+          4878,
+          1636,
+          -10,
+          -4,
+          1
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1054,
+            "world_epoch": 4,
+            "relight_queue_kind": 1,
+            "relight_owner_flags": 195,
+            "mesh_work_owner_flags": 5250,
+            "column_flow_ticket_flags": 8,
+            "relight_queue_index": 4,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 0,
+            "attempt_id": 3611
+          }
+        ]
+      },
+      {
+        "coord": [
+          -10,
+          -4,
+          3
+        ],
+        "identity": [
+          4,
+          4905,
+          1649,
+          -10,
+          -4,
+          3
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1054,
+            "world_epoch": 4,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 449,
+            "mesh_work_owner_flags": 1024,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 0,
+            "attempt_id": 3593
+          }
+        ]
+      },
+      {
+        "coord": [
+          -10,
+          -4,
+          6
+        ],
+        "identity": [
+          4,
+          4936,
+          1659,
+          -10,
+          -4,
+          6
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1030,
+            "world_epoch": 0,
+            "relight_queue_kind": 2,
+            "relight_owner_flags": 459,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": 8,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          },
+          {
+            "frame_epoch": 1054,
+            "world_epoch": 4,
+            "relight_queue_kind": 1,
+            "relight_owner_flags": 195,
+            "mesh_work_owner_flags": 1152,
+            "column_flow_ticket_flags": 1,
+            "relight_queue_index": 5,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 0,
+            "attempt_id": 3598
+          },
+          {
+            "frame_epoch": 1070,
+            "world_epoch": 4,
+            "relight_queue_kind": 6,
+            "relight_owner_flags": 193,
+            "mesh_work_owner_flags": 5250,
+            "column_flow_ticket_flags": 1,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 0,
+            "attempt_id": 3704
+          }
+        ]
+      },
+      {
+        "coord": [
+          -10,
+          -4,
+          8
+        ],
+        "identity": [
+          4,
+          4944,
+          1743,
+          -10,
+          -4,
+          8
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1094,
+            "world_epoch": 4,
+            "relight_queue_kind": 6,
+            "relight_owner_flags": 449,
+            "mesh_work_owner_flags": 1258,
+            "column_flow_ticket_flags": 1,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 0,
+            "attempt_id": 3622
+          }
+        ]
+      },
+      {
+        "coord": [
+          -10,
+          -3,
+          7
+        ],
+        "identity": [
+          4,
+          4992,
+          1668,
+          -10,
+          -3,
+          7
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1054,
+            "world_epoch": 4,
+            "relight_queue_kind": 1,
+            "relight_owner_flags": 195,
+            "mesh_work_owner_flags": 1152,
+            "column_flow_ticket_flags": 1,
+            "relight_queue_index": 6,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 0,
+            "attempt_id": 3627
+          },
+          {
+            "frame_epoch": 1070,
+            "world_epoch": 4,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 449,
+            "mesh_work_owner_flags": 1258,
+            "column_flow_ticket_flags": 1,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 0,
+            "attempt_id": 3727
+          }
+        ]
+      }
+    ],
+    "cpu": [
+      {
+        "coord": [
+          -18,
+          -4,
+          -2
+        ],
+        "identity": [
+          4,
+          6568,
+          2095,
+          -18,
+          -4,
+          -2
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1223,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          }
+        ]
+      },
+      {
+        "coord": [
+          -18,
+          -4,
+          -1
+        ],
+        "identity": [
+          4,
+          6413,
+          2112,
+          -18,
+          -4,
+          -1
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1223,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          }
+        ]
+      },
+      {
+        "coord": [
+          -18,
+          -4,
+          0
+        ],
+        "identity": [
+          4,
+          6461,
+          2121,
+          -18,
+          -4,
+          0
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1223,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          }
+        ]
+      },
+      {
+        "coord": [
+          -18,
+          -4,
+          8
+        ],
+        "identity": [
+          4,
+          6529,
+          2161,
+          -18,
+          -4,
+          8
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1223,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          }
+        ]
+      },
+      {
+        "coord": [
+          -18,
+          -3,
+          5
+        ],
+        "identity": [
+          4,
+          6469,
+          2136,
+          -18,
+          -3,
+          5
+        ],
+        "observations": []
+      },
+      {
+        "coord": [
+          -17,
+          -4,
+          -2
+        ],
+        "identity": [
+          4,
+          6380,
+          2020,
+          -17,
+          -4,
+          -2
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1183,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          }
+        ]
+      },
+      {
+        "coord": [
+          -17,
+          -4,
+          -1
+        ],
+        "identity": [
+          4,
+          6214,
+          2028,
+          -17,
+          -4,
+          -1
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1183,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          }
+        ]
+      },
+      {
+        "coord": [
+          -17,
+          -4,
+          6
+        ],
+        "identity": [
+          4,
+          6315,
+          2064,
+          -17,
+          -4,
+          6
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1207,
+            "world_epoch": 4,
+            "relight_queue_kind": 6,
+            "relight_owner_flags": 449,
+            "mesh_work_owner_flags": 5122,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 0,
+            "attempt_id": 4886
+          }
+        ]
+      },
+      {
+        "coord": [
+          -17,
+          -4,
+          7
+        ],
+        "identity": [
+          4,
+          6325,
+          2072,
+          -17,
+          -4,
+          7
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1183,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          },
+          {
+            "frame_epoch": 1207,
+            "world_epoch": 4,
+            "relight_queue_kind": 6,
+            "relight_owner_flags": 193,
+            "mesh_work_owner_flags": 1024,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 0,
+            "attempt_id": 4891
+          }
+        ]
+      },
+      {
+        "coord": [
+          -17,
+          -4,
+          8
+        ],
+        "identity": [
+          4,
+          6342,
+          2075,
+          -17,
+          -4,
+          8
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1207,
+            "world_epoch": 4,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 449,
+            "mesh_work_owner_flags": 1024,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 0,
+            "attempt_id": 4892
+          }
+        ]
+      },
+      {
+        "coord": [
+          -16,
+          -4,
+          -2
+        ],
+        "identity": [
+          4,
+          6182,
+          1944,
+          -16,
+          -4,
+          -2
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1143,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          }
+        ]
+      },
+      {
+        "coord": [
+          -16,
+          -4,
+          -1
+        ],
+        "identity": [
+          4,
+          6044,
+          1960,
+          -16,
+          -4,
+          -1
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1143,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          }
+        ]
+      },
+      {
+        "coord": [
+          -16,
+          -4,
+          6
+        ],
+        "identity": [
+          4,
+          6110,
+          1985,
+          -16,
+          -4,
+          6
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1143,
+            "world_epoch": 0,
+            "relight_queue_kind": 7,
+            "relight_owner_flags": 457,
+            "mesh_work_owner_flags": 1536,
+            "column_flow_ticket_flags": 0,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 0,
+            "has_settled_light": 0,
+            "attempt_id": 0
+          },
+          {
+            "frame_epoch": 1167,
+            "world_epoch": 4,
+            "relight_queue_kind": 6,
+            "relight_owner_flags": 449,
+            "mesh_work_owner_flags": 5250,
+            "column_flow_ticket_flags": 8,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 0,
+            "attempt_id": 4729
+          }
+        ]
+      },
+      {
+        "coord": [
+          -16,
+          -4,
+          8
+        ],
+        "identity": [
+          4,
+          6144,
+          2001,
+          -16,
+          -4,
+          8
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1167,
+            "world_epoch": 4,
+            "relight_queue_kind": 6,
+            "relight_owner_flags": 193,
+            "mesh_work_owner_flags": 1152,
+            "column_flow_ticket_flags": 1,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 0,
+            "attempt_id": 4741
+          }
+        ]
+      },
+      {
+        "coord": [
+          -16,
+          -3,
+          5
+        ],
+        "identity": [
+          4,
+          6087,
+          1984,
+          -16,
+          -3,
+          5
+        ],
+        "observations": [
+          {
+            "frame_epoch": 1167,
+            "world_epoch": 4,
+            "relight_queue_kind": 6,
+            "relight_owner_flags": 480,
+            "mesh_work_owner_flags": 4226,
+            "column_flow_ticket_flags": 8,
+            "relight_queue_index": -1,
+            "focus_column_terrain_complete": 1,
+            "desired_geom_rev": 1,
+            "has_settled_light": 1,
+            "attempt_id": 4728
+          }
+        ]
+      },
+      {
+        "coord": [
+          -16,
+          -3,
+          6
+        ],
+        "identity": [
+          4,
+          6115,
+          1986,
+          -16,
+          -3,
+          6
+        ],
+        "observations": []
+      }
+    ]
+  },
+  "interpretation": "World.cpp 4963-5010. CPU (-17,-4,7) incarnation 6325 terrain complete. Frame 1183 deferred far without keyed FIFO, pending light and defer until lit. Frame 1207 deferred visible without keyed FIFO, pending light, desired geometry revision 1. Worker start 1209. Observations cannot prove continuous wait or exact admission.",
+  "limitations": [
+    "Zero epoch samples joined only by incarnation and coordinates within one route. Two CPU coordinates lack samples. Four missing worker spans and both motion failures retained."
+  ],
+  "next_action": "S4.02 -> A09 W38-W50. Inspect deferred_far migration to visible and bounded admission to existing relight FIFO when columns enter radius 5. Test fairness and admission under saturation before fresh paired routes with worker spans. Preserve 4s gate, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "A09_complete": false
+}
