@@ -687,6 +687,36 @@ uint wtBegin(vec3 consumed,vec2 uv,vec4 unlit) {
 void wtEnd(uint slot,uint stage,vec4 color){if(slot==wtInvalid)return;uint b=4u+32u*slot;wtWords[b+1u]=stage;for(uint i=0u;i<4u;++i)wtWords[b+24u+i]=floatBitsToUint(color[i]);}
 #endif
 
+#ifdef CUBA_QHD_FRAGMENT
+flat in uint vProbeVertex;
+uniform int uProbeRows;
+layout(std430, binding=7) buffer ProbeFragments { uint pf[82088]; };
+void recordProbeFragment(vec3 surface) {
+    ivec2 pixel = ivec2(gl_FragCoord.xy);
+    if ((pixel.x & 127) != 64 || pixel.x >= 2560) return;
+    for (int row = 0; row < uProbeRows; ++row) {
+        if (uint(pixel.y) != pf[row]) continue;
+        uint sampleIndex = uint(row*20 + pixel.x/128);
+        uint slot = atomicAdd(pf[8u+sampleIndex], 1u);
+        if (slot >= 32u) return;
+        uint b = 168u + (sampleIndex*32u+slot)*16u;
+        pf[b] = floatBitsToUint(gl_FragCoord.z);
+        pf[b+1u] = uint(gl_PrimitiveID);
+        pf[b+2u] = vProbeVertex;
+        pf[b+3u] = uint(vFaceIndex);
+        uvec4 h = uUseSurfaceSectionLightDrawTable ? vSurfaceRenderLightHandle : uSurfaceSectionLightHandle;
+        for (uint i=0u;i<4u;++i) pf[b+4u+i] = h[i];
+        for (uint i=0u;i<3u;++i) pf[b+8u+i] = floatBitsToUint(surface[i]);
+        pf[b+11u] = floatBitsToUint(vGreedySourcePlane.y);
+        pf[b+12u] = uint(uUseSurfaceSectionLight);
+        pf[b+13u] = uint(uUseSurfaceSectionLightDrawTable);
+        pf[b+14u] = uint(pixel.x);
+        pf[b+15u] = uint(pixel.y);
+        return;
+    }
+}
+#endif
+
 void main()
 {
 #ifdef CUBA_GREEDY_SURFACE_POINT
@@ -1080,5 +1110,8 @@ void main()
 #endif
 #ifdef CUBA_WEST_TRANSPARENT_PACKET
     wtEnd(wtSlot,8u,FragColor);
+#endif
+#ifdef CUBA_QHD_FRAGMENT
+    if (uProbeRows > 0) recordProbeFragment(fragmentWorldPos);
 #endif
 }

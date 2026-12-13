@@ -4,6 +4,7 @@
 #include "Render/Engine/RenderThreadState.h"
 #include <map>
 #include <tuple>
+#include <fstream>
 #include "App/Platform/Log.h"
 #include "App/Settings/GraphicsQualityProfile.h"
 #include "Blocks/BlockCatalogQueries.h"
@@ -293,8 +294,20 @@ int PixelProbeSampleY(int row, int height, int rows,
   return std::clamp((y0 + y1) / 2, 0, height - 1);
 }
 
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+struct QhdFragments
+{
+  std::array<GLuint,168 + 160*32*16> words{};
+  GLint versionMajor{}, versionMinor{}, slots{}, depthBits{}, depthType{};
+  GLuint program{};
+};
+#endif
+
 struct OpaquePixelProbeCapture
 {
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  std::unique_ptr<QhdFragments> fragments;
+#endif
   bool light_cap_reached{false};
   bool active{false};
   uint64_t probe_id{0};
@@ -308,6 +321,7 @@ struct OpaquePixelProbeCapture
 
 struct ProbeSectionGrid
 {
+  OpaquePixelProbeCapture *probe{};
   std::array<CameraSpaceRay, kPixelProbeSampleCount> rays;
   size_t count{0};
   bool Includes(glm::vec3 origin) const
@@ -329,7 +343,7 @@ struct ProbeGridScope
 {
   const ProbeSectionGrid *previous{activeProbeGrid};
   std::unique_ptr<ProbeSectionGrid> grid;
-  ProbeGridScope(bool capture, const UCamera &camera, const OpaquePixelProbeCapture &probe)
+  ProbeGridScope(bool capture, const UCamera &camera, OpaquePixelProbeCapture &probe)
   {
     activeProbeGrid = nullptr;
     if (!capture) return;
@@ -343,6 +357,7 @@ struct ProbeGridScope
     if (!BuildScreenRayTransform(camera.GetViewMatrix(), camera.GetProjection(), transform))
       return;
     grid = std::make_unique<ProbeSectionGrid>();
+    grid->probe = &probe;
     for (int row = 0; row < probe.rows; ++row)
       for (int col = 0; col < PixelProbeColumns(); ++col)
       {
@@ -471,6 +486,109 @@ void FinishFullTransparentField(UWorld &world, full_transparent_field::Paint &pa
   }
   CubatariumLogInfo("FullTransparentField", text);
 }
+
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+// This is an unordered candidate set. A shader invocation may still fail depth.
+struct FragmentScope
+{
+  OpaquePixelProbeCapture &probe;
+  GLuint buffer{};
+  GLint generic{}, indexed{}, location{-1};
+  GLint64 start{}, size{};
+  FragmentScope(OpaquePixelProbeCapture &p, GLuint program) : probe(p)
+  {
+    if (!activeProbeGrid || !program || !std::getenv("CUBA_QHD_FRAGMENT_LOG") ||
+        PixelProbeColumns()!=20 || p.rows<=0 || p.rows>8) return;
+    location = glGetUniformLocation(program, "uProbeRows");
+    if (location < 0) return;
+    GLint vp[4]{}, fbo{}, samples{};
+    glGetIntegerv(GL_VIEWPORT,vp);
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING,&fbo);
+    glGetIntegerv(GL_SAMPLES,&samples);
+    if (fbo || samples>1 || vp[0] || vp[1] || vp[2]!=2560 || vp[3]!=1440) return;
+    auto data = std::make_unique<QhdFragments>();
+    data->program = program;
+    glGetIntegerv(GL_MAJOR_VERSION,&data->versionMajor);
+    glGetIntegerv(GL_MINOR_VERSION,&data->versionMinor);
+    glGetIntegerv(GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS,&data->slots);
+    glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER,GL_DEPTH,
+        GL_FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE,&data->depthBits);
+    glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER,GL_DEPTH,
+        GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE,&data->depthType);
+    for (int i=0;i<p.rows;++i)
+      data->words[i] = PixelProbeSampleY(i,1440,p.rows,p.screen_ray_aligned_rows);
+    glGetIntegerv(GL_SHADER_STORAGE_BUFFER_BINDING,&generic);
+    glGetIntegeri_v(GL_SHADER_STORAGE_BUFFER_BINDING,7,&indexed);
+    glGetInteger64i_v(GL_SHADER_STORAGE_BUFFER_START,7,&start);
+    glGetInteger64i_v(GL_SHADER_STORAGE_BUFFER_SIZE,7,&size);
+    glGenBuffers(1,&buffer);
+    if (!buffer) return;
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER,buffer);
+    glBufferData(GL_SHADER_STORAGE_BUFFER,sizeof(data->words),data->words.data(),GL_STREAM_READ);
+    GLint bytes{};
+    glGetBufferParameteriv(GL_SHADER_STORAGE_BUFFER,GL_BUFFER_SIZE,&bytes);
+    if (bytes != sizeof(data->words)) return;
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER,7,buffer);
+    GLint bound{};
+    glGetIntegeri_v(GL_SHADER_STORAGE_BUFFER_BINDING,7,&bound);
+    if (GLuint(bound)!=buffer) return;
+    GLint prior{};
+    glGetIntegerv(GL_CURRENT_PROGRAM,&prior);
+    glUseProgram(program);
+    glUniform1i(location,p.rows);
+    glUseProgram(prior);
+    p.fragments = std::move(data);
+  }
+  ~FragmentScope()
+  {
+    if (!buffer) return;
+    if (auto *data = probe.fragments.get())
+    {
+      GLint prior{};
+      glGetIntegerv(GL_CURRENT_PROGRAM,&prior);
+      glUseProgram(data->program);
+      glUniform1i(location,0);
+      glUseProgram(prior);
+      GLint bound{};
+      glGetIntegeri_v(GL_SHADER_STORAGE_BUFFER_BINDING,7,&bound);
+      if (GLuint(bound) != buffer)
+        probe.fragments.reset();
+      else
+      {
+        glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
+        glBindBuffer(GL_SHADER_STORAGE_BUFFER,buffer);
+        glGetBufferSubData(GL_SHADER_STORAGE_BUFFER,0,sizeof(data->words),data->words.data());
+      }
+    }
+    if (indexed && size>0) glBindBufferRange(GL_SHADER_STORAGE_BUFFER,7,indexed,start,size);
+    else glBindBufferBase(GL_SHADER_STORAGE_BUFFER,7,indexed);
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER,generic);
+    glDeleteBuffers(1,&buffer);
+  }
+};
+
+void WriteFragments(const OpaquePixelProbeCapture &p, uint64_t epoch)
+{
+  const auto *data = p.fragments.get();
+  if (!data || !p.active) return;
+  std::ofstream out(std::getenv("CUBA_QHD_FRAGMENT_LOG"),std::ios::app);
+  const auto &w = data->words;
+  for (int i=0;i<p.rows*20;++i)
+  {
+    nlohmann::json row = {{"probe",p.probe_id},{"epoch",epoch},{"x",64+128*(i%20)},
+      {"y",w[i/20]},{"depth",p.depth[i]},{"count",w[8+i]},{"program",data->program},
+      {"gl",{data->versionMajor,data->versionMinor,data->slots,data->depthBits,data->depthType}}};
+    auto &hits = row["hits"] = nlohmann::json::array();
+    for (unsigned j=0;j<std::min(32u,w[8+i]);++j)
+    {
+      std::array<GLuint,16> hit;
+      std::copy_n(w.begin()+168+(i*32+j)*16,16,hit.begin());
+      hits.push_back(hit);
+    }
+    out << row.dump() << '\n';
+  }
+}
+#endif
 
 void CaptureOpaquePixelProbe(OpaquePixelProbeCapture &capture)
 {
@@ -5822,6 +5940,9 @@ void UGeometryEngine::DrawCubeGeometry()
     if (pixel_probe_capture.probe_id != 0)
     {
       CaptureOpaquePixelProbe(pixel_probe_capture);
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+      WriteFragments(pixel_probe_capture,WorldInstance->GetStreamingFrameEpoch());
+#endif
     }
     west_wet_packet_scope.AfterOpaque();
     west_transparent_packet::Scope west_transparent_packet_scope;
@@ -8187,6 +8308,11 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
     }
     {
       UScopedPhase gpu_draw_phase(&gpu_draw_ms);
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+      std::optional<FragmentScope> fragments;
+      if (activeProbeGrid && greedyShader && greedyShader->IsValid())
+        fragments.emplace(*activeProbeGrid->probe, greedyShader->GetProgramID());
+#endif
       DrawGreedyGpuBatches(GreedyGpuOpaque, vp, textures, true, false,
                            GreedyShaderMode::TransparentColor, 0.0f);
     }

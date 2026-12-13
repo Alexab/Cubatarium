@@ -9,6 +9,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 #include <sstream>
+#include <string_view>
 
 namespace cutum
 {
@@ -101,6 +102,29 @@ bool UShaderProgram::CreateFromFiles(const std::string &vertexPath,
       std::string preamble = packet ? "#version 430 core\n#define CUBA_WEST_WET_PACKET 1"
                                     : version;
       preamble += "\n#define CUBA_GREEDY_SURFACE_POINT 1";
+      const auto *fragmentLog = std::getenv("CUBA_QHD_FRAGMENT_LOG");
+      if (fragmentLog && *fragmentLog && !packet)
+      {
+        GLint major = 0, minor = 0, slots = 0, blocks = 0;
+        glGetIntegerv(GL_MAJOR_VERSION, &major);
+        glGetIntegerv(GL_MINOR_VERSION, &minor);
+        const bool core = major > 4 || (major == 4 && minor >= 3);
+        const bool extension = glewIsExtensionSupported("GL_ARB_shader_storage_buffer_object");
+        const auto *glsl = reinterpret_cast<const char *>(glGetString(GL_SHADING_LANGUAGE_VERSION));
+        CubatariumLogInfo("FragmentProbe", "core=" + std::to_string(core) +
+                          " ssbo=" + std::to_string(extension) + " glsl=" + (glsl ? glsl : "unknown"));
+        if ((core || (extension && glsl && std::string_view(glsl).substr(0, 4) >= "4.30")) &&
+            glMemoryBarrier && glGetBufferSubData)
+        {
+          glGetIntegerv(GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS, &slots);
+          glGetIntegerv(GL_MAX_FRAGMENT_SHADER_STORAGE_BLOCKS, &blocks);
+          if (slots >= 8 && blocks > 0)
+          {
+            preamble = "#version 430 core";
+            preamble += "\n#define CUBA_GREEDY_SURFACE_POINT 1\n#define CUBA_QHD_FRAGMENT 1";
+          }
+        }
+      }
       if (packet)
       {
         const auto *transparentPacket=std::getenv("CUBA_WEST_TRANSPARENT_PACKET_PATH");
@@ -316,6 +340,8 @@ void LogShaderDiagnostic(const char *type, const char *infoLog)
 #if defined(__ANDROID__)
   CubatariumLogError("Shader", std::string(type) + ": " + infoLog);
 #else
+  if (std::getenv("CUBA_QHD_FRAGMENT_LOG"))
+    CubatariumLogError("FragmentProbe", std::string(type) + ": " + infoLog);
   std::cerr << type << ": " << infoLog << std::endl;
 #endif
 }

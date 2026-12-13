@@ -40,8 +40,14 @@ flat out float vLightPreview;
 
 uniform mat4 mvp_matrix;
 
+#ifdef CUBA_QHD_FRAGMENT
+flat out uint vProbeVertex;
+#endif
 void main()
 {
+#ifdef CUBA_QHD_FRAGMENT
+    vProbeVertex = uint(gl_VertexID);
+#endif
     gl_Position = mvp_matrix * vec4(aPos, 1.0);
     vWorldPos = aPos;
 #ifdef CUBA_WEST_WET_PROJECTION_WITNESS
