@@ -1,0 +1,607 @@
+{
+  "status": "INCOMPLETE_54_OF_2263_CURRENT_DRAW_AMBIGUOUS_OR_CONFLICTING",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R5_ATTRIBUTION_2026_12_13.json",
+    "sha256": "d81968244ea0a1acb37a752a5584c622b9f96eb3fe389c683534f9f27266703f",
+    "bytes": 1046
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_attribution.py",
+    "sha256": "b1cf2e8aa52823ba1d6af2d59d6f9335a9058734864170cc82b2f43661492a12",
+    "bytes": 5204
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r5\\attribution.json",
+    "sha256": "6a44427916454e471fab97067b7c1e2ca1210a27500744401fddca655f74fb7b",
+    "bytes": 12011
+  },
+  "result": {
+    "stock": {
+      "counts": {
+        "consistent_current_draw": 1129,
+        "missing_single": 118,
+        "consistent_geometry_content": 4,
+        "tied": 20,
+        "tied_current_draw": 17,
+        "tied_missing_capture": 3,
+        "opposite_current_draw": 6,
+        "handle": 2,
+        "different_chunk": 2,
+        "different_command": 2,
+        "same_face_handle_other_depth": 4,
+        "one_float_step_farther": 1
+      },
+      "cases": [
+        {
+          "key": [
+            391,
+            390,
+            704,
+            720
+          ],
+          "cpu_face": 1,
+          "shader_face": 3,
+          "prior": "current_draw",
+          "same_binding": false,
+          "cpu_chunk": [
+            -2,
+            4,
+            4
+          ],
+          "shader_chunk": [
+            -1,
+            4,
+            4
+          ],
+          "prior_fragment_float_steps": [
+            30919
+          ],
+          "indexed_plane": -16.5,
+          "reconstructed_offset": 0.00019999999999953388,
+          "material": 2304
+        },
+        {
+          "key": [
+            391,
+            390,
+            704,
+            540
+          ],
+          "cpu_face": 4,
+          "shader_face": 5,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            -1,
+            4,
+            4
+          ],
+          "shader_chunk": [
+            -1,
+            4,
+            4
+          ],
+          "prior_fragment_float_steps": [],
+          "indexed_plane": 70.5,
+          "reconstructed_offset": 0.0,
+          "material": 2304
+        },
+        {
+          "key": [
+            360,
+            359,
+            192,
+            810
+          ],
+          "cpu_face": 3,
+          "shader_face": 1,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            -1,
+            4,
+            4
+          ],
+          "shader_chunk": [
+            -1,
+            4,
+            4
+          ],
+          "prior_fragment_float_steps": [
+            5419
+          ],
+          "indexed_plane": -5.5,
+          "reconstructed_offset": -2.0000000000131024e-05,
+          "material": 2304
+        },
+        {
+          "key": [
+            240,
+            239,
+            1984,
+            90
+          ],
+          "cpu_face": 3,
+          "shader_face": 1,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            0,
+            4,
+            3
+          ],
+          "shader_chunk": [
+            0,
+            4,
+            3
+          ],
+          "prior_fragment_float_steps": [],
+          "indexed_plane": 0.5,
+          "reconstructed_offset": 0.0007449999999999957,
+          "material": 2304
+        },
+        {
+          "key": [
+            240,
+            239,
+            64,
+            90
+          ],
+          "cpu_face": 2,
+          "shader_face": 0,
+          "prior": "current_draw",
+          "same_binding": false,
+          "cpu_chunk": [
+            1,
+            4,
+            5
+          ],
+          "shader_chunk": [
+            1,
+            4,
+            4
+          ],
+          "prior_fragment_float_steps": [
+            1
+          ],
+          "indexed_plane": 79.5,
+          "reconstructed_offset": -0.0014999999999929514,
+          "material": 409
+        },
+        {
+          "key": [
+            1,
+            0,
+            1088,
+            990
+          ],
+          "cpu_face": 2,
+          "shader_face": 0,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            1,
+            4,
+            2
+          ],
+          "shader_chunk": [
+            1,
+            4,
+            2
+          ],
+          "prior_fragment_float_steps": [
+            16431,
+            8815
+          ],
+          "indexed_plane": 38.5,
+          "reconstructed_offset": 0.00010000000000331966,
+          "material": 2304
+        }
+      ],
+      "rejected": [
+        "epoch",
+        "command"
+      ],
+      "samples": 1277
+    },
+    "cpu": {
+      "counts": {
+        "missing_single": 136,
+        "consistent_current_draw": 1080,
+        "tied": 19,
+        "tied_current_draw": 17,
+        "consistent_field_revision": 1,
+        "tied_missing_capture": 2,
+        "opposite_current_draw": 14,
+        "handle": 1,
+        "different_chunk": 1,
+        "different_command": 1,
+        "same_face_handle_other_depth": 4,
+        "one_float_step_farther": 2
+      },
+      "cases": [
+        {
+          "key": [
+            360,
+            359,
+            64,
+            90
+          ],
+          "cpu_face": 5,
+          "shader_face": 4,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            -2,
+            4,
+            3
+          ],
+          "shader_chunk": [
+            -2,
+            4,
+            3
+          ],
+          "prior_fragment_float_steps": [],
+          "indexed_plane": 71.5,
+          "reconstructed_offset": 0.0,
+          "material": 2304
+        },
+        {
+          "key": [
+            331,
+            330,
+            448,
+            630
+          ],
+          "cpu_face": 3,
+          "shader_face": 1,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            -1,
+            4,
+            4
+          ],
+          "shader_chunk": [
+            -1,
+            4,
+            4
+          ],
+          "prior_fragment_float_steps": [],
+          "indexed_plane": -14.5,
+          "reconstructed_offset": 0.0,
+          "material": 2304
+        },
+        {
+          "key": [
+            331,
+            330,
+            960,
+            540
+          ],
+          "cpu_face": 5,
+          "shader_face": 4,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            -1,
+            4,
+            3
+          ],
+          "shader_chunk": [
+            -1,
+            4,
+            3
+          ],
+          "prior_fragment_float_steps": [],
+          "indexed_plane": 71.5,
+          "reconstructed_offset": 0.0,
+          "material": 2304
+        },
+        {
+          "key": [
+            324,
+            323,
+            320,
+            810
+          ],
+          "cpu_face": 2,
+          "shader_face": 0,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            -2,
+            4,
+            5
+          ],
+          "shader_chunk": [
+            -2,
+            4,
+            5
+          ],
+          "prior_fragment_float_steps": [],
+          "indexed_plane": 92.5,
+          "reconstructed_offset": -0.0007999999999981355,
+          "material": 2304
+        },
+        {
+          "key": [
+            324,
+            323,
+            704,
+            630
+          ],
+          "cpu_face": 1,
+          "shader_face": 3,
+          "prior": "current_draw",
+          "same_binding": false,
+          "cpu_chunk": [
+            -2,
+            4,
+            4
+          ],
+          "shader_chunk": [
+            -1,
+            4,
+            4
+          ],
+          "prior_fragment_float_steps": [
+            35652
+          ],
+          "indexed_plane": -16.5,
+          "reconstructed_offset": 9.999999999976694e-05,
+          "material": 2304
+        },
+        {
+          "key": [
+            280,
+            279,
+            1088,
+            810
+          ],
+          "cpu_face": 3,
+          "shader_face": 1,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            0,
+            4,
+            3
+          ],
+          "shader_chunk": [
+            0,
+            4,
+            3
+          ],
+          "prior_fragment_float_steps": [],
+          "indexed_plane": 0.5,
+          "reconstructed_offset": 2.8999999999945736e-05,
+          "material": 2304
+        },
+        {
+          "key": [
+            280,
+            279,
+            320,
+            810
+          ],
+          "cpu_face": 2,
+          "shader_face": 0,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            -1,
+            4,
+            4
+          ],
+          "shader_chunk": [
+            -1,
+            4,
+            4
+          ],
+          "prior_fragment_float_steps": [
+            1
+          ],
+          "indexed_plane": 78.5,
+          "reconstructed_offset": -0.0005000000000023874,
+          "material": 2304
+        },
+        {
+          "key": [
+            280,
+            279,
+            2496,
+            270
+          ],
+          "cpu_face": 5,
+          "shader_face": 4,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            0,
+            4,
+            3
+          ],
+          "shader_chunk": [
+            0,
+            4,
+            3
+          ],
+          "prior_fragment_float_steps": [],
+          "indexed_plane": 73.5,
+          "reconstructed_offset": 0.0,
+          "material": 2304
+        },
+        {
+          "key": [
+            280,
+            279,
+            2112,
+            270
+          ],
+          "cpu_face": 5,
+          "shader_face": 4,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            0,
+            4,
+            2
+          ],
+          "shader_chunk": [
+            0,
+            4,
+            2
+          ],
+          "prior_fragment_float_steps": [],
+          "indexed_plane": 72.5,
+          "reconstructed_offset": 0.0,
+          "material": 2304
+        },
+        {
+          "key": [
+            280,
+            279,
+            2112,
+            90
+          ],
+          "cpu_face": 5,
+          "shader_face": 4,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            0,
+            4,
+            2
+          ],
+          "shader_chunk": [
+            0,
+            4,
+            2
+          ],
+          "prior_fragment_float_steps": [],
+          "indexed_plane": 71.5,
+          "reconstructed_offset": 0.0,
+          "material": 2304
+        },
+        {
+          "key": [
+            240,
+            239,
+            832,
+            270
+          ],
+          "cpu_face": 2,
+          "shader_face": 0,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            1,
+            4,
+            3
+          ],
+          "shader_chunk": [
+            1,
+            4,
+            3
+          ],
+          "prior_fragment_float_steps": [],
+          "indexed_plane": 49.5,
+          "reconstructed_offset": 0.0,
+          "material": 2304
+        },
+        {
+          "key": [
+            240,
+            239,
+            960,
+            90
+          ],
+          "cpu_face": 3,
+          "shader_face": 1,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            1,
+            4,
+            3
+          ],
+          "shader_chunk": [
+            1,
+            4,
+            3
+          ],
+          "prior_fragment_float_steps": [],
+          "indexed_plane": 16.5,
+          "reconstructed_offset": 0.0,
+          "material": 2304
+        },
+        {
+          "key": [
+            240,
+            239,
+            320,
+            90
+          ],
+          "cpu_face": 3,
+          "shader_face": 1,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            0,
+            4,
+            3
+          ],
+          "shader_chunk": [
+            0,
+            4,
+            3
+          ],
+          "prior_fragment_float_steps": [
+            1
+          ],
+          "indexed_plane": 0.5,
+          "reconstructed_offset": 0.0002990000000000492,
+          "material": 2304
+        },
+        {
+          "key": [
+            1,
+            0,
+            1088,
+            990
+          ],
+          "cpu_face": 2,
+          "shader_face": 0,
+          "prior": "current_draw",
+          "same_binding": true,
+          "cpu_chunk": [
+            1,
+            4,
+            2
+          ],
+          "shader_chunk": [
+            1,
+            4,
+            2
+          ],
+          "prior_fragment_float_steps": [
+            16431,
+            8815
+          ],
+          "indexed_plane": 38.5,
+          "reconstructed_offset": 0.00010000000000331966,
+          "material": 2304
+        }
+      ],
+      "rejected": [
+        "epoch",
+        "command"
+      ],
+      "samples": 1250
+    }
+  },
+  "scope": "Offline R5 Release only. 2527 samples. 2263 current_draw includes 20 opposite faces and 34 ties. 2209 consistent candidates do not prove final ownership. CPU surface is rounded depth reconstruction, not the selected CPU triangle. Three same-face and same-handle alternatives one float step behind do not establish primitive identity. No acceptance or tolerance changes.",
+  "next_action": "S4.02 A09/A10 return checkpoint after V01 R5 attribution. Use provider_window gaps to isolate first unbounded engine owner with finite cases and bounds. No W81, inventory or W58 teardown repeats. S6.05 V01 next: capture selected CPU triangle and bound sample alongside depth-tested fragment identity. Keep 20 opposite faces, 39 ties, 259 missing captures, 4 geometry and 1 field mismatch, R2 launch, W58 and motion failures. Preserve A11, V01-V14, V12 numbers and all exits.",
+  "V01_complete": false
+}

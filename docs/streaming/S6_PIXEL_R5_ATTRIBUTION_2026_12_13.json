@@ -1,0 +1,30 @@
+{
+  "base": "62e196666",
+  "input": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R5_RESULT_2026_12_13.json",
+    "sha256": "d64d688872a2c47d0f58337a15bdbfdd0374244248bd7c48adeecb547deac1ce",
+    "bytes": 993256
+  },
+  "command": "python -B docs/streaming/readers/v01_attribution.py",
+  "timeout_seconds": 180,
+  "output": "build\\desktop-msvc\\s6-pixel-r5\\attribution.json",
+  "cases": {
+    "stock": [
+      1277,
+      6,
+      20,
+      2
+    ],
+    "cpu": [
+      1250,
+      14,
+      19,
+      1
+    ]
+  },
+  "gates": [
+    "All valid opaque samples, face conflicts, depth ties and handle conflicts per profile. Reject mutated epoch and command.",
+    "Compare indexed plane, CPU reconstructed location, signed face, handles, geometry command, same-pixel fragment alternatives and all current_draw labels. Preserve unknown CPU triangle and depth winner. Never transfer evidence across pixels.",
+    "No change to eligibility thresholds. Preserve previous gaps and smoke verdicts."
+  ]
+}
