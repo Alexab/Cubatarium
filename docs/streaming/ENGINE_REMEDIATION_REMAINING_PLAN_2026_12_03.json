@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09 use existing rigid, sprite, worn and held production fixtures for the four missing source paths. Join shared palette and item ownership by source without multiplying aliases. Preserve unbounded global counts, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+    "immediate_primary": "S4.02 A09: bound glTF palette replacement when queued primitives retain preceding pose. Verify retained predecessor, single shared palette per pose, clear/reuse and failure in Release. Keep global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12377,12 +12377,20 @@
             "sha256": "68c61f7be1b76245f18abe831f6f8d9bf1128b01d8bb03aca9d4eebc7441f456",
             "bytes": 6669
           }
+        },
+        {
+          "status": "PASS_SCOPED_SEVEN_QUEUE_SOURCES_THREE_WORLD_FOUR_GL_FIXTURE_A09_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_PRODUCERS_PROGRESS_2026_12_13.json",
+            "sha256": "b444aeddc80f9263f11869f35ca8e6b81138faa87df2a37bc6da00520958ecaa",
+            "bytes": 4351
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 use existing rigid, sprite, worn and held production fixtures for the four missing source paths. Join shared palette and item ownership by source without multiplying aliases. Preserve unbounded global counts, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+      "next_action": "S4.02 A09: bound glTF palette replacement when queued primitives retain preceding pose. Verify retained predecessor, single shared palette per pose, clear/reuse and failure in Release. Keep global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -13005,6 +13013,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_SOURCES_PROGRESS_2026_12_13.json",
           "sha256": "68c61f7be1b76245f18abe831f6f8d9bf1128b01d8bb03aca9d4eebc7441f456",
           "bytes": 6669
+        }
+      },
+      "actor_producers": {
+        "status": "PASS_SCOPED_SEVEN_QUEUE_SOURCES_THREE_WORLD_FOUR_GL_FIXTURE_A09_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_PRODUCERS_PROGRESS_2026_12_13.json",
+          "sha256": "b444aeddc80f9263f11869f35ca8e6b81138faa87df2a37bc6da00520958ecaa",
+          "bytes": 4351
         }
       }
     },
@@ -17694,7 +17710,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 use existing rigid, sprite, worn and held production fixtures for the four missing source paths. Join shared palette and item ownership by source without multiplying aliases. Preserve unbounded global counts, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09: bound glTF palette replacement when queued primitives retain preceding pose. Verify retained predecessor, single shared palette per pose, clear/reuse and failure in Release. Keep global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -22591,5 +22607,14 @@
       "bytes": 6669
     },
     "previous_action": "S4.02 A09: derive producer request counts for CreatureDrawPass before discard, including per-actor palettes, equipment, items and retained capacity. Use checked phase peaks from actor_growth. No assumption that 4096 or observed values are maxima. Preserve A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
+  },
+  "a09_actor_producers_2026_12_13": {
+    "status": "PASS_SCOPED_SEVEN_QUEUE_SOURCES_THREE_WORLD_FOUR_GL_FIXTURE_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_PRODUCERS_PROGRESS_2026_12_13.json",
+      "sha256": "b444aeddc80f9263f11869f35ca8e6b81138faa87df2a37bc6da00520958ecaa",
+      "bytes": 4351
+    },
+    "previous_action": "S4.02 A09 use existing rigid, sprite, worn and held production fixtures for the four missing source paths. Join shared palette and item ownership by source without multiplying aliases. Preserve unbounded global counts, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats."
   }
 }

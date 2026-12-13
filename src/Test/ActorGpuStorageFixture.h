@@ -1,6 +1,11 @@
 #pragma once
 
 #include "Creatures/Visual/CreatureBonePaletteGpu.h"
+#include "Creatures/Visual/CreatureVisualRigid.h"
+#include "Creatures/Visual/CreatureVisualSprite.h"
+#include "Creatures/Visual/CreatureTextureStorage.h"
+#include "Core/Memory/VisualAssetCensus.h"
+#include "App/Settings/RenderSettings.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
 #include "Render/Engine/DynamicMeshStorage.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
@@ -159,6 +164,83 @@ inline nlohmann::json CheckMeshLifetime(CreatureMeshGpuCache &cache)
           {"revision_changed", changed}, {"after_reload", afterReload}, {"flushed_bytes", flushedBytes}};
 }
 
+inline nlohmann::json CheckQueueProducers(const std::filesystem::path &root,
+                                          const UItemDefinitionStorage *items)
+{
+  namespace fs = std::filesystem;
+  const auto skin = root / "creatures/rat/textures/body.png";
+  fs::create_directories(skin.parent_path());
+  Require(fs::copy_file(IUPlatformPaths::Current().AssetRoot() / "models/creatures/rat/textures/body.png",
+                        skin), "stage original creature texture");
+  UCreatureTextureStorage textures;
+  Require(textures.LoadFromCreatureAndSkinRoots((root / "creatures").string(), "") &&
+          textures.GetTexture("rat/body"), "index uploaded body texture");
+  RenderSettings settings{};
+  settings.CreatureTexturedParts = settings.CreatureWireframeOverlay = true;
+  CreatureDrawQueue queue;
+  CreatureDrawContext ctx{&queue, &textures, &settings};
+  const glm::mat4 identity(1.f);
+  ResolvedCreatureAppearance appearance{};
+  appearance.skinTextureOverrides["body"] = "rat/body";
+  appearance.Parts.resize(2);
+  for (auto &part : appearance.Parts)
+    part.textureAssetKey = "rat/body";
+  UCreatureVisualRigid rigid;
+  rigid.SetAppearance(appearance);
+  rigid.SubmitDraw(ctx, identity);
+  const auto &v = queue.InspectRequests();
+  Require(v.size() == 4 && v[0].Kind == CreatureDrawKind::TexturedPart &&
+          v[1].Kind == CreatureDrawKind::TexturedPart && v[2].Kind == CreatureDrawKind::WireframeBox &&
+          v[3].Kind == CreatureDrawKind::WireframeBox, "two rigid parts plus overlay");
+  UCreatureVisualSprite sprite;
+  sprite.SetAppearance(appearance);
+  ctx.ArmsOnly = true;
+  sprite.SubmitDraw(ctx, identity);
+  Require(v.size() == 4, "sprite excluded from arm pass");
+  ctx.ArmsOnly = false;
+  sprite.SubmitDraw(ctx, identity);
+  Require(v.size() == 5 && v.back().Kind == CreatureDrawKind::Billboard &&
+          v.back().Texture == textures.GetTexture("rat/body"), "sprite resolves uploaded skin");
+  const auto bones = [](const std::string &, glm::mat4 &out) { out = glm::mat4(1.f); return true; };
+  std::array<WornArmorPreviewSlot, kWornArmorSlotCount> slots{};
+  slots[0].ItemId = "actor_fixture_triangle";
+  WornEquipmentDrawer::SubmitPreview(queue, slots, identity, identity, bones);
+  Require(v.size() == 7 && v[5].SkeletalMesh && v[5].SkeletalMesh == v[6].SkeletalMesh,
+          "two worn attachments share one mesh");
+  WornEquipmentDrawer::SubmitWieldedPreview(&queue, nullptr, "actor_fixture_quad", "bucket",
+                                           items, identity, identity, bones, false);
+  WornEquipmentDrawer::SubmitWieldedPreview(&queue, nullptr, "bucket", "",
+                                           items, identity, identity, bones, false);
+  Require(v.size() == 10 && v[7].SkeletalMesh && v[8].ItemSurface && v[9].ItemSurface &&
+          v[8].ItemSurface != v[9].ItemSurface && v[8].ItemSurface->Asset &&
+          v[8].ItemSurface->Asset == v[9].ItemSurface->Asset, "distinct draw states share authored item");
+  const auto frame = DynamicMeshStorage::Actors(queue).at("frame_sources");
+  Require(frame.at("rigid") == 4 && frame.at("sprite") == 1 && frame.at("worn") == 2 &&
+          frame.at("held") == 3 && frame.at("request_upper") == 10 && frame.at("submitted") == 10,
+          "four production draw ranges cover all requests");
+  const auto census = [&] {
+    VisualAssetCensus owners;
+    owners.AddQueue(queue);
+    return owners.Result();
+  };
+  const auto live = census();
+  const auto &item = live.rows[static_cast<size_t>(VisualAssetKind::Item)];
+  const auto &draw = live.rows[static_cast<size_t>(VisualAssetKind::ItemDraw)];
+  const auto &mesh = live.rows[static_cast<size_t>(VisualAssetKind::Gltf)];
+  const auto role = static_cast<size_t>(VisualAssetOwner::Queue);
+  Require(live.supported && live.queueBytes == CreatureQueueStorage::Inspect(queue).retained &&
+          item.references[role] == 2 && item.detached == 1 && draw.detached == 2 &&
+          mesh.references[role] == 3 && mesh.detached == 2, "charge queue owners once");
+  std::weak_ptr<const ItemDrawRequest> state = v.back().ItemSurface;
+  queue.Clear();
+  const auto empty = census();
+  Require(state.expired() && empty.supported && empty.queueBytes == live.queueBytes &&
+          empty.rows[static_cast<size_t>(VisualAssetKind::Item)].references[role] == 0 &&
+          glGetError() == GL_NO_ERROR, "clear releases request state and retains queue capacity");
+  return {{"frame", frame}, {"queue_bytes", live.queueBytes}, {"item_owners", item.detached},
+          {"draw_states", draw.detached}, {"mesh_owners", mesh.detached}};
+}
+
 inline nlohmann::json Run(const std::filesystem::path &reportPath, UWorld &world)
 {
   creature_item_icon_fixture::PlatformFixture platform;
@@ -186,6 +268,7 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath, UWorld &world
   WornEquipmentDrawer::SetItemDefinitions(items.get());
 
   const UGlStateScope state(kGlMaskFpViewmodel3D);
+  const auto producers = CheckQueueProducers(root, items.get());
   PreviewRenderTarget target;
   Require(target.Initialize(96), "initialize a small real GL draw target");
   auto shaders = std::make_shared<UShaderManager>();
@@ -325,7 +408,8 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath, UWorld &world
   return {{"status", "PASS"}, {"cold_world", DescribeActorGpuBuffers(cold)}, {"world_held", DescribeActorGpuBuffers(drawn)},
           {"equipment_triangle", DescribeActorGpuBuffers(equipTriangle)}, {"equipment_quad", DescribeActorGpuBuffers(equipQuad)},
           {"first_viewmodel", DescribeActorGpuBuffers(firstWithSurface)}, {"second_viewmodel", DescribeActorGpuBuffers(secondLive)},
-          {"mesh_lifetime", meshLifetime}, {"authored_extents", {expectedVertices, expectedIndices}},
+          {"mesh_lifetime", meshLifetime}, {"queue_producers", producers},
+          {"authored_extents", {expectedVertices, expectedIndices}},
           {"retired_world_names", retired.namesWithoutObject},
           {"same_size_refusal_retried", true}, {"independent_viewmodel_retirement", true}};
 }
