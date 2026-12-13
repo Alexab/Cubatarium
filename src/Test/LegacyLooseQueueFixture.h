@@ -10,6 +10,7 @@
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
 #include "Render/Engine/CreatureDrawPass.h"
+#include "Render/Engine/CarrierBodyCapture.h"
 #include "Test/Native/ItemPresentationQa.h"
 #include "Test/PhysicsTestWorldFixture.h"
 #include "World/Core/World.h"
@@ -289,6 +290,54 @@ inline void RunLegacyLooseQueueControls(nlohmann::json &report,
   }
   Require(heldCount == 3 && equipmentCount == 6,
           "actual wield and worn fallbacks submit three genuine primitives each");
+  {
+    LegacyHeldCarrierOcclusionAudit actual;
+    CaptureCarrierBodyKeys(actual, queue.InspectRequests(), heldCount, equipmentCount);
+    Require(!actual.Refusal && actual.Body.size() == 3 &&
+            actual.Body.front().Mesh == queue.InspectRequests()[heldCount].SkeletalMesh.get(),
+            "capture the actual equipment subrange without copying its geometry");
+    std::vector<CreatureDrawRequest> requests(65);
+    const auto refuse = [&](size_t first, size_t last) {
+      LegacyHeldCarrierOcclusionAudit audit;
+      CaptureCarrierBodyKeys(audit, requests, first, last);
+      Require(audit.Refusal && !audit.Body.capacity(), "invalid prefix leaves no partial body");
+    };
+    refuse(0, 0);
+    refuse(2, 1);
+    refuse(64, 66);
+    refuse(0, 65);
+    LegacyHeldCarrierOcclusionAudit full;
+    CaptureCarrierBodyKeys(full, requests, 1, 65);
+    Require(!full.Refusal && full.Body.size() == 64 && full.Body.capacity() == 64 &&
+            full.Body.front().QueueIndex == 1 && full.Body.back().QueueIndex == 64,
+            "accept exactly 64 body submissions");
+    const auto *backing = full.Body.data();
+    CaptureCarrierBodyKeys(full, requests, 0, 1);
+    Require(full.Refusal && full.Body.size() == 64 && full.Body.data() == backing,
+            "a repeated capture cannot grow or replace the prefix");
+    requests[1].Kind = CreatureDrawKind::SkinnedMesh;
+    refuse(0, 2);
+    auto mesh = std::make_shared<BoneSkeletonCubeMeshCpu>();
+    requests[1].Kind = CreatureDrawKind::SkeletalMesh;
+    requests[1].SkeletalMesh = mesh;
+    mesh->interleavedPosUv.resize(8192 * 5, 1.f);
+    mesh->indices.resize(12288);
+    LegacyHeldCarrierOcclusionAudit limit;
+    CaptureCarrierBodyKeys(limit, requests, 1, 2);
+    Require(!limit.Refusal && limit.Body.size() == 1 &&
+            limit.Body.front().MeshHash == SkeletalMeshGpuHash(*mesh),
+            "accept complete geometry at both limits");
+    mesh->indices.resize(12291);
+    refuse(1, 2);
+    mesh->indices.resize(12288);
+    mesh->interleavedPosUv.resize(8193 * 5);
+    refuse(1, 2);
+    mesh->interleavedPosUv.pop_back();
+    refuse(1, 2);
+    report["carrier_prefix"] = {{"draws", full.Body.size()}, {"repeated_refused", bool(full.Refusal)},
+        {"record_bytes", sizeof(LegacyHeldCarrierBodyIssue)}, {"real_subrange", actual.Body.size()},
+        {"vertices", limit.Body.front().VertexCount}, {"indices", limit.Body.front().IndexCount}};
+  }
   queue.StampLight(0, carrierPair);
 
   UShaderManager shaders;

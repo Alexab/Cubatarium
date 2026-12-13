@@ -1,0 +1,20 @@
+{
+  "base": "ab4c46073",
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target legacy_fp_item_field_driver_test --parallel 8",
+  "test": "build/desktop-msvc/Release/legacy_fp_item_field_driver_test.exe . build/desktop-msvc/a09-carrier/{case}/report.json",
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120
+  ],
+  "gates": [
+    "Cold empty, reversed, past-end, 65, repeated, incomplete and unsupported prefixes refused without partial publication. 64 accepted and retained once.",
+    "8192 vertices and 12288 indices accepted including hash, one vertex or triangle over refused. Read real equipment queue. Preserve GL controls twice.",
+    "Reconcile pre-existing status catalog cold/refusal/retry probes in a09-skin first and repeat for unchanged sources, not peak coverage."
+  ]
+}

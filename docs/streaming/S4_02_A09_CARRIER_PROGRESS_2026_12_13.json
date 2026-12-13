@@ -1,0 +1,55 @@
+{
+  "status": "PASS_CARRIER_PREFIX_AND_STATUS_LIFECYCLE_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CARRIER_2026_12_13.json",
+    "sha256": "d11d57eb615c48504c732b0e05ea5ca294f15c36e156e32bea76fa29142bbd8b",
+    "bytes": 934
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-carrier\\first\\report.json",
+      "sha256": "4d2518dd6de629cf1210444e9848729d497d0cce7eb5e87706b7f5acee924991",
+      "bytes": 22850
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-carrier\\repeat\\report.json",
+      "sha256": "1d40c6355bf06c1a1a47a81e46fbf32b75c987f085a62e88ae5222320a8bfd88",
+      "bytes": 22851
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-skin\\first.json",
+      "sha256": "b3c6b17ec863b3ab08e2b12db39afd587fd8cf4e11626d5871d5b866d79d027a",
+      "bytes": 117884
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-skin\\repeat.json",
+      "sha256": "720d23711766da80e3a9ec4ca4c07e26c9163bce74700d7add373255d5823a79",
+      "bytes": 117884
+    }
+  ],
+  "build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-carrier\\build.log",
+    "sha256": "210b779fa901736c1ccdb1c651a5bad36f9827429ea665c4b91ceeb129028055",
+    "bytes": 16087
+  },
+  "prefix": {
+    "draws": 64,
+    "indices": 12288,
+    "real_subrange": 3,
+    "record_bytes": 232,
+    "repeated_refused": true,
+    "vertices": 8192
+  },
+  "body_bytes": 14848,
+  "catalog": {
+    "cold_preserved": true,
+    "cold_refusal_recovered": true,
+    "local_definitions": 3,
+    "local_table_bytes": 672,
+    "override_replacement_recovered": true,
+    "shared_first_use": true,
+    "status": "PASS"
+  },
+  "scope": "One diagnostic prefix. Status lifecycle reused from ab4c46073. Cold construction peaks still open.",
+  "next_action": "S4.02 -> A09 W38-W50. Next cold visual cache and status construction peak. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+}
