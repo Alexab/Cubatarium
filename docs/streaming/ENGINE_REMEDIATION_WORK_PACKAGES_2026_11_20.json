@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 A09 P_ENGINE address retained item geometry across source revision changes including simultaneous renderer owners. Keep visual loader temporaries, W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09 P_ENGINE reconcile simultaneous visual holders including independent preview assets and loader temporary storage. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11567,5 +11567,14 @@
       "bytes": 4022
     },
     "previous_action": "S4.02 A09 P_ENGINE bound simultaneous detached visual owners and temporary construction beyond measured paths. Join at matching phases. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81."
+  },
+  "a09_item_generation_2026_12_13": {
+    "status": "PASS_ITEM_GENERATION_RETIREMENT_SCOPED_VISUAL_HOLDERS_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_GENERATION_PROGRESS_2026_12_13.json",
+      "sha256": "e31b5d02c1980e833c485e6376a3fb2a3a60337db975b92b1d41e9435c43c83e",
+      "bytes": 3949
+    },
+    "previous_action": "S4.02 A09 P_ENGINE address retained item geometry across source revision changes including simultaneous renderer owners. Keep visual loader temporaries, W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81."
   }
 }

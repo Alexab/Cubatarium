@@ -147,6 +147,73 @@ inline Json CheckItemStaging(const ItemRenderAsset &asset)
           {"vertex_request",vertexRequest},{"index_request",indexRequest},{"verified_peak",expected},{"refusal_retries",3},{"order_verified",true}};
 }
 
+inline Json CheckItemGeneration(UShaderManager &shaders, const std::filesystem::path &path)
+{
+  ItemSurfaceRenderer first, second;
+  Require(first.Initialize(shaders) && second.Initialize(shaders), "two surface owners");
+  const auto revision = UItemDefinitionStorage::ContentRevision();
+  ClearItemSurfaceAssets();
+  auto model = FindItemSurfaceAsset(path, revision);
+  Require(bool(model), "cold generation");
+  const auto upload = [&](ItemSurfaceRenderer &renderer, bool cached, bool refuse)
+  {
+    RefuseIndexUpload observe(refuse);
+    bool ready = false;
+    const auto draws = renderer.Draw(model, path, glm::mat4(1.f), glm::mat4(1.f),
+                                     {}, {}, &ready);
+    const auto state = renderer.InspectOwnedStorage();
+    const auto names = RefuseIndexUpload::Observed;
+    Require(state.supported && ready == !refuse && (draws != 0) == ready &&
+                state.assets == size_t(ready), "single model per renderer");
+    Require(bool(names[0]) == !cached, "only new geometry reaches upload");
+    if (!cached)
+      Require(bool(glIsVertexArray(names[0])) == ready &&
+                  bool(glIsBuffer(names[1])) == ready && bool(glIsBuffer(names[2])) == ready,
+              "upload object lifetime");
+    return names;
+  };
+  auto a = upload(first, false, false);
+  auto b = upload(second, false, false);
+  for (unsigned cycle = 0; cycle < 4; ++cycle)
+  {
+    auto &early = cycle % 2 ? second : first;
+    auto &late = cycle % 2 ? first : second;
+    auto &oldEarly = cycle % 2 ? b : a;
+    auto &oldLate = cycle % 2 ? a : b;
+    const auto before = ItemSurfaceAssetGeneration();
+    const auto version = revision + cycle / 2;
+    Require(FindItemSurfaceAsset(path, version) == model &&
+                ItemSurfaceAssetGeneration() == before, "unchanged lookup keeps generation");
+    upload(early, true, false);
+    std::weak_ptr<const ItemRenderAsset> previous = model;
+    if (cycle % 2 == 0)
+      ClearItemSurfaceAssets();
+    model = FindItemSurfaceAsset(path, revision + (cycle + 1) / 2);
+    Require(model && !previous.expired() && model != previous.lock() &&
+                ItemSurfaceAssetGeneration() != before, "detached model still held by both renderers");
+    upload(early, false, true);
+    Require(!previous.expired() && glIsVertexArray(oldLate[0]) &&
+                glIsBuffer(oldLate[1]) && glIsBuffer(oldLate[2]),
+            "inactive renderer retains its own prior upload");
+    oldEarly = upload(early, false, false);
+    Require(!previous.expired(), "one pending renderer after retry");
+    oldLate = upload(late, false, false);
+    Require(previous.expired(), "old payload retires on last renderer refresh");
+    upload(late, true, false);
+  }
+  std::weak_ptr<const ItemRenderAsset> final = model;
+  model.reset();
+  ClearItemSurfaceAssets();
+  first.Clear();
+  Require(!final.expired(), "second renderer owns last instance");
+  second.Clear();
+  Require(final.expired() && !glIsVertexArray(a[0]) && !glIsVertexArray(b[0]) &&
+              !glIsBuffer(a[1]) && !glIsBuffer(b[1]) &&
+              !glIsBuffer(a[2]) && !glIsBuffer(b[2]), "both GPU sets released");
+  return {{"owners",2},{"explicit_clear",2},{"revision_change",2},
+          {"retries",4},{"last_holder_retired",true}};
+}
+
 inline Json Run(const std::filesystem::path &report)
 {
   PlatformFixture platform;
@@ -387,7 +454,8 @@ inline Json Run(const std::filesystem::path &report)
                 ReadCallerState() == before, "refused upload retires provisional names and preserves caller state");
   }
   textures->LoadFromCreatureAndSkinRoots((root / "absent").string(), {});
-  return {{"status", "PASS"}, {"staging", staging}, {"cold_cpu_bytes", coldBytes}, {"pending_cpu_bytes", pendingBytes},
+  const auto generations = CheckItemGeneration(*shaders, assetRoot / model);
+  return {{"status", "PASS"}, {"generations", generations}, {"staging", staging}, {"cold_cpu_bytes", coldBytes}, {"pending_cpu_bytes", pendingBytes},
           {"published_cpu_bytes", publishedBytes}, {"state_refusals", attempts},
           {"fallback_colors", lastItem.fallbackColorTexels}, {"item_surface_vertex_bytes", uploaded.surface.vertexBytes},
           {"item_surface_index_bytes", uploaded.surface.indexBytes}, {"staged_targets", true},

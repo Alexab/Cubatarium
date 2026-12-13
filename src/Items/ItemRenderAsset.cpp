@@ -5,6 +5,7 @@
 #include "Items/ItemSceneCursor.h"
 
 #include <algorithm>
+#include <atomic>
 #include <array>
 #include <cmath>
 #include <cstring>
@@ -24,6 +25,7 @@ namespace
 using Json = nlohmann::json;
 std::mutex AssetMutex;
 uint64_t AssetsRevision = 0;
+std::atomic<uint64_t> AssetGeneration{0};
 std::unordered_map<std::string, std::shared_ptr<const ItemRenderAsset>> Assets;
 std::unordered_map<std::string, std::string> AssetAliases;
 ItemAssetLookupStats AssetLookupStats;
@@ -644,14 +646,25 @@ LoadItemRenderAsset(const std::filesystem::path &path,
   return DecodeItemRenderAsset(path, std::move(*data), legacyPreviewNormals, source);
 }
 
+uint64_t ItemSurfaceAssetGeneration() noexcept
+{
+  return AssetGeneration.load(std::memory_order_acquire);
+}
+
+static void RetireItemAssetsLocked()
+{
+  Assets.clear();
+  AssetAliases.clear();
+  AssetGeneration.fetch_add(1, std::memory_order_release);
+}
+
 std::shared_ptr<const ItemRenderAsset>
 FindItemSurfaceAsset(const std::filesystem::path &path, uint64_t revision)
 {
   std::lock_guard<std::mutex> lock(AssetMutex);
   if (revision != AssetsRevision)
   {
-    Assets.clear();
-    AssetAliases.clear();
+    RetireItemAssetsLocked();
     AssetsRevision = revision;
   }
   const auto spelling = VisualGenericString(path);
@@ -721,8 +734,7 @@ glm::mat4 ApplyItemHandProfile(const glm::mat4 &root, const glm::vec3 &socket,
 void ClearItemSurfaceAssets()
 {
   std::lock_guard<std::mutex> lock(AssetMutex);
-  Assets.clear();
-  AssetAliases.clear();
+  RetireItemAssetsLocked();
 }
 
 VisualAssetStorage InspectItemSurfaceAssetStorage(VisualAssetCensus *census)
@@ -730,7 +742,7 @@ VisualAssetStorage InspectItemSurfaceAssetStorage(VisualAssetCensus *census)
   std::lock_guard<std::mutex> lock(AssetMutex);
   VisualAssetStorage out;
   out.inlineBytes = sizeof(AssetMutex) + sizeof(AssetsRevision) + sizeof(Assets) +
-                    sizeof(AssetAliases) + sizeof(AssetLookupStats);
+                    sizeof(AssetAliases) + sizeof(AssetLookupStats) + sizeof(AssetGeneration);
   StlSourceStorage table, control, payload;
   table.Hash(Assets);
   table.Hash(AssetAliases);

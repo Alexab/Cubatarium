@@ -105,6 +105,7 @@ private:
     ~Buffer();
     unsigned Vao{0}, Vbo{0}, Ebo{0};
   };
+  uint64_t GeometryGeneration{};
   struct Uploaded
   {
     std::shared_ptr<const ItemRenderAsset> Asset;

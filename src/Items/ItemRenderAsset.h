@@ -115,6 +115,7 @@ LoadItemRenderAsset(const std::filesystem::path &path,
 std::shared_ptr<const ItemRenderAsset>
 FindItemSurfaceAsset(const std::filesystem::path &path, uint64_t revision = 0);
 void ClearItemSurfaceAssets();
+uint64_t ItemSurfaceAssetGeneration() noexcept;
 VisualAssetStorage InspectItemSurfaceAssetStorage(VisualAssetCensus *census = nullptr);
 struct ItemAssetLookupStats
 {

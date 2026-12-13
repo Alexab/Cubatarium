@@ -178,6 +178,14 @@ ItemSurfaceRenderer::Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
     *geometryReady = false;
   if (!asset || !Shader || !Shader->IsValid())
     return 0;
+  // Asset invalidation may happen away from the GL thread. Retire only
+  // this renderer's uploads, in its owning context, before staging new ones.
+  const auto generation = ItemSurfaceAssetGeneration();
+  if (GeometryGeneration != generation)
+  {
+    Clear();
+    GeometryGeneration = generation;
+  }
   auto found = Geometry.find(asset.get());
   if (found == Geometry.end())
   {
