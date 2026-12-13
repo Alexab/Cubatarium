@@ -34,6 +34,27 @@ struct RefuseSkinMap
   }
 };
 
+struct ObserveMeshGeneration
+{
+  static inline PFNGLGENVERTEXARRAYSPROC original{};
+  static inline GLuint prior{};
+  static inline bool retired{};
+  explicit ObserveMeshGeneration(GLuint vao)
+  {
+    prior = vao;
+    retired = false;
+    original = __glewGenVertexArrays;
+    __glewGenVertexArrays = Observe;
+  }
+  ~ObserveMeshGeneration() { __glewGenVertexArrays = original; }
+  static void GLAPIENTRY Observe(GLsizei n, GLuint *names)
+  {
+    retired = !glIsVertexArray(prior) && !glIsBuffer(vertex) && !glIsBuffer(index);
+    original(n, names);
+  }
+  static inline GLint vertex{}, index{};
+};
+
 inline nlohmann::json CheckMeshLifetime(CreatureMeshGpuCache &cache)
 {
   const auto inspect = [&] {
@@ -78,10 +99,42 @@ inline nlohmann::json CheckMeshLifetime(CreatureMeshGpuCache &cache)
           "generation teardown retires both tables");
   Require(cache.GetOrCreateGltfSkinnedMeshVao(skin, count) && count == 3 &&
               inspect().Read().total.bytes == 132, "fresh generation loads one mesh");
+  const auto pinnedSkin = cache.GetOrCreateGltfSkinnedMeshVao(skin, count);
+  auto cube = skin.mesh;
+  auto vao = cache.GetOrCreateSkeletalMeshVao(cube);
+  for (int generation = 1; generation <= 3; ++generation)
+  {
+    for (int frame = 0; frame < 60; ++frame)
+    {
+      cube.restLocalMatrix[3][0] = float(frame);
+      Require(vao && cache.GetOrCreateSkeletalMeshVao(cube) == vao,
+              "changing the model transform reuses the same mesh");
+    }
+    GLint saved = 0;
+    glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &saved);
+    glBindVertexArray(vao);
+    glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &ObserveMeshGeneration::vertex);
+    glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &ObserveMeshGeneration::index);
+    glBindVertexArray(GLuint(saved));
+    Require(glIsBuffer(ObserveMeshGeneration::vertex) && glIsBuffer(ObserveMeshGeneration::index),
+            "previous generation has both GL stores");
+    UItemDefinitionStorage::NotifyVisualAssetsChanged();
+    cube.interleavedPosUv[0] = float(generation);
+    {
+      ObserveMeshGeneration observer(vao);
+      vao = cache.GetOrCreateSkeletalMeshVao(cube);
+      Require(vao && observer.retired, "previous stores retired before replacement allocation");
+    }
+    const auto current = cache.InspectOwnedStorage();
+    Require(current.skeletal == 1 && current.skinned == 1 && inspect().Read().total.bytes == 204 &&
+                cache.GetOrCreateGltfSkinnedMeshVao(skin, count) == pinnedSkin,
+            "item reload leaves independent skinned meshes intact");
+  }
   cache.DestroyAll();
   Require(!inspect().Read().references && glGetError() == GL_NO_ERROR, "clean actor cache");
   return {{"candidate_bytes", RefuseSkinMap::vertexBytes + RefuseSkinMap::indexBytes},
-          {"resident_bytes", live.total.bytes}, {"retired_buffers", live.total.objects}};
+          {"resident_bytes", live.total.bytes}, {"retired_buffers", live.total.objects},
+          {"item_reloads", 3}, {"transform_hits", 180}};
 }
 
 inline nlohmann::json Run(const std::filesystem::path &reportPath, UWorld &world)

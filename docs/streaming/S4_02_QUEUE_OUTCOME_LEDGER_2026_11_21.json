@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 A09/A10 W66: bind unique skeletal and skin keys to admitted asset generation including preview and viewmodel sources, distinguish dynamic builders. Carry W63 glyph, W67 geometry, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10 W63 glyph admission and replacement. Carry W66 unique asset cardinality and queued old aliases, W67 geometry, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13540,12 +13540,12 @@
     "previous_action": "S4.02 A09/A10: join W60-W69 image and buffer producer limits with old/current overlap, reuse W70-W71 capture lifetimes. Pool bound conditional on positive cap and prior resident capacity. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   },
   "a09_actor_cache_2026_12_13": {
-    "status": "PASS_W66_MESH_CACHE_LIFETIME_ONLY_P_GL_RESOURCE_OPEN",
+    "status": "PASS_W66_ITEM_GENERATION_ONLY_P_GL_RESOURCE_OPEN",
     "receipt": {
-      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_CACHE_PROGRESS_2026_12_13.json",
-      "sha256": "de275cb61e1fc7b01893986dc2043e81e9e83ed75a7b02fd2b653eff854102d2",
-      "bytes": 4230
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_REVISION_PROGRESS_2026_12_13.json",
+      "sha256": "b15c36975cf67a3bd085052bb9e40924d76acf671e1b22550420f566ca4300ae",
+      "bytes": 6303
     },
-    "previous_action": "S4.02 A09/A10: resolve remaining dynamic GL admission by producer. Start with W66 actor cache admission, simultaneous replacement and eviction. Carry W63 glyph, W67 geometry, W68 effects and W69 compute dynamic producer bounds forward. W65 preview and pack scoped, W70-71 captures reused. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+    "previous_action": "S4.02 A09/A10 W66: bind unique skeletal and skin keys to admitted asset generation including preview and viewmodel sources, distinguish dynamic builders. Carry W63 glyph, W67 geometry, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }

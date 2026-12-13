@@ -2,6 +2,7 @@
 
 #include "Core/Memory/StlSourceStorage.h"
 #include "Creatures/Visual/CreatureMeshGpuHash.h"
+#include "Items/ItemDefinitionStorage.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/GlIncludes.h"
 #include <algorithm>
@@ -149,6 +150,14 @@ GLuint CreatureMeshGpuCache::GetOrCreateSkeletalMeshVao(const BoneSkeletonCubeMe
 {
   const auto hash = mesh.GpuHash ? mesh.GpuHash : SkeletalMeshGpuHash(mesh);
   std::lock_guard<std::mutex> lock(CacheMutex);
+  // Queued equipment shares this table with creature cubes. Match the CPU
+  // asset generation here, on the render thread with the owning context.
+  const auto revision = UItemDefinitionStorage::ContentRevision();
+  if (revision != SkeletalRevision)
+  {
+    ClearMeshes(SkeletalCache);
+    SkeletalRevision = revision;
+  }
   if (const auto it = SkeletalCache.find(hash); it != SkeletalCache.end())
     return it->second.vao;
   if (mesh.interleavedPosUv.size() > MaxBufferBytes / sizeof(float) || mesh.interleavedPosUv.size() % 5)
@@ -231,16 +240,19 @@ void CreatureMeshGpuCache::DeleteBuffers(const MeshBuffers &buffers) noexcept
     glDeleteBuffers(1, &buffers.ebo);
 }
 
+void CreatureMeshGpuCache::ClearMeshes(MeshTable &table) noexcept
+{
+  for (const auto &[key, buffers] : table)
+    DeleteBuffers(buffers);
+  table.clear();
+}
+
 void CreatureMeshGpuCache::DestroyAll()
 {
   std::lock_guard<std::mutex> lock(CacheMutex);
   EquipmentScratch.Reset();
-  for (auto *entries : {&SkeletalCache, &GltfSkinnedCache})
-  {
-    for (const auto &[key, buffers] : *entries)
-      DeleteBuffers(buffers);
-    entries->clear();
-  }
+  ClearMeshes(SkeletalCache);
+  ClearMeshes(GltfSkinnedCache);
 }
 
 GLuint CreatureMeshGpuCache::UploadBuffers(MeshTable &table, size_t hash, const void *vertices,
