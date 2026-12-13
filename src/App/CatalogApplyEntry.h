@@ -1,5 +1,6 @@
 #pragma once
 #include "App/ApplicationActionLifetime.h"
+#include "WorldGen/Core/LiveCatalogCharge.h"
 #include "WorldGen/Core/CatalogOwnerProfileBinding.h"
 #include "WorldGen/Core/WorldGenBuildLifetime.h"
 #include "Core/Jobs/CatalogThreadLifetime.h"
@@ -30,6 +31,7 @@ struct CatalogApplyEntry
     bool sharedBase{};
   } publications;
   ExecutingApplicationAction::PackSources actionPacks;
+  LiveCatalogCharge live;
   bool separateDefinition{};
   unsigned stage{};
 

@@ -109,6 +109,16 @@ static nlohmann::json TestQueuedVersions(const std::filesystem::path &output)
   Require(pool.WaitIdleFor(std::chrono::seconds(10)) && populator.calls==4 && completed.Size()==4,
           "all queued jobs completed");
   const auto after=single();
+  Require(initial.packTotal==initial.packBytes && initial.refTotal==small &&
+          initial.featureTotal+small==initial.pairBytes && after.packTotal==after.packBytes &&
+          after.refTotal+after.featureTotal==after.pairBytes &&
+          before->packTotal==initial.packBytes+after.packBytes &&
+          before->refTotal==small+large+after.refTotal &&
+          before->featureTotal==initial.pairBytes-small+secondPair.requested_heap_upper-large+after.featureTotal,
+          "four queued aliases retain only two packs and three independent features and refs");
+  Require(initial.factoryTotal && initial.factoryTotal==after.factoryTotal &&
+          before->factoryTotal>2*initial.factoryTotal && before->factoryTotal<3*initial.factoryTotal,
+          "independent factory counts");
   Require(after.pairBytes<before->pairBytes && after.packBytes<before->packBytes,"no result retention");
   Gate cancel;
   pool.Enqueue([&]{cancel.Pause();});
@@ -121,11 +131,19 @@ static nlohmann::json TestQueuedVersions(const std::filesystem::path &output)
   pool.CancelPendingJobs();
   const auto retired=InspectCooperativeDispatch(pool,&populator,&completed);
   Require(retired && !retired->pendingBytes,"cancelled wrappers released");
-  single();
+  const auto drained=single();
+  Require(held->packTotal==drained.packTotal+after.packTotal &&
+          held->featureTotal==drained.featureTotal+after.featureTotal &&
+          held->refTotal==drained.refTotal+after.refTotal &&
+          held->factoryTotal==drained.factoryTotal+after.factoryTotal,"cancel drops exact old payload and factories");
   cancel.Release();
   Require(pool.WaitIdleFor(std::chrono::seconds(10)) && populator.calls==4 && completed.Size()==4,
           "cancel releases without dispatch");
   return {{"status","PASS"},{"packs",before->packs},{"features",before->features},{"refs",before->refs},
+          {"totals",{before->packTotal,before->featureTotal,before->refTotal,before->factoryTotal}},
+          {"components",{small,large,after.refTotal,initial.factoryTotal}},
+          {"cancel_delta",{held->packTotal-drained.packTotal,held->featureTotal-drained.featureTotal,
+                           held->refTotal-drained.refTotal,held->factoryTotal-drained.factoryTotal}},
           {"pair",before->pairBytes},{"expected",initial.pairBytes-small+large},{"pack",before->packBytes},
           {"initial_pair",initial.pairBytes},{"second_pair",secondPair.requested_heap_upper},
           {"after_pair",after.pairBytes},{"after_pack",after.packBytes},{"completed",completed.Size()},

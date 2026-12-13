@@ -366,6 +366,13 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   if (const auto *dir=std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
   {
     std::ofstream trace(std::filesystem::path(dir)/"apply-entry.txt",std::ios::app);
+    const auto &live=entry.live;
+    std::ofstream versions(std::filesystem::path(dir)/"apply-live.txt",std::ios::app);
+    versions << reuse << ' ' << live.packs << ' ' << live.features << ' ' << live.refs << ' '
+             << live.factories << ' ' << live.diagnostics << ' ' << live.registries << ' '
+             << live.images << ' ' << live.prefabCount << ' ' << live.retiredCount << ' '
+             << live.prefabFactory << ' ' << live.retiredPayload << ' ' << live.documents << ' '
+             << live.documentFactories << ' ' << live.libraryFactory << ' ' << live.Total() << '\n';
     trace << static_cast<int>(entry.source) << ' ' << reuse << ' ' << soleApply << ' '
           << entry.builds.revision << ' ' << entry.threadEpoch << ' ' << entry.domain.worlds
           << ' ' << entry.total << ' ' << entry.callbacks << ' ' << entry.profile.supplied_families

@@ -131,10 +131,21 @@ inline nlohmann::json CheckWorldGenPublications(const std::filesystem::path &fol
   auto copyKey=readKey;
   rotate();
   const auto together=project();
+  const auto ownersTogether=WorldGenVersionBounds::Read();
+  check(ownersTogether && ownersTogether->packs==2 && ownersTogether->packTotal==2*ownersTogether->packBytes,
+        "equal packs counted by publication");
   check(together && !together->binding.detached_registry_bytes && !together->binding.detached_image_bytes,
         "pack already covers children");
   pack.reset();
   const auto separated=project();
+  const auto ownersSeparated=WorldGenVersionBounds::Read();
+  const size_t packFactories=sizeof(std::_Ref_count_obj2<const WorldGenPack>)+
+      sizeof(std::_Ref_count_obj2<const UBiomeDefinitionRegistry>)+sizeof(std::_Ref_count_obj2<WorldGenBiomeMapImage>);
+  check(ownersSeparated && ownersSeparated->packs==1 &&
+        ownersSeparated->packTotal==ownersSeparated->packBytes &&
+        ownersTogether->factoryTotal==ownersSeparated->factoryTotal+packFactories &&
+        ownersSeparated->registryBytes==registrySize && ownersSeparated->imageBytes==imageSize,
+        "last pack release separates child payloads and shared factories");
   check(separated && readKey() && copyKey() && separated->binding.detached_registry_bytes==registrySize &&
         separated->binding.detached_image_bytes==imageSize && History::Read(capture(),sample) &&
         !sample.oldPacks,"aliased keys and image after release");
@@ -229,6 +240,8 @@ inline nlohmann::json CheckWorldGenPublications(const std::filesystem::path &fol
   children={};
   check(!project(),"lost child remains incomplete");
   return {{"pairs",2},{"independent_retirement",true},{"overflow_refused",true},
+          {"live_pack_bytes",ownersTogether->packTotal},{"remaining_pack_bytes",ownersSeparated->packTotal},
+          {"pack_factories",packFactories},{"factory_delta",ownersTogether->factoryTotal-ownersSeparated->factoryTotal},
           {"registry_bytes",registrySize},{"image_bytes",imageSize},{"joint_delta",with.requested_heap_upper-base.requested_heap_upper},
           {"registry_source_static",PackPublicationHistory::RegistrySourceBytes()},{"biomes_retired",true},
           {"build_guard",true},{"build_bytes",Build::StaticBytes()},

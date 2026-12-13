@@ -2,6 +2,7 @@
 #include "Test/PackRegistryInputSourceFixture.h"
 #include "Test/PrefabCompositionFixture.h"
 #include "WorldGen/Core/PrefabPublicationHistory.h"
+#include "WorldGen/Core/LiveCatalogCharge.h"
 namespace cutum::prefab_library_input_source_fixture
 {
 using Json=nlohmann::json;namespace fs=std::filesystem;namespace pf=prefab_composition_fixture;namespace prior=catalog_input_family_source_fixture;
@@ -67,13 +68,29 @@ inline int History(const char *reportPath)
       require(!two.Current()&&H::Read().total==b.requested_heap_upper,"TLS release");
       auto third=library->GetInputSourceSnapshot("item");
       const auto c=ReadPrefabDefinitionInputFamily(third).Current();
+      LiveCatalogCharge live;
+      live.known=true;
+      live.factories=1;
+      live.libraryFactory=sizeof(std::_Ref_count_obj2<UObjectLibrary>);
+      live.prefabFactory=two.factory;
+      live.prefabCount=library->GetInputFamilySourceSnapshot().definitions;
+      live.retiredCount=H::Read().count;
+      live.retiredPayload=H::Read().total;
+      const auto priorCharge=live.Total();
+      require(live.prefabCount==1 && live.retiredCount==1 &&
+          priorCharge==1+live.libraryFactory+2*two.factory+b.requested_heap_upper,"distinct active and retired objects");
       library.reset();
       const auto escaped=H::Read();
       require(c.supported&&escaped.count==2&&escaped.total==b.requested_heap_upper+c.requested_heap_upper,"library teardown");
+      live.prefabCount=0;
+      live.retiredCount=escaped.count;
+      live.retiredPayload=escaped.total;
+      require(live.Total()==priorCharge+c.requested_heap_upper,"escaped definition replaces active charge");
       second={};third={};
       last=H::Read();
       require(last.Current()&&!last.count&&!last.total&&!last.largest,"last reader release");
-      report={{"reload",one.total},{"rebind",b.requested_heap_upper},{"combined",two.total},
+      report={{"before",priorCharge},{"after",live.Total()},{"library_factory",live.libraryFactory},
+              {"reload",one.total},{"rebind",b.requested_heap_upper},{"combined",two.total},
               {"escaped",escaped.total},{"factory",two.factory},{"query_attempts",attempts},{"end",last.total}};
     }
     require(!last.Current(),"closed interval");

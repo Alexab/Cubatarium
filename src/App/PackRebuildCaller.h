@@ -174,6 +174,9 @@ struct PackRebuildCaller
         before.total-distinct.total>entry.callbacks) return 0;
     const auto &p=entry.publications;
     NameStorageEnvelope sum{op.Qualified(),true,false};
+    const auto live=entry.live.Total();
+    if (!live) return 0;
+    NameStorageAdd(sum,live);
     NameStorageAdd(sum,progressBytes);
     for (size_t bytes : {distinct.total,p.library,p.gpu,entry.otherDefinitions,entry.callbacks})
       NameStorageAdd(sum,bytes);

@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03 P01. Pack identities for stored/executing actions and runner checked. Reconcile external roots and owner construction lifetimes with member rows, then account for all 18 row gates. Current observations alone do not prove full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
+    "immediate_primary": "S4.02 -> A03 P01. Distinct attached and detached worldgen owners, live and retired prefab definitions and pre-existing managed document terms joined at Apply. Reconcile remaining construction paths and other external roots against all 18 row gates, including default factories, saturation and retirement. Do not equate present observations with full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -2024,12 +2024,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actionpacks-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_ACTIONPACKS"
           }
+        },
+        {
+          "status": "PASS_A03_LIVEVERSIONS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_LIVEVERSIONS_ACCEPTANCE_2026_12_13.json",
+            "sha256": "8e0c44c3c389b1c7c5d3994f71807d4e275d71ca47cbbc6d193880b73ff6916d",
+            "bytes": 18629
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-liveversions-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_LIVEVERSIONS"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03 P01. Pack identities for stored/executing actions and runner checked. Reconcile external roots and owner construction lifetimes with member rows, then account for all 18 row gates. Current observations alone do not prove full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
+      "next_action": "S4.02 -> A03 P01. Distinct attached and detached worldgen owners, live and retired prefab definitions and pre-existing managed document terms joined at Apply. Reconcile remaining construction paths and other external roots against all 18 row gates, including default factories, saturation and retirement. Do not equate present observations with full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -2532,6 +2544,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actionpacks-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_ACTIONPACKS"
+        }
+      },
+      "liveversions_sources": {
+        "status": "PASS_A03_LIVEVERSIONS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_LIVEVERSIONS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "8e0c44c3c389b1c7c5d3994f71807d4e275d71ca47cbbc6d193880b73ff6916d",
+          "bytes": 18629
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-liveversions-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_LIVEVERSIONS"
         }
       }
     },
@@ -15415,7 +15439,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03 P01. Pack identities for stored/executing actions and runner checked. Reconcile external roots and owner construction lifetimes with member rows, then account for all 18 row gates. Current observations alone do not prove full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
+  "next_action": "S4.02 -> A03 P01. Distinct attached and detached worldgen owners, live and retired prefab definitions and pre-existing managed document terms joined at Apply. Reconcile remaining construction paths and other external roots against all 18 row gates, including default factories, saturation and retirement. Do not equate present observations with full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -19312,5 +19336,18 @@
       "status": "PASS_COMMITTED_A03_ACTIONPACKS"
     },
     "previous_action": "S4.02 -> A03 P01. Reconcile action aliases, external roots and owner construction lifetimes with member rows. Scheduler snapshot and job context text now feed the runtime family with revision checks. Window events and platform charges remain outside catalog payload. Do not equate present observations with full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open."
+  },
+  "a03_liveversions_2026_12_13": {
+    "status": "PASS_A03_LIVEVERSIONS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_LIVEVERSIONS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "8e0c44c3c389b1c7c5d3994f71807d4e275d71ca47cbbc6d193880b73ff6916d",
+      "bytes": 18629
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-liveversions-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_LIVEVERSIONS"
+    },
+    "previous_action": "S4.02 -> A03 P01. Pack identities for stored/executing actions and runner checked. Reconcile external roots and owner construction lifetimes with member rows, then account for all 18 row gates. Current observations alone do not prove full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open."
   }
 }

@@ -106,7 +106,8 @@ static bool LauncherResourcesCurrent(const void *source,const CatalogApplyEntry 
   const auto &app=**launcher.application;
   AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
   const auto observed=ExecutingApplicationAction::Packs(app,app.InspectOperationStorage(phase,true));
-  if (!observed || !(*observed==entry.actionPacks) || !observed->Covered(entry.callbacks)) return false;
+  if (!observed || !(*observed==entry.actionPacks) || !observed->Covered(entry.callbacks) ||
+      !entry.live.Total()) return false;
   const auto &p=entry.publications;
   const auto library=ReadPrefabLibraryInputFamily(launcher.objects);
   const auto cpu=ReadCpuTextureInputFamily(launcher.bases);
@@ -152,6 +153,7 @@ static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
              reinterpret_cast<uintptr_t>(launcher.cubes.get()),resources.gpuChild},
             resources.bytes[1],resources.bytes[2],resources.bytes[3],resources.sharedBase};
         entry.actionPacks=resources.actionPacks;
+        entry.live=resources.live;
         if (!entry.actionPacks.Covered(entry.callbacks)) return false;
         return true;
       },&stage);

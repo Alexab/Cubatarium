@@ -162,6 +162,10 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
       {
         const auto &r=*resource;
         const auto &profile=r.observed;
+        const auto &live=r.live;
+        report["live_versions"]={{"bodies",{live.packs,live.features,live.refs}},
+            {"factories",live.factories},{"detached",{live.diagnostics,live.registries,live.images}},
+            {"definitions",live.prefabCount},{"library_factory",live.libraryFactory},{"total",live.Total()}};
         const auto &docs=r.documents;
         const auto &names=r.retainedNames;
         const auto &actions=r.actions;
@@ -323,6 +327,12 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   flipped.publications.sharedBase=!flipped.publications.sharedBase;
   altered+=!CatalogApplyScope::ResourcesCurrent(core,flipped);
   const bool current=CatalogApplyScope::ResourcesCurrent(core,original);
+  auto absent=original;
+  absent.live.known=false;
+  altered+=!CatalogApplyScope::ResourcesCurrent(core,absent);
+  absent=original;
+  absent.live.factories=SIZE_MAX;
+  altered+=!CatalogApplyScope::ResourcesCurrent(core,absent);
   {
     const std::string label(65536,'w');
     const auto charge=FreshStringTextBound(label);
@@ -358,7 +368,7 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   const auto sample=[&](const CatalogMemberProjection &m,const Resource &r) {
     held=r.documents;
     samples.push_back({{"build",m.loaderRevision},{"revision",held.revision},
-        {"owners",held.owners},{"payload",held.payload},{"factory",r.documentFactories},
+        {"owners",held.owners},{"payload",held.payload},{"factory",r.documentFactories},{"live",r.live.Total()},
         {"slots",m.total},{"history",r.observed.runtime_history_known}});
     return true;
   };

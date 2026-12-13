@@ -1,5 +1,6 @@
 #pragma once
 #include "WorldGen/Core/CatalogMemberProjection.h"
+#include "WorldGen/Core/LiveCatalogCharge.h"
 #include "App/ApplicationActionLifetime.h"
 #include "WorldGen/Core/CooperativeSettingsStorage.h"
 #include "WorldGen/Core/GenerationTextStorage.h"
@@ -20,6 +21,7 @@ struct CatalogResourceProjection
   bool sharedBase{},callbacksKnown{},closedRejected{};
   uint64_t callbackMask{};
   CatalogOwnerProfileBinding observed;
+  LiveCatalogCharge live;
   ExecutingApplicationAction::Storage actions;
   ApplicationWidgetCallbacks widgets;
   UMeshCaptureWorker::DispatchStorage captureDispatch;
@@ -281,6 +283,19 @@ struct CatalogResourceProjection
     out.documentFactories=out.documents.owners*factory.bytes.requested;
     if (out.documentFactories>SIZE_MAX-out.documents.payload) return std::nullopt;
     profile.Supply(Family::ManagedFiles,{out.documents.payload+out.documentFactories,0,true,false});
+    const auto library=launcher.objects->GetInputFamilySourceSnapshot();
+    if (!library.payload.supported || library.payload.overflow ||
+        library.revision!=out.publicationVersions[0] || library.payload.requested!=out.bytes[1])
+      return std::nullopt;
+    const auto &old=out.retiredPrefabs;
+    StlSourceStorage libraryOwner;
+    libraryOwner.SharedObject<UObjectLibrary>();
+    if (!libraryOwner.bytes.supported || libraryOwner.bytes.overflow) return std::nullopt;
+    out.live={v.packTotal,v.featureTotal,v.refTotal,v.factoryTotal,
+        v.detachedBytes,v.registryBytes,v.imageBytes,
+        library.definitions,old.count,old.factory,old.total,
+        out.documents.payload,out.documentFactories,libraryOwner.bytes.requested,true};
+    if (!out.live.Total()) return std::nullopt;
     const auto threads=CatalogThreadLifetime::Read();
     if (!threads.known || members.threads.epoch!=threads.epoch || !start.Current() ||
         !out.cooperative.Current() || !out.generationText.Current() || !out.retiredPrefabs.Current() ||

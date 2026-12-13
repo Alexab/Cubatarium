@@ -15,6 +15,7 @@ struct WorldGenVersionBounds
   size_t packBytes{},decoderBytes{},pairBytes{};
   size_t detachedDiagnostics{},detachedBytes{};
   size_t detachedRegistries{},registryBytes{},detachedImages{},imageBytes{};
+  size_t packTotal{},featureTotal{},refTotal{},factoryTotal{};
 
   // Peak expired-only make_shared storage between owner samples, separate
   // from live payloads and from inline stack/static storage. Each source and
@@ -49,6 +50,7 @@ struct WorldGenVersionBounds
     if (!history || activeFeatures.root!=UObjectFeatureConfigStorage::GetSnapshot() ||
         activeRefs.root!=UWorldGenRefs::GetSnapshot()) return std::nullopt;
     WorldGenVersionBounds out;
+    StlSourceStorage packBodies,featureBodies,refBodies,factories;
     std::array<PackPublicationHistory::Entry,History::Capacity> retired;
     size_t count{};
     if (!history->Packs.ReadRetained(retired.data(),retired.size(),count,false) ||
@@ -57,6 +59,10 @@ struct WorldGenVersionBounds
       const auto p=ReadPackRegistryInputFamily(publication).Current();
       if (!p.supported || p.overflow) return false;
       ++out.packs;
+      packBodies.Add(p.requested_heap_upper);
+      factories.SharedObject<const WorldGenPack>();
+      if (publication.root->BiomeRegistry) factories.SharedObject<const UBiomeDefinitionRegistry>();
+      if (publication.root->BiomeMapImage) factories.SharedObject<WorldGenBiomeMapImage>();
       out.packBytes=std::max(out.packBytes,p.requested_heap_upper);
       out.decoderBytes=std::max(out.decoderBytes,p.decoder_request_bytes);
       return true;
@@ -106,6 +112,8 @@ struct WorldGenVersionBounds
       const auto body=publication.source.ReadFor(publication.root,Kind::Refs);
       if (!body.supported || body.overflow) return false;
       if (!out.refs || body.requested>refBytes) {largest=publication;refBytes=body.requested;}
+      refBodies.Add(body.requested);
+      factories.SharedObject<WorldGenRefsCatalog>();
       ++out.refs;
       return true;
     };
@@ -118,7 +126,12 @@ struct WorldGenVersionBounds
       if (!reference({r.entries[i].root.lock(),r.entries[i].source})) return std::nullopt;
     auto feature=[&](const CatalogInputSourcePublication<ObjectFeatureConfig> &publication){
       const auto p=ReadFeaturesRefsInputFamily(publication,largest).Current();
-      if (!p.supported || p.overflow) return false;
+      if (!p.supported || p.overflow || p.requested_heap_upper<refBytes) return false;
+      // The reference was selected for the maximum pair. It has already
+      // been charged exactly once by the independent reference traversal.
+      featureBodies.Add(p.requested_heap_upper-refBytes);
+      factories.SharedObject<ObjectFeatureConfig>();
+      if (publication.root->Diagnostics.Snapshot()) factories.SharedObject<ObjectFeatureDiagnosticCatalog>();
       ++out.features;
       out.pairBytes=std::max(out.pairBytes,p.requested_heap_upper);
       return true;
@@ -147,6 +160,12 @@ struct WorldGenVersionBounds
     }
     if (!detached.bytes.supported || detached.bytes.overflow) return std::nullopt;
     out.detachedBytes=detached.bytes.requested;
+    for (const auto *part:{&packBodies,&featureBodies,&refBodies,&factories})
+      if (!part->bytes.supported || part->bytes.overflow) return std::nullopt;
+    out.packTotal=packBodies.bytes.requested;
+    out.featureTotal=featureBodies.bytes.requested;
+    out.refTotal=refBodies.bytes.requested;
+    out.factoryTotal=factories.bytes.requested;
     if (!boundary.Current()) return std::nullopt;
     return out;
   }

@@ -840,10 +840,24 @@ int main(int argc,char **argv){
         op.prefix_peak=1000;
         op.coverage=MergeRebuildOperationReceipt::All;
         op.whole_supported=op.complete=op.prefix_supported=op.manifest_supported=true;
+        require(!stable.JoinedUpper(initial,entry,op),"missing live publications");
+        entry.live.known=true;
+        entry.live.factories=7;
+        entry.live.libraryFactory=4;
+        entry.live.prefabFactory=32;
+        entry.live.prefabCount=SIZE_MAX/32+1;
+        require(!stable.JoinedUpper(initial,entry,op),"prefab factory overflow");
+        entry.live.prefabCount=0;
+        entry.live.packs=SIZE_MAX;
+        require(!stable.JoinedUpper(initial,entry,op),"version sum overflow");
+        entry.live.packs=0;
+        entry.live.retiredPayload=1;
+        require(!stable.JoinedUpper(initial,entry,op),"missing retired owner");
+        entry.live.retiredPayload=0;
         sharedJoin=stable.JoinedUpper(initial,entry,op);
         entry.publications.sharedBase=false;
         distinctJoin=stable.JoinedUpper(initial,entry,op);
-        require(sharedJoin==grown+1330 && distinctJoin==sharedJoin+20,"distinct publication payloads");
+        require(sharedJoin==grown+1341 && distinctJoin==sharedJoin+20,"distinct publication payloads");
         require(stable.JoinedUpper(initial,entry,op,80)==distinctJoin+80 &&
                 !stable.JoinedUpper(initial,entry,op,SIZE_MAX),"progress text charge");
         require(!caller.JoinedUpper(initial,entry,op),"changed assignment payload");
@@ -886,7 +900,7 @@ int main(int argc,char **argv){
           entry.actionPacks=*sources;
           entry.callbacks=app.InspectOperationStorage(packPhase,true).Total()+sources->executing;
           const auto sum=request.JoinedUpper(start,entry,op);
-          require(sum==expectedDistinct+entry.callbacks+1300 && observation::State.attempts==attemptsBefore,
+          require(sum==expectedDistinct+entry.callbacks+1311 && observation::State.attempts==attemptsBefore,
               "unique pack owners and allocation-free join");
           aliasBytes+=start.total-expectedDistinct;
           ++aliasChecks;
