@@ -18,6 +18,7 @@ struct CatalogResourceProjection
   bool sharedBase{},callbacksKnown{},closedRejected{};
   uint64_t callbackMask{};
   CatalogOwnerProfileBinding observed;
+  CatalogRootSources::PublicationBounds publications;
   ManagedCatalogDocument::LiveDocuments documents;
   size_t documentFactories{},settingsText{},nameText{};
   CatalogNameBuffer::State retainedNames;
@@ -31,7 +32,7 @@ struct CatalogResourceProjection
 
   template<class Core,class App,class Launcher>
   static std::optional<CatalogResourceProjection> Read(const Core &core,const App &app,
-      const Launcher &launcher,const CatalogMemberProjection &members)
+      const Launcher &launcher,const CatalogMemberProjection &members,const CatalogRootSources &roots)
   {
     const auto start=CatalogBuildLifetime::Read();
     if (!start.Idle() || start.revision!=members.loaderRevision ||
@@ -105,6 +106,9 @@ struct CatalogResourceProjection
       out.present+=row.present;
     }
     const auto final=sources();
+    const auto all=roots.Publications(final);
+    if (!all || roots.Resources()!=members.threads.domain.resource_roots) return std::nullopt;
+    out.publications=*all;
     constexpr Family expected[]={Family::BlockMerge,Family::PrefabLibrary,Family::CpuTexture,Family::GpuPublication};
     for (size_t i=0;i<initial.size();++i)
     {
@@ -116,6 +120,8 @@ struct CatalogResourceProjection
       if (!body.supported) continue;
       out.supplied|=uint64_t{1}<<static_cast<size_t>(expected[i]);
       auto bound=body;
+      bound.requested_heap_upper=all->upper[i];
+      bound.decoder_request_bytes=all->decoder[i];
       if (expected[i]==Family::PrefabLibrary)
         bound.requested_heap_upper=std::max(bound.requested_heap_upper,out.retiredPrefabs.largest);
       if (expected[i]==Family::GpuPublication)

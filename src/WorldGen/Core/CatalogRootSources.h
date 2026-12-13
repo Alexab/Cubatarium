@@ -7,6 +7,7 @@
 #include "WorldGen/Sampling/BiomeSampler.h"
 #include "Blocks/BlockRegistry.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
+#include "WorldGen/Core/CatalogInputFamilySource.h"
 
 namespace cutum
 {
@@ -22,6 +23,13 @@ class CatalogRootSources
   std::vector<const UWorld *> worlds;
   CatalogMeshSources mesh;
   std::vector<std::weak_ptr<const void>> resources;
+  std::vector<CatalogInputVersionSource> publications;
+  struct Cache
+  {
+    std::weak_ptr<const UPlaceholderTextureCache> owner;
+    uint64_t generation;
+  };
+  std::vector<Cache> caches;
   std::vector<std::weak_ptr<const UBiomeDefinitionRegistry>> retired;
   std::weak_ptr<const UBiomeDefinitionRegistry> active;
   bool valid=true, captured=false;
@@ -52,6 +60,56 @@ class CatalogRootSources
     return true;
   }
 public:
+  using Selected=std::array<CatalogInputVersionSource,4>;
+  struct PublicationBounds
+  {
+    std::array<size_t,4> count{},upper{},decoder{};
+    size_t cacheCount{},cacheUpper{},backing{};
+  };
+  // Shared() admits each physical owner once, including aliases reached
+  // from the launcher, world, render components and UI. Bound a single
+  // version per family, never sum overlapping base and cube resources.
+  std::optional<PublicationBounds> Publications(const Selected &selected) const
+  {
+    if (!valid) return std::nullopt;
+    constexpr CatalogInputFamily families[]={CatalogInputFamily::BlockMerge,CatalogInputFamily::PrefabLibrary,
+        CatalogInputFamily::CpuTexture,CatalogInputFamily::GpuPublication};
+    PublicationBounds out;
+    std::array<bool,4> found{};
+    for (const auto &source:publications)
+    {
+      const auto body=source.Current();
+      if (!body.supported || body.overflow) return std::nullopt;
+      size_t i=0;
+      while (i<selected.size() && families[i]!=source.InputFamily()) ++i;
+      if (i==selected.size()) return std::nullopt;
+      ++out.count[i];
+      out.upper[i]=std::max(out.upper[i],body.requested_heap_upper);
+      out.decoder[i]=std::max(out.decoder[i],body.decoder_request_bytes);
+      const auto &s=selected[i];
+      if (s.InputFamily()==families[i] && source.SameObjects(s) &&
+          source.SameControl(s) && source.Stamp()==s.Stamp()) found[i]=true;
+    }
+    for (bool match:found) if (!match) return std::nullopt;
+    for (const auto &entry:caches)
+    {
+      const auto owner=entry.owner.lock();
+      if (!owner) return std::nullopt;
+      const auto body=owner->GetRetainedSourceSnapshot();
+      if (!body.known || body.overflow || body.generation!=entry.generation ||
+          body.pixel_heap_upper>SIZE_MAX-body.structural_heap_upper) return std::nullopt;
+      ++out.cacheCount;
+      out.cacheUpper=std::max(out.cacheUpper,body.Qualified());
+    }
+    // A standalone core cache can outlive a registry cache swap.
+    out.upper[0]=std::max(out.upper[0],out.cacheUpper);
+    StlSourceStorage storage;
+    storage.VectorBacking(publications);
+    storage.VectorBacking(caches);
+    if (!storage.bytes.supported || storage.bytes.overflow) return std::nullopt;
+    out.backing=storage.bytes.requested;
+    return out;
+  }
   size_t catalogs{}, activeSlots{};
   size_t Resources() const {return resources.size()+registries;}
   size_t Escaped() const {return retired.size();}
@@ -166,11 +224,19 @@ public:
     if (Shared(p) && Shared(p->GetCatalogSnapshot())) ++catalogs;
   }
   template<class T> void Merge(const std::shared_ptr<T> &p)
-  {if (Shared(p)) p->InspectCatalogMembers(*this);}
-  template<class T> void Placeholder(const T &p) {Shared(p);}
-  template<class T> void Library(const T &p) {Shared(p);}
-  template<class T> void TextureBases(const T &p) {Shared(p);}
-  template<class T> void TextureCubes(const T &p) {Shared(p);}
+  {
+    if (!Shared(p)) return;
+    publications.push_back(ReadBlockMergeInputFamily(p));
+    p->InspectCatalogMembers(*this);
+  }
+  template<class T> void Placeholder(const T &p)
+  {if (Shared(p)) caches.push_back({p,p->GetRetainedSourceSnapshot().generation});}
+  template<class T> void Library(const T &p)
+  {if (Shared(p)) publications.push_back(ReadPrefabLibraryInputFamily(p));}
+  template<class T> void TextureBases(const T &p)
+  {if (Shared(p)) publications.push_back(ReadCpuTextureInputFamily(p));}
+  template<class T> void TextureCubes(const T &p)
+  {if (Shared(p)) publications.push_back(ReadGpuPublicationInputFamily(p));}
   void FeaturesValue(const ObjectFeatureConfig &) {++featureValues;}
   // Service inputs are read once by CatalogWorkerSources on this world range.
   template<class T> void MeshService(const T *p) {if (p) mesh.Cache(p->GetCache());}

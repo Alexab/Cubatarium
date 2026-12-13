@@ -32,8 +32,9 @@ inline nlohmann::json CatalogAliasControls()
   missing.Alias(key,{});
   wrong.Content({});
   wrong.Alias(BiomeKeyRef(std::shared_ptr<const BiomeKey>(registry,&name)),{weak});
-  ambiguous.Library(registry);
-  ambiguous.Library(std::shared_ptr<const Registry>(registry.get(),[](const Registry *){}));
+  auto library=std::make_shared<UObjectLibrary>();
+  ambiguous.Library(library);
+  ambiguous.Library(std::shared_ptr<const UObjectLibrary>(library.get(),[](const UObjectLibrary *){}));
   pack.reset();
   registry.reset();
   retained.Content({});
@@ -145,13 +146,16 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
     if (projection)
     {
       const auto &p=*projection;
-      const auto resource=CatalogResourceProjection::Read(core,app,launcher,p);
+      const auto resource=CatalogResourceProjection::Read(core,app,launcher,p,roots);
       if (resource)
       {
         const auto &r=*resource;
         const auto &profile=r.observed;
         const auto &docs=r.documents;
         const auto &names=r.retainedNames;
+        const auto &pub=r.publications;
+        report["publications"]={{"count",pub.count},{"upper",pub.upper},{"decoder",pub.decoder},
+            {"cache_count",pub.cacheCount},{"cache_upper",pub.cacheUpper},{"backing",pub.backing}};
         const auto &old=r.retiredPrefabs;
         report["definition_storage"]={{"revision",r.definitions.revision},{"count",r.definitions.count},
             {"upper",r.definitions.upper},{"unknown",r.definitions.unknown},{"current",r.currentDefinition},
@@ -180,7 +184,7 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
             {"supplied",r.supplied},{"shared_base",r.sharedBase},{"started",boundary.builds.started},
             {"callbacks_known",r.callbacksKnown},{"callback_mask",r.callbackMask},
             {"cells",r.callbackCells},{"present",r.present},{"callback_bytes",r.callbackBytes},
-            {"closed_rejected",r.closedRejected},{"stale_rejected",!CatalogResourceProjection::Read(core,app,launcher,staleProjection)},
+            {"closed_rejected",r.closedRejected},{"stale_rejected",!CatalogResourceProjection::Read(core,app,launcher,staleProjection,roots)},
             {"registry_bytes",p.versions.registryBytes},{"image_bytes",p.versions.imageBytes},
             {"registry_source_static",PackPublicationHistory::RegistrySourceBytes()}};
       }

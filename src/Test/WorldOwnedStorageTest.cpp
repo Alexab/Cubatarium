@@ -188,10 +188,13 @@ nlohmann::json CheckStickyRemeshOrderStorage()
 }
 } // namespace
 
+#include "Test/PublicationOwnersFixture.h"
 int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==3&&std::string(argv[1])=="--publication-owners")
+      return TestPublicationOwners(argv[2]);
     if(argc==4&&std::string(argv[1])=="--dirty-backing")
     {
       const auto result=ChunkMeshCaptureAdmissionTestAccess::DirtyBacking();
