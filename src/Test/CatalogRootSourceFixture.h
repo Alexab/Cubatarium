@@ -6,6 +6,16 @@
 #include "WorldGen/Core/CatalogResourceProjection.h"
 #include "WorldGen/Core/WorldGenPublicationHistory.h"
 #include "WorldGen/Core/CatalogThreadReads.h"
+#if defined(CUBATARIUM_GLOG_RESOURCE_SOURCE)
+#include "Core/Memory/GlogResourceSource.h"
+#include "Core/Memory/RuntimeSourceEnvelope.h"
+#include "WorldGen/Core/RuntimeCoreInlineLayout.h"
+// Internal query of the pinned desktop library. Export only the capacity,
+// never the text. The string is initialized before the application starts.
+namespace google { inline namespace glog_internal_namespace_ {
+const std::string &MyUserName();
+} }
+#endif
 #include <nlohmann/json.hpp>
 #include <filesystem>
 #include <fstream>
@@ -53,6 +63,53 @@ inline nlohmann::json CatalogAliasControls()
       {"retained_once",once},{"released",weak.expired()}};
 }
 
+#if defined(CUBATARIUM_GLOG_RESOURCE_SOURCE)
+inline nlohmann::json CatalogRegisteredStorage(const CatalogThreadSources &source)
+{
+  const auto epoch=CatalogThreadLifetime::Read();
+  const auto seats=source.owners.thread_upper;
+  if (!epoch.known || epoch.epoch!=source.epoch || !seats) return nullptr;
+  const auto layout=GetRuntimeCoreInlineLayout();
+  std::array<size_t,8> message{};
+  GlogResourceCensus resources{};
+  if (!CubatariumGlogMessageSourceLayout(message.data(),message.size()) ||
+      !CubatariumGlogResourceSource(resources.data(),resources.size())) return nullptr;
+  // One non-nested message per registered seat is an explicit scenario.
+  // Attach noise separately in the reader to avoid constructing a TLS cache.
+  RuntimeMessageSourceDomain domain{seats,seats,1,0,true,true};
+  const auto messages=BoundRuntimeMessageSource(message,0,0,true,domain);
+  RuntimeInlineDomain cells{};
+  cells.os_threads=seats;
+  cells.thread_domain_known=cells.coverage_known=cells.base_known=true;
+  const auto compose=[&]{
+    return ComposeRuntimeInline(layout,cells,messages.named_static_inline,messages.named_tls_inline);
+  };
+  const auto independent=compose();
+  const auto reader=static_cast<size_t>(RuntimeInlineCell::Readers);
+  cells.already_counted[reader]=1;
+  const auto shared=compose();
+  cells.already_counted[reader]=seats+1;
+  const bool excess=!compose().supported;
+  cells.already_counted[reader]=0;
+  cells.coverage_known=false;
+  const bool unknown=!compose().supported;
+  cells.coverage_known=true;
+  cells.os_threads=SIZE_MAX;
+  const bool overflow=compose().overflow;
+  domain.callback_and_nesting_known=false;
+  const bool missing=!BoundRuntimeMessageSource(message,0,0,true,domain).supported;
+  const auto &user=google::MyUserName();
+  const auto end=CatalogThreadLifetime::Read();
+  if (!end.known || end.epoch!=epoch.epoch || !messages.supported || messages.overflow ||
+      !independent.supported || independent.overflow || !shared.supported || shared.overflow) return nullptr;
+  return {{"epoch",epoch.epoch},{"seats",seats},{"shells",source.shells.requested_upper},
+      {"widths",layout.widths},{"messages",message},{"resources",resources},
+      {"username_capacity",user.capacity()},{"message_requests",messages.message_heap_upper},
+      {"independent",independent.joined_named_inline},{"shared_reader",shared.joined_named_inline},
+      {"controls",{excess,unknown,overflow,missing}}};
+}
+#endif
+
 inline nlohmann::json CatalogThreadControls(const CatalogRootSources &roots)
 {
   using Lifetime=CatalogThreadLifetime;
@@ -60,6 +117,10 @@ inline nlohmann::json CatalogThreadControls(const CatalogRootSources &roots)
   const auto start=roots.Threads();
   if (!start) return nullptr;
   const auto &d=start->domain;
+  nlohmann::json registered;
+#if defined(CUBATARIUM_GLOG_RESOURCE_SOURCE)
+  registered["entry"]=CatalogRegisteredStorage(*start);
+#endif
   const auto rejects=[&](Lifetime v){return !CatalogThreadSources::Join(d,v,v);};
   auto missing=base, detached=base, huge=base, uncovered=base;
   missing.callers=0;
@@ -81,6 +142,9 @@ inline nlohmann::json CatalogThreadControls(const CatalogRootSources &roots)
     });
     replacement.WaitIdle();
     const auto during=roots.Threads();
+#if defined(CUBATARIUM_GLOG_RESOURCE_SOURCE)
+    if (during) registered["overlap"]=CatalogRegisteredStorage(*during);
+#endif
     overlap=during && during->domain.pool_workers==d.pool_workers &&
         during->domain.constructing_workers==d.constructing_workers+2 &&
         during->owners.thread_reader_slots==start->owners.thread_reader_slots+14 &&
@@ -95,8 +159,12 @@ inline nlohmann::json CatalogThreadControls(const CatalogRootSources &roots)
     joined=Lifetime::Read().workers==base.workers;
   }
   const auto end=Lifetime::Read();
+#if defined(CUBATARIUM_GLOG_RESOURCE_SOURCE)
+  if (const auto final=roots.Threads()) registered["retired"]=CatalogRegisteredStorage(*final);
+#endif
   const auto layout=GetPipelineWeakShellLayout();
   return {{"callers",d.calling_threads},{"workers",base.workers},{"extra",d.constructing_workers},
+      {"registered",registered},
       {"readers",start->owners.thread_reader_slots},{"pins",start->owners.pin_slots},
       {"names",start->text.name_threads},{"copies",start->text.copies},
       {"shared",d.shared_work_slots},{"coop",d.cooperative_workers},{"locals",d.cooperative_scheduling_locals},

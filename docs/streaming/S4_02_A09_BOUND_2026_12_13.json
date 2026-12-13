@@ -1,0 +1,139 @@
+{
+  "head": "fda5abc7ef345169307607fe580b3ecf890a9fd6",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1\\postcommit-witness.json",
+    "sha256": "f8ec0316844e495c354763adadd15f7783ca64da60431e46b27f301e50d8ca65",
+    "bytes": 3244
+  },
+  "source": "ea96aace38488c4548c051e60e9a0c90af7ad95af0ae030605fbaf0a97d09de3",
+  "refs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_THREADS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "80f35f5bc95b3835eb08698003a82d39ecf555a313cc7599245a2a427542f1eb",
+      "bytes": 5786
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "db21d090d52093f3cdd73e440881aa78d7ee62985f9004d1f93a2fe068b81796",
+      "bytes": 25914
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_PROFILE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e965d442392ca61557a2eef0570816ac4428b06b5e4e4810766a467ca9d37c8e",
+      "bytes": 20923
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_OWNERS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "460524b93e5198a22b7b66ad0ae7d5fbc707d4d6841af7da433f2193fddff3da",
+      "bytes": 21884
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SITES_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e2423a404d058ce90cd07412d881f9d4a5def7fd007cc04a0578b92ee697c7cb",
+      "bytes": 12092
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TEXT_ACCEPTANCE_2026_12_13.json",
+      "sha256": "6c7931d1de84639fc06300c07543beab471ce0d01de3e3d8ea0c6f103228c5bd",
+      "bytes": 12374
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PRUNE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "755417fb7a2fafdd2f7084369ee0936c4adb94fd3014851a659a8a2961eaddaf",
+      "bytes": 8178
+    }
+  ],
+  "inputs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\weak-shell.json",
+      "sha256": "fa4fff156edbe9107b5f1a0dc57466028eaac6152ecbb17c1799aba79c6d356e",
+      "bytes": 8017
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\noise-storage.json",
+      "sha256": "894e76a1f15c26e8c29efc88bb70e1055b1c4910fd6d7199f67f02e0a4c79660",
+      "bytes": 3944
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\runtime-inline.json",
+      "sha256": "ea4d6991d67451420fd0d734aac3e8fee7f34957a29ab219181a623cba1c863b",
+      "bytes": 1187
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1\\normal\\report.json",
+      "sha256": "a5700763575c94730d0792e274ffc213d80b49235bd5dfb752adeb472f961320",
+      "bytes": 10377
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1\\source-profile\\report.json",
+      "sha256": "62f83dcacf9834461b9b2ebebe4787149ae260d9e7900c92dd1b6267dcc51e05",
+      "bytes": 2499
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1\\resources\\report.json",
+      "sha256": "50014cc38d7483dd427888c03815bfb468c72800278f693405df88bc8127868b",
+      "bytes": 8218
+    }
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-bound-r1",
+  "commands": {
+    "desktop": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "lease": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-bound-r1\\lease",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ]
+  },
+  "env": {
+    "CUBA_CATALOG_ROOT_SOURCE": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-bound-r1\\roots"
+  },
+  "timeout_seconds": {
+    "desktop": 1800,
+    "lease": 1200
+  },
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "reader": "python -B docs/streaming/readers/a09_bound.py",
+  "reader_timeout": 120,
+  "outputs": [
+    "desktop and lease outcomes",
+    "registration.json",
+    "release-provenance.json",
+    "roots/menu.json and in-game.json",
+    "smoke verdict",
+    "verification.json"
+  ],
+  "cases": [
+    "Registered callers and reserved worker seats at menu/game, replacement +2 and retirement. Check same epoch sources, six expired shells only, 7 readers, 4 pins. A04 checks weak upper, no extra charge for its comparison.",
+    "W02 compiled glog widths and W03 whole parent layout with and without E11 reader overlap. Reject stale epochs, unknown profile, excess overlap and overflow. Per-seat noise and log envelopes conditional on registered domain and nesting.",
+    "W04 quiescent actual retained config, separate username backing once, static flag/adapter once, old/new startup lifetime via W04 text and prune. Distinguish external thread, library and stack residuals.",
+    "Release startup and normal generation shutdown mandatory. Exact world/config preservation. No route/performance/whole-process verdict."
+  ],
+  "scope": "S4.02 A09 W01-W04 named rows for registered catalog seat domain only. Keep other thread groups and platform scope explicit."
+}

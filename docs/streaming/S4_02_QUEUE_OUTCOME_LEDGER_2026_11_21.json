@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A09 W01-W04. Compose named static, per-thread TLS, dynamic logger and startup scratch with actual A03/A04 launch assumptions and check residuals in one finite table. Then W05-W09 returned owners and worker allocations. Reuse scoped proofs and reserve provider internals for A10. Preserve W01-W83 and all A/V work. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W05-W09. Join allocator-owner, control-refusal, owner-census, owner-graph, worker-threads, returned-controls and producer-retirement outcomes to actual admission, drain and caller retention. Exclude mirrored requests. Carry W01-W04 registered composition, keep outside seats, additional diagnostics and message/launch profile residuals visible for W10-W12, W51-W57 and A10. Preserve W01-W83, no W81 enumeration, A11, V01-V14 and all stage exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -12876,5 +12876,18 @@
       "status": "PASS_COMMITTED_A09_PRUNE"
     },
     "previous_action": "S4.02 -> A09 W04. Resolve engine startup scratch for LogsDirectory and PruneOldLogs from source, including vector growth before the 50-file policy and temporary path/name strings. Use only isolated synthetic fixtures, no W81 or OS inventory. Join retained strings once, keep platform internals in A10. Preserve W01-W83, remaining A09 groups, A10, A11, V01-V14 and all stage exits."
+  },
+  "a09_bound_2026_12_13": {
+    "status": "PASS_A09_BOUND_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_BOUND_ACCEPTANCE_2026_12_13.json",
+      "sha256": "ca801bc2319c2a73187dfd08bd6eb3d0a56ae0af8ab0d5face13a5d3c98a7ca1",
+      "bytes": 9286
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-bound-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A09_BOUND"
+    },
+    "previous_action": "S4.02 -> A09 W01-W04. Compose named static, per-thread TLS, dynamic logger and startup scratch with actual A03/A04 launch assumptions and check residuals in one finite table. Then W05-W09 returned owners and worker allocations. Reuse scoped proofs and reserve provider internals for A10. Preserve W01-W83 and all A/V work. No W81 enumeration."
   }
 }
