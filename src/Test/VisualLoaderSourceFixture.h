@@ -4,6 +4,7 @@
 #include "Core/Memory/VisualLoaderSource.h"
 #include "Items/ItemSceneCursor.h"
 #include <atomic>
+#include <exception>
 #include <thread>
 #include "Creatures/Visual/BoneSkeleton/BoneSkeletonCubeMeshBuilder.h"
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonLoader.h"
@@ -346,6 +347,125 @@ struct ItemOverlap
   }
 };
 
+// Pause only the worker, after its large binary read and before publication.
+// The main thread can then exercise another cache miss against the same key.
+struct GltfWindow
+{
+  std::atomic<bool> start{}, held{}, resume{}, done{};
+  bool sawBinary{};
+  size_t extent{};
+  static inline thread_local GltfWindow *current{};
+
+  static void Pause(size_t live) noexcept
+  {
+    auto &gate = *current;
+    if (live < gate.extent) return;
+    if (!gate.sawBinary)
+    {
+      gate.sawBinary = true;
+      return;
+    }
+    if (GetVisualFileBuffers().active) return;
+    observation::AfterRequest = nullptr;
+    gate.held.store(true);
+    while (!gate.resume.load()) std::this_thread::yield();
+  }
+};
+
+template<class WriteBinary>
+Json CheckGltfPublication(const std::filesystem::path &model, size_t extent, WriteBinary writeBinary)
+{
+  const auto sources = [] {
+    return GetVisualLoaderSources()[static_cast<size_t>(VisualLoaderKind::Gltf)];
+  };
+  Json rows = Json::array();
+  auto &cache = CreatureGltfCache::Instance();
+  cache.Clear();
+  writeBinary(3);
+  const auto initial = sources();
+  Require(!cache.LoadFromPath(model) && !cache.LoadFromPath(model) &&
+          sources().attempts == initial.attempts + 1 && cache.InspectOwnedStorage().negative == 1,
+          "negative-only glTF entry suppresses repeated loads");
+  cache.Clear();
+  // Keep the reusable hash buckets outside the measurement epoch.
+  writeBinary(2);
+  Require(bool(cache.LoadFromPath(model)), "warm glTF entry table");
+  cache.Clear();
+  for (const std::string mode : {"late_success", "late_failure", "both_valid", "clear"})
+  {
+    GltfWindow gate;
+    gate.extent = extent;
+    std::shared_ptr<CreatureGltfMeshAsset> workerModel;
+    std::exception_ptr workerError;
+    std::thread worker([&] {
+      while (!gate.start.load()) std::this_thread::yield();
+      GltfWindow::current = &gate;
+      observation::AfterRequest = &GltfWindow::Pause;
+      try { workerModel = cache.LoadFromPath(model); }
+      catch (...) { workerError = std::current_exception(); }
+      observation::AfterRequest = nullptr;
+      GltfWindow::current = nullptr;
+      gate.done.store(true);
+    });
+    size_t peak{}, returned{};
+    {
+      observation::Scope observed;
+      try
+      {
+        writeBinary(2);
+        auto old = cache.LoadFromPath(model);
+        Require(old && old->primitives.size() == 1, "retain a prior glTF generation");
+        cache.Clear();
+        writeBinary(mode == "late_failure" ? 3 : 2);
+        const auto before = sources();
+        gate.start.store(true);
+        while (!gate.held.load() && !gate.done.load()) std::this_thread::yield();
+        Require(gate.held.load() && sources().active == before.active + 1 &&
+                !GetVisualFileBuffers().active, "glTF worker has closed the binary input");
+        if (mode == "clear") cache.Clear();
+        const bool siblingValid = mode != "late_success" && mode != "clear";
+        writeBinary(siblingValid ? 2 : 3);
+        auto sibling = cache.LoadFromPath(model);
+        Require(bool(sibling) == siblingValid, "controlled sibling glTF outcome");
+        peak = observation::Snapshot().peak;
+        Require(peak >= 2 * extent && sources().active == before.active + 1,
+                "two binary inputs overlap with one retained predecessor");
+        gate.resume.store(true);
+        worker.join();
+        if (workerError) std::rethrow_exception(workerError);
+        const auto after = sources();
+        const auto snapshot = cache.InspectOwnedStorage();
+        Require(after.active == before.active && after.attempts == before.attempts + 2 &&
+                after.completed == before.completed + (mode == "both_valid" ? 2 : 1) &&
+                snapshot.supported, "two controlled glTF decodes complete");
+        auto hit = cache.LoadFromPath(model);
+        if (mode == "clear")
+          Require(!hit && !workerModel && !snapshot.live && snapshot.negative == 1,
+                  "old generation cannot replace the new generation's negative result");
+        else
+          Require(hit && workerModel == hit && old != hit && (!sibling || sibling == hit) &&
+                  snapshot.live == 1 && !snapshot.negative, "one shared current mesh");
+        Require(sources().attempts == after.attempts, "cache hit needs no extra decode");
+        returned = observation::Snapshot().live;
+        cache.Clear();
+        workerModel.reset();
+      }
+      catch (...)
+      {
+        gate.start.store(true);
+        gate.resume.store(true);
+        if (worker.joinable()) worker.join();
+        throw;
+      }
+      Require(!observation::Snapshot().live && !observation::Snapshot().blocks,
+              "all glTF publications and dynamic entries retire");
+    }
+    rows.push_back({{"mode", mode}, {"peak", peak}, {"returned", returned}});
+  }
+  writeBinary(3);
+  return rows;
+}
+
 inline Json CheckItemOverlap(const std::filesystem::path &path, size_t peak, size_t retained)
 {
   ItemOverlap gate;
@@ -554,6 +674,7 @@ inline Json CheckVisualLoaderConstruction(const std::filesystem::path &report)
             "each production loader retires its stream and records the expected results");
   }
   return {{"status", "PASS"}, {"gltf_binary_bytes", fileBytes},
+          {"gltf_publication", CheckGltfPublication(model, fileBytes, writeBinary)},
           {"gltf_binary_requested", binaryRequest.bytes.requested},
           {"gltf_peak_requested", peak}, {"gltf_returned_requested", returned},
           {"item_overlap", CheckItemOverlap(itemPath, itemPeak, itemReturned)},

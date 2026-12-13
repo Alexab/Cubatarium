@@ -111,15 +111,21 @@ CreatureGltfCache::Load(const std::string &speciesId,
     std::lock_guard<std::mutex> lock(mutex);
     // Clear/root replacement while I/O ran must not republish old content.
     if (generation!=revision.load(std::memory_order_relaxed)) continue;
+    // Another miss can finish while this caller is decoding. Keep a live
+    // winner even if this decode failed, and retire expired weak entries.
+    if (const auto it=entries.find(key);it!=entries.end())
+    {
+      if (auto shared=it->second.lock()) return shared;
+      entries.erase(it);
+    }
     if (!asset)
     {
       failedKeys.insert(key);
       std::cerr<<"CreatureGltfCache: failed to load "<<path.string()<<std::endl;
       return nullptr;
     }
-    if (const auto it=entries.find(key);it!=entries.end())
-      if (auto shared=it->second.lock()) return shared;
     entries[key]=asset;
+    failedKeys.erase(key);
     return asset;
   }
 }

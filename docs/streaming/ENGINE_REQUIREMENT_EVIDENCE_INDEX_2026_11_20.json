@@ -8719,13 +8719,24 @@
         "sha256": "a6d2e3205dfd14c516266f0ad1cd4241f0f58cc2159cf8eaeb101538938a80b1",
         "bytes": 5585
       }
+    },
+    {
+      "id": "S4.02.A09.gltf_window",
+      "certificate": "S4_02_A09_GLTF_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "ab42590f8c917974f9b63cb2aa1573e536a79b63f282257a47bdaec8ea7169ca",
+      "status": "PASS_GLTF_CONCURRENT_PUBLICATION_A09_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLTF_WINDOW_PROGRESS_2026_12_13.json",
+        "sha256": "ab42590f8c917974f9b63cb2aa1573e536a79b63f282257a47bdaec8ea7169ca",
+        "bytes": 4301
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A09 W43-W50 reconcile cold and replacement loader concurrency against actual catalog and worker entry points, accounting for retained predecessors and actor diagnostic holders. Preserve W59-W71 GL and GUI overlaps, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09 W43-W50 map actual caller concurrency across glTF, rigid, skeleton, item caches and diagnostic owners. Use existing overlap receipts, no more same-key glTF variants without discrepancy. Preserve W59-W71 GL and GUI overlaps, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -21190,5 +21201,14 @@
       "bytes": 5585
     },
     "previous_action": "S4.02 A09 W38-W42 plus W65 reconcile icon service admission, readback and active codec storage under simultaneous jobs. Use actual queue limits and prior evidence. Follow remaining six row groups in visual window table. Preserve W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats."
+  },
+  "a09_gltf_window_2026_12_13": {
+    "status": "PASS_GLTF_CONCURRENT_PUBLICATION_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLTF_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "ab42590f8c917974f9b63cb2aa1573e536a79b63f282257a47bdaec8ea7169ca",
+      "bytes": 4301
+    },
+    "previous_action": "S4.02 A09 W43-W50 reconcile cold and replacement loader concurrency against actual catalog and worker entry points, accounting for retained predecessors and actor diagnostic holders. Preserve W59-W71 GL and GUI overlaps, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats."
   }
 }
