@@ -7575,13 +7575,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-main-log-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A09_MAIN_LOG"
       }
+    },
+    {
+      "id": "S4.02.A09.sites",
+      "certificate": "S4_02_A09_SITES_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e2423a404d058ce90cd07412d881f9d4a5def7fd007cc04a0578b92ee697c7cb",
+      "status": "PASS_A09_SITES_REQUIRES_COMMITTED_WITNESS",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SITES_ACCEPTANCE_2026_12_13.json",
+        "sha256": "e2423a404d058ce90cd07412d881f9d4a5def7fd007cc04a0578b92ee697c7cb",
+        "bytes": 12092
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-sites-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A09_SITES"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A09 W04. Bind W02 static, TLS and configuration terms to active log sites, cleaner and utility lifetimes. Keep the reconstructed prefab main-thread comparison separate from the original worker sample. Keep CRT internal terms in A10. No W81 enumeration. Remaining A09 owners, A10, A11, V01-V14 and all stage exits stay open.",
+  "next_action": "S4.02 -> A09 W04. Bind dynamic log text histories including username backing, directory/flags, borrowed argv lifetime and serial config overlap to launch inputs. Keep W02-W04 static/TLS profile once, separate stream/CRT and platform terms to A10. Preserve W01-W83, no W81 enumeration. Other A09 groups, A10, A11, V01-V14 and all stage exits remain.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -19111,5 +19126,18 @@
       "status": "PASS_COMMITTED_A09_MAIN_LOG"
     },
     "previous_action": "S4.02 -> A09 W04. Reconcile retained logger storage with the original main30344 observation and W02/W04 static, TLS and config terms. Classify actual active site and utility paths. Preserve the fixed W01-W83 map, unresolved renderer candidates and A10 platform separation. No W81 enumeration. A11, V01-V14 and all stage exits remain."
+  },
+  "a09_sites_2026_12_13": {
+    "status": "PASS_A09_SITES_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SITES_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e2423a404d058ce90cd07412d881f9d4a5def7fd007cc04a0578b92ee697c7cb",
+      "bytes": 12092
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-sites-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A09_SITES"
+    },
+    "previous_action": "S4.02 -> A09 W04. Bind W02 static, TLS and configuration terms to active log sites, cleaner and utility lifetimes. Keep the reconstructed prefab main-thread comparison separate from the original worker sample. Keep CRT internal terms in A10. No W81 enumeration. Remaining A09 owners, A10, A11, V01-V14 and all stage exits stay open."
   }
 }

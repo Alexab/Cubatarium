@@ -1,0 +1,416 @@
+{
+  "status": "PASS_A09_SITES_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SITES_2026_12_13.json",
+    "sha256": "10615cf6c373737316ae47acee642e40d60a6ee0684936780f2eab2d84c2a628",
+    "bytes": 7021
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_sites.py",
+    "sha256": "2a4e2ea6d44b35c2fd214dfb3115ee608b1b868621579d925b7da8e8e49ec29a",
+    "bytes": 9829
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-sites-r1\\verification.json",
+    "sha256": "afe3257e7596c190abcc8d6396a522ba6ecd9fa5681fa6e1ea937c31268e172f",
+    "bytes": 10465
+  },
+  "result": {
+    "profile": {
+      "sample_threads": 8,
+      "message_tls_per_thread": 30313,
+      "noise_tls_per_thread": 64,
+      "adapter_already_in_W03": 82,
+      "W02_message_static": 61403,
+      "W04_config_static_including_cleaner_and_flags": 496,
+      "optional_units_reserved_once": {
+        "utilities": 52,
+        "signalhandler": 97,
+        "raw_logging": 3297,
+        "vlog_is_on": 97
+      },
+      "named_log_static_upper": 65524,
+      "W03_sample": 575966,
+      "joined_sample_named_inline_upper": 580005,
+      "selected_config_requests_after_shutdown": 24741
+    },
+    "widths": {
+      "utilities": {
+        "g_program_invocation_short_name": 8,
+        "g_main_thread_pid": 4,
+        "g_my_user_name": 32,
+        "g_reason": 8
+      },
+      "signalhandler": {
+        "kFailureSignals": 80,
+        "kFailureSignalHandlerInstalled": 1,
+        "g_failure_writer": 8,
+        "signaled": 8
+      },
+      "raw_logging": {
+        "crashed": 8,
+        "crash_reason": 288,
+        "crash_buf": 3001
+      },
+      "vlog_is_on": {
+        "vmodule_mutex": 80,
+        "vmodule_list": 8,
+        "cached_site_list": 8,
+        "inited_vmodule": 1
+      }
+    },
+    "source_sites": {
+      "LOG": [
+        [
+          "src/App/Platform/Log.cpp",
+          223
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          232
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          261
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          279
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          292
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          300
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          304
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          330
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          346
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          350
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          377
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          411
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          416
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          430
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          457
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          495
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          500
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          549
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          627
+        ],
+        [
+          "src/App/Platform/Log.cpp",
+          641
+        ],
+        [
+          "src/App/WorldOperationRunner.cpp",
+          481
+        ],
+        [
+          "src/App/WorldOperationRunner.cpp",
+          546
+        ],
+        [
+          "src/Render/Backend/AndroidGpuPolicy.cpp",
+          235
+        ],
+        [
+          "src/Render/Backend/AndroidGpuPolicy.cpp",
+          243
+        ],
+        [
+          "src/Render/Backend/AndroidGpuPolicy.cpp",
+          250
+        ],
+        [
+          "src/Render/Backend/AndroidGpuPolicy.cpp",
+          266
+        ],
+        [
+          "src/Render/Backend/AndroidGpuPolicy.cpp",
+          273
+        ],
+        [
+          "src/Render/Backend/RenderBackendCapsProbe.cpp",
+          94
+        ],
+        [
+          "src/Render/Backend/RenderBackendCapsProbe.cpp",
+          129
+        ],
+        [
+          "src/Render/Backend/RenderBackendFactory.cpp",
+          26
+        ],
+        [
+          "src/Render/Backend/RenderBackendFactory.cpp",
+          70
+        ],
+        [
+          "src/Render/Engine/GreedyGpuPublication.cpp",
+          619
+        ],
+        [
+          "src/Render/Engine/MdiVertexPoolStore.cpp",
+          667
+        ],
+        [
+          "src/Render/Engine/MdiVertexPoolStore.cpp",
+          678
+        ],
+        [
+          "src/Render/Gl/ComputeProgram.cpp",
+          39
+        ],
+        [
+          "src/Render/Gl/ComputeProgram.cpp",
+          52
+        ],
+        [
+          "src/Render/Gl/ComputeProgram.cpp",
+          105
+        ],
+        [
+          "src/Render/Mesh/GpuGreedyMesher.cpp",
+          106
+        ],
+        [
+          "src/Render/Mesh/GpuGreedyMesher.cpp",
+          118
+        ],
+        [
+          "src/Render/Mesh/GpuGreedyOpaqueEmit.cpp",
+          258
+        ],
+        [
+          "src/Render/Mesh/GpuGreedyOpaqueEmit.cpp",
+          270
+        ],
+        [
+          "src/Render/Mesh/GpuGreedyOpaqueEmit.cpp",
+          607
+        ],
+        [
+          "src/Render/Mesh/GpuMeshPipeline.cpp",
+          287
+        ],
+        [
+          "src/Render/Mesh/GpuMeshPipeline.cpp",
+          298
+        ],
+        [
+          "src/Render/Mesh/GpuMeshPipeline.cpp",
+          434
+        ],
+        [
+          "src/Render/Mesh/GpuMeshPipeline.cpp",
+          440
+        ],
+        [
+          "src/Render/Mesh/GpuMeshPipeline.cpp",
+          467
+        ],
+        [
+          "src/Render/Mesh/GpuMeshPipeline.cpp",
+          471
+        ],
+        [
+          "src/Render/Mesh/GpuMeshPipeline.cpp",
+          482
+        ],
+        [
+          "src/Render/Mesh/GpuMeshPipeline.cpp",
+          604
+        ],
+        [
+          "src/Render/Mesh/GpuMeshPipeline.cpp",
+          1341
+        ],
+        [
+          "src/Render/Mesh/GpuMeshPipeline.cpp",
+          1537
+        ],
+        [
+          "src/Render/Mesh/GpuMeshPipeline.cpp",
+          1647
+        ],
+        [
+          "src/Render/Mesh/GpuMeshPipeline.cpp",
+          1654
+        ],
+        [
+          "src/World/Core/WorldCooperativeOps.cpp",
+          3631
+        ],
+        [
+          "src/World/Core/WorldCooperativeOps.cpp",
+          3670
+        ],
+        [
+          "src/World/Core/WorldCooperativeOps.cpp",
+          3723
+        ],
+        [
+          "src/World/Core/WorldCooperativeOps.cpp",
+          3749
+        ],
+        [
+          "src/World/Core/WorldCooperativeOps.cpp",
+          3766
+        ],
+        [
+          "src/World/Diagnostics/EnterLitDiagnostics.cpp",
+          355
+        ],
+        [
+          "src/World/Diagnostics/EnterLitDiagnostics.cpp",
+          789
+        ],
+        [
+          "src/World/Diagnostics/EnterLitDiagnostics.cpp",
+          1001
+        ],
+        [
+          "src/World/Diagnostics/FramePerfMonitor.cpp",
+          297
+        ],
+        [
+          "src/World/Diagnostics/FramePerfMonitor.cpp",
+          301
+        ],
+        [
+          "src/World/Diagnostics/FramePerfMonitor.cpp",
+          3834
+        ],
+        [
+          "src/World/Diagnostics/FramePerfMonitor.cpp",
+          4542
+        ],
+        [
+          "src/World/Mesh/WorldMeshService.cpp",
+          376
+        ],
+        [
+          "src/World/Mesh/WorldMeshService.cpp",
+          403
+        ],
+        [
+          "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+          7051
+        ]
+      ],
+      "LOG_FIRST_N": [
+        [
+          "src/Render/Engine/MdiVertexPoolStore.cpp",
+          575
+        ]
+      ],
+      "VLOG": [
+        [
+          "src/World/Streaming/ColumnRecordCoordinator.cpp",
+          238
+        ]
+      ]
+    },
+    "controls_rejected": [
+      "different VLOG",
+      "MDI fallback",
+      "enabled cleaner",
+      "missing config",
+      "thread mismatch",
+      "duplicate adapter"
+    ],
+    "paths": [
+      "MSVC VLOG tests FLAGS_v directly. No per-site VModule allocation. MDI LOG_FIRST_N excluded here.",
+      "LogCleaner object already in W04. Default disabled, no project activation. No active scan in this profile.",
+      "Program basename borrows argv or literal until shutdown. Username object lives for process. External capacity backing separate.",
+      "Signal table and writer counted once. No glog SymInitializer in this target. Application symbol resolution and CRT external.",
+      "Optional translation units charged once even if omitted by linker. No loaded image size inference."
+    ]
+  },
+  "criteria": [
+    "MSVC VLOG direct FLAGS_v and no site cache, desktop MDI fallback exclusion",
+    "cleaner default off and no project activation, flag setter and logger site inventory",
+    "name process-lifetime utility, signal and raw storage widths, isolate username backing and borrowed argv",
+    "join W02/W03/W04 sample without duplicate fixed or TLS terms, controls for changed path, missing profile and wrong counts"
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-sites-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_SITES"
+  },
+  "next_action": "S4.02 -> A09 W04. Bind dynamic log text histories including username backing, directory/flags, borrowed argv lifetime and serial config overlap to launch inputs. Keep W02-W04 static/TLS profile once, separate stream/CRT and platform terms to A10. Preserve W01-W83, no W81 enumeration. Other A09 groups, A10, A11, V01-V14 and all stage exits remain.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-main-log-r1\\postcommit-witness.json",
+    "sha256": "bdd1558433e1ba70af0102a3d9f0c316c8943854e149c538705894edad165b8a",
+    "bytes": 2625
+  },
+  "A09_complete": false,
+  "scope": "Desktop MSVC Release named objects and active site profile. Static widths exclude linker padding. No full heap, platform, crash execution or global thread-count claim.",
+  "attempts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-sites-r1\\compiler.log",
+      "sha256": "bc4d6eaf2cd58b711be6f3c28432d46df4c607c5ef67c97474129193f8dc3f34",
+      "bytes": 521
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-sites-r1\\release\\compiler.log",
+      "sha256": "23e28554ffdbf8ba64e9da500ec12552e349949911f2a8a145cf7b9a71912a2d",
+      "bytes": 550
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-sites-r1\\final\\compiler.log",
+      "sha256": "cf8cc41b680a30a76c412d33d0a8d08f75fbfe7ecb35b32be97cb3fd225d9252",
+      "bytes": 551
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-sites-r1\\verified\\compiler.log",
+      "sha256": "ec54b398eca11fd3a649c9666d8330491b661dd2f69ba19bd376b2574c67b72b",
+      "bytes": 567
+    }
+  ],
+  "corrections": [
+    "Enable external include warning level for MSVC generated include flags",
+    "MSVC once_flag is pointer-sized, verified in both units",
+    "Add optional VLOG unit reservation"
+  ],
+  "limits": "Source macro inventory includes ordinary calls before conditional compilation. Special paths checked against preprocessed units. Named profile excludes compiler/linker overhead, dynamic username/string backing, user input and CRT internals. Eight threads is a fixture count, not a game limit."
+}

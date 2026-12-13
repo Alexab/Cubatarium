@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A09 W04. Bind W02 static, TLS and configuration terms to active log sites, cleaner and utility lifetimes. Keep the reconstructed prefab main-thread comparison separate from the original worker sample. Keep CRT internal terms in A10. No W81 enumeration. Remaining A09 owners, A10, A11, V01-V14 and all stage exits stay open.",
+  "next_action": "S4.02 -> A09 W04. Bind dynamic log text histories including username backing, directory/flags, borrowed argv lifetime and serial config overlap to launch inputs. Keep W02-W04 static/TLS profile once, separate stream/CRT and platform terms to A10. Preserve W01-W83, no W81 enumeration. Other A09 groups, A10, A11, V01-V14 and all stage exits remain.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -12837,5 +12837,18 @@
       "status": "PASS_COMMITTED_A09_MAIN_LOG"
     },
     "previous_action": "S4.02 -> A09 W04. Reconcile retained logger storage with the original main30344 observation and W02/W04 static, TLS and config terms. Classify actual active site and utility paths. Preserve the fixed W01-W83 map, unresolved renderer candidates and A10 platform separation. No W81 enumeration. A11, V01-V14 and all stage exits remain."
+  },
+  "a09_sites_2026_12_13": {
+    "status": "PASS_A09_SITES_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SITES_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e2423a404d058ce90cd07412d881f9d4a5def7fd007cc04a0578b92ee697c7cb",
+      "bytes": 12092
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-sites-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A09_SITES"
+    },
+    "previous_action": "S4.02 -> A09 W04. Bind W02 static, TLS and configuration terms to active log sites, cleaner and utility lifetimes. Keep the reconstructed prefab main-thread comparison separate from the original worker sample. Keep CRT internal terms in A10. No W81 enumeration. Remaining A09 owners, A10, A11, V01-V14 and all stage exits stay open."
   }
 }
