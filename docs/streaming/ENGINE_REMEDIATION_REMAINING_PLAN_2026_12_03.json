@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09 consolidate six visual groups against A10. Preserve W43-W50 admission, W59-W71 aggregate obligations, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+    "immediate_primary": "S4.02 A09 W43-50 derive simultaneous loader admission from production call sites, worker limits and retained generation lifetimes. Reuse visual events without adding separate peaks. Preserve aggregate A09, W58 FAIL, W75-77 gaps, A10 method, A11, motion failures, V01-V14 and all stage exits. No W81 or teardown repeats.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12529,12 +12529,20 @@
             "sha256": "28a10f2f1e1a118ddc8808f7097c80aa05c60e285b0a73d5fca66d9d1d9f2e04",
             "bytes": 3451
           }
+        },
+        {
+          "status": "PASS_SELECTED_VISUAL_EVENT_RECONCILIATION_A09_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_EVENTS_PROGRESS_2026_12_13.json",
+            "sha256": "e2ae350a1e870798b2701a9ff9ca0ee09068f48a1378a06e3db3c0cab277ec91",
+            "bytes": 2921
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 consolidate six visual groups against A10. Preserve W43-W50 admission, W59-W71 aggregate obligations, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+      "next_action": "S4.02 A09 W43-50 derive simultaneous loader admission from production call sites, worker limits and retained generation lifetimes. Reuse visual events without adding separate peaks. Preserve aggregate A09, W58 FAIL, W75-77 gaps, A10 method, A11, motion failures, V01-V14 and all stage exits. No W81 or teardown repeats.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -13309,6 +13317,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CAPTURE_OVERLAP_PROGRESS_2026_12_13.json",
           "sha256": "28a10f2f1e1a118ddc8808f7097c80aa05c60e285b0a73d5fca66d9d1d9f2e04",
           "bytes": 3451
+        }
+      },
+      "visual_events": {
+        "status": "PASS_SELECTED_VISUAL_EVENT_RECONCILIATION_A09_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_EVENTS_PROGRESS_2026_12_13.json",
+          "sha256": "e2ae350a1e870798b2701a9ff9ca0ee09068f48a1378a06e3db3c0cab277ec91",
+          "bytes": 2921
         }
       }
     },
@@ -17998,7 +18014,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 consolidate six visual groups against A10. Preserve W43-W50 admission, W59-W71 aggregate obligations, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "next_action": "S4.02 A09 W43-50 derive simultaneous loader admission from production call sites, worker limits and retained generation lifetimes. Reuse visual events without adding separate peaks. Preserve aggregate A09, W58 FAIL, W75-77 gaps, A10 method, A11, motion failures, V01-V14 and all stage exits. No W81 or teardown repeats.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23066,5 +23082,14 @@
       "bytes": 3451
     },
     "previous_action": "S4.02 A09 W70-W71 reconcile active encoder, queued captures, pack buffers, output receipts and transient requests through drain and refusal. Then consolidate six visual groups against A10. Preserve W43-W50 admission, W59-W69 aggregate obligations, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats."
+  },
+  "a09_visual_events_2026_12_13": {
+    "status": "PASS_SELECTED_VISUAL_EVENT_RECONCILIATION_A09_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_EVENTS_PROGRESS_2026_12_13.json",
+      "sha256": "e2ae350a1e870798b2701a9ff9ca0ee09068f48a1378a06e3db3c0cab277ec91",
+      "bytes": 2921
+    },
+    "previous_action": "S4.02 A09 consolidate six visual groups against A10. Preserve W43-W50 admission, W59-W71 aggregate obligations, W58 FAIL, motion failures and W75-77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14 and all stage exits. No W81 or teardown repeats."
   }
 }

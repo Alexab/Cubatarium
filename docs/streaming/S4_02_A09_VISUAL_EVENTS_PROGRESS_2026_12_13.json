@@ -1,0 +1,80 @@
+{
+  "status": "PASS_SELECTED_VISUAL_EVENT_RECONCILIATION_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_EVENTS_2026_12_13.json",
+    "sha256": "57599cd8e869c8654ca7960f6c6c40b852851886b433346c2ca57479b371b092",
+    "bytes": 2205
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_visual_events.py",
+    "sha256": "5aaf1bacf8f936351d1ecd1f00207f7ae46227a5b4f4e60424a026a126107977",
+    "bytes": 4727
+  },
+  "result": {
+    "events": {
+      "W38-42": {
+        "cpu_live": 1105650,
+        "gl_pack": 1309696,
+        "pixel_path_delta": 16
+      },
+      "W43-50": {
+        "controlled_requests": [
+          {
+            "mode": "late_success",
+            "peak": 2108242,
+            "returned": 1648
+          },
+          {
+            "mode": "late_failure",
+            "peak": 2108482,
+            "returned": 1648
+          },
+          {
+            "mode": "both_valid",
+            "peak": 2108482,
+            "returned": 1648
+          },
+          {
+            "mode": "clear",
+            "peak": 2108242,
+            "returned": 896
+          }
+        ],
+        "startup_peak_active": 1
+      },
+      "W59-62": {
+        "gl_staging": 44928,
+        "cpu_at_upload": [
+          35806,
+          35806
+        ]
+      },
+      "W63-66": {
+        "gl_unique": 8682816,
+        "repeated_references": 27
+      },
+      "W67-69": {
+        "gl_dispatch": 149976,
+        "gl_retained": 149592
+      },
+      "W70-71": {
+        "cpu_live": 172112,
+        "pending": 640,
+        "gl_pack": 56832
+      }
+    },
+    "rejected_controls": 6,
+    "matching_runs": 2
+  },
+  "scope": "Separate logical GL extents and CPU requests in bytes. Two capture fixture reports compared with prior selected invariants. Atlas, startup and GUI evidence reused. Icon ordinary delta fully accounted by pixel/path field. No combined maximum.",
+  "A10_inputs": [
+    "W38-42 require maximum icon dimensions and path allocation bound across concurrent owners",
+    "W43-50 startup peak one and controlled overlap two are observations only",
+    "W59-62 scale staging and rollback by admitted atlas dimensions",
+    "W63-66 require simultaneous context and target limits with alias deduplication",
+    "W67-69 bound retained capacities and transient dispatch by admitted scene",
+    "W70-71 bind readback slots to allowed extents and codec upper requests including output metadata"
+  ],
+  "next_action": "S4.02 A09 W43-50 derive simultaneous loader admission from production call sites, worker limits and retained generation lifetimes. Reuse visual events without adding separate peaks. Preserve aggregate A09, W58 FAIL, W75-77 gaps, A10 method, A11, motion failures, V01-V14 and all stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

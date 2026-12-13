@@ -1,0 +1,58 @@
+{
+  "inputs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ICON_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "a6d2e3205dfd14c516266f0ad1cd4241f0f58cc2159cf8eaeb101538938a80b1",
+      "bytes": 5585
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLTF_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "ab42590f8c917974f9b63cb2aa1573e536a79b63f282257a47bdaec8ea7169ca",
+      "bytes": 4301
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LOADER_COUNTS_PROGRESS_2026_12_13.json",
+      "sha256": "203737e3f96f646de1be36797e9ec515fbd1a57f6247603b7c2e70f5f8c5c735",
+      "bytes": 7030
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ATLAS_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "4b6bd1842b1021b19517957c3bec052873f03bdd48a01474bb139e3931a78116",
+      "bytes": 6650
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GUI_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "977b2db68eb9ed3331bd9cda2f569aa5e7ba5019113198e02b7815450cfb24a3",
+      "bytes": 5651
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_RENDER_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "96d2b6856fe248c5297994c39518a8cbadbe3a6ded14e2996f10d80a21672a7b",
+      "bytes": 4295
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CAPTURE_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "28a10f2f1e1a118ddc8808f7097c80aa05c60e285b0a73d5fca66d9d1d9f2e04",
+      "bytes": 3451
+    }
+  ],
+  "command": "python -B docs/streaming/readers/a09_visual_events.py",
+  "timeout_seconds": 60,
+  "artifacts": [
+    "S4_02_A09_VISUAL_EVENTS_PROGRESS_2026_12_13.json"
+  ],
+  "cases": [
+    "W38-42",
+    "W43-50",
+    "W59-62",
+    "W63-66",
+    "W67-69",
+    "W70-71"
+  ],
+  "gates": [
+    "verify seven receipts, their contracts, logs and final Release runs",
+    "compare selected earlier and latest fixture invariants",
+    "separate CPU requests, pending and GL per event, no cross-event sum",
+    "reject corrupted sample for each group"
+  ]
+}
