@@ -18,6 +18,7 @@ class BoneSkeletonHierarchy;
 
 class UCreatureVisualBoneSkeleton : public UCreatureVisualBase
 {
+  friend class ActorStorageCensus;
 public:
   ~UCreatureVisualBoneSkeleton() override;
 

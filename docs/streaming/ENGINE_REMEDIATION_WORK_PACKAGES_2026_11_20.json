@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A09 W38-W50. Bind appearance value and skeletal pose backing to actual actors, deduplicate shared source owners. Keep renderer scratch, fallback, cold construction, both route discrepancies, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Join world appearance cache and retained visual sources, address remaining renderer scratch, hierarchy/glTF, fallback and cold construction. Keep route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11171,5 +11171,14 @@
       "bytes": 1310
     },
     "previous_action": "S4.02 -> A09 W38-W50 OPEN. Next quantify actor appearance and pose backing, renderer scratch, fallback resources, cold cache and status construction and temporary owners. Reuse scoped legacy GL and native foot and route evidence. Preserve both mesh discrepancies and failed legacy gates for phase-matched reconciliation. Keep W51-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_actors_2026_12_13": {
+    "status": "PASS_SELECTED_ACTOR_BACKING_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTORS_PROGRESS_2026_12_13.json",
+      "sha256": "81fb970ecb4e051fa92d421a0975aaf6e12dcc249bd1836308e72e93b2d45451",
+      "bytes": 4010
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Bind appearance value and skeletal pose backing to actual actors, deduplicate shared source owners. Keep renderer scratch, fallback, cold construction, both route discrepancies, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

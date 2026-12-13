@@ -1,4 +1,5 @@
 #pragma once
+#include "Core/Memory/ActorStorageCensus.h"
 #include "App/Platform/IUPlatformWindow.h"
 #include "Render/Gl/PersistentComputeStorage.h"
 
@@ -418,6 +419,7 @@ inline void WriteCatalogRuntimeDomain(const UCore &core,const UApplication &appl
   VisualAssetStorage gltf, bones, rigid, items;
   {
     VisualAssetCensus visual;
+    ActorStorageCensus actors;
     gltf = CreatureGltfCache::Instance().InspectOwnedStorage(&visual);
     bones = CreatureBoneSkeletonCache::Instance().InspectOwnedStorage(&visual);
     rigid = CreatureRigidModelCache::Instance().InspectOwnedStorage(&visual);
@@ -429,7 +431,10 @@ inline void WriteCatalogRuntimeDomain(const UCore &core,const UApplication &appl
       world->ForEachCreature([&](const UCreature &creature)
       {
         if (const auto *representation = creature.GetVisual())
+        {
+          actors.Add(*representation);
           representation->InspectVisualAssets(visual);
+        }
       });
     }
     for (const auto *renderer : out.member_geometry)
@@ -441,6 +446,7 @@ inline void WriteCatalogRuntimeDomain(const UCore &core,const UApplication &appl
       for (const auto &entry : *diagnostic)
         visual.Add(entry.second.owner, VisualAssetOwner::Diagnostic);
     retainedVisuals = visual.Result();
+    report["actor_storage"] = actors.Report();
   }
   Json retainedRows = Json::object();
   constexpr std::array kinds{"rigid", "gltf", "bones", "items", "legacy_parts", "palette", "item_draw"};

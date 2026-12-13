@@ -18,6 +18,7 @@ struct CreatureDefinition;
 
 class IUCreatureVisual
 {
+  friend class ActorStorageCensus;
 public:
   virtual ~IUCreatureVisual() = default;
   virtual void UpdatePose(const UCreature &creature,
