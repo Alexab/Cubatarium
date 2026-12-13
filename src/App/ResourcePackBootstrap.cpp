@@ -1,6 +1,7 @@
 #include "Core/StallTimer.h"
 #include "App/ResourcePackBootstrap.h"
 #include "App/PackRebuildCaller.h"
+#include "WorldGen/Core/CatalogLoaderCalls.h"
 #include "App/CatalogApplyEntry.h"
 #include <fstream>
 #include "WorldGen/Core/WorldGenBuildLifetime.h"
@@ -326,7 +327,58 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
     UCore &core, const ResourcePackSelection &selectionIn, ForwardedPackInputs outer)
 {
   const auto entry=CatalogApplyScope::Read(core);
+  // Declared before the Apply lifetime so the final check sees all local
+  // owners retired, including on an early return. Never log under merge lock.
+  struct Construction
+  {
+    const CatalogApplyEntry &start;
+    unsigned boundaries{}, prefabs{}, rebinds{}, textures{};
+    uint32_t packs{}, models{};
+    uint64_t refreshEpoch{};
+    size_t workersAdded{};
+    bool merged{}, valid{}, success{};
+    void Check()
+    {
+      valid=valid && start.MatchesConstruction(false,merged,prefabs,rebinds,textures,false,packs,models,refreshEpoch);
+    }
+    ~Construction() noexcept
+    {
+      try
+      {
+        const auto *dir=std::getenv("CUBA_CATALOG_ROOT_SOURCE");
+        if (!dir || !*dir) return;
+        const bool idle=start.MatchesConstruction(false,merged,prefabs,rebinds,textures,true,packs,models,refreshEpoch);
+        const auto end=CatalogBuildLifetime::Read();
+        std::ofstream trace(std::filesystem::path(dir)/"construction.txt",std::ios::app);
+        trace << start.builds.revision << ' ' << merged << ' ' << boundaries << ' '
+              << prefabs << ' ' << rebinds << ' ' << textures << ' ' << valid << ' '
+              << success << ' ' << idle << ' ' << packs << ' ' << models;
+        for (size_t i=0;i<end.started.size();++i)
+          trace << ' ' << end.started[i]-start.builds.started[i];
+        trace << ' ' << end.revision-start.builds.revision << ' '
+              << CatalogThreadLifetime::Read().epoch-start.threadEpoch << ' ' << workersAdded << '\n';
+      }
+      catch (...) {} // Diagnostics cannot change the result of applying packs.
+    }
+  } construction{entry};
   const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Apply);
+  const auto refresh=[&] {
+    CatalogRefreshPools before;
+    core.WorldInstance->GetMeshService().GetCache().InspectJobPools(before);
+    CatalogLoaderCalls calls(CatalogLoaderCalls::Source::Pipeline);
+    core.WorldInstance->OnBlockRegistryChanged();
+    CatalogRefreshPools after;
+    core.WorldInstance->GetMeshService().GetCache().InspectJobPools(after);
+    if (after.Extends(before,entry.threadEpoch))
+    {
+      construction.refreshEpoch=after.threads.epoch;
+      construction.workersAdded=after.threads.workers-before.threads.workers;
+    }
+    else construction.valid=false;
+    construction.packs=calls.Count();
+    construction.valid=construction.valid && calls.Known();
+    construction.Check();
+  };
   if (!core.BlockMergeRegistryInstance)
   {
     CubatariumLogError("Packs", "ApplyResourcePacks: no BlockMergeRegistry");
@@ -363,6 +415,7 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
       !core.BlockMergeRegistryInstance->GetCubeDescriptors().empty();
   const bool current=CatalogApplyScope::ResourcesCurrent(core,entry);
   const bool soleApply=current && entry.SoleApply();
+  construction.valid=soleApply;
   if (const auto *dir=std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
   {
     std::ofstream trace(std::filesystem::path(dir)/"apply-entry.txt",std::ios::app);
@@ -398,11 +451,12 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
     if (core.WorldInstance)
     {
       core.WorldInstance->SetBlockMergeRegistry(core.BlockMergeRegistryInstance);
-      core.WorldInstance->OnBlockRegistryChanged();
+      refresh();
       core.WorldInstance->SetCatalogFingerprint(LastAppliedFingerprint);
     }
     CubatariumLogInfo("Packs", "ApplyResourcePacks: unchanged pack set, reused");
     StallStageMark("packs.reuse");
+    construction.success=true;
     return true;
   }
 
@@ -426,7 +480,7 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
         core.PendingNewWorldResourcePacks, core.ActivePackSelection,
         core.PendingNewWorldPackSelection, selectionIn, selection, LastAppliedKey,
         LastAppliedFingerprint, key, outer, world ? &*world : nullptr};
-    const auto observer = caller.Observer();
+    const auto observer = caller.Observer(&entry);
     const auto before=caller.Storage();
     const auto progress=UBlockingWorkPump::ReadSource();
     const bool ready=soleApply && entry.SoleApply() && CatalogApplyScope::ResourcesCurrent(core,entry);
@@ -437,6 +491,9 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
     const bool returned=ready && operation.Qualified() && progress.Current() && entry.MatchesApply(true) &&
         CatalogApplyScope::ResourcesCurrent(core,entry);
     const auto joined=returned ? caller.JoinedUpper(before,entry,operation,progress.bytes) : 0;
+    construction.boundaries=caller.boundaries;
+    construction.merged=true;
+    construction.valid=joined && caller.boundaries==4;
     if (const auto *dir = std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
     {
       // Emit only after leaving the registry lock and both copy windows.
@@ -504,8 +561,12 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   {
     core.ObjectLibraryInstance->LoadMerged(
         core.ObjectsPath, packs, core.WorldInstance->GetBlockRegistry());
+    ++construction.prefabs;
+    construction.Check();
     core.ObjectLibraryInstance->RebindBlockIds(
         core.WorldInstance->GetBlockRegistry());
+    ++construction.rebinds;
+    construction.Check();
     if (!core.ObjectLibraryInstance->ValidateCriticalPrefabs())
     {
       CubatariumLogError(
@@ -543,6 +604,8 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
 
   StallStageMark("packs.Items");
   RebuildBlockTexturesFromMergeRegistry(core);
+  ++construction.textures;
+  construction.Check();
   StallStageMark("packs.RebuildTextures#1");
 
   std::cout << "Resource packs: applied " << packs.size() << " pack(s)";
@@ -562,15 +625,23 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
     // first pass).
     const auto catalog_before =
         core.BlockDefinitionsInstance->GetCatalogSnapshot();
-    core.WorldInstance->OnBlockRegistryChanged();
+    refresh();
     StallStageMark("packs.OnBlockRegistryChanged");
     if (core.BlockDefinitionsInstance->GetCatalogSnapshot() != catalog_before)
     {
       RebuildBlockTexturesFromMergeRegistry(core);
+      ++construction.textures;
+      construction.Check();
       StallStageMark("packs.RebuildTextures#2");
     }
   }
-  ReloadCreatureCatalog(core, packs);
+  {
+    CatalogLoaderCalls calls(CatalogLoaderCalls::Source::Creature);
+    ReloadCreatureCatalog(core, packs);
+    construction.models=calls.Count();
+    construction.valid=construction.valid && calls.Known();
+    construction.Check();
+  }
   StallStageMark("packs.ReloadCreatureCatalog");
   std::string fingerprint;
   if (core.BlockMergeRegistryInstance)
@@ -592,6 +663,7 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   LastAppliedFingerprint = fingerprint;
 
   StallStageMark("packs.Validate");
+  construction.success=true;
   return true;
 }
 

@@ -1,5 +1,6 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "WorldGen/Core/WorldGenBuildLifetime.h"
+#include "WorldGen/Core/CatalogLoaderCalls.h"
 #include "WorldGen/Core/WorldGenPack.h"
 #include "WorldGen/Core/PackPublicationHistory.h"
 #include "WorldGen/Core/PackRegistryRetainedSource.h"
@@ -1308,6 +1309,7 @@ bool UWorldGenPack::LoadPackId(const std::string &packId)
   {
     return true;
   }
+  CatalogLoaderCalls::Begin(CatalogLoaderCalls::Source::Pipeline);
   return LoadFromDirectory(dir.Get());
 }
 

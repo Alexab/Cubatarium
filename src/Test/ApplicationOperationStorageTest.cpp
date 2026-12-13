@@ -13,6 +13,7 @@
 #include "Test/ApplicationOperationStorageFixture.h"
 #include "App/ApplicationActionLifetime.h"
 #include "App/PackRebuildCaller.h"
+#include "WorldGen/Core/CatalogLoaderCalls.h"
 #include "Blocks/BlockRegistry.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Core/UiPump.h"
@@ -765,6 +766,7 @@ int main(int argc,char **argv){
         registry.reset();
         require(!observation::State.live && !observation::State.blocks,"registry last release");
       }
+      unsigned constructionChecks{};
       size_t base{},copied{},grown{},worldBytes{},forwardedBytes{},idBytes{},loadBytes{},sharedJoin{},distinctJoin{};
       {
         observation::Scope epoch;
@@ -854,6 +856,93 @@ int main(int argc,char **argv){
         observer.before(observer.context,phase);
         observer.after(observer.context,phase,false);
         require(aborted.failed&&!aborted.Complete(),"aborted assignment");
+        {
+          using Kind=CatalogBuildLifetime::Kind;
+          CatalogThreadLifetime::Caller launcher;
+          {
+            struct TestPool {size_t n;size_t GetWorkerCount() const {return n;}};
+            TestPool mesh{4},capture{1},replacement{4},large{9};
+            CatalogRefreshPools cold;
+            const auto epoch=cold.threads.epoch;
+            auto warm=cold;
+            warm.Pool("mesh",mesh,8);
+            warm.Pool("capture",capture,1);
+            warm.threads.epoch+=2;
+            warm.threads.workers+=5;
+            require(warm.Extends(cold,epoch) && warm.Extends(warm,epoch+2),"cold and warm mesh pools");
+            auto bad=warm;
+            bad.slots[0].pool=&replacement;
+            require(!bad.Extends(warm,epoch+2) && !cold.Extends(warm,epoch+2),"replacement or retirement");
+            bad=warm; ++bad.threads.epoch;
+            require(!bad.Extends(cold,epoch),"unexpected launch");
+            bad=warm; --bad.threads.workers;
+            require(!bad.Extends(cold,epoch),"missing worker");
+            bad=warm; --bad.threads.callers;
+            require(!bad.Extends(cold,epoch),"lost caller");
+            bad=cold; bad.Pool("mesh",large,8);
+            require(!bad.Extends(cold,epoch),"unsupported worker count");
+          }
+          {
+            using Source=CatalogLoaderCalls::Source;
+            CatalogLoaderCalls calls(Source::Pipeline);
+            CatalogLoaderCalls::Begin(Source::Pipeline);
+            require(calls.Known() && calls.Count()==1,"cold pipeline");
+            {
+              CatalogLoaderCalls nested(Source::Creature);
+              require(!nested.Known() && !calls.Known(),"nested loader");
+            }
+          }
+          {
+            CatalogLoaderCalls models(CatalogLoaderCalls::Source::Creature);
+            CatalogLoaderCalls::Begin(CatalogLoaderCalls::Source::Pipeline);
+            require(!models.Known() && !models.Count(),"unexpected pack");
+          }
+          for (unsigned trial=0;trial<8;++trial)
+          {
+            CatalogApplyEntry start;
+            start.source=CatalogApplyEntry::Source::Members;
+            start.builds=CatalogBuildLifetime::Read();
+            start.threadEpoch=CatalogThreadLifetime::Read().epoch;
+            const bool reuse=trial==7;
+            auto probe=make(argument);
+            auto watch=probe.Observer(&start);
+            require(!start.MatchesConstruction(true,false),"no parent");
+            {
+              CatalogBuildLifetime apply(Kind::Apply);
+              require(start.SoleApply(),"fresh apply");
+              if (!reuse)
+              {
+                CatalogBuildLifetime child(trial==0 ? Kind::Pack : Kind::Merge);
+                for (auto step:{MergeManifestPhase::ActiveAssignment,MergeManifestPhase::SortedCopy})
+                {
+                  phase.phase=step;
+                  watch.before(watch.context,phase);
+                  if (trial==1) { CatalogBuildLifetime hidden(Kind::Managed); }
+                  if (trial==2) { CatalogThreadLifetime::Launch(1); CatalogThreadLifetime::Retire(1); }
+                  watch.after(watch.context,phase,trial!=3);
+                }
+                require(probe.Complete()==(trial>=4),"merge window");
+              }
+              if (trial==4) { CatalogBuildLifetime hidden(Kind::Pack); }
+              if (trial>=4) require(start.MatchesApply(!reuse)==(trial!=4),"returned merge");
+              if (trial==6)
+              {
+                { CatalogBuildLifetime load(Kind::Prefabs); }
+                { CatalogBuildLifetime bind(Kind::Rebind); }
+                for (unsigned pass=1;pass<=2;++pass)
+                {
+                  { CatalogBuildLifetime tex(Kind::Textures),publish(Kind::Publish); }
+                  require(start.MatchesConstruction(false,true,1,1,pass),"texture publication");
+                }
+              }
+            }
+            const bool full=trial==6;
+            require(start.MatchesConstruction(false,!reuse,full,full,full?2:0,true)==(trial>=3 && trial!=4),
+                    "retired lifetime independent of assignment success");
+            if (trial>=4 && !reuse) require(probe.boundaries==4,"four assignment boundaries");
+            ++constructionChecks;
+          }
+        }
         auto stable=make(argument);
         const auto initial=stable.Storage();
         observer=stable.Observer();
@@ -1070,6 +1159,7 @@ int main(int argc,char **argv){
           {"pack_world",{worldBytes,forwardedBytes,idBytes,loadBytes}},
           {"pack_join",{sharedJoin,distinctJoin}},
           {"registry_maps",registryChecks},
+          {"construction",constructionChecks},
           {"pack_aliases",{aliasChecks,aliasBytes}},
           {"outer",outer},{"nested",nested},{"query_attempts",attempts},
           {"unknown_rejected",unknown},{"exception",threw},{"successor",successor},{"retired",true}};

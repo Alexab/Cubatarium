@@ -3,6 +3,7 @@
 #include "Core/Memory/StlSourceStorage.h"
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "WorldGen/Core/ManagedCatalogDocument.h"
+#include "WorldGen/Core/CatalogLoaderCalls.h"
 #include <cstdint>
 #include <filesystem>
 #include <optional>
@@ -221,6 +222,7 @@ inline std::shared_ptr<const ManagedCatalogDocument> VisualLoaderSource::ReadMan
   VisualModelInputFile input(path,*this);if(!input)return {};
   try
   {
+    CatalogLoaderCalls::Begin(CatalogLoaderCalls::Source::Creature);
     auto data=ManagedCatalogDocument::ReadAndCloseFile(input.Stream(),path,kind,rejectTrailing);
     RecordDocument(input.Close());return data;
   }

@@ -118,12 +118,23 @@ struct PackRebuildCaller
   size_t completed{};
   bool running{}, failed{};
 
-  MergeManifestObserver Observer() noexcept
+  const CatalogApplyEntry *construction{};
+  unsigned boundaries{};
+  // Called under the merge lock. Read only lifetime counters here.
+  bool Boundary() noexcept
   {
+    if (!construction) return true;
+    if (!construction->MatchesConstruction(true,false)) return false;
+    ++boundaries;
+    return true;
+  }
+  MergeManifestObserver Observer(const CatalogApplyEntry *entry=nullptr) noexcept
+  {
+    construction=entry;
     return {this, [](void *context, const MergeManifestAdmission &phase) noexcept {
       auto &self = *static_cast<PackRebuildCaller *>(context);
       if (self.failed || self.running || self.completed >= self.terms.size() ||
-          static_cast<size_t>(phase.phase) != self.completed)
+          static_cast<size_t>(phase.phase) != self.completed || !self.Boundary())
       {
         self.failed = true;
         return;
@@ -137,7 +148,7 @@ struct PackRebuildCaller
       auto &self = *static_cast<PackRebuildCaller *>(context);
       if (self.failed || !self.running || !committed ||
           static_cast<size_t>(phase.phase) != self.completed ||
-          phase.compound != self.terms[self.completed].registry)
+          phase.compound != self.terms[self.completed].registry || !self.Boundary())
       {
         self.failed = true;
         return;
