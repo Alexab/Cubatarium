@@ -14,6 +14,76 @@ namespace cutum::actor_gpu_storage_fixture
 using gui_context_fixture::Require;
 using Role = TerrainGpuBufferRole;
 
+struct RefuseSkinMap
+{
+  PFNGLMAPBUFFERRANGEPROC original = __glewMapBufferRange;
+  static inline GLint vertex{}, index{}, vertexBytes{}, indexBytes{};
+  RefuseSkinMap()
+  {
+    vertex = index = vertexBytes = indexBytes = 0;
+    __glewMapBufferRange = Observe;
+  }
+  ~RefuseSkinMap() { __glewMapBufferRange = original; }
+  static void *GLAPIENTRY Observe(GLenum, GLintptr, GLsizeiptr, GLbitfield)
+  {
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &vertex);
+    glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &index);
+    glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE, &vertexBytes);
+    glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &indexBytes);
+    return nullptr;
+  }
+};
+
+inline nlohmann::json CheckMeshLifetime(CreatureMeshGpuCache &cache)
+{
+  const auto inspect = [&] {
+    TerrainGpuBufferCensus out;
+    cache.InspectGpuBuffers(out);
+    return out;
+  };
+  GltfPrimitiveCpu skin{};
+  skin.mesh.interleavedPosUv = {0,0,0,0,0, 1,0,0,1,0, 0,1,0,0,1};
+  skin.mesh.indices = {0,1,2};
+  const auto first = cache.GetOrCreateSkeletalMeshVao(skin.mesh);
+  const auto prior = inspect();
+  Require(first && prior.Read().total.bytes == 72, "resident skeletal triangle");
+  size_t count = 99;
+  {
+    RefuseSkinMap refuse;
+    Require(!cache.GetOrCreateGltfSkinnedMeshVao(skin, count) && !count,
+            "refused skin mapping cannot publish a draw");
+  }
+  Require(RefuseSkinMap::vertexBytes == 120 && RefuseSkinMap::indexBytes == 12 &&
+              !glIsBuffer(RefuseSkinMap::vertex) && !glIsBuffer(RefuseSkinMap::index) &&
+              prior.Read().total.bytes == 72 && !cache.InspectOwnedStorage().skinned &&
+              cache.GetOrCreateSkeletalMeshVao(skin.mesh) == first,
+          "failed candidate retired while resident VAO survives");
+  const auto retry = cache.GetOrCreateGltfSkinnedMeshVao(skin, count);
+  Require(retry && count == 3 && retry != first &&
+              cache.GetOrCreateGltfSkinnedMeshVao(skin, count) == retry && count == 3 &&
+              inspect().Read().total.bytes == 204, "separate mesh tables reuse matching keys");
+  skin.jointWeights = {1.f,0.f,0.f,0.f};
+  const auto next = cache.GetOrCreateGltfSkinnedMeshVao(skin, count);
+  const auto held = inspect();
+  const auto live = held.Read();
+  const auto owned = cache.InspectOwnedStorage();
+  Require(next && next != retry && glIsVertexArray(retry) && owned.supported &&
+              owned.skeletal == 1 && owned.skinned == 2 && !live.failedQueries &&
+              live.total.objects == 6 && live.total.bytes == 336 &&
+              owned.vertexBytes + owned.indexBytes == live.total.bytes,
+          "changed weights retain both skinned entries until reset");
+  cache.DestroyAll();
+  Require(held.Read().namesWithoutObject == 6 && !glIsVertexArray(first) &&
+              !glIsVertexArray(retry) && !glIsVertexArray(next) && !inspect().Read().references,
+          "generation teardown retires both tables");
+  Require(cache.GetOrCreateGltfSkinnedMeshVao(skin, count) && count == 3 &&
+              inspect().Read().total.bytes == 132, "fresh generation loads one mesh");
+  cache.DestroyAll();
+  Require(!inspect().Read().references && glGetError() == GL_NO_ERROR, "clean actor cache");
+  return {{"candidate_bytes", RefuseSkinMap::vertexBytes + RefuseSkinMap::indexBytes},
+          {"resident_bytes", live.total.bytes}, {"retired_buffers", live.total.objects}};
+}
+
 inline nlohmann::json Run(const std::filesystem::path &reportPath, UWorld &world)
 {
   creature_item_icon_fixture::PlatformFixture platform;
@@ -55,6 +125,7 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath, UWorld &world
     ~Retire() { pass.DestroyBuffers(); cache.DestroyAll(); }
   } cleanup{cache, worldDraw};
   cache.DestroyAll();
+  const auto meshLifetime = CheckMeshLifetime(cache);
   Require(worldDraw.InitBuffers(*shaders), "initialize actual actor part and palette stores");
   const auto asset = FindItemSurfaceAsset(bucket, UItemDefinitionStorage::ContentRevision());
   Require(bool(asset), "load an authored held item from the live assets");
@@ -179,7 +250,8 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath, UWorld &world
   return {{"status", "PASS"}, {"cold_world", DescribeActorGpuBuffers(cold)}, {"world_held", DescribeActorGpuBuffers(drawn)},
           {"equipment_triangle", DescribeActorGpuBuffers(equipTriangle)}, {"equipment_quad", DescribeActorGpuBuffers(equipQuad)},
           {"first_viewmodel", DescribeActorGpuBuffers(firstWithSurface)}, {"second_viewmodel", DescribeActorGpuBuffers(secondLive)},
-          {"authored_extents", {expectedVertices, expectedIndices}}, {"retired_world_names", retired.namesWithoutObject},
+          {"mesh_lifetime", meshLifetime}, {"authored_extents", {expectedVertices, expectedIndices}},
+          {"retired_world_names", retired.namesWithoutObject},
           {"same_size_refusal_retried", true}, {"independent_viewmodel_retirement", true}};
 }
 } // namespace cutum::actor_gpu_storage_fixture
