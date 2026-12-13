@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09/A10: reconcile finite provider rows with new GL identity and dynamic joins. W66/W67 selected current and queue payload accounted; no global maximum or cross-generation claim. Retain missing producer envelopes as explicit INCOMPLETE. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+    "immediate_primary": "S6.05 V01 W261 verify triangle winding, actual face culling, submitted indices and shader primitive provenance for opposing faces. Add center coverage and resolve overflow and equal-depth ties independently. Keep geometry and field mismatches, R2 launch FAIL, W58 and motion FAIL, A09-A11 V01-V14 V12 numbers all exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12345,12 +12345,20 @@
             "sha256": "cf0cd812e63de969232847c8868dccb7f94e08cb5d3190c0e4e5992060c12a02",
             "bytes": 29833
           }
+        },
+        {
+          "status": "INCOMPLETE_A09_A10_FIVE_WINDOWS_RECONCILED_W58_FAIL",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PROVIDER_WINDOW_PROGRESS_2026_12_13.json",
+            "sha256": "af011af190d61e7b071e7bf95d1b92406e657704d67370df4641ea1f6f724134",
+            "bytes": 42648
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09/A10: reconcile finite provider rows with new GL identity and dynamic joins. W66/W67 selected current and queue payload accounted; no global maximum or cross-generation claim. Retain missing producer envelopes as explicit INCOMPLETE. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "A09/A10: require source and ownership envelopes for unmodeled engine owners and independent provider evidence under the finite method, including W58 driver retirement and W75-W77 unsupported backing. No repeat inventory, teardown variants or W81. Preserve all A11 dependencies. Continue independent V01.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12942,6 +12950,14 @@
           "sha256": "cf0cd812e63de969232847c8868dccb7f94e08cb5d3190c0e4e5992060c12a02",
           "bytes": 29833
         }
+      },
+      "provider_window": {
+        "status": "INCOMPLETE_A09_A10_FIVE_WINDOWS_RECONCILED_W58_FAIL",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PROVIDER_WINDOW_PROGRESS_2026_12_13.json",
+          "sha256": "af011af190d61e7b071e7bf95d1b92406e657704d67370df4641ea1f6f724134",
+          "bytes": 42648
+        }
       }
     },
     {
@@ -13133,6 +13149,14 @@
             "sha256": "cf0cd812e63de969232847c8868dccb7f94e08cb5d3190c0e4e5992060c12a02",
             "bytes": 29833
           }
+        },
+        {
+          "status": "INCOMPLETE_A09_A10_FIVE_WINDOWS_RECONCILED_W58_FAIL",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PROVIDER_WINDOW_PROGRESS_2026_12_13.json",
+            "sha256": "af011af190d61e7b071e7bf95d1b92406e657704d67370df4641ea1f6f724134",
+            "bytes": 42648
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -13155,7 +13179,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A09/A10: reconcile finite provider rows with new GL identity and dynamic joins. W66/W67 selected current and queue payload accounted; no global maximum or cross-generation claim. Retain missing producer envelopes as explicit INCOMPLETE. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "A09/A10: require source and ownership envelopes for unmodeled engine owners and independent provider evidence under the finite method, including W58 driver retirement and W75-W77 unsupported backing. No repeat inventory, teardown variants or W81. Preserve all A11 dependencies. Continue independent V01.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -13298,6 +13322,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_DYNAMIC_STORES_PROGRESS_2026_12_13.json",
           "sha256": "cf0cd812e63de969232847c8868dccb7f94e08cb5d3190c0e4e5992060c12a02",
           "bytes": 29833
+        }
+      },
+      "provider_window": {
+        "status": "INCOMPLETE_A09_A10_FIVE_WINDOWS_RECONCILED_W58_FAIL",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PROVIDER_WINDOW_PROGRESS_2026_12_13.json",
+          "sha256": "af011af190d61e7b071e7bf95d1b92406e657704d67370df4641ea1f6f724134",
+          "bytes": 42648
         }
       }
     },
@@ -17582,7 +17614,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09/A10: reconcile finite provider rows with new GL identity and dynamic joins. W66/W67 selected current and queue payload accounted; no global maximum or cross-generation claim. Retain missing producer envelopes as explicit INCOMPLETE. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S6.05 V01 W261 verify triangle winding, actual face culling, submitted indices and shader primitive provenance for opposing faces. Add center coverage and resolve overflow and equal-depth ties independently. Keep geometry and field mismatches, R2 launch FAIL, W58 and motion FAIL, A09-A11 V01-V14 V12 numbers all exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -22425,5 +22457,14 @@
       "bytes": 29833
     },
     "previous_action": "S4.02 A09/A10: connect retained capacity to production descriptors. W67 fallback membership fixed, logical counts bounded by selected input; retained capacity after empty selection still separate. W66 queued aliases and unique generation counts remain. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_provider_window_2026_12_13": {
+    "status": "INCOMPLETE_A09_A10_FIVE_WINDOWS_RECONCILED_W58_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PROVIDER_WINDOW_PROGRESS_2026_12_13.json",
+      "sha256": "af011af190d61e7b071e7bf95d1b92406e657704d67370df4641ea1f6f724134",
+      "bytes": 42648
+    },
+    "previous_action": "S4.02 A09/A10: reconcile finite provider rows with new GL identity and dynamic joins. W66/W67 selected current and queue payload accounted; no global maximum or cross-generation claim. Retain missing producer envelopes as explicit INCOMPLETE. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }
