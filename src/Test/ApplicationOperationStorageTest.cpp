@@ -973,42 +973,64 @@ int main(int argc,char **argv){
         op.whole_supported=op.complete=op.prefix_supported=op.manifest_supported=true;
         entry.wrappers={1,1,10,2,2,1,20,30,40,50,0};
         entry.domain.resource_roots=10;
-        require(!stable.JoinedUpper(initial,entry,op),"missing live publications");
+        require(!stable.JoinedUpper(stable.Prepare(entry),entry,op),"missing live publications");
         entry.live.known=true;
         entry.live.factories=7;
         entry.live.libraryFactory=4;
         entry.live.prefabFactory=32;
         entry.live.prefabCount=SIZE_MAX/32+1;
-        require(!stable.JoinedUpper(initial,entry,op),"prefab factory overflow");
+        require(!stable.JoinedUpper(stable.Prepare(entry),entry,op),"prefab factory overflow");
         entry.live.prefabCount=0;
         entry.live.packs=SIZE_MAX;
-        require(!stable.JoinedUpper(initial,entry,op),"version sum overflow");
+        require(!stable.JoinedUpper(stable.Prepare(entry),entry,op),"version sum overflow");
         entry.live.packs=0;
         entry.live.retiredPayload=1;
-        require(!stable.JoinedUpper(initial,entry,op),"missing retired owner");
+        require(!stable.JoinedUpper(stable.Prepare(entry),entry,op),"missing retired owner");
         entry.live.retiredPayload=0;
         auto invalidWrappers=entry.wrappers;
         invalidWrappers.caches=2;
         require(invalidWrappers.Total(11)==190 && !invalidWrappers.Total(10),"swapped placeholder identity count");
         invalidWrappers.cacheUnit=SIZE_MAX;
         require(!invalidWrappers.Total(11),"wrapper overflow");
-        sharedJoin=stable.JoinedUpper(initial,entry,op);
+        const auto shared=stable.Prepare(entry);
+        sharedJoin=stable.JoinedUpper(shared,entry,op);
+        require(shared.upper && shared.independentCpu==0 && shared.upper+op.Qualified()==sharedJoin,
+                "shared preflight");
+        for (auto &revision:entry.revisions)
+        {
+          ++revision;
+          require(!stable.JoinedUpper(shared,entry,op),"stale owner revision");
+          --revision;
+        }
+        for (auto &version:entry.publications.versions)
+        {
+          ++version;
+          require(!stable.JoinedUpper(shared,entry,op),"stale publication");
+          --version;
+        }
+        --entry.profile.supplied_families;
+        require(!stable.Prepare(entry).upper,"omitted family");
+        ++entry.profile.supplied_families;
+        require(!stable.Prepare(entry,SIZE_MAX).upper && stable.JoinedUpper(shared,entry,op)==sharedJoin,
+                "overflow and retry");
         entry.publications.sharedBase=false;
-        require(!stable.JoinedUpper(initial,entry,op),"missing independent base");
+        require(!stable.JoinedUpper(stable.Prepare(entry),entry,op),"missing independent base");
         entry.wrappers.independentBase=60;
-        distinctJoin=stable.JoinedUpper(initial,entry,op);
+        const auto distinct=stable.Prepare(entry);
+        require(!stable.JoinedUpper(shared,entry,op) && distinct.independentCpu==20,"changed base alias");
+        distinctJoin=stable.JoinedUpper(distinct,entry,op);
         require(sharedJoin==grown+1491 && distinctJoin==sharedJoin+80,"distinct publication payloads");
-        require(stable.JoinedUpper(initial,entry,op,80)==distinctJoin+80 &&
-                !stable.JoinedUpper(initial,entry,op,SIZE_MAX),"progress text charge");
-        require(!caller.JoinedUpper(initial,entry,op),"changed assignment payload");
+        require(stable.JoinedUpper(stable.Prepare(entry,80),entry,op,80)==distinctJoin+80 &&
+                !stable.JoinedUpper(stable.Prepare(entry,80),entry,op,SIZE_MAX),"progress text charge");
+        require(!caller.JoinedUpper(stable.Prepare(entry),entry,op),"changed assignment payload");
         --op.coverage;
-        require(!stable.JoinedUpper(initial,entry,op),"missing operation family");
+        require(!stable.JoinedUpper(stable.Prepare(entry),entry,op),"missing operation family");
         ++op.coverage;
         entry.callbacks=SIZE_MAX;
-        require(!stable.JoinedUpper(initial,entry,op),"joined payload overflow");
+        require(!stable.JoinedUpper(stable.Prepare(entry),entry,op),"joined payload overflow");
         entry.callbacks=50;
         entry.actionPacks={};
-        require(!stable.JoinedUpper(initial,entry,op),"missing pack sources");
+        require(!stable.JoinedUpper(stable.Prepare(entry),entry,op),"missing pack sources");
         Probe::SetPending(app,MakeApplicationActionFixture(5,app,input));
         Probe::Completion(app)=MakeApplicationActionFixture(5,app,input);
         const auto &stored=Probe::Pending(app).target<CreateWorldMenuAction>()->packs;
@@ -1027,19 +1049,21 @@ int main(int argc,char **argv){
           auto request=make(arg);
           request.outer=forwarded;
           auto obs=request.Observer();
-          const auto start=request.Storage();
+          const auto attemptsBefore=observation::State.attempts;
+          const auto sources=inspectPacks();
+          require(bool(sources),"action source query");
+          entry.actionPacks=*sources;
+          entry.callbacks=app.InspectOperationStorage(packPhase,true).Total()+sources->executing;
+          const auto prepared=request.Prepare(entry);
+          const auto &start=prepared.before;
+          require(prepared.upper && prepared.distinct.total==expectedDistinct,"distinct preflight");
           for (auto step:{MergeManifestPhase::ActiveAssignment,MergeManifestPhase::SortedCopy})
           {
             phase.phase=step;
             obs.before(obs.context,phase);
             obs.after(obs.context,phase,true);
           }
-          const auto attemptsBefore=observation::State.attempts;
-          const auto sources=inspectPacks();
-          require(bool(sources),"action source query");
-          entry.actionPacks=*sources;
-          entry.callbacks=app.InspectOperationStorage(packPhase,true).Total()+sources->executing;
-          const auto sum=request.JoinedUpper(start,entry,op);
+          const auto sum=request.JoinedUpper(prepared,entry,op);
           require(sum==expectedDistinct+entry.callbacks+1521 && observation::State.attempts==attemptsBefore,
               "unique pack owners and allocation-free join");
           aliasBytes+=start.total-expectedDistinct;
@@ -1066,8 +1090,10 @@ int main(int argc,char **argv){
         entry.actionPacks=*inspectPacks();
         entry.callbacks=50;
         packPhase.Close();
+        const auto finalProfile=stable.Prepare(entry);
+        require(finalProfile.upper,"return preflight");
         normalized.Primary.reserve(400);
-        require(!stable.JoinedUpper(initial,entry,op),"changed return payload");
+        require(!stable.JoinedUpper(finalProfile,entry,op),"changed return payload");
         phase.supported=false;
         require(!caller.Read(phase).total,"unsupported manifest");
         phase.supported=true;
@@ -1161,6 +1187,7 @@ int main(int argc,char **argv){
           {"registry_maps",registryChecks},
           {"construction",constructionChecks},
           {"pack_aliases",{aliasChecks,aliasBytes}},
+          {"preflight",{sharedJoin,distinctJoin,aliasChecks}},
           {"outer",outer},{"nested",nested},{"query_attempts",attempts},
           {"unknown_rejected",unknown},{"exception",threw},{"successor",successor},{"retired",true}};
       std::ofstream out(argv[2]);out<<receipt.dump(2);out.close();return out?0:2;

@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A04. Join A01-A03 before ordinary default-owner Rebuild. Establish actual caller, version and history inputs at admission. Require omission, alias, drift, refusal and recovery controls on one Release. Preserve A09-A11, S6 and final exits.",
+    "immediate_primary": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Keep caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -2727,7 +2727,7 @@
       "id": "A04",
       "package": "S4.02",
       "title": "Присоединить общий профиль к обычному default-owner пути",
-      "status": "READY_FOR_EXECUTION",
+      "status": "IN_PROGRESS",
       "depends_on": [
         "A01",
         "A02",
@@ -2745,11 +2745,36 @@
       ],
       "case_ids": [],
       "closure_receipt": null,
-      "attempt_log": [],
+      "attempt_log": [
+        {
+          "status": "PASS_A04_CALLER_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_CALLER_ACCEPTANCE_2026_12_13.json",
+            "sha256": "49f34e44dd4c4263d36c57cc6f5b9e250487c5796199e223bc135fe9dee72710",
+            "bytes": 12524
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A04_CALLER"
+          }
+        }
+      ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A04. Join A01-A03 before ordinary default-owner Rebuild. Establish actual caller, version and history inputs at admission. Require omission, alias, drift, refusal and recovery controls on one Release. Preserve A09-A11, S6 and final exits."
+      "next_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Keep caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
+      "caller_sources": {
+        "status": "PASS_A04_CALLER_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_CALLER_ACCEPTANCE_2026_12_13.json",
+          "sha256": "49f34e44dd4c4263d36c57cc6f5b9e250487c5796199e223bc135fe9dee72710",
+          "bytes": 12524
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A04_CALLER"
+        }
+      }
     },
     {
       "id": "A05",
@@ -15604,7 +15629,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A04. Join A01-A03 before ordinary default-owner Rebuild. Establish actual caller, version and history inputs at admission. Require omission, alias, drift, refusal and recovery controls on one Release. Preserve A09-A11, S6 and final exits.",
+  "next_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Keep caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -19605,5 +19630,18 @@
       "status": "PASS_COMMITTED_A03_MAPPING"
     },
     "previous_action": "S4.02 -> A03. Finalize the row-by-row C06 decision with the checked desktop producer domain, 48 prior groups and P01 constructor intervals. Separate the source-count proof from A04 history and operation admission. Preserve A09-A11, S6 and final exits."
+  },
+  "a04_caller_2026_12_13": {
+    "status": "PASS_A04_CALLER_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_CALLER_ACCEPTANCE_2026_12_13.json",
+      "sha256": "49f34e44dd4c4263d36c57cc6f5b9e250487c5796199e223bc135fe9dee72710",
+      "bytes": 12524
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A04_CALLER"
+    },
+    "previous_action": "S4.02 -> A04. Join A01-A03 before ordinary default-owner Rebuild. Establish actual caller, version and history inputs at admission. Require omission, alias, drift, refusal and recovery controls on one Release. Preserve A09-A11, S6 and final exits."
   }
 }

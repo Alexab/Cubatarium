@@ -28,6 +28,12 @@ struct PackRebuildCaller
   {
     size_t core{}, borrowed{}, local{}, registry{}, total{}, world{}, forwarded{};
     bool alias{}, supported{};
+    bool operator==(const Terms &t) const noexcept
+    {
+      return core==t.core && borrowed==t.borrowed && local==t.local && registry==t.registry &&
+          total==t.total && world==t.world && forwarded==t.forwarded && alias==t.alias &&
+          supported==t.supported;
+    }
   };
   Terms Storage(const ExecutingApplicationAction::PackSources *charged=nullptr) const noexcept
   {
@@ -159,17 +165,67 @@ struct PackRebuildCaller
   }
   bool Complete() const noexcept { return !failed && !running && completed == terms.size(); }
 
-  // Only the distinct, current publications and caller payload. The operation
-  // already includes its registry, input manifests and placeholder cache.
-  size_t JoinedUpper(const Terms &before,const CatalogApplyEntry &entry,
+  // Freeze the caller contribution before Rebuild can change the registry.
+  // The operation owns both manifest copies, the registry and placeholder.
+  struct CallerProfile
+  {
+    Terms before,distinct;
+    std::array<uint64_t,8> revisions{};
+    std::array<uint64_t,4> versions{};
+    std::array<uintptr_t,4> identities{};
+    ExecutingApplicationAction::PackSources actions;
+    size_t live{},wrappers{},progress{},library{},gpu{},independentCpu{},definitions{},callbacks{},upper{};
+    bool shared{};
+    bool operator==(const CallerProfile &p) const noexcept
+    {
+      return before==p.before && distinct==p.distinct && revisions==p.revisions &&
+          versions==p.versions && identities==p.identities && actions==p.actions &&
+          live==p.live && wrappers==p.wrappers && progress==p.progress && library==p.library &&
+          gpu==p.gpu && independentCpu==p.independentCpu && definitions==p.definitions &&
+          callbacks==p.callbacks && upper==p.upper && shared==p.shared;
+    }
+  };
+  CallerProfile Prepare(const CatalogApplyEntry &entry,size_t progressBytes=0) const noexcept
+  {
+    CallerProfile out;
+    if (entry.profile.supplied_families!=CatalogOwnerProfileBinding::AllFamilies ||
+        !entry.actionPacks.Covered(entry.callbacks)) return {};
+    out.before=Storage();
+    out.actions=entry.actionPacks;
+    out.distinct=Storage(&out.actions);
+    const auto &p=entry.publications;
+    out.live=entry.live.Total();
+    out.wrappers=entry.wrappers.Total(entry.domain.resource_roots);
+    if (!out.before.supported || !out.distinct.supported || out.distinct.total>out.before.total ||
+        out.before.total-out.distinct.total>entry.callbacks || !out.live || !out.wrappers ||
+        bool(entry.wrappers.independentBase)==p.sharedBase) return {};
+    out.revisions=entry.revisions;
+    out.versions=p.versions;
+    out.identities=p.identities;
+    out.shared=p.sharedBase;
+    out.progress=progressBytes;
+    out.library=p.library;
+    out.gpu=p.gpu;
+    out.independentCpu=p.sharedBase ? 0 : p.cpu;
+    out.definitions=entry.otherDefinitions;
+    out.callbacks=entry.callbacks;
+    NameStorageEnvelope sum{out.distinct.total,true,false};
+    for (auto bytes:{out.live,out.wrappers,out.progress,out.library,out.gpu,
+                    out.independentCpu,out.definitions,out.callbacks})
+      NameStorageAdd(sum,bytes);
+    if (sum.supported && !sum.overflow) out.upper=sum.requested;
+    return out;
+  }
+
+  size_t JoinedUpper(const CallerProfile &profile,const CatalogApplyEntry &entry,
                      const MergeRebuildOperationReceipt &op,size_t progressBytes=0) const noexcept
   {
-    if (!Complete() || !before.supported || !op.Qualified() || op.input_alias ||
+    if (!profile.upper || !Complete() || !op.Qualified() || op.input_alias ||
         !op.input_extra || op.input_extra!=op.input_manifests ||
         op.QualifiedManifest()!=(std::max)(terms[0].registry,terms[1].registry) ||
-        op.QualifiedManifest()>op.QualifiedPrefix() ||
-        entry.profile.supplied_families!=CatalogOwnerProfileBinding::AllFamilies ||
-        !entry.actionPacks.Covered(entry.callbacks)) return 0;
+        op.QualifiedManifest()>op.QualifiedPrefix() || !(profile==Prepare(entry,progressBytes)) ||
+        op.Qualified()>SIZE_MAX-profile.upper) return 0;
+    const auto &before=profile.before;
     const auto same=[&](const Terms &t) {
       return t.supported && t.total>=t.registry && t.total-t.registry==before.total &&
           t.core==before.core && t.borrowed==before.borrowed && t.alias==before.alias &&
@@ -177,25 +233,7 @@ struct PackRebuildCaller
     };
     for (size_t i=0;i<terms.size();++i)
       if (!same(terms[i]) || manifestInputs[i]!=op.input_extra) return 0;
-    if (!same(Storage())) return 0;
-    // Both manifest windows use the complete caller. Remove only addresses
-    // already included in the live application action storage at the join.
-    const auto distinct=Storage(&entry.actionPacks);
-    if (!distinct.supported || distinct.total>before.total ||
-        before.total-distinct.total>entry.callbacks) return 0;
-    const auto &p=entry.publications;
-    NameStorageEnvelope sum{op.Qualified(),true,false};
-    const auto live=entry.live.Total();
-    if (!live) return 0;
-    NameStorageAdd(sum,live);
-    const auto wrappers=entry.wrappers.Total(entry.domain.resource_roots);
-    if (!wrappers || bool(entry.wrappers.independentBase)==p.sharedBase) return 0;
-    NameStorageAdd(sum,wrappers);
-    NameStorageAdd(sum,progressBytes);
-    for (size_t bytes : {distinct.total,p.library,p.gpu,entry.otherDefinitions,entry.callbacks})
-      NameStorageAdd(sum,bytes);
-    if (!p.sharedBase) NameStorageAdd(sum,p.cpu);
-    return sum.supported && !sum.overflow ? sum.requested : 0;
+    return profile.upper+op.Qualified();
   }
 };
 }

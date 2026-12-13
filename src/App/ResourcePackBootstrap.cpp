@@ -513,16 +513,16 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
         core.PendingNewWorldPackSelection, selectionIn, selection, LastAppliedKey,
         LastAppliedFingerprint, key, outer, world ? &*world : nullptr};
     const auto observer = caller.Observer(&entry);
-    const auto before=caller.Storage();
     const auto progress=UBlockingWorkPump::ReadSource();
     const bool ready=soleApply && entry.SoleApply() && CatalogApplyScope::ResourcesCurrent(core,entry);
+    const auto profile=ready ? caller.Prepare(entry,progress.bytes) : PackRebuildCaller::CallerProfile{};
     MergeRebuildOperationReceipt operation;
     core.BlockMergeRegistryInstance->Rebuild(
         packs, core.PlaceholderCacheInstance,
         core.ResourcePacks.PlaceholderTileSize, nullptr, &operation, &observer);
     const bool returned=ready && operation.Qualified() && progress.Current() && entry.MatchesApply(true) &&
         CatalogApplyScope::ResourcesCurrent(core,entry);
-    const auto joined=returned ? caller.JoinedUpper(before,entry,operation,progress.bytes) : 0;
+    const auto joined=returned ? caller.JoinedUpper(profile,entry,operation,progress.bytes) : 0;
     construction.boundaries=caller.boundaries;
     construction.merged=true;
     construction.valid=joined && caller.boundaries==4;
@@ -534,9 +534,14 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
       std::ofstream draw(std::filesystem::path(dir)/"pack-progress.txt",std::ios::app);
       draw << progress.epoch << ' ' << end.epoch << ' ' << progress.bytes << ' ' << end.bytes
            << ' ' << progress.calls << ' ' << end.calls << ' ' << progress.frames << ' ' << end.frames << '\n';
+      std::ofstream preflight(std::filesystem::path(dir)/"pack-preflight.txt",std::ios::app);
+      preflight << profile.upper << ' ' << profile.before.total << ' ' << profile.distinct.total
+                << ' ' << profile.live << ' ' << profile.wrappers << ' ' << profile.progress
+                << ' ' << profile.library << ' ' << profile.gpu << ' ' << profile.independentCpu
+                << ' ' << profile.definitions << ' ' << profile.callbacks << ' ' << profile.shared << '\n';
       std::ofstream join(std::filesystem::path(dir)/"pack-join.txt",std::ios::app);
       join << ready << ' ' << returned << ' ' << operation.coverage << ' ' << operation.Qualified()
-           << ' ' << operation.QualifiedPrefix() << ' ' << before.total << ' ' << p.library
+           << ' ' << operation.QualifiedPrefix() << ' ' << profile.before.total << ' ' << p.library
            << ' ' << p.cpu << ' ' << p.gpu << ' ' << p.sharedBase << ' ' << entry.otherDefinitions
            << ' ' << entry.callbacks << ' ' << joined << '\n';
       std::ofstream trace(std::filesystem::path(dir) / "pack-call.txt", std::ios::app);
