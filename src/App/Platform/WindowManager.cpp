@@ -2678,7 +2678,9 @@ void UWindowManager::Shutdown(DesktopShutdownCheckpoint *checkpoint)
     InspectCreatureBonePaletteGpu(shutdownBuffers);
     InspectPersistentComputeGpuBuffers(shutdownBuffers);
     InspectFlightCaptureGpuBuffers(shutdownBuffers);
-    checkpoint->buffersBefore = shutdownBuffers.Read();
+    if (World)
+      checkpoint->worldEpoch = World->GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    checkpoint->buffersBefore = shutdownBuffers.Read(&checkpoint->bufferIdentities);
     checkpoint->imagesBefore = shutdownImages.Read();
     checkpoint->beforeOwners = ReadWindowsMemoryCheckpoint(WindowsMemoryDetail::ModuleImages, &checkpoint->tlsHistory);
   }
@@ -2723,6 +2725,8 @@ void UWindowManager::Shutdown(DesktopShutdownCheckpoint *checkpoint)
     if (checkpoint->contextAfterOwners)
     {
       checkpoint->buffersAfter = shutdownBuffers.Read();
+      for (auto &buffer : checkpoint->bufferIdentities)
+        buffer.retired = !glIsBuffer(buffer.name);
       checkpoint->imagesAfter = shutdownImages.Read();
     }
     checkpoint->afterOwners = ReadWindowsMemoryCheckpoint(WindowsMemoryDetail::ModuleImages, &checkpoint->tlsHistory);

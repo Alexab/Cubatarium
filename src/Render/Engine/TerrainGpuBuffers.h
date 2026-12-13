@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <limits>
 #include <unordered_map>
+#include <vector>
 
 namespace cutum
 {
@@ -55,6 +56,14 @@ struct TerrainGpuBufferSize
   std::uint64_t bytes{};
 };
 
+struct TerrainGpuBufferIdentity
+{
+  GLuint name{};
+  std::uint64_t bytes{};
+  std::bitset<TerrainGpuBufferRoleNames.size()> roles;
+  bool retired{};
+};
+
 struct TerrainGpuBufferSnapshot
 {
   TerrainGpuBufferSize total;
@@ -84,8 +93,13 @@ public:
     References += group.References;
   }
 
-  TerrainGpuBufferSnapshot Read() const
+  TerrainGpuBufferSnapshot Read(std::vector<TerrainGpuBufferIdentity> *identities = nullptr) const
   {
+    if (identities)
+    {
+      identities->clear();
+      identities->reserve(Names.size());
+    }
     TerrainGpuBufferSnapshot result;
     result.references = References;
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
@@ -128,6 +142,8 @@ public:
         continue;
       }
       ++result.total.objects;
+      if (identities)
+        identities->push_back({name, bytes, roles, false});
       result.total.bytes += bytes;
       result.sharedAcrossRoles += roles.count() > 1;
       for (std::size_t index = 0; index < result.roles.size(); ++index)

@@ -15,6 +15,8 @@ struct DesktopShutdownCheckpoint
   WindowsMemoryCheckpoint beforeWindow, afterWindow, beforeOwners, afterOwners, afterContext;
   std::optional<WindowsGpuMemory> gpuAfterWindowDestroy;
   TerrainGpuBufferSnapshot buffersBefore, buffersAfter;
+  std::uint64_t worldEpoch{};
+  std::vector<TerrainGpuBufferIdentity> bufferIdentities;
   RenderImageSnapshot imagesBefore, imagesAfter;
   std::array<bool, DesktopShutdownOwnerNames.size()> ownersBefore{}, ownersRetired{};
   bool contextBefore{}, contextAfterOwners{}, contextReleased{};
@@ -45,9 +47,20 @@ inline nlohmann::json DescribeDesktopShutdown(const DesktopShutdownCheckpoint &r
     return DescribeGpuBufferRoles(snapshot, "shutdown-selected-gpu-buffers.v1", 0, snapshot.roles.size());
   };
   auto owners = nlohmann::json::object();
+  auto identities = nlohmann::json::array();
+  for (const auto &buffer : row.bufferIdentities)
+  {
+    auto roles = nlohmann::json::array();
+    for (std::size_t i = 0; i < buffer.roles.size(); ++i)
+      if (buffer.roles[i])
+        roles.push_back(TerrainGpuBufferRoleNames[i]);
+    identities.push_back({{"name", buffer.name}, {"logical_bytes", buffer.bytes},
+                          {"roles", std::move(roles)}, {"retired_before_context", buffer.retired}});
+  }
   for (std::size_t i = 0; i < DesktopShutdownOwnerNames.size(); ++i)
     owners[DesktopShutdownOwnerNames[i]] = {{"present_before", row.ownersBefore[i]}, {"retired_before_context", row.ownersRetired[i]}};
   return {{"schema", "desktop-normal-shutdown.v1"}, {"status", row.Retired() ? "PASS" : "PARTIAL"},
+      {"world_epoch", row.worldEpoch}, {"buffer_identities", std::move(identities)},
       {"owners", std::move(owners)}, {"context_before", row.contextBefore},
       {"context_after_owners", row.contextAfterOwners}, {"context_released", row.contextReleased},
       {"before_window_initialization", memory(row.beforeWindow)},

@@ -1,0 +1,1711 @@
+{
+  "status": "PASS_SELECTED_GL_NAMES_AND_RETIREMENT_ONLY_P_GL_RESOURCE_INCOMPLETE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_IDENTITY_2026_12_13.json",
+    "sha256": "7b9d3aa2fc831d7feb55a5b4fb562298c87e49a704075639d7417c9a5d164c59",
+    "bytes": 3092
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_gl_identity.py",
+    "sha256": "0182064d533c7a594d0d6f3e241bc282887314b05857d9ab6bc444cafd83a934",
+    "bytes": 7391
+  },
+  "result": {
+    "identity": {
+      "world_epoch": 4,
+      "checked_buffer_names": 159,
+      "glyphs": 123,
+      "glyph_bytes": 10320,
+      "observations": {
+        "block_cracks": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "block_debris": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "blocklight_flood": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "creature_skeletal_indices": {
+          "logical_bytes": 4320,
+          "objects": 30
+        },
+        "creature_skeletal_vertices": {
+          "logical_bytes": 14400,
+          "objects": 30
+        },
+        "creature_skinned_indices": {
+          "logical_bytes": 14688,
+          "objects": 4
+        },
+        "creature_skinned_vertices": {
+          "logical_bytes": 97920,
+          "objects": 4
+        },
+        "fluid_column_scan": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "geometry_cube_instances": {
+          "logical_bytes": 0,
+          "objects": 1
+        },
+        "geometry_face_instances": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "greedy_pool": {
+          "logical_bytes": 134217728,
+          "objects": 4
+        },
+        "influence_lines": {
+          "logical_bytes": 1536,
+          "objects": 1
+        },
+        "sky_gradient": {
+          "logical_bytes": 80,
+          "objects": 1
+        },
+        "transparent_sort": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "weather_particles": {
+          "logical_bytes": 0,
+          "objects": 0
+        }
+      },
+      "per_owner_limits": {
+        "sky_gradient": 80,
+        "block_cracks": 624,
+        "influence_lines": 1536,
+        "block_debris": 12856,
+        "weather_particles": 98056,
+        "fluid_column_scan": 8389632,
+        "transparent_sort": 65536,
+        "blocklight_flood": 65536
+      }
+    },
+    "transport": {
+      "per_call_upper": 16777216,
+      "sample_bytes": [
+        384,
+        384
+      ],
+      "scope": "Four uint32 stores per admitted cell. Controlled GL dispatch only. No inference of production use from an empty shutdown role."
+    },
+    "owner_window": {
+      "pid": 18628,
+      "buffers": 159,
+      "images": 2076,
+      "buffer_bytes": 173626620,
+      "image_bytes": 62143144,
+      "levels": 2084,
+      "active_buffers": [
+        "actor_viewmodel_indices",
+        "actor_viewmodel_vertices",
+        "creature_palette",
+        "creature_part_indices",
+        "creature_part_vertices",
+        "creature_skeletal_indices",
+        "creature_skeletal_vertices",
+        "creature_skinned_indices",
+        "creature_skinned_vertices",
+        "cross_current",
+        "cross_staging",
+        "cross_template",
+        "geometry_crosshair_vertices",
+        "geometry_cube_indices",
+        "geometry_cube_instances",
+        "geometry_cube_vertices",
+        "geometry_outline_indices",
+        "geometry_outline_vertices",
+        "geometry_preview_indices",
+        "geometry_preview_vertices",
+        "greedy_draw",
+        "greedy_pool",
+        "gui_colored",
+        "gui_textured",
+        "influence_lines",
+        "light_rows_alternate",
+        "light_rows_current",
+        "mdi_scratch",
+        "overlay_quad",
+        "packed_compute",
+        "packed_pool",
+        "packed_readback",
+        "preview_cube_indices",
+        "preview_cube_vertices",
+        "preview_surface_indices",
+        "preview_surface_vertices",
+        "sky_gradient",
+        "terrain_scratch",
+        "text_vertices"
+      ],
+      "active_images": [
+        "block_atlas",
+        "block_icon",
+        "cloud_field",
+        "creature_preview_color",
+        "creature_preview_depth",
+        "creature_texture",
+        "fluid_surfaces",
+        "icon_target_color",
+        "icon_target_depth",
+        "item_albedo",
+        "item_preview_color",
+        "item_preview_depth",
+        "light_atlas",
+        "light_metadata",
+        "model_texture",
+        "opaque_depth",
+        "text_glyph"
+      ]
+    },
+    "startup": {
+      "summary": {
+        "pid": 18628,
+        "world": "EngineSmoke_ab0bdae94b10413eb18bea5a16672773",
+        "phases": {
+          "before_window_initialization": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 77824,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          },
+          "after_window_initialization": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 106496,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          },
+          "before_owner_release": {
+            "active": 25,
+            "reserved": 26214400,
+            "committed_within_reserved": 1372160,
+            "guard_within_committed": 307200,
+            "template_within_loader": 882200,
+            "by_role": {
+              "audio": 1,
+              "job_pool": 23,
+              "main": 1
+            }
+          },
+          "after_owner_release": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 557056,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          },
+          "after_context_destroy": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 557056,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          }
+        },
+        "incomplete": {},
+        "smoke": "UNTESTED",
+        "controls_rejected": 20
+      },
+      "changes": {
+        "after_window_initialization": {},
+        "before_owner_release": {
+          "audio": {
+            "entered": 1,
+            "retired": 0,
+            "borrowed": 0
+          },
+          "frame_capture": {
+            "entered": 1,
+            "retired": 1,
+            "borrowed": 0
+          },
+          "job_pool": {
+            "entered": 23,
+            "retired": 0,
+            "borrowed": 0
+          }
+        },
+        "after_owner_release": {
+          "audio": {
+            "entered": 0,
+            "retired": 1,
+            "borrowed": 0
+          },
+          "job_pool": {
+            "entered": 0,
+            "retired": 23,
+            "borrowed": 0
+          }
+        },
+        "after_context_destroy": {}
+      },
+      "controls": [
+        "peak bytes",
+        "slots",
+        "retirement"
+      ],
+      "pool": {
+        "before_window_initialization": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 1,
+          "stable": true,
+          "workers": 0
+        },
+        "after_window_initialization": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 1,
+          "stable": true,
+          "workers": 0
+        },
+        "before_owner_release": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 8,
+          "stable": true,
+          "workers": 23
+        },
+        "after_owner_release": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 15,
+          "stable": true,
+          "workers": 0
+        },
+        "after_context_destroy": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 15,
+          "stable": true,
+          "workers": 0
+        }
+      },
+      "reservation_peak": {
+        "owners": {
+          "audio": {
+            "active": 1,
+            "reserved_bytes": 1048576
+          },
+          "fluid_summary": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "frame_capture": {
+            "active": 1,
+            "reserved_bytes": 1048576
+          },
+          "frame_watchdog": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "job_pool": {
+            "active": 23,
+            "reserved_bytes": 24117248
+          },
+          "main": {
+            "active": 1,
+            "reserved_bytes": 1048576
+          },
+          "profiler": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "profiler_timer": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "sky_field": {
+            "active": 0,
+            "reserved_bytes": 0
+          }
+        },
+        "reserved_bytes": 27262976,
+        "revision": 26
+      },
+      "scope": "Peak registered reservation only. Pool slots sampled at checkpoints only. No commit peak, provider storage or cross-run maximum inferred."
+    },
+    "controls": [
+      "duplicate",
+      "live",
+      "sizes",
+      "epoch"
+    ],
+    "source_differences": {
+      "GL_OWNER_JOIN": [
+        "src/App/Platform/WindowManager.cpp",
+        "src/App/Platform/DesktopShutdownCheckpoint.h",
+        "src/Render/Engine/TerrainGpuBuffers.h"
+      ],
+      "POOL_BUDGET": [
+        "src/Render/Engine/GeometryEngine.cpp"
+      ],
+      "ACTOR_REVISION": [
+        "src/Render/Engine/GeometryEngine.cpp"
+      ]
+    },
+    "source_sha256": "66dd4c50e2f7496e40aeb96eafc771171b03e7fcc391e7e7fe10cc4eccb7bb06",
+    "world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "provider_rule": "Actual API/backend path and object lifetime proved, including overlap and retirement. Resource payload is not declared to equal all driver physical allocation.",
+    "provider_status": "INCOMPLETE",
+    "scope": "One current context across owner teardown. Buffer names are scoped to this window. No cross-generation identity, pending allocation, process maximum or driver verdict."
+  },
+  "buffer_identities": [
+    {
+      "logical_bytes": 50331648,
+      "name": 62,
+      "retired_before_context": true,
+      "roles": [
+        "greedy_pool"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 6,
+      "retired_before_context": true,
+      "roles": [
+        "geometry_preview_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 0,
+      "name": 70,
+      "retired_before_context": true,
+      "roles": [
+        "terrain_scratch"
+      ]
+    },
+    {
+      "logical_bytes": 16777216,
+      "name": 63,
+      "retired_before_context": true,
+      "roles": [
+        "greedy_pool"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 7,
+      "retired_before_context": true,
+      "roles": [
+        "geometry_preview_indices"
+      ]
+    },
+    {
+      "logical_bytes": 0,
+      "name": 71,
+      "retired_before_context": true,
+      "roles": [
+        "terrain_scratch"
+      ]
+    },
+    {
+      "logical_bytes": 1536,
+      "name": 2,
+      "retired_before_context": true,
+      "roles": [
+        "influence_lines"
+      ]
+    },
+    {
+      "logical_bytes": 26760,
+      "name": 66,
+      "retired_before_context": true,
+      "roles": [
+        "greedy_draw"
+      ]
+    },
+    {
+      "logical_bytes": 64,
+      "name": 154,
+      "retired_before_context": true,
+      "roles": [
+        "overlay_quad"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 3,
+      "retired_before_context": true,
+      "roles": [
+        "geometry_cube_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 21408,
+      "name": 67,
+      "retired_before_context": true,
+      "roles": [
+        "greedy_draw"
+      ]
+    },
+    {
+      "logical_bytes": 24,
+      "name": 155,
+      "retired_before_context": true,
+      "roles": [
+        "overlay_quad"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 4,
+      "retired_before_context": true,
+      "roles": [
+        "geometry_cube_indices"
+      ]
+    },
+    {
+      "logical_bytes": 21408,
+      "name": 68,
+      "retired_before_context": true,
+      "roles": [
+        "greedy_draw"
+      ]
+    },
+    {
+      "logical_bytes": 0,
+      "name": 5,
+      "retired_before_context": true,
+      "roles": [
+        "geometry_cube_instances"
+      ]
+    },
+    {
+      "logical_bytes": 5352,
+      "name": 69,
+      "retired_before_context": true,
+      "roles": [
+        "greedy_draw"
+      ]
+    },
+    {
+      "logical_bytes": 21408,
+      "name": 72,
+      "retired_before_context": true,
+      "roles": [
+        "light_rows_alternate"
+      ]
+    },
+    {
+      "logical_bytes": 21408,
+      "name": 82,
+      "retired_before_context": true,
+      "roles": [
+        "light_rows_current"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 12,
+      "retired_before_context": true,
+      "roles": [
+        "creature_part_indices"
+      ]
+    },
+    {
+      "logical_bytes": 50331648,
+      "name": 76,
+      "retired_before_context": true,
+      "roles": [
+        "greedy_pool"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 13,
+      "retired_before_context": true,
+      "roles": [
+        "creature_part_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 16777216,
+      "name": 77,
+      "retired_before_context": true,
+      "roles": [
+        "greedy_pool"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 14,
+      "retired_before_context": true,
+      "roles": [
+        "creature_part_indices"
+      ]
+    },
+    {
+      "logical_bytes": 1360,
+      "name": 78,
+      "retired_before_context": true,
+      "roles": [
+        "greedy_draw"
+      ]
+    },
+    {
+      "logical_bytes": 96,
+      "name": 15,
+      "retired_before_context": true,
+      "roles": [
+        "geometry_outline_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 1088,
+      "name": 79,
+      "retired_before_context": true,
+      "roles": [
+        "greedy_draw"
+      ]
+    },
+    {
+      "logical_bytes": 96,
+      "name": 16,
+      "retired_before_context": true,
+      "roles": [
+        "geometry_outline_indices"
+      ]
+    },
+    {
+      "logical_bytes": 1088,
+      "name": 80,
+      "retired_before_context": true,
+      "roles": [
+        "greedy_draw"
+      ]
+    },
+    {
+      "logical_bytes": 272,
+      "name": 81,
+      "retired_before_context": true,
+      "roles": [
+        "greedy_draw"
+      ]
+    },
+    {
+      "logical_bytes": 4,
+      "name": 65,
+      "retired_before_context": true,
+      "roles": [
+        "mdi_scratch"
+      ]
+    },
+    {
+      "logical_bytes": 1072,
+      "name": 129,
+      "retired_before_context": true,
+      "roles": [
+        "light_rows_alternate"
+      ]
+    },
+    {
+      "logical_bytes": 1088,
+      "name": 158,
+      "retired_before_context": true,
+      "roles": [
+        "light_rows_current"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 10,
+      "retired_before_context": true,
+      "roles": [
+        "creature_part_indices"
+      ]
+    },
+    {
+      "logical_bytes": 640,
+      "name": 74,
+      "retired_before_context": true,
+      "roles": [
+        "cross_template"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 11,
+      "retired_before_context": true,
+      "roles": [
+        "creature_part_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 96,
+      "name": 75,
+      "retired_before_context": true,
+      "roles": [
+        "cross_template"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 9,
+      "retired_before_context": true,
+      "roles": [
+        "creature_part_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 828,
+      "name": 73,
+      "retired_before_context": true,
+      "roles": [
+        "cross_current"
+      ]
+    },
+    {
+      "logical_bytes": 828,
+      "name": 83,
+      "retired_before_context": true,
+      "roles": [
+        "cross_staging"
+      ]
+    },
+    {
+      "logical_bytes": 80,
+      "name": 128,
+      "retired_before_context": true,
+      "roles": [
+        "sky_gradient"
+      ]
+    },
+    {
+      "logical_bytes": 128,
+      "name": 64,
+      "retired_before_context": true,
+      "roles": [
+        "mdi_scratch"
+      ]
+    },
+    {
+      "logical_bytes": 64,
+      "name": 156,
+      "retired_before_context": true,
+      "roles": [
+        "geometry_crosshair_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 33554432,
+      "name": 41,
+      "retired_before_context": true,
+      "roles": [
+        "packed_pool"
+      ]
+    },
+    {
+      "logical_bytes": 40960,
+      "name": 42,
+      "retired_before_context": true,
+      "roles": [
+        "packed_pool"
+      ]
+    },
+    {
+      "logical_bytes": 23328,
+      "name": 35,
+      "retired_before_context": true,
+      "roles": [
+        "packed_compute"
+      ]
+    },
+    {
+      "logical_bytes": 16384,
+      "name": 36,
+      "retired_before_context": true,
+      "roles": [
+        "packed_compute"
+      ]
+    },
+    {
+      "logical_bytes": 8192,
+      "name": 37,
+      "retired_before_context": true,
+      "roles": [
+        "packed_compute"
+      ]
+    },
+    {
+      "logical_bytes": 8000,
+      "name": 38,
+      "retired_before_context": true,
+      "roles": [
+        "packed_compute"
+      ]
+    },
+    {
+      "logical_bytes": 589824,
+      "name": 39,
+      "retired_before_context": true,
+      "roles": [
+        "packed_compute"
+      ]
+    },
+    {
+      "logical_bytes": 16,
+      "name": 40,
+      "retired_before_context": true,
+      "roles": [
+        "packed_compute"
+      ]
+    },
+    {
+      "logical_bytes": 4104,
+      "name": 43,
+      "retired_before_context": true,
+      "roles": [
+        "packed_compute"
+      ]
+    },
+    {
+      "logical_bytes": 4096,
+      "name": 44,
+      "retired_before_context": true,
+      "roles": [
+        "packed_compute"
+      ]
+    },
+    {
+      "logical_bytes": 16384,
+      "name": 45,
+      "retired_before_context": true,
+      "roles": [
+        "packed_compute"
+      ]
+    },
+    {
+      "logical_bytes": 16400,
+      "name": 46,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 16400,
+      "name": 48,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 16400,
+      "name": 50,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 16400,
+      "name": 52,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 16400,
+      "name": 54,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 16400,
+      "name": 56,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 16400,
+      "name": 58,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 16400,
+      "name": 60,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 589824,
+      "name": 47,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 589824,
+      "name": 49,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 589824,
+      "name": 51,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 589824,
+      "name": 53,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 589824,
+      "name": 55,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 589824,
+      "name": 57,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 589824,
+      "name": 59,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 589824,
+      "name": 61,
+      "retired_before_context": true,
+      "roles": [
+        "packed_readback"
+      ]
+    },
+    {
+      "logical_bytes": 48,
+      "name": 17,
+      "retired_before_context": true,
+      "roles": [
+        "gui_colored"
+      ]
+    },
+    {
+      "logical_bytes": 96,
+      "name": 18,
+      "retired_before_context": true,
+      "roles": [
+        "gui_textured"
+      ]
+    },
+    {
+      "logical_bytes": 96,
+      "name": 1,
+      "retired_before_context": true,
+      "roles": [
+        "text_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 19,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 20,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 21,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 22,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 23,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 24,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 25,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 26,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_indices"
+      ]
+    },
+    {
+      "logical_bytes": 16000,
+      "name": 126,
+      "retired_before_context": true,
+      "roles": [
+        "preview_surface_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 3360,
+      "name": 127,
+      "retired_before_context": true,
+      "roles": [
+        "preview_surface_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 31,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 32,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 27,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 28,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 29,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 30,
+      "retired_before_context": true,
+      "roles": [
+        "preview_cube_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 33,
+      "retired_before_context": true,
+      "roles": [
+        "actor_viewmodel_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 34,
+      "retired_before_context": true,
+      "roles": [
+        "actor_viewmodel_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 108,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 109,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 84,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 85,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 112,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 113,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 86,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 87,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 88,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 89,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 90,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 91,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 96,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 97,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 92,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 93,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 98,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 99,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 94,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 95,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 100,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 101,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 106,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 107,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 102,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 103,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 104,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 105,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 116,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 117,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 110,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 111,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 114,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 115,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 118,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 119,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 120,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 121,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 136,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 137,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 122,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 123,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 124,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 125,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 130,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 131,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 132,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 133,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 134,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 135,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 138,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 139,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 140,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 141,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 142,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 143,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 144,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 145,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 480,
+      "name": 146,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 144,
+      "name": 147,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skeletal_indices"
+      ]
+    },
+    {
+      "logical_bytes": 20160,
+      "name": 148,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skinned_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 3024,
+      "name": 149,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skinned_indices"
+      ]
+    },
+    {
+      "logical_bytes": 16320,
+      "name": 159,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skinned_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 2448,
+      "name": 160,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skinned_indices"
+      ]
+    },
+    {
+      "logical_bytes": 25920,
+      "name": 150,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skinned_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 3888,
+      "name": 151,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skinned_indices"
+      ]
+    },
+    {
+      "logical_bytes": 35520,
+      "name": 152,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skinned_vertices"
+      ]
+    },
+    {
+      "logical_bytes": 5328,
+      "name": 153,
+      "retired_before_context": true,
+      "roles": [
+        "creature_skinned_indices"
+      ]
+    },
+    {
+      "logical_bytes": 6144,
+      "name": 8,
+      "retired_before_context": true,
+      "roles": [
+        "creature_palette"
+      ]
+    }
+  ],
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\DesktopShutdownCheckpoint.h",
+      "sha256": "772b17aca7e9ba8ad72fef6c176cbc40c00b50565d8947cfd7e3852aec28b88e",
+      "bytes": 4341
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\WindowManager.cpp",
+      "sha256": "4e359521e355cb1774ee597e1f809e3ed30f2a1d33c0611fabe2fdcf8970ed5b",
+      "bytes": 101696
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\TerrainGpuBuffers.h",
+      "sha256": "9664d67e4e53ed4622ae9f354bbce714e5e7742fa63bfc3eedd666a0dea9eed5",
+      "bytes": 6566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\GpuLightTransport.cpp",
+      "sha256": "fdf3c7139292095c5039a1da331861c664f05602178919ed3e57101846369aed",
+      "bytes": 7414
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-identity-r1\\build.log",
+      "sha256": "d4a498f99aba21b0f5ec68b0dd8eeafbdb4aac6f9dd8fa4f70375696e87a9b85",
+      "bytes": 18895
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-identity-r1\\native.log",
+      "sha256": "5330edc94ba619a08c1b6ea4fd727996acc80f3797117053831a78b2100c52bd",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-identity-r1\\release-provenance.json",
+      "sha256": "c0d9b28d1784435fce52bd2e9446a2d91dae6a7d55e7e0fb06108273f9cd3464",
+      "bytes": 363916
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-identity-r1\\native\\route.json",
+      "sha256": "b344a890d53664070d1570d222846629937b45c81eab9cd6d39eac9a1baf3cbc",
+      "bytes": 382978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-identity-r1\\native\\flight_sim_report.json",
+      "sha256": "125c2e3429aa62d9d5f60994431f98d6662dcd9a0a7fb2672ad4924cb73f47a8",
+      "bytes": 682372
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-identity-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "41d2fc7f925819caf32e9c65166503122f8f32f05e316a4c250e29d18fcc61fe",
+      "bytes": 1596715
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-gl-identity-r1\\native\\smoke-verdict.json",
+      "sha256": "4f22ad08b2a8dfb18957b42a17c049e8eb0dbcb63c077326fe901cc873f5a76c",
+      "bytes": 3273
+    }
+  ],
+  "limitations": "Startup-only smoke exit 2 UNTESTED. Earlier reports with different source hashes are historical only. Observed W66 counts are not admission limits. W67 instance stores inactive in this run. W58 physical driver release and transient provider totals unresolved.",
+  "next_action": "S4.02 A09/A10: use the current finite provider method to connect GL pending/resident lifecycle to production source descriptors at matching phases. Prioritize W66 admitted generation plus queued aliases and W67 retained counts. W69 transport per-call logical limit established. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

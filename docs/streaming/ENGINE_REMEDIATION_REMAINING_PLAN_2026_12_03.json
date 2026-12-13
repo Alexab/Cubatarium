@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 A09/A10: reconcile P_GL_RESOURCE with existing provider admission contract, identify missing independent maxima for W66 distinct asset counts and prior queue aliases, W67 retained batch counts and transport scratch. Preserve W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+    "immediate_primary": "S4.02 A09/A10: use the current finite provider method to connect GL pending/resident lifecycle to production source descriptors at matching phases. Prioritize W66 admitted generation plus queued aliases and W67 retained counts. W69 transport per-call logical limit established. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12321,12 +12321,20 @@
             "sha256": "8c68fb400f99f79972463860d169cfd2aaea9be8efe318031294467ec54e0ab0",
             "bytes": 6696
           }
+        },
+        {
+          "status": "PASS_SELECTED_GL_NAMES_AND_RETIREMENT_ONLY_P_GL_RESOURCE_INCOMPLETE",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_IDENTITY_PROGRESS_2026_12_13.json",
+            "sha256": "cd9cc0501725ddb678b34cde08bf055763cf94348c3327fa2efdb151585527b4",
+            "bytes": 39858
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09/A10: reconcile P_GL_RESOURCE with existing provider admission contract, identify missing independent maxima for W66 distinct asset counts and prior queue aliases, W67 retained batch counts and transport scratch. Preserve W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10: use the current finite provider method to connect GL pending/resident lifecycle to production source descriptors at matching phases. Prioritize W66 admitted generation plus queued aliases and W67 retained counts. W69 transport per-call logical limit established. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -12894,6 +12902,14 @@
           "sha256": "8c68fb400f99f79972463860d169cfd2aaea9be8efe318031294467ec54e0ab0",
           "bytes": 6696
         }
+      },
+      "gl_identity": {
+        "status": "PASS_SELECTED_GL_NAMES_AND_RETIREMENT_ONLY_P_GL_RESOURCE_INCOMPLETE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_IDENTITY_PROGRESS_2026_12_13.json",
+          "sha256": "cd9cc0501725ddb678b34cde08bf055763cf94348c3327fa2efdb151585527b4",
+          "bytes": 39858
+        }
       }
     },
     {
@@ -13061,6 +13077,14 @@
             "sha256": "8c68fb400f99f79972463860d169cfd2aaea9be8efe318031294467ec54e0ab0",
             "bytes": 6696
           }
+        },
+        {
+          "status": "PASS_SELECTED_GL_NAMES_AND_RETIREMENT_ONLY_P_GL_RESOURCE_INCOMPLETE",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_IDENTITY_PROGRESS_2026_12_13.json",
+            "sha256": "cd9cc0501725ddb678b34cde08bf055763cf94348c3327fa2efdb151585527b4",
+            "bytes": 39858
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -13083,7 +13107,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A09/A10: reconcile P_GL_RESOURCE with existing provider admission contract, identify missing independent maxima for W66 distinct asset counts and prior queue aliases, W67 retained batch counts and transport scratch. Preserve W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+      "next_action": "S4.02 A09/A10: use the current finite provider method to connect GL pending/resident lifecycle to production source descriptors at matching phases. Prioritize W66 admitted generation plus queued aliases and W67 retained counts. W69 transport per-call logical limit established. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -13202,6 +13226,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_EFFECTS_COMPUTE_PROGRESS_2026_12_13.json",
           "sha256": "8c68fb400f99f79972463860d169cfd2aaea9be8efe318031294467ec54e0ab0",
           "bytes": 6696
+        }
+      },
+      "gl_identity": {
+        "status": "PASS_SELECTED_GL_NAMES_AND_RETIREMENT_ONLY_P_GL_RESOURCE_INCOMPLETE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_IDENTITY_PROGRESS_2026_12_13.json",
+          "sha256": "cd9cc0501725ddb678b34cde08bf055763cf94348c3327fa2efdb151585527b4",
+          "bytes": 39858
         }
       }
     },
@@ -17486,7 +17518,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09/A10: reconcile P_GL_RESOURCE with existing provider admission contract, identify missing independent maxima for W66 distinct asset counts and prior queue aliases, W67 retained batch counts and transport scratch. Preserve W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10: use the current finite provider method to connect GL pending/resident lifecycle to production source descriptors at matching phases. Prioritize W66 admitted generation plus queued aliases and W67 retained counts. W69 transport per-call logical limit established. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -22302,5 +22334,14 @@
       "bytes": 6696
     },
     "previous_action": "S4.02 A09/A10 W68 effects admission and replacement then W69 compute. Carry W66 distinct asset counts and prior queue aliases, W67 retained batch counts, W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_gl_identity_2026_12_13": {
+    "status": "PASS_SELECTED_GL_NAMES_AND_RETIREMENT_ONLY_P_GL_RESOURCE_INCOMPLETE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_IDENTITY_PROGRESS_2026_12_13.json",
+      "sha256": "cd9cc0501725ddb678b34cde08bf055763cf94348c3327fa2efdb151585527b4",
+      "bytes": 39858
+    },
+    "previous_action": "S4.02 A09/A10: reconcile P_GL_RESOURCE with existing provider admission contract, identify missing independent maxima for W66 distinct asset counts and prior queue aliases, W67 retained batch counts and transport scratch. Preserve W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }
