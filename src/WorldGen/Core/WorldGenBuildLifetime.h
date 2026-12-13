@@ -10,7 +10,7 @@ namespace cutum
 class WorldGenBuildLifetime
 {
 public:
-  enum class Kind { Pack, Features, Refs, Apply, Merge, Prefabs, Rebind, Textures, Publish, Count };
+  enum class Kind { Pack, Features, Refs, Apply, Merge, Prefabs, Rebind, Textures, Publish, Managed, Count };
   static constexpr size_t Kinds=static_cast<size_t>(Kind::Count);
   struct State
   {

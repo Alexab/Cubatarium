@@ -149,6 +149,16 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
       if (resource)
       {
         const auto &r=*resource;
+        const auto &profile=r.observed;
+        const auto &docs=r.documents;
+        nlohmann::json payloads=nlohmann::json::array();
+        for (const auto &family:profile.families) payloads.push_back(family.requested_heap_upper);
+        report["current_inputs"]={{"mask",profile.supplied_families},{"bytes",payloads},
+            {"world_revision",r.worldRevision},{"settings_text",r.settingsText},{"name_text",r.nameText},
+            {"text_copies",profile.runtime_text_copies},{"name_threads",profile.registry_name_threads},
+            {"documents",docs.owners},{"document_payload",docs.payload},{"document_epoch",docs.revision},
+            {"document_factories",r.documentFactories},{"document_static",ManagedCatalogDocument::StaticBytes()},
+            {"coverage",profile.covered_rows},{"history",profile.runtime_history_known}};
         auto staleProjection=p;
         staleProjection.loaderRevision=0;
         report["resource_projection"]={{"bytes",r.bytes},{"distinct",r.distinctBytes},

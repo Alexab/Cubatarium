@@ -15,6 +15,10 @@ struct CatalogResourceProjection
   size_t distinctBytes{},callbackCells{},callbackBytes{},present{};
   bool sharedBase{},callbacksKnown{},closedRejected{};
   uint64_t callbackMask{};
+  CatalogOwnerProfileBinding observed;
+  ManagedCatalogDocument::LiveDocuments documents;
+  size_t documentFactories{},settingsText{},nameText{};
+  uint64_t worldRevision{};
 
   template<class Core,class App,class Launcher>
   static std::optional<CatalogResourceProjection> Read(const Core &core,const App &app,
@@ -38,6 +42,14 @@ struct CatalogResourceProjection
     };
     const auto initial=sources();
     CatalogResourceProjection out;
+    out.documents=ManagedCatalogDocument::ReadLive();
+    const auto &worldInputs=launcher.world->GetWorldGenInputState();
+    const std::shared_ptr<const WorldGenInputState> state(launcher.world,&worldInputs);
+    const std::shared_ptr<const UBlockRegistry> registry(launcher.world,&launcher.world->GetBlockRegistry());
+    const auto worldSource=ReadWorldInputsInputFamily(state);
+    const auto settingsSource=ReadRuntimeTextInputFamily(launcher.world);
+    const auto nameSource=ReadRuntimeTextInputFamily(registry);
+    out.worldRevision=worldInputs.SettingsRevision();
     out.sharedBase=initial[3].HasPeer(initial[2]);
     if (initial[3].SharesIdentity(initial[2])!=out.sharedBase) return std::nullopt;
     const auto *world=launcher.world.get();
@@ -72,6 +84,7 @@ struct CatalogResourceProjection
       if (body.overflow) return std::nullopt;
       if (!body.supported) continue;
       out.supplied|=uint64_t{1}<<static_cast<size_t>(expected[i]);
+      out.observed.Supply(expected[i],body);
       out.bytes[i]=body.requested_heap_upper;
       // GPU publication includes the base payload and its factory.
       if (i==2 && out.sharedBase) continue;
@@ -79,6 +92,40 @@ struct CatalogResourceProjection
       out.distinctBytes+=out.bytes[i];
     }
     if (out.sharedBase && !out.bytes[3]) out.distinctBytes=0;
+    // Per-family bounds, not a sum of overlapping world subobjects.
+    // A selected caller and world do not prove the full runtime history.
+    const auto &v=members.versions;
+    auto &profile=out.observed;
+    profile.Supply(Family::PackRegistry,{v.packBytes,v.decoderBytes,true,false});
+    profile.Supply(Family::FeaturesRefs,{v.pairBytes,0,true,false});
+    profile.detached_diagnostic_bytes=v.detachedBytes;
+    profile.detached_registry_bytes=v.registryBytes;
+    profile.detached_image_bytes=v.imageBytes;
+    const auto worldPayload=worldSource.Current();
+    const auto settings=settingsSource.Current();
+    const auto names=nameSource.Current();
+    if (worldPayload.overflow || settings.overflow || names.overflow ||
+        out.worldRevision!=worldInputs.SettingsRevision()) return std::nullopt;
+    if (worldPayload.supported) profile.Supply(Family::WorldInputs,worldPayload);
+    if (settings.supported && names.supported)
+    {
+      out.settingsText=settings.requested_heap_upper;
+      out.nameText=names.requested_heap_upper;
+      profile.Supply(Family::RuntimeText,{std::max(out.settingsText,out.nameText),0,true,false});
+      profile.runtime_text_copies=members.threads.text.copies;
+      profile.registry_name_threads=members.threads.text.name_threads;
+    }
+    // Aggregate live payload bounds each document. The shared factory is
+    // additional exactly once per distinct managed owner. No standalone DOM
+    // or unmanaged parser is covered by this interval.
+    if (!out.documents.Current()) return std::nullopt;
+    StlSourceStorage factory;
+    factory.SharedObject<ManagedCatalogDocument>();
+    if (!factory.bytes.supported || factory.bytes.overflow || !factory.bytes.requested ||
+        out.documents.owners>SIZE_MAX/factory.bytes.requested) return std::nullopt;
+    out.documentFactories=out.documents.owners*factory.bytes.requested;
+    if (out.documentFactories>SIZE_MAX-out.documents.payload) return std::nullopt;
+    profile.Supply(Family::ManagedFiles,{out.documents.payload+out.documentFactories,0,true,false});
     const auto threads=CatalogThreadLifetime::Read();
     if (!threads.known || members.threads.epoch!=threads.epoch || !start.Current()) return std::nullopt;
     return out;

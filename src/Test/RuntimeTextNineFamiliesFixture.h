@@ -6,6 +6,41 @@
 #include "Test/WorldGenPublicationFixture.h"
 namespace cutum::runtime_text_nine_families_fixture
 {
+inline nlohmann::json CheckManagedLifetime(const std::filesystem::path &folder)
+{
+  using Owner=ManagedCatalogDocument;
+  const auto require=[](bool pass,const char *label){if (!pass) throw std::runtime_error(label);};
+  const auto initial=Owner::ReadLive();
+  auto make=[&] {
+    std::istringstream input(R"({"model":{"parts":[1,2,3,4,5],"label":"a long immutable part name"}})");
+    return Owner::ReadStream(input,folder/"visual-model.json",CatalogJsonKind::Definitions);
+  };
+  auto first=make(),second=make();
+  auto weak=std::weak_ptr<const Owner>(first);
+  std::function<bool()> callback=[first,second]{return first->Data()==second->Data();};
+  auto alias=callback;
+  const auto payload=first->Payload().requested+second->Payload().requested;
+  first.reset();second.reset();
+  const auto held=Owner::ReadLive();
+  require(initial.Known() && !initial.Current() && held.Current() && callback() && alias() &&
+          held.owners==initial.owners+2 && held.payload==initial.payload+payload && payload,"two callback documents");
+  callback={};
+  require(held.Current() && !weak.expired(),"alias does not release");
+  alias={};
+  const auto end=Owner::ReadLive();
+  require(!held.Current() && weak.expired() && end.Current() && end.owners==initial.owners &&
+          end.payload==initial.payload,"last callback releases documents");
+  const auto before=CatalogBuildLifetime::Read();
+  bool failed=false;
+  try
+  {
+    std::istringstream broken("{");
+    (void)Owner::ReadStream(broken,folder/"failed.json",CatalogJsonKind::Pack);
+  }
+  catch (const nlohmann::json::exception &) {failed=true;}
+  require(failed && end.Current() && !before.Current() && CatalogBuildLifetime::Read().Idle(),"failed parse unwind");
+  return {{"owners",held.owners-initial.owners},{"payload",payload},{"retired",true},{"parse_failure",failed}};
+}
 inline bool Qualified(const CatalogCandidateEnvelope &value){return value.supported&&!value.overflow;}
 inline int Run(const char *reportPath)
 {
@@ -16,6 +51,7 @@ inline int Run(const char *reportPath)
     namespace prior=catalog_input_family_source_fixture;namespace pf=prefab_composition_fixture;namespace pack=pack_registry_input_source_fixture;
     const auto folder=output.parent_path()/(output.stem().string()+"-owned-files");if(!fs::create_directory(folder))throw std::runtime_error("fresh typed9 files");
     const auto beforeResources=CatalogBuildLifetime::Read();
+    report["managed_lifetime"]=CheckManagedLifetime(folder);
     UBlockingWorkPump::Clear();auto merge=prior::Prepare(folder/"merge");pack::MakeInput(folder/"pack",true);
     if(!UWorldGenPack::LoadFromDirectory((folder/"pack").string()))throw std::runtime_error("actual typed9 pack");
     VisualLoaderSource visual(VisualLoaderKind::Rigid);auto document=visual.ReadManagedDocument(folder/"pack/pack.json",CatalogJsonKind::Pack);

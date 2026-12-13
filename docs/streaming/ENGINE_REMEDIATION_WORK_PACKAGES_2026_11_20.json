@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A03 P01. Complete remaining world inputs, managed arena and runtime text publication history and reconcile queued/UI callback and construction owners beyond the stored 35. Bind residuals at fresh owner boundary, no inferred coverage. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile retained non-current resource publications and queued/UI callbacks, worker text and other arena terms. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -10486,5 +10486,18 @@
       "status": "PASS_COMMITTED_A03_RESOURCES"
     },
     "previous_action": "S4.02 -> A03 P01. Reconcile residual callback and construction lifetimes outside worldgen, remaining source families and arena terms. Bind detached terms and all members at fresh admission without inferring caller coverage. S4.02, S6 and all exits remain open."
+  },
+  "a03_inputs_2026_12_13": {
+    "status": "PASS_A03_INPUTS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_INPUTS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "27f12413ae8d30bc716b7348896a30431d1b701fa81b8b52106767611d6ac707",
+      "bytes": 20683
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-inputs-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_INPUTS"
+    },
+    "previous_action": "S4.02 -> A03 P01. Complete remaining world inputs, managed arena and runtime text publication history and reconcile queued/UI callback and construction owners beyond the stored 35. Bind residuals at fresh owner boundary, no inferred coverage. S4.02, S6 and exits remain open."
   }
 }
