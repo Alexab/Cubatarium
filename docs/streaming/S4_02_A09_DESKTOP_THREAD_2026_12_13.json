@@ -1,0 +1,110 @@
+{
+  "base": "fcbfd20f1",
+  "artifacts": "build\\desktop-msvc\\a09-desktop-thread-r1",
+  "source": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R4_2026_12_13.json",
+    "sha256": "1e64da328a6fa6790138417f3b4c57285339f501093d5788efc1a5fecc44a63f",
+    "bytes": 16197
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_TEMPLATE_PROGRESS_2026_12_13.json",
+    "sha256": "6acd1757f4acb1690f58a1b73721b652254f0359f42f05900a5af6d3e28d8b9f",
+    "bytes": 9442
+  },
+  "world": "bin/worlds/World_261",
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "build": "Recheck current desktop Release provenance before and after each run",
+  "reader": "python -B docs/streaming/readers/a09_desktop_thread.py",
+  "timeout_seconds": [
+    600,
+    600,
+    120
+  ],
+  "phases": [
+    "menu",
+    "in-game",
+    "frame-60",
+    "terminal"
+  ],
+  "gates": [
+    "Eight matching native reports. Validate live registered scope arithmetic, sampled counts, deduplicate borrowed scopes, verify linked template for desktop, report unsampled families explicitly.",
+    "Unsupported CRT, locale, loader backing, worker coverage and whole process remain separate. No OS enumeration or W81. No performance or visual verdict."
+  ],
+  "stock": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-desktop-thread-r1\\stock",
+      "--qhd-window",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "8",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "510",
+      "--observe-bound-light"
+    ],
+    "env": {
+      "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-desktop-thread-r1\\stock-domain",
+      "CUBA_CATALOG_VISUAL_PHASES": "1",
+      "CUBA_QHD_RAY_LIGHT": "1"
+    },
+    "case": "qhd2560x1440-desktop-gpu-full-mdi"
+  },
+  "cpu": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-desktop-thread-r1\\cpu",
+      "--qhd-window",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "8",
+      "--yaw",
+      "180",
+      "--pitch",
+      "-25",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "510",
+      "--force-cpu-backends",
+      "--no-packed-meshing",
+      "--observe-bound-light"
+    ],
+    "env": {
+      "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-desktop-thread-r1\\cpu-domain",
+      "CUBA_CATALOG_VISUAL_PHASES": "1",
+      "CUBA_QHD_RAY_LIGHT": "1"
+    },
+    "case": "qhd2560x1440-desktop-cpu-full-direct"
+  }
+}
