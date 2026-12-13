@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next finish visual construction overlap proof. Carry 10s stock and 12s CPU vs 4s and prior worker span gaps into bounded admission and light scheduling follow-up before V11. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next reconcile original rows with retained and temporary owner receipts, including rigid and local status construction. Preserve 10/12s motion FAIL vs 4s and worker gaps before V11, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13133,5 +13133,14 @@
       "bytes": 58592
     },
     "previous_action": "S4.02 -> A09 W38-W50. Inspect deferred_far migration to visible and bounded admission to existing relight FIFO when columns enter radius 5. Test fairness and admission under saturation before fresh paired routes with worker spans. Preserve 4s gate, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_overlap_2026_12_13": {
+    "status": "PASS_SELECTED_GENERATION_OVERLAP_AND_RIM_SCRATCH_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "b120d200628ffe80c4df0298cf40c1075dd7ecb6f8a06096c6529c8bc0306bc3",
+      "bytes": 3836
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next finish visual construction overlap proof. Carry 10s stock and 12s CPU vs 4s and prior worker span gaps into bounded admission and light scheduling follow-up before V11. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

@@ -560,9 +560,81 @@ inline Json CheckVisualSources()
   auto &bones = CreatureBoneSkeletonCache::Instance();
   const auto sourceDir = (root / "models/creatures/human").string();
   const auto boneStorage = CheckWeakAsset(bones, boneCold, [&] { return bones.Load("human", "geometry.geo.json", {}, sourceDir); });
+  // Compare one uninterrupted allocation epoch with the separate cold
+  // windows above. Cache invalidation does not release a draw holder.
+  const auto owned = [&] {
+    return InspectItemSurfaceAssetStorage().cpuBytes + gltf.InspectOwnedStorage().cpuBytes +
+           bones.InspectOwnedStorage().cpuBytes;
+  };
+  const auto clear = [&] { ClearItemSurfaceAssets(); gltf.Clear(); bones.Clear(); };
+  const size_t base = owned();
+  const size_t retained = itemCold.retained + gltfCold.retained + boneCold.retained;
+  const size_t window = std::max({itemCold.peak, itemCold.retained + gltfCold.peak,
+                                 itemCold.retained + gltfCold.retained + boneCold.peak});
+  const auto item = [&] { return FindItemSurfaceAsset(path, UItemDefinitionStorage::ContentRevision()); };
+  const auto skeleton = [&] { return bones.Load("human", "geometry.geo.json", {}, sourceDir); };
+  Json overlap = Json::array();
+  for (bool releaseOldFirst : {true, false})
+  {
+    size_t detached{}, peak{};
+    {
+      observation::Scope epoch;
+      auto oldItem = item();
+      auto oldMesh = gltf.LoadFromPath(path);
+      auto oldBones = skeleton();
+      Require(oldItem && oldMesh && oldBones && owned() == base + retained &&
+                  observation::Snapshot().live == retained && observation::Snapshot().peak == window,
+              "combined visual construction matches isolated retained prefixes");
+      clear();
+      detached = observation::Snapshot().live;
+      Require(owned() == base && detached == itemPayload + itemControl + gltfStorage.first +
+                  gltfStorage.second + boneStorage.first + boneStorage.second,
+              "cleared caches leave precisely the three detached payloads and controls");
+      {
+        std::lock_guard lock(observation::StateMutex);
+        observation::State.fail_after = observation::State.attempts + itemCold.attempts - 1;
+      }
+      bool refused = false;
+      try { item(); }
+      catch (const std::bad_alloc &) { refused = true; }
+      {
+        std::lock_guard lock(observation::StateMutex);
+        observation::State.fail_after = SIZE_MAX;
+      }
+      Require(refused && observation::Snapshot().refusals && owned() == base &&
+                  observation::Snapshot().live == detached,
+              "replacement refusal preserves detached holders without a partial publication");
+      auto newItem = item();
+      auto newMesh = gltf.LoadFromPath(path);
+      auto newBones = skeleton();
+      peak = observation::Snapshot().peak;
+      Require(newItem && newMesh && newBones && newItem != oldItem && newMesh != oldMesh &&
+                  newBones != oldBones && owned() == base + retained &&
+                  observation::Snapshot().live == detached + retained && peak == detached + window,
+              "replacement peak includes the still-held generation exactly once");
+      const auto releaseOld = [&] { oldItem.reset(); oldMesh.reset(); oldBones.reset(); };
+      const auto releaseNew = [&] { clear(); newItem.reset(); newMesh.reset(); newBones.reset(); };
+      if (releaseOldFirst)
+      {
+        releaseOld();
+        Require(observation::Snapshot().live == retained, "replacement survives previous generation");
+        releaseNew();
+      }
+      else
+      {
+        releaseNew();
+        Require(observation::Snapshot().live == detached, "previous generation survives replacement");
+        releaseOld();
+      }
+      Require(owned() == base && !observation::Snapshot().live && !observation::Snapshot().blocks,
+              "both generations fully retire");
+    }
+    overlap.push_back({{"old_first", releaseOldFirst}, {"detached", detached}, {"retained", retained},
+                       {"window", window}, {"peak", peak}, {"refusal_recovered", true}});
+  }
   const auto buffers = CheckGpu();
   return {{"status", "PASS"}, {"cold", {{"item", itemCold.Report()}, {"gltf", gltfCold.Report()}, {"bones", boneCold.Report()}}},
-          {"item_payload_bytes", itemPayload}, {"item_control_bytes", itemControl},
+          {"generation_overlap", overlap}, {"item_payload_bytes", itemPayload}, {"item_control_bytes", itemControl},
           {"gltf_payload_bytes", gltfStorage.first}, {"gltf_expired_control_bytes", gltfStorage.second},
           {"skeleton_payload_bytes", boneStorage.first}, {"skeleton_expired_control_bytes", boneStorage.second},
           {"skin_upload", {{"verified_bytes", 120}, {"map_refusal", true}, {"invalid_unmap", true}}},

@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A09 W38-W50. Next finish visual construction overlap proof. Carry 10s stock and 12s CPU vs 4s and prior worker span gaps into bounded admission and light scheduling follow-up before V11. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50. Next reconcile original rows with retained and temporary owner receipts, including rigid and local status construction. Preserve 10/12s motion FAIL vs 4s and worker gaps before V11, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -11315,5 +11315,14 @@
       "bytes": 58592
     },
     "previous_action": "S4.02 -> A09 W38-W50. Inspect deferred_far migration to visible and bounded admission to existing relight FIFO when columns enter radius 5. Test fairness and admission under saturation before fresh paired routes with worker spans. Preserve 4s gate, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_overlap_2026_12_13": {
+    "status": "PASS_SELECTED_GENERATION_OVERLAP_AND_RIM_SCRATCH_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "b120d200628ffe80c4df0298cf40c1075dd7ecb6f8a06096c6529c8bc0306bc3",
+      "bytes": 3836
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Next finish visual construction overlap proof. Carry 10s stock and 12s CPU vs 4s and prior worker span gaps into bounded admission and light scheduling follow-up before V11. Preserve original gates, visual construction overlaps, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

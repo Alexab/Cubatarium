@@ -59,6 +59,33 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadata(const std::filesystem::path 
       Require(info.in_deque && info.min_world_y==-70 && info.max_world_y==-41,
               "rim transfer preserves vertical coverage");
       p.ClearPendingRelights("rim-retry-finished");
+      for (int i=0; i<122; ++i)
+        p.DeferFarRelightColumn({100+i,100},-70,-41,true,"rim-scratch");
+      const auto source = p.ReadDeferredColumnAdmissionSource(w);
+      for (int reach : {RelightMissPinMaxHoriz(), radius})
+      {
+        const size_t bytes = size_t(2*reach+1)*(2*reach+1)*sizeof(glm::ivec2);
+        for (bool refuse : {true,false})
+        {
+          bool failed = false;
+          int admitted = 0;
+          observation::Counts sample;
+          {
+            observation::Scope observe(refuse ? 0 : SIZE_MAX);
+            try { admitted = p.AdmitDeferredFarRelightColumns(w,focus,reach); }
+            catch (const std::bad_alloc &) { failed = true; }
+            sample = observation::Snapshot();
+          }
+          Require(failed == refuse && !admitted && sample.max_request == bytes &&
+                      sample.attempts == 1 && sample.peak == (refuse ? 0 : bytes) &&
+                      !sample.live && !sample.blocks &&
+                      p.IsDeferredColumnAdmissionSourceCurrent(w,source) &&
+                      p.GetTerrainRelightQueueSizes().deferred_columns == 122,
+                  "bounded retry candidate scratch retires without mutating distant work");
+        }
+        out["rim_scratch"].push_back({{"radius",reach},{"bytes",bytes},{"refusal_preserved",true}});
+      }
+      p.ClearPendingRelights("rim-scratch-finished");
     }
     UWorld boundary_world(nullptr,nullptr);auto protected_columns=fill(boundary_world);auto &bp=*boundary_world.Persistence;
     const glm::ivec2 boundary_col(-40,50);const auto boundary_key=block(boundary_col);uint8_t boundary_outcome=0;
