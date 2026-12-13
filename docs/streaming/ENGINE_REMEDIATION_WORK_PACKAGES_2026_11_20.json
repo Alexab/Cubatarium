@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A03. Use verified Apply/Merge intervals and idle projections to reconcile independent external roots, other construction owners and ingress limits across all 18 rows. Distinguish borrowed aliases from retained publications. Grant coverage only where saturation, resume and retirement are established. Preserve A04, A09-A11, S6 and final exits.",
+  "next_action": "S4.02 -> A03. Reconcile all 18 rows into a checked production owner domain with per-row ingress, capacity, alias, saturation, resume and retirement gates. Account for other constructing owners and external callbacks not covered by the observed Apply operation. Do not equate history observation with admission. Preserve A04, A09-A11, S6 and final exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -10876,5 +10876,18 @@
       "status": "PASS_COMMITTED_A03_CONSTRUCT"
     },
     "previous_action": "S4.02 -> A03. Reconcile all 18 row inputs at stable launcher boundaries against ingress, capacity, alias, saturation, resume and retirement evidence. G02 registry maps and default resource factories now joined. Resolve uncovered construction paths P01 and external roots before granting row coverage. Do not equate present observations with full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open."
+  },
+  "a03_escaped_2026_12_13": {
+    "status": "PASS_A03_ESCAPED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ESCAPED_ACCEPTANCE_2026_12_13.json",
+      "sha256": "9de23a5be41ba119829832a60581f3a1062473afce5c8a20db06f2a5c561791e",
+      "bytes": 56315
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-escaped-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_ESCAPED"
+    },
+    "previous_action": "S4.02 -> A03. Use verified Apply/Merge intervals and idle projections to reconcile independent external roots, other construction owners and ingress limits across all 18 rows. Distinguish borrowed aliases from retained publications. Grant coverage only where saturation, resume and retirement are established. Preserve A04, A09-A11, S6 and final exits."
   }
 }

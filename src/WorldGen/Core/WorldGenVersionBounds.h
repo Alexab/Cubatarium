@@ -16,6 +16,7 @@ struct WorldGenVersionBounds
   size_t detachedDiagnostics{},detachedBytes{};
   size_t detachedRegistries{},registryBytes{},detachedImages{},imageBytes{};
   size_t packTotal{},featureTotal{},refTotal{},factoryTotal{};
+  size_t parentAliases{},detachedAliases{};
 
   // Peak expired-only make_shared storage between owner samples, separate
   // from live payloads and from inline stack/static storage. Each source and
@@ -36,8 +37,11 @@ struct WorldGenVersionBounds
     return total;
   }
 
-  static std::optional<WorldGenVersionBounds> Read()
+  using RegistryRef=std::weak_ptr<const UBiomeDefinitionRegistry>;
+  static std::optional<WorldGenVersionBounds> Read(const RegistryRef *aliases=nullptr,size_t aliasCount=0)
   {
+    if ((aliasCount && !aliases) || aliasCount>WorldGenPublicationHistory::Capacity)
+      return std::nullopt;
     const auto boundary=WorldGenBuildLifetime::Read();
     if (!boundary.Idle()) return std::nullopt;
     using History=WorldGenPublicationHistory;
@@ -55,6 +59,25 @@ struct WorldGenVersionBounds
     size_t count{};
     if (!history->Packs.ReadRetained(retired.data(),retired.size(),count,false) ||
         activePack.root!=UWorldGenPack::GetSnapshot()) return std::nullopt;
+    // The caller already collapsed repeated keys and excluded active aliases.
+    // A registry can be retained by an old pack or solely by external handles.
+    // Match while classifying the same history row, without keeping it alive.
+    std::array<bool,History::Capacity> matched{};
+    const auto classify=[&](const std::shared_ptr<const UBiomeDefinitionRegistry> &registry,
+                            bool detached) {
+      if (!registry) return true;
+      bool found=false;
+      for (size_t j=0;j<aliasCount;++j)
+      {
+        const auto &weak=aliases[j];
+        if (registry.owner_before(weak) || weak.owner_before(registry)) continue;
+        if (found || matched[j] || weak.lock().get()!=registry.get()) return false;
+        found=matched[j]=true;
+        if (detached) ++out.detachedAliases;
+        else ++out.parentAliases;
+      }
+      return true;
+    };
     auto pack=[&](const CatalogInputSourcePublication<WorldGenPack> &publication){
       const auto p=ReadPackRegistryInputFamily(publication).Current();
       if (!p.supported || p.overflow) return false;
@@ -74,7 +97,7 @@ struct WorldGenVersionBounds
       const auto &entry=retired[i];
       if (auto root=entry.pack.lock())
       {
-        if (!pack({root,entry.source})) return std::nullopt;
+        if (!classify(root->BiomeRegistry,false) || !pack({root,entry.source})) return std::nullopt;
         continue;
       }
       // One registry and optional image are freshly allocated per publish.
@@ -84,7 +107,8 @@ struct WorldGenVersionBounds
       if (!registry && !image) return std::nullopt;
       if (registry)
       {
-        if (!entry.registryBody.supported || entry.registryBody.overflow) return std::nullopt;
+        if (!classify(registry,true) || !entry.registryBody.supported || entry.registryBody.overflow)
+          return std::nullopt;
         registries.SharedObject<const UBiomeDefinitionRegistry>();
         registries.Add(entry.registryBody.requested);
         ++out.detachedRegistries;
@@ -98,7 +122,8 @@ struct WorldGenVersionBounds
         ++out.detachedImages;
       }
     }
-    if (!registries.bytes.supported || registries.bytes.overflow ||
+    if (out.parentAliases+out.detachedAliases!=aliasCount ||
+        !registries.bytes.supported || registries.bytes.overflow ||
         !images.bytes.supported || images.bytes.overflow) return std::nullopt;
     out.registryBytes=registries.bytes.requested;
     out.imageBytes=images.bytes.requested;

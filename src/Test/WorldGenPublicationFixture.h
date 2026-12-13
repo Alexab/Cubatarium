@@ -131,14 +131,30 @@ inline nlohmann::json CheckWorldGenPublications(const std::filesystem::path &fol
   auto copyKey=readKey;
   rotate();
   const auto together=project();
-  const auto ownersTogether=WorldGenVersionBounds::Read();
+  using Bounds=WorldGenVersionBounds;
+  const auto ownersTogether=Bounds::Read(&regWatch,1);
+  check(ownersTogether && ownersTogether->parentAliases==1 && !ownersTogether->detachedAliases,
+        "known registry under retained pack");
+  {
+    Bounds::RegistryRef repeated[]{regWatch,regWatch};
+    auto other=UWorldGenPack::GetSnapshot()->BiomeRegistry;
+    Bounds::RegistryRef wrongAddress=std::shared_ptr<const UBiomeDefinitionRegistry>(
+        pack->BiomeRegistry,other.get());
+    Bounds::RegistryRef unrelated=other;
+    auto foreign=std::shared_ptr<const UBiomeDefinitionRegistry>(pack->BiomeRegistry.get(),[](auto *){});
+    Bounds::RegistryRef wrongControl=foreign;
+    check(!Bounds::Read(nullptr,1) && !Bounds::Read(repeated,2) && !Bounds::Read(&wrongAddress,1) &&
+          !Bounds::Read(&unrelated,1) && !Bounds::Read(&wrongControl,1),"ambiguous registry identity");
+  }
   check(ownersTogether && ownersTogether->packs==2 && ownersTogether->packTotal==2*ownersTogether->packBytes,
         "equal packs counted by publication");
   check(together && !together->binding.detached_registry_bytes && !together->binding.detached_image_bytes,
         "pack already covers children");
   pack.reset();
   const auto separated=project();
-  const auto ownersSeparated=WorldGenVersionBounds::Read();
+  const auto ownersSeparated=Bounds::Read(&regWatch,1);
+  check(ownersSeparated && !ownersSeparated->parentAliases && ownersSeparated->detachedAliases==1,
+        "registry moves to detached bytes once");
   const size_t packFactories=sizeof(std::_Ref_count_obj2<const WorldGenPack>)+
       sizeof(std::_Ref_count_obj2<const UBiomeDefinitionRegistry>)+sizeof(std::_Ref_count_obj2<WorldGenBiomeMapImage>);
   check(ownersSeparated && ownersSeparated->packs==1 &&
@@ -171,7 +187,7 @@ inline nlohmann::json CheckWorldGenPublications(const std::filesystem::path &fol
   check(copyKey(),"callback copy holds registry");
   copyKey={};
   const auto separate=project();
-  check(regWatch.expired() && separate && separate->binding.detached_registry_bytes==registrySize &&
+  check(regWatch.expired() && !Bounds::Read(&regWatch,1) && separate && separate->binding.detached_registry_bytes==registrySize &&
         separate->binding.detached_image_bytes==imageSize && !key2.empty(),"registry only and image only records");
   image.reset();
   const auto finalKey=project();
@@ -179,6 +195,29 @@ inline nlohmann::json CheckWorldGenPublications(const std::filesystem::path &fol
         finalKey->binding.detached_registry_bytes==registrySize,"decoder release");
   key2={};
   const auto cleared=project();
+  {
+    std::array<BiomeKeyRef,History::Capacity> keys{};
+    std::array<Bounds::RegistryRef,History::Capacity> owners{};
+    auto retain=[&](size_t i) {
+      owners[i]=UWorldGenPack::GetSnapshot()->BiomeRegistry;
+      keys[i]=makeKey(owners[i].lock());
+      rotate();
+    };
+    for (size_t i=0;i<keys.size();++i) retain(i);
+    auto full=[&] {
+      const auto now=Bounds::Read(owners.data(),owners.size());
+      return now && now->detachedRegistries==keys.size() && now->detachedAliases==keys.size() &&
+          now->registryBytes==keys.size()*registrySize && !now->parentAliases;
+    };
+    check(full(),"registry capacity");
+    keys[0]={};
+    check(owners[0].expired() && !Bounds::Read(owners.data(),owners.size()),"stale registry after release");
+    retain(0);
+    check(full(),"registry capacity reused after release");
+    keys={};
+    const auto empty=Bounds::Read();
+    check(empty && !empty->detachedRegistries && !empty->registryBytes,"all registry aliases retired");
+  }
   check(cleared && !cleared->binding.detached_registry_bytes && !cleared->binding.detached_image_bytes &&
         !cleared->binding.runtime_history_known && !cleared->binding.covered_rows,"biome retirement");
   auto parent=F::GetSnapshot();
@@ -240,6 +279,7 @@ inline nlohmann::json CheckWorldGenPublications(const std::filesystem::path &fol
   children={};
   check(!project(),"lost child remains incomplete");
   return {{"pairs",2},{"independent_retirement",true},{"overflow_refused",true},
+          {"registry_aliases",{ownersTogether->parentAliases,ownersSeparated->detachedAliases,History::Capacity}},
           {"live_pack_bytes",ownersTogether->packTotal},{"remaining_pack_bytes",ownersSeparated->packTotal},
           {"pack_factories",packFactories},{"factory_delta",ownersTogether->factoryTotal-ownersSeparated->factoryTotal},
           {"registry_bytes",registrySize},{"image_bytes",imageSize},{"joint_delta",with.requested_heap_upper-base.requested_heap_upper},

@@ -116,6 +116,7 @@ public:
   size_t Registries() const { return registries; }
   size_t Resources() const {return resources.size()+registries;}
   size_t Escaped() const {return retired.size();}
+  const auto &EscapedRegistries() const {return retired;}
   size_t Worlds() const {return worlds.size();}
   auto SingleWorldRelight() const
   {

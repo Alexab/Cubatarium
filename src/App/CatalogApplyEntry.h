@@ -69,6 +69,21 @@ struct CatalogApplyEntry
   } publications;
   ExecutingApplicationAction::PackSources actionPacks;
   LiveCatalogCharge live;
+  struct External
+  {
+    size_t packs{},features{},refs{},registries{},images{},diagnostics{},documents{};
+    size_t parentAliases{},detachedAliases{};
+    bool Matches(const LiveCatalogCharge &charge,size_t slots,size_t capacity) const
+    {
+      if (!packs || !features || !refs || packs-1>capacity || features-1>capacity ||
+          refs-1>capacity || registries>capacity-(packs-1) || images>capacity-(packs-1) ||
+          diagnostics>capacity-(features-1)) return false;
+      return parentAliases==slots && parentAliases<packs && detachedAliases<=registries &&
+          bool(registries)==bool(charge.registries) && bool(images)==bool(charge.images) &&
+          bool(diagnostics)==bool(charge.diagnostics) && bool(documents)==bool(charge.documentFactories) &&
+          charge.Total()!=0;
+    }
+  } external;
   CatalogWrapperCharge wrappers;
   bool separateDefinition{};
   unsigned stage{};

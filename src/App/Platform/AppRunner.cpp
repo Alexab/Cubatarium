@@ -159,6 +159,11 @@ static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
             resources.bytes[1],resources.bytes[2],resources.bytes[3],resources.sharedBase};
         entry.actionPacks=resources.actionPacks;
         entry.live=resources.live;
+        const auto &v=members.versions;
+        entry.external={v.packs,v.features,v.refs,v.detachedRegistries,v.detachedImages,
+            v.detachedDiagnostics,resources.documents.owners,v.parentAliases,v.detachedAliases};
+        if (!entry.external.Matches(entry.live,entry.domain.escaped_root_slots,
+                                    WorldGenPublicationHistory::Capacity)) return false;
         entry.wrappers=resources.wrappers;
         if (!entry.actionPacks.Covered(entry.callbacks)) return false;
         return true;

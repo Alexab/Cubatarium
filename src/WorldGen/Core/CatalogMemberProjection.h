@@ -28,19 +28,24 @@ struct CatalogMemberProjection
     const auto joined=roots.Threads();
     if (!joined || !start.threads.known || start.threads.epoch!=joined->epoch)
       return std::nullopt;
-    const auto live=WorldGenVersionBounds::Read();
+    const auto &aliases=roots.EscapedRegistries();
+    const auto live=WorldGenVersionBounds::Read(aliases.data(),aliases.size());
     const auto reserve=WorldGenVersionBounds::WeakReserve(true);
     if (!live || !reserve.supported || reserve.overflow) return std::nullopt;
-    if (roots.Escaped() && live->detachedRegistries) return std::nullopt;
     CatalogMemberProjection out;
     out.threads=*joined;
+    // Detached owners have an exact factory + payload term in the binding.
+    // Only aliases retaining a registry within a live pack need a slot.
+    if (joined->domain.escaped_root_slots!=aliases.size()) return std::nullopt;
+    out.threads.domain.escaped_root_slots=live->parentAliases;
+    out.threads.owners=BoundCatalogOwnerSource(out.threads.domain);
     out.versions=*live;
     out.weakReserve=reserve.requested;
     out.loaderRevision=start.builds.revision;
-    const auto &d=joined->domain;
-    const auto &o=joined->owners;
+    const auto &d=out.threads.domain;
+    const auto &o=out.threads.owners;
     if (!d.completed_capacities_positive || !d.thread_domain_known || o.overflow ||
-        d.escaped_root_slots!=roots.Escaped()) return std::nullopt;
+        d.escaped_root_slots+live->detachedAliases!=roots.Escaped()) return std::nullopt;
 
     // All nonnegative subexpressions below are covered by the checked
     // BoundCatalogOwnerSource calculation in CatalogThreadSources::Join.
@@ -48,7 +53,7 @@ struct CatalogMemberProjection
     put(Row::G01,roots.activeSlots);
     put(Row::G02,d.resource_roots);
     put(Row::G03,2*d.worlds);
-    put(Row::G04,roots.Escaped());
+    put(Row::G04,d.escaped_root_slots);
     put(Row::T01,o.shared_work_catalog_slots);
     put(Row::T02,o.thread_reader_slots+o.pin_slots);
     // T03 weak/text and T04 thread capacity are factors, not more roots.

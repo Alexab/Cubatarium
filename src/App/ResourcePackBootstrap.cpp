@@ -420,6 +420,12 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   {
     std::ofstream trace(std::filesystem::path(dir)/"apply-entry.txt",std::ios::app);
     const auto &live=entry.live;
+    const auto &ext=entry.external;
+    std::ofstream external(std::filesystem::path(dir)/"external.txt",std::ios::app);
+    external << entry.builds.revision << ' ' << ext.packs << ' ' << ext.features << ' '
+             << ext.refs << ' ' << ext.registries << ' ' << ext.images << ' '
+             << ext.diagnostics << ' ' << ext.documents << ' ' << live.retiredCount << ' '
+             << ext.parentAliases << ' ' << ext.detachedAliases << ' ' << live.Total() << '\n';
     const auto &w=entry.wrappers;
     std::ofstream wrappers(std::filesystem::path(dir)/"apply-wrappers.txt",std::ios::app);
     wrappers << w.revision << ' ' << w.registry << ' ' << w.storages << ' ' << w.catalogs << ' '
