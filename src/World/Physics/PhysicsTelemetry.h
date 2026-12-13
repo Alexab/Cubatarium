@@ -218,6 +218,8 @@ struct PhysicsTelemetry
   int PhaseAbortHeavy{0};
   bool MeshAbortProgressGranted{false};
   bool MeshLimitedFrame{false}, MeshPriorZero{false}, MeshAsyncDeferred{false};
+  bool MeshAsyncCritical{false}, MeshAsyncExceeded{false};
+  double MeshAsyncCriticalMs{0.0};
   int MeshAsyncBudget{0}, MeshAsyncConsumed{0}, MeshAsyncCompleted{0};
   int SkipEmptyEmerge{0};
   int AbortScheduleFinal{0};

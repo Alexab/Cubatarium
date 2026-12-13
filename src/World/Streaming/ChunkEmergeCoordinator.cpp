@@ -6663,7 +6663,11 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       ColumnFrameObservation::Read(world, ColumnFrameObservation::Async, post_drain, 0, world.DeferredRelightRetries.FrontJobId());
     if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Async,post_drain);
     const auto delivery = mesh_service.DrainAsyncMeshResults(
-        world.GetBlockWorld(), registry, post_drain);
+        world.GetBlockWorld(), registry, post_drain,
+        progress_stats.MeshAbortProgressGranted && mesh_drain == 1);
+    progress_stats.MeshAsyncCritical = delivery.critical;
+    progress_stats.MeshAsyncCriticalMs = delivery.critical_ms;
+    progress_stats.MeshAsyncExceeded = delivery.exceeded;
     progress_stats.MeshAsyncBudget = post_drain;
     progress_stats.MeshAsyncConsumed = delivery.consumed;
     progress_stats.MeshAsyncCompleted = delivery.completed;

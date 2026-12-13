@@ -295,9 +295,12 @@ public:
     int consumed{};
     int completed{};
     bool deferred{};
+    bool critical{};
+    double critical_ms{};
+    bool exceeded{};
   };
   AsyncDrainStats DrainAsyncMeshResults(UBlockWorld &world, UBlockRegistry &registry,
-                             int max_per_frame);
+                             int max_per_frame, bool idle_progress = false);
   double GetLastFlatRebuildMs() const { return LastFlatRebuildMs; }
   double GetLastMeshSyncMs() const { return LastMeshSyncMs; }
   double GetLastMeshSnapshotMs() const { return LastMeshSnapshotMs; }

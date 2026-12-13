@@ -208,7 +208,7 @@ public:
   int ConsumeGpuApplyBacklog(UBlockWorld &world, UBlockRegistry &registry,
                              int max_drain, int gpu_max, double gpu_budget_ms);
   UChunkMeshCache::AsyncDrainStats DrainAsyncMeshResults(UBlockWorld &world, UBlockRegistry &registry,
-                             int max_per_frame);
+                             int max_per_frame, bool idle_progress = false);
   void RebuildChunkImmediate(const UBlockWorld &world, UBlockRegistry &registry,
                              glm::ivec3 chunk_coord);
   /// Invalidate inflight/async apply for edit neighborhood (face neighbors).

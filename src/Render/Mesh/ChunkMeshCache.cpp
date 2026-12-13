@@ -15771,7 +15771,7 @@ int UChunkMeshCache::DrainMeshCompletions(const UBlockWorld &world,
 
 UChunkMeshCache::AsyncDrainStats UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
                                             UBlockRegistry &registry,
-                                            int max_per_frame)
+                                            int max_per_frame, bool idle_progress)
 {
   if (!ConfigureCapturePolicy(world))
     return {};
@@ -15794,7 +15794,27 @@ UChunkMeshCache::AsyncDrainStats UChunkMeshCache::DrainAsyncMeshResults(UBlockWo
       WorkAdmission.mode == MeshWorkAdmission::Mode::DeepBacklog;
   if (UFrameDeadline::ShouldDeferProducer(apply_critical))
   {
-    return {0, 0, true};
+    // Share the existing frame unit. Only attempt one already-built result,
+    // leaving lighting follow-up and all other exhausted work deferred.
+    if (!idle_progress || max_per_frame <= 0 ||
+        WorkAdmission.mode != MeshWorkAdmission::Mode::Normal ||
+        WorkAdmission.enforce_schedule_lanes || MeshCompletionBatchApplying_ ||
+        (ReturnedMeshResults_.empty() && GetMeshCompletedSize() == 0) ||
+        UFrameDeadline::ShouldDeferProducer(true))
+      return {0, 0, true};
+    auto &deadline = UFrameDeadline::Get();
+    const int before = deadline.CriticalUnitExceededN();
+    int completed = 0;
+    int consumed = 0;
+    {
+      struct FinishUnit
+      {
+        ~FinishUnit() { UFrameDeadline::NoteCriticalUnitFinished(); }
+      } finish;
+      consumed = DrainMeshCompletions(world, registry, 1, completed);
+    }
+    return {consumed, completed, false, true, deadline.LastCriticalUnitMs(),
+            deadline.CriticalUnitExceededN() > before};
   }
   (void)DrainGeometryAwaitingLight(world, registry, max_per_frame);
   int completed = 0;
