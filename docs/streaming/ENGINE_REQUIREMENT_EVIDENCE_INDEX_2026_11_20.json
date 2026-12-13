@@ -8499,13 +8499,24 @@
         "sha256": "221006c00fbf006110e32c69564fcffca18cb1be9f9265f6aff71f2fe5966a33",
         "bytes": 4262
       }
+    },
+    {
+      "id": "S4.02.A09.dynamic_stores",
+      "certificate": "S4_02_A09_DYNAMIC_STORES_PROGRESS_2026_12_13.json",
+      "sha256": "cf0cd812e63de969232847c8868dccb7f94e08cb5d3190c0e4e5992060c12a02",
+      "status": "PASS_SELECTED_DYNAMIC_DESCRIPTORS_AND_QUEUE_ALIASES_ONLY_P_GL_RESOURCE_INCOMPLETE",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_DYNAMIC_STORES_PROGRESS_2026_12_13.json",
+        "sha256": "cf0cd812e63de969232847c8868dccb7f94e08cb5d3190c0e4e5992060c12a02",
+        "bytes": 29833
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A09/A10: connect retained capacity to production descriptors. W67 fallback membership fixed, logical counts bounded by selected input; retained capacity after empty selection still separate. W66 queued aliases and unique generation counts remain. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09/A10: reconcile finite provider rows with new GL identity and dynamic joins. W66/W67 selected current and queue payload accounted; no global maximum or cross-generation claim. Retain missing producer envelopes as explicit INCOMPLETE. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -20790,5 +20801,14 @@
       "bytes": 4262
     },
     "previous_action": "S4.02 A09/A10: use the current finite provider method to connect GL pending/resident lifecycle to production source descriptors at matching phases. Prioritize W66 admitted generation plus queued aliases and W67 retained counts. W69 transport per-call logical limit established. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
+  },
+  "a09_dynamic_stores_2026_12_13": {
+    "status": "PASS_SELECTED_DYNAMIC_DESCRIPTORS_AND_QUEUE_ALIASES_ONLY_P_GL_RESOURCE_INCOMPLETE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_DYNAMIC_STORES_PROGRESS_2026_12_13.json",
+      "sha256": "cf0cd812e63de969232847c8868dccb7f94e08cb5d3190c0e4e5992060c12a02",
+      "bytes": 29833
+    },
+    "previous_action": "S4.02 A09/A10: connect retained capacity to production descriptors. W67 fallback membership fixed, logical counts bounded by selected input; retained capacity after empty selection still separate. W66 queued aliases and unique generation counts remain. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81."
   }
 }

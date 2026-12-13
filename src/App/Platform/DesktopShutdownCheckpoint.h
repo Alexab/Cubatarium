@@ -17,6 +17,7 @@ struct DesktopShutdownCheckpoint
   TerrainGpuBufferSnapshot buffersBefore, buffersAfter;
   std::uint64_t worldEpoch{};
   std::vector<TerrainGpuBufferIdentity> bufferIdentities;
+  nlohmann::json dynamicMeshStorage;
   RenderImageSnapshot imagesBefore, imagesAfter;
   std::array<bool, DesktopShutdownOwnerNames.size()> ownersBefore{}, ownersRetired{};
   bool contextBefore{}, contextAfterOwners{}, contextReleased{};
@@ -61,6 +62,7 @@ inline nlohmann::json DescribeDesktopShutdown(const DesktopShutdownCheckpoint &r
     owners[DesktopShutdownOwnerNames[i]] = {{"present_before", row.ownersBefore[i]}, {"retired_before_context", row.ownersRetired[i]}};
   return {{"schema", "desktop-normal-shutdown.v1"}, {"status", row.Retired() ? "PASS" : "PARTIAL"},
       {"world_epoch", row.worldEpoch}, {"buffer_identities", std::move(identities)},
+      {"dynamic_mesh_storage", row.dynamicMeshStorage},
       {"owners", std::move(owners)}, {"context_before", row.contextBefore},
       {"context_after_owners", row.contextAfterOwners}, {"context_released", row.contextReleased},
       {"before_window_initialization", memory(row.beforeWindow)},

@@ -6274,6 +6274,8 @@ void UGeometryEngine::DrawBatch(const RenderBatch &batch,
     activeShader->Unuse();
     return;
   }
+  // The replacement store exists even if mapping or drawing later fails.
+  (drawFaceQuads ? FaceStoreCount : CubeStoreCount) = count;
   auto *output = static_cast<unsigned char *>(
       glMapBufferRange(GL_ARRAY_BUFFER, 0, bytes, GL_MAP_WRITE_BIT));
   if (!output)
@@ -10413,6 +10415,7 @@ void UGeometryEngine::DestroyFaceQuadBuffers()
   {
     glDeleteBuffers(1, &instanceBlockVBO);
     instanceBlockVBO = 0;
+    FaceStoreCount = 0;
   }
   if (faceEBO)
   {
@@ -10447,6 +10450,7 @@ void UGeometryEngine::DestroyCubeBuffers()
   {
     glDeleteBuffers(1, &instanceVBO);
     instanceVBO = 0;
+    CubeStoreCount = 0;
   }
   if (cubeVAO)
   {

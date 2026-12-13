@@ -223,6 +223,7 @@ private:
   auto MakeStoredPackedSwitchCallback();
   friend struct CallbackRootSourceProbe;
   friend struct GeometryGpuStorageProbe;
+  friend struct DynamicMeshStorage;
   friend struct EffectsGpuStorageProbe;
 
   bool DiagnosticPixelProbePending_{false};
@@ -257,6 +258,7 @@ private:
   GLuint greedyMeshEBO = 0;
   GLuint instanceVBO = 0;      // instance buffer for per-instance MVP (cubes)
   GLuint instanceBlockVBO = 0; // interleaved model + faceIndex (blocks)
+  size_t CubeStoreCount{}, FaceStoreCount{};
   GLuint cubeDrawVAO = 0;      // VAO used for DrawCube path (UCubeGL VBO/EBO)
   GLuint previewVAO = 0, previewVBO = 0, previewEBO = 0; // Preview cube buffers
   GLuint previewTexture = 0;                             // Preview texture

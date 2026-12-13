@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Render/Engine/GeometryEngine.h"
+#include "Render/Engine/DynamicMeshStorage.h"
 #include "Render/Engine/TerrainGpuBufferReport.h"
 #include "Render/Engine/ViewEngine.h"
 #include "Test/CreatureItemIconStorageFixture.h"
@@ -179,6 +180,7 @@ inline nlohmann::json Run()
             "rejected same-size upload preserves the old store and issues zero draws");
   }
   Require(draw(true) == 4 && preserved(), "retry the same face batch after refusal");
+  nlohmann::json retainedBatch, emptyBatch;
   const auto camera = world->GetCurrentUserCamera();
   const auto vp = camera->GetProjection() * camera->GetViewMatrix();
   for (bool quads : {false, true})
@@ -227,6 +229,7 @@ inline nlohmann::json Run()
     glGetBufferSubData(GL_COPY_READ_BUFFER, 0, sizeof(uploaded), &uploaded);
     glBindBuffer(GL_COPY_READ_BUFFER, sentinelBuffer);
     Require(uploaded == vp * right.model && preserved(), "replacement matrix reaches the GPU");
+    retainedBatch = DynamicMeshStorage::Geometry(*engine);
     right.faceIndex = 3;
     Require(prepare({&right}), "face change invalidates reuse");
     right.quadSize.x = 2.f;
@@ -241,6 +244,7 @@ inline nlohmann::json Run()
     Require(prepare({&right, &right}) && cached.empty(), "missing material drops stale geometry");
     textures[2].SetTexture(0);
     Require(prepare({&right}) && prepare({}) && cached.empty(), "retry then empty visibility");
+    emptyBatch = DynamicMeshStorage::Geometry(*engine);
     Require(draw(false) == 24 && preserved(), "restore original cube layout");
   }
   batch.ModelMatrices.pop_back();
@@ -286,6 +290,7 @@ inline nlohmann::json Run()
   return {{"status", "PASS"}, {"base", DescribeGeometryGpuBuffers(base)}, {"cube", DescribeGeometryGpuBuffers(cube)},
           {"face", DescribeGeometryGpuBuffers(face)}, {"live", DescribeGeometryGpuBuffers(live)},
           {"retired_names", retired.namesWithoutObject}, {"refused_initializers", GeometryGpuStorageProbe::Initializers.size()},
+          {"retained_batch", retainedBatch}, {"empty_batch", emptyBatch},
           {"mapped_layouts_verified", 2}, {"ready_column_replacement_verified", true},
           {"same_size_refusal_retried", true}, {"alias", joined}};
 }

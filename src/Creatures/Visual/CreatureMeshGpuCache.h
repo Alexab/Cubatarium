@@ -34,6 +34,7 @@ public:
   void InspectGpuBuffers(TerrainGpuBufferCensus &out) const;
 
 private:
+  friend struct DynamicMeshStorage;
   CreatureMeshGpuCache() = default;
 
   struct MeshBuffers

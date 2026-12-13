@@ -2,6 +2,7 @@
 
 #include "Creatures/Visual/CreatureBonePaletteGpu.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
+#include "Render/Engine/DynamicMeshStorage.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Game/Inventory/InventoryTypes.h"
 #include "Items/FpViewmodelRenderer.h"
@@ -102,6 +103,18 @@ inline nlohmann::json CheckMeshLifetime(CreatureMeshGpuCache &cache)
   const auto pinnedSkin = cache.GetOrCreateGltfSkinnedMeshVao(skin, count);
   auto cube = skin.mesh;
   auto vao = cache.GetOrCreateSkeletalMeshVao(cube);
+  CreatureDrawQueue queue;
+  CreatureDrawRequest request;
+  request.Kind = CreatureDrawKind::SkeletalMesh;
+  request.SkeletalMesh = std::make_shared<BoneSkeletonCubeMeshCpu>(cube);
+  queue.Push(request);
+  queue.Push(request);
+  auto pending = cube;
+  pending.interleavedPosUv[0] = 9.f;
+  request.SkeletalMesh = std::make_shared<BoneSkeletonCubeMeshCpu>(pending);
+  queue.Push(request);
+  const auto queued = DynamicMeshStorage::Actors(queue);
+  nlohmann::json changed;
   for (int generation = 1; generation <= 3; ++generation)
   {
     for (int frame = 0; frame < 60; ++frame)
@@ -119,6 +132,8 @@ inline nlohmann::json CheckMeshLifetime(CreatureMeshGpuCache &cache)
     Require(glIsBuffer(ObserveMeshGeneration::vertex) && glIsBuffer(ObserveMeshGeneration::index),
             "previous generation has both GL stores");
     UItemDefinitionStorage::NotifyVisualAssetsChanged();
+    if (generation == 1)
+      changed = DynamicMeshStorage::Actors(queue);
     cube.interleavedPosUv[0] = float(generation);
     {
       ObserveMeshGeneration observer(vao);
@@ -130,11 +145,18 @@ inline nlohmann::json CheckMeshLifetime(CreatureMeshGpuCache &cache)
                 cache.GetOrCreateGltfSkinnedMeshVao(skin, count) == pinnedSkin,
             "item reload leaves independent skinned meshes intact");
   }
+  const auto afterReload = DynamicMeshStorage::Actors(queue);
+  for (const auto &draw : queue.InspectRequests())
+    Require(cache.GetOrCreateSkeletalMeshVao(*draw.SkeletalMesh), "queued CPU mesh remains usable");
+  const auto flushedBytes = inspect().Read().total.bytes;
+  Require(flushedBytes == 348 && cache.InspectOwnedStorage().skeletal == 3,
+          "two queued keys charge two new stores despite three requests");
   cache.DestroyAll();
   Require(!inspect().Read().references && glGetError() == GL_NO_ERROR, "clean actor cache");
   return {{"candidate_bytes", RefuseSkinMap::vertexBytes + RefuseSkinMap::indexBytes},
           {"resident_bytes", live.total.bytes}, {"retired_buffers", live.total.objects},
-          {"item_reloads", 3}, {"transform_hits", 180}};
+          {"item_reloads", 3}, {"transform_hits", 180}, {"queued", queued},
+          {"revision_changed", changed}, {"after_reload", afterReload}, {"flushed_bytes", flushedBytes}};
 }
 
 inline nlohmann::json Run(const std::filesystem::path &reportPath, UWorld &world)

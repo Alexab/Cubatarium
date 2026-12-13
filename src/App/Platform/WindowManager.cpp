@@ -1,6 +1,7 @@
 #include "App/Platform/WindowManager.h"
 #include "App/Platform/FlightCaptureGpuCheckpoint.h"
 #include "App/Platform/DesktopShutdownCheckpoint.h"
+#include "Render/Engine/DynamicMeshStorage.h"
 #include "App/Application.h"
 #include "App/Core.h"
 #include "App/SaveFailurePolicy.h"
@@ -2681,6 +2682,8 @@ void UWindowManager::Shutdown(DesktopShutdownCheckpoint *checkpoint)
     if (World)
       checkpoint->worldEpoch = World->GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
     checkpoint->buffersBefore = shutdownBuffers.Read(&checkpoint->bufferIdentities);
+    if (Geometries)
+      checkpoint->dynamicMeshStorage = DynamicMeshStorage::Read(*Geometries);
     checkpoint->imagesBefore = shutdownImages.Read();
     checkpoint->beforeOwners = ReadWindowsMemoryCheckpoint(WindowsMemoryDetail::ModuleImages, &checkpoint->tlsHistory);
   }
