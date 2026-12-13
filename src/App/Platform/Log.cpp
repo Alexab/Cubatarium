@@ -526,17 +526,42 @@ void CubatariumInitLogging(const char *argv0, bool also_log_to_stderr)
     return;
   }
 
-  EnsureLogsDirectory();
-  PruneOldLogs();
-
-  FLAGS_log_dir = LogsDirectory().string();
-  FLAGS_max_log_size = 32;
-  FLAGS_alsologtostderr = also_log_to_stderr;
-  FLAGS_logtostderr = false;
-  FLAGS_colorlogtostderr = also_log_to_stderr;
-  google::InitGoogleLogging(argv0 ? argv0 : "Cubatarium");
-  google::InstallFailureSignalHandler();
-  LOG(INFO) << "[Log] initialized dir=" << FLAGS_log_dir;
+  const auto maxSize=FLAGS_max_log_size;
+  const auto mirror=FLAGS_alsologtostderr,console=FLAGS_logtostderr,color=FLAGS_colorlogtostderr;
+  std::string directory;
+  bool configured=false,started=false;
+  try
+  {
+    EnsureLogsDirectory();
+    PruneOldLogs();
+    directory=LogsDirectory().string();
+    // Keep the previous buffer until the first message succeeds. Rollback
+    // must not allocate when directory preparation runs out of memory.
+    FLAGS_log_dir.swap(directory);
+    configured=true;
+    FLAGS_max_log_size = 32;
+    FLAGS_alsologtostderr = also_log_to_stderr;
+    FLAGS_logtostderr = false;
+    FLAGS_colorlogtostderr = also_log_to_stderr;
+    google::InitGoogleLogging(argv0 ? argv0 : "Cubatarium");
+    started=true;
+    google::InstallFailureSignalHandler();
+    LOG(INFO) << "[Log] initialized dir=" << FLAGS_log_dir;
+  }
+  catch (...)
+  {
+    if (started) google::ShutdownGoogleLogging();
+    if (configured)
+    {
+      FLAGS_log_dir.swap(directory);
+      FLAGS_max_log_size=maxSize;
+      FLAGS_alsologtostderr=mirror;
+      FLAGS_logtostderr=console;
+      FLAGS_colorlogtostderr=color;
+    }
+    LoggingInitializedFlag().store(false);
+    throw;
+  }
 }
 
 void CubatariumShutdownLogging()

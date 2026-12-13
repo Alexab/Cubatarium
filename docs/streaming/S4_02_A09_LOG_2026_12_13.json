@@ -1,0 +1,110 @@
+{
+  "head": "31c4479a36312df47eb3e35fad6019cce5dbbe01",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\postcommit-witness.json",
+    "sha256": "ecc9c364c24891fc1798acebbb103d23ac6513116b17555ced37ed87a2efd2f5",
+    "bytes": 2516
+  },
+  "source": "6934c1b8f967fa88727cdab668b18ea67ce223e67fb9cc2faa6751445a1b6e8c",
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\Log.cpp",
+      "sha256": "bf9141d5332dacf28f3b795404767ad6e99461ee22973c7380042b7843214f24",
+      "bytes": 16242
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\LogAllocationLifecycleTest.cpp",
+      "sha256": "46d6f83268816664f0589eb5f053c9597210049fefe2ccac8579362ea7671cc9",
+      "bytes": 13903
+    }
+  ],
+  "commands": {
+    "before": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "log_allocation_lifecycle_test",
+      "--parallel",
+      "8"
+    ],
+    "before-directory": [
+      "build/desktop-msvc/Release/log_allocation_lifecycle_test.exe",
+      "--cold-directory",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\before-directory.json"
+    ],
+    "before-banner": [
+      "build/desktop-msvc/Release/log_allocation_lifecycle_test.exe",
+      "--cold-banner",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\before-banner.json"
+    ],
+    "fixed": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "log_allocation_lifecycle_test",
+      "runtime_inline_source_test",
+      "--parallel",
+      "8"
+    ],
+    "fixed-directory": [
+      "build/desktop-msvc/Release/log_allocation_lifecycle_test.exe",
+      "--cold-directory",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\fixed-directory.json"
+    ],
+    "fixed-banner": [
+      "build/desktop-msvc/Release/log_allocation_lifecycle_test.exe",
+      "--cold-banner",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\fixed-banner.json"
+    ],
+    "logger": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\log_allocation_lifecycle_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\logger.json"
+    ],
+    "glog-source": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\log_allocation_lifecycle_test.exe",
+      "--source-profile",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\glog-source.json"
+    ],
+    "glog-resources": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\log_allocation_lifecycle_test.exe",
+      "--resources",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\glog-resources.json"
+    ],
+    "runtime-inline": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\runtime_inline_source_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\runtime-inline.json"
+    ],
+    "desktop": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ]
+  },
+  "timeout_seconds": {
+    "before": 1800,
+    "before-directory": 120,
+    "before-banner": 120,
+    "fixed": 1800,
+    "fixed-directory": 120,
+    "fixed-banner": 120,
+    "logger": 120,
+    "glog-source": 120,
+    "glog-resources": 120,
+    "runtime-inline": 120,
+    "desktop": 1800
+  },
+  "reader": "python -B docs/streaming/readers/a09_log.py",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1",
+  "scope": "W04 adapter cold initialization only. Isolated fresh fixture directory. No application log cleanup outside fixture, no directory census.",
+  "gates": [
+    "Before source patch require both injected exceptions, early retry skipped and banner glog startup not unwound. Isolate in separate processes.",
+    "Same fixture on fixed Release must restore prior flags, shutdown iff started, exact retry delivers once, repeated shutdown succeeds. Preserve all exceptions, no unqualified all-heap claim.",
+    "Original lifecycle, configuration, source profile and inline controls pass. Provenance desktop Release build."
+  ]
+}

@@ -155,8 +155,68 @@ Json SourceProfile()
 }
 }
 #include "Test/GlogResourceFixture.h"
+namespace
+{
+// Run in a fresh process. A failure before glog startup must not skip the
+// next initialization, and a failure emitting the banner must undo startup.
+Json ColdRetry(const std::filesystem::path &output,bool banner)
+{
+  const auto folder=std::filesystem::absolute(output.parent_path()/output.stem());
+  std::filesystem::create_directories(folder);
+  const auto directory=folder.string();
+  Require(!_putenv_s("CUBATARIUM_LOG_DIR",directory.c_str()),"isolated log directory");
+  Require(!google::IsGoogleLoggingInitialized(),"cold entry");
+  const auto before=FLAGS_log_dir;
+  const auto maxSize=FLAGS_max_log_size;
+  const auto mirror=FLAGS_alsologtostderr,console=FLAGS_logtostderr,color=FLAGS_colorlogtostderr;
+  auto &c=Records[Used++];
+  if (banner)
+  {
+    google::InstallPrefixFormatter(Prefix);
+    PrefixFail=true;
+  }
+  else c.fail_after=0;
+  bool threw=false;
+  Active=&c;
+  try { CubatariumInitLogging("cold_retry",false); }
+  catch (const std::bad_alloc &) { threw=true; }
+  Active=nullptr;
+  const bool stopped=!google::IsGoogleLoggingInitialized();
+  const bool restored=FLAGS_log_dir==before && FLAGS_max_log_size==maxSize &&
+      FLAGS_alsologtostderr==mirror && FLAGS_logtostderr==console && FLAGS_colorlogtostderr==color;
+  const bool injected=threw && (banner ? !PrefixFail.load() : c.refusals.load()==1);
+  const auto retained=c.live.load();
+  CubatariumInitLogging("cold_retry",false);
+  const bool recovered=google::IsGoogleLoggingInitialized() && FLAGS_log_dir==directory;
+  bool delivered=false,retired=false;
+  if (recovered)
+  {
+    CubatariumInitLogging("cold_retry",true);
+    const auto previous=Capture.recovered.load();
+    google::AddLogSink(&Capture);
+    Capture.recovering=true;
+    Emit(false);
+    Capture.recovering=false;
+    google::RemoveLogSink(&Capture);
+    delivered=Capture.recovered.load()==previous+1 && !FLAGS_alsologtostderr;
+    CubatariumShutdownLogging();
+    CubatariumShutdownLogging();
+    retired=!google::IsGoogleLoggingInitialized();
+  }
+  const bool ok=injected && stopped && restored && recovered && delivered && retired;
+  return {{"status",ok?"PASS":"FAIL"},{"banner",banner},{"injected",injected},
+      {"stopped",stopped},{"restored",restored},{"recovered",recovered},{"delivered",delivered},
+      {"retired",retired},{"retained_after_failure",retained},{"observed",Snapshot(c)}};
+}
+}
 int main(int argc,char **argv)
 {
+  if (argc==3 && (std::string(argv[1])=="--cold-directory" || std::string(argv[1])=="--cold-banner"))
+  {
+    const auto result=ColdRetry(argv[2],std::string(argv[1])=="--cold-banner");
+    std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';
+    return out && result["status"]=="PASS" ? 0 : 1;
+  }
   if(argc==3 && std::string(argv[1])=="--resources"){
     const auto result=glog_resource_fixture::Run();std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';std::cout<<result.dump()<<'\n';
     return out&&result["status"]=="PASS"?0:1;

@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A09 W04. Test cold logger rollback before glog startup and at the first banner. Preserve 13 groups W01-W83, keep engine and provider attribution separate. No W81 enumeration. A10, A11, V01-V14 and all stage exits remain.",
+    "immediate_primary": "S4.02 -> A09 W04. Reconcile retained logger storage with the original main30344 observation and W02/W04 static, TLS and config terms. Classify actual active site and utility paths. Preserve the fixed W01-W83 map, unresolved renderer candidates and A10 platform separation. No W81 enumeration. A11, V01-V14 and all stage exits remain.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -11757,12 +11757,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A09_OWNERS"
           }
+        },
+        {
+          "status": "PASS_A09_LOG_ROLLBACK_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LOG_ACCEPTANCE_2026_12_13.json",
+            "sha256": "e46ce1b68b2c580c34daa8f3164acbd8fe23d8140ec5a77847ef516c4bfef687",
+            "bytes": 7690
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A09_LOG"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A09 W04. Test cold logger rollback before glog startup and at the first banner. Preserve 13 groups W01-W83, keep engine and provider attribution separate. No W81 enumeration. A10, A11, V01-V14 and all stage exits remain.",
+      "next_action": "S4.02 -> A09 W04. Reconcile retained logger storage with the original main30344 observation and W02/W04 static, TLS and config terms. Classify actual active site and utility paths. Preserve the fixed W01-W83 map, unresolved renderer candidates and A10 platform separation. No W81 enumeration. A11, V01-V14 and all stage exits remain.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -11773,6 +11785,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A09_OWNERS"
+        }
+      },
+      "logger_rollback": {
+        "status": "PASS_A09_LOG_ROLLBACK_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LOG_ACCEPTANCE_2026_12_13.json",
+          "sha256": "e46ce1b68b2c580c34daa8f3164acbd8fe23d8140ec5a77847ef516c4bfef687",
+          "bytes": 7690
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A09_LOG"
         }
       }
     },
@@ -15793,7 +15817,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A09 W04. Test cold logger rollback before glog startup and at the first banner. Preserve 13 groups W01-W83, keep engine and provider attribution separate. No W81 enumeration. A10, A11, V01-V14 and all stage exits remain.",
+  "next_action": "S4.02 -> A09 W04. Reconcile retained logger storage with the original main30344 observation and W02/W04 static, TLS and config terms. Classify actual active site and utility paths. Preserve the fixed W01-W83 map, unresolved renderer candidates and A10 platform separation. No W81 enumeration. A11, V01-V14 and all stage exits remain.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -19846,5 +19870,18 @@
       "status": "PASS_COMMITTED_A09_OWNERS"
     },
     "previous_action": "S4.02 -> A09. Map the fixed W01-W83 engine residuals to accepted evidence and exact gaps. Reuse A01-A08. Separate A10 provider obligations. No renewed W81 object enumeration. V06 now ready, preserve V01-V14 and all stage exits."
+  },
+  "a09_log_2026_12_13": {
+    "status": "PASS_A09_LOG_ROLLBACK_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LOG_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e46ce1b68b2c580c34daa8f3164acbd8fe23d8140ec5a77847ef516c4bfef687",
+      "bytes": 7690
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A09_LOG"
+    },
+    "previous_action": "S4.02 -> A09 W04. Test cold logger rollback before glog startup and at the first banner. Preserve 13 groups W01-W83, keep engine and provider attribution separate. No W81 enumeration. A10, A11, V01-V14 and all stage exits remain."
   }
 }
