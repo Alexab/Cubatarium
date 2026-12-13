@@ -7710,13 +7710,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A09_GUI"
       }
+    },
+    {
+      "id": "S4.02.A09.visual",
+      "certificate": "S4_02_A09_VISUAL_PROGRESS_2026_12_13.json",
+      "sha256": "e128e60267a701e253eac3a68ed63c3d3f3d7189ddf5e48b462154385496f242",
+      "status": "INCOMPLETE_A09_VISUAL_REQUIRES_COMMITTED_WITNESS",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_PROGRESS_2026_12_13.json",
+        "sha256": "e128e60267a701e253eac3a68ed63c3d3f3d7189ddf5e48b462154385496f242",
+        "bytes": 32166
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\postcommit-witness.json",
+        "status": "COMMITTED_INCOMPLETE_A09_VISUAL"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A09 W38-W50. Bind cold visual cache and status catalog construction, renderer scratch, actor appearance and pose, fallback graphics, warmed equipment and viewmodel and enabled foot diagnostics to real native route evidence. Reuse scoped W01-W37, retain transient frame/upload and unobserved lifetime obligations, W51-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "next_action": "S4.02 -> A09 W38-W50 OPEN. Preserve both 304-block motor routes, 240 foot observations and viewmodel bones/items. Next isolate legacy equipment and viewmodel cache consumers without player relocation. Join cold construction, renderer scratch, appearance/pose, fallback and temporary holders. Carry both routes legacy mesh discrepancies into phase-matched gate reconciliation before final acceptance. Retain W51-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -19363,5 +19378,18 @@
       "status": "PASS_COMMITTED_A09_GUI"
     },
     "previous_action": "S4.02 -> A09 W21-W37. Reconcile shared GUI context, overlays, icons and callbacks. Keep transient frame and upload ownership separate. Reuse scoped W01-W20, retain unobserved lifetime obligations and W38-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration."
+  },
+  "a09_visual_2026_12_13": {
+    "status": "INCOMPLETE_A09_VISUAL_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_PROGRESS_2026_12_13.json",
+      "sha256": "e128e60267a701e253eac3a68ed63c3d3f3d7189ddf5e48b462154385496f242",
+      "bytes": 32166
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\postcommit-witness.json",
+      "status": "COMMITTED_INCOMPLETE_A09_VISUAL"
+    },
+    "previous_action": "S4.02 -> A09 W38-W50. Bind cold visual cache and status catalog construction, renderer scratch, actor appearance and pose, fallback graphics, warmed equipment and viewmodel and enabled foot diagnostics to real native route evidence. Reuse scoped W01-W37, retain transient frame/upload and unobserved lifetime obligations, W51-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration."
   }
 }

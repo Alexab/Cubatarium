@@ -2037,6 +2037,11 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
     application->Startup(paths.ResolveWritable("config.json").string());
     progress.reset();
     WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"flight","menu");
+    // Opt-in diagnostics only. A first-frame sample misses lazily loaded models.
+    const auto *visualPhases = std::getenv("CUBA_CATALOG_VISUAL_PHASES");
+    const auto *domainDir = std::getenv("CUBA_CATALOG_RUNTIME_DOMAIN");
+    const bool sampleVisualPhases = visualPhases && std::string_view(visualPhases) == "1" &&
+                                    domainDir && *domainDir;
     if (!application->StartupSucceeded())
     {
       std::cerr << "flight-sim: startup failed" << std::endl;
@@ -2365,6 +2370,8 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
           {
             ++ingame_frames_seen;
             if(ingame_frames_seen==1)WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"flight","in-game");
+            if (sampleVisualPhases && ingame_frames_seen == 60)
+              WriteCatalogRuntimeDomain(*core, *application, launcherRoots, "flight", "frame-60");
             if (!ingame_clock_started)
             {
               world->GetBlockWorld().GetChunkManager().ForEachChunk(
@@ -3399,9 +3406,12 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                                end_route_lateral_deviation_blocks);
               }
             }
-            return ingame_sec >= in_game_seconds ||
-                   (bot_terminal_time >= 0.0 && ingame_frames_seen >= 30 &&
-                    ingame_sec >= bot_terminal_time + options.StopPhaseSec);
+            const bool finished = ingame_sec >= in_game_seconds ||
+                                  (bot_terminal_time >= 0.0 && ingame_frames_seen >= 30 &&
+                                   ingame_sec >= bot_terminal_time + options.StopPhaseSec);
+            if (sampleVisualPhases && finished)
+              WriteCatalogRuntimeDomain(*core, *application, launcherRoots, "flight", "terminal");
+            return finished;
           }
           return false;
         });
