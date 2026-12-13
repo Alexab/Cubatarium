@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Blocks/BlockDefinitionStorage.h"
+#include "Core/Memory/VisualAssetCensus.h"
+#include "Items/FpViewmodelRenderer.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
@@ -152,6 +154,26 @@ inline void WriteArmorDefinition(const std::filesystem::path &folder,
 
 /// Call in the existing legacy FP driver's GL context after its icon witness.
 /// assets contains the driver's genuine legacy model, atlas, and definitions.
+inline nlohmann::json LegacyOwnerSample(const CreatureDrawQueue *queue = nullptr)
+{
+  VisualAssetCensus census;
+  UFpViewmodelRenderer::InspectLegacyVisualAssets(census);
+  WornEquipmentDrawer::InspectVisualAssets(census);
+  if (queue)
+    census.AddQueue(*queue);
+  const auto storage = census.Result();
+  const auto &mesh = storage.rows[static_cast<size_t>(VisualAssetKind::Gltf)];
+  const auto refs = [&](VisualAssetOwner owner) {
+    return mesh.references[static_cast<size_t>(owner)];
+  };
+  return {{"supported", storage.supported}, {"unknown", storage.unmeasuredReferences},
+          {"nonowning", storage.nonowningMeshes}, {"tables", storage.legacyTableBytes},
+          {"queue_bytes", storage.queueBytes}, {"assets", mesh.detached},
+          {"controls", mesh.detachedControlBytes}, {"payload", mesh.detachedPayloadBytes},
+          {"fp", refs(VisualAssetOwner::Viewmodel)}, {"equipment", refs(VisualAssetOwner::Equipment)},
+          {"queued", refs(VisualAssetOwner::Queue)}};
+}
+
 inline void RunLegacyLooseQueueControls(nlohmann::json &report,
                                         const std::filesystem::path &assets)
 {
@@ -246,6 +268,8 @@ inline void RunLegacyLooseQueueControls(nlohmann::json &report,
   const auto heldCount = queue.Size();
   WornEquipmentDrawer::SubmitFromCreature(queue, actor, vp, actorModel, bones);
   const auto equipmentCount = queue.Size();
+  report["legacy_owners"]["equipment"] = LegacyOwnerSample();
+  report["legacy_owners"]["queued"] = LegacyOwnerSample(&queue);
   Require(heldCount == 3 && equipmentCount == 6,
           "actual wield and worn fallbacks submit three genuine primitives each");
   queue.StampLight(0, carrierPair);

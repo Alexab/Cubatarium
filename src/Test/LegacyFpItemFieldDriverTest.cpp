@@ -316,6 +316,7 @@ void TestCases(const fs::path &repository, const fs::path &report_path, Json &re
 
   auto fp_shaders = std::make_shared<UShaderManager>();
   UFpViewmodelRenderer fp(items, nullptr, nullptr, nullptr, fp_shaders);
+  report["legacy_owners"]["cold"] = LegacyOwnerSample();
   Check(fp.Initialize(), "standalone renderer uses a fresh shader manager");
   const auto skin_shader = fp_shaders->GetShader("fp_viewmodel");
   Check(skin_shader && skin_shader->GetUniformLocation("uLightIntensity") < 0 &&
@@ -429,7 +430,9 @@ void TestCases(const fs::path &repository, const fs::path &report_path, Json &re
   const bool icon_match = CapturePixels(icon_probes, Albedo, false, icon);
   report["rows"].push_back(std::move(icon));
   Check(icon_match && glGetError() == GL_NO_ERROR, "legacy GUI icon remains unlit after gameplay draws");
+  report["legacy_owners"]["first_person"] = LegacyOwnerSample();
   cutum::RunLegacyLooseQueueControls(report, assets);
+  report["legacy_owners"]["retired"] = LegacyOwnerSample();
 }
 } // namespace
 
