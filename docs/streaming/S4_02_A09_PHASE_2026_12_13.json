@@ -1,0 +1,51 @@
+{
+  "base": "b96df05a9",
+  "artifacts": "build\\desktop-msvc\\a09-phase-r1",
+  "build": "python -B tools/release_build_with_provenance.py",
+  "timeout_seconds": [
+    1800,
+    480,
+    480
+  ],
+  "gates": [
+    "W72-W81 verify existing scoped evidence and provider gaps only. No W81 enumeration.",
+    "W82 two replacements plus failed-save recovery with old generation held and successor committed. W83 runner and direct cancellation, no publication and retirement. Full and Flat startup on copies, normal exit and config/world/source restored. Preserve fast exit receipt and aggregate failures."
+  ],
+  "full": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\full",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--probe-terrain-save-failure",
+      "--process-timeout",
+      "390"
+    ],
+    "env": {}
+  },
+  "flat": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-phase-r1\\flat",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--probe-terrain-save-failure",
+      "--process-timeout",
+      "390",
+      "--flat-publication"
+    ],
+    "env": {}
+  }
+}
