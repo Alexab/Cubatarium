@@ -1633,7 +1633,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 A09 P_ENGINE quantify temporary allocations during visual model decoding alongside retained payloads. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
+  "next_action": "S4.02 A09 P_ENGINE reconcile visual loader concurrency and simultaneous retained payloads against E12 source bounds. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -13403,5 +13403,14 @@
       "bytes": 3652
     },
     "previous_action": "S4.02 A09 P_ENGINE reconcile simultaneous visual holders including independent preview assets and loader temporary storage. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81."
+  },
+  "a09_item_view_2026_12_13": {
+    "status": "PASS_ITEM_VIEW_SCOPED_VISUAL_HOLDERS_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_VIEW_PROGRESS_2026_12_13.json",
+      "sha256": "6a32bd8192e86be68355ebf4bd68b64eef1cb163058cc9ad35a2409b0910a5b5",
+      "bytes": 3671
+    },
+    "previous_action": "S4.02 A09 P_ENGINE quantify temporary allocations during visual model decoding alongside retained payloads. Keep W55-W57 and W75-W77 unsupported backing, W58 FAIL, A10/A11, V01 conflicts, motion, V12 numbers and exits. No W81."
   }
 }

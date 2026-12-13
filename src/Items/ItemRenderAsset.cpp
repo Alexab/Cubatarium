@@ -13,6 +13,7 @@
 #include <glm/gtc/quaternion.hpp>
 #include <limits>
 #include <mutex>
+#include <optional>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <unordered_map>
@@ -113,7 +114,33 @@ struct Reader
   CatalogJsonDocument Data;
   std::vector<std::vector<unsigned char>> Buffers;
 
-  std::vector<double> Read(size_t index, const char *type) const
+  // Buffers are complete before scene traversal and stay alive through
+  // primitive construction. Views never escape the current primitive.
+  struct Accessor
+  {
+    const unsigned char *data;
+    size_t count, width, stride, bytes;
+
+    size_t size() const noexcept { return count * width; }
+
+    double operator[](size_t i) const
+    {
+      const auto *p = data + (i / width) * stride + (i % width) * bytes;
+      if (width != 1)
+      {
+        float value;
+        std::memcpy(&value, p, sizeof(value));
+        Require(std::isfinite(value), "non-finite vertex value");
+        return value;
+      }
+      unsigned value = 0;
+      for (size_t k = 0; k < bytes; ++k)
+        value |= unsigned(p[k]) << (8 * k);
+      return value;
+    }
+  };
+
+  Accessor Read(size_t index, const char *type) const
   {
     const auto &a = Data.at("accessors").at(index);
     Require(!a.contains("sparse") && !a.value("normalized", false),
@@ -144,31 +171,7 @@ struct Reader
                 offset <= viewLength && bytes * width <= viewLength - offset &&
                 count - 1 <= (viewLength - offset - bytes * width) / stride,
             "accessor exceeds bufferView or item budget");
-    std::vector<double> out;
-    out.reserve(count * width);
-    for (size_t i = 0; i < count; ++i)
-      for (size_t j = 0; j < width; ++j)
-      {
-        const auto *p =
-            buffer.data() + viewOffset + offset + i * stride + j * bytes;
-        double value = 0;
-        if (component == 5126)
-        {
-          float number;
-          std::memcpy(&number, p, 4);
-          value = number;
-        }
-        else
-        {
-          unsigned number = 0;
-          for (size_t k = 0; k < bytes; ++k)
-            number |= unsigned(p[k]) << (8 * k);
-          value = number;
-        }
-        Require(std::isfinite(value), "non-finite vertex value");
-        out.push_back(value);
-      }
-    return out;
+    return {buffer.data() + viewOffset + offset, count, width, stride, bytes};
   }
 };
 
@@ -515,18 +518,28 @@ DecodeItemRenderAsset(const std::filesystem::path &path, CatalogJsonDocument dat
         const auto positions = reader.Read(attrs.at("POSITION"), "VEC3");
         const auto indices = reader.Read(p.at("indices"), "SCALAR");
         Require(indices.size() % 3 == 0, "triangle indices must be triples");
-        for (double index : indices)
-          Require(index >= 0 && index < positions.size() / 3 &&
-                      std::floor(index) == index,
-                  "index outside vertex buffer");
-        std::vector<double> normals;
+        ItemRenderPrimitive primitive;
+        primitive.Indices.reserve(indices.size());
+        for (size_t i = 0; i < indices.size(); ++i)
+        {
+          const auto index = static_cast<unsigned>(indices[i]);
+          Require(index < positions.count, "index outside vertex buffer");
+          primitive.Indices.push_back(index);
+        }
+        const auto uv = reader.Read(attrs.at("TEXCOORD_0"), "VEC2");
+        Require(uv.count == positions.count, "vertex attribute counts differ");
+        std::optional<Reader::Accessor> normals;
+        std::vector<glm::vec3> sums;
         if (attrs.contains("NORMAL"))
+        {
           normals = reader.Read(attrs.at("NORMAL"), "VEC3");
+          Require(normals->count == positions.count, "vertex attribute counts differ");
+        }
         else
         {
           Require(legacyPreviewNormals && (!extras || extras->value("design_version", 0) != 3),
                   "item requires authored normals");
-          std::vector<glm::vec3> sums(positions.size() / 3, glm::vec3(0));
+          sums.resize(positions.count, glm::vec3(0));
           auto point = [&](size_t i)
           {
             return glm::vec3(positions[i * 3], positions[i * 3 + 1],
@@ -534,29 +547,21 @@ DecodeItemRenderAsset(const std::filesystem::path &path, CatalogJsonDocument dat
           };
           for (size_t i = 0; i < indices.size(); i += 3)
           {
-            const auto a = size_t(indices[i]), b = size_t(indices[i + 1]),
-                       c = size_t(indices[i + 2]);
+            const auto a = primitive.Indices[i], b = primitive.Indices[i + 1],
+                       c = primitive.Indices[i + 2];
             const auto n = glm::cross(point(b) - point(a), point(c) - point(a));
             sums[a] += n;
             sums[b] += n;
             sums[c] += n;
           }
-          normals.reserve(positions.size());
-          for (const auto &n : sums)
+          for (auto &n : sums)
           {
             Require(glm::length(n) > 1e-8f,
                     "legacy preview has degenerate normals");
-            const auto unit = glm::normalize(n);
-            normals.insert(normals.end(), {unit.x, unit.y, unit.z});
+            n = glm::normalize(n);
           }
-          source.Scratch(positions, indices, sums, normals);
+          source.Scratch(sums);
         }
-        const auto uv = reader.Read(attrs.at("TEXCOORD_0"), "VEC2");
-        source.Scratch(positions, indices, normals, uv);
-        Require(normals.size() == positions.size() &&
-                    uv.size() / 2 == positions.size() / 3,
-                "vertex attribute counts differ");
-        ItemRenderPrimitive primitive;
         primitive.Low = glm::vec3(std::numeric_limits<float>::max());
         primitive.High = -primitive.Low;
         primitive.Node = nodeIndex;
@@ -564,13 +569,13 @@ DecodeItemRenderAsset(const std::filesystem::path &path, CatalogJsonDocument dat
         Require(primitive.Material < asset->Materials.size(),
                 "invalid material index");
         primitive.Vertices.reserve((positions.size() / 3) * 8);
-        primitive.Indices.reserve(indices.size());
-        for (size_t i = 0; i < positions.size() / 3; ++i)
+        for (size_t i = 0; i < positions.count; ++i)
         {
           const glm::vec3 point(positions[i * 3], positions[i * 3 + 1],
                                 positions[i * 3 + 2]);
-          const glm::vec3 normal(normals[i * 3], normals[i * 3 + 1],
-                                 normals[i * 3 + 2]);
+          const auto normal = normals
+              ? glm::vec3((*normals)[i * 3], (*normals)[i * 3 + 1], (*normals)[i * 3 + 2])
+              : sums[i];
           Require(std::abs(glm::length(normal) - 1.f) < 1e-3f,
                   "normals must be unit length");
           primitive.Low = glm::min(primitive.Low, point);
@@ -583,8 +588,6 @@ DecodeItemRenderAsset(const std::filesystem::path &path, CatalogJsonDocument dat
                                      float(uv[i * 2]), float(uv[i * 2 + 1]),
                                      normal.x, normal.y, normal.z});
         }
-        for (double value : indices)
-          primitive.Indices.push_back(unsigned(value));
         asset->Primitives.push_back(std::move(primitive));
       }
   };
