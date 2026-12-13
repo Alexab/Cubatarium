@@ -1,6 +1,7 @@
 #pragma once
 #include "App/ApplicationActionLifetime.h"
 #include "WorldGen/Core/LiveCatalogCharge.h"
+#include "WorldGen/Core/CatalogWrapperCharge.h"
 #include "WorldGen/Core/CatalogOwnerProfileBinding.h"
 #include "WorldGen/Core/WorldGenBuildLifetime.h"
 #include "Core/Jobs/CatalogThreadLifetime.h"
@@ -32,6 +33,7 @@ struct CatalogApplyEntry
   } publications;
   ExecutingApplicationAction::PackSources actionPacks;
   LiveCatalogCharge live;
+  CatalogWrapperCharge wrappers;
   bool separateDefinition{};
   unsigned stage{};
 

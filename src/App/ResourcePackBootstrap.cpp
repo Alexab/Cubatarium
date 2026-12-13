@@ -367,6 +367,11 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   {
     std::ofstream trace(std::filesystem::path(dir)/"apply-entry.txt",std::ios::app);
     const auto &live=entry.live;
+    const auto &w=entry.wrappers;
+    std::ofstream wrappers(std::filesystem::path(dir)/"apply-wrappers.txt",std::ios::app);
+    wrappers << w.revision << ' ' << w.registry << ' ' << w.storages << ' ' << w.catalogs << ' '
+             << w.caches << ' ' << w.merge << ' ' << w.gpu << ' ' << w.cacheUnit << ' '
+             << w.storageUnit << ' ' << w.independentBase << ' ' << w.Total(entry.domain.resource_roots) << '\n';
     std::ofstream versions(std::filesystem::path(dir)/"apply-live.txt",std::ios::app);
     versions << reuse << ' ' << live.packs << ' ' << live.features << ' ' << live.refs << ' '
              << live.factories << ' ' << live.diagnostics << ' ' << live.registries << ' '

@@ -177,6 +177,9 @@ struct PackRebuildCaller
     const auto live=entry.live.Total();
     if (!live) return 0;
     NameStorageAdd(sum,live);
+    const auto wrappers=entry.wrappers.Total(entry.domain.resource_roots);
+    if (!wrappers || bool(entry.wrappers.independentBase)==p.sharedBase) return 0;
+    NameStorageAdd(sum,wrappers);
     NameStorageAdd(sum,progressBytes);
     for (size_t bytes : {distinct.total,p.library,p.gpu,entry.otherDefinitions,entry.callbacks})
       NameStorageAdd(sum,bytes);

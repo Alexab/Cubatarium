@@ -1,6 +1,7 @@
 #pragma once
 #include "WorldGen/Core/CatalogMemberProjection.h"
 #include "WorldGen/Core/LiveCatalogCharge.h"
+#include "WorldGen/Core/CatalogWrapperCharge.h"
 #include "App/ApplicationActionLifetime.h"
 #include "WorldGen/Core/CooperativeSettingsStorage.h"
 #include "WorldGen/Core/GenerationTextStorage.h"
@@ -22,6 +23,7 @@ struct CatalogResourceProjection
   uint64_t callbackMask{};
   CatalogOwnerProfileBinding observed;
   LiveCatalogCharge live;
+  CatalogWrapperCharge wrappers;
   ExecutingApplicationAction::Storage actions;
   ApplicationWidgetCallbacks widgets;
   UMeshCaptureWorker::DispatchStorage captureDispatch;
@@ -296,6 +298,24 @@ struct CatalogResourceProjection
         library.definitions,old.count,old.factory,old.total,
         out.documents.payload,out.documentFactories,libraryOwner.bytes.requested,true};
     if (!out.live.Total()) return std::nullopt;
+    // G02. Only the launcher's normal graph can use these factory sizes.
+    // A replacement may have a second cache until the registry swaps it.
+    const auto maps=registry->ReadMapSource();
+    if (roots.Registries()!=1 || all->count!=std::array<size_t,4>{1,1,1,1} ||
+        !CatalogInputVersionSource::UsesDefinitions(*launcher.cubes,out.separateDefinition ? launcher.blocks : storage))
+      return std::nullopt;
+    StlSourceStorage mergeFactory,gpuFactory,cacheFactory,blockFactory,baseFactory;
+    mergeFactory.SharedObject<UBlockMergeRegistry>();
+    gpuFactory.SharedObject<UTextureCubeStorage>();
+    cacheFactory.SharedObject<UPlaceholderTextureCache>();
+    blockFactory.SharedObject<UBlockDefinitionStorage>();
+    if (!out.sharedBase) baseFactory.SharedObject<UTextureBaseStorage>();
+    for (const auto *part:{&mergeFactory,&gpuFactory,&cacheFactory,&blockFactory,&baseFactory})
+      if (!part->bytes.supported || part->bytes.overflow) return std::nullopt;
+    out.wrappers={maps.revision,maps.identity,maps.UniqueBytes(),roots.blockStorages,roots.catalogs,
+        all->cacheCount,mergeFactory.bytes.requested,gpuFactory.bytes.requested,cacheFactory.bytes.requested,
+        blockFactory.bytes.requested,baseFactory.bytes.requested};
+    if (!out.wrappers.Total(roots.Resources())) return std::nullopt;
     const auto threads=CatalogThreadLifetime::Read();
     if (!threads.known || members.threads.epoch!=threads.epoch || !start.Current() ||
         !out.cooperative.Current() || !out.generationText.Current() || !out.retiredPrefabs.Current() ||

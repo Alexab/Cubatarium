@@ -163,6 +163,12 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
         const auto &r=*resource;
         const auto &profile=r.observed;
         const auto &live=r.live;
+        const auto &w=r.wrappers;
+        const auto maps=launcher.world->GetBlockRegistry().ReadMapSource();
+        report["wrapper_sources"]={{"revision",w.revision},{"registry",w.registry},{"text",maps.text},
+            {"tables",maps.tables},{"token",maps.token},{"storages",w.storages},{"catalogs",w.catalogs},
+            {"caches",w.caches},{"units",{w.merge,w.gpu,w.cacheUnit,w.storageUnit,w.independentBase}},
+            {"total",w.Total(roots.Resources())}};
         report["live_versions"]={{"bodies",{live.packs,live.features,live.refs}},
             {"factories",live.factories},{"detached",{live.diagnostics,live.registries,live.images}},
             {"definitions",live.prefabCount},{"library_factory",live.libraryFactory},{"total",live.Total()}};
@@ -327,6 +333,15 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   flipped.publications.sharedBase=!flipped.publications.sharedBase;
   altered+=!CatalogApplyScope::ResourcesCurrent(core,flipped);
   const bool current=CatalogApplyScope::ResourcesCurrent(core,original);
+  const auto alterWrapper=[&](auto field) {
+    auto changed=original;
+    ++(changed.wrappers.*field);
+    altered+=!CatalogApplyScope::ResourcesCurrent(core,changed);
+  };
+  alterWrapper(&CatalogWrapperCharge::identity);
+  alterWrapper(&CatalogWrapperCharge::revision);
+  alterWrapper(&CatalogWrapperCharge::registry);
+  alterWrapper(&CatalogWrapperCharge::storages);
   auto absent=original;
   absent.live.known=false;
   altered+=!CatalogApplyScope::ResourcesCurrent(core,absent);

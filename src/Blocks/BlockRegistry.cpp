@@ -1,4 +1,5 @@
 #include "Blocks/BlockRegistry.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Render/Textures/TextureCube.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
@@ -49,7 +50,9 @@ void UBlockRegistry::SetMergeRegistry(
 void UBlockRegistry::SetDefinitions(
     std::shared_ptr<UBlockDefinitionStorage> definitions)
 {
+  std::unique_lock lock(MapsMutex);
   Definitions = std::move(definitions);
+  if (Maps.revision) ++Maps.revision;
 }
 
 void UBlockRegistry::Reload() { RebuildMaps(); }
@@ -57,18 +60,43 @@ void UBlockRegistry::Reload() { RebuildMaps(); }
 void UBlockRegistry::RebuildMaps()
 {
   std::unique_lock lock(MapsMutex);
+  // An interrupted rebuild leaves no usable declaration until a full retry.
+  if (Maps.revision) ++Maps.revision;
+  Maps.identity=0;
   NameToId.clear();
   IdToName.clear();
+  StlSourceStorage strings;
+  const auto install=[&](const std::string &name,BlockId id) {
+    const auto inserted=NameToId.insert_or_assign(name,id);
+    if (inserted.second) strings.Text(inserted.first->first);
+    auto &reverse=IdToName[id];
+    StlSourceStorage prior;
+    prior.Text(reverse);
+    if (prior.bytes.overflow || prior.bytes.requested>strings.bytes.requested)
+      strings.bytes.supported=false;
+    else strings.bytes.requested-=prior.bytes.requested;
+    reverse=name;
+    strings.Text(reverse);
+  };
+  const auto finish=[&] {
+    StlSourceStorage tables,token;
+    tables.Hash(NameToId);
+    tables.Hash(IdToName);
+    token.SharedObject<const unsigned char>();
+    if (!strings.bytes.supported || strings.bytes.overflow || !tables.bytes.supported ||
+        tables.bytes.overflow || !token.bytes.supported || token.bytes.overflow) return;
+    Maps={Maps.revision,reinterpret_cast<uintptr_t>(LifetimeIdentity.get()),
+          tables.bytes.requested,strings.bytes.requested,token.bytes.requested};
+  };
 #ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
   if (MergeRegistry)
   {
     const auto name_to_id = MergeRegistry->SnapshotNameToId();
     for (const auto &entry : name_to_id)
     {
-      NameToId[entry.first] = entry.second;
-      IdToName[entry.second] = entry.first;
+      install(entry.first,entry.second);
     }
-    return;
+    return finish();
   }
 #endif
   if (Definitions)
@@ -76,14 +104,13 @@ void UBlockRegistry::RebuildMaps()
     const auto catalog = Definitions->GetCatalogSnapshot();
     for (const auto &entry : catalog->ById)
     {
-      NameToId[entry.second.Name] = entry.first;
-      IdToName[entry.first] = entry.second.Name;
+      install(entry.second.Name,entry.first);
     }
   }
 #ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
   if (!Textures)
   {
-    return;
+    return finish();
   }
   for (const auto &entry : Textures->GetTextures())
   {
@@ -93,10 +120,10 @@ void UBlockRegistry::RebuildMaps()
     {
       continue;
     }
-    NameToId[cube.GetName()] = Id;
-    IdToName[Id] = cube.GetName();
+    install(cube.GetName(),Id);
   }
 #endif
+  finish();
 }
 
 std::shared_ptr<const BlockDefinitionCatalog>

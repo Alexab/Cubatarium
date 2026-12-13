@@ -42,6 +42,23 @@ public:
   // Opaque owner identity survives address reuse in weak caches; it owns no
   // registry data, so an idle worker never keeps a retired registry alive.
   const std::shared_ptr<const void> &GetLifetimeIdentity() const noexcept {return LifetimeIdentity;}
+  struct MapSource
+  {
+    uint64_t revision{1};
+    uintptr_t identity{};
+    size_t tables{},text{},token{};
+    size_t UniqueBytes() const noexcept
+    {
+      if (!revision || !identity || !tables || !token || tables>SIZE_MAX-text ||
+          tables+text>SIZE_MAX-token || tables+text+token>SIZE_MAX-sizeof(UBlockRegistry)) return 0;
+      return sizeof(UBlockRegistry)+tables+text+token;
+    }
+  };
+  MapSource ReadMapSource() const
+  {
+    std::shared_lock lock(MapsMutex);
+    return Maps;
+  }
 
   BlockId GetIdByTypeName(const std::string &Name) const;
   BlockId GetPackBlockIdByTypeName(const std::string &Name) const;
@@ -94,6 +111,7 @@ private:
   std::unordered_map<std::string, BlockId> NameToId;
   std::unordered_map<BlockId, std::string> IdToName;
   mutable std::shared_mutex MapsMutex;
+  MapSource Maps;
   mutable BlockPhysicsProfile SolidDefault;
   BlockAnimationSpec DefaultAnimation{};
 };

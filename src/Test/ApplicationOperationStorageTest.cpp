@@ -13,6 +13,8 @@
 #include "Test/ApplicationOperationStorageFixture.h"
 #include "App/ApplicationActionLifetime.h"
 #include "App/PackRebuildCaller.h"
+#include "Blocks/BlockRegistry.h"
+#include "Blocks/BlockDefinitionStorage.h"
 #include "Core/UiPump.h"
 #include "WorldGen/Core/SettingsTextBudget.h"
 #include <thread>
@@ -723,6 +725,46 @@ int main(int argc,char **argv){
       other.Close();phase.Close();
       require(!join(),"closed phase");
       Probe::Clear(app);
+      std::array<size_t,6> registryChecks{};
+      {
+        auto definitions=std::make_shared<UBlockDefinitionStorage>();
+        auto emptyDefinitions=std::make_shared<UBlockDefinitionStorage>();
+        std::unordered_map<BlockId,BlockDefinition> defs;
+        std::unordered_map<std::string,BlockId> names;
+        for (size_t i=1;i<=320;++i)
+        {
+          const auto id=static_cast<BlockId>(i);
+          auto &value=defs[id];
+          value.Id=id;
+          value.Name=i<3 ? std::string(4096,'b') : std::string(64,'x')+std::to_string(i);
+          names[value.Name]=id;
+        }
+        definitions->ReplaceAll(std::move(defs),std::move(names));
+        observation::Scope measure;
+        auto registry=std::make_unique<UBlockRegistry>(nullptr,definitions);
+        const auto start=observation::State.attempts;
+        const auto original=registry->ReadMapSource();
+        require(original.UniqueBytes()==observation::State.live && original.text>3*4096 &&
+            observation::State.attempts==start,"actual unique registry and map source");
+        observation::State.fail_after=start;
+        bool refused=false;
+        try { registry->Reload(); } catch (const std::bad_alloc &) { refused=true; }
+        observation::State.fail_after=SIZE_MAX;
+        require(refused && !registry->ReadMapSource().UniqueBytes(),"interrupted map declaration");
+        registry->Reload();
+        const auto retry=registry->ReadMapSource();
+        require(retry.UniqueBytes()==observation::State.live && retry.text==original.text &&
+            retry.revision>original.revision && retry.identity==original.identity,"registry retry accounting");
+        registry->SetDefinitions(emptyDefinitions);
+        registry->Reload();
+        const auto cleared=registry->ReadMapSource();
+        require(!cleared.text && cleared.UniqueBytes()==observation::State.live &&
+            cleared.revision>retry.revision,"retained hash backing after reload");
+        registryChecks={sizeof(UBlockRegistry),original.tables,original.text,original.token,
+                        original.UniqueBytes(),cleared.UniqueBytes()};
+        registry.reset();
+        require(!observation::State.live && !observation::State.blocks,"registry last release");
+      }
       size_t base{},copied{},grown{},worldBytes{},forwardedBytes{},idBytes{},loadBytes{},sharedJoin{},distinctJoin{};
       {
         observation::Scope epoch;
@@ -840,6 +882,8 @@ int main(int argc,char **argv){
         op.prefix_peak=1000;
         op.coverage=MergeRebuildOperationReceipt::All;
         op.whole_supported=op.complete=op.prefix_supported=op.manifest_supported=true;
+        entry.wrappers={1,1,10,2,2,1,20,30,40,50,0};
+        entry.domain.resource_roots=10;
         require(!stable.JoinedUpper(initial,entry,op),"missing live publications");
         entry.live.known=true;
         entry.live.factories=7;
@@ -854,10 +898,17 @@ int main(int argc,char **argv){
         entry.live.retiredPayload=1;
         require(!stable.JoinedUpper(initial,entry,op),"missing retired owner");
         entry.live.retiredPayload=0;
+        auto invalidWrappers=entry.wrappers;
+        invalidWrappers.caches=2;
+        require(invalidWrappers.Total(11)==190 && !invalidWrappers.Total(10),"swapped placeholder identity count");
+        invalidWrappers.cacheUnit=SIZE_MAX;
+        require(!invalidWrappers.Total(11),"wrapper overflow");
         sharedJoin=stable.JoinedUpper(initial,entry,op);
         entry.publications.sharedBase=false;
+        require(!stable.JoinedUpper(initial,entry,op),"missing independent base");
+        entry.wrappers.independentBase=60;
         distinctJoin=stable.JoinedUpper(initial,entry,op);
-        require(sharedJoin==grown+1341 && distinctJoin==sharedJoin+20,"distinct publication payloads");
+        require(sharedJoin==grown+1491 && distinctJoin==sharedJoin+80,"distinct publication payloads");
         require(stable.JoinedUpper(initial,entry,op,80)==distinctJoin+80 &&
                 !stable.JoinedUpper(initial,entry,op,SIZE_MAX),"progress text charge");
         require(!caller.JoinedUpper(initial,entry,op),"changed assignment payload");
@@ -900,7 +951,7 @@ int main(int argc,char **argv){
           entry.actionPacks=*sources;
           entry.callbacks=app.InspectOperationStorage(packPhase,true).Total()+sources->executing;
           const auto sum=request.JoinedUpper(start,entry,op);
-          require(sum==expectedDistinct+entry.callbacks+1311 && observation::State.attempts==attemptsBefore,
+          require(sum==expectedDistinct+entry.callbacks+1521 && observation::State.attempts==attemptsBefore,
               "unique pack owners and allocation-free join");
           aliasBytes+=start.total-expectedDistinct;
           ++aliasChecks;
@@ -1018,6 +1069,7 @@ int main(int argc,char **argv){
           {"parallel_text",{parallelText.threads,parallelText.copies,parallelText.temporary}},
           {"pack_world",{worldBytes,forwardedBytes,idBytes,loadBytes}},
           {"pack_join",{sharedJoin,distinctJoin}},
+          {"registry_maps",registryChecks},
           {"pack_aliases",{aliasChecks,aliasBytes}},
           {"outer",outer},{"nested",nested},{"query_attempts",attempts},
           {"unknown_rejected",unknown},{"exception",threw},{"successor",successor},{"retired",true}};

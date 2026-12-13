@@ -244,6 +244,13 @@ class CatalogInputVersionSource
   }
 public:
   CatalogInputFamily InputFamily() const noexcept {return Family;}
+  static bool UsesDefinitions(const UTextureCubeStorage &gpu,
+                              const std::shared_ptr<UBlockDefinitionStorage> &storage) noexcept
+  {
+    const auto &actual=gpu.BlockDefinitions;
+    return actual && storage && actual.get()==storage.get() &&
+        !actual.owner_before(storage) && !storage.owner_before(actual);
+  }
   const void *ObjectIdentity() const noexcept {return Target;}
   const void *PeerObjectIdentity() const noexcept {return PeerTarget;}
   bool HasPeer(const CatalogInputVersionSource &other) const noexcept

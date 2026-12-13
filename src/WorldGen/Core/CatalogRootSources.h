@@ -112,7 +112,8 @@ public:
     out.backing=storage.bytes.requested;
     return out;
   }
-  size_t catalogs{}, activeSlots{};
+  size_t catalogs{}, blockStorages{}, activeSlots{};
+  size_t Registries() const { return registries; }
   size_t Resources() const {return resources.size()+registries;}
   size_t Escaped() const {return retired.size();}
   size_t Worlds() const {return worlds.size();}
@@ -227,7 +228,9 @@ public:
   }
   template<class T> void BlockStorage(const std::shared_ptr<T> &p,const char *)
   {
-    if (Shared(p) && Shared(p->GetCatalogSnapshot())) ++catalogs;
+    if (!Shared(p)) return;
+    ++blockStorages;
+    if (Shared(p->GetCatalogSnapshot())) ++catalogs;
   }
   template<class T> void Merge(const std::shared_ptr<T> &p)
   {

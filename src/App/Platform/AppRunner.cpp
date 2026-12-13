@@ -109,6 +109,11 @@ static bool LauncherResourcesCurrent(const void *source,const CatalogApplyEntry 
   if (!observed || !(*observed==entry.actionPacks) || !observed->Covered(entry.callbacks) ||
       !entry.live.Total()) return false;
   const auto &p=entry.publications;
+  const auto maps=launcher.world->GetBlockRegistry().ReadMapSource();
+  const auto &wrappers=entry.wrappers;
+  if (!wrappers.Total(entry.domain.resource_roots) || wrappers.identity!=maps.identity ||
+      wrappers.revision!=maps.revision || wrappers.registry!=maps.UniqueBytes() ||
+      bool(wrappers.independentBase)==p.sharedBase) return false;
   const auto library=ReadPrefabLibraryInputFamily(launcher.objects);
   const auto cpu=ReadCpuTextureInputFamily(launcher.bases);
   const auto gpu=ReadGpuPublicationInputFamily(launcher.cubes);
@@ -154,6 +159,7 @@ static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
             resources.bytes[1],resources.bytes[2],resources.bytes[3],resources.sharedBase};
         entry.actionPacks=resources.actionPacks;
         entry.live=resources.live;
+        entry.wrappers=resources.wrappers;
         if (!entry.actionPacks.Covered(entry.callbacks)) return false;
         return true;
       },&stage);

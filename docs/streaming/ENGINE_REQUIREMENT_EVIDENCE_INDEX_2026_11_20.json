@@ -7380,13 +7380,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-liveversions-r1\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A03_LIVEVERSIONS"
       }
+    },
+    {
+      "id": "S4.02.A03.registry-owners",
+      "certificate": "S4_02_A03_REGISTRYOWNERS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "22f1a9bbc69f7053750db6bf13b655ba59365780aab7ed93abdd233d7a401985",
+      "status": "PASS_A03_REGISTRYOWNERS",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_REGISTRYOWNERS_ACCEPTANCE_2026_12_13.json",
+        "sha256": "22f1a9bbc69f7053750db6bf13b655ba59365780aab7ed93abdd233d7a401985",
+        "bytes": 52854
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-registryowners-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A03_REGISTRYOWNERS"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A03 P01. Distinct attached and detached worldgen owners, live and retired prefab definitions and pre-existing managed document terms joined at Apply. Reconcile remaining construction paths and other external roots against all 18 row gates, including default factories, saturation and retirement. Do not equate present observations with full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
+  "next_action": "S4.02 -> A03. Reconcile all 18 row inputs at stable launcher boundaries against ingress, capacity, alias, saturation, resume and retirement evidence. G02 registry maps and default resource factories now joined. Resolve uncovered construction paths P01 and external roots before granting row coverage. Do not equate present observations with full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -18747,5 +18762,18 @@
       "status": "PASS_COMMITTED_A03_LIVEVERSIONS"
     },
     "previous_action": "S4.02 -> A03 P01. Pack identities for stored/executing actions and runner checked. Reconcile external roots and owner construction lifetimes with member rows, then account for all 18 row gates. Current observations alone do not prove full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open."
+  },
+  "a03_registryowners_2026_12_13": {
+    "status": "PASS_A03_REGISTRYOWNERS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_REGISTRYOWNERS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "22f1a9bbc69f7053750db6bf13b655ba59365780aab7ed93abdd233d7a401985",
+      "bytes": 52854
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-registryowners-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_REGISTRYOWNERS"
+    },
+    "previous_action": "S4.02 -> A03 P01. Distinct attached and detached worldgen owners, live and retired prefab definitions and pre-existing managed document terms joined at Apply. Reconcile remaining construction paths and other external roots against all 18 row gates, including default factories, saturation and retirement. Do not equate present observations with full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open."
   }
 }
