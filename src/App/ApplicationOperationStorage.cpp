@@ -111,6 +111,7 @@ ApplicationActionStorage InspectApplicationAction(const std::function<void()> &f
   if(CaptureAction<CreateWorldMenuAction>(out,fn,static_cast<const IUGuiMenuHost*>(application),ApplicationActionKind::CreateWorld)){
     if(!out.callback.supported)return out;
     const auto &capture=*fn.target<CreateWorldMenuAction>();out.borrowed_host=reinterpret_cast<uintptr_t>(application);
+    out.packs=ActionPackIdentity::Of(capture.packs);
     out.captured[0]=Settings(capture.settings,e);NameStorageEnvelope v,t;v.supported=t.supported=true;Packs(capture.packs,v,t);out.captured[1]=v.requested;out.captured[2]=t.requested;out.overflow=e.overflow || v.overflow || t.overflow;
   }else if(CaptureAction<LoadWorldMenuAction>(out,fn,static_cast<const IUGuiMenuHost*>(application),ApplicationActionKind::LoadWorld)){
     if(!out.callback.supported)return out;
@@ -119,8 +120,10 @@ ApplicationActionStorage InspectApplicationAction(const std::function<void()> &f
   NameStorageEnvelope sum;sum.supported=true;NameStorageAdd(sum,out.callback.requests);for(auto n:out.captured)NameStorageAdd(sum,n);out.overflow=out.overflow || sum.overflow;if(out.overflow)out.callback.supported=false;return out;
 }
 WorldOperationStorage UWorldOperationRunner::InspectOwnedStorage(const UCore *core,const UWorld *world,bool history_known)const noexcept {
+  const auto identity=ActionPackIdentity::Of(Request.packs);
   WorldOperationStorage out;out.object=reinterpret_cast<uintptr_t>(this);out.core=reinterpret_cast<uintptr_t>(&Core);out.world=reinterpret_cast<uintptr_t>(&World);out.present=true;out.active=Active;out.stage=static_cast<size_t>(CurrentStage);
   out.supported=RootOwnerRepresentationSupported && history_known && core==&Core && world==&World;if(!out.supported)return out;
+  out.packs=identity;
   out.requests[0]=sizeof(*this);NameStorageEnvelope e;e.supported=true;Text(e,Request.worldName);out.requests[1]=e.requested;out.requests[2]=Settings(Request.settings,e);
   NameStorageEnvelope vectors,text;vectors.supported=text.supported=true;Packs(Request.packs,vectors,text);out.requests[3]=vectors.requested;out.requests[4]=text.requested;
   NameStorageEnvelope retained;retained.supported=true;Text(retained,Error);Text(retained,PendingWorldName);

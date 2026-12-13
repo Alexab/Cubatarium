@@ -9,6 +9,9 @@
 #include <nlohmann/json.hpp>
 namespace cutum {
 struct ApplicationOperationSourceProbe {
+  static const ResourcePackSelection &RunnerPacks(const UWorldOperationRunner &runner) { return runner.Request.packs; }
+  static auto &Pending(UApplication &app) { return app.PendingMenuAction; }
+  static auto &Completion(UApplication &app) { return app.WorldOpOnComplete; }
   static void Fail(UWorldOperationRunner &runner,const std::string &error){UNullProgressSink sink;runner.Fail(error,sink);}
   static void PendingName(UWorldOperationRunner &runner,const std::string &name){runner.PendingWorldName=name;}
   static void SetPending(UApplication &app,std::function<void()> callback){app.ScheduleDeferredMenuAction(std::move(callback));}

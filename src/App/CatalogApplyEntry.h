@@ -1,4 +1,5 @@
 #pragma once
+#include "App/ApplicationActionLifetime.h"
 #include "WorldGen/Core/CatalogOwnerProfileBinding.h"
 #include "WorldGen/Core/WorldGenBuildLifetime.h"
 #include "Core/Jobs/CatalogThreadLifetime.h"
@@ -28,7 +29,7 @@ struct CatalogApplyEntry
     size_t library{},cpu{},gpu{};
     bool sharedBase{};
   } publications;
-  bool actionMayOwnPacks{};
+  ExecutingApplicationAction::PackSources actionPacks;
   bool separateDefinition{};
   unsigned stage{};
 

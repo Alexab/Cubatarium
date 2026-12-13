@@ -7350,13 +7350,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-jobtext-r2\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A03_JOBTEXT"
       }
+    },
+    {
+      "id": "S4.02.A03.action-packs",
+      "certificate": "S4_02_A03_ACTIONPACKS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "60afc1537e99219ce130403a4628863059382f7cb670c4b051c64128786e4ce1",
+      "status": "PASS_A03_ACTIONPACKS",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ACTIONPACKS_ACCEPTANCE_2026_12_13.json",
+        "sha256": "60afc1537e99219ce130403a4628863059382f7cb670c4b051c64128786e4ce1",
+        "bytes": 14779
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actionpacks-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A03_ACTIONPACKS"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A03 P01. Reconcile action aliases, external roots and owner construction lifetimes with member rows. Scheduler snapshot and job context text now feed the runtime family with revision checks. Window events and platform charges remain outside catalog payload. Do not equate present observations with full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
+  "next_action": "S4.02 -> A03 P01. Pack identities for stored/executing actions and runner checked. Reconcile external roots and owner construction lifetimes with member rows, then account for all 18 row gates. Current observations alone do not prove full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -18691,5 +18706,18 @@
       "status": "PASS_COMMITTED_A03_JOBTEXT"
     },
     "previous_action": "S4.02 -> A03 P01. Same-call selected publications and pack caller now joined in qualified Rebuild. Resolve remaining external holders and worker contexts, and active action aliases. Desktop progress text and lifecycle checked with launcher renderer. Window events and graphics platform charges remain outside this payload. Reconcile all 18 rows against actual ingress and lifetimes before admission. Do not infer histories or permission from point checks. Then A04, A09, A10, A11. S6 and all exits remain open."
+  },
+  "a03_actionpacks_2026_12_13": {
+    "status": "PASS_A03_ACTIONPACKS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ACTIONPACKS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "60afc1537e99219ce130403a4628863059382f7cb670c4b051c64128786e4ce1",
+      "bytes": 14779
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actionpacks-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_ACTIONPACKS"
+    },
+    "previous_action": "S4.02 -> A03 P01. Reconcile action aliases, external roots and owner construction lifetimes with member rows. Scheduler snapshot and job context text now feed the runtime family with revision checks. Window events and platform charges remain outside catalog payload. Do not equate present observations with full histories, default owner admission or concurrency reservations. Keep A04, A09-A11, S6 and all exits open."
   }
 }

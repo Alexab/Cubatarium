@@ -304,6 +304,22 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
     altered+=!CatalogApplyScope::ResourcesCurrent(core,changed);
   }
   auto flipped=original;
+  for (size_t i=0;i<original.actionPacks.stored.size();++i)
+  {
+    auto changed=original;
+    ++changed.actionPacks.stored[i].selection;
+    altered+=!CatalogApplyScope::ResourcesCurrent(core,changed);
+    changed=original;
+    ++changed.actionPacks.bytes[i];
+    altered+=!CatalogApplyScope::ResourcesCurrent(core,changed);
+  }
+  auto expired=original;
+  ++expired.actionPacks.revision;
+  altered+=!CatalogApplyScope::ResourcesCurrent(core,expired);
+  report["action_packs"]={{"covered",original.actionPacks.Covered(original.callbacks)},
+      {"runner",original.actionPacks.stored[2].Complete()},
+      {"requests",original.actionPacks.bytes},{"executing",original.actionPacks.executing},
+      {"revision",original.actionPacks.revision},{"callbacks",original.callbacks}};
   flipped.publications.sharedBase=!flipped.publications.sharedBase;
   altered+=!CatalogApplyScope::ResourcesCurrent(core,flipped);
   const bool current=CatalogApplyScope::ResourcesCurrent(core,original);

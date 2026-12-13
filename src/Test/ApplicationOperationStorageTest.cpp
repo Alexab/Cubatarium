@@ -679,6 +679,7 @@ int main(int argc,char **argv){
         return Active::Join(app,phase,app.InspectOperationStorage(phase,true),app.InspectStoredActionCallbacks(true));
       };
       size_t outer{},nested{},attempts{};
+      size_t aliasChecks{},aliasBytes{};
       {
         observation::Scope epoch;
         auto createSlot=MakeApplicationActionFixture(5,app,input);
@@ -825,6 +826,13 @@ int main(int argc,char **argv){
         entry.publications={ {},{},10,20,30,true };
         entry.otherDefinitions=40;
         entry.callbacks=50;
+        AllocatorSourcePhase packPhase(NewRootStorageEpoch(),1);
+        const auto inspectPacks=[&] {
+          return Active::Packs(app,app.InspectOperationStorage(packPhase,true));
+        };
+        const auto emptyPacks=inspectPacks();
+        require(bool(emptyPacks),"empty action sources");
+        entry.actionPacks=*emptyPacks;
         MergeRebuildOperationReceipt op;
         op.manifest_peak=900;
         op.input_extra=op.input_manifests=700;
@@ -845,10 +853,65 @@ int main(int argc,char **argv){
         entry.callbacks=SIZE_MAX;
         require(!stable.JoinedUpper(initial,entry,op),"joined payload overflow");
         entry.callbacks=50;
-        entry.actionMayOwnPacks=true;
-        stable.outer.selection=&argument;
-        require(!stable.JoinedUpper(initial,entry,op),"ambiguous action selection");
-        stable.outer={};
+        entry.actionPacks={};
+        require(!stable.JoinedUpper(initial,entry,op),"missing pack sources");
+        Probe::SetPending(app,MakeApplicationActionFixture(5,app,input));
+        Probe::Completion(app)=MakeApplicationActionFixture(5,app,input);
+        const auto &stored=Probe::Pending(app).target<CreateWorldMenuAction>()->packs;
+        const auto &second=Probe::Completion(app).target<CreateWorldMenuAction>()->packs;
+        const auto ops=app.InspectOperationStorage(packPhase,true);
+        auto duplicate=ops;
+        duplicate.actions[1].packs=ops.actions[0].packs;
+        require(!Active::Packs(app,duplicate),"conflicting action identity");
+        duplicate.actions[1].packs={};
+        require(!Active::Packs(app,duplicate),"omitted pack identity");
+        const auto snapshot=inspectPacks();
+        require(snapshot && snapshot->Selection(&stored) && snapshot->Selection(&second) &&
+            !snapshot->Selection(&input.packs),"distinct stored selections");
+        const auto checkAlias=[&](const ResourcePackSelection &arg,ForwardedPackInputs forwarded,
+                                  size_t expectedDistinct) {
+          auto request=make(arg);
+          request.outer=forwarded;
+          auto obs=request.Observer();
+          const auto start=request.Storage();
+          for (auto step:{MergeManifestPhase::ActiveAssignment,MergeManifestPhase::SortedCopy})
+          {
+            phase.phase=step;
+            obs.before(obs.context,phase);
+            obs.after(obs.context,phase,true);
+          }
+          const auto attemptsBefore=observation::State.attempts;
+          const auto sources=inspectPacks();
+          require(bool(sources),"action source query");
+          entry.actionPacks=*sources;
+          entry.callbacks=app.InspectOperationStorage(packPhase,true).Total()+sources->executing;
+          const auto sum=request.JoinedUpper(start,entry,op);
+          require(sum==expectedDistinct+entry.callbacks+1300 && observation::State.attempts==attemptsBefore,
+              "unique pack owners and allocation-free join");
+          aliasBytes+=start.total-expectedDistinct;
+          ++aliasChecks;
+        };
+        const auto noArgument=initial.total-initial.borrowed;
+        checkAlias(stored,{},noArgument);
+        checkAlias(argument,{&second},initial.total);
+        checkAlias(argument,{nullptr,&stored.Primary,&second.WorldgenOwner},initial.total);
+        checkAlias(argument,{nullptr,&second.Secondary,&input.packs.WorldgenOwner},
+                   initial.total+FreshStringTextBound(input.packs.WorldgenOwner));
+        checkAlias(input.packs,{},make(input.packs).Storage().total);
+        {
+          Active executing(Probe::Pending(app),app);
+          require(!snapshot->Current(),"moved action invalidates observation");
+          auto nestedSlot=MakeApplicationActionFixture(6,app,input);
+          Active nestedLoad(nestedSlot,app);
+          checkAlias(stored,{&second},noArgument);
+          checkAlias(argument,{nullptr,&stored.Secondary,&stored.WorldgenOwner},initial.total);
+          require(!entry.actionPacks.Covered(entry.callbacks-1),"insufficient callback coverage");
+        }
+        require(!entry.actionPacks.Current(),"execution retired");
+        Probe::Clear(app);
+        entry.actionPacks=*inspectPacks();
+        entry.callbacks=50;
+        packPhase.Close();
         normalized.Primary.reserve(400);
         require(!stable.JoinedUpper(initial,entry,op),"changed return payload");
         phase.supported=false;
@@ -941,6 +1004,7 @@ int main(int argc,char **argv){
           {"parallel_text",{parallelText.threads,parallelText.copies,parallelText.temporary}},
           {"pack_world",{worldBytes,forwardedBytes,idBytes,loadBytes}},
           {"pack_join",{sharedJoin,distinctJoin}},
+          {"pack_aliases",{aliasChecks,aliasBytes}},
           {"outer",outer},{"nested",nested},{"query_attempts",attempts},
           {"unknown_rejected",unknown},{"exception",threw},{"successor",successor},{"retired",true}};
       std::ofstream out(argv[2]);out<<receipt.dump(2);out.close();return out?0:2;
@@ -980,6 +1044,9 @@ int main(int argc,char **argv){
       auto warm=std::make_unique<UWorldOperationRunner>(core,world);warm->Start(input);warm.reset();size_t attempts{};
       {observation::Scope epoch;auto runner=std::make_unique<UWorldOperationRunner>(core,world);const auto cold=runner->InspectOwnedStorage(&core,&world,true);require(cold.Total()==observation::State.live,"runner cold equality");++checks;
         runner->Start(input);attempts=observation::State.attempts;require(runner->InspectOwnedStorage(&core,&world,true).Total()==observation::State.live,"runner request equality");++checks;
+        const auto identity=runner->InspectOwnedStorage(&core,&world,true).packs;
+        require(identity==ActionPackIdentity::Of(ApplicationOperationSourceProbe::RunnerPacks(*runner)) &&
+                identity!=ActionPackIdentity::Of(input.packs),"runner identity after copying request");
         ApplicationOperationSourceProbe::PendingName(*runner,std::string(9000,'n'));ApplicationOperationSourceProbe::Fail(*runner,"Application source fixture");require(runner->InspectOwnedStorage(&core,&world,true).Total()==observation::State.live,"runner pending name/error equality");++checks;
         runner->Start(ApplicationOperationFixtureRequest(0));const auto retained=runner->InspectOwnedStorage(&core,&world,true);require(retained.supported && retained.Total()==observation::State.live && retained.requests[5]>0,"runner retains cleared buffer backing");++checks;
         const auto before=observation::State.attempts;observation::State.fail_after=before;const auto source=runner->InspectOwnedStorage(&core,&world,true);require(source.supported && before==observation::State.attempts,"runner query allocate0");observation::State.fail_after=SIZE_MAX;runner.reset();require(!observation::State.live && !observation::State.blocks,"runner selected retirement0");}

@@ -29,7 +29,7 @@ struct PackRebuildCaller
     size_t core{}, borrowed{}, local{}, registry{}, total{}, world{}, forwarded{};
     bool alias{}, supported{};
   };
-  Terms Storage() const noexcept
+  Terms Storage(const ExecutingApplicationAction::PackSources *charged=nullptr) const noexcept
   {
     StlSourceStorage storage;
     const auto ids = [&](const auto &values) {
@@ -56,7 +56,7 @@ struct PackRebuildCaller
     // Only the argument can refer to an existing core selection. A distinct
     // argument may belong to a wider caller and remains a separate term.
     out.alias = &argument == &active || &argument == &pending;
-    if (!out.alias) selection(argument);
+    if (!out.alias && !(charged && charged->Selection(&argument))) selection(argument);
     out.borrowed = storage.bytes.requested - out.core;
     selection(normalized);
     storage.Text(key);
@@ -72,7 +72,8 @@ struct PackRebuildCaller
     out.world = storage.bytes.requested - out.core - out.borrowed - out.local;
     const size_t before = storage.bytes.requested;
     if (outer.selection && outer.selection != &active && outer.selection != &pending &&
-        outer.selection != &argument && outer.selection != &normalized)
+        outer.selection != &argument && outer.selection != &normalized &&
+        !(charged && charged->Selection(outer.selection)))
       selection(*outer.selection);
     if (outer.ids)
     {
@@ -82,11 +83,15 @@ struct PackRebuildCaller
       if (outer.ids != &enabled && outer.ids != &pendingIds && outer.ids != &config.DefaultPrimary &&
           outer.ids != &config.DefaultSecondary && outer.ids != &config.DefaultEnabled &&
           !member(active) && !member(pending) && !member(argument) && !member(normalized) &&
+          !(charged && charged->Ids(outer.ids)) &&
           !(world && (outer.ids == &world->primary || outer.ids == &world->secondary ||
                       outer.ids == &world->enabled))) ids(*outer.ids);
     }
     // The text is either a CLI owner or a local copy of the pre-load fingerprint.
-    if (outer.text && !(world && (outer.text == &world->owner || outer.text == &world->fingerprint)))
+    if (outer.text && outer.text!=&active.WorldgenOwner && outer.text!=&pending.WorldgenOwner &&
+        outer.text!=&argument.WorldgenOwner && outer.text!=&normalized.WorldgenOwner &&
+        !(charged && charged->Text(outer.text)) &&
+        !(world && (outer.text == &world->owner || outer.text == &world->fingerprint)))
       storage.Text(*outer.text);
     out.forwarded = storage.bytes.requested - before;
     out.supported = !(outer.selection && (outer.ids || outer.text)) &&
@@ -153,7 +158,7 @@ struct PackRebuildCaller
         op.QualifiedManifest()!=(std::max)(terms[0].registry,terms[1].registry) ||
         op.QualifiedManifest()>op.QualifiedPrefix() ||
         entry.profile.supplied_families!=CatalogOwnerProfileBinding::AllFamilies ||
-        (entry.actionMayOwnPacks && (outer.selection || outer.ids))) return 0;
+        !entry.actionPacks.Covered(entry.callbacks)) return 0;
     const auto same=[&](const Terms &t) {
       return t.supported && t.total>=t.registry && t.total-t.registry==before.total &&
           t.core==before.core && t.borrowed==before.borrowed && t.alias==before.alias &&
@@ -162,10 +167,15 @@ struct PackRebuildCaller
     for (size_t i=0;i<terms.size();++i)
       if (!same(terms[i]) || manifestInputs[i]!=op.input_extra) return 0;
     if (!same(Storage())) return 0;
+    // Both manifest windows use the complete caller. Remove only addresses
+    // already included in the live application action storage at the join.
+    const auto distinct=Storage(&entry.actionPacks);
+    if (!distinct.supported || distinct.total>before.total ||
+        before.total-distinct.total>entry.callbacks) return 0;
     const auto &p=entry.publications;
     NameStorageEnvelope sum{op.Qualified(),true,false};
     NameStorageAdd(sum,progressBytes);
-    for (size_t bytes : {before.total,p.library,p.gpu,entry.otherDefinitions,entry.callbacks})
+    for (size_t bytes : {distinct.total,p.library,p.gpu,entry.otherDefinitions,entry.callbacks})
       NameStorageAdd(sum,bytes);
     if (!p.sharedBase) NameStorageAdd(sum,p.cpu);
     return sum.supported && !sum.overflow ? sum.requested : 0;

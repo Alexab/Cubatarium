@@ -43,7 +43,7 @@ struct CatalogResourceProjection
   bool separateDefinition{};
   std::array<uint64_t,4> publicationVersions{};
   uintptr_t gpuChild{};
-  bool actionMayOwnPacks{};
+  ExecutingApplicationAction::PackSources actionPacks;
   enum class Stage { Roots, Members, Definitions, Dispatch, Callbacks, Widgets, Publications, Inputs, Complete };
 
   // Called on the launcher thread while its roots are stable. Never accept
@@ -176,8 +176,9 @@ struct CatalogResourceProjection
     const auto actions=ExecutingApplicationAction::Join(app,phase,operations,callbacks);
     if (!actions || actions->additional>SIZE_MAX-callbacks.Requested()) return std::nullopt;
     out.actions=*actions;
-    out.actionMayOwnPacks=actions->depth || actions->captured ||
-        operations.runner.requests[3] || operations.runner.requests[4];
+    const auto packs=ExecutingApplicationAction::Packs(app,operations);
+    if (!packs) return std::nullopt;
+    out.actionPacks=*packs;
     if (stage) *stage=Stage::Widgets;
     out.widgets=app.InspectWidgetCallbacks(phase);
     if (!out.widgets.supported || out.widgets.total>SIZE_MAX-callbacks.Requested()-actions->additional)

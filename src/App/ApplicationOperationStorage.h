@@ -4,6 +4,20 @@
 #include "Core/Memory/NameStorageSource.h"
 namespace cutum {
 class UApplication;
+// Identity only. No owning or dereferenceable reference escapes inspection.
+struct ActionPackIdentity
+{
+  uintptr_t selection{},primary{},secondary{},owner{};
+  template<class Selection> static ActionPackIdentity Of(const Selection &s) noexcept
+  {
+    return {reinterpret_cast<uintptr_t>(&s),reinterpret_cast<uintptr_t>(&s.Primary),
+            reinterpret_cast<uintptr_t>(&s.Secondary),reinterpret_cast<uintptr_t>(&s.WorldgenOwner)};
+  }
+  bool Complete() const noexcept { return selection && primary && secondary && owner && primary!=secondary; }
+  bool operator==(const ActionPackIdentity &id) const noexcept
+  {return selection==id.selection && primary==id.primary && secondary==id.secondary && owner==id.owner;}
+  bool operator!=(const ActionPackIdentity &id) const noexcept {return !(*this==id);}
+};
 // Stored callbacks only. Wrapper requests are already included in the
 // corresponding screen storage and must not be added to that storage again.
 struct ApplicationWidgetCallbacks
@@ -18,6 +32,7 @@ enum class ApplicationActionKind:size_t {Empty,ReturnMenu,ShowMenu,RetrySave,Shu
 struct ApplicationActionLayout {std::array<size_t,7> captures{},implementations{};size_t function_inline{},runner_inline{},request_inline{};bool supported{};};
 ApplicationActionLayout GetApplicationActionLayout() noexcept;
 struct ApplicationActionStorage {
+  ActionPackIdentity packs;
   CallbackStorageSnapshot callback;ApplicationActionKind kind{ApplicationActionKind::Unknown};
   std::array<size_t,4> captured{}; // settings text,pack vectors,pack text,world name
   uintptr_t target{},borrowed_host{};bool overflow{};
@@ -27,6 +42,7 @@ struct ApplicationActionStorage {
 };
 ApplicationActionStorage InspectApplicationAction(const std::function<void()> &fn,const UApplication *application,bool history_known) noexcept;
 struct WorldOperationStorage {
+  ActionPackIdentity packs;
   uintptr_t object{},core{},world{};std::array<size_t,6> requests{};
   bool supported{},present{},active{},overflow{};size_t stage{};
   size_t Total()const noexcept {NameStorageEnvelope e;for(auto n:requests)NameStorageAdd(e,n);return e.requested;}
@@ -43,7 +59,8 @@ inline ApplicationOperationEnvelope JoinApplicationOperations(const AllocatorSou
   ApplicationOperationEnvelope out;out.supported=phase.IsOpen() && phase.epoch && phase.participants==1 && complete_domain && parent_coverage;NameStorageEnvelope total;total.supported=out.supported;
   for(size_t i=0;i<views.size();++i){const auto *s=views[i];if(!s || !s->supported || s->overflow || !s->application || s->epoch!=phase.epoch || s->thread!=std::this_thread::get_id()){out.supported=false;continue;}
     bool alias=false;for(size_t j=0;j<i;++j)if(const auto *p=views[j])if(p->application==s->application){alias=true;
-      if(p->runner.object!=s->runner.object || p->runner.requests!=s->runner.requests || p->runner.stage!=s->runner.stage || p->runner.active!=s->runner.active)out.supported=false;
+      if(p->runner.object!=s->runner.object || p->runner.packs!=s->runner.packs || p->runner.requests!=s->runner.requests || p->runner.stage!=s->runner.stage || p->runner.active!=s->runner.active)out.supported=false;
+      for(size_t k=0;k<s->actions.size();++k)if(s->actions[k].packs!=p->actions[k].packs)out.supported=false;
       for(size_t k=0;k<s->actions.size();++k){const auto &a=s->actions[k],&b=p->actions[k];if(a.callback.cell!=b.callback.cell || a.callback.owner!=b.callback.owner || a.target!=b.target || a.kind!=b.kind || a.callback.requests!=b.callback.requests || a.captured!=b.captured || a.callback.present!=b.callback.present)out.supported=false;}}
     if(alias)continue;++out.applications;NameStorageEnvelope wrappers,additional;wrappers.requested=out.wrappers;additional.requested=out.additional;
     for(auto n:s->runner.requests){NameStorageAdd(total,n);NameStorageAdd(additional,n);}
