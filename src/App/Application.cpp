@@ -3488,7 +3488,7 @@ void UApplication::UpdateNativeItemsQa(double dt)
     if (const char *path = std::getenv("CUBA_ITEM_LAB_PREVIEW_GPU_QA"); path && *path)
     {
       itemLabPreviewGpuQaDone = true;
-      RunItemLabPreviewGpuQa(*this, path, FpViewmodelRenderer.get());
+      RunItemLabPreviewGpuQa(*this, path, FpViewmodelRenderer.get(), Core->GetItemDefinitionStorage().get());
     }
   if (!itemLabQaDone && World && World->GetControlledCreature())
     if (const char *path = std::getenv("CUBA_ITEM_LAB_QA"))

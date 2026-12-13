@@ -4,6 +4,7 @@
 #include "App/Application.h"
 #include "Core/Memory/VisualAssetCensus.h"
 #include "Core/Memory/VisualLoaderSource.h"
+#include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Gui/Cache/InventoryIconService.h"
 #include "Game/Inventory/InventoryTypes.h"
 #include "Gui/Preview/PreviewRenderResources.h"
@@ -143,7 +144,51 @@ struct LabOutputProbe final : UItemLabScreen::RefreshObserver
   }
 };
 
-inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewmodelRenderer *viewmodel)
+// Isolated submissions on the game thread. Never append to the world's draw queue.
+inline nlohmann::json ObserveLooseItemQueue(const UItemDefinitionStorage *definitions)
+{
+  struct Restore
+  {
+    const UItemDefinitionStorage *previous;
+    ~Restore() { WornEquipmentDrawer::SetItemDefinitions(previous); }
+  } restore{WornEquipmentDrawer::ItemDefinitions()};
+  WornEquipmentDrawer::SetItemDefinitions(definitions);
+  CreatureDrawQueue queue;
+  for (int i = 0; i < 2; ++i)
+    WornEquipmentDrawer::SubmitLoose(queue, "bucket", glm::mat4(1.f), glm::mat4(1.f), glm::vec3(1.f));
+  const auto &v = queue.InspectRequests();
+  if (v.size() != 2 || !v[0].ItemSurface || !v[1].ItemSurface ||
+      v[0].ItemSurface == v[1].ItemSurface || !v[0].ItemSurface->Asset ||
+      v[0].ItemSurface->Asset != v[1].ItemSurface->Asset)
+    return {{"passed", false}, {"requests", v.size()}};
+  nlohmann::json rows = nlohmann::json::array();
+  bool passed = true;
+  for (size_t count : {2u, 1u, 0u})
+  {
+    if (count == 1) queue.DiscardSince(1);
+    if (!count) queue.Clear();
+    VisualAssetCensus census;
+    const auto cache = InspectItemSurfaceAssetStorage(&census);
+    census.AddQueue(queue);
+    const auto result = census.Result();
+    const auto &item = result.rows[static_cast<size_t>(VisualAssetKind::Item)];
+    const auto &draw = result.rows[static_cast<size_t>(VisualAssetKind::ItemDraw)];
+    constexpr auto role = static_cast<size_t>(VisualAssetOwner::Queue);
+    passed &= result.supported && cache.supported && item.cached == cache.live &&
+              item.shared == (count ? 1u : 0u) && item.references[role] == count &&
+              !item.detached && !item.detachedPayloadBytes && !item.detachedControlBytes &&
+              draw.detached == count && draw.references[role] == count &&
+              cache.cpuBytes == cache.tableBytes + cache.controlBytes + cache.payloadBytes;
+    rows.push_back({{"requests", queue.Size()}, {"queue_bytes", result.queueBytes},
+                    {"cache_bytes", cache.cpuBytes}, {"cached", item.cached}, {"shared", item.shared},
+                    {"controls", draw.detachedControlBytes}, {"payload", draw.detachedPayloadBytes},
+                    {"observer", result.observerBytes}});
+  }
+  return {{"passed", passed}, {"rows", rows}};
+}
+
+inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewmodelRenderer *viewmodel,
+                                   const UItemDefinitionStorage *definitions)
 {
   const auto census = [&] {
     TerrainGpuBufferCensus out;
@@ -267,6 +312,8 @@ inline void RunItemLabPreviewGpuQa(UApplication &app, const char *path, UFpViewm
         !oldImages.failedQueries && glGetError() == GL_NO_ERROR;
   }
   report["actual_viewmodel"] = ObserveWorldViewmodel(viewmodel);
+  report["loose_queue"] = ObserveLooseItemQueue(definitions);
+  report["passed"] = report.value("passed", false) && report["loose_queue"].value("passed", false);
   std::ofstream out(path);
   out << report.dump(2) << '\n';
 }

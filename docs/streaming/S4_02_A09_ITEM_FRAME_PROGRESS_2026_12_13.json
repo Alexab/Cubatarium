@@ -1,0 +1,118 @@
+{
+  "status": "PASS_W261_CONTROLLED_ITEM_QUEUE_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_FRAME_2026_12_13.json",
+    "sha256": "0bbdef40d75522d23eac3caa0cc11e13a0cffe721052d75cd5f59a16361b889a",
+    "bytes": 4535
+  },
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-frame-r1\\build.log",
+      "sha256": "dda29b12fc0a84f5cec2fdf09c0cb8618788168e236f94dd7e33686934a0bcce",
+      "bytes": 16082
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-frame-r1\\release-provenance.json",
+      "sha256": "94307ff5b3ab37ec06307b072bcf5bdcbba98a83ca0f151d1cbcf8c4376e3816",
+      "bytes": 364265
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-frame-r1\\native.log",
+      "sha256": "bb6e3cf2baf2fb6e8e62148c15df94a06d13c12a552c58bc03efe02fae76ece8",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-frame-r1\\lab.json",
+      "sha256": "d7a36e0e8014bc1c7fda261886292aac33b62db6ba90f6ede5c55776a60f608d",
+      "bytes": 17919
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-frame-r1\\native\\smoke-verdict.json",
+      "sha256": "f5fb80369e8677f2204a1aed7dbe20e07fb20a482f3fd94c0adb466d1b490559",
+      "bytes": 3273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-frame-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "f2673e86e7a51d772a3442ee4f2a8c7cc8fdeed9580bbe5282f9e3f83cb2fa0c",
+      "bytes": 1602274
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Application.cpp",
+      "sha256": "d0c0796609043325b93f0ef90de2a1a4c9ca10ca9661a574b83b7b43ccda3239",
+      "bytes": 157590
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\PreviewGpuQa.h",
+      "sha256": "5c6d9534ae6cbafacb534b8bc3fafb196c58e4c6501c1960765983e15bf1c643",
+      "bytes": 15516
+    }
+  ],
+  "historical_zero_item_draw_queue_bytes": {
+    "stock-domain/flight-menu": 0,
+    "stock-domain/flight-in-game": 216,
+    "stock-domain/flight-frame-60": 216,
+    "stock-domain/flight-terminal": 6087,
+    "cpu-domain/flight-menu": 0,
+    "cpu-domain/flight-in-game": 216,
+    "cpu-domain/flight-frame-60": 216,
+    "cpu-domain/flight-terminal": 9111,
+    "actor-domain/flight-menu": 0,
+    "actor-domain/flight-in-game": 216,
+    "actor-domain/flight-frame-60": 216,
+    "actor-domain/flight-terminal": 2808
+  },
+  "controlled": {
+    "passed": true,
+    "rows": [
+      {
+        "cache_bytes": 50557,
+        "cached": 3,
+        "controls": 864,
+        "observer": 816,
+        "payload": 1760,
+        "queue_bytes": 432,
+        "requests": 2,
+        "shared": 1
+      },
+      {
+        "cache_bytes": 50557,
+        "cached": 3,
+        "controls": 432,
+        "observer": 680,
+        "payload": 880,
+        "queue_bytes": 432,
+        "requests": 1,
+        "shared": 1
+      },
+      {
+        "cache_bytes": 50557,
+        "cached": 3,
+        "controls": 0,
+        "observer": 544,
+        "payload": 0,
+        "queue_bytes": 432,
+        "requests": 0,
+        "shared": 0
+      }
+    ]
+  },
+  "smoke": "UNTESTED",
+  "components": {
+    "runtime": "PASS",
+    "startup": "PASS",
+    "observation": "PASS",
+    "route": "UNTESTED",
+    "inspection": "UNTESTED",
+    "visual": "UNTESTED",
+    "fixture_opaque_depth": "UNTESTED",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS"
+  },
+  "config_restored": true,
+  "scope": "Release World_261 controlled local queue after Item Lab closes. Two real SubmitLoose calls share one cached bucket. Cache bytes cover all three models. No world queue frequency, gameplay maximum, physical GPU or aggregate route verdict.",
+  "next_action": "S4.02 A09 consolidate W38-W50 remaining actor visibility, appearance and diagnostic requirements with W59-W71 GL and GUI overlaps. No more loose queue variants absent discrepancy. Keep W58 FAIL, W75-W77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14, motion and R2 failures and stage exits open. No W81 or teardown repeats.",
+  "A09_complete": false
+}
