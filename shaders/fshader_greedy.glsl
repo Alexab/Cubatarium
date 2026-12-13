@@ -690,16 +690,18 @@ void wtEnd(uint slot,uint stage,vec4 color){if(slot==wtInvalid)return;uint b=4u+
 #ifdef CUBA_QHD_FRAGMENT
 flat in uint vProbeVertex;
 uniform int uProbeRows;
-layout(std430, binding=7) buffer ProbeFragments { uint pf[82088]; };
+uniform uint uProbeBatch;
+layout(std430, binding=7) buffer ProbeFragments { uint pf[184488]; };
 void recordProbeFragment(vec3 surface) {
     ivec2 pixel = ivec2(gl_FragCoord.xy);
-    if ((pixel.x & 127) != 64 || pixel.x >= 2560) return;
+    bool center = uProbeRows == 1;
+    if (center ? pixel.x != 1280 : ((pixel.x & 127) != 64 || pixel.x >= 2560)) return;
     for (int row = 0; row < uProbeRows; ++row) {
         if (uint(pixel.y) != pf[row]) continue;
-        uint sampleIndex = uint(row*20 + pixel.x/128);
+        uint sampleIndex = center ? 0u : uint(row*20 + pixel.x/128);
         uint slot = atomicAdd(pf[8u+sampleIndex], 1u);
-        if (slot >= 32u) return;
-        uint b = 168u + (sampleIndex*32u+slot)*16u;
+        if (slot >= 64u) return;
+        uint b = 168u + (sampleIndex*64u+slot)*18u;
         pf[b] = floatBitsToUint(gl_FragCoord.z);
         pf[b+1u] = uint(gl_PrimitiveID);
         pf[b+2u] = vProbeVertex;
@@ -712,6 +714,8 @@ void recordProbeFragment(vec3 surface) {
         pf[b+13u] = uint(uUseSurfaceSectionLightDrawTable);
         pf[b+14u] = uint(pixel.x);
         pf[b+15u] = uint(pixel.y);
+        pf[b+16u] = uint(gl_FrontFacing);
+        pf[b+17u] = uProbeBatch;
         return;
     }
 }

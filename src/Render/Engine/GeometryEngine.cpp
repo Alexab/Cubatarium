@@ -297,7 +297,9 @@ int PixelProbeSampleY(int row, int height, int rows,
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
 struct QhdFragments
 {
-  std::array<GLuint,168 + 160*32*16> words{};
+  std::array<GLuint,168 + 160*64*18> words{};
+  GLint batchLocation{-1}, winding{}, cullMode{}, provoking{}, depthFunc{};
+  bool culling{};
   GLint versionMajor{}, versionMinor{}, slots{}, depthBits{}, depthType{};
   GLuint program{};
 };
@@ -498,7 +500,7 @@ struct FragmentScope
   FragmentScope(OpaquePixelProbeCapture &p, GLuint program) : probe(p)
   {
     if (!activeProbeGrid || !program || !std::getenv("CUBA_QHD_FRAGMENT_LOG") ||
-        PixelProbeColumns()!=20 || p.rows<=0 || p.rows>8) return;
+        p.rows<=0 || p.rows>8 || (PixelProbeColumns()==1)!=(p.rows==1)) return;
     location = glGetUniformLocation(program, "uProbeRows");
     if (location < 0) return;
     GLint vp[4]{}, fbo{}, samples{};
@@ -508,6 +510,13 @@ struct FragmentScope
     if (fbo || samples>1 || vp[0] || vp[1] || vp[2]!=2560 || vp[3]!=1440) return;
     auto data = std::make_unique<QhdFragments>();
     data->program = program;
+    data->batchLocation = glGetUniformLocation(program, "uProbeBatch");
+    if (data->batchLocation < 0) return;
+    data->culling = glIsEnabled(GL_CULL_FACE) == GL_TRUE;
+    glGetIntegerv(GL_FRONT_FACE, &data->winding);
+    glGetIntegerv(GL_CULL_FACE_MODE, &data->cullMode);
+    glGetIntegerv(GL_PROVOKING_VERTEX, &data->provoking);
+    glGetIntegerv(GL_DEPTH_FUNC, &data->depthFunc);
     glGetIntegerv(GL_MAJOR_VERSION,&data->versionMajor);
     glGetIntegerv(GL_MINOR_VERSION,&data->versionMinor);
     glGetIntegerv(GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS,&data->slots);
@@ -567,26 +576,83 @@ struct FragmentScope
   }
 };
 
-void WriteFragments(const OpaquePixelProbeCapture &p, uint64_t epoch)
+void WriteFragments(const OpaquePixelProbeCapture &p, uint64_t epoch,
+                    const GreedyGpuPassCache &cache, const glm::mat4 &vp)
 {
   const auto *data = p.fragments.get();
   if (!data || !p.active) return;
   std::ofstream out(std::getenv("CUBA_QHD_FRAGMENT_LOG"),std::ios::app);
   const auto &w = data->words;
-  for (int i=0;i<p.rows*20;++i)
+  const int columns = p.rows == 1 ? 1 : 20;
+  GLint previous{};
+  glGetIntegerv(GL_COPY_READ_BUFFER_BINDING, &previous);
+  const auto triangle = [&](const std::array<GLuint,18> &hit) -> nlohmann::json {
+    const GreedyGpuBatch *batch = nullptr;
+    if (hit[13])
+    {
+      for (const auto &candidate : cache.batches)
+      {
+        const auto base = candidate.vboByteOffset / sizeof(GreedyMeshVertex);
+        if (!candidate.pooled || hit[2] < base || hit[2] - base >= candidate.vertexCount)
+          continue;
+        if (batch) return nullptr;
+        batch = &candidate;
+      }
+    }
+    else if (hit[17] < cache.batches.size())
+      batch = &cache.batches[hit[17]];
+    if (!batch || hit[1] >= batch->indexCount / 3) return nullptr;
+    const auto vbo = batch->pooled ? cache.poolVbo : batch->vbo;
+    const auto ebo = batch->pooled ? cache.poolEbo : batch->ebo;
+    if (!glIsBuffer(vbo) || !glIsBuffer(ebo)) return nullptr;
+    const auto fetch = [](GLuint name, size_t offset, size_t bytes, void *target) {
+      glBindBuffer(GL_COPY_READ_BUFFER, name);
+      GLint64 capacity{};
+      glGetBufferParameteri64v(GL_COPY_READ_BUFFER, GL_BUFFER_SIZE, &capacity);
+      if (capacity <= 0 || offset > size_t(capacity) || bytes > size_t(capacity) - offset)
+        return false;
+      glGetBufferSubData(GL_COPY_READ_BUFFER, GLintptr(offset), GLsizeiptr(bytes), target);
+      return true;
+    };
+    std::array<GLuint,3> indices{};
+    const size_t first = batch->pooled ? batch->eboByteOffset : 0;
+    const size_t base = batch->pooled ? batch->vboByteOffset : 0;
+    if (!fetch(ebo, first + size_t(hit[1])*sizeof(indices), sizeof(indices), indices.data()))
+      return nullptr;
+    auto vertices = nlohmann::json::array();
+    for (const auto index : indices)
+    {
+      GreedyMeshVertex v{};
+      if (index >= batch->vertexCount || !fetch(vbo, base + index*sizeof(v), sizeof(v), &v))
+        return nullptr;
+      const auto clip = vp * glm::vec4(v.px,v.py,v.pz,1.f);
+      vertices.push_back({v.px,v.py,v.pz,v.faceIndex,clip.x,clip.y,clip.w});
+    }
+    return {{"indices",indices},{"vertices",vertices},{"base",base/sizeof(GreedyMeshVertex)},
+            {"first",first/sizeof(GLuint)},{"count",batch->indexCount},{"material",uint32_t(batch->blockId)},
+            {"chunk",{batch->chunkCoord.x,batch->chunkCoord.y,batch->chunkCoord.z}},
+            {"batch",batch->batchIndex},{"vbo",vbo},{"ebo",ebo}};
+  };
+  for (int i=0;i<p.rows*columns;++i)
   {
-    nlohmann::json row = {{"probe",p.probe_id},{"epoch",epoch},{"x",64+128*(i%20)},
-      {"y",w[i/20]},{"depth",p.depth[i]},{"count",w[8+i]},{"program",data->program},
+    nlohmann::json row = {{"probe",p.probe_id},{"epoch",epoch},{"x",columns==1 ? 1280 : 64+128*(i%20)},
+      {"y",w[i/columns]},{"depth",p.depth[i]},{"count",w[8+i]},{"program",data->program},
+      {"raster",{data->culling,data->cullMode,data->winding,data->provoking,data->depthFunc}},
       {"gl",{data->versionMajor,data->versionMinor,data->slots,data->depthBits,data->depthType}}};
     auto &hits = row["hits"] = nlohmann::json::array();
-    for (unsigned j=0;j<std::min(32u,w[8+i]);++j)
+    for (unsigned j=0;j<std::min(64u,w[8+i]);++j)
     {
-      std::array<GLuint,16> hit;
-      std::copy_n(w.begin()+168+(i*32+j)*16,16,hit.begin());
+      std::array<GLuint,18> hit;
+      std::copy_n(w.begin()+168+(i*64+j)*18,18,hit.begin());
       hits.push_back(hit);
+      float depth{};
+      std::memcpy(&depth, hit.data(), sizeof(depth));
+      if (depth == p.depth[i])
+        row["triangles"][std::to_string(j)] = triangle(hit);
     }
     out << row.dump() << '\n';
   }
+  glBindBuffer(GL_COPY_READ_BUFFER, GLuint(previous));
 }
 #endif
 
@@ -5933,7 +5999,8 @@ void UGeometryEngine::DrawCubeGeometry()
     {
       CaptureOpaquePixelProbe(pixel_probe_capture);
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-      WriteFragments(pixel_probe_capture,WorldInstance->GetStreamingFrameEpoch());
+      WriteFragments(pixel_probe_capture,WorldInstance->GetStreamingFrameEpoch(), GreedyGpuOpaque,
+                     camera->GetProjection() * camera->GetViewMatrix());
 #endif
     }
     west_wet_packet_scope.AfterOpaque();
@@ -6985,6 +7052,11 @@ void UGeometryEngine::DrawGreedyGpuBatches(
                                                  std::array<uint32_t, 4> *observe_words = nullptr)
   {
     greedyShader->SetBool("uUseSurfaceSectionLightDrawTable", false);
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+    if (!transparentPass && activeProbeGrid && activeProbeGrid->probe->fragments)
+      glUniform1ui(activeProbeGrid->probe->fragments->batchLocation,
+                   GLuint(&batch - cache.batches.data()));
+#endif
     if (!physical_light)
       return true;
     if (!refresh_surface_light(batch.renderLightBinding))
