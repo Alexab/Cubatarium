@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 launch R2. Join QHD 2k client/framebuffer/viewport/DPI evidence and reference gaps to launch R1, then bind 18 optics rows by backend/scene. Preserve 36 unbound rows, 50/84 proposal, four performance positions and all launch gates. C_MATRIX not approved. Retain R10 geometry and bounded capture rechecks, prior failures including W58, W75-77 and motion. V12 C_PROVIDER approval before measurements. All exits open.",
+  "next_action": "S6.05 V01 launch R3. Map six authored optics scenes across three backends to tracked producer, ON/OFF source, independent reference and pose requirements. Retain original wet far and actual GLES. QHD full references missing. Preserve 36 unbound rows, 50/84 proposal, four performance positions and all launch gates. C_MATRIX not approved. Retain R10 geometry and bounded capture rechecks, prior failures including W58, W75-77 and motion. V12 C_PROVIDER approval before measurements. All exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12336,5 +12336,14 @@
       "bytes": 1953
     },
     "previous_action": "S6.05 V01. Bind 50/84 candidate rows to tracked commands, references and 2k evidence starting with saved profiles and actual launch adapters. Keep C_MATRIX unapproved. Retain R10 as mandatory input for native verification: bounded per-command capture disposition, repeat after chunk publication with current geometry and required field, no substitution. Preserve R2/R5-R9 gaps, W58, W75-77, motion failures and V12 C_PROVIDER approval before measurements. All exits open."
+  },
+  "v01_launch_r2_2026_12_16": {
+    "status": "PASS_QHD_WINDOW_AND_POSES_ONLY_REFERENCE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R2_RESULT_2026_12_16.json",
+      "sha256": "b68ee47bfc0472ae77509dd2400bdddd10214ad902d318676b655cfd3a639fe5",
+      "bytes": 41058
+    },
+    "previous_action": "S6.05 V01 launch R2. Join QHD 2k client/framebuffer/viewport/DPI evidence and reference gaps to launch R1, then bind 18 optics rows by backend/scene. Preserve 36 unbound rows, 50/84 proposal, four performance positions and all launch gates. C_MATRIX not approved. Retain R10 geometry and bounded capture rechecks, prior failures including W58, W75-77 and motion. V12 C_PROVIDER approval before measurements. All exits open."
   }
 }
