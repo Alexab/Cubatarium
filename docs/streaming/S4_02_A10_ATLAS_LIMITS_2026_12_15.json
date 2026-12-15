@@ -1,0 +1,60 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ATLAS_WINDOW_PROGRESS_2026_12_13.json",
+    "sha256": "4b6bd1842b1021b19517957c3bec052873f03bdd48a01474bb139e3931a78116",
+    "bytes": 6650
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\CMakeLists.txt",
+      "sha256": "8f7be13dd2a78d659ecd67d495ebcddb342f95d1abe6626bea9d4e7c88137cfe",
+      "bytes": 198160
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\TexturePublicationDriverTest.cpp",
+      "sha256": "032fcaa57ea501050b7396c9d3ff7f4b46e089813f4ce60b44240a30ede09c57",
+      "bytes": 55866
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Textures\\TextureCube.cpp",
+      "sha256": "57415458571fc66322b76cb2e1957e43252b92cd508f30e2e96ebf5ffb970d76",
+      "bytes": 38963
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\WorldGen\\Core\\TexturePublicationSourceEnvelope.h",
+      "sha256": "974584b143023f53d83cf42a08e2dd446eeacd5affe7003da73c58c34ae9295b",
+      "bytes": 5569
+    }
+  ],
+  "cases": [
+    "W59-62 desktop reuse face sides 8/16/48 and new 32/32/64",
+    "reject transfer and late failure after first write, retry, byte and GL name identity",
+    "rollback upper scales with rows and maximum, overflow control"
+  ],
+  "gates": [
+    "one maximum scratch allocation and one sum of reused images with alignment, observed peaks within source bound",
+    "exact old on refusal, exact new on retry, no remaining ownership",
+    "three Release tests and paired controls PASS"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target texture_publication_driver_test --parallel 8",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --mixed-window build/desktop-msvc/a10-atlas-limits-r1/mixed-window-1.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --mixed-window build/desktop-msvc/a10-atlas-limits-r1/mixed-window-2.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --atlas-limits build/desktop-msvc/a10-atlas-limits-r1/atlas-limits-1.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --atlas-limits build/desktop-msvc/a10-atlas-limits-r1/atlas-limits-2.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --late-in-place build/desktop-msvc/a10-atlas-limits-r1/late-in-place-1.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --late-in-place build/desktop-msvc/a10-atlas-limits-r1/late-in-place-2.json",
+    "ctest --test-dir build/desktop-msvc -C Release -R ^(texture_publication_driver_test|texture_publication_mixed_window_test|catalog_gpu_texture_owner_binding_test)$ --output-on-failure --timeout 120 --no-tests=error"
+  ],
+  "timeout_seconds": [
+    600,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    400
+  ],
+  "artifacts": "build\\desktop-msvc\\a10-atlas-limits-r1"
+}
