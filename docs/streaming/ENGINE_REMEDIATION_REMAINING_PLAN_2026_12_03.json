@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S4.02 A09 use W01-W12 thread join and W16-W20 IO retirement. Reconcile remaining world and GUI callbacks W13-W15 W21-W37, then visual groups, engine bindings and shutdown. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
+    "immediate_primary": "S4.02 A09 use thread, callback and IO joins. Reconcile visual groups and remaining engine bindings and shutdown against current evidence. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12569,12 +12569,20 @@
             "sha256": "841bbb8406476ad57607f25dc08ff87f010afe216e1b1753a6d3a662ca20d96b",
             "bytes": 7281
           }
+        },
+        {
+          "status": "PASS_GUI_AND_WORLD_CALLBACK_RECONCILIATION",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CALLBACK_JOIN_PROGRESS_2026_12_15.json",
+            "sha256": "2da2e37d66dfedadec534af0951e8f91016622cfc6599dd27b5a52b96170ce0d",
+            "bytes": 1195
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 use W01-W12 thread join and W16-W20 IO retirement. Reconcile remaining world and GUI callbacks W13-W15 W21-W37, then visual groups, engine bindings and shutdown. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
+      "next_action": "S4.02 A09 use thread, callback and IO joins. Reconcile visual groups and remaining engine bindings and shutdown against current evidence. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -13397,6 +13405,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_JOIN_PROGRESS_2026_12_15.json",
           "sha256": "841bbb8406476ad57607f25dc08ff87f010afe216e1b1753a6d3a662ca20d96b",
           "bytes": 7281
+        }
+      },
+      "callback_join": {
+        "status": "PASS_GUI_AND_WORLD_CALLBACK_RECONCILIATION",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CALLBACK_JOIN_PROGRESS_2026_12_15.json",
+          "sha256": "2da2e37d66dfedadec534af0951e8f91016622cfc6599dd27b5a52b96170ce0d",
+          "bytes": 1195
         }
       }
     },
@@ -18134,7 +18150,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 use W01-W12 thread join and W16-W20 IO retirement. Reconcile remaining world and GUI callbacks W13-W15 W21-W37, then visual groups, engine bindings and shutdown. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
+  "next_action": "S4.02 A09 use thread, callback and IO joins. Reconcile visual groups and remaining engine bindings and shutdown against current evidence. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23256,5 +23272,14 @@
       "bytes": 7281
     },
     "previous_action": "S4.02 A09 use linked engine groups to resolve remaining owner lifetimes. Next reconcile W01-W12 registered thread factors, replacement and logger lifetime with A03/A04 and committed allocator/storage receipts. Reuse W16-W20 counter retirement. Keep admission limits in A10, Release native in A11, external memory V12/V13/V14. No provider investigations."
+  },
+  "a09_callback_join_2026_12_15": {
+    "status": "PASS_GUI_AND_WORLD_CALLBACK_RECONCILIATION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CALLBACK_JOIN_PROGRESS_2026_12_15.json",
+      "sha256": "2da2e37d66dfedadec534af0951e8f91016622cfc6599dd27b5a52b96170ce0d",
+      "bytes": 1195
+    },
+    "previous_action": "S4.02 A09 use W01-W12 thread join and W16-W20 IO retirement. Reconcile remaining world and GUI callbacks W13-W15 W21-W37, then visual groups, engine bindings and shutdown. A10 admission, A11 Release, V01-V14 including external memory remain mandatory."
   }
 }

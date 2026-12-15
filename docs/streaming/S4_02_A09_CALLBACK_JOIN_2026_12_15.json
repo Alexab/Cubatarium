@@ -1,0 +1,39 @@
+{
+  "cases": [
+    "W13-W15",
+    "W21-W37"
+  ],
+  "command": "python -B docs/streaming/readers/a09_callback_join.py",
+  "timeout_seconds": 60,
+  "artifacts": [
+    "S4_02_A09_CALLBACK_JOIN_PROGRESS_2026_12_15.json"
+  ],
+  "links": {
+    "gui": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GUI_ACCEPTANCE_2026_12_13.json",
+      "sha256": "9eb078c85b9dc86a3875d284fb2e4b08782443566a51907f0453de7a6586db2a",
+      "bytes": 6898
+    },
+    "worlds": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_WORLDS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "ccbc45b0d43d7156dac8a74c0241f180a5f05d8d23816ccf4d127e7e82edbd7a",
+      "bytes": 10852
+    },
+    "capture_overlap": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CAPTURE_OVERLAP_PROGRESS_2026_12_13.json",
+      "sha256": "28a10f2f1e1a118ddc8808f7097c80aa05c60e285b0a73d5fca66d9d1d9f2e04",
+      "bytes": 3451
+    },
+    "thread_join": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_JOIN_PROGRESS_2026_12_15.json",
+      "sha256": "841bbb8406476ad57607f25dc08ff87f010afe216e1b1753a6d3a662ca20d96b",
+      "bytes": 7281
+    }
+  },
+  "gates": [
+    "menu and game callbacks counted once",
+    "compare two original GUI reports and two capture runs across 17 sections and six runner fields",
+    "normalize only console history path backing",
+    "reject stale listener and double charge"
+  ]
+}
