@@ -430,7 +430,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         startup_only: bool = False, capture_encode_delay_ms: int = 0,
         synchronous_meshing: bool = False, force_cpu_backends: bool = False,
         round_trip: bool = False,
-        world_actions: dict | None = None, observe_bound_light: bool = False,
+        world_actions: dict | None = None, exact_action_save: bool = False, observe_bound_light: bool = False,
         source_observation_scene: dict | None = None, unpacked_meshing: bool = False,
         secondary_residency_column: tuple[int, int] | None = None,
         probe_partial_air_cancellation: bool = False,
@@ -522,6 +522,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         raise ValueError("bound light observation must be boolean")
     if not isinstance(round_trip, bool) or (round_trip and startup_only):
         raise ValueError("round trip requires a moving scenario")
+    if exact_action_save and (world_actions is None or fixture_scene is not None or not normal_shutdown):
+        raise ValueError("exact save requires owned actions, no scene and normal shutdown")
     if world_actions is not None:
         from engine_world_actions import validate_plan
         validate_plan(world_actions, round_trip=round_trip)
@@ -679,7 +681,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         metadata = fixture / "world_data.json"
         # Fixed optics already prepared regional clear day. A second pass
         # would replace the authored weather with manual weather.
-        if not optics:
+        if not optics and not exact_action_save:
             metadata.write_bytes(fixed_day_payload(metadata.read_bytes(), 0.25))
         if hidden_face_phase is not None:
             from engine_hidden_face_native_control import geometry_inputs
@@ -853,6 +855,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                 json.dumps(debt_target, indent=2) + "\n", encoding="utf-8")
         bot_path = artifacts / "bot-route.json"
         bot_path.write_text(json.dumps(bot_route, indent=2) + "\n", encoding="utf-8")
+        if exact_action_save and world_fingerprint(fixture) != source_hash:
+            raise ValueError("action input changed before launch")
         command = [sys.executable, str(ROOT / "tools/flight_sim_run.py"),
                    "--world", fixture.name, "--require-existing-world",
                    "--fly-stop", "--strict-no-relocation", "--diagnostic-route", str(bot_path.resolve()),
@@ -1367,6 +1371,8 @@ def main() -> int:
                         help="retire one prepared mesh publication to verify loading consumer before first Paint")
     parser.add_argument("--startup-only", action="store_true",
                         help="observe first-world-paint readiness without route or visual acceptance")
+    parser.add_argument("--exact-action-save", action="store_true",
+                        help="preserve saved time and weather for an exact owned action chain")
     parser.add_argument("--world-actions", type=Path,
                         help="explicit bounded edit/probe plan for the isolated world copy")
     parser.add_argument("--synchronous-meshing", action="store_true",
@@ -1446,6 +1452,7 @@ def main() -> int:
                   probe_first_paint_debt=args.probe_first_paint_debt,
                   observe_bound_light=args.observe_bound_light,
                   source_observation_scene=json.loads(args.source_observation_scene.read_text(encoding='utf-8')) if args.source_observation_scene else None,
+                  exact_action_save=args.exact_action_save,
                   world_actions=json.loads(args.world_actions.read_text(encoding="utf-8")) if args.world_actions else None)
     print(json.dumps(verdict, ensure_ascii=False))
     return {"PASS": 0, "FAIL": 1, "UNTESTED": 2}[verdict["status"]]

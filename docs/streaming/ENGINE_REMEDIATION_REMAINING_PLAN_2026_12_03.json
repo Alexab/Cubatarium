@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S6.05 V01 R12. Bind edit, removal, return and reload commands to candidate rows and existing route adapters. Retain R9 FAIL, R10 geometry gaps, real GLES, natural transitions, live controls, W58, W75–77, motion failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
+    "immediate_primary": "S6.05 V01 R13. Resolve starting owned W261 cave snapshot at [22,-46.88,51], stone [22,-49,51], and verify exact action save through child launch boundary. Keep CPU aggregate deadline, actual backend and GLES proof, optical gaps R9/R10, natural transitions, live controls, W58, W75–77, motion failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -14464,6 +14464,14 @@
             "sha256": "34c5a4ad0a04cd8a0840e4a8312fb1fb6e6f55891bd2a723bbb3db03522a1b17",
             "bytes": 6823
           }
+        },
+        {
+          "status": "PASS_DESKTOP_COMMANDS_AND_SIMULATED_HANDOFF_ONLY",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R12_RESULT_2026_12_16.json",
+            "sha256": "b3b192388809fedc86c739776efaafeee18178f6e342033ebc8689d68a9ebaf0",
+            "bytes": 11689
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -14538,7 +14546,7 @@
           "bytes": 6807
         }
       },
-      "next_action": "S6.05 V01 R12. Bind edit, removal, return and reload commands to candidate rows and existing route adapters. Retain R9 FAIL, R10 geometry gaps, real GLES, natural transitions, live controls, W58, W75–77, motion failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
+      "next_action": "S6.05 V01 R13. Resolve starting owned W261 cave snapshot at [22,-46.88,51], stone [22,-49,51], and verify exact action save through child launch boundary. Keep CPU aggregate deadline, actual backend and GLES proof, optical gaps R9/R10, natural transitions, live controls, W58, W75–77, motion failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
       "pose": {
         "status": "PASS_QHD_W261_ROUTE_ORIGIN_ONLY_LIGHTING_REFERENCE_AND_PERFORMANCE_OPEN",
         "receipt": {
@@ -14801,6 +14809,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R11_RESULT_2026_12_16.json",
           "sha256": "34c5a4ad0a04cd8a0840e4a8312fb1fb6e6f55891bd2a723bbb3db03522a1b17",
           "bytes": 6823
+        }
+      },
+      "launch_r12": {
+        "status": "PASS_DESKTOP_COMMANDS_AND_SIMULATED_HANDOFF_ONLY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R12_RESULT_2026_12_16.json",
+          "sha256": "b3b192388809fedc86c739776efaafeee18178f6e342033ebc8689d68a9ebaf0",
+          "bytes": 11689
         }
       }
     },
@@ -18711,7 +18727,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 R12. Bind edit, removal, return and reload commands to candidate rows and existing route adapters. Retain R9 FAIL, R10 geometry gaps, real GLES, natural transitions, live controls, W58, W75–77, motion failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
+  "next_action": "S6.05 V01 R13. Resolve starting owned W261 cave snapshot at [22,-46.88,51], stone [22,-49,51], and verify exact action save through child launch boundary. Keep CPU aggregate deadline, actual backend and GLES proof, optical gaps R9/R10, natural transitions, live controls, W58, W75–77, motion failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -24148,5 +24164,14 @@
       "bytes": 6823
     },
     "previous_action": "S6.05 V01 launch R11. Separate historical fixed optical controls from Full native expectations without replacing either. Bind authored material/stem/file and full-light reference inputs to desktop cases. Preserve original wet far 8-block failure, R9 RGB failures, epoch-zero joins, image differences and live OFF gaps for V03/V04. Keep remaining matrix rows, pixel R10 geometry, real GLES, natural transition, prior W58/W75-77 and motion. No approval assumed, stage exits open."
+  },
+  "v01_launch_r12_2026_12_16": {
+    "status": "PASS_DESKTOP_COMMANDS_AND_SIMULATED_HANDOFF_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R12_RESULT_2026_12_16.json",
+      "sha256": "b3b192388809fedc86c739776efaafeee18178f6e342033ebc8689d68a9ebaf0",
+      "bytes": 11689
+    },
+    "previous_action": "S6.05 V01 R12. Bind edit, removal, return and reload commands to candidate rows and existing route adapters. Retain R9 FAIL, R10 geometry gaps, real GLES, natural transitions, live controls, W58, W75–77, motion failures, C_MATRIX and V12 C_PROVIDER approval and all exits open."
   }
 }
