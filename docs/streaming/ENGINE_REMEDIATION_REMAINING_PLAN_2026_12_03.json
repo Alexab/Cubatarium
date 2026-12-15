@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S4.02 A10 next reconcile temporary buffer extents, loader and cache byte admission against the 13 queue source entries. A11 frozen Release, V01-V14, motion and W58 failures remain mandatory.",
+    "immediate_primary": "S4.02 A10 next reconcile temporary buffer extents and loader/cache byte admission. Reuse 13 source entries with Q04 and A05-A08, preserve A11 joint Release and V01-V14 including motion and W58 failures.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -13691,6 +13691,14 @@
             "sha256": "1382df9937342ee6c23de6cba5db0938ac1f5fd7d9ade543215d97107041ec0b",
             "bytes": 7497
           }
+        },
+        {
+          "status": "PASS_A10_QUEUE_SOURCE_RECHECK",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_QUEUE_RECHECK_PROGRESS_2026_12_15.json",
+            "sha256": "361e05ddc0b9286d1e258636238257a81f13c87cc0079b73b839c436d47f2d4d",
+            "bytes": 4041
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -13713,7 +13721,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A10 next reconcile temporary buffer extents, loader and cache byte admission against the 13 queue source entries. A11 frozen Release, V01-V14, motion and W58 failures remain mandatory.",
+      "next_action": "S4.02 A10 next reconcile temporary buffer extents and loader/cache byte admission. Reuse 13 source entries with Q04 and A05-A08, preserve A11 joint Release and V01-V14 including motion and W58 failures.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -13904,6 +13912,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_STRONG_CACHE_PROGRESS_2026_12_15.json",
           "sha256": "1382df9937342ee6c23de6cba5db0938ac1f5fd7d9ade543215d97107041ec0b",
           "bytes": 7497
+        }
+      },
+      "queue_recheck": {
+        "status": "PASS_A10_QUEUE_SOURCE_RECHECK",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_QUEUE_RECHECK_PROGRESS_2026_12_15.json",
+          "sha256": "361e05ddc0b9286d1e258636238257a81f13c87cc0079b73b839c436d47f2d4d",
+          "bytes": 4041
         }
       }
     },
@@ -18254,7 +18270,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A10 next reconcile temporary buffer extents, loader and cache byte admission against the 13 queue source entries. A11 frozen Release, V01-V14, motion and W58 failures remain mandatory.",
+  "next_action": "S4.02 A10 next reconcile temporary buffer extents and loader/cache byte admission. Reuse 13 source entries with Q04 and A05-A08, preserve A11 joint Release and V01-V14 including motion and W58 failures.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23439,5 +23455,14 @@
       "bytes": 7497
     },
     "previous_action": "S4.02 A10 next check strong canonical item assets and their uploaded geometry, rigid model retention and temporary byte extents. Reuse shared model decode limit, A09 visual events and 13 queue source entries. A11 frozen Release, V01-V14, motion and W58 failures remain mandatory."
+  },
+  "a10_queue_recheck_2026_12_15": {
+    "status": "PASS_A10_QUEUE_SOURCE_RECHECK",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_QUEUE_RECHECK_PROGRESS_2026_12_15.json",
+      "sha256": "361e05ddc0b9286d1e258636238257a81f13c87cc0079b73b839c436d47f2d4d",
+      "bytes": 4041
+    },
+    "previous_action": "S4.02 A10 next reconcile temporary buffer extents, loader and cache byte admission against the 13 queue source entries. A11 frozen Release, V01-V14, motion and W58 failures remain mandatory."
   }
 }

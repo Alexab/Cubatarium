@@ -1,0 +1,140 @@
+{
+  "status": "PASS_A10_QUEUE_SOURCE_RECHECK",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_QUEUE_RECHECK_2026_12_15.json",
+    "sha256": "ce7c1d0af933356a100a159cbf55f00afc89ebf56e8f5e0fc0961cf59f41c08f",
+    "bytes": 5142
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a10_queue_recheck.py",
+    "sha256": "459156ab7b51ba142e907334399339e74ae63328761424079352cea85ffb7da5",
+    "bytes": 2773
+  },
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-queue-recheck-r1\\0.log",
+      "sha256": "4dd7d830a3c56a185db017cb769346c1d61a202559e7faae36f2eba5103f14f3",
+      "bytes": 7513
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-queue-recheck-r1\\1.log",
+      "sha256": "219f41827750b689cdfad26eeba18516ebba3338a76fdf173f963ff1d4a996d9",
+      "bytes": 2484
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-queue-recheck-r1\\2.log",
+      "sha256": "36df0594bf8bf25485f69acda1abb04ebd8b49f5b5368f89635e73d947fe6ac5",
+      "bytes": 203
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-queue-recheck-r1\\3.log",
+      "sha256": "d56a90a8e49b0e4f1de54e666791dfb2c13056d79256554b01c6183b4093a8a0",
+      "bytes": 1350
+    }
+  ],
+  "result": {
+    "mapping": [
+      {
+        "source": "src/World/Streaming/ColumnFlowScheduler.h",
+        "routes": {
+          "Q01": "A05"
+        }
+      },
+      {
+        "source": "src/Render/Mesh/ChunkDirtySet.h",
+        "routes": {
+          "Q02": "A05"
+        }
+      },
+      {
+        "source": "src/Render/Mesh/MeshCaptureStore.h",
+        "routes": {
+          "Q03_Q05": "A06"
+        }
+      },
+      {
+        "source": "src/Core/Jobs/PipelineAdmission.h",
+        "routes": {
+          "Q04": "A06",
+          "Q03_Q05": "A06"
+        }
+      },
+      {
+        "source": "src/Render/Mesh/AsyncMeshBuilder.h",
+        "routes": {
+          "Q04": "A06"
+        }
+      },
+      {
+        "source": "src/Core/Jobs/JobThreadPool.h",
+        "routes": {
+          "Q03_Q05": "A06"
+        }
+      },
+      {
+        "source": "src/Render/Mesh/GpuMeshPipeline.h",
+        "routes": {
+          "Q06": "A06"
+        }
+      },
+      {
+        "source": "src/World/Persistence/WorldPersistence.h",
+        "routes": {
+          "Q08": "A07",
+          "Q10": "A07"
+        }
+      },
+      {
+        "source": "src/World/IO/AsyncChunkIO.h",
+        "routes": {
+          "Q10": "A07"
+        }
+      },
+      {
+        "source": "src/Render/Mesh/AsyncMeshBuilder.cpp",
+        "routes": {
+          "Q04": "A06"
+        }
+      },
+      {
+        "source": "src/World/Chunks/ChunkLoadScheduler.h",
+        "routes": {
+          "Q09": "A08"
+        }
+      },
+      {
+        "source": "src/World/Streaming/WorldStreaming.cpp",
+        "routes": {
+          "Q11_Q12": "A08"
+        }
+      },
+      {
+        "source": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+        "routes": {
+          "Q11_Q12": "A08"
+        }
+      }
+    ],
+    "reused": "Q04",
+    "release": 16,
+    "controls": 2,
+    "joint": {
+      "active": 1024,
+      "face_after": 1,
+      "installed": true,
+      "paused": true,
+      "queued": 1023,
+      "queued_after": 1024,
+      "readmitted": true,
+      "ready": 1,
+      "refused": true,
+      "resumed": true,
+      "retired": true,
+      "seed_after": 3,
+      "shore_after": 3
+    }
+  },
+  "scope": "Current source hashes and 16 Release tests. Reuses prior native and joint ownership witnesses. Does not assert independent global memory totals or A11 acceptance.",
+  "next_action": "S4.02 A10 next reconcile temporary buffer extents and loader/cache byte admission. Reuse 13 source entries with Q04 and A05-A08, preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "A10_complete": false
+}
