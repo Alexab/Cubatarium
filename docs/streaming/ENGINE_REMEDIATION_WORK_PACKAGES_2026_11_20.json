@@ -772,7 +772,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 A09 final engine ownership decision. Map W51-W58 and W72-W81 engine bindings to existing receipts and handoff V12-V14, keep external gaps and W58 FAIL. Reuse W01-W50, W59-W71 and W82-W83 scoped joins. A10 admission and A11 frozen Release remain mandatory.",
+  "next_action": "S4.02 A10 validate admission, overflow, release and recovery for caches, loaders and temporary buffers. Reuse 13 queue source entries and Q04. Start with visual loader concurrency and retained cache generations. No platform investigation. A11 frozen Release and V01-V14 remain mandatory including W58 FAIL and W75-W77 gaps at V12-V14.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12122,5 +12122,14 @@
       "bytes": 10135
     },
     "previous_action": "S4.02 A09 finish engine-only mapping for visual resources, bindings, normal and fast shutdown using watchdog retirement and prior GL receipts. Keep W58 FAIL and platform totals in S6. A10 admission, A11 Release, V01-V14 remain mandatory."
+  },
+  "a09_engine_acceptance_2026_12_15": {
+    "status": "PASS_A09_ENGINE_OWNERSHIP_MAPPING",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ENGINE_ACCEPTANCE_PROGRESS_2026_12_15.json",
+      "sha256": "657dcf8d6f8a45da449dcf8c9dc74f88fd696f42219322c8ec6736db7d28d782",
+      "bytes": 24903
+    },
+    "previous_action": "S4.02 A09 final engine ownership decision. Map W51-W58 and W72-W81 engine bindings to existing receipts and handoff V12-V14, keep external gaps and W58 FAIL. Reuse W01-W50, W59-W71 and W82-W83 scoped joins. A10 admission and A11 frozen Release remain mandatory."
   }
 }

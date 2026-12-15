@@ -1,0 +1,1130 @@
+{
+  "status": "PASS_A09_ENGINE_OWNERSHIP_MAPPING",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ENGINE_ACCEPTANCE_2026_12_15.json",
+    "sha256": "b178116f6490082b81e924184821c7cf2bc5a69a401ef4838ee9cf5261e90a0e",
+    "bytes": 8045
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_engine_acceptance.py",
+    "sha256": "4b99fe3a5d949bf8bdf747bfc454c1e4b32cb004b7612d06912d5aa60d7a8b29",
+    "bytes": 6403
+  },
+  "result": {
+    "mapping": {
+      "W01": {
+        "group": "W01-W03",
+        "evidence": [
+          "bound"
+        ],
+        "engine_checks": [
+          "thread_join"
+        ]
+      },
+      "W02": {
+        "group": "W01-W03",
+        "evidence": [
+          "bound"
+        ],
+        "engine_checks": [
+          "thread_join"
+        ]
+      },
+      "W03": {
+        "group": "W01-W03",
+        "evidence": [
+          "bound"
+        ],
+        "engine_checks": [
+          "thread_join"
+        ]
+      },
+      "W04": {
+        "group": "W04",
+        "evidence": [
+          "logger_rollback",
+          "main_log",
+          "sites",
+          "text",
+          "prune",
+          "bound"
+        ],
+        "engine_checks": [
+          "thread_join"
+        ]
+      },
+      "W05": {
+        "group": "W05-W09",
+        "evidence": [
+          "allocator"
+        ],
+        "engine_checks": [
+          "thread_join"
+        ]
+      },
+      "W06": {
+        "group": "W05-W09",
+        "evidence": [
+          "allocator"
+        ],
+        "engine_checks": [
+          "thread_join"
+        ]
+      },
+      "W07": {
+        "group": "W05-W09",
+        "evidence": [
+          "allocator"
+        ],
+        "engine_checks": [
+          "thread_join"
+        ]
+      },
+      "W08": {
+        "group": "W05-W09",
+        "evidence": [
+          "allocator"
+        ],
+        "engine_checks": [
+          "thread_join"
+        ]
+      },
+      "W09": {
+        "group": "W05-W09",
+        "evidence": [
+          "allocator"
+        ],
+        "engine_checks": [
+          "thread_join"
+        ]
+      },
+      "W10": {
+        "group": "W10-W12",
+        "evidence": [
+          "storage"
+        ],
+        "engine_checks": [
+          "thread_join"
+        ]
+      },
+      "W11": {
+        "group": "W10-W12",
+        "evidence": [
+          "storage"
+        ],
+        "engine_checks": [
+          "thread_join"
+        ]
+      },
+      "W12": {
+        "group": "W10-W12",
+        "evidence": [
+          "storage"
+        ],
+        "engine_checks": [
+          "thread_join"
+        ]
+      },
+      "W13": {
+        "group": "W13-W15",
+        "evidence": [
+          "worlds"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W14": {
+        "group": "W13-W15",
+        "evidence": [
+          "worlds"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W15": {
+        "group": "W13-W15",
+        "evidence": [
+          "worlds"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W16": {
+        "group": "W16-W20",
+        "evidence": [
+          "io"
+        ],
+        "engine_checks": [
+          "io_retirement",
+          "queue_limits"
+        ]
+      },
+      "W17": {
+        "group": "W16-W20",
+        "evidence": [
+          "io"
+        ],
+        "engine_checks": [
+          "io_retirement",
+          "queue_limits"
+        ]
+      },
+      "W18": {
+        "group": "W16-W20",
+        "evidence": [
+          "io"
+        ],
+        "engine_checks": [
+          "io_retirement",
+          "queue_limits"
+        ]
+      },
+      "W19": {
+        "group": "W16-W20",
+        "evidence": [
+          "io"
+        ],
+        "engine_checks": [
+          "io_retirement",
+          "queue_limits"
+        ]
+      },
+      "W20": {
+        "group": "W16-W20",
+        "evidence": [
+          "io"
+        ],
+        "engine_checks": [
+          "io_retirement",
+          "queue_limits"
+        ]
+      },
+      "W21": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W22": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W23": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W24": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W25": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W26": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W27": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W28": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W29": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W30": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W31": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W32": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W33": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W34": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W35": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W36": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W37": {
+        "group": "W21-W37",
+        "evidence": [
+          "gui"
+        ],
+        "engine_checks": [
+          "callback_join"
+        ]
+      },
+      "W38": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W39": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W40": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W41": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W42": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W43": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W44": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W45": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W46": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W47": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W48": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W49": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W50": {
+        "group": "W38-W50",
+        "evidence": [
+          "generations",
+          "visual_join",
+          "item_stage",
+          "item_generation",
+          "preview_join",
+          "item_view",
+          "item_overlap",
+          "lab_pair"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W51": {
+        "group": "W51-W57",
+        "evidence": [
+          "thread_template",
+          "desktop_thread",
+          "fluid_owner",
+          "sky_owner",
+          "diagnostic_thread"
+        ],
+        "engine_checks": [
+          "io_retirement",
+          "capture_overlap",
+          "thread_join"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W52": {
+        "group": "W51-W57",
+        "evidence": [
+          "thread_template",
+          "desktop_thread",
+          "fluid_owner",
+          "sky_owner",
+          "diagnostic_thread"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "loader_counts"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W53": {
+        "group": "W51-W57",
+        "evidence": [
+          "thread_template",
+          "desktop_thread",
+          "fluid_owner",
+          "sky_owner",
+          "diagnostic_thread"
+        ],
+        "engine_checks": [
+          "io_retirement",
+          "capture_overlap",
+          "thread_join"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W54": {
+        "group": "W51-W57",
+        "evidence": [
+          "thread_template",
+          "desktop_thread",
+          "fluid_owner",
+          "sky_owner",
+          "diagnostic_thread"
+        ],
+        "engine_checks": [
+          "thread_join",
+          "desktop_thread",
+          "diagnostic_thread",
+          "watchdog_exit",
+          "fluid_owner",
+          "sky_owner"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W55": {
+        "group": "W51-W57",
+        "evidence": [
+          "thread_template",
+          "desktop_thread",
+          "fluid_owner",
+          "sky_owner",
+          "diagnostic_thread"
+        ],
+        "engine_checks": [
+          "thread_join",
+          "desktop_thread",
+          "diagnostic_thread",
+          "watchdog_exit",
+          "fluid_owner",
+          "sky_owner"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W56": {
+        "group": "W51-W57",
+        "evidence": [
+          "thread_template",
+          "desktop_thread",
+          "fluid_owner",
+          "sky_owner",
+          "diagnostic_thread"
+        ],
+        "engine_checks": [
+          "thread_join",
+          "desktop_thread",
+          "diagnostic_thread",
+          "watchdog_exit",
+          "fluid_owner",
+          "sky_owner"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W57": {
+        "group": "W51-W57",
+        "evidence": [
+          "thread_template",
+          "desktop_thread",
+          "fluid_owner",
+          "sky_owner",
+          "diagnostic_thread"
+        ],
+        "engine_checks": [
+          "thread_join",
+          "desktop_thread",
+          "diagnostic_thread",
+          "watchdog_exit",
+          "fluid_owner",
+          "sky_owner"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W58": {
+        "group": "W58",
+        "evidence": [
+          "gpu"
+        ],
+        "engine_checks": [
+          "w58_detach",
+          "graphics_exit"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W59": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W60": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W61": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W62": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W63": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W64": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W65": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W66": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W67": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W68": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W69": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W70": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W71": {
+        "group": "W59-W71",
+        "evidence": [
+          "atlas",
+          "gpu"
+        ],
+        "engine_checks": [
+          "visual_events",
+          "graphics_exit"
+        ]
+      },
+      "W72": {
+        "group": "W72-W81",
+        "evidence": [
+          "phase",
+          "thread_template",
+          "gpu"
+        ],
+        "engine_checks": [
+          "phase",
+          "graphics_exit",
+          "watchdog_exit"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W73": {
+        "group": "W72-W81",
+        "evidence": [
+          "phase",
+          "thread_template",
+          "gpu"
+        ],
+        "engine_checks": [
+          "phase",
+          "graphics_exit",
+          "watchdog_exit"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W74": {
+        "group": "W72-W81",
+        "evidence": [
+          "phase",
+          "thread_template",
+          "gpu"
+        ],
+        "engine_checks": [
+          "phase",
+          "graphics_exit",
+          "watchdog_exit"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W75": {
+        "group": "W72-W81",
+        "evidence": [
+          "phase",
+          "thread_template",
+          "gpu"
+        ],
+        "engine_checks": [
+          "thread_join",
+          "desktop_thread",
+          "diagnostic_thread",
+          "watchdog_exit",
+          "fluid_owner",
+          "sky_owner"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W76": {
+        "group": "W72-W81",
+        "evidence": [
+          "phase",
+          "thread_template",
+          "gpu"
+        ],
+        "engine_checks": [
+          "thread_join",
+          "desktop_thread",
+          "diagnostic_thread",
+          "watchdog_exit",
+          "fluid_owner",
+          "sky_owner"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W77": {
+        "group": "W72-W81",
+        "evidence": [
+          "phase",
+          "thread_template",
+          "gpu"
+        ],
+        "engine_checks": [
+          "thread_join",
+          "desktop_thread",
+          "diagnostic_thread",
+          "watchdog_exit",
+          "fluid_owner",
+          "sky_owner"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W78": {
+        "group": "W72-W81",
+        "evidence": [
+          "phase",
+          "thread_template",
+          "gpu"
+        ],
+        "engine_checks": [
+          "io_retirement",
+          "capture_overlap",
+          "thread_join"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W79": {
+        "group": "W72-W81",
+        "evidence": [
+          "phase",
+          "thread_template",
+          "gpu"
+        ],
+        "engine_checks": [
+          "w58_detach",
+          "graphics_exit"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W80": {
+        "group": "W72-W81",
+        "evidence": [
+          "phase",
+          "thread_template",
+          "gpu"
+        ],
+        "engine_checks": [
+          "io_retirement",
+          "capture_overlap",
+          "thread_join"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W81": {
+        "group": "W72-W81",
+        "evidence": [
+          "phase",
+          "thread_template",
+          "gpu"
+        ],
+        "engine_checks": [
+          "io_retirement",
+          "capture_overlap",
+          "thread_join"
+        ],
+        "platform_review": [
+          "V12",
+          "V13",
+          "V14"
+        ]
+      },
+      "W82": {
+        "group": "W82-W83",
+        "evidence": [
+          "phase"
+        ],
+        "engine_checks": [
+          "graphics_exit"
+        ]
+      },
+      "W83": {
+        "group": "W82-W83",
+        "evidence": [
+          "phase"
+        ],
+        "engine_checks": [
+          "graphics_exit"
+        ]
+      }
+    },
+    "registered": [
+      "audio",
+      "frame_capture",
+      "frame_watchdog",
+      "job_pool",
+      "main",
+      "profiler",
+      "profiler_timer"
+    ],
+    "replayed": [
+      "graphics_exit",
+      "visual_events",
+      "thread_join",
+      "callback_join",
+      "io_retirement",
+      "queue_limits",
+      "limit_join"
+    ],
+    "preserved": [
+      "W58 FAIL",
+      "W75-W77 INCOMPLETE",
+      "native motion FAIL"
+    ]
+  },
+  "criteria": [
+    "Use W01-W83 evidence for engine-owned resources only. Map every required engine lifetime, release, cancellation, replacement and recovery to source or executed receipt. Keep unresolved engine gaps open.",
+    "Reuse the six visual event groups. No new platform inventory, individual library allocation tracing or driver teardown variants."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-engine-acceptance-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_ENGINE_OWNERSHIP"
+  },
+  "scope": "Engine lifetime mapping under the approved 2026-12-13 handoff. Scoped receipts retain their original limits. No simultaneous capacity, full active-worker storage, full native route, external provider or S4.02 acceptance. Physical totals and unresolved indirect platform backing stay mandatory in S6.",
+  "next_action": "S4.02 A10 validate admission, overflow, release and recovery for caches, loaders and temporary buffers. Reuse 13 queue source entries and Q04. Start with visual loader concurrency and retained cache generations. No platform investigation. A11 frozen Release and V01-V14 remain mandatory including W58 FAIL and W75-W77 gaps at V12-V14.",
+  "A09_complete": true
+}
