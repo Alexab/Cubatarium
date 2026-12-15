@@ -196,6 +196,28 @@ inline Json Run(const std::filesystem::path &report)
   const auto source = icon_lifecycle_fixture::MakeTexture();
   constexpr int size = icon_lifecycle_fixture::Size;
   const std::string kind = "block", id(45, 'b'), variant(35, 'v'), fingerprint(55, 'f');
+  {
+    auto limits = UInventoryIconService::Create();
+    Require(limits->Initialize(root / "limits"), "icon admission owner");
+    const auto queue = [&](size_t length) {
+      return limits->StoreIconTexture("item", std::string(length, 'i'), "", fingerprint, size, source.Get());
+    };
+    Require(!queue(225) && !limits->InspectReadbackStorage().jobs && queue(224) &&
+                limits->InspectReadbackStorage().jobs == 1, "icon filename budget includes temporary suffix");
+    limits->CancelPendingItemReadbacks();
+    Require(!limits->InspectReadbackStorage().jobs && queue(224), "cancel releases path and permits retry");
+    limits->CancelPendingItemReadbacks();
+    UGlStateScope restore(kGlMaskIconFbo);
+    const UGlPixelUnpackScope unpack;
+    GLuint texture{};
+    glGenTextures(1, &texture);
+    UGlTextureOwner oversized(texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 513, 513, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    Require(glGetError() == GL_NO_ERROR &&
+                !limits->StoreIconTexture(kind, id, variant, fingerprint, 513, texture) &&
+                !limits->InspectOwnedStorage().entries, "synchronous icon side limit");
+  }
   Samples writes, reads;
   writes.ledger = std::make_shared<UStbiAllocationLedger>();
   const InventoryIconIoProbe writeProbe{&writes, Samples::Observe};
@@ -334,7 +356,7 @@ inline Json Run(const std::filesystem::path &report)
   for (size_t i = 1; i < unpackKeys.size(); ++i)
     glPixelStorei(unpackKeys[i], original[i]);
 
-  return {{"status", "PASS"}, {"full_queue", CheckEncodeWindow(root / "full", source.Get(), false)},
+  return {{"status", "PASS"}, {"token_bytes", 228}, {"side_limit", 512}, {"full_queue", CheckEncodeWindow(root / "full", source.Get(), false)},
           {"after_refusal", CheckEncodeWindow(root / "retry", source.Get(), true)},
           {"manifest_parser_upper", parsed.parserUpper}, {"manifest_parse_peak", parsePeak},
           {"manifest_write_bytes", writing.ordinaryBytes}, {"manifest_file_bytes", writingFile.ordinaryBytes},

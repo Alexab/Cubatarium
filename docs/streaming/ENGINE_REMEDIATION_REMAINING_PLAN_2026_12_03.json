@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S4.02 A10 next join the 13 queue sources, loader and cache bounds, output and temporary extents to the acceptance criteria. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+    "immediate_primary": "S4.02 A10 next reconcile W59-62 atlas staging and rollback, W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -13731,6 +13731,14 @@
             "sha256": "4b0da71e1ef51837ea0d6dc833e52298868451c0ba04561ac155ca78dbfc1e91",
             "bytes": 6957
           }
+        },
+        {
+          "status": "PASS_A10_ICON_LIMITS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ICON_LIMITS_PROGRESS_2026_12_15.json",
+            "sha256": "041a19dbd84d43d78477c2b88b9fd591a0c1360a792506d1fe805b036631f37f",
+            "bytes": 10508
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -13753,7 +13761,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A10 next join the 13 queue sources, loader and cache bounds, output and temporary extents to the acceptance criteria. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+      "next_action": "S4.02 A10 next reconcile W59-62 atlas staging and rollback, W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -13984,6 +13992,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ITEM_EXTENTS_PROGRESS_2026_12_15.json",
           "sha256": "4b0da71e1ef51837ea0d6dc833e52298868451c0ba04561ac155ca78dbfc1e91",
           "bytes": 6957
+        }
+      },
+      "icon_limits": {
+        "status": "PASS_A10_ICON_LIMITS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ICON_LIMITS_PROGRESS_2026_12_15.json",
+          "sha256": "041a19dbd84d43d78477c2b88b9fd591a0c1360a792506d1fe805b036631f37f",
+          "bytes": 10508
         }
       }
     },
@@ -18334,7 +18350,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A10 next join the 13 queue sources, loader and cache bounds, output and temporary extents to the acceptance criteria. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "next_action": "S4.02 A10 next reconcile W59-62 atlas staging and rollback, W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23564,5 +23580,14 @@
       "bytes": 6957
     },
     "previous_action": "S4.02 A10 next reconcile input extents and remaining loader temporaries including legacy item normals. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
+  },
+  "a10_icon_limits_2026_12_15": {
+    "status": "PASS_A10_ICON_LIMITS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ICON_LIMITS_PROGRESS_2026_12_15.json",
+      "sha256": "041a19dbd84d43d78477c2b88b9fd591a0c1360a792506d1fe805b036631f37f",
+      "bytes": 10508
+    },
+    "previous_action": "S4.02 A10 next join the 13 queue sources, loader and cache bounds, output and temporary extents to the acceptance criteria. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
   }
 }

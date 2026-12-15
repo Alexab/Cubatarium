@@ -25,6 +25,16 @@ namespace
 constexpr int kManifestVersion = 2;
 constexpr size_t kMaxReadbacks = 256;
 constexpr int kMaxReadbackSize = 512;
+// One generated ASCII filename, including separators, up to 16 hex
+// digits and the publication suffix "_<hash>.png.tmp".
+constexpr size_t kMaxIconComponent = 255;
+constexpr size_t kMaxIconTokens = kMaxIconComponent - 2 - 1 - 16 - 4 - 4;
+
+bool FitsIconPath(const std::string &kind, const std::string &entity, const std::string &variant)
+{
+  return kind.size() <= kMaxIconTokens && entity.size() <= kMaxIconTokens - kind.size() &&
+         variant.size() <= kMaxIconTokens - kind.size() - entity.size();
+}
 constexpr size_t kPackBytesUpper = kMaxReadbacks * kMaxReadbackSize * kMaxReadbackSize * 4;
 
 bool TextureMatchesIconExtent(GLuint texture, int size) noexcept
@@ -325,6 +335,9 @@ bool UInventoryIconService::Initialize(const std::filesystem::path &cacheRoot, c
     else
       root = std::filesystem::current_path() / "cache" / "icons";
   }
+  // Leave room for a separator, the longest component and a terminator.
+  if (root.native().size() > 32767 - kMaxIconComponent - 2)
+    return false;
   auto manifest = root / "manifest.json";
   std::error_code ec;
   std::filesystem::create_directories(root, ec);
@@ -426,7 +439,8 @@ bool UInventoryIconService::LoadManifest(const std::filesystem::path &path,
       data.Fingerprint = entry.value("fingerprint", "");
       data.File = entry.value("file", "");
       data.Size = entry.value("size", 0);
-      if (!data.Fingerprint.empty() && !data.File.empty() && data.Size > 0)
+      if (!data.Fingerprint.empty() && !data.File.empty() && data.Size > 0 &&
+          data.Size <= kMaxReadbackSize && data.File.size() <= kMaxIconComponent)
       {
         const std::filesystem::path file(data.File);
         if (!file.has_root_path() && file == file.filename() && file.extension() == ".png")
@@ -578,7 +592,8 @@ bool UInventoryIconService::TryLoadIconTexture(const std::string &kind,
                                                GLuint &outTexture, const InventoryIconIoProbe *probe)
 {
   outTexture = 0;
-  if (fingerprint.empty() || entityId.empty() || kind.empty())
+  if (fingerprint.empty() || entityId.empty() || kind.empty() || expectedSize > kMaxReadbackSize ||
+      !FitsIconPath(kind, entityId, variantId))
   {
     ++Metrics.CacheMisses;
     return false;
@@ -600,10 +615,10 @@ bool UInventoryIconService::TryLoadIconTexture(const std::string &kind,
     if (file && std::fread(signature.data(), 1, signature.size(), file.get()) == signature.size() &&
         signature == pngSignature && std::fseek(file.get(), 0, SEEK_SET) == 0 &&
         stbi_info_from_file(file.get(), &width, &height, &channels) && width > 0 &&
-        width == height && (expectedSize <= 0 || width == expectedSize))
+        width <= kMaxReadbackSize && width == height && (expectedSize <= 0 || width == expectedSize))
       pixels.reset(stbi_load_from_file(file.get(), &width, &height, &channels, 4));
   }
-  if (!pixels || width <= 0 || width != height || (expectedSize > 0 && width != expectedSize))
+  if (!pixels || width <= 0 || width > kMaxReadbackSize || width != height || (expectedSize > 0 && width != expectedSize))
   {
     ++Metrics.PngReadFailures;
     ++Metrics.CacheMisses;
@@ -639,7 +654,8 @@ bool UInventoryIconService::StoreIconTexture(const std::string &kind,
   {
     return false;
   }
-  if (kind == "item" && (Readbacks->Jobs.size() >= kMaxReadbacks || size > kMaxReadbackSize))
+  if (size > kMaxReadbackSize || !FitsIconPath(kind, entityId, variantId) ||
+      (kind == "item" && Readbacks->Jobs.size() >= kMaxReadbacks))
     return false;
   if (!TextureMatchesIconExtent(texture, size))
     return false;
