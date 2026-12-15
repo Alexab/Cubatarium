@@ -2020,7 +2020,9 @@ cubatarium_add_test(NAME fluid_mesh_faces_test
 
 cubatarium_add_test(NAME fog_range_smoother_test
     SOURCES
-        src/Test/FogRangeSmootherTest.cpp)
+        src/Test/FogRangeSmootherTest.cpp
+        src/Render/Engine/DistanceFog.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 
 cubatarium_add_test(NAME seam_absent_neighbor_test
     SOURCES

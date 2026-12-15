@@ -2074,7 +2074,8 @@ private:
   float PresentedFogStartBlocks{-1.0f};
   /// Hole/unfinished debt while near fluid / sea — fog A+B boost.
   bool NearWaterUnfinishedFog{false};
-  float EffectiveFogStartRatio{0.85f};
+  // Use the configured ratio until streaming publishes its first override.
+  float EffectiveFogStartRatio{-1.0f};
   float AltitudeAboveTerrain{0.0f};
   StreamingAltitudePolicyParams AltitudeParams;
   glm::vec3 LastCameraPosition{0.0f};

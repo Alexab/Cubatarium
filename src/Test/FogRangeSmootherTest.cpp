@@ -1,6 +1,7 @@
 // Fog distance smoothing: eases in/out, never overshoots, contracts faster
 // than it expands, and stays continuous in velocity.
 #include "World/View/FogRangeSmoother.h"
+#include "World/View/DistanceFog.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -58,6 +59,15 @@ static Trace Run(float from, float to, float seconds)
 
 int main()
 {
+  // Before the first streaming update there is no effective override.
+  const auto initial = cutum::ComputeDistanceFog(4, {}, .5f, -1.f, 1.f, 28);
+  Expect(initial.Start == 18.f && initial.End == 36.f, "configured first frame");
+  const auto active = cutum::ComputeDistanceFog(4, {}, .5f, .85f, 1.f, 28);
+  Expect(std::fabs(active.Start - 30.6f) < .00001f, "streaming ratio overrides config");
+  const auto shown = cutum::ComputeDistanceFog(4, {}, .5f, .85f, 1.f, 28, 42.f, 20.f);
+  Expect(shown.Start == 20.f && shown.End == 42.f, "presented range takes precedence");
+  const auto limited = cutum::ComputeDistanceFog(4, {}, .1f, -1.f, 1.f, 52);
+  Expect(limited.Start == 16.f && limited.End == 32.f, "product minimum fog range");
   const FogRangeSmootherParams params{};
 
   // Uninitialised state adopts the target without motion.
