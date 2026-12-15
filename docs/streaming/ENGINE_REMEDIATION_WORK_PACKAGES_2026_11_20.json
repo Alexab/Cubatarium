@@ -772,7 +772,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 A10 next reconcile input extents and remaining loader temporaries including legacy item normals. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "next_action": "S4.02 A10 next join the 13 queue sources, loader and cache bounds, output and temporary extents to the acceptance criteria. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12194,5 +12194,14 @@
       "bytes": 6694
     },
     "previous_action": "S4.02 A10 next reconcile loader input and decoded temporary extents with A09 visual evidence and remaining limits. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
+  },
+  "a10_item_extents_2026_12_15": {
+    "status": "PASS_A10_ITEM_EXTENTS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ITEM_EXTENTS_PROGRESS_2026_12_15.json",
+      "sha256": "4b0da71e1ef51837ea0d6dc833e52298868451c0ba04561ac155ca78dbfc1e91",
+      "bytes": 6957
+    },
+    "previous_action": "S4.02 A10 next reconcile input extents and remaining loader temporaries including legacy item normals. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
   }
 }

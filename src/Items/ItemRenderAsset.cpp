@@ -112,6 +112,20 @@ private:
   VisualLoaderSource &Source;
 };
 
+template<class Object>
+size_t ItemExtent(const Object &object, const char *key, std::optional<size_t> fallback = {})
+{
+  if (fallback && !object.contains(key))
+    return *fallback;
+  const auto &value = object.at(key);
+  Require(value.is_number_integer() &&
+              (value.is_number_unsigned() || value.template get<int64_t>() >= 0),
+          "expected nonnegative integral extent");
+  const auto extent = value.template get<uint64_t>();
+  Require(extent <= (std::numeric_limits<size_t>::max)(), "extent exceeds addressable size");
+  return static_cast<size_t>(extent);
+}
+
 struct Reader
 {
   CatalogJsonDocument Data;
@@ -161,14 +175,14 @@ struct Reader
     const auto &view =
         Data.at("bufferViews").at(a.at("bufferView").get<size_t>());
     const auto &buffer = Buffers.at(view.at("buffer").get<size_t>());
-    const size_t viewOffset = view.value("byteOffset", size_t(0));
-    const size_t viewLength = view.at("byteLength");
+    const size_t viewOffset = ItemExtent(view, "byteOffset", 0);
+    const size_t viewLength = ItemExtent(view, "byteLength");
     Require(viewOffset <= buffer.size() &&
                 viewLength <= buffer.size() - viewOffset,
             "bufferView exceeds buffer");
-    const size_t offset = a.value("byteOffset", size_t(0));
-    const size_t stride = view.value("byteStride", bytes * width);
-    const size_t count = a.at("count");
+    const size_t offset = ItemExtent(a, "byteOffset", 0);
+    const size_t stride = ItemExtent(view, "byteStride", bytes * width);
+    const size_t count = ItemExtent(a, "count");
     Require(count > 0 && count <= 1000000 && stride >= bytes * width &&
                 stride % bytes == 0 && offset % bytes == 0 &&
                 offset <= viewLength && bytes * width <= viewLength - offset &&
@@ -402,7 +416,7 @@ DecodeItemRenderAsset(const std::filesystem::path &path, CatalogJsonDocument dat
   for (const auto &b : buffers)
   {
     auto bytes = ReadVisualModelBuffer(resources->Resolve(b.at("uri")), source,
-                                       b.at("byteLength").get<size_t>());
+                                       ItemExtent(b, "byteLength"));
     Require(bytes.has_value(), "could not read declared buffer length");
     reader.Buffers.push_back(std::move(*bytes));
   }
@@ -532,7 +546,6 @@ DecodeItemRenderAsset(const std::filesystem::path &path, CatalogJsonDocument dat
         const auto uv = reader.Read(attrs.at("TEXCOORD_0"), "VEC2");
         Require(uv.count == positions.count, "vertex attribute counts differ");
         std::optional<Reader::Accessor> normals;
-        std::vector<glm::vec3> sums;
         if (attrs.contains("NORMAL"))
         {
           normals = reader.Read(attrs.at("NORMAL"), "VEC3");
@@ -542,28 +555,6 @@ DecodeItemRenderAsset(const std::filesystem::path &path, CatalogJsonDocument dat
         {
           Require(legacyPreviewNormals && (!extras || extras->value("design_version", 0) != 3),
                   "item requires authored normals");
-          sums.resize(positions.count, glm::vec3(0));
-          auto point = [&](size_t i)
-          {
-            return glm::vec3(positions[i * 3], positions[i * 3 + 1],
-                             positions[i * 3 + 2]);
-          };
-          for (size_t i = 0; i < indices.size(); i += 3)
-          {
-            const auto a = primitive.Indices[i], b = primitive.Indices[i + 1],
-                       c = primitive.Indices[i + 2];
-            const auto n = glm::cross(point(b) - point(a), point(c) - point(a));
-            sums[a] += n;
-            sums[b] += n;
-            sums[c] += n;
-          }
-          for (auto &n : sums)
-          {
-            Require(glm::length(n) > 1e-8f,
-                    "legacy preview has degenerate normals");
-            n = glm::normalize(n);
-          }
-          source.Scratch(sums);
         }
         primitive.Low = glm::vec3(std::numeric_limits<float>::max());
         primitive.High = -primitive.Low;
@@ -571,15 +562,16 @@ DecodeItemRenderAsset(const std::filesystem::path &path, CatalogJsonDocument dat
         primitive.Material = p.at("material");
         Require(primitive.Material < asset->Materials.size(),
                 "invalid material index");
-        primitive.Vertices.reserve((positions.size() / 3) * 8);
+        Require(positions.count <= primitive.Vertices.max_size() / 8, "vertex storage exceeds capacity");
+        primitive.Vertices.reserve(positions.count * 8);
         for (size_t i = 0; i < positions.count; ++i)
         {
           const glm::vec3 point(positions[i * 3], positions[i * 3 + 1],
                                 positions[i * 3 + 2]);
           const auto normal = normals
               ? glm::vec3((*normals)[i * 3], (*normals)[i * 3 + 1], (*normals)[i * 3 + 2])
-              : sums[i];
-          Require(std::abs(glm::length(normal) - 1.f) < 1e-3f,
+              : glm::vec3(0.f);
+          Require(!normals || std::abs(glm::length(normal) - 1.f) < 1e-3f,
                   "normals must be unit length");
           primitive.Low = glm::min(primitive.Low, point);
           primitive.High = glm::max(primitive.High, point);
@@ -590,6 +582,39 @@ DecodeItemRenderAsset(const std::filesystem::path &path, CatalogJsonDocument dat
                                     {point.x, point.y, point.z,
                                      float(uv[i * 2]), float(uv[i * 2 + 1]),
                                      normal.x, normal.y, normal.z});
+        }
+        if (!normals)
+        {
+          // Legacy previews accumulate area-weighted normals directly in XYZ/UV/normal rows.
+          auto &vertices = primitive.Vertices;
+          const auto point = [&](size_t i)
+          {
+            const auto *v = vertices.data() + 8 * i;
+            return glm::vec3(v[0], v[1], v[2]);
+          };
+          for (size_t i = 0; i < primitive.Indices.size(); i += 3)
+          {
+            const auto *triangle = primitive.Indices.data() + i;
+            const auto a = point(triangle[0]);
+            const auto n = glm::cross(point(triangle[1]) - a, point(triangle[2]) - a);
+            for (size_t j = 0; j < 3; ++j)
+            {
+              auto *sum = vertices.data() + size_t(triangle[j]) * 8 + 5;
+              sum[0] += n.x;
+              sum[1] += n.y;
+              sum[2] += n.z;
+            }
+          }
+          for (size_t i = 5; i < vertices.size(); i += 8)
+          {
+            glm::vec3 n(vertices[i], vertices[i + 1], vertices[i + 2]);
+            Require(glm::length(n) > 1e-8f, "legacy preview has degenerate normals");
+            n = glm::normalize(n);
+            Require(std::abs(glm::length(n) - 1.f) < 1e-3f, "normals must be unit length");
+            vertices[i] = n.x;
+            vertices[i + 1] = n.y;
+            vertices[i + 2] = n.z;
+          }
         }
         asset->Primitives.push_back(std::move(primitive));
       }

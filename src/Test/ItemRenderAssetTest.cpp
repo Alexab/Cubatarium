@@ -652,6 +652,27 @@ int main()
     bad["extras"]["presentation"]["fp_aim_euler_deg"] = {1, 2};
     rejected(bad);
     bad = g;
+    for (const auto count : {3.5, 1000001.0})
+    {
+      bad["accessors"][0]["count"] = count;
+      rejected(bad);
+    }
+    bad = g;
+    bad["buffers"][0]["byteLength"] = bytes.size() + .5;
+    rejected(bad);
+    bad = g;
+    bad["bufferViews"][0]["byteStride"] = 32.5;
+    rejected(bad);
+    bad = g;
+    bad["bufferViews"][0]["byteLength"] = sizeof(vertices) + .5;
+    rejected(bad);
+    bad = g;
+    bad["bufferViews"][0]["byteOffset"] = -1;
+    rejected(bad);
+    bad = g;
+    bad["accessors"][0]["byteOffset"] = .5;
+    rejected(bad);
+    bad = g;
     bad["accessors"][0]["count"] = 1000;
     rejected(bad);
     bad = g;
@@ -673,9 +694,36 @@ int main()
     bad["meshes"][0]["primitives"][0]["attributes"].erase("NORMAL");
     rejected(bad);
     const auto legacy = cutum::LoadItemRenderAsset(folder / "model.gltf", true);
-    Expect(legacy->Primitives[0].Vertices[7] == 1.f,
+    Expect(legacy->Primitives[0].Vertices == asset->Primitives[0].Vertices,
            "legacy inspection computes normals without relaxing production "
            "loading");
+    {
+      auto paired = bad;
+      paired["accessors"][3]["count"] = 6;
+      paired["bufferViews"][1]["byteLength"] = 6;
+      paired["buffers"][0]["byteLength"] = bytes.size() + 3;
+      write(paired);
+      const auto appendTriangle = [&](const std::array<unsigned char, 3> &extra)
+      {
+        std::ofstream out(folder / "model.bin", std::ios::binary);
+        out.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
+        out.write(reinterpret_cast<const char *>(extra.data()), extra.size());
+        Expect(bool(out), "write shared triangle");
+      };
+      appendTriangle({1, 2, 0});
+      Expect(cutum::LoadItemRenderAsset(folder / "model.gltf", true)->Primitives[0].Vertices ==
+                 legacy->Primitives[0].Vertices, "shared vertices normalize accumulated normals");
+      appendTriangle({0, 2, 1});
+      bool cancelled = false;
+      try { cutum::LoadItemRenderAsset(folder / "model.gltf", true); }
+      catch (const std::runtime_error &e)
+      {
+        cancelled = std::string(e.what()).find("degenerate normals") != std::string::npos;
+      }
+      Expect(cancelled, "opposite winding cancels shared vertex normals");
+      std::ofstream(folder / "model.bin", std::ios::binary)
+          .write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
+    }
     bad["extras"]["design_version"] = 3;
     write(bad);
     bool rejectedPreview = false;
