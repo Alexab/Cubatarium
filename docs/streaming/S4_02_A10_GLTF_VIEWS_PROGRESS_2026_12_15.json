@@ -1,0 +1,232 @@
+{
+  "status": "PASS_A10_GLTF_VIEWS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_GLTF_VIEWS_2026_12_15.json",
+    "sha256": "6722172114e027f144c59da49f48c278e4c56524a6c888e5e3414856f5d91000",
+    "bytes": 1892
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\Gltf\\CreatureGltfLoader.cpp",
+      "sha256": "deb285d04c41794a8f062955e358d8e91af597d0c4e0d5c3b9eca7f22b748efd",
+      "bytes": 17671
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\VisualLoaderSourceFixture.h",
+      "sha256": "a44e647347adeab0ecd9eea2e247f4631e7cf2ca3863487e7fdf5b4a67f6a8d9",
+      "bytes": 39437
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-gltf-views-r1\\0.log",
+      "sha256": "a74872de76cc721739f2a92f229a7b58dbc96e14e4601319c9929e2dbde9ccf1",
+      "bytes": 16373
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-gltf-views-r1\\1.log",
+      "sha256": "bed12443b12896ce77ea408a40d052e0a1f082757838975a66adbac2acab0a4c",
+      "bytes": 93734
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-gltf-views-r1\\2.log",
+      "sha256": "4ea92bc4a2ad7be21c4c608e53e7ce3073535a7d7744d38cbc2804eb97e1b2a0",
+      "bytes": 93728
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-gltf-views-r1\\trial1.json",
+      "sha256": "f9fe7452a80f2d48df90c8a9bc6533eecb5c8d915a632994ae5efc03e1af6305",
+      "bytes": 136047
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-gltf-views-r1\\trial2.json",
+      "sha256": "ba860f715336aa6eabed16615766103c5a0760d87ecdeef0aac13b3fb0fe6317",
+      "bytes": 136043
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-gltf-views-r1\\desktop.log",
+      "sha256": "9014f0b907f931c0baf28628b64216821cd12d599dc2e4ebf0f9dffbd280a957",
+      "bytes": 15977
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-gltf-views-r1\\release-provenance.json",
+      "sha256": "7bb89c302d83d33e9510d8cc4ca2f816f1d08e26a8970cdf30d7011d43bbef69",
+      "bytes": 364722
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-gltf-views-r1\\native.log",
+      "sha256": "1266dfa0fd4d6a5d46d6bf80052b6b3387c81d8b905046d9ae49e4c419606ca9",
+      "bytes": 2673
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-gltf-views-r1\\outcome.json",
+      "sha256": "f8ffe684176aff3fb16cabb507b9788b4bc5c6611aace6b375285733250f2e08",
+      "bytes": 227
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-gltf-views-r1\\native\\smoke-verdict.json",
+      "sha256": "c31f62a80763f50355f4c3e4199c8ca63b044d8b48dd48401f8f5ef2bf14a9b9",
+      "bytes": 3411
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-gltf-views-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "c512b2e22be691e9598ef905753d6c2fc9bca01813190976b01a24971bf6fb3d",
+      "bytes": 1592263
+    }
+  ],
+  "controls": {
+    "after_sweep": 2,
+    "alias_limit": 8192,
+    "negative_limit": 1024,
+    "retired": true,
+    "strong_bytes": 67108864,
+    "strong_limit": 4096,
+    "weak_limit": 4096
+  },
+  "generations": {
+    "chunk_bytes": 1048576,
+    "explicit_clear": 2,
+    "last_holder_retired": true,
+    "lru": true,
+    "owners": 2,
+    "retries": 4,
+    "revision_change": 2,
+    "upload_limit": 256
+  },
+  "small_staging": {
+    "index_request": 2352,
+    "indices": 2352,
+    "offsets": 32,
+    "order_verified": true,
+    "refusal_retries": 3,
+    "verified_peak": 11079,
+    "vertex_request": 11047,
+    "vertices": 11008
+  },
+  "publication": [
+    {
+      "mode": "late_success",
+      "peak": 2108218,
+      "returned": 1648
+    },
+    {
+      "mode": "late_failure",
+      "peak": 2108482,
+      "returned": 1648
+    },
+    {
+      "mode": "both_valid",
+      "peak": 2108482,
+      "returned": 1648
+    },
+    {
+      "mode": "clear",
+      "peak": 2108218,
+      "returned": 896
+    }
+  ],
+  "native": {
+    "loaders": {
+      "gltf": {
+        "active": 0,
+        "attempts": 4,
+        "completed": 4,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "item": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "rigid": {
+        "active": 0,
+        "attempts": 6,
+        "completed": 6,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "skeleton": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "order": [
+      "gltf",
+      "skeleton",
+      "rigid",
+      "item"
+    ],
+    "peak": 1
+  },
+  "components": {
+    "runtime": "PASS",
+    "startup": "PASS",
+    "observation": "PASS",
+    "route": "UNTESTED",
+    "inspection": "UNTESTED",
+    "visual": "UNTESTED",
+    "fixture_opaque_depth": "UNTESTED",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS",
+    "generation_shutdown": "PASS"
+  },
+  "aggregate": "UNTESTED",
+  "scope": "Checked strided glTF spans borrowed during decoding, owned outputs survive source release. No temporary float vectors for mesh, inverse bind or animation outputs. Final vectors, binary buffers and JSON are distinct. Four overlap cases compare actual fixture requests only. No global memory or performance verdict.",
+  "next_action": "S4.02 A10 next reconcile input extents and remaining loader temporaries including legacy item normals. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "A10_complete": false
+}

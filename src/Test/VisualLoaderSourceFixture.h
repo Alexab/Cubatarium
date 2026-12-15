@@ -663,7 +663,7 @@ inline Json CheckVisualLoaderConstruction(const std::filesystem::path &report)
     Require(asset && asset->primitives.size() == 1, "legacy JSON prefix and complete vertex views load");
     const auto &mesh = asset->primitives.front().mesh;
     Require(mesh.interleavedPosUv.size() == 15 && mesh.interleavedPosUv[5] == 1.f &&
-                mesh.interleavedPosUv[11] == 1.f && mesh.indices.size() == 3 &&
+                mesh.interleavedPosUv[11] == 1.f && mesh.interleavedPosUv[8] == 0.f && mesh.indices.size() == 3 &&
                 mesh.indices[2] == 2, "strided position and packed index results match fixture");
     const auto observedLoad = observation::Snapshot();
     StlSourceStorage retained;
@@ -682,7 +682,7 @@ inline Json CheckVisualLoaderConstruction(const std::filesystem::path &report)
   const auto valid = GetVisualLoaderSources()[index(VisualLoaderKind::Gltf)];
   Require(valid.completed == before[index(VisualLoaderKind::Gltf)].completed + 1 &&
               valid.binaryBackingMax >= binaryRequest.bytes.requested &&
-              valid.scratchBackingMax >= 9 * sizeof(float),
+              valid.scratchBackingMax == 0,
           "production file and accessor observations cover the valid controlled fixture");
   gltf["accessors"][0]["count"] = 4;
   writeModel();
@@ -754,9 +754,56 @@ inline Json CheckVisualLoaderConstruction(const std::filesystem::path &report)
             "each production loader retires its stream and records the expected results");
   }
   writeBinary(2);
+  {
+    const auto original = gltf;
+    const float values[] = {1,2,3,4, 5,6,7,8, 9,10,11,12, 13,14,15,16};
+    {
+      std::fstream bin(binary, std::ios::in | std::ios::out | std::ios::binary);
+      bin.seekp(64);
+      bin.write(reinterpret_cast<const char *>(values), sizeof(values));
+      Require(bool(bin), "write matrix and strided channel data");
+    }
+    auto &views = gltf["bufferViews"];
+    views.push_back({{"buffer",0},{"byteOffset",64},{"byteLength",64},{"byteStride",16}});
+    views.push_back({{"buffer",0},{"byteOffset",64},{"byteLength",64}});
+    auto &accessors = gltf["accessors"];
+    const auto add = [&](int view, const char *type, int count) {
+      accessors.push_back({{"bufferView",view},{"componentType",5126},{"type",type},{"count",count}});
+    };
+    add(2,"VEC2",3);
+    add(3,"MAT4",1);
+    add(2,"SCALAR",2);
+    add(2,"VEC3",2);
+    add(2,"VEC4",2);
+    gltf["meshes"][0]["primitives"][0]["attributes"]["TEXCOORD_0"] = 2;
+    gltf["skins"] = Json::array({{{"joints",Json::array({0})},{"inverseBindMatrices",3}}});
+    Json anim;
+    for (const char *path : {"translation", "scale", "rotation"})
+    {
+      const int i = int(anim["channels"].size());
+      anim["channels"].push_back({{"sampler",i},{"target",{{"node",0},{"path",path}}}});
+      anim["samplers"].push_back({{"input",4},{"output",i == 2 ? 6 : 5}});
+    }
+    gltf["animations"] = Json::array({anim});
+    writeModel();
+    const auto loaded = CreatureGltfLoader::LoadFromFile(modelName);
+    Require(loaded && loaded->animations.size() == 1 && loaded->animations[0].channels.size() == 3 &&
+                loaded->skin.inverseBindMatrices.size() == 1, "borrowed glTF output owners");
+    const auto &channels = loaded->animations[0].channels;
+    const auto &mesh = loaded->primitives.at(0).mesh.interleavedPosUv;
+    Require(mesh.at(8) == 5 && mesh.at(14) == 10 && loaded->skin.inverseBindMatrices[0][2][1] == 10 &&
+                channels[0].keyTimes.at(1) == 5 && channels[0].keyVec3.at(1).z == 7 &&
+                channels[1].keyVec3.at(1).y == 6 && channels[2].keyQuat.at(1).w == 8 &&
+                channels[2].keyQuat.at(1).x == 5 &&
+                GetVisualLoaderSources()[index(VisualLoaderKind::Gltf)].scratchBackingMax == 0,
+            "strided UVs, column-major inverse bind and animation values survive binary release");
+    gltf = original;
+    writeModel();
+    writeBinary(2);
+  }
   const auto admission = CheckDecodeAdmission(modelName, fileBytes, itemPath);
   writeBinary(3);
-  return {{"status", "PASS"}, {"gltf_binary_bytes", fileBytes}, {"admission", admission},
+  return {{"status", "PASS"}, {"borrowed_float_views", true}, {"gltf_binary_bytes", fileBytes}, {"admission", admission},
           {"gltf_publication", CheckGltfPublication(model, fileBytes, writeBinary, itemPath)},
           {"gltf_binary_requested", binaryRequest.bytes.requested},
           {"gltf_peak_requested", peak}, {"gltf_returned_requested", returned},

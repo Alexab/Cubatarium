@@ -152,6 +152,22 @@ AccessorSpan GetAccessorSpan(const nlohmann::json &gltf,
   return {bin.data() + *viewOffset + *offset, stride, *count, components, *componentType};
 }
 
+// Borrow checked rows only while the binary buffers are alive. The span
+// validation bounds count * components by the available float storage.
+struct FloatView
+{
+  AccessorSpan span;
+  size_t size() const noexcept { return span.componentType == 5126 ? span.count * span.components : 0; }
+
+  float operator[](size_t i) const noexcept
+  {
+    float value;
+    std::memcpy(&value, span.data + (i / span.components) * span.stride +
+                        (i % span.components) * sizeof(float), sizeof(value));
+    return value;
+  }
+};
+
 std::vector<float> ReadFloatAccessor(const nlohmann::json &gltf,
                                      const std::vector<std::vector<uint8_t>> &bins,
                                      int accessorIndex)
@@ -216,11 +232,12 @@ ReadIndexAccessor(const nlohmann::json &gltf, const std::vector<std::vector<uint
 }
 
 void BuildInterleavedMesh(BoneSkeletonCubeMeshCpu &mesh,
-                          const std::vector<float> &positions,
-                          const std::vector<float> &uvs)
+                          FloatView positions, FloatView uvs)
 {
   const size_t vertCount = positions.size() / 3;
   mesh.interleavedPosUv.clear();
+  if (vertCount > mesh.interleavedPosUv.max_size() / 5)
+    return;
   mesh.interleavedPosUv.reserve(vertCount * 5);
   for (size_t i = 0; i < vertCount; ++i)
   {
@@ -266,11 +283,11 @@ std::vector<uint8_t> ReadU8Accessor(const nlohmann::json &gltf,
 
 std::vector<glm::mat4> ReadMat4Accessor(const nlohmann::json &gltf,
                                         const std::vector<std::vector<uint8_t>> &bins,
-                                        int accessorIndex, VisualLoaderSource &source)
+                                        int accessorIndex)
 {
-  const std::vector<float> floats = ReadFloatAccessor(gltf, bins, accessorIndex);
-  source.Scratch(floats);
+  const FloatView floats{GetAccessorSpan(gltf, bins, accessorIndex)};
   std::vector<glm::mat4> mats;
+  mats.reserve(floats.size() / 16);
   for (size_t i = 0; i + 15 < floats.size(); i += 16)
   {
     glm::mat4 m(1.f);
@@ -335,7 +352,7 @@ void ParseNodes(const nlohmann::json &gltf, CreatureGltfMeshAsset &asset)
 
 void ParseSkin(const nlohmann::json &gltf,
                const std::vector<std::vector<uint8_t>> &bins,
-               CreatureGltfMeshAsset &asset, VisualLoaderSource &source)
+               CreatureGltfMeshAsset &asset)
 {
   if (!gltf.contains("skins") || gltf["skins"].empty())
   {
@@ -350,7 +367,7 @@ void ParseSkin(const nlohmann::json &gltf,
     }
   }
   const int ibmAcc = skinJson.value("inverseBindMatrices", -1);
-  asset.skin.inverseBindMatrices = ReadMat4Accessor(gltf, bins, ibmAcc, source);
+  asset.skin.inverseBindMatrices = ReadMat4Accessor(gltf, bins, ibmAcc);
   asset.hasSkin = !asset.skin.jointNodes.empty();
 }
 
@@ -358,7 +375,7 @@ GltfAnimationChannelCpu
 ReadAnimationChannel(const nlohmann::json &gltf,
                      const std::vector<std::vector<uint8_t>> &bins,
                      const nlohmann::json &channelJson,
-                     const nlohmann::json &samplerJson, VisualLoaderSource &source)
+                     const nlohmann::json &samplerJson)
 {
   GltfAnimationChannelCpu ch;
   if (channelJson.contains("target") && channelJson["target"].is_object())
@@ -370,10 +387,10 @@ ReadAnimationChannel(const nlohmann::json &gltf,
   const int inputAcc = samplerJson.value("input", -1);
   const int outputAcc = samplerJson.value("output", -1);
   ch.keyTimes = ReadFloatAccessor(gltf, bins, inputAcc);
-  const std::vector<float> outFloats = ReadFloatAccessor(gltf, bins, outputAcc);
-  source.Scratch(outFloats);
+  const FloatView outFloats{GetAccessorSpan(gltf, bins, outputAcc)};
   if (ch.path == "translation" || ch.path == "scale")
   {
+    ch.keyVec3.reserve(outFloats.size() / 3);
     for (size_t i = 0; i + 2 < outFloats.size(); i += 3)
     {
       ch.keyVec3.emplace_back(outFloats[i], outFloats[i + 1], outFloats[i + 2]);
@@ -381,6 +398,7 @@ ReadAnimationChannel(const nlohmann::json &gltf,
   }
   else if (ch.path == "rotation")
   {
+    ch.keyQuat.reserve(outFloats.size() / 4);
     for (size_t i = 0; i + 3 < outFloats.size(); i += 4)
     {
       ch.keyQuat.emplace_back(outFloats[i + 3], outFloats[i], outFloats[i + 1],
@@ -420,7 +438,7 @@ CreatureGltfLoader::LoadFromFile(const std::string &gltfPath)
 
   auto asset = std::make_shared<CreatureGltfMeshAsset>();
   ParseNodes(gltf, *asset);
-  ParseSkin(gltf, bins, *asset, source);
+  ParseSkin(gltf, bins, *asset);
   if (gltf.contains("nodes") && gltf["nodes"].is_array() && !gltf["nodes"].empty())
   {
     asset->rootNodeIndex = 0;
@@ -444,9 +462,8 @@ CreatureGltfLoader::LoadFromFile(const std::string &gltfPath)
         const int jointsAcc = primJson["attributes"].value("JOINTS_0", -1);
         const int weightsAcc = primJson["attributes"].value("WEIGHTS_0", -1);
         {
-          const auto positions = ReadFloatAccessor(gltf, bins, posAcc);
-          const auto uvs = ReadFloatAccessor(gltf, bins, uvAcc);
-          source.Scratch(positions, uvs);
+          const FloatView positions{GetAccessorSpan(gltf, bins, posAcc)};
+          const FloatView uvs{GetAccessorSpan(gltf, bins, uvAcc)};
           BuildInterleavedMesh(prim.mesh, positions, uvs);
         }
         const auto vertices = prim.mesh.interleavedPosUv.size() / 5;
@@ -486,7 +503,7 @@ CreatureGltfLoader::LoadFromFile(const std::string &gltfPath)
               samplerIndex < static_cast<int>(samplers.size()))
           {
             anim.channels.push_back(ReadAnimationChannel(
-                gltf, bins, chJson, samplers[samplerIndex], source));
+                gltf, bins, chJson, samplers[samplerIndex]));
           }
         }
       }

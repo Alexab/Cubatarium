@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S4.02 A10 next reconcile loader input and decoded temporary extents with A09 visual evidence and remaining limits. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+    "immediate_primary": "S4.02 A10 next reconcile input extents and remaining loader temporaries including legacy item normals. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -13715,6 +13715,14 @@
             "sha256": "6f3ebf68e7f0d17c2736d2e739758ac3a980edf47e1e0268e95bb968fb67ec3c",
             "bytes": 7371
           }
+        },
+        {
+          "status": "PASS_A10_GLTF_VIEWS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_GLTF_VIEWS_PROGRESS_2026_12_15.json",
+            "sha256": "1da5ad3504f122398ae1e70504527af117ee4d661a7c403fcb46ae0a603e8533",
+            "bytes": 6694
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -13737,7 +13745,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A10 next reconcile loader input and decoded temporary extents with A09 visual evidence and remaining limits. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+      "next_action": "S4.02 A10 next reconcile input extents and remaining loader temporaries including legacy item normals. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -13952,6 +13960,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_MODEL_BYTES_PROGRESS_2026_12_15.json",
           "sha256": "6f3ebf68e7f0d17c2736d2e739758ac3a980edf47e1e0268e95bb968fb67ec3c",
           "bytes": 7371
+        }
+      },
+      "gltf_views": {
+        "status": "PASS_A10_GLTF_VIEWS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_GLTF_VIEWS_PROGRESS_2026_12_15.json",
+          "sha256": "1da5ad3504f122398ae1e70504527af117ee4d661a7c403fcb46ae0a603e8533",
+          "bytes": 6694
         }
       }
     },
@@ -18302,7 +18318,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A10 next reconcile loader input and decoded temporary extents with A09 visual evidence and remaining limits. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "next_action": "S4.02 A10 next reconcile input extents and remaining loader temporaries including legacy item normals. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23514,5 +23530,14 @@
       "bytes": 7371
     },
     "previous_action": "S4.02 A10 next reconcile loader/cache byte admission and remaining transient extents. Reuse 13 source entries, bounded item stream and A09 evidence. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
+  },
+  "a10_gltf_views_2026_12_15": {
+    "status": "PASS_A10_GLTF_VIEWS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_GLTF_VIEWS_PROGRESS_2026_12_15.json",
+      "sha256": "1da5ad3504f122398ae1e70504527af117ee4d661a7c403fcb46ae0a603e8533",
+      "bytes": 6694
+    },
+    "previous_action": "S4.02 A10 next reconcile loader input and decoded temporary extents with A09 visual evidence and remaining limits. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
   }
 }
