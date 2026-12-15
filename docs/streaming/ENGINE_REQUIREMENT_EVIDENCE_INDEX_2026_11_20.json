@@ -9148,13 +9148,24 @@
         "sha256": "0358e6e7074b518d581621ab8bc6d97aa6752e1fbe2a114cfdbe8b5c08d8cd59",
         "bytes": 1709
       }
+    },
+    {
+      "id": "S6.05.V01.LAUNCH_R4",
+      "certificate": "S6_V01_LAUNCH_R4_RESULT_2026_12_16.json",
+      "sha256": "994201eb5b17984c9115f891c0cc22523036814ac6828676b7a5a6e044c7ed30",
+      "status": "PASS_OFFLINE_FIXTURES_ONLY_NATIVE_UNBOUND",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R4_RESULT_2026_12_16.json",
+        "sha256": "994201eb5b17984c9115f891c0cc22523036814ac6828676b7a5a6e044c7ed30",
+        "bytes": 10126
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01 launch R4. Bind current desktop optics fixture producers and commands from pinned authored sources, verify backend restrictions before use. Preserve original wet far, natural air-water transition, real GLES, full image ON/OFF and live OFF binding. 36 unbound launch rows. Keep R10, prior failures, C_MATRIX unapproved, V12 approval and all exits open.",
+  "next_action": "S6.05 V01 launch R5. Integrate five optical fixture producers into engine_smoke_run with isolated saved-world preparation, explicit Full profiles, validated observer ON/OFF semantics and pending reference gates. Verify commands and cleanup before native. Retain near -41.88 vs -41.9, far -37.1 stability unverified, live OFF, natural transition, real GLES, full-image references, R10, W58, W75-77 and motion failures. C_MATRIX not approved. V12 approval and exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -21978,5 +21989,14 @@
       "bytes": 1709
     },
     "previous_action": "S6.05 V01 launch R3. Map six authored optics scenes across three backends to tracked producer, ON/OFF source, independent reference and pose requirements. Retain original wet far and actual GLES. QHD full references missing. Preserve 36 unbound rows, 50/84 proposal, four performance positions and all launch gates. C_MATRIX not approved. Retain R10 geometry and bounded capture rechecks, prior failures including W58, W75-77 and motion. V12 C_PROVIDER approval before measurements. All exits open."
+  },
+  "v01_launch_r4_2026_12_16": {
+    "status": "PASS_OFFLINE_FIXTURES_ONLY_NATIVE_UNBOUND",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R4_RESULT_2026_12_16.json",
+      "sha256": "994201eb5b17984c9115f891c0cc22523036814ac6828676b7a5a6e044c7ed30",
+      "bytes": 10126
+    },
+    "previous_action": "S6.05 V01 launch R4. Bind current desktop optics fixture producers and commands from pinned authored sources, verify backend restrictions before use. Preserve original wet far, natural air-water transition, real GLES, full image ON/OFF and live OFF binding. 36 unbound launch rows. Keep R10, prior failures, C_MATRIX unapproved, V12 approval and all exits open."
   }
 }
