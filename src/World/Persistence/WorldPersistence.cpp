@@ -5644,6 +5644,9 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
         {
           receipt->second.complete = true;
           receipt->second.success = pending_it->second.Succeeded();
+          TraceChunkResidency(receipt->second.success ? "unload_save_ack" : "unload_save_failed",
+                              save.groundCoord, save.groundCoord, save.saveBatchId,
+                              &world.BlockWorld.GetChunkManager());
           receipt->second.retryAfter = std::chrono::steady_clock::now() + std::chrono::seconds(1);
         }
         PendingAsyncColumnSaveSlices.erase(pending_it);
@@ -6249,6 +6252,15 @@ bool UWorldPersistence::TrySaveTerrainColumnForUnload(UWorld &world,
     }
     if (!saved.success && now < saved.retryAfter)
       return false;
+    if (TraceChunkResidencyEnabled(ground))
+    {
+      const char *reason = !saved.success ? "unload_retry" :
+          saved.folder != WorldFolderPath ? "unload_folder_changed" :
+          saved.minY != settings.MinHeight || saved.maxY != settings.MaxHeight
+              ? "unload_height_changed" :
+          saved.catalog != catalog ? "unload_catalog_changed" : "unload_stamp_changed";
+      TraceChunkResidency(reason, ground, ground, saved.batch, &world.BlockWorld.GetChunkManager());
+    }
     UnloadSaveReceipts.erase(receipt);
   }
   if (ChunkStorage->IsColumnSavePending(ground) || PendingAsyncColumnSaveSlices.count(ground))
@@ -6268,6 +6280,8 @@ bool UWorldPersistence::TrySaveTerrainColumnForUnload(UWorld &world,
         reusable = it;
     if (reusable == UnloadSaveReceipts.end())
       return false;
+    TraceChunkResidency("unload_receipt_displaced", reusable->first, ground,
+                        reusable->second.batch, &world.BlockWorld.GetChunkManager());
     UnloadSaveReceipts.erase(reusable);
   }
   const auto receipt = UnloadSaveReceipts.emplace(ground, UnloadSaveReceipt{
