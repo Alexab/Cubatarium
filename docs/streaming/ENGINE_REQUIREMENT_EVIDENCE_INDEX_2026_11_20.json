@@ -9181,13 +9181,24 @@
         "sha256": "60ae0b2cff04b0af3d551f450adc81aeb3191d79c78668ae47a8f00d4db9a02a",
         "bytes": 20015
       }
+    },
+    {
+      "id": "S6.05.V01.LAUNCH_R7",
+      "certificate": "S6_V01_LAUNCH_R7_RESULT_2026_12_16.json",
+      "sha256": "bd40ac471a74136a751b41ef68a22198b54befe84e843001fe080170852eb6f0",
+      "status": "PASS_RECEIPTS_ONLY_FAR_RGB_AND_IMAGE_DIFFERENCES_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R7_RESULT_2026_12_16.json",
+        "sha256": "bd40ac471a74136a751b41ef68a22198b54befe84e843001fe080170852eb6f0",
+        "bytes": 30756
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01 launch R7. Bind first periodic native GL_BACK PNG readback to rendered frame and pose in both optical modes using opt-in existing FlightCaptureReceipt. Verify actual submitted camera and stable first-frame reference conditions before accepting original wet far. Keep unmodified authored ray and drift failure. No equivalence to transparent or OFF binding. Preserve R10, prior failures, GLES, transition, C_MATRIX and V12 approvals and stage exits.",
+  "next_action": "S6.05 V01 launch R8. Trace first-frame atmospheric and water fog parameters from R7 effective config through native renderer to shader vs original authored wet far. Keep RGB delta [-111,-60,8], 912 differing pixels, yellow crosshair, R6/R7 drift and exact original ray. No masking, tolerance changes or observer equivalence. Retain R10 and prior failures, real GLES, natural transition, live OFF, V12 and C_MATRIX approvals and all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -22038,5 +22049,14 @@
       "bytes": 20015
     },
     "previous_action": "S6.05 V01 launch R6. Freeze Release desktop pilot for one ON/OFF pair, check actual camera, config restoration, backend, opaque fragment capture, and full image inputs. Old west packet requires Flat and fixed eye, not Full proof. Preserve unmet native phase gates including ordered transparent operands, live OFF binding, real GLES, natural transition, wet far stability, R10, W58, W75-77 and motion. No approval assumed for C_MATRIX or V12. All exits open."
+  },
+  "v01_launch_r7_2026_12_16": {
+    "status": "PASS_RECEIPTS_ONLY_FAR_RGB_AND_IMAGE_DIFFERENCES_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R7_RESULT_2026_12_16.json",
+      "sha256": "bd40ac471a74136a751b41ef68a22198b54befe84e843001fe080170852eb6f0",
+      "bytes": 30756
+    },
+    "previous_action": "S6.05 V01 launch R7. Bind first periodic native GL_BACK PNG readback to rendered frame and pose in both optical modes using opt-in existing FlightCaptureReceipt. Verify actual submitted camera and stable first-frame reference conditions before accepting original wet far. Keep unmodified authored ray and drift failure. No equivalence to transparent or OFF binding. Preserve R10, prior failures, GLES, transition, C_MATRIX and V12 approvals and stage exits."
   }
 }

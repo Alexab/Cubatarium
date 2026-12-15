@@ -1617,7 +1617,9 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
                 camera ? camera->GetPosition().y
                        : std::numeric_limits<float>::quiet_NaN();
             std::optional<FlightCaptureReceipt> receipt;
-            if ((PendingDiagnosticCapture || itemPhase) && camera)
+            const char *periodic = std::getenv("CUBA_FLIGHT_PERIODIC_RECEIPTS");
+            const bool recordPeriodic = periodic && periodic[0] == '1' && !periodic[1];
+            if ((PendingDiagnosticCapture || itemPhase || recordPeriodic) && camera)
             {
               const auto position = camera->GetPosition();
               receipt = FlightCaptureReceipt{PendingDiagnosticCapture.value_or(frame_index), rendered_frame_sequence,

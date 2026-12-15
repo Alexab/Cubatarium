@@ -732,6 +732,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                 if name.startswith(("CUBA_QHD_", "CUBA_WEST_")):
                     del env[name]
             env["CUBA_VISUAL_BLACK_TRACE_CENTER_EVERY_FRAME"] = "1"
+            env["CUBA_FLIGHT_PERIODIC_RECEIPTS"] = "1"
             env["CUBA_QHD_RAY_LIGHT"] = "1"
             if optics_observer == "ON":
                 env["CUBA_QHD_FRAGMENT_LOG"] = str((artifacts / "opaque-fragments.jsonl").resolve())
