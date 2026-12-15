@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S6.05 V01 R17. Bind hidden-face CPU direct 240s route to actual depth target and neighbor with isolated shader restoration. Keep four outstanding live control adapters, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
+  "next_action": "S6.05 V01 R18. Bind live stale-removal to owned source chain and independent physical consumer proof. Retain AIR field absence, wrong binding and corrupt reference controls, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14425,5 +14425,14 @@
       "bytes": 23542
     },
     "previous_action": "S6.05 V01 R16. Bind CPU air-border zero and exact restored phases under same frozen Release with baseline, including shader restoration. Require independent zero prediction, retain GPU route and unrelated checks. Keep four live controls, hidden face, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open."
+  },
+  "v01_launch_r17_2026_12_16": {
+    "status": "PASS_CPU_DIRECT_HIDDEN_FACE_DEPTH_ONLY_AGGREGATE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R17_RESULT_2026_12_16.json",
+      "sha256": "4e17c6aeb2c34a1898ab2ceba8eaf11ddd19deca0f7c6d145a682fab6a1d9793",
+      "bytes": 17599
+    },
+    "previous_action": "S6.05 V01 R17. Bind hidden-face CPU direct 240s route to actual depth target and neighbor with isolated shader restoration. Keep four outstanding live control adapters, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open."
   }
 }

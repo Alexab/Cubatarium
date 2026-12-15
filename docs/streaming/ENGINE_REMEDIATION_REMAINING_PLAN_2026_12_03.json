@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S6.05 V01 R17. Bind hidden-face CPU direct 240s route to actual depth target and neighbor with isolated shader restoration. Keep four outstanding live control adapters, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
+    "immediate_primary": "S6.05 V01 R18. Bind live stale-removal to owned source chain and independent physical consumer proof. Retain AIR field absence, wrong binding and corrupt reference controls, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -14504,6 +14504,14 @@
             "sha256": "994295e86487cecd25c0d5a3d36cd37e7e97d0864551015cca8092282065255b",
             "bytes": 23542
           }
+        },
+        {
+          "status": "PASS_CPU_DIRECT_HIDDEN_FACE_DEPTH_ONLY_AGGREGATE_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R17_RESULT_2026_12_16.json",
+            "sha256": "4e17c6aeb2c34a1898ab2ceba8eaf11ddd19deca0f7c6d145a682fab6a1d9793",
+            "bytes": 17599
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -14578,7 +14586,7 @@
           "bytes": 6807
         }
       },
-      "next_action": "S6.05 V01 R17. Bind hidden-face CPU direct 240s route to actual depth target and neighbor with isolated shader restoration. Keep four outstanding live control adapters, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
+      "next_action": "S6.05 V01 R18. Bind live stale-removal to owned source chain and independent physical consumer proof. Retain AIR field absence, wrong binding and corrupt reference controls, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
       "pose": {
         "status": "PASS_QHD_W261_ROUTE_ORIGIN_ONLY_LIGHTING_REFERENCE_AND_PERFORMANCE_OPEN",
         "receipt": {
@@ -14881,6 +14889,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R16_RESULT_2026_12_16.json",
           "sha256": "994295e86487cecd25c0d5a3d36cd37e7e97d0864551015cca8092282065255b",
           "bytes": 23542
+        }
+      },
+      "launch_r17": {
+        "status": "PASS_CPU_DIRECT_HIDDEN_FACE_DEPTH_ONLY_AGGREGATE_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R17_RESULT_2026_12_16.json",
+          "sha256": "4e17c6aeb2c34a1898ab2ceba8eaf11ddd19deca0f7c6d145a682fab6a1d9793",
+          "bytes": 17599
         }
       }
     },
@@ -18791,7 +18807,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 R17. Bind hidden-face CPU direct 240s route to actual depth target and neighbor with isolated shader restoration. Keep four outstanding live control adapters, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
+  "next_action": "S6.05 V01 R18. Bind live stale-removal to owned source chain and independent physical consumer proof. Retain AIR field absence, wrong binding and corrupt reference controls, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -24273,5 +24289,14 @@
       "bytes": 23542
     },
     "previous_action": "S6.05 V01 R16. Bind CPU air-border zero and exact restored phases under same frozen Release with baseline, including shader restoration. Require independent zero prediction, retain GPU route and unrelated checks. Keep four live controls, hidden face, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open."
+  },
+  "v01_launch_r17_2026_12_16": {
+    "status": "PASS_CPU_DIRECT_HIDDEN_FACE_DEPTH_ONLY_AGGREGATE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R17_RESULT_2026_12_16.json",
+      "sha256": "4e17c6aeb2c34a1898ab2ceba8eaf11ddd19deca0f7c6d145a682fab6a1d9793",
+      "bytes": 17599
+    },
+    "previous_action": "S6.05 V01 R17. Bind hidden-face CPU direct 240s route to actual depth target and neighbor with isolated shader restoration. Keep four outstanding live control adapters, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open."
   }
 }

@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 R17. Bind hidden-face CPU direct 240s route to actual depth target and neighbor with isolated shader restoration. Keep four outstanding live control adapters, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
+  "next_action": "S6.05 V01 R18. Bind live stale-removal to owned source chain and independent physical consumer proof. Retain AIR field absence, wrong binding and corrupt reference controls, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12471,5 +12471,14 @@
       "bytes": 23542
     },
     "previous_action": "S6.05 V01 R16. Bind CPU air-border zero and exact restored phases under same frozen Release with baseline, including shader restoration. Require independent zero prediction, retain GPU route and unrelated checks. Keep four live controls, hidden face, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open."
+  },
+  "v01_launch_r17_2026_12_16": {
+    "status": "PASS_CPU_DIRECT_HIDDEN_FACE_DEPTH_ONLY_AGGREGATE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R17_RESULT_2026_12_16.json",
+      "sha256": "4e17c6aeb2c34a1898ab2ceba8eaf11ddd19deca0f7c6d145a682fab6a1d9793",
+      "bytes": 17599
+    },
+    "previous_action": "S6.05 V01 R17. Bind hidden-face CPU direct 240s route to actual depth target and neighbor with isolated shader restoration. Keep four outstanding live control adapters, GPU zero route, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open."
   }
 }
