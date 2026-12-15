@@ -20,8 +20,8 @@ struct alignas(std::max_align_t) PngBlock
 class ScopedPngAllocations
 {
 public:
-  explicit ScopedPngAllocations(cutum::PngAllocationObserver observer)
-      : Outer(ActivePng), Observer(observer) { ActivePng = this; }
+  ScopedPngAllocations(cutum::PngAllocationObserver observer, std::size_t upper)
+      : Outer(ActivePng), Observer(observer), Limit(std::min(upper, observer.requestLimit)) { ActivePng = this; }
   ~ScopedPngAllocations()
   {
     while (Head)
@@ -36,6 +36,8 @@ public:
     if (bytes > SIZE_MAX - prefix)
       throw std::bad_alloc{};
     const auto requested = bytes + prefix;
+    if (requested > Limit - LiveRequestBytes)
+      throw std::bad_alloc{};
     Observe(requested);
     if (!pointer)
     {
@@ -104,6 +106,7 @@ private:
   PngBlock *Head = nullptr;
   ScopedPngAllocations *Outer;
   cutum::PngAllocationObserver Observer;
+  const std::size_t Limit;
   std::size_t LiveRequestBytes{};
 };
 
@@ -148,13 +151,37 @@ std::size_t cutum::RgbaPngInputBytes(int width, int height) noexcept
   return static_cast<std::size_t>(row * std::uint64_t(height));
 }
 
+std::size_t cutum::RgbaPngRequestUpper(int width, int height) noexcept
+{
+  if (!RgbaPngInputBytes(width, height))
+    return 0;
+  constexpr std::uint64_t prefix = sizeof(PngBlock) + StbiAllocationHeaderBytes();
+  const auto row = std::uint64_t(width) * 4;
+  const auto filtered = (row + 1) * height;
+  // Default quality 8 trims each hash list at 16 pointers. Stretchy
+  // capacity follows 2,5,11,23. Allow a pending replacement as well.
+  constexpr std::uint64_t buckets = 16384;
+  constexpr auto list = prefix + 2 * sizeof(int) + 23 * sizeof(void *);
+  constexpr auto hash = prefix + buckets * sizeof(void *) + (buckets + 1) * list;
+  // Include both deflate buffers during growth and the final PNG (57 bytes
+  // framing). These conservative reservations are not a measured live peak.
+  const auto compressed = std::max((9 * filtered + 7) / 8 + 16,
+                                  filtered + 5 * ((filtered + 32766) / 32767) + 6);
+  const auto stream = prefix + 2 * sizeof(int) + 2 * compressed + 2;
+  const auto upper = row + filtered + 2 * prefix + hash + 2 * stream + prefix + compressed + 57;
+  return upper > SIZE_MAX ? 0 : static_cast<std::size_t>(upper);
+}
+
 bool cutum::EncodeRgbaPng(RgbaPngView input, void *context, PngConsumer consume,
                          PngAllocationObserver observer)
 {
   const auto required = RgbaPngInputBytes(input.width, input.height);
   if (!required || !input.pixels || !consume || input.bytes != required)
     return false;
-  ScopedPngAllocations allocations(observer);
+  const auto upper = RgbaPngRequestUpper(input.width, input.height);
+  if (!upper)
+    return false;
+  ScopedPngAllocations allocations(observer, upper);
   int length = 0;
   const unsigned char *png = nullptr;
   try

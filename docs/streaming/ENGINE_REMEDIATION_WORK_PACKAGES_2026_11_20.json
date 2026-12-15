@@ -772,7 +772,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 A10 next W70-71 readback slots and codec. Join W38-42, W43-50, W59-62, W63-66, W67-69 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "next_action": "S4.02 A10 join six visual groups and 13 queue sources under approved handoff. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12239,5 +12239,14 @@
       "bytes": 10534
     },
     "previous_action": "S4.02 A10 next W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62, W63-66 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
+  },
+  "a10_capture_limits_2026_12_16": {
+    "status": "PASS_A10_CAPTURE_LIMITS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_CAPTURE_LIMITS_PROGRESS_2026_12_16.json",
+      "sha256": "be1c6729a426abf387e843be368ac9c0c9489ad2de0d87fe484a9fe80b15eb63",
+      "bytes": 7207
+    },
+    "previous_action": "S4.02 A10 next W70-71 readback slots and codec. Join W38-42, W43-50, W59-62, W63-66, W67-69 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
   }
 }

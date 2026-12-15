@@ -93,6 +93,14 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
     return Probe::Queue(capture, output / (std::to_string(index) + ".png"), index,
                        FlightCaptureReceipt{index, 100 + index, {1.25f, -12.5f, 0.125f}, 27.5f, -2.5f});
   };
+  const auto codecLimit = RgbaPngRequestUpper(width, height);
+  Require(codecLimit > bytes && !RgbaPngRequestUpper(0, 1) &&
+              !RgbaPngRequestUpper(INT_MAX, INT_MAX) && RgbaPngRequestUpper(3840, 2160) > 3840 * 2160 * 4 &&
+              !Probe::Queue(capture, output / std::string(251, 'x'), 0, FlightCaptureReceipt{}) &&
+              !Probe::Cpu(capture).acceptedFrames, "receipt suffix and codec extent checked before admission");
+  const auto escaped = EncodeFlightCaptureReceipt({}, 0, width, height, 0, std::string(250, char(1)), false);
+  Require(escaped.size() <= 512 + 250 * 6 &&
+              nlohmann::json::parse(escaped).at("png") == std::string(250, char(1)), "bounded escaped receipt");
   Require(queue(0), "start the encoder on a real frame");
   glFinish();
   Require(capture.IsDiagnosticCaptureReady() && gate.Wait(), "hold the encoder with its first live codec allocation");
@@ -136,6 +144,8 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
               request.codecLiveRequestBytes == live.codecLiveRequestBytes && request.codecPendingRequestBytes &&
               request.TrackedLiveBytes() == live.TrackedLiveBytes() && pending.acceptedFrames == 8 && !pending.persistedFrames,
           "pending codec request overlaps the full readback queue without replacing live storage");
+  Require(request.codecLiveRequestBytes + request.codecPendingRequestBytes <= codecLimit,
+          "pending codec growth fits the source bound");
   gate.Release();
   FlightCaptureGpuCheckpoint checkpoint;
   Probe::Drain(capture, checkpoint);
@@ -227,6 +237,13 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
           "balance native handle lifetime after an actual file open refusal");
 #endif
 
+  std::vector<unsigned char> noise(RgbaPngInputBytes(513, 257));
+  uint32_t seed = 41;
+  for (auto &v : noise)
+  {
+    seed = seed * 1664525u + 1013904223u;
+    v = static_cast<unsigned char>(seed >> 24);
+  }
   const std::array<unsigned char, 48> source{};
   const RgbaPngView image{source.data(), source.size(), 4, 3, true};
   const auto sink = [](void *context, const unsigned char *, size_t, size_t) {
@@ -239,11 +256,26 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
     const UStbiAllocationScope ledger(denied);
     Require(!EncodeRgbaPng(image, &published, sink) && !published, "refuse an actual PNG codec request before publication");
   }
+  size_t high = 0;
+  PngAllocationObserver observer{&high, [](void *p, size_t liveBytes, size_t pendingBytes) noexcept {
+    auto &peak = *static_cast<size_t *>(p);
+    peak = std::max(peak, liveBytes + pendingBytes);
+  }};
+  const RgbaPngView noisy{noise.data(), noise.size(), 513, 257, false};
+  unsigned outputs = 0;
+  const auto noisyLimit = RgbaPngRequestUpper(513, 257);
+  Require(EncodeRgbaPng(noisy, &outputs, sink, observer) && outputs == 1 &&
+              high > noise.size() && high <= noisyLimit, "noisy PNG requests fit bound");
+  observer.requestLimit = high - 1;
+  Require(!EncodeRgbaPng(noisy, &outputs, sink, observer) && outputs == 1, "reject one byte below demand");
+  observer.requestLimit = high;
+  Require(EncodeRgbaPng(noisy, &outputs, sink, observer) && outputs == 2, "retry at exact demand");
   const auto failed = denied->GetSnapshot();
   Require(failed.refusals == 1 && failed.successful_allocations == 3 && !failed.live_request_bytes &&
               !failed.reserved_request_bytes && EncodeRgbaPng(image, &published, sink) && published == 1 &&
               glGetError() == GL_NO_ERROR, "retire partial codec backing and retry the same image");
-  return {{"status", "PASS"}, {"frame_pixel_bytes", bytes}, {"saturated", DescribeFlightCaptureCpuStorage(saturated)},
+  return {{"status", "PASS"}, {"codec_upper", codecLimit}, {"noise_upper", noisyLimit}, {"noise_demand", high},
+          {"frame_pixel_bytes", bytes}, {"saturated", DescribeFlightCaptureCpuStorage(saturated)},
           {"pending", DescribeFlightCaptureCpuStorage(pending)}, {"pack_bytes", gpu.total.bytes},
           {"verified_receipts", 8}, {"after_shutdown", DescribeFlightCaptureCpuStorage(drained)}, {"retired_gpu_buffers", checkpoint.afterShutdown.namesWithoutObject},
           {"verified_images", 8}, {"verified_receipt", true}, {"codec_refusal_retried", true},

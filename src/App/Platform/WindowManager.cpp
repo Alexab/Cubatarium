@@ -275,6 +275,11 @@ public:
     {
       return false;
     }
+    // Reserve room for the optional receipt before consuming a readback slot.
+    const size_t suffix = receipt ? 5 : 0;
+    if (path.empty() || path.native().size() > 32766 - suffix ||
+        path.filename().native().size() > 255 - suffix || !RgbaPngRequestUpper(width, height))
+      return false;
     const auto extentBytes = RgbaPngInputBytes(width, height);
     if (!extentBytes || extentBytes > static_cast<size_t>(std::numeric_limits<GLsizeiptr>::max()))
     {

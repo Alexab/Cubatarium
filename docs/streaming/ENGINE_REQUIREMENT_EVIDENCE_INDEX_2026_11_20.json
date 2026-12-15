@@ -9027,13 +9027,24 @@
         "sha256": "defb8d2042e4f271540ed9fc6e0fe761f2d7f6f33dab18f2b609e9c958b6df4f",
         "bytes": 10534
       }
+    },
+    {
+      "id": "S4.02.A10.capture_limits",
+      "certificate": "S4_02_A10_CAPTURE_LIMITS_PROGRESS_2026_12_16.json",
+      "sha256": "be1c6729a426abf387e843be368ac9c0c9489ad2de0d87fe484a9fe80b15eb63",
+      "status": "PASS_A10_CAPTURE_LIMITS",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_CAPTURE_LIMITS_PROGRESS_2026_12_16.json",
+        "sha256": "be1c6729a426abf387e843be368ac9c0c9489ad2de0d87fe484a9fe80b15eb63",
+        "bytes": 7207
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A10 next W70-71 readback slots and codec. Join W38-42, W43-50, W59-62, W63-66, W67-69 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "next_action": "S4.02 A10 join six visual groups and 13 queue sources under approved handoff. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -21750,5 +21761,14 @@
       "bytes": 10534
     },
     "previous_action": "S4.02 A10 next W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62, W63-66 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
+  },
+  "a10_capture_limits_2026_12_16": {
+    "status": "PASS_A10_CAPTURE_LIMITS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_CAPTURE_LIMITS_PROGRESS_2026_12_16.json",
+      "sha256": "be1c6729a426abf387e843be368ac9c0c9489ad2de0d87fe484a9fe80b15eb63",
+      "bytes": 7207
+    },
+    "previous_action": "S4.02 A10 next W70-71 readback slots and codec. Join W38-42, W43-50, W59-62, W63-66, W67-69 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
   }
 }
