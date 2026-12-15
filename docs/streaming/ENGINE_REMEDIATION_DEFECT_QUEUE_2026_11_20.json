@@ -779,8 +779,8 @@
     {
       "id": "terrain-arrival-fluid-map-lifetime",
       "stage": "S4",
-      "status": "OPEN",
-      "verification_status": "SOURCE_SUSPICION_NOT_NATIVE_FAILURE",
+      "status": "RESOLVED_SCOPED_Q09_R1",
+      "verification_status": "PASS_DESKTOP_CPU_PACKED_SCAN_NEGATIVE_Y_AND_PARTIAL_DISK",
       "discovered_by": "S2.05 handoff closure source inventory",
       "source_locations": [
         "WorldGenContext::FlushColumnDirty",
@@ -790,8 +790,22 @@
         "UChunkMeshCache::GetFluidSurfaceSlice"
       ],
       "observed": "Initial terrain data publication has a separate lifetime from local fluid mutation receipts. Generic mesh dirty deliberately does not invalidate cached fluid maps; generation/commit cache refresh coverage is not proven by seal/edit tests. Do not infer correctness from later remesh or eventual GPU scan.",
-      "next_action": "During S4.01/S4.02 data arrival/reload ownership checks, warm a map before terrain arrival, publish actual generated/loaded fluid data and verify cache generation/invalidation before readiness; include negative-height columns. Local edit and seal receipts are already covered by S2.05; preserve initial snapshot publication coverage here.",
-      "scope_rule": "Required full-goal follow-up, not waived by S2.05 completion. No native rerun without the specific arrival hypothesis/card."
+      "next_action": "Retain backend and visual parity requirements in S6.",
+      "scope_rule": "Required full-goal follow-up, not waived by S2.05 completion. No native rerun without the specific arrival hypothesis/card.",
+      "initial_followup": "During S4.01/S4.02 data arrival/reload ownership checks, warm a map before terrain arrival, publish actual generated/loaded fluid data and verify cache generation/invalidation before readiness; include negative-height columns. Local edit and seal receipts are already covered by S2.05; preserve initial snapshot publication coverage here.",
+      "evidence": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-fixed-20261121-native\\terrain-save-probe\\report.json",
+        "sha256": "21906510d9f1c0df20e157351f7b3e86af563df9bde9831debe8e7d2c01f2468",
+        "bytes": 5447
+      },
+      "acceptance": {
+        "status": "PASS_S4_02_ENGINE_RELEASE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A11_JOINT_RELEASE_PROGRESS_2026_12_16.json",
+          "sha256": "e28c30666d6ced62d924dac52a4ce870e69000108f6b43a79c2fbce51ef39828",
+          "bytes": 24152
+        }
+      }
     },
     {
       "id": "glog-directory-cache-published-before-population",
@@ -1146,7 +1160,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "B05 remaining native9(O39-O45,O50/O51) all strict mandatory components PASS on current canonical Release;source/config/qualified world restoration exact. Together with scoped O37/O38/O46-O49 receipts all15 coordinator native cases now have individual evidence across source checkpoints. Do not equate this with current-source aggregate/C07/C08 acceptance. Next finite current dependency/source reuse qualification,callback-only31 physical consumers,same-call source/owner/hot/context joins,C06 genuine omission/passive/restoration and C08 complete receipt. All817 individual physical positions remain complete;full original S0-S6 scope/exits and package counters unchanged,no audit restart.",
+  "next_action": "S6.05 V01 R5 World_261. Capture selected CPU triangle and bound sample alongside depth-tested fragment identity. Preserve 20 opposite faces, 39 ties, 259 missing captures, 4 geometry and 1 field mismatch, R2 launch, W58 and motion failures. C_MATRIX 50/84 remains a candidate. V12 C_PROVIDER approval before measurements. All stage exits remain open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -8322,5 +8336,14 @@
     },
     "status": "PASS_SCOPED_REMAINING_NATIVE9_ALL15_INDIVIDUAL_EVIDENCE_AGGREGATE_OPEN",
     "B05_complete": false
+  },
+  "a11_joint_release_2026_12_16": {
+    "status": "PASS_S4_02_ENGINE_RELEASE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A11_JOINT_RELEASE_PROGRESS_2026_12_16.json",
+      "sha256": "e28c30666d6ced62d924dac52a4ce870e69000108f6b43a79c2fbce51ef39828",
+      "bytes": 24152
+    },
+    "previous_action": "B05 remaining native9(O39-O45,O50/O51) all strict mandatory components PASS on current canonical Release;source/config/qualified world restoration exact. Together with scoped O37/O38/O46-O49 receipts all15 coordinator native cases now have individual evidence across source checkpoints. Do not equate this with current-source aggregate/C07/C08 acceptance. Next finite current dependency/source reuse qualification,callback-only31 physical consumers,same-call source/owner/hot/context joins,C06 genuine omission/passive/restoration and C08 complete receipt. All817 individual physical positions remain complete;full original S0-S6 scope/exits and package counters unchanged,no audit restart."
   }
 }

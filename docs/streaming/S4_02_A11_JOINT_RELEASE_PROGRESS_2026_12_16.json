@@ -1,0 +1,620 @@
+{
+  "status": "PASS_S4_02_ENGINE_RELEASE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A11_JOINT_RELEASE_2026_12_16.json",
+    "sha256": "fa40c520e01361a1645ea36443b908f53a41a22f69d4d16e7a131b9b53a81528",
+    "bytes": 171359
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a11_joint_release.py",
+    "sha256": "22b8d3161d9b44ddd328dec4c2cc6fa6646c7ffa9e59313b8d3d32b00c3f247a",
+    "bytes": 8016
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\verified.json",
+    "sha256": "c1d8d3b37e16830f88b75b123c921014bdefbc3d896f1faf7ef4967b310641a2",
+    "bytes": 4819
+  },
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\0.log",
+      "sha256": "6ac13cf99c1fbb87eef17d44e2d12711844e9141e08a02f0534957f815917f89",
+      "bytes": 33422
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\0.json",
+      "sha256": "a1fecf80675b92fe2ecf049059814e591ddc500c573d60c82489502c1441b472",
+      "bytes": 80
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\1.log",
+      "sha256": "0ddc290a9a3a90c686df98e5942d1c7084997ee6fd0093dd3a8d0b9b28d65973",
+      "bytes": 12663
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\1.json",
+      "sha256": "8629acadd742408449f7aabb68549889aa52919fa5ee18e06bc5c0dc930d73c3",
+      "bytes": 81
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\2.log",
+      "sha256": "fe7917307d64485926e5bb5fba0673b893f8970959ee87c85268e8685e540b04",
+      "bytes": 97
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\2.json",
+      "sha256": "d7a2bc0bdc6b9a055deffb5ec8c8bc9b792e34107fddc6ddd41dd8018b018aba",
+      "bytes": 81
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\3.log",
+      "sha256": "3a51acda440e10bd37621d7035bee7c2e1236c5713f2301cab6af7ab1774e7ba",
+      "bytes": 94451
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\3.json",
+      "sha256": "2e8a9535ed0580649e0dc23547aa2d87678494bbe5719cc655ade73f8e2cf728",
+      "bytes": 80
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\4.log",
+      "sha256": "ee5c8ede688f012da5b908eb534d04176df614cfe2072cdb59ef25d903a1547a",
+      "bytes": 15977
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\4.json",
+      "sha256": "8dc8f7341bea4508b780bcd79bbd1425059fc78d5e56be7218d2e4c44912de93",
+      "bytes": 81
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\5.log",
+      "sha256": "2115fcba55d224e67aea606d3dc2bd95c903732e4068bd8f16e87ceff1dfe9ca",
+      "bytes": 2673
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\5.json",
+      "sha256": "9e794b5a91428cb293204f7a8619d475900ce833f52eabda52400f37b2d453ec",
+      "bytes": 80
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\6.log",
+      "sha256": "3a52a9057935b3a4cedb3a2e9c35e35c29b139e18e63f62757e753ebd7d6b6dc",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\6.json",
+      "sha256": "8e59bce9310f773375b29981b480d201a780ebe0a176916910ff3d65a920f7b2",
+      "bytes": 81
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\release-provenance.json",
+      "sha256": "70f502950be5170373d7cf2c349f1f8c7625ce2d1cb0450b95474ba4e778eec5",
+      "bytes": 364722
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\async_io_storage_test.json",
+      "sha256": "249713f653cd5e500c9a5dfda6ed9f2d3ae1996e2e3735e800979225422bad8d",
+      "bytes": 220476
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\application_operation_storage_test.json",
+      "sha256": "31cdd74d0b08ea17a2d9eb73569bfc45d909317a742552838100d1d01ce37dcc",
+      "bytes": 136333
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\tests.xml",
+      "sha256": "85af2b6ff913777252032762dd79a572d910ac130ea8d90cda3ec164cf855e0c",
+      "bytes": 90611
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\lab.json",
+      "sha256": "c9806a24de3f367bb1a5679c2b8e89644562bf7d46126bfccb069c988171a92e",
+      "bytes": 19593
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\catalog-worker-retirement.json",
+      "sha256": "ebbd17a7a41a6c827d40a6e5dc40412d206ed9757bd875dfab656672f7926aca",
+      "bytes": 1127
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\startup\\generation-shutdown.json",
+      "sha256": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+      "bytes": 581
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\startup\\desktop-normal-shutdown.json",
+      "sha256": "04c59611644fb89415eb0d4576f681cb2a5e7652064f8113577e430d6e041dcd",
+      "bytes": 1594293
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\startup\\smoke-verdict.json",
+      "sha256": "8a54769567f699a2edbf0465fd719179cb481e333477992dc2ba10f41b096f73",
+      "bytes": 3411
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\gui\\desktop-normal-shutdown.json",
+      "sha256": "09e1d7301653e7433af03ec31056e10088aa66420b8545fbf264c932429f3ba0",
+      "bytes": 1601573
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\gui\\smoke-verdict.json",
+      "sha256": "897b6cd490890d914aaf81295e35386864f1bce5d8d02f298ff50e4b1a790250",
+      "bytes": 3273
+    }
+  ],
+  "witnesses": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-runtime-text-rt3-full-execution-r1\\checkpoint-r1\\full30-acceptance.json",
+      "sha256": "55ecb7c7c8cd3dd366313da8210c96f9997afa666c847e30e7f9087d6d51e69c",
+      "bytes": 19921
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1\\postcommit-witness.json",
+      "sha256": "8ed71ea528f7bb783b75390ef6e0d1000862c0c8b97b6df814f545ceed9a9723",
+      "bytes": 2761
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\postcommit-witness.json",
+      "sha256": "f37cdfadf831647f3952f6747b1c0d17b93e8c52146df1c48c2f3a1a8c1351b6",
+      "bytes": 4575
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
+      "sha256": "7e8933c15b8d436dcccdec2059d36914a4d59f15ee72498423c28100bf1ed768",
+      "bytes": 2522
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+      "sha256": "6db52d9c58f3fc9918b98aabde31c7d66ed9f1fb8fb6a62c5e33baa565359131",
+      "bytes": 2523
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
+      "sha256": "2eddca2be9ca58f1cae312bdf54d54b4a10ca205a709d608775b967f4fa0b1b9",
+      "bytes": 2496
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+      "sha256": "8b592287c6144f0806c0c8af373e0682e31c9edc4d6d22b41fe4d4f908e372ba",
+      "bytes": 2511
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-engine-acceptance-r1\\postcommit-witness.json",
+      "sha256": "78578035cb9698aa07747107c9cce58568e00a62f641b4117c0f1d21e7264705",
+      "bytes": 2421
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-engine-acceptance-r1\\postcommit-witness.json",
+      "sha256": "6af71b1a0abbf00fd33fbd136bd5f94788368e0215e4b38b2c2ec7f6afe92a7f",
+      "bytes": 366
+    }
+  ],
+  "result": {
+    "rows": {
+      "Q01-R1": {
+        "verdict": "REUSE",
+        "owner": "A05",
+        "evidence": "PASS"
+      },
+      "Q01-C1": {
+        "verdict": "REUSE",
+        "owner": "A05",
+        "evidence": "PASS"
+      },
+      "Q02-R1": {
+        "verdict": "REUSE",
+        "owner": "A05",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q02-C1": {
+        "verdict": "REUSE",
+        "owner": "A05",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q02-C2": {
+        "verdict": "REUSE",
+        "owner": "A05",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q03-C1": {
+        "verdict": "REUSE",
+        "owner": "A06",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q03-N1": {
+        "verdict": "INAPPLICABLE",
+        "owner": "A06",
+        "gate": "CUBATARIUM_CAPTURE_WORKER_FIXTURE"
+      },
+      "Q04-R1": {
+        "verdict": "REUSE",
+        "owner": "A06",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q04-R2": {
+        "verdict": "REUSE",
+        "owner": "A06",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q04-R3": {
+        "verdict": "REUSE",
+        "owner": "A06",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q04-R4": {
+        "verdict": "REUSE",
+        "owner": "A06",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q04-C1": {
+        "verdict": "REUSE",
+        "owner": "A06",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q04-C2": {
+        "verdict": "REUSE",
+        "owner": "A06",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q04-C3": {
+        "verdict": "REUSE",
+        "owner": "A06",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q05-C1": {
+        "verdict": "REUSE",
+        "owner": "A06",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q06-R1": {
+        "verdict": "REUSE",
+        "owner": "A06",
+        "evidence": "COMPLETE"
+      },
+      "Q06-C1": {
+        "verdict": "REUSE",
+        "owner": "A06",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q06-C2": {
+        "verdict": "REUSE",
+        "owner": "A06",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q07-R1": {
+        "verdict": "REUSE",
+        "owner": "S3 + relight Release",
+        "evidence": "PASS"
+      },
+      "Q08-R1": {
+        "verdict": "REUSE",
+        "owner": "A07",
+        "evidence": "PASS"
+      },
+      "Q08-C1": {
+        "verdict": "REUSE",
+        "owner": "A07",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q08-C2": {
+        "verdict": "REUSE",
+        "owner": "A07",
+        "evidence": "SCOPED_PASS_PACKAGE_OPEN"
+      },
+      "Q09-R1": {
+        "verdict": "REUSE",
+        "owner": "A08",
+        "evidence": "PASS"
+      },
+      "Q09-C1": {
+        "verdict": "REUSE",
+        "owner": "A08",
+        "evidence": "SCOPED_PASS_Q09_C1_CLOSED_PACKAGE_OPEN"
+      },
+      "Q10-R1": {
+        "verdict": "REUSE",
+        "owner": "A07",
+        "evidence": "PASS"
+      },
+      "Q10-C1": {
+        "verdict": "REUSE",
+        "owner": "A07",
+        "evidence": "SCOPED_PASS_Q10_C1_CLOSED_PACKAGE_OPEN"
+      },
+      "Q10-C2": {
+        "verdict": "REUSE",
+        "owner": "A07",
+        "evidence": "SCOPED_PASS_Q10_C2_CLOSED_PACKAGE_OPEN"
+      },
+      "Q11-C1": {
+        "verdict": "REUSE",
+        "owner": "A08",
+        "evidence": "SCOPED_PASS_Q11_C1_CLOSED_PACKAGE_OPEN"
+      },
+      "Q12-R1": {
+        "verdict": "REUSE",
+        "owner": "A08",
+        "evidence": "COMPLETE"
+      },
+      "Q12-C1": {
+        "verdict": "REUSE",
+        "owner": "A08",
+        "evidence": "PASS"
+      },
+      "LIMIT-C1": {
+        "verdict": "PASS",
+        "owner": "A10"
+      }
+    },
+    "limits": {
+      "LIMIT-C1.Q01": "PASS",
+      "LIMIT-C1.Q02": "PASS",
+      "LIMIT-C1.Q03_Q05": "PASS",
+      "LIMIT-C1.Q04": "REUSE",
+      "LIMIT-C1.Q06": "PASS",
+      "LIMIT-C1.Q08": "PASS",
+      "LIMIT-C1.Q10": "PASS",
+      "LIMIT-C1.Q09": "PASS",
+      "LIMIT-C1.Q11_Q12": "PASS"
+    },
+    "tests": 88,
+    "native": {
+      "startup": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS"
+      },
+      "gui": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      }
+    },
+    "controls": 3,
+    "sources": 3116,
+    "preserved": [
+      "W58 FAIL",
+      "W75-W77 INCOMPLETE",
+      "native motion FAIL"
+    ]
+  },
+  "criteria": [
+    {
+      "requirement": "Require positive engine verdicts for C05/C06/E11/E12 and LIMIT-C1, all 31 ledger rows and 13 current source entries. Preserve explicit inapplicability and Q04 reuse. Record outstanding external memory requirements under V12/V13.",
+      "verdict": "PASS"
+    },
+    {
+      "requirement": "Frozen Release source, counters, retirement and affected native regression checks must pass. No S6 long runs required for S4.02 package acceptance.",
+      "verdict": "PASS"
+    }
+  ],
+  "engine": {
+    "C05": {
+      "verdict": "PASS",
+      "cards": [
+        "A01",
+        "A02",
+        "A04"
+      ]
+    },
+    "C06": {
+      "verdict": "PASS",
+      "cards": [
+        "A03",
+        "A04"
+      ]
+    },
+    "E11": {
+      "verdict": "PASS",
+      "cards": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08"
+      ]
+    },
+    "E12": {
+      "verdict": "PASS",
+      "cards": [
+        "A09",
+        "A10"
+      ]
+    },
+    "LIMIT-C1": {
+      "verdict": "PASS",
+      "cards": [
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ]
+    }
+  },
+  "deferred": {
+    "V12": [
+      "Approve C_PROVIDER method and supported profile before measurement. Retain all original thresholds and unresolved decisions. Use existing platform evidence and matched S6 phases. No standalone OS, disk, library or driver investigations."
+    ],
+    "V13": [
+      "Execute long matched memory runs including resource growth, recovery, queues and frame timing. Reconcile process and GPU totals separately from engine requests. Preserve original external E12 requirements and W58 FAIL, W75-W77 gaps until supported evidence resolves them. No peak-only proof."
+    ],
+    "V14": [
+      "Require V13 memory verdict and explicit disposition of every transferred E12 obligation before final stage exits. No unresolved mandatory failures or incomplete evidence."
+    ]
+  },
+  "evidence": {
+    "Q01-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-fixed-20261121-native\\terrain-save-probe\\report.json",
+      "sha256": "21906510d9f1c0df20e157351f7b3e86af563df9bde9831debe8e7d2c01f2468",
+      "bytes": 5447
+    },
+    "Q01-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-flow-publication-acceptance-20261121.json",
+      "sha256": "3a6146575585c90d8c908ff96a2a61c7373dedba91eb5e1dabd3d93d09b19d5e",
+      "bytes": 2551
+    },
+    "Q02-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-acceptance-20261121.json",
+      "sha256": "403ff9a0bdc3820d2b24b7ad5aafc6e2022cbdf5a152aab9c51bca99dd7ab0c6",
+      "bytes": 1596
+    },
+    "Q02-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-admission-owner-debt-acceptance-20261121.json",
+      "sha256": "3eb68615f2138d6100e803a7cf9b532da3a07ad45d217d2ca6cc7ffecb5523f9",
+      "bytes": 2947
+    },
+    "Q02-C2": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-retry-raa-acceptance-20261121.json",
+      "sha256": "732f99543d899923b9d20e44a4100223e36ddabd5a00118814e2f17c2866eebe",
+      "bytes": 2352
+    },
+    "Q03-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-capture-lifetime-acceptance-20261121.json",
+      "sha256": "173fc8fcca0db3b7b08bef7761152d269ee46b4631069636ac9e5ec1527de1ac",
+      "bytes": 1789
+    },
+    "Q03-N1": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\MeshCaptureWorker.h",
+      "sha256": "0469790cfce08215f997abe8e86f81ec4a72ffa8d6b178e4dcc8c093cf02f118",
+      "bytes": 3461
+    },
+    "Q04-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-overflow-acceptance-20261121.json",
+      "sha256": "fff36cca13b71df210586b2b93e126dd2333c514dbf2430e69a07dad0cd2d54f",
+      "bytes": 1766
+    },
+    "Q04-R2": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-cancel-acceptance-20261121.json",
+      "sha256": "7ce04e7cc29af069dcd6893c91ef9d3fa74e50b43d0f401d1d55562ee3b668f1",
+      "bytes": 1141
+    },
+    "Q04-R3": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-lease-worker-acceptance-20261121.json",
+      "sha256": "2d36e60c4199a93ef8c050b79fc8a5c81e78f0f47d395710ca199d35548fe9b4",
+      "bytes": 1346
+    },
+    "Q04-R4": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-acceptance-20261121.json",
+      "sha256": "403ff9a0bdc3820d2b24b7ad5aafc6e2022cbdf5a152aab9c51bca99dd7ab0c6",
+      "bytes": 1596
+    },
+    "Q04-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-capacity-supersession-acceptance-20261121.json",
+      "sha256": "91f543ef0864b8b31e82c1a2227aae1b80d6c0220368e7b99e754b23bbf26fa0",
+      "bytes": 1617
+    },
+    "Q04-C2": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-outside-cpu-acceptance-20261121.json",
+      "sha256": "16ee62b7c45851112045a5264481bca71eda1653c8de2cfde13d6bd9e7dfcde9",
+      "bytes": 2561
+    },
+    "Q04-C3": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-admission-owner-debt-acceptance-20261121.json",
+      "sha256": "3eb68615f2138d6100e803a7cf9b532da3a07ad45d217d2ca6cc7ffecb5523f9",
+      "bytes": 2947
+    },
+    "Q05-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-container-credit-acceptance-20261121.json",
+      "sha256": "68c2df99f2808fc145621a6ab8b398648f0d2aef3e96876b7180fe98af2a8471",
+      "bytes": 2073
+    },
+    "Q06-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-section-owner-acceptance-20261120.json",
+      "sha256": "fc537871cee76472da960a88bcbac47e644fda64963d12f990df493bac731117",
+      "bytes": 7329
+    },
+    "Q06-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-gpu-quota-acceptance-20261121.json",
+      "sha256": "fc87cb6187c4221edc7ee5ece657ad176954e9d5450ebece0aefc1fbef519441",
+      "bytes": 1694
+    },
+    "Q06-C2": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-gpu-field-owner-acceptance-20261121.json",
+      "sha256": "5215de66f37548987f91216853f6467b026a051633325950ca032e1e57c87be5",
+      "bytes": 2634
+    },
+    "Q07-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s3-world-relight-lifecycle-receipt-20261120.json",
+      "sha256": "8a1c7083e1e48eeb32918bdd76dd2a8c09dc7971dc143a038941b0dd75b14bf5",
+      "bytes": 1354
+    },
+    "Q08-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s3-persisted-certificate-acceptance-20261120.json",
+      "sha256": "533cfe074c6b0891f20eff7ada846faf3f7a7e4a22c7676be91e5d85a84b52fd",
+      "bytes": 1662
+    },
+    "Q08-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-visible-bands-acceptance-20261121.json",
+      "sha256": "150f0301bfd53f1f2204b15b8734eebae2cfe6719addfc8bbb4e0b44a141f730",
+      "bytes": 1807
+    },
+    "Q08-C2": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-restore-owner-acceptance-20261121.json",
+      "sha256": "cfe7eb58b719cf8400b3104fcb333b815cf8f3bf04114be549ef63de178a4592",
+      "bytes": 3718
+    },
+    "Q09-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-fixed-20261121-native\\terrain-save-probe\\report.json",
+      "sha256": "21906510d9f1c0df20e157351f7b3e86af563df9bde9831debe8e7d2c01f2468",
+      "bytes": 5447
+    },
+    "Q09-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-generation-admission-acceptance-20261121.json",
+      "sha256": "a68bdfdce375572e7ba5f50ef73e7c1392abe767671bd95db5bbedcd63d90ab3",
+      "bytes": 2989
+    },
+    "Q10-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-fixed-20261121-native\\terrain-save-probe\\report.json",
+      "sha256": "21906510d9f1c0df20e157351f7b3e86af563df9bde9831debe8e7d2c01f2468",
+      "bytes": 5447
+    },
+    "Q10-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-load-outside-reset-acceptance-20261121.json",
+      "sha256": "4e63ad3d6b95209821d46350ef2b763d937f0a43788d7086a0b222ca153c230e",
+      "bytes": 2915
+    },
+    "Q10-C2": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-save-owner-acceptance-20261121.json",
+      "sha256": "4c6c651fa22712e06868dc0b74e618f910e1944f5c378e20b80626456d8717d5",
+      "bytes": 2061
+    },
+    "Q11-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-seed-seal-replacement-acceptance-20261121.json",
+      "sha256": "16b9b310fafc1de9e84c8e63b72e95756c5817a98519b3b21495fdbe04077552",
+      "bytes": 1906
+    },
+    "Q12-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-section-owner-acceptance-20261120.json",
+      "sha256": "fc537871cee76472da960a88bcbac47e644fda64963d12f990df493bac731117",
+      "bytes": 7329
+    },
+    "Q12-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-face-overlay-acceptance-20261121.json",
+      "sha256": "c70e93a6cb3843925763a8058f304a01de278f9a5ca9802fbfa8cac6356cff4c",
+      "bytes": 1963
+    }
+  },
+  "scope": "Windows Release engine admission and terminal outcomes. C05/C06 apply to supported source domains. Reuse scoped historical queue results including Q09-R1, no new terrain arrival run. Q03-N1 header changed since historical record, production gate reconfirmed disabled and separate opt-in tests do not count as production. IO worker storage and whole runtime flags remain false by design under handoff. Both startup-only aggregates UNTESTED outside requested components. No new platform, route, performance, GLES parity or full visual verdict.",
+  "next_action": "S6.05 V01 R5 World_261. Capture selected CPU triangle and bound sample alongside depth-tested fragment identity. Preserve 20 opposite faces, 39 ties, 259 missing captures, 4 geometry and 1 field mismatch, R2 launch, W58 and motion failures. C_MATRIX 50/84 remains a candidate. V12 C_PROVIDER approval before measurements. All stage exits remain open.",
+  "A11_complete": true
+}

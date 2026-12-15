@@ -330,7 +330,7 @@
         {
           "id": "S4.02",
           "action": "Для каждой очереди определить владельца, ключ coalescing, лимит и возврат долга при admission failure/cancel/overflow/eviction.",
-          "status": "OPEN",
+          "status": "COMPLETE",
           "deliverable": "Изменение кода либо ссылка на существующую реализацию; regression/fault evidence; scoped native evidence где требуется",
           "close_when": "Критерий исходного требования выполнен; отрицательный контроль обнаруживает соответствующую ошибку; доказательства сохранены",
           "memory_handoff": {
@@ -344,6 +344,14 @@
               "A10",
               "A11"
             ]
+          },
+          "acceptance": {
+            "status": "PASS_S4_02_ENGINE_RELEASE",
+            "receipt": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A11_JOINT_RELEASE_PROGRESS_2026_12_16.json",
+              "sha256": "e28c30666d6ced62d924dac52a4ce870e69000108f6b43a79c2fbce51ef39828",
+              "bytes": 24152
+            }
           }
         },
         {
@@ -571,7 +579,7 @@
       ]
     }
   ],
-  "current_step": "S4.02",
+  "current_step": "S6.05",
   "finish_checklist": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
   "evidence_index": "ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
   "package_execution_contract": {
@@ -611,17 +619,17 @@
     "full_S0_S6_complete": false
   },
   "work_package_progress": {
-    "completed": 35,
+    "completed": 36,
     "total": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
   },
   "latest_package_acceptance": {
-    "package": "S5.07",
+    "package": "S4.02",
     "record": {
-      "path": "docs/streaming/S5_07_FIELD_LIFECYCLE_ACCEPTANCE_2026_11_30.json",
-      "size_bytes": 46305,
-      "sha256": "47e47958ee5673c0b6746054e2210fd03af036c8df90f6c3c0b1ab4db045f6f3"
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A11_JOINT_RELEASE_PROGRESS_2026_12_16.json",
+      "sha256": "e28c30666d6ced62d924dac52a4ce870e69000108f6b43a79c2fbce51ef39828",
+      "bytes": 24152
     }
   },
   "known_ecology_fixture_resolution": {
@@ -772,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 A11 reconcile 31 ledger rows, 13 source entries, LIMIT-C1, C05/C06/E11/E12 engine obligations. Freeze source for joint Release and affected native regression. Preserve S6 V01-V14, motion and W58 failures, W75-W77 and provider handoff.",
+  "next_action": "S6.05 V01 R5 World_261. Capture selected CPU triangle and bound sample alongside depth-tested fragment identity. Preserve 20 opposite faces, 39 ties, 259 missing captures, 4 geometry and 1 field mismatch, R2 launch, W58 and motion failures. C_MATRIX 50/84 remains a candidate. V12 C_PROVIDER approval before measurements. All stage exits remain open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12257,5 +12265,22 @@
       "bytes": 4700
     },
     "previous_action": "S4.02 A10 join six visual groups and 13 queue sources under approved handoff. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
+  },
+  "previous_acceptance_a11": {
+    "package": "S5.07",
+    "record": {
+      "path": "docs/streaming/S5_07_FIELD_LIFECYCLE_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 46305,
+      "sha256": "47e47958ee5673c0b6746054e2210fd03af036c8df90f6c3c0b1ab4db045f6f3"
+    }
+  },
+  "a11_joint_release_2026_12_16": {
+    "status": "PASS_S4_02_ENGINE_RELEASE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A11_JOINT_RELEASE_PROGRESS_2026_12_16.json",
+      "sha256": "e28c30666d6ced62d924dac52a4ce870e69000108f6b43a79c2fbce51ef39828",
+      "bytes": 24152
+    },
+    "previous_action": "S4.02 A11 reconcile 31 ledger rows, 13 source entries, LIMIT-C1, C05/C06/E11/E12 engine obligations. Freeze source for joint Release and affected native regression. Preserve S6 V01-V14, motion and W58 failures, W75-W77 and provider handoff."
   }
 }
