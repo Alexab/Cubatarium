@@ -2,6 +2,7 @@
 
 #include "Items/ItemRenderAsset.h"
 #include <limits>
+#include <algorithm>
 
 namespace cutum
 {
@@ -26,6 +27,42 @@ struct ItemSurfaceUploadPlan
   }
 };
 
+inline constexpr size_t ItemUploadChunkBytes = 1024 * 1024;
+
+// Submit a contiguous stream with one reusable scratch allocation.
+template<class T, class Upload>
+class ItemUploadStream
+{
+public:
+  ItemUploadStream(size_t count, Upload &upload)
+      : Total(count * sizeof(T)), Submit(upload)
+  {
+    Data.reserve(std::min(count, ItemUploadChunkBytes / sizeof(T)));
+  }
+
+  bool Push(T value)
+  {
+    Data.push_back(value);
+    return Data.size() < ItemUploadChunkBytes / sizeof(T) || Flush();
+  }
+
+  bool Flush()
+  {
+    if (Sent == Total && Total)
+      return true;
+    if (!Submit(Data, Sent, Total))
+      return false;
+    Sent += Data.size() * sizeof(T);
+    Data.clear();
+    return true;
+  }
+
+private:
+  std::vector<T> Data;
+  size_t Sent{}, Total;
+  Upload &Submit;
+};
+
 template<class UploadVertices, class UploadIndices>
 bool StageItemSurface(const ItemRenderAsset &asset, size_t maxBytes,
                       std::vector<size_t> &offsets,
@@ -47,26 +84,28 @@ bool StageItemSurface(const ItemRenderAsset &asset, size_t maxBytes,
     return false;
   positions.reserve(asset.Primitives.size());
   {
-    std::vector<float> vertices;
-    vertices.reserve(plan.components);
+    ItemUploadStream<float, UploadVertices> vertices(plan.components, uploadVertices);
     for (const auto &p : asset.Primitives)
-      vertices.insert(vertices.end(), p.Vertices.begin(), p.Vertices.end());
-    if (!uploadVertices(vertices))
+      for (float value : p.Vertices)
+        if (!vertices.Push(value))
+          return false;
+    if (!vertices.Flush())
       return false;
   }
-  // glBufferData has consumed the vertex data before index staging begins.
   {
-    std::vector<unsigned> indices;
-    indices.reserve(plan.indices);
+    ItemUploadStream<unsigned, UploadIndices> indices(plan.indices, uploadIndices);
     unsigned base = 0;
+    size_t indexBytes = 0;
     for (const auto &p : asset.Primitives)
     {
-      positions.push_back(indices.size() * sizeof(unsigned));
+      positions.push_back(indexBytes);
+      indexBytes += p.Indices.size() * sizeof(unsigned);
       for (unsigned index : p.Indices)
-        indices.push_back(base + index);
+        if (!indices.Push(base + index))
+          return false;
       base += static_cast<unsigned>(p.Vertices.size() / 8);
     }
-    if (!uploadIndices(indices))
+    if (!indices.Flush())
       return false;
   }
   offsets.swap(positions);

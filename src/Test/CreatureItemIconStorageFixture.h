@@ -88,14 +88,14 @@ inline Json CheckItemStaging(const ItemRenderAsset &asset)
   Require(requests.bytes.supported, "supported staging request profile");
   const size_t expected = requests.bytes.requested;
   Require(vertexBytes && indexBytes && offsetBytes, "nonempty item staging");
-  const auto vertices = [&](const auto &data) {
+  const auto vertices = [&](const auto &data, size_t, size_t) {
     size_t i = 0;
     for (const auto &p : asset.Primitives)
       for (float v : p.Vertices)
         if (i >= data.size() || data[i++] != v) return false;
     return i == data.size() && observation::Snapshot().live == offsetBytes + vertexRequest;
   };
-  const auto indices = [&](const auto &data) {
+  const auto indices = [&](const auto &data, size_t, size_t) {
     size_t base = 0, i = 0;
     for (const auto &p : asset.Primitives)
     {
@@ -143,7 +143,7 @@ inline Json CheckItemStaging(const ItemRenderAsset &asset)
   p.Indices.push_back(1);
   std::vector<size_t> offsets;
   int submissions = 0;
-  const auto reject = [&](const auto &) { ++submissions; return true; };
+  const auto reject = [&](const auto &, size_t, size_t) { ++submissions; return true; };
   Require(!StageItemSurface(invalid, SIZE_MAX, offsets, reject, reject) &&
           !submissions && offsets.empty(), "invalid local index rejected before upload");
   return {{"vertices",vertexBytes},{"indices",indexBytes},{"offsets",offsetBytes},
@@ -223,6 +223,48 @@ inline Json CheckItemGeneration(UShaderManager &shaders, const std::filesystem::
     Require(ready == !refuse && (count != 0) == ready, "draw during upload pressure");
     return RefuseIndexUpload::Observed;
   };
+  {
+    auto large = std::make_shared<ItemRenderAsset>(*model);
+    large->Primitives.resize(2);
+    constexpr size_t n = ItemUploadChunkBytes / sizeof(unsigned);
+    static_assert(sizeof(unsigned) == sizeof(float));
+    auto &head = large->Primitives[0];
+    auto &tail = large->Primitives[1];
+    head.Vertices.assign(8, 1.f);
+    head.Indices.assign(3, 0);
+    tail.Vertices.assign(n + 8, 2.f);
+    tail.Indices.assign(n + 2, 1);
+    std::vector<size_t> positions{42};
+    for (bool refuse : {true, false})
+    {
+      size_t v = 0, i = 0;
+      const auto vertices = [&](const auto &data, size_t offset, size_t total)
+      {
+        if (offset != v * sizeof(float) || total != (n + 16) * sizeof(float) || data.size() > n)
+          return false;
+        for (auto value : data)
+          if (value != (v++ < 8 ? 1.f : 2.f))
+            return false;
+        return true;
+      };
+      const auto indices = [&](const auto &data, size_t offset, size_t total)
+      {
+        if (offset != i * sizeof(unsigned) || total != (n + 5) * sizeof(unsigned) || data.size() > n)
+          return false;
+        for (auto value : data)
+          if (value != (i++ < 3 ? 0u : 2u))
+            return false;
+        return !refuse || !offset;
+      };
+      Require(StageItemSurface(*large, SIZE_MAX, positions, vertices, indices) == !refuse &&
+                  v == n + 16 && i == n + 5 &&
+                  positions == (refuse ? std::vector<size_t>{42} : std::vector<size_t>{0, 3 * sizeof(unsigned)}),
+              "chunk order, rebasing, rollback and retry");
+    }
+    draw(large, true);
+    draw(large);
+    first.Clear();
+  }
   draw(model);
   auto victim = std::make_shared<ItemRenderAsset>(*model);
   std::weak_ptr<const ItemRenderAsset> old = victim;
@@ -242,7 +284,7 @@ inline Json CheckItemGeneration(UShaderManager &shaders, const std::filesystem::
   model.reset();
   ClearItemSurfaceAssets();
   Require(!first.InspectOwnedStorage().assets, "pressure cache clears");
-  return {{"upload_limit",visual_cache::MaxUploads},{"lru",true},{"owners",2},{"explicit_clear",2},{"revision_change",2},
+  return {{"chunk_bytes",ItemUploadChunkBytes},{"upload_limit",visual_cache::MaxUploads},{"lru",true},{"owners",2},{"explicit_clear",2},{"revision_change",2},
           {"retries",4},{"last_holder_retired",true}};
 }
 

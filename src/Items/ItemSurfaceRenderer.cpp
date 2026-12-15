@@ -218,17 +218,28 @@ ItemSurfaceRenderer::Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
       glBindVertexArray(buffer.Vao);
       glBindBuffer(GL_ARRAY_BUFFER, buffer.Vbo);
       glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffer.Ebo);
-      const auto upload = [](GLenum target, const auto &data, size_t &bytes)
+      const auto upload = [](GLenum target, size_t &bytes)
       {
-        bytes = data.size() * sizeof(data.front());
-        glBufferData(target, GLsizeiptr(bytes), data.data(), GL_STATIC_DRAW);
-        GLint64 actual = -1;
-        glGetBufferParameteri64v(target, GL_BUFFER_SIZE, &actual);
-        return actual == GLint64(bytes);
+        return [target, &bytes](const auto &data, size_t offset, size_t total)
+        {
+          const size_t count = data.size() * sizeof(data.front());
+          if (!offset)
+          {
+            glBufferData(target, GLsizeiptr(total), count == total ? data.data() : nullptr, GL_STATIC_DRAW);
+            GLint64 actual = -1;
+            glGetBufferParameteri64v(target, GL_BUFFER_SIZE, &actual);
+            if (actual != GLint64(total))
+              return false;
+            bytes = total;
+          }
+          if (count != total)
+            glBufferSubData(target, GLintptr(offset), GLsizeiptr(count), data.data());
+          return true;
+        };
       };
       if (!StageItemSurface(*asset, maxBytes, uploaded.IndexByteOffsets,
-              [&](const auto &v) { return upload(GL_ARRAY_BUFFER, v, uploaded.VertexBytes); },
-              [&](const auto &i) { return upload(GL_ELEMENT_ARRAY_BUFFER, i, uploaded.IndexBytes); }))
+              upload(GL_ARRAY_BUFFER, uploaded.VertexBytes),
+              upload(GL_ELEMENT_ARRAY_BUFFER, uploaded.IndexBytes)))
         return 0;
       constexpr unsigned offsets[] = {0, 3, 5};
       constexpr int widths[] = {3, 2, 3};
