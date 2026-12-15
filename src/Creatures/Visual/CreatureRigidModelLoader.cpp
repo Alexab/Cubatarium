@@ -1,3 +1,4 @@
+#include "Core/Memory/VisualCacheKeys.h"
 #include "Creatures/Visual/CreatureRigidModelLoader.h"
 #include "Core/Json/JsonVec.h"
 #include "Core/Memory/VisualAssetCensus.h"
@@ -157,7 +158,8 @@ std::shared_ptr<const CreatureRigidModelParts> CreatureRigidModelCache::LoadPart
       Cache = std::move(candidate);
       return parts;
     }
-    return Cache->try_emplace(cacheKey, std::move(parts)).first->second;
+    const auto winner = visual_cache::PublishStrong(*Cache, cacheKey, parts);
+    return winner == Cache->end() ? parts : winner->second;
   }
 }
 

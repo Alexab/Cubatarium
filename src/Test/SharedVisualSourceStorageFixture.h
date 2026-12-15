@@ -41,6 +41,16 @@ inline Json CheckVisualCacheKeys()
       Require(weak.size() == MaxWeakKeys && !weak.count("next") &&
                   weak.at("retained").lock() == retained && *next == 3,
               "full live table preserves existing entries and the new caller's model");
+      std::unordered_map<std::string, std::shared_ptr<int>> strong;
+      for (size_t i = 0; i < MaxStrongKeys; ++i)
+        PublishStrong(strong, std::to_string(i), retained);
+      Require(PublishStrong(strong, "0", next)->second == retained &&
+                  PublishStrong(strong, "extra", next) == strong.end() &&
+                  strong.size() == MaxStrongKeys && *next == 3, "strong winner and bypass");
+      strong.clear();
+      Require(PublishStrong(strong, "extra", next)->second == next, "strong cache resumes");
+      static_assert(FitsUpload(MaxUploadBytes - 1, 1) && !FitsUpload(MaxUploadBytes, 1) &&
+                    !FitsUpload(size_t(-1), 2) && !FitsUpload(1, size_t(-1)));
       previous.reset();
       PublishWeak(weak, "next", next);
       Require(weak.size() == 2 && weak.at("retained").lock() == retained && weak.at("next").lock() == next,
@@ -59,7 +69,7 @@ inline Json CheckVisualCacheKeys()
     }
     Require(!observation::State.live && !observation::State.blocks, "local cache tables fully retire");
   }
-  return {{"weak_limit", MaxWeakKeys}, {"negative_limit", MaxFailedKeys},
+  return {{"strong_limit", MaxStrongKeys}, {"weak_limit", MaxWeakKeys}, {"negative_limit", MaxFailedKeys},
           {"alias_limit", MaxItemAliases}, {"after_sweep", 2}, {"retired", true}};
 }
 

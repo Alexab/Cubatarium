@@ -105,13 +105,14 @@ private:
     ~Buffer();
     unsigned Vao{0}, Vbo{0}, Ebo{0};
   };
-  uint64_t GeometryGeneration{};
+  uint64_t GeometryGeneration{}, DrawSerial{};
   struct Uploaded
   {
     std::shared_ptr<const ItemRenderAsset> Asset;
     Buffer GeometryBuffer;
     std::vector<size_t> IndexByteOffsets;
     size_t VertexBytes{}, IndexBytes{};
+    uint64_t LastUse{};
   };
   std::unordered_map<const ItemRenderAsset *, Uploaded> Geometry;
   std::shared_ptr<UShaderProgram> Shader;

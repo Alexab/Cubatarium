@@ -1,4 +1,5 @@
 #pragma once
+#include "Core/Memory/VisualCacheKeys.h"
 #include "Test/RenderImageRoleCheck.h"
 #include "Items/ItemSurfaceUpload.h"
 #include "Core/Memory/StlSourceStorage.h"
@@ -212,7 +213,36 @@ inline Json CheckItemGeneration(UShaderManager &shaders, const std::filesystem::
   Require(final.expired() && !glIsVertexArray(a[0]) && !glIsVertexArray(b[0]) &&
               !glIsBuffer(a[1]) && !glIsBuffer(b[1]) &&
               !glIsBuffer(a[2]) && !glIsBuffer(b[2]), "both GPU sets released");
-  return {{"owners",2},{"explicit_clear",2},{"revision_change",2},
+  model = FindItemSurfaceAsset(path, revision);
+  Require(bool(model), "reload for upload pressure");
+  const auto draw = [&](const std::shared_ptr<const ItemRenderAsset> &copy, bool refuse = false)
+  {
+    RefuseIndexUpload observe(refuse);
+    bool ready = false;
+    const auto count = first.Draw(copy, path, glm::mat4(1.f), glm::mat4(1.f), {}, {}, &ready);
+    Require(ready == !refuse && (count != 0) == ready, "draw during upload pressure");
+    return RefuseIndexUpload::Observed;
+  };
+  draw(model);
+  auto victim = std::make_shared<ItemRenderAsset>(*model);
+  std::weak_ptr<const ItemRenderAsset> old = victim;
+  const auto names = draw(victim);
+  victim.reset();
+  for (size_t i = 2; i < visual_cache::MaxUploads; ++i)
+    draw(std::make_shared<ItemRenderAsset>(*model));
+  auto extra = std::make_shared<ItemRenderAsset>(*model);
+  draw(extra, true);
+  Require(!old.expired() && glIsBuffer(names[1]) && !draw(model)[0] &&
+              first.InspectOwnedStorage().assets == visual_cache::MaxUploads, "failed upload retains residents");
+  draw(extra);
+  Require(old.expired() && !glIsVertexArray(names[0]) && !glIsBuffer(names[1]) &&
+              !glIsBuffer(names[2]) && !draw(model)[0] && !draw(extra)[0] &&
+              first.InspectOwnedStorage().assets == visual_cache::MaxUploads, "least recent upload retires");
+  first.Clear();
+  model.reset();
+  ClearItemSurfaceAssets();
+  Require(!first.InspectOwnedStorage().assets, "pressure cache clears");
+  return {{"upload_limit",visual_cache::MaxUploads},{"lru",true},{"owners",2},{"explicit_clear",2},{"revision_change",2},
           {"retries",4},{"last_holder_retired",true}};
 }
 

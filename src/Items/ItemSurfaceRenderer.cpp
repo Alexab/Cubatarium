@@ -1,3 +1,4 @@
+#include "Core/Memory/VisualCacheKeys.h"
 #include "Items/ItemSurfaceRenderer.h"
 #include "Items/ItemSurfaceUpload.h"
 #include "Core/Memory/VisualAssetCensus.h"
@@ -186,10 +187,11 @@ ItemSurfaceRenderer::Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
     Clear();
     GeometryGeneration = generation;
   }
+  std::optional<Uploaded> transient;
   auto found = Geometry.find(asset.get());
   if (found == Geometry.end())
   {
-    Uploaded uploaded;
+    auto &uploaded = transient.emplace();
     uploaded.Asset = asset;
     auto &buffer = uploaded.GeometryBuffer;
     constexpr auto maxBytes = static_cast<size_t>(std::numeric_limits<GLsizeiptr>::max());
@@ -237,8 +239,27 @@ ItemSurfaceRenderer::Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
         glEnableVertexAttribArray(i);
       }
     }
-    found = Geometry.emplace(asset.get(), std::move(uploaded)).first;
+    // Keep an oversized upload only through this draw. Commit smaller
+    // replacements before retiring any previous successful upload.
+    if (visual_cache::FitsUpload(uploaded.VertexBytes, uploaded.IndexBytes))
+    {
+      found = Geometry.emplace(asset.get(), std::move(uploaded)).first;
+      size_t bytes = 0;
+      for (const auto &entry : Geometry)
+        bytes += entry.second.VertexBytes + entry.second.IndexBytes;
+      while (Geometry.size() > visual_cache::MaxUploads || bytes > visual_cache::MaxUploadBytes)
+      {
+        auto oldest = Geometry.end();
+        for (auto it = Geometry.begin(); it != Geometry.end(); ++it)
+          if (it != found && (oldest == Geometry.end() || it->second.LastUse < oldest->second.LastUse))
+            oldest = it;
+        bytes -= oldest->second.VertexBytes + oldest->second.IndexBytes;
+        Geometry.erase(oldest);
+      }
+    }
   }
+  auto &geometry = found == Geometry.end() ? *transient : found->second;
+  geometry.LastUse = ++DrawSerial;
   if (geometryReady)
     *geometryReady = true;
   Shader->Use();
@@ -287,7 +308,7 @@ ItemSurfaceRenderer::Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
   unsigned lastTexture = 0;
   const auto count =
       selection ? selection->Primitives.size() : asset->Primitives.size();
-  glBindVertexArray(found->second.GeometryBuffer.Vao);
+  glBindVertexArray(geometry.GeometryBuffer.Vao);
   for (size_t entry = 0; entry < count; ++entry)
   {
     const size_t i = selection ? selection->Primitives[entry] : entry;
@@ -337,16 +358,16 @@ ItemSurfaceRenderer::Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
         return;
       const ItemSurfaceOpticalIssue issue{
           asset.get(), &primitive, i, drawn - 1, count,
-          found->second.IndexByteOffsets[i], found->second.VertexBytes,
-          found->second.IndexBytes, Shader->GetProgramID(),
-          found->second.GeometryBuffer.Vao, found->second.GeometryBuffer.Vbo,
-          found->second.GeometryBuffer.Ebo};
+          geometry.IndexByteOffsets[i], geometry.VertexBytes,
+          geometry.IndexBytes, Shader->GetProgramID(),
+          geometry.GeometryBuffer.Vao, geometry.GeometryBuffer.Vbo,
+          geometry.GeometryBuffer.Ebo};
       optical->Record(optical->Context, stage, *fieldFrame, issue);
     };
     recordOptical(ItemSurfaceOpticalStage::Before);
     glDrawElements(GL_TRIANGLES, GLsizei(primitive.Indices.size()),
                    GL_UNSIGNED_INT,
-                   reinterpret_cast<void *>(found->second.IndexByteOffsets[i]));
+                   reinterpret_cast<void *>(geometry.IndexByteOffsets[i]));
     if (fieldFrame)
       RecordFieldIssue(*fieldFrame, i, primitive);
     recordOptical(ItemSurfaceOpticalStage::After);

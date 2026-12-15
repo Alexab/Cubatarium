@@ -12,6 +12,25 @@ inline constexpr std::size_t MaxWeakKeys = 4096;
 inline constexpr std::size_t MaxFailedKeys = 1024;
 inline constexpr std::size_t MaxItemAliases = 8192;
 
+inline constexpr std::size_t MaxStrongKeys = 4096;
+inline constexpr std::size_t MaxUploads = 256;
+inline constexpr std::size_t MaxUploadBytes = 64 * 1024 * 1024;
+
+constexpr bool FitsUpload(std::size_t vertices, std::size_t indices)
+{
+  return vertices <= MaxUploadBytes && indices <= MaxUploadBytes - vertices;
+}
+
+// Under the owner mutex, a concurrent publication wins even at capacity.
+// A miss at capacity leaves the decoded value with the caller.
+template<class Table>
+auto PublishStrong(Table &table, const std::string &key, const typename Table::mapped_type &asset)
+{
+  if (table.size() >= MaxStrongKeys)
+    return table.find(key);
+  return table.try_emplace(key, asset).first;
+}
+
 // Called under the cache mutex after resolving any concurrent winner.
 // On saturation reclaim dead coallocations in one pass. If every entry
 // is live, the caller still receives its decoded model without a cache key.

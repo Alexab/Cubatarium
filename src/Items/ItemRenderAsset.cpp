@@ -697,7 +697,9 @@ FindItemSurfaceAsset(const std::filesystem::path &path, uint64_t revision)
   const auto *extras = ItemExtras(*data);
   if (extras && extras->value("design_version", 0) == 3)
     asset = DecodeItemRenderAsset(path, std::move(*data), false, source);
-  const auto inserted = Assets.emplace(key, std::move(asset)).first;
+  const auto inserted = visual_cache::PublishStrong(Assets, key, asset);
+  if (inserted == Assets.end())
+    return asset;
   try
   {
     visual_cache::RememberAlias(AssetAliases, spelling, key);
