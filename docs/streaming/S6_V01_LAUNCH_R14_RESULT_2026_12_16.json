@@ -1,0 +1,452 @@
+{
+  "status": "PASS_CONTROL_MAPPING_AND_SHADER_TESTS_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R14_2026_12_16.json",
+    "sha256": "58b47df1a32356d825d6d8d304433c25d4e9a18f3bf219046d396d0a73e6572f",
+    "bytes": 2459
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_controls.py",
+      "sha256": "6b32c53860236407902388a2b02668cef2ba1972661788aca9524207af52db33",
+      "bytes": 5921
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_zero_blocklight_native_control.py",
+      "sha256": "59a86c839b5466bb7727b3a895898f09a945289a1bf97f0d53300b8ca0d51d4f",
+      "bytes": 11864
+    }
+  ],
+  "tests": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r14\\test0.log",
+      "sha256": "9be8dbfb2fbaee2672c014d2f5e7adfe0ea90dd3ec5be6ff37b2b7b5ff5d4391",
+      "bytes": 755
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r14\\test1.log",
+      "sha256": "a2d24d360490ecc9784e76820a5802ffb4ae4d63511e38f087218153a1bc03ee",
+      "bytes": 1206
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r14\\test2.log",
+      "sha256": "d06fcd2ddbe0930562f028e13f16d493062fa0478608a5183746b7d7ec4a27ad",
+      "bytes": 13338
+    }
+  ],
+  "initial_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r14\\initial-zero-fail.log",
+    "sha256": "6e6b4185f1df7d872127771e9b917f1ca7d2a621792641569034543837351786",
+    "bytes": 7126
+  },
+  "historical": {
+    "revision": "b23600d1992be308e746e7a985f28b3245863cd7",
+    "source": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+    "variant": "1fba0690d6e2329d35632822b9c7c8807df19b9cfba0c5236359cfb789ce774a",
+    "cross_rejected": true
+  },
+  "build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r14\\build.log",
+    "sha256": "d07c448e0c41cdefcd52a5af5d2e98a708c34c274b3e5122a95689b0e6e47836",
+    "bytes": 16062
+  },
+  "release": "67461f2e6bdf0fa9106b68e85d480aa783780548d90325a6ebd783de2c61cabf",
+  "results": {
+    "negative-hidden-face": {
+      "route": {
+        "kind": "single_fault_control",
+        "fault": "hidden-face",
+        "scene": "dry-rgb-air-border",
+        "one_fault_at_a_time": true
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "backend_profile": "desktop-cpu-full-direct",
+      "functional_timeout_seconds": 240,
+      "expected_components": {
+        "healthy": "PASS",
+        "targeted_fault": "EXPECTED_PROPERTY_SPECIFIC_FAIL",
+        "restored": "PASS",
+        "unrelated_properties": "UNCHANGED",
+        "process_or_route_FAILURE_is_not_a_successful_control": true
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "phases": {
+        "healthy": {
+          "world": "World_261",
+          "artifacts": "$RUN/negative-hidden-face/baseline",
+          "fixture_scene": "dry-rgb-air-border",
+          "render_distance": 3,
+          "startup_only": true,
+          "normal_shutdown": true,
+          "idle_seconds": 15,
+          "fly_seconds": 15,
+          "stop_seconds": 10,
+          "process_timeout": 240,
+          "force_cpu_backends": true,
+          "yaw": 180,
+          "pitch": -25,
+          "hidden_face_phase": "baseline"
+        },
+        "one-fault": {
+          "world": "World_261",
+          "artifacts": "$RUN/negative-hidden-face/omission",
+          "fixture_scene": "dry-rgb-air-border",
+          "render_distance": 3,
+          "startup_only": true,
+          "normal_shutdown": true,
+          "idle_seconds": 15,
+          "fly_seconds": 15,
+          "stop_seconds": 10,
+          "process_timeout": 240,
+          "force_cpu_backends": true,
+          "yaw": 180,
+          "pitch": -25,
+          "hidden_face_phase": "omission"
+        },
+        "exact-restored": {
+          "world": "World_261",
+          "artifacts": "$RUN/negative-hidden-face/restored",
+          "fixture_scene": "dry-rgb-air-border",
+          "render_distance": 3,
+          "startup_only": true,
+          "normal_shutdown": true,
+          "idle_seconds": 15,
+          "fly_seconds": 15,
+          "stop_seconds": 10,
+          "process_timeout": 240,
+          "force_cpu_backends": true,
+          "yaw": 180,
+          "pitch": -25,
+          "hidden_face_phase": "restored"
+        }
+      },
+      "live": "UNTESTED",
+      "api": "tools/engine_smoke_run.py::run",
+      "shader_checks": {
+        "baseline": {
+          "phase": "baseline",
+          "source": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+          "installed": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+          "before_rollback": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+          "restored": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+          "tracked_after": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6"
+        },
+        "omission": {
+          "phase": "omission",
+          "source": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+          "installed": "f3ffbc1fee478855a5b2adfbb3433cfae2444f0733a0dbf7c7260dc26c3e4e7c",
+          "before_rollback": "f3ffbc1fee478855a5b2adfbb3433cfae2444f0733a0dbf7c7260dc26c3e4e7c",
+          "restored": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+          "tracked_after": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6"
+        },
+        "restored": {
+          "phase": "restored",
+          "source": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+          "installed": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+          "before_rollback": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+          "restored": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+          "tracked_after": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6"
+        },
+        "interrupted": {
+          "phase": "omission",
+          "source": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+          "installed": "f3ffbc1fee478855a5b2adfbb3433cfae2444f0733a0dbf7c7260dc26c3e4e7c",
+          "before_rollback": "f3ffbc1fee478855a5b2adfbb3433cfae2444f0733a0dbf7c7260dc26c3e4e7c",
+          "restored": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+          "tracked_after": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6"
+        }
+      },
+      "remaining": "Isolated run, actual CPU direct witness, depth and unrelated property checks"
+    },
+    "negative-zero-blocklight": {
+      "route": {
+        "kind": "single_fault_control",
+        "fault": "zero-blocklight",
+        "scene": "dry-rgb-air-border",
+        "one_fault_at_a_time": true
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "backend_profile": "desktop-cpu-full-direct",
+      "functional_timeout_seconds": 600,
+      "expected_components": {
+        "healthy": "PASS",
+        "targeted_fault": "EXPECTED_PROPERTY_SPECIFIC_FAIL",
+        "restored": "PASS",
+        "unrelated_properties": "UNCHANGED",
+        "process_or_route_FAILURE_is_not_a_successful_control": true
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "phases": {
+        "healthy": null,
+        "one-fault": null,
+        "exact-restored": null
+      },
+      "live": "UNTESTED",
+      "historical_scene": "dry-rgb-negative-cave",
+      "historical_sha": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+      "current_sha": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+      "variant": "b2b8335e85ff458d32b6c01760941003c0528e5ba4ec3a268e290e789062a089",
+      "remaining": "CPU direct air-border needs its own light consumption proof. Retain GPU bound field route."
+    },
+    "negative-stale-removal": {
+      "route": {
+        "kind": "single_fault_control",
+        "fault": "stale-removal",
+        "scene": "dry-rgb-air-border",
+        "one_fault_at_a_time": true
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "backend_profile": "desktop-cpu-full-direct",
+      "functional_timeout_seconds": 600,
+      "expected_components": {
+        "healthy": "PASS",
+        "targeted_fault": "EXPECTED_PROPERTY_SPECIFIC_FAIL",
+        "restored": "PASS",
+        "unrelated_properties": "UNCHANGED",
+        "process_or_route_FAILURE_is_not_a_successful_control": true
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "phases": {
+        "healthy": null,
+        "one-fault": null,
+        "exact-restored": null
+      },
+      "live": "UNTESTED",
+      "replay": {
+        "outcome": "PASS",
+        "report": "engine_s6_historical_light_controls.json",
+        "scenario": "stale_removal",
+        "report_sha256": "8bb0522a1c9b2d86fe214c8360fa376607c4f2834bb8faa21c958a5dfad6bfcb"
+      },
+      "reader": "engine_s6_historical_light_controls.py",
+      "reader_sha": "b56ad3fcc9318fc8ad4dc9212a89b80d35e9776e566d3da37086122719101375",
+      "remaining": "Live single-property producer plus restoration required"
+    },
+    "negative-air-without-field": {
+      "route": {
+        "kind": "single_fault_control",
+        "fault": "air-without-field",
+        "scene": "dry-rgb-air-border",
+        "one_fault_at_a_time": true
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "backend_profile": "desktop-cpu-full-direct",
+      "functional_timeout_seconds": 600,
+      "expected_components": {
+        "healthy": "PASS",
+        "targeted_fault": "EXPECTED_PROPERTY_SPECIFIC_FAIL",
+        "restored": "PASS",
+        "unrelated_properties": "UNCHANGED",
+        "process_or_route_FAILURE_is_not_a_successful_control": true
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "phases": {
+        "healthy": null,
+        "one-fault": null,
+        "exact-restored": null
+      },
+      "live": "UNTESTED",
+      "replay": {
+        "outcome": "PASS",
+        "report": "engine_air_field_identity_control.json",
+        "report_sha256": "9db693865f61ec81192a7bad3ba10eb98612e230dc48657ce753c5093e950683"
+      },
+      "reader": "engine_air_field_identity_control.py",
+      "reader_sha": "51984a8e05f7c95704fb24f5b9c64c2f4baf97fdd4e306ebe2c349891e4fb87d",
+      "remaining": "Live single-property producer plus restoration required"
+    },
+    "negative-wrong-binding": {
+      "route": {
+        "kind": "single_fault_control",
+        "fault": "wrong-binding",
+        "scene": "dry-rgb-air-border",
+        "one_fault_at_a_time": true
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "backend_profile": "desktop-cpu-full-direct",
+      "functional_timeout_seconds": 600,
+      "expected_components": {
+        "healthy": "PASS",
+        "targeted_fault": "EXPECTED_PROPERTY_SPECIFIC_FAIL",
+        "restored": "PASS",
+        "unrelated_properties": "UNCHANGED",
+        "process_or_route_FAILURE_is_not_a_successful_control": true
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "phases": {
+        "healthy": null,
+        "one-fault": null,
+        "exact-restored": null
+      },
+      "live": "UNTESTED",
+      "replay": {
+        "outcome": "PASS",
+        "report": "engine_floor_light_binding_control.json",
+        "report_sha256": "873c80e22f6fb6d847106cd557497e51ad976c7f95ffc73794b4af6423bd61d0"
+      },
+      "reader": "engine_floor_light_binding_control.py",
+      "reader_sha": "0f390890474b94618b901cb3f63a372366305200de20a1184550896fbe10e8ee",
+      "remaining": "Live single-property producer plus restoration required"
+    },
+    "negative-corrupt-reference": {
+      "route": {
+        "kind": "single_fault_control",
+        "fault": "corrupt-reference",
+        "scene": "dry-rgb-air-border",
+        "one_fault_at_a_time": true
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "backend_profile": "desktop-cpu-full-direct",
+      "functional_timeout_seconds": 600,
+      "expected_components": {
+        "healthy": "PASS",
+        "targeted_fault": "EXPECTED_PROPERTY_SPECIFIC_FAIL",
+        "restored": "PASS",
+        "unrelated_properties": "UNCHANGED",
+        "process_or_route_FAILURE_is_not_a_successful_control": true
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "phases": {
+        "healthy": null,
+        "one-fault": null,
+        "exact-restored": null
+      },
+      "live": "UNTESTED",
+      "replay": {
+        "outcome": "PASS",
+        "report": "engine_wet_reference_pack_control.json",
+        "report_sha256": "98c902d36081d25148aec498ee653f18217679d9f8c5d8cca93e1f4e126c9618"
+      },
+      "reader": "engine_wet_reference_pack_control.py",
+      "reader_sha": "6fb9096cc3e10b31bfad892e5154c883bfe72bad20b355f6f9f2807c58ed3f66",
+      "remaining": "Live single-property producer plus restoration required"
+    }
+  },
+  "scope": "No game launched. Only hidden face has candidate phase API bindings. Four sealed replay reports cannot establish live faults. Zero shader verified separately from route."
+}

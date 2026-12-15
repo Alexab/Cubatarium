@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S6.05 V01 R14. Bind six live negative control commands including stale removal to matrix rows, distinguish existing adapters from missing controls. Native edit chain, CPU deadline, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits remain open.",
+    "immediate_primary": "S6.05 V01 R15. Bind CPU direct air-border zero-blocklight to current shader and actual positive light witness without replacing historical GPU requirements. Retain four missing live adapters, hidden-face native proof, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -14480,6 +14480,14 @@
             "sha256": "703df7977f32f9250e26cf352d54d397e3d33e629b969b06b993d9cfd68f6e9a",
             "bytes": 3480
           }
+        },
+        {
+          "status": "PASS_CONTROL_MAPPING_AND_SHADER_TESTS_ONLY",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R14_RESULT_2026_12_16.json",
+            "sha256": "4157c3b4bcbf1e252921b63b68486f59a9e1545d60f7de490c96b6046096176a",
+            "bytes": 16531
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -14554,7 +14562,7 @@
           "bytes": 6807
         }
       },
-      "next_action": "S6.05 V01 R14. Bind six live negative control commands including stale removal to matrix rows, distinguish existing adapters from missing controls. Native edit chain, CPU deadline, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits remain open.",
+      "next_action": "S6.05 V01 R15. Bind CPU direct air-border zero-blocklight to current shader and actual positive light witness without replacing historical GPU requirements. Retain four missing live adapters, hidden-face native proof, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
       "pose": {
         "status": "PASS_QHD_W261_ROUTE_ORIGIN_ONLY_LIGHTING_REFERENCE_AND_PERFORMANCE_OPEN",
         "receipt": {
@@ -14833,6 +14841,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R13_RESULT_2026_12_16.json",
           "sha256": "703df7977f32f9250e26cf352d54d397e3d33e629b969b06b993d9cfd68f6e9a",
           "bytes": 3480
+        }
+      },
+      "launch_r14": {
+        "status": "PASS_CONTROL_MAPPING_AND_SHADER_TESTS_ONLY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R14_RESULT_2026_12_16.json",
+          "sha256": "4157c3b4bcbf1e252921b63b68486f59a9e1545d60f7de490c96b6046096176a",
+          "bytes": 16531
         }
       }
     },
@@ -18743,7 +18759,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 R14. Bind six live negative control commands including stale removal to matrix rows, distinguish existing adapters from missing controls. Native edit chain, CPU deadline, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits remain open.",
+  "next_action": "S6.05 V01 R15. Bind CPU direct air-border zero-blocklight to current shader and actual positive light witness without replacing historical GPU requirements. Retain four missing live adapters, hidden-face native proof, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -24198,5 +24214,14 @@
       "bytes": 3480
     },
     "previous_action": "S6.05 V01 R13. Resolve starting owned W261 cave snapshot at [22,-46.88,51], stone [22,-49,51], and verify exact action save through child launch boundary. Keep CPU aggregate deadline, actual backend and GLES proof, optical gaps R9/R10, natural transitions, live controls, W58, W75–77, motion failures, C_MATRIX and V12 C_PROVIDER approval and all exits open."
+  },
+  "v01_launch_r14_2026_12_16": {
+    "status": "PASS_CONTROL_MAPPING_AND_SHADER_TESTS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R14_RESULT_2026_12_16.json",
+      "sha256": "4157c3b4bcbf1e252921b63b68486f59a9e1545d60f7de490c96b6046096176a",
+      "bytes": 16531
+    },
+    "previous_action": "S6.05 V01 R14. Bind six live negative control commands including stale removal to matrix rows, distinguish existing adapters from missing controls. Native edit chain, CPU deadline, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits remain open."
   }
 }
