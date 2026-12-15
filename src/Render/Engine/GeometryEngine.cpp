@@ -707,7 +707,33 @@ void WriteFragments(const OpaquePixelProbeCapture &p, uint64_t epoch,
       const auto clip = vp * glm::vec4(v.px,v.py,v.pz,1.f);
       vertices.push_back({v.px,v.py,v.pz,v.faceIndex,clip.x,clip.y,clip.w});
     }
-    return {{"indices",indices},{"vertices",vertices},{"base",base/sizeof(GreedyMeshVertex)},
+    nlohmann::json light = nullptr;
+    const auto &witnesses = detail::CallingRenderThreadState().CpuWitnesses();
+    const auto found = witnesses.find({batch->chunkCoord.x,batch->chunkCoord.y,batch->chunkCoord.z,
+                                       batch->batchIndex,batch->blockId});
+    const auto &binding = batch->renderLightBinding;
+    if (found != witnesses.end() && found->second.first == binding && found->second.second &&
+        binding && binding->IsLive() && binding->LightSnapshot().Volume())
+    {
+      const auto &capture = *found->second.second;
+      const auto &snapshot = binding->LightSnapshot();
+      const auto &stamp = binding->GeometryInputs().stamps[0];
+      glm::vec3 surface{};
+      for (int axis=0;axis<3;++axis)
+        std::memcpy(&surface[axis],&hit[8+axis],sizeof(float));
+      const auto sample = capture.SampleSurface(surface,int(hit[3]));
+      light = {{"valid",capture.valid && capture.captured && capture.cpu_matches},
+               {"epoch",capture.frame_epoch},{"program",capture.program},{"handle",capture.handle},
+               {"command",capture.geometry_command},{"mdi",capture.draw_table},
+               {"world",capture.world_epoch},{"field",{capture.field_incarnation,capture.field_revision}},
+               {"current",capture.world_epoch == binding->WorldEpoch() &&
+                   capture.field_incarnation == snapshot.FieldIncarnation() &&
+                   capture.field_revision == snapshot.FieldRevision() &&
+                   capture.geometry_incarnation == stamp.incarnation &&
+                   capture.geometry_content == stamp.content && capture.handle == binding->ShaderWords()},
+               {"sample",sample ? int(*sample) : -1}};
+    }
+    return {{"light",light},{"indices",indices},{"vertices",vertices},{"base",base/sizeof(GreedyMeshVertex)},
             {"first",first/sizeof(GLuint)},{"count",batch->indexCount},{"material",uint32_t(batch->blockId)},
             {"chunk",{batch->chunkCoord.x,batch->chunkCoord.y,batch->chunkCoord.z}},
             {"batch",batch->batchIndex},{"vbo",vbo},{"ebo",ebo}};
@@ -726,6 +752,9 @@ void WriteFragments(const OpaquePixelProbeCapture &p, uint64_t epoch,
     {
       std::array<GLuint,18> hit;
       std::copy_n(w.begin()+168+(i*64+j)*18,18,hit.begin());
+      // Preserve the original 18-word hit schema. Zero code denotes no fetch.
+      row["shader_light"].push_back(int(hit[12] >> 1u) - 1);
+      hit[12] &= 1u;
       hits.push_back(hit);
       float depth{};
       std::memcpy(&depth, hit.data(), sizeof(depth));

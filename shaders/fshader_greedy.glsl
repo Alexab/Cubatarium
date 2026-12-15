@@ -698,7 +698,7 @@ uniform int uProbeRows;
 uniform uint uProbeBatch;
 uniform int uProbeOwner;
 layout(std430, binding=7) buffer ProbeFragments { uint pf[184488]; };
-void recordProbeFragment(vec3 surface) {
+void recordProbeFragment(vec3 surface, uint lightCode) {
     ivec2 pixel = ivec2(gl_FragCoord.xy);
     bool center = uProbeRows == 1;
     if (center ? pixel.x != 1280 : ((pixel.x & 127) != 64 || pixel.x >= 2560)) return;
@@ -716,7 +716,7 @@ void recordProbeFragment(vec3 surface) {
         for (uint i=0u;i<4u;++i) pf[b+4u+i] = h[i];
         for (uint i=0u;i<3u;++i) pf[b+8u+i] = floatBitsToUint(surface[i]);
         pf[b+11u] = floatBitsToUint(vGreedySourcePlane.y);
-        pf[b+12u] = uint(uUseSurfaceSectionLight);
+        pf[b+12u] = uint(uUseSurfaceSectionLight) | (lightCode << 1u);
         pf[b+13u] = uint(uUseSurfaceSectionLightDrawTable);
         pf[b+14u] = uint(pixel.x);
         pf[b+15u] = uint(pixel.y);
@@ -793,6 +793,9 @@ void main()
 #endif
     float sky01 = clamp(vSkyLight, 0.0, 1.0);
     float block01 = clamp(vBlockLight, 0.0, 1.0);
+#ifdef CUBA_QHD_FRAGMENT
+    uint probeLightCode = 0u;
+#endif
     if (uUseSurfaceSectionLight) {
         highp uint physicalLight;
         if (!sectionLightSurfaceFetch(
@@ -803,6 +806,9 @@ void main()
 #endif
             discard;
         }
+#ifdef CUBA_QHD_FRAGMENT
+        probeLightCode = physicalLight + 1u;
+#endif
         sky01 = float(physicalLight & 15u) / 15.0;
         block01 = float((physicalLight >> 4u) & 15u) / 15.0;
     }
@@ -1132,6 +1138,6 @@ void main()
 #ifdef CUBA_QHD_OWNER
     probeSource = FragColor;
 #endif
-    if (uProbeRows > 0) recordProbeFragment(fragmentWorldPos);
+    if (uProbeRows > 0) recordProbeFragment(fragmentWorldPos, probeLightCode);
 #endif
 }
