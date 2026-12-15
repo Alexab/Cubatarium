@@ -1,4 +1,5 @@
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonLoader.h"
+#include "Core/Memory/VisualDecodePermit.h"
 #include "Core/Memory/VisualLoaderSource.h"
 
 #include "Creatures/Visual/BoneSkeleton/BoneSkeletonModelSpace.h"
@@ -181,6 +182,7 @@ std::optional<CreatureBoneSkeletonGeometry>
 CreatureBoneSkeletonLoader::LoadFromFile(const std::string &path,
                                        const std::string &expectedId)
 {
+  const VisualDecodePermit permit;
   VisualLoaderSource source(VisualLoaderKind::Skeleton);
   try
   {

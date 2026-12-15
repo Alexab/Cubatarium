@@ -1,5 +1,6 @@
 #include "Creatures/Visual/Gltf/CreatureGltfLoader.h"
 #include "Creatures/Visual/Gltf/GltfConservativeRenderRadius.h"
+#include "Core/Memory/VisualDecodePermit.h"
 #include "Core/Memory/VisualLoaderSource.h"
 
 #include "Creatures/Visual/CreatureMeshGpuHash.h"
@@ -394,6 +395,7 @@ ReadAnimationChannel(const nlohmann::json &gltf,
 std::shared_ptr<CreatureGltfMeshAsset>
 CreatureGltfLoader::LoadFromFile(const std::string &gltfPath)
 {
+  const VisualDecodePermit permit;
   VisualLoaderSource source(VisualLoaderKind::Gltf);
   const std::filesystem::path modelPath(gltfPath);
   std::optional<CatalogJsonDocument> document;

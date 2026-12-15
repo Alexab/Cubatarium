@@ -8895,13 +8895,24 @@
         "sha256": "657dcf8d6f8a45da449dcf8c9dc74f88fd696f42219322c8ec6736db7d28d782",
         "bytes": 24903
       }
+    },
+    {
+      "id": "S4.02.A10.visual_admission",
+      "certificate": "S4_02_A10_VISUAL_ADMISSION_PROGRESS_2026_12_15.json",
+      "sha256": "c9adc7bcdaf893a94309bb80998a9e869e9861cab546562ea51c914cde5fa1e3",
+      "status": "PASS_A10_SHARED_VISUAL_DECODE_ADMISSION",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_VISUAL_ADMISSION_PROGRESS_2026_12_15.json",
+        "sha256": "c9adc7bcdaf893a94309bb80998a9e869e9861cab546562ea51c914cde5fa1e3",
+        "bytes": 7075
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A10 validate admission, overflow, release and recovery for caches, loaders and temporary buffers. Reuse 13 queue source entries and Q04. Start with visual loader concurrency and retained cache generations. No platform investigation. A11 frozen Release and V01-V14 remain mandatory including W58 FAIL and W75-W77 gaps at V12-V14.",
+  "next_action": "S4.02 A10 next check retained cache generations, failed keys and transient size admission. Reuse shared model decode limit, A09 visual events and 13 queue source entries. A11 frozen Release, V01-V14, motion and W58 failures remain mandatory.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -21510,5 +21521,14 @@
       "bytes": 24903
     },
     "previous_action": "S4.02 A09 final engine ownership decision. Map W51-W58 and W72-W81 engine bindings to existing receipts and handoff V12-V14, keep external gaps and W58 FAIL. Reuse W01-W50, W59-W71 and W82-W83 scoped joins. A10 admission and A11 frozen Release remain mandatory."
+  },
+  "a10_visual_admission_2026_12_15": {
+    "status": "PASS_A10_SHARED_VISUAL_DECODE_ADMISSION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_VISUAL_ADMISSION_PROGRESS_2026_12_15.json",
+      "sha256": "c9adc7bcdaf893a94309bb80998a9e869e9861cab546562ea51c914cde5fa1e3",
+      "bytes": 7075
+    },
+    "previous_action": "S4.02 A10 validate admission, overflow, release and recovery for caches, loaders and temporary buffers. Reuse 13 queue source entries and Q04. Start with visual loader concurrency and retained cache generations. No platform investigation. A11 frozen Release and V01-V14 remain mandatory including W58 FAIL and W75-W77 gaps at V12-V14."
   }
 }

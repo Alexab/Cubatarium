@@ -1,9 +1,11 @@
 #pragma once
 
 #include "Core/Memory/VisualFilesystemSource.h"
+#include "Core/Memory/VisualDecodePermit.h"
 #include "Core/Memory/VisualLoaderSource.h"
 #include "Items/ItemSceneCursor.h"
 #include <atomic>
+#include <chrono>
 #include <exception>
 #include <thread>
 #include "Creatures/Visual/BoneSkeleton/BoneSkeletonCubeMeshBuilder.h"
@@ -546,6 +548,70 @@ inline Json CheckItemOverlap(const std::filesystem::path &path, size_t peak, siz
           {"returned", 3 * retained}, {"retired", true}};
 }
 
+inline Json CheckDecodeAdmission(const std::string &model, size_t extent, const std::filesystem::path &item)
+{
+  using Permit = VisualDecodePermit;
+  std::array<std::optional<Permit>, Permit::Limit> held;
+  for (auto &slot : held)
+    slot.emplace();
+  const auto opened = GetVisualFileBuffers().opened;
+  const auto wait = [](auto ready) {
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while (!ready() && std::chrono::steady_clock::now() < deadline)
+      std::this_thread::yield();
+    return ready();
+  };
+  GltfWindow gate;
+  gate.extent = extent;
+  bool loaded{}, failed{};
+  std::optional<observation::Scope> observed(std::in_place);
+  std::thread first, second;
+  const auto finish = [&] {
+    gate.resume.store(true);
+    for (auto &slot : held)
+      slot.reset();
+    if (first.joinable()) first.join();
+    if (second.joinable()) second.join();
+  };
+  try
+  {
+    first = std::thread([&] {
+      GltfWindow::current = &gate;
+      observation::AfterRequest = &GltfWindow::Pause;
+      try { loaded = bool(CreatureGltfLoader::LoadFromFile(model)); }
+      catch (...) { loaded = false; }
+      observation::AfterRequest = nullptr;
+      GltfWindow::current = nullptr;
+    });
+    Require(wait([] { return Permit::Inspect().waiting == 1; }), "glTF waits at the shared limit");
+    second = std::thread([&] {
+      try { LoadItemRenderAsset(model + ".missing"); }
+      catch (const std::runtime_error &) { failed = true; }
+      catch (...) {}
+    });
+    Require(wait([] { return Permit::Inspect().waiting == 2; }) &&
+                GetVisualFileBuffers().opened == opened, "neither queued decoder opened input");
+    held.front().reset();
+    Require(wait([&] { return gate.held.load(); }) && Permit::Inspect().active == Permit::Limit &&
+                Permit::Inspect().waiting == 1, "earlier glTF owns the released permit through conversion");
+    gate.resume.store(true);
+    first.join();
+    second.join();
+    Require(loaded && failed && Permit::Inspect().active == Permit::Limit - 1 &&
+                !Permit::Inspect().waiting, "both successful and throwing loaders return their permits");
+    Require(bool(LoadItemRenderAsset(item)), "retry with the last available permit");
+  }
+  catch (...)
+  {
+    finish();
+    throw;
+  }
+  finish();
+  observed.reset();
+  Require(!Permit::Inspect().active && !Permit::Inspect().waiting, "all visual permits returned");
+  return {{"limit", Permit::Limit}, {"waiting", 2}, {"fifo", true}, {"retry", true}, {"retired", true}};
+}
+
 inline Json CheckVisualLoaderConstruction(const std::filesystem::path &report)
 {
   auto folder = report;
@@ -687,7 +753,10 @@ inline Json CheckVisualLoaderConstruction(const std::filesystem::path &report)
                 row.pathUnitsMax && row.peakActive,
             "each production loader retires its stream and records the expected results");
   }
-  return {{"status", "PASS"}, {"gltf_binary_bytes", fileBytes},
+  writeBinary(2);
+  const auto admission = CheckDecodeAdmission(modelName, fileBytes, itemPath);
+  writeBinary(3);
+  return {{"status", "PASS"}, {"gltf_binary_bytes", fileBytes}, {"admission", admission},
           {"gltf_publication", CheckGltfPublication(model, fileBytes, writeBinary, itemPath)},
           {"gltf_binary_requested", binaryRequest.bytes.requested},
           {"gltf_peak_requested", peak}, {"gltf_returned_requested", returned},

@@ -1,6 +1,7 @@
 #include "Items/ItemRenderAsset.h"
 #include "Core/Memory/VisualAssetCensus.h"
 #include "Core/Memory/VisualFilesystemSource.h"
+#include "Core/Memory/VisualDecodePermit.h"
 #include "Core/Memory/VisualLoaderSource.h"
 #include "Items/ItemSceneCursor.h"
 
@@ -643,6 +644,7 @@ std::shared_ptr<ItemRenderAsset>
 LoadItemRenderAsset(const std::filesystem::path &path,
                     bool legacyPreviewNormals)
 {
+  const VisualDecodePermit permit;
   VisualLoaderSource source(VisualLoaderKind::Item);
   auto data = source.ReadDocument(path, CatalogJsonKind::ItemSurface);
   Require(data.has_value(), "cannot open model");
@@ -685,6 +687,7 @@ FindItemSurfaceAsset(const std::filesystem::path &path, uint64_t revision)
     AssetAliases.emplace(spelling, key);
     return found->second;
   }
+  const VisualDecodePermit permit;
   VisualLoaderSource source(VisualLoaderKind::Item);
   auto data = source.ReadDocument(path, CatalogJsonKind::ItemSurface);
   if (!data)

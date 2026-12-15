@@ -2,6 +2,7 @@
 #include "Core/Json/JsonVec.h"
 #include "Core/Memory/VisualAssetCensus.h"
 #include "Core/Memory/VisualFilesystemSource.h"
+#include "Core/Memory/VisualDecodePermit.h"
 #include "Core/Memory/VisualLoaderSource.h"
 
 #include <filesystem>
@@ -15,6 +16,7 @@ namespace
 
 std::shared_ptr<const CreatureRigidModelParts> ReadParts(const std::string &path)
 {
+  const VisualDecodePermit permit;
   VisualLoaderSource load(VisualLoaderKind::Rigid);
   const std::filesystem::path modelPath(path);
   std::shared_ptr<const ManagedCatalogDocument> document;
