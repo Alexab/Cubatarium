@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S6.05 V01 launch R6. Freeze Release desktop pilot for one ON/OFF pair, check actual camera, config restoration, backend, opaque fragment capture, and full image inputs. Old west packet requires Flat and fixed eye, not Full proof. Preserve unmet native phase gates including ordered transparent operands, live OFF binding, real GLES, natural transition, wet far stability, R10, W58, W75-77 and motion. No approval assumed for C_MATRIX or V12. All exits open.",
+    "immediate_primary": "S6.05 V01 launch R7. Bind first periodic native GL_BACK PNG readback to rendered frame and pose in both optical modes using opt-in existing FlightCaptureReceipt. Verify actual submitted camera and stable first-frame reference conditions before accepting original wet far. Keep unmodified authored ray and drift failure. No equivalence to transparent or OFF binding. Preserve R10, prior failures, GLES, transition, C_MATRIX and V12 approvals and stage exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -14416,6 +14416,14 @@
             "sha256": "0408a633347e14576fe87b01be508113a30e0968b9c99ff6ad624e2dbb9bac76",
             "bytes": 21530
           }
+        },
+        {
+          "status": "INCOMPLETE_FAR_POSE_DRIFT_AND_UNJOINED_PERIODIC_PNG",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R6_RESULT_2026_12_16.json",
+            "sha256": "60ae0b2cff04b0af3d551f450adc81aeb3191d79c78668ae47a8f00d4db9a02a",
+            "bytes": 20015
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -14490,7 +14498,7 @@
           "bytes": 6807
         }
       },
-      "next_action": "S6.05 V01 launch R6. Freeze Release desktop pilot for one ON/OFF pair, check actual camera, config restoration, backend, opaque fragment capture, and full image inputs. Old west packet requires Flat and fixed eye, not Full proof. Preserve unmet native phase gates including ordered transparent operands, live OFF binding, real GLES, natural transition, wet far stability, R10, W58, W75-77 and motion. No approval assumed for C_MATRIX or V12. All exits open.",
+      "next_action": "S6.05 V01 launch R7. Bind first periodic native GL_BACK PNG readback to rendered frame and pose in both optical modes using opt-in existing FlightCaptureReceipt. Verify actual submitted camera and stable first-frame reference conditions before accepting original wet far. Keep unmodified authored ray and drift failure. No equivalence to transparent or OFF binding. Preserve R10, prior failures, GLES, transition, C_MATRIX and V12 approvals and stage exits.",
       "pose": {
         "status": "PASS_QHD_W261_ROUTE_ORIGIN_ONLY_LIGHTING_REFERENCE_AND_PERFORMANCE_OPEN",
         "receipt": {
@@ -14705,6 +14713,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R5_RESULT_2026_12_16.json",
           "sha256": "0408a633347e14576fe87b01be508113a30e0968b9c99ff6ad624e2dbb9bac76",
           "bytes": 21530
+        }
+      },
+      "launch_r6": {
+        "status": "INCOMPLETE_FAR_POSE_DRIFT_AND_UNJOINED_PERIODIC_PNG",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R6_RESULT_2026_12_16.json",
+          "sha256": "60ae0b2cff04b0af3d551f450adc81aeb3191d79c78668ae47a8f00d4db9a02a",
+          "bytes": 20015
         }
       }
     },
@@ -18615,7 +18631,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 launch R6. Freeze Release desktop pilot for one ON/OFF pair, check actual camera, config restoration, backend, opaque fragment capture, and full image inputs. Old west packet requires Flat and fixed eye, not Full proof. Preserve unmet native phase gates including ordered transparent operands, live OFF binding, real GLES, natural transition, wet far stability, R10, W58, W75-77 and motion. No approval assumed for C_MATRIX or V12. All exits open.",
+  "next_action": "S6.05 V01 launch R7. Bind first periodic native GL_BACK PNG readback to rendered frame and pose in both optical modes using opt-in existing FlightCaptureReceipt. Verify actual submitted camera and stable first-frame reference conditions before accepting original wet far. Keep unmodified authored ray and drift failure. No equivalence to transparent or OFF binding. Preserve R10, prior failures, GLES, transition, C_MATRIX and V12 approvals and stage exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23998,5 +24014,14 @@
       "bytes": 21530
     },
     "previous_action": "S6.05 V01 launch R5. Integrate five optical fixture producers into engine_smoke_run with isolated saved-world preparation, explicit Full profiles, validated observer ON/OFF semantics and pending reference gates. Verify commands and cleanup before native. Retain near -41.88 vs -41.9, far -37.1 stability unverified, live OFF, natural transition, real GLES, full-image references, R10, W58, W75-77 and motion failures. C_MATRIX not approved. V12 approval and exits open."
+  },
+  "v01_launch_r6_2026_12_16": {
+    "status": "INCOMPLETE_FAR_POSE_DRIFT_AND_UNJOINED_PERIODIC_PNG",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R6_RESULT_2026_12_16.json",
+      "sha256": "60ae0b2cff04b0af3d551f450adc81aeb3191d79c78668ae47a8f00d4db9a02a",
+      "bytes": 20015
+    },
+    "previous_action": "S6.05 V01 launch R6. Freeze Release desktop pilot for one ON/OFF pair, check actual camera, config restoration, backend, opaque fragment capture, and full image inputs. Old west packet requires Flat and fixed eye, not Full proof. Preserve unmet native phase gates including ordered transparent operands, live OFF binding, real GLES, natural transition, wet far stability, R10, W58, W75-77 and motion. No approval assumed for C_MATRIX or V12. All exits open."
   }
 }
