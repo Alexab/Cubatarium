@@ -9071,13 +9071,24 @@
         "sha256": "0cf340160b71fa77becd9dc877be8fbc7fb95503d843d73047f33d2793812f67",
         "bytes": 9574
       }
+    },
+    {
+      "id": "S6.05.V01.R7",
+      "certificate": "S6_PIXEL_R7_RESULT_2026_12_16.json",
+      "sha256": "331af530a160287eaf637ae534c29b3ba7ae6a349ff5d353edb494fd447577cb",
+      "status": "INCOMPLETE_TAGGED_2631_CURRENT_CONFLICTS_37",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R7_RESULT_2026_12_16.json",
+        "sha256": "331af530a160287eaf637ae534c29b3ba7ae6a349ff5d353edb494fd447577cb",
+        "bytes": 15858
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01 R7 World_261. Record each GL tag eligibility condition at indexed draw, check actual blend factors and framebuffer selections without changing rendering. Trace 25+25 face conflicts including CPU chunk/command/handle mismatch. Retain R6 289 missing and 5 geometry cases, R5 gaps, R2 launch, W58, W75-77 and motion failures. C_MATRIX candidate only, V12 C_PROVIDER approval before measurements. All exits open.",
+  "next_action": "S6.05 V01 R8 World_261. Offline trace R7 37 coplanar conflicts against selected CPU triangle coverage, ray and bound sample. 30 absent candidate signatures, 5 behind, 2 equal. Preserve CPU chunk/command/handle mismatch, 281 missing, 4 geometry, prior R2/R5/R6, W58, W75-77 and motion failures. C_MATRIX candidate only, V12 C_PROVIDER approval before measurements. All exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -21838,5 +21849,14 @@
       "bytes": 9574
     },
     "previous_action": "S6.05 V01 R5 World_261. Capture selected CPU triangle and bound sample alongside depth-tested fragment identity. Preserve 20 opposite faces, 39 ties, 259 missing captures, 4 geometry and 1 field mismatch, R2 launch, W58 and motion failures. C_MATRIX 50/84 remains a candidate. V12 C_PROVIDER approval before measurements. All stage exits remain open."
+  },
+  "v01_r7_2026_12_16": {
+    "status": "INCOMPLETE_TAGGED_2631_CURRENT_CONFLICTS_37",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R7_RESULT_2026_12_16.json",
+      "sha256": "331af530a160287eaf637ae534c29b3ba7ae6a349ff5d353edb494fd447577cb",
+      "bytes": 15858
+    },
+    "previous_action": "S6.05 V01 R7 World_261. Record each GL tag eligibility condition at indexed draw, check actual blend factors and framebuffer selections without changing rendering. Trace 25+25 face conflicts including CPU chunk/command/handle mismatch. Retain R6 289 missing and 5 geometry cases, R5 gaps, R2 launch, W58, W75-77 and motion failures. C_MATRIX candidate only, V12 C_PROVIDER approval before measurements. All exits open."
   }
 }

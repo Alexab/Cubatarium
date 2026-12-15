@@ -122,6 +122,8 @@ bool UShaderProgram::CreateFromFiles(const std::string &vertexPath,
           {
             preamble = "#version 430 core";
             preamble += "\n#define CUBA_GREEDY_SURFACE_POINT 1\n#define CUBA_QHD_FRAGMENT 1";
+            if (std::getenv("CUBA_QHD_OWNER_LOG"))
+              preamble += "\n#define CUBA_QHD_OWNER 1";
           }
         }
       }

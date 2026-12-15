@@ -23,7 +23,12 @@ in float vBlockLight;
 in float vWetness;
 flat in float vLightPreview;
 
+#ifdef CUBA_QHD_OWNER
+layout(location=0,index=0) out vec4 FragColor;
+layout(location=0,index=1) out vec4 probeSource;
+#else
 out vec4 FragColor;
+#endif
 
 /* CUBATARIUM_SECTION_LIGHT_INTERFACE */
 uniform bool uUseSurfaceSectionLight;
@@ -880,6 +885,9 @@ void main()
 #ifdef CUBA_WEST_TRANSPARENT_PACKET
         wtEnd(wtSlot,6u,FragColor);
 #endif
+#ifdef CUBA_QHD_OWNER
+        probeSource = FragColor;
+#endif
         return;
     }
     // Water surfaces render through the transparent pass with a tuned
@@ -919,6 +927,9 @@ void main()
         FragColor = vec4(1.0, 0.0, 1.0, 1.0);
 #ifdef CUBA_WEST_TRANSPARENT_PACKET
         wtEnd(wtSlot,7u,FragColor);
+#endif
+#ifdef CUBA_QHD_OWNER
+        probeSource = FragColor;
 #endif
         return;
     }
@@ -1118,6 +1129,9 @@ void main()
     wtEnd(wtSlot,8u,FragColor);
 #endif
 #ifdef CUBA_QHD_FRAGMENT
+#ifdef CUBA_QHD_OWNER
+    probeSource = FragColor;
+#endif
     if (uProbeRows > 0) recordProbeFragment(fragmentWorldPos);
 #endif
 }

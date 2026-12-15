@@ -299,7 +299,9 @@ struct QhdFragments
 {
   std::array<GLuint,168 + 160*64*18> words{};
   GLint ownerLocation{-1}, alphaBits{};
-  bool tagEnabled{};
+  bool tagEnabled{}, dual{};
+  std::array<GLint,4> factors{};
+  nlohmann::json eligibility;
   std::array<GLubyte,160> tags{};
   std::array<float,160> depths{};
   GLint batchLocation{-1}, winding{}, cullMode{}, provoking{}, depthFunc{};
@@ -565,10 +567,42 @@ struct FragmentScope
       glGetIntegerv(GL_PACK_SWAP_BYTES,&swap);
       glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER,GL_BACK_LEFT,
           GL_FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE,&data->alphaBits);
+      const auto integer = [](GLenum name) {
+        GLint result{};
+        glGetIntegerv(name,&result);
+        return result;
+      };
+      const auto factors = [&]() {
+        return std::array<GLint,4>{integer(GL_BLEND_SRC_RGB),integer(GL_BLEND_DST_RGB),
+                                  integer(GL_BLEND_SRC_ALPHA),integer(GL_BLEND_DST_ALPHA)};
+      };
+      const auto &f = data->factors = factors();
+      const bool blend = glIsEnabled(GL_BLEND), depth = glIsEnabled(GL_DEPTH_TEST);
+      const bool logic = glIsEnabled(GL_COLOR_LOGIC_OP), stereo = integer(GL_STEREO);
+      const auto secondary = glGetFragDataIndex(program,"probeSource");
+      const auto equation = integer(GL_BLEND_EQUATION_ALPHA);
+      const auto back = [](GLint target) { return target == GL_BACK || target == GL_BACK_LEFT; };
+      data->eligibility = {{"mask",bool(mask[3])},{"write",bool(write)},{"depth",depth},
+          {"logic",logic},{"stereo",stereo},{"readFbo",readFbo},{"draw",draw},{"read",read},
+          {"pack",{pack,skipPixels,skipRows,swap}},{"blend",blend},{"factors",f},
+          {"secondary",secondary},{"equation",equation},{"rgbEquation",integer(GL_BLEND_EQUATION_RGB)}};
       data->tagEnabled = data->ownerLocation >= 0 && data->alphaBits == 8 &&
-          mask[3] && write && glIsEnabled(GL_DEPTH_TEST) && !glIsEnabled(GL_BLEND) &&
-          !glIsEnabled(GL_COLOR_LOGIC_OP) && !readFbo && draw == GL_BACK && read == GL_BACK &&
+          mask[3] && write && depth && !logic && !readFbo && !stereo && back(draw) && back(read) &&
           !pack && !skipPixels && !skipRows && !swap;
+      if (data->tagEnabled && blend)
+      {
+        data->tagEnabled = secondary == 1 && equation == GL_FUNC_ADD &&
+            f[0] == GL_SRC_ALPHA && f[1] == GL_ONE_MINUS_SRC_ALPHA;
+        if (data->tagEnabled)
+        {
+          // Keep the original fragment alpha as the RGB weight, even on tagged pixels.
+          glBlendFuncSeparate(GL_SRC1_ALPHA,GL_ONE_MINUS_SRC1_ALPHA,GL_ONE,GL_ZERO);
+          data->dual = true;
+          const auto active = factors();
+          data->eligibility["active"] = active;
+          data->tagEnabled = active == std::array<GLint,4>{GL_SRC1_ALPHA,GL_ONE_MINUS_SRC1_ALPHA,GL_ONE,GL_ZERO};
+        }
+      }
       if (data->tagEnabled) glUniform1i(data->ownerLocation,1);
     }
     glUseProgram(prior);
@@ -583,6 +617,11 @@ struct FragmentScope
       glGetIntegerv(GL_CURRENT_PROGRAM,&prior);
       glUseProgram(data->program);
       glUniform1i(location,0);
+      if (data->dual)
+      {
+        const auto &f = data->factors;
+        glBlendFuncSeparate(f[0],f[1],f[2],f[3]);
+      }
       if (data->tagEnabled)
       {
         glUniform1i(data->ownerLocation,0);
@@ -680,7 +719,7 @@ void WriteFragments(const OpaquePixelProbeCapture &p, uint64_t epoch,
       {"raster",{data->culling,data->cullMode,data->winding,data->provoking,data->depthFunc}},
       {"gl",{data->versionMajor,data->versionMinor,data->slots,data->depthBits,data->depthType}}};
     if (data->ownerLocation >= 0)
-      row["owner"] = {{"enabled",data->tagEnabled},{"bits",data->alphaBits},
+      row["owner"] = {{"state",data->eligibility},{"enabled",data->tagEnabled},{"bits",data->alphaBits},
                       {"indexed",data->tags[i]},{"opaque",p.rgba[i]&255u},{"depth",data->depths[i]}};
     auto &hits = row["hits"] = nlohmann::json::array();
     for (unsigned j=0;j<std::min(64u,w[8+i]);++j)
