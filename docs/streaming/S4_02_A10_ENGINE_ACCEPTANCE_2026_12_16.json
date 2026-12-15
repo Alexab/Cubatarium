@@ -1,0 +1,140 @@
+{
+  "criteria": [
+    "Verify source limits and admission for engine queues, caches, loaders and temporary buffers, including overflow, retirement and recovery. No extrapolation from sampled peaks.",
+    "Reconcile all current ledger source entries, including Q04 reuse. Keep engine requests distinct from physical totals."
+  ],
+  "handoff": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_S6_MEMORY_HANDOFF_2026_12_13.json",
+    "sha256": "c53a91319f7df1e6224eecab2996d0117d9ac3a71fbc5ba7e5cff78cc991ac7f",
+    "bytes": 8310
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ENGINE_ACCEPTANCE_PROGRESS_2026_12_15.json",
+    "sha256": "657dcf8d6f8a45da449dcf8c9dc74f88fd696f42219322c8ec6736db7d28d782",
+    "bytes": 24903
+  },
+  "visual": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_EVENTS_PROGRESS_2026_12_13.json",
+    "sha256": "e2ae350a1e870798b2701a9ff9ca0ee09068f48a1378a06e3db3c0cab277ec91",
+    "bytes": 2921
+  },
+  "groups": {
+    "W38-42": [
+      "icon_limits"
+    ],
+    "W43-50": [
+      "visual_admission",
+      "cache_keys",
+      "strong_cache",
+      "item_staging",
+      "model_bytes",
+      "gltf_views",
+      "item_extents"
+    ],
+    "W59-62": [
+      "atlas_limits"
+    ],
+    "W63-66": [
+      "preview_limits"
+    ],
+    "W67-69": [
+      "draw_compute"
+    ],
+    "W70-71": [
+      "capture_limits"
+    ]
+  },
+  "inputs": {
+    "visual_admission": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_VISUAL_ADMISSION_PROGRESS_2026_12_15.json",
+      "sha256": "c9adc7bcdaf893a94309bb80998a9e869e9861cab546562ea51c914cde5fa1e3",
+      "bytes": 7075
+    },
+    "cache_keys": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_CACHE_KEYS_PROGRESS_2026_12_15.json",
+      "sha256": "190d9a733107f3fb4f0ebe8cb78341e002259ba27afd727c65cca896f21613fd",
+      "bytes": 7151
+    },
+    "strong_cache": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_STRONG_CACHE_PROGRESS_2026_12_15.json",
+      "sha256": "1382df9937342ee6c23de6cba5db0938ac1f5fd7d9ade543215d97107041ec0b",
+      "bytes": 7497
+    },
+    "queue_recheck": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_QUEUE_RECHECK_PROGRESS_2026_12_15.json",
+      "sha256": "361e05ddc0b9286d1e258636238257a81f13c87cc0079b73b839c436d47f2d4d",
+      "bytes": 4041
+    },
+    "item_staging": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ITEM_STAGING_PROGRESS_2026_12_15.json",
+      "sha256": "cb63bfa708bc85c57a6e45e979c26520132f7201d8e0cd547f07d0ef7bc07912",
+      "bytes": 6919
+    },
+    "model_bytes": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_MODEL_BYTES_PROGRESS_2026_12_15.json",
+      "sha256": "6f3ebf68e7f0d17c2736d2e739758ac3a980edf47e1e0268e95bb968fb67ec3c",
+      "bytes": 7371
+    },
+    "gltf_views": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_GLTF_VIEWS_PROGRESS_2026_12_15.json",
+      "sha256": "1da5ad3504f122398ae1e70504527af117ee4d661a7c403fcb46ae0a603e8533",
+      "bytes": 6694
+    },
+    "item_extents": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ITEM_EXTENTS_PROGRESS_2026_12_15.json",
+      "sha256": "4b0da71e1ef51837ea0d6dc833e52298868451c0ba04561ac155ca78dbfc1e91",
+      "bytes": 6957
+    },
+    "icon_limits": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ICON_LIMITS_PROGRESS_2026_12_15.json",
+      "sha256": "041a19dbd84d43d78477c2b88b9fd591a0c1360a792506d1fe805b036631f37f",
+      "bytes": 10508
+    },
+    "atlas_limits": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ATLAS_LIMITS_PROGRESS_2026_12_15.json",
+      "sha256": "6e2b1620abc9c09c502035dc64780aa3cf8ba442cdb7f8f6cfa8225969268f45",
+      "bytes": 8871
+    },
+    "preview_limits": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_PREVIEW_LIMITS_PROGRESS_2026_12_15.json",
+      "sha256": "19d2e3fb23b1e15caaa44984d460e319e1df73621b26e6fbc93fdb3790a2a865",
+      "bytes": 7476
+    },
+    "draw_compute": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_DRAW_COMPUTE_PROGRESS_2026_12_15.json",
+      "sha256": "defb8d2042e4f271540ed9fc6e0fe761f2d7f6f33dab18f2b609e9c958b6df4f",
+      "bytes": 10534
+    },
+    "capture_limits": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_CAPTURE_LIMITS_PROGRESS_2026_12_16.json",
+      "sha256": "be1c6729a426abf387e843be368ac9c0c9489ad2de0d87fe484a9fe80b15eb63",
+      "bytes": 7207
+    }
+  },
+  "head": "a1279d8b4f1c78a5e740dcc3a7cf3c5d1ebe29b9",
+  "cases": [
+    "all nine LIMIT-C1 dispositions including Q04 reuse and 13 current source hashes",
+    "six visual groups, latest source coverage since A09 and two current Release trials",
+    "reject missing source coverage, missing reuse and incomplete slot retirement"
+  ],
+  "commands": [
+    "python -B docs/streaming/readers/a10_engine_acceptance.py"
+  ],
+  "timeout_seconds": [
+    120
+  ],
+  "artifacts": "build\\desktop-msvc\\a10-engine-acceptance-r1",
+  "initial_failure": {
+    "log": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-engine-acceptance-r1\\0.log",
+      "sha256": "8c7a03e00c4977d3d9cb6ad5b1d0936d2277abd58790ce9ce625154a75e6d34f",
+      "bytes": 637
+    },
+    "reader": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-engine-acceptance-r1\\initial.py",
+      "sha256": "4b1293cebebb14d217f8e3ca81693b6f2a5f267e734ce830a7d4783fcfc060bb",
+      "bytes": 5705
+    },
+    "reason": "Compared individual ledger queues with all members of a combined group. Require exact group mapping per source and full membership across rows."
+  }
+}

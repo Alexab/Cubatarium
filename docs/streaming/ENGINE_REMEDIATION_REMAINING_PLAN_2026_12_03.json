@@ -35,9 +35,9 @@
   },
   "progress": {
     "execution_steps_total": 25,
-    "execution_steps_complete": 9,
-    "note": "A01-A09 accepted under memory handoff. 35/42 packages accepted. No time percentage.",
-    "execution_steps_remaining": 16
+    "execution_steps_complete": 10,
+    "note": "A01-A10 accepted under memory handoff. 35/42 packages accepted. No time percentage.",
+    "execution_steps_remaining": 15
   },
   "corrections": [
     {
@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S4.02 A10 join six visual groups and 13 queue sources under approved handoff. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+    "immediate_primary": "S4.02 A11 reconcile 31 ledger rows, 13 source entries, LIMIT-C1, C05/C06/E11/E12 engine obligations. Freeze source for joint Release and affected native regression. Preserve S6 V01-V14, motion and W58 failures, W75-W77 and provider handoff.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -13476,7 +13476,7 @@
       "id": "A10",
       "package": "S4.02",
       "title": "Verify engine queue, cache, loader and buffer limits",
-      "status": "IN_PROGRESS_ENGINE_ADMISSION",
+      "status": "COMPLETE",
       "depends_on": [
         "A09"
       ],
@@ -13490,7 +13490,11 @@
         "docs/streaming/S4_02_A10_PROVIDER_PROOF_METHOD_2026_12_11.json"
       ],
       "case_ids": [],
-      "closure_receipt": null,
+      "closure_receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ENGINE_ACCEPTANCE_PROGRESS_2026_12_16.json",
+        "sha256": "1d008f00d7dfac99ac0a13468e4a33421d5cb8fcba135b3adb06374361e871c0",
+        "bytes": 4700
+      },
       "attempt_log": [
         {
           "status": "PASS_SEALED_INPUTS_ONLY_A10_V01_V12_OPEN",
@@ -13771,6 +13775,14 @@
             "sha256": "be1c6729a426abf387e843be368ac9c0c9489ad2de0d87fe484a9fe80b15eb63",
             "bytes": 7207
           }
+        },
+        {
+          "status": "PASS_A10_ENGINE_ADMISSION",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ENGINE_ACCEPTANCE_PROGRESS_2026_12_16.json",
+            "sha256": "1d008f00d7dfac99ac0a13468e4a33421d5cb8fcba135b3adb06374361e871c0",
+            "bytes": 4700
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -13793,7 +13805,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A10 join six visual groups and 13 queue sources under approved handoff. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+      "next_action": "S4.02 A11 reconcile 31 ledger rows, 13 source entries, LIMIT-C1, C05/C06/E11/E12 engine obligations. Freeze source for joint Release and affected native regression. Preserve S6 V01-V14, motion and W58 failures, W75-W77 and provider handoff.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -14065,13 +14077,21 @@
           "sha256": "be1c6729a426abf387e843be368ac9c0c9489ad2de0d87fe484a9fe80b15eb63",
           "bytes": 7207
         }
+      },
+      "engine_acceptance": {
+        "status": "PASS_A10_ENGINE_ADMISSION",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ENGINE_ACCEPTANCE_PROGRESS_2026_12_16.json",
+          "sha256": "1d008f00d7dfac99ac0a13468e4a33421d5cb8fcba135b3adb06374361e871c0",
+          "bytes": 4700
+        }
       }
     },
     {
       "id": "A11",
       "package": "S4.02",
       "title": "Accept S4.02 engine obligations on Release",
-      "status": "WAITING_DEPENDENCIES",
+      "status": "READY",
       "depends_on": [
         "A01",
         "A02",
@@ -14107,7 +14127,7 @@
           "bytes": 8310
         }
       },
-      "next_action": "Require positive engine verdicts for C05/C06/E11/E12 and LIMIT-C1, all 31 ledger rows and 13 current source entries. Preserve explicit inapplicability and Q04 reuse. Record outstanding external memory requirements under V12/V13."
+      "next_action": "S4.02 A11 reconcile 31 ledger rows, 13 source entries, LIMIT-C1, C05/C06/E11/E12 engine obligations. Freeze source for joint Release and affected native regression. Preserve S6 V01-V14, motion and W58 failures, W75-W77 and provider handoff."
     },
     {
       "id": "V01",
@@ -18414,7 +18434,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A10 join six visual groups and 13 queue sources under approved handoff. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "next_action": "S4.02 A11 reconcile 31 ledger rows, 13 source entries, LIMIT-C1, C05/C06/E11/E12 engine obligations. Freeze source for joint Release and affected native regression. Preserve S6 V01-V14, motion and W58 failures, W75-W77 and provider handoff.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23689,5 +23709,14 @@
       "bytes": 7207
     },
     "previous_action": "S4.02 A10 next W70-71 readback slots and codec. Join W38-42, W43-50, W59-62, W63-66, W67-69 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
+  },
+  "a10_engine_acceptance_2026_12_16": {
+    "status": "PASS_A10_ENGINE_ADMISSION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ENGINE_ACCEPTANCE_PROGRESS_2026_12_16.json",
+      "sha256": "1d008f00d7dfac99ac0a13468e4a33421d5cb8fcba135b3adb06374361e871c0",
+      "bytes": 4700
+    },
+    "previous_action": "S4.02 A10 join six visual groups and 13 queue sources under approved handoff. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
   }
 }

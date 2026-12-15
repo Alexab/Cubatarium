@@ -9038,13 +9038,24 @@
         "sha256": "be1c6729a426abf387e843be368ac9c0c9489ad2de0d87fe484a9fe80b15eb63",
         "bytes": 7207
       }
+    },
+    {
+      "id": "S4.02.A10.engine_acceptance",
+      "certificate": "S4_02_A10_ENGINE_ACCEPTANCE_PROGRESS_2026_12_16.json",
+      "sha256": "1d008f00d7dfac99ac0a13468e4a33421d5cb8fcba135b3adb06374361e871c0",
+      "status": "PASS_A10_ENGINE_ADMISSION",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ENGINE_ACCEPTANCE_PROGRESS_2026_12_16.json",
+        "sha256": "1d008f00d7dfac99ac0a13468e4a33421d5cb8fcba135b3adb06374361e871c0",
+        "bytes": 4700
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A10 join six visual groups and 13 queue sources under approved handoff. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "next_action": "S4.02 A11 reconcile 31 ledger rows, 13 source entries, LIMIT-C1, C05/C06/E11/E12 engine obligations. Freeze source for joint Release and affected native regression. Preserve S6 V01-V14, motion and W58 failures, W75-W77 and provider handoff.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -21770,5 +21781,14 @@
       "bytes": 7207
     },
     "previous_action": "S4.02 A10 next W70-71 readback slots and codec. Join W38-42, W43-50, W59-62, W63-66, W67-69 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
+  },
+  "a10_engine_acceptance_2026_12_16": {
+    "status": "PASS_A10_ENGINE_ADMISSION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ENGINE_ACCEPTANCE_PROGRESS_2026_12_16.json",
+      "sha256": "1d008f00d7dfac99ac0a13468e4a33421d5cb8fcba135b3adb06374361e871c0",
+      "bytes": 4700
+    },
+    "previous_action": "S4.02 A10 join six visual groups and 13 queue sources under approved handoff. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
   }
 }

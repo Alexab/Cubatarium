@@ -1,0 +1,163 @@
+{
+  "status": "PASS_A10_ENGINE_ADMISSION",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ENGINE_ACCEPTANCE_2026_12_16.json",
+    "sha256": "dfc6dd525c7e0fe8870a513b235f1301c23ed0e289274d16be1bd22b5f642fc9",
+    "bytes": 5871
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a10_engine_acceptance.py",
+    "sha256": "5d7d7aed550dd2ce51127b7681a97a63bae75334517dc4de15ac9080582981e9",
+    "bytes": 5869
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-engine-acceptance-r1\\retry.log",
+    "sha256": "28e8ccc4ed6264016e68abfe14deecc3b51b96d8cbd981c95a6539a6c64b3e19",
+    "bytes": 1881
+  },
+  "result": {
+    "sources": 52,
+    "changed": 30,
+    "artifacts": 144,
+    "queue": [
+      {
+        "source": "src/World/Streaming/ColumnFlowScheduler.h",
+        "routes": {
+          "Q01": "A05"
+        }
+      },
+      {
+        "source": "src/Render/Mesh/ChunkDirtySet.h",
+        "routes": {
+          "Q02": "A05"
+        }
+      },
+      {
+        "source": "src/Render/Mesh/MeshCaptureStore.h",
+        "routes": {
+          "Q03_Q05": "A06"
+        }
+      },
+      {
+        "source": "src/Core/Jobs/PipelineAdmission.h",
+        "routes": {
+          "Q04": "A06",
+          "Q03_Q05": "A06"
+        }
+      },
+      {
+        "source": "src/Render/Mesh/AsyncMeshBuilder.h",
+        "routes": {
+          "Q04": "A06"
+        }
+      },
+      {
+        "source": "src/Core/Jobs/JobThreadPool.h",
+        "routes": {
+          "Q03_Q05": "A06"
+        }
+      },
+      {
+        "source": "src/Render/Mesh/GpuMeshPipeline.h",
+        "routes": {
+          "Q06": "A06"
+        }
+      },
+      {
+        "source": "src/World/Persistence/WorldPersistence.h",
+        "routes": {
+          "Q08": "A07",
+          "Q10": "A07"
+        }
+      },
+      {
+        "source": "src/World/IO/AsyncChunkIO.h",
+        "routes": {
+          "Q10": "A07"
+        }
+      },
+      {
+        "source": "src/Render/Mesh/AsyncMeshBuilder.cpp",
+        "routes": {
+          "Q04": "A06"
+        }
+      },
+      {
+        "source": "src/World/Chunks/ChunkLoadScheduler.h",
+        "routes": {
+          "Q09": "A08"
+        }
+      },
+      {
+        "source": "src/World/Streaming/WorldStreaming.cpp",
+        "routes": {
+          "Q11_Q12": "A08"
+        }
+      },
+      {
+        "source": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+        "routes": {
+          "Q11_Q12": "A08"
+        }
+      }
+    ],
+    "dispositions": {
+      "LIMIT-C1.Q01": "PASS",
+      "LIMIT-C1.Q02": "PASS",
+      "LIMIT-C1.Q03_Q05": "PASS",
+      "LIMIT-C1.Q04": "REUSE",
+      "LIMIT-C1.Q06": "PASS",
+      "LIMIT-C1.Q08": "PASS",
+      "LIMIT-C1.Q10": "PASS",
+      "LIMIT-C1.Q09": "PASS",
+      "LIMIT-C1.Q11_Q12": "PASS"
+    },
+    "visual": {
+      "W38-42": [
+        "PASS_A10_ICON_LIMITS"
+      ],
+      "W43-50": [
+        "PASS_A10_SHARED_VISUAL_DECODE_ADMISSION",
+        "PASS_A10_WEAK_AND_ALIAS_KEYS",
+        "PASS_A10_STRONG_KEYS_AND_UPLOAD_RETENTION",
+        "PASS_A10_ITEM_STAGING",
+        "PASS_A10_MODEL_BYTES",
+        "PASS_A10_GLTF_VIEWS",
+        "PASS_A10_ITEM_EXTENTS"
+      ],
+      "W59-62": [
+        "PASS_A10_ATLAS_LIMITS"
+      ],
+      "W63-66": [
+        "PASS_A10_PREVIEW_LIMITS"
+      ],
+      "W67-69": [
+        "PASS_A10_DRAW_COMPUTE"
+      ],
+      "W70-71": [
+        "PASS_A10_CAPTURE_LIMITS"
+      ]
+    },
+    "negative_controls": 3,
+    "preserved": [
+      "W58 FAIL",
+      "W75-W77 INCOMPLETE",
+      "native motion FAIL"
+    ]
+  },
+  "criteria": [
+    {
+      "requirement": "Verify source limits and admission for engine queues, caches, loaders and temporary buffers, including overflow, retirement and recovery. No extrapolation from sampled peaks.",
+      "verdict": "PASS",
+      "evidence": "visual, queue and source links in contract inputs"
+    },
+    {
+      "requirement": "Reconcile all current ledger source entries, including Q04 reuse. Keep engine requests distinct from physical totals.",
+      "verdict": "PASS",
+      "evidence": "queue and dispositions in result"
+    }
+  ],
+  "scope": "Engine admission only under approved handoff. No S6 platform, performance, GLES or visual acceptance.",
+  "next_action": "S4.02 A11 reconcile 31 ledger rows, 13 source entries, LIMIT-C1, C05/C06/E11/E12 engine obligations. Freeze source for joint Release and affected native regression. Preserve S6 V01-V14, motion and W58 failures, W75-W77 and provider handoff.",
+  "A10_complete": true
+}
