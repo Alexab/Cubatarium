@@ -3458,6 +3458,19 @@ cubatarium_add_test(NAME runtime_name_storage_test
 add_test(NAME runtime_name_storage_test COMMAND $<TARGET_FILE:runtime_name_storage_test>
     ${CMAKE_CURRENT_BINARY_DIR}/runtime-name-storage.json)
 set_tests_properties(runtime_name_storage_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
+if(CUBATARIUM_MSVC_DESKTOP)
+  cubatarium_add_test(NAME frame_watchdog_exit_test SOURCES src/Test/FrameWatchdogExitTest.cpp)
+  foreach(_interval IN ITEMS 0 10 60000)
+    set(_watchdog_case frame_watchdog_exit_${_interval})
+    if(_interval EQUAL 0)
+      set(_watchdog_case frame_watchdog_exit_test)
+    endif()
+    add_test(NAME ${_watchdog_case}
+        COMMAND frame_watchdog_exit_test ${_interval})
+    set_tests_properties(${_watchdog_case} PROPERTIES
+        ENVIRONMENT "CUBA_REGISTERED_STACK_CHECKPOINTS=1" TIMEOUT 8 LABELS "unit;ownership")
+  endforeach()
+endif()
 cubatarium_add_test(NAME engine_thread_storage_test
     SOURCES src/Test/EngineThreadStorageTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}

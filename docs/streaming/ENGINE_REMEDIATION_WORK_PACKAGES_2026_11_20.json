@@ -772,7 +772,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 A09 use thread, callback and IO joins. Reconcile visual groups and remaining engine bindings and shutdown against current evidence. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
+  "next_action": "S4.02 A09 finish engine-only mapping for visual resources, bindings, normal and fast shutdown using watchdog retirement and prior GL receipts. Keep W58 FAIL and platform totals in S6. A10 admission, A11 Release, V01-V14 remain mandatory.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12104,5 +12104,14 @@
       "bytes": 1195
     },
     "previous_action": "S4.02 A09 use W01-W12 thread join and W16-W20 IO retirement. Reconcile remaining world and GUI callbacks W13-W15 W21-W37, then visual groups, engine bindings and shutdown. A10 admission, A11 Release, V01-V14 including external memory remain mandatory."
+  },
+  "a09_watchdog_exit_2026_12_15": {
+    "status": "PASS_W55_W57_FRAME_WATCHDOG_SHUTDOWN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_WATCHDOG_EXIT_PROGRESS_2026_12_15.json",
+      "sha256": "9037abe79ffd7b2ebd76c20f0d75af401bfbcc27ed9f4b81a23d9db85145b18b",
+      "bytes": 5170
+    },
+    "previous_action": "S4.02 A09 use thread, callback and IO joins. Reconcile visual groups and remaining engine bindings and shutdown against current evidence. A10 admission, A11 Release, V01-V14 including external memory remain mandatory."
   }
 }

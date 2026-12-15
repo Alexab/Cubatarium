@@ -8862,13 +8862,24 @@
         "sha256": "2da2e37d66dfedadec534af0951e8f91016622cfc6599dd27b5a52b96170ce0d",
         "bytes": 1195
       }
+    },
+    {
+      "id": "S4.02.A09.watchdog_exit",
+      "certificate": "S4_02_A09_WATCHDOG_EXIT_PROGRESS_2026_12_15.json",
+      "sha256": "9037abe79ffd7b2ebd76c20f0d75af401bfbcc27ed9f4b81a23d9db85145b18b",
+      "status": "PASS_W55_W57_FRAME_WATCHDOG_SHUTDOWN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_WATCHDOG_EXIT_PROGRESS_2026_12_15.json",
+        "sha256": "9037abe79ffd7b2ebd76c20f0d75af401bfbcc27ed9f4b81a23d9db85145b18b",
+        "bytes": 5170
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 A09 use thread, callback and IO joins. Reconcile visual groups and remaining engine bindings and shutdown against current evidence. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
+  "next_action": "S4.02 A09 finish engine-only mapping for visual resources, bindings, normal and fast shutdown using watchdog retirement and prior GL receipts. Keep W58 FAIL and platform totals in S6. A10 admission, A11 Release, V01-V14 remain mandatory.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -21450,5 +21461,14 @@
       "bytes": 1195
     },
     "previous_action": "S4.02 A09 use W01-W12 thread join and W16-W20 IO retirement. Reconcile remaining world and GUI callbacks W13-W15 W21-W37, then visual groups, engine bindings and shutdown. A10 admission, A11 Release, V01-V14 including external memory remain mandatory."
+  },
+  "a09_watchdog_exit_2026_12_15": {
+    "status": "PASS_W55_W57_FRAME_WATCHDOG_SHUTDOWN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_WATCHDOG_EXIT_PROGRESS_2026_12_15.json",
+      "sha256": "9037abe79ffd7b2ebd76c20f0d75af401bfbcc27ed9f4b81a23d9db85145b18b",
+      "bytes": 5170
+    },
+    "previous_action": "S4.02 A09 use thread, callback and IO joins. Reconcile visual groups and remaining engine bindings and shutdown against current evidence. A10 admission, A11 Release, V01-V14 including external memory remain mandatory."
   }
 }
