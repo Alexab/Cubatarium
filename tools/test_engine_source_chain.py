@@ -72,7 +72,7 @@ class ChainTest(unittest.TestCase):
             write(folder/"smoke-verdict.json",dict(status="PASS",components=components))
             write(folder/"world-actions-evidence.json",components["world_actions"])
 
-        with patch.object(chain,"ROOT",root), patch.object(chain,"stages",return_value=(rows,None)), patch.object(chain.subprocess,"run",launch):
+        with patch.object(chain,"admit"), patch.object(chain,"ROOT",root), patch.object(chain,"stages",return_value=(rows,None)), patch.object(chain.subprocess,"run",launch):
             result = chain.execute(chain.GPU, first, chain.world_fingerprint(worlds/first), root/"out")
             self.assertEqual(len(names),5)
             self.assertEqual(result,(names[-1],chain.world_fingerprint(worlds/names[-1])))

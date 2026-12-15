@@ -74,14 +74,41 @@ def verify_step(row, folder, expected, seen):
     return name
 
 
+def admit(row, source, fingerprint):
+    """Match the retained cave, including the overlay outside the world tree."""
+    from engine_world_actions import read_disk_cell
+    spec = read(DOC/"S6_V01_LAUNCH_R13_2026_12_16.json")
+    archived = row["preserved_historical_candidate"]
+    require(source == archived["source_save"] and
+            fingerprint == archived["archived_source_world_sha256"] == spec["world"], "cave identity")
+    world = ROOT/"bin/worlds"/source
+    require(world_fingerprint(world) == fingerprint, "cave content")
+    meta = read(world/"world_data.json")
+    require(digest(world/"world_data.json") == archived["current_source_metadata_sha256"] and
+            meta["world_seed"] == row["seed"] and meta["resource_packs"]["secondary"] == [spec["pack"]],
+            "cave metadata")
+    user = read(world/"users.json")["Username"]
+    require(all(user[k] == value for k,value in row["pose"].items()), "initial cave pose")
+    pack = ROOT/"bin/resource_packs"/spec["pack"]
+    require(world_fingerprint(pack) == spec["pack_hash"] and read(pack/"pack.json")["id"] == pack.name,
+            "RGB pack")
+    cell = row["route"]["world_actions"]["entries"][0]["cell"]
+    disk = read_disk_cell(world,cell)
+    require(cell == [22,-49,51] and disk["id"] == 560, "stone input")
+    for name, material in (("stone",560),("glowstone",376)):
+        definition = read(pack/"blocks"/(name+".json"))
+        require(definition["id"] == material and definition["name"] == name, "material identity")
+    return dict(source=source, fingerprint=fingerprint, catalog=meta["catalog_fingerprint"],
+                pack=pack.name, pack_hash=spec["pack_hash"], cell=cell, disk=disk, pose=row["pose"])
+
+
 def execute(profile, source, fingerprint, artifacts):
     steps, total = stages(profile)
     worlds = ROOT/"bin/worlds"
     require(re.fullmatch("EngineSmoke_[0-9a-f]{32}",source), "owned cave required")
     require(not artifacts.resolve().is_relative_to(worlds.resolve()), "artifacts inside worlds")
     artifacts.mkdir(parents=True, exist_ok=False)
-    user = read(worlds/source/"users.json")["Username"]
-    require(all(user[k] == value for k,value in steps[0]["pose"].items()), "initial cave pose")
+    admit(steps[0],source,fingerprint)
     seen = {source}
     start = time.monotonic()
     for row in steps:
