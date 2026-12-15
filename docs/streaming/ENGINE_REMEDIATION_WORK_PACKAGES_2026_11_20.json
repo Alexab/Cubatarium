@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 R10. Trace R9 stock key 240/239/704/1170 material 2461 chunk 0,4,6 against same-frame indexed batch witnesses and cap. Distinguish cap correlation from cause, keep bounded capture. Reconcile CPU 302 missing, 56 selection conflicts, 3 geometry mismatches separately from shader byte agreement. Preserve R2/R5-R8, W58, W75-77 and motion failures. C_MATRIX candidate only, V12 C_PROVIDER approval before measurements. All exits open.",
+  "next_action": "S6.05 V01. Bind 50/84 candidate rows to tracked commands, references and 2k evidence starting with saved profiles and actual launch adapters. Keep C_MATRIX unapproved. Retain R10 as mandatory input for native verification: bounded per-command capture disposition, repeat after chunk publication with current geometry and required field, no substitution. Preserve R2/R5-R9 gaps, W58, W75-77, motion failures and V12 C_PROVIDER approval before measurements. All exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12318,5 +12318,14 @@
       "bytes": 17427
     },
     "previous_action": "S6.05 V01 R9 World_261. Capture actual physicalLight at tagged shader hit and compare against same-frame bound section sampled at winner face and surface. Preserve CPU selection and distinguish different handles. No inferred discard or visual acceptance. Retain R7 281 missing, 4 geometry, 37 conflicts including chunk/command/handle mismatch, R2/R5/R6, W58, W75-77 and motion failures. C_MATRIX candidate only, V12 C_PROVIDER approval before measurements. All exits open."
+  },
+  "v01_r10_2026_12_16": {
+    "status": "PASS_OFFLINE_JOIN_ONLY_GEOMETRY_AND_CAPTURE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R10_RESULT_2026_12_16.json",
+      "sha256": "1341be547539ec9b5203e93193e55991b1fde9b3c6488a05d125719b6b8136f0",
+      "bytes": 9356
+    },
+    "previous_action": "S6.05 V01 R10. Trace R9 stock key 240/239/704/1170 material 2461 chunk 0,4,6 against same-frame indexed batch witnesses and cap. Distinguish cap correlation from cause, keep bounded capture. Reconcile CPU 302 missing, 56 selection conflicts, 3 geometry mismatches separately from shader byte agreement. Preserve R2/R5-R8, W58, W75-77 and motion failures. C_MATRIX candidate only, V12 C_PROVIDER approval before measurements. All exits open."
   }
 }
