@@ -445,7 +445,21 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         column_record_writer_case: str = "settled",
         probe_fast_generation_exit: bool = False,
         hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None,
-        qhd_window: bool = False) -> dict:
+        qhd_window: bool = False, optics_observer: str | None = None) -> dict:
+    optics = fixture_scene is not None and fixture_scene.startswith("fixed-")
+    if optics or optics_observer is not None:
+        from engine_optics_layers import SCENE as layers
+        from engine_optics_wet import PROFILES
+        if fixture_scene not in (layers, *PROFILES) or optics_observer not in ("ON", "OFF"):
+            raise ValueError("fixed optics requires an authored scene and explicit opaque observer mode")
+        if (world != "World_261" or not startup_only or not normal_shutdown or not qhd_window or
+                not observe_bound_light or render_distance != 4 or force_cpu_backends != unpacked_meshing or
+                any((walking, sprint, round_trip, synchronous_meshing, flat_publication, probe_generation_shutdown,
+                     probe_column_record_writers, probe_first_paint_debt, probe_terrain_save_failure,
+                     probe_disk_read_failure, probe_partial_air_cancellation, prepare_read_failure_air)) or
+                any(x is not None for x in (world_actions, source_observation_scene, debt_target,
+                                             secondary_residency_column, hidden_face_phase, zero_blocklight_phase))):
+            raise ValueError("fixed optics requires stationary isolated QHD Full desktop observation")
     if type(qhd_window) is not bool:
         raise ValueError("QHD window must be explicit")
     if hidden_face_phase is not None and zero_blocklight_phase is not None:
@@ -604,7 +618,28 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             config_path.write_bytes(flat_publication_payload(config_path.read_bytes()))
             (artifacts / "config.flat-publication.json").write_bytes(config_path.read_bytes())
         scene = None
-        if fixture_scene == "air-pocket-negative-cave":
+        if optics:
+            from engine_optics_layers import YAW, PITCH, prepare, config_payload
+            options = {}
+            geometry = {}
+            pitch = PITCH
+            if fixture_scene in PROFILES:
+                from engine_optics_wet import HANDOFF, FAR, POCKET, prepare, config_payload
+                profile = PROFILES[fixture_scene]
+                pitch = profile.pitch
+                options = dict(handoff=profile == HANDOFF)
+                geometry = dict(options, air_pocket=profile == POCKET, far=profile == FAR)
+            yaw = YAW
+            config_path = runtime / "config.json"
+            payload = config_payload(config_path.read_bytes(), **options)
+            render = json.loads(payload)["render"]
+            if render.get("async_meshing") is not True or render.get("gpu_packed_meshing") is not (not force_cpu_backends):
+                raise ValueError("unexpected fixed optics meshing configuration")
+            scene = prepare(fixture, minimum_chunks, **geometry)
+            config_path.write_bytes(payload)
+            (artifacts / "config.optics.json").write_bytes(payload)
+            (artifacts / "fixture.json").write_text(json.dumps(scene, indent=2)+"\n", encoding="utf-8")
+        elif fixture_scene == "air-pocket-negative-cave":
             from engine_air_pocket import prepare as prepare_pocket, static_config
             scene = prepare_pocket(fixture, minimum_chunks)
             config_path = runtime / "config.json"
@@ -642,7 +677,10 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         elif fixture_scene is not None:
             raise ValueError("unknown fixture scene")
         metadata = fixture / "world_data.json"
-        metadata.write_bytes(fixed_day_payload(metadata.read_bytes(), 0.25))
+        # Fixed optics already prepared regional clear day. A second pass
+        # would replace the authored weather with manual weather.
+        if not optics:
+            metadata.write_bytes(fixed_day_payload(metadata.read_bytes(), 0.25))
         if hidden_face_phase is not None:
             from engine_hidden_face_native_control import geometry_inputs
             (artifacts / "hidden-face-inputs.json").write_text(
@@ -689,6 +727,16 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "10",
             "CUBA_FLIGHT_CAPTURE_ENCODE_DELAY_MS": str(capture_encode_delay_ms),
         })
+        if optics:
+            for name in list(env):
+                if name.startswith(("CUBA_QHD_", "CUBA_WEST_")):
+                    del env[name]
+            env["CUBA_VISUAL_BLACK_TRACE_CENTER_EVERY_FRAME"] = "1"
+            env["CUBA_QHD_RAY_LIGHT"] = "1"
+            if optics_observer == "ON":
+                env["CUBA_QHD_FRAGMENT_LOG"] = str((artifacts / "opaque-fragments.jsonl").resolve())
+            if fixture_scene == "fixed-air-pocket-rgb-negative-cave":
+                env["CUBA_FLIGHT_AIR_POCKET_PROBE"] = "1"
         if qhd_window:
             env["CUBA_FLIGHT_QHD_REPORT"] = str((artifacts / "window.jsonl").resolve())
         if hidden_face_phase is not None:
@@ -863,6 +911,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                  "minimum_chunks": minimum_chunks, "command": command,
                  "diagnostic_environment": {k: v for k, v in env.items()
                                             if k.startswith(("CUBA_", "CUBATARIUM_"))}}
+        if optics:
+            route["opaque_observer"] = optics_observer
         if zero_blocklight_phase is not None:
             route["zero_blocklight_phase"] = zero_blocklight_phase
         (artifacts / "route.json").write_text(json.dumps(route, indent=2) + "\n", encoding="utf-8")
@@ -1265,6 +1315,10 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             except (OSError, ValueError, KeyError, TypeError) as error:
                 fast_exit = {"status": "FAIL", "reason": str(error)}
             verdict["components"]["fast_generation_exit"] = fast_exit
+        if optics:
+            required.append("optics")
+            verdict["components"]["optics"] = dict(status="UNTESTED", observer=optics_observer,
+                reason="requires_live_binding_ordered_transparency_and_full_image_comparison")
         finalize(verdict, required)
         publication = analyze_mesh_publication(artifacts, verdict)
         (artifacts / "mesh-publication-diagnostics.json").write_text(
@@ -1343,7 +1397,11 @@ def main() -> int:
                         default="settled", help="select the physical writer case for the explicit probe")
     parser.add_argument("--probe-fast-generation-exit", action="store_true",
                         help="verify fast process exit with active generation in the isolated World_261 profile")
-    parser.add_argument("--fixture-scene", choices=["air-pocket-negative-cave", "dry-negative-cave", "dry-custom-profile-cave", "wet-negative-cave", "dry-wide-negative-cave", "dry-lit-negative-cave", "dry-rgb-negative-cave", "dry-rgb-air-border", "open-sky-plane", "open-sky-cross", "open-sky-items", "open-sky-falling-creature"])
+    parser.add_argument("--optics-observer", choices=["ON","OFF"],
+                        help="QHD opaque fragment instrumentation only, without alpha tagging")
+    parser.add_argument("--fixture-scene", choices=["fixed-transparency-negative-cave",
+        "fixed-wet-near-negative-cave", "fixed-wet-far-negative-cave",
+        "fixed-air-pocket-rgb-negative-cave", "fixed-wet-handoff-negative-cave", "air-pocket-negative-cave", "dry-negative-cave", "dry-custom-profile-cave", "wet-negative-cave", "dry-wide-negative-cave", "dry-lit-negative-cave", "dry-rgb-negative-cave", "dry-rgb-air-border", "open-sky-plane", "open-sky-cross", "open-sky-items", "open-sky-falling-creature"])
     parser.add_argument("--observe-bound-light", action="store_true",
                         help="capture actual bound GPU light and atlas witnesses without preparing a scene; does not grant a visual PASS")
     parser.add_argument('--source-observation-scene',type=Path,
@@ -1379,7 +1437,7 @@ def main() -> int:
                   face_repair_only=args.face_repair_only,
                   flow_only=args.flow_only,
                   normal_shutdown=args.normal_shutdown,
-                  qhd_window=args.qhd_window,
+                  qhd_window=args.qhd_window, optics_observer=args.optics_observer,
                   probe_generation_shutdown=args.probe_generation_shutdown,
                   probe_column_record_writers=args.probe_column_record_writers,
                   column_record_writer_case=args.column_record_writer_case,

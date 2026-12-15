@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 launch R5. Integrate five optical fixture producers into engine_smoke_run with isolated saved-world preparation, explicit Full profiles, validated observer ON/OFF semantics and pending reference gates. Verify commands and cleanup before native. Retain near -41.88 vs -41.9, far -37.1 stability unverified, live OFF, natural transition, real GLES, full-image references, R10, W58, W75-77 and motion failures. C_MATRIX not approved. V12 approval and exits open.",
+  "next_action": "S6.05 V01 launch R6. Freeze Release desktop pilot for one ON/OFF pair, check actual camera, config restoration, backend, opaque fragment capture, and full image inputs. Old west packet requires Flat and fixed eye, not Full proof. Preserve unmet native phase gates including ordered transparent operands, live OFF binding, real GLES, natural transition, wet far stability, R10, W58, W75-77 and motion. No approval assumed for C_MATRIX or V12. All exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12363,5 +12363,14 @@
       "bytes": 10126
     },
     "previous_action": "S6.05 V01 launch R4. Bind current desktop optics fixture producers and commands from pinned authored sources, verify backend restrictions before use. Preserve original wet far, natural air-water transition, real GLES, full image ON/OFF and live OFF binding. 36 unbound launch rows. Keep R10, prior failures, C_MATRIX unapproved, V12 approval and all exits open."
+  },
+  "v01_launch_r5_2026_12_16": {
+    "status": "PASS_CLI_BOUNDARY_ONLY_OPAQUE_OBSERVER",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R5_RESULT_2026_12_16.json",
+      "sha256": "0408a633347e14576fe87b01be508113a30e0968b9c99ff6ad624e2dbb9bac76",
+      "bytes": 21530
+    },
+    "previous_action": "S6.05 V01 launch R5. Integrate five optical fixture producers into engine_smoke_run with isolated saved-world preparation, explicit Full profiles, validated observer ON/OFF semantics and pending reference gates. Verify commands and cleanup before native. Retain near -41.88 vs -41.9, far -37.1 stability unverified, live OFF, natural transition, real GLES, full-image references, R10, W58, W75-77 and motion failures. C_MATRIX not approved. V12 approval and exits open."
   }
 }
