@@ -27,6 +27,7 @@ namespace
 {
 using Json = nlohmann::json;
 std::mutex AssetMutex;
+size_t AssetBytes{};
 uint64_t AssetsRevision = 0;
 std::atomic<uint64_t> AssetGeneration{0};
 std::unordered_map<std::string, std::shared_ptr<const ItemRenderAsset>> Assets;
@@ -660,6 +661,7 @@ uint64_t ItemSurfaceAssetGeneration() noexcept
 static void RetireItemAssetsLocked()
 {
   Assets.clear();
+  AssetBytes = 0;
   AssetAliases.clear();
   AssetGeneration.fetch_add(1, std::memory_order_release);
 }
@@ -697,7 +699,13 @@ FindItemSurfaceAsset(const std::filesystem::path &path, uint64_t revision)
   const auto *extras = ItemExtras(*data);
   if (extras && extras->value("design_version", 0) == 3)
     asset = DecodeItemRenderAsset(path, std::move(*data), false, source);
-  const auto inserted = visual_cache::PublishStrong(Assets, key, asset);
+  StlSourceStorage charge;
+  if (asset)
+  {
+    AddVisualAssetControl<ItemRenderAsset>(charge);
+    MeasureVisualPayload(*asset, charge);
+  }
+  const auto inserted = visual_cache::PublishStrong(Assets, key, asset, AssetBytes, charge.bytes.requested);
   if (inserted == Assets.end())
     return asset;
   try
@@ -706,6 +714,7 @@ FindItemSurfaceAsset(const std::filesystem::path &path, uint64_t revision)
   }
   catch (...)
   {
+    AssetBytes -= charge.bytes.requested;
     Assets.erase(inserted);
     throw;
   }
@@ -750,7 +759,7 @@ VisualAssetStorage InspectItemSurfaceAssetStorage(VisualAssetCensus *census)
 {
   std::lock_guard<std::mutex> lock(AssetMutex);
   VisualAssetStorage out;
-  out.inlineBytes = sizeof(AssetMutex) + sizeof(AssetsRevision) + sizeof(Assets) +
+  out.inlineBytes = sizeof(AssetMutex) + sizeof(AssetBytes) + sizeof(AssetsRevision) + sizeof(Assets) +
                     sizeof(AssetAliases) + sizeof(AssetLookupStats) + sizeof(AssetGeneration);
   StlSourceStorage table, control, payload;
   table.Hash(Assets);
@@ -777,6 +786,7 @@ VisualAssetStorage InspectItemSurfaceAssetStorage(VisualAssetCensus *census)
   }
   out.aliases = AssetAliases.size();
   FinishVisualAssetStorage(out, table, control, payload);
+  out.supported &= AssetBytes == out.controlBytes + out.payloadBytes;
   return out;
 }
 ItemAssetLookupStats GetItemAssetLookupStats()

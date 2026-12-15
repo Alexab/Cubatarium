@@ -87,6 +87,7 @@ void CreatureRigidModelCache::Clear()
     const std::lock_guard lock(CacheMutex);
     ++Revision;
     retired = std::move(Cache);
+    AssetBytes = 0;
   }
 }
 
@@ -123,6 +124,7 @@ VisualAssetStorage CreatureRigidModelCache::InspectOwnedStorage(VisualAssetCensu
     }
   }
   FinishVisualAssetStorage(result, table, control, payload);
+  result.supported &= AssetBytes == result.controlBytes + result.payloadBytes;
   return result;
 }
 
@@ -146,6 +148,12 @@ std::shared_ptr<const CreatureRigidModelParts> CreatureRigidModelCache::LoadPart
     }
 
     auto parts = ReadParts(path);
+    StlSourceStorage charge;
+    if (parts)
+    {
+      AddVisualAssetControl<CreatureRigidModelParts>(charge);
+      MeasureVisualPayload(*parts, charge);
+    }
     const std::lock_guard lock(CacheMutex);
     if (Revision != revision)
       continue;
@@ -153,12 +161,15 @@ std::shared_ptr<const CreatureRigidModelParts> CreatureRigidModelCache::LoadPart
       return {};
     if (!Cache)
     {
+      if (charge.bytes.requested > visual_cache::MaxStrongBytes)
+        return parts;
       auto candidate = std::make_unique<PartTable>();
       candidate->try_emplace(cacheKey, parts);
       Cache = std::move(candidate);
+      AssetBytes = charge.bytes.requested;
       return parts;
     }
-    const auto winner = visual_cache::PublishStrong(*Cache, cacheKey, parts);
+    const auto winner = visual_cache::PublishStrong(*Cache, cacheKey, parts, AssetBytes, charge.bytes.requested);
     return winner == Cache->end() ? parts : winner->second;
   }
 }

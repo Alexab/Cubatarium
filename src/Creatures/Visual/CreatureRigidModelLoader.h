@@ -33,6 +33,7 @@ private:
       std::string, std::shared_ptr<const CreatureRigidModelParts>>;
   mutable std::mutex CacheMutex;
   uint64_t Revision{};
+  size_t AssetBytes{};
   std::unique_ptr<PartTable> Cache;
 };
 

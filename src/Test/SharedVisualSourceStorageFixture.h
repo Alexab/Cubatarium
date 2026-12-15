@@ -42,13 +42,26 @@ inline Json CheckVisualCacheKeys()
                   weak.at("retained").lock() == retained && *next == 3,
               "full live table preserves existing entries and the new caller's model");
       std::unordered_map<std::string, std::shared_ptr<int>> strong;
+      size_t used = 0;
+      Require(PublishStrong(strong, "large", retained, used, MaxStrongBytes - 1) != strong.end() &&
+                  PublishStrong(strong, "large", next, used, 1)->second == retained &&
+                  used == MaxStrongBytes - 1 &&
+                  PublishStrong(strong, "overflow", next, used, SIZE_MAX) == strong.end() &&
+                  PublishStrong(strong, "last", next, used, 1) != strong.end() &&
+                  used == MaxStrongBytes &&
+                  PublishStrong(strong, "large", next, used, 1)->second == retained &&
+                  PublishStrong(strong, "extra", next, used, 1) == strong.end() &&
+                  strong.size() == 2 && used == MaxStrongBytes, "strong byte admission and concurrent winner");
+      strong.clear();
+      used = 0;
       for (size_t i = 0; i < MaxStrongKeys; ++i)
-        PublishStrong(strong, std::to_string(i), retained);
-      Require(PublishStrong(strong, "0", next)->second == retained &&
-                  PublishStrong(strong, "extra", next) == strong.end() &&
+        PublishStrong(strong, std::to_string(i), retained, used, 1);
+      Require(PublishStrong(strong, "0", next, used, 1)->second == retained &&
+                  PublishStrong(strong, "extra", next, used, 1) == strong.end() &&
                   strong.size() == MaxStrongKeys && *next == 3, "strong winner and bypass");
       strong.clear();
-      Require(PublishStrong(strong, "extra", next)->second == next, "strong cache resumes");
+      used = 0;
+      Require(PublishStrong(strong, "extra", next, used, 1)->second == next, "strong cache resumes");
       static_assert(FitsUpload(MaxUploadBytes - 1, 1) && !FitsUpload(MaxUploadBytes, 1) &&
                     !FitsUpload(size_t(-1), 2) && !FitsUpload(1, size_t(-1)));
       previous.reset();
@@ -69,7 +82,7 @@ inline Json CheckVisualCacheKeys()
     }
     Require(!observation::State.live && !observation::State.blocks, "local cache tables fully retire");
   }
-  return {{"strong_limit", MaxStrongKeys}, {"weak_limit", MaxWeakKeys}, {"negative_limit", MaxFailedKeys},
+  return {{"strong_bytes", MaxStrongBytes}, {"strong_limit", MaxStrongKeys}, {"weak_limit", MaxWeakKeys}, {"negative_limit", MaxFailedKeys},
           {"alias_limit", MaxItemAliases}, {"after_sweep", 2}, {"retired", true}};
 }
 

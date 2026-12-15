@@ -1808,7 +1808,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 A10 next reconcile loader/cache byte admission and remaining transient extents. Reuse 13 source entries, bounded item stream and A09 evidence. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "next_action": "S4.02 A10 next reconcile loader input and decoded temporary extents with A09 visual evidence and remaining limits. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14136,5 +14136,14 @@
       "bytes": 6919
     },
     "previous_action": "S4.02 A10 next reconcile temporary buffer extents and loader/cache byte admission. Reuse 13 source entries with Q04 and A05-A08, preserve A11 joint Release and V01-V14 including motion and W58 failures."
+  },
+  "a10_model_bytes_2026_12_15": {
+    "status": "PASS_A10_MODEL_BYTES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_MODEL_BYTES_PROGRESS_2026_12_15.json",
+      "sha256": "6f3ebf68e7f0d17c2736d2e739758ac3a980edf47e1e0268e95bb968fb67ec3c",
+      "bytes": 7371
+    },
+    "previous_action": "S4.02 A10 next reconcile loader/cache byte admission and remaining transient extents. Reuse 13 source entries, bounded item stream and A09 evidence. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
   }
 }
