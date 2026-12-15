@@ -1,0 +1,34 @@
+{
+  "base": "234d309baaf7bc0ce59ef06e5907d21c7a538b34",
+  "r7": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R7_RESULT_2026_12_16.json",
+    "sha256": "331af530a160287eaf637ae534c29b3ba7ae6a349ff5d353edb494fd447577cb",
+    "bytes": 15858
+  },
+  "input": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\winner.json",
+    "sha256": "3f5c075bdb32d5c5df2830db781ccd52fed0e3d8e78228aa77c232c36869890a",
+    "bytes": 4023743
+  },
+  "light": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Render\\Lighting\\BoundSectionLightCapture.h",
+    "sha256": "e2d13b20b7a859f4572e9d39c4c4ba894dcb6ae0d857be8f47c97409205fecf0",
+    "bytes": 1808
+  },
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_coverage.py"
+  ],
+  "timeout_seconds": 180,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r8\\coverage.json",
+  "cases": {
+    "stock": 23,
+    "cpu": 14
+  },
+  "gates": [
+    "All 2631 valid R7 surfaces, 37 current conflicts, retain 281 missing and 4 geometry mismatches. Validate actual R7 tag trace keys.",
+    "Exact rational barycentric tests of CPU ray, GPU surface and center from coplanar clip map against both triangles. Separate edge and exterior. No raster precision or discard inference.",
+    "Reconstruct CPU and winner light cell addresses using float32 SampleSurface. No inference of actual GPU byte from CPU. Reject off-plane and degenerate geometry, distinguish exterior and edge controls. No changed thresholds, visual acceptance or matrix approval."
+  ]
+}
