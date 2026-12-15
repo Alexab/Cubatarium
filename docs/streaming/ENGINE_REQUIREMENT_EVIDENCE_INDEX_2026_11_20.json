@@ -9115,13 +9115,24 @@
         "sha256": "1341be547539ec9b5203e93193e55991b1fde9b3c6488a05d125719b6b8136f0",
         "bytes": 9356
       }
+    },
+    {
+      "id": "S6.05.V01.LAUNCH_R1",
+      "certificate": "S6_V01_LAUNCH_R1_RESULT_2026_12_16.json",
+      "sha256": "434f1e206c76f2dab97e1ac3b66e5a8df8e175d26dbaea81551e690b37a43a9e",
+      "status": "PASS_CLI_ONLY_14_OF_50_NOT_APPROVED",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R1_RESULT_2026_12_16.json",
+        "sha256": "434f1e206c76f2dab97e1ac3b66e5a8df8e175d26dbaea81551e690b37a43a9e",
+        "bytes": 1953
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01. Bind 50/84 candidate rows to tracked commands, references and 2k evidence starting with saved profiles and actual launch adapters. Keep C_MATRIX unapproved. Retain R10 as mandatory input for native verification: bounded per-command capture disposition, repeat after chunk publication with current geometry and required field, no substitution. Preserve R2/R5-R9 gaps, W58, W75-77, motion failures and V12 C_PROVIDER approval before measurements. All exits open.",
+  "next_action": "S6.05 V01 launch R2. Join QHD 2k client/framebuffer/viewport/DPI evidence and reference gaps to launch R1, then bind 18 optics rows by backend/scene. Preserve 36 unbound rows, 50/84 proposal, four performance positions and all launch gates. C_MATRIX not approved. Retain R10 geometry and bounded capture rechecks, prior failures including W58, W75-77 and motion. V12 C_PROVIDER approval before measurements. All exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -21918,5 +21929,14 @@
       "bytes": 9356
     },
     "previous_action": "S6.05 V01 R10. Trace R9 stock key 240/239/704/1170 material 2461 chunk 0,4,6 against same-frame indexed batch witnesses and cap. Distinguish cap correlation from cause, keep bounded capture. Reconcile CPU 302 missing, 56 selection conflicts, 3 geometry mismatches separately from shader byte agreement. Preserve R2/R5-R8, W58, W75-77 and motion failures. C_MATRIX candidate only, V12 C_PROVIDER approval before measurements. All exits open."
+  },
+  "v01_launch_r1_2026_12_16": {
+    "status": "PASS_CLI_ONLY_14_OF_50_NOT_APPROVED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R1_RESULT_2026_12_16.json",
+      "sha256": "434f1e206c76f2dab97e1ac3b66e5a8df8e175d26dbaea81551e690b37a43a9e",
+      "bytes": 1953
+    },
+    "previous_action": "S6.05 V01. Bind 50/84 candidate rows to tracked commands, references and 2k evidence starting with saved profiles and actual launch adapters. Keep C_MATRIX unapproved. Retain R10 as mandatory input for native verification: bounded per-command capture disposition, repeat after chunk publication with current geometry and required field, no substitution. Preserve R2/R5-R9 gaps, W58, W75-77, motion failures and V12 C_PROVIDER approval before measurements. All exits open."
   }
 }
