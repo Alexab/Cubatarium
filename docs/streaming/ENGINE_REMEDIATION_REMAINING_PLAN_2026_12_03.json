@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S4.02 A09 use linked engine groups to resolve remaining owner lifetimes. Next reconcile W01-W12 registered thread factors, replacement and logger lifetime with A03/A04 and committed allocator/storage receipts. Reuse W16-W20 counter retirement. Keep admission limits in A10, Release native in A11, external memory V12/V13/V14. No provider investigations.",
+    "immediate_primary": "S4.02 A09 use W01-W12 thread join and W16-W20 IO retirement. Reconcile remaining world and GUI callbacks W13-W15 W21-W37, then visual groups, engine bindings and shutdown. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12561,12 +12561,20 @@
             "sha256": "1c01d01ec1a584c5c3fc886ede2dc96c82f54a0f3c3bb826afc7a19a59c57700",
             "bytes": 16364
           }
+        },
+        {
+          "status": "PASS_REGISTERED_THREADS_AND_WORKER_LIFETIMES",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_JOIN_PROGRESS_2026_12_15.json",
+            "sha256": "841bbb8406476ad57607f25dc08ff87f010afe216e1b1753a6d3a662ca20d96b",
+            "bytes": 7281
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 use linked engine groups to resolve remaining owner lifetimes. Next reconcile W01-W12 registered thread factors, replacement and logger lifetime with A03/A04 and committed allocator/storage receipts. Reuse W16-W20 counter retirement. Keep admission limits in A10, Release native in A11, external memory V12/V13/V14. No provider investigations.",
+      "next_action": "S4.02 A09 use W01-W12 thread join and W16-W20 IO retirement. Reconcile remaining world and GUI callbacks W13-W15 W21-W37, then visual groups, engine bindings and shutdown. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -13381,6 +13389,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_IO_RETIREMENT_PROGRESS_2026_12_13.json",
           "sha256": "1c01d01ec1a584c5c3fc886ede2dc96c82f54a0f3c3bb826afc7a19a59c57700",
           "bytes": 16364
+        }
+      },
+      "thread_join": {
+        "status": "PASS_REGISTERED_THREADS_AND_WORKER_LIFETIMES",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_JOIN_PROGRESS_2026_12_15.json",
+          "sha256": "841bbb8406476ad57607f25dc08ff87f010afe216e1b1753a6d3a662ca20d96b",
+          "bytes": 7281
         }
       }
     },
@@ -18118,7 +18134,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 use linked engine groups to resolve remaining owner lifetimes. Next reconcile W01-W12 registered thread factors, replacement and logger lifetime with A03/A04 and committed allocator/storage receipts. Reuse W16-W20 counter retirement. Keep admission limits in A10, Release native in A11, external memory V12/V13/V14. No provider investigations.",
+  "next_action": "S4.02 A09 use W01-W12 thread join and W16-W20 IO retirement. Reconcile remaining world and GUI callbacks W13-W15 W21-W37, then visual groups, engine bindings and shutdown. A10 admission, A11 Release, V01-V14 including external memory remain mandatory.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23231,5 +23247,14 @@
       "bytes": 16364
     },
     "previous_action": "S4.02 A09 reconcile remaining engine-owned W01-W83 evidence against the approved handoff, excluding platform work. A10 reuse all 13 queue source entries and verify cache, loader and buffer admission. A11 reconcile 31 rows and frozen Release native regressions. V01-V14 remain mandatory."
+  },
+  "a09_thread_join_2026_12_15": {
+    "status": "PASS_REGISTERED_THREADS_AND_WORKER_LIFETIMES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_THREAD_JOIN_PROGRESS_2026_12_15.json",
+      "sha256": "841bbb8406476ad57607f25dc08ff87f010afe216e1b1753a6d3a662ca20d96b",
+      "bytes": 7281
+    },
+    "previous_action": "S4.02 A09 use linked engine groups to resolve remaining owner lifetimes. Next reconcile W01-W12 registered thread factors, replacement and logger lifetime with A03/A04 and committed allocator/storage receipts. Reuse W16-W20 counter retirement. Keep admission limits in A10, Release native in A11, external memory V12/V13/V14. No provider investigations."
   }
 }
