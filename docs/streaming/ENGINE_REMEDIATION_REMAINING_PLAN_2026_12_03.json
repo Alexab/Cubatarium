@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S4.02 A09 finish engine-only mapping for visual resources, bindings, normal and fast shutdown using watchdog retirement and prior GL receipts. Keep W58 FAIL and platform totals in S6. A10 admission, A11 Release, V01-V14 remain mandatory.",
+    "immediate_primary": "S4.02 A09 final engine ownership decision. Map W51-W58 and W72-W81 engine bindings to existing receipts and handoff V12-V14, keep external gaps and W58 FAIL. Reuse W01-W50, W59-W71 and W82-W83 scoped joins. A10 admission and A11 frozen Release remain mandatory.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -12585,12 +12585,20 @@
             "sha256": "9037abe79ffd7b2ebd76c20f0d75af401bfbcc27ed9f4b81a23d9db85145b18b",
             "bytes": 5170
           }
+        },
+        {
+          "status": "PASS_VISUAL_OWNERS_AND_GENERATION_EXIT",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GRAPHICS_EXIT_PROGRESS_2026_12_15.json",
+            "sha256": "9481fff4e9a89fd323b83dd13d5e59bb84ae37a83180a0c80d7314f946f28164",
+            "bytes": 10135
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 A09 finish engine-only mapping for visual resources, bindings, normal and fast shutdown using watchdog retirement and prior GL receipts. Keep W58 FAIL and platform totals in S6. A10 admission, A11 Release, V01-V14 remain mandatory.",
+      "next_action": "S4.02 A09 final engine ownership decision. Map W51-W58 and W72-W81 engine bindings to existing receipts and handoff V12-V14, keep external gaps and W58 FAIL. Reuse W01-W50, W59-W71 and W82-W83 scoped joins. A10 admission and A11 frozen Release remain mandatory.",
       "owner_index": {
         "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
         "receipt": {
@@ -13429,6 +13437,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_WATCHDOG_EXIT_PROGRESS_2026_12_15.json",
           "sha256": "9037abe79ffd7b2ebd76c20f0d75af401bfbcc27ed9f4b81a23d9db85145b18b",
           "bytes": 5170
+        }
+      },
+      "graphics_exit": {
+        "status": "PASS_VISUAL_OWNERS_AND_GENERATION_EXIT",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GRAPHICS_EXIT_PROGRESS_2026_12_15.json",
+          "sha256": "9481fff4e9a89fd323b83dd13d5e59bb84ae37a83180a0c80d7314f946f28164",
+          "bytes": 10135
         }
       }
     },
@@ -18166,7 +18182,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A09 finish engine-only mapping for visual resources, bindings, normal and fast shutdown using watchdog retirement and prior GL receipts. Keep W58 FAIL and platform totals in S6. A10 admission, A11 Release, V01-V14 remain mandatory.",
+  "next_action": "S4.02 A09 final engine ownership decision. Map W51-W58 and W72-W81 engine bindings to existing receipts and handoff V12-V14, keep external gaps and W58 FAIL. Reuse W01-W50, W59-W71 and W82-W83 scoped joins. A10 admission and A11 frozen Release remain mandatory.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23306,5 +23322,14 @@
       "bytes": 5170
     },
     "previous_action": "S4.02 A09 use thread, callback and IO joins. Reconcile visual groups and remaining engine bindings and shutdown against current evidence. A10 admission, A11 Release, V01-V14 including external memory remain mandatory."
+  },
+  "a09_graphics_exit_2026_12_15": {
+    "status": "PASS_VISUAL_OWNERS_AND_GENERATION_EXIT",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GRAPHICS_EXIT_PROGRESS_2026_12_15.json",
+      "sha256": "9481fff4e9a89fd323b83dd13d5e59bb84ae37a83180a0c80d7314f946f28164",
+      "bytes": 10135
+    },
+    "previous_action": "S4.02 A09 finish engine-only mapping for visual resources, bindings, normal and fast shutdown using watchdog retirement and prior GL receipts. Keep W58 FAIL and platform totals in S6. A10 admission, A11 Release, V01-V14 remain mandatory."
   }
 }
