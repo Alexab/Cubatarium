@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S6.05 V01 R15. Bind CPU direct air-border zero-blocklight to current shader and actual positive light witness without replacing historical GPU requirements. Retain four missing live adapters, hidden-face native proof, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
+    "immediate_primary": "S6.05 V01 R16. Bind CPU air-border zero and exact restored phases under same frozen Release with baseline, including shader restoration. Require independent zero prediction, retain GPU route and unrelated checks. Keep four live controls, hidden face, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -14488,6 +14488,14 @@
             "sha256": "4157c3b4bcbf1e252921b63b68486f59a9e1545d60f7de490c96b6046096176a",
             "bytes": 16531
           }
+        },
+        {
+          "status": "PASS_CPU_DIRECT_HEALTHY_LIGHT_ONLY_AGGREGATE_UNTESTED",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R15_RESULT_2026_12_16.json",
+            "sha256": "5567cefbebb61f23c07c093a79f902d057cf952f21c0be7eafc784e40a6f305d",
+            "bytes": 4706
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -14562,7 +14570,7 @@
           "bytes": 6807
         }
       },
-      "next_action": "S6.05 V01 R15. Bind CPU direct air-border zero-blocklight to current shader and actual positive light witness without replacing historical GPU requirements. Retain four missing live adapters, hidden-face native proof, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
+      "next_action": "S6.05 V01 R16. Bind CPU air-border zero and exact restored phases under same frozen Release with baseline, including shader restoration. Require independent zero prediction, retain GPU route and unrelated checks. Keep four live controls, hidden face, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
       "pose": {
         "status": "PASS_QHD_W261_ROUTE_ORIGIN_ONLY_LIGHTING_REFERENCE_AND_PERFORMANCE_OPEN",
         "receipt": {
@@ -14849,6 +14857,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R14_RESULT_2026_12_16.json",
           "sha256": "4157c3b4bcbf1e252921b63b68486f59a9e1545d60f7de490c96b6046096176a",
           "bytes": 16531
+        }
+      },
+      "launch_r15": {
+        "status": "PASS_CPU_DIRECT_HEALTHY_LIGHT_ONLY_AGGREGATE_UNTESTED",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R15_RESULT_2026_12_16.json",
+          "sha256": "5567cefbebb61f23c07c093a79f902d057cf952f21c0be7eafc784e40a6f305d",
+          "bytes": 4706
         }
       }
     },
@@ -18759,7 +18775,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 R15. Bind CPU direct air-border zero-blocklight to current shader and actual positive light witness without replacing historical GPU requirements. Retain four missing live adapters, hidden-face native proof, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
+  "next_action": "S6.05 V01 R16. Bind CPU air-border zero and exact restored phases under same frozen Release with baseline, including shader restoration. Require independent zero prediction, retain GPU route and unrelated checks. Keep four live controls, hidden face, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -24223,5 +24239,14 @@
       "bytes": 16531
     },
     "previous_action": "S6.05 V01 R14. Bind six live negative control commands including stale removal to matrix rows, distinguish existing adapters from missing controls. Native edit chain, CPU deadline, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits remain open."
+  },
+  "v01_launch_r15_2026_12_16": {
+    "status": "PASS_CPU_DIRECT_HEALTHY_LIGHT_ONLY_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R15_RESULT_2026_12_16.json",
+      "sha256": "5567cefbebb61f23c07c093a79f902d057cf952f21c0be7eafc784e40a6f305d",
+      "bytes": 4706
+    },
+    "previous_action": "S6.05 V01 R15. Bind CPU direct air-border zero-blocklight to current shader and actual positive light witness without replacing historical GPU requirements. Retain four missing live adapters, hidden-face native proof, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits open."
   }
 }
