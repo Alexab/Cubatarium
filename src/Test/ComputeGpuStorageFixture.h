@@ -259,6 +259,13 @@ inline nlohmann::json Run()
     Require(TryGpuDispatchFluidColumns(flags.data(), height, tops) && tops == expected && preserved(),
             "normal fluid scan after maximum and refusal");
   }
+  {
+    std::vector<GreedyBatchRef> excess(4097);
+    Calls refused(Role::TransparentSort);
+    Require(!TryGpuSortTransparentGreedyBatches(excess, cache, glm::vec3(0.f), registry) &&
+                !refused.generated && !refused.uploads && !refused.dispatches && preserved(),
+            "oversize transparent sort defers before allocating keys");
+  }
   std::vector<GreedyBatchRef> refs(4);
   for (int i = 0; i < 4; ++i)
     refs[i].chunkCoord.x = i;
@@ -311,6 +318,31 @@ inline nlohmann::json Run()
             extent(sample, Role::LightTransportScratch) == bytes, "same-context draw and compute stores");
   };
   checkWindow(baseline, 0, 0);
+  constexpr size_t maxCells = 1u << 20;
+  {
+    LightTransportInput large;
+    large.width = 128;
+    large.height = 128;
+    large.depth = 65;
+    large.seeds.assign(128 * 128 * 65, 0);
+    large.transmission.assign(large.seeds.size(), 1);
+    Calls limit(Role::LightTransportScratch);
+    limit.retained = &window;
+    Require(!TryGpuTransportLight(large, light, work, reason) &&
+                reason == "invalid_or_over_budget_domain" && !limit.generated && !limit.dispatches &&
+                light.size() == 1 && light.front() == 0xab && preserved(), "light domain refused before upload");
+    large.depth = 64;
+    large.seeds.resize(maxCells);
+    large.transmission.resize(maxCells);
+    large.seeds.front() = 0xf0;
+    std::vector<uint8_t> result;
+    Require(TryGpuTransportLight(large, result, work, reason) && result.size() == maxCells &&
+                result[1] == 0xe0 && result.back() == 0 && limit.dispatches == 15 &&
+                work.scratch_bytes == maxCells * 16 && limit.buffers.Read().namesWithoutObject == 4 &&
+                preserved(), "largest admitted light domain publishes and releases all four stores");
+    checkWindow(limit.simultaneous, 4, maxCells * 16);
+  }
+  checkWindow(window.Read(), 0, 0);
   TerrainGpuBufferSnapshot pending, dispatched;
   {
     Calls refused(Role::LightTransportScratch, 3);
@@ -386,7 +418,7 @@ inline nlohmann::json Run()
   return {{"status", "PASS"}, {"retained", DescribeComputeGpuBuffers(live)},
           {"draw_overlap", {{"retained", baseline.total.bytes}, {"before_refusal", pending.total.bytes},
                             {"at_dispatch", dispatched.total.bytes}, {"after_draw_release", live.total.bytes}}},
-          {"max_height", maxHeight}, {"max_fluid_bytes", columns * (maxHeight + 4)},
+          {"max_transport_bytes", maxCells * 16}, {"sort_excess_refused", true}, {"max_height", maxHeight}, {"max_fluid_bytes", columns * (maxHeight + 4)},
           {"transport_at_first_dispatch", DescribeComputeGpuBuffers(transportPeak)},
           {"retired_compute_names", retired.namesWithoutObject}, {"fluid_refusal_dispatched", false},
           {"sort_refusal_dispatched", false}, {"transport_refusal_dispatched", false}, {"context_recreation", true}};

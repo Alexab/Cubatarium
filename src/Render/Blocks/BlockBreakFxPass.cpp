@@ -27,12 +27,7 @@ constexpr GlStateMask kGlMaskBreakDebris =
 
 constexpr float kHitProgressStep = 0.1f;
 
-struct DebrisInstanceGpu
-{
-  glm::vec3 WorldPos;
-  float Size;
-  glm::vec4 Color;
-};
+using DebrisInstanceGpu = BlockBreakParticleGpuInstance;
 
 } // namespace
 
@@ -227,22 +222,16 @@ void UBlockBreakFxPass::DrawInstances(const glm::mat4 &view_proj,
     return;
   }
 
-  std::vector<DebrisInstanceGpu> upload;
-  upload.reserve(instances.size());
-  for (const BlockBreakParticleGpuInstance &src : instances)
-  {
-    DebrisInstanceGpu dst;
-    dst.WorldPos = src.WorldPos;
-    dst.Size = src.Size;
-    dst.Color = src.Color;
-    upload.push_back(dst);
-  }
+  constexpr size_t limit = UBlockBreakParticleSystem::kMaxParticles;
+  if (instances.size() > limit)
+    return;
+  const auto &upload = instances;
 
   const GlVertexBufferScope restore;
   glBindBuffer(GL_ARRAY_BUFFER, InstanceVbo);
   if (upload.size() > InstanceCapacity)
   {
-    const auto capacity = upload.size() + upload.size() / 2 + 16;
+    const auto capacity = std::min(limit, upload.size() + upload.size() / 2 + 16);
     glBufferData(GL_ARRAY_BUFFER,
                  static_cast<GLsizeiptr>(capacity *
                                          sizeof(DebrisInstanceGpu)),

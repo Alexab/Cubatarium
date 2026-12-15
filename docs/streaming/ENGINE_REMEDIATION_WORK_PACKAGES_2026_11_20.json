@@ -772,7 +772,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 A10 next W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62, W63-66 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "next_action": "S4.02 A10 next W70-71 readback slots and codec. Join W38-42, W43-50, W59-62, W63-66, W67-69 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12230,5 +12230,14 @@
       "bytes": 7476
     },
     "previous_action": "S4.02 A10 next W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
+  },
+  "a10_draw_compute_2026_12_15": {
+    "status": "PASS_A10_DRAW_COMPUTE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_DRAW_COMPUTE_PROGRESS_2026_12_15.json",
+      "sha256": "defb8d2042e4f271540ed9fc6e0fe761f2d7f6f33dab18f2b609e9c958b6df4f",
+      "bytes": 10534
+    },
+    "previous_action": "S4.02 A10 next W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62, W63-66 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
   }
 }

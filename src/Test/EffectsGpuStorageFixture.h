@@ -20,9 +20,9 @@ struct EffectsGpuStorageProbe
   static void DrawLines(UGeometryEngine &engine) { engine.InfluenceFx.UpdateAndRender(glm::mat4(1.f), 0.f); }
   static bool Weather(UGeometryEngine &engine) { return engine.WeatherPass.EnsureParticleBuffers(); }
 
-  static void SpawnDebris(UGeometryEngine &engine)
+  static void SpawnDebris(UGeometryEngine &engine, int count = 80)
   {
-    engine.BlockBreakFx.Particles.SpawnBreakBurst(glm::vec3(0.f), 80);
+    engine.BlockBreakFx.Particles.SpawnBreakBurst(glm::vec3(0.f), count);
     engine.BlockBreakFx.Particles.Update(.01f);
   }
 
@@ -184,6 +184,12 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
   const auto names = effectNames();
   const auto grown = names.Read();
   Require(extent(grown, Role::BlockDebris) == 4408, "measure successful debris capacity growth");
+  constexpr size_t pool = UBlockBreakParticleSystem::kMaxParticles;
+  Effects::SpawnDebris(*engine, int(pool + 1));
+  Require(measureDraw() == pool * 2 && bindings(), "saturated debris pool draws every surviving quad");
+  const auto fullBytes = extent(names.Read(), Role::BlockDebris);
+  Require(fullBytes == 56 + pool * sizeof(BlockBreakParticleGpuInstance),
+          "debris instance store cannot grow beyond the particle pool");
   engine.reset();
   const auto retired = names.Read();
   Require(retired.namesWithoutObject == 10 && !retired.total.objects && bindings(), "engine teardown retires every effect buffer");
@@ -269,7 +275,7 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath)
   glDeleteBuffers(1, &sentinelBuffer);
   glDeleteVertexArrays(1, &sentinelVao);
   glDeleteQueries(1, &query);
-  return {{"status", "PASS"}, {"weather_depth", weatherBytes}, {"initial_effects", DescribeEffectsGpuBuffers(initial)}, {"grown_effects", DescribeEffectsGpuBuffers(grown)},
+  return {{"status", "PASS"}, {"debris_full_bytes", fullBytes}, {"weather_depth", weatherBytes}, {"initial_effects", DescribeEffectsGpuBuffers(initial)}, {"grown_effects", DescribeEffectsGpuBuffers(grown)},
           {"line_counts", {64, 65, 161, 0}}, {"refused_initializers", initials.size()},
           {"retired_effect_names", retired.namesWithoutObject}, {"debris_primitives_after_retry", 160},
           {"capture_before_shutdown", DescribeEffectsGpuBuffers(captureCheckpoint.beforeShutdown)},

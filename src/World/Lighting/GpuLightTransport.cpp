@@ -119,13 +119,14 @@ void main() {
   if (std::any_of(resources.buffers.begin(), resources.buffers.end(), [](GLuint name) { return name == 0; }))
   { reason = "compute_buffer_create"; return false; }
   {
-    const std::vector<uint32_t> seeds(input.seeds.begin(), input.seeds.end());
-    const std::vector<uint32_t> material(input.transmission.begin(), input.transmission.end());
-    for (GLuint i = 0; i < 4; ++i)
+    // Upload all seed copies before reusing the same CPU allocation for material.
+    std::vector<uint32_t> staging(input.seeds.begin(), input.seeds.end());
+    for (GLuint i : {0u, 2u, 3u, 1u})
     {
+      if (i == 1)
+        std::copy(input.transmission.begin(), input.transmission.end(), staging.begin());
       glBindBuffer(GL_SHADER_STORAGE_BUFFER, resources.buffers[i]);
-      glBufferData(GL_SHADER_STORAGE_BUFFER, bytes,
-          i == 1 ? material.data() : seeds.data(), GL_STREAM_DRAW);
+      glBufferData(GL_SHADER_STORAGE_BUFFER, bytes, staging.data(), GL_STREAM_DRAW);
       if (glGetError() != GL_NO_ERROR) { reason = "compute_buffer_upload"; return false; }
     }
   }

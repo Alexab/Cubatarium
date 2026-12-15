@@ -1,0 +1,318 @@
+{
+  "status": "PASS_A10_DRAW_COMPUTE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_DRAW_COMPUTE_R2_2026_12_15.json",
+    "sha256": "3eef11ed1c1976e9cfd2af66dc5e82c5d3a8a626c274b40faaae59a54f985dec",
+    "bytes": 4270
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Blocks\\BlockBreakFxPass.cpp",
+      "sha256": "0423572233caa4f124c569f41fe5903a99fe3f31293c3b94696c666241c09393",
+      "bytes": 8256
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Blocks\\BlockBreakParticleSystem.h",
+      "sha256": "fc2a7115179b8cd7f2bf1e016ac189accf03c2d394cd774c43b4117f18feb069",
+      "bytes": 1697
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Blocks\\BlockBreakParticleSystem.cpp",
+      "sha256": "e4ee00509934762b96f03bd533cf343cdcd669a26d271845f8a1b591c134e359",
+      "bytes": 4913
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\GpuLightTransport.cpp",
+      "sha256": "f3c4e63058f67b16b3791f9069fd9d6a4c68a69612cf81374e7ffae1e9789957",
+      "bytes": 7473
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\EffectsGpuStorageFixture.h",
+      "sha256": "99e1dc540d2204dd1d5175c39243af83e0ba1bd4b98f6aaa2f4457b454ae9eb8",
+      "bytes": 14556
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ComputeGpuStorageFixture.h",
+      "sha256": "62e398728b7b2afa0799cb5b3b464a4e5b340895cc52c5a08f745af1fc2f9edb",
+      "bytes": 18917
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "7af6e3f5a48bf7500476749c5cb8a4b6219c31ff703e3f9b875d08137b590cd8",
+      "bytes": 461560
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Pipeline\\GpuTransparentSort.cpp",
+      "sha256": "d710621976c6d79f7e68f8aa42d38e20b52278d4cb1bb2fd1c5cf2999e780e9d",
+      "bytes": 6519
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Effects\\InfluenceFxPass.cpp",
+      "sha256": "6e49c698957adfcadc81ac43bc1eecc01ccb5f16ee1ef70f8f937f121d2a2ad2",
+      "bytes": 3937
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Weather\\WeatherParticleSystem.h",
+      "sha256": "4e292f5a011ff8574b5cef1e0b04d37888ee9d035db223e69abc97d7203c14e6",
+      "bytes": 1279
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r2\\0.log",
+      "sha256": "c80c74ef910bf6f8efb7a79308f2bd333816549f25a6b90e53d821cd03a1d315",
+      "bytes": 14709
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r2\\1.log",
+      "sha256": "601079d28a3792f96d03b0a768ef96f740fc9cfd55ec7a160305dddfcb5fa029",
+      "bytes": 93907
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r2\\2.log",
+      "sha256": "f0f58b399fc55fb2ac9ccd90865e06d876817225856afdd00ad3d1ad1a3ab2d3",
+      "bytes": 93904
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r2\\3.log",
+      "sha256": "9f4f36bcb37f5cd74aca8a27b5a7e21e88494fe50c30f90c679f7e7433109c52",
+      "bytes": 402
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r2\\trial1.json",
+      "sha256": "d4c7d38fea68af86345fc98e8813b218802eebc3aee236ed122c69eb52bc9c17",
+      "bytes": 136230
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r2\\trial2.json",
+      "sha256": "180f468ecf7621994a600d3b40cae3ec8d027788a6b7e037aa007189b539218c",
+      "bytes": 136230
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r2\\desktop.log",
+      "sha256": "08b3aa3c98b4c630aa671e35a142e9995ab20440798554f4252d3abecba92449",
+      "bytes": 15977
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r2\\release-provenance.json",
+      "sha256": "73b5704e208a7aed60afd972de768b965e00cf0fe1b4b756bb1b805a233bb39e",
+      "bytes": 364722
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r2\\native.log",
+      "sha256": "f17f593ef3b7414de8c79043e588d4360e80a73bb06c2749d1413203b6e66759",
+      "bytes": 2673
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r2\\outcome.json",
+      "sha256": "f8ffe684176aff3fb16cabb507b9788b4bc5c6611aace6b375285733250f2e08",
+      "bytes": 227
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r2\\native\\smoke-verdict.json",
+      "sha256": "a706f4e8f786a4324b80417b9ff06a28fd461faf7b209c95955b76482165712c",
+      "bytes": 3411
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r2\\native\\desktop-normal-shutdown.json",
+      "sha256": "e3b53f0de9bc62bad8062c4d4cf29714b4204dd718da5ae266848c2315857b1a",
+      "bytes": 1589761
+    }
+  ],
+  "debris": 8248,
+  "compute": {
+    "context_recreation": true,
+    "draw_overlap": {
+      "after_draw_release": 133888,
+      "at_dispatch": 149976,
+      "before_refusal": 149784,
+      "retained": 149592
+    },
+    "fluid_refusal_dispatched": false,
+    "max_fluid_bytes": 8389632,
+    "max_height": 32768,
+    "max_transport_bytes": 16777216,
+    "retained": {
+      "failed_queries": 0,
+      "logical_bytes": 133888,
+      "names_without_object": 0,
+      "overflow": false,
+      "references": 7,
+      "roles": {
+        "blocklight_flood": {
+          "logical_bytes": 65536,
+          "objects": 4
+        },
+        "fluid_column_scan": {
+          "logical_bytes": 2816,
+          "objects": 2
+        },
+        "light_transport_scratch": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "transparent_sort": {
+          "logical_bytes": 65536,
+          "objects": 1
+        }
+      },
+      "schema": "compute-gpu-buffers.v1",
+      "shared_across_roles": 0,
+      "status": "PASS",
+      "unique_objects": 7,
+      "whole_runtime_complete": false
+    },
+    "retired_compute_names": 7,
+    "sort_excess_refused": true,
+    "sort_refusal_dispatched": false,
+    "status": "PASS",
+    "transport_at_first_dispatch": {
+      "failed_queries": 0,
+      "logical_bytes": 384,
+      "names_without_object": 0,
+      "overflow": false,
+      "references": 4,
+      "roles": {
+        "blocklight_flood": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "fluid_column_scan": {
+          "logical_bytes": 0,
+          "objects": 0
+        },
+        "light_transport_scratch": {
+          "logical_bytes": 384,
+          "objects": 4
+        },
+        "transparent_sort": {
+          "logical_bytes": 0,
+          "objects": 0
+        }
+      },
+      "schema": "compute-gpu-buffers.v1",
+      "shared_across_roles": 0,
+      "status": "PASS",
+      "unique_objects": 4,
+      "whole_runtime_complete": false
+    },
+    "transport_refusal_dispatched": false
+  },
+  "initial_failure": {
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_DRAW_COMPUTE_2026_12_15.json",
+      "sha256": "944b141b4e4863cb1b4f5e75fb4534c602f33a91899db8642dc143fe5388345f",
+      "bytes": 3194
+    },
+    "log": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-draw-compute-r1\\1.log",
+      "sha256": "2a9ff8d22ceb922721e1ece5244bc644f03d304f477bbc5a5aed95876edffc9b",
+      "bytes": 839
+    },
+    "reason": "Prior preview artifact directory reused by command template. Freshness guard refused. All previous registered artifact digests unchanged. Use dedicated directory and include driver target."
+  },
+  "native": {
+    "loaders": {
+      "gltf": {
+        "active": 0,
+        "attempts": 4,
+        "completed": 4,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "item": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "rigid": {
+        "active": 0,
+        "attempts": 6,
+        "completed": 6,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "skeleton": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "order": [
+      "gltf",
+      "skeleton",
+      "rigid",
+      "item"
+    ],
+    "peak": 1
+  },
+  "components": {
+    "runtime": "PASS",
+    "startup": "PASS",
+    "observation": "PASS",
+    "route": "UNTESTED",
+    "inspection": "UNTESTED",
+    "visual": "UNTESTED",
+    "fixture_opaque_depth": "UNTESTED",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS",
+    "generation_shutdown": "PASS"
+  },
+  "aggregate": "UNTESTED",
+  "scope": "Desktop Release. Last admitted cube and face batches retain 64 and 80 bytes per instance respectively, checked GLsizei and GLsizeiptr. Empty draw retains prior stores. Fixed 64-line submissions, 3500 weather particles and 256 debris slots. Sort <=4096, fluid height <=32768, flood four chunk buffers, transient light transport 16 bytes per cell GPU and one 4-byte CPU staging array retired before 4+1 byte readback and output per cell. Logical request extents exclude driver and unrelated scene owners.",
+  "next_action": "S4.02 A10 next W70-71 readback slots and codec. Join W38-42, W43-50, W59-62, W63-66, W67-69 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "A10_complete": false
+}
