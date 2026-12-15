@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S6.05 V01 launch R11. Separate historical fixed optical controls from Full native expectations without replacing either. Bind authored material/stem/file and full-light reference inputs to desktop cases. Preserve original wet far 8-block failure, R9 RGB failures, epoch-zero joins, image differences and live OFF gaps for V03/V04. Keep remaining matrix rows, pixel R10 geometry, real GLES, natural transition, prior W58/W75-77 and motion. No approval assumed, stage exits open.",
+    "immediate_primary": "S6.05 V01 R12. Bind edit, removal, return and reload commands to candidate rows and existing route adapters. Retain R9 FAIL, R10 geometry gaps, real GLES, natural transitions, live controls, W58, W75–77, motion failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -14456,6 +14456,14 @@
             "sha256": "52e3e5b18b24d0462a2f0831b4679e202b129d452a21e8578af85a05a4a74f3a",
             "bytes": 3758
           }
+        },
+        {
+          "status": "PASS_MATERIAL_INPUTS_ONLY_R9_FAIL_RETAINED",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R11_RESULT_2026_12_16.json",
+            "sha256": "34c5a4ad0a04cd8a0840e4a8312fb1fb6e6f55891bd2a723bbb3db03522a1b17",
+            "bytes": 6823
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -14530,7 +14538,7 @@
           "bytes": 6807
         }
       },
-      "next_action": "S6.05 V01 launch R11. Separate historical fixed optical controls from Full native expectations without replacing either. Bind authored material/stem/file and full-light reference inputs to desktop cases. Preserve original wet far 8-block failure, R9 RGB failures, epoch-zero joins, image differences and live OFF gaps for V03/V04. Keep remaining matrix rows, pixel R10 geometry, real GLES, natural transition, prior W58/W75-77 and motion. No approval assumed, stage exits open.",
+      "next_action": "S6.05 V01 R12. Bind edit, removal, return and reload commands to candidate rows and existing route adapters. Retain R9 FAIL, R10 geometry gaps, real GLES, natural transitions, live controls, W58, W75–77, motion failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
       "pose": {
         "status": "PASS_QHD_W261_ROUTE_ORIGIN_ONLY_LIGHTING_REFERENCE_AND_PERFORMANCE_OPEN",
         "receipt": {
@@ -14785,6 +14793,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R10_RESULT_2026_12_16.json",
           "sha256": "52e3e5b18b24d0462a2f0831b4679e202b129d452a21e8578af85a05a4a74f3a",
           "bytes": 3758
+        }
+      },
+      "launch_r11": {
+        "status": "PASS_MATERIAL_INPUTS_ONLY_R9_FAIL_RETAINED",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R11_RESULT_2026_12_16.json",
+          "sha256": "34c5a4ad0a04cd8a0840e4a8312fb1fb6e6f55891bd2a723bbb3db03522a1b17",
+          "bytes": 6823
         }
       }
     },
@@ -18695,7 +18711,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 launch R11. Separate historical fixed optical controls from Full native expectations without replacing either. Bind authored material/stem/file and full-light reference inputs to desktop cases. Preserve original wet far 8-block failure, R9 RGB failures, epoch-zero joins, image differences and live OFF gaps for V03/V04. Keep remaining matrix rows, pixel R10 geometry, real GLES, natural transition, prior W58/W75-77 and motion. No approval assumed, stage exits open.",
+  "next_action": "S6.05 V01 R12. Bind edit, removal, return and reload commands to candidate rows and existing route adapters. Retain R9 FAIL, R10 geometry gaps, real GLES, natural transitions, live controls, W58, W75–77, motion failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -24123,5 +24139,14 @@
       "bytes": 3758
     },
     "previous_action": "S6.05 V01 launch R10. Trace authored fixed-ray vs Full lighting requirements and distinguish unlit material from required pre-fog color. Verify zero-light provenance and independent expected light, preserve R9 1164 RGB FAIL, 2 epoch zero joins, 955 image differences. Preserve original wet far 8-block FAIL separately, R10 geometry, live OFF, GLES, transition, prior W58/W75-77 and motion. No approval assumed, stage exits open."
+  },
+  "v01_launch_r11_2026_12_16": {
+    "status": "PASS_MATERIAL_INPUTS_ONLY_R9_FAIL_RETAINED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R11_RESULT_2026_12_16.json",
+      "sha256": "34c5a4ad0a04cd8a0840e4a8312fb1fb6e6f55891bd2a723bbb3db03522a1b17",
+      "bytes": 6823
+    },
+    "previous_action": "S6.05 V01 launch R11. Separate historical fixed optical controls from Full native expectations without replacing either. Bind authored material/stem/file and full-light reference inputs to desktop cases. Preserve original wet far 8-block failure, R9 RGB failures, epoch-zero joins, image differences and live OFF gaps for V03/V04. Keep remaining matrix rows, pixel R10 geometry, real GLES, natural transition, prior W58/W75-77 and motion. No approval assumed, stage exits open."
   }
 }

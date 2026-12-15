@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 launch R11. Separate historical fixed optical controls from Full native expectations without replacing either. Bind authored material/stem/file and full-light reference inputs to desktop cases. Preserve original wet far 8-block failure, R9 RGB failures, epoch-zero joins, image differences and live OFF gaps for V03/V04. Keep remaining matrix rows, pixel R10 geometry, real GLES, natural transition, prior W58/W75-77 and motion. No approval assumed, stage exits open.",
+  "next_action": "S6.05 V01 R12. Bind edit, removal, return and reload commands to candidate rows and existing route adapters. Retain R9 FAIL, R10 geometry gaps, real GLES, natural transitions, live controls, W58, W75–77, motion failures, C_MATRIX and V12 C_PROVIDER approval and all exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12417,5 +12417,14 @@
       "bytes": 3758
     },
     "previous_action": "S6.05 V01 launch R10. Trace authored fixed-ray vs Full lighting requirements and distinguish unlit material from required pre-fog color. Verify zero-light provenance and independent expected light, preserve R9 1164 RGB FAIL, 2 epoch zero joins, 955 image differences. Preserve original wet far 8-block FAIL separately, R10 geometry, live OFF, GLES, transition, prior W58/W75-77 and motion. No approval assumed, stage exits open."
+  },
+  "v01_launch_r11_2026_12_16": {
+    "status": "PASS_MATERIAL_INPUTS_ONLY_R9_FAIL_RETAINED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R11_RESULT_2026_12_16.json",
+      "sha256": "34c5a4ad0a04cd8a0840e4a8312fb1fb6e6f55891bd2a723bbb3db03522a1b17",
+      "bytes": 6823
+    },
+    "previous_action": "S6.05 V01 launch R11. Separate historical fixed optical controls from Full native expectations without replacing either. Bind authored material/stem/file and full-light reference inputs to desktop cases. Preserve original wet far 8-block failure, R9 RGB failures, epoch-zero joins, image differences and live OFF gaps for V03/V04. Keep remaining matrix rows, pixel R10 geometry, real GLES, natural transition, prior W58/W75-77 and motion. No approval assumed, stage exits open."
   }
 }
