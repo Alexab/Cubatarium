@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 launch R9. Bind independent authored 4..12 original wet far reference as distinct from product minimum 16/32, preserve failed RGB and full-frame differences. Verify actual renderer fog handoff separately with existing 26-block case, no substitute for original. Keep R6-R8 drift, R10, live OFF, full ON/OFF, real GLES, natural transition, prior failures including W58, W75-77 and motion. No C_MATRIX or V12 approval assumed, stage exits open.",
+  "next_action": "S6.05 V01 launch R10. Trace authored fixed-ray vs Full lighting requirements and distinguish unlit material from required pre-fog color. Verify zero-light provenance and independent expected light, preserve R9 1164 RGB FAIL, 2 epoch zero joins, 955 image differences. Preserve original wet far 8-block FAIL separately, R10 geometry, live OFF, GLES, transition, prior W58/W75-77 and motion. No approval assumed, stage exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12399,5 +12399,14 @@
       "bytes": 35422
     },
     "previous_action": "S6.05 V01 launch R8. Trace first-frame atmospheric and water fog parameters from R7 effective config through native renderer to shader vs original authored wet far. Keep RGB delta [-111,-60,8], 912 differing pixels, yellow crosshair, R6/R7 drift and exact original ray. No masking, tolerance changes or observer equivalence. Retain R10 and prior failures, real GLES, natural transition, live OFF, V12 and C_MATRIX approvals and all exits."
+  },
+  "v01_launch_r9_2026_12_16": {
+    "status": "FAIL_AUTHORED_RGB_FULL_LIGHT_DIAGNOSTIC_REPLAY_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R9_RESULT_2026_12_16.json",
+      "sha256": "8ec7ac223daa5bae3a97f83612e878c88a900d4c0edab8a0f0797f547526c164",
+      "bytes": 37804
+    },
+    "previous_action": "S6.05 V01 launch R9. Bind independent authored 4..12 original wet far reference as distinct from product minimum 16/32, preserve failed RGB and full-frame differences. Verify actual renderer fog handoff separately with existing 26-block case, no substitute for original. Keep R6-R8 drift, R10, live OFF, full ON/OFF, real GLES, natural transition, prior failures including W58, W75-77 and motion. No C_MATRIX or V12 approval assumed, stage exits open."
   }
 }
