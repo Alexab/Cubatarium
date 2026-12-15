@@ -1,0 +1,308 @@
+{
+  "status": "INCOMPLETE_CPU_SELECTION_CAPTURED_GPU_TAG_DISABLED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R6_2026_12_16.json",
+    "sha256": "69d5c4c8a7a937c89cb35a62a67d5d2c73e31b705ef8ef25423fb9d3e71476e3",
+    "bytes": 17230
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "c559c4533d32714bef4ee11b76639fbb4ad9d5c990e4c22d448cda14b6ecad60",
+      "bytes": 464954
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\shaders\\fshader_greedy.glsl",
+      "sha256": "3dfeb5c7948241112c534c35fd81ab81ebac14a210c63a4ae17b2d75c65e1d4d",
+      "bytes": 49638
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_winner.py",
+      "sha256": "901b703bfe984bd0b3a040305b4a10a2a1b25c14813fedfc62e0e63f3293ede4",
+      "bytes": 5431
+    }
+  ],
+  "results": {
+    "stock": {
+      "candidates": [
+        [
+          "current_draw",
+          false,
+          1,
+          1417
+        ],
+        [
+          "missing_capture",
+          false,
+          0,
+          140
+        ],
+        [
+          "current_draw",
+          true,
+          1,
+          34
+        ],
+        [
+          "geometry_content",
+          false,
+          1,
+          3
+        ],
+        [
+          "missing_capture",
+          true,
+          0,
+          3
+        ],
+        [
+          "current_draw",
+          false,
+          0,
+          25
+        ]
+      ],
+      "counts": [
+        [
+          "current_draw",
+          false,
+          "unsupported",
+          1442
+        ],
+        [
+          "missing_capture",
+          false,
+          "unsupported",
+          140
+        ],
+        [
+          "current_draw",
+          true,
+          "unsupported",
+          34
+        ],
+        [
+          "geometry_content",
+          false,
+          "unsupported",
+          3
+        ],
+        [
+          "missing_capture",
+          true,
+          "unsupported",
+          3
+        ]
+      ],
+      "controls": [
+        "face",
+        "indices",
+        "invalid_slot"
+      ],
+      "sidecar": "29d87a2c4e11d55fcc2765bc664509e2558229bdfd0e809647dec10376b46db3",
+      "centers": 24,
+      "unmatched_current": {
+        "{'3': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 7,
+        "{'0': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 4,
+        "{'2': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 2,
+        "{'1': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 3,
+        "{'11': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'10': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'7': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'6': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'5': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'4': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'8': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 3
+      },
+      "native": "UNTESTED",
+      "outcome": {
+        "command": [
+          "python",
+          "-B",
+          "tools/engine_smoke_run.py",
+          "--world",
+          "World_261",
+          "--artifacts",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r6\\stock",
+          "--qhd-window",
+          "--normal-shutdown",
+          "--record-replay",
+          "--minimum-chunks",
+          "8",
+          "--yaw",
+          "180",
+          "--pitch",
+          "-25",
+          "--fly-seconds",
+          "300",
+          "--idle-seconds",
+          "5",
+          "--stop-seconds",
+          "20",
+          "--process-timeout",
+          "510",
+          "--observe-bound-light"
+        ],
+        "exit": 2,
+        "restored": true,
+        "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+      },
+      "fragment_sha256": "b5f073ca68c1b1295b1aaa7f1d2770467776788fc92e12a0b587af09cd43369d"
+    },
+    "cpu": {
+      "candidates": [
+        [
+          "missing_capture",
+          false,
+          0,
+          145
+        ],
+        [
+          "current_draw",
+          false,
+          1,
+          1093
+        ],
+        [
+          "geometry_content",
+          false,
+          1,
+          2
+        ],
+        [
+          "current_draw",
+          true,
+          1,
+          24
+        ],
+        [
+          "missing_capture",
+          true,
+          0,
+          1
+        ],
+        [
+          "current_draw",
+          false,
+          0,
+          25
+        ]
+      ],
+      "counts": [
+        [
+          "missing_capture",
+          false,
+          "unsupported",
+          145
+        ],
+        [
+          "current_draw",
+          false,
+          "unsupported",
+          1118
+        ],
+        [
+          "geometry_content",
+          false,
+          "unsupported",
+          2
+        ],
+        [
+          "current_draw",
+          true,
+          "unsupported",
+          24
+        ],
+        [
+          "missing_capture",
+          true,
+          "unsupported",
+          1
+        ]
+      ],
+      "controls": [
+        "face",
+        "indices",
+        "invalid_slot"
+      ],
+      "sidecar": "025c578c29f6a0e72658bffbb9423856c408977e44085c46ad4ca1cff707c90f",
+      "centers": 24,
+      "unmatched_current": {
+        "{'3': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 6,
+        "{'8': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'6': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'5': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 3,
+        "{'11': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'0': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'10': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'9': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 2,
+        "{'4': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'2': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 3,
+        "{'0': ['chunk', 'command', 'cpu_face', 'cpu_handle', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'1': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 2,
+        "{'24': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'22': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1
+      },
+      "native": "UNTESTED",
+      "outcome": {
+        "command": [
+          "python",
+          "-B",
+          "tools/engine_smoke_run.py",
+          "--world",
+          "World_261",
+          "--artifacts",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r6\\cpu",
+          "--qhd-window",
+          "--normal-shutdown",
+          "--record-replay",
+          "--minimum-chunks",
+          "8",
+          "--yaw",
+          "180",
+          "--pitch",
+          "-25",
+          "--fly-seconds",
+          "300",
+          "--idle-seconds",
+          "5",
+          "--stop-seconds",
+          "20",
+          "--process-timeout",
+          "510",
+          "--force-cpu-backends",
+          "--no-packed-meshing",
+          "--observe-bound-light"
+        ],
+        "exit": 2,
+        "restored": true,
+        "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+      },
+      "fragment_sha256": "2cdd55a8c187dcfb0c081120f378087d0b601c62e764683cf5bfbdee1ca0656e"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r6\\winner.json",
+      "sha256": "51fdf8b041108d75b2abbcc73bbc46fbd945b634b75630c26b1f400c562ca443",
+      "bytes": 4519968
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r6\\release-provenance.json",
+      "sha256": "dc03076739d3f0cc8f43d099f5025bf67bf58220ec1ece9241f8c39f908a435e",
+      "bytes": 364722
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r6\\test.log",
+      "sha256": "58360885613a5e200f609047c4f86ed753bdd49caf1e9a1bc4a5a63dbec42c83",
+      "bytes": 499
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r6\\build.log",
+      "sha256": "06dda73ba255cdec216f6b3b9f6db047a71a1f83560e1339bc0ffb6030defd1d",
+      "bytes": 16084
+    }
+  ],
+  "scope": "Release built, 2/2 tests passed. 24 views each, replay PASS. Neither profile enabled GPU tags. Negative slot control simulated. Candidate columns verdict, multiple exact depths, matching CPU candidates, samples. No winner, visual, performance or package acceptance.",
+  "next_action": "S6.05 V01 R7 World_261. Record each GL tag eligibility condition at indexed draw, check actual blend factors and framebuffer selections without changing rendering. Trace 25+25 face conflicts including CPU chunk/command/handle mismatch. Retain R6 289 missing and 5 geometry cases, R5 gaps, R2 launch, W58, W75-77 and motion failures. C_MATRIX candidate only, V12 C_PROVIDER approval before measurements. All exits open."
+}

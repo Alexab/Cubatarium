@@ -691,6 +691,7 @@ void wtEnd(uint slot,uint stage,vec4 color){if(slot==wtInvalid)return;uint b=4u+
 flat in uint vProbeVertex;
 uniform int uProbeRows;
 uniform uint uProbeBatch;
+uniform int uProbeOwner;
 layout(std430, binding=7) buffer ProbeFragments { uint pf[184488]; };
 void recordProbeFragment(vec3 surface) {
     ivec2 pixel = ivec2(gl_FragCoord.xy);
@@ -716,6 +717,7 @@ void recordProbeFragment(vec3 surface) {
         pf[b+15u] = uint(pixel.y);
         pf[b+16u] = uint(gl_FrontFacing);
         pf[b+17u] = uProbeBatch;
+        if (uProbeOwner != 0) FragColor.a = float(64u + slot) / 255.0;
         return;
     }
 }

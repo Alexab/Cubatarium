@@ -298,6 +298,10 @@ int PixelProbeSampleY(int row, int height, int rows,
 struct QhdFragments
 {
   std::array<GLuint,168 + 160*64*18> words{};
+  GLint ownerLocation{-1}, alphaBits{};
+  bool tagEnabled{};
+  std::array<GLubyte,160> tags{};
+  std::array<float,160> depths{};
   GLint batchLocation{-1}, winding{}, cullMode{}, provoking{}, depthFunc{};
   bool culling{};
   GLint versionMajor{}, versionMinor{}, slots{}, depthBits{}, depthType{};
@@ -545,6 +549,28 @@ struct FragmentScope
     glGetIntegerv(GL_CURRENT_PROGRAM,&prior);
     glUseProgram(program);
     glUniform1i(location,p.rows);
+    if (std::getenv("CUBA_QHD_OWNER_LOG"))
+    {
+      data->ownerLocation = glGetUniformLocation(program,"uProbeOwner");
+      GLboolean mask[4]{}, write{};
+      GLint readFbo{}, draw{}, read{}, pack{}, skipPixels{}, skipRows{}, swap{};
+      glGetBooleanv(GL_COLOR_WRITEMASK,mask);
+      glGetBooleanv(GL_DEPTH_WRITEMASK,&write);
+      glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING,&readFbo);
+      glGetIntegerv(GL_DRAW_BUFFER,&draw);
+      glGetIntegerv(GL_READ_BUFFER,&read);
+      glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING,&pack);
+      glGetIntegerv(GL_PACK_SKIP_PIXELS,&skipPixels);
+      glGetIntegerv(GL_PACK_SKIP_ROWS,&skipRows);
+      glGetIntegerv(GL_PACK_SWAP_BYTES,&swap);
+      glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER,GL_BACK_LEFT,
+          GL_FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE,&data->alphaBits);
+      data->tagEnabled = data->ownerLocation >= 0 && data->alphaBits == 8 &&
+          mask[3] && write && glIsEnabled(GL_DEPTH_TEST) && !glIsEnabled(GL_BLEND) &&
+          !glIsEnabled(GL_COLOR_LOGIC_OP) && !readFbo && draw == GL_BACK && read == GL_BACK &&
+          !pack && !skipPixels && !skipRows && !swap;
+      if (data->tagEnabled) glUniform1i(data->ownerLocation,1);
+    }
     glUseProgram(prior);
     p.fragments = std::move(data);
   }
@@ -557,6 +583,20 @@ struct FragmentScope
       glGetIntegerv(GL_CURRENT_PROGRAM,&prior);
       glUseProgram(data->program);
       glUniform1i(location,0);
+      if (data->tagEnabled)
+      {
+        glUniform1i(data->ownerLocation,0);
+        const int columns = probe.rows == 1 ? 1 : 20;
+        for (int i=0;i<probe.rows*columns;++i)
+        {
+          const int x = columns == 1 ? 1280 : 64+128*(i%20);
+          const int y = data->words[i/columns];
+          GLubyte color[4]{};
+          glReadPixels(x,y,1,1,GL_RGBA,GL_UNSIGNED_BYTE,color);
+          data->tags[i] = color[3];
+          glReadPixels(x,y,1,1,GL_DEPTH_COMPONENT,GL_FLOAT,&data->depths[i]);
+        }
+      }
       glUseProgram(prior);
       GLint bound{};
       glGetIntegeri_v(GL_SHADER_STORAGE_BUFFER_BINDING,7,&bound);
@@ -639,6 +679,9 @@ void WriteFragments(const OpaquePixelProbeCapture &p, uint64_t epoch,
       {"y",w[i/columns]},{"depth",p.depth[i]},{"count",w[8+i]},{"program",data->program},
       {"raster",{data->culling,data->cullMode,data->winding,data->provoking,data->depthFunc}},
       {"gl",{data->versionMajor,data->versionMinor,data->slots,data->depthBits,data->depthType}}};
+    if (data->ownerLocation >= 0)
+      row["owner"] = {{"enabled",data->tagEnabled},{"bits",data->alphaBits},
+                      {"indexed",data->tags[i]},{"opaque",p.rgba[i]&255u},{"depth",data->depths[i]}};
     auto &hits = row["hits"] = nlohmann::json::array();
     for (unsigned j=0;j<std::min(64u,w[8+i]);++j)
     {
@@ -715,6 +758,9 @@ void CaptureOpaquePixelProbe(OpaquePixelProbeCapture &capture)
 
 struct GreedyVertexLightMatch
 {
+  int64_t primitive{-1};
+  std::array<uint32_t,3> indices{};
+  std::array<std::array<float,3>,3> points{};
   bool valid{false};
   float distance{std::numeric_limits<float>::infinity()};
   glm::vec3 surface{0.0f};
@@ -2510,6 +2556,9 @@ void CaptureTransparentPixelProbe(
                                             source.match);
           if (source.match.distance < previous)
           {
+            source.match.primitive = i/3;
+            source.match.indices = {ia,ib,ic};
+            source.match.points = {{{a.px,a.py,a.pz},{b.px,b.py,b.pz},{c.px,c.py,c.pz}}};
             source.match.bound_light = bound;
             if (require_drawn_ray_hit)
               source.match.surface = ray_point;
@@ -2521,6 +2570,12 @@ void CaptureTransparentPixelProbe(
     collect(transparent_refs);
     return source;
   };
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  std::ofstream ownerLog;
+  if (opaque_capture.fragments)
+    if (const auto *path = std::getenv("CUBA_QHD_OWNER_LOG"))
+      ownerLog.open(path,std::ios::app);
+#endif
 
   for (int row = 0; row < rows; ++row)
   {
@@ -2860,6 +2915,18 @@ void CaptureTransparentPixelProbe(
                 e.valid = bound->valid;
                 e.packed = *value;
               }
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+              if (ownerLog.is_open())
+              {
+                const auto &m = opaque_vertex_light;
+                ownerLog << nlohmann::json{{"probe",opaque_capture.probe_id},{"epoch",frame_epoch},
+                    {"x",local_x},{"y",local_y},{"primitive",m.primitive},{"indices",m.indices},
+                    {"points",m.points},{"face",m.face_index},{"material",uint32_t(m.block_id)},
+                    {"surface",{m.surface.x,m.surface.y,m.surface.z}},{"handle",e.handle},
+                    {"valid",e.valid},{"sample",e.packed},{"captured",e.captured},
+                    {"matches",e.cpu_matches},{"program",e.program}}.dump() << '\n';
+              }
+#endif
             }
             const glm::ivec3 face_normal =
                 GreedyFaceNormal(opaque_vertex_light.face_index);

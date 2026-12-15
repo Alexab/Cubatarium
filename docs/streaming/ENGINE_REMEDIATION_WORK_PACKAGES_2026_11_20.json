@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 R5 World_261. Capture selected CPU triangle and bound sample alongside depth-tested fragment identity. Preserve 20 opposite faces, 39 ties, 259 missing captures, 4 geometry and 1 field mismatch, R2 launch, W58 and motion failures. C_MATRIX 50/84 remains a candidate. V12 C_PROVIDER approval before measurements. All stage exits remain open.",
+  "next_action": "S6.05 V01 R7 World_261. Record each GL tag eligibility condition at indexed draw, check actual blend factors and framebuffer selections without changing rendering. Trace 25+25 face conflicts including CPU chunk/command/handle mismatch. Retain R6 289 missing and 5 geometry cases, R5 gaps, R2 launch, W58, W75-77 and motion failures. C_MATRIX candidate only, V12 C_PROVIDER approval before measurements. All exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12282,5 +12282,14 @@
       "bytes": 24152
     },
     "previous_action": "S4.02 A11 reconcile 31 ledger rows, 13 source entries, LIMIT-C1, C05/C06/E11/E12 engine obligations. Freeze source for joint Release and affected native regression. Preserve S6 V01-V14, motion and W58 failures, W75-W77 and provider handoff."
+  },
+  "v01_r6_2026_12_16": {
+    "status": "INCOMPLETE_CPU_SELECTION_CAPTURED_GPU_TAG_DISABLED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R6_RESULT_2026_12_16.json",
+      "sha256": "0cf340160b71fa77becd9dc877be8fbc7fb95503d843d73047f33d2793812f67",
+      "bytes": 9574
+    },
+    "previous_action": "S6.05 V01 R5 World_261. Capture selected CPU triangle and bound sample alongside depth-tested fragment identity. Preserve 20 opposite faces, 39 ties, 259 missing captures, 4 geometry and 1 field mismatch, R2 launch, W58 and motion failures. C_MATRIX 50/84 remains a candidate. V12 C_PROVIDER approval before measurements. All stage exits remain open."
   }
 }
