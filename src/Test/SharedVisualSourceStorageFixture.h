@@ -2,6 +2,7 @@
 
 #include "Core/Memory/VisualAssetStorage.h"
 #include "Core/Memory/VisualAssetCensus.h"
+#include "Core/Memory/VisualCacheKeys.h"
 #include "Creatures/Influence/StatusEffectCatalog.h"
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonCache.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
@@ -20,6 +21,47 @@ using gui_context_fixture::Require;
 using shared_content_preview_fixture::RefuseIndexUpload;
 using shared_content_preview_fixture::ReadCallerState;
 using Json = nlohmann::json;
+
+inline Json CheckVisualCacheKeys()
+{
+  using namespace visual_cache;
+  {
+    observation::Scope observed;
+    {
+      std::unordered_map<std::string, std::weak_ptr<int>> weak;
+      std::unordered_set<std::string> failed;
+      std::unordered_map<std::string, std::string> aliases;
+      const auto retained = std::make_shared<int>(1);
+      auto previous = std::make_shared<int>(2);
+      PublishWeak(weak, "retained", retained);
+      for (size_t i = 1; i < MaxWeakKeys; ++i)
+        PublishWeak(weak, std::to_string(i), previous);
+      const auto next = std::make_shared<int>(3);
+      PublishWeak(weak, "next", next);
+      Require(weak.size() == MaxWeakKeys && !weak.count("next") &&
+                  weak.at("retained").lock() == retained && *next == 3,
+              "full live table preserves existing entries and the new caller's model");
+      previous.reset();
+      PublishWeak(weak, "next", next);
+      Require(weak.size() == 2 && weak.at("retained").lock() == retained && weak.at("next").lock() == next,
+              "a different key reclaims expired controls and resumes caching");
+      for (size_t i = 0; i < MaxFailedKeys; ++i)
+        RememberFailure(failed, std::to_string(i));
+      Require(!RememberFailure(failed, "0") && failed.size() == MaxFailedKeys &&
+                  RememberFailure(failed, "new") && !RememberFailure(failed, "new") &&
+                  failed.size() == MaxFailedKeys, "bounded failure history suppresses repeated misses");
+      for (size_t i = 0; i < MaxItemAliases; ++i)
+        RememberAlias(aliases, std::to_string(i), "retained");
+      RememberAlias(aliases, "extra", "next");
+      Require(aliases.size() == MaxItemAliases && !aliases.count("extra") &&
+                  weak.at(aliases.at("0")).lock() == retained && weak.at("next").lock() == next,
+              "alias saturation leaves canonical lookup available");
+    }
+    Require(!observation::State.live && !observation::State.blocks, "local cache tables fully retire");
+  }
+  return {{"weak_limit", MaxWeakKeys}, {"negative_limit", MaxFailedKeys},
+          {"alias_limit", MaxItemAliases}, {"after_sweep", 2}, {"retired", true}};
+}
 
 inline Json CheckItemQueueOwners()
 {

@@ -1,5 +1,6 @@
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonCache.h"
 #include "Core/Memory/VisualAssetCensus.h"
+#include "Core/Memory/VisualCacheKeys.h"
 #include "Core/Memory/CreaturePoseStorage.h"
 
 #include "Creatures/Visual/BoneSkeleton/BoneSkeletonCubeMeshBuilder.h"
@@ -72,7 +73,7 @@ CreatureBoneSkeletonCache::Load(const std::string &speciesId,
     {
       return existing;
     }
-    // Evict the dead weak_ptr key so the map cannot grow without bound.
+    // Drop the expired control block before reloading this key.
     cache.erase(it);
   }
 
@@ -80,12 +81,12 @@ CreatureBoneSkeletonCache::Load(const std::string &speciesId,
       CreatureBoneSkeletonLoader::LoadFromFile(geoPath.string(), geometryId);
   if (!geometry)
   {
-    failedKeys.insert(cacheKey);
+    visual_cache::RememberFailure(failedKeys, cacheKey);
     return nullptr;
   }
   auto asset = BoneSkeletonCubeMeshBuilder::BuildSharedMeshAsset(std::move(*geometry));
   geometry.reset();
-  cache.emplace(cacheKey, asset);
+  visual_cache::PublishWeak(cache, cacheKey, asset);
   return asset;
 }
 

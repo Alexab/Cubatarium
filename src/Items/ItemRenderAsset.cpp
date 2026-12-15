@@ -1,5 +1,6 @@
 #include "Items/ItemRenderAsset.h"
 #include "Core/Memory/VisualAssetCensus.h"
+#include "Core/Memory/VisualCacheKeys.h"
 #include "Core/Memory/VisualFilesystemSource.h"
 #include "Core/Memory/VisualDecodePermit.h"
 #include "Core/Memory/VisualLoaderSource.h"
@@ -684,7 +685,7 @@ FindItemSurfaceAsset(const std::filesystem::path &path, uint64_t revision)
   const auto found = Assets.find(key);
   if (found != Assets.end())
   {
-    AssetAliases.emplace(spelling, key);
+    visual_cache::RememberAlias(AssetAliases, spelling, key);
     return found->second;
   }
   const VisualDecodePermit permit;
@@ -699,7 +700,7 @@ FindItemSurfaceAsset(const std::filesystem::path &path, uint64_t revision)
   const auto inserted = Assets.emplace(key, std::move(asset)).first;
   try
   {
-    AssetAliases.emplace(spelling, key);
+    visual_cache::RememberAlias(AssetAliases, spelling, key);
   }
   catch (...)
   {

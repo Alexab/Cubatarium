@@ -1458,6 +1458,7 @@ int main(int argc,char **argv){
     report["compute_gpu_storage"]=compute_gpu_storage_fixture::Run();
     report["rigid_model_source"]=shared_visual_source_fixture::CheckRigidModels(argc>1?argv[1]:"application-operation-storage.json");
     report["retained_visual_assets"]=shared_visual_source_fixture::CheckRetainedVisualOwners();
+    report["visual_cache_keys"]=shared_visual_source_fixture::CheckVisualCacheKeys();
     report["visual_loader_construction"]=shared_visual_source_fixture::CheckVisualLoaderConstruction(argc>1?argv[1]:"application-operation-storage.json");
     report["skeleton_mesh_construction"]=shared_visual_source_fixture::CheckSkeletonMeshConstruction();
     report["visual_file_buffers"]=shared_visual_source_fixture::CheckVisualFileBuffers(argc>1?argv[1]:"application-operation-storage.json");

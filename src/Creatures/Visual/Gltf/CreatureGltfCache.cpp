@@ -1,5 +1,6 @@
 #include "Creatures/Visual/Gltf/CreatureGltfCache.h"
 #include "Core/Memory/VisualAssetCensus.h"
+#include "Core/Memory/VisualCacheKeys.h"
 #include "Core/Memory/VisualFilesystemSource.h"
 
 #include "Creatures/Visual/Gltf/CreatureGltfLoader.h"
@@ -120,11 +121,11 @@ CreatureGltfCache::Load(const std::string &speciesId,
     }
     if (!asset)
     {
-      failedKeys.insert(key);
-      std::cerr<<"CreatureGltfCache: failed to load "<<path.string()<<std::endl;
+      if (visual_cache::RememberFailure(failedKeys, key))
+        std::cerr<<"CreatureGltfCache: failed to load "<<path.string()<<std::endl;
       return nullptr;
     }
-    entries[key]=asset;
+    visual_cache::PublishWeak(entries, key, asset);
     failedKeys.erase(key);
     return asset;
   }
