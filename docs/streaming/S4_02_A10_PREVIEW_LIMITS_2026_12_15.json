@@ -1,0 +1,100 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ICON_LIMITS_PROGRESS_2026_12_15.json",
+    "sha256": "041a19dbd84d43d78477c2b88b9fd591a0c1360a792506d1fe805b036631f37f",
+    "bytes": 10508
+  },
+  "gui": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GUI_OVERLAP_PROGRESS_2026_12_13.json",
+    "sha256": "977b2db68eb9ed3331bd9cda2f569aa5e7ba5019113198e02b7815450cfb24a3",
+    "bytes": 5651
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\PreviewRenderResources.h",
+      "sha256": "fee51312dd219b7d1b791b3aa01fa1f6e226a6f62cfbc5378af1918a678af52b",
+      "bytes": 7133
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\PreviewStorageWindow.h",
+      "sha256": "cca43bcfc1a138bbe7f81955b0176c3622a1f34d9e372415e821db92534403ee",
+      "bytes": 4020
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CreatureItemIconStorageFixture.h",
+      "sha256": "012c5e10ca4f4e797477b9b13181880cc4522c31d05280177d96c9b228ae2185",
+      "bytes": 32626
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ItemLabSceneRenderer.cpp",
+      "sha256": "a975bb57f150744a86b297d11fdb70ebc668bb8b9382d7928db8c5a07cfe1f6a",
+      "bytes": 13971
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ItemPreviewRenderer.cpp",
+      "sha256": "86489c028abaed01d1888f04b49e59da7b06f13e2c1c3b54827fe69b2b53da97",
+      "bytes": 31675
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ContentPreviewRenderer.cpp",
+      "sha256": "4f7512c7b2d76f72cc9d0d3526c170c7cb7d955377bb4626f854b262ef9bee38",
+      "bytes": 15051
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\CreaturePreviewRenderer.cpp",
+      "sha256": "043afa2c7825161fdacd5ddab0f829de686280a9bdc49a74934c98ef723a3bb1",
+      "bytes": 41386
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Cache\\ObjectIconCache.cpp",
+      "sha256": "c36e1b87b42fcb3659e13261ae7d2a224d27b4ab42fe429c81e850e79cc85c23",
+      "bytes": 13966
+    }
+  ],
+  "cases": [
+    "W63-66 single desktop preview context across alias, pack cancellation, close",
+    "preview dimensions at 1280x720, 512 square, excessive and invalid preserve prior, depth refusal and transfer"
+  ],
+  "gates": [
+    "Observe GUI, preview, item pack and actor buffer identities together with application images; namespace-aware duplicate reference control cannot increase bytes or unique count.",
+    "Cancel removes exactly two 512x512 RGBA pack buffers preserving all other stores. Closing Lab retires exactly Lab names. Keep CPU service bytes and logical GPU totals separate.",
+    "Retain Item Lab, viewmodel, publication, startup, normal shutdown, build provenance and config restoration checks. Startup-only UNTESTED expected; physical and aggregate peaks remain open.",
+    "two Release storage fixture PASS and same non-null GLFW context at every sample"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a10-preview-limits-r1/trial1.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a10-preview-limits-r1/trial2.json"
+  ],
+  "timeout_seconds": [
+    1200,
+    180,
+    180
+  ],
+  "desktop": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "native": [
+    "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "tools/engine_smoke_run.py",
+    "--world",
+    "World_261",
+    "--artifacts",
+    "build/desktop-msvc/a10-preview-limits-r1/native",
+    "--startup-only",
+    "--normal-shutdown",
+    "--process-timeout",
+    "300"
+  ],
+  "env": {
+    "CUBA_ITEM_LAB_PREVIEW_GPU_QA": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-preview-limits-r1\\lab.json"
+  },
+  "timeouts_extra": [
+    1800,
+    420
+  ],
+  "artifacts": "build\\desktop-msvc\\a10-preview-limits-r1"
+}

@@ -302,6 +302,13 @@ inline Json CheckLabTargets()
           "rectangular target ignores and restores pixel unpack buffer");
   const std::array<GLuint, 2> retained{fp.Color, fp.Depth};
   const auto scene = fp.Framebuffer;
+  for (const auto extent : {std::pair{1281, 720}, std::pair{1280, 721},
+                            std::pair{0, 512}, std::pair{512, -1}, std::pair{INT_MAX, INT_MAX}})
+    Require(!fp.Initialize(extent.first, extent.second, GL_RGBA8) &&
+                fp.Framebuffer == scene && fp.Color == retained[0] && fp.Depth == retained[1] &&
+                glIsFramebuffer(scene) && glIsTexture(fp.Color) && glIsRenderbuffer(fp.Depth) &&
+                ReadCallerState() == bound && glGetError() == GL_NO_ERROR,
+            "preview extent refused before changing attachments or caller state");
   {
     RefuseDepthStore refuse;
     Require(!result.Initialize(512, 512, GL_RGBA8), "reject failed lab depth storage");
@@ -333,7 +340,7 @@ inline Json CheckLabTargets()
   glBindBuffer(GL_PIXEL_UNPACK_BUFFER, GLuint(caller.unpack));
   glDeleteBuffers(1, &unpack);
   Require(ReadCallerState() == caller && glGetError() == GL_NO_ERROR, "restore lab caller");
-  return {{"logical_peak", peak}, {"transferred_bytes", 512 * 512 * 4}, {"unpack_bytes", 4}};
+  return {{"extent_refusals", 5}, {"logical_peak", peak}, {"transferred_bytes", 512 * 512 * 4}, {"unpack_bytes", 4}};
 }
 
 inline Json Run(const std::filesystem::path &report)

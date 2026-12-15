@@ -7,6 +7,9 @@
 #include "Render/Engine/GeometryEngine.h"
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
+#ifndef __ANDROID__
+#include <GLFW/glfw3.h>
+#endif
 #include <map>
 #include <nlohmann/json.hpp>
 
@@ -25,10 +28,23 @@ struct PreviewStorageWindow
   Stores expected, lab;
   Json report = Json::object();
   bool valid{true};
+#ifndef __ANDROID__
+  GLFWwindow *const context = glfwGetCurrentContext();
+  bool sameContext{true};
+#endif
 
   Stores Sample(const char *phase, const TerrainGpuBufferCensus &b,
                 const RenderImageCensus &im, size_t retired = 0)
   {
+#ifndef __ANDROID__
+    // GL object names in different contexts cannot be joined by number.
+    if (!context || glfwGetCurrentContext() != context)
+    {
+      sameContext = false;
+      valid = false;
+      return {};
+    }
+#endif
     std::vector<TerrainGpuBufferIdentity> names;
     const auto bs = b.Read(&names);
     const auto is = im.Read();
@@ -100,6 +116,9 @@ struct PreviewStorageWindow
         expected.erase(it);
     }
     valid &= Sample("closed", buffers, images, 2 + lab.size()) == expected;
+#ifndef __ANDROID__
+    report["single_context"] = sameContext;
+#endif
     report["passed"] = valid;
     return report;
   }

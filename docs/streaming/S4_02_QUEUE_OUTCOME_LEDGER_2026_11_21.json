@@ -1808,7 +1808,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 A10 next W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "next_action": "S4.02 A10 next W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62, W63-66 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14181,5 +14181,14 @@
       "bytes": 8871
     },
     "previous_action": "S4.02 A10 next reconcile W59-62 atlas staging and rollback, W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
+  },
+  "a10_preview_limits_2026_12_15": {
+    "status": "PASS_A10_PREVIEW_LIMITS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_PREVIEW_LIMITS_PROGRESS_2026_12_15.json",
+      "sha256": "19d2e3fb23b1e15caaa44984d460e319e1df73621b26e6fbc93fdb3790a2a865",
+      "bytes": 7476
+    },
+    "previous_action": "S4.02 A10 next W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
   }
 }

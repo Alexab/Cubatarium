@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S4.02 A10 next W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+    "immediate_primary": "S4.02 A10 next W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62, W63-66 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -13747,6 +13747,14 @@
             "sha256": "6e2b1620abc9c09c502035dc64780aa3cf8ba442cdb7f8f6cfa8225969268f45",
             "bytes": 8871
           }
+        },
+        {
+          "status": "PASS_A10_PREVIEW_LIMITS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_PREVIEW_LIMITS_PROGRESS_2026_12_15.json",
+            "sha256": "19d2e3fb23b1e15caaa44984d460e319e1df73621b26e6fbc93fdb3790a2a865",
+            "bytes": 7476
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -13769,7 +13777,7 @@
           "bytes": 15026
         }
       },
-      "next_action": "S4.02 A10 next W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+      "next_action": "S4.02 A10 next W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62, W63-66 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
       "stack_window": {
         "status": "PASS_REGISTERED_STACK_WINDOWS_ONLY_PROVIDER_OPEN",
         "receipt": {
@@ -14016,6 +14024,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ATLAS_LIMITS_PROGRESS_2026_12_15.json",
           "sha256": "6e2b1620abc9c09c502035dc64780aa3cf8ba442cdb7f8f6cfa8225969268f45",
           "bytes": 8871
+        }
+      },
+      "preview_limits": {
+        "status": "PASS_A10_PREVIEW_LIMITS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_PREVIEW_LIMITS_PROGRESS_2026_12_15.json",
+          "sha256": "19d2e3fb23b1e15caaa44984d460e319e1df73621b26e6fbc93fdb3790a2a865",
+          "bytes": 7476
         }
       }
     },
@@ -18366,7 +18382,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 A10 next W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "next_action": "S4.02 A10 next W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62, W63-66 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -23614,5 +23630,14 @@
       "bytes": 8871
     },
     "previous_action": "S4.02 A10 next reconcile W59-62 atlas staging and rollback, W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
+  },
+  "a10_preview_limits_2026_12_15": {
+    "status": "PASS_A10_PREVIEW_LIMITS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_PREVIEW_LIMITS_PROGRESS_2026_12_15.json",
+      "sha256": "19d2e3fb23b1e15caaa44984d460e319e1df73621b26e6fbc93fdb3790a2a865",
+      "bytes": 7476
+    },
+    "previous_action": "S4.02 A10 next W63-66 context/target ownership, W67-69 scene dispatch and W70-71 readback slots/codec. Join W38-42, W43-50, W59-62 and 13 queue sources. Preserve A11 joint Release and V01-V14 including motion and W58 failures."
   }
 }

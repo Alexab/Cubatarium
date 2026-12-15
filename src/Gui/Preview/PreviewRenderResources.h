@@ -29,6 +29,11 @@ inline bool AllocatePreviewColor(int size, GLint format = GL_RGBA)
 
 struct PreviewRenderTarget
 {
+  // The largest preview is the Item Lab first-person pass. Its output
+  // and all orbit targets are at most 512 square.
+  static constexpr int MaxWidth = 1280;
+  static constexpr int MaxHeight = 720;
+
   PreviewRenderTarget() = default;
   PreviewRenderTarget(const PreviewRenderTarget &) = delete;
   PreviewRenderTarget &operator=(const PreviewRenderTarget &) = delete;
@@ -41,7 +46,7 @@ struct PreviewRenderTarget
 
   bool Initialize(int width, int height, GLint format)
   {
-    if (width <= 0 || height <= 0)
+    if (width <= 0 || height <= 0 || width > MaxWidth || height > MaxHeight)
       return false;
     UGlStateScope state(static_cast<GlStateMask>(GlStateBit::ViewportFb));
     PreviewRenderTarget next;
