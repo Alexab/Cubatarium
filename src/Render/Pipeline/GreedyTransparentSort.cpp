@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -29,7 +30,7 @@ float GreedyBatchViewDistance(const GreedyMeshBatch &batch,
     return 0.0f;
   }
   // Fast path: average of first/last vertex approximates AABB center well
-  // enough for back-to-front order (±0.25 hysteresis in sort).
+  // enough for back-to-front order (quarter-block distance bands).
   const GreedyMeshVertex &a = batch.vertices.front();
   const GreedyMeshVertex &b = batch.vertices.back();
   const glm::vec3 center(0.5f * (a.px + b.px), 0.5f * (a.py + b.py),
@@ -60,17 +61,13 @@ struct SortKey
   size_t index;
 };
 
-bool SortKeyLess(const SortKey &a, const SortKey &b)
+// A pairwise epsilon is not transitive. Assign a band to each batch
+// independently so material priority cannot reverse a chain of distances.
+auto SortOrder(const SortKey &key)
 {
-  if (std::abs(a.dist - b.dist) > 0.25f)
-  {
-    return a.dist > b.dist;
-  }
-  if (a.layer != b.layer)
-  {
-    return a.layer < b.layer;
-  }
-  return a.id < b.id;
+  const float distance = std::isfinite(key.dist) ? key.dist : -1.0f;
+  return std::make_tuple(-std::floor(distance * 4.0f), key.layer, key.id,
+                         -distance);
 }
 } // namespace
 
@@ -88,7 +85,12 @@ void SortTransparentGreedyBatches(std::vector<GreedyMeshBatch> &batches,
                 TransparentBatchLayer(registry.GetRenderStyle(batch.blockId)),
                 batch.blockId, i});
   }
-  std::sort(keys.begin(), keys.end(), SortKeyLess);
+  std::sort(keys.begin(), keys.end(), [](const SortKey &a, const SortKey &b)
+  {
+    const auto left = SortOrder(a);
+    const auto right = SortOrder(b);
+    return left != right ? left < right : a.index < b.index;
+  });
   std::vector<GreedyMeshBatch> ordered;
   ordered.reserve(batches.size());
   for (const SortKey &k : keys)
@@ -120,7 +122,18 @@ void SortTransparentGreedyBatches(
         TransparentBatchLayer(registry.GetRenderStyle(batch->blockId)),
         batch->blockId, i});
   }
-  std::sort(keys.begin(), keys.end(), SortKeyLess);
+  std::sort(keys.begin(), keys.end(), [&refs](const SortKey &a, const SortKey &b)
+  {
+    const auto left = SortOrder(a);
+    const auto right = SortOrder(b);
+    if (left != right)
+      return left < right;
+    // Publication order can differ between worker completions.
+    const auto &x = refs[a.index];
+    const auto &y = refs[b.index];
+    return std::tie(x.chunkCoord.x, x.chunkCoord.y, x.chunkCoord.z, x.batchIndex) <
+           std::tie(y.chunkCoord.x, y.chunkCoord.y, y.chunkCoord.z, y.batchIndex);
+  });
   std::vector<GreedyBatchRef> ordered;
   ordered.reserve(refs.size());
   for (const SortKey &k : keys)

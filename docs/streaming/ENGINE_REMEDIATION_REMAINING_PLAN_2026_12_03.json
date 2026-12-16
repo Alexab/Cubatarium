@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 RC16. Trace CPU direct inspection 25 at lower right through submitted geometry, section lighting and water draw order against prior R48. Preserve QHD46 dynamic fog and QHD48 fixed CPU failures. Then address moving frontier and pending light recovery. Keep R47, R38, C_MATRIX, V12 C_PROVIDER, V13, W58, W75–77 and all S0–S6 exits.",
+  "next_action": "S6.05 V01 RC16. Trace CPU direct inspection 25 at PNG (1888,1152), GL (1888,287) through submitted geometry, section light and water pass. Center does not discriminate. Preserve QHD46, QHD48, R47 and motion/stop failures. Check missing frontier and pending light recovery. Keep R38, C_MATRIX, V12 C_PROVIDER, V13, W58, W75–77 and all S0–S6 exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25456,5 +25456,14 @@
       "bytes": 71430
     },
     "previous_action": "RC16 inspect first-mesh frontier availability while moving, retain R47, R38, motion, V12 C_PROVIDER, V13, controls and all exits."
+  },
+  "rc16_sort": {
+    "status": "SORT_PASS_181_CTEST_PASS_RC_HOLD",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_SORT_RESULT_2026_12_16.json",
+      "sha256": "83416172083de1c397e0a02abb4d441e3717bd0d29ea2e5dca553c6379549664",
+      "bytes": 73918
+    },
+    "previous_action": "S6.05 V01 RC16. Trace CPU direct inspection 25 at lower right through submitted geometry, section lighting and water draw order against prior R48. Preserve QHD46 dynamic fog and QHD48 fixed CPU failures. Then address moving frontier and pending light recovery. Keep R47, R38, C_MATRIX, V12 C_PROVIDER, V13, W58, W75–77 and all S0–S6 exits."
   }
 }
