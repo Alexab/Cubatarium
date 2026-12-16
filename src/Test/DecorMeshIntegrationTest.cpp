@@ -4378,6 +4378,36 @@ static void TestFluidMediumVolume(cutum::UBlockRegistry &registry,
     ~DeadlineRestore() { UFrameDeadline::Get() = Saved; }
   } restore;
   UFrameDeadline::Get().BeginFrame(0);
+  {
+    UBlockWorld scene;
+    scene.SetVerticalProfile(WorldVerticalProfile(-64, 319));
+    scene.SetFluidDefinitions(&definitions);
+    const glm::ivec3 camera(22, -43, 51);
+    const glm::ivec3 center(1, -3, 3);
+    const glm::ivec3 distantPage = center + glm::ivec3(-4, 0, -4);
+    for (int z = -1; z <= 1; ++z)
+      for (int y = -1; y <= 1; ++y)
+        for (int x = -1; x <= 1; ++x)
+          scene.SetBlock((center + glm::ivec3(x, y, z)) * CHUNK_SIZE, kWater);
+    scene.SetBlock(distantPage * CHUNK_SIZE, kWater);
+    FluidMediumVolume local;
+    Expect(local.RefreshDomain(scene, registry, 1, camera, 4, 1024) &&
+               local.GetDomain().Count == 1944, "full-height medium fixture");
+    for (int tick = 1; tick <= 2592; ++tick)
+    {
+      FluidSurfaceCpuBudget budget;
+      local.Advance(scene, budget);
+      if (local.CanUpload(scene))
+        Expect(local.Publish(scene), "admitted medium publication");
+      if (tick == 108)
+        for (int z = -1; z <= 1; ++z)
+          for (int y = -1; y <= 1; ++y)
+            for (int x = -1; x <= 1; ++x)
+              Expect(local.SourceOf(center + glm::ivec3(x, y, z)) != nullptr,
+                     "near water pages published within 108 funded ticks");
+    }
+    Expect(local.SourceOf(distantPage) != nullptr, "full domain retains fair service");
+  }
   UBlockWorld world;
   world.SetVerticalProfile(WorldVerticalProfile(-64, -6));
   world.SetFluidDefinitions(&definitions);

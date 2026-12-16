@@ -212,6 +212,8 @@ public:
       Reset();
       return false;
     }
+    EyePageY = std::clamp(FloorDiv(eye.y, CHUNK_SIZE) - domain.Origin.y,
+                          0, domain.Extent.y - 1);
     const auto &chunks = world.GetChunkManager();
     if (World == &world && Epoch == epoch && Catalog == catalog &&
         Domain == domain && MinY == profile.MinY && MaxY == profile.MaxY &&
@@ -246,9 +248,8 @@ public:
     MinY = profile.MinY;
     MaxY = profile.MaxY;
     Active = -1;
-    const int eyeY = std::clamp(FloorDiv(eye.y, CHUNK_SIZE) - Domain.Origin.y,
-                                0, Domain.Extent.y - 1);
-    Next = Domain.Index({radius, eyeY, radius});
+    Next = Domain.Index({radius, EyePageY, radius});
+    VisitPhase = 0;
     if (Tag == std::numeric_limits<uint32_t>::max())
     {
       Wrapped = true;
@@ -281,10 +282,30 @@ public:
 
     for (int checked = 0; checked < CHUNK_SIZE; ++checked)
     {
-      const int index = Next;
+      // A ray into nearby water can cross several section boundaries.
+      // Reserve one of four visits for a 3x3x3 box, including retries after
+      // late terrain arrival. The full cursor never rewinds on camera motion.
+      const bool local = Domain.Count > 27 && VisitPhase % 4 == 3;
+      int index = Next;
+      if (local)
+      {
+        const int n = VisitPhase / 4;
+        const int radius = Domain.Extent.x / 2;
+        const glm::ivec3 page(radius + n % 3 - 1, EyePageY + n / 3 % 3 - 1,
+                              radius + n / 9 - 1);
+        if (Domain.Contains(page))
+          index = Domain.Index(page);
+      }
+      // Refusing a budget leaves both cursors on the same candidate.
+      const auto consumed = [&]()
+      {
+        if (!local || index == Next)
+          Next = (Next + 1) % Domain.Count;
+        VisitPhase = (VisitPhase + 1) % 108;
+      };
       if (Changes->Ready(index) || Changes->Pending(index))
       {
-        Next = (Next + 1) % Domain.Count;
+        consumed();
         continue;
       }
       if (!budget.TryStartMediumReads(kHeaderReads))
@@ -292,14 +313,14 @@ public:
       const auto source = FluidMediumPageSource::Capture(world, Domain.Origin + Domain.Page(index));
       if (source.Here.Kind == MediumSectionKind::Unknown)
       {
-        Next = (Next + 1) % Domain.Count;
+        consumed();
         continue;
       }
       // This admission charges one full page and all bounded stamp/read
       // separation, with no deferred split or forbidden over-budget unit.
       if (!budget.TryStartMediumReads(kPageSourceReads + 2 * kHeaderReads))
         return;
-      Next = (Next + 1) % Domain.Count;
+      consumed();
       BuildPage(world, source);
       if (!source.Matches(world))
         return;
@@ -426,9 +447,10 @@ private:
   uint64_t Epoch{};
   FluidMediumDomain Domain;
   int MinY{}, MaxY{};
-  int Next{}, Active{-1};
+  int Next{}, Active{-1}, EyePageY{};
   uint32_t Tag{};
   bool Wrapped{};
+  uint8_t VisitPhase{};
   FluidMediumPageSource Candidate{};
   std::vector<FluidMediumPageSource> PublishedSources;
   CellArray Cells{};
