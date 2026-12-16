@@ -11,6 +11,42 @@ struct TerrainSaveAdmissionSourceProbe
   using Json=nlohmann::json;
   using Clock=std::chrono::steady_clock;
   static void Require(bool okay,const char *message){if(!okay)throw std::runtime_error(message);}
+  static Json LightSnapshots(const std::filesystem::path &root)
+  {
+    UWorld world(nullptr,nullptr);
+    TerrainReadAdmissionSourceProbe::Configure(world,root);
+    auto &p=*world.Persistence;
+    Json samples=Json::array();
+    for(int count : {8742,17484,65536})
+    {
+      for(int pass=0;pass<20;++pass)
+      {
+        Require(p.EnsureLightCacheSignatureCurrent(),"fixture light signature");
+        p.LightCompleteColumns.clear();
+        for(int i=0;i<count;++i)
+          p.LightCompleteColumns.emplace((i%257-128)*3+pass,(i/257-128)*5);
+        p.LightCompleteDirty=true;
+        const auto revision=++p.LightCompleteRevision;
+        double snapshot=-1,enqueue=-1;
+        size_t copied=0;
+        uint64_t saved=0;
+        p.SaveColumnLightFlagsIfDirty(&snapshot,&enqueue,&copied,&saved);
+        Require(snapshot>=0 && copied==size_t(count) && saved==revision,"snapshot admission");
+        const auto deadline=Clock::now()+std::chrono::seconds(5);
+        while(!p.IsAsyncChunkIoQuiescent() && Clock::now()<deadline)
+        {
+          p.TickAsyncChunkIo(world,16,5.0);
+          std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        Require(p.IsAsyncChunkIoQuiescent() && !p.LightCompleteDirty && !p.LightCompleteSaveInFlight,"flag save acknowledgement");
+        const auto expected=p.LightCompleteColumns;
+        p.LoadColumnLightFlags();
+        Require(expected==p.LightCompleteColumns,"flag reload equality");
+        samples.push_back({{"count",count},{"pass",pass},{"revision",saved},{"snapshot_ms",snapshot},{"enqueue_ms",enqueue}});
+      }
+    }
+    return samples;
+  }
   static void RestoreActualSaveAcks(UWorld &world,std::vector<AsyncChunkSaveRequest> &acks)
   {for(auto &ack:acks)world.Persistence->AsyncChunkIo->CompletedSaves.Push(std::move(ack));acks.clear();}
   static std::shared_ptr<AsyncIoCredit> HoldAuthenticatedVeto(UWorld &world,glm::ivec3 ground)

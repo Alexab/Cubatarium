@@ -1,0 +1,475 @@
+{
+  "status": "PASS_DIRECT_BELOW_10MS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V09_D06_SNAPSHOT_2026_12_16.json",
+    "sha256": "b15077bc910c0ce98b24432de376cf93716ffdca23083e35e413803a55ab2fcf",
+    "bytes": 933
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\TerrainSaveAdmissionSourceFixture.h",
+      "sha256": "b51de094f7955333867c6cffdac1e41ccd89ebd0311357173519af000b430010",
+      "bytes": 27483
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "sha256": "d7dd51c2a041a9b0ea901af5a29f831222f8330b1f921ade7d327cbaa05c427d",
+      "bytes": 65189
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "sha256": "d51c3ec40c966ba256181f1229594f1ca310fb46b526af5f38aef6c24b8b6401",
+      "bytes": 328000
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v09-d06-snapshot\\build.log",
+      "sha256": "9840fbb12b668f56c54ad64551ed03283e2c59aecc9fa573d105967e9ff58bc7",
+      "bytes": 19905
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v09-d06-snapshot\\run.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v09-d06-snapshot\\samples.json",
+      "sha256": "088d34b731c893b475ac4ec7654708bed5937214a274ee8e8547011f58fab165",
+      "bytes": 7374
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "sha256": "308549e7c33b62c0282fe918ec31e9af3381cc8aab82cbbbd86705de5b4a0c57",
+      "bytes": 18550272
+    }
+  ],
+  "samples": [
+    {
+      "count": 8742,
+      "enqueue_ms": 0.006,
+      "pass": 0,
+      "revision": 4,
+      "snapshot_ms": 0.0549
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0029,
+      "pass": 1,
+      "revision": 5,
+      "snapshot_ms": 0.0601
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0025,
+      "pass": 2,
+      "revision": 6,
+      "snapshot_ms": 0.0622
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0048,
+      "pass": 3,
+      "revision": 7,
+      "snapshot_ms": 0.0698
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0044,
+      "pass": 4,
+      "revision": 8,
+      "snapshot_ms": 0.0658
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0043,
+      "pass": 5,
+      "revision": 9,
+      "snapshot_ms": 0.0663
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0043,
+      "pass": 6,
+      "revision": 10,
+      "snapshot_ms": 0.0624
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0048,
+      "pass": 7,
+      "revision": 11,
+      "snapshot_ms": 0.0843
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0047,
+      "pass": 8,
+      "revision": 12,
+      "snapshot_ms": 0.061
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0047,
+      "pass": 9,
+      "revision": 13,
+      "snapshot_ms": 0.0661
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0051,
+      "pass": 10,
+      "revision": 14,
+      "snapshot_ms": 0.0762
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0033,
+      "pass": 11,
+      "revision": 15,
+      "snapshot_ms": 0.0526
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0034,
+      "pass": 12,
+      "revision": 16,
+      "snapshot_ms": 0.0509
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0027,
+      "pass": 13,
+      "revision": 17,
+      "snapshot_ms": 0.0532
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0029,
+      "pass": 14,
+      "revision": 18,
+      "snapshot_ms": 0.0604
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0073,
+      "pass": 15,
+      "revision": 19,
+      "snapshot_ms": 0.0605
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0035,
+      "pass": 16,
+      "revision": 20,
+      "snapshot_ms": 0.0544
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0046,
+      "pass": 17,
+      "revision": 21,
+      "snapshot_ms": 0.06
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0043,
+      "pass": 18,
+      "revision": 22,
+      "snapshot_ms": 0.0629
+    },
+    {
+      "count": 8742,
+      "enqueue_ms": 0.0038,
+      "pass": 19,
+      "revision": 23,
+      "snapshot_ms": 0.0595
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0036,
+      "pass": 0,
+      "revision": 24,
+      "snapshot_ms": 0.1618
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0042,
+      "pass": 1,
+      "revision": 25,
+      "snapshot_ms": 0.1436
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.004,
+      "pass": 2,
+      "revision": 26,
+      "snapshot_ms": 0.1465
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0037,
+      "pass": 3,
+      "revision": 27,
+      "snapshot_ms": 0.1248
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0044,
+      "pass": 4,
+      "revision": 28,
+      "snapshot_ms": 0.1467
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0047,
+      "pass": 5,
+      "revision": 29,
+      "snapshot_ms": 0.1448
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0028,
+      "pass": 6,
+      "revision": 30,
+      "snapshot_ms": 0.1668
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0042,
+      "pass": 7,
+      "revision": 31,
+      "snapshot_ms": 0.1458
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0045,
+      "pass": 8,
+      "revision": 32,
+      "snapshot_ms": 0.1439
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0041,
+      "pass": 9,
+      "revision": 33,
+      "snapshot_ms": 0.1446
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.005,
+      "pass": 10,
+      "revision": 34,
+      "snapshot_ms": 0.1439
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0038,
+      "pass": 11,
+      "revision": 35,
+      "snapshot_ms": 0.1457
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0044,
+      "pass": 12,
+      "revision": 36,
+      "snapshot_ms": 0.1468
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0045,
+      "pass": 13,
+      "revision": 37,
+      "snapshot_ms": 0.1513
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0046,
+      "pass": 14,
+      "revision": 38,
+      "snapshot_ms": 0.1441
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.005,
+      "pass": 15,
+      "revision": 39,
+      "snapshot_ms": 0.1441
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0039,
+      "pass": 16,
+      "revision": 40,
+      "snapshot_ms": 0.1469
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0038,
+      "pass": 17,
+      "revision": 41,
+      "snapshot_ms": 0.1432
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0042,
+      "pass": 18,
+      "revision": 42,
+      "snapshot_ms": 0.1454
+    },
+    {
+      "count": 17484,
+      "enqueue_ms": 0.0043,
+      "pass": 19,
+      "revision": 43,
+      "snapshot_ms": 0.143
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0043,
+      "pass": 0,
+      "revision": 44,
+      "snapshot_ms": 0.7859
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0041,
+      "pass": 1,
+      "revision": 45,
+      "snapshot_ms": 0.6046
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0046,
+      "pass": 2,
+      "revision": 46,
+      "snapshot_ms": 0.5955
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0042,
+      "pass": 3,
+      "revision": 47,
+      "snapshot_ms": 0.596
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0033,
+      "pass": 4,
+      "revision": 48,
+      "snapshot_ms": 0.6326
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0041,
+      "pass": 5,
+      "revision": 49,
+      "snapshot_ms": 0.599
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0043,
+      "pass": 6,
+      "revision": 50,
+      "snapshot_ms": 0.579
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.005,
+      "pass": 7,
+      "revision": 51,
+      "snapshot_ms": 0.5911
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.004,
+      "pass": 8,
+      "revision": 52,
+      "snapshot_ms": 0.5819
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.005,
+      "pass": 9,
+      "revision": 53,
+      "snapshot_ms": 0.5767
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0046,
+      "pass": 10,
+      "revision": 54,
+      "snapshot_ms": 0.5762
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.007,
+      "pass": 11,
+      "revision": 55,
+      "snapshot_ms": 0.6905
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0085,
+      "pass": 12,
+      "revision": 56,
+      "snapshot_ms": 0.7373
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0044,
+      "pass": 13,
+      "revision": 57,
+      "snapshot_ms": 0.9163
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0044,
+      "pass": 14,
+      "revision": 58,
+      "snapshot_ms": 0.5691
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0044,
+      "pass": 15,
+      "revision": 59,
+      "snapshot_ms": 0.6554
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0036,
+      "pass": 16,
+      "revision": 60,
+      "snapshot_ms": 0.5729
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0044,
+      "pass": 17,
+      "revision": 61,
+      "snapshot_ms": 0.5624
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0052,
+      "pass": 18,
+      "revision": 62,
+      "snapshot_ms": 1.0732
+    },
+    {
+      "count": 65536,
+      "enqueue_ms": 0.0043,
+      "pass": 19,
+      "revision": 63,
+      "snapshot_ms": 0.5684
+    }
+  ],
+  "peak_ms": {
+    "8742": 0.0843,
+    "17484": 0.1668,
+    "65536": 1.0732
+  },
+  "scope": "60/60 acknowledged and reloaded. No versioned rewrite triggered. Synthetic sets only, V13 retains frame measurements."
+}

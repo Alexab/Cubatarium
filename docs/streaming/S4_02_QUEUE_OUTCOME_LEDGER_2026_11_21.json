@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC S6.04 V09 D06. Reconcile light flags snapshot against 10 ms condition on declared workload, then V10 D07. V08 D05 needs V12. Preserve V01 R39, RC rebuild, native tests and all S0-S6 exits.",
+  "next_action": "RC S6.04 V10 D07 diagnostic protocol. Preserve V01 R39, V08/V12 prerequisites, V12 C_PROVIDER, V13, all exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14740,5 +14740,14 @@
       "bytes": 10553
     },
     "previous_action": "RC V07 D04 R8. Remove synchronous lane materialization at cursor snapshot without losing fair progress under mutation. Then reconcile V07 ordering scope, residual separate scans and native regression. Preserve RC window and V01 R39, V12."
+  },
+  "v09_d06_snapshot": {
+    "status": "PASS_DIRECT_BELOW_10MS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V09_D06_SNAPSHOT_RESULT_2026_12_16.json",
+      "sha256": "af87d4b84fbe218091e5f3c130e602ec70f77738b0bead038557705a97cbe4d9",
+      "bytes": 10263
+    },
+    "previous_action": "RC S6.04 V09 D06. Reconcile light flags snapshot against 10 ms condition on declared workload, then V10 D07. V08 D05 needs V12. Preserve V01 R39, RC rebuild, native tests and all S0-S6 exits."
   }
 }

@@ -35,9 +35,9 @@
   },
   "progress": {
     "execution_steps_total": 25,
-    "execution_steps_complete": 13,
-    "note": "A01-A11 and V06-V07 accepted. 36/42 packages accepted. Stage exits remain open.",
-    "execution_steps_remaining": 12
+    "execution_steps_complete": 14,
+    "note": "A01-A11 and V06-V07, V09 accepted. 36/42 packages accepted. Stage exits remain open.",
+    "execution_steps_remaining": 11
   },
   "corrections": [
     {
@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "RC S6.04 V09 D06. Reconcile light flags snapshot against 10 ms condition on declared workload, then V10 D07. V08 D05 needs V12. Preserve V01 R39, RC rebuild, native tests and all S0-S6 exits.",
+    "immediate_primary": "RC S6.04 V10 D07 diagnostic protocol. Preserve V01 R39, V08/V12 prerequisites, V12 C_PROVIDER, V13, all exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -15549,7 +15549,7 @@
       "id": "V09",
       "package": "S6.04",
       "title": "D06: проверить условие light-flags snapshot",
-      "status": "READY_TO_RECONCILE",
+      "status": "COMPLETE",
       "depends_on": [],
       "acceptance": [
         "На заранее заданной нагрузке прямо проверен исходный порог10ms.",
@@ -15562,8 +15562,21 @@
       "case_ids": [
         "D06_LIGHT_FLAGS_FULLSET_SNAPSHOT_CONDITIONAL"
       ],
-      "closure_receipt": null,
-      "attempt_log": [],
+      "closure_receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V09_D06_SNAPSHOT_RESULT_2026_12_16.json",
+        "sha256": "af87d4b84fbe218091e5f3c130e602ec70f77738b0bead038557705a97cbe4d9",
+        "bytes": 10263
+      },
+      "attempt_log": [
+        {
+          "status": "PASS_DIRECT_BELOW_10MS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V09_D06_SNAPSHOT_RESULT_2026_12_16.json",
+            "sha256": "af87d4b84fbe218091e5f3c130e602ec70f77738b0bead038557705a97cbe4d9",
+            "bytes": 10263
+          }
+        }
+      ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null
@@ -19257,7 +19270,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "RC S6.04 V09 D06. Reconcile light flags snapshot against 10 ms condition on declared workload, then V10 D07. V08 D05 needs V12. Preserve V01 R39, RC rebuild, native tests and all S0-S6 exits.",
+  "next_action": "RC S6.04 V10 D07 diagnostic protocol. Preserve V01 R39, V08/V12 prerequisites, V12 C_PROVIDER, V13, all exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25054,5 +25067,14 @@
       "bytes": 10553
     },
     "previous_action": "RC V07 D04 R8. Remove synchronous lane materialization at cursor snapshot without losing fair progress under mutation. Then reconcile V07 ordering scope, residual separate scans and native regression. Preserve RC window and V01 R39, V12."
+  },
+  "v09_d06_snapshot": {
+    "status": "PASS_DIRECT_BELOW_10MS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V09_D06_SNAPSHOT_RESULT_2026_12_16.json",
+      "sha256": "af87d4b84fbe218091e5f3c130e602ec70f77738b0bead038557705a97cbe4d9",
+      "bytes": 10263
+    },
+    "previous_action": "RC S6.04 V09 D06. Reconcile light flags snapshot against 10 ms condition on declared workload, then V10 D07. V08 D05 needs V12. Preserve V01 R39, RC rebuild, native tests and all S0-S6 exits."
   }
 }

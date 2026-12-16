@@ -990,6 +990,13 @@ int main(int argc,char **argv){
       out << result.dump(2) << '\n';
       return out && result["status"] == "PASS" ? 0 : 1;
     }
+    if(argc==3&&std::string(argv[1])=="--light-snapshot")
+    {
+      const auto samples=cutum::TerrainSaveAdmissionSourceProbe::LightSnapshots(std::string(argv[2])+".world");
+      std::ofstream out(argv[2]);
+      out<<samples.dump(2)<<std::endl;
+      return out ? 0 : 1;
+    }
     if(argc==3&&std::string(argv[1])=="--terrain-save-admission-source")
     {
       const auto result=cutum::TerrainSaveAdmissionSourceProbe::Run(argv[2]);
