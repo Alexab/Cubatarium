@@ -9478,13 +9478,24 @@
         "sha256": "769d31565d3b02bac6cf5a20b2c7095a64b2e81c57b01bbab28c8c9e1e85d014",
         "bytes": 9463
       }
+    },
+    {
+      "id": "S6.05.V01.LAUNCH_R34",
+      "certificate": "S6_V01_LAUNCH_R34_RESULT_2026_12_16.json",
+      "sha256": "bbec814085136a4eba6a9e99f208e7ed9c983c49d138b46339b51537a5e2cce0",
+      "status": "R34_SIX_SCOPED_LIVE_CONTROLS_JOINED_MATRIX_NOT_APPROVED",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R34_RESULT_2026_12_16.json",
+        "sha256": "bbec814085136a4eba6a9e99f208e7ed9c983c49d138b46339b51537a5e2cce0",
+        "bytes": 75302
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01 R34. Join the six scoped live negative controls R16/R17/R27/R28/R32/R33 to R14 and candidate matrix with verified inputs, commands, actual coverage and outstanding gaps. Reconcile V01 membership vs later execution, prioritize finite missing bindings. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+  "next_action": "S6.05 V01 R35. M_CHAIN: bind four successive source edit, cold reload, removal and cold reload phases to produced-world receipts, exact save and target cell. Reuse R13 launch boundary and R26/R31 observations. Verify matrix pose and route differences, no standalone pilot substitution. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -22578,5 +22589,14 @@
       "bytes": 9463
     },
     "previous_action": "S6.05 V01 R33. Bind negative-corrupt-reference to live dry RGB AIR border material and check independent rejection and exact restoration. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
+  },
+  "v01_launch_r34_2026_12_16": {
+    "status": "R34_SIX_SCOPED_LIVE_CONTROLS_JOINED_MATRIX_NOT_APPROVED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R34_RESULT_2026_12_16.json",
+      "sha256": "bbec814085136a4eba6a9e99f208e7ed9c983c49d138b46339b51537a5e2cce0",
+      "bytes": 75302
+    },
+    "previous_action": "S6.05 V01 R34. Join the six scoped live negative controls R16/R17/R27/R28/R32/R33 to R14 and candidate matrix with verified inputs, commands, actual coverage and outstanding gaps. Reconcile V01 membership vs later execution, prioritize finite missing bindings. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
   }
 }
