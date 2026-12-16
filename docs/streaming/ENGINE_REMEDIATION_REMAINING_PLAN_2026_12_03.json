@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "RC16 verify wet mesh reuse in World_261, two flights. Keep motion blockers, R40 V12/13 and exits.",
+  "next_action": "RC16 retain 2/2 stop passes and 4s missing readiness. Investigate fluid simulation and lighting costs. Preserve motion failures, V01 R40, V12/13 and stage exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25285,5 +25285,14 @@
       "bytes": 12551
     },
     "previous_action": "RC16 retain 2/2 stop passes and 15 Release tests. Motion 100-106ms still fails. Next bound repeated immediate fluid mesh builds while preserving boundary owners. V01 R40 and V12/13 still required."
+  },
+  "rc16_wet_flights": {
+    "status": "PASS_STOP_2_OF_2_MOTION_FAIL_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_WET_FLIGHTS_RESULT_2026_12_16.json",
+      "sha256": "eb955cc3685cdf4e8e9ad5b6a571215a62698f4bc3a583aa7913bfa66d244bc3",
+      "bytes": 69628
+    },
+    "previous_action": "RC16 verify wet mesh reuse in World_261, two flights. Keep motion blockers, R40 V12/13 and exits."
   }
 }
