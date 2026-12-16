@@ -333,6 +333,41 @@ void TestTransportHostScratch()
             << " gpu_buffer_bytes=" << work.scratch_bytes << " after_release=0\n";
 }
 
+void TestDenseSnapshotRows()
+{
+  Fixture f;
+  f.SetPhase(1);
+  f.spec.max_world_y = 47;
+  std::vector<glm::ivec3> targets;
+  for (int z = -1; z <= 1; ++z)
+    for (int y = -2; y <= 1; ++y)
+      for (int x = -1; x <= 1; ++x)
+      {
+        targets.emplace_back(x, y, z);
+        f.world.SetBlock({16*x, 16*y, 16*z}, 8);
+        f.world.SetBlock({16*x+15, 16*y+15, 16*z+15}, 9);
+      }
+  auto snapshot = UChunkRelightSnapshot::CaptureSections(f.world, f.spec, targets);
+  snapshot.SetInputCatalog(f.registry.GetDefinitionsCatalogSnapshot());
+  const auto cpu = snapshot.Compute(f.registry);
+  Require(cpu.chunks.size() == 36, "dense signed target set");
+  std::vector<double> timings;
+  for (int trial = 0; trial < 9; ++trial)
+  {
+    const auto start = std::chrono::steady_clock::now();
+    const auto gpu = snapshot.Compute(f.registry, TryGpuTransportLight);
+    timings.push_back(std::chrono::duration<double, std::milli>(
+        std::chrono::steady_clock::now() - start).count());
+    Require(gpu.transport == RelightComputeResult::Transport::Gpu &&
+                gpu.transport_work.dispatches == 15 && gpu.transport_work.readbacks == 1 &&
+                gpu.transport_work.scratch_bytes == 16u * 150 * CHUNK_VOLUME,
+            "dense snapshot uses all 150 tiles and actual GPU");
+    Equal(cpu, gpu);
+  }
+  std::sort(timings.begin(), timings.end());
+  std::cout << "dense_snapshot targets=36 repeats=9 median_ms=" << timings[4] << '\n';
+}
+
 void TestSnapshotHostScratch()
 {
   Fixture fixture;
@@ -393,7 +428,7 @@ int main(int argc,char **argv)
   while(glGetError()!=GL_NO_ERROR) {}
   std::cout<<"GPU: "<<glGetString(GL_RENDERER)<<" GL: "<<glGetString(GL_VERSION)<<'\n';
   int result=0;
-  try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); TestSnapshotHostScratch();
+  try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); TestSnapshotHostScratch(); TestDenseSnapshotRows();
     for (bool sky_only : {false, true})
     {
       TestDenseTransport(1, 1, 17, sky_only);

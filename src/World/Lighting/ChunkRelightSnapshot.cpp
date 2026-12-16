@@ -535,15 +535,25 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
           const auto *geometry = GeometryData(entry.first);
           for (int z = 0; z < CHUNK_SIZE; ++z)
             for (int y = 0; y < CHUNK_SIZE; ++y)
-              if (InputProfile.ContainsY(entry.first.y * CHUNK_SIZE + y))
-                for (int x = 0; x < CHUNK_SIZE; ++x)
-                {
-                  const auto local = UChunk::LocalIndex({x, y, z});
-                  const auto index = dense_index(entry.first, x, y, z);
-                  const auto &info = materials.Get(geometry ? (*geometry)[local] : BLOCK_AIR);
-                  input.seeds[index] = entry.second[local];
-                  input.transmission[index] = !info.transparent ? 0 : info.liquid ? 2 : 1;
-                }
+            {
+              if (!InputProfile.ContainsY(entry.first.y * CHUNK_SIZE + y))
+                continue;
+              const int row = CHUNK_SIZE * (y + CHUNK_SIZE * z);
+              const auto index = dense_index(entry.first, 0, y, z);
+              std::copy_n(entry.second.data() + row, CHUNK_SIZE, input.seeds.data() + index);
+              auto *transmission = input.transmission.data() + index;
+              if (!geometry)
+              {
+                // A captured air section is distinct from an absent tile.
+                std::fill_n(transmission, CHUNK_SIZE, uint8_t{1});
+                continue;
+              }
+              for (int x = 0; x < CHUNK_SIZE; ++x)
+              {
+                const auto &info = materials.Get((*geometry)[row + x]);
+                transmission[x] = !info.transparent ? 0 : info.liquid ? 2 : 1;
+              }
+            }
         }
         std::vector<uint8_t> transported;
         bool transported_ok = false;
@@ -565,9 +575,8 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
           for (auto &entry : Light)
             for (int z = 0; z < CHUNK_SIZE; ++z)
               for (int y = 0; y < CHUNK_SIZE; ++y)
-                for (int x = 0; x < CHUNK_SIZE; ++x)
-                  entry.second[UChunk::LocalIndex({x, y, z})] =
-                      transported[dense_index(entry.first, x, y, z)];
+                std::copy_n(transported.data() + dense_index(entry.first, 0, y, z),
+                            CHUNK_SIZE, entry.second.data() + CHUNK_SIZE * (y + CHUNK_SIZE * z));
           gpu_complete = true;
           result.transport = RelightComputeResult::Transport::Gpu;
           result.transport_fallback_reason.clear();

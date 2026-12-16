@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC16 pack and restore GPU transport by contiguous rows. Preserve all prior movement failures, R40 V12/13 and exits.",
+  "next_action": "RC16 Release native rerun after GPU transport and row packing. Keep all earlier failures, R40 V12/13 and exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12947,5 +12947,14 @@
       "bytes": 10440
     },
     "previous_action": "RC16 measure fixed-point bounds for dense GPU sky work, keep GL33 timing variance and all native gates."
+  },
+  "rc16_rows": {
+    "status": "PASS_GL43_GL33_PARITY_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_ROWS_RESULT_2026_12_16.json",
+      "sha256": "43bd8902b7d52409c23a591c9fd8f6733e6ae02705b9ae7f482f2a259d089b51",
+      "bytes": 7445
+    },
+    "previous_action": "RC16 pack and restore GPU transport by contiguous rows. Preserve all prior movement failures, R40 V12/13 and exits."
   }
 }

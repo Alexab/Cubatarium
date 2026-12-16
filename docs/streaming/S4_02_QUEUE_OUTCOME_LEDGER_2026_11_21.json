@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC16 pack and restore GPU transport by contiguous rows. Preserve all prior movement failures, R40 V12/13 and exits.",
+  "next_action": "RC16 Release native rerun after GPU transport and row packing. Keep all earlier failures, R40 V12/13 and exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14901,5 +14901,14 @@
       "bytes": 10440
     },
     "previous_action": "RC16 measure fixed-point bounds for dense GPU sky work, keep GL33 timing variance and all native gates."
+  },
+  "rc16_rows": {
+    "status": "PASS_GL43_GL33_PARITY_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_ROWS_RESULT_2026_12_16.json",
+      "sha256": "43bd8902b7d52409c23a591c9fd8f6733e6ae02705b9ae7f482f2a259d089b51",
+      "bytes": 7445
+    },
+    "previous_action": "RC16 pack and restore GPU transport by contiguous rows. Preserve all prior movement failures, R40 V12/13 and exits."
   }
 }
