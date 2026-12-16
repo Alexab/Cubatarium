@@ -380,6 +380,15 @@ int main(int argc,char **argv){
       const auto result=cutum::async_first_mesh_light_fixture::Run(argv[2]);
       std::ofstream out(argv[3]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
+    if(argc==4&&std::string(argv[1])=="--physics-immediate")
+    {
+      RootSourceGlContext context;
+      RefreshRenderBackendCapsFromGl();
+      const auto result=cutum::required_first_mesh_fixture::PhysicsImmediate(argv[2]);
+      std::ofstream out(argv[3]);
+      out<<result.dump(2)<<std::endl;
+      return out&&result["status"]=="PASS"?0:1;
+    }
     if(argc==5&&std::string(argv[1])=="--required-first-mesh")
     {
       RootSourceGlContext context;RefreshRenderBackendCapsFromGl();

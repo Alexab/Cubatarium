@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC16 retain 2/2 stop passes and 15 Release tests. Motion 100-106ms still fails. Next bound repeated immediate fluid mesh builds while preserving boundary owners. V01 R40 and V12/13 still required.",
+  "next_action": "RC16 verify wet mesh reuse in World_261, two flights. Keep motion blockers, R40 V12/13 and exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14928,5 +14928,14 @@
       "bytes": 70237
     },
     "previous_action": "RC16 reduce number of synchronous light solves. Preserve all movement failures, R40 V12/13 and stage exits."
+  },
+  "rc16_wet_mesh": {
+    "status": "PASS_SCOPED_MESH",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_WET_MESH_RESULT_2026_12_16.json",
+      "sha256": "ff8865e1c5716b9f28f2269d207ea7608641b5116bc775273ebc4e15605efe26",
+      "bytes": 12551
+    },
+    "previous_action": "RC16 retain 2/2 stop passes and 15 Release tests. Motion 100-106ms still fails. Next bound repeated immediate fluid mesh builds while preserving boundary owners. V01 R40 and V12/13 still required."
   }
 }

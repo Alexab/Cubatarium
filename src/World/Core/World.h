@@ -211,6 +211,7 @@ class UUser;
 class UCamera;
 class UWorldMeshService;
 class PhysicsEditInvalidations;
+class PhysicsImmediateBatch;
 class UChunkStorageService;
 class UWorldPersistence;
 class WorldSaveRelocation;
@@ -1852,7 +1853,8 @@ private:
   bool CanEditTerrainAt(glm::ivec3 block_pos) const;
   void MarkBlockChunkDirty(glm::ivec3 blockPos,
                            bool sync_neighbor_chunks = false,
-                           bool sync_light_ring = false);
+                           bool sync_light_ring = false,
+                           PhysicsImmediateBatch *batch = nullptr);
   void MarkBlocksChunkDirtyBatch(const std::vector<glm::ivec3> &block_positions,
                                  bool sync_neighbor_chunks = false,
                                  bool sync_light_ring = false,

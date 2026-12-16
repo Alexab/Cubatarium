@@ -17361,11 +17361,11 @@ void UWorld::MarkBlocksChunkDirtyBatch(
 }
 
 void UWorld::MarkBlockChunkDirty(glm::ivec3 blockPos, bool sync_neighbor_chunks,
-                                 bool sync_light_ring)
+                                 bool sync_light_ring, PhysicsImmediateBatch *batch)
 {
   MeshService->MarkBlockChunkDirtyFromEdit(
       BlockWorld, BlockRegistry.get(), blockPos, ModifiedChunks,
-      sync_neighbor_chunks, sync_light_ring);
+      sync_neighbor_chunks, sync_light_ring, batch);
   // Player/world edits remesh immediately but used to leave ChunkOccupancyMask
   // stale — visible stone with walk-through collision (prefab buildings).
   if (ChunkDirtyService)

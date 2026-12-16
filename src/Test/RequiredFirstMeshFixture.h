@@ -1,6 +1,7 @@
 #pragma once
 #include "Test/Native/ColumnRecordWriterCases.h"
 #include "Test/OrdinaryNewObservation.h"
+#include "World/Mesh/EditMeshRemeshPolicy.h"
 
 namespace cutum::required_first_mesh_fixture
 {
@@ -88,6 +89,85 @@ inline Json Inspect(Fixture &f)
   return {{"data_preserved",data},{"predecessor_preserved",prior},{"mesh_revisions_unchanged",revisions},
           {"required_owners",required},{"outside_owners",outside}};
 }
+inline Json PhysicsImmediate(const std::string &kind)
+{
+  Json out = {{"status", "FAIL"}, {"mode", kind}};
+  try
+  {
+    Native::Deadline deadline;
+    Native::Fixture f;
+    Native::Configure(f, kind == "flat" ? LightingMode::Flat : LightingMode::Full);
+    auto &w = f.world;
+    auto &mesh = w.GetMeshService();
+    auto &cache = mesh.GetCache();
+    auto &data = w.GetBlockWorld();
+    std::unordered_set<glm::ivec3, IVec3Hash> touched;
+    PhysicsImmediateBatch batch;
+    const auto publish = [&](glm::ivec3 pos)
+    {
+      mesh.MarkBlocksChunkDirtyBatchFromEdit(data, &w.GetBlockRegistry(), {pos}, touched,
+                                             true, false, false, nullptr, kind == "baseline" ? nullptr : &batch);
+    };
+    const auto start = cache.GetPublishCount(f.coord);
+    publish({8,-40,8});
+    const auto first = cache.GetPublishCount(f.coord);
+    Native::Require(first > start && cache.IsPublishedMeshCurrentForInputs(f.coord, data),
+                    "first physical publication");
+    for (int n = 0; n < 16; ++n)
+      publish({8,-40,8});
+    const auto repeats = cache.GetPublishCount(f.coord) - first;
+    out["repeat_publications"] = repeats;
+    Native::Require(repeats == (kind == "baseline" ? 16 : 0), "duplicate publication count");
+    data.SetBlock({9,-40,8}, 8);
+    Native::Settle(f);
+    const auto before_change = cache.GetPublishCount(f.coord);
+    publish({9,-40,8});
+    Native::Require(cache.GetPublishCount(f.coord) > before_change &&
+                        cache.IsPublishedMeshCurrentForInputs(f.coord, data),
+                    "changed inputs must republish");
+    if (kind != "baseline")
+    {
+      out["reused"] = batch.reused;
+      Native::Require(batch.reused == 16, "every unchanged publication reused");
+      const auto changed = cache.GetPublishCount(f.coord);
+      PhysicsImmediateBatch fresh;
+      mesh.MarkBlocksChunkDirtyBatchFromEdit(data, &w.GetBlockRegistry(), {{9,-40,8}}, touched,
+                                             true, false, false, nullptr, &fresh);
+      Native::Require(cache.GetPublishCount(f.coord) > changed, "next tick has no reuse");
+      PhysicsImmediateBatch full;
+      for (int n=1; n<=32; ++n)
+        full.Record({n,0,0}, 1, 1);
+      const auto before_overflow = cache.GetPublishCount(f.coord);
+      for (int n=0; n<2; ++n)
+        mesh.MarkBlocksChunkDirtyBatchFromEdit(data, &w.GetBlockRegistry(), {{9,-40,8}}, touched,
+                                               true, false, false, nullptr, &full);
+      Native::Require(cache.GetPublishCount(f.coord) == before_overflow + 2,
+                      "full batch falls back to actual builds");
+      const glm::ivec3 peer(1,-3,0);
+      publish({15,-40,8});
+      Native::Require(touched.count(peer) && !cache.GetPublishCount(peer),
+                      "empty boundary neighbor never counted as a publication");
+      if (kind == "flat")
+      {
+        data.SetBlock({16,-40,8}, 8);
+        w.GetLightingPipeline().FillAllLoadedChunks(data);
+        w.NoteChunkSliceLightCalculationSettled(peer);
+        publish({15,-40,8});
+        Native::Require(cache.IsPublishedMeshCurrentForInputs(peer, data) &&
+                            cache.IsPublishedMeshCurrentForInputs(f.coord, data),
+                        "late boundary peer and center both published");
+        const auto peer_before = cache.GetPublishCount(peer);
+        publish({15,-40,8});
+        Native::Require(peer_before > 0 && cache.GetPublishCount(peer) == peer_before,
+                        "current peer reused after successful retry");
+      }
+    }
+    out["status"] = "PASS";
+  }
+  catch (const std::exception &e) {out["exception"] = e.what();}
+  return out;
+}
+
 inline Json Run(const std::string &kind,int prefix)
 {
   Json out={{"schema","required-first-mesh.v1"},{"status","FAIL"},{"case",kind},{"prefix",prefix},

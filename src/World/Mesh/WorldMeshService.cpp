@@ -1689,11 +1689,11 @@ void UWorldMeshService::MarkChunksContainingBlockIds(
 void UWorldMeshService::MarkBlockChunkDirtyFromEdit(
     UBlockWorld &block_world, UBlockRegistry *registry, glm::ivec3 block_pos,
     std::unordered_set<glm::ivec3, IVec3Hash> &modified_chunks,
-    bool sync_neighbor_chunks, bool sync_light_ring)
+    bool sync_neighbor_chunks, bool sync_light_ring, PhysicsImmediateBatch *batch)
 {
   MarkBlocksChunkDirtyBatchFromEdit(block_world, registry, {block_pos},
                                     modified_chunks, sync_neighbor_chunks,
-                                    sync_light_ring, false, nullptr);
+                                    sync_light_ring, false, nullptr, batch);
 }
 
 void UWorldMeshService::MarkBlocksChunkDirtyBatchFromEdit(
@@ -1701,7 +1701,7 @@ void UWorldMeshService::MarkBlocksChunkDirtyBatchFromEdit(
     const std::vector<glm::ivec3> &block_positions,
     std::unordered_set<glm::ivec3, IVec3Hash> &modified_chunks,
     bool sync_neighbor_chunks, bool sync_light_ring, bool collect_break_diag,
-    PhysicsTelemetry *break_tele)
+    PhysicsTelemetry *break_tele, PhysicsImmediateBatch *batch)
 {
   if (block_positions.empty())
   {
@@ -1815,8 +1815,20 @@ void UWorldMeshService::MarkBlocksChunkDirtyBatchFromEdit(
       }
       continue;
     }
+    const auto published = batch ? Cache.GetPublishCount(chunk_coord) : 0;
+    if (batch && batch->Matches(chunk_coord, Cache.GetChunkMeshRevision(chunk_coord), published) &&
+        Cache.IsPublishedMeshCurrentForInputs(chunk_coord, block_world))
+    {
+      // Consume the same budget slot. Each seam neighbor is checked separately.
+      ++batch->reused;
+      ++immediate_done;
+      continue;
+    }
     note_race_before_immediate(chunk_coord);
     RebuildChunkImmediate(block_world, *registry, chunk_coord);
+    if (batch && Cache.GetPublishCount(chunk_coord) != published)
+      batch->Record(chunk_coord, Cache.GetChunkMeshRevision(chunk_coord),
+                    Cache.GetPublishCount(chunk_coord));
     note_dark_after_immediate(chunk_coord);
     ++immediate_done;
   }

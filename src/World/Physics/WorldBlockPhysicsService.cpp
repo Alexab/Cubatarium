@@ -410,11 +410,12 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
       world.ApplyEditFastRelight(positions, &invalidations);
   }
   const auto after_light = stamp();
+  PhysicsImmediateBatch immediate_batch;
   for (const auto &edit : visual_edits)
   {
     if (edit.immediate)
       world.MarkBlockChunkDirty(edit.position, /*sync_neighbor_chunks=*/true,
-                                /*sync_light_ring=*/false);
+                                /*sync_light_ring=*/false, &immediate_batch);
     else
       world.MarkBlockChunkDirtyFromPhysics(edit.position);
   }
@@ -432,6 +433,7 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
         " columns=" + std::to_string(light_edits.size()) +
         " reused_columns=" + std::to_string(reused_columns) +
         " edits=" + std::to_string(visual_edits.size()) +
+        " reused_meshes=" + std::to_string(immediate_batch.reused) +
         " fluid_events=" + std::to_string(fluid_events.size()));
   }
   if (!visual_edits.empty() && IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
