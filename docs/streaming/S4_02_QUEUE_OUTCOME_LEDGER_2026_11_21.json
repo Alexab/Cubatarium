@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC trace (-23,0,0) across dirty scheduler and publication. Preserve all prior movement failures, R40 V12/13 and stage exits.",
+  "next_action": "RC capture dirty removal cause across focus horizon during failed run before a policy change. Preserve all prior movement failures, R40 V12/13 and stage exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14847,5 +14847,14 @@
       "bytes": 35952
     },
     "previous_action": "RC trace four missing mesh census columns at stop through scheduling and admission. Preserve all prior movement failures, R40 V12/13 and stage exits."
+  },
+  "rc16_watch": {
+    "status": "DIAGNOSTIC_ONLY_ANALYZER_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_WATCH_RESULT_2026_12_16.json",
+      "sha256": "539831094af9275860490db4e8f1a246b80de05a7ea03fc73b21b69a43bc5cae",
+      "bytes": 50989
+    },
+    "previous_action": "RC trace (-23,0,0) across dirty scheduler and publication. Preserve all prior movement failures, R40 V12/13 and stage exits."
   }
 }

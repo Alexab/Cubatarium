@@ -9808,13 +9808,24 @@
         "sha256": "ecbaa4447c33a0008e9e8f287bd83467f65f060e407973c5a836871f3fbbaab3",
         "bytes": 35952
       }
+    },
+    {
+      "id": "S6.RC16.WATCH",
+      "certificate": "S6_RC16_WATCH_RESULT_2026_12_16.json",
+      "sha256": "539831094af9275860490db4e8f1a246b80de05a7ea03fc73b21b69a43bc5cae",
+      "status": "DIAGNOSTIC_ONLY_ANALYZER_FAIL",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_WATCH_RESULT_2026_12_16.json",
+        "sha256": "539831094af9275860490db4e8f1a246b80de05a7ea03fc73b21b69a43bc5cae",
+        "bytes": 50989
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC trace (-23,0,0) across dirty scheduler and publication. Preserve all prior movement failures, R40 V12/13 and stage exits.",
+  "next_action": "RC capture dirty removal cause across focus horizon during failed run before a policy change. Preserve all prior movement failures, R40 V12/13 and stage exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23177,5 +23188,14 @@
       "bytes": 35952
     },
     "previous_action": "RC trace four missing mesh census columns at stop through scheduling and admission. Preserve all prior movement failures, R40 V12/13 and stage exits."
+  },
+  "rc16_watch": {
+    "status": "DIAGNOSTIC_ONLY_ANALYZER_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_WATCH_RESULT_2026_12_16.json",
+      "sha256": "539831094af9275860490db4e8f1a246b80de05a7ea03fc73b21b69a43bc5cae",
+      "bytes": 50989
+    },
+    "previous_action": "RC trace (-23,0,0) across dirty scheduler and publication. Preserve all prior movement failures, R40 V12/13 and stage exits."
   }
 }
