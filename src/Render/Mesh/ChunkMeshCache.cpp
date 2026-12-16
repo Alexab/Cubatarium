@@ -3173,6 +3173,9 @@ int UChunkMeshCache::DropRemeshDirtyBeyondRadius(glm::ivec3 center_chunk,
   };
   const auto has_live_light_repair_ticket = [this](glm::ivec3 coord)
   { return IsLightRepairRemesh && IsLightRepairRemesh(coord); };
+  // The scheduling focus can extend past the render radius. Pruning
+  // its first meshes here cancels the just-admitted stop repair each tick.
+  const int first_mesh_radius = std::max(RenderDistanceChunks, MeshFocusRadiusChunks);
   int dropped = 0;
   constexpr int kMaxDropPerCall = 6; // A28 T1: DirtyDropped/period ≤800 target
   for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end();)
@@ -3191,10 +3194,10 @@ int UChunkMeshCache::DropRemeshDirtyBeyondRadius(glm::ivec3 center_chunk,
     // FirstMesh ticket in that ring must keep its executable owner, including
     // cross-only predecessors and sections outside the preferred Y band.
     // Retire farther work with the existing policy and drop budget below.
-    if (MeshFocusValid && RenderDistanceChunks >= 0 && Dirty.IsFirstMesh(*it) &&
+    if (MeshFocusValid && Dirty.IsFirstMesh(*it) &&
         std::max(std::abs(static_cast<int64_t>(it->x) - MeshFocusGroundChunk.x),
                  std::abs(static_cast<int64_t>(it->z) - MeshFocusGroundChunk.z)) <=
-            static_cast<int64_t>(RenderDistanceChunks))
+            static_cast<int64_t>(first_mesh_radius))
     {
       trace_dirty_owner(*it, "retain_required_first_mesh");
       ++it;

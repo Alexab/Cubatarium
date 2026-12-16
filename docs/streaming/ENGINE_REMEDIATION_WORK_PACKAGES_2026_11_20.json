@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC test active mesh focus beyond render radius at DropRemeshDirtyBeyondRadius. Preserve all prior movement failures, R40 V12/13 and stage exits.",
+  "next_action": "RC16 two World_261 stop repetitions with native GPU profile and same owner sampling. Retain all prior FAIL, V12/13 and R40.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12911,5 +12911,14 @@
       "bytes": 36369
     },
     "previous_action": "RC capture dirty removal cause across focus horizon during failed run before a policy change. Preserve all prior movement failures, R40 V12/13 and stage exits."
+  },
+  "rc16_focus": {
+    "status": "PASS_FOCUSED_9",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FOCUS_RESULT_2026_12_16.json",
+      "sha256": "d713f1f350dd1f715e09797f3f1295aa253d606c9449793e0f4f79534f321951",
+      "bytes": 15063
+    },
+    "previous_action": "RC test active mesh focus beyond render radius at DropRemeshDirtyBeyondRadius. Preserve all prior movement failures, R40 V12/13 and stage exits."
   }
 }

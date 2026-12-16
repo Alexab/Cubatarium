@@ -23,12 +23,15 @@ inline bool Required(glm::ivec3 coord)
 inline void Configure(Fixture &f, const std::string &kind)
 {
   Native::Require(kind=="horizontal"||kind=="vertical"||kind=="cross"||
+                  kind=="focus"||kind=="beyond-focus"||kind=="render"||
                   kind=="outside"||kind=="batch"||kind=="remesh", "finite required FirstMesh case");
   f.kind=kind;
   Native::Configure(f.physical,LightingMode::Flat);
   Native::Require(Native::Finish(f.physical)["complete"],"actual baseline publication");
   auto &w=f.physical.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
   cache.SetRenderDistanceChunks(4);cache.SetMeshRebuildFocus({0,0,0},4);
+  if(kind=="focus"||kind=="beyond-focus")cache.SetMeshRebuildFocus({0,0,0},5);
+  if(kind=="render")cache.SetMeshRebuildFocus({0,0,0},3);
   if(kind=="cross")
   {
     auto defs=w.GetBlockRegistry().GetDefinitionsShared();
@@ -42,6 +45,9 @@ inline void Configure(Fixture &f, const std::string &kind)
     for(int x : {-4,-3,-2,-1,1,2,3,4})f.coords.emplace_back(x,-3,1);
     for(int x=5;x<13;++x)f.coords.emplace_back(x,-3,1);
   }
+  else if(kind=="focus")f.coords.emplace_back(-5,-3,0);
+  else if(kind=="beyond-focus")f.coords.emplace_back(-6,-3,0);
+  else if(kind=="render")f.coords.emplace_back(-4,-3,0);
   else f.coords.emplace_back(kind=="outside"?5:(kind=="vertical"?1:3),-3,0);
   if(kind=="vertical")f.center.y=-6;
   for(auto coord:f.coords)w.GetBlockWorld().SetBlock(coord*16+glm::ivec3(8,8,8),f.block);
@@ -77,7 +83,7 @@ inline Json Inspect(Fixture &f)
     if(f.kind=="cross"||f.kind=="remesh")data&=w.GetBlockWorld().GetBlock(coord*16+glm::ivec3(9,8,8))==f.block;
     prior&=cache.GetPublishCount(coord)==f.publications[n]&&(!f.publications[n]||cache.HasPublishedSectionDraw(coord));
     revisions&=mesh.GetChunkMeshRevision(coord)==f.revisions[n];
-    if(mesh.IsChunkMeshDirty(coord)){if(Required(coord))++required;else ++outside;}
+    if(mesh.IsChunkMeshDirty(coord)){if(Required(coord)||f.kind=="focus")++required;else ++outside;}
   }
   return {{"data_preserved",data},{"predecessor_preserved",prior},{"mesh_revisions_unchanged",revisions},
           {"required_owners",required},{"outside_owners",outside}};
@@ -101,7 +107,7 @@ inline Json Run(const std::string &kind,int prefix)
     else Native::Require(refusals>0&&attempts>=static_cast<size_t>(prefix+1),"actual original maintenance cutoff");
     Native::Require(out["after"]["data_preserved"]&&out["after"]["predecessor_preserved"]&&out["after"]["mesh_revisions_unchanged"],"maintenance preserves actual data/publication/revisions");
     if(prefix>=0)Operation(f);
-    const bool prunable=kind=="outside"||kind=="remesh";
+    const bool prunable=kind=="beyond-focus"||kind=="outside"||kind=="remesh";
     if(kind=="batch")
     {
       if(prefix<0)Native::Require(dropped==6&&out["after"]["required_owners"]==8&&out["after"]["outside_owners"]==2,"six outside drops retain all8 actual required FirstMesh owners");

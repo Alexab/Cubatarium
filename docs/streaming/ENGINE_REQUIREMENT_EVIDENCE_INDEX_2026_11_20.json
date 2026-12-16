@@ -9830,13 +9830,24 @@
         "sha256": "b326323d0830cf4ce45a952b065fbc93916e30c747b7b9a96056030b9ce6a083",
         "bytes": 36369
       }
+    },
+    {
+      "id": "S6.RC16.FOCUS",
+      "certificate": "S6_RC16_FOCUS_RESULT_2026_12_16.json",
+      "sha256": "d713f1f350dd1f715e09797f3f1295aa253d606c9449793e0f4f79534f321951",
+      "status": "PASS_FOCUSED_9",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FOCUS_RESULT_2026_12_16.json",
+        "sha256": "d713f1f350dd1f715e09797f3f1295aa253d606c9449793e0f4f79534f321951",
+        "bytes": 15063
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC test active mesh focus beyond render radius at DropRemeshDirtyBeyondRadius. Preserve all prior movement failures, R40 V12/13 and stage exits.",
+  "next_action": "RC16 two World_261 stop repetitions with native GPU profile and same owner sampling. Retain all prior FAIL, V12/13 and R40.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23217,5 +23228,14 @@
       "bytes": 36369
     },
     "previous_action": "RC capture dirty removal cause across focus horizon during failed run before a policy change. Preserve all prior movement failures, R40 V12/13 and stage exits."
+  },
+  "rc16_focus": {
+    "status": "PASS_FOCUSED_9",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FOCUS_RESULT_2026_12_16.json",
+      "sha256": "d713f1f350dd1f715e09797f3f1295aa253d606c9449793e0f4f79534f321951",
+      "bytes": 15063
+    },
+    "previous_action": "RC test active mesh focus beyond render radius at DropRemeshDirtyBeyondRadius. Preserve all prior movement failures, R40 V12/13 and stage exits."
   }
 }
