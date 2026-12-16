@@ -10325,13 +10325,24 @@
         "sha256": "445e798621cfec3a2cd6abc38403308abfca43852553d93a63d0fd100cd19efe",
         "bytes": 708259
       }
+    },
+    {
+      "id": "S6.RC16.RESTORED",
+      "certificate": "S6_RC16_RESTORED_RESULT_2026_12_16.json",
+      "sha256": "83c893c7312d4d23636a5fcefc18185092ead933339b8e9dbdb2956060ee1f02",
+      "status": "INTERNAL_ONLY_RESTORED_RELEASE_MOVEMENT_STOP_AND_PARITY_OPEN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_RESTORED_RESULT_2026_12_16.json",
+        "sha256": "83c893c7312d4d23636a5fcefc18185092ead933339b8e9dbdb2956060ee1f02",
+        "bytes": 108409
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Verify restored Release, document debts and stop by 21:00 Moscow. Preserve S0-S6.",
+  "next_action": "Stop per user deadline 16 December 21:00 Moscow. On explicit resume S6.05 V01 trace pending light after stop against complete coverage and measure movement on W261, then use RC16 early release backlog. All S0-S6 gates retained.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -24108,5 +24119,14 @@
       "bytes": 708259
     },
     "previous_action": "Check pending GPU fluid surface rows, then stop by 21:00 Moscow. Preserve S0-S6."
+  },
+  "rc16_restored": {
+    "status": "INTERNAL_ONLY_RESTORED_RELEASE_MOVEMENT_STOP_AND_PARITY_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_RESTORED_RESULT_2026_12_16.json",
+      "sha256": "83c893c7312d4d23636a5fcefc18185092ead933339b8e9dbdb2956060ee1f02",
+      "bytes": 108409
+    },
+    "previous_action": "Verify restored Release, document debts and stop by 21:00 Moscow. Preserve S0-S6."
   }
 }
