@@ -1,4 +1,5 @@
 #include "World/Streaming/ChunkEmergeCoordinator.h"
+#include "World/Streaming/LeadingLightColumn.h"
 #include "World/Streaming/ColumnDirectFlow.h"
 #include "World/Streaming/DirtyStreamingReserve.h"
 #include "World/Streaming/DirtyTickDomain.h"
@@ -2501,6 +2502,12 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   int mesh_schedule = LastBudget.MaxMeshSchedule;
   // LastBudget may still contain the previous frame's final zero clamp.
   const auto &authorization = LimitedFramePending ? LimitedFrameBudget : LastBudget;
+  const int approach_floor = cutum::ApproachMeshFloor(
+      moving, world.IsEnterSessionActive() || world.IsEnterLitGateActive(),
+      visual_holes || missing_underfeet || world.GetPhysicsTelemetry().FocusMissingMesh > 0 ||
+          world.GetPhysicsTelemetry().VisibleBlackFocusN > 0 ||
+          world.GetPhysicsTelemetry().PostLoadRingNotReady > 0,
+      mesh_service.GetLastDirtyFmN(), authorization.MaxMeshSchedule);
   const int initial_mesh_schedule = authorization.MaxMeshSchedule;
   const int initial_mesh_drain = authorization.MaxMeshDrain;
   auto &progress_stats = world.GetPhysicsTelemetryMutable();
@@ -2960,6 +2967,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       {
         outside_focus_mesh = std::max(outside_focus_mesh, 1);
       }
+      if (!idle_recovery && !idle_remesh_debt && !underfeet_undrawn)
+        outside_focus_mesh = std::max(outside_focus_mesh, approach_floor);
       mesh_service.SetMaxOutsideFocusMeshPerFrame(outside_focus_mesh);
       // Schedule ring: pending_underfeet alone must NOT clamp to r=1 — that
       // latched MaxHorizontalDist during flight while PendingLight stayed high
@@ -6509,6 +6518,14 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       mesh_drain = LastBudget.MaxMeshDrain = progress.drain;
       world.GetPhysicsTelemetryMutable().MeshAbortProgressGranted =
           mesh_schedule != 0 || mesh_drain != 0;
+    }
+    // Leave room for first meshes on approach before the pipeline clamp.
+    // The usual output, admission, horizontal and capture limits still apply.
+    if (approach_floor > mesh_schedule && pipeline_outstanding < backpressure_threshold)
+    {
+      mesh_schedule = LastBudget.MaxMeshSchedule = approach_floor;
+      if (idle_abort)
+        world.GetPhysicsTelemetryMutable().MeshAbortProgressGranted = true;
     }
     const size_t requested_schedule =
         static_cast<size_t>(std::max(0, mesh_schedule));

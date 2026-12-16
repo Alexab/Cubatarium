@@ -25555,5 +25555,14 @@
       "bytes": 69176
     },
     "previous_action": "Stop by 21:00 Moscow. Check repeated boundary relight slices and document release debts, preserve S0-S6."
+  },
+  "rc16_floor": {
+    "status": "EARLY_MESH_INCREASE_STOP_PASS_MOVEMENT_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FLOOR_RESULT_2026_12_16.json",
+      "sha256": "8581c7daefddbb5b7c28227230eac71cdff08f648fdd54d2fc1c1c10b03c6901",
+      "bytes": 69289
+    },
+    "previous_action": "Stop by 21:00 Moscow. Check motion schedule and document release debts, preserve S0-S6."
   }
 }

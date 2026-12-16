@@ -7,6 +7,14 @@
 
 namespace cutum
 {
+inline int ApproachMeshFloor(bool moving, bool entering, bool localDebt,
+                             int firstMeshes, int authorized)
+{
+  if (!moving || entering || localDebt || firstMeshes <= 0 || authorized <= 0)
+    return 0;
+  return authorized < 2 ? authorized : 2;
+}
+
 // One position per epoch on the leading edge. Return block-addressable
 // columns only, including their input halo.
 inline std::optional<glm::ivec2> LeadingLightColumn(

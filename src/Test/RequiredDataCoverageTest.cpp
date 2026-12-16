@@ -35,6 +35,15 @@ int main()
                !leading({-6,0,0}, 1, 1, false, false) &&
                !leading({-6,0,0}, 1, 1, true, true),
            "leading first mesh uses only spare forward capacity");
+    using cutum::ApproachMeshFloor;
+    Expect(ApproachMeshFloor(true, false, false, 40, 16) == 2 &&
+               ApproachMeshFloor(true, false, false, 40, 1) == 1 &&
+               !ApproachMeshFloor(true, false, false, 40, 0) &&
+               !ApproachMeshFloor(true, false, true, 40, 8) &&
+               !ApproachMeshFloor(true, true, false, 40, 8) &&
+               !ApproachMeshFloor(false, false, false, 40, 8) &&
+               !ApproachMeshFloor(true, false, false, 0, 8),
+           "approach progress requires coverage, motion and authorization");
     using cutum::LeadingLightColumn;
     for (const glm::ivec2 dir : {glm::ivec2(1,0), glm::ivec2(-1,0),
                                  glm::ivec2(0,1), glm::ivec2(0,-1)})
