@@ -52,7 +52,7 @@ def command(profile, row, source, directory, actions, timeout):
     return cmd
 
 
-def verify_step(row, folder, expected, seen):
+def _verify_identity(row, folder, expected, seen):
     route = read(folder/"route.json")
     name = route["fixture_world"]
     require(re.fullmatch("EngineSmoke_[0-9a-f]{32}",name) and name not in seen, "fixture identity")
@@ -66,6 +66,75 @@ def verify_step(row, folder, expected, seen):
             bot["isolated_world"] == name and bot["world_actions"] == row["route"]["world_actions"],
             "action binding")
     require(bot["waypoints"] == row["route"]["waypoints"], "route drift")
+    return name
+
+
+def material_gate(verdict, trip, exit_code):
+    """Permit persistence evidence to advance independently of aggregate acceptance."""
+    required = {"runtime", "startup", "normal_shutdown", "build_provenance", "world_actions"}
+    deferred = {"visual", "performance"}
+    if trip:
+        required.update(("route", "route_path", "inspection"))
+    else:
+        required.add("observation")
+        deferred.update(("route", "inspection", "fixture_opaque_depth"))
+    states = {k:v["status"] for k,v in verdict["components"].items()}
+    require((verdict["status"],exit_code) in (("PASS",0),("UNTESTED",2)), "process verdict")
+    require(all(states.get(k) == "PASS" for k in required), "incomplete material evidence")
+    require(all(v == "PASS" or (v == "UNTESTED" and k in deferred)
+                for k,v in states.items()), "unrelated failure or undeclared gap")
+
+
+def verified_save(world, row, expected_hash, pack_id, material):
+    from engine_world_actions import read_disk_cell
+    require(world.is_dir() and world.resolve().parent == (ROOT/"bin/worlds").resolve(),
+            "missing or foreign save")
+    require(world_fingerprint(world) == expected_hash, "save drift")
+    metadata = read(world/"world_data.json")
+    require(metadata["world_seed"] == row["seed"] and
+            metadata["resource_packs"]["secondary"] == [pack_id], "save profile")
+    user = read(world/"users.json")["Username"]
+    require(all(user[k] == value for k,value in row["pose"].items()), "saved pose drift")
+    cell = row["route"]["world_actions"]["entries"][0]["cell"]
+    disk = read_disk_cell(world,cell)
+    require(disk.get("id") == {"stone":560,"glowstone":376,"air":0}[material], "disk cell")
+    return disk
+
+
+def material_receipt(row, folder, source, expected, seen, exit_code, pack_id):
+    from engine_world_actions import evaluate
+    from engine_round_trip_evidence import evaluate as returned
+    worlds = ROOT/"bin/worlds"
+    trip = row["route"]["mode"] == "round_trip"
+    verdict = read(folder/"smoke-verdict.json")
+    material_gate(verdict,trip,exit_code)
+    name = _verify_identity(row,folder,expected,seen)
+    route = read(folder/"route.json")
+    require(route["world_source"] == source and source in seen, "wrong input world")
+    flight = read(folder/"flight_sim_report.json")
+    require(flight["exit_code"] == 0 and flight["strict_no_relocation"] and
+            flight["diagnostic_relocations_after_start"] == 0 and
+            read(folder/"desktop-normal-shutdown.json")["status"] == "PASS", "flight or shutdown")
+    plan = row["route"]["world_actions"]
+    entry, = plan["entries"]
+    before = verified_save(worlds/source,row,expected,pack_id,entry["expected"])
+    target = worlds/name
+    require(target.is_dir(), "missing produced world")
+    produced = world_fingerprint(target)
+    after = verified_save(target,row,produced,pack_id,entry.get("replacement",entry["expected"]))
+    cohort = returned(folder,flight,read(folder/"bot-route.json")) if trip else None
+    if trip:
+        require(cohort == verdict["components"]["route"], "return cohort")
+    evidence = evaluate(folder,target,plan,cohort)
+    require(evidence == verdict["components"]["world_actions"] ==
+            read(folder/"world-actions-evidence.json"), "native material mismatch")
+    return dict(source=source,before=expected,target=name,after=produced,
+                input_cell=before,output_cell=after,aggregate=verdict["status"],
+                scope="persisted material only",exit_code=exit_code)
+
+
+def verify_step(row, folder, expected, seen):
+    name = _verify_identity(row, folder, expected, seen)
     verdict = read(folder/"smoke-verdict.json")
     require(verdict["status"] == "PASS" and
             all(verdict["components"][key]["status"] == "PASS" for key in ("world_actions","normal_shutdown"))

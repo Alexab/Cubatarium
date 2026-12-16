@@ -77,6 +77,22 @@ class ChainTest(unittest.TestCase):
             self.assertEqual(len(names),5)
             self.assertEqual(result,(names[-1],chain.world_fingerprint(worlds/names[-1])))
 
+    def test_material_gate(self):
+        for trip in (True,False):
+            required=["runtime","startup","normal_shutdown","build_provenance","world_actions"]
+            required+=["route","inspection","route_path"] if trip else ["observation"]
+            states={k:dict(status="PASS") for k in required}
+            states["performance"]=dict(status="UNTESTED")
+            verdict=dict(status="UNTESTED",components=states)
+            chain.material_gate(verdict,trip,2)
+            for key in required+["performance","unexpected"]:
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    chain.material_gate(dict(verdict,components=dict(states,**{
+                        key:dict(status="FAIL" if key=="performance" else "UNTESTED")})),trip,2)
+            for code in (0,1,124):
+                with self.assertRaises(ValueError):
+                    chain.material_gate(verdict,trip,code)
+
     def test_handoff(self):
         self.simulate()
 
