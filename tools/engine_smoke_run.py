@@ -445,7 +445,10 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         column_record_writer_case: str = "settled",
         probe_fast_generation_exit: bool = False,
         hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None,
-        qhd_window: bool = False, optics_observer: str | None = None) -> dict:
+        qhd_window: bool = False, optics_observer: str | None = None,
+        fixed_transition_fog: bool = False) -> dict:
+    if fixed_transition_fog and (fixture_scene != "air-water-surface-transition" or not qhd_window):
+        raise ValueError("fixed transition fog requires the QHD crossing fixture")
     optics = fixture_scene is not None and fixture_scene.startswith("fixed-")
     if optics or optics_observer is not None:
         from engine_optics_layers import SCENE as layers
@@ -619,6 +622,13 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             config_path = runtime / "config.json"
             config_path.write_bytes(flat_publication_payload(config_path.read_bytes()))
             (artifacts / "config.flat-publication.json").write_bytes(config_path.read_bytes())
+        if fixed_transition_fog:
+            config_path = runtime / "config.json"
+            config = json.loads(config_path.read_bytes())
+            config["render"]["fog_pull_in_enabled"] = False
+            payload = (json.dumps(config, indent=2) + "\n").encode("utf-8")
+            config_path.write_bytes(payload)
+            (artifacts / "config.transition.json").write_bytes(payload)
         scene = None
         if optics:
             from engine_optics_layers import YAW, PITCH, prepare, config_payload
@@ -1403,6 +1413,8 @@ def main() -> int:
                         help="isolated config override, restored byte-for-byte after the run")
     parser.add_argument("--process-timeout", type=float,
                         help="explicit wall deadline for bounded diagnostics; timeout is a failure")
+    parser.add_argument("--fixed-transition-fog", action="store_true",
+                        help="disable adaptive fog pull-in for the QHD water crossing only")
     parser.add_argument("--qhd-window", action="store_true", help="verify 2560x1440 client and post-render viewport")
     parser.add_argument("--normal-shutdown", action="store_true",
                         help="require native desktop teardown and the resource retirement report")
@@ -1456,6 +1468,7 @@ def main() -> int:
                   flow_only=args.flow_only,
                   normal_shutdown=args.normal_shutdown,
                   qhd_window=args.qhd_window, optics_observer=args.optics_observer,
+                  fixed_transition_fog=args.fixed_transition_fog,
                   probe_generation_shutdown=args.probe_generation_shutdown,
                   probe_column_record_writers=args.probe_column_record_writers,
                   column_record_writer_case=args.column_record_writer_case,
