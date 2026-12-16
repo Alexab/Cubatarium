@@ -9643,13 +9643,24 @@
         "sha256": "1fa85e888521378c1b08514e705213318ccca5db9753fc952054c2ede76bbea6",
         "bytes": 6720
       }
+    },
+    {
+      "id": "S6.04.V07.D04.DISPATCH",
+      "certificate": "S6_V07_D04_DISPATCH_RESULT_2026_12_16.json",
+      "sha256": "b0fb5f51e327a94753212900fb64810f80694fa386b4286be10a34ed0fc798cf",
+      "status": "PASS_CACHE_SERVICE_FIXED_WORKLOAD",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_DISPATCH_RESULT_2026_12_16.json",
+        "sha256": "b0fb5f51e327a94753212900fb64810f80694fa386b4286be10a34ed0fc798cf",
+        "bytes": 5501
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC V07 D04 R6. Measure real cache dispatch under steady arrivals with multiple eligible competitors and gates. Account for legacy materialization and service bounds. Preserve native Release regression, V01 R39, V12 and all exits.",
+  "next_action": "RC V07 D04 R7. Quantify legacy lane and unified materialization at scheduler boundaries separately from bounded ranking. Reconcile numerical source visits, order, and dispatch evidence before V07 closure. Preserve RC window, V01 R39, V08/V12 prerequisites and all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -22878,5 +22889,14 @@
       "bytes": 6720
     },
     "previous_action": "RC V07 D04 R5. Ensure exact relit priority beyond the 64-section probe range and evaluate actual dispatch delay under sustained arrivals. Keep legacy view cost, native Release regression, V01 R39, V12 and all exits."
+  },
+  "v07_d04_dispatch": {
+    "status": "PASS_CACHE_SERVICE_FIXED_WORKLOAD",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_DISPATCH_RESULT_2026_12_16.json",
+      "sha256": "b0fb5f51e327a94753212900fb64810f80694fa386b4286be10a34ed0fc798cf",
+      "bytes": 5501
+    },
+    "previous_action": "RC V07 D04 R6. Measure real cache dispatch under steady arrivals with multiple eligible competitors and gates. Account for legacy materialization and service bounds. Preserve native Release regression, V01 R39, V12 and all exits."
   }
 }

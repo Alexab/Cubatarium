@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC V07 D04 R6. Measure real cache dispatch under steady arrivals with multiple eligible competitors and gates. Account for legacy materialization and service bounds. Preserve native Release regression, V01 R39, V12 and all exits.",
+  "next_action": "RC V07 D04 R7. Quantify legacy lane and unified materialization at scheduler boundaries separately from bounded ranking. Reconcile numerical source visits, order, and dispatch evidence before V07 closure. Preserve RC window, V01 R39, V08/V12 prerequisites and all exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12759,5 +12759,14 @@
       "bytes": 6720
     },
     "previous_action": "RC V07 D04 R5. Ensure exact relit priority beyond the 64-section probe range and evaluate actual dispatch delay under sustained arrivals. Keep legacy view cost, native Release regression, V01 R39, V12 and all exits."
+  },
+  "v07_d04_dispatch": {
+    "status": "PASS_CACHE_SERVICE_FIXED_WORKLOAD",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_DISPATCH_RESULT_2026_12_16.json",
+      "sha256": "b0fb5f51e327a94753212900fb64810f80694fa386b4286be10a34ed0fc798cf",
+      "bytes": 5501
+    },
+    "previous_action": "RC V07 D04 R6. Measure real cache dispatch under steady arrivals with multiple eligible competitors and gates. Account for legacy materialization and service bounds. Preserve native Release regression, V01 R39, V12 and all exits."
   }
 }

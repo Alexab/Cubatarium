@@ -2645,6 +2645,9 @@ endif()
 add_test(NAME mesh_worker_overflow_refusal_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-overflow-refusal)
 set_tests_properties(mesh_worker_overflow_refusal_test PROPERTIES LABELS "integration;streaming;memory" TIMEOUT 30)
+add_test(NAME mesh_dispatch_bound_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-dispatch-bound)
+set_tests_properties(mesh_dispatch_bound_test PROPERTIES LABELS "integration;streaming" TIMEOUT 120)
 add_test(NAME mesh_ghost_prune_bound_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --ghost-prune-bound)
 set_tests_properties(mesh_ghost_prune_bound_test PROPERTIES LABELS "integration;streaming;memory" TIMEOUT 30)

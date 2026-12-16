@@ -1288,6 +1288,85 @@ TestOverflowRetryWithNoDirtyAdmission(cutum::UBlockRegistry &registry)
   Expect(!cache.HasPendingDirty(), "retry leaves no orphan demand");
 }
 
+static int TestMeshDispatchBound(cutum::UBlockRegistry &registry)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  const auto farKey = [](int i) { return glm::ivec3(20 + i % 17, 0, i / 17); };
+  const auto nearKey = [](int i) { return glm::ivec3(i % 9 - 4, 0, i / 9 - 4); };
+  const std::array<glm::ivec3, 3> targets{{{6,0,1},{6,0,2},{6,0,3}}};
+  const auto load = [&](glm::ivec3 key) {
+    world.SetBlock(key * CHUNK_SIZE + glm::ivec3(1,2,3), kStone);
+    auto &chunk = *world.GetChunkManager().GetChunk(key);
+    for (int y = 0; y < CHUNK_SIZE; ++y)
+      for (int z = 0; z < CHUNK_SIZE; ++z)
+        for (int x = 0; x < CHUNK_SIZE; ++x)
+          chunk.SetLightLocal({x,y,z}, 15, 0);
+  };
+  for (int i = 0; i < 257; ++i) load(farKey(i));
+  for (int i = 0; i < 72; ++i) load(nearKey(i));
+  for (auto key : targets) load(key);
+  bool passed = true;
+  for (bool first : {true, false})
+  {
+    UChunkMeshCache cache;
+    auto settings = MakeFrustumMeshSettings();
+    cache.SetRenderSettings(settings);
+    if (!first)
+    {
+      cache.RebuildAll(world, registry);
+      for (auto key : targets)
+        Expect(cache.HasDrawableGreedyMesh(key), "published remesh predecessor");
+    }
+    settings.AsyncMeshing = true;
+    cache.SetRenderSettings(settings);
+    cache.SetMeshRebuildFocus({0,0,0}, 6);
+    const auto admit = [&](glm::ivec3 key) {
+      if (first)
+        cache.MarkDirtyPriority(key);
+      else
+      {
+        cache.MarkDirty(key);
+        Expect(cache.PrioritizeVisibleLightRepairRemesh(key), "priority repair admitted");
+      }
+    };
+    for (int i = 0; i < 128; ++i) admit(farKey(i));
+    for (auto key : targets) admit(key);
+    for (int i = 128; i < 257; ++i) admit(farKey(i));
+    Expect(cache.GetDirtyCount() == 260, "initial dispatch owners");
+    std::array<int,3> service{};
+    const int limit = first ? 18 : 36;
+    for (int tick = 1; tick <= limit; ++tick)
+    {
+      admit(nearKey(2*tick-2));
+      admit(nearKey(2*tick-1));
+      const auto stats = cache.RebuildDirtyChunksWithStats(world, registry, 8, 1, false, 0);
+      Expect(cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)), "CPU worker completion");
+      int hits = 0;
+      for (size_t j = 0; j < targets.size(); ++j)
+        if (cache.WasScheduledThisFrame(targets[j]))
+        {
+          ++hits;
+          if (!service[j]) service[j] = tick;
+        }
+      std::cerr << "D04 first=" << first << " tick=" << tick
+                << " issued=" << stats.Scheduled << " hits=" << hits
+                << " completed=" << cache.GetMeshCompletedSize()
+                << " dirty=" << cache.GetDirtyCount() << " fm=" << cache.GetLiveDirtyFirstMeshCount()
+                << std::endl;
+      passed &= stats.Scheduled == 1 && hits <= 1 && cache.GetMeshCompletedSize() == 1 &&
+                cache.GetDirtyCount() > UChunkDirtySet::OrderingVisits &&
+                (first ? cache.GetLiveDirtyFirstMeshCount() == static_cast<int>(cache.GetDirtyCount())
+                       : cache.GetLiveDirtyFirstMeshCount() == 0);
+    }
+    std::cerr << "D04 first=" << first << " service=" << service[0] << ","
+              << service[1] << "," << service[2] << " limit=" << limit << std::endl;
+    for (int tick : service)
+      passed &= tick > 0 && tick <= limit;
+  }
+  return passed ? 0 : 3;
+}
+
 static int TestGhostPruneBound()
 {
   using namespace cutum;
@@ -16706,6 +16785,8 @@ int main(int argc, char **argv)
     }
     return 0;
   }
+  if (argc == 2 && std::string_view(argv[1]) == "--mesh-dispatch-bound")
+    return TestMeshDispatchBound(registry);
   if (argc == 2 && std::string_view(argv[1]) == "--ghost-prune-bound")
     return TestGhostPruneBound();
   if (argc == 3 && std::string_view(argv[1]) == "--mesh-dirty-handoff-one")
