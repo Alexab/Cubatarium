@@ -339,6 +339,20 @@ bool StoredFluidWouldMatchCurrent(
   return FluidStatesPackedEqual(blockWorld.GetFluidState(block_pos), stored);
 }
 
+// A permeable host keeps its block and stores a renewable source as
+// flowing water. Compare the normalized packed state before publishing an
+// edit, otherwise each wake creates another identical wake indefinitely.
+bool SourceWouldChange(const UBlockWorld &world,
+                       const UBlockDefinitionStorage &definitions,
+                       glm::ivec3 pos, BlockId fluid_id, bool is_liquid,
+                       bool waterlogged, FluidCellState current)
+{
+  if (is_liquid)
+    return !current.IsSource();
+  return !waterlogged || !StoredFluidWouldMatchCurrent(
+      world, definitions, pos, fluid_id, FluidCellState::Source());
+}
+
 bool TransformWouldChange(const UBlockWorld &blockWorld,
                             const UBlockDefinitionStorage &definitions,
                             glm::ivec3 block_pos, int sea_level,
@@ -498,7 +512,8 @@ bool TransformWouldChange(const UBlockWorld &blockWorld,
 
   if (new_is_source)
   {
-    return !is_liquid || !current_state.IsSource();
+    return SourceWouldChange(blockWorld, definitions, block_pos, fluid_id,
+                             is_liquid, is_waterlogged_permeable, current_state);
   }
 
   if (new_level <= 0 || new_level < min_survive || new_level > max_level)
@@ -745,7 +760,8 @@ FluidSpreadStats UFluidTransformSim::TickBlock(
 
   if (new_is_source)
   {
-    if (!is_liquid || !current_state.IsSource())
+    if (SourceWouldChange(blockWorld, definitions, block_pos, fluid_id,
+                          is_liquid, is_waterlogged_permeable, current_state))
     {
       UFluidFillPolicy::ApplyFluidFill(blockWorld, definitions, block_pos,
                                        fluid_id, FluidCellState::Source());

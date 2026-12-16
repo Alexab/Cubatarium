@@ -174,6 +174,54 @@ static void TestSourceNearOpenAirDoesNotStayInLiquidQueue(
       "settled source block is not kept as a spread target because of nearby air");
 }
 
+static void TestRenewableWaterInGrass(
+    const std::shared_ptr<cutum::UBlockDefinitionStorage> &definitions,
+    cutum::UFluidSpreadSystem &fluid)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions.get());
+  const glm::ivec3 cell(-1, 10, 0);
+  for (int x = -2; x <= 2; ++x)
+    for (int y = -1; y <= 1; ++y)
+      for (int z = -1; z <= 1; ++z)
+        world.SetBlock(cell + glm::ivec3(x, y, z), kStone);
+  for (const int dx : {-1, 1})
+  {
+    const auto source = cell + glm::ivec3(dx, 0, 0);
+    world.SetBlock(source, kWater);
+    world.SetFluidState(source, FluidCellState::Source());
+  }
+  world.SetBlock(cell, kTallGrass);
+  fluid.ShadowMode = false;
+  const auto fill = fluid.TickBlock(world, *definitions, 1, cell);
+  const auto wet = world.GetFluidState(cell);
+  FluidTest::Expect(fill.Applied == 1 && world.GetBlock(cell) == kTallGrass &&
+                        !wet.IsSource() && wet.Level == 1 && wet.GetKind() == FluidKind::Water,
+                    kTestName, "two sources wet grass without replacing it");
+  const auto again = fluid.TickBlock(world, *definitions, 2, cell);
+  FluidTest::Expect(!again.Applied && again.Changes.empty() && !again.NeedsReschedule &&
+                        PackFluidCellState(world.GetFluidState(cell)) == PackFluidCellState(wet),
+                    kTestName, "settled renewable water in grass has no duplicate edit");
+  FluidTest::Expect(!UFluidSpreadSystem::HasSpreadTarget(world, *definitions, cell),
+                    kTestName, "settled grass is not a spread target");
+  world.SetFluidState(cell, FluidCellState::Flowing(3).WithKind(FluidKind::Water));
+  FluidTest::Expect(UFluidSpreadSystem::HasSpreadTarget(world, *definitions, cell),
+                    kTestName, "different water level still requires an edit");
+  UFluidUpdateSet queue;
+  queue.Enqueue(cell);
+  FluidTest::RunPhysicsFluidQueueTicks(world, *definitions, queue, fluid, 64);
+  FluidTest::Expect(!queue.GetStats().Depth && world.GetBlock(cell) == kTallGrass &&
+                        PackFluidCellState(world.GetFluidState(cell)) == PackFluidCellState(wet),
+                    kTestName, "renewable grass corrects the level and drains across a seam");
+  world.SetBlock(cell, BLOCK_AIR);
+  world.ClearFluidState(cell);
+  const auto air = fluid.TickBlock(world, *definitions, 80, cell);
+  FluidTest::Expect(air.Applied == 1 && world.GetBlock(cell) == kWater &&
+                        world.GetFluidState(cell).IsSource(),
+                    kTestName, "air between two sources still becomes a source");
+}
+
 static void TestCanopyGridDrainsQueue(
     const std::shared_ptr<cutum::UBlockDefinitionStorage> &definitions,
     cutum::UFluidSpreadSystem &fluid)
@@ -221,6 +269,7 @@ int main()
   TestStrandedWaterOnSaturatedPermeableDrainsQueue(definitions, fluid);
   TestFlowingWaterOverPermeableDoesNotChurn(definitions, fluid);
   TestSourceNearOpenAirDoesNotStayInLiquidQueue(definitions, fluid);
+  TestRenewableWaterInGrass(definitions, fluid);
   TestCanopyGridDrainsQueue(definitions, fluid);
 
   std::cout << kTestName << ": OK" << std::endl;
