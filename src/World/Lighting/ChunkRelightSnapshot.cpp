@@ -609,6 +609,17 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
                     static_cast<uint8_t>(1u << (axis * 2 + (d[axis] > 0 ? 1 : 0)));
               }
       }
+      // UChunk::LocalIndex is linear in x, y and z. Derive signed strides
+      // once in the same face order used to build the neighbor links.
+      struct Step { int axis, edge, stride; };
+      std::array<Step, 6> steps;
+      for (size_t face = 0; face < steps.size(); ++face)
+      {
+        const auto d = NEIGHBOR_OFFSETS[face];
+        const int axis = d.x ? 0 : d.y ? 1 : 2;
+        const int scale = axis == 0 ? 1 : axis == 1 ? CHUNK_SIZE : CHUNK_SIZE * CHUNK_SIZE;
+        steps[face] = {axis, d[axis] > 0 ? CHUNK_SIZE - 1 : 0, scale * d[axis]};
+      }
       const auto flood = [&](bool sky)
       {
         auto &work = sky ? result.sky_flood_work : result.block_flood_work;
@@ -709,31 +720,26 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
             const auto packed = (*source_tile->light)[source_index];
             if ((sky ? UnpackSky(packed) : UnpackBlock(packed)) != level)
               continue;
-            const glm::ivec3 local(source_index % CHUNK_SIZE,
-                                   (source_index / CHUNK_SIZE) % CHUNK_SIZE,
-                                   source_index / (CHUNK_SIZE * CHUNK_SIZE));
+            const int x = source_index % CHUNK_SIZE;
+            const int y = (source_index / CHUNK_SIZE) % CHUNK_SIZE;
+            const int z = source_index / (CHUNK_SIZE * CHUNK_SIZE);
             for (size_t face = 0; face < 6; ++face)
             {
               ++work.neighbor_visits;
-              auto next_local = local + NEIGHBOR_OFFSETS[face];
+              const auto &step = steps[face];
               Tile *tile = source_tile;
-              if (!InChunkLocal(next_local))
+              int index = source_index + step.stride;
+              const int axis = step.axis == 0 ? x : step.axis == 1 ? y : z;
+              if (axis == step.edge)
               {
                 tile = tile->neighbors[face];
                 if (!tile)
                   continue;
-                for (int axis = 0; axis < 3; ++axis)
-                {
-                  if (next_local[axis] < 0)
-                    next_local[axis] += CHUNK_SIZE;
-                  else if (next_local[axis] >= CHUNK_SIZE)
-                    next_local[axis] -= CHUNK_SIZE;
-                }
+                index -= CHUNK_SIZE * step.stride;
               }
-              if (next_local.y < tile->min_local_y ||
-                  next_local.y > tile->max_local_y)
+              const int next_y = (index / CHUNK_SIZE) % CHUNK_SIZE;
+              if (next_y < tile->min_local_y || next_y > tile->max_local_y)
                 continue;
-              const int index = UChunk::LocalIndex(next_local);
               auto &target = (*tile->light)[index];
               const int current = sky ? UnpackSky(target) : UnpackBlock(target);
               if (current >= level - 1)

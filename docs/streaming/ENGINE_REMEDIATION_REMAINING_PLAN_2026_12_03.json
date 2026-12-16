@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "RC16 measure CPU neighbor traversal and retain 4x8000 oracle, native movement and all prior FAIL. V12/13 and R40 pending.",
+  "next_action": "RC16 verify direct light seeding and repeat World_261 motion. Preserve V12/V13 R40 and all failures.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25141,5 +25141,14 @@
       "bytes": 4598
     },
     "previous_action": "RC inspect lighting solve cost across adjacent fluid edits; preserve all RC movement FAIL, R39 and V12/13 prerequisites."
+  },
+  "rc16_linear": {
+    "status": "PASS_SCOPED_CPU_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_LINEAR_RESULT_2026_12_16.json",
+      "sha256": "818a511514702b8886928d0f5efe2cdd9d0bd2dcd4ea88b19c45ea0958b01624",
+      "bytes": 4408
+    },
+    "previous_action": "RC16 measure CPU neighbor traversal and retain 4x8000 oracle, native movement and all prior FAIL. V12/13 and R40 pending."
   }
 }

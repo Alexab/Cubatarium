@@ -9742,13 +9742,24 @@
         "sha256": "395347ce20bb701bd03bcd178fbf55d497c0a34fa541844beef9d1643dd4fa97",
         "bytes": 4598
       }
+    },
+    {
+      "id": "S6.RC16.LINEAR",
+      "certificate": "S6_RC16_LINEAR_RESULT_2026_12_16.json",
+      "sha256": "818a511514702b8886928d0f5efe2cdd9d0bd2dcd4ea88b19c45ea0958b01624",
+      "status": "PASS_SCOPED_CPU_ONLY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_LINEAR_RESULT_2026_12_16.json",
+        "sha256": "818a511514702b8886928d0f5efe2cdd9d0bd2dcd4ea88b19c45ea0958b01624",
+        "bytes": 4408
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC16 measure CPU neighbor traversal and retain 4x8000 oracle, native movement and all prior FAIL. V12/13 and R40 pending.",
+  "next_action": "RC16 verify direct light seeding and repeat World_261 motion. Preserve V12/V13 R40 and all failures.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23057,5 +23068,14 @@
       "bytes": 4598
     },
     "previous_action": "RC inspect lighting solve cost across adjacent fluid edits; preserve all RC movement FAIL, R39 and V12/13 prerequisites."
+  },
+  "rc16_linear": {
+    "status": "PASS_SCOPED_CPU_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_LINEAR_RESULT_2026_12_16.json",
+      "sha256": "818a511514702b8886928d0f5efe2cdd9d0bd2dcd4ea88b19c45ea0958b01624",
+      "bytes": 4408
+    },
+    "previous_action": "RC16 measure CPU neighbor traversal and retain 4x8000 oracle, native movement and all prior FAIL. V12/13 and R40 pending."
   }
 }
