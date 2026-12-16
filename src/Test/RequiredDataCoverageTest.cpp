@@ -3,6 +3,7 @@
 #include "World/Streaming/RequiredPresentationCoverage.h"
 #include "World/Streaming/RequiredSectionScan.h"
 #include "World/Streaming/RequiredWorldDomain.h"
+#include "World/Streaming/LeadingLightColumn.h"
 #include <cstdlib>
 #include <iostream>
 #include <set>
@@ -19,6 +20,24 @@ static void Expect(bool value, const char *message)
 
 int main()
 {
+  {
+    using cutum::LeadingLightColumn;
+    for (const glm::ivec2 dir : {glm::ivec2(1,0), glm::ivec2(-1,0),
+                                 glm::ivec2(0,1), glm::ivec2(0,-1)})
+      for (int tick = 0; tick < 22; ++tick)
+      {
+        const auto column = LeadingLightColumn({-2,4,3}, glm::vec2(dir), 6, tick, 16);
+        const int offset = tick % 11 - 5;
+        Expect(column && column->x == -2 + (dir.x ? dir.x * 6 : offset) &&
+                   column->y == 3 + (dir.y ? dir.y * 6 : offset),
+               "light approach rotates across the leading edge only");
+      }
+    Expect(!LeadingLightColumn({}, {}, 6, 0, 16) &&
+               !LeadingLightColumn({}, {1,0}, 1, 0, 16) &&
+               !LeadingLightColumn({std::numeric_limits<int>::max(),0,0}, {1,0}, 6, 0, 16) &&
+               !LeadingLightColumn({0,0,std::numeric_limits<int>::min()}, {0,-1}, 6, 0, 16),
+           "reject stationary, unsupported and overflowing light approaches");
+  }
   {
     cutum::RequiredSectionScan scan;
     std::set<std::tuple<int, int, int>> visited;

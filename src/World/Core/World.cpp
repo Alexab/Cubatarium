@@ -114,6 +114,7 @@
 #include "World/Streaming/RelightInstallPlanner.h"
 #include "World/Streaming/RequiredDataCoverage.h"
 #include "World/Streaming/RequiredWorldDomain.h"
+#include "World/Streaming/LeadingLightColumn.h"
 #include "World/Streaming/RingReadinessBudget.h"
 #include "World/Streaming/SoftDeferEmptyPolicy.h"
 #include "World/Streaming/VisibleBlackAttribution.h"
@@ -12504,6 +12505,37 @@ void UWorld::MaintainRequiredWorldInputs(int data_budget,
                  !BlockWorld.HasCompleteLightSamplingCalculation(
                      coord, BlockRegistry->GetDefinitionsCatalogSnapshot());
         });
+  // The data halo is already leased. Use only a spare sample capture
+  // slot for a deferred approach column, leaving the original FIFO owner
+  // to reconcile against the validated result on its next visit.
+  if (!sample_captures && light_visit_budget > 0 && MeshService && Persistence &&
+      ProceduralTemplate.AsyncRelight && RequiresLightingLitGate() &&
+      !IsEnterSessionActive() && !IsEnterLitGateActive() &&
+      LastMovementSpeed > ProceduralTemplate.MovementPrefetchThreshold &&
+      HasAsyncRelightAdmissionRoom() && AsyncRelight &&
+      AsyncRelight->GetQueuedJobCount() + AsyncRelight->GetCompletedSize() <
+          static_cast<size_t>(std::max(1, AsyncRelight->GetWorkerCount()) * 4))
+  {
+    const auto key = LeadingLightColumn(focus, GetLastMovementDirXz(),
+                                        domain.light, StreamingFrameEpoch, CHUNK_SIZE);
+    if (key && !IsAsyncRelightColumnInFlight(*key))
+    {
+      const auto pending = PendingLightBeforeMesh.find(*key);
+      if (pending != PendingLightBeforeMesh.end())
+      {
+        const auto block = *key * CHUNK_SIZE;
+        const auto owner = Persistence->GetTerrainColumnRelightQueueInfo(block);
+        bool ready = owner.deferred_far && !owner.in_deque && !owner.deferred_visible;
+        for (int dz = -1; ready && dz <= 1; ++dz)
+          for (int dx = -1; ready && dx <= 1; ++dx)
+            ready = IsTerrainColumnCompleteFast({key->x + dx, 0, key->y + dz});
+        if (ready)
+          sample_captures += EnqueueAsyncTerrainColumnRelight(
+              block.x, block.y, pending->second.min_y, pending->second.max_y,
+              true, true, true, false, "leading_light_column");
+      }
+    }
+  }
   int noted = 0;
   if (RequiresLightingLitGate())
     Streaming->GetRequiredLightScan().Drain(
