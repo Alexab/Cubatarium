@@ -5,6 +5,17 @@ def uint(value, bits=64, *, positive=False):
     return type(value) is int and (0 < value if positive else 0 <= value) and value < 1 << bits
 
 
+def preview_clear(row):
+    """Old ambiguous requests stay excluded. A new bypass requires the live binding."""
+    policy = row.get("renderer_pixel_opaque_preview_shader_override")
+    if policy == 0:
+        return True
+    return (policy == 1 and
+            row.get("renderer_pixel_opaque_physical_preview_bypassed") is True and
+            row.get("renderer_pixel_opaque_vertex_light_preview") == 0 and
+            read_bound_field(row) is not None)
+
+
 def read_bound_field(row):
     evidence=row.get("renderer_pixel_opaque_bound_field")
     if evidence is None:

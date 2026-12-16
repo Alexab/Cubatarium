@@ -8,7 +8,7 @@ import json
 import math
 from pathlib import Path
 from engine_fixture_reference import near_cave_surface
-from engine_bound_field_evidence import read_bound_field
+from engine_bound_field_evidence import preview_clear, read_bound_field
 
 
 def finite(value):
@@ -94,7 +94,7 @@ def evaluate(scene: dict, perf: Path | None) -> dict:
                         not finite(row.get(prefix + "vertex_light_distance")) or
                         row[prefix + "vertex_light_distance"] > 0.03 or
                         row.get(prefix + "vertex_light_preview") != 0 or
-                        row.get(prefix + "preview_shader_override") != 0):
+                        not preview_clear(row)):
                     skip("missing_or_provisional_source_match"); continue
                 source_kind = row.get(prefix + "light_source_kind", 1)
                 cpu_source = (source_kind == 1 and finite(row.get(prefix + "source_index_count")) and

@@ -48,6 +48,24 @@ namespace cutum
 namespace
 {
 
+// The desktop bound probe validates uUseSurfaceSectionLight on the
+// current program. Both preview branches in fshader_greedy require it off.
+// Keep the independent world policy bit for mesh lifecycle diagnostics.
+template <class Record>
+bool PhysicalPreviewBypassed(const Record &r)
+{
+#if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
+  return false;
+#else
+  const auto &e = r.renderer_pixel_opaque_bound_field;
+  return e.requested && e.captured && e.valid && e.cpu_matches &&
+         e.frame_epoch == r.frame_epoch && e.world_epoch != 0 &&
+         e.world_epoch == r.renderer_pixel_opaque_world_epoch &&
+         e.field_incarnation && e.geometry_incarnation && e.program &&
+         r.renderer_pixel_opaque_vertex_light_preview == 0;
+#endif
+}
+
 struct Session
 {
   std::mutex Mutex;
@@ -6031,6 +6049,9 @@ void UFramePerfMonitor::Shutdown()
               << r.renderer_pixel_opaque_vertex_light_preview
               << ",\"renderer_pixel_surface_preview_shader_override\":"
               << ((r.renderer_gate_flags & (1u << 22)) != 0 ? 1 : 0)
+              << ",\"renderer_pixel_opaque_physical_preview_bypassed\":"
+              << (PhysicalPreviewBypassed(r) ? "true" : "false")
+
               << ",\"renderer_pixel_opaque_preview_shader_override\":"
               << static_cast<int>(
                      r.renderer_pixel_opaque_preview_shader_override)
@@ -6645,6 +6666,9 @@ void UFramePerfMonitor::Shutdown()
             << r.renderer_pixel_opaque_vertex_light_preview
             << ",\"renderer_pixel_surface_preview_shader_override\":"
             << ((r.renderer_gate_flags & (1u << 22)) != 0 ? 1 : 0)
+            << ",\"renderer_pixel_opaque_physical_preview_bypassed\":"
+            << (PhysicalPreviewBypassed(r) ? "true" : "false")
+
             << ",\"renderer_pixel_opaque_preview_shader_override\":"
             << static_cast<int>(r.renderer_pixel_opaque_preview_shader_override)
             << ",\"renderer_pixel_opaque_live_face_light_valid\":"

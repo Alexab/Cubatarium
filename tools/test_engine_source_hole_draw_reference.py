@@ -130,6 +130,23 @@ class SourceHoleDrawTest(unittest.TestCase):
         self.witnesses=[w for w in self.witnesses if w['frame_epoch']!=5]
         self.write_log();self.check('UNTESTED')
 
+    def test_physical_bypass_requires_current_binding_and_no_baked_preview(self):
+        row=self.hole_rows()[0]
+        row.update(renderer_pixel_opaque_preview_shader_override=1,
+                   renderer_pixel_opaque_vertex_light_preview=0)
+        self.check('UNTESTED')
+        row['renderer_pixel_opaque_physical_preview_bypassed']=True
+        self.check('PASS')
+        row['renderer_pixel_opaque_vertex_light_preview']=1
+        self.check('UNTESTED')
+        row['renderer_pixel_opaque_vertex_light_preview']=0
+        field=row['renderer_pixel_opaque_bound_field']
+        field['frame_epoch']+=1
+        self.check('FAIL')
+        field['frame_epoch']-=1
+        field.update(captured=False,valid=False)
+        self.check('UNTESTED')
+
     def test_no_before_evidence_and_unordered_action_frame_cannot_pass(self):
         self.rows=[r for r in self.rows if r['frame_epoch']>4]
         self.check('UNTESTED')

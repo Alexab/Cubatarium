@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from engine_bound_field_evidence import read_bound_field, uint
+from engine_bound_field_evidence import preview_clear, read_bound_field, uint
 from engine_rgb_reference import (material_contract, number, RgbContractError,
                                   shade_dry_floor, valid_material_witness)
 from engine_source_hole_reference import HoleReference
@@ -56,7 +56,7 @@ def evaluate_records(scene, rows, logs, *, action_frame, world_epoch, cell,
             count['geometry_faults']+=not geometry_ok
             presentation_ok=(row.get('renderer_pixel_opaque_drawable')==1 and
                 row.get('renderer_pixel_opaque_draw_ready')==1 and
-                row.get('renderer_pixel_opaque_preview_shader_override')==0)
+                preview_clear(row))
             field_fault=False
             if bound is None:
                 count['missing_bound']+=1

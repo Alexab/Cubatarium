@@ -10,7 +10,7 @@ import math
 from pathlib import Path
 import tempfile
 
-from engine_bound_field_evidence import read_bound_field, uint
+from engine_bound_field_evidence import preview_clear, read_bound_field, uint
 from engine_fixture_reference import near_cave_surface
 from engine_floor_light_reference import evaluate as floor_evaluate, expected_floor_light
 from engine_rgb_reference import evaluate as rgb_evaluate, number
@@ -86,7 +86,7 @@ def evaluate_records(scene, rows, logs, *, action_frame, world_epoch, cell,
                         row.get('renderer_pixel_opaque_vertex_light_block_id')==material and
                         row.get('renderer_pixel_opaque_drawable')==1 and
                         row.get('renderer_pixel_opaque_draw_ready')==1 and
-                        row.get('renderer_pixel_opaque_preview_shader_override')==0)
+                        preview_clear(row))
                     if not surface_ok:
                         counts[phase]['field_unjoined']+=1
                         continue
