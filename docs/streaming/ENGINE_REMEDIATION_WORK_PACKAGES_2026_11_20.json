@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 R30. Trace 600s restored control from startup through completed third waypoint, sync_edit relight, save drain and shutdown. Compare R29 healthy and R29B fault before any more runs. Preserve both timeout failures and exact donor check. Then negative-corrupt-reference. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+  "next_action": "S6.05 V01 R31. Target synchronous block physics lighting cost. Trace TickBlockPhysics → per-column light_edits → ApplyEditFastRelight → RelightChunkCoords. Find bounded equivalent reduction of repeated work preserving final block state, coverage, publication, invalidations, persistence and existing budgets. Run focused Release regression then restored 600s route with R29B acceptance, no timeout increase. Preserve both timeouts. Then negative-corrupt-reference. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12588,5 +12588,14 @@
       "bytes": 19867
     },
     "previous_action": "S6.05 V01 R29. Bind negative-wrong-binding live control to actual draw binding, matched healthy and restored phases with independent material, field and RGB evidence. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
+  },
+  "v01_launch_r30_2026_12_16": {
+    "status": "R30_TIMELINE_PASS_R29B_RESTORATION_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R30_RESULT_2026_12_16.json",
+      "sha256": "87fba4bf202f5428844ea71a59cdd9eff37f6fd0529553866768f2471d1bf862",
+      "bytes": 5601
+    },
+    "previous_action": "S6.05 V01 R30. Trace 600s restored control from startup through completed third waypoint, sync_edit relight, save drain and shutdown. Compare R29 healthy and R29B fault before any more runs. Preserve both timeout failures and exact donor check. Then negative-corrupt-reference. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
   }
 }

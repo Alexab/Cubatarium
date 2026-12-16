@@ -1,0 +1,181 @@
+{
+  "status": "R30_TIMELINE_PASS_R29B_RESTORATION_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R30_2026_12_16.json",
+    "sha256": "13371c1b6be311ab08dca7d3663955861a853ddf14a07bd5c43bdc84a95ecb50",
+    "bytes": 7101
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_route_cost.py",
+      "sha256": "6cd9359352e974767a4c44b26f7a4cb7432a0bfa8b9324eb27ff3fce7bafe38c",
+      "bytes": 3942
+    }
+  ],
+  "result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r30\\cost.json",
+    "sha256": "72dfcc2658e0945f0cb55cf67959fd966fbc9a7a53168e9a935d8e809ec3a5d4",
+    "bytes": 3274
+  },
+  "results": {
+    "s6-v01-launch-r29-exact-restored": {
+      "sync_in_camera_interval_seconds": {
+        "apply": 10187,
+        "reuse": 40008,
+        "incomplete": 6108,
+        "unchanged": 6800,
+        "capture_ms": 12.122,
+        "compute_ms": 249.617
+      },
+      "timeout": false,
+      "visits": [
+        27.4488,
+        279.191,
+        474.155
+      ],
+      "bot_complete": 494.133,
+      "first_camera": 80.223,
+      "last_camera": 574.52,
+      "last_info": 578.285,
+      "shutdown": [
+        578.285
+      ],
+      "edits": 50195,
+      "last_edit": 574.499,
+      "paints": 3766,
+      "spikes": 1055,
+      "incomplete_perf_lines": 0,
+      "sampled_seconds": {
+        "wall_ms": 312.045,
+        "physics_block_ms": 269.646,
+        "render_total_ms": 14.837,
+        "world_streaming_phase_ms": 24.228,
+        "swap_wait_ms": 0.076
+      }
+    },
+    "s6-v01-launch-r29b-one-fault": {
+      "sync_in_camera_interval_seconds": {
+        "apply": 11251,
+        "reuse": 50037,
+        "incomplete": 6959,
+        "unchanged": 7276,
+        "capture_ms": 11.751,
+        "compute_ms": 263.491
+      },
+      "timeout": false,
+      "visits": [
+        28.934,
+        281.761,
+        478.504
+      ],
+      "bot_complete": 498.301,
+      "first_camera": 79.677,
+      "last_camera": 578.322,
+      "last_info": 581.985,
+      "shutdown": [
+        581.985
+      ],
+      "edits": 61288,
+      "last_edit": 578.309,
+      "paints": 3632,
+      "spikes": 1104,
+      "incomplete_perf_lines": 0,
+      "sampled_seconds": {
+        "wall_ms": 318.623,
+        "physics_block_ms": 274.781,
+        "render_total_ms": 16.83,
+        "world_streaming_phase_ms": 23.577,
+        "swap_wait_ms": 0.079
+      }
+    },
+    "s6-v01-launch-r29b-exact-restored": {
+      "sync_in_camera_interval_seconds": {
+        "apply": 11682,
+        "reuse": 44455,
+        "incomplete": 7573,
+        "unchanged": 7263,
+        "capture_ms": 12.521,
+        "compute_ms": 277.995
+      },
+      "timeout": true,
+      "visits": [
+        27.6814,
+        288.931,
+        504.436
+      ],
+      "bot_complete": 520.419,
+      "first_camera": 79.588,
+      "last_camera": 600.008,
+      "last_info": 600.041,
+      "shutdown": [],
+      "edits": 56150,
+      "last_edit": 600.041,
+      "paints": 3649,
+      "spikes": 1142,
+      "incomplete_perf_lines": 1,
+      "sampled_seconds": {
+        "wall_ms": 351.48,
+        "physics_block_ms": 304.248,
+        "render_total_ms": 19.241,
+        "world_streaming_phase_ms": 24.335,
+        "swap_wait_ms": 0.079
+      }
+    },
+    "s6-v01-launch-r29b-restore-retry": {
+      "sync_in_camera_interval_seconds": {
+        "apply": 11667,
+        "reuse": 44223,
+        "incomplete": 7414,
+        "unchanged": 7423,
+        "capture_ms": 12.787,
+        "compute_ms": 279.258
+      },
+      "timeout": true,
+      "visits": [
+        27.4023,
+        301.418,
+        505.289
+      ],
+      "bot_complete": 519.212,
+      "first_camera": 80.326,
+      "last_camera": 600.025,
+      "last_info": 600.06,
+      "shutdown": [],
+      "edits": 55896,
+      "last_edit": 600.06,
+      "paints": 3654,
+      "spikes": 1147,
+      "incomplete_perf_lines": 0,
+      "sampled_seconds": {
+        "wall_ms": 352.202,
+        "physics_block_ms": 304.334,
+        "render_total_ms": 19.266,
+        "world_streaming_phase_ms": 24.859,
+        "swap_wait_ms": 0.082
+      }
+    }
+  },
+  "owners": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "6a9cd3623567e6d9cf23203bd244bda8be212340101bdc50188ec58626e00c76",
+      "bytes": 677891
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Physics\\WorldBlockPhysicsService.cpp",
+      "sha256": "533518ed9d9f0cfff7af3dda5507609d2f4b205fee5320b951a82d14d62e2924",
+      "bytes": 14490
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkLighting.cpp",
+      "sha256": "07c7c9b4064dbe5b5b91da5bda69ce5a9f32e1a19c92110d119d4108e826cc7f",
+      "bytes": 18480
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\FullLightingPipeline.cpp",
+      "sha256": "0883c6e11aea24101fff56d674977de3b4f36bc05ecb5b4b0cbc907550be0f09",
+      "bytes": 3152
+    }
+  ],
+  "scope": "Whole process timeout consumed through final observed paint. No evidence of prolonged teardown. INFO relative to first timestamp, bot time separate. Sampled spike seconds cover only matching distinct camera epochs. sync capture_ms and compute_ms totals converted to seconds over camera interval, overlap physics and must not be added. Incomplete and unchanged outputs are not proof that computation can be skipped. No new native runs or acceptance."
+}

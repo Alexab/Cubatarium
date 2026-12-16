@@ -1,0 +1,137 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R29_RESULT_2026_12_16.json",
+    "sha256": "dff0110297a5e05d60285cc8c511b6f3c39128d7025a46541f8dff46a88e12c1",
+    "bytes": 19867
+  },
+  "runs": {
+    "s6-v01-launch-r29-exact-restored": {
+      "bot": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\exact-restored\\diagnostic_bot.jsonl",
+        "sha256": "a341cc951c942e80f3a42adcc05508f5245e7b6f4babb4a785d4437e0595ce14",
+        "bytes": 393103
+      },
+      "logs": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\exact-restored\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-054735.19168",
+          "sha256": "ea48d2c45834b98d9e92c2f701e69189288bc3377de709887be6d75d9c3edf8b",
+          "bytes": 33695651
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\exact-restored\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-055420.19168",
+          "sha256": "41f03bd7008e7395af7aa2e3654801dd7633cf4789cb05e69c4cb2fa5962ddb6",
+          "bytes": 23131984
+        }
+      ],
+      "perf": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\exact-restored\\logs\\perf_20261216-054736_19168.jsonl",
+        "sha256": "7b1b459a42e373646c2703f1d7dd4a9c2b3d9093d1fb91d268248ae24a4b1a4c",
+        "bytes": 404988724
+      },
+      "runner": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29\\exact-restored\\runner.log",
+        "sha256": "126cbbdfab79e7cd6318e1a5ff263bcbf6efc797cbe3891bc0c3b740bdc5a05a",
+        "bytes": 22888
+      }
+    },
+    "s6-v01-launch-r29b-one-fault": {
+      "bot": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\one-fault\\diagnostic_bot.jsonl",
+        "sha256": "6bc0b40cf5b31889a0f05d8857bc119be8ef1417201e1df97d83985eea6b1c86",
+        "bytes": 391934
+      },
+      "logs": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\one-fault\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-055902.18788",
+          "sha256": "d275c689f3446e0317367819cc589cd8a6e3594aac4d89e62c84368f3b83ce79",
+          "bytes": 33698629
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\one-fault\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-060543.18788",
+          "sha256": "86b1045b87b6429f4f7897481b76491cfe9648adb9303f4ae89eb0704f6ef3ce",
+          "bytes": 25979577
+        }
+      ],
+      "perf": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\one-fault\\logs\\perf_20261216-055903_18788.jsonl",
+        "sha256": "19d1a8643999e8df340ed6ece4dc90b0f28c5c8f0d0b5f0d6ad3eaa6f805b2a5",
+        "bytes": 409185601
+      },
+      "runner": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\one-fault\\runner.log",
+        "sha256": "540da424df46e1ba981c9f15d87d57f4cafeaad0fdff0b22510443878485b436",
+        "bytes": 22876
+      }
+    },
+    "s6-v01-launch-r29b-exact-restored": {
+      "bot": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\exact-restored\\diagnostic_bot.jsonl",
+        "sha256": "77780ee8fd2f59af982dd918cd4b73469fa4874794c348c1b47d31488747ab21",
+        "bytes": 409566
+      },
+      "logs": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\exact-restored\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-060948.21028",
+          "sha256": "1476cb3518dbf1fa399381ef6b7a2465ae0e8002b5f00784a7ffb36bcd22ffd3",
+          "bytes": 33698252
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\exact-restored\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-061658.21028",
+          "sha256": "d748c9ff253961a117ffecf882dd4c5bcb16a6dc2511e49dd6a06263231271fd",
+          "bytes": 21827975
+        }
+      ],
+      "perf": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\exact-restored\\logs\\perf_20261216-060948_21028.jsonl",
+        "sha256": "f8265ffed5f6d3401e82f461be3c13fb1dcebc5218525ac4538935b00bb2d24e",
+        "bytes": 45551657
+      },
+      "runner": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\exact-restored\\runner.log",
+        "sha256": "2f591e81e33bf43a3d49be5bb2aa9ffe6be3a2e25206338b315a3fa90adc745a",
+        "bytes": 22959
+      }
+    },
+    "s6-v01-launch-r29b-restore-retry": {
+      "bot": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\restore-retry\\diagnostic_bot.jsonl",
+        "sha256": "250c0257cfaa37c9902c546ad858d806e5e1b97889b0099ae6e437803c1cc495",
+        "bytes": 407738
+      },
+      "logs": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\restore-retry\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-062038.19836",
+          "sha256": "41272a8a0266a2e7304c34fa08fb79645297aac85aae82abdc773e5e406b4128",
+          "bytes": 33698842
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\restore-retry\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-062744.19836",
+          "sha256": "d22a01352d7d9f47b0944cc22598aaa5ab48e26766fbe3f97d47c5f4508b5a68",
+          "bytes": 25973807
+        }
+      ],
+      "perf": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\restore-retry\\logs\\perf_20261216-062039_19836.jsonl",
+        "sha256": "03f63a28a661932d060e51eaa1b88b11bbde421024e4a6a00512a5ea8f36fa09",
+        "bytes": 45334761
+      },
+      "runner": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r29b\\restore-retry\\runner.log",
+        "sha256": "44592ed34696218aa99ddca6f557c0ff458d17052718ee9b4d5218295af08c08",
+        "bytes": 23045
+      }
+    }
+  },
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_route_cost.py"
+  ],
+  "timeout_seconds": 180,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r30\\cost.json",
+  "criteria": [
+    "Verify four Release input hashes. Identify first INFO through camera, last camera, relight and shutdown evidence. Compare all three waypoint times. Separate wall and bot clock.",
+    "Use only distinct single-frame spike rows for sampled costs. Report coverage against observed camera epochs, incomplete tails and dominant subsystem. No inference of total CPU or shutdown hang from partial logs. Preserve both timeouts.",
+    "Count all sync_geometry apply/reuse records between first and last camera timestamps, aggregate capture and compute separately from sampled physics. No claim every sync call is physics."
+  ]
+}
