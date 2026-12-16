@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 R47 reuse R46 evidence. Map desktop CPU/direct launch, verify actual profile and parity within original requirements. Keep V03 semantic and OFF binding obligations, R38, RC16, V12 C_PROVIDER, V13, all exits.",
+  "next_action": "S6.05 V01 R48 isolate fog range with one pair only. Retain R47 dynamic failure and capture 25. Preserve R38, RC16, V12 C_PROVIDER, V13, all exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -13064,5 +13064,14 @@
       "bytes": 944686
     },
     "previous_action": "S6.05 V01 R45 finite comparison using equal material sample times and disabled performance overlay for both runs. No masks or threshold changes. Preserve R38, RC16, V12 C_PROVIDER, V13, all exits."
+  },
+  "v01_r47": {
+    "status": "FAIL_CPU_FULL_FRAME_13_OF_52",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R47_RESULT_2026_12_16.json",
+      "sha256": "1330390b7e1b647257188893e50146335c4d7ce8b26c3fea9cd536ee55c1da29",
+      "bytes": 953863
+    },
+    "previous_action": "S6.05 V01 R47 reuse R46 evidence. Map desktop CPU/direct launch, verify actual profile and parity within original requirements. Keep V03 semantic and OFF binding obligations, R38, RC16, V12 C_PROVIDER, V13, all exits."
   }
 }
