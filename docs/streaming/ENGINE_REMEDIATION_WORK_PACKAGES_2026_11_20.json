@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC inspect TickBlockPhysics cost and missed readiness at (-3,3). Preserve R39, D05, V12/V13, all stage exits and prior FAIL.",
+  "next_action": "RC inspect lighting solve cost across adjacent fluid edits; preserve all RC movement FAIL, R39 and V12/13 prerequisites.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12813,5 +12813,14 @@
       "bytes": 31109
     },
     "previous_action": "RC desktop Release verification of D03 and D04, then V01 R39. Keep D05 pending V12 and preserve V13 equal-load verification and all exits."
+  },
+  "rc16_physics": {
+    "status": "DIAGNOSTIC_ONLY_ANALYZER_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_PHYSICS_RESULT_2026_12_16.json",
+      "sha256": "c68f2ed31b987d1ecba8a0989b18ecc7899b782403afd018d088db47a8b2f274",
+      "bytes": 30921
+    },
+    "previous_action": "RC inspect TickBlockPhysics cost and missed readiness at (-3,3). Preserve R39, D05, V12/V13, all stage exits and prior FAIL."
   }
 }

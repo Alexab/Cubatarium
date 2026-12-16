@@ -9,6 +9,7 @@
 #include "World/Physics/PhysicsChunkDistance.h"
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <map>
 #include <tuple>
 
@@ -258,6 +259,10 @@ void UWorldBlockPhysicsService::PublishFluidChange(
 
 void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
 {
+  using Clock = std::chrono::steady_clock;
+  static const bool trace_physics = IsEnvironmentFlagEnabled("CUBATARIUM_PHYSICS_TIMING");
+  const auto stamp = [] { return trace_physics ? Clock::now() : Clock::time_point{}; };
+  const auto start = stamp();
   struct VisualEdit
   {
     glm::ivec3 position;
@@ -347,6 +352,7 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
     process_block_event(work.Event, work.FallingOnly);
   }
 
+  const auto after_blocks = stamp();
   const std::vector<glm::ivec3> fluid_events = FluidQueue.PopBudgeted();
   for (glm::ivec3 pos : fluid_events)
   {
@@ -375,6 +381,7 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
   // Simulation and wake order are unchanged. Solve against the final terrain
   // of this tick before any immediate mesh samples light. One source column
   // per call keeps distant edits out of a shared dense transport domain.
+  const auto after_fluids = stamp();
   PhysicsEditInvalidations invalidations;
   for (auto &[column, positions] : light_edits)
   {
@@ -385,6 +392,7 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
     positions.erase(std::unique(positions.begin(), positions.end()), positions.end());
     world.ApplyEditFastRelight(positions, &invalidations);
   }
+  const auto after_light = stamp();
   for (const auto &edit : visual_edits)
   {
     if (edit.immediate)
@@ -392,6 +400,21 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
                                 /*sync_light_ring=*/false);
     else
       world.MarkBlockChunkDirtyFromPhysics(edit.position);
+  }
+  if (trace_physics)
+  {
+    const auto after_visual = stamp();
+    const auto micros = [](auto a, auto b)
+    {
+      return std::to_string(std::chrono::duration_cast<std::chrono::microseconds>(b - a).count());
+    };
+    CubatariumLogInfo("PhysicsTiming", "tick blocks_us=" + micros(start, after_blocks) +
+        " fluids_us=" + micros(after_blocks, after_fluids) +
+        " light_us=" + micros(after_fluids, after_light) +
+        " visual_us=" + micros(after_light, after_visual) +
+        " columns=" + std::to_string(light_edits.size()) +
+        " edits=" + std::to_string(visual_edits.size()) +
+        " fluid_events=" + std::to_string(fluid_events.size()));
   }
   if (!visual_edits.empty() && IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
   {
