@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC16 inspect first-mesh frontier availability while moving, retain R47, R38, motion, V12 C_PROVIDER, V13, controls and all exits.",
+  "next_action": "S6.05 V01 RC16. Trace CPU direct inspection 25 at lower right through submitted geometry, section lighting and water draw order against prior R48. Preserve QHD46 dynamic fog and QHD48 fixed CPU failures. Then address moving frontier and pending light recovery. Keep R47, R38, C_MATRIX, V12 C_PROVIDER, V13, W58, W75–77 and all S0–S6 exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -15099,5 +15099,14 @@
       "bytes": 82553
     },
     "previous_action": "RC16 reproduce permeable host with direct upper flow and exhausted horizontal level, ensure no lateral extension or indefinite water after supply removed. Preserve R47, R38, motion and V12/V13 obligations."
+  },
+  "rc16_checkpoint": {
+    "status": "RELEASE_BUILD_PASS_180_CTEST_PASS_RC_HOLD",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_CHECKPOINT_RESULT_2026_12_16.json",
+      "sha256": "017bde8dfe5f359c69b7919715350b4b91f72d164ab25de923a33988d27a993d",
+      "bytes": 71430
+    },
+    "previous_action": "RC16 inspect first-mesh frontier availability while moving, retain R47, R38, motion, V12 C_PROVIDER, V13, controls and all exits."
   }
 }
