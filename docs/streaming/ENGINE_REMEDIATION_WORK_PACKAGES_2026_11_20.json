@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC16 reproduce two World_261 motions after compact transport. Preserve R47, R38, V12 C_PROVIDER, V13, controls and exits.",
+  "next_action": "RC16 locate repeated physics light work using input completeness, dirty domain and current proof lifetimes, keep stop and motion failures, R38, R47, V12 C_PROVIDER, V13, controls and all exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -13109,5 +13109,14 @@
       "bytes": 2570
     },
     "previous_action": "RC16 fix repeatable storage fixture without touching old artifacts. Rebuild and compare World_261 after two GPU buffers. Retain all original V12/V13, movement, R47, R38 and S0-S6 obligations."
+  },
+  "rc16_compact_flights": {
+    "status": "FAIL_STOP_2_PENDING_MOTION_FAIL_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_COMPACT_FLIGHTS_RESULT_2026_12_16.json",
+      "sha256": "45510bcfa3c636f6727ecc7a041089f53f90200a9863d5e44f24eb07884f1f8b",
+      "bytes": 75343
+    },
+    "previous_action": "RC16 reproduce two World_261 motions after compact transport. Preserve R47, R38, V12 C_PROVIDER, V13, controls and exits."
   }
 }

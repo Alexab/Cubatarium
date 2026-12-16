@@ -10083,13 +10083,24 @@
         "sha256": "b0d509878c6dabb3c858d097ef2ca5a46674b3edee3e29f9ba3f8a945f7135fa",
         "bytes": 2570
       }
+    },
+    {
+      "id": "S6.RC16.COMPACT_FLIGHTS",
+      "certificate": "S6_RC16_COMPACT_FLIGHTS_RESULT_2026_12_16.json",
+      "sha256": "45510bcfa3c636f6727ecc7a041089f53f90200a9863d5e44f24eb07884f1f8b",
+      "status": "FAIL_STOP_2_PENDING_MOTION_FAIL_AGGREGATE_UNTESTED",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_COMPACT_FLIGHTS_RESULT_2026_12_16.json",
+        "sha256": "45510bcfa3c636f6727ecc7a041089f53f90200a9863d5e44f24eb07884f1f8b",
+        "bytes": 75343
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC16 reproduce two World_261 motions after compact transport. Preserve R47, R38, V12 C_PROVIDER, V13, controls and exits.",
+  "next_action": "RC16 locate repeated physics light work using input completeness, dirty domain and current proof lifetimes, keep stop and motion failures, R38, R47, V12 C_PROVIDER, V13, controls and all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23668,5 +23679,14 @@
       "bytes": 2570
     },
     "previous_action": "RC16 fix repeatable storage fixture without touching old artifacts. Rebuild and compare World_261 after two GPU buffers. Retain all original V12/V13, movement, R47, R38 and S0-S6 obligations."
+  },
+  "rc16_compact_flights": {
+    "status": "FAIL_STOP_2_PENDING_MOTION_FAIL_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_COMPACT_FLIGHTS_RESULT_2026_12_16.json",
+      "sha256": "45510bcfa3c636f6727ecc7a041089f53f90200a9863d5e44f24eb07884f1f8b",
+      "bytes": 75343
+    },
+    "previous_action": "RC16 reproduce two World_261 motions after compact transport. Preserve R47, R38, V12 C_PROVIDER, V13, controls and exits."
   }
 }
