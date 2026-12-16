@@ -1,0 +1,72 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R48_RESULT_2026_12_16.json",
+    "sha256": "4ff73caf9fc02f1934d7c7f3d537dcd4122d1f80daa2b3885dec9584c28bd0a6",
+    "bytes": 950513
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\GpuLightTransport.cpp",
+      "sha256": "3895abd00444e909afd36d745b85f21a9cb98bfb0c35eca75f7388e5e34bc55a",
+      "bytes": 7734
+    }
+  ],
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "gpu_relight_snapshot_driver_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe",
+      "--gl33"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "gpu_relight_snapshot_driver_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe",
+      "--gl33"
+    ]
+  ],
+  "logs": [
+    "before-build.log",
+    "before43.log",
+    "before33.log",
+    "after-build.log",
+    "after43.log",
+    "after33.log"
+  ],
+  "timeout": [
+    1800,
+    30,
+    30,
+    1800,
+    30,
+    30
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-tile",
+  "criteria": "Actual GL4.3 and 3.3+ARB drivers. Exact all bytes vs independent Jacobi reference for 1x1x17,19x9x23,80x128x80. Mixed opaque/air/liquid, both channels and sky only. 9 trials incl first on large. Keep 15 dispatches 1 readback and 16 bytes GPU scratch per cell, state, retirement, fallback, memory checks. Timings descriptive, no V13 approval.",
+  "extension": "Test 36 signed targets plus halos, 5x6x5 sections. 9 full snapshot computations on each GL context vs CPU byte parity. Preserve all prior fixture checks and prior analyzer failures. Keep all original timeouts.",
+  "change": "Map aligned dense domains to 16x8 slabs of consecutive x/y with z group index. Keep linear dispatch for irregular and extremely elongated inputs. Same four buffers, 128 local invocations, 15 dispatches and readback. Require all GL parity, reject if both dense snapshot medians regress or no consistent improvement across other large groups."
+}

@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 reconcile remaining desktop/GLES transition gaps. Preserve R47 dynamic failure and all historical failures, R38, RC16, V12 C_PROVIDER, V13, all exits. RC checkpoint prioritize movement bottleneck.",
+  "next_action": "RC16 retain linear GPU dispatch. Check resource-safe reduction in light transfer bytes with actual allocation tests and GL parity. Keep R47, R38, motion and V12/V13 obligations.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25384,5 +25384,14 @@
       "bytes": 950513
     },
     "previous_action": "S6.05 V01 R48 isolate fog range with one pair only. Retain R47 dynamic failure and capture 25. Preserve R38, RC16, V12 C_PROVIDER, V13, all exits."
+  },
+  "rc16_tile": {
+    "status": "REJECT_TILED_DISPATCH_PARITY_PASS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_TILE_RESULT_2026_12_16.json",
+      "sha256": "67a732b55bec8658876fd130c19ec412ca1a22a281cb0521f0d55735b980050b",
+      "bytes": 9687
+    },
+    "previous_action": "S6.05 V01 reconcile remaining desktop/GLES transition gaps. Preserve R47 dynamic failure and all historical failures, R38, RC16, V12 C_PROVIDER, V13, all exits. RC checkpoint prioritize movement bottleneck."
   }
 }
