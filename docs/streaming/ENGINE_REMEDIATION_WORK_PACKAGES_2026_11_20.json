@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC16 Release native rerun after GPU transport and row packing. Keep all earlier failures, R40 V12/13 and exits.",
+  "next_action": "RC16 reduce number of synchronous light solves. Preserve all movement failures, R40 V12/13 and stage exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12956,5 +12956,14 @@
       "bytes": 7445
     },
     "previous_action": "RC16 pack and restore GPU transport by contiguous rows. Preserve all prior movement failures, R40 V12/13 and exits."
+  },
+  "rc16_gpu_flights": {
+    "status": "PASS_STOP_2_OF_2_MOTION_FAIL_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_GPU_FLIGHTS_RESULT_2026_12_16.json",
+      "sha256": "3837ac5d2f55b4595ea3e3362cd4c1a2fc1d2104c393ed1347689a94ab053bbc",
+      "bytes": 70733
+    },
+    "previous_action": "RC16 Release native rerun after GPU transport and row packing. Keep all earlier failures, R40 V12/13 and exits."
   }
 }

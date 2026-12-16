@@ -9885,13 +9885,24 @@
         "sha256": "43bd8902b7d52409c23a591c9fd8f6733e6ae02705b9ae7f482f2a259d089b51",
         "bytes": 7445
       }
+    },
+    {
+      "id": "S6.RC16.GPU_FLIGHTS",
+      "certificate": "S6_RC16_GPU_FLIGHTS_RESULT_2026_12_16.json",
+      "sha256": "3837ac5d2f55b4595ea3e3362cd4c1a2fc1d2104c393ed1347689a94ab053bbc",
+      "status": "PASS_STOP_2_OF_2_MOTION_FAIL_AGGREGATE_UNTESTED",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_GPU_FLIGHTS_RESULT_2026_12_16.json",
+        "sha256": "3837ac5d2f55b4595ea3e3362cd4c1a2fc1d2104c393ed1347689a94ab053bbc",
+        "bytes": 70733
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC16 Release native rerun after GPU transport and row packing. Keep all earlier failures, R40 V12/13 and exits.",
+  "next_action": "RC16 reduce number of synchronous light solves. Preserve all movement failures, R40 V12/13 and stage exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23317,5 +23328,14 @@
       "bytes": 7445
     },
     "previous_action": "RC16 pack and restore GPU transport by contiguous rows. Preserve all prior movement failures, R40 V12/13 and exits."
+  },
+  "rc16_gpu_flights": {
+    "status": "PASS_STOP_2_OF_2_MOTION_FAIL_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_GPU_FLIGHTS_RESULT_2026_12_16.json",
+      "sha256": "3837ac5d2f55b4595ea3e3362cd4c1a2fc1d2104c393ed1347689a94ab053bbc",
+      "bytes": 70733
+    },
+    "previous_action": "RC16 Release native rerun after GPU transport and row packing. Keep all earlier failures, R40 V12/13 and exits."
   }
 }
