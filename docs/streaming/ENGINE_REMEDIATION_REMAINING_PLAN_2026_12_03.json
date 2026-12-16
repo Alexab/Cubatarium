@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S6.05 V01 R39. Specify and validate a natural W261 air-water surface crossing route for three optics profiles and both observer states, preserving 600s and all gates. Keep supplemental GPU views separate from exact chain. Keep R35 unmodified, both historical draw UNTESTED. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+    "immediate_primary": "RC S6.04 V06 D03. Replace unbounded maintenance with fair bounded visits and unlink, verify mutations, allocation and source costs. Then D04. Keep V01 R39 and other dependencies per S6_RC_WINDOW_2026_12_16.json.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -15358,7 +15358,7 @@
       "id": "V06",
       "package": "S6.04",
       "title": "D03: ограничить dirty maintenance",
-      "status": "READY_FOR_EXECUTION",
+      "status": "IN_PROGRESS_ORIGINAL_COST_CONFIRMED",
       "depends_on": [
         "A04",
         "A05"
@@ -15375,7 +15375,16 @@
         "D03_DIRTY_MAINTENANCE_PREFIX"
       ],
       "closure_receipt": null,
-      "attempt_log": [],
+      "attempt_log": [
+        {
+          "status": "EXPECTED_FAIL_ORIGINAL_ALL_LIVE_257",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_BASELINE_RESULT_2026_12_16.json",
+            "sha256": "c4169a22525fe897746d19c64f6446dbf8cd45d7be3f555410ff615b154214cf",
+            "bytes": 6511
+          }
+        }
+      ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null
@@ -19143,7 +19152,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 R39. Specify and validate a natural W261 air-water surface crossing route for three optics profiles and both observer states, preserving 600s and all gates. Keep supplemental GPU views separate from exact chain. Keep R35 unmodified, both historical draw UNTESTED. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+  "next_action": "RC S6.04 V06 D03. Replace unbounded maintenance with fair bounded visits and unlink, verify mutations, allocation and source costs. Then D04. Keep V01 R39 and other dependencies per S6_RC_WINDOW_2026_12_16.json.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -24823,5 +24832,14 @@
       "bytes": 40828
     },
     "previous_action": "S6.05 V01 R38. Reconcile candidate matrix membership and outstanding launch bindings using R34/R35/R37. Keep supplemental GPU views separate from exact chain. Keep R35 unmodified, both historical draw UNTESTED. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
+  },
+  "v06_d03_baseline": {
+    "status": "EXPECTED_FAIL_ORIGINAL_ALL_LIVE_257",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_BASELINE_RESULT_2026_12_16.json",
+      "sha256": "c4169a22525fe897746d19c64f6446dbf8cd45d7be3f555410ff615b154214cf",
+      "bytes": 6511
+    },
+    "previous_action": "S6.05 V01 R39. Specify and validate a natural W261 air-water surface crossing route for three optics profiles and both observer states, preserving 600s and all gates. Keep supplemental GPU views separate from exact chain. Keep R35 unmodified, both historical draw UNTESTED. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
   }
 }

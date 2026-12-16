@@ -1,0 +1,245 @@
+{
+  "step": "V06 D03 original negative",
+  "originals": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "8ec85558118c174311767a63ea495f402a3f13f2d0b802662ca6ae0b8da88c39",
+      "bytes": 664157
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "4d44337665e2f1c2f180a479dfa7202e120e0851b11fccb2cc46ac82c40408bf",
+      "bytes": 32221
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\DecorMeshIntegrationTest.cpp",
+      "sha256": "4855e898b760df01a4ee7a39617790e5d534e15503e7f76a641e0d5dae21cffb",
+      "bytes": 853853
+    }
+  ],
+  "head": "0043411d3c9c789b595d5ae8a508fb801cf716f0",
+  "owner": {
+    "actual_authority": "One canonical coordinate map of actual pending state, using intrusive lane links and a separate fair-maintenance order embedded in each mapped node. Dirty and RAA remain logically distinct owner bits; if an RAA-only entry is retained it is not counted as executable Dirty. No strong mirror of models/catalogs/jobs.",
+    "node_fields": "first_enqueue_frame, checked admission_ordinal, lane and existing deferred priority/ray flags, lane prev/next coordinates, fair-maintenance prev/next (and pass epoch only if required by final API). Exact struct layout is NOT sealed until owner-contract design review.",
+    "lanes": "Preserve FirstMesh and ordered screen-ray/priority/ordinary Remesh semantics. Existing priority promotions move actual intrusive nodes in O(1), not whole vectors. Sorting/presentation is explicitly D04 and cannot be hidden in the prune path.",
+    "visit": "PruneGhostDirty consumes at most B distinct current pending entries from one fair order, including RAA-only entries, with original B24/64. New arrivals join behind current waiters; erase splices and advances; rehash does not change order. Each removal unlinks actual lane/maintenance owner in O(1) and updates count/age/flags exactly once.",
+    "snapshot_clients": "Explicit ordered snapshot/ticket API for remaining legacy scheduling/view clients. Snapshot contains owner-generation + coordinate + nonreused admission ordinal; stale snapshot cannot consume a newer same-key entry. A snapshot is a borrowed/retained view, not a second executable owner. Its construction cost remains explicit D04 until separately bounded.",
+    "ordinal_epoch": "Check before overflow; refusal cannot retire accepted work or wrap into an old snapshot identity. Clear/world reset retires views and never lets old-generation tickets erase new nodes.",
+    "admission": "Perform all fallible node/index preparation before committing lane membership or revoking an older executable owner. Existing-field changes link with no subsequent allocation; refusal returns explicit unchanged old owners. Preserve noexcept commit from staged queue replacement.",
+    "RAA_dependency": "The existing separate RAA owner has seven insertion and many retire/reset seams listed above. Either unify only its membership into the same pending node with explicit RAA-only flag or replace it with a typed intrusive owner; this is a coordinated S4.02 change, not an incidental extra index.",
+    "not_an_approved_implementation": "No generic queue patch, no tracked source or signatures changed in this turn."
+  },
+  "mutation": {
+    "new_normal_admission": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        244,
+        301
+      ]
+    },
+    "new_priority_or_lane_transfer": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        304,
+        343
+      ]
+    },
+    "transaction": "vector insert -> membership/priority/ray sets -> age map/column count; catch rolls back every new owner before returning failure. Repeated/coalesced marks keep one current obligation and existing age except explicit lane demotion semantics.",
+    "erase": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        439,
+        464
+      ]
+    },
+    "remove_at": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        484,
+        518
+      ]
+    },
+    "clear": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        467,
+        481
+      ]
+    },
+    "actual_dirty_membership_age_column_sites": [
+      {
+        "line": 189,
+        "text": "void UChunkDirtySet::NoteColumnAdd(glm::ivec3 coord)"
+      },
+      {
+        "line": 197,
+        "text": "void UChunkDirtySet::NoteColumnRemove(glm::ivec3 coord)"
+      },
+      {
+        "line": 266,
+        "text": "const auto queued = RemeshQ.insert(position, coord);"
+      },
+      {
+        "line": 277,
+        "text": "const auto entry = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame);"
+      },
+      {
+        "line": 281,
+        "text": "NoteColumnAdd(coord);"
+      },
+      {
+        "line": 285,
+        "text": "if (age_added) EnqueueFrameByCoord.erase(age);"
+      },
+      {
+        "line": 289,
+        "text": "RemeshQ.erase(queued);"
+      },
+      {
+        "line": 296,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord), FirstMeshQ.end());"
+      },
+      {
+        "line": 315,
+        "text": "FirstMeshQ.insert(FirstMeshQ.begin(), coord);"
+      },
+      {
+        "line": 321,
+        "text": "age_added = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame).second;"
+      },
+      {
+        "line": 323,
+        "text": "NoteColumnAdd(coord);"
+      },
+      {
+        "line": 327,
+        "text": "if (age_added) EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 329,
+        "text": "FirstMeshQ.erase(FirstMeshQ.begin());"
+      },
+      {
+        "line": 340,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 371,
+        "text": "RemeshQ.erase(it);"
+      },
+      {
+        "line": 375,
+        "text": "RemeshQ.insert(priority_end, coord);"
+      },
+      {
+        "line": 421,
+        "text": "RemeshQ.erase(it);"
+      },
+      {
+        "line": 425,
+        "text": "RemeshQ.insert(screen_ray_end, coord);"
+      },
+      {
+        "line": 447,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),"
+      },
+      {
+        "line": 453,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 461,
+        "text": "EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 462,
+        "text": "NoteColumnRemove(coord);"
+      },
+      {
+        "line": 469,
+        "text": "FirstMeshQ.clear();"
+      },
+      {
+        "line": 470,
+        "text": "RemeshQ.clear();"
+      },
+      {
+        "line": 478,
+        "text": "EnqueueFrameByCoord.clear();"
+      },
+      {
+        "line": 504,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),"
+      },
+      {
+        "line": 509,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 514,
+        "text": "EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 515,
+        "text": "NoteColumnRemove(coord);"
+      }
+    ],
+    "no_new_admission_during_prune": "Prune may retire only the existing absent-source obligation under original policy. It cannot mint work, fake current geometry, set Ready or waive a protected/newer S4 owner."
+  },
+  "cases": {
+    "bounds": [
+      24,
+      64
+    ],
+    "N": 257,
+    "all_live_no_removal": "For each B, actual HasChunk=true on all257, removed0; each call source visits<=B, no unified snapshot copies/iterator scan; all persistent initial entries visited within ceil(257/B):11calls for24,5calls for64.",
+    "mixed_and_all_ghost": "Retire source-absent nodes using same predicate and true bounded unlink; count actual visits/copies/shifts, not merely removals. A live/current protected owner stays retained according to original lifecycle.",
+    "continuous_churn": "256calls,2 genuinely new arrivals per call plus erase/reinsert current anchor; require natural unordered-map rehash. Persistent original targets not erased meet initial11/5-call bounds; later full-pass witnesses use source-derived N-at-boundary bound with arrivals appended behind current waiters. Do not turn N257 into a production cap.",
+    "ownership": "same-key coalescing, normal/priority lane move, deferred RAA/ray flags, admission ordinary-new refusal at all real prefixes, staged-copy refusal, noexcept commit, explicit unload/removal/clear/world switch and fresh current successor; no new ingress needed for retry.",
+    "genuine_original_negative": "Retain original PruneGhostDirty + EnsureUnified implementation/code hash; same actual all-live257 CPU fixture must report257 examined and full unified-copy work despite24/64 removals quota, with actual expectedFAIL. A compile/API mismatch or fabricated assertion is not evidence.",
+    "restoration": "Exact fixed source/profile and same workload positive PASS after negative; preserve all first failures and binary/provenance identities.",
+    "target_plan": [
+      "existing world_mesh_service_test for pure actual queue semantics and numerical instrumentation",
+      "existing decor_mesh_integration_test CPU-only new ghost-prune branch for real cache/HasChunk/RAA admission/refusal paths, coordinated root CLI; no GL/native needed"
+    ]
+  },
+  "scope": "Only original all-live CPU negative here. Temporary test instrumentation counts actual predicate calls and inserted unified entries. No ownership changes. Preserve patch and restore originals before replacement.",
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "decor_mesh_integration_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+      "--ghost-prune-bound"
+    ]
+  ],
+  "timeout": [
+    1200,
+    120
+  ],
+  "expected": "Build 0. Both original caps 24 and 64 must report 257 visits and 257 unified copies, zero removed, unchanged pending count. Specific process exit 3. No crash or other error accepted.",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-baseline",
+  "logs": [
+    "build.log",
+    "negative.log",
+    "baseline.patch"
+  ]
+}

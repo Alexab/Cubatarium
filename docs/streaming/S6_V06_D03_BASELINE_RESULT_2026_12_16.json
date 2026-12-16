@@ -1,0 +1,82 @@
+{
+  "status": "EXPECTED_FAIL_ORIGINAL_ALL_LIVE_257",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_BASELINE_2026_12_16.json",
+    "sha256": "275ccdb551de9cd08565f26f4c2b0f59b84d91271f988ca8775ab465afc181dc",
+    "bytes": 11292
+  },
+  "rc": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC_WINDOW_2026_12_16.json",
+    "sha256": "bea81682d8f2310ad25affec9784e258cc0225292592fd05fb08a7d26ee4b4c6",
+    "bytes": 2155
+  },
+  "original_restored": true,
+  "exit_code": 3,
+  "logs": [
+    "D03 cap=24 examined=257 copied=257 removed=0",
+    "D03 cap=64 examined=257 copied=257 removed=0"
+  ],
+  "exe": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+    "sha256": "58e43ea26fd8be115d381951bb922842b7636dc45048a64c0219ced8e616be2e",
+    "bytes": 10105344
+  },
+  "instrumentation": "diff --git a/src/Render/Mesh/ChunkDirtySet.cpp b/src/Render/Mesh/ChunkDirtySet.cpp\nindex c705e70b6..2942ac7fb 100644\n--- a/src/Render/Mesh/ChunkDirtySet.cpp\n+++ b/src/Render/Mesh/ChunkDirtySet.cpp\n@@ -184,6 +184,8 @@ void UChunkDirtySet::EnsureUnified() const\n   }\n   Queue.clear();\n   Queue.reserve(FirstMeshQ.size() + RemeshQ.size());\n+  extern int D03Copied;\n+  D03Copied += static_cast<int>(FirstMeshQ.size() + RemeshQ.size());\n   Queue.insert(Queue.end(), FirstMeshQ.begin(), FirstMeshQ.end());\n   Queue.insert(Queue.end(), RemeshQ.begin(), RemeshQ.end());\n   UnifiedDirty = false;\ndiff --git a/src/Render/Mesh/ChunkMeshCache.cpp b/src/Render/Mesh/ChunkMeshCache.cpp\nindex ff9f1ef26..4560928b8 100644\n--- a/src/Render/Mesh/ChunkMeshCache.cpp\n+++ b/src/Render/Mesh/ChunkMeshCache.cpp\n@@ -3303,6 +3303,8 @@ int UChunkMeshCache::PruneGhostDirty(UBlockWorld &world, int cap)\n   int n = 0;\n   auto prune_coord = [&](glm::ivec3 coord)\n   {\n+    extern int D03Visited;\n+    ++D03Visited;\n     return ShouldPruneGhostDirtyCoord(world.GetChunkManager().HasChunk(coord));\n   };\n   for (auto it = Dirty.begin(); it != Dirty.end() && n < cap;)\ndiff --git a/src/Test/DecorMeshIntegrationTest.cpp b/src/Test/DecorMeshIntegrationTest.cpp\nindex c526a5ba0..fd8081f94 100644\n--- a/src/Test/DecorMeshIntegrationTest.cpp\n+++ b/src/Test/DecorMeshIntegrationTest.cpp\n@@ -90,6 +90,7 @@\n #include <tuple>\n #include <unordered_map>\n \n+int D03Visited = 0, D03Copied = 0;\n namespace cutum\n {\n #if defined(SECTION_LIGHT_BINDING_DRIVER)\n@@ -1283,6 +1284,29 @@ TestOverflowRetryWithNoDirtyAdmission(cutum::UBlockRegistry &registry)\n   Expect(!cache.HasPendingDirty(), \"retry leaves no orphan demand\");\n }\n \n+static int TestGhostPruneBound()\n+{\n+  using namespace cutum;\n+  UBlockWorld world;\n+  for (int i = 0; i < 257; ++i)\n+    world.GetChunkManager().EnsureChunk({i, 0, 0});\n+  bool over = false;\n+  for (const int cap : {24, 64})\n+  {\n+    UChunkMeshCache cache;\n+    for (int i = 0; i < 257; ++i)\n+      cache.MarkDirty({i, 0, 0});\n+    Expect(cache.GetDirtyCount() == 257, \"all resident coordinates admitted\");\n+    D03Visited = D03Copied = 0;\n+    const int removed = cache.PruneGhostDirty(world, cap);\n+    Expect(removed == 0 && cache.GetDirtyCount() == 257, \"retain all live chunks\");\n+    std::cerr << \"D03 cap=\" << cap << \" examined=\" << D03Visited\n+              << \" copied=\" << D03Copied << \" removed=\" << removed << std::endl;\n+    over |= D03Visited > cap || D03Copied > cap;\n+  }\n+  return over ? 3 : 0;\n+}\n+\n static std::size_t TestMeshDirtyHandoff(cutum::UBlockRegistry &registry,\n                                         bool emerge, std::size_t refusal,\n                                         std::size_t handoff_requests = SIZE_MAX)\n@@ -16610,6 +16634,8 @@ int main(int argc, char **argv)\n     }\n     return 0;\n   }\n+  if (argc == 2 && std::string_view(argv[1]) == \"--ghost-prune-bound\")\n+    return TestGhostPruneBound();\n   if (argc == 3 && std::string_view(argv[1]) == \"--mesh-dirty-handoff-one\")\n   {\n     TestMeshDirtyHandoff(registry, false, std::stoull(argv[2]));\n",
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-baseline\\baseline.patch",
+      "sha256": "fe5b2bc5f89e1b680df3ced63c58791672042917cba0f6a9fe5d44588525785f",
+      "bytes": 2964
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-baseline\\baseline2.patch",
+      "sha256": "6252586d8d99415b7b6f135a810719238b99e141e29db1472d1f55df56fbd12d",
+      "bytes": 3091
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-baseline\\baseline3.patch",
+      "sha256": "e8fc6decb1cf5da81f22fe1f239471beb91aa9d88fdd2f9415bd740f188483d9",
+      "bytes": 3071
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-baseline\\build.log",
+      "sha256": "fe91bf395630431aa82e17ac0994aded0ad9dc4b4e54e7472aea4df33d2ebf30",
+      "bytes": 28442
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-baseline\\build2.log",
+      "sha256": "452aa075970f9973a33a49795ab80069d4bcd61a14ebe09371a4dd890d6e275b",
+      "bytes": 4354
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-baseline\\build3.log",
+      "sha256": "e7fa0e95f59fc1c3d909eaa8e6b76e8951a054870986f115e356947da8ac9c07",
+      "bytes": 3321
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-baseline\\ChunkDirtySet.cpp",
+      "sha256": "4d44337665e2f1c2f180a479dfa7202e120e0851b11fccb2cc46ac82c40408bf",
+      "bytes": 32221
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-baseline\\ChunkMeshCache.cpp",
+      "sha256": "8ec85558118c174311767a63ea495f402a3f13f2d0b802662ca6ae0b8da88c39",
+      "bytes": 664157
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-baseline\\DecorMeshIntegrationTest.cpp",
+      "sha256": "4855e898b760df01a4ee7a39617790e5d534e15503e7f76a641e0d5dae21cffb",
+      "bytes": 853853
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-baseline\\negative.log",
+      "sha256": "643e334dd52af1c5e075cbfe04c84581b6a14a91ceb09d17f709e759373d5b41",
+      "bytes": 92
+    }
+  ],
+  "attempts": [
+    "C2065 shadowed namespace",
+    "LNK2019 block extern resolves to global under MSVC",
+    "Release build PASS, expected limit failure at both caps"
+  ]
+}
