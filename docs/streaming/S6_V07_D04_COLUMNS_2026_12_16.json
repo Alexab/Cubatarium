@@ -1,0 +1,293 @@
+{
+  "step": "V06 D03 original negative",
+  "originals": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "2115294d5337d22232f80abe53d2a6b24a1fbe4c4a8ee8e06a7d051b62ec4802",
+      "bytes": 11796
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "77cddb8e3d5919b03d8fb16705cd205acebcf9f60a25e2b2f31bccde29f07f50",
+      "bytes": 44659
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldMeshServiceTest.cpp",
+      "sha256": "4d80733f2f0764b5929f138b00b0f98dea43a732d0f2ff37b692df50c45687b8",
+      "bytes": 19581
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "fe76255fdd51fcf6a895ced80c0899473b0be767c12cb58c134caa4969149fd0",
+      "bytes": 666157
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtyStorageDomain.h",
+      "sha256": "c82305f305c40b2b7c607c4a4ab889448a5df395f9f393c3a85fc40ac81402c7",
+      "bytes": 5264
+    }
+  ],
+  "head": "2b67e4cd8",
+  "owner": "Link first mesh Y values within existing horizontal column counters, after allocation succeeds and before retirement. Preserve across copy and repeat mark. Up to 64 actual entries per column, rotating. One-shot epoch per column with per-entry consumption on successful ranking for excess owners. New admissions do not inherit old boosts. Include real map value sizes in projection.",
+  "mutation": {
+    "new_normal_admission": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        244,
+        301
+      ]
+    },
+    "new_priority_or_lane_transfer": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        304,
+        343
+      ]
+    },
+    "transaction": "vector insert -> membership/priority/ray sets -> age map/column count; catch rolls back every new owner before returning failure. Repeated/coalesced marks keep one current obligation and existing age except explicit lane demotion semantics.",
+    "erase": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        439,
+        464
+      ]
+    },
+    "remove_at": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        484,
+        518
+      ]
+    },
+    "clear": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+      "bytes": 31043,
+      "lines": [
+        467,
+        481
+      ]
+    },
+    "actual_dirty_membership_age_column_sites": [
+      {
+        "line": 189,
+        "text": "void UChunkDirtySet::NoteColumnAdd(glm::ivec3 coord)"
+      },
+      {
+        "line": 197,
+        "text": "void UChunkDirtySet::NoteColumnRemove(glm::ivec3 coord)"
+      },
+      {
+        "line": 266,
+        "text": "const auto queued = RemeshQ.insert(position, coord);"
+      },
+      {
+        "line": 277,
+        "text": "const auto entry = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame);"
+      },
+      {
+        "line": 281,
+        "text": "NoteColumnAdd(coord);"
+      },
+      {
+        "line": 285,
+        "text": "if (age_added) EnqueueFrameByCoord.erase(age);"
+      },
+      {
+        "line": 289,
+        "text": "RemeshQ.erase(queued);"
+      },
+      {
+        "line": 296,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord), FirstMeshQ.end());"
+      },
+      {
+        "line": 315,
+        "text": "FirstMeshQ.insert(FirstMeshQ.begin(), coord);"
+      },
+      {
+        "line": 321,
+        "text": "age_added = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame).second;"
+      },
+      {
+        "line": 323,
+        "text": "NoteColumnAdd(coord);"
+      },
+      {
+        "line": 327,
+        "text": "if (age_added) EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 329,
+        "text": "FirstMeshQ.erase(FirstMeshQ.begin());"
+      },
+      {
+        "line": 340,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 371,
+        "text": "RemeshQ.erase(it);"
+      },
+      {
+        "line": 375,
+        "text": "RemeshQ.insert(priority_end, coord);"
+      },
+      {
+        "line": 421,
+        "text": "RemeshQ.erase(it);"
+      },
+      {
+        "line": 425,
+        "text": "RemeshQ.insert(screen_ray_end, coord);"
+      },
+      {
+        "line": 447,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),"
+      },
+      {
+        "line": 453,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 461,
+        "text": "EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 462,
+        "text": "NoteColumnRemove(coord);"
+      },
+      {
+        "line": 469,
+        "text": "FirstMeshQ.clear();"
+      },
+      {
+        "line": 470,
+        "text": "RemeshQ.clear();"
+      },
+      {
+        "line": 478,
+        "text": "EnqueueFrameByCoord.clear();"
+      },
+      {
+        "line": 504,
+        "text": "FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),"
+      },
+      {
+        "line": 509,
+        "text": "RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),"
+      },
+      {
+        "line": 514,
+        "text": "EnqueueFrameByCoord.erase(coord);"
+      },
+      {
+        "line": 515,
+        "text": "NoteColumnRemove(coord);"
+      }
+    ],
+    "no_new_admission_during_prune": "Prune may retire only the existing absent-source obligation under original policy. It cannot mint work, fake current geometry, set Ready or waive a protected/newer S4 owner."
+  },
+  "cases": [
+    "257/4096, sparse relit y +/-100000 beyond front and rotation window",
+    "dense 130 first meshes same column, churn, duplicate, reset, exception, no inherited boost",
+    "D03 controls and memory"
+  ],
+  "scope": "V07 D04 R5 exact tall relit. Dispatch and legacy view cost separate.",
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_mesh_service_test",
+      "chunk_dirty_storage_source_test",
+      "decor_mesh_integration_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(world_mesh_service_test|chunk_dirty_storage_source_test|mesh_ghost_prune_bound_test|mesh_dirty_handoff_test|stale_mesh_dirty_handoff_test)$",
+      "--no-tests=error",
+      "--output-on-failure"
+    ],
+    [
+      "build/desktop-msvc/Release/chunk_dirty_storage_source_test.exe",
+      "build\\desktop-msvc\\s6-v07-d04-columns\\final.json"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--dirty-deferred",
+      "build\\desktop-msvc\\s6-v07-d04-columns\\deferred.json"
+    ],
+    [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--dirty-backing",
+      "0",
+      "build\\desktop-msvc\\s6-v07-d04-columns\\backing.json"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_mesh_service_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build/desktop-msvc/Release/world_mesh_service_test.exe"
+    ]
+  ],
+  "timeout": [
+    1200,
+    240,
+    120,
+    1800,
+    120,
+    120,
+    900,
+    240
+  ],
+  "expected": "Before: fixed 64 Y probe misses distant primary. After: sparse and dense tall cases pass without exceeding 512; no stale boosts on successors; storage coverage, 5 CTest, retries and owners pass.",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns",
+  "logs": [
+    "build.log",
+    "ctest.log",
+    "final.log",
+    "owners.log",
+    "deferred.log",
+    "backing.log",
+    "negative-build.log",
+    "negative.log"
+  ]
+}

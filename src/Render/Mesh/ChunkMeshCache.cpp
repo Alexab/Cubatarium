@@ -12851,8 +12851,6 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
           policy.relit = JustRelitFirstMeshValid_;
           policy.column = JustRelitFirstMeshColumn_;
           policy.relitRadius = kVisualStageFirstMeshRelightApproachHoriz;
-          policy.bottom = world.GetVerticalProfile().MinChunkY(CHUNK_SIZE);
-          policy.top = world.GetVerticalProfile().MaxChunkY(CHUNK_SIZE);
           Dirty.RankLargeQueue(policy, [this](glm::ivec3 c) { return !HasDrawableGreedyMesh(c); });
           if (MeshFocusValid)
             JustRelitFirstMeshValid_ = false;

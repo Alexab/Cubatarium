@@ -9632,13 +9632,24 @@
         "sha256": "6b2359d8eaf78f22c256054e848bb854f51f8c8007ff8fd2117185676d983389",
         "bytes": 5306
       }
+    },
+    {
+      "id": "S6.04.V07.D04.COLUMNS",
+      "certificate": "S6_V07_D04_COLUMNS_RESULT_2026_12_16.json",
+      "sha256": "1fa85e888521378c1b08514e705213318ccca5db9753fc952054c2ede76bbea6",
+      "status": "PASS_TALL_RELIT_AND_RETRY_ONLY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_COLUMNS_RESULT_2026_12_16.json",
+        "sha256": "1fa85e888521378c1b08514e705213318ccca5db9753fc952054c2ede76bbea6",
+        "bytes": 6720
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC V07 D04 R5. Ensure exact relit priority beyond the 64-section probe range and evaluate actual dispatch delay under sustained arrivals. Keep legacy view cost, native Release regression, V01 R39, V12 and all exits.",
+  "next_action": "RC V07 D04 R6. Measure real cache dispatch under steady arrivals with multiple eligible competitors and gates. Account for legacy materialization and service bounds. Preserve native Release regression, V01 R39, V12 and all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -22858,5 +22869,14 @@
       "bytes": 5306
     },
     "previous_action": "RC V07 D04 R4. Bound age ranking paths and verify service under ingress, exact relit coverage for vertical profiles beyond 64 sections, stable approach/order and legacy view cost. Preserve native Release regression, V01 R39, V12 and all exits."
+  },
+  "v07_d04_columns": {
+    "status": "PASS_TALL_RELIT_AND_RETRY_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_COLUMNS_RESULT_2026_12_16.json",
+      "sha256": "1fa85e888521378c1b08514e705213318ccca5db9753fc952054c2ede76bbea6",
+      "bytes": 6720
+    },
+    "previous_action": "RC V07 D04 R5. Ensure exact relit priority beyond the 64-section probe range and evaluate actual dispatch delay under sustained arrivals. Keep legacy view cost, native Release regression, V01 R39, V12 and all exits."
   }
 }

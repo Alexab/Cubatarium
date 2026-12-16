@@ -32,6 +32,11 @@ void PinRayPair(RepairPins &priority, RepairPins &ray, glm::ivec3 key)
   }
 }
 
+uint64_t DirtyColumnKey(int x, int z)
+{
+  return (uint64_t(uint32_t(x)) << 32) | uint32_t(z);
+}
+
 int64_t HorizDist(glm::ivec3 coord, glm::ivec3 focus)
 {
   return ChunkRepairHorizontalDistance({coord.x,coord.z},{focus.x,focus.z});
@@ -274,6 +279,17 @@ void UChunkDirtySet::RetireAgeVisit(glm::ivec3 coord, PendingAge &node)
     if (*head == coord)
       head = node.ageNext;
   }
+  if (node.ageLane == Kind::First)
+  {
+    auto &column = ColumnCounts.at(DirtyColumnKey(coord.x, coord.z));
+    if (--column.firstCount)
+    {
+      EnqueueFrameByCoord.at({coord.x, node.columnPrev, coord.z}).columnNext = node.columnNext;
+      EnqueueFrameByCoord.at({coord.x, node.columnNext, coord.z}).columnPrev = node.columnPrev;
+      if (column.firstY == coord.y)
+        column.firstY = node.columnNext;
+    }
+  }
   node.ageLane = Kind::None;
 }
 
@@ -297,6 +313,21 @@ void UChunkDirtySet::AttachAgeVisit(glm::ivec3 coord, PendingAge &node, bool fir
     node.agePrev = front.agePrev;
     EnqueueFrameByCoord.at(node.agePrev).ageNext = coord;
     front.agePrev = coord;
+  }
+  if (first)
+  {
+    auto &column = ColumnCounts.at(DirtyColumnKey(coord.x, coord.z));
+    node.consumedBoost = column.boost;
+    if (column.firstCount++ == 0)
+      column.firstY = node.columnNext = node.columnPrev = coord.y;
+    else
+    {
+      auto &front = EnqueueFrameByCoord.at({coord.x, column.firstY, coord.z});
+      node.columnNext = column.firstY;
+      node.columnPrev = front.columnPrev;
+      EnqueueFrameByCoord.at({coord.x, node.columnPrev, coord.z}).columnNext = coord.y;
+      front.columnPrev = coord.y;
+    }
   }
   node.ageLane = lane;
 }
@@ -428,7 +459,7 @@ void UChunkDirtySet::NoteColumnAdd(glm::ivec3 coord)
   const uint64_t key = (static_cast<uint64_t>(static_cast<uint32_t>(coord.x))
                         << 32) |
                        static_cast<uint32_t>(coord.z);
-  ColumnCounts[key] += 1;
+  ++ColumnCounts[key].count;
 }
 
 void UChunkDirtySet::NoteColumnRemove(glm::ivec3 coord)
@@ -441,7 +472,7 @@ void UChunkDirtySet::NoteColumnRemove(glm::ivec3 coord)
   {
     return;
   }
-  if (--it->second <= 0)
+  if (--it->second.count <= 0)
   {
     ColumnCounts.erase(it);
   }
@@ -470,7 +501,7 @@ int UChunkDirtySet::CountWithinHorizontalRadius(glm::ivec3 center_chunk,
     for (const auto &[key, n] : ColumnCounts)
     {
       const auto x=axis(uint32_t(key>>32)), z=axis(uint32_t(key));
-      if (x>=x0 && x<=x1 && z>=z0 && z<=z1) count+=n;
+      if (x>=x0 && x<=x1 && z>=z0 && z<=z1) count+=n.count;
     }
     return count;
   }
@@ -479,7 +510,7 @@ int UChunkDirtySet::CountWithinHorizontalRadius(glm::ivec3 center_chunk,
     {
       const uint64_t key=(uint64_t(uint32_t(x))<<32) | uint32_t(z);
       const auto it=ColumnCounts.find(key);
-      if (it!=ColumnCounts.end()) count+=it->second;
+      if (it!=ColumnCounts.end()) count+=it->second.count;
     }
   return count;
 }
@@ -788,22 +819,46 @@ size_t UChunkDirtySet::RankLargeQueue(
   front(FirstOrder.head, FirstOrder.count);
   front(PriorityTail ? EnqueueFrameByCoord.at(*PriorityTail).laneNext : RemeshOrder.head,
         RemeshOrder.count - PriorityRemeshSet.size());
+  // Prepare the next cursor locally. A rejected visibility query must
+  // retry the same candidates instead of spending their turn.
   OrderingWindow window;
+  const auto savedHead = OrderingHead;
   const auto visits = ReadOrderingWindow(window);
+  const auto nextWindow = OrderingHead;
+  OrderingHead = savedHead;
   for (size_t i = 0; i < visits; ++i)
     add(window[i]);
 
-  if (p.focused && p.relit && p.bottom <= p.top)
+  // Probe real pending slices, independent of world height or camera Y.
+  // Keep the cursors unchanged until every missing-mesh query succeeds.
+  struct Boost
   {
-    const auto start = std::max<int64_t>(p.bottom, std::min<int64_t>(
-        int64_t(p.focus.y) - int64_t(RankingFront / 2), int64_t(p.top) - int64_t(RankingFront) + 1));
+    ColumnState *column{};
+    int next{};
+  };
+  std::array<Boost, 2> boosts{};
+  size_t boostCount = 0;
+  if (p.focused && p.relit)
+  {
     for (const auto column : {glm::ivec2(p.focus.x, p.focus.z), p.column})
-      for (int64_t y = start; y <= p.top && y - start < int64_t(RankingFront); ++y)
+    {
+      if (!ShouldFirstMeshSortBoost(ChunkRepairHorizontalDistance(column, {p.focus.x, p.focus.z}),
+                                    column == p.column, p.relitRadius))
+        continue;
+      auto found = ColumnCounts.find(DirtyColumnKey(column.x, column.y));
+      if (found == ColumnCounts.end() || !found->second.firstCount ||
+          (boostCount && boosts[0].column == &found->second))
+        continue;
+      auto &state = found->second;
+      auto y = state.firstY;
+      for (size_t i = 0; i < std::min(state.firstCount, RankingFront); ++i)
       {
-        const glm::ivec3 key(column.x, static_cast<int>(y), column.y);
-        if (IsFirstMesh(key))
-          add(key);
+        const glm::ivec3 key(column.x, y, column.y);
+        add(key);
+        y = EnqueueFrameByCoord.at(key).columnNext;
       }
+      boosts[boostCount++] = {&state, y};
+    }
   }
   auto end = work.begin() + static_cast<std::ptrdiff_t>(count);
   std::sort(work.begin(), end, [](const Candidate &a, const Candidate &b)
@@ -827,8 +882,11 @@ size_t UChunkDirtySet::RankLargeQueue(
     c.distance = EffectiveHorizDist(c.key, p.focus, p.bias, p.forward);
     if (!c.first)
       continue;
-    c.boosted = p.relit && ShouldFirstMeshSortBoost(
-        h, c.key.x == p.column.x && c.key.z == p.column.y, p.relitRadius);
+    const auto &column = ColumnCounts.at(DirtyColumnKey(c.key.x, c.key.z));
+    const bool pending = EnqueueFrameByCoord.at(c.key).consumedBoost != column.boost;
+    c.boosted = (pending && h <= p.relitRadius) ||
+        (p.relit && ShouldFirstMeshSortBoost(
+            h, c.key.x == p.column.x && c.key.z == p.column.y, p.relitRadius));
     if (length >= 0.01f && p.approachRadius > p.nearRadius)
     {
       const glm::vec2 delta(float(int64_t(c.key.x) - p.focus.x),
@@ -856,10 +914,21 @@ size_t UChunkDirtySet::RankLargeQueue(
     return a.position < b.position;
   });
 
+  OrderingHead = nextWindow;
+  // Outstanding slices beyond the front receive the same one-shot boost
+  // on fair selection. A fresh admission records the current epoch.
+  for (size_t i = 0; i < boostCount; ++i)
+  {
+    auto &column = *boosts[i].column;
+    column.firstY = boosts[i].next;
+    ++column.boost;
+  }
   // Reverse insertion preserves sorted order. No priority remesh is moved.
   for (auto it = end; it != work.begin();)
   {
     const auto &c = *--it;
+    if (c.first)
+      EnqueueFrameByCoord.at(c.key).consumedBoost = ColumnCounts.at(DirtyColumnKey(c.key.x, c.key.z)).boost;
     auto &lane = c.first ? FirstOrder : RemeshOrder;
     const bool pinned = !c.first && PriorityTail.has_value();
     const auto before = pinned ? EnqueueFrameByCoord.at(*PriorityTail).laneNext : lane.head;

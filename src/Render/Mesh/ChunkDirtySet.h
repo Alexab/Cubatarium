@@ -54,7 +54,6 @@ public:
     glm::vec2 forward{0};
     float bias{};
     int preferred{}, radius{}, nearRadius{}, approachRadius{}, relitRadius{};
-    int bottom{}, top{};
   };
   static constexpr size_t RankingFront = 64;
   static constexpr size_t RankingLimit = OrderingVisits + 4 * RankingFront;
@@ -224,7 +223,15 @@ private:
   mutable std::vector<glm::ivec3> Queue;
   mutable bool UnifiedDirty{true};
   /// Packed (x,z) → dirty chunk count in that column (all cy).
-  std::unordered_map<uint64_t, int> ColumnCounts;
+  struct ColumnState
+  {
+    int count{};
+    size_t firstCount{};
+    int firstY{};
+    uint64_t boost{};
+  };
+  using ColumnMap = std::unordered_map<uint64_t, ColumnState>;
+  ColumnMap ColumnCounts;
   /// First insertion frame; repeated priority marks must not reset queue age.
   uint64_t ScheduleFrame{0};
   // Coordinate links remain valid across hash growth and staged queue copies.
@@ -239,6 +246,8 @@ private:
     glm::ivec3 lanePrev{0}, laneNext{0};
     glm::ivec3 orderPrev{0}, orderNext{0};
     glm::ivec3 agePrev{0}, ageNext{0};
+    int columnPrev{}, columnNext{};
+    uint64_t consumedBoost{};
     enum class AgeLane : uint8_t { None, First, Remesh };
     AgeLane ageLane{AgeLane::None};
   };

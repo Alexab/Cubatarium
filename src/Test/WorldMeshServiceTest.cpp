@@ -226,8 +226,6 @@ static void TestLargeRanking(int n)
   Queue::Ranking p;
   p.focused = p.relit = true;
   p.column = {2, 0};
-  p.bottom = -4;
-  p.top = 19;
   p.relitRadius = 2;
   p.forward = {1, 0};
   p.bias = 2;
@@ -347,8 +345,77 @@ static void TestLargeAgePromotion(int n, bool first)
   Expect(dirty.GetCount() == 300, "reset rebuilds independent age links");
 }
 
+static void TestTallRelitColumn(int n, int y)
+{
+  using Queue = cutum::UChunkDirtySet;
+  Queue dirty;
+  for (int i = 0; i < n; ++i)
+    dirty.MarkDirty({100 + i, 0, 0});
+  const glm::ivec3 relit(2, y, 0);
+  dirty.MarkDirtyPriority(relit);
+  for (int i = 0; i < 80; ++i)
+    dirty.MarkDirtyPriority({-500 - i, 0, 0});
+  Queue::Ranking p;
+  p.focused = p.relit = true;
+  p.column = {2, 0};
+  p.relitRadius = 2;
+  const auto missing = [](glm::ivec3) { return true; };
+  dirty.RankLargeQueue(p, missing);
+  Expect(dirty.FirstMeshQueue().front() == relit, "sparse tall relit outside camera probe");
+  dirty.MarkDirty(relit, true);
+  dirty.MarkDirtyPriority(relit);
+  auto copy = dirty;
+  dirty.Erase(relit);
+  Expect(dirty.CountWithinHorizontalRadius(relit, 0) == 0 &&
+         copy.CountWithinHorizontalRadius(relit, 0) == 1, "column unlink isolated");
+  copy.RankLargeQueue(p, missing);
+  Expect(copy.FirstMeshQueue().front() == relit, "promoted column survives staged copy");
+  dirty.Clear();
+  for (int i = 0; i < n; ++i)
+    dirty.MarkDirty({500 + i, 0, 0});
+  for (int i = 0; i < 130; ++i)
+    dirty.MarkDirtyPriority({2, y - i, 0});
+  for (int i = 0; i < 90; ++i)
+    dirty.MarkDirtyPriority({1, i, 0});
+  std::vector<glm::ivec3> rejected, retried;
+  try
+  {
+    dirty.RankLargeQueue(p, [&](glm::ivec3 k) {
+      rejected.push_back(k);
+      if (rejected.size() == 100)
+        throw std::bad_alloc{};
+      return true;
+    });
+    Expect(false, "visibility refusal expected");
+  }
+  catch (const std::bad_alloc &) {}
+  dirty.RankLargeQueue(p, [&](glm::ivec3 k) { retried.push_back(k); return true; });
+  Expect(retried.size() >= rejected.size() &&
+         std::equal(rejected.begin(), rejected.end(), retried.begin()), "same candidates on retry");
+  Expect(dirty.FirstMeshQueue().front().x == 2, "first dense boost");
+  p.relit = false;
+  dirty.MarkDirtyPriority({2, y + 1, 0});
+  dirty.MarkDirtyPriority({1, 999, 0});
+  bool last = false;
+  for (int i = 0; i < 20; ++i)
+  {
+    size_t probes = 0;
+    dirty.RankLargeQueue(p, [&](glm::ivec3) { ++probes; return true; });
+    Expect(probes <= Queue::RankingLimit, "dense bounded probes");
+    const auto &order = dirty.FirstMeshQueue();
+    Expect(order.front() != glm::ivec3(2, y + 1, 0), "no inherited boost");
+    last |= std::find(order.begin(), order.begin() + 66, glm::ivec3(2, y - 129, 0))
+            != order.begin() + 66 && order.front().x == 2;
+    dirty.MarkDirtyPriority({1, 1000 + i, 0});
+  }
+  Expect(last, "overflow relit considered on fair rotation");
+  Expect(dirty.FirstMeshQueue().front().x == 1, "boost consumed once");
+}
+
 int main()
 {
+  TestTallRelitColumn(4096, 100000);
+  TestTallRelitColumn(257, -99000);
   for (bool first : {true, false})
     for (int n : {257, 4096})
       TestLargeAgePromotion(n, first);
