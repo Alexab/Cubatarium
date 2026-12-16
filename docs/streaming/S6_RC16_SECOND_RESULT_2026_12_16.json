@@ -1,0 +1,8105 @@
+{
+  "status": "SECOND_RING_UNREADY_BOTH_CPU_PAIR_FAIL",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_SECOND_2026_12_16.json",
+    "sha256": "4b5bcfada8e07cf20db6791424ae85d8f0a75fe2697b879ffc7e3119f0c3561a",
+    "bytes": 5007
+  },
+  "runs": {
+    "ON": {
+      "events": [
+        {
+          "epoch": 558,
+          "mode": true,
+          "origin": [
+            -48,
+            -64,
+            -16
+          ],
+          "pending_tag_clear": false,
+          "ready": [
+            true,
+            true,
+            false
+          ],
+          "sections": [
+            9,
+            24,
+            9
+          ],
+          "tag": 1,
+          "textures": [
+            145,
+            146
+          ],
+          "id": 25,
+          "png": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-second\\QHD48\\ON\\captures\\inspection_0025.png",
+            "sha256": "b2d8aae82786dacba20ac3a67efd6ebed00ead3f3be70326874a332cf8403202",
+            "bytes": 2340978
+          }
+        },
+        {
+          "epoch": 670,
+          "mode": true,
+          "origin": [
+            -48,
+            -64,
+            -16
+          ],
+          "pending_tag_clear": false,
+          "ready": [
+            true,
+            true,
+            false
+          ],
+          "sections": [
+            9,
+            24,
+            9
+          ],
+          "tag": 1,
+          "textures": [
+            145,
+            146
+          ],
+          "id": 26,
+          "png": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-second\\QHD48\\ON\\captures\\inspection_0026.png",
+            "sha256": "747f002aac8d95b231d66de01f1e40f1779dad76d9fb4fda1fac62e59f07ba8b",
+            "bytes": 1204019
+          }
+        },
+        {
+          "epoch": 683,
+          "mode": true,
+          "origin": [
+            -48,
+            -64,
+            -16
+          ],
+          "pending_tag_clear": false,
+          "ready": [
+            true,
+            true,
+            false
+          ],
+          "sections": [
+            9,
+            24,
+            9
+          ],
+          "tag": 1,
+          "textures": [
+            145,
+            146
+          ],
+          "id": 27,
+          "png": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-second\\QHD48\\ON\\captures\\inspection_0027.png",
+            "sha256": "81912b9dd7fab2a2d513b9091dc19a7f9d43a624dccbb065081f9ecf6de4438a",
+            "bytes": 1415730
+          }
+        },
+        {
+          "epoch": 694,
+          "mode": true,
+          "origin": [
+            -48,
+            -64,
+            -16
+          ],
+          "pending_tag_clear": false,
+          "ready": [
+            true,
+            true,
+            false
+          ],
+          "sections": [
+            9,
+            24,
+            9
+          ],
+          "tag": 1,
+          "textures": [
+            145,
+            146
+          ],
+          "id": 28,
+          "png": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-second\\QHD48\\ON\\captures\\inspection_0028.png",
+            "sha256": "6a802264115237bd7b82dffc531b8820ab62c145c8d3bfb7a091673473b83c49",
+            "bytes": 1582928
+          }
+        }
+      ],
+      "smoke": {
+        "schema": "engine-smoke-verdict.v1",
+        "status": "FAIL",
+        "components": {
+          "runtime": {
+            "status": "PASS",
+            "reason": "native_process",
+            "exit_code": 0
+          },
+          "route": {
+            "status": "FAIL",
+            "reason": "insufficient_travel",
+            "displacement_chunks": 0,
+            "minimum_chunks": 16
+          },
+          "startup": {
+            "status": "PASS",
+            "reason": "first_world_paint_required_ring_census",
+            "evidence": {
+              "certified_no_surface_sections": 399,
+              "columns": 81,
+              "domain": "configured-render-ring.v1",
+              "expected_columns": 81,
+              "expected_sections": 1944,
+              "focus": [
+                1,
+                -4,
+                3
+              ],
+              "known_air_sections": 1210,
+              "light_unready_sections": 0,
+              "max_y": 319,
+              "min_y": -64,
+              "missing_data_columns": 0,
+              "phase": "first_world_paint",
+              "publication_unready_sections": 0,
+              "radius": 4,
+              "ready": true,
+              "render_distance_chunks": 4,
+              "render_pass_complete": true,
+              "resident_air_sections": 0,
+              "schema": "required-presentation-witness.v2",
+              "sections": 1944,
+              "surface_sections": 734,
+              "unknown_sections": 0,
+              "world_epoch": 4
+            },
+            "scope": "configured render-distance ring publication/input readiness; no pixel or physical-light oracle"
+          },
+          "visual": {
+            "status": "UNTESTED",
+            "reason": "missing_visual_reference",
+            "samples": 2132,
+            "captures": 65,
+            "attributed_samples": 0,
+            "faults": 0
+          },
+          "inspection": {
+            "status": "PASS",
+            "reason": "inspection_capture_coverage",
+            "requested": 52,
+            "queued": 52,
+            "verified": 52
+          },
+          "route_path": {
+            "schema": "engine-route-path-evidence.v1",
+            "status": "FAIL",
+            "reason": "route_excursion_too_short",
+            "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+            "excursion_blocks": 0
+          },
+          "fixture": {
+            "status": "PASS",
+            "reason": "transition_observations",
+            "phases": [
+              {
+                "wet": true,
+                "time": 5.03328,
+                "y": -58.88
+              },
+              {
+                "wet": false,
+                "time": 31.0193,
+                "y": -46.9897
+              },
+              {
+                "wet": true,
+                "time": 54.4193,
+                "y": -48.1897
+              },
+              {
+                "wet": false,
+                "time": 78.0888,
+                "y": -47.3897
+              }
+            ],
+            "captures": 52,
+            "directions": [
+              "down",
+              "up"
+            ]
+          },
+          "fixture_opaque_depth": {
+            "status": "PASS",
+            "reason": "analytic_near_cave_opaque_depth",
+            "checked": 1687,
+            "faults": 0,
+            "frame_epochs": 45,
+            "skipped_unscoped_or_occluded": 445,
+            "examples": [],
+            "fault_attribution": {
+              "schema": "engine-depth-fault-attribution.v1",
+              "section_count": 0,
+              "sections": [],
+              "scope": "analytic solid-side sections with optional same-hit engine metadata; reported settlement is not a current physical proof; metadata never changes the depth verdict"
+            },
+            "scope": "opaque cave surfaces within 32 blocks; no light, transparent or full-screen acceptance"
+          },
+          "fixture_air_light_service": {
+            "schema": "engine-air-light-service.v1",
+            "status": "PASS",
+            "reason": "joined_air_light_producer_receipts",
+            "joined_completed_jobs": 4,
+            "distinct_columns": 4,
+            "minimum_columns": 3,
+            "observed_records": 1288,
+            "unjoined_completions": 1,
+            "faults": 0,
+            "examples": [],
+            "scope": "observed requested AIR fields with complete canonical physical receipts; no all-request coverage, field-value, latency, GPU or framebuffer acceptance"
+          },
+          "build_provenance": {
+            "status": "PASS",
+            "reason": "source_and_executable_match_build",
+            "record_sha256": "1749a475ce9a54680b14a392a4b94163f39c4dafd556827895b29dc4c22f7a6e",
+            "scope": "Declared source inputs and executable identity; not dependency/compiler parity"
+          },
+          "performance": {
+            "status": "UNTESTED",
+            "reason": "no_approved_performance_baseline",
+            "observations": "legacy-gates.json",
+            "scope": "Legacy proxy metrics retained; no matched workload/hardware baseline acceptance"
+          },
+          "qhd_window": {
+            "status": "PASS",
+            "frames": 1343,
+            "first_rendered": {
+              "angles": [
+                180.0,
+                0.0
+              ],
+              "camera": {
+                "aspect_ratio": 1.7777777910232544,
+                "far_plane": 512.0,
+                "fov_deg": 90.0,
+                "front": [
+                  -1.0,
+                  0.0,
+                  -8.742277657347586e-08
+                ],
+                "near_plane": 0.10000000149011612,
+                "position": [
+                  22.0,
+                  -58.880001068115234,
+                  51.0
+                ],
+                "projection": [
+                  0.5625,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  -1.000390648841858,
+                  -1.0,
+                  0.0,
+                  0.0,
+                  -0.2000390738248825,
+                  0.0
+                ],
+                "view": [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  -0.0,
+                  0.0,
+                  -1.0,
+                  0.0,
+                  -0.0,
+                  0.0,
+                  51.0,
+                  58.880001068115234,
+                  -22.0,
+                  1.0
+                ],
+                "viewport": [
+                  0,
+                  0,
+                  2560,
+                  1440
+                ],
+                "world_up": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              },
+              "client": [
+                2560,
+                1440
+              ],
+              "eye": [
+                22.0,
+                -58.880001068115234,
+                51.0
+              ],
+              "frame": 17307,
+              "framebuffer": [
+                2560,
+                1440
+              ],
+              "mesh": {
+                "abort": 0,
+                "completed": 0,
+                "consumed": 0,
+                "critical": false,
+                "critical_ms": 0.0,
+                "deferred": false,
+                "drain": 24,
+                "drained": 0,
+                "exceeded": false,
+                "first": 1,
+                "headroom": 16,
+                "limited": false,
+                "post": 24,
+                "pressure": 0,
+                "prior_zero": false,
+                "progress": false,
+                "remesh": 1,
+                "schedule": 16,
+                "waiting": 0
+              },
+              "scale": [
+                1.25,
+                1.25
+              ],
+              "streaming_frame_epoch": 0,
+              "target": 0,
+              "viewport": [
+                0,
+                0,
+                2560,
+                1440
+              ],
+              "world_epoch": 4
+            },
+            "sha256": "5c2fe65aaab72b703d230fc3b10f237855869357d957019528d0591f613beef0",
+            "scope": "Post-render target only. Route and reference acceptance separate."
+          },
+          "normal_shutdown": {
+            "status": "PASS",
+            "artifact": "desktop-normal-shutdown.json",
+            "reason": "verified_desktop_retirement"
+          }
+        },
+        "malformed_trace_rows": 0,
+        "backend_observations": {
+          "maxima": {
+            "cpu_light_seed_apply": 100,
+            "gpu_light_seed_apply": 0,
+            "gpu_light_readback": 0
+          },
+          "positive_records": {
+            "cpu_light_seed_apply": 4
+          },
+          "records_by_kind": {
+            "visual_holes_enter": 1,
+            "spike": 173,
+            "period": 58,
+            "blink": 1,
+            "shutdown": 1
+          },
+          "invalid_counter_rows": 0,
+          "scope": "observed CPU/GPU sky counters; not per-job correctness or compute parity"
+        },
+        "scope": "one-way frontier route and sampled reference checks; not full-screen proof",
+        "runner_exit_code": 1,
+        "inspection_evidence": {
+          "verified": 52,
+          "requested": 52,
+          "reason": "inspection_views_joined_to_png",
+          "join_strength": "request_readback_frame_pose_png"
+        },
+        "required_components": [
+          "build_provenance",
+          "inspection",
+          "normal_shutdown",
+          "performance",
+          "qhd_window",
+          "route",
+          "route_path",
+          "runtime",
+          "startup",
+          "visual"
+        ],
+        "publication_diagnostics": {
+          "artifact": "mesh-publication-diagnostics.json",
+          "scope": "diagnostics only; does not alter acceptance"
+        }
+      },
+      "cameras": [
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            -0.7071068286895752,
+            -6.181724643283815e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            4.371138828673793e-08,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -4.371138828673793e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.0,
+            -6.181723932741079e-08,
+            -0.0,
+            0.0,
+            50.999996185302734,
+            53.4499397277832,
+            22.33724021911621,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -1.0,
+            0.0,
+            -8.742277657347586e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            51.0,
+            53.589630126953125,
+            -22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            0.7071068286895752,
+            -6.181724643283815e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            4.371138828673793e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            4.371138828673793e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.0,
+            6.181723932741079e-08,
+            -0.0,
+            0.0,
+            51.0,
+            22.337236404418945,
+            -53.44993591308594,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            8.432164300131717e-09,
+            -0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            8.432163411953297e-09,
+            -0.0,
+            0.0,
+            -5.962440319251527e-09,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            5.962440319251527e-09,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -22.0,
+            73.95603942871094,
+            1.8311424255371094,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            1.1924880638503055e-08,
+            0.0,
+            -1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            -0.0,
+            -0.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -22.0,
+            53.589630126953125,
+            -51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            8.432164300131717e-09,
+            0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            -8.432163411953297e-09,
+            -0.0,
+            0.0,
+            5.962440319251527e-09,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            5.962440319251527e-09,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -22.0,
+            1.8311424255371094,
+            -73.95603942871094,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            -0.7071068286895752,
+            1.236344928656763e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -8.742277657347586e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -8.742277657347586e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            1.0,
+            1.2363447865482158e-07,
+            -0.0,
+            0.0,
+            -51.000003814697266,
+            22.337234497070312,
+            53.44993591308594,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            1.0,
+            0.0,
+            1.7484555314695172e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            1.0,
+            -0.0,
+            -0.0,
+            0.0,
+            -51.0,
+            53.589630126953125,
+            22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            0.7071068286895752,
+            1.236344928656763e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -8.742277657347586e-08,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            8.742277657347586e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            1.0,
+            -1.2363447865482158e-07,
+            -0.0,
+            0.0,
+            -50.99999237060547,
+            53.44994354248047,
+            -22.33724021911621,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            9.833799907710272e-08,
+            -0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            9.833799907710272e-08,
+            -0.0,
+            0.0,
+            6.953546716204073e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            6.953546716204073e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            22.0,
+            1.8311386108398438,
+            73.95603942871094,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            1.3907092011322675e-07,
+            0.0,
+            1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            -0.0,
+            -1.0,
+            0.0,
+            22.0,
+            53.589630126953125,
+            51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            9.833799907710272e-08,
+            0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            -9.833799907710272e-08,
+            -0.0,
+            0.0,
+            -6.953546716204073e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            6.953546716204073e-08,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            21.99999237060547,
+            73.95603942871094,
+            -1.8311424255371094,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7957005500793457,
+            0.6056902408599854,
+            -1.8977267757236405e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            8.749539759378422e-09,
+            0.6056903600692749,
+            0.7957005500793457,
+            0.0,
+            1.1494344143159196e-08,
+            0.7957005500793457,
+            -0.6056903600692749,
+            0.0,
+            -1.0,
+            1.4445568297105638e-08,
+            -0.0,
+            0.0,
+            51.0,
+            29.31610870361328,
+            -49.964134216308594,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            -0.7071068286895752,
+            -1.6864328600263434e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.1924880638503055e-08,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.1924880638503055e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.0,
+            -1.6864326823906595e-08,
+            -0.0,
+            0.0,
+            51.0,
+            45.67188262939453,
+            14.559185028076172,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -1.0,
+            0.0,
+            -2.384976127700611e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            51.0,
+            42.58979797363281,
+            -22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            0.7071068286895752,
+            -1.6864328600263434e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.1924880638503055e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            1.1924880638503055e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.0,
+            1.6864326823906595e-08,
+            -0.0,
+            0.0,
+            51.0,
+            14.559184074401855,
+            -45.67188262939453,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -2.051081509080177e-07,
+            -0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            -2.051081509080177e-07,
+            -0.0,
+            0.0,
+            1.4503336842608405e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.4503336842608405e-07,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -21.99998664855957,
+            66.17798614501953,
+            -5.94691276550293,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -2.900667084304587e-07,
+            0.0,
+            -1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            0.0,
+            -0.0,
+            0.0,
+            -0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -22.0,
+            42.58979797363281,
+            -51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -2.051081509080177e-07,
+            0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            2.051081509080177e-07,
+            -0.0,
+            0.0,
+            -1.4503336842608405e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.4503336842608405e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -21.999998092651367,
+            -5.946916580200195,
+            -66.177978515625,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            -0.7071068286895752,
+            2.472689857313526e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.7484555314695172e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.7484555314695172e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            1.0,
+            2.4726895730964316e-07,
+            -0.0,
+            0.0,
+            -51.000003814697266,
+            14.559172630310059,
+            45.67188262939453,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            1.0,
+            0.0,
+            3.4969110629390343e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            1.0,
+            -0.0,
+            -0.0,
+            0.0,
+            -51.0,
+            42.58979797363281,
+            22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            0.7071068286895752,
+            2.472689857313526e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.7484555314695172e-07,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            1.7484555314695172e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            1.0,
+            -2.4726895730964316e-07,
+            -0.0,
+            0.0,
+            -50.9999885559082,
+            45.67189407348633,
+            -14.559185028076172,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -2.529649201221673e-08,
+            -0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            -2.5296490235859892e-08,
+            -0.0,
+            0.0,
+            -1.7887320069576162e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.7887320069576162e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            22.0,
+            -5.94691276550293,
+            66.177978515625,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -3.5774640139152325e-08,
+            0.0,
+            1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            -0.0,
+            -1.0,
+            0.0,
+            22.0,
+            42.58979797363281,
+            51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -2.529649201221673e-08,
+            0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            2.5296490235859892e-08,
+            -0.0,
+            0.0,
+            1.7887320069576162e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.7887320069576162e-08,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            22.0,
+            66.177978515625,
+            5.94691276550293,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.8522699475288391,
+            -0.5231022238731384,
+            2.3705193541445624e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -7.610955066184033e-08,
+            -0.5231018662452698,
+            0.852270245552063,
+            0.0,
+            1.240024403159623e-07,
+            0.852270245552063,
+            0.5231018662452698,
+            0.0,
+            -1.0,
+            1.4549664228979964e-07,
+            -0.0,
+            0.0,
+            51.00000762939453,
+            47.806251525878906,
+            3.528858184814453,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            -0.7071068286895752,
+            1.9667599815420544e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.3907093432408146e-07,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            1.3907093432408146e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.0,
+            1.9667599815420544e-07,
+            -0.0,
+            0.0,
+            51.0000114440918,
+            52.60141372680664,
+            21.488725662231445,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -1.0,
+            0.0,
+            2.781418402264535e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            51.0,
+            52.3896484375,
+            -22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            0.7071068286895752,
+            1.9667599815420544e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.3907093432408146e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.3907093432408146e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.0,
+            -1.9667599815420544e-07,
+            -0.0,
+            0.0,
+            50.999996185302734,
+            21.48873519897461,
+            -52.60142517089844,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -4.186484829915571e-07,
+            -0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            -4.186484829915571e-07,
+            -0.0,
+            0.0,
+            2.960291851650254e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -2.960291851650254e-07,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -21.999969482421875,
+            73.10752868652344,
+            0.9826278686523438,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -5.92058313486632e-07,
+            0.0,
+            -1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            0.0,
+            -0.0,
+            0.0,
+            -0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -22.0,
+            52.3896484375,
+            -51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -4.186484829915571e-07,
+            0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            4.186484829915571e-07,
+            -0.0,
+            0.0,
+            -2.960291851650254e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -2.960291851650254e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -22.0,
+            0.9826202392578125,
+            -73.1075210571289,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            -0.7071068286895752,
+            3.372865720052687e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -2.384976127700611e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -2.384976127700611e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            1.0,
+            3.372865364781319e-08,
+            -0.0,
+            0.0,
+            -51.0,
+            21.488723754882812,
+            52.60142517089844,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            1.0,
+            0.0,
+            4.769952255401222e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            1.0,
+            -0.0,
+            -0.0,
+            0.0,
+            -51.0,
+            52.3896484375,
+            22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            0.7071068286895752,
+            3.372865720052687e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -2.384976127700611e-08,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            2.384976127700611e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            1.0,
+            -3.372865364781319e-08,
+            -0.0,
+            0.0,
+            -51.0,
+            52.60142517089844,
+            -21.488725662231445,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -4.861058187088929e-07,
+            -0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            -4.861058187088929e-07,
+            -0.0,
+            0.0,
+            -3.43728714824465e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -3.43728714824465e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            22.0,
+            0.9826393127441406,
+            73.1075210571289,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -6.874573728055111e-07,
+            0.0,
+            1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            -0.0,
+            -1.0,
+            0.0,
+            22.0,
+            52.3896484375,
+            51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -4.861058187088929e-07,
+            0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            4.861058187088929e-07,
+            -0.0,
+            0.0,
+            3.43728714824465e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -3.43728714824465e-07,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            22.00003433227539,
+            73.10751342773438,
+            -0.9826278686523438,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.8532457947731018,
+            0.5215089917182922,
+            4.949964136358176e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.577793256046789e-07,
+            0.5215073227882385,
+            0.853246808052063,
+            0.0,
+            -2.5814537707447016e-07,
+            0.853246808052063,
+            -0.5215073227882385,
+            0.0,
+            -1.0,
+            -3.0254480520852667e-07,
+            -0.0,
+            0.0,
+            50.9999885559082,
+            33.22815704345703,
+            -46.093013763427734,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            -0.7071068286895752,
+            4.102163018160354e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -2.900667368521681e-07,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            2.900667368521681e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.0,
+            4.102163018160354e-07,
+            -0.0,
+            0.0,
+            51.00001907348633,
+            45.6718635559082,
+            14.559185028076172,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -1.0,
+            0.0,
+            5.801334168609174e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            51.0,
+            42.58979797363281,
+            -22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            0.7071068286895752,
+            4.102163018160354e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -2.900667368521681e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -2.900667368521681e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.0,
+            -4.102163018160354e-07,
+            -0.0,
+            0.0,
+            50.99999237060547,
+            14.559206008911133,
+            -45.67188262939453,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            4.2160824165193844e-08,
+            -0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            4.2160820612480165e-08,
+            -0.0,
+            0.0,
+            -2.981220248443606e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            2.981220248443606e-08,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -22.000003814697266,
+            66.177978515625,
+            -5.94691276550293,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            5.962440496887211e-08,
+            0.0,
+            -1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            -0.0,
+            -0.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -22.0,
+            42.58979797363281,
+            -51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            4.2160824165193844e-08,
+            0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            -4.2160820612480165e-08,
+            -0.0,
+            0.0,
+            2.981220248443606e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            2.981220248443606e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -22.0,
+            -5.94691276550293,
+            -66.177978515625,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            -0.7071068286895752,
+            4.945379714627052e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -3.4969110629390343e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -3.4969110629390343e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            1.0,
+            4.945379146192863e-07,
+            -0.0,
+            0.0,
+            -51.00000762939453,
+            14.559160232543945,
+            45.67188262939453,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            1.0,
+            0.0,
+            6.993822125878069e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            1.0,
+            -0.0,
+            -0.0,
+            0.0,
+            -51.0,
+            42.58979797363281,
+            22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            0.7071068286895752,
+            4.945379714627052e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -3.4969110629390343e-07,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            3.4969110629390343e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            1.0,
+            -4.945379146192863e-07,
+            -0.0,
+            0.0,
+            -50.999977111816406,
+            45.67190933227539,
+            -14.559185028076172,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            4.0178414906222315e-07,
+            -0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            4.017841774839326e-07,
+            -0.0,
+            0.0,
+            2.8410431696102023e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            2.8410431696102023e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            21.999996185302734,
+            -5.946922302246094,
+            66.177978515625,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            5.682085770786216e-07,
+            0.0,
+            1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            -0.0,
+            -1.0,
+            0.0,
+            22.0,
+            42.58979797363281,
+            51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            4.0178414906222315e-07,
+            0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            -4.017841774839326e-07,
+            -0.0,
+            0.0,
+            -2.8410431696102023e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            2.8410431696102023e-07,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            21.99997329711914,
+            66.17799377441406,
+            5.94691276550293,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.8522699475288391,
+            -0.5231022238731384,
+            -6.097930338455626e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.957844020239463e-08,
+            -0.5231018662452698,
+            0.852270245552063,
+            0.0,
+            -3.189841990547393e-08,
+            0.852270245552063,
+            0.5231018662452698,
+            0.0,
+            -1.0,
+            -3.742759346891944e-08,
+            -0.0,
+            0.0,
+            51.0,
+            47.8062629699707,
+            3.528858184814453,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "log": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-second\\QHD48\\ON\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-162722.18976",
+        "sha256": "ec13316284d91c906e6d6c8bfe5d2b226a469c0d7a5b56a6650cfbedac4e37b6",
+        "bytes": 17727194
+      }
+    },
+    "OFF": {
+      "events": [
+        {
+          "epoch": 623,
+          "mode": true,
+          "origin": [
+            -48,
+            -64,
+            -16
+          ],
+          "pending_tag_clear": false,
+          "ready": [
+            true,
+            true,
+            false
+          ],
+          "sections": [
+            9,
+            24,
+            9
+          ],
+          "tag": 1,
+          "textures": [
+            145,
+            146
+          ],
+          "id": 25,
+          "png": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-second\\QHD48\\OFF\\captures\\inspection_0025.png",
+            "sha256": "b2d8aae82786dacba20ac3a67efd6ebed00ead3f3be70326874a332cf8403202",
+            "bytes": 2340978
+          }
+        },
+        {
+          "epoch": 741,
+          "mode": true,
+          "origin": [
+            -48,
+            -64,
+            -16
+          ],
+          "pending_tag_clear": false,
+          "ready": [
+            true,
+            true,
+            false
+          ],
+          "sections": [
+            9,
+            24,
+            9
+          ],
+          "tag": 1,
+          "textures": [
+            145,
+            146
+          ],
+          "id": 26,
+          "png": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-second\\QHD48\\OFF\\captures\\inspection_0026.png",
+            "sha256": "747f002aac8d95b231d66de01f1e40f1779dad76d9fb4fda1fac62e59f07ba8b",
+            "bytes": 1204019
+          }
+        },
+        {
+          "epoch": 758,
+          "mode": true,
+          "origin": [
+            -48,
+            -64,
+            -16
+          ],
+          "pending_tag_clear": false,
+          "ready": [
+            true,
+            true,
+            false
+          ],
+          "sections": [
+            9,
+            24,
+            9
+          ],
+          "tag": 1,
+          "textures": [
+            145,
+            146
+          ],
+          "id": 27,
+          "png": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-second\\QHD48\\OFF\\captures\\inspection_0027.png",
+            "sha256": "799d2fd0939bd4f285e4a41af482a1c9f571753d9e344c2203035dcc85ece6a7",
+            "bytes": 1390598
+          }
+        },
+        {
+          "epoch": 770,
+          "mode": true,
+          "origin": [
+            -48,
+            -64,
+            -16
+          ],
+          "pending_tag_clear": false,
+          "ready": [
+            true,
+            true,
+            false
+          ],
+          "sections": [
+            9,
+            24,
+            9
+          ],
+          "tag": 1,
+          "textures": [
+            145,
+            146
+          ],
+          "id": 28,
+          "png": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-second\\QHD48\\OFF\\captures\\inspection_0028.png",
+            "sha256": "1dce92aa97cdb6c300bd367f9920da70cb428e2a8d3e313ce292eed7ea9b27c9",
+            "bytes": 1547151
+          }
+        }
+      ],
+      "smoke": {
+        "schema": "engine-smoke-verdict.v1",
+        "status": "FAIL",
+        "components": {
+          "runtime": {
+            "status": "PASS",
+            "reason": "native_process",
+            "exit_code": 0
+          },
+          "route": {
+            "status": "FAIL",
+            "reason": "insufficient_travel",
+            "displacement_chunks": 0,
+            "minimum_chunks": 16
+          },
+          "startup": {
+            "status": "PASS",
+            "reason": "first_world_paint_required_ring_census",
+            "evidence": {
+              "certified_no_surface_sections": 399,
+              "columns": 81,
+              "domain": "configured-render-ring.v1",
+              "expected_columns": 81,
+              "expected_sections": 1944,
+              "focus": [
+                1,
+                -4,
+                3
+              ],
+              "known_air_sections": 1210,
+              "light_unready_sections": 0,
+              "max_y": 319,
+              "min_y": -64,
+              "missing_data_columns": 0,
+              "phase": "first_world_paint",
+              "publication_unready_sections": 0,
+              "radius": 4,
+              "ready": true,
+              "render_distance_chunks": 4,
+              "render_pass_complete": true,
+              "resident_air_sections": 0,
+              "schema": "required-presentation-witness.v2",
+              "sections": 1944,
+              "surface_sections": 734,
+              "unknown_sections": 0,
+              "world_epoch": 4
+            },
+            "scope": "configured render-distance ring publication/input readiness; no pixel or physical-light oracle"
+          },
+          "visual": {
+            "status": "UNTESTED",
+            "reason": "missing_visual_reference",
+            "samples": 2292,
+            "captures": 66,
+            "attributed_samples": 0,
+            "faults": 0
+          },
+          "inspection": {
+            "status": "PASS",
+            "reason": "inspection_capture_coverage",
+            "requested": 52,
+            "queued": 52,
+            "verified": 52
+          },
+          "route_path": {
+            "schema": "engine-route-path-evidence.v1",
+            "status": "FAIL",
+            "reason": "route_excursion_too_short",
+            "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+            "excursion_blocks": 0
+          },
+          "fixture": {
+            "status": "PASS",
+            "reason": "transition_observations",
+            "phases": [
+              {
+                "wet": true,
+                "time": 5.03832,
+                "y": -58.88
+              },
+              {
+                "wet": false,
+                "time": 29.6038,
+                "y": -47.4897
+              },
+              {
+                "wet": true,
+                "time": 50.9869,
+                "y": -47.7897
+              },
+              {
+                "wet": false,
+                "time": 73.0415,
+                "y": -47.0897
+              }
+            ],
+            "captures": 52,
+            "directions": [
+              "down",
+              "up"
+            ]
+          },
+          "fixture_opaque_depth": {
+            "status": "PASS",
+            "reason": "analytic_near_cave_opaque_depth",
+            "checked": 1794,
+            "faults": 0,
+            "frame_epochs": 46,
+            "skipped_unscoped_or_occluded": 498,
+            "examples": [],
+            "fault_attribution": {
+              "schema": "engine-depth-fault-attribution.v1",
+              "section_count": 0,
+              "sections": [],
+              "scope": "analytic solid-side sections with optional same-hit engine metadata; reported settlement is not a current physical proof; metadata never changes the depth verdict"
+            },
+            "scope": "opaque cave surfaces within 32 blocks; no light, transparent or full-screen acceptance"
+          },
+          "fixture_air_light_service": {
+            "schema": "engine-air-light-service.v1",
+            "status": "PASS",
+            "reason": "joined_air_light_producer_receipts",
+            "joined_completed_jobs": 5,
+            "distinct_columns": 5,
+            "minimum_columns": 3,
+            "observed_records": 1116,
+            "unjoined_completions": 1,
+            "faults": 0,
+            "examples": [],
+            "scope": "observed requested AIR fields with complete canonical physical receipts; no all-request coverage, field-value, latency, GPU or framebuffer acceptance"
+          },
+          "build_provenance": {
+            "status": "PASS",
+            "reason": "source_and_executable_match_build",
+            "record_sha256": "1749a475ce9a54680b14a392a4b94163f39c4dafd556827895b29dc4c22f7a6e",
+            "scope": "Declared source inputs and executable identity; not dependency/compiler parity"
+          },
+          "performance": {
+            "status": "UNTESTED",
+            "reason": "no_approved_performance_baseline",
+            "observations": "legacy-gates.json",
+            "scope": "Legacy proxy metrics retained; no matched workload/hardware baseline acceptance"
+          },
+          "qhd_window": {
+            "status": "PASS",
+            "frames": 1492,
+            "first_rendered": {
+              "angles": [
+                180.0,
+                0.0
+              ],
+              "camera": {
+                "aspect_ratio": 1.7777777910232544,
+                "far_plane": 512.0,
+                "fov_deg": 90.0,
+                "front": [
+                  -1.0,
+                  0.0,
+                  -8.742277657347586e-08
+                ],
+                "near_plane": 0.10000000149011612,
+                "position": [
+                  22.0,
+                  -58.880001068115234,
+                  51.0
+                ],
+                "projection": [
+                  0.5625,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  -1.000390648841858,
+                  -1.0,
+                  0.0,
+                  0.0,
+                  -0.2000390738248825,
+                  0.0
+                ],
+                "view": [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  -0.0,
+                  0.0,
+                  -1.0,
+                  0.0,
+                  -0.0,
+                  0.0,
+                  51.0,
+                  58.880001068115234,
+                  -22.0,
+                  1.0
+                ],
+                "viewport": [
+                  0,
+                  0,
+                  2560,
+                  1440
+                ],
+                "world_up": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              },
+              "client": [
+                2560,
+                1440
+              ],
+              "eye": [
+                22.0,
+                -58.880001068115234,
+                51.0
+              ],
+              "frame": 19068,
+              "framebuffer": [
+                2560,
+                1440
+              ],
+              "mesh": {
+                "abort": 0,
+                "completed": 0,
+                "consumed": 0,
+                "critical": false,
+                "critical_ms": 0.0,
+                "deferred": false,
+                "drain": 24,
+                "drained": 0,
+                "exceeded": false,
+                "first": 7,
+                "headroom": 16,
+                "limited": false,
+                "post": 24,
+                "pressure": 0,
+                "prior_zero": false,
+                "progress": false,
+                "remesh": 1,
+                "schedule": 16,
+                "waiting": 0
+              },
+              "scale": [
+                1.25,
+                1.25
+              ],
+              "streaming_frame_epoch": 0,
+              "target": 0,
+              "viewport": [
+                0,
+                0,
+                2560,
+                1440
+              ],
+              "world_epoch": 4
+            },
+            "sha256": "6020066f5c977dfeed59eb38dbaa2087afb427710a718b1c3148482233a3e94b",
+            "scope": "Post-render target only. Route and reference acceptance separate."
+          },
+          "normal_shutdown": {
+            "status": "PASS",
+            "artifact": "desktop-normal-shutdown.json",
+            "reason": "verified_desktop_retirement"
+          }
+        },
+        "malformed_trace_rows": 0,
+        "backend_observations": {
+          "maxima": {
+            "cpu_light_seed_apply": 100,
+            "gpu_light_seed_apply": 0,
+            "gpu_light_readback": 0
+          },
+          "positive_records": {
+            "cpu_light_seed_apply": 4
+          },
+          "records_by_kind": {
+            "visual_holes_enter": 1,
+            "spike": 135,
+            "period": 55,
+            "blink": 1,
+            "shutdown": 1
+          },
+          "invalid_counter_rows": 0,
+          "scope": "observed CPU/GPU sky counters; not per-job correctness or compute parity"
+        },
+        "scope": "one-way frontier route and sampled reference checks; not full-screen proof",
+        "runner_exit_code": 1,
+        "inspection_evidence": {
+          "verified": 52,
+          "requested": 52,
+          "reason": "inspection_views_joined_to_png",
+          "join_strength": "request_readback_frame_pose_png"
+        },
+        "required_components": [
+          "build_provenance",
+          "inspection",
+          "normal_shutdown",
+          "performance",
+          "qhd_window",
+          "route",
+          "route_path",
+          "runtime",
+          "startup",
+          "visual"
+        ],
+        "publication_diagnostics": {
+          "artifact": "mesh-publication-diagnostics.json",
+          "scope": "diagnostics only; does not alter acceptance"
+        }
+      },
+      "cameras": [
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            -0.7071068286895752,
+            -6.181724643283815e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            4.371138828673793e-08,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -4.371138828673793e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.0,
+            -6.181723932741079e-08,
+            -0.0,
+            0.0,
+            50.999996185302734,
+            53.4499397277832,
+            22.33724021911621,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -1.0,
+            0.0,
+            -8.742277657347586e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            51.0,
+            53.589630126953125,
+            -22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            0.7071068286895752,
+            -6.181724643283815e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            4.371138828673793e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            4.371138828673793e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.0,
+            6.181723932741079e-08,
+            -0.0,
+            0.0,
+            51.0,
+            22.337236404418945,
+            -53.44993591308594,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            8.432164300131717e-09,
+            -0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            8.432163411953297e-09,
+            -0.0,
+            0.0,
+            -5.962440319251527e-09,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            5.962440319251527e-09,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -22.0,
+            73.95603942871094,
+            1.8311424255371094,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            1.1924880638503055e-08,
+            0.0,
+            -1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            -0.0,
+            -0.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -22.0,
+            53.589630126953125,
+            -51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            8.432164300131717e-09,
+            0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            -8.432163411953297e-09,
+            -0.0,
+            0.0,
+            5.962440319251527e-09,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            5.962440319251527e-09,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -22.0,
+            1.8311424255371094,
+            -73.95603942871094,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            -0.7071068286895752,
+            1.236344928656763e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -8.742277657347586e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -8.742277657347586e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            1.0,
+            1.2363447865482158e-07,
+            -0.0,
+            0.0,
+            -51.000003814697266,
+            22.337234497070312,
+            53.44993591308594,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            1.0,
+            0.0,
+            1.7484555314695172e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            1.0,
+            -0.0,
+            -0.0,
+            0.0,
+            -51.0,
+            53.589630126953125,
+            22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            0.7071068286895752,
+            1.236344928656763e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -8.742277657347586e-08,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            8.742277657347586e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            1.0,
+            -1.2363447865482158e-07,
+            -0.0,
+            0.0,
+            -50.99999237060547,
+            53.44994354248047,
+            -22.33724021911621,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            9.833799907710272e-08,
+            -0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            9.833799907710272e-08,
+            -0.0,
+            0.0,
+            6.953546716204073e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            6.953546716204073e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            22.0,
+            1.8311386108398438,
+            73.95603942871094,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            1.3907092011322675e-07,
+            0.0,
+            1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            -0.0,
+            -1.0,
+            0.0,
+            22.0,
+            53.589630126953125,
+            51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            9.833799907710272e-08,
+            0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            -9.833799907710272e-08,
+            -0.0,
+            0.0,
+            -6.953546716204073e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            6.953546716204073e-08,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            21.99999237060547,
+            73.95603942871094,
+            -1.8311424255371094,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7957005500793457,
+            0.6056902408599854,
+            -1.8977267757236405e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -53.589630126953125,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            8.749539759378422e-09,
+            0.6056903600692749,
+            0.7957005500793457,
+            0.0,
+            1.1494344143159196e-08,
+            0.7957005500793457,
+            -0.6056903600692749,
+            0.0,
+            -1.0,
+            1.4445568297105638e-08,
+            -0.0,
+            0.0,
+            51.0,
+            29.31610870361328,
+            -49.964134216308594,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            -0.7071068286895752,
+            -1.6864328600263434e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.1924880638503055e-08,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.1924880638503055e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.0,
+            -1.6864326823906595e-08,
+            -0.0,
+            0.0,
+            51.0,
+            45.67188262939453,
+            14.559185028076172,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -1.0,
+            0.0,
+            -2.384976127700611e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            51.0,
+            42.58979797363281,
+            -22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            0.7071068286895752,
+            -1.6864328600263434e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.1924880638503055e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            1.1924880638503055e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.0,
+            1.6864326823906595e-08,
+            -0.0,
+            0.0,
+            51.0,
+            14.559184074401855,
+            -45.67188262939453,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -2.051081509080177e-07,
+            -0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            -2.051081509080177e-07,
+            -0.0,
+            0.0,
+            1.4503336842608405e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.4503336842608405e-07,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -21.99998664855957,
+            66.17798614501953,
+            -5.94691276550293,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -2.900667084304587e-07,
+            0.0,
+            -1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            0.0,
+            -0.0,
+            0.0,
+            -0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -22.0,
+            42.58979797363281,
+            -51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -2.051081509080177e-07,
+            0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            2.051081509080177e-07,
+            -0.0,
+            0.0,
+            -1.4503336842608405e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.4503336842608405e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -21.999998092651367,
+            -5.946916580200195,
+            -66.177978515625,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            -0.7071068286895752,
+            2.472689857313526e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.7484555314695172e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.7484555314695172e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            1.0,
+            2.4726895730964316e-07,
+            -0.0,
+            0.0,
+            -51.000003814697266,
+            14.559172630310059,
+            45.67188262939453,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            1.0,
+            0.0,
+            3.4969110629390343e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            1.0,
+            -0.0,
+            -0.0,
+            0.0,
+            -51.0,
+            42.58979797363281,
+            22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            0.7071068286895752,
+            2.472689857313526e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.7484555314695172e-07,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            1.7484555314695172e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            1.0,
+            -2.4726895730964316e-07,
+            -0.0,
+            0.0,
+            -50.9999885559082,
+            45.67189407348633,
+            -14.559185028076172,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -2.529649201221673e-08,
+            -0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            -2.5296490235859892e-08,
+            -0.0,
+            0.0,
+            -1.7887320069576162e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.7887320069576162e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            22.0,
+            -5.94691276550293,
+            66.177978515625,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -3.5774640139152325e-08,
+            0.0,
+            1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            -0.0,
+            -1.0,
+            0.0,
+            22.0,
+            42.58979797363281,
+            51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -2.529649201221673e-08,
+            0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            2.5296490235859892e-08,
+            -0.0,
+            0.0,
+            1.7887320069576162e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.7887320069576162e-08,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            22.0,
+            66.177978515625,
+            5.94691276550293,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.8522699475288391,
+            -0.5231022238731384,
+            2.3705193541445624e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -7.610955066184033e-08,
+            -0.5231018662452698,
+            0.852270245552063,
+            0.0,
+            1.240024403159623e-07,
+            0.852270245552063,
+            0.5231018662452698,
+            0.0,
+            -1.0,
+            1.4549664228979964e-07,
+            -0.0,
+            0.0,
+            51.00000762939453,
+            47.806251525878906,
+            3.528858184814453,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            -0.7071068286895752,
+            1.9667599815420544e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.3907093432408146e-07,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            1.3907093432408146e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.0,
+            1.9667599815420544e-07,
+            -0.0,
+            0.0,
+            51.0000114440918,
+            52.60141372680664,
+            21.488725662231445,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -1.0,
+            0.0,
+            2.781418402264535e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            51.0,
+            52.3896484375,
+            -22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            0.7071068286895752,
+            1.9667599815420544e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.3907093432408146e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.3907093432408146e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.0,
+            -1.9667599815420544e-07,
+            -0.0,
+            0.0,
+            50.999996185302734,
+            21.48873519897461,
+            -52.60142517089844,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -4.186484829915571e-07,
+            -0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            -4.186484829915571e-07,
+            -0.0,
+            0.0,
+            2.960291851650254e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -2.960291851650254e-07,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -21.999969482421875,
+            73.10752868652344,
+            0.9826278686523438,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -5.92058313486632e-07,
+            0.0,
+            -1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            0.0,
+            -0.0,
+            0.0,
+            -0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -22.0,
+            52.3896484375,
+            -51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -4.186484829915571e-07,
+            0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            4.186484829915571e-07,
+            -0.0,
+            0.0,
+            -2.960291851650254e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -2.960291851650254e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -22.0,
+            0.9826202392578125,
+            -73.1075210571289,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            -0.7071068286895752,
+            3.372865720052687e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -2.384976127700611e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -2.384976127700611e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            1.0,
+            3.372865364781319e-08,
+            -0.0,
+            0.0,
+            -51.0,
+            21.488723754882812,
+            52.60142517089844,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            1.0,
+            0.0,
+            4.769952255401222e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            1.0,
+            -0.0,
+            -0.0,
+            0.0,
+            -51.0,
+            52.3896484375,
+            22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            0.7071068286895752,
+            3.372865720052687e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -2.384976127700611e-08,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            2.384976127700611e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            1.0,
+            -3.372865364781319e-08,
+            -0.0,
+            0.0,
+            -51.0,
+            52.60142517089844,
+            -21.488725662231445,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -4.861058187088929e-07,
+            -0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            -4.861058187088929e-07,
+            -0.0,
+            0.0,
+            -3.43728714824465e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -3.43728714824465e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            22.0,
+            0.9826393127441406,
+            73.1075210571289,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -6.874573728055111e-07,
+            0.0,
+            1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            -0.0,
+            -1.0,
+            0.0,
+            22.0,
+            52.3896484375,
+            51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -4.861058187088929e-07,
+            0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            4.861058187088929e-07,
+            -0.0,
+            0.0,
+            3.43728714824465e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -3.43728714824465e-07,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            22.00003433227539,
+            73.10751342773438,
+            -0.9826278686523438,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.8532457947731018,
+            0.5215089917182922,
+            4.949964136358176e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -52.3896484375,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.577793256046789e-07,
+            0.5215073227882385,
+            0.853246808052063,
+            0.0,
+            -2.5814537707447016e-07,
+            0.853246808052063,
+            -0.5215073227882385,
+            0.0,
+            -1.0,
+            -3.0254480520852667e-07,
+            -0.0,
+            0.0,
+            50.9999885559082,
+            33.22815704345703,
+            -46.093013763427734,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            -0.7071068286895752,
+            4.102163018160354e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -2.900667368521681e-07,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            2.900667368521681e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -1.0,
+            4.102163018160354e-07,
+            -0.0,
+            0.0,
+            51.00001907348633,
+            45.6718635559082,
+            14.559185028076172,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -1.0,
+            0.0,
+            5.801334168609174e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            51.0,
+            42.58979797363281,
+            -22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.7071068286895752,
+            0.7071068286895752,
+            4.102163018160354e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -2.900667368521681e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -2.900667368521681e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -1.0,
+            -4.102163018160354e-07,
+            -0.0,
+            0.0,
+            50.99999237060547,
+            14.559206008911133,
+            -45.67188262939453,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            4.2160824165193844e-08,
+            -0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            4.2160820612480165e-08,
+            -0.0,
+            0.0,
+            -2.981220248443606e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            2.981220248443606e-08,
+            -0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -22.000003814697266,
+            66.177978515625,
+            -5.94691276550293,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            5.962440496887211e-08,
+            0.0,
+            -1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            -0.0,
+            -0.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -22.0,
+            42.58979797363281,
+            -51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            4.2160824165193844e-08,
+            0.7071068286895752,
+            -0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.0,
+            -4.2160820612480165e-08,
+            -0.0,
+            0.0,
+            2.981220248443606e-08,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            2.981220248443606e-08,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            -22.0,
+            -5.94691276550293,
+            -66.177978515625,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            -0.7071068286895752,
+            4.945379714627052e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -3.4969110629390343e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            -3.4969110629390343e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            1.0,
+            4.945379146192863e-07,
+            -0.0,
+            0.0,
+            -51.00000762939453,
+            14.559160232543945,
+            45.67188262939453,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            1.0,
+            0.0,
+            6.993822125878069e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            1.0,
+            -0.0,
+            -0.0,
+            0.0,
+            -51.0,
+            42.58979797363281,
+            22.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            0.7071068286895752,
+            0.7071068286895752,
+            4.945379714627052e-07
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -3.4969110629390343e-07,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            3.4969110629390343e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            1.0,
+            -4.945379146192863e-07,
+            -0.0,
+            0.0,
+            -50.999977111816406,
+            45.67190933227539,
+            -14.559185028076172,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            4.0178414906222315e-07,
+            -0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            4.017841774839326e-07,
+            -0.0,
+            0.0,
+            2.8410431696102023e-07,
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            2.8410431696102023e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            21.999996185302734,
+            -5.946922302246094,
+            66.177978515625,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            5.682085770786216e-07,
+            0.0,
+            1.0
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            1.0,
+            -0.0,
+            0.0,
+            0.0,
+            -0.0,
+            -1.0,
+            0.0,
+            22.0,
+            42.58979797363281,
+            51.0,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            4.0178414906222315e-07,
+            0.7071068286895752,
+            0.7071068286895752
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            -1.0,
+            -4.017841774839326e-07,
+            -0.0,
+            0.0,
+            -2.8410431696102023e-07,
+            0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            2.8410431696102023e-07,
+            -0.7071067690849304,
+            -0.7071067690849304,
+            0.0,
+            21.99997329711914,
+            66.17799377441406,
+            5.94691276550293,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "aspect_ratio": 1.7777777910232544,
+          "far_plane": 512.0,
+          "fov_deg": 90.0,
+          "front": [
+            -0.8522699475288391,
+            -0.5231022238731384,
+            -6.097930338455626e-08
+          ],
+          "near_plane": 0.10000000149011612,
+          "position": [
+            22.0,
+            -42.58979797363281,
+            51.0
+          ],
+          "projection": [
+            0.5625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000390648841858,
+            -1.0,
+            0.0,
+            0.0,
+            -0.2000390738248825,
+            0.0
+          ],
+          "view": [
+            1.957844020239463e-08,
+            -0.5231018662452698,
+            0.852270245552063,
+            0.0,
+            -3.189841990547393e-08,
+            0.852270245552063,
+            0.5231018662452698,
+            0.0,
+            -1.0,
+            -3.742759346891944e-08,
+            -0.0,
+            0.0,
+            51.0,
+            47.8062629699707,
+            3.528858184814453,
+            1.0
+          ],
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "log": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-second\\QHD48\\OFF\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-163115.15008",
+        "sha256": "97aad99eeffea58d7310691fedd6c6bc0250df6455543fcc1ab81d3679458a7f",
+        "bytes": 15341674
+      }
+    }
+  },
+  "comparison": [
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686327
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686355
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686384
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      123458,
+      33,
+      0,
+      0,
+      1371,
+      1807,
+      84,
+      979,
+      0,
+      3529697
+    ],
+    [
+      132584,
+      21,
+      0,
+      0,
+      1331,
+      2025,
+      555,
+      1439,
+      0,
+      3509102
+    ],
+    [
+      128786,
+      25,
+      0,
+      0,
+      0,
+      2559,
+      113,
+      651,
+      0,
+      3557614
+    ],
+    [
+      383028,
+      20,
+      0,
+      0,
+      0,
+      2559,
+      0,
+      1180,
+      0,
+      3167314
+    ],
+    [
+      313167,
+      18,
+      0,
+      0,
+      0,
+      2559,
+      128,
+      1326,
+      0,
+      3219349
+    ],
+    [
+      44269,
+      20,
+      0,
+      0,
+      621,
+      1196,
+      0,
+      346,
+      0,
+      3626824
+    ],
+    [
+      12653,
+      8,
+      0,
+      0,
+      814,
+      887,
+      0,
+      233,
+      0,
+      3667707
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      18368,
+      25,
+      0,
+      0,
+      2392,
+      2559,
+      435,
+      651,
+      0,
+      3668032
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      13474,
+      8,
+      0,
+      0,
+      730,
+      1433,
+      1005,
+      1439,
+      0,
+      3653326
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686394
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686395
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2560,
+      -1,
+      1440,
+      -1,
+      0,
+      3686400
+    ]
+  ],
+  "probe_patch": "diff --git a/src/Render/Engine/GeometryEngine.cpp b/src/Render/Engine/GeometryEngine.cpp\nindex 1472163d9..2c1ecb838 100644\n--- a/src/Render/Engine/GeometryEngine.cpp\n+++ b/src/Render/Engine/GeometryEngine.cpp\n@@ -5710,6 +5710,12 @@ void UGeometryEngine::Paint(int width_size, int height_size,\n         \" epoch=\" + std::to_string(WorldInstance->GetStreamingFrameEpoch()));\n   (void)view_duration;\n   DrawCubeGeometry();\n+  if (DiagnosticAnimationSeconds >= 13.5f && DiagnosticAnimationSeconds <= 15.0f)\n+  {\n+    auto data = west_wet_packet::Probe::Second(FluidMap());\n+    data[\"epoch\"] = WorldInstance->GetStreamingFrameEpoch();\n+    CubatariumLogInfo(\"SecondRing\",data.dump());\n+  }\n   if (WorldInstance)\n   {\n     WorldInstance->UpdateFrameHitchDiagnostics(DurationDrawSceneMks,\ndiff --git a/src/Render/Engine/WestWetPacketObservation.h b/src/Render/Engine/WestWetPacketObservation.h\nindex 18ae38e12..edcf5b2a0 100644\n--- a/src/Render/Engine/WestWetPacketObservation.h\n+++ b/src/Render/Engine/WestWetPacketObservation.h\n@@ -302,6 +302,15 @@ inline Json BoundTexture(GLuint program,const char *sampler)\n // These are existing typed producer owners; friend access adds no ABI fields.\n struct Probe\n {\n+  static Json Second(const UFluidSurfaceMap &m)\n+  {\n+    auto out = MediumOwner(m);\n+    out[\"mode\"] = UsesMedium(m);\n+    out[\"ready\"] = Json::array();\n+    for (int x = 1; x >= -1; --x)\n+      out[\"ready\"].push_back(m.Medium.SourceOf({x,-4,3}) != nullptr);\n+    return out;\n+  }\n   static glm::ivec3 Ground() { return {1,0,3}; }\n \n   struct GroundReadiness\n",
+  "provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-second\\release-provenance.json",
+    "sha256": "1749a475ce9a54680b14a392a4b94163f39c4dafd556827895b29dc4c22f7a6e",
+    "bytes": 366078
+  },
+  "restored": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-second\\restored-release-provenance.json",
+    "sha256": "aaeecbd0338313b8a8950291ec66334702b14c85b505d7e242cd46d14a0486c1",
+    "bytes": 366078
+  },
+  "findings": "Both phases lack x=-1 for y=-4 z=3 at 25–28. Missing page confirmed but does not explain pair delta alone. Different observed divergence pattern under instrumentation. No acceptance. Temporary code restored.",
+  "next_action": "S6.05 V01 RC16. Both runs lack (-1,-4,3) at 27 and 28. Trace full fluid medium published coverage vs actual mismatch regions across adjacent rays. Preserve original failures and full scan fairness, thresholds, V12 C_PROVIDER, V13, C_MATRIX and all exits."
+}

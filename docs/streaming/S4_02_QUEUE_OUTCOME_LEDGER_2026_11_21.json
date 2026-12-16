@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S6.05 V01 RC16. Trace page (-1,-4,3) on CPU 27 and 28, preserve near service and full progress, fix second ring if confirmed. Preserve dynamic fog, cross backend, motion and stop failures, R38, C_MATRIX, V12 C_PROVIDER, V13, W58, W75–77 and all S0–S6 exits.",
+  "next_action": "S6.05 V01 RC16. Both runs lack (-1,-4,3) at 27 and 28. Trace full fluid medium published coverage vs actual mismatch regions across adjacent rays. Preserve original failures and full scan fairness, thresholds, V12 C_PROVIDER, V13, C_MATRIX and all exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -15135,5 +15135,14 @@
       "bytes": 74985
     },
     "previous_action": "S6.05 V01 RC16 bound local fluid medium service within existing budget, preserve fair full traversal, test actual paired QHD and preserve historic failures. S6.05 V01 RC16. Trace CPU direct inspection 25 at PNG (1888,1152), GL (1888,287) through submitted geometry, section light and water pass. Center does not discriminate. Preserve QHD46, QHD48, R47 and motion/stop failures. Check missing frontier and pending light recovery. Keep R38, C_MATRIX, V12 C_PROVIDER, V13, W58, W75–77 and all S0–S6 exits."
+  },
+  "rc16_second": {
+    "status": "SECOND_RING_UNREADY_BOTH_CPU_PAIR_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_SECOND_RESULT_2026_12_16.json",
+      "sha256": "c1bc81b43453e1a24a360b49eca5e3ee39084f879e5a1abaf1a5dcb32962060f",
+      "bytes": 184423
+    },
+    "previous_action": "S6.05 V01 RC16. Trace page (-1,-4,3) on CPU 27 and 28, preserve near service and full progress, fix second ring if confirmed. Preserve dynamic fog, cross backend, motion and stop failures, R38, C_MATRIX, V12 C_PROVIDER, V13, W58, W75–77 and all S0–S6 exits."
   }
 }
