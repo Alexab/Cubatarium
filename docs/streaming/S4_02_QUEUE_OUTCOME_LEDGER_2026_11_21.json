@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC16 repeat instrumented World_261 flight with CPU lighting changes. Preserve V12/V13 R40 and all failures.",
+  "next_action": "RC reduce repeated lighting work, inspect pending_light_focus after stop. Preserve all movement failures, R40, V12/13 and exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14811,5 +14811,14 @@
       "bytes": 4397
     },
     "previous_action": "RC16 verify direct light seeding and repeat World_261 motion. Preserve V12/V13 R40 and all failures."
+  },
+  "rc16_sky_flight": {
+    "status": "DIAGNOSTIC_ONLY_ANALYZER_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_SKY_FLIGHT_RESULT_2026_12_16.json",
+      "sha256": "960b9d1b7e2e7df2f955f746502944f601cd6f4267947bc4eadfde03273e2648",
+      "bytes": 31490
+    },
+    "previous_action": "RC16 repeat instrumented World_261 flight with CPU lighting changes. Preserve V12/V13 R40 and all failures."
   }
 }
