@@ -9786,13 +9786,24 @@
         "sha256": "c9025fb43faa9d085d8509bf74002bc9b59672ca941561b04435803f35b2b0cc",
         "bytes": 4057
       }
+    },
+    {
+      "id": "S6.RC16.MIXED_FLIGHT",
+      "certificate": "S6_RC16_MIXED_FLIGHT_RESULT_2026_12_16.json",
+      "sha256": "dc93a169521e576776119a34b98c8ba465a3eaf23f438bcae2b4e9c6e2dd493a",
+      "status": "DIAGNOSTIC_ONLY_ANALYZER_FAIL",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_MIXED_FLIGHT_RESULT_2026_12_16.json",
+        "sha256": "dc93a169521e576776119a34b98c8ba465a3eaf23f438bcae2b4e9c6e2dd493a",
+        "bytes": 33277
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC16 repeat World_261 after mixed target proof filtering. Retain all prior movement failures, pending_light_focus and R40/V12/13.",
+  "next_action": "RC trace four missing mesh census columns at stop through scheduling and admission. Preserve all prior movement failures, R40 V12/13 and stage exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23137,5 +23148,14 @@
       "bytes": 4057
     },
     "previous_action": "RC reduce repeated lighting work, inspect pending_light_focus after stop. Preserve all movement failures, R40, V12/13 and exits."
+  },
+  "rc16_mixed_flight": {
+    "status": "DIAGNOSTIC_ONLY_ANALYZER_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_MIXED_FLIGHT_RESULT_2026_12_16.json",
+      "sha256": "dc93a169521e576776119a34b98c8ba465a3eaf23f438bcae2b4e9c6e2dd493a",
+      "bytes": 33277
+    },
+    "previous_action": "RC16 repeat World_261 after mixed target proof filtering. Retain all prior movement failures, pending_light_focus and R40/V12/13."
   }
 }
