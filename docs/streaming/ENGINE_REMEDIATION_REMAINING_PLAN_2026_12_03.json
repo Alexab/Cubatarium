@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "RC16 retain 2/2 stop passes and 4s missing readiness. Investigate fluid simulation and lighting costs. Preserve motion failures, V01 R40, V12/13 and stage exits.",
+  "next_action": "RC16 trace World_261 pending work and miss_stuck through producer, ownership, scheduling, installation and camera readiness. Preserve both failures, V01 R40, R38 obligations, V12 C_PROVIDER, V13, all exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25294,5 +25294,14 @@
       "bytes": 69628
     },
     "previous_action": "RC16 verify wet mesh reuse in World_261, two flights. Keep motion blockers, R40 V12/13 and exits."
+  },
+  "rc16_fluid": {
+    "status": "FAIL_STOP_2_PENDING_MOTION_FAIL_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FLUID_RESULT_2026_12_16.json",
+      "sha256": "9ee955955e4656f6b1ca649ec8a34ec63274daa131fe5bd5e543dbce3e944b00",
+      "bytes": 70662
+    },
+    "previous_action": "RC16 retain 2/2 stop passes and 4s missing readiness. Investigate fluid simulation and lighting costs. Preserve motion failures, V01 R40, V12/13 and stage exits."
   }
 }

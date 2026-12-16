@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC16 retain 2/2 stop passes and 4s missing readiness. Investigate fluid simulation and lighting costs. Preserve motion failures, V01 R40, V12/13 and stage exits.",
+  "next_action": "RC16 trace World_261 pending work and miss_stuck through producer, ownership, scheduling, installation and camera readiness. Preserve both failures, V01 R40, R38 obligations, V12 C_PROVIDER, V13, all exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14946,5 +14946,14 @@
       "bytes": 69628
     },
     "previous_action": "RC16 verify wet mesh reuse in World_261, two flights. Keep motion blockers, R40 V12/13 and exits."
+  },
+  "rc16_fluid": {
+    "status": "FAIL_STOP_2_PENDING_MOTION_FAIL_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FLUID_RESULT_2026_12_16.json",
+      "sha256": "9ee955955e4656f6b1ca649ec8a34ec63274daa131fe5bd5e543dbce3e944b00",
+      "bytes": 70662
+    },
+    "previous_action": "RC16 retain 2/2 stop passes and 4s missing readiness. Investigate fluid simulation and lighting costs. Preserve motion failures, V01 R40, V12/13 and stage exits."
   }
 }
