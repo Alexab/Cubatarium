@@ -1,7 +1,19 @@
 {
   "schema": "engine-remediation-remaining-plan.v1",
   "date": "2026-12-03",
-  "status": "EXECUTION_IN_PROGRESS",
+  "status": "DEFERRED_ENGINEERING_BACKLOG",
+  "release_split": {
+    "date": "2026-12-16",
+    "release_plan": "docs/streaming/RELEASE_PLAN_R1_R8_2026_12_16.md",
+    "engineering_backlog": "docs/streaming/ENGINEERING_BACKLOG_S0_S6_2026_12_16.md",
+    "release_sequence": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"],
+    "release_entry_on_resume": "R1.1",
+    "engineering_steps_deferred": ["V01", "V02", "V03", "V04", "V05", "V08", "V11", "V12", "V13", "V14"],
+    "stage_exits_pending": ["S0", "S1", "S2", "S3", "S4", "S5", "S6"],
+    "full_engineering_acceptance_required_for_early_release": false,
+    "automatic_engineering_resume_after_R8": false,
+    "previous_status": "EXECUTION_IN_PROGRESS"
+  },
   "scope": "Декомпозиция оставшегося исходного S0–S6, без сокращения приёмки и без повторного полного аудита.",
   "baseline": {
     "branch": "codex/engine-streaming-remediation2",
@@ -164,7 +176,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "RC desktop Release verification of D03 and D04, then V01 R39. Keep D05 pending V12 and preserve V13 equal-load verification and all exits.",
+    "immediate_primary": "S0–S6 deferred. On explicit release resume use release_split.release_plan, R1.1.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -19291,7 +19303,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "Stop per user deadline 16 December 21:00 Moscow. On explicit resume S6.05 V01 trace pending light after stop against complete coverage and measure movement on W261, then use RC16 early release backlog. All S0-S6 gates retained.",
+  "next_action": "После явного возобновления цели выпуска начать R1.1 по release_split.release_plan. Для отдельного возврата к S0–S6 использовать release_split.engineering_backlog. Критерии полной приёмки сохранены.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
