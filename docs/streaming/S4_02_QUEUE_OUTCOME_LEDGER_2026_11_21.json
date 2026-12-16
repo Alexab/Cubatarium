@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "Check pending GPU fluid surface rows, then stop by 21:00 Moscow. Preserve S0-S6.",
+  "next_action": "Verify restored Release, document debts and stop by 21:00 Moscow. Preserve S0-S6.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -15252,5 +15252,14 @@
       "bytes": 706498
     },
     "previous_action": "Stop by 21:00 Moscow. Recheck PROBE optics and document release debts, preserve S0-S6."
+  },
+  "rc16_waterrows": {
+    "status": "REJECTED_NO_PARITY_IMPROVEMENT_RESTORED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_WATERROWS_RESULT_2026_12_16.json",
+      "sha256": "445e798621cfec3a2cd6abc38403308abfca43852553d93a63d0fd100cd19efe",
+      "bytes": 708259
+    },
+    "previous_action": "Check pending GPU fluid surface rows, then stop by 21:00 Moscow. Preserve S0-S6."
   }
 }

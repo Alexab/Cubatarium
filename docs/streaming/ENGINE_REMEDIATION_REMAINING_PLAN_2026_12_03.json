@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "Check pending GPU fluid surface rows, then stop by 21:00 Moscow. Preserve S0-S6.",
+  "next_action": "Verify restored Release, document debts and stop by 21:00 Moscow. Preserve S0-S6.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25600,5 +25600,14 @@
       "bytes": 706498
     },
     "previous_action": "Stop by 21:00 Moscow. Recheck PROBE optics and document release debts, preserve S0-S6."
+  },
+  "rc16_waterrows": {
+    "status": "REJECTED_NO_PARITY_IMPROVEMENT_RESTORED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_WATERROWS_RESULT_2026_12_16.json",
+      "sha256": "445e798621cfec3a2cd6abc38403308abfca43852553d93a63d0fd100cd19efe",
+      "bytes": 708259
+    },
+    "previous_action": "Check pending GPU fluid surface rows, then stop by 21:00 Moscow. Preserve S0-S6."
   }
 }
