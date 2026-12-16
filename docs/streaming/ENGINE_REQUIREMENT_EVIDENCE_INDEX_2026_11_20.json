@@ -10105,13 +10105,24 @@
         "sha256": "33e6c82a54172c5aadf8d21beea5b78390b9a78c967f8fd17121b08b96a780e4",
         "bytes": 78151
       }
+    },
+    {
+      "id": "S6.RC16.FLOWWATCH",
+      "certificate": "S6_RC16_FLOWWATCH_RESULT_2026_12_16.json",
+      "sha256": "c3711e5113c70dbea7feeb089f8f08e383774856d4331cf01b924fe9f3b2b8d8",
+      "status": "REPRODUCED_PERMEABLE_FALLING_CYCLE_MOTION_FAIL",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FLOWWATCH_RESULT_2026_12_16.json",
+        "sha256": "c3711e5113c70dbea7feeb089f8f08e383774856d4331cf01b924fe9f3b2b8d8",
+        "bytes": 181612
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC16 investigate final pending light and missing frontier after real water queue drainage, keep R47 and movement fails, R38, V12 C_PROVIDER, V13, controls and all exits.",
+  "next_action": "RC16 reproduce permeable host with direct upper flow and exhausted horizontal level, ensure no lateral extension or indefinite water after supply removed. Preserve R47, R38, motion and V12/V13 obligations.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23708,5 +23719,14 @@
       "bytes": 78151
     },
     "previous_action": "RC16 locate repeated physics light work using input completeness, dirty domain and current proof lifetimes, keep stop and motion failures, R38, R47, V12 C_PROVIDER, V13, controls and all exits."
+  },
+  "rc16_flowwatch": {
+    "status": "REPRODUCED_PERMEABLE_FALLING_CYCLE_MOTION_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FLOWWATCH_RESULT_2026_12_16.json",
+      "sha256": "c3711e5113c70dbea7feeb089f8f08e383774856d4331cf01b924fe9f3b2b8d8",
+      "bytes": 181612
+    },
+    "previous_action": "RC16 investigate final pending light and missing frontier after real water queue drainage, keep R47 and movement fails, R38, V12 C_PROVIDER, V13, controls and all exits."
   }
 }
