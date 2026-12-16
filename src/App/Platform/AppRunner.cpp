@@ -3349,7 +3349,12 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                       << ",\"eye_in_fluid\":"
                       << (ContainsFluidAtHeight(fluid_column, pos.y) ? "true"
                                                                      : "false")
-                      << ",\"eye_fluid_id\":" << fluid_column.fluidId;
+                      << ",\"eye_fluid_id\":" << fluid_column.fluidId
+                      << ",\"eye_column_valid\":" << (fluid_column.valid ? "true" : "false")
+                      << ",\"eye_surface_y\":" << fluid_column.surfaceY
+                      << ",\"eye_surface_block_y\":" << fluid_column.surfaceBlockY
+                      << ",\"eye_bottom_block_y\":" << fluid_column.bottomBlockY
+                      << ",\"water_block_id\":" << world->GetBlockRegistry().GetIdByTypeName("water");
                   if (std::getenv("CUBA_FLIGHT_AIR_POCKET_PROBE"))
                   {
                     bot_trace << ",\"air_pocket_above_in_fluid\":"

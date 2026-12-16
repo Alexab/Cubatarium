@@ -648,7 +648,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             config_path.write_bytes(static_config(config_path.read_bytes()))
             (artifacts / "config.air-pocket.json").write_bytes(config_path.read_bytes())
             (artifacts / "fixture.json").write_text(json.dumps(scene, indent=2)+"\n", encoding="utf-8")
-        elif fixture_scene in ("dry-negative-cave", "dry-custom-profile-cave", "wet-negative-cave", "dry-wide-negative-cave", "dry-lit-negative-cave", "dry-rgb-negative-cave", "dry-rgb-air-border", "open-sky-plane", "open-sky-cross", "open-sky-items", "open-sky-falling-creature"):
+        elif fixture_scene in ("dry-negative-cave", "dry-custom-profile-cave", "wet-negative-cave", "air-water-surface-transition", "dry-wide-negative-cave", "dry-lit-negative-cave", "dry-rgb-negative-cave", "dry-rgb-air-border", "open-sky-plane", "open-sky-cross", "open-sky-items", "open-sky-falling-creature"):
             if yaw != 180:
                 raise ValueError("negative-cave route requires yaw 180")
             from engine_smoke_fixtures import prepare_negative_cave
@@ -673,7 +673,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             else:
                 scene = prepare_negative_cave(fixture, minimum_chunks,
                                              flooded=fixture_scene == "wet-negative-cave",
-                                             wide=fixture_scene == "dry-wide-negative-cave",
+                                             wide=fixture_scene in ("dry-wide-negative-cave", "air-water-surface-transition"),
+                                             transition=fixture_scene == "air-water-surface-transition",
                                              custom_profile=fixture_scene == "dry-custom-profile-cave")
             (artifacts / "fixture.json").write_text(json.dumps(scene, indent=2) + "\n", encoding="utf-8")
         elif fixture_scene is not None:
@@ -853,6 +854,13 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                 minimum_chunks=minimum_chunks)
             (artifacts / "debt-target.json").write_text(
                 json.dumps(debt_target, indent=2) + "\n", encoding="utf-8")
+        if fixture_scene == "air-water-surface-transition":
+            if (world != "World_261" or minimum_chunks != 16 or walking or startup_only
+                    or round_trip or world_actions is not None or record_replay
+                    or source_observation_scene is not None or debt_target is not None):
+                raise ValueError("fixed W261 read-only transition required")
+            from engine_s6_transition_route import authored
+            bot_route = authored()
         bot_path = artifacts / "bot-route.json"
         bot_path.write_text(json.dumps(bot_route, indent=2) + "\n", encoding="utf-8")
         if exact_action_save and world_fingerprint(fixture) != source_hash:
@@ -866,7 +874,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                    "--pitch", str(pitch), "--stop-after-blocked-sec", "8",
                    "--metrics", "--artifact-root", str(artifacts.resolve()),
                    "--report", str((artifacts / "legacy-gates.json").resolve())]
-        if startup_only or round_trip:
+        if startup_only or round_trip or fixture_scene == "air-water-surface-transition":
             # The bot supplies ordinary movement keys. The legacy native
             # hold-forward exit gate measures endpoint displacement only.
             command.append("--no-hold-forward")
@@ -1408,7 +1416,7 @@ def main() -> int:
                         help="QHD opaque fragment instrumentation only, without alpha tagging")
     parser.add_argument("--fixture-scene", choices=["fixed-transparency-negative-cave",
         "fixed-wet-near-negative-cave", "fixed-wet-far-negative-cave",
-        "fixed-air-pocket-rgb-negative-cave", "fixed-wet-handoff-negative-cave", "air-pocket-negative-cave", "dry-negative-cave", "dry-custom-profile-cave", "wet-negative-cave", "dry-wide-negative-cave", "dry-lit-negative-cave", "dry-rgb-negative-cave", "dry-rgb-air-border", "open-sky-plane", "open-sky-cross", "open-sky-items", "open-sky-falling-creature"])
+        "fixed-air-pocket-rgb-negative-cave", "fixed-wet-handoff-negative-cave", "air-pocket-negative-cave", "dry-negative-cave", "dry-custom-profile-cave", "wet-negative-cave", "air-water-surface-transition", "dry-wide-negative-cave", "dry-lit-negative-cave", "dry-rgb-negative-cave", "dry-rgb-air-border", "open-sky-plane", "open-sky-cross", "open-sky-items", "open-sky-falling-creature"])
     parser.add_argument("--observe-bound-light", action="store_true",
                         help="capture actual bound GPU light and atlas witnesses without preparing a scene; does not grant a visual PASS")
     parser.add_argument('--source-observation-scene',type=Path,

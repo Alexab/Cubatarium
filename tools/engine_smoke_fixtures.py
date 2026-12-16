@@ -8,7 +8,7 @@ from pathlib import Path
 
 def prepare_negative_cave(fixture: Path, minimum_chunks: int, *, flooded: bool = False,
                           wide: bool = False, air_border: bool = False,
-                          custom_profile: bool = False) -> dict:
+                          custom_profile: bool = False, transition: bool = False) -> dict:
     """Saved starting position is prepared before load; no runtime relocation."""
     fixture = fixture.resolve()
     if fixture.parent.name != "worlds" or not fixture.name.startswith("EngineSmoke_"):
@@ -19,6 +19,8 @@ def prepare_negative_cave(fixture: Path, minimum_chunks: int, *, flooded: bool =
         raise ValueError("custom profile requires a narrow dry cave")
     if air_border and (not wide or flooded):
         raise ValueError("AIR border requires a wide dry cave")
+    if transition and (not wide or flooded or air_border or custom_profile):
+        raise ValueError("transition requires a wide partial-water cave")
     chunks = fixture / "chunks"
     if chunks.is_symlink() or not chunks.is_dir():
         raise ValueError("fixture chunks must be a real directory")
@@ -58,7 +60,7 @@ def prepare_negative_cave(fixture: Path, minimum_chunks: int, *, flooded: bool =
                             # Wide, level cave, with a solid floor/ceiling and
                             # an ocean separated from the eye by solid rock.
                             inside_cave = floor_y < y < ceiling_y and cave_z_low <= z <= cave_z_high
-                            if inside_cave and not flooded:
+                            if inside_cave and not flooded and (not transition or y > -48):
                                 continue
                             kind = "water" if inside_cave or 60 <= y <= 63 else "stone"
                             voxels.append({"lx": lx, "ly": ly, "lz": lz, "type": kind})
@@ -92,7 +94,8 @@ def prepare_negative_cave(fixture: Path, minimum_chunks: int, *, flooded: bool =
     for name in ("column_light.json", "ownership_snapshot.json", "ownership_snapshot.previous.json"):
         (fixture / name).unlink(missing_ok=True)
     return {"schema": "engine-smoke-fixture.v1",
-            "name": ("dry-custom-profile-cave" if custom_profile else
+            "name": ("air-water-surface-transition" if transition else
+                     "dry-custom-profile-cave" if custom_profile else
                      ("wet-" if flooded else "dry-") + ("wide-" if wide else "") + "negative-cave"),
             **({"custom_vertical_profile": {"min_y": profile["min_height"], "max_y": profile["max_height"]}}
                if custom_profile else {}),
@@ -332,6 +335,9 @@ def prepare_dry_negative_cave(fixture: Path, minimum_chunks: int) -> dict:
 
 def evaluate_fixture_trace(scene: dict, trace: Path) -> dict:
     """Check analytic scene expectations independently of RGB brightness."""
+    if scene.get("name") == "air-water-surface-transition":
+        from engine_s6_transition_route import observe
+        return observe(trace)
     if not trace.is_file():
         return {"status": "UNTESTED", "reason": "missing_fixture_trace"}
     samples = 0

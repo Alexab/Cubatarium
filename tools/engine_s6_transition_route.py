@@ -1,5 +1,6 @@
-"""Validate authored W261 inputs only, without claiming native observations."""
+"""Validate authored W261 inputs and live eye observations separately."""
 import copy
+import math
 import json
 from pathlib import Path
 
@@ -35,12 +36,68 @@ def validate(route, rows, entries):
             raise ValueError("matrix binding")
 
 
-def main():
+def authored():
     route = load("S6_V01_TRANSITION_ROUTE_2026_12_16.json")
     rows = [r for r in load("S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json")["rows"]
             if r["id"].endswith("-" + SCENE)]
     entries = load("S6_V01_OPTICS_INPUTS_2026_12_16.json")["entries"]
     validate(route, rows, entries)
+    return route
+
+
+def observe(trace):
+    if not trace.is_file():
+        return {"status": "UNTESTED", "reason": "missing_transition_trace"}
+    points = authored()["waypoints"]
+    phases, captures = [], []
+    initial = None
+    directions = set()
+    try:
+        for line in trace.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            x, y, z = row["position"]
+            if initial is None:
+                initial = row["external_position_assignments"]
+                if math.dist((x, y, z), (22, -58.88, 51)) > 2:
+                    raise ValueError("start")
+            if (row["schema"] != "diagnostic-bot-trace.v1" or
+                    row["external_position_assignments"] != initial or
+                    row["rider_carry_position_assignments"] or row["mount_support_id"] or
+                    not (20 <= x <= 24 and 49 <= z <= 53 and -60.5 < y < -16.5)):
+                raise ValueError("movement")
+            for key in ("up", "down"):
+                if row[key]:
+                    directions.add(key)
+            wet = y < -47.5
+            if row["eye_in_fluid"] is not wet or (wet and not row["eye_column_valid"]):
+                raise ValueError("eye")
+            if row["eye_column_valid"] and (
+                    not row["water_block_id"] or row["eye_fluid_id"] != row["water_block_id"]
+                    or row["eye_surface_y"] != -47.5 or row["eye_surface_block_y"] != -48
+                    or row["eye_bottom_block_y"] != -60):
+                raise ValueError("water_column")
+            if not phases or phases[-1]["wet"] != wet:
+                phases.append(dict(wet=wet, time=row["time"], y=y))
+            if row["capture_request"]:
+                i = len(captures) // 13
+                if (i >= 4 or row["waypoints_visited"] != i or
+                        row["capture_id"] != len(captures) or not row["flying"] or
+                        math.dist((x, y, z), points[i]["position"]) > 2 or wet != (i % 2 == 0)):
+                    raise ValueError("capture")
+                captures.append(row["capture_id"])
+    except (ValueError, KeyError, TypeError, IndexError) as exc:
+        return dict(status="FAIL", reason=str(exc), phases=phases, captures=len(captures))
+    complete = ([p["wet"] for p in phases] == [True, False, True, False]
+                and len(captures) == 52 and directions == {"up", "down"})
+    return dict(status="PASS" if complete else "FAIL", reason="transition_observations",
+                phases=phases, captures=len(captures), directions=sorted(directions))
+
+
+def main():
+    route = authored()
+    rows = [r for r in load("S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json")["rows"]
+            if r["id"].endswith("-" + SCENE)]
+    entries = load("S6_V01_OPTICS_INPUTS_2026_12_16.json")["entries"]
     rejected = []
     for fault in ("no_descent", "relative", "phase", "profile", "deadline", "outside"):
         bad, cases = copy.deepcopy((route, rows))

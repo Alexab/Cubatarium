@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 R40 partial water isolated fixture, actual crossings, frame and material observations. Preserve R38 obligations, RC16 motion and stop failures, V12 C_PROVIDER, V13, all exits. Rebuild uninstrumented Release.",
+  "next_action": "S6.05 V01 R41 validate R40 vertical optical route independently against exact authored inputs, live trace and negative controls. Check opaque depth independently. Preserve horizontal travel failures, R38, RC16, V12 C_PROVIDER, V13, all exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25312,5 +25312,14 @@
       "bytes": 40921
     },
     "previous_action": "RC16 trace World_261 pending work and miss_stuck through producer, ownership, scheduling, installation and camera readiness. Preserve both failures, V01 R40, R38 obligations, V12 C_PROVIDER, V13, all exits."
+  },
+  "v01_r40": {
+    "status": "PASS_EYE_TRANSITIONS_FAIL_HORIZONTAL_TRAVEL_VISUAL_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R40_RESULT_2026_12_16.json",
+      "sha256": "8119ccad17cc01ec72f01d40401280146273d4fe7c1327f45bad54d30bcbd578",
+      "bytes": 9940
+    },
+    "previous_action": "S6.05 V01 R40 partial water isolated fixture, actual crossings, frame and material observations. Preserve R38 obligations, RC16 motion and stop failures, V12 C_PROVIDER, V13, all exits. Rebuild uninstrumented Release."
   }
 }
