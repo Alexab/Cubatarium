@@ -293,7 +293,7 @@ void TestDenseTransport(int width, int height, int depth, bool sky_only, int pro
     timings.push_back(std::chrono::duration<double, std::milli>(
         std::chrono::steady_clock::now() - start).count());
     Require(result == current && work.dispatches == 15 && work.readbacks == 1 &&
-                work.scratch_bytes == 16u * count, "dense Jacobi parity and scratch");
+                work.scratch_bytes == 8u * count, "dense Jacobi parity and scratch");
   }
   std::sort(timings.begin(), timings.end());
   std::cout << "dense cells=" << count << " sky_only=" << sky_only << " profile=" << profile
@@ -320,9 +320,9 @@ void TestTransportHostScratch()
             "host allocation measurement uses actual compute transport");
     peak = observation::Snapshot().peak;
     Require(output.size() == cells && output[0] == 15 && output[1] == 14 &&
-                work.scratch_bytes == 16 * cells && work.dispatches == 15 && work.readbacks == 1,
+                work.scratch_bytes == 8 * cells && work.dispatches == 15 && work.readbacks == 1,
             "bounded host staging preserves exact output and GPU requests");
-    // A single 4-byte staging array is reused for seeds and material.
+    // A single 4-byte staging array is used for packed seeds and material.
     // The peak is the 4-byte readback plus the completed byte array.
     Require(peak >= 5 * cells && peak < 6 * cells && observation::Snapshot().live < 2 * cells,
             "upload staging and readback do not overlap");
@@ -360,7 +360,7 @@ void TestDenseSnapshotRows()
         std::chrono::steady_clock::now() - start).count());
     Require(gpu.transport == RelightComputeResult::Transport::Gpu &&
                 gpu.transport_work.dispatches == 15 && gpu.transport_work.readbacks == 1 &&
-                gpu.transport_work.scratch_bytes == 16u * 150 * CHUNK_VOLUME,
+                gpu.transport_work.scratch_bytes == 8u * 150 * CHUNK_VOLUME,
             "dense snapshot uses all 150 tiles and actual GPU");
     Equal(cpu, gpu);
   }
@@ -384,7 +384,7 @@ void TestSnapshotHostScratch()
     const auto measured = observation::Snapshot();
     StlSourceStorage storage;
     gpu.AddOutputStorage(storage);
-    cells = gpu.transport_work.scratch_bytes / 16;
+    cells = gpu.transport_work.scratch_bytes / 8;
     peak = measured.peak;
     output = measured.live;
     Require(gpu.transport == RelightComputeResult::Transport::Gpu && cells &&

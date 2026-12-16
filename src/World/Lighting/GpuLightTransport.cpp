@@ -46,38 +46,37 @@ bool TryGpuTransportLight(const LightTransportInput &input,
   GLint64 max_block = 0;
   glGetInteger64v(GL_MAX_SHADER_STORAGE_BLOCK_SIZE, &max_block);
   if (bytes > max_block) { reason = "ssbo_capacity"; return false; }
-  const ComputeBufferBindings<4> restore;
+  const ComputeBufferBindings<2> restore;
   struct Resources
   {
-    std::array<GLuint, 4> buffers{};
+    std::array<GLuint, 2> buffers{};
     GLuint program{0}, shader{0};
     GLsync fence{nullptr};
     ~Resources()
     {
       if (fence) glDeleteSync(fence);
-      glDeleteBuffers(4, buffers.data());
+      glDeleteBuffers(2, buffers.data());
       if (program) glDeleteProgram(program);
       if (shader) glDeleteShader(shader);
     }
   } resources;
   constexpr const char *source = R"(#version 430 core
 layout(local_size_x=128) in;
-layout(std430,binding=0) readonly buffer Seed { uint seeds[]; };
-layout(std430,binding=1) readonly buffer Material { uint material[]; };
-layout(std430,binding=2) readonly buffer Previous { uint previous[]; };
-layout(std430,binding=3) writeonly buffer Next { uint next_light[]; };
+layout(std430,binding=0) readonly buffer Previous { uint previous[]; };
+layout(std430,binding=1) writeonly buffer Next { uint next_light[]; };
 uniform uvec3 shape;
 void gather(uint i, inout uvec2 brightest) {
- uint v=previous[i];
+ uint v=previous[i]&255u;
  brightest=max(brightest,uvec2(v&15u,v>>4u));
 }
 void main() {
  uint i=gl_GlobalInvocationID.x;
  uint plane=shape.x*shape.y;
  if(i>=plane*shape.z) return;
- uint seed=seeds[i], cost=material[i];
+ uint cell=previous[i], cost=cell>>8u;
+ uint seed=cell&255u;
  if(cost==0u || seed==255u) {
-  next_light[i]=seed;
+  next_light[i]=cell;
   return;
  }
  // All incoming edges to this cell have the same attenuation.
@@ -92,7 +91,7 @@ void main() {
  if(i+plane<plane*shape.z) gather(i+plane,brightest);
  uint sky=max(seed&15u,brightest.x-min(cost,brightest.x));
  uint block=max(seed>>4u,brightest.y-min(1u,brightest.y));
- next_light[i]=sky|(block<<4u);
+ next_light[i]=sky|(block<<4u)|(cost<<8u);
 }
 )";
   resources.shader = glCreateShader(GL_COMPUTE_SHADER);
@@ -123,34 +122,34 @@ void main() {
   glLinkProgram(resources.program);
   glGetProgramiv(resources.program, GL_LINK_STATUS, &ok);
   if (!ok) { reason = "compute_link"; return false; }
-  glGenBuffers(4, resources.buffers.data());
+  glGenBuffers(2, resources.buffers.data());
   if (std::any_of(resources.buffers.begin(), resources.buffers.end(), [](GLuint name) { return name == 0; }))
   { reason = "compute_buffer_create"; return false; }
   {
-    // Pass zero reads immutable seeds directly. Each ping-pong destination
-    // is fully overwritten before its first read.
-    std::vector<uint32_t> staging(input.seeds.begin(), input.seeds.end());
-    for (GLuint i : {0u, 1u, 2u, 3u})
+    // Start from fresh seeds on every solve. A cell carries its immutable
+    // transmission in the high bits through both ping-pong buffers.
+    std::vector<uint32_t> staging(cells);
+    for (size_t i = 0; i < cells; ++i)
+      staging[i] = input.seeds[i] | (uint32_t(input.transmission[i]) << 8);
+    for (GLuint i : {0u, 1u})
     {
-      if (i == 1)
-        std::copy(input.transmission.begin(), input.transmission.end(), staging.begin());
       glBindBuffer(GL_SHADER_STORAGE_BUFFER, resources.buffers[i]);
-      glBufferData(GL_SHADER_STORAGE_BUFFER, bytes, i < 2 ? staging.data() : nullptr, GL_STREAM_DRAW);
+      glBufferData(GL_SHADER_STORAGE_BUFFER, bytes, i == 0 ? staging.data() : nullptr, GL_STREAM_DRAW);
       if (glGetError() != GL_NO_ERROR) { reason = "compute_buffer_upload"; return false; }
     }
   }
-  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, resources.buffers[0]);
-  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, resources.buffers[1]);
   glUseProgram(resources.program);
   glUniform3ui(glGetUniformLocation(resources.program, "shape"), input.width, input.height, input.depth);
   if (glGetError() != GL_NO_ERROR) { reason = "compute_bindings"; return false; }
-  work.scratch_bytes = uint64_t(bytes) * 4;
-  // Max light 15, each edge costs >=1: 14 hops suffice; pass 15 settles all
-  // positive paths and starts from immutable seeds on every new calculation.
-  for (unsigned pass = 0; pass < 15; ++pass)
+  work.scratch_bytes = uint64_t(bytes) * resources.buffers.size();
+  // At pass k the value is the maximum over seed paths of at most
+  // k edges. Retaining it and extending by one edge is equivalent to
+  // re-injecting all seeds. Each edge costs >= 1, so pass 15 is stable.
+  constexpr unsigned passes = 15;
+  for (unsigned pass = 0; pass < passes; ++pass)
   {
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, resources.buffers[pass == 0 ? 0 : 2 + (pass & 1)]);
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, resources.buffers[3 - (pass & 1)]);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, resources.buffers[pass & 1]);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, resources.buffers[(pass + 1) & 1]);
     glDispatchCompute((cells + 127) / 128, 1, 1);
     DispatchCount.fetch_add(1, std::memory_order_relaxed);
     ++work.dispatches;
@@ -167,14 +166,14 @@ void main() {
     { reason = "compute_wait_failed_or_timeout"; return false; }
   }
   std::vector<uint32_t> readback(cells);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, resources.buffers[3]);
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, resources.buffers[passes & 1]);
   glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, bytes, readback.data());
   ++work.readbacks;
   if (glGetError() != GL_NO_ERROR) { reason = "compute_gl_error"; return false; }
   std::vector<uint8_t> completed; completed.reserve(cells);
   for (const auto packed : readback)
   {
-    if (packed > 255) { reason = "compute_invalid_packed_light"; return false; }
+    if ((packed >> 8) != input.transmission[completed.size()]) { reason = "compute_invalid_packed_light"; return false; }
     completed.push_back(static_cast<uint8_t>(packed));
   }
   output.swap(completed);

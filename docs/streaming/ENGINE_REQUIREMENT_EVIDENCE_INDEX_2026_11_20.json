@@ -10061,13 +10061,24 @@
         "sha256": "67a732b55bec8658876fd130c19ec412ca1a22a281cb0521f0d55735b980050b",
         "bytes": 9687
       }
+    },
+    {
+      "id": "S6.RC16.COMPACT",
+      "certificate": "S6_RC16_COMPACT_RESULT_2026_12_16.json",
+      "sha256": "5b92d48f4581f4c947f420090d5f9d525913a2a059fa50545b670ec450b613ef",
+      "status": "PASS_GL43_GL33_AND_FRESH_STORAGE_PREVIOUS_CTEST_FIXTURE_FAIL",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_COMPACT_RESULT_2026_12_16.json",
+        "sha256": "5b92d48f4581f4c947f420090d5f9d525913a2a059fa50545b670ec450b613ef",
+        "bytes": 11369
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC16 retain linear GPU dispatch. Check resource-safe reduction in light transfer bytes with actual allocation tests and GL parity. Keep R47, R38, motion and V12/V13 obligations.",
+  "next_action": "RC16 fix repeatable storage fixture without touching old artifacts. Rebuild and compare World_261 after two GPU buffers. Retain all original V12/V13, movement, R47, R38 and S0-S6 obligations.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23628,5 +23639,14 @@
       "bytes": 9687
     },
     "previous_action": "S6.05 V01 reconcile remaining desktop/GLES transition gaps. Preserve R47 dynamic failure and all historical failures, R38, RC16, V12 C_PROVIDER, V13, all exits. RC checkpoint prioritize movement bottleneck."
+  },
+  "rc16_compact": {
+    "status": "PASS_GL43_GL33_AND_FRESH_STORAGE_PREVIOUS_CTEST_FIXTURE_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_COMPACT_RESULT_2026_12_16.json",
+      "sha256": "5b92d48f4581f4c947f420090d5f9d525913a2a059fa50545b670ec450b613ef",
+      "bytes": 11369
+    },
+    "previous_action": "RC16 retain linear GPU dispatch. Check resource-safe reduction in light transfer bytes with actual allocation tests and GL parity. Keep R47, R38, motion and V12/V13 obligations."
   }
 }

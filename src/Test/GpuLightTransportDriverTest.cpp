@@ -129,7 +129,7 @@ int main()
       in=Scene(phase); const auto expected=Reference(in);
       Require(cutum::TryGpuTransportLight(in,result,work,reason),reason.c_str());
       Require(work.dispatches==15 && work.readbacks==1 &&
-              work.scratch_bytes==in.seeds.size()*16,"actual dispatch/readback/bounded bytes");
+              work.scratch_bytes==in.seeds.size()*8,"actual dispatch/readback/bounded bytes");
       Require(result==expected,"all GPU cells match independent work-list oracle");
       for (unsigned i=0;i<4;++i)
       {

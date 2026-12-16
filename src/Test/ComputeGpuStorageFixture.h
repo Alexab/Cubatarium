@@ -338,20 +338,20 @@ inline nlohmann::json Run()
     std::vector<uint8_t> result;
     Require(TryGpuTransportLight(large, result, work, reason) && result.size() == maxCells &&
                 result[1] == 0xe0 && result.back() == 0 && limit.dispatches == 15 &&
-                work.scratch_bytes == maxCells * 16 && limit.buffers.Read().namesWithoutObject == 4 &&
-                preserved(), "largest admitted light domain publishes and releases all four stores");
-    checkWindow(limit.simultaneous, 4, maxCells * 16);
+                work.scratch_bytes == maxCells * 8 && limit.buffers.Read().namesWithoutObject == 2 &&
+                preserved(), "largest admitted light domain publishes and releases both stores");
+    checkWindow(limit.simultaneous, 2, maxCells * 8);
   }
   checkWindow(window.Read(), 0, 0);
   TerrainGpuBufferSnapshot pending, dispatched;
   {
-    Calls refused(Role::LightTransportScratch, 3);
+    Calls refused(Role::LightTransportScratch, 2);
     refused.retained = &window;
     Require(!TryGpuTransportLight(input, light, work, reason) && reason == "compute_buffer_upload" &&
                 light == std::vector<uint8_t>{0xab} && !work.dispatches && !work.scratch_bytes && !refused.dispatches &&
-                refused.buffers.Read().namesWithoutObject == 3 && preserved(), "reject partial transport stores before any dispatch");
+                refused.buffers.Read().namesWithoutObject == 2 && preserved(), "reject partial transport stores before any dispatch");
     pending = refused.simultaneous;
-    checkWindow(pending, 3, 192);
+    checkWindow(pending, 2, 96);
     checkWindow(window.Read(), 0, 0);
   }
   TerrainGpuBufferSnapshot transportPeak;
@@ -363,9 +363,9 @@ inline nlohmann::json Run()
             "light transport publishes nearby light after retry");
     transportPeak = retry.atFirstDispatch;
     dispatched = retry.simultaneous;
-    checkWindow(dispatched, 4, 384);
-    Require(transportPeak.total.objects == 4 && transportPeak.total.bytes == 384 &&
-                transportPeak.total.bytes == work.scratch_bytes && retry.buffers.Read().namesWithoutObject == 4,
+    checkWindow(dispatched, 2, 192);
+    Require(transportPeak.total.objects == 2 && transportPeak.total.bytes == 192 &&
+                transportPeak.total.bytes == work.scratch_bytes && retry.buffers.Read().namesWithoutObject == 2,
             "measure actual transient transport extent and retire it before returning");
   }
 
@@ -418,7 +418,7 @@ inline nlohmann::json Run()
   return {{"status", "PASS"}, {"retained", DescribeComputeGpuBuffers(live)},
           {"draw_overlap", {{"retained", baseline.total.bytes}, {"before_refusal", pending.total.bytes},
                             {"at_dispatch", dispatched.total.bytes}, {"after_draw_release", live.total.bytes}}},
-          {"max_transport_bytes", maxCells * 16}, {"sort_excess_refused", true}, {"max_height", maxHeight}, {"max_fluid_bytes", columns * (maxHeight + 4)},
+          {"max_transport_bytes", maxCells * 8}, {"sort_excess_refused", true}, {"max_height", maxHeight}, {"max_fluid_bytes", columns * (maxHeight + 4)},
           {"transport_at_first_dispatch", DescribeComputeGpuBuffers(transportPeak)},
           {"retired_compute_names", retired.namesWithoutObject}, {"fluid_refusal_dispatched", false},
           {"sort_refusal_dispatched", false}, {"transport_refusal_dispatched", false}, {"context_recreation", true}};
