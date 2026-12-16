@@ -2363,8 +2363,24 @@ void CaptureTransparentPixelProbe(
   {
     return;
   }
-  const float sea_plane_y =
-      static_cast<float>(world.GetProceduralSettings().SeaLevel) + 0.5f;
+  // An isolated cave can have a local water surface below the ocean.
+  // Only steer the diagnostic ray. Do not substitute a nominal height
+  // when the requested liquid interval is absent.
+  static const float probe_layer = ReadPixelProbeEnvFloat(
+      "CUBA_VISUAL_BLACK_TRACE_WATER_LAYER", std::numeric_limits<float>::quiet_NaN());
+  float probe_plane_y = static_cast<float>(world.GetProceduralSettings().SeaLevel) + 0.5f;
+  if (std::isfinite(probe_layer))
+  {
+    probe_plane_y = std::numeric_limits<float>::quiet_NaN();
+    const auto &profile = world.GetBlockWorld().GetVerticalProfile();
+    if (probe_layer >= profile.MinY && probe_layer <= profile.MaxY)
+    {
+      const auto column = world.FindFluidColumnSurface(
+          glm::vec3(camera_position.x, probe_layer, camera_position.z));
+      if (column.valid)
+        probe_plane_y = column.surfaceY;
+    }
+  }
   const glm::ivec3 focus_chunk =
       UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
   const auto &voxel_chunks = world.GetBlockWorld().GetChunkManager();
@@ -3669,7 +3685,7 @@ void CaptureTransparentPixelProbe(
             camera_ray.direction * camera_ray.segment_distance;
         if (std::abs(ray.y) > 1e-6f)
         {
-          const float t = (sea_plane_y - near_point.y) / ray.y;
+          const float t = (probe_plane_y - near_point.y) / ray.y;
           if (t >= 0.0f && t <= 1.0f)
           {
             const glm::vec3 surface_point = near_point + ray * t;

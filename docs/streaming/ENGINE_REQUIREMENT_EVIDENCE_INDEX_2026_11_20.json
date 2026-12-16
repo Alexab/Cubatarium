@@ -9973,13 +9973,24 @@
         "sha256": "5bacfb5f56b0d5b68520b10dce54a5e18a5ef03c35440f7a0e06c6e0d8c47ef3",
         "bytes": 4263
       }
+    },
+    {
+      "id": "S6.V01.R42",
+      "certificate": "S6_V01_R42_RESULT_2026_12_16.json",
+      "sha256": "fc3e5d084cd18f47acd2778dcb6de626cb4319a24dcd4419d42573549cfa9a95",
+      "status": "PASS_QHD_52_FRAME_AND_4_WATER_MDI_PAYLOAD_JOINS_ONLY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R42_RESULT_2026_12_16.json",
+        "sha256": "fc3e5d084cd18f47acd2778dcb6de626cb4319a24dcd4419d42573549cfa9a95",
+        "bytes": 63519
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01 R42 bind transition capture pose and actual renderer profile to ordinary surface evidence. Preserve horizontal travel failures, R38, RC16, V12 C_PROVIDER, V13, all exits.",
+  "next_action": "S6.05 V01 R43 bind water draw profile and paired ON/OFF ordinary output. Preserve horizontal travel failures, R38, RC16, V12 C_PROVIDER, V13, all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23477,5 +23488,14 @@
       "bytes": 4263
     },
     "previous_action": "S6.05 V01 R41 validate R40 vertical optical route independently against exact authored inputs, live trace and negative controls. Check opaque depth independently. Preserve horizontal travel failures, R38, RC16, V12 C_PROVIDER, V13, all exits."
+  },
+  "v01_r42": {
+    "status": "PASS_QHD_52_FRAME_AND_4_WATER_MDI_PAYLOAD_JOINS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R42_RESULT_2026_12_16.json",
+      "sha256": "fc3e5d084cd18f47acd2778dcb6de626cb4319a24dcd4419d42573549cfa9a95",
+      "bytes": 63519
+    },
+    "previous_action": "S6.05 V01 R42 bind transition capture pose and actual renderer profile to ordinary surface evidence. Preserve horizontal travel failures, R38, RC16, V12 C_PROVIDER, V13, all exits."
   }
 }

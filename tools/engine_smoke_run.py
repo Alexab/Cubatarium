@@ -741,6 +741,9 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                 env["CUBA_QHD_FRAGMENT_LOG"] = str((artifacts / "opaque-fragments.jsonl").resolve())
             if fixture_scene == "fixed-air-pocket-rgb-negative-cave":
                 env["CUBA_FLIGHT_AIR_POCKET_PROBE"] = "1"
+        env.pop("CUBA_VISUAL_BLACK_TRACE_WATER_LAYER", None)
+        if fixture_scene == "air-water-surface-transition":
+            env["CUBA_VISUAL_BLACK_TRACE_WATER_LAYER"] = str(scene["water_surface_y"] - 0.5)
         if qhd_window:
             env["CUBA_FLIGHT_QHD_REPORT"] = str((artifacts / "window.jsonl").resolve())
         if hidden_face_phase is not None:

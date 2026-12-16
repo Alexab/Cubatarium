@@ -1,0 +1,2004 @@
+{
+  "status": "PASS_QHD_52_FRAME_AND_4_WATER_MDI_PAYLOAD_JOINS_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R42_2026_12_16.json",
+    "sha256": "b0abb724cd1bf8d8c638aac265ee42155c2ffabf5039ccb24c7e1cb18f8639eb",
+    "bytes": 4201
+  },
+  "commands_exit": [
+    0,
+    0,
+    1
+  ],
+  "smoke": {
+    "schema": "engine-smoke-verdict.v1",
+    "status": "FAIL",
+    "components": {
+      "runtime": {
+        "status": "PASS",
+        "reason": "native_process",
+        "exit_code": 0
+      },
+      "route": {
+        "status": "FAIL",
+        "reason": "insufficient_travel",
+        "displacement_chunks": 0,
+        "minimum_chunks": 16
+      },
+      "startup": {
+        "status": "PASS",
+        "reason": "first_world_paint_required_ring_census",
+        "evidence": {
+          "certified_no_surface_sections": 399,
+          "columns": 81,
+          "domain": "configured-render-ring.v1",
+          "expected_columns": 81,
+          "expected_sections": 1944,
+          "focus": [
+            1,
+            -4,
+            3
+          ],
+          "known_air_sections": 1210,
+          "light_unready_sections": 0,
+          "max_y": 319,
+          "min_y": -64,
+          "missing_data_columns": 0,
+          "phase": "first_world_paint",
+          "publication_unready_sections": 0,
+          "radius": 4,
+          "ready": true,
+          "render_distance_chunks": 4,
+          "render_pass_complete": true,
+          "resident_air_sections": 0,
+          "schema": "required-presentation-witness.v2",
+          "sections": 1944,
+          "surface_sections": 734,
+          "unknown_sections": 0,
+          "world_epoch": 4
+        },
+        "scope": "configured render-distance ring publication/input readiness; no pixel or physical-light oracle"
+      },
+      "visual": {
+        "status": "UNTESTED",
+        "reason": "missing_visual_reference",
+        "samples": 3892,
+        "captures": 76,
+        "attributed_samples": 0,
+        "faults": 0
+      },
+      "inspection": {
+        "status": "PASS",
+        "reason": "inspection_capture_coverage",
+        "requested": 52,
+        "queued": 52,
+        "verified": 52
+      },
+      "route_path": {
+        "schema": "engine-route-path-evidence.v1",
+        "status": "FAIL",
+        "reason": "route_excursion_too_short",
+        "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+        "excursion_blocks": 0.0057000000000009265
+      },
+      "fixture": {
+        "status": "PASS",
+        "reason": "transition_observations",
+        "phases": [
+          {
+            "wet": true,
+            "time": 5.01364,
+            "y": -58.88
+          },
+          {
+            "wet": false,
+            "time": 20.8087,
+            "y": -46.7897
+          },
+          {
+            "wet": true,
+            "time": 36.6312,
+            "y": -49.9896
+          },
+          {
+            "wet": false,
+            "time": 51.7444,
+            "y": -45.3897
+          }
+        ],
+        "captures": 52,
+        "directions": [
+          "down",
+          "up"
+        ]
+      },
+      "fixture_opaque_depth": {
+        "status": "PASS",
+        "reason": "analytic_near_cave_opaque_depth",
+        "checked": 3108,
+        "faults": 0,
+        "frame_epochs": 56,
+        "skipped_unscoped_or_occluded": 784,
+        "examples": [],
+        "fault_attribution": {
+          "schema": "engine-depth-fault-attribution.v1",
+          "section_count": 0,
+          "sections": [],
+          "scope": "analytic solid-side sections with optional same-hit engine metadata; reported settlement is not a current physical proof; metadata never changes the depth verdict"
+        },
+        "scope": "opaque cave surfaces within 32 blocks; no light, transparent or full-screen acceptance"
+      },
+      "fixture_air_light_service": {
+        "schema": "engine-air-light-service.v1",
+        "status": "PASS",
+        "reason": "joined_air_light_producer_receipts",
+        "joined_completed_jobs": 23,
+        "distinct_columns": 12,
+        "minimum_columns": 3,
+        "observed_records": 1306,
+        "unjoined_completions": 1,
+        "faults": 0,
+        "examples": [],
+        "scope": "observed requested AIR fields with complete canonical physical receipts; no all-request coverage, field-value, latency, GPU or framebuffer acceptance"
+      },
+      "build_provenance": {
+        "status": "PASS",
+        "reason": "source_and_executable_match_build",
+        "record_sha256": "cf2e8ae6f51c2af73ddd4c9a295a3e20787fba5977f50c8044ca480186369b47",
+        "scope": "Declared source inputs and executable identity; not dependency/compiler parity"
+      },
+      "performance": {
+        "status": "UNTESTED",
+        "reason": "no_approved_performance_baseline",
+        "observations": "legacy-gates.json",
+        "scope": "Legacy proxy metrics retained; no matched workload/hardware baseline acceptance"
+      },
+      "qhd_window": {
+        "status": "PASS",
+        "frames": 2663,
+        "first_rendered": {
+          "angles": [
+            180.0,
+            0.0
+          ],
+          "camera": {
+            "aspect_ratio": 1.7777777910232544,
+            "far_plane": 512.0,
+            "fov_deg": 90.0,
+            "front": [
+              -1.0,
+              0.0,
+              -8.742277657347586e-08
+            ],
+            "near_plane": 0.10000000149011612,
+            "position": [
+              22.0,
+              -58.880001068115234,
+              51.0
+            ],
+            "projection": [
+              0.5625,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -1.000390648841858,
+              -1.0,
+              0.0,
+              0.0,
+              -0.2000390738248825,
+              0.0
+            ],
+            "view": [
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              -0.0,
+              0.0,
+              -1.0,
+              0.0,
+              -0.0,
+              0.0,
+              51.0,
+              58.880001068115234,
+              -22.0,
+              1.0
+            ],
+            "viewport": [
+              0,
+              0,
+              2560,
+              1440
+            ],
+            "world_up": [
+              0.0,
+              1.0,
+              0.0
+            ]
+          },
+          "client": [
+            2560,
+            1440
+          ],
+          "eye": [
+            22.0,
+            -58.880001068115234,
+            51.0
+          ],
+          "frame": 21762,
+          "framebuffer": [
+            2560,
+            1440
+          ],
+          "mesh": {
+            "abort": 0,
+            "completed": 0,
+            "consumed": 0,
+            "critical": false,
+            "critical_ms": 0.0,
+            "deferred": false,
+            "drain": 24,
+            "drained": 0,
+            "exceeded": false,
+            "first": 10,
+            "headroom": 11,
+            "limited": false,
+            "post": 24,
+            "pressure": 1,
+            "prior_zero": false,
+            "progress": false,
+            "remesh": 1,
+            "schedule": 11,
+            "waiting": 0
+          },
+          "scale": [
+            1.25,
+            1.25
+          ],
+          "streaming_frame_epoch": 0,
+          "target": 0,
+          "viewport": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "world_epoch": 4
+        },
+        "sha256": "998642e2b756e16618f3f116da6a577555066322fd1d2bdc5b42cf87d169cfe8",
+        "scope": "Post-render target only. Route and reference acceptance separate."
+      },
+      "normal_shutdown": {
+        "status": "PASS",
+        "artifact": "desktop-normal-shutdown.json",
+        "reason": "verified_desktop_retirement"
+      }
+    },
+    "malformed_trace_rows": 0,
+    "backend_observations": {
+      "maxima": {
+        "cpu_light_seed_apply": 100,
+        "gpu_light_seed_apply": 0,
+        "gpu_light_readback": 0
+      },
+      "positive_records": {
+        "cpu_light_seed_apply": 4
+      },
+      "records_by_kind": {
+        "visual_holes_enter": 1,
+        "spike": 10,
+        "period": 43,
+        "blink": 1,
+        "shutdown": 1
+      },
+      "invalid_counter_rows": 0,
+      "scope": "observed CPU/GPU sky counters; not per-job correctness or compute parity"
+    },
+    "scope": "one-way frontier route and sampled reference checks; not full-screen proof",
+    "runner_exit_code": 1,
+    "inspection_evidence": {
+      "verified": 52,
+      "requested": 52,
+      "reason": "inspection_views_joined_to_png",
+      "join_strength": "request_readback_frame_pose_png"
+    },
+    "required_components": [
+      "build_provenance",
+      "inspection",
+      "normal_shutdown",
+      "performance",
+      "qhd_window",
+      "route",
+      "route_path",
+      "runtime",
+      "startup",
+      "visual"
+    ],
+    "publication_diagnostics": {
+      "artifact": "mesh-publication-diagnostics.json",
+      "scope": "diagnostics only; does not alter acceptance"
+    }
+  },
+  "controls": {
+    "observed": {
+      "status": "PASS",
+      "reason": "transition_observations",
+      "phases": [
+        {
+          "wet": true,
+          "time": 5.01364,
+          "y": -58.88
+        },
+        {
+          "wet": false,
+          "time": 20.8087,
+          "y": -46.7897
+        },
+        {
+          "wet": true,
+          "time": 36.6312,
+          "y": -49.9896
+        },
+        {
+          "wet": false,
+          "time": 51.7444,
+          "y": -45.3897
+        }
+      ],
+      "captures": 52,
+      "directions": [
+        "down",
+        "up"
+      ]
+    },
+    "rejected": [
+      [
+        "relative",
+        "route_or_completion"
+      ],
+      [
+        "down",
+        "transition_observations"
+      ],
+      [
+        "time",
+        "time"
+      ],
+      [
+        "material",
+        "water_column"
+      ],
+      [
+        "surface",
+        "water_column"
+      ],
+      [
+        "interval",
+        "eye"
+      ],
+      [
+        "assignment",
+        "movement"
+      ],
+      [
+        "capture",
+        "capture"
+      ],
+      [
+        "phase",
+        "eye"
+      ],
+      [
+        "bot",
+        "route_or_completion"
+      ],
+      [
+        "relocation",
+        "route_or_completion"
+      ],
+      [
+        "bounds",
+        "movement"
+      ]
+    ]
+  },
+  "control_command": [
+    "python",
+    "-B",
+    "tools\\engine_s6_transition_checks.py",
+    "build\\desktop-msvc\\s6-v01-r42\\gpu"
+  ],
+  "control_timeout": 60,
+  "joins": [
+    {
+      "id": 0,
+      "frame": 21919,
+      "epoch": 157,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 186069503,
+      "pre": 186069503,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0000.png",
+        "sha256": "2a1089cc8081266b9fd7db607c5a46dedfc2550c988397661cc1ee820be902c4",
+        "bytes": 1249645
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0000.png.json",
+        "sha256": "2c8d47ca2f5ca6902ff361f3adecf7a0ac247157295441e7d2522df727a52d92",
+        "bytes": 257
+      }
+    },
+    {
+      "id": 1,
+      "frame": 21959,
+      "epoch": 197,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 220617215,
+      "pre": 220617215,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0001.png",
+        "sha256": "736b48a3392dfbeb1cc4819ce9ef773dc21696b55882be549f5fac0ab2ffc66a",
+        "bytes": 1526323
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0001.png.json",
+        "sha256": "07b87dcbcc5eb8b0b78ff2a9cc67f4b319215e949a09eff21d05ce165d0f1276",
+        "bytes": 255
+      }
+    },
+    {
+      "id": 2,
+      "frame": 21987,
+      "epoch": 225,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 169557405,
+      "pre": 220617215,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0002.png",
+        "sha256": "3f92f4f8b7eef56d747a3f3d5d8e852a0a9e6549b0eff8c370739777af4234a0",
+        "bytes": 2164043
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0002.png.json",
+        "sha256": "22c528f07aa22aafd14b4aa8359809d4eab6af64f2e9ef196506d3a9a5bd5943",
+        "bytes": 256
+      }
+    },
+    {
+      "id": 3,
+      "frame": 22025,
+      "epoch": 263,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 169226495,
+      "pre": 169226495,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0003.png",
+        "sha256": "658705c3f4d03f8854fa25714cd9f09be92ad2450697df8a5415a99bcb1f6f4d",
+        "bytes": 1277621
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0003.png.json",
+        "sha256": "3f040e077b6387d8467aa820e4b0f7b6bcdc4dac29ab0a097c252374c2faebc3",
+        "bytes": 257
+      }
+    },
+    {
+      "id": 4,
+      "frame": 22065,
+      "epoch": 303,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 203442687,
+      "pre": 203442687,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0004.png",
+        "sha256": "24c8b80754b51f4c705236ed14e2d93a7918af114e22ffff989df62d3e65cef9",
+        "bytes": 1508407
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0004.png.json",
+        "sha256": "97560043ae8357762186a284cb90d75faeaa60e74339cc171013b510ba6f1533",
+        "bytes": 255
+      }
+    },
+    {
+      "id": 5,
+      "frame": 22096,
+      "epoch": 334,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 152315293,
+      "pre": 118033663,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0005.png",
+        "sha256": "f476dad466c83a888159f1d3c276a326c702e2f01faa1b25da1a8254bcb57b43",
+        "bytes": 1950467
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0005.png.json",
+        "sha256": "486d6ebba479c215527133a3793ae16b013b4159cd7922ed704ef057144d1e50",
+        "bytes": 256
+      }
+    },
+    {
+      "id": 6,
+      "frame": 22141,
+      "epoch": 379,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 152449023,
+      "pre": 152449023,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0006.png",
+        "sha256": "0070d07c72d0bba586b32d93a63dfa1a8e0bb61729220558f776a172d99f039a",
+        "bytes": 1249476
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0006.png.json",
+        "sha256": "37102573f81d024e26bbb3ed3fab76c09b41b7d5630d7ab2ae9c376a1a2223ea",
+        "bytes": 257
+      }
+    },
+    {
+      "id": 7,
+      "frame": 22177,
+      "epoch": 415,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 220617215,
+      "pre": 220617215,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0007.png",
+        "sha256": "0be0680ac337fe43977e5389d7dccf0dbc40285d97e96188994ca268eaa09dd2",
+        "bytes": 1529784
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0007.png.json",
+        "sha256": "041542c3ac96ab9961b1773ad57c1a54eff9d8aa7100a2b4cf0dd7032ccb90a6",
+        "bytes": 255
+      }
+    },
+    {
+      "id": 8,
+      "frame": 22207,
+      "epoch": 445,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 169557405,
+      "pre": 220617215,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0008.png",
+        "sha256": "a617c882f98f4302b0024208d7ae8c29172e4ea6d273e3d5d45fd7744928e8fa",
+        "bytes": 2147350
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0008.png.json",
+        "sha256": "e4bb3546098ee352dbe8de05d57a753adb9f8fbbe806de2965187c33f25c1dd9",
+        "bytes": 256
+      }
+    },
+    {
+      "id": 9,
+      "frame": 22251,
+      "epoch": 489,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 152449023,
+      "pre": 152449023,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0009.png",
+        "sha256": "95bd5bb5338d72e97f7adbe1e74f196e725910a59e442bdc37bc81ae9e3421a2",
+        "bytes": 1281078
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0009.png.json",
+        "sha256": "46d7436e71e3f4653b9b46bd61861355ba943abbb340a56b587fd47de11e6ffb",
+        "bytes": 258
+      }
+    },
+    {
+      "id": 10,
+      "frame": 22290,
+      "epoch": 528,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 186665215,
+      "pre": 186665215,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0010.png",
+        "sha256": "df0a11642380e63e09aa58fb1a60cb798c28399fadda3a12a0891e769618f0ae",
+        "bytes": 1522379
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0010.png.json",
+        "sha256": "a7497bc8399771ccdf77060993f745cbb7bc7a2fb82973f5b7c907a98649475b",
+        "bytes": 257
+      }
+    },
+    {
+      "id": 11,
+      "frame": 22319,
+      "epoch": 557,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 135604383,
+      "pre": 134876671,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0011.png",
+        "sha256": "f405adb123036341acece446b57996493ac7f18e7826fdc3d8981ad219e1cc3f",
+        "bytes": 1957695
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0011.png.json",
+        "sha256": "946e58a7790d5a385a6404550623af261a2516fa2c58794211aacadd28e8572e",
+        "bytes": 258
+      }
+    },
+    {
+      "id": 12,
+      "frame": 22342,
+      "epoch": 580,
+      "world": 4,
+      "pos": [
+        22.0,
+        -53.589630126953125,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 169755293,
+      "pre": 220617215,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0012.png",
+        "sha256": "2ef21cdc20b4f97667f33b124de4b87b6a0915709651200c12409bc64698bc90",
+        "bytes": 2034527
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0012.png.json",
+        "sha256": "af50e2b69d3d86aad82cd66709c2cac246ecada1af0dc7deccefb65b2969a176",
+        "bytes": 265
+      },
+      "fluid": {
+        "face_neighbor_block": 575,
+        "face_fluid_packed": 16,
+        "triangle_match": 1,
+        "triangle_distance": 0.125,
+        "face_index": 4,
+        "block_id": 575,
+        "chunk_x": 0,
+        "chunk_y": -3,
+        "chunk_z": 3,
+        "chunk_render_ready": 1,
+        "raw_ref_count": 1,
+        "ready_ref_count": 1,
+        "mdi_probe_checked": 1,
+        "payload_check_attempted": 1,
+        "source_batch_index": 0,
+        "gpu_batch_index": 0,
+        "gpu_batch_vector_index": 133,
+        "gpu_compact_active": 1,
+        "gpu_vbo_byte_offset": 101280,
+        "gpu_ebo_byte_offset": 29328,
+        "gpu_vbo_buffer_bytes": 50331648,
+        "gpu_ebo_buffer_bytes": 16777216,
+        "source_vertex_count": 4,
+        "source_index_count": 12,
+        "gpu_vertex_count": 4,
+        "gpu_index_count": 12,
+        "gpu_index_count_gl": 12,
+        "vertex_count_matches": 1,
+        "index_count_matches": 1,
+        "vertex_payload_matches": 1,
+        "index_payload_matches": 1,
+        "vertex_payload_readback_valid": 1,
+        "index_payload_readback_valid": 1,
+        "vertex_payload_first_mismatch_byte": -1,
+        "index_payload_first_mismatch": -1,
+        "index_payload_source_value": -1,
+        "index_payload_gpu_value": -1,
+        "chunk_gate_flags": 1900563,
+        "chunk_gpu_resident": 0,
+        "chunk_gpu_slot_quad_count": 0,
+        "chunk_mdi_resident_pass_flags": 4,
+        "chunk_mdi_visible_pass_flags": 4,
+        "chunk_mdi_command_count": 1,
+        "chunk_mdi_visible_command_count": 1,
+        "chunk_mdi_first_block_id": 575,
+        "chunk_mdi_index_count": 12,
+        "chunk_mdi_visible_index_count": 12,
+        "chunk_source_top_face_quads": 1,
+        "chunk_texture_ready": 1,
+        "chunk_mdi_payload_flags": 31,
+        "chunk_mdi_command_flags": 7,
+        "sky_light": 0,
+        "block_light": 0
+      },
+      "incarnation": 20,
+      "surface": [
+        14.0115,
+        -47.5,
+        50.993
+      ]
+    },
+    {
+      "id": 13,
+      "frame": 22445,
+      "epoch": 683,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 202644893,
+      "pre": 438447871,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0013.png",
+        "sha256": "7c48e2b9c1ee5a3c7f3ddf9c0734ea5711c713137cba3c18cf7860def56f080b",
+        "bytes": 2701114
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0013.png.json",
+        "sha256": "7e8c5ce41f134c5052076c37f6c9ad06020296b0732cd4968e899de6c14b7fd1",
+        "bytes": 260
+      }
+    },
+    {
+      "id": 14,
+      "frame": 22470,
+      "epoch": 708,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 1990585343,
+      "pre": 1990585343,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0014.png",
+        "sha256": "493f0338ad7dfcdb68c222e759f2fa3078f61f295faf65f6c90ebbd5d31e659e",
+        "bytes": 2177088
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0014.png.json",
+        "sha256": "8a55780867b9cb8f2e5db53155a1d4b88999b58a7359efc577ab0c28ea5755bf",
+        "bytes": 258
+      }
+    },
+    {
+      "id": 15,
+      "frame": 22501,
+      "epoch": 739,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 1366401279,
+      "pre": 1366401279,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0015.png",
+        "sha256": "8627d5d79a72531fcb9322642516b9b80e9a72c870fd776c36ffcf0f24277d4b",
+        "bytes": 2762177
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0015.png.json",
+        "sha256": "9b69ebe15fb1efe0ce8a50b4455a8a37878718921e2274d88d69908f0e6f5051",
+        "bytes": 259
+      }
+    },
+    {
+      "id": 16,
+      "frame": 22550,
+      "epoch": 788,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 151983517,
+      "pre": 202314751,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0016.png",
+        "sha256": "8c4aa868b28b1eefcde89b9c957a26396fddc1f4f58fa94ff9c2416bcd6e5533",
+        "bytes": 2775033
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0016.png.json",
+        "sha256": "cdfb497ce072d8233fff18f54388744261c04bcec9ebe1c27f71250e15a9e1f1",
+        "bytes": 260
+      }
+    },
+    {
+      "id": 17,
+      "frame": 22576,
+      "epoch": 814,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 219157759,
+      "pre": 219157759,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0017.png",
+        "sha256": "c0024b6a1a70d20273f8c9b3d454cea0199ae656edb7ef47204cc2e6f015d6a6",
+        "bytes": 2348597
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0017.png.json",
+        "sha256": "861b84eee493b44fa276c3d93f1a556f8ad5ecf458c126c007cee2df74c1532a",
+        "bytes": 258
+      }
+    },
+    {
+      "id": 18,
+      "frame": 22607,
+      "epoch": 845,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 236000767,
+      "pre": 236000767,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0018.png",
+        "sha256": "276b663dcdf3a6a1275acbe99d9ac28dbcdcfb690d8c257b8137a5ff54e2ddbb",
+        "bytes": 2850710
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0018.png.json",
+        "sha256": "74acacb7ac43a3065acf86073fdd132b82fb4da983576f7a48a2dcc33097a7ea",
+        "bytes": 259
+      }
+    },
+    {
+      "id": 19,
+      "frame": 22655,
+      "epoch": 893,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 202644637,
+      "pre": 421604863,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0019.png",
+        "sha256": "c4c3d6c20b098bf238aaeb366e97ebb22371963c1800900ddace8d195d721b49",
+        "bytes": 2673061
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0019.png.json",
+        "sha256": "c8efed14e56a16f067e90b94da1fb164f0315431cadc07e28420c1632c987796",
+        "bytes": 260
+      }
+    },
+    {
+      "id": 20,
+      "frame": 22679,
+      "epoch": 917,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 1990585343,
+      "pre": 1990585343,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0020.png",
+        "sha256": "a17c52d98e0a59ace008e66be3685ef486a4f631205fd1c939f0cd09104996f9",
+        "bytes": 2168607
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0020.png.json",
+        "sha256": "516abbb71830270acc072dbb7a7b4c59b2fe689c8a1967cca461e59fc6f8da85",
+        "bytes": 258
+      }
+    },
+    {
+      "id": 21,
+      "frame": 22708,
+      "epoch": 946,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 1366401535,
+      "pre": 1366401535,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0021.png",
+        "sha256": "98548b8888f0c5dd08ca3f34740d4843b1deec645c968d312b31b9209cdfe267",
+        "bytes": 2747791
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0021.png.json",
+        "sha256": "44e0d587c156b43a1682b04cc5a6e482faa91f2189b2b4a37ec1fd923fd8e629",
+        "bytes": 259
+      }
+    },
+    {
+      "id": 22,
+      "frame": 22752,
+      "epoch": 990,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 135074717,
+      "pre": 219157759,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0022.png",
+        "sha256": "cda409f206acc2a623a20dc3ebda3b9ef1bd74e75b8cb0e248cdf5a0a8c880d6",
+        "bytes": 2807883
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0022.png.json",
+        "sha256": "8e4b4b17b71139c42d8a94e6818a63a56bad76bfab98e6d112b27cb5d30e1f1d",
+        "bytes": 260
+      }
+    },
+    {
+      "id": 23,
+      "frame": 22776,
+      "epoch": 1014,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 202314751,
+      "pre": 202314751,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0023.png",
+        "sha256": "0dc8461eed130cd143377452f7462f5de86be1e7e5378c57fc2e5a6f5500f5bd",
+        "bytes": 2350087
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0023.png.json",
+        "sha256": "ca710c3d876208a233f14a2c9fbbe0763c53daddb76ecb1249eca8d0e2082c11",
+        "bytes": 258
+      }
+    },
+    {
+      "id": 24,
+      "frame": 22804,
+      "epoch": 1042,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 202314751,
+      "pre": 202314751,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0024.png",
+        "sha256": "ae38dd66c87984332272f023e9115220295c3f47facac17d36b60d796ee3ff74",
+        "bytes": 2848840
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0024.png.json",
+        "sha256": "e03d6361b88f110c69c6d749c4d8333e0d27c88772b86d7dbc26617d647bbc09",
+        "bytes": 259
+      }
+    },
+    {
+      "id": 25,
+      "frame": 22845,
+      "epoch": 1083,
+      "world": 4,
+      "pos": [
+        22.0,
+        -42.58979797363281,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 624447645,
+      "pre": 1703791103,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0025.png",
+        "sha256": "e349c8c10e89fd13ba4efde81260a6bce6a9673e000cd7b5874f6b9ff809b05a",
+        "bytes": 2535133
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0025.png.json",
+        "sha256": "d5ac794758403ad35ebfd087b6df5965b3ba0a0808a4aaeea7b3c7675d29f9bd",
+        "bytes": 267
+      },
+      "fluid": {
+        "face_neighbor_block": 575,
+        "face_fluid_packed": 16,
+        "triangle_match": 1,
+        "triangle_distance": 0.125,
+        "face_index": 4,
+        "block_id": 575,
+        "chunk_x": 0,
+        "chunk_y": -3,
+        "chunk_z": 3,
+        "chunk_render_ready": 1,
+        "raw_ref_count": 1,
+        "ready_ref_count": 1,
+        "mdi_probe_checked": 1,
+        "payload_check_attempted": 1,
+        "source_batch_index": 0,
+        "gpu_batch_index": 0,
+        "gpu_batch_vector_index": 38,
+        "gpu_compact_active": 1,
+        "gpu_vbo_byte_offset": 101280,
+        "gpu_ebo_byte_offset": 29328,
+        "gpu_vbo_buffer_bytes": 50331648,
+        "gpu_ebo_buffer_bytes": 16777216,
+        "source_vertex_count": 4,
+        "source_index_count": 12,
+        "gpu_vertex_count": 4,
+        "gpu_index_count": 12,
+        "gpu_index_count_gl": 12,
+        "vertex_count_matches": 1,
+        "index_count_matches": 1,
+        "vertex_payload_matches": 1,
+        "index_payload_matches": 1,
+        "vertex_payload_readback_valid": 1,
+        "index_payload_readback_valid": 1,
+        "vertex_payload_first_mismatch_byte": -1,
+        "index_payload_first_mismatch": -1,
+        "index_payload_source_value": -1,
+        "index_payload_gpu_value": -1,
+        "chunk_gate_flags": 1900563,
+        "chunk_gpu_resident": 0,
+        "chunk_gpu_slot_quad_count": 0,
+        "chunk_mdi_resident_pass_flags": 4,
+        "chunk_mdi_visible_pass_flags": 4,
+        "chunk_mdi_command_count": 1,
+        "chunk_mdi_visible_command_count": 1,
+        "chunk_mdi_first_block_id": 575,
+        "chunk_mdi_index_count": 12,
+        "chunk_mdi_visible_index_count": 12,
+        "chunk_source_top_face_quads": 1,
+        "chunk_texture_ready": 1,
+        "chunk_mdi_payload_flags": 31,
+        "chunk_mdi_command_flags": 7,
+        "sky_light": 0,
+        "block_light": 0
+      },
+      "incarnation": 20,
+      "surface": [
+        13.9875,
+        -47.5,
+        50.9935
+      ]
+    },
+    {
+      "id": 26,
+      "frame": 22944,
+      "epoch": 1182,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 169424639,
+      "pre": 169424639,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0026.png",
+        "sha256": "4b4a28b71cbba0b1ba0fb3b2e1263a73a15037e55c20cf10a0994a58b5094aa8",
+        "bytes": 1254532
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0026.png.json",
+        "sha256": "737dec670f05b252464c3178b97434632c54e1b9fb983461b3e0bd00fb2b87a2",
+        "bytes": 265
+      }
+    },
+    {
+      "id": 27,
+      "frame": 22983,
+      "epoch": 1221,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 220617215,
+      "pre": 220617215,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0027.png",
+        "sha256": "06e0125dc2e802d9d9dcb4389e827350cb629445b991970959e99a1d4784df4a",
+        "bytes": 1528938
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0027.png.json",
+        "sha256": "e434587905516e323a6b650dc2946053209350e8affdf34ff9e71b9d3f74052b",
+        "bytes": 263
+      }
+    },
+    {
+      "id": 28,
+      "frame": 23012,
+      "epoch": 1250,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 169622429,
+      "pre": 220617215,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0028.png",
+        "sha256": "4d7a92444df3ce2e9facc3c824627920d11f9da2894958105b2b211bfe47a7d1",
+        "bytes": 2154029
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0028.png.json",
+        "sha256": "bc8c80bc7fea2c6cb224b9765e64c19f9d4e1b78869ba8f8cee7a73d53c99afc",
+        "bytes": 264
+      }
+    },
+    {
+      "id": 29,
+      "frame": 23057,
+      "epoch": 1295,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 169424639,
+      "pre": 169424639,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0029.png",
+        "sha256": "d22df1a25471d8c125f4ba0bc1c9811e63e48af917315014fd92b22c6a87d51b",
+        "bytes": 1296566
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0029.png.json",
+        "sha256": "2aa8d82ec297540bddfee8b2bcfe0d81e657a14c770b536f87b2eb7b731c7a34",
+        "bytes": 265
+      }
+    },
+    {
+      "id": 30,
+      "frame": 23098,
+      "epoch": 1336,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 203442687,
+      "pre": 203442687,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0030.png",
+        "sha256": "3a7ec7a6ec746999701dd998e8f176ee5f3e720561a0ea47b6a19c480d97f7f8",
+        "bytes": 1522845
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0030.png.json",
+        "sha256": "af42947bf9d04e3417ec1a7f1323f99b3aa6ec397456fca1a3952d38d100daa0",
+        "bytes": 263
+      }
+    },
+    {
+      "id": 31,
+      "frame": 23126,
+      "epoch": 1364,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 135405981,
+      "pre": 101124863,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0031.png",
+        "sha256": "4e1bcf97f03402256b84dbe3f8be84dde50d5e3037ee17ae30bbfdede831985e",
+        "bytes": 1928370
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0031.png.json",
+        "sha256": "caf71c2a6c50acb1e462b064e30b37c8d9e3e9a5f04e3850bb9cc61a2174252a",
+        "bytes": 264
+      }
+    },
+    {
+      "id": 32,
+      "frame": 23166,
+      "epoch": 1404,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 186201855,
+      "pre": 186201855,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0032.png",
+        "sha256": "cf4143c745ba058817f700648258638097f9bdff1f94c6c40648db2abdb1934c",
+        "bytes": 1252682
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0032.png.json",
+        "sha256": "b760a2aa3417ec671abda208e53d7599477ba47887d59cc38e819223781bc43a",
+        "bytes": 266
+      }
+    },
+    {
+      "id": 33,
+      "frame": 23206,
+      "epoch": 1444,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 220617215,
+      "pre": 220617215,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0033.png",
+        "sha256": "60ff441851f6eeea6ad633bf0f03211af9f3fee78d8fd81345e175a710d93e52",
+        "bytes": 1526980
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0033.png.json",
+        "sha256": "64dbd4b1de57bbaffa77c99361908f1736edce763e9724fb849aae8a5ce5f63f",
+        "bytes": 264
+      }
+    },
+    {
+      "id": 34,
+      "frame": 23236,
+      "epoch": 1474,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 152779421,
+      "pre": 220617215,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0034.png",
+        "sha256": "d2a40d8f247773bcfda8efae9bbfe930b5f5e6125b57fda901d75e824bb429d8",
+        "bytes": 2145348
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0034.png.json",
+        "sha256": "18bc27de4c81b750fe57b3189e9187c2b4baf64b4605ed23469e1ec5bf51d8ca",
+        "bytes": 265
+      }
+    },
+    {
+      "id": 35,
+      "frame": 23279,
+      "epoch": 1517,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 169359103,
+      "pre": 169359103,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0035.png",
+        "sha256": "324dffda2f440930cbe601ba5d7d9dc75e7f4219bb4bd64565e8865295ad405a",
+        "bytes": 1291949
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0035.png.json",
+        "sha256": "3c40779a62a86e4267c849c69220a854e7e48d492c066ca82e5c454d5790180d",
+        "bytes": 266
+      }
+    },
+    {
+      "id": 36,
+      "frame": 23317,
+      "epoch": 1555,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 203442687,
+      "pre": 203442687,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0036.png",
+        "sha256": "2bc9719490ca25ae7c6c89ecc97e410374ea810877317f3e575c7965db08adc3",
+        "bytes": 1527899
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0036.png.json",
+        "sha256": "4df34709e054660604b0b2d4fb870fc598ef6ae2bfdc9e8d1c17c00a67a139b6",
+        "bytes": 264
+      }
+    },
+    {
+      "id": 37,
+      "frame": 23344,
+      "epoch": 1582,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 118563229,
+      "pre": 101190655,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0037.png",
+        "sha256": "f6d0888265c2f2648260fd4dfd8b0ae2b73c4ae5d2a1b728e27906a92c202018",
+        "bytes": 1946103
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0037.png.json",
+        "sha256": "69eb3c09fb591a1135981de076cf72902ce30e51c1a16d3c628b99b9bea6e6c2",
+        "bytes": 265
+      }
+    },
+    {
+      "id": 38,
+      "frame": 23366,
+      "epoch": 1604,
+      "world": 4,
+      "pos": [
+        22.003990173339844,
+        -52.48957061767578,
+        51.0
+      ],
+      "wet": true,
+      "rgba": 169754781,
+      "pre": 220617215,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0038.png",
+        "sha256": "b7c48c8fb10704e319eeb70b217e0d6cef2e54f83fd1cad138ab9792070ef390",
+        "bytes": 1913902
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0038.png.json",
+        "sha256": "f29f054312255f4544c55a38f646c2a8549dd560d6dd66b408d6635a8e976927",
+        "bytes": 272
+      },
+      "fluid": {
+        "face_neighbor_block": 575,
+        "face_fluid_packed": 16,
+        "triangle_match": 1,
+        "triangle_distance": 0.125,
+        "face_index": 4,
+        "block_id": 575,
+        "chunk_x": 0,
+        "chunk_y": -3,
+        "chunk_z": 3,
+        "chunk_render_ready": 1,
+        "raw_ref_count": 1,
+        "ready_ref_count": 1,
+        "mdi_probe_checked": 1,
+        "payload_check_attempted": 1,
+        "source_batch_index": 0,
+        "gpu_batch_index": 0,
+        "gpu_batch_vector_index": 126,
+        "gpu_compact_active": 1,
+        "gpu_vbo_byte_offset": 101280,
+        "gpu_ebo_byte_offset": 29328,
+        "gpu_vbo_buffer_bytes": 50331648,
+        "gpu_ebo_buffer_bytes": 16777216,
+        "source_vertex_count": 4,
+        "source_index_count": 12,
+        "gpu_vertex_count": 4,
+        "gpu_index_count": 12,
+        "gpu_index_count_gl": 12,
+        "vertex_count_matches": 1,
+        "index_count_matches": 1,
+        "vertex_payload_matches": 1,
+        "index_payload_matches": 1,
+        "vertex_payload_readback_valid": 1,
+        "index_payload_readback_valid": 1,
+        "vertex_payload_first_mismatch_byte": -1,
+        "index_payload_first_mismatch": -1,
+        "index_payload_source_value": -1,
+        "index_payload_gpu_value": -1,
+        "chunk_gate_flags": 1900563,
+        "chunk_gpu_resident": 0,
+        "chunk_gpu_slot_quad_count": 0,
+        "chunk_mdi_resident_pass_flags": 4,
+        "chunk_mdi_visible_pass_flags": 4,
+        "chunk_mdi_command_count": 1,
+        "chunk_mdi_visible_command_count": 1,
+        "chunk_mdi_first_block_id": 575,
+        "chunk_mdi_index_count": 12,
+        "chunk_mdi_visible_index_count": 12,
+        "chunk_source_top_face_quads": 1,
+        "chunk_texture_ready": 1,
+        "chunk_mdi_payload_flags": 31,
+        "chunk_mdi_command_flags": 7,
+        "sky_light": 0,
+        "block_light": 0
+      },
+      "incarnation": 20,
+      "surface": [
+        14.0124,
+        -47.5,
+        50.9935
+      ]
+    },
+    {
+      "id": 39,
+      "frame": 23460,
+      "epoch": 1698,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 219553437,
+      "pre": 455356927,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0039.png",
+        "sha256": "f7835b9ba3a48c47549ef2cd5ad41b620bf74c96d1f8b71356cf4100cc2ce713",
+        "bytes": 2722789
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0039.png.json",
+        "sha256": "103d6a3f4f446cd1852e3aed8c54432fa7e7d09a8b0cee5c6953d635bda771ae",
+        "bytes": 267
+      }
+    },
+    {
+      "id": 40,
+      "frame": 23485,
+      "epoch": 1723,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 1990585343,
+      "pre": 1990585343,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0040.png",
+        "sha256": "4bc8b10165428de99743ca24dfa02b002b41d1fe51961821f187044b011a77f3",
+        "bytes": 2200017
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0040.png.json",
+        "sha256": "cfa33f199309e5359e806e394367db0a2ea32bedec7640f013b91a93a5d2b371",
+        "bytes": 265
+      }
+    },
+    {
+      "id": 41,
+      "frame": 23515,
+      "epoch": 1753,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 1366335487,
+      "pre": 1366335487,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0041.png",
+        "sha256": "3c8978e2d85c63af16ef2c9494a1920d2910ba0f0e50531ca3bb0de141168ed6",
+        "bytes": 2756046
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0041.png.json",
+        "sha256": "6536779d249d691e4f7a1ba24cec3428b31d63971f87a8a512a3859d1da11465",
+        "bytes": 266
+      }
+    },
+    {
+      "id": 42,
+      "frame": 23563,
+      "epoch": 1801,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 118363293,
+      "pre": 202248959,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0042.png",
+        "sha256": "b6a2575f241ff55ad5ae0be0b72cd21d11788ebdd18060dc8fbf8e4071502ef2",
+        "bytes": 2794557
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0042.png.json",
+        "sha256": "ce987a0749da066b881bf3467a51e4242f4a9afaa9134e5e4cfdc111fea1d0b3",
+        "bytes": 267
+      }
+    },
+    {
+      "id": 43,
+      "frame": 23588,
+      "epoch": 1826,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 236000767,
+      "pre": 236000767,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0043.png",
+        "sha256": "283c29b93bce2089c0ec2c283164050ac5514052ca33dd1661cf0d5311019b62",
+        "bytes": 2358140
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0043.png.json",
+        "sha256": "e5303994fa5cf8b6588d4f8bf0d6adba2c59779ace07daa2e99c652edd9b32e4",
+        "bytes": 265
+      }
+    },
+    {
+      "id": 44,
+      "frame": 23620,
+      "epoch": 1858,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 202248959,
+      "pre": 202248959,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0044.png",
+        "sha256": "7f305efbefc33e817b0a9537ef44442253628a7dbf95bf6463b89d452e96e2e6",
+        "bytes": 2858528
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0044.png.json",
+        "sha256": "cbe577619ee514c164cc2fec1d6e8002763ff62806648b590022d3bb8d61ac70",
+        "bytes": 266
+      }
+    },
+    {
+      "id": 45,
+      "frame": 23668,
+      "epoch": 1906,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 202644637,
+      "pre": 472134143,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0045.png",
+        "sha256": "ef258f83da766a5cf1ddb35726b10619dba1f9a51404d414fdc4f111ca74c524",
+        "bytes": 2689880
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0045.png.json",
+        "sha256": "7051d770e5d490d8addb554eb2526133012f16a37b0c6dd3fd264e0f9bff5ed9",
+        "bytes": 267
+      }
+    },
+    {
+      "id": 46,
+      "frame": 23691,
+      "epoch": 1929,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 1990585343,
+      "pre": 1990585343,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0046.png",
+        "sha256": "db88ca4c993ebf78cd5ff8099ea972bc1a93a067402f4d829d31bc333ea7c7ac",
+        "bytes": 2177299
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0046.png.json",
+        "sha256": "9d51798edd1872b756abb99200b3381505cfbe078086463585cd82a38b9b700b",
+        "bytes": 265
+      }
+    },
+    {
+      "id": 47,
+      "frame": 23721,
+      "epoch": 1959,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 1349558015,
+      "pre": 1349558015,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0047.png",
+        "sha256": "4b3014e716a5451cf7aea631322c2e296c9d65c5a1497567bcea17bb746f52d9",
+        "bytes": 2744942
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0047.png.json",
+        "sha256": "6b01abfb5d9014052ade54bd3e01cefdb83dbb2a6478d12469a053ec7d75c4bf",
+        "bytes": 266
+      }
+    },
+    {
+      "id": 48,
+      "frame": 23762,
+      "epoch": 2000,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 135140253,
+      "pre": 202314751,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0048.png",
+        "sha256": "628f414531ada54dc6914e90a62e9c8c14b2afb47a27ec87e4b4fffd95de00f0",
+        "bytes": 2834027
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0048.png.json",
+        "sha256": "d06aa8533f11fb4a2c81dba3ea32130e2b8fdc2662ff1756ecb0eed6a4d131c4",
+        "bytes": 267
+      }
+    },
+    {
+      "id": 49,
+      "frame": 23786,
+      "epoch": 2024,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 202248959,
+      "pre": 202248959,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0049.png",
+        "sha256": "b6a1b9ac1304bebc28198b0b4e8bae0fbfbb7f78830dc9a2539b22bbbbdd366c",
+        "bytes": 2355078
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0049.png.json",
+        "sha256": "8cdbb653aa76ebcc12221528282f805897bec5aed7a2baf57c848e789c5529d7",
+        "bytes": 265
+      }
+    },
+    {
+      "id": 50,
+      "frame": 23815,
+      "epoch": 2053,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 219157759,
+      "pre": 219157759,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0050.png",
+        "sha256": "f0a7e092bb829c93986ffb98047fcc1d9b83e354a84ef62c1d6bc78b80bd7c9a",
+        "bytes": 2853032
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0050.png.json",
+        "sha256": "e1bb3ddb6bb483c4bcca6fabfca3df3ff9915b1b2bcf1f960b84f92b70072949",
+        "bytes": 266
+      }
+    },
+    {
+      "id": 51,
+      "frame": 23856,
+      "epoch": 2094,
+      "world": 4,
+      "pos": [
+        22.005735397338867,
+        -42.389739990234375,
+        51.0
+      ],
+      "wet": false,
+      "rgba": 607538589,
+      "pre": 1636220927,
+      "png": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0051.png",
+        "sha256": "be26f413f05cf469684488e565df86f69bfb9516e252adb9d72c5df880bf7277",
+        "bytes": 2570098
+      },
+      "sidecar": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\captures\\inspection_0051.png.json",
+        "sha256": "931e9252e601dc8728b507792d3d45c656f8a0f2073f6e8a6bc1a0addab5ed90",
+        "bytes": 274
+      },
+      "fluid": {
+        "face_neighbor_block": 575,
+        "face_fluid_packed": 16,
+        "triangle_match": 1,
+        "triangle_distance": 0.125,
+        "face_index": 4,
+        "block_id": 575,
+        "chunk_x": 0,
+        "chunk_y": -3,
+        "chunk_z": 3,
+        "chunk_render_ready": 1,
+        "raw_ref_count": 1,
+        "ready_ref_count": 1,
+        "mdi_probe_checked": 1,
+        "payload_check_attempted": 1,
+        "source_batch_index": 0,
+        "gpu_batch_index": 0,
+        "gpu_batch_vector_index": 35,
+        "gpu_compact_active": 1,
+        "gpu_vbo_byte_offset": 101280,
+        "gpu_ebo_byte_offset": 29328,
+        "gpu_vbo_buffer_bytes": 50331648,
+        "gpu_ebo_buffer_bytes": 16777216,
+        "source_vertex_count": 4,
+        "source_index_count": 12,
+        "gpu_vertex_count": 4,
+        "gpu_index_count": 12,
+        "gpu_index_count_gl": 12,
+        "vertex_count_matches": 1,
+        "index_count_matches": 1,
+        "vertex_payload_matches": 1,
+        "index_payload_matches": 1,
+        "vertex_payload_readback_valid": 1,
+        "index_payload_readback_valid": 1,
+        "vertex_payload_first_mismatch_byte": -1,
+        "index_payload_first_mismatch": -1,
+        "index_payload_source_value": -1,
+        "index_payload_gpu_value": -1,
+        "chunk_gate_flags": 1900563,
+        "chunk_gpu_resident": 0,
+        "chunk_gpu_slot_quad_count": 0,
+        "chunk_mdi_resident_pass_flags": 4,
+        "chunk_mdi_visible_pass_flags": 4,
+        "chunk_mdi_command_count": 1,
+        "chunk_mdi_visible_command_count": 1,
+        "chunk_mdi_first_block_id": 575,
+        "chunk_mdi_index_count": 12,
+        "chunk_mdi_visible_index_count": 12,
+        "chunk_source_top_face_quads": 1,
+        "chunk_texture_ready": 1,
+        "chunk_mdi_payload_flags": 31,
+        "chunk_mdi_command_flags": 7,
+        "sky_light": 0,
+        "block_light": 0
+      },
+      "incarnation": 20,
+      "surface": [
+        13.9877,
+        -47.5,
+        50.9934
+      ]
+    }
+  ],
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "730286e60d96ee35ab268ab09e5343110c4743a947f351d8fd47bd45c0abe4be",
+      "bytes": 469688
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "sha256": "c9a109b3e2e917f8075af1abebc5c3ccc62f26b136755c823e1e5b93069ddfd5",
+      "bytes": 97189
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\route.log",
+      "sha256": "977cae7f8384bebdc0fd7951b68d13d1fbbc622e85e38306708d2de9531d0ecc",
+      "bytes": 548
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\build.log",
+      "sha256": "1348f68b598947bafc3842ba191f468aa5e6be47c634571cd40677e407a761cf",
+      "bytes": 16084
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\release-provenance.json",
+      "sha256": "cf2e8ae6f51c2af73ddd4c9a295a3e20787fba5977f50c8044ca480186369b47",
+      "bytes": 365957
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu.log",
+      "sha256": "d7db0855a5dabd5fd9df14287c7550be1876f2ebefd5e32aaf6e784e557861c8",
+      "bytes": 5805
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\logs\\perf_20261216-122616_19228.jsonl",
+      "sha256": "9edc9ebc7344d48b10abaa50d654e0fc809fc205b720244f92ef0fd525b3ff26",
+      "bytes": 160425267
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\route.json",
+      "sha256": "5ee30d87401c47ec4baf07aa42889e17d9dafa64b8b30f46af20044eadc19cd0",
+      "bytes": 385590
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\bot-route.json",
+      "sha256": "d4183956d66c9ce4b998f17aa7c0ee58a1bbe9b995f92a0657b041ca722d4826",
+      "bytes": 1019
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\fixture.json",
+      "sha256": "b8696c9577ae4f01cc869c5311dc0e8477adeb8ece971a9263cdf52e8fad106e",
+      "bytes": 475
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\diagnostic_bot.jsonl",
+      "sha256": "bb6157910f9a5f5bcd788cf40a333752f74326ab6727c1c89e84ceabbb1f104b",
+      "bytes": 105955
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\flight_sim_report.json",
+      "sha256": "ddc9f3cc9cb0cfcaf770096cbfc3aa52761ec32c56ae601ac1dc638586fd943f",
+      "bytes": 2310
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\smoke-verdict.json",
+      "sha256": "f33404bac1fa9885735f6ad19f653a1e8c20d12c86ea2cc39c7e98f16b19e482",
+      "bytes": 8589
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\runner.log",
+      "sha256": "dfdd246dfbf224d4df30349060430fb4fcee730803a5dde8423950765e1d6157",
+      "bytes": 22609
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\ordered-route-path-evidence.json",
+      "sha256": "c9dfd09118acfe60c0c56273ecc04f23e292a3fc006ec21d342278cd82bfffbf",
+      "bytes": 280
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\window.jsonl",
+      "sha256": "998642e2b756e16618f3f116da6a577555066322fd1d2bdc5b42cf87d169cfe8",
+      "bytes": 2963790
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu\\config.original.json",
+      "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+      "bytes": 9774
+    }
+  ],
+  "scope": "Window frame and epoch mapped by native window report, no inferred offset. Desktop QHD center probes only. Four target water triangles, visible MDI command and valid vertex/index readback; not construction backend proof, independent RGB/alpha, effect, observer parity or final draw acceptance. Legacy route and path FAIL preserved."
+}
