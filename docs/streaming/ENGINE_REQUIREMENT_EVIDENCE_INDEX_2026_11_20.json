@@ -10006,13 +10006,35 @@
         "sha256": "d462488898647368ca16b08db1497098dd509d2eb4c2c12335f7b25a5fd33137",
         "bytes": 944047
       }
+    },
+    {
+      "id": "S6.V01.R45",
+      "certificate": "S6_V01_R45_RESULT_2026_12_16.json",
+      "sha256": "d5db7a7f4e936a415c48367471f442f60451f61ef3a3d467ae7a3091e110bec3",
+      "status": "FAIL_WRONG_RENDER_BRANCH_FULL_FRAME_MISMATCH",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R45_RESULT_2026_12_16.json",
+        "sha256": "d5db7a7f4e936a415c48367471f442f60451f61ef3a3d467ae7a3091e110bec3",
+        "bytes": 943775
+      }
+    },
+    {
+      "id": "S6.V01.R46",
+      "certificate": "S6_V01_R46_RESULT_2026_12_16.json",
+      "sha256": "586bd0dd740971bc4d36053d0499e9577baeed3b4d3f640935a0a5491ea49594",
+      "status": "PASS_SCOPED_QHD_52_RGBA_PAIRS_AND_CENTER_DEPTH",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R46_RESULT_2026_12_16.json",
+        "sha256": "586bd0dd740971bc4d36053d0499e9577baeed3b4d3f640935a0a5491ea49594",
+        "bytes": 944686
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01 R45 finite comparison using equal material sample times and disabled performance overlay for both runs. No masks or threshold changes. Preserve R38, RC16, V12 C_PROVIDER, V13, all exits.",
+  "next_action": "S6.05 V01 R47 reuse R46 evidence. Map desktop CPU/direct launch, verify actual profile and parity within original requirements. Keep V03 semantic and OFF binding obligations, R38, RC16, V12 C_PROVIDER, V13, all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23537,5 +23559,14 @@
       "bytes": 944047
     },
     "previous_action": "S6.05 V01 R44 finite deterministic input timing check for matched optical captures only. Keep real-time R43 and movement failures unmodified. Preserve R38, RC16, V12 C_PROVIDER, V13, all exits."
+  },
+  "v01_r46": {
+    "status": "PASS_SCOPED_QHD_52_RGBA_PAIRS_AND_CENTER_DEPTH",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R46_RESULT_2026_12_16.json",
+      "sha256": "586bd0dd740971bc4d36053d0499e9577baeed3b4d3f640935a0a5491ea49594",
+      "bytes": 944686
+    },
+    "previous_action": "S6.05 V01 R45 finite comparison using equal material sample times and disabled performance overlay for both runs. No masks or threshold changes. Preserve R38, RC16, V12 C_PROVIDER, V13, all exits."
   }
 }

@@ -1,3 +1,4 @@
+#include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "App/Platform/WindowManager.h"
 #include "App/Platform/FlightCaptureGpuCheckpoint.h"
 #include "App/Platform/DesktopShutdownCheckpoint.h"
@@ -2258,6 +2259,12 @@ bool UWindowManager::IsDiagnosticCaptureReady()
 
 void UWindowManager::Render()
 {
+  const char *animation = DiagnosticCameraStepActive && PendingDiagnosticCapture
+                              ? std::getenv("CUBA_QHD_OPTICS_ANIMATION")
+                              : nullptr;
+  const ScopedDiagnosticAnimation sample(
+      animation && animation[0] == '1' && !animation[1],
+      PendingDiagnosticCapture.value_or(0));
   if (PendingDiagnosticCapture && Geometries)
     Geometries->RequestDiagnosticPixelProbe();
   if (World)

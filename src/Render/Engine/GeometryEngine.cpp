@@ -1,3 +1,4 @@
+#include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "Render/Engine/RenderStoredCallbacks.h"
 #include "Core/Memory/RootStorageSource.h"
 #include "Render/Engine/GeometryEngine.h"
@@ -5703,6 +5704,10 @@ void UGeometryEngine::Paint(int width_size, int height_size,
                                 static_cast<float>(camera->GetDeltaTime()));
     AnimationClock.Tick(static_cast<float>(camera->GetDeltaTime()));
   }
+  if (DiagnosticAnimationSeconds >= 0.0f)
+    CubatariumLogInfo("OpticsSample", "animation_seconds=" +
+        std::to_string(SampleAnimationSeconds(AnimationClock.ElapsedSeconds())) +
+        " epoch=" + std::to_string(WorldInstance->GetStreamingFrameEpoch()));
   (void)view_duration;
   DrawCubeGeometry();
   if (WorldInstance)
@@ -5716,7 +5721,7 @@ void UGeometryEngine::Paint(int width_size, int height_size,
     RenderFluidOverlay(width_size, height_size);
   }
   RenderWeatherOverlay(width_size, height_size);
-  if (ShowCrosshair)
+  if (ShowCrosshair && DiagnosticAnimationSeconds < 0.0f)
   {
     bool drawCrosshair = true;
     if (WorldInstance)
@@ -5742,7 +5747,7 @@ void UGeometryEngine::Paint(int width_size, int height_size,
   }
 
   // Disable performance UI text rendering
-  if (ShowPerformance)
+  if (ShowPerformance && DiagnosticAnimationSeconds < 0.0f)
   {
     RenderPerformanceText(width_size, height_size, view_duration);
   }
@@ -6547,7 +6552,7 @@ void UGeometryEngine::SetBlockAnimUniforms(
     FrameCount = 1;
   }
 
-  const float materialTimeSec = AnimationClock.ElapsedSeconds();
+  const float materialTimeSec = SampleAnimationSeconds(AnimationClock.ElapsedSeconds());
   const float materialTimePhase = std::fmod(materialTimeSec, 100.0f) / 100.0f;
   int frame = 0;
   if (FrameCount > 1 && WorldInstance)
@@ -9675,7 +9680,7 @@ void UGeometryEngine::DrawSkyGradient()
 
   SkyGradientPass_.Draw(skyShader, skyColor, *WorldInstance, UnderwaterFogPass_,
                         env, Render, EffectiveWeatherPreset(),
-                        AnimationClock.ElapsedSeconds(), inv_view_rot,
+                        SampleAnimationSeconds(AnimationClock.ElapsedSeconds()), inv_view_rot,
                         camera_pos, inv_projection, horizon_boost);
   DurationSkyGradientMks = SkyGradientPass_.GetLastDrawMs();
 }
@@ -9748,7 +9753,7 @@ void UGeometryEngine::RenderWeatherOverlay(int width, int height)
   ctx.CameraPos = camera->GetRenderPosition();
   ctx.CameraRight = camera_right;
   ctx.CameraUp = camera_up;
-  ctx.ElapsedSec = AnimationClock.ElapsedSeconds();
+  ctx.ElapsedSec = SampleAnimationSeconds(AnimationClock.ElapsedSeconds());
   ctx.DeltaSec = static_cast<float>(camera->GetDeltaTime());
   ctx.Preset = EffectiveWeatherPreset();
 

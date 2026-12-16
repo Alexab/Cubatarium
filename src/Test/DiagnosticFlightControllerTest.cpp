@@ -47,7 +47,14 @@ int main()
 {
   Expect(!DiagnosticCameraStepActive, "optical step must default off");
   {
+    ScopedDiagnosticAnimation inactive(true, 12);
+    Expect(SampleAnimationSeconds(5.0f) == 5.0f, "ordinary animation changed");
     ScopedDiagnosticCameraStep step(true);
+    {
+      ScopedDiagnosticAnimation sample(true, 12);
+      Expect(SampleAnimationSeconds(5.0f) == 7.0f, "incorrect capture animation phase");
+    }
+    Expect(SampleAnimationSeconds(5.0f) == 5.0f, "animation escaped capture");
     DiagnosticFlightController bot;
     bot.SetRoute({{{0, 6, 0}, true}}, true);
     DiagnosticFlightObservation o{{22, -58, 51}, 180, 4, 0, false};

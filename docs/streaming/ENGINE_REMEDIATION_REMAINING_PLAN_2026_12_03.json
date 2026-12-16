@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 R45 finite comparison using equal material sample times and disabled performance overlay for both runs. No masks or threshold changes. Preserve R38, RC16, V12 C_PROVIDER, V13, all exits.",
+  "next_action": "S6.05 V01 R47 reuse R46 evidence. Map desktop CPU/direct launch, verify actual profile and parity within original requirements. Keep V03 semantic and OFF binding obligations, R38, RC16, V12 C_PROVIDER, V13, all exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25357,5 +25357,14 @@
       "bytes": 944047
     },
     "previous_action": "S6.05 V01 R44 finite deterministic input timing check for matched optical captures only. Keep real-time R43 and movement failures unmodified. Preserve R38, RC16, V12 C_PROVIDER, V13, all exits."
+  },
+  "v01_r46": {
+    "status": "PASS_SCOPED_QHD_52_RGBA_PAIRS_AND_CENTER_DEPTH",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R46_RESULT_2026_12_16.json",
+      "sha256": "586bd0dd740971bc4d36053d0499e9577baeed3b4d3f640935a0a5491ea49594",
+      "bytes": 944686
+    },
+    "previous_action": "S6.05 V01 R45 finite comparison using equal material sample times and disabled performance overlay for both runs. No masks or threshold changes. Preserve R38, RC16, V12 C_PROVIDER, V13, all exits."
   }
 }
