@@ -238,6 +238,9 @@ private:
     uint64_t rank{};
     glm::ivec3 lanePrev{0}, laneNext{0};
     glm::ivec3 orderPrev{0}, orderNext{0};
+    glm::ivec3 agePrev{0}, ageNext{0};
+    enum class AgeLane : uint8_t { None, First, Remesh };
+    AgeLane ageLane{AgeLane::None};
   };
   using AgeMap = std::unordered_map<glm::ivec3, PendingAge, IVec3Hash>;
   AgeMap EnqueueFrameByCoord;
@@ -249,6 +252,10 @@ private:
     mutable bool stale{};
   };
   Lane FirstOrder, RemeshOrder;
+  std::optional<glm::ivec3> FirstAgeHead, RemeshAgeHead;
+  void RetireAgeVisit(glm::ivec3 coord, PendingAge &node);
+  void AttachAgeVisit(glm::ivec3 coord, PendingAge &node, bool first);
+  void PromoteOverdue(bool first, glm::ivec3 focus, int radius, uint64_t minimum);
   // The priority prefix includes the exact screen-ray prefix.
   std::optional<glm::ivec3> RayTail, PriorityTail;
   void LinkLane(glm::ivec3 coord, bool first);

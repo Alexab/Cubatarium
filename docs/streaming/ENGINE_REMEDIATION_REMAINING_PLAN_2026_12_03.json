@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "RC V07 D04 R4. Bound age ranking paths and verify service under ingress, exact relit coverage for vertical profiles beyond 64 sections, stable approach/order and legacy view cost. Preserve native Release regression, V01 R39, V12 and all exits.",
+    "immediate_primary": "RC V07 D04 R5. Ensure exact relit priority beyond the 64-section probe range and evaluate actual dispatch delay under sustained arrivals. Keep legacy view cost, native Release regression, V01 R39, V12 and all exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -15429,7 +15429,7 @@
       "id": "V07",
       "package": "S6.04",
       "title": "D04: ограничить dirty ordering",
-      "status": "IN_PROGRESS_RANKING",
+      "status": "IN_PROGRESS_AGE",
       "depends_on": [
         "V06"
       ],
@@ -15468,6 +15468,14 @@
             "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_RANKING_RESULT_2026_12_16.json",
             "sha256": "3d4349b1bbf5cd30eff86170c0705c77fd29dca2aea4c961a099e92689864e25",
             "bytes": 5153
+          }
+        },
+        {
+          "status": "PASS_BOUNDED_AGE_PROMOTION_ONLY",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_AGE_RESULT_2026_12_16.json",
+            "sha256": "6b2359d8eaf78f22c256054e848bb854f51f8c8007ff8fd2117185676d983389",
+            "bytes": 5306
           }
         }
       ],
@@ -19213,7 +19221,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "RC V07 D04 R4. Bound age ranking paths and verify service under ingress, exact relit coverage for vertical profiles beyond 64 sections, stable approach/order and legacy view cost. Preserve native Release regression, V01 R39, V12 and all exits.",
+  "next_action": "RC V07 D04 R5. Ensure exact relit priority beyond the 64-section probe range and evaluate actual dispatch delay under sustained arrivals. Keep legacy view cost, native Release regression, V01 R39, V12 and all exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -24965,5 +24973,14 @@
       "bytes": 5153
     },
     "previous_action": "RC V07 D04 R3. Wire ReadOrderingWindow to bounded missing-mesh evaluation and ranking in ChunkMeshCache. Keep urgent, exact relit, approach and age handling. Verify dispatch delay separately, retain legacy view cost and all S0-S6 gates."
+  },
+  "v07_d04_age": {
+    "status": "PASS_BOUNDED_AGE_PROMOTION_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_AGE_RESULT_2026_12_16.json",
+      "sha256": "6b2359d8eaf78f22c256054e848bb854f51f8c8007ff8fd2117185676d983389",
+      "bytes": 5306
+    },
+    "previous_action": "RC V07 D04 R4. Bound age ranking paths and verify service under ingress, exact relit coverage for vertical profiles beyond 64 sections, stable approach/order and legacy view cost. Preserve native Release regression, V01 R39, V12 and all exits."
   }
 }

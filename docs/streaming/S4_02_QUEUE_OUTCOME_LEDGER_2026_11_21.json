@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC V07 D04 R4. Bound age ranking paths and verify service under ingress, exact relit coverage for vertical profiles beyond 64 sections, stable approach/order and legacy view cost. Preserve native Release regression, V01 R39, V12 and all exits.",
+  "next_action": "RC V07 D04 R5. Ensure exact relit priority beyond the 64-section probe range and evaluate actual dispatch delay under sustained arrivals. Keep legacy view cost, native Release regression, V01 R39, V12 and all exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14695,5 +14695,14 @@
       "bytes": 5153
     },
     "previous_action": "RC V07 D04 R3. Wire ReadOrderingWindow to bounded missing-mesh evaluation and ranking in ChunkMeshCache. Keep urgent, exact relit, approach and age handling. Verify dispatch delay separately, retain legacy view cost and all S0-S6 gates."
+  },
+  "v07_d04_age": {
+    "status": "PASS_BOUNDED_AGE_PROMOTION_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_AGE_RESULT_2026_12_16.json",
+      "sha256": "6b2359d8eaf78f22c256054e848bb854f51f8c8007ff8fd2117185676d983389",
+      "bytes": 5306
+    },
+    "previous_action": "RC V07 D04 R4. Bound age ranking paths and verify service under ingress, exact relit coverage for vertical profiles beyond 64 sections, stable approach/order and legacy view cost. Preserve native Release regression, V01 R39, V12 and all exits."
   }
 }

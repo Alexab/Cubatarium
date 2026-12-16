@@ -243,6 +243,7 @@ void UChunkDirtySet::RetireAge(glm::ivec3 coord)
     if (OrderingHead == coord)
       OrderingHead = node.orderNext;
   }
+  RetireAgeVisit(coord, it->second);
   EnqueueFrameByCoord.erase(it);
 }
 
@@ -256,12 +257,57 @@ bool UChunkDirtySet::NextMaintenanceCoord(glm::ivec3 &coord)
   return true;
 }
 
+// Keep service visits separate from lane order. Distance ranking, repeated
+// promotions and ghost checks must not rotate a waiting item out of reach.
+void UChunkDirtySet::RetireAgeVisit(glm::ivec3 coord, PendingAge &node)
+{
+  using Kind = PendingAge::AgeLane;
+  if (node.ageLane == Kind::None)
+    return; // admission failed before the owner was linked
+  auto &head = node.ageLane == Kind::First ? FirstAgeHead : RemeshAgeHead;
+  if (node.ageNext == coord)
+    head.reset();
+  else
+  {
+    EnqueueFrameByCoord.at(node.agePrev).ageNext = node.ageNext;
+    EnqueueFrameByCoord.at(node.ageNext).agePrev = node.agePrev;
+    if (*head == coord)
+      head = node.ageNext;
+  }
+  node.ageLane = Kind::None;
+}
+
+void UChunkDirtySet::AttachAgeVisit(glm::ivec3 coord, PendingAge &node, bool first)
+{
+  using Kind = PendingAge::AgeLane;
+  const auto lane = first ? Kind::First : Kind::Remesh;
+  if (node.ageLane == lane)
+    return;
+  RetireAgeVisit(coord, node);
+  auto &head = first ? FirstAgeHead : RemeshAgeHead;
+  if (!head)
+  {
+    head = coord;
+    node.agePrev = node.ageNext = coord;
+  }
+  else
+  {
+    auto &front = EnqueueFrameByCoord.at(*head);
+    node.ageNext = *head;
+    node.agePrev = front.agePrev;
+    EnqueueFrameByCoord.at(node.agePrev).ageNext = coord;
+    front.agePrev = coord;
+  }
+  node.ageLane = lane;
+}
+
 // The vectors are presentation buffers. Keep their size and allocation
 // in sync with admissions, without moving a suffix on every retirement.
 void UChunkDirtySet::LinkLane(glm::ivec3 coord, bool first)
 {
   auto &lane = first ? FirstOrder : RemeshOrder;
   auto &node = EnqueueFrameByCoord.at(coord);
+  AttachAgeVisit(coord, node, first);
   lane.stale = true;
   auto before = lane.head;
   bool prepend = first;
@@ -652,6 +698,8 @@ void UChunkDirtySet::Erase(glm::ivec3 coord)
 
 void UChunkDirtySet::Clear()
 {
+  FirstAgeHead.reset();
+  RemeshAgeHead.reset();
   FirstOrder = {};
   RemeshOrder = {};
   RayTail.reset();
@@ -1029,10 +1077,63 @@ void UChunkDirtySet::PrioritizeNearHorizontal(glm::ivec3 focus_ground_chunk,
   SortByDistanceKey(focus_ground_chunk, 0, false, false, {});
 }
 
+// The large-lane path promotes one overdue ticket without sorting or
+// materializing the lane. Preserve the existing head on equal age.
+void UChunkDirtySet::PromoteOverdue(bool first, glm::ivec3 focus, int radius, uint64_t minimum)
+{
+  auto &lane = first ? FirstOrder : RemeshOrder;
+  auto &cursor = first ? FirstAgeHead : RemeshAgeHead;
+  const bool pinned = !first && RayTail.has_value();
+  const auto front = pinned ? EnqueueFrameByCoord.at(*RayTail).laneNext : lane.head;
+  const auto tail = first ? EnqueueFrameByCoord.at(lane.head).lanePrev : *PriorityTail;
+  auto selected = front;
+  std::optional<uint64_t> oldest;
+  const auto consider = [&](glm::ivec3 key, const PendingAge &candidate)
+  {
+    if (!first && (!PriorityRemeshSet.count(key) || ScreenRayRemeshSet.count(key)))
+      return;
+    if (ScheduleFrame < candidate.frame || ScheduleFrame - candidate.frame < minimum ||
+        (oldest && *oldest <= candidate.frame) || HorizDist(key, focus) > std::max(radius, 0))
+      return;
+    selected = key;
+    oldest = candidate.frame;
+  };
+  consider(front, EnqueueFrameByCoord.at(front));
+  for (size_t i = 0; i < OrderingVisits; ++i)
+  {
+    const auto key = *cursor;
+    const auto &node = EnqueueFrameByCoord.at(key);
+    cursor = node.ageNext;
+    consider(key, node);
+  }
+  consider(tail, EnqueueFrameByCoord.at(tail));
+  if (selected == front)
+    return;
+
+  // Moving the old priority tail first retires that boundary. The prefix
+  // has at least two non-ray entries so its predecessor remains its tail.
+  UnlinkLane(selected, first);
+  auto &node = EnqueueFrameByCoord.at(selected);
+  auto &right = EnqueueFrameByCoord.at(front);
+  node.lanePrev = right.lanePrev;
+  node.laneNext = front;
+  EnqueueFrameByCoord.at(node.lanePrev).laneNext = selected;
+  right.lanePrev = selected;
+  if (!pinned)
+    lane.head = selected;
+  ++lane.count;
+  InvalidateUnified();
+}
+
 void UChunkDirtySet::PrioritizeAgedNearHorizontal(
     glm::ivec3 focus_ground_chunk, int radius_chunks,
     uint64_t minimum_age_frames)
 {
+  if (FirstOrder.count > OrderingVisits)
+  {
+    PromoteOverdue(true, focus_ground_chunk, radius_chunks, minimum_age_frames);
+    return;
+  }
   RefreshLane(true);
   const int radius = std::max(0, radius_chunks);
   const auto is_overdue_in_focus = [&](glm::ivec3 coord)
@@ -1088,6 +1189,11 @@ void UChunkDirtySet::PrioritizeAgedPriorityRemeshNearHorizontal(
   const auto urgent = PriorityRemeshSet.size();
   if (urgent - rays < 2)
     return;
+  if (RemeshOrder.count > OrderingVisits)
+  {
+    PromoteOverdue(false, focus_ground_chunk, radius_chunks, minimum_age_frames);
+    return;
+  }
   RefreshLane(false);
   const auto screen_ray_end = RemeshQ.begin() + static_cast<std::ptrdiff_t>(rays);
   const auto priority_end = RemeshQ.begin() + static_cast<std::ptrdiff_t>(urgent);

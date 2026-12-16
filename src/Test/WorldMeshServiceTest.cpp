@@ -273,8 +273,85 @@ static void TestLargeRanking(int n)
   Expect(order.size() == static_cast<size_t>(n + 256), "no lost work");
 }
 
+static void TestLargeAgePromotion(int n, bool first)
+{
+  using Queue = cutum::UChunkDirtySet;
+  Queue dirty;
+  const glm::ivec3 target(0, 0, 0);
+  const glm::ivec3 ray(-1, 0, 0);
+  const uint64_t minimum = first ? 12 : 30;
+  auto admit = [&](glm::ivec3 key) {
+    if (first)
+      dirty.MarkDirtyPriority(key);
+    else
+    {
+      dirty.MarkDirty(key);
+      dirty.PrioritizeRemesh(key);
+    }
+  };
+  if (!first)
+  {
+    dirty.MarkDirty(ray);
+    dirty.PrioritizeScreenRayRemesh(ray);
+  }
+  for (int i = 1; i <= n; ++i)
+    admit({i, 0, 0});
+  // Move one ticket into the other lane and back, then coalesce it.
+  dirty.MarkDirtyPriority({3, 0, 0});
+  dirty.MarkDirty({3, 0, 0}, true);
+  admit({3, 0, 0});
+  admit(target);
+  admit({n+1, 0, 0});
+  auto advance = [&] {
+    if (first)
+      dirty.PrioritizeAgedNearHorizontal(target, 0, minimum);
+    else
+      dirty.PrioritizeAgedPriorityRemeshNearHorizontal(target, 0, minimum);
+  };
+  auto served = [&] {
+    if (first)
+      return dirty.FirstMeshQueue().front() == target;
+    Expect(dirty.RemeshQueue().front() == ray, "screen repair stays first");
+    return dirty.RemeshQueue()[1] == target;
+  };
+  for (uint64_t t = 1; t < minimum; ++t)
+    dirty.AdvanceScheduleFrame();
+  advance();
+  Expect(!served(), "no early promotion");
+  dirty.AdvanceScheduleFrame();
+  const auto initial = dirty.GetCount();
+  auto copy = dirty;
+  size_t passes = 0;
+  while (!served() && passes < (initial + Queue::OrderingVisits - 1) / Queue::OrderingVisits)
+  {
+    admit({n + 2 + int(passes), 0, 0});
+    admit({3, 0, 0});
+    glm::ivec3 point{};
+    for (int j = 0; j < 64; ++j)
+      dirty.NextMaintenanceCoord(point);
+    Queue::Ranking policy;
+    policy.focused = true;
+    policy.focus = {n, 0, 0};
+    dirty.RankLargeQueue(policy, [](glm::ivec3) { return true; });
+    Expect(!served(), "distance alone cannot satisfy age fixture");
+    advance();
+    ++passes;
+  }
+  Expect(served(), "overdue target reaches first usable position under ingress");
+  dirty.Erase(target);
+  Expect(!dirty.Contains(target) && copy.Contains(target), "age links survive isolated retirement");
+  dirty.Clear();
+  for (int i = 0; i < 300; ++i)
+    admit({i, 0, 0});
+  advance();
+  Expect(dirty.GetCount() == 300, "reset rebuilds independent age links");
+}
+
 int main()
 {
+  for (bool first : {true, false})
+    for (int n : {257, 4096})
+      TestLargeAgePromotion(n, first);
   TestLargeRanking(257);
   TestLargeRanking(4096);
   TestOrderingWindow(257);
