@@ -271,9 +271,20 @@ static void TestSyncContract(const std::string &mode)
       spec.max_world_y = 319;
       spec.include_skylight = (mask & 1) != 0;
       spec.include_block_light = (mask & 2) != 0;
-      auto result =
-          UChunkRelightSnapshot::CaptureSections(world, spec, {{0, -3, 0}})
-              .Compute(*registry);
+      auto snapshot =
+          UChunkRelightSnapshot::CaptureSections(world, spec, {{0, -3, 0}});
+      auto result = snapshot.Compute(*registry);
+      Expect(result.chunks.size() == 1 && result.chunks[0].padded_light,
+             "padded light for each channel combination");
+      for (int z = -2; z < 18; ++z)
+        for (int y = -2; y < 18; ++y)
+          for (int x = -2; x < 18; ++x)
+          {
+            const glm::ivec3 p(x, -48 + y, z);
+            const auto expected = PackLight(snapshot.GetSkyLight(p), snapshot.GetBlockLight(p));
+            Expect(result.chunks[0].padded_light->cells[SectionLightVolume::Index(x, y, z)] == expected,
+                   "padded row agrees with scalar lookup across section boundaries");
+          }
       Expect(result.chunks.size() == 1 && result.inputs_complete,
              "explicit capture writes one complete section");
       RelightChunk(world, *registry, {0, -3, 0}, spec.include_block_light,

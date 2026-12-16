@@ -238,7 +238,9 @@ void TestTransportHostScratch()
     Require(output.size() == cells && output[0] == 15 && output[1] == 14 &&
                 work.scratch_bytes == 16 * cells && work.dispatches == 15 && work.readbacks == 1,
             "bounded host staging preserves exact output and GPU requests");
-    Require(peak >= 8 * cells && peak < 10 * cells && observation::Snapshot().live < 2 * cells,
+    // A single 4-byte staging array is reused for seeds and material.
+    // The peak is the 4-byte readback plus the completed byte array.
+    Require(peak >= 5 * cells && peak < 6 * cells && observation::Snapshot().live < 2 * cells,
             "upload staging and readback do not overlap");
   }
   std::vector<uint8_t>().swap(output);

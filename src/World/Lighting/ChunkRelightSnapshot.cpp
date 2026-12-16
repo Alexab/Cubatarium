@@ -755,26 +755,33 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
       if (it == Light.end())
         continue;
       auto padded = std::make_shared<SectionLightVolume>();
-      for (int z = -SectionLightVolume::Radius;
-           z < CHUNK_SIZE + SectionLightVolume::Radius; ++z)
-        for (int y = -SectionLightVolume::Radius;
-             y < CHUNK_SIZE + SectionLightVolume::Radius; ++y)
-          for (int x = -SectionLightVolume::Radius;
-               x < CHUNK_SIZE + SectionLightVolume::Radius; ++x)
+      // The padded volume intersects at most three sections per axis. Resolve
+      // each once, then copy contiguous X runs in both X-major layouts.
+      constexpr int radius = SectionLightVolume::Radius;
+      static_assert(radius > 0 && radius <= CHUNK_SIZE);
+      constexpr int edges[] = {-radius, 0, CHUNK_SIZE, CHUNK_SIZE + radius};
+      for (int dz = -1; dz <= 1; ++dz)
+        for (int dy = -1; dy <= 1; ++dy)
+          for (int dx = -1; dx <= 1; ++dx)
           {
-            const auto position = c * CHUNK_SIZE + glm::ivec3(x, y, z);
-            uint8_t packed = 0;
-            if (position.y > InputProfile.MaxY)
-              packed = Spec.include_skylight ? PackLight(kMaxLightLevel, 0) : 0;
-            else if (position.y >= InputProfile.MinY)
-            {
-              const auto source =
-                  Light.find(UChunkManager::WorldToChunk(position));
-              if (source != Light.end())
-                packed = source->second[UChunk::LocalIndex(
-                    UChunkManager::WorldToLocal(position))];
-            }
-            padded->cells[SectionLightVolume::Index(x, y, z)] = packed;
+            const auto source = Light.find(c + glm::ivec3(dx, dy, dz));
+            const int x = edges[dx + 1];
+            const int count = edges[dx + 2] - x;
+            for (int z = edges[dz + 1]; z < edges[dz + 2]; ++z)
+              for (int y = edges[dy + 1]; y < edges[dy + 2]; ++y)
+              {
+                auto *dest = padded->cells.data() + SectionLightVolume::Index(x, y, z);
+                const int world_y = c.y * CHUNK_SIZE + y;
+                if (world_y > InputProfile.MaxY && Spec.include_skylight)
+                  std::fill_n(dest, count, PackLight(kMaxLightLevel, 0));
+                else if (InputProfile.ContainsY(world_y) && source != Light.end())
+                {
+                  const int start = UChunk::LocalIndex(
+                      {x - dx * CHUNK_SIZE, y - dy * CHUNK_SIZE, z - dz * CHUNK_SIZE});
+                  std::copy_n(source->second.data() + start, count, dest);
+                }
+                // Value initialization supplies zero for absent and clipped rows.
+              }
           }
       result.chunks.push_back({c, it->second, std::move(padded)});
     }
