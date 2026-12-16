@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC S6.04 V07 D04 R2. Bound missing-set preparation, distance, approach, relit and age ordering with explicit visits, copies and service delay, including lane publish/refresh. Preserve V01 R39 and original tests.",
+  "next_action": "RC V07 D04 R3. Wire ReadOrderingWindow to bounded missing-mesh evaluation and ranking in ChunkMeshCache. Keep urgent, exact relit, approach and age handling. Verify dispatch delay separately, retain legacy view cost and all S0-S6 gates.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12723,5 +12723,14 @@
       "bytes": 5136
     },
     "previous_action": "RC S6.04 V07 D04. Trace actual sort and partition calls including lane refresh/publish and urgent pins. Bound visited/copied and service delay under continuous ingress. Preserve V01 R39, V12, V08 dependencies, RC window and all exits."
+  },
+  "v07_d04_window": {
+    "status": "PASS_ORDERING_SELECTION_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_WINDOW_RESULT_2026_12_16.json",
+      "sha256": "bd430423e183ff9b66100327444eb3512fd2e7bfb27feceee837ae425c4d5f4d",
+      "bytes": 4938
+    },
+    "previous_action": "RC S6.04 V07 D04 R2. Bound missing-set preparation, distance, approach, relit and age ordering with explicit visits, copies and service delay, including lane publish/refresh. Preserve V01 R39 and original tests."
   }
 }

@@ -5,6 +5,7 @@
 #include "Render/Mesh/ChunkDirtyStorageSource.h"
 #include "Render/Mesh/MeshMaintenanceOrder.h"
 #include <glm/glm.hpp>
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -39,6 +40,11 @@ public:
   void ClearDeferredScreenRayRemesh(glm::ivec3 coord);
   // One synchronous visit. Callers bound a pass by its initial population.
   bool NextMaintenanceCoord(glm::ivec3 &coord);
+  // Transient selection only. Consume on the owner thread before mutation.
+  // This is a visit budget, independent of the number of draws dispatched.
+  static constexpr size_t OrderingVisits = 256;
+  using OrderingWindow = std::array<glm::ivec3, OrderingVisits>;
+  size_t ReadOrderingWindow(OrderingWindow &keys);
   void AdvanceScheduleFrame() { ++ScheduleFrame; }
   void Erase(glm::ivec3 coord);
   void Clear();
@@ -216,10 +222,11 @@ private:
     glm::ivec3 previous, next;
     uint64_t rank{};
     glm::ivec3 lanePrev{0}, laneNext{0};
+    glm::ivec3 orderPrev{0}, orderNext{0};
   };
   using AgeMap = std::unordered_map<glm::ivec3, PendingAge, IVec3Hash>;
   AgeMap EnqueueFrameByCoord;
-  glm::ivec3 MaintenanceHead{0};
+  glm::ivec3 MaintenanceHead{0}, OrderingHead{0};
   struct Lane
   {
     glm::ivec3 head{0};

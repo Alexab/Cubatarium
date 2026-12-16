@@ -203,7 +203,30 @@ UChunkDirtySet::AdmitAge(glm::ivec3 coord)
   const auto rank = MeshMaintenanceOrder::Advance(MaintenanceSequence);
   auto entry = EnqueueFrameByCoord.try_emplace(coord, PendingAge{ScheduleFrame, coord, coord});
   MeshMaintenanceOrder::Append(EnqueueFrameByCoord, MaintenanceHead, coord, rank);
+  // Advance of the maintenance head must never skip ranking candidates.
+  auto &node = entry.first->second;
+  if (EnqueueFrameByCoord.size() == 1)
+    OrderingHead = node.orderPrev = node.orderNext = coord;
+  else
+  {
+    auto &head = EnqueueFrameByCoord.at(OrderingHead);
+    node.orderPrev = head.orderPrev;
+    node.orderNext = OrderingHead;
+    EnqueueFrameByCoord.at(node.orderPrev).orderNext = coord;
+    head.orderPrev = coord;
+  }
   return entry;
+}
+
+size_t UChunkDirtySet::ReadOrderingWindow(OrderingWindow &keys)
+{
+  const auto count = std::min(keys.size(), EnqueueFrameByCoord.size());
+  for (size_t i = 0; i < count; ++i)
+  {
+    keys[i] = OrderingHead;
+    OrderingHead = EnqueueFrameByCoord.at(OrderingHead).orderNext;
+  }
+  return count;
 }
 
 void UChunkDirtySet::RetireAge(glm::ivec3 coord)
@@ -212,6 +235,14 @@ void UChunkDirtySet::RetireAge(glm::ivec3 coord)
   if (it == EnqueueFrameByCoord.end())
     return;
   MeshMaintenanceOrder::Unlink(EnqueueFrameByCoord, MaintenanceHead, coord);
+  const auto &node = it->second;
+  if (node.orderNext != coord)
+  {
+    EnqueueFrameByCoord.at(node.orderPrev).orderNext = node.orderNext;
+    EnqueueFrameByCoord.at(node.orderNext).orderPrev = node.orderPrev;
+    if (OrderingHead == coord)
+      OrderingHead = node.orderNext;
+  }
   EnqueueFrameByCoord.erase(it);
 }
 

@@ -166,8 +166,55 @@ static void TestRemeshPrefixBoundaries(int n)
   Expect(copy.RemeshQueue().front() == key(2), "fresh ray order after reset");
 }
 
+static void TestOrderingWindow(int n)
+{
+  using Queue = cutum::UChunkDirtySet;
+  Queue dirty;
+  auto key = [](int x) { return glm::ivec3(x, 0, 0); };
+  for (int i = 0; i < n; ++i)
+    dirty.MarkDirty(key(i));
+  auto copy = dirty;
+  Queue::OrderingWindow keys;
+  std::vector<int> last(n + 512, -1);
+  int persistent = 0;
+  for (int pass = 0; pass < 256; ++pass)
+  {
+    dirty.MarkDirty(key(n + 2 * pass));
+    dirty.MarkDirty(key(n + 2 * pass + 1));
+    dirty.Erase(key(n - 1));
+    dirty.MarkDirtyPriority(key(n - 1));
+    dirty.MarkDirtyPriority(key(pass % (n - 1)));
+    glm::ivec3 point{};
+    for (int j = 0; j < (pass % 2 ? 24 : 64); ++j)
+      Expect(dirty.NextMaintenanceCoord(point), "interleaved ghost observation");
+    const auto count = dirty.ReadOrderingWindow(keys);
+    Expect(count == Queue::OrderingVisits, "fixed ranking visits");
+    for (size_t j = 0; j < count; ++j)
+    {
+      const auto x = keys[j].x;
+      Expect(dirty.Contains(keys[j]) && last.at(x) != pass, "distinct current candidate");
+      if (x < n - 1 && last[x] == -1)
+        ++persistent;
+      last[x] = pass;
+    }
+    if ((pass + 1) * Queue::OrderingVisits >= static_cast<size_t>(n))
+      Expect(persistent == n - 1, "continuous arrivals cannot hide a persistent candidate");
+  }
+  Expect(copy.ReadOrderingWindow(keys) == Queue::OrderingVisits && keys.front() == key(0),
+         "copy retains independent ordering head");
+  copy.Erase(key(256));
+  Expect(copy.ReadOrderingWindow(keys) == Queue::OrderingVisits &&
+         keys.front() == key(n == 257 ? 0 : 257), "retire next candidate");
+  dirty.Clear();
+  Expect(!dirty.ReadOrderingWindow(keys), "empty window");
+  dirty.MarkDirty(key(0));
+  Expect(dirty.ReadOrderingWindow(keys) == 1 && keys.front() == key(0), "singleton window");
+}
+
 int main()
 {
+  TestOrderingWindow(257);
+  TestOrderingWindow(4096);
   TestRemeshPrefixBoundaries(257);
   TestRemeshPrefixBoundaries(4096);
   TestLinkedLaneRetirement();

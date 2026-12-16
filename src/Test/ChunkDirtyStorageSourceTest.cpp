@@ -218,6 +218,11 @@ Json MaintenanceRefusals()
           dirty.MarkDirty(key);
           Require(dirty.IsScreenRayRemesh(key) && dirty.IsPriorityRemesh(key), "successor retry");
         }
+        UChunkDirtySet::OrderingWindow window;
+        const auto before = observation::State.attempts;
+        const auto candidates = dirty.ReadOrderingWindow(window);
+        Require(before == observation::State.attempts && candidates == dirty.GetCount() &&
+                window[0] == First && window[1] == Remesh, "allocation-free ordering after retry");
         glm::ivec3 current{};
         Require(dirty.NextMaintenanceCoord(current) && current == First, "oldest survives");
         Require(dirty.NextMaintenanceCoord(current) && current == Remesh, "second survives");
