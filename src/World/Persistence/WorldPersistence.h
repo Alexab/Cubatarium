@@ -449,6 +449,9 @@ private:
     bool has_persisted_light{false};
     // At most one existing restore-queue round before ordinary recovery.
     uint16_t restore_visits_remaining{0};
+    // Trace boundaries only. Neither timestamp controls admission.
+    std::chrono::steady_clock::time_point slices_completed_at{};
+    std::chrono::steady_clock::time_point restore_round_completed_at{};
     int retry_generation{0};
   };
 

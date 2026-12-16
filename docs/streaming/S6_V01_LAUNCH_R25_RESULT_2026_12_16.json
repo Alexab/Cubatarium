@@ -1,0 +1,172 @@
+{
+  "status": "R25_TIMING_PASS_ROUTE_PASS_DRAW_FAIL_SMOKE_UNTESTED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R25_2026_12_16.json",
+    "sha256": "15761fb29421d23ab62305aadef13da10cac4b2472e21de091f310f0396dc997",
+    "bytes": 7939
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_column_stages.py",
+      "sha256": "55005cff4f077fe39b09bc24994a5dfa06d5af1a7150626ec9defb37c1abdc61",
+      "bytes": 4441
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "sha256": "7275a232ce76615ed23cc815cdd49456f2e66f8d3899643bd149da026b7e790e",
+      "bytes": 327482
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.h",
+      "sha256": "9bbe3ba688db0cee775f10071689509cc94786fac6967674a56551c81dd21849",
+      "bytes": 29136
+    }
+  ],
+  "tests": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r25\\test0.log",
+      "sha256": "e1dd0cda7866ab2b989ea41e269755878ed676b98d0d2df7ddc2cd976a17a2e4",
+      "bytes": 18179
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r25\\test1.log",
+      "sha256": "4e06b492408316d37dd6520d78e4bdc665ee88dddc2c7f054838e45fecfa6d46",
+      "bytes": 834
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r25\\test2.log",
+      "sha256": "387cbe3eaf5c6da79092a74d7a5e04e5343772650dadcaae8e1cbf1af560f612",
+      "bytes": 770
+    }
+  ],
+  "run": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r25\\run.log",
+    "sha256": "befec3886b78af910604ea92bbab056d7e535d10d4e021b566e5db4cea16c209",
+    "bytes": 4910
+  },
+  "smoke_exit": 2,
+  "analysis": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r25\\analysis.json",
+    "sha256": "933bac3caac91f0142f8a9f130d4afef22fe4e186a52a39502d8deeeccce4c55",
+    "bytes": 14022
+  },
+  "timing": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r25\\stages.json",
+    "sha256": "20fcca0b634cd8c100edc477a29da1f92e22ddfa8e214efca22fb57aebddbfde",
+    "bytes": 2402
+  },
+  "results": {
+    "forward_count": 115,
+    "forward_dominant": {
+      "through_slices_ms": 6,
+      "restore_round_ms": 109,
+      "ready_wait_ms": 0
+    },
+    "forward_medians": {
+      "through_slices_ms": 4400.5,
+      "restore_round_ms": 35679.341,
+      "ready_wait_ms": 0.0027
+    },
+    "total": 601,
+    "eight": 369,
+    "errors": [],
+    "medians": {
+      "through_slices_ms": 2675.6591,
+      "restore_round_ms": 1936.3188,
+      "ready_wait_ms": 0.0023,
+      "elapsed_ms": 9623.1309
+    },
+    "follow": {
+      "479": {
+        "column": "(-4,3)",
+        "band": "-64:-49",
+        "rays": 3,
+        "epoch": "2026-12-16 03:28:49.731913",
+        "arrival": "2026-12-16 03:28:49.255120",
+        "actual_band": "-64:-49",
+        "submitted": "2026-12-16 03:28:49.742214",
+        "job": "482",
+        "done": "2026-12-16 03:28:49.749285",
+        "worker": {
+          "job": "482",
+          "compute_ms": "6.150100",
+          "full": "3",
+          "neighbor_light": "0",
+          "geometry_halo": "55",
+          "inputs_complete": "1",
+          "unknown_inputs": "0",
+          "sky_context": "9",
+          "sky_context_ms": "0.399500",
+          "chunks": "3",
+          "read_set": "216",
+          "frontier_unfinished": "0",
+          "sky_seed_candidates": "45271",
+          "sky_seeds": "15031",
+          "sky_neighbor_visits": "92022",
+          "sky_saturated_tiles": "8",
+          "block_seeds": "6",
+          "block_neighbor_visits": "34020"
+        }
+      },
+      "688": {
+        "column": "(-12,3)",
+        "band": "-64:-49",
+        "rays": 3,
+        "epoch": "2026-12-16 03:30:51.263466",
+        "arrival": "2026-12-16 03:30:50.534607",
+        "actual_band": "-64:95",
+        "submitted": "2026-12-16 03:30:51.273935",
+        "job": "700",
+        "done": "2026-12-16 03:30:51.278858",
+        "worker": {
+          "job": "700",
+          "compute_ms": "4.517200",
+          "full": "3",
+          "neighbor_light": "0",
+          "geometry_halo": "36",
+          "inputs_complete": "1",
+          "unknown_inputs": "0",
+          "sky_context": "0",
+          "sky_context_ms": "0.188700",
+          "chunks": "3",
+          "read_set": "216",
+          "frontier_unfinished": "0",
+          "sky_seed_candidates": "119808",
+          "sky_seeds": "11520",
+          "sky_neighbor_visits": "69120",
+          "sky_saturated_tiles": "27",
+          "block_seeds": "6",
+          "block_neighbor_visits": "34020"
+        }
+      }
+    }
+  },
+  "camera": "PASS",
+  "draw": {
+    "before": {
+      "rows": 1460,
+      "field_checked": 636,
+      "field_faults": 0,
+      "field_unjoined": 0,
+      "missing_bound": 0,
+      "source_effect": 173,
+      "rgb_checked": 588,
+      "rgb_faults": 0,
+      "unwitnessed": 0,
+      "geometry_faults": 0
+    },
+    "after": {
+      "rows": 18920,
+      "field_checked": 5179,
+      "field_faults": 0,
+      "field_unjoined": 2,
+      "missing_bound": 94,
+      "source_effect": 194,
+      "rgb_checked": 4488,
+      "rgb_faults": 78,
+      "unwitnessed": 0,
+      "geometry_faults": 94
+    }
+  },
+  "scope": "Trace only. Exploratory forward subset includes all eight-slice demands spanning a floor-band submission with a sampled upper unknown one column in negative X, not restricted to failed rays. R21 follow uses first subsequent job covering y=-64. Pilot does not establish backend, visual or performance acceptance."
+}

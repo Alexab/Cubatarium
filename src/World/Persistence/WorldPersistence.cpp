@@ -4542,7 +4542,16 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
         std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - finalize_started)
             .count();
+    const auto interval_ms = [](auto begin, auto end)
+    {
+      return std::to_string(begin == std::chrono::steady_clock::time_point{} || end < begin
+                                ? -1.0
+                                : std::chrono::duration<double, std::milli>(end - begin).count());
+    };
     return " timing_slices=" + std::to_string(state.timing_slice_count) +
+           " through_slices_ms=" + interval_ms(state.requested_at, state.slices_completed_at) +
+           " restore_round_ms=" + interval_ms(state.slices_completed_at, state.restore_round_completed_at) +
+           " ready_wait_ms=" + interval_ms(state.restore_round_completed_at, finalize_started) +
            " disk_discovery_ms=" + std::to_string(state.disk_discovery_ms) +
            " format_detect_ms=" + std::to_string(state.format_detect_ms) +
            " worker_queue_ms=" + std::to_string(state.worker_queue_ms) +
@@ -5490,6 +5499,8 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
         // Keep the sole demand/install owner for one fair optional-cache round.
         // A cache miss still takes ordinary recovery,never grants readiness.
         static_assert(SectionLightRestoreQueue::MaxCount <= UINT16_MAX);
+        if (trace_async_io)
+          state.slices_completed_at = std::chrono::steady_clock::now();
         state.restore_visits_remaining = static_cast<uint16_t>(
             state.has_persisted_light && !state.had_disk_read_failure &&
                     !state.had_invalid_token
@@ -5581,6 +5592,9 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
               PendingSectionLightRestores.Size() + restore_visits));
       pending.restore_visits_remaining -= static_cast<uint16_t>(
           std::min<std::size_t>(pending.restore_visits_remaining, restore_visits));
+      if (trace_async_io && pending.restore_visits_remaining == 0 &&
+          pending.restore_round_completed_at == std::chrono::steady_clock::time_point{})
+        pending.restore_round_completed_at = std::chrono::steady_clock::now();
       if (pending.restore_visits_remaining == 0 && ready_count < ready_columns.size())
         ready_columns[ready_count++] = ground;
     }
