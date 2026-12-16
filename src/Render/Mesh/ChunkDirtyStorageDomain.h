@@ -86,7 +86,7 @@ private:
         cell.buffer_requested = bytes.bytes.requested;
 #if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
         using Column = std::pair<const uint64_t, int>;
-        using Age = std::pair<const glm::ivec3, uint64_t>;
+        using Age = UChunkDirtySet::AgeMap::value_type;
         const size_t node = id == Cell::ColumnCounts ? sizeof(std::_List_node<Column, void *>)
             : id == Cell::EnqueueFrames ? sizeof(std::_List_node<Age, void *>)
             : sizeof(std::_List_node<glm::ivec3, void *>);

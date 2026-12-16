@@ -52,8 +52,35 @@ static void TestDirtyMaintenanceOrder(int cap)
   Expect(queue.NextMaintenanceCoord(coord) && coord.x == 9, "retired head advances");
 }
 
+static void TestLinkedLaneRetirement()
+{
+  cutum::UChunkDirtySet dirty;
+  for (int i = 0; i < 257; ++i)
+    dirty.MarkDirty({i, 0, 0});
+  dirty.PrioritizeRemesh({33, 0, 0});
+  dirty.PrioritizeScreenRayRemesh({123, 0, 0});
+  dirty.MarkDirtyPriority({77, 0, 0});
+  dirty.MarkDirtyPriority({99, 0, 0});
+  dirty.MarkDirtyPriority({77, 0, 0});
+  Expect(dirty.FirstMeshQueue().front().x == 77, "same lane promotion");
+  dirty.MarkDirty({77, 0, 0}, true);
+  dirty.Erase({0, 0, 0});
+  dirty.Erase({256, 0, 0});
+  dirty.Erase({50, 0, 0});
+  dirty.MarkDirty({50, 0, 0});
+  const auto &order = dirty.RemeshQueue();
+  Expect(order[0].x == 123 && order[1].x == 33 && order.back().x == 50,
+         "priority prefixes and readmission survive middle and tail removal");
+  dirty.SortByDistanceKey({10, 0, 0}, 0, false, false, {});
+  auto sorted = dirty.RemeshQueue();
+  dirty.Erase(sorted[10]);
+  sorted.erase(sorted.begin() + 10);
+  Expect(dirty.RemeshQueue() == sorted, "unlink preserves sorted successors");
+}
+
 int main()
 {
+  TestLinkedLaneRetirement();
   TestDirtyMaintenanceOrder(24);
   TestDirtyMaintenanceOrder(64);
   cutum::UChunkDirtySet dirty;

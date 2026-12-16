@@ -1,0 +1,64 @@
+{
+  "status": "PASS_DIRTY_LANE_ORDER_AND_STORAGE_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_LANES_2026_12_16.json",
+    "sha256": "ed9fd7254640c9dc754fe85fd8a3907846a9054e2df66719f4c3f927abf87bd7",
+    "bytes": 4348
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "ed002d10b22123d0a482e36d567c7930d42634f4343973211442051b957179aa",
+      "bytes": 10238
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "40c2b794f6336b1e6a150be8bce074d9505ed9eaa0c53be83fb7d605098f7e33",
+      "bytes": 34930
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldMeshServiceTest.cpp",
+      "sha256": "378468b8e93a5f8d07178323d3dda4a29c5d28da35a4aebcb7758bc5462e7a26",
+      "bytes": 10072
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtyStorageDomain.h",
+      "sha256": "c82305f305c40b2b7c607c4a4ab889448a5df395f9f393c3a85fc40ac81402c7",
+      "bytes": 5264
+    }
+  ],
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-lanes\\build.log",
+      "sha256": "c08bffac1d841afe6083e8824e551b591c796e9d436c2d57083581a76909622f",
+      "bytes": 677
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-lanes\\r2-build.log",
+      "sha256": "91e41316afd69bd7d2dc594f966944c2039303e8604256745b3e70f0c8f51188",
+      "bytes": 502
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-lanes\\r2-test.log",
+      "sha256": "9e84764ac337c0f003589cff87a17a2af00b8e8dabf24de5ac1c663759c6ffe8",
+      "bytes": 423
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-lanes\\r3-build.log",
+      "sha256": "a9603f919111664cd0d509e96e0dd0196a33a7f7c6237dd868636b02b8dcdbb6",
+      "bytes": 438
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-lanes\\r3-test.log",
+      "sha256": "80d3553c6bf65d7151b3cb7d732816bb43f37503d2ff4974c0e3e8dd671ed50c",
+      "bytes": 423
+    }
+  ],
+  "attempts": [
+    "First fixture build missing callback argument C2660",
+    "Release 2/2 PASS after test fix",
+    "Release 2/2 PASS after one lookup per sorted key"
+  ],
+  "scope": "Dirty.Erase unlinks without refreshing views. Legacy RemoveAt still shifts unified view. Explicit ordering and presentation costs remain open for D04. Original cache prune not replaced yet.",
+  "next_action": "RC V06 D03. Connect ghost prune to Dirty.Erase and fair typed RemeshAfterApply storage. Check combined duplicate handling, original workload, allocation/refusal and cache storage. V07 must account for explicit vector refresh and PublishLane cost. Preserve V01 R39."
+}

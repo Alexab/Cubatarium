@@ -14,7 +14,7 @@ namespace cutum
 {
 
 /// Deduped dual queue of chunk coords pending mesh rebuild.
-/// FirstMeshQ в†ђ MarkDirtyPriority; RemeshQ в†ђ MarkDirty (Cruise wall P1).
+/// FirstMeshQ РІвЂ С’ MarkDirtyPriority; RemeshQ РІвЂ С’ MarkDirty (Cruise wall P1).
 /// Unified Queue is rebuilt lazily for legacy begin()/end() iteration.
 class UChunkDirtySet
 {
@@ -117,7 +117,7 @@ public:
                          glm::vec2 forward_xz = glm::vec2(0.0f),
                          int focus_radius_for_tail = -1);
 
-  /// P3: stable-partition FirstMeshQ so underfeet / just-relit nhв‰¤2 sit first.
+  /// P3: stable-partition FirstMeshQ so underfeet / just-relit nhРІвЂ°В¤2 sit first.
   void BoostJustRelitNear(glm::ivec3 focus_ground_chunk, glm::ivec2 relit_xz,
                           int max_horiz);
   /// Keep near-FOV work first, then promote only forward-facing approach
@@ -170,20 +170,10 @@ public:
     DeferredScreenRayRemeshSet.reserve(n);
   }
 
-  const std::vector<glm::ivec3> &FirstMeshQueue() const { return FirstMeshQ; }
-  const std::vector<glm::ivec3> &RemeshQueue() const { return RemeshQ; }
-  std::vector<glm::ivec3> &FirstMeshQueueMutable()
-  {
-    InvalidateUnified();
-    return FirstMeshQ;
-  }
-  std::vector<glm::ivec3> &RemeshQueueMutable()
-  {
-    InvalidateUnified();
-    return RemeshQ;
-  }
+  const std::vector<glm::ivec3> &FirstMeshQueue() const { RefreshLane(true); return FirstMeshQ; }
+  const std::vector<glm::ivec3> &RemeshQueue() const { RefreshLane(false); return RemeshQ; }
 
-  /// Perf-root P2: O(RВІ) column-index lookup instead of O(|Dirty|) scan.
+  /// Perf-root P2: O(RР’Р†) column-index lookup instead of O(|Dirty|) scan.
   int CountWithinHorizontalRadius(glm::ivec3 center_chunk,
                                   int radius_chunks) const;
   /// Number of scheduler frames since this coordinate entered its dirty lane.
@@ -196,8 +186,8 @@ private:
   void NoteColumnAdd(glm::ivec3 coord);
   void NoteColumnRemove(glm::ivec3 coord);
 
-  std::vector<glm::ivec3> FirstMeshQ;
-  std::vector<glm::ivec3> RemeshQ;
+  mutable std::vector<glm::ivec3> FirstMeshQ;
+  mutable std::vector<glm::ivec3> RemeshQ;
   std::unordered_set<glm::ivec3, IVec3Hash> FirstMeshSet;
   std::unordered_set<glm::ivec3, IVec3Hash> ScreenRayFirstMeshSet;
   std::unordered_set<glm::ivec3, IVec3Hash> RemeshSet;
@@ -210,19 +200,32 @@ private:
   /// Lazy concat FirstMeshQ + RemeshQ for legacy iterators.
   mutable std::vector<glm::ivec3> Queue;
   mutable bool UnifiedDirty{true};
-  /// Packed (x,z) в†’ dirty chunk count in that column (all cy).
+  /// Packed (x,z) РІвЂ вЂ™ dirty chunk count in that column (all cy).
   std::unordered_map<uint64_t, int> ColumnCounts;
   /// First insertion frame; repeated priority marks must not reset queue age.
   uint64_t ScheduleFrame{0};
   // Coordinate links remain valid across hash growth and staged queue copies.
+  friend struct ChunkDirtyStorageDomain;
   struct PendingAge
   {
     uint64_t frame;
     glm::ivec3 previous, next;
+    glm::ivec3 lanePrev{0}, laneNext{0};
   };
   using AgeMap = std::unordered_map<glm::ivec3, PendingAge, IVec3Hash>;
   AgeMap EnqueueFrameByCoord;
   glm::ivec3 MaintenanceHead{0};
+  struct Lane
+  {
+    glm::ivec3 head{0};
+    size_t count{};
+    mutable bool stale{};
+  };
+  Lane FirstOrder, RemeshOrder;
+  void LinkLane(glm::ivec3 coord, bool first);
+  void UnlinkLane(glm::ivec3 coord, bool first);
+  void RefreshLane(bool first) const;
+  void PublishLane(bool first);
   std::pair<AgeMap::iterator, bool> AdmitAge(glm::ivec3 coord);
   void RetireAge(glm::ivec3 coord);
 };

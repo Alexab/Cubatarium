@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC V06 D03. Add bounded unlink from ordered lanes and typed RemeshAfterApply maintenance, then run original workload and allocation/storage regressions before V07. Preserve RC window and V01 R39.",
+  "next_action": "RC V06 D03. Connect ghost prune to Dirty.Erase and fair typed RemeshAfterApply storage. Check combined duplicate handling, original workload, allocation/refusal and cache storage. V07 must account for explicit vector refresh and PublishLane cost. Preserve V01 R39.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12687,5 +12687,14 @@
       "bytes": 1618
     },
     "previous_action": "RC S6.04 V06 D03. Replace unbounded maintenance with fair bounded visits and unlink, verify mutations, allocation and source costs. Then D04. Keep V01 R39 and other dependencies per S6_RC_WINDOW_2026_12_16.json."
+  },
+  "v06_d03_lane_unlink": {
+    "status": "PASS_DIRTY_LANE_ORDER_AND_STORAGE_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_LANES_RESULT_2026_12_16.json",
+      "sha256": "fc2487994b3541b46a9017f188fbc252ae4780172bd2d417a6a1e58044a009a7",
+      "bytes": 2877
+    },
+    "previous_action": "RC V06 D03. Add bounded unlink from ordered lanes and typed RemeshAfterApply maintenance, then run original workload and allocation/storage regressions before V07. Preserve RC window and V01 R39."
   }
 }

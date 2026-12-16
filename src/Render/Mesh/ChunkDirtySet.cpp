@@ -221,12 +221,95 @@ bool UChunkDirtySet::NextMaintenanceCoord(glm::ivec3 &coord)
   return true;
 }
 
+// The vectors are presentation buffers. Keep their size and allocation
+// in sync with admissions, without moving a suffix on every retirement.
+void UChunkDirtySet::LinkLane(glm::ivec3 coord, bool first)
+{
+  auto &lane = first ? FirstOrder : RemeshOrder;
+  auto &node = EnqueueFrameByCoord.at(coord);
+  lane.stale = true;
+  if (!lane.count)
+  {
+    lane.head = node.lanePrev = node.laneNext = coord;
+    ++lane.count;
+    return;
+  }
+  auto before = lane.head;
+  bool prepend = first;
+  if (!first && PriorityRemeshSet.count(coord))
+  {
+    const auto &prefix = ScreenRayRemeshSet.count(coord) ? ScreenRayRemeshSet : PriorityRemeshSet;
+    size_t rank = 0;
+    while (rank < lane.count && prefix.count(before))
+    {
+      before = EnqueueFrameByCoord.at(before).laneNext;
+      ++rank;
+    }
+    prepend = rank == 0;
+  }
+  auto &right = EnqueueFrameByCoord.at(before);
+  node.lanePrev = right.lanePrev;
+  node.laneNext = before;
+  EnqueueFrameByCoord.at(node.lanePrev).laneNext = coord;
+  right.lanePrev = coord;
+  if (prepend)
+    lane.head = coord;
+  ++lane.count;
+}
+
+void UChunkDirtySet::UnlinkLane(glm::ivec3 coord, bool first)
+{
+  auto &lane = first ? FirstOrder : RemeshOrder;
+  const auto &node = EnqueueFrameByCoord.at(coord);
+  if (--lane.count)
+  {
+    EnqueueFrameByCoord.at(node.lanePrev).laneNext = node.laneNext;
+    EnqueueFrameByCoord.at(node.laneNext).lanePrev = node.lanePrev;
+    if (lane.head == coord)
+      lane.head = node.laneNext;
+  }
+  lane.stale = true;
+}
+
+void UChunkDirtySet::RefreshLane(bool first) const
+{
+  const auto &lane = first ? FirstOrder : RemeshOrder;
+  if (!lane.stale)
+    return;
+  auto current = lane.head;
+  for (auto &slot : first ? FirstMeshQ : RemeshQ)
+  {
+    slot = current;
+    current = EnqueueFrameByCoord.at(current).laneNext;
+  }
+  lane.stale = false;
+}
+
+void UChunkDirtySet::PublishLane(bool first)
+{
+  auto &lane = first ? FirstOrder : RemeshOrder;
+  const auto &view = first ? FirstMeshQ : RemeshQ;
+  if (view.empty())
+    return;
+  lane.head = view.front();
+  // One lookup per sorted key. The vector already supplies both neighbours.
+  for (size_t i = 0; i < view.size(); ++i)
+  {
+    auto &node = EnqueueFrameByCoord.at(view[i]);
+    node.lanePrev = i ? view[i - 1] : view.back();
+    node.laneNext = i + 1 < view.size() ? view[i + 1] : view.front();
+  }
+  lane.stale = false;
+}
+
 void UChunkDirtySet::EnsureUnified() const
 {
   if (!UnifiedDirty)
   {
     return;
   }
+  RefreshLane(true);
+  RefreshLane(false);
   Queue.clear();
   Queue.reserve(FirstMeshQ.size() + RemeshQ.size());
   Queue.insert(Queue.end(), FirstMeshQ.begin(), FirstMeshQ.end());
@@ -307,18 +390,7 @@ void UChunkDirtySet::MarkDirty(glm::ivec3 coord, bool demote_first_mesh)
       !was_first_mesh && DeferredScreenRayRemeshSet.count(coord) != 0;
   const bool priority = !was_first_mesh &&
       (DeferredPriorityRemeshSet.count(coord) != 0 || screen_ray_priority);
-  auto position = RemeshQ.end();
-  if (screen_ray_priority)
-  {
-    position = std::find_if(RemeshQ.begin(), RemeshQ.end(), [&](glm::ivec3 queued)
-                           { return ScreenRayRemeshSet.count(queued) == 0; });
-  }
-  else if (priority)
-  {
-    position = std::find_if(RemeshQ.begin(), RemeshQ.end(), [&](glm::ivec3 queued)
-                           { return PriorityRemeshSet.count(queued) == 0; });
-  }
-  const auto queued = RemeshQ.insert(position, coord);
+  RemeshQ.push_back(coord);
   bool membership_added = false;
   bool priority_added = false;
   bool screen_ray_added = false;
@@ -341,16 +413,18 @@ void UChunkDirtySet::MarkDirty(glm::ivec3 coord, bool demote_first_mesh)
     if (screen_ray_added) ScreenRayRemeshSet.erase(coord);
     if (priority_added) PriorityRemeshSet.erase(coord);
     if (membership_added) RemeshSet.erase(coord);
-    RemeshQ.erase(queued);
+    RemeshQ.pop_back();
     throw;
   }
   if (was_first_mesh)
   {
     FirstMeshSet.erase(coord);
     ScreenRayFirstMeshSet.erase(coord);
-    FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord), FirstMeshQ.end());
+    UnlinkLane(coord, true);
+    FirstMeshQ.pop_back();
     age->second.frame = ScheduleFrame;
   }
+  LinkLane(coord, false);
   DeferredPriorityRemeshSet.erase(coord);
   DeferredScreenRayRemeshSet.erase(coord);
   InvalidateUnified();
@@ -362,13 +436,11 @@ void UChunkDirtySet::MarkDirtyPriority(glm::ivec3 coord)
   const bool was_remesh = RemeshSet.count(coord) != 0;
   if (FirstMeshSet.count(coord))
   {
-    const auto queued = std::find(FirstMeshQ.begin(), FirstMeshQ.end(), coord);
-    if (queued != FirstMeshQ.end())
-      std::rotate(FirstMeshQ.begin(), queued, std::next(queued));
+    UnlinkLane(coord, true);
   }
   else
   {
-    FirstMeshQ.insert(FirstMeshQ.begin(), coord);
+    FirstMeshQ.push_back(coord);
     bool membership_added = false;
     bool age_added = false;
     try
@@ -382,7 +454,7 @@ void UChunkDirtySet::MarkDirtyPriority(glm::ivec3 coord)
     {
       if (age_added) RetireAge(coord);
       if (membership_added) FirstMeshSet.erase(coord);
-      FirstMeshQ.erase(FirstMeshQ.begin());
+      FirstMeshQ.pop_back();
       throw;
     }
   }
@@ -393,9 +465,10 @@ void UChunkDirtySet::MarkDirtyPriority(glm::ivec3 coord)
   if (was_remesh)
   {
     RemeshSet.erase(coord);
-    RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),
-                  RemeshQ.end());
+    UnlinkLane(coord, false);
+    RemeshQ.pop_back();
   }
+  LinkLane(coord, true);
   InvalidateUnified();
 }
 
@@ -422,15 +495,8 @@ bool UChunkDirtySet::PrioritizeRemesh(glm::ivec3 coord)
     return true;
   }
   PriorityRemeshSet.insert(coord);
-  const auto it = std::find(RemeshQ.begin(), RemeshQ.end(), coord);
-  if (it != RemeshQ.end())
-  {
-    RemeshQ.erase(it);
-    const auto priority_end = std::find_if(
-        RemeshQ.begin(), RemeshQ.end(), [&](glm::ivec3 queued)
-        { return PriorityRemeshSet.count(queued) == 0; });
-    RemeshQ.insert(priority_end, coord);
-  }
+  UnlinkLane(coord, false);
+  LinkLane(coord, false);
   InvalidateUnified();
   return true;
 }
@@ -474,16 +540,9 @@ bool UChunkDirtySet::PrioritizeScreenRayRemesh(glm::ivec3 coord)
   ScreenRayRemeshSet.insert(coord);
   DeferredPriorityRemeshSet.insert(coord);
   DeferredScreenRayRemeshSet.insert(coord);
-  const auto it = std::find(RemeshQ.begin(), RemeshQ.end(), coord);
-  if (it != RemeshQ.end())
-  {
-    RemeshQ.erase(it);
-    const auto screen_ray_end = std::find_if(
-        RemeshQ.begin(), RemeshQ.end(), [&](glm::ivec3 queued)
-        { return ScreenRayRemeshSet.count(queued) == 0; });
-    RemeshQ.insert(screen_ray_end, coord);
-    InvalidateUnified();
-  }
+  UnlinkLane(coord, false);
+  LinkLane(coord, false);
+  InvalidateUnified();
   return true;
 }
 
@@ -503,14 +562,14 @@ void UChunkDirtySet::Erase(glm::ivec3 coord)
   bool erased = false;
   if (FirstMeshSet.erase(coord) > 0)
   {
-    FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),
-                     FirstMeshQ.end());
+    UnlinkLane(coord, true);
+    FirstMeshQ.pop_back();
     erased = true;
   }
   if (RemeshSet.erase(coord) > 0)
   {
-    RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),
-                  RemeshQ.end());
+    UnlinkLane(coord, false);
+    RemeshQ.pop_back();
     erased = true;
   }
   PriorityRemeshSet.erase(coord);
@@ -525,6 +584,8 @@ void UChunkDirtySet::Erase(glm::ivec3 coord)
 
 void UChunkDirtySet::Clear()
 {
+  FirstOrder = {};
+  RemeshOrder = {};
   FirstMeshQ.clear();
   RemeshQ.clear();
   FirstMeshSet.clear();
@@ -560,20 +621,20 @@ UChunkDirtySet::iterator UChunkDirtySet::RemoveAt(iterator it)
   // Erase from owning queue without Invalidate mid-erase of unified.
   if (FirstMeshSet.erase(coord) > 0)
   {
-    FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),
-                     FirstMeshQ.end());
+    UnlinkLane(coord, true);
+    FirstMeshQ.pop_back();
   }
   if (RemeshSet.erase(coord) > 0)
   {
-    RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),
-                  RemeshQ.end());
+    UnlinkLane(coord, false);
+    RemeshQ.pop_back();
   }
   PriorityRemeshSet.erase(coord);
   ScreenRayRemeshSet.erase(coord);
   RetireAge(coord);
   NoteColumnRemove(coord);
   auto next = Queue.erase(it);
-  // Unified still matches except removed element вЂ” keep valid.
+  // Unified still matches except removed element Р Р†Р вЂљРІР‚Сњ keep valid.
   return next;
 }
 
@@ -583,6 +644,8 @@ void UChunkDirtySet::SortByDistanceKey(
     const std::function<bool(glm::ivec3)> &missing_mesh, float forward_bias_k,
     glm::vec2 forward_xz, int focus_radius_for_tail)
 {
+  RefreshLane(true);
+  RefreshLane(false);
   SortQueue(FirstMeshQ, focus_ground_chunk, preferred_cy, prefer_lower_cy,
             vertical_valid, missing_mesh, forward_bias_k, forward_xz,
             focus_radius_for_tail);
@@ -598,12 +661,15 @@ void UChunkDirtySet::SortByDistanceKey(
   SortQueueRange(priority_end, RemeshQ.end(), focus_ground_chunk,
                  preferred_cy, prefer_lower_cy, vertical_valid, missing_mesh,
                  forward_bias_k, forward_xz, focus_radius_for_tail);
+  PublishLane(true);
+  PublishLane(false);
   InvalidateUnified();
 }
 
 void UChunkDirtySet::BoostJustRelitNear(glm::ivec3 focus_ground_chunk,
                                         glm::ivec2 relit_xz, int max_horiz)
 {
+  RefreshLane(true);
   if (FirstMeshQ.size() < 2)
   {
     return;
@@ -615,6 +681,7 @@ void UChunkDirtySet::BoostJustRelitNear(glm::ivec3 focus_ground_chunk,
     return ShouldFirstMeshSortBoost(h, just, max_horiz);
   };
   std::stable_partition(FirstMeshQ.begin(), FirstMeshQ.end(), boosted);
+  PublishLane(true);
   InvalidateUnified();
 }
 
@@ -624,6 +691,7 @@ void UChunkDirtySet::BoostForwardApproachFirstMesh(
     size_t distance_sorted_prefix, int preferred_cy, bool prefer_lower_cy,
     bool vertical_valid, float forward_bias_k)
 {
+  RefreshLane(true);
   if (FirstMeshQ.size() < 2 || max_approach_horiz <= near_horiz)
   {
     return;
@@ -731,6 +799,7 @@ void UChunkDirtySet::BoostForwardApproachFirstMesh(
     std::stable_sort(prefix_end, suffix_approach_end, sorted_suffix_less);
     std::rotate(prefix_approach_end, prefix_end, suffix_approach_end);
   }
+  PublishLane(true);
   InvalidateUnified();
 }
 
@@ -740,6 +809,8 @@ void UChunkDirtySet::PartialSortByDistanceKey(
     const std::function<bool(glm::ivec3)> &missing_mesh, size_t keep_front,
     float forward_bias_k, glm::vec2 forward_xz, int focus_radius_for_tail)
 {
+  RefreshLane(true);
+  RefreshLane(false);
   // Split keep_front across queues: prefer FirstMesh front.
   const size_t fm_front =
       std::min(keep_front, FirstMeshQ.empty() ? size_t{0} : FirstMeshQ.size());
@@ -762,6 +833,8 @@ void UChunkDirtySet::PartialSortByDistanceKey(
                         preferred_cy, prefer_lower_cy, vertical_valid,
                         missing_mesh, ordinary_keep_front, forward_bias_k,
                         forward_xz, focus_radius_for_tail);
+  PublishLane(true);
+  PublishLane(false);
   InvalidateUnified();
 }
 
@@ -776,6 +849,7 @@ void UChunkDirtySet::PrioritizeAgedNearHorizontal(
     glm::ivec3 focus_ground_chunk, int radius_chunks,
     uint64_t minimum_age_frames)
 {
+  RefreshLane(true);
   const int radius = std::max(0, radius_chunks);
   const auto is_overdue_in_focus = [&](glm::ivec3 coord)
   {
@@ -818,6 +892,7 @@ void UChunkDirtySet::PrioritizeAgedNearHorizontal(
   {
     std::stable_sort(FirstMeshQ.begin(), FirstMeshQ.end(), less);
   }
+  PublishLane(true);
   InvalidateUnified();
 }
 
@@ -825,6 +900,7 @@ void UChunkDirtySet::PrioritizeAgedPriorityRemeshNearHorizontal(
     glm::ivec3 focus_ground_chunk, int radius_chunks,
     uint64_t minimum_age_frames)
 {
+  RefreshLane(false);
   if (RemeshQ.size() < 2)
   {
     return;
@@ -888,6 +964,7 @@ void UChunkDirtySet::PrioritizeAgedPriorityRemeshNearHorizontal(
     return;
   }
   std::stable_sort(screen_ray_end, priority_end, older_first);
+  PublishLane(false);
   InvalidateUnified();
 }
 
@@ -913,6 +990,8 @@ void UChunkDirtySet::PrioritizeVerticalCy(glm::ivec3 focus_ground_chunk,
 void UChunkDirtySet::PrioritizeChunksWithoutMesh(
     const std::function<bool(glm::ivec3)> &missing_mesh)
 {
+  RefreshLane(true);
+  RefreshLane(false);
   if (!missing_mesh)
   {
     return;
@@ -937,6 +1016,8 @@ void UChunkDirtySet::PrioritizeChunksWithoutMesh(
         { return PriorityRemeshSet.count(coord) > 0; });
     std::stable_sort(priority_end, RemeshQ.end(), by_missing);
   }
+  PublishLane(true);
+  PublishLane(false);
   InvalidateUnified();
 }
 
@@ -952,6 +1033,7 @@ int UChunkDirtySet::MaybeDropFarthest(
   constexpr int kMaxDropPerCall = 4; // A28 T1
   while (GetCount() > soft_cap && dropped < kMaxDropPerCall)
   {
+    RefreshLane(false);
     int best_i = -1;
     int64_t best_dist = -1;
     for (size_t i = 0; i < RemeshQ.size(); ++i)
