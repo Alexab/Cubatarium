@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S6.05 V01 R24. Follow forward neighbor terrain ingress and relight scheduling through streaming_fifo capture, unknown upper inputs, dependent settlement and awaiting geometry. Target bounded scheduling for first publication within presentation radius. No provisional light, no weakening RGB/geometry or movement checks. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+    "immediate_primary": "S6.05 V01 R25. Separate slice application, persisted light restore round and terrain finalization waits before changing scheduling. Check six post-completion rays for dependent relight timing. Keep all budgets, certificates and publication requirements. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -14560,6 +14560,14 @@
             "sha256": "6c97deb9b680380cb9e517c3226a8841f9c0d4ecb744c037fa1fd0cafe86af0b",
             "bytes": 2519
           }
+        },
+        {
+          "status": "R24_OFFLINE_JOIN_PASS_NATIVE_FAILURES_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R24_RESULT_2026_12_16.json",
+            "sha256": "5f2a18ce0e43007f3d179995c1ab1683edc5d2a3379e5c64904811fee92a761c",
+            "bytes": 1859
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -14634,7 +14642,7 @@
           "bytes": 6807
         }
       },
-      "next_action": "S6.05 V01 R24. Follow forward neighbor terrain ingress and relight scheduling through streaming_fifo capture, unknown upper inputs, dependent settlement and awaiting geometry. Target bounded scheduling for first publication within presentation radius. No provisional light, no weakening RGB/geometry or movement checks. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+      "next_action": "S6.05 V01 R25. Separate slice application, persisted light restore round and terrain finalization waits before changing scheduling. Check six post-completion rays for dependent relight timing. Keep all budgets, certificates and publication requirements. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
       "pose": {
         "status": "PASS_QHD_W261_ROUTE_ORIGIN_ONLY_LIGHTING_REFERENCE_AND_PERFORMANCE_OPEN",
         "receipt": {
@@ -14993,6 +15001,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R23_RESULT_2026_12_16.json",
           "sha256": "6c97deb9b680380cb9e517c3226a8841f9c0d4ecb744c037fa1fd0cafe86af0b",
           "bytes": 2519
+        }
+      },
+      "launch_r24": {
+        "status": "R24_OFFLINE_JOIN_PASS_NATIVE_FAILURES_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R24_RESULT_2026_12_16.json",
+          "sha256": "5f2a18ce0e43007f3d179995c1ab1683edc5d2a3379e5c64904811fee92a761c",
+          "bytes": 1859
         }
       }
     },
@@ -18903,7 +18919,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 R24. Follow forward neighbor terrain ingress and relight scheduling through streaming_fifo capture, unknown upper inputs, dependent settlement and awaiting geometry. Target bounded scheduling for first publication within presentation radius. No provisional light, no weakening RGB/geometry or movement checks. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+  "next_action": "S6.05 V01 R25. Separate slice application, persisted light restore round and terrain finalization waits before changing scheduling. Check six post-completion rays for dependent relight timing. Keep all budgets, certificates and publication requirements. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -24448,5 +24464,14 @@
       "bytes": 2519
     },
     "previous_action": "S6.05 V01 R23. Use existing R21/R22 raw captures first. Trace 38 R22 and 104 R21 missing ordinary floor hits from camera pose through chunk demand, mesh publication, visibility and draw. Preserve all thresholds and FAIL. No stale injection until healthy proof. Keep AIR/binding/reference controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
+  },
+  "v01_launch_r24_2026_12_16": {
+    "status": "R24_OFFLINE_JOIN_PASS_NATIVE_FAILURES_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R24_RESULT_2026_12_16.json",
+      "sha256": "5f2a18ce0e43007f3d179995c1ab1683edc5d2a3379e5c64904811fee92a761c",
+      "bytes": 1859
+    },
+    "previous_action": "S6.05 V01 R24. Follow forward neighbor terrain ingress and relight scheduling through streaming_fifo capture, unknown upper inputs, dependent settlement and awaiting geometry. Target bounded scheduling for first publication within presentation radius. No provisional light, no weakening RGB/geometry or movement checks. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
   }
 }

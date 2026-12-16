@@ -1,0 +1,24 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R23_2026_12_16.json",
+    "sha256": "cecfe26ba3efa1f6a5de6b45198a5d21542ede9a4c6bfa25dc3afc242192e299",
+    "bytes": 3464
+  },
+  "lag": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r23\\lag.json",
+    "sha256": "21a9fe0431e138606929d7adacc268208f433cf0a6dd1fda877aca505044e9b1",
+    "bytes": 118292
+  },
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_ingress.py"
+  ],
+  "timeout_seconds": 90,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r24\\ingress.json",
+  "criteria": [
+    "Verify R23 lag, both Release reports and INFO digests. Account for all 46 incomplete jobs and 127 associated missing rays.",
+    "Join unique job, epoch and sampled forward column demand by coordinates and timestamp. Record ambiguous or absent matches separately. Measure elapsed, read, worker and result waits. No attribution of residual time to a stage without measurements.",
+    "Offline diagnostic only. Retain all native failures."
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "status": "R24_OFFLINE_JOIN_PASS_NATIVE_FAILURES_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R24_2026_12_16.json",
+    "sha256": "54f6a25d8c257743690237f019201cff35acfec2fa79ff15d056de5bb9d8ab3c",
+    "bytes": 1116
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_ingress.py",
+      "sha256": "efedd8341fd1b8cf34c6757e62ec80bb8e43bc63fddecdeea11b5f8e410114d4",
+      "bytes": 3814
+    }
+  ],
+  "output": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r24\\ingress.json",
+    "sha256": "34526db7db15d64d363c12e3bbf3b078160cdc7bc49caf0b6a614ba4dc12b5e6",
+    "bytes": 242798
+  },
+  "results": {
+    "r21": {
+      "jobs": 30,
+      "sampled": 69,
+      "matched": 69,
+      "rays": {
+        "pending": 83,
+        "completed": 6
+      },
+      "medians": {
+        "elapsed_ms": 52696.813,
+        "file_read_ms": 0.3619,
+        "worker_queue_ms": 2.5927,
+        "result_wait_ms": 54116.7485,
+        "deserialize_apply_ms": 3.4372
+      }
+    },
+    "r22": {
+      "jobs": 16,
+      "sampled": 35,
+      "matched": 35,
+      "rays": {
+        "pending": 38
+      },
+      "medians": {
+        "elapsed_ms": 39404.5304,
+        "file_read_ms": 0.3042,
+        "worker_queue_ms": 12.7907,
+        "result_wait_ms": 30531.2577,
+        "deserialize_apply_ms": 3.4228
+      }
+    }
+  },
+  "scope": "Offline Release logs only. Job-column pairs can reuse demands. Medians in milliseconds per pair. result_wait_ms sums overlapping slice waits and cannot be subtracted from elapsed. Pending means at least one sampled neighbor not complete at epoch. Six R21 rays after completion. No causal inference or native acceptance. Fifteen other rays lack this prior incomplete context."
+}
