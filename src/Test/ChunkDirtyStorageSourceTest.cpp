@@ -147,6 +147,88 @@ Json Interval(size_t reserve)
           {"limits",caps},{"before",Cells(before)},{"first",Cells(first)},
           {"remesh",Cells(remesh)},{"cleared",Cells(cleared)}};
 }
+// Sweep actual ordinary-new attempts. A retry runs on the same owner without
+// a second producer or a reset of the pending queue.
+Json MaintenanceRefusals()
+{
+  Json evidence = Json::object();
+  for (const std::string mode : {"ray","deferred","ordinary","promotion","stage","after","consume"})
+  {
+    size_t requests = 0;
+    for (size_t offset = 0; offset <= requests; ++offset)
+    {
+      {
+        observation::Scope epoch;
+        UChunkDirtySet dirty;
+        Fill(dirty);
+        PendingRemeshAfterApply after;
+        uint64_t rank = 0;
+        after.Insert(First, rank);
+        if (mode == "consume")
+        {
+          dirty.PrioritizeScreenRayRemesh(Remesh);
+          dirty.ClearDeferredScreenRayRemesh(Remesh);
+          (void)dirty.begin();
+        }
+        auto apply = [&] {
+          if (mode == "ray") dirty.PrioritizeScreenRayRemesh(Remesh);
+          if (mode == "deferred") dirty.PrioritizeScreenRayRemesh(Deferred);
+          if (mode == "ordinary") dirty.MarkDirty(Deferred);
+          if (mode == "promotion") dirty.MarkDirtyPriority(Remesh);
+          if (mode == "stage")
+          {
+            UChunkDirtySet staged(dirty);
+            staged.MarkDirtyPriority(Deferred);
+            dirty = std::move(staged);
+          }
+          if (mode == "after") after.Insert(Deferred, rank);
+          if (mode == "consume") dirty.RemoveAt(dirty.begin()+1);
+        };
+        bool refused = false;
+        const size_t start = observation::State.attempts;
+        if (offset)
+          observation::State.fail_after = start + offset - 1;
+        try { apply(); } catch (const std::bad_alloc &) { refused = true; }
+        observation::State.fail_after = SIZE_MAX;
+        if (!offset)
+        {
+          requests = observation::State.attempts - start;
+          Require(requests && !refused, "real admission requests");
+        }
+        else
+        {
+          Require(refused && Values(dirty), "old lane order and age retained");
+          Require(after.size() == 1 && after.Head() == First, "old after owner retained");
+          Require(dirty.IsPriorityRemesh(Remesh) == (mode == "consume") &&
+                  dirty.IsScreenRayRemesh(Remesh) == (mode == "consume") &&
+                  !dirty.IsScreenRayRemesh(Deferred), "partial ray flags after refusal");
+          apply();
+        }
+        if (mode == "after")
+          Require(after.size() == 2 && after.Head() == First, "RAA successor");
+        if (mode == "promotion")
+          Require(dirty.IsFirstMesh(Remesh) && dirty.FirstMeshQueue().front() == Remesh, "promotion retry");
+        if (mode == "ordinary" || mode == "stage")
+          Require(dirty.Contains(Deferred) && dirty.GetCount() == 3, "new owner retry");
+        if (mode == "ray")
+          Require(dirty.IsScreenRayRemesh(Remesh) && dirty.IsPriorityRemesh(Remesh), "ray retry");
+        if (mode == "deferred" || mode == "consume")
+        {
+          const auto key = mode == "consume" ? Remesh : Deferred;
+          dirty.MarkDirty(key);
+          Require(dirty.IsScreenRayRemesh(key) && dirty.IsPriorityRemesh(key), "successor retry");
+        }
+        glm::ivec3 current{};
+        Require(dirty.NextMaintenanceCoord(current) && current == First, "oldest survives");
+        Require(dirty.NextMaintenanceCoord(current) && current == Remesh, "second survives");
+      }
+      Retired();
+    }
+    evidence[mode] = requests;
+  }
+  return evidence;
+}
+
 }
 
 int main(int argc,char **argv)
@@ -287,6 +369,7 @@ int main(int argc,char **argv)
     }
     Retired();
     report["ingress"]=entries;
+    report["maintenance_refusals"]=MaintenanceRefusals();
     report["status"]="PASS_SCOPED_DIRTY_BACKING_REQUIRES_OWNER_BRIDGE";report["failures"]=0;code=0;
   }
   catch(const std::exception &error)

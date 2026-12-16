@@ -35,9 +35,9 @@
   },
   "progress": {
     "execution_steps_total": 25,
-    "execution_steps_complete": 11,
-    "note": "A01-A11 accepted under memory handoff. 36/42 packages accepted. Stage exits remain open.",
-    "execution_steps_remaining": 14
+    "execution_steps_complete": 12,
+    "note": "A01-A11 and V06 accepted. 36/42 packages accepted. Stage exits remain open.",
+    "execution_steps_remaining": 13
   },
   "corrections": [
     {
@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "RC V06 D03. Verify actual allocation refusal, staged copy replacement, overlap churn, reset and registration of ghost test. Check limits after change. V07 must account for linked order refresh/publish and priority scans. Preserve V01 R39.",
+    "immediate_primary": "RC S6.04 V07 D04. Trace actual sort and partition calls including lane refresh/publish and urgent pins. Bound visited/copied and service delay under continuous ingress. Preserve V01 R39, V12, V08 dependencies, RC window and all exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -15358,7 +15358,7 @@
       "id": "V06",
       "package": "S6.04",
       "title": "D03: ограничить dirty maintenance",
-      "status": "IN_PROGRESS_CACHE",
+      "status": "COMPLETE",
       "depends_on": [
         "A04",
         "A05"
@@ -15374,7 +15374,11 @@
       "case_ids": [
         "D03_DIRTY_MAINTENANCE_PREFIX"
       ],
-      "closure_receipt": null,
+      "closure_receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_ACCEPT_RESULT_2026_12_16.json",
+        "sha256": "cf0cf06fe21425fcbede65be862b378e5af7b1cea5c8f2169f5078cba11460cb",
+        "bytes": 8744
+      },
       "attempt_log": [
         {
           "status": "EXPECTED_FAIL_ORIGINAL_ALL_LIVE_257",
@@ -15407,6 +15411,14 @@
             "sha256": "b7a821fb80d6a3d14261881fd54588b479ec2730f60b2f40e5a6b889a54e56bd",
             "bytes": 5060
           }
+        },
+        {
+          "status": "PASS_V06_D03_DIRTY_MAINTENANCE_PREFIX",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_ACCEPT_RESULT_2026_12_16.json",
+            "sha256": "cf0cf06fe21425fcbede65be862b378e5af7b1cea5c8f2169f5078cba11460cb",
+            "bytes": 8744
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -15417,7 +15429,7 @@
       "id": "V07",
       "package": "S6.04",
       "title": "D04: ограничить dirty ordering",
-      "status": "WAITING_DEPENDENCIES",
+      "status": "READY_FOR_EXECUTION",
       "depends_on": [
         "V06"
       ],
@@ -19176,7 +19188,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "RC V06 D03. Verify actual allocation refusal, staged copy replacement, overlap churn, reset and registration of ghost test. Check limits after change. V07 must account for linked order refresh/publish and priority scans. Preserve V01 R39.",
+  "next_action": "RC S6.04 V07 D04. Trace actual sort and partition calls including lane refresh/publish and urgent pins. Bound visited/copied and service delay under continuous ingress. Preserve V01 R39, V12, V08 dependencies, RC window and all exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -24892,5 +24904,14 @@
       "bytes": 5060
     },
     "previous_action": "RC V06 D03. Connect ghost prune to Dirty.Erase and fair typed RemeshAfterApply storage. Check combined duplicate handling, original workload, allocation/refusal and cache storage. V07 must account for explicit vector refresh and PublishLane cost. Preserve V01 R39."
+  },
+  "v06_d03_accept": {
+    "status": "PASS_V06_D03_DIRTY_MAINTENANCE_PREFIX",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_ACCEPT_RESULT_2026_12_16.json",
+      "sha256": "cf0cf06fe21425fcbede65be862b378e5af7b1cea5c8f2169f5078cba11460cb",
+      "bytes": 8744
+    },
+    "previous_action": "RC V06 D03. Verify actual allocation refusal, staged copy replacement, overlap churn, reset and registration of ghost test. Check limits after change. V07 must account for linked order refresh/publish and priority scans. Preserve V01 R39."
   }
 }

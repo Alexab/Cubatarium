@@ -14,6 +14,24 @@ namespace cutum
 namespace
 {
 
+// A ray repair and its successor must not leave a half-installed priority
+// when the second set needs a new node or bucket array.
+using RepairPins = std::unordered_set<glm::ivec3, IVec3Hash>;
+void PinRayPair(RepairPins &priority, RepairPins &ray, glm::ivec3 key)
+{
+  const bool added = priority.insert(key).second;
+  try
+  {
+    ray.insert(key);
+  }
+  catch (...)
+  {
+    if (added)
+      priority.erase(key);
+    throw;
+  }
+}
+
 int64_t HorizDist(glm::ivec3 coord, glm::ivec3 focus)
 {
   return ChunkRepairHorizontalDistance({coord.x,coord.z},{focus.x,focus.z});
@@ -509,8 +527,7 @@ bool UChunkDirtySet::PrioritizeScreenRayRemesh(glm::ivec3 coord)
   {
     // The active build/RAA owns the follow-up. Transfer the ray urgency with
     // that concrete deferred ticket when MarkDirty enqueues it.
-    DeferredPriorityRemeshSet.insert(coord);
-    DeferredScreenRayRemeshSet.insert(coord);
+    PinRayPair(DeferredPriorityRemeshSet, DeferredScreenRayRemeshSet, coord);
     return true;
   }
   if (ScreenRayRemeshSet.count(coord) > 0)
@@ -518,14 +535,23 @@ bool UChunkDirtySet::PrioritizeScreenRayRemesh(glm::ivec3 coord)
     // Keep one successor pin while this ticket is owned by the queue. If the
     // queue item is consumed before a later face-debt invalidation, that next
     // Dirty ticket must inherit the exact screen-ray witness.
-    DeferredPriorityRemeshSet.insert(coord);
-    DeferredScreenRayRemeshSet.insert(coord);
+    PinRayPair(DeferredPriorityRemeshSet, DeferredScreenRayRemeshSet, coord);
     return true;
   }
-  PriorityRemeshSet.insert(coord);
-  ScreenRayRemeshSet.insert(coord);
-  DeferredPriorityRemeshSet.insert(coord);
-  DeferredScreenRayRemeshSet.insert(coord);
+  const bool added = PriorityRemeshSet.insert(coord).second;
+  try
+  {
+    ScreenRayRemeshSet.insert(coord);
+    PinRayPair(DeferredPriorityRemeshSet, DeferredScreenRayRemeshSet, coord);
+  }
+  catch (...)
+  {
+    // Existing ray owners took the early return above.
+    ScreenRayRemeshSet.erase(coord);
+    if (added)
+      PriorityRemeshSet.erase(coord);
+    throw;
+  }
   UnlinkLane(coord, false);
   LinkLane(coord, false);
   InvalidateUnified();
@@ -596,8 +622,7 @@ UChunkDirtySet::iterator UChunkDirtySet::RemoveAt(iterator it)
       ScreenRayRemeshSet.count(coord) > 0;
   if (preserve_screen_ray_successor)
   {
-    DeferredPriorityRemeshSet.insert(coord);
-    DeferredScreenRayRemeshSet.insert(coord);
+    PinRayPair(DeferredPriorityRemeshSet, DeferredScreenRayRemeshSet, coord);
   }
   else
   {

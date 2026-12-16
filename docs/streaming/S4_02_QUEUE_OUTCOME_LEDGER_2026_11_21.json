@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC V06 D03. Verify actual allocation refusal, staged copy replacement, overlap churn, reset and registration of ghost test. Check limits after change. V07 must account for linked order refresh/publish and priority scans. Preserve V01 R39.",
+  "next_action": "RC S6.04 V07 D04. Trace actual sort and partition calls including lane refresh/publish and urgent pins. Bound visited/copied and service delay under continuous ingress. Preserve V01 R39, V12, V08 dependencies, RC window and all exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14659,5 +14659,14 @@
       "bytes": 5060
     },
     "previous_action": "RC V06 D03. Connect ghost prune to Dirty.Erase and fair typed RemeshAfterApply storage. Check combined duplicate handling, original workload, allocation/refusal and cache storage. V07 must account for explicit vector refresh and PublishLane cost. Preserve V01 R39."
+  },
+  "v06_d03_accept": {
+    "status": "PASS_V06_D03_DIRTY_MAINTENANCE_PREFIX",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_ACCEPT_RESULT_2026_12_16.json",
+      "sha256": "cf0cf06fe21425fcbede65be862b378e5af7b1cea5c8f2169f5078cba11460cb",
+      "bytes": 8744
+    },
+    "previous_action": "RC V06 D03. Verify actual allocation refusal, staged copy replacement, overlap churn, reset and registration of ghost test. Check limits after change. V07 must account for linked order refresh/publish and priority scans. Preserve V01 R39."
   }
 }

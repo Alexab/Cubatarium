@@ -174,6 +174,11 @@ struct MeshBuilderAdmissionTestAccess
 
 struct ChunkMeshCaptureAdmissionTestAccess
 {
+  static size_t AfterBuckets(const UChunkMeshCache &cache)
+  {
+    return cache.RemeshAfterApply.Storage().bucket_count();
+  }
+
   static void EnableWorker(UChunkMeshCache &cache)
   {
     cache.WorkerCaptureEnabled_ = true;
@@ -1289,6 +1294,8 @@ static int TestGhostPruneBound()
   UBlockWorld world;
   for (int i = 0; i < 257; ++i)
     world.GetChunkManager().EnsureChunk({i, 0, 0});
+  for (int i = 0; i < 512; ++i)
+    world.GetChunkManager().EnsureChunk({1000 + i, 0, 0});
   for (const int cap : {24, 64})
   {
     for (int mode = 0; mode < 4; ++mode)
@@ -1333,14 +1340,41 @@ static int TestGhostPruneBound()
     for (int i = 0; i < 256; ++i)
       mixed.MarkDirty({i, 0, 0});
     mixed.RequestRemeshAfterApply({999, 0, 0});
-    for (int i = 0; i < (257 + cap - 1) / cap; ++i)
+    const auto initial = ChunkMeshCaptureAdmissionTestAccess::AfterBuckets(mixed);
+    for (int i = 0; i < 256; ++i)
     {
-      mixed.MarkDirty({1000 + i, 0, 0});
-      mixed.RequestRemeshAfterApply({2000 + i, 0, 0});
-      mixed.PruneGhostDirty(world, cap);
+      for (int j = 0; j < 2; ++j)
+      {
+        const glm::ivec3 fresh(1000 + 2*i + j, 0, 0);
+        mixed.MarkDirty(fresh);
+        mixed.RequestRemeshAfterApply(fresh);
+      }
+      const glm::ivec3 anchor(255, 0, 0);
+      mixed.ClearDirtyAndRemeshAfterApply(anchor);
+      mixed.MarkDirty(anchor);
+      mixed.RequestRemeshAfterApply(anchor);
+      int visits = -1;
+      mixed.PruneGhostDirty(world, cap, &visits);
+      Expect(visits == cap, "live arrivals and anchor churn respect budget");
+      if (i + 1 == (257 + cap - 1) / cap)
+        Expect(!mixed.IsRemeshAfterApplyPending({999, 0, 0}), "oldest RAA not starved");
     }
-    Expect(!mixed.IsRemeshAfterApplyPending({999, 0, 0}) && mixed.GetDirtyCount() >= 256,
-           "continuous ingress cannot starve the other owner");
+    Expect(ChunkMeshCaptureAdmissionTestAccess::AfterBuckets(mixed) > initial &&
+           mixed.GetDirtyCount() == 768 && mixed.GetRemeshAfterApplyCount() == 513,
+           "natural rehash retains all live owners");
+    UBlockWorld empty;
+    int total = 0;
+    for (int tick = 0; tick < (768 + cap - 1) / cap; ++tick)
+      total += mixed.PruneGhostDirty(empty, cap);
+    Expect(total == 768 && !mixed.GetDirtyCount() && !mixed.GetRemeshAfterApplyCount(),
+           "post-churn population drains in one bounded traversal");
+    mixed.MarkDirty({7, 0, 0});
+    mixed.RequestRemeshAfterApply({7, 0, 0});
+    mixed.MarkAllDirty();
+    Expect(!mixed.GetDirtyCount() && !mixed.GetRemeshAfterApplyCount(), "reset clears both orders");
+    mixed.MarkDirty({7, 0, 0});
+    mixed.RequestRemeshAfterApply({7, 0, 0});
+    Expect(mixed.PruneGhostDirty(empty, cap) == 1, "same key in successor epoch");
   }
   return 0;
 }
