@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC capture dirty removal cause across focus horizon during failed run before a policy change. Preserve all prior movement failures, R40 V12/13 and stage exits.",
+  "next_action": "RC test active mesh focus beyond render radius at DropRemeshDirtyBeyondRadius. Preserve all prior movement failures, R40 V12/13 and stage exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12902,5 +12902,14 @@
       "bytes": 50989
     },
     "previous_action": "RC trace (-23,0,0) across dirty scheduler and publication. Preserve all prior movement failures, R40 V12/13 and stage exits."
+  },
+  "rc16_dispatch": {
+    "status": "DIAGNOSTIC_ONLY_ANALYZER_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_DISPATCH_RESULT_2026_12_16.json",
+      "sha256": "b326323d0830cf4ce45a952b065fbc93916e30c747b7b9a96056030b9ce6a083",
+      "bytes": 36369
+    },
+    "previous_action": "RC capture dirty removal cause across focus horizon during failed run before a policy change. Preserve all prior movement failures, R40 V12/13 and stage exits."
   }
 }

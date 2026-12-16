@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "RC capture dirty removal cause across focus horizon during failed run before a policy change. Preserve all prior movement failures, R40 V12/13 and stage exits.",
+  "next_action": "RC test active mesh focus beyond render radius at DropRemeshDirtyBeyondRadius. Preserve all prior movement failures, R40 V12/13 and stage exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25204,5 +25204,14 @@
       "bytes": 50989
     },
     "previous_action": "RC trace (-23,0,0) across dirty scheduler and publication. Preserve all prior movement failures, R40 V12/13 and stage exits."
+  },
+  "rc16_dispatch": {
+    "status": "DIAGNOSTIC_ONLY_ANALYZER_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_DISPATCH_RESULT_2026_12_16.json",
+      "sha256": "b326323d0830cf4ce45a952b065fbc93916e30c747b7b9a96056030b9ce6a083",
+      "bytes": 36369
+    },
+    "previous_action": "RC capture dirty removal cause across focus horizon during failed run before a policy change. Preserve all prior movement failures, R40 V12/13 and stage exits."
   }
 }
