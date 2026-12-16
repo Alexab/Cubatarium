@@ -449,40 +449,54 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
           if (!bounds)
             continue;
           const int base_y = cy * CHUNK_SIZE;
+          auto *output = light == Light.end() ? nullptr : light->second.data();
           for (int y = bounds->second - base_y; y >= bounds->first - base_y; --y)
             for (int z = 0; z < CHUNK_SIZE; ++z)
+            {
+              const int row = CHUNK_SIZE * (y + CHUNK_SIZE * z);
               for (int x = 0; x < CHUNK_SIZE; ++x)
               {
                 auto &level = incoming[x + CHUNK_SIZE * z];
-                const auto index =
-                    static_cast<size_t>(UChunk::LocalIndex({x, y, z}));
-                const auto &info =
-                    materials.Get(data ? (*data)[index] : BLOCK_AIR);
+                const auto &info = materials.Get(data ? (*data)[row + x] : BLOCK_AIR);
                 if (!info.transparent)
                   level = 0;
-                if (light != Light.end())
-                  light->second[index] = PackLight(level, 0);
+                if (output)
+                  output[row + x] = PackLight(level, 0);
                 if (info.liquid && level)
                   --level;
               }
+            }
         }
       }
     }
+    bool has_block_frontier = false;
     if (Spec.include_block_light)
       for (const auto c : ComputeChunks)
-        if (const auto *data = GeometryData(c))
-          for (int y = 0; y < CHUNK_SIZE; ++y)
-            for (int z = 0; z < CHUNK_SIZE; ++z)
-              for (int x = 0; x < CHUNK_SIZE; ++x)
+      {
+        const auto *data = GeometryData(c);
+        if (!data)
+          continue;
+        const auto light = Light.find(c);
+        for (int y = 0; y < CHUNK_SIZE; ++y)
+        {
+          if (!InputProfile.ContainsY(c.y * CHUNK_SIZE + y))
+            continue;
+          for (int z = 0; z < CHUNK_SIZE; ++z)
+          {
+            const int row = CHUNK_SIZE * (y + CHUNK_SIZE * z);
+            for (int x = 0; x < CHUNK_SIZE; ++x)
+            {
+              const auto &info = materials.Get((*data)[row + x]);
+              if (info.emission && light != Light.end())
               {
-                if (!InputProfile.ContainsY(c.y * CHUNK_SIZE + y))
-                  continue;
-                const auto &info =
-                    materials.Get((*data)[UChunk::LocalIndex({x, y, z})]);
-                if (info.emission)
-                  WriteBlockLight(c * CHUNK_SIZE + glm::ivec3(x, y, z),
-                                  info.emission);
+                auto &cell = light->second[row + x];
+                cell = PackLight(UnpackSky(cell), info.emission);
+                has_block_frontier |= info.emission > 1;
               }
+            }
+          }
+        }
+      }
     bool gpu_complete = false;
     if (gpu && !Light.empty())
     {
@@ -763,7 +777,8 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
       };
       if (Spec.include_skylight)
         flood(true);
-      if (Spec.include_block_light)
+      // Level one stays in its own cell and cannot seed a neighbor.
+      if (has_block_frontier)
         flood(false);
     }
     result.inputs_complete = InputContextCaptured && !ReadSet.empty() &&
