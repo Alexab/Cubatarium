@@ -9566,13 +9566,24 @@
         "sha256": "fc2487994b3541b46a9017f188fbc252ae4780172bd2d417a6a1e58044a009a7",
         "bytes": 2877
       }
+    },
+    {
+      "id": "S6.04.V06.D03.CACHE",
+      "certificate": "S6_V06_D03_CACHE_RESULT_2026_12_16.json",
+      "sha256": "b7a821fb80d6a3d14261881fd54588b479ec2730f60b2f40e5a6b889a54e56bd",
+      "status": "PASS_CACHE_BOUNDED_PRUNE_AND_DEFERRED_STORAGE",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_CACHE_RESULT_2026_12_16.json",
+        "sha256": "b7a821fb80d6a3d14261881fd54588b479ec2730f60b2f40e5a6b889a54e56bd",
+        "bytes": 5060
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC V06 D03. Connect ghost prune to Dirty.Erase and fair typed RemeshAfterApply storage. Check combined duplicate handling, original workload, allocation/refusal and cache storage. V07 must account for explicit vector refresh and PublishLane cost. Preserve V01 R39.",
+  "next_action": "RC V06 D03. Verify actual allocation refusal, staged copy replacement, overlap churn, reset and registration of ghost test. Check limits after change. V07 must account for linked order refresh/publish and priority scans. Preserve V01 R39.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -22738,5 +22749,14 @@
       "bytes": 2877
     },
     "previous_action": "RC V06 D03. Add bounded unlink from ordered lanes and typed RemeshAfterApply maintenance, then run original workload and allocation/storage regressions before V07. Preserve RC window and V01 R39."
+  },
+  "v06_d03_cache": {
+    "status": "PASS_CACHE_BOUNDED_PRUNE_AND_DEFERRED_STORAGE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_CACHE_RESULT_2026_12_16.json",
+      "sha256": "b7a821fb80d6a3d14261881fd54588b479ec2730f60b2f40e5a6b889a54e56bd",
+      "bytes": 5060
+    },
+    "previous_action": "RC V06 D03. Connect ghost prune to Dirty.Erase and fair typed RemeshAfterApply storage. Check combined duplicate handling, original workload, allocation/refusal and cache storage. V07 must account for explicit vector refresh and PublishLane cost. Preserve V01 R39."
   }
 }

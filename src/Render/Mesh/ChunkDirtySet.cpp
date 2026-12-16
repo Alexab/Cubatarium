@@ -179,20 +179,12 @@ void PartialSortQueue(std::vector<glm::ivec3> &q, glm::ivec3 focus_ground_chunk,
 std::pair<UChunkDirtySet::AgeMap::iterator, bool>
 UChunkDirtySet::AdmitAge(glm::ivec3 coord)
 {
+  const auto found = EnqueueFrameByCoord.find(coord);
+  if (found != EnqueueFrameByCoord.end())
+    return {found, false};
+  const auto rank = MeshMaintenanceOrder::Advance(MaintenanceSequence);
   auto entry = EnqueueFrameByCoord.try_emplace(coord, PendingAge{ScheduleFrame, coord, coord});
-  if (!entry.second)
-    return entry;
-  if (EnqueueFrameByCoord.size() == 1)
-    MaintenanceHead = coord;
-  else
-  {
-    auto &head = EnqueueFrameByCoord.at(MaintenanceHead);
-    auto &node = entry.first->second;
-    node.previous = head.previous;
-    node.next = MaintenanceHead;
-    EnqueueFrameByCoord.at(node.previous).next = coord;
-    head.previous = coord;
-  }
+  MeshMaintenanceOrder::Append(EnqueueFrameByCoord, MaintenanceHead, coord, rank);
   return entry;
 }
 
@@ -201,14 +193,7 @@ void UChunkDirtySet::RetireAge(glm::ivec3 coord)
   const auto it = EnqueueFrameByCoord.find(coord);
   if (it == EnqueueFrameByCoord.end())
     return;
-  const auto &node = it->second;
-  if (node.next != coord)
-  {
-    EnqueueFrameByCoord.at(node.previous).next = node.next;
-    EnqueueFrameByCoord.at(node.next).previous = node.previous;
-    if (MaintenanceHead == coord)
-      MaintenanceHead = node.next;
-  }
+  MeshMaintenanceOrder::Unlink(EnqueueFrameByCoord, MaintenanceHead, coord);
   EnqueueFrameByCoord.erase(it);
 }
 
@@ -217,7 +202,8 @@ bool UChunkDirtySet::NextMaintenanceCoord(glm::ivec3 &coord)
   if (EnqueueFrameByCoord.empty())
     return false;
   coord = MaintenanceHead;
-  MaintenanceHead = EnqueueFrameByCoord.at(coord).next;
+  MeshMaintenanceOrder::Visit(EnqueueFrameByCoord, MaintenanceHead, coord,
+                              MeshMaintenanceOrder::Advance(MaintenanceSequence));
   return true;
 }
 
@@ -634,7 +620,7 @@ UChunkDirtySet::iterator UChunkDirtySet::RemoveAt(iterator it)
   RetireAge(coord);
   NoteColumnRemove(coord);
   auto next = Queue.erase(it);
-  // Unified still matches except removed element Р Р†Р вЂљРІР‚Сњ keep valid.
+  // Unified still matches except removed element — keep valid.
   return next;
 }
 

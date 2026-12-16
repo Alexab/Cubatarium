@@ -1347,7 +1347,7 @@ public:
                                         int keep_radius,
                                         int keep_cy = kNoChunkSlice);
   /// SRBR-P0: Remove Dirty / RemeshAfterApply coords without a resident chunk.
-  int PruneGhostDirty(UBlockWorld &world, int cap);
+  int PruneGhostDirty(UBlockWorld &world, int cap, int *examined = nullptr);
   /// Chebyshev radius for SyncRebuildVisibleMissing hole-fill (1=underfeet).
   void SetSyncHoleFillRadius(int radius_chunks)
   {
@@ -1366,7 +1366,7 @@ public:
   /// Queue remesh after in-flight Apply (light changed mid-build).
   void RequestRemeshAfterApply(glm::ivec3 chunk_coord)
   {
-    RemeshAfterApply.insert(chunk_coord);
+    RemeshAfterApply.Insert(chunk_coord, Dirty.MaintenanceSequence);
   }
   size_t GetRemeshAfterApplyCount() const { return RemeshAfterApply.size(); }
   bool IsRemeshAfterApplyPending(glm::ivec3 chunk_coord) const
@@ -2221,7 +2221,7 @@ private:
   int SyncHoleFillRadius{1};
   int MaxOutsideFocusMeshPerFrame{2};
   int MaxRearFocusMeshPerFrame{0};
-  std::unordered_set<glm::ivec3, IVec3Hash> RemeshAfterApply;
+  PendingRemeshAfterApply RemeshAfterApply;
   /// Published neighbor meshes awaiting input/coverage-dependent remesh. Kept
   /// separate from Dirty so filtered side effects cannot silently drop debt.
   std::unordered_map<glm::ivec3, MeshRevisionBumpReason, IVec3Hash>

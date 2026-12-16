@@ -37,7 +37,7 @@ struct DeferredRemeshStorage
   template<class Cache>
   static std::optional<DeferredRemeshStorage> Read(const Cache &cache) noexcept
   {
-    auto a=ReadTable(cache.RemeshDeferredSet_), b=ReadTable(cache.RemeshAfterApply);
+    auto a=ReadTable(cache.RemeshDeferredSet_), b=ReadTable(cache.RemeshAfterApply.Storage());
     const auto &ring=cache.RemeshDeferredRing_;
     if (!a || !b || ring.size()!=a->count || ring.size()>ring.allocated() ||
         (ring.allocated() && ring.allocated()!=DeferredRemeshRing::Capacity)) return std::nullopt;
@@ -77,7 +77,10 @@ struct DeferredRemeshStorage
       }
       StlSourceStorage total;
       total.Buffer(buckets,2*sizeof(void*));
-      total.Add((n+1)*sizeof(std::_List_node<glm::ivec3,void *>));
+      using AfterValue = PendingRemeshAfterApply::Table::value_type;
+      const size_t node = &next == &out.after ? sizeof(std::_List_node<AfterValue,void *>)
+                                              : sizeof(std::_List_node<glm::ivec3,void *>);
+      total.Add((n+1)*node);
       next={n,buckets,total.bytes.requested};
       return !total.bytes.overflow && total.bytes.supported && next.bytes>=old.bytes;
 #else

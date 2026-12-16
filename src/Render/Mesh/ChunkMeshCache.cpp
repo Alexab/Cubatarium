@@ -3238,7 +3238,7 @@ int UChunkMeshCache::DropRemeshDirtyBeyondRadius(glm::ivec3 center_chunk,
     {
       break;
     }
-    if (beyond_keep(*it) && !has_live_light_repair_ticket(*it))
+    if (beyond_keep(it->first) && !has_live_light_repair_ticket(it->first))
     {
       it = RemeshAfterApply.erase(it);
       ++dropped;
@@ -3294,41 +3294,42 @@ int UChunkMeshCache::DropFarFirstMeshDirtyBeyondRadius(glm::ivec3 center_chunk,
   return dropped;
 }
 
-int UChunkMeshCache::PruneGhostDirty(UBlockWorld &world, int cap)
+int UChunkMeshCache::PruneGhostDirty(UBlockWorld &world, int cap, int *examined)
 {
-  if (cap <= 0)
+  // Merge the two FIFO heads by admission/last-visit rank. Moving both
+  // owners behind the watermark prevents a second visit to the same chunk.
+  const auto watermark = Dirty.MaintenanceSequence;
+  auto &pending = Dirty.EnqueueFrameByCoord;
+  auto &head = Dirty.MaintenanceHead;
+  int visits = 0, removed = 0;
+  while (visits < cap && (!pending.empty() || !RemeshAfterApply.empty()))
   {
-    return 0;
-  }
-  int n = 0;
-  auto prune_coord = [&](glm::ivec3 coord)
-  {
-    return ShouldPruneGhostDirtyCoord(world.GetChunkManager().HasChunk(coord));
-  };
-  for (auto it = Dirty.begin(); it != Dirty.end() && n < cap;)
-  {
-    if (!prune_coord(*it))
+    const bool dirty_first = RemeshAfterApply.empty() ||
+        (!pending.empty() && pending.at(head).rank <= RemeshAfterApply.Rank());
+    const auto key = dirty_first ? head : RemeshAfterApply.Head();
+    const auto oldest = dirty_first ? pending.at(key).rank : RemeshAfterApply.Rank();
+    if (oldest > watermark)
+      break;
+    ++visits;
+    const bool queued = pending.count(key) != 0;
+    if (ShouldPruneGhostDirtyCoord(world.GetChunkManager().HasChunk(key)))
     {
-      ++it;
+      if (queued)
+        Dirty.Erase(key);
+      RemeshAfterApply.erase(key);
+      ++removed;
       continue;
     }
-    RemeshAfterApply.erase(*it);
-    it = Dirty.RemoveAt(it);
-    ++n;
+    const auto rank = MeshMaintenanceOrder::Advance(Dirty.MaintenanceSequence);
+    if (queued)
+      MeshMaintenanceOrder::Visit(pending, head, key, rank);
+    if (RemeshAfterApply.count(key))
+      RemeshAfterApply.Visit(key, rank);
   }
-  for (auto it = RemeshAfterApply.begin();
-       it != RemeshAfterApply.end() && n < cap;)
-  {
-    if (!prune_coord(*it))
-    {
-      ++it;
-      continue;
-    }
-    it = RemeshAfterApply.erase(it);
-    ++n;
-  }
-  // SoftDeferHeld keeps spawn ownership across unload/reload — do not prune.
-  return n;
+  if (examined)
+    *examined = visits;
+  // SoftDeferHeld keeps spawn ownership across unload/reload.
+  return removed;
 }
 
 bool UChunkMeshCache::HasDirtyInColumnBand(glm::ivec2 ground_xz, int min_y,
@@ -4656,7 +4657,7 @@ void UChunkMeshCache::MarkDirty(glm::ivec3 chunkCoord,
       {
         return;
       }
-      RemeshAfterApply.insert(chunkCoord);
+      RequestRemeshAfterApply(chunkCoord);
       ++MarkDirtyToRaaN;
       return;
     }
@@ -4962,7 +4963,7 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
         {
           return;
         }
-        RemeshAfterApply.insert(chunkCoord);
+        RequestRemeshAfterApply(chunkCoord);
         ++MarkDirtyToRaaN;
         return;
       }
@@ -5008,7 +5009,7 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
       {
         return;
       }
-      RemeshAfterApply.insert(chunkCoord);
+      RequestRemeshAfterApply(chunkCoord);
       ++MarkDirtyToRaaN;
       return;
     }
@@ -7754,7 +7755,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
       if (keep_lit_hold)
         inserted_hold = PriorLitHoldAge.try_emplace(coord, 0).second;
       if (Dirty.Contains(coord))
-        RemeshAfterApply.insert(coord);
+        RequestRemeshAfterApply(coord);
       else if (defer_delivery)
         admitted = TryTransferMeshRetryToDirty(world, coord, /*bump_revision=*/true);
       else
@@ -10035,7 +10036,7 @@ bool UChunkMeshCache::TryRetireMeshWorkForSettings(
         stage_retry(pending.coord);
       for (const auto &coord : GpuExtractInFlight)
         stage_retry(coord);
-      for (const auto &coord : RemeshAfterApply)
+      for (const auto &[coord, link] : RemeshAfterApply)
         stage_retry(coord);
       for (const auto &coord : SoftDeferHeld)
         stage_retry(coord);
@@ -11141,7 +11142,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       }
       else
       {
-        RemeshAfterApply.insert(result.coord);
+        RequestRemeshAfterApply(result.coord);
       }
       abandon_fm_watch();
       LastApplyWasRetainedPrior_ = true;
@@ -11240,7 +11241,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
         // Era47 P3: under enter lit-quiesce park RAA instead of Dirty refeed.
         if (EnterLitQuiesce)
         {
-          RemeshAfterApply.insert(result.coord);
+          RequestRemeshAfterApply(result.coord);
           ++MarkDirtyToRaaN;
           if (IsPendingGpuApply(result.coord))
           {
@@ -11631,7 +11632,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
         // lighting. A parked repair avoids rebuilding the same empty result.
         try
         {
-          RemeshAfterApply.insert(result.coord);
+          RequestRemeshAfterApply(result.coord);
         }
         catch (const std::bad_alloc &)
         {
@@ -12218,7 +12219,7 @@ void UChunkMeshCache::ReconcileRemeshAfterApply(UBlockWorld &world)
     for (auto it = RemeshAfterApply.begin();
          it != RemeshAfterApply.end() && attempted < kOrphanRaaReconcile;)
     {
-      const glm::ivec3 c = *it;
+      const glm::ivec3 c = it->first;
       const auto published = GreedyCache.find(c);
       const bool publication_owns_repair = published != GreedyCache.end() &&
           (published->second.PendingNotice.stages &

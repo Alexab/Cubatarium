@@ -1283,6 +1283,68 @@ TestOverflowRetryWithNoDirtyAdmission(cutum::UBlockRegistry &registry)
   Expect(!cache.HasPendingDirty(), "retry leaves no orphan demand");
 }
 
+static int TestGhostPruneBound()
+{
+  using namespace cutum;
+  UBlockWorld world;
+  for (int i = 0; i < 257; ++i)
+    world.GetChunkManager().EnsureChunk({i, 0, 0});
+  for (const int cap : {24, 64})
+  {
+    for (int mode = 0; mode < 4; ++mode)
+    {
+      UChunkMeshCache cache;
+      for (int i = 0; i < 257; ++i)
+      {
+        const glm::ivec3 key(i, 0, 0);
+        if (mode == 0 || mode == 2 || (mode == 3 && i % 2))
+          cache.MarkDirty(key);
+        if (mode == 1 || mode == 2 || (mode == 3 && !(i % 2)))
+          cache.RequestRemeshAfterApply(key);
+      }
+      const auto count = cache.GetDirtyCount();
+      const auto after = cache.GetRemeshAfterApplyCount();
+      int visits = -1;
+      Expect(cache.PruneGhostDirty(world, 0, &visits) == 0 && visits == 0, "zero budget");
+      Expect(cache.PruneGhostDirty(world, cap, &visits) == 0 && visits == cap,
+             "all live checks consume budget");
+      Expect(cache.GetDirtyCount() == count && cache.GetRemeshAfterApplyCount() == after,
+             "both pending owners retained");
+      const auto state = cache.GetDirtyStorageSourceSnapshot();
+      const auto &view = state.cells[static_cast<size_t>(ChunkDirtyStorageCell::UnifiedQueue)];
+      Expect(view.elements == 0 && (!count || !state.unified_current), "no unified copy");
+      std::cerr << "D03 cap=" << cap << " mode=" << mode << " examined=" << visits
+                << " unified=" << view.elements << " removed=0" << std::endl;
+      Expect(cache.PruneGhostDirty(world, 514, &visits) == 0 && visits == 257,
+             "overlapping owners consume only one visit");
+      UBlockWorld absent;
+      int calls = 0, removed = 0;
+      while (removed < 257 && calls < (257 + cap - 1) / cap)
+      {
+        const int n = cache.PruneGhostDirty(absent, cap, &visits);
+        Expect(n == visits && visits <= cap, "each absent coordinate retired once");
+        removed += n;
+        ++calls;
+      }
+      Expect(removed == 257 && !cache.GetDirtyCount() && !cache.GetRemeshAfterApplyCount(),
+             "all absent work drains within first traversal");
+    }
+    UChunkMeshCache mixed;
+    for (int i = 0; i < 256; ++i)
+      mixed.MarkDirty({i, 0, 0});
+    mixed.RequestRemeshAfterApply({999, 0, 0});
+    for (int i = 0; i < (257 + cap - 1) / cap; ++i)
+    {
+      mixed.MarkDirty({1000 + i, 0, 0});
+      mixed.RequestRemeshAfterApply({2000 + i, 0, 0});
+      mixed.PruneGhostDirty(world, cap);
+    }
+    Expect(!mixed.IsRemeshAfterApplyPending({999, 0, 0}) && mixed.GetDirtyCount() >= 256,
+           "continuous ingress cannot starve the other owner");
+  }
+  return 0;
+}
+
 static std::size_t TestMeshDirtyHandoff(cutum::UBlockRegistry &registry,
                                         bool emerge, std::size_t refusal,
                                         std::size_t handoff_requests = SIZE_MAX)
@@ -16610,6 +16672,8 @@ int main(int argc, char **argv)
     }
     return 0;
   }
+  if (argc == 2 && std::string_view(argv[1]) == "--ghost-prune-bound")
+    return TestGhostPruneBound();
   if (argc == 3 && std::string_view(argv[1]) == "--mesh-dirty-handoff-one")
   {
     TestMeshDirtyHandoff(registry, false, std::stoull(argv[2]));

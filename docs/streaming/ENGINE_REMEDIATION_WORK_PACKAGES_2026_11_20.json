@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC V06 D03. Connect ghost prune to Dirty.Erase and fair typed RemeshAfterApply storage. Check combined duplicate handling, original workload, allocation/refusal and cache storage. V07 must account for explicit vector refresh and PublishLane cost. Preserve V01 R39.",
+  "next_action": "RC V06 D03. Verify actual allocation refusal, staged copy replacement, overlap churn, reset and registration of ghost test. Check limits after change. V07 must account for linked order refresh/publish and priority scans. Preserve V01 R39.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12696,5 +12696,14 @@
       "bytes": 2877
     },
     "previous_action": "RC V06 D03. Add bounded unlink from ordered lanes and typed RemeshAfterApply maintenance, then run original workload and allocation/storage regressions before V07. Preserve RC window and V01 R39."
+  },
+  "v06_d03_cache": {
+    "status": "PASS_CACHE_BOUNDED_PRUNE_AND_DEFERRED_STORAGE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_CACHE_RESULT_2026_12_16.json",
+      "sha256": "b7a821fb80d6a3d14261881fd54588b479ec2730f60b2f40e5a6b889a54e56bd",
+      "bytes": 5060
+    },
+    "previous_action": "RC V06 D03. Connect ghost prune to Dirty.Erase and fair typed RemeshAfterApply storage. Check combined duplicate handling, original workload, allocation/refusal and cache storage. V07 must account for explicit vector refresh and PublishLane cost. Preserve V01 R39."
   }
 }
