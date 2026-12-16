@@ -9841,13 +9841,24 @@
         "sha256": "d713f1f350dd1f715e09797f3f1295aa253d606c9449793e0f4f79534f321951",
         "bytes": 15063
       }
+    },
+    {
+      "id": "S6.RC16.FOCUS_FLIGHTS",
+      "certificate": "S6_RC16_FOCUS_FLIGHTS_RESULT_2026_12_16.json",
+      "sha256": "1ed5c26692371b561265959203eb8617a063da8f7b9bb091f2e069c5bce4941a",
+      "status": "PASS_STOP_2_OF_2_MOTION_FAIL_AGGREGATE_UNTESTED",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FOCUS_FLIGHTS_RESULT_2026_12_16.json",
+        "sha256": "1ed5c26692371b561265959203eb8617a063da8f7b9bb091f2e069c5bce4941a",
+        "bytes": 66282
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC16 two World_261 stop repetitions with native GPU profile and same owner sampling. Retain all prior FAIL, V12/13 and R40.",
+  "next_action": "RC16 retain two scoped stop passes. Movement still fails 16s missing readiness and frame time. Reduce repeated light transport work without removing physical evidence. Keep V01 R40, R38 obligations, V12/13 and exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23237,5 +23248,14 @@
       "bytes": 15063
     },
     "previous_action": "RC test active mesh focus beyond render radius at DropRemeshDirtyBeyondRadius. Preserve all prior movement failures, R40 V12/13 and stage exits."
+  },
+  "rc16_focus_flights": {
+    "status": "PASS_STOP_2_OF_2_MOTION_FAIL_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FOCUS_FLIGHTS_RESULT_2026_12_16.json",
+      "sha256": "1ed5c26692371b561265959203eb8617a063da8f7b9bb091f2e069c5bce4941a",
+      "bytes": 66282
+    },
+    "previous_action": "RC16 two World_261 stop repetitions with native GPU profile and same owner sampling. Retain all prior FAIL, V12/13 and R40."
   }
 }

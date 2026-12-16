@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC16 two World_261 stop repetitions with native GPU profile and same owner sampling. Retain all prior FAIL, V12/13 and R40.",
+  "next_action": "RC16 retain two scoped stop passes. Movement still fails 16s missing readiness and frame time. Reduce repeated light transport work without removing physical evidence. Keep V01 R40, R38 obligations, V12/13 and exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14874,5 +14874,14 @@
       "bytes": 15063
     },
     "previous_action": "RC test active mesh focus beyond render radius at DropRemeshDirtyBeyondRadius. Preserve all prior movement failures, R40 V12/13 and stage exits."
+  },
+  "rc16_focus_flights": {
+    "status": "PASS_STOP_2_OF_2_MOTION_FAIL_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FOCUS_FLIGHTS_RESULT_2026_12_16.json",
+      "sha256": "1ed5c26692371b561265959203eb8617a063da8f7b9bb091f2e069c5bce4941a",
+      "bytes": 66282
+    },
+    "previous_action": "RC16 two World_261 stop repetitions with native GPU profile and same owner sampling. Retain all prior FAIL, V12/13 and R40."
   }
 }
