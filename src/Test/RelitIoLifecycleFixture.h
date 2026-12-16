@@ -198,10 +198,14 @@ inline void OptionalWithdrawal(const Path &root,Json &out)
   const auto predecessor_a=Mesh(w,{0,-3,0}),predecessor_b=Mesh(w,{4,-3,0});const int trusted_before=w.GetPhysicsTelemetry().DiskLightTrustedN;
   Native::Require(p.IsColumnLightComplete({0,0})&&p.IsColumnLightComplete({4,0}),"both actual saved metadata and Full coverage complete");
   for(int x:{0,4}){for(int cy=-4;cy<=-2;++cy)w.GetBlockWorld().GetChunkManager().RemoveChunk({x,cy,0});w.ClearColumnEmergeState({x,0});
+    w.GetStreamingService()->GetStreamer()->InvalidateTerrainSliceEvidence({x,0,0});
+    Native::Require(!w.IsTerrainColumnCompleteFast({x,0,0}),"missing terrain before optional reload");
     Native::Require(p.RequestAsyncTerrainColumnLoad(w,{x,0,0},4242+x)==TerrainColumnRead::Pending,"actual two-column saved load admitted");}
   Wait(w);auto &io=Probe::ActualIo(w);auto returned=io.DrainLoads();Native::Require(returned.size()==6&&
     std::count_if(returned.begin(),returned.end(),[](const auto &r){return r.columnLight&&r.columnLight->size()==3;})==2,"actual6 returned slices with two saved3 receipt owners");
   io.RequeueLoads(std::move(returned));returned.clear();p.TickAsyncChunkIo(w,16,1000.0);
+  Native::Require(w.IsTerrainColumnCompleteFast({0,0,0})&&w.IsTerrainColumnCompleteFast({4,0,0}),
+    "installed terrain visible before optional restore round completes");
   const auto first_a=View(w,{0,0,0}),first_b=View(w,{4,0,0});out["after_first_restore_pass"]={{"A",first_a},{"B",first_b}};
   Native::Require(first_a["remaining"]==0&&first_b["remaining"]==0&&first_a["restore_visits"]==1&&first_b["restore_visits"]==4&&
     first_b["restore_tickets"]==4&&w.GetPhysicsTelemetry().DiskLightTrustedN==trusted_before,"single real restore pass retains actual round counts1 and4");

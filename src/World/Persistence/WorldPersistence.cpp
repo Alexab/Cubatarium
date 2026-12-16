@@ -5496,6 +5496,12 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
           continue;
         }
 
+        // A query during incremental installation may have cached false.
+        // Recheck actual terrain while the optional light tickets rotate.
+        if (!state.had_disk_read_failure && !state.had_invalid_token &&
+            world.Streaming && world.Streaming->GetStreamer())
+          world.Streaming->GetStreamer()->InvalidateTerrainSliceEvidence(ground);
+
         // Keep the sole demand/install owner for one fair optional-cache round.
         // A cache miss still takes ordinary recovery,never grants readiness.
         static_assert(SectionLightRestoreQueue::MaxCount <= UINT16_MAX);
@@ -6497,6 +6503,8 @@ std::size_t UWorldPersistence::RetireCancelledAirLoad(
       state.installed_terrain.RetireAir(world.BlockWorld.GetChunkManager());
   if (!retired.empty())
   {
+    if (world.Streaming && world.Streaming->GetStreamer())
+      world.Streaming->GetStreamer()->InvalidateTerrainSliceEvidence(ground_coord);
     PendingSectionLightRestores.CancelColumn(ground_coord);
     ClearColumnLightComplete({ground_coord.x, ground_coord.z},
                              "cancelled_disk_air_retired");

@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 R26. Decouple known terrain availability from optional global light restore round. Preserve demand owner, cancellation, save barriers, fair cache visits, certificate checks and normal recovery. Test lifecycle and repeat R25 strict 600s pilot. Retain R25 draw FAIL. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+  "next_action": "S6.05 V01 R27. Use R26 healthy CPU pilot to bind the stale-removal live control and verify expected failure with matched healthy route, fresh reload and independent field/draw evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12552,5 +12552,14 @@
       "bytes": 5814
     },
     "previous_action": "S6.05 V01 R25. Separate slice application, persisted light restore round and terrain finalization waits before changing scheduling. Check six post-completion rays for dependent relight timing. Keep all budgets, certificates and publication requirements. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
+  },
+  "v01_launch_r26_2026_12_16": {
+    "status": "R26_RELEASE_CPU_REMOVAL_PILOT_DRAW_CAMERA_ROUTE_PASS_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R26_RESULT_2026_12_16.json",
+      "sha256": "74b540251aa1dd5f95052c41c894fd0c2ff790d4be796294b8d89f0c35a3823d",
+      "bytes": 7843
+    },
+    "previous_action": "S6.05 V01 R26. Decouple known terrain availability from optional global light restore round. Preserve demand owner, cancellation, save barriers, fair cache visits, certificate checks and normal recovery. Test lifecycle and repeat R25 strict 600s pilot. Retain R25 draw FAIL. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
   }
 }

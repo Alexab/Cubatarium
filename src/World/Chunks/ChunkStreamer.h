@@ -141,6 +141,14 @@ public:
     NearLoadRadius = radius_chunks;
   }
   void NotifyChunkCommitted(glm::ivec3 chunkCoord);
+  // Invalidate only the derived answer. Generation, seam notifications and
+  // light publication still belong to their normal commit paths.
+  void InvalidateTerrainSliceEvidence(glm::ivec3 ground) const
+  {
+    ground.y = 0;
+    ++TerrainEvidenceRevision;
+    TerrainCompleteCache.erase(ground);
+  }
   void MarkPersistedColumnsFromWorld();
   void SetRenderDistance(int chunks)
   {
