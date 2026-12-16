@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC desktop Release verification of D03 and D04, then V01 R39. Keep D05 pending V12 and preserve V13 equal-load verification and all exits.",
+  "next_action": "RC inspect TickBlockPhysics cost and missed readiness at (-3,3). Preserve R39, D05, V12/V13, all stage exits and prior FAIL.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14758,5 +14758,14 @@
       "bytes": 2701
     },
     "previous_action": "RC S6.04 V10 D07 diagnostic protocol. Preserve V01 R39, V08/V12 prerequisites, V12 C_PROVIDER, V13, all exits."
+  },
+  "rc16_motion": {
+    "status": "UNTESTED_AGGREGATE_ANALYZER_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_MOTION_RESULT_2026_12_16.json",
+      "sha256": "d702e6d3af4817324910ef774a3c27d33b8dbaef3fb49e52dbec51002923bc28",
+      "bytes": 31109
+    },
+    "previous_action": "RC desktop Release verification of D03 and D04, then V01 R39. Keep D05 pending V12 and preserve V13 equal-load verification and all exits."
   }
 }
