@@ -10270,6 +10270,17 @@
         "sha256": "8581c7daefddbb5b7c28227230eac71cdff08f648fdd54d2fc1c1c10b03c6901",
         "bytes": 69289
       }
+    },
+    {
+      "id": "S6.RC16.LEND",
+      "certificate": "S6_RC16_LEND_RESULT_2026_12_16.json",
+      "sha256": "860229a88bd1602e317feaf81374aa7498a74602b996843c54e2494c298d7052",
+      "status": "REJECTED_MOTION_FAIL_RESTORED",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_LEND_RESULT_2026_12_16.json",
+        "sha256": "860229a88bd1602e317feaf81374aa7498a74602b996843c54e2494c298d7052",
+        "bytes": 69609
+      }
     }
   ],
   "completed_handoff": {
@@ -24006,6 +24017,15 @@
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FLOOR_RESULT_2026_12_16.json",
       "sha256": "8581c7daefddbb5b7c28227230eac71cdff08f648fdd54d2fc1c1c10b03c6901",
       "bytes": 69289
+    },
+    "previous_action": "Stop by 21:00 Moscow. Check motion schedule and document release debts, preserve S0-S6."
+  },
+  "rc16_lend": {
+    "status": "REJECTED_MOTION_FAIL_RESTORED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_LEND_RESULT_2026_12_16.json",
+      "sha256": "860229a88bd1602e317feaf81374aa7498a74602b996843c54e2494c298d7052",
+      "bytes": 69609
     },
     "previous_action": "Stop by 21:00 Moscow. Check motion schedule and document release debts, preserve S0-S6."
   }
