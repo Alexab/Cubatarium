@@ -1,3 +1,4 @@
+#include "World/Physics/FluidEditLightBatch.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
@@ -491,6 +492,27 @@ static void TestFluidLightInputIdentity()
              world.GetLightInputValidationStats().memo_hits > stats.memo_hits &&
              world.GetLightInputValidationStats().epoch_resets == stats.epoch_resets,
          "fluid-only edits reuse the proof, transport volume and cached validation");
+  FluidEditLightBatch batch;
+  batch.Add(cell, light_clock != world.GetChunkManager().GetGeometryInputRevision());
+  Expect(batch.CanReuse(world, LightingMode::Full, catalog) &&
+             !batch.CanReuse(world, LightingMode::Flat, catalog) &&
+             !batch.CanReuse(world, LightingMode::Full, nullptr),
+         "only a current physical lighting volume supports level-only reuse");
+  auto mixed = batch;
+  mixed.Add(cell, true);
+  mixed.Add(cell, false);
+  Expect(!mixed.CanReuse(world, LightingMode::Full, catalog),
+         "a later level update cannot hide a prior geometry change");
+  auto missing = batch;
+  missing.Add(cell + glm::ivec3(0, 16, 0), false);
+  Expect(!missing.CanReuse(world, LightingMode::Full, catalog),
+         "every touched section needs a complete padded proof");
+  UBlockWorld stale;
+  populate(stale, 4);
+  RelightBlocksAroundEdit(stale, *registry, {cell});
+  stale.SetBlock({0, -38, 8}, 50);
+  Expect(!batch.CanReuse(stale, LightingMode::Full, catalog),
+         "neighbor change after the fluid tick blocks light reuse");
   const auto refreshed = CaptureSectionLight(world, section, catalog);
   Expect(refreshed && refreshed->checksum == receipt->checksum, "fluid level preserves the disk receipt");
 

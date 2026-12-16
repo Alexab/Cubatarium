@@ -1,3 +1,5 @@
+#include "World/Lighting/IULightingPipeline.h"
+#include "World/Physics/FluidEditLightBatch.h"
 #include "World/Physics/WorldBlockPhysicsService.h"
 #include "App/Platform/Log.h"
 #include "Core/Environment.h"
@@ -269,15 +271,15 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
     bool immediate;
   };
   std::vector<VisualEdit> visual_edits;
-  std::map<std::pair<int, int>, std::vector<glm::ivec3>> light_edits;
-  const auto note_edit = [&](glm::ivec3 pos, bool immediate, bool relight)
+  std::map<std::pair<int, int>, FluidEditLightBatch> light_edits;
+  const auto note_edit = [&](glm::ivec3 pos, bool immediate, bool relight, bool geometry_changed = true)
   {
     const auto section = UChunkManager::WorldToChunk(pos);
     // Save obligations belong to the mutation, before any visual work.
     world.ModifiedChunks.insert(section);
     visual_edits.push_back({pos, immediate});
     if (relight)
-      light_edits[{section.x, section.z}].push_back(pos);
+      light_edits[{section.x, section.z}].Add(pos, geometry_changed);
   };
   const auto process_reactions = [&](glm::ivec3 changed_pos)
   {
@@ -360,7 +362,10 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
     {
       continue;
     }
+    const auto &chunks = world.GetBlockWorld().GetChunkManager();
+    const auto before_geometry = chunks.GetGeometryInputRevision();
     const FluidSpreadStats stats = FluidSystem.Tick(world, pos);
+    const bool changed = chunks.GetGeometryInputRevision() != before_geometry;
     world.AccumulateFluidStats(stats);
     if (stats.NeedsReschedule)
     {
@@ -369,9 +374,9 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
     for (const FluidSpreadChange &change : stats.Changes)
     {
       const bool immediate = world.IsWithinLiquidUpdateRadius(change.BlockPos);
-      note_edit(change.BlockPos, immediate, /*relight=*/true);
+      note_edit(change.BlockPos, immediate, /*relight=*/true, changed);
       if (change.NeighborPos != change.BlockPos)
-        note_edit(change.NeighborPos, immediate, /*relight=*/true);
+        note_edit(change.NeighborPos, immediate, /*relight=*/true, changed);
       PublishFluidChange(world, change);
       process_reactions(change.BlockPos);
       process_reactions(change.NeighborPos);
@@ -383,14 +388,26 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
   // per call keeps distant edits out of a shared dense transport domain.
   const auto after_fluids = stamp();
   PhysicsEditInvalidations invalidations;
-  for (auto &[column, positions] : light_edits)
+  size_t reused_columns = 0;
+  for (auto &[column, batch] : light_edits)
   {
+    auto &positions = batch.positions;
     std::sort(positions.begin(), positions.end(), [](const auto &a, const auto &b)
     {
       return std::tie(a.x, a.y, a.z) < std::tie(b.x, b.y, b.z);
     });
     positions.erase(std::unique(positions.begin(), positions.end()), positions.end());
-    world.ApplyEditFastRelight(positions, &invalidations);
+    if (!world.IsLightingRelightDeferred() && world.BlockRegistry && world.MeshService &&
+        batch.CanReuse(world.GetBlockWorld(), world.GetLightingPipeline().GetMode(),
+                       world.BlockRegistry->GetDefinitionsCatalogSnapshot()))
+    {
+      // Fluid surfaces still change. Retire old captures exactly as in
+      // ApplyEditFastRelight, then allow the ordinary visual edit pass.
+      world.MeshService->InvalidateEditMeshNeighborhood(positions, &invalidations);
+      ++reused_columns;
+    }
+    else
+      world.ApplyEditFastRelight(positions, &invalidations);
   }
   const auto after_light = stamp();
   for (const auto &edit : visual_edits)
@@ -413,6 +430,7 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
         " light_us=" + micros(after_fluids, after_light) +
         " visual_us=" + micros(after_light, after_visual) +
         " columns=" + std::to_string(light_edits.size()) +
+        " reused_columns=" + std::to_string(reused_columns) +
         " edits=" + std::to_string(visual_edits.size()) +
         " fluid_events=" + std::to_string(fluid_events.size()));
   }
