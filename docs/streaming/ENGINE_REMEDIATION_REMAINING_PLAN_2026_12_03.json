@@ -35,9 +35,9 @@
   },
   "progress": {
     "execution_steps_total": 25,
-    "execution_steps_complete": 12,
-    "note": "A01-A11 and V06 accepted. 36/42 packages accepted. Stage exits remain open.",
-    "execution_steps_remaining": 13
+    "execution_steps_complete": 13,
+    "note": "A01-A11 and V06-V07 accepted. 36/42 packages accepted. Stage exits remain open.",
+    "execution_steps_remaining": 12
   },
   "corrections": [
     {
@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "RC V07 D04 R8. Remove synchronous lane materialization at cursor snapshot without losing fair progress under mutation. Then reconcile V07 ordering scope, residual separate scans and native regression. Preserve RC window and V01 R39, V12.",
+    "immediate_primary": "RC S6.04 V09 D06. Reconcile light flags snapshot against 10 ms condition on declared workload, then V10 D07. V08 D05 needs V12. Preserve V01 R39, RC rebuild, native tests and all S0-S6 exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -15429,7 +15429,7 @@
       "id": "V07",
       "package": "S6.04",
       "title": "D04: ограничить dirty ordering",
-      "status": "IN_PROGRESS_VIEW",
+      "status": "COMPLETE",
       "depends_on": [
         "V06"
       ],
@@ -15444,7 +15444,11 @@
       "case_ids": [
         "D04_DIRTY_ORDERING"
       ],
-      "closure_receipt": null,
+      "closure_receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_SYNC_RESULT_2026_12_16.json",
+        "sha256": "42d3378403a40fddd1c84ddafd36cf3967add72edbdfad0cd14a170b9068ac37",
+        "bytes": 10553
+      },
       "attempt_log": [
         {
           "status": "PASS_PREFIX_BOUNDARIES_ONLY",
@@ -15500,6 +15504,14 @@
             "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_VIEW_RESULT_2026_12_16.json",
             "sha256": "820573854801a793a1e6afadbb719274114025047de631c79eed15a53a3e650f",
             "bytes": 7911
+          }
+        },
+        {
+          "status": "PASS_V07_D04_BOUNDED_ORDERING",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_SYNC_RESULT_2026_12_16.json",
+            "sha256": "42d3378403a40fddd1c84ddafd36cf3967add72edbdfad0cd14a170b9068ac37",
+            "bytes": 10553
           }
         }
       ],
@@ -19245,7 +19257,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "RC V07 D04 R8. Remove synchronous lane materialization at cursor snapshot without losing fair progress under mutation. Then reconcile V07 ordering scope, residual separate scans and native regression. Preserve RC window and V01 R39, V12.",
+  "next_action": "RC S6.04 V09 D06. Reconcile light flags snapshot against 10 ms condition on declared workload, then V10 D07. V08 D05 needs V12. Preserve V01 R39, RC rebuild, native tests and all S0-S6 exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25033,5 +25045,14 @@
       "bytes": 7911
     },
     "previous_action": "RC V07 D04 R7. Quantify legacy lane and unified materialization at scheduler boundaries separately from bounded ranking. Reconcile numerical source visits, order, and dispatch evidence before V07 closure. Preserve RC window, V01 R39, V08/V12 prerequisites and all exits."
+  },
+  "v07_d04_sync": {
+    "status": "PASS_V07_D04_BOUNDED_ORDERING",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_SYNC_RESULT_2026_12_16.json",
+      "sha256": "42d3378403a40fddd1c84ddafd36cf3967add72edbdfad0cd14a170b9068ac37",
+      "bytes": 10553
+    },
+    "previous_action": "RC V07 D04 R8. Remove synchronous lane materialization at cursor snapshot without losing fair progress under mutation. Then reconcile V07 ordering scope, residual separate scans and native regression. Preserve RC window and V01 R39, V12."
   }
 }

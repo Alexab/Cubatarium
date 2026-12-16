@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC V07 D04 R8. Remove synchronous lane materialization at cursor snapshot without losing fair progress under mutation. Then reconcile V07 ordering scope, residual separate scans and native regression. Preserve RC window and V01 R39, V12.",
+  "next_action": "RC S6.04 V09 D06. Reconcile light flags snapshot against 10 ms condition on declared workload, then V10 D07. V08 D05 needs V12. Preserve V01 R39, RC rebuild, native tests and all S0-S6 exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12777,5 +12777,14 @@
       "bytes": 7911
     },
     "previous_action": "RC V07 D04 R7. Quantify legacy lane and unified materialization at scheduler boundaries separately from bounded ranking. Reconcile numerical source visits, order, and dispatch evidence before V07 closure. Preserve RC window, V01 R39, V08/V12 prerequisites and all exits."
+  },
+  "v07_d04_sync": {
+    "status": "PASS_V07_D04_BOUNDED_ORDERING",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_SYNC_RESULT_2026_12_16.json",
+      "sha256": "42d3378403a40fddd1c84ddafd36cf3967add72edbdfad0cd14a170b9068ac37",
+      "bytes": 10553
+    },
+    "previous_action": "RC V07 D04 R8. Remove synchronous lane materialization at cursor snapshot without losing fair progress under mutation. Then reconcile V07 ordering scope, residual separate scans and native regression. Preserve RC window and V01 R39, V12."
   }
 }

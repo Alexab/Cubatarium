@@ -147,6 +147,18 @@ public:
   PendingIterator FindPending(glm::ivec3 key) const;
   PendingIterator RemoveAt(PendingIterator it);
 
+  // Publication may retire and re-admit a coordinate during a synchronous
+  // batch. A coordinate alone cannot identify the original pending request.
+  struct SyncTicket
+  {
+    glm::ivec3 coord{0};
+    uint64_t admission{};
+  };
+  SyncTicket SyncStart(bool first, SyncTicket resume) const;
+  SyncTicket SyncNext(SyncTicket current) const;
+  bool SyncCurrent(bool first, SyncTicket ticket) const;
+  bool LaneViewStale(bool first) const { return (first ? FirstOrder : RemeshOrder).stale; }
+
   using iterator = std::vector<glm::ivec3>::iterator;
   using const_iterator = std::vector<glm::ivec3>::const_iterator;
   iterator begin()
@@ -284,7 +296,7 @@ private:
   {
     uint64_t frame;
     glm::ivec3 previous, next;
-    uint64_t rank{};
+    uint64_t rank{}, admission{};
     glm::ivec3 lanePrev{0}, laneNext{0};
     glm::ivec3 orderPrev{0}, orderNext{0};
     glm::ivec3 agePrev{0}, ageNext{0};

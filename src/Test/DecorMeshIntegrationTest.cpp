@@ -174,6 +174,11 @@ struct MeshBuilderAdmissionTestAccess
 
 struct ChunkMeshCaptureAdmissionTestAccess
 {
+  static bool HasStaleSyncView(const UChunkMeshCache &cache)
+  {
+    return cache.Dirty.LaneViewStale(true);
+  }
+
   static size_t AfterBuckets(const UChunkMeshCache &cache)
   {
     return cache.RemeshAfterApply.Storage().bucket_count();
@@ -11567,6 +11572,9 @@ static void TestSynchronousDirtyMeshProgress(
       MeshScheduleBudget::Scope observe(phase);
       cache.RebuildDirtyChunksWithStats(world, registry, 1, 1);
     }
+    if (!tick)
+      Expect(ChunkMeshCaptureAdmissionTestAccess::HasStaleSyncView(cache),
+             "one blocked sync visit did not build the first mesh vector");
     Expect(phase.valid && phase.visits[size_t(MeshScheduleBudget::Pass::Sync)] == 1 &&
                phase.visits[size_t(MeshScheduleBudget::Pass::Deferred)] == 1 &&
                phase.Upper()->rebuild == 1 && !phase.resident_scan,

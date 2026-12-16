@@ -442,8 +442,52 @@ static void TestBorrowedOrder(int count)
          "linked consumers need no unified buffer");
 }
 
+static void TestSyncTickets(int n)
+{
+  using Queue = cutum::UChunkDirtySet;
+  Queue dirty;
+  for (int i = 0; i < n; ++i)
+  {
+    dirty.MarkDirty({i, 0, 0});
+    dirty.MarkDirtyPriority({i, 1, 0});
+  }
+  auto copy = dirty;
+  for (const bool first : {true, false})
+  {
+    auto ticket = dirty.SyncStart(first, {});
+    for (int i = 0; i < n; ++i)
+    {
+      const auto expected = glm::ivec3(first ? n - 1 - i : i, int(first), 0);
+      Expect(ticket.coord == expected && dirty.SyncCurrent(first, ticket), "linked lane order");
+      const auto next = dirty.SyncNext(ticket);
+      if (first) dirty.MarkDirtyPriority({n + i, 1, 0});
+      else dirty.MarkDirty({n + i, 0, 0});
+      if (i % 3 == 0)
+      {
+        dirty.Erase(expected);
+        Expect(!dirty.SyncNext(ticket).admission, "retired key has no successor");
+        if (first) dirty.MarkDirtyPriority(expected);
+        else dirty.MarkDirty(expected);
+        Expect(!dirty.SyncCurrent(first, ticket) && copy.SyncCurrent(first, ticket),
+               "fresh same-key owner rejects old ticket");
+      }
+      ticket = dirty.SyncStart(first, next);
+    }
+    Expect(dirty.LaneViewStale(first), "sync traversal did not refresh the entire lane");
+  }
+  auto pending = dirty.SyncStart(true, {});
+  dirty.MarkDirty(pending.coord, true);
+  Expect(!dirty.SyncCurrent(true, pending), "lane change invalidates selection");
+  dirty.Clear();
+  dirty.MarkDirtyPriority(pending.coord);
+  Expect(!dirty.SyncCurrent(true, pending), "world clear cannot revive a ticket");
+  Expect(dirty.GetStorageSourceSnapshot().cells[2].capacity == 0, "no unified allocation");
+}
+
 int main()
 {
+  TestSyncTickets(257);
+  TestSyncTickets(4096);
   TestBorrowedOrder(257);
   TestBorrowedOrder(4096);
   TestTallRelitColumn(4096, 100000);

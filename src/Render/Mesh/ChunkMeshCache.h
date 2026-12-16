@@ -1937,7 +1937,9 @@ private:
   bool SynchronousMeshDeliveryCancelled_{false};
   bool SynchronousDirtyRemeshNext_{false};
   uint64_t MeshDeliveryReset_{0};
-  std::array<size_t, 2> SynchronousDirtyCursor_{};
+  // Cursor diagnostics expose the pending admission IDs, not vector offsets.
+  std::array<uint64_t, 2> SynchronousDirtyCursor_{};
+  std::array<glm::ivec3, 2> SynchronousDirtyNext_{};
   struct GeometryAwaitingLight
   {
     MeshBuildResult result;

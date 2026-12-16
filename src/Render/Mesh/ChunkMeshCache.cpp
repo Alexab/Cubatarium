@@ -15280,33 +15280,30 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   // The existing visit budget covers both lanes. A retained ticket advances
   // its lane's cursor so an unavailable prefix cannot monopolize future ticks.
   // Copy only those visits: publication callbacks can mutate or retire lanes.
-  const auto &first_mesh_queue = Dirty.FirstMeshQueue();
-  const auto &remesh_queue = Dirty.RemeshQueue();
   const size_t count = MeshScheduleBudget::Begin(Pass::Sync, Dirty.GetCount(), sync_budget);
   const size_t remesh_share = (count + static_cast<size_t>(SynchronousDirtyRemeshNext_)) / 2;
-  const size_t reserved_remesh = std::min(remesh_queue.size(), remesh_share);
-  const size_t first_mesh_count =
-      std::min(first_mesh_queue.size(), count - reserved_remesh);
+  const size_t reserved_remesh = std::min(Dirty.GetRemeshCount(), remesh_share);
+  const size_t first_mesh_count = std::min(Dirty.GetFirstMeshCount(), count - reserved_remesh);
   const size_t remesh_count = count - first_mesh_count;
-  const auto normalize_cursor = [](size_t cursor, size_t size) {
-    return size ? cursor % size : size_t{0};
-  };
-  auto cursor = SynchronousDirtyCursor_;
-  cursor[0] = normalize_cursor(cursor[0], first_mesh_queue.size());
-  cursor[1] = normalize_cursor(cursor[1], remesh_queue.size());
-  std::vector<glm::ivec3> sync_candidates;
+  using Ticket = UChunkDirtySet::SyncTicket;
+  std::array<Ticket, 2> following{};
+  std::vector<Ticket> sync_candidates;
   try
   {
     sync_candidates.reserve(count);
-    const auto append = [&](const std::vector<glm::ivec3> &lane, size_t next, size_t visits) {
+    const auto append = [&](size_t lane, size_t visits) {
+      if (!visits)
+        return;
+      auto next = Dirty.SyncStart(lane == 0, {SynchronousDirtyNext_[lane], SynchronousDirtyCursor_[lane]});
       for (size_t n = 0; n < visits; ++n)
       {
-        sync_candidates.push_back(lane[next]);
-        next = (next + 1) % lane.size();
+        sync_candidates.push_back(next);
+        next = Dirty.SyncNext(next);
       }
+      following[lane] = next;
     };
-    append(first_mesh_queue, cursor[0], first_mesh_count);
-    append(remesh_queue, cursor[1], remesh_count);
+    append(0, first_mesh_count);
+    append(1, remesh_count);
   }
   catch (const std::bad_alloc &)
   {
@@ -15322,12 +15319,9 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         (SynchronousDirtyRemeshNext_ && remesh_visited < remesh_count);
     const size_t candidate_index = visit_remesh ? first_mesh_count + remesh_visited++
                                                 : first_mesh_visited++;
-    const auto coord = sync_candidates[candidate_index];
-    const auto same_lane = [&]() {
-      return visit_remesh ? Dirty.Contains(coord) && !Dirty.IsFirstMesh(coord)
-                          : Dirty.IsFirstMesh(coord);
-    };
-    if (same_lane())
+    const auto ticket = sync_candidates[candidate_index];
+    const auto coord = ticket.coord;
+    if (Dirty.SyncCurrent(!visit_remesh, ticket))
     {
       if (IsGeometryAwaitingLight(coord))
       {
@@ -15350,10 +15344,11 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         }
       }
     }
-    const size_t lane_size = visit_remesh ? Dirty.GetRemeshCount() : Dirty.GetFirstMeshCount();
-    // When a visit releases its ticket, the next live entry slides into its slot.
-    cursor[visit_remesh] = normalize_cursor(cursor[visit_remesh] + same_lane(), lane_size);
-    SynchronousDirtyCursor_ = cursor;
+    const size_t lane_end = visit_remesh ? count : first_mesh_count;
+    const auto next = candidate_index + 1 < lane_end
+        ? sync_candidates[candidate_index + 1] : following[visit_remesh];
+    SynchronousDirtyNext_[visit_remesh] = next.coord;
+    SynchronousDirtyCursor_[visit_remesh] = next.admission;
     SynchronousDirtyRemeshNext_ = !visit_remesh;
   }
   LastMeshDirtySyncN += rebuilt;
@@ -15634,6 +15629,7 @@ void UChunkMeshCache::ClearReturnedMeshResults(JobTerminalReason reason)
 {
   ++MeshDeliveryReset_;
   SynchronousDirtyCursor_ = {};
+  SynchronousDirtyNext_ = {};
   SynchronousDirtyRemeshNext_ = false;
   ClearSynchronousMeshDelivery();
   for (const auto &result : ReturnedMeshResults_)

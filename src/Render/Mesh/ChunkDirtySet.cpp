@@ -210,6 +210,7 @@ UChunkDirtySet::AdmitAge(glm::ivec3 coord)
   MeshMaintenanceOrder::Append(EnqueueFrameByCoord, MaintenanceHead, coord, rank);
   // Advance of the maintenance head must never skip ranking candidates.
   auto &node = entry.first->second;
+  node.admission = rank;
   if (EnqueueFrameByCoord.size() == 1)
     OrderingHead = node.orderPrev = node.orderNext = coord;
   else
@@ -785,6 +786,34 @@ UChunkDirtySet::PendingRange UChunkDirtySet::PendingLane(bool first) const
 UChunkDirtySet::PendingIterator UChunkDirtySet::FindPending(glm::ivec3 key) const
 {
   return Contains(key) ? PendingIterator(this, key, IsFirstMesh(key), true) : PendingIterator{};
+}
+
+bool UChunkDirtySet::SyncCurrent(bool first, SyncTicket ticket) const
+{
+  if (!ticket.admission)
+    return false;
+  const auto it = EnqueueFrameByCoord.find(ticket.coord);
+  return it != EnqueueFrameByCoord.end() && it->second.admission == ticket.admission &&
+         (it->second.ageLane == PendingAge::AgeLane::First) == first;
+}
+
+UChunkDirtySet::SyncTicket UChunkDirtySet::SyncStart(bool first, SyncTicket resume) const
+{
+  const auto &lane = first ? FirstOrder : RemeshOrder;
+  if (!lane.count)
+    return {};
+  if (SyncCurrent(first, resume))
+    return resume;
+  return {lane.head, EnqueueFrameByCoord.at(lane.head).admission};
+}
+
+UChunkDirtySet::SyncTicket UChunkDirtySet::SyncNext(SyncTicket current) const
+{
+  const auto it = EnqueueFrameByCoord.find(current.coord);
+  if (it == EnqueueFrameByCoord.end() || it->second.admission != current.admission)
+    return {};
+  const auto next = it->second.laneNext;
+  return {next, EnqueueFrameByCoord.at(next).admission};
 }
 
 UChunkDirtySet::PendingIterator UChunkDirtySet::RemoveAt(PendingIterator it)
