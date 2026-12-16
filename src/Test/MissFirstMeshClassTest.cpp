@@ -3691,6 +3691,18 @@ int main()
     using cutum::ApplyBinding;
     using cutum::ClassifyApplyBinding;
     using cutum::EarnedRelightApplyCap;
+    using cutum::PendingBoundaryCaptureTop;
+    const auto covered_top = [](int lo, int hi)
+    { return lo == 32 && hi == 95; };
+    Expect(PendingBoundaryCaptureTop(-64, 95, 64, covered_top) == 31,
+           "resume below certified sky without skipping unresolved terrain");
+    Expect(PendingBoundaryCaptureTop(-64, 94, 64, covered_top) == 94,
+           "unproven boundary keeps original top");
+    const auto complete = [](int, int) { return true; };
+    Expect(PendingBoundaryCaptureTop(-64, 95, 64, complete) == -33,
+           "retain negative final slice");
+    Expect(PendingBoundaryCaptureTop(-256, 95, 64, complete) == -33,
+           "limit coverage probes on tall columns");
     using cutum::RelightConsumeSliceMs;
     using cutum::ShouldPrioritizeMeshDrainForTicketedConsume;
     using cutum::ShouldPrioritizeMeshScheduleForTicketedConsume;

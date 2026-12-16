@@ -3873,6 +3873,15 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
         band_cy > 0 && !miss_finalize_band)
     {
       const int band_h = band_cy * CHUNK_SIZE;
+      if (!moving && exact_boundary_dependency_band &&
+          world.IsPendingLightBeforeMesh(ground_xz))
+      {
+        relight_max = cutum::PendingBoundaryCaptureTop(
+            relight_min, relight_max, band_h, [&](int low, int high)
+            {
+              return world.HasCurrentColumnLightCoverage(ground_xz, low, high);
+            });
+      }
       const int span = relight_max - relight_min;
       if (span > band_h)
       {

@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "Stop by 21:00 Moscow. Check repeated boundary relight slices and document release debts, preserve S0-S6.",
+  "next_action": "Stop by 21:00 Moscow. Check motion schedule and document release debts, preserve S0-S6.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25546,5 +25546,14 @@
       "bytes": 89429
     },
     "previous_action": "STOP by 21:00 Moscow. S6.05 test first mesh admission at leading edge only in spare slots, preserve overflows, focus definitions, thresholds, all exits. Prepare early release backlog."
+  },
+  "rc16_idle": {
+    "status": "LOWER_SLICES_REACHED_END_ZERO_STOP_AND_MOTION_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_IDLE_RESULT_2026_12_16.json",
+      "sha256": "4fff479609c1e6ed67ef12052c268bde65196e9d79bb141bdc48d8b9adc0574d",
+      "bytes": 69176
+    },
+    "previous_action": "Stop by 21:00 Moscow. Check repeated boundary relight slices and document release debts, preserve S0-S6."
   }
 }

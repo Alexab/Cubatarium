@@ -11,6 +11,23 @@
 namespace cutum
 {
 
+// Coalescing can restore the top of a partially serviced boundary column.
+// Bound proof checks and always leave a real capture for finalization.
+template <class Covered>
+inline int PendingBoundaryCaptureTop(int bottom, int top, int height,
+                                     Covered covered)
+{
+  if (height <= 0)
+    return top;
+  for (int i = 0; i < 2 && top - bottom > height; ++i)
+  {
+    if (!covered(top - height + 1, top))
+      break;
+    top -= height;
+  }
+  return top;
+}
+
 /// FZ2.6-Perf0: why Apply loop stopped (binding constraint SoT).
 enum class ApplyBinding : uint8_t
 {
