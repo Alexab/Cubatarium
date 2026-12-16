@@ -10303,13 +10303,24 @@
         "sha256": "9d2c8b3248861147f91c86d3cf25ae1f85fff95347740dcdbf12e16677ad8bc3",
         "bytes": 70370
       }
+    },
+    {
+      "id": "S6.RC16.EVENING",
+      "certificate": "S6_RC16_EVENING_RESULT_2026_12_16.json",
+      "sha256": "5d70cde6ca24942daa9e8c3b5f13c8140b861a45c7d27ef27fb855bdd5175b5d",
+      "status": "FIXED_FOG_WITHIN_BACKEND_MATCH_CROSS_FAIL_MOTION_FAIL_STOP_PASS",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_EVENING_RESULT_2026_12_16.json",
+        "sha256": "5d70cde6ca24942daa9e8c3b5f13c8140b861a45c7d27ef27fb855bdd5175b5d",
+        "bytes": 706498
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Stop by 21:00 Moscow. Recheck PROBE optics and document release debts, preserve S0-S6.",
+  "next_action": "Check pending GPU fluid surface rows, then stop by 21:00 Moscow. Preserve S0-S6.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -24068,5 +24079,14 @@
       "bytes": 70370
     },
     "previous_action": "Stop by 21:00 Moscow. Check bounded sky transport on GPU and document release debts, preserve S0-S6."
+  },
+  "rc16_evening": {
+    "status": "FIXED_FOG_WITHIN_BACKEND_MATCH_CROSS_FAIL_MOTION_FAIL_STOP_PASS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_EVENING_RESULT_2026_12_16.json",
+      "sha256": "5d70cde6ca24942daa9e8c3b5f13c8140b861a45c7d27ef27fb855bdd5175b5d",
+      "bytes": 706498
+    },
+    "previous_action": "Stop by 21:00 Moscow. Recheck PROBE optics and document release debts, preserve S0-S6."
   }
 }

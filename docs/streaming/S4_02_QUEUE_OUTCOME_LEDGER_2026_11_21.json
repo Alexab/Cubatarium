@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "Stop by 21:00 Moscow. Recheck PROBE optics and document release debts, preserve S0-S6.",
+  "next_action": "Check pending GPU fluid surface rows, then stop by 21:00 Moscow. Preserve S0-S6.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -15243,5 +15243,14 @@
       "bytes": 70370
     },
     "previous_action": "Stop by 21:00 Moscow. Check bounded sky transport on GPU and document release debts, preserve S0-S6."
+  },
+  "rc16_evening": {
+    "status": "FIXED_FOG_WITHIN_BACKEND_MATCH_CROSS_FAIL_MOTION_FAIL_STOP_PASS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_EVENING_RESULT_2026_12_16.json",
+      "sha256": "5d70cde6ca24942daa9e8c3b5f13c8140b861a45c7d27ef27fb855bdd5175b5d",
+      "bytes": 706498
+    },
+    "previous_action": "Stop by 21:00 Moscow. Recheck PROBE optics and document release debts, preserve S0-S6."
   }
 }

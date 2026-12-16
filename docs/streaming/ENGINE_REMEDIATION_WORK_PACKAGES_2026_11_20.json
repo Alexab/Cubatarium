@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "Stop by 21:00 Moscow. Recheck PROBE optics and document release debts, preserve S0-S6.",
+  "next_action": "Check pending GPU fluid surface rows, then stop by 21:00 Moscow. Preserve S0-S6.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -13289,5 +13289,14 @@
       "bytes": 70370
     },
     "previous_action": "Stop by 21:00 Moscow. Check bounded sky transport on GPU and document release debts, preserve S0-S6."
+  },
+  "rc16_evening": {
+    "status": "FIXED_FOG_WITHIN_BACKEND_MATCH_CROSS_FAIL_MOTION_FAIL_STOP_PASS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_EVENING_RESULT_2026_12_16.json",
+      "sha256": "5d70cde6ca24942daa9e8c3b5f13c8140b861a45c7d27ef27fb855bdd5175b5d",
+      "bytes": 706498
+    },
+    "previous_action": "Stop by 21:00 Moscow. Recheck PROBE optics and document release debts, preserve S0-S6."
   }
 }
