@@ -399,8 +399,54 @@ static void TestSyncContract(const std::string &mode)
         "single-section sync calculation never mutates read-only halo light");
 }
 
+static void TestMixedLightEditReuse()
+{
+  using namespace cutum;
+  auto registry = MakeRegistry();
+  const auto catalog = registry->GetDefinitionsCatalogSnapshot();
+  UBlockWorld world;
+  world.SetVerticalProfile(WorldVerticalProfile(-48, -17, -40));
+  world.SetLightingConfigurationIdentity(1);
+  world.SetFluidDefinitions(registry->GetDefinitions());
+  world.SetKnownAirColumnFloorQuery(
+      [](glm::ivec3) { return std::optional<int>(-3); },
+      [] { return UBlockWorld::KnownAirEvidenceVersion{}; });
+  const glm::ivec3 left(-1, -3, 0), right(1, -3, 0);
+  const glm::ivec3 emitter(16, -40, 8);
+  world.SetBlock({-1, -40, 8}, 9);
+  world.SetBlock(emitter, 8);
+  RelightChunk(world, *registry, left, true, true);
+  RelightChunk(world, *registry, right, true, true);
+  const auto sky = world.GetRecordedLightInputContext(left, LightDomain::Sky);
+  const auto block = world.GetRecordedLightInputContext(left, LightDomain::Block);
+  for (const BlockId id : {50, 8})
+  {
+    world.SetBlock(emitter, id);
+    Expect(world.HasCompleteLightSamplingCalculation(left, catalog) &&
+               !world.HasCompleteLightSamplingCalculation(right, catalog),
+           "mixed edit requires one current and one stale section");
+    RelightJobSpec spec;
+    spec.min_world_y = -48;
+    spec.max_world_y = -17;
+    const auto full = UChunkRelightSnapshot::CaptureSections(world, spec, {left, right})
+                          .Compute(*registry);
+    RelightBlocksAroundEdit(world, *registry, {{15, -40, 8}, emitter});
+    Expect(full.chunks.size() == 2 && full.inputs_complete, "full reference covers both sections");
+    for (const auto &data : full.chunks)
+    {
+      const auto light = world.GetCurrentLightSamplingVolume(data.coord);
+      Expect(light && data.padded_light && light->cells == data.padded_light->cells,
+             "mixed edit matches full padded reference for placement and removal");
+    }
+    Expect(sky && block && sky == world.GetRecordedLightInputContext(left, LightDomain::Sky) &&
+               block == world.GetRecordedLightInputContext(left, LightDomain::Block),
+           "mixed edit retains both independent current proofs");
+  }
+}
+
 static void TestFluidLightInputIdentity()
 {
+  TestMixedLightEditReuse();
   using namespace cutum;
   auto registry = MakeRegistry();
   const auto catalog = registry->GetDefinitionsCatalogSnapshot();

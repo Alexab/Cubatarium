@@ -34,7 +34,7 @@ std::vector<glm::ivec3>
 RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
                    const std::vector<glm::ivec3> &coords,
                    bool include_block_light, bool include_skylight,
-                   bool clear_first = true)
+                   bool clear_first = true, bool filter_edit_targets = false)
 {
   // Scratch computation always starts from geometry. The historical clear flag
   // no longer exposes a half-cleared live field or changes the result.
@@ -64,9 +64,25 @@ RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
   spec.include_block_light = include_block_light;
   auto captured_at = capture_started;
   auto computed_at = capture_started;
+  size_t requested = coords.size();
   const auto result = [&] {
-    auto snapshot = UChunkRelightSnapshot::CaptureSections(world, spec, coords);
-    snapshot.SetInputCatalog(registry.GetDefinitionsCatalogSnapshot());
+    const auto catalog = registry.GetDefinitionsCatalogSnapshot();
+    auto snapshot = [&] {
+      if (!filter_edit_targets || coords.size() < 2)
+        return UChunkRelightSnapshot::CaptureSections(world, spec, coords);
+
+      // Only remove write targets with current complete padded proofs for
+      // both channels. CaptureSections still reads the entire geometry halo
+      // and the sky columns of every remaining target.
+      std::vector<glm::ivec3> pending;
+      pending.reserve(coords.size());
+      for (const auto coord : coords)
+        if (!world.HasCompleteLightSamplingCalculation(coord, catalog))
+          pending.push_back(coord);
+      requested = pending.size();
+      return UChunkRelightSnapshot::CaptureSections(world, spec, pending);
+    }();
+    snapshot.SetInputCatalog(catalog);
     captured_at = std::chrono::steady_clock::now();
     TraceRelightStoragePhase("captured");
     auto computed = snapshot.Compute(registry, SyncRelightTransport);
@@ -93,7 +109,8 @@ RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
   if (audit)
     CubatariumLogInfo(
         "RelightAudit",
-        "sync_geometry event=apply requested=" + std::to_string(coords.size()) +
+        "sync_geometry event=apply requested=" + std::to_string(requested) +
+            " current_skipped=" + std::to_string(coords.size() - requested) +
             " produced=" + std::to_string(result.chunks.size()) +
             " changed=" + std::to_string(changed.size()) +
             " include_sky=" + std::to_string(include_skylight) +
@@ -374,7 +391,8 @@ void RelightBlocksAroundLocal(UBlockWorld &world, UBlockRegistry &registry,
     return std::vector<glm::ivec3>(coords.begin(), coords.end());
   }();
   TraceRelightStoragePhase("selected");
-  RelightChunkCoords(world, registry, batch, true, true, clear_first);
+  RelightChunkCoords(world, registry, batch, true, true, clear_first,
+                     /*filter_edit_targets=*/true);
 }
 
 void RelightBlocksAroundEdit(UBlockWorld &world, UBlockRegistry &registry,

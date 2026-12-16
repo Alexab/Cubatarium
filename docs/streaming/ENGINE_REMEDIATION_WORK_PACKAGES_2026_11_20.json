@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC reduce repeated lighting work, inspect pending_light_focus after stop. Preserve all movement failures, R40, V12/13 and exits.",
+  "next_action": "RC16 repeat World_261 after mixed target proof filtering. Retain all prior movement failures, pending_light_focus and R40/V12/13.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12866,5 +12866,14 @@
       "bytes": 31490
     },
     "previous_action": "RC16 repeat instrumented World_261 flight with CPU lighting changes. Preserve V12/V13 R40 and all failures."
+  },
+  "rc16_mixed": {
+    "status": "PASS_SCOPED_CPU_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_MIXED_RESULT_2026_12_16.json",
+      "sha256": "c9025fb43faa9d085d8509bf74002bc9b59672ca941561b04435803f35b2b0cc",
+      "bytes": 4057
+    },
+    "previous_action": "RC reduce repeated lighting work, inspect pending_light_focus after stop. Preserve all movement failures, R40, V12/13 and exits."
   }
 }
