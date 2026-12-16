@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S6.05 V01 R36. Bind R35 four native phase receipts to matrix and isolate source edit draw coverage, 59 unjoined removal surfaces and five unseen hole faces against R26 observation geometry. Preserve exact historical route and label supplemental views separately. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+    "immediate_primary": "S6.05 V01 R37. Record raw preview policy separately from effective shader preview on actual bound physical draws. Retain conservative rejection of legacy ambiguous rows and stale ownership gates. Test live shader controls and supplemental GPU source views with R35 saves and R26 authored targets. Keep R35 unmodified, both historical draw UNTESTED. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -14656,6 +14656,14 @@
             "sha256": "ed8c5c9082fdb8d9cb7d32cfe03c21256975c887175f35fbdd618f48ce399249",
             "bytes": 37426
           }
+        },
+        {
+          "status": "R36_FOUR_HANDOFFS_VERIFIED_PREVIEW_POLICY_59_HOLE_SAMPLES_ZERO_DRAW_OPEN",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R36_RESULT_2026_12_16.json",
+            "sha256": "29f6399da19eb2a248a16c63d882c178899da68c69083506c84894a89d5abe19",
+            "bytes": 3259
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -14730,7 +14738,7 @@
           "bytes": 6807
         }
       },
-      "next_action": "S6.05 V01 R36. Bind R35 four native phase receipts to matrix and isolate source edit draw coverage, 59 unjoined removal surfaces and five unseen hole faces against R26 observation geometry. Preserve exact historical route and label supplemental views separately. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+      "next_action": "S6.05 V01 R37. Record raw preview policy separately from effective shader preview on actual bound physical draws. Retain conservative rejection of legacy ambiguous rows and stale ownership gates. Test live shader controls and supplemental GPU source views with R35 saves and R26 authored targets. Keep R35 unmodified, both historical draw UNTESTED. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
       "pose": {
         "status": "PASS_QHD_W261_ROUTE_ORIGIN_ONLY_LIGHTING_REFERENCE_AND_PERFORMANCE_OPEN",
         "receipt": {
@@ -15185,6 +15193,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R35_RESULT_2026_12_16.json",
           "sha256": "ed8c5c9082fdb8d9cb7d32cfe03c21256975c887175f35fbdd618f48ce399249",
           "bytes": 37426
+        }
+      },
+      "launch_r36": {
+        "status": "R36_FOUR_HANDOFFS_VERIFIED_PREVIEW_POLICY_59_HOLE_SAMPLES_ZERO_DRAW_OPEN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R36_RESULT_2026_12_16.json",
+          "sha256": "29f6399da19eb2a248a16c63d882c178899da68c69083506c84894a89d5abe19",
+          "bytes": 3259
         }
       }
     },
@@ -19095,7 +19111,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 R36. Bind R35 four native phase receipts to matrix and isolate source edit draw coverage, 59 unjoined removal surfaces and five unseen hole faces against R26 observation geometry. Preserve exact historical route and label supplemental views separately. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+  "next_action": "S6.05 V01 R37. Record raw preview policy separately from effective shader preview on actual bound physical draws. Retain conservative rejection of legacy ambiguous rows and stale ownership gates. Test live shader controls and supplemental GPU source views with R35 saves and R26 authored targets. Keep R35 unmodified, both historical draw UNTESTED. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -24748,5 +24764,14 @@
       "bytes": 37426
     },
     "previous_action": "S6.05 V01 R35. M_CHAIN: bind four successive source edit, cold reload, removal and cold reload phases to produced-world receipts, exact save and target cell. Reuse R13 launch boundary and R26/R31 observations. Verify matrix pose and route differences, no standalone pilot substitution. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
+  },
+  "v01_launch_r36_2026_12_16": {
+    "status": "R36_FOUR_HANDOFFS_VERIFIED_PREVIEW_POLICY_59_HOLE_SAMPLES_ZERO_DRAW_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R36_RESULT_2026_12_16.json",
+      "sha256": "29f6399da19eb2a248a16c63d882c178899da68c69083506c84894a89d5abe19",
+      "bytes": 3259
+    },
+    "previous_action": "S6.05 V01 R36. Bind R35 four native phase receipts to matrix and isolate source edit draw coverage, 59 unjoined removal surfaces and five unseen hole faces against R26 observation geometry. Preserve exact historical route and label supplemental views separately. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
   }
 }
