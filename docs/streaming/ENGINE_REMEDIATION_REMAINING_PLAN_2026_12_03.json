@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "Stop by 21:00 Moscow. Check motion schedule and document release debts, preserve S0-S6.",
+  "next_action": "Stop by 21:00 Moscow. Check bounded sky transport on GPU and document release debts, preserve S0-S6.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25571,6 +25571,15 @@
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_LEND_RESULT_2026_12_16.json",
       "sha256": "860229a88bd1602e317feaf81374aa7498a74602b996843c54e2494c298d7052",
       "bytes": 69609
+    },
+    "previous_action": "Stop by 21:00 Moscow. Check motion schedule and document release debts, preserve S0-S6."
+  },
+  "rc16_probe": {
+    "status": "MISSING_DURATION_AND_STOP_PASS_4X_MOVEMENT_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_PROBE_RESULT_2026_12_16.json",
+      "sha256": "f441af940c2ee6880ee906060f526d2a02c0bc5314347d8c83b15157f17f5e92",
+      "bytes": 135378
     },
     "previous_action": "Stop by 21:00 Moscow. Check motion schedule and document release debts, preserve S0-S6."
   }

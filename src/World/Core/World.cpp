@@ -12516,24 +12516,30 @@ void UWorld::MaintainRequiredWorldInputs(int data_budget,
       AsyncRelight->GetQueuedJobCount() + AsyncRelight->GetCompletedSize() <
           static_cast<size_t>(std::max(1, AsyncRelight->GetWorkerCount()) * 4))
   {
-    const auto key = LeadingLightColumn(focus, GetLastMovementDirXz(),
-                                        domain.light, StreamingFrameEpoch, CHUNK_SIZE);
-    if (key && !IsAsyncRelightColumnInFlight(*key))
+    const auto key = FindLeadingLightColumn(
+        focus, GetLastMovementDirXz(), domain.light, StreamingFrameEpoch,
+        CHUNK_SIZE, [&](glm::ivec2 candidate)
+        {
+          if (IsAsyncRelightColumnInFlight(candidate) ||
+              PendingLightBeforeMesh.find(candidate) == PendingLightBeforeMesh.end())
+            return false;
+          const auto owner =
+              Persistence->GetTerrainColumnRelightQueueInfo(candidate * CHUNK_SIZE);
+          if (!owner.deferred_far || owner.in_deque || owner.deferred_visible)
+            return false;
+          for (int dz = -1; dz <= 1; ++dz)
+            for (int dx = -1; dx <= 1; ++dx)
+              if (!IsTerrainColumnCompleteFast({candidate.x + dx, 0, candidate.y + dz}))
+                return false;
+          return true;
+        });
+    if (key)
     {
-      const auto pending = PendingLightBeforeMesh.find(*key);
-      if (pending != PendingLightBeforeMesh.end())
-      {
-        const auto block = *key * CHUNK_SIZE;
-        const auto owner = Persistence->GetTerrainColumnRelightQueueInfo(block);
-        bool ready = owner.deferred_far && !owner.in_deque && !owner.deferred_visible;
-        for (int dz = -1; ready && dz <= 1; ++dz)
-          for (int dx = -1; ready && dx <= 1; ++dx)
-            ready = IsTerrainColumnCompleteFast({key->x + dx, 0, key->y + dz});
-        if (ready)
-          sample_captures += EnqueueAsyncTerrainColumnRelight(
-              block.x, block.y, pending->second.min_y, pending->second.max_y,
-              true, true, true, false, "leading_light_column");
-      }
+      const auto &pending = PendingLightBeforeMesh.at(*key);
+      const auto block = *key * CHUNK_SIZE;
+      sample_captures += EnqueueAsyncTerrainColumnRelight(
+          block.x, block.y, pending.min_y, pending.max_y,
+          true, true, true, false, "leading_light_column");
     }
   }
   int noted = 0;

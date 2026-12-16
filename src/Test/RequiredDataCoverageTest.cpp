@@ -44,6 +44,16 @@ int main()
                !ApproachMeshFloor(false, false, false, 40, 8) &&
                !ApproachMeshFloor(true, false, false, 0, 8),
            "approach progress requires coverage, motion and authorization");
+    int probes = 0;
+    auto picked = cutum::FindLeadingLightColumn(
+        {}, {-1,0}, 6, 10, 16, [&](glm::ivec2) { return ++probes == 2; });
+    Expect(picked && *picked == glm::ivec2(-6,-5) && probes == 2,
+           "rotate past unavailable edge and stop at first eligible column");
+    probes = 0;
+    Expect(!cutum::FindLeadingLightColumn(
+               {}, {0,1}, 2, UINT64_MAX, 16,
+               [&](glm::ivec2) { ++probes; return false; }) && probes == 3,
+           "empty approach uses at most three probes");
     using cutum::LeadingLightColumn;
     for (const glm::ivec2 dir : {glm::ivec2(1,0), glm::ivec2(-1,0),
                                  glm::ivec2(0,1), glm::ivec2(0,-1)})

@@ -61,4 +61,22 @@ inline bool CanStartLeadingMesh(bool moving, bool missing, int outsideLeft,
          (alongX ? dx : dz) == (speed > 0 ? edge : -edge) &&
          std::abs(alongX ? dz : dx) <= radius;
 }
+// Search only a short rotating prefix. Stop even if the chosen enqueue
+// later fails, so one spare admission cannot issue multiple captures.
+template <class Eligible>
+inline std::optional<glm::ivec2> FindLeadingLightColumn(
+    glm::ivec3 focus, glm::vec2 direction, int radius, uint64_t epoch,
+    int side, Eligible eligible)
+{
+  if (radius < 2)
+    return {};
+  const auto width = uint64_t(radius) * 2 - 1;
+  for (uint64_t i = 0; i < 3; ++i)
+  {
+    auto key = LeadingLightColumn(focus, direction, radius, epoch % width + i, side);
+    if (key && eligible(*key))
+      return key;
+  }
+  return {};
+}
 } // namespace cutum

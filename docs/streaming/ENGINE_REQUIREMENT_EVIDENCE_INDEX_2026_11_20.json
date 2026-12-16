@@ -10281,13 +10281,24 @@
         "sha256": "860229a88bd1602e317feaf81374aa7498a74602b996843c54e2494c298d7052",
         "bytes": 69609
       }
+    },
+    {
+      "id": "S6.RC16.PROBE",
+      "certificate": "S6_RC16_PROBE_RESULT_2026_12_16.json",
+      "sha256": "f441af940c2ee6880ee906060f526d2a02c0bc5314347d8c83b15157f17f5e92",
+      "status": "MISSING_DURATION_AND_STOP_PASS_4X_MOVEMENT_FAIL",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_PROBE_RESULT_2026_12_16.json",
+        "sha256": "f441af940c2ee6880ee906060f526d2a02c0bc5314347d8c83b15157f17f5e92",
+        "bytes": 135378
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Stop by 21:00 Moscow. Check motion schedule and document release debts, preserve S0-S6.",
+  "next_action": "Stop by 21:00 Moscow. Check bounded sky transport on GPU and document release debts, preserve S0-S6.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -24026,6 +24037,15 @@
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_LEND_RESULT_2026_12_16.json",
       "sha256": "860229a88bd1602e317feaf81374aa7498a74602b996843c54e2494c298d7052",
       "bytes": 69609
+    },
+    "previous_action": "Stop by 21:00 Moscow. Check motion schedule and document release debts, preserve S0-S6."
+  },
+  "rc16_probe": {
+    "status": "MISSING_DURATION_AND_STOP_PASS_4X_MOVEMENT_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_PROBE_RESULT_2026_12_16.json",
+      "sha256": "f441af940c2ee6880ee906060f526d2a02c0bc5314347d8c83b15157f17f5e92",
+      "bytes": 135378
     },
     "previous_action": "Stop by 21:00 Moscow. Check motion schedule and document release debts, preserve S0-S6."
   }
