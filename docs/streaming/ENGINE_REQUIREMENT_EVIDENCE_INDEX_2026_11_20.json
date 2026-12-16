@@ -10292,13 +10292,24 @@
         "sha256": "f441af940c2ee6880ee906060f526d2a02c0bc5314347d8c83b15157f17f5e92",
         "bytes": 135378
       }
+    },
+    {
+      "id": "S6.RC16.SUNBOUND",
+      "certificate": "S6_RC16_SUNBOUND_RESULT_2026_12_16.json",
+      "sha256": "9d2c8b3248861147f91c86d3cf25ae1f85fff95347740dcdbf12e16677ad8bc3",
+      "status": "REJECTED_NO_COMPUTE_GAIN_AND_MISS_FAIL_RESTORED",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_SUNBOUND_RESULT_2026_12_16.json",
+        "sha256": "9d2c8b3248861147f91c86d3cf25ae1f85fff95347740dcdbf12e16677ad8bc3",
+        "bytes": 70370
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Stop by 21:00 Moscow. Check bounded sky transport on GPU and document release debts, preserve S0-S6.",
+  "next_action": "Stop by 21:00 Moscow. Recheck PROBE optics and document release debts, preserve S0-S6.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -24048,5 +24059,14 @@
       "bytes": 135378
     },
     "previous_action": "Stop by 21:00 Moscow. Check motion schedule and document release debts, preserve S0-S6."
+  },
+  "rc16_sunbound": {
+    "status": "REJECTED_NO_COMPUTE_GAIN_AND_MISS_FAIL_RESTORED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_SUNBOUND_RESULT_2026_12_16.json",
+      "sha256": "9d2c8b3248861147f91c86d3cf25ae1f85fff95347740dcdbf12e16677ad8bc3",
+      "bytes": 70370
+    },
+    "previous_action": "Stop by 21:00 Moscow. Check bounded sky transport on GPU and document release debts, preserve S0-S6."
   }
 }
