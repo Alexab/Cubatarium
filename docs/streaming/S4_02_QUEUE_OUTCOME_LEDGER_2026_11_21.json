@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC inspect lighting solve cost across adjacent fluid edits; preserve all RC movement FAIL, R39 and V12/13 prerequisites.",
+  "next_action": "RC16 measure CPU neighbor traversal and retain 4x8000 oracle, native movement and all prior FAIL. V12/13 and R40 pending.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14784,5 +14784,14 @@
       "sha256": "7d9eefa56bd43fcf51b6a1ec2d14000fa641eaca35bc74939fd70824fbae70bd",
       "bytes": 1693
     }
+  },
+  "rc16_sky": {
+    "status": "PASS_SCOPED_CPU_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_SKY_RESULT_2026_12_16.json",
+      "sha256": "395347ce20bb701bd03bcd178fbf55d497c0a34fa541844beef9d1643dd4fa97",
+      "bytes": 4598
+    },
+    "previous_action": "RC inspect lighting solve cost across adjacent fluid edits; preserve all RC movement FAIL, R39 and V12/13 prerequisites."
   }
 }

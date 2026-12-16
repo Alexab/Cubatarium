@@ -1108,6 +1108,11 @@ void TestSkyFrontierAgainstDenseReference(bool benchmark = false)
                  result.sky_flood_work.queued_seeds == 0 &&
                  result.sky_flood_work.neighbor_visits == 0,
              "fully saturated sky avoids all redundant propagation work");
+    if (scenario == 3)
+      Expect(result.sky_flood_work.saturated_tiles == 0 &&
+                 result.sky_flood_work.queued_seeds > 0 &&
+                 result.sky_flood_work.queued_seeds < result.sky_flood_work.candidate_seeds,
+             "mixed sky prunes redundant interiors without saturated tiles");
     if (scenario == 1)
       Expect(result.sky_flood_work.saturated_tiles > 0 &&
                  result.sky_flood_work.queued_seeds > 0 &&

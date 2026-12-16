@@ -640,6 +640,11 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
         for (auto &tile : tiles)
         {
           work.saturated_tiles += sky && tile.saturated_sky;
+          if (sky && tile.saturated_sky && tile.sky_seed_planes == 0)
+          {
+            work.candidate_seeds += CHUNK_VOLUME;
+            continue;
+          }
           for (int i = 0; i < CHUNK_VOLUME; ++i)
           {
             const auto packed = (*tile.light)[i];
@@ -649,7 +654,7 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
               ++work.candidate_seeds;
               // A maximum-light interior cannot improve another cell in this
               // already saturated tile. Only faces adjoining a darker tile can
-              // initiate useful transport. Non-saturated tiles retain all seeds.
+              // initiate useful transport. Mixed tiles are checked below.
               if (sky && tile.saturated_sky)
               {
                 const auto planes = tile.sky_seed_planes;
@@ -664,6 +669,24 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
                       (y == CHUNK_SIZE - 1 && (planes & 8u)) ||
                       (z == 0 && (planes & 16u)) ||
                       (z == CHUNK_SIZE - 1 && (planes & 32u))))
+                  continue;
+              }
+              else if (sky)
+              {
+                // Transport loses at least one level. A seed surrounded by
+                // levels >= level-1 can never improve them as the flood only
+                // raises light. A later increase still enqueues this cell.
+                // Keep faces for the cross-tile and partial-profile path.
+                constexpr int side = CHUNK_SIZE;
+                constexpr int plane = side * side;
+                const int x = i % side, y = (i / side) % side, z = i / plane;
+                const auto &cells = *tile.light;
+                const int limit = level - 1;
+                if (x > 0 && x < side - 1 && y > 0 && y < side - 1 &&
+                    z > 0 && z < side - 1 &&
+                    UnpackSky(cells[i - 1]) >= limit && UnpackSky(cells[i + 1]) >= limit &&
+                    UnpackSky(cells[i - side]) >= limit && UnpackSky(cells[i + side]) >= limit &&
+                    UnpackSky(cells[i - plane]) >= limit && UnpackSky(cells[i + plane]) >= limit)
                   continue;
               }
               ++work.queued_seeds;
