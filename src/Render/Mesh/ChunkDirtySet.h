@@ -45,6 +45,21 @@ public:
   static constexpr size_t OrderingVisits = 256;
   using OrderingWindow = std::array<glm::ivec3, OrderingVisits>;
   size_t ReadOrderingWindow(OrderingWindow &keys);
+
+  struct Ranking
+  {
+    bool focused{}, lower{}, vertical{}, relit{};
+    glm::ivec3 focus{0};
+    glm::ivec2 column{0};
+    glm::vec2 forward{0};
+    float bias{};
+    int preferred{}, radius{}, nearRadius{}, approachRadius{}, relitRadius{};
+    int bottom{}, top{};
+  };
+  static constexpr size_t RankingFront = 64;
+  static constexpr size_t RankingLimit = OrderingVisits + 4 * RankingFront;
+  size_t RankLargeQueue(const Ranking &policy,
+                        const std::function<bool(glm::ivec3)> &missing);
   void AdvanceScheduleFrame() { ++ScheduleFrame; }
   void Erase(glm::ivec3 coord);
   void Clear();

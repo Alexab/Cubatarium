@@ -211,8 +211,72 @@ static void TestOrderingWindow(int n)
   Expect(dirty.ReadOrderingWindow(keys) == 1 && keys.front() == key(0), "singleton window");
 }
 
+static void TestLargeRanking(int n)
+{
+  using Queue = cutum::UChunkDirtySet;
+  Queue dirty;
+  for (int i = 0; i < n; ++i)
+    dirty.MarkDirty({100 + i, 0, 0});
+  dirty.PrioritizeRemesh({101, 0, 0});
+  dirty.PrioritizeScreenRayRemesh({102, 0, 0});
+  dirty.MarkDirtyPriority({2, 0, 0});
+  dirty.MarkDirtyPriority({0, 1, 0});
+  for (int i = 0; i < 80; ++i)
+    dirty.MarkDirtyPriority({-500 - i, 0, 0});
+  Queue::Ranking p;
+  p.focused = p.relit = true;
+  p.column = {2, 0};
+  p.bottom = -4;
+  p.top = 19;
+  p.relitRadius = 2;
+  p.forward = {1, 0};
+  p.bias = 2;
+  p.nearRadius = 1;
+  p.approachRadius = 5;
+  size_t probes = 0;
+  auto rank = [&] {
+    probes = 0;
+    const auto count = dirty.RankLargeQueue(p, [&](glm::ivec3) { ++probes; return true; });
+    Expect(count == probes && count <= Queue::RankingLimit, "bounded unique missing queries");
+  };
+  rank();
+  Expect(!dirty.GetStorageSourceSnapshot().unified_current, "ranking leaves unified view lazy");
+  const auto &fm = dirty.FirstMeshQueue();
+  Expect(fm[0].x == 0 && fm[1].x == 2, "underfoot and exact relit outside both heads");
+  const auto saved = dirty.RemeshQueue();
+  try
+  {
+    dirty.RankLargeQueue(p, [](glm::ivec3) -> bool { throw std::bad_alloc{}; });
+    Expect(false, "predicate must run");
+  }
+  catch (const std::bad_alloc &) {}
+  Expect(dirty.RemeshQueue() == saved && dirty.GetCount() == static_cast<size_t>(n + 82),
+         "failed missing query leaves lanes intact");
+  p.relit = false;
+  dirty.MarkDirtyPriority({-3, 0, 0});
+  dirty.MarkDirtyPriority({4, 0, 0});
+  dirty.Erase({0, 1, 0});
+  dirty.Erase({2, 0, 0});
+  rank();
+  Expect(dirty.FirstMeshQueue().front().x == 4, "forward approach precedes rear");
+  for (int i = 0; i < 256; ++i)
+  {
+    dirty.MarkDirty({10000 + i, 0, 0});
+    p.focused = (i % 2 == 0);
+    rank();
+  }
+  const auto &order = dirty.RemeshQueue();
+  Expect(order[0].x == 102 && order[1].x == 101, "ray and priority protected");
+  std::vector<int> seen(10256);
+  for (auto k : order)
+    Expect(++seen.at(k.x) == 1 && dirty.Contains(k), "each remesh linked once");
+  Expect(order.size() == static_cast<size_t>(n + 256), "no lost work");
+}
+
 int main()
 {
+  TestLargeRanking(257);
+  TestLargeRanking(4096);
   TestOrderingWindow(257);
   TestOrderingWindow(4096);
   TestRemeshPrefixBoundaries(257);

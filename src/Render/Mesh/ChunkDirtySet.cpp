@@ -707,6 +707,131 @@ UChunkDirtySet::iterator UChunkDirtySet::RemoveAt(iterator it)
   return next;
 }
 
+// Rank only the rotating window, the currently competitive heads and
+// the two columns with an explicit one-sort boost. The authoritative lanes
+// stay intact until every potentially throwing visibility query has finished.
+size_t UChunkDirtySet::RankLargeQueue(
+    const Ranking &p, const std::function<bool(glm::ivec3)> &missing)
+{
+  struct Candidate
+  {
+    glm::ivec3 key;
+    size_t position;
+    bool first, absent, boosted, approach, outside;
+    float distance;
+  };
+  std::array<Candidate, RankingLimit> work;
+  size_t count = 0;
+  auto add = [&](glm::ivec3 key)
+  {
+    if (PriorityRemeshSet.count(key))
+      return;
+    work[count] = {key, count, IsFirstMesh(key), false, false, false, false, 0};
+    ++count;
+  };
+  auto front = [&](glm::ivec3 current, size_t length)
+  {
+    for (size_t i = 0; i < std::min(length, RankingFront); ++i)
+    {
+      add(current);
+      current = EnqueueFrameByCoord.at(current).laneNext;
+    }
+  };
+  front(FirstOrder.head, FirstOrder.count);
+  front(PriorityTail ? EnqueueFrameByCoord.at(*PriorityTail).laneNext : RemeshOrder.head,
+        RemeshOrder.count - PriorityRemeshSet.size());
+  OrderingWindow window;
+  const auto visits = ReadOrderingWindow(window);
+  for (size_t i = 0; i < visits; ++i)
+    add(window[i]);
+
+  if (p.focused && p.relit && p.bottom <= p.top)
+  {
+    const auto start = std::max<int64_t>(p.bottom, std::min<int64_t>(
+        int64_t(p.focus.y) - int64_t(RankingFront / 2), int64_t(p.top) - int64_t(RankingFront) + 1));
+    for (const auto column : {glm::ivec2(p.focus.x, p.focus.z), p.column})
+      for (int64_t y = start; y <= p.top && y - start < int64_t(RankingFront); ++y)
+      {
+        const glm::ivec3 key(column.x, static_cast<int>(y), column.y);
+        if (IsFirstMesh(key))
+          add(key);
+      }
+  }
+  auto end = work.begin() + static_cast<std::ptrdiff_t>(count);
+  std::sort(work.begin(), end, [](const Candidate &a, const Candidate &b)
+  {
+    if (a.key.x != b.key.x) return a.key.x < b.key.x;
+    if (a.key.y != b.key.y) return a.key.y < b.key.y;
+    if (a.key.z != b.key.z) return a.key.z < b.key.z;
+    return a.position < b.position;
+  });
+  end = std::unique(work.begin(), end, [](const Candidate &a, const Candidate &b)
+                    { return a.key == b.key; });
+  const float length = glm::length(p.forward);
+  for (auto it = work.begin(); it != end; ++it)
+  {
+    auto &c = *it;
+    c.absent = missing(c.key);
+    if (!p.focused)
+      continue;
+    const auto h = HorizDist(c.key, p.focus);
+    c.outside = !c.absent && p.radius >= 0 && h > p.radius;
+    c.distance = EffectiveHorizDist(c.key, p.focus, p.bias, p.forward);
+    if (!c.first)
+      continue;
+    c.boosted = p.relit && ShouldFirstMeshSortBoost(
+        h, c.key.x == p.column.x && c.key.z == p.column.y, p.relitRadius);
+    if (length >= 0.01f && p.approachRadius > p.nearRadius)
+    {
+      const glm::vec2 delta(float(int64_t(c.key.x) - p.focus.x),
+                            float(int64_t(c.key.z) - p.focus.z));
+      c.approach = h <= p.nearRadius ||
+          (h <= p.approachRadius && ChunkRepairAxisDistance(c.key.y, p.focus.y) <= 3 &&
+           glm::dot(delta, p.forward) >= 0.5f * glm::length(delta) * length);
+    }
+  }
+  std::sort(work.begin(), end, [&](const Candidate &a, const Candidate &b)
+  {
+    if (a.first != b.first) return a.first;
+    if (a.boosted != b.boosted) return a.boosted;
+    if (a.approach != b.approach) return a.approach;
+    if (a.absent != b.absent) return a.absent;
+    if (a.outside != b.outside) return !a.outside;
+    if (a.distance != b.distance) return a.distance < b.distance;
+    if (p.focused && p.vertical)
+    {
+      if (p.lower && a.key.y != b.key.y) return a.key.y < b.key.y;
+      const auto da = ChunkRepairAxisDistance(a.key.y, p.preferred);
+      const auto db = ChunkRepairAxisDistance(b.key.y, p.preferred);
+      if (da != db) return da < db;
+    }
+    return a.position < b.position;
+  });
+
+  // Reverse insertion preserves sorted order. No priority remesh is moved.
+  for (auto it = end; it != work.begin();)
+  {
+    const auto &c = *--it;
+    auto &lane = c.first ? FirstOrder : RemeshOrder;
+    const bool pinned = !c.first && PriorityTail.has_value();
+    const auto before = pinned ? EnqueueFrameByCoord.at(*PriorityTail).laneNext : lane.head;
+    if (c.key == before)
+      continue;
+    UnlinkLane(c.key, c.first);
+    auto &node = EnqueueFrameByCoord.at(c.key);
+    auto &right = EnqueueFrameByCoord.at(before);
+    node.lanePrev = right.lanePrev;
+    node.laneNext = before;
+    EnqueueFrameByCoord.at(node.lanePrev).laneNext = c.key;
+    right.lanePrev = c.key;
+    if (!pinned)
+      lane.head = c.key;
+    ++lane.count;
+  }
+  InvalidateUnified();
+  return static_cast<size_t>(end - work.begin());
+}
+
 void UChunkDirtySet::SortByDistanceKey(
     glm::ivec3 focus_ground_chunk, int preferred_cy, bool prefer_lower_cy,
     bool vertical_valid,

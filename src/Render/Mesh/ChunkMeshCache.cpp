@@ -12835,72 +12835,97 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     {
       try
       {
-        // Precompute missing-mesh set once — SortByDistanceKey compares O(n log
-        // n) times; per-compare GreedyCache.find was burning wall during flight.
-        std::unordered_set<glm::ivec3, IVec3Hash> missing_set;
-        missing_set.reserve(Dirty.GetCount());
-        for (const glm::ivec3 &coord : Dirty)
+        if (Dirty.GetCount() > UChunkDirtySet::OrderingVisits)
         {
-          // Empty SoftDefer placeholders must sort as FirstMesh (missing), not
-          // remesh.
-          if (!HasDrawableGreedyMesh(coord))
-          {
-            missing_set.insert(coord);
-          }
-        }
-        auto missing_mesh = [&missing_set](glm::ivec3 coord)
-        { return missing_set.find(coord) != missing_set.end(); };
-        if (MeshFocusValid)
-        {
-          // missing → effective horiz (forward bias) → preferred cy.
-          // Full sort on Dirty~174–278 still dominated dirty_tick (manual
-          // 130338); always partial_sort above 96 with a tighter front window.
-          constexpr size_t kPartialSortThreshold = 96;
-          constexpr size_t kMinSortFront = 48;
-          const size_t sort_front = std::max(
-              kMinSortFront,
-              static_cast<size_t>(std::max(8, max_schedule_per_frame) * 4 + 16));
-          size_t distance_sorted_fm_prefix = 0;
-          if (Dirty.GetCount() > kPartialSortThreshold)
-          {
-            Dirty.PartialSortByDistanceKey(
-                MeshFocusGroundChunk, MeshVerticalPreferredCy, MeshPreferLowerCy,
-                MeshVerticalPriorityValid, missing_mesh, sort_front,
-                MeshForwardBiasK, MeshForwardXz, MeshFocusRadiusChunks);
-            distance_sorted_fm_prefix =
-                std::min(sort_front, Dirty.GetFirstMeshCount());
-          }
-          else
-          {
-            Dirty.SortByDistanceKey(MeshFocusGroundChunk, MeshVerticalPreferredCy,
-                                    MeshPreferLowerCy, MeshVerticalPriorityValid,
-                                    missing_mesh, MeshForwardBiasK, MeshForwardXz,
-                                    MeshFocusRadiusChunks);
-            distance_sorted_fm_prefix = Dirty.GetFirstMeshCount();
-          }
-          Dirty.BoostForwardApproachFirstMesh(
-              MeshFocusGroundChunk, MeshForwardXz,
-              kVisualStageLitDrawableHoriz - 1,
-              kVisualStageFirstMeshRelightForwardHoriz,
-              /*max_vertical_delta=*/3, distance_sorted_fm_prefix,
-              MeshVerticalPreferredCy, MeshPreferLowerCy,
-              MeshVerticalPriorityValid, MeshForwardBiasK);
-          if (JustRelitFirstMeshValid_)
-          {
-            // Apply the one-sort relight boost after geometric ordering so the
-            // exact newly relit column remains first in its bounded neighborhood.
-            Dirty.BoostJustRelitNear(MeshFocusGroundChunk,
-                                     JustRelitFirstMeshColumn_,
-                                     kVisualStageFirstMeshRelightApproachHoriz);
-            // MarkRelit grants a one-sort boost to its exact primary column. A
-            // persistent flag would keep biasing later FirstMesh work after this
-            // bounded handoff has already been applied.
+          UChunkDirtySet::Ranking policy;
+          policy.focused = MeshFocusValid;
+          policy.focus = MeshFocusGroundChunk;
+          policy.preferred = MeshVerticalPreferredCy;
+          policy.lower = MeshPreferLowerCy;
+          policy.vertical = MeshVerticalPriorityValid;
+          policy.forward = MeshForwardXz;
+          policy.bias = MeshForwardBiasK;
+          policy.radius = MeshFocusRadiusChunks;
+          policy.nearRadius = kVisualStageLitDrawableHoriz - 1;
+          policy.approachRadius = kVisualStageFirstMeshRelightForwardHoriz;
+          policy.relit = JustRelitFirstMeshValid_;
+          policy.column = JustRelitFirstMeshColumn_;
+          policy.relitRadius = kVisualStageFirstMeshRelightApproachHoriz;
+          policy.bottom = world.GetVerticalProfile().MinChunkY(CHUNK_SIZE);
+          policy.top = world.GetVerticalProfile().MaxChunkY(CHUNK_SIZE);
+          Dirty.RankLargeQueue(policy, [this](glm::ivec3 c) { return !HasDrawableGreedyMesh(c); });
+          if (MeshFocusValid)
             JustRelitFirstMeshValid_ = false;
-          }
         }
         else
         {
-          Dirty.PrioritizeChunksWithoutMesh(missing_mesh);
+          // Precompute missing-mesh set once — SortByDistanceKey compares O(n log
+          // n) times; per-compare GreedyCache.find was burning wall during flight.
+          std::unordered_set<glm::ivec3, IVec3Hash> missing_set;
+          missing_set.reserve(Dirty.GetCount());
+          for (const glm::ivec3 &coord : Dirty)
+          {
+            // Empty SoftDefer placeholders must sort as FirstMesh (missing), not
+            // remesh.
+            if (!HasDrawableGreedyMesh(coord))
+            {
+              missing_set.insert(coord);
+            }
+          }
+          auto missing_mesh = [&missing_set](glm::ivec3 coord)
+          { return missing_set.find(coord) != missing_set.end(); };
+          if (MeshFocusValid)
+          {
+            // missing → effective horiz (forward bias) → preferred cy.
+            // Full sort on Dirty~174–278 still dominated dirty_tick (manual
+            // 130338); always partial_sort above 96 with a tighter front window.
+            constexpr size_t kPartialSortThreshold = 96;
+            constexpr size_t kMinSortFront = 48;
+            const size_t sort_front = std::max(
+                kMinSortFront,
+                static_cast<size_t>(std::max(8, max_schedule_per_frame) * 4 + 16));
+            size_t distance_sorted_fm_prefix = 0;
+            if (Dirty.GetCount() > kPartialSortThreshold)
+            {
+              Dirty.PartialSortByDistanceKey(
+                  MeshFocusGroundChunk, MeshVerticalPreferredCy, MeshPreferLowerCy,
+                  MeshVerticalPriorityValid, missing_mesh, sort_front,
+                  MeshForwardBiasK, MeshForwardXz, MeshFocusRadiusChunks);
+              distance_sorted_fm_prefix =
+                  std::min(sort_front, Dirty.GetFirstMeshCount());
+            }
+            else
+            {
+              Dirty.SortByDistanceKey(MeshFocusGroundChunk, MeshVerticalPreferredCy,
+                                      MeshPreferLowerCy, MeshVerticalPriorityValid,
+                                      missing_mesh, MeshForwardBiasK, MeshForwardXz,
+                                      MeshFocusRadiusChunks);
+              distance_sorted_fm_prefix = Dirty.GetFirstMeshCount();
+            }
+            Dirty.BoostForwardApproachFirstMesh(
+                MeshFocusGroundChunk, MeshForwardXz,
+                kVisualStageLitDrawableHoriz - 1,
+                kVisualStageFirstMeshRelightForwardHoriz,
+                /*max_vertical_delta=*/3, distance_sorted_fm_prefix,
+                MeshVerticalPreferredCy, MeshPreferLowerCy,
+                MeshVerticalPriorityValid, MeshForwardBiasK);
+            if (JustRelitFirstMeshValid_)
+            {
+              // Apply the one-sort relight boost after geometric ordering so the
+              // exact newly relit column remains first in its bounded neighborhood.
+              Dirty.BoostJustRelitNear(MeshFocusGroundChunk,
+                                       JustRelitFirstMeshColumn_,
+                                       kVisualStageFirstMeshRelightApproachHoriz);
+              // MarkRelit grants a one-sort boost to its exact primary column. A
+              // persistent flag would keep biasing later FirstMesh work after this
+              // bounded handoff has already been applied.
+              JustRelitFirstMeshValid_ = false;
+            }
+          }
+          else
+          {
+            Dirty.PrioritizeChunksWithoutMesh(missing_mesh);
+          }
         }
       }
       catch (const std::bad_alloc &)

@@ -9610,13 +9610,24 @@
         "sha256": "bd430423e183ff9b66100327444eb3512fd2e7bfb27feceee837ae425c4d5f4d",
         "bytes": 4938
       }
+    },
+    {
+      "id": "S6.04.V07.D04.RANKING",
+      "certificate": "S6_V07_D04_RANKING_RESULT_2026_12_16.json",
+      "sha256": "3d4349b1bbf5cd30eff86170c0705c77fd29dca2aea4c961a099e92689864e25",
+      "status": "PASS_LARGE_DISTANCE_PHASE_ONLY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_RANKING_RESULT_2026_12_16.json",
+        "sha256": "3d4349b1bbf5cd30eff86170c0705c77fd29dca2aea4c961a099e92689864e25",
+        "bytes": 5153
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC V07 D04 R3. Wire ReadOrderingWindow to bounded missing-mesh evaluation and ranking in ChunkMeshCache. Keep urgent, exact relit, approach and age handling. Verify dispatch delay separately, retain legacy view cost and all S0-S6 gates.",
+  "next_action": "RC V07 D04 R4. Bound age ranking paths and verify service under ingress, exact relit coverage for vertical profiles beyond 64 sections, stable approach/order and legacy view cost. Preserve native Release regression, V01 R39, V12 and all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -22818,5 +22829,14 @@
       "bytes": 4938
     },
     "previous_action": "RC S6.04 V07 D04 R2. Bound missing-set preparation, distance, approach, relit and age ordering with explicit visits, copies and service delay, including lane publish/refresh. Preserve V01 R39 and original tests."
+  },
+  "v07_d04_ranking": {
+    "status": "PASS_LARGE_DISTANCE_PHASE_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_RANKING_RESULT_2026_12_16.json",
+      "sha256": "3d4349b1bbf5cd30eff86170c0705c77fd29dca2aea4c961a099e92689864e25",
+      "bytes": 5153
+    },
+    "previous_action": "RC V07 D04 R3. Wire ReadOrderingWindow to bounded missing-mesh evaluation and ranking in ChunkMeshCache. Keep urgent, exact relit, approach and age handling. Verify dispatch delay separately, retain legacy view cost and all S0-S6 gates."
   }
 }
