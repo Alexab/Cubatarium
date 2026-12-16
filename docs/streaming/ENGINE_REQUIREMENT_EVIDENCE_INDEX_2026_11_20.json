@@ -9456,13 +9456,24 @@
         "sha256": "99e2747e046294dfbb575883a3a16ce9d29be0ab293d14b181a3b74ff45f98e4",
         "bytes": 5056
       }
+    },
+    {
+      "id": "S6.05.V01.LAUNCH_R32",
+      "certificate": "S6_V01_LAUNCH_R32_RESULT_2026_12_16.json",
+      "sha256": "9d1d33a6c1fbb119d067f909130ceb0a6ef0899bf5c220e0e40faac7f915f69c",
+      "status": "R32_CPU_WRONG_BINDING_HEALTHY_PASS_EXPECTED_FAIL_RESTORED_PASS_AGGREGATE_UNTESTED",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R32_RESULT_2026_12_16.json",
+        "sha256": "9d1d33a6c1fbb119d067f909130ceb0a6ef0899bf5c220e0e40faac7f915f69c",
+        "bytes": 11642
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01 R32. Use R31 healthy to repeat R29B one-fault and exact restoration on optimized same source with original criteria. Then negative-corrupt-reference. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+  "next_action": "S6.05 V01 R33. Bind negative-corrupt-reference to live dry RGB AIR border material and check independent rejection and exact restoration. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -22538,5 +22549,14 @@
       "bytes": 5056
     },
     "previous_action": "S6.05 V01 R31. Target synchronous block physics lighting cost. Trace TickBlockPhysics → per-column light_edits → ApplyEditFastRelight → RelightChunkCoords. Find bounded equivalent reduction of repeated work preserving final block state, coverage, publication, invalidations, persistence and existing budgets. Run focused Release regression then restored 600s route with R29B acceptance, no timeout increase. Preserve both timeouts. Then negative-corrupt-reference. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
+  },
+  "v01_launch_r32_2026_12_16": {
+    "status": "R32_CPU_WRONG_BINDING_HEALTHY_PASS_EXPECTED_FAIL_RESTORED_PASS_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R32_RESULT_2026_12_16.json",
+      "sha256": "9d1d33a6c1fbb119d067f909130ceb0a6ef0899bf5c220e0e40faac7f915f69c",
+      "bytes": 11642
+    },
+    "previous_action": "S6.05 V01 R32. Use R31 healthy to repeat R29B one-fault and exact restoration on optimized same source with original criteria. Then negative-corrupt-reference. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
   }
 }
