@@ -10182,13 +10182,24 @@
         "sha256": "c1bc81b43453e1a24a360b49eca5e3ee39084f879e5a1abaf1a5dcb32962060f",
         "bytes": 184423
       }
+    },
+    {
+      "id": "S6.RC16.PAGES",
+      "certificate": "S6_RC16_PAGES_RESULT_2026_12_16.json",
+      "sha256": "9f85bbef754a2821073fa14b146bcad558441357380ee586dd0a0ab2c394b5aa",
+      "status": "CPU_3_PAIRS_FAIL_ALL_DIFFERENCES_INTERSECT_PUBLICATION_DELTA",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_PAGES_RESULT_2026_12_16.json",
+        "sha256": "9f85bbef754a2821073fa14b146bcad558441357380ee586dd0a0ab2c394b5aa",
+        "bytes": 469487
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01 RC16. Both runs lack (-1,-4,3) at 27 and 28. Trace full fluid medium published coverage vs actual mismatch regions across adjacent rays. Preserve original failures and full scan fairness, thresholds, V12 C_PROVIDER, V13, C_MATRIX and all exits.",
+  "next_action": "S6.05 V01 RC16 prioritize full volume traversal by distance without losing any page or extending full cycle. Preserve second-ring failures, historical visual, motion, C_MATRIX, V12 C_PROVIDER, V13, W58, W75–77 and all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23848,5 +23859,14 @@
       "bytes": 184423
     },
     "previous_action": "S6.05 V01 RC16. Trace page (-1,-4,3) on CPU 27 and 28, preserve near service and full progress, fix second ring if confirmed. Preserve dynamic fog, cross backend, motion and stop failures, R38, C_MATRIX, V12 C_PROVIDER, V13, W58, W75–77 and all S0–S6 exits."
+  },
+  "rc16_pages": {
+    "status": "CPU_3_PAIRS_FAIL_ALL_DIFFERENCES_INTERSECT_PUBLICATION_DELTA",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_PAGES_RESULT_2026_12_16.json",
+      "sha256": "9f85bbef754a2821073fa14b146bcad558441357380ee586dd0a0ab2c394b5aa",
+      "bytes": 469487
+    },
+    "previous_action": "S6.05 V01 RC16. Both runs lack (-1,-4,3) at 27 and 28. Trace full fluid medium published coverage vs actual mismatch regions across adjacent rays. Preserve original failures and full scan fairness, thresholds, V12 C_PROVIDER, V13, C_MATRIX and all exits."
   }
 }
