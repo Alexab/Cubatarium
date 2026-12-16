@@ -1191,14 +1191,25 @@ static void TestColumnSaveReceipts()
   Expect(stamp.Matches(manager), "new save stamp matches its actual terrain owner");
   world.SetBlock({900, 0, 900}, 8);
   Expect(stamp.Matches(manager), "unrelated columns cannot starve save completion");
+  const auto changes = [&]() {
+    int mask = 0;
+    stamp.VisitDifferences(manager, [&](glm::ivec3 slice, int bits) {
+      Expect(slice == coord, "only the changed slice is reported");
+      mask |= bits;
+    });
+    return mask;
+  };
+  Expect(changes() == 0, "unrelated edit leaves diagnostic mask empty");
   world.SetBlock(cell, BLOCK_AIR);
   Expect(!stamp.Matches(manager), "save ACK cannot retire a newer local deletion");
   stamp = TerrainColumnSaveStamp(manager, column, -64, -17);
   manager.GetChunk(coord)->SetWeatherState(.75f, 456.125);
   Expect(!stamp.Matches(manager), "weather mutation requires a new saved snapshot");
+  Expect(changes() == (32 | 64), "wetness and weather time are separate stamp inputs");
   stamp = TerrainColumnSaveStamp(manager, column, -64, -17);
   manager.GetChunk(coord)->SetLightLocal({0, 0, 0}, 5, 7);
   Expect(!stamp.Matches(manager), "light bytes cannot change under a save receipt");
+  Expect(changes() == 16, "light revision is distinct from geometry and weather");
   world.SetBlock(cell, 8);
   stamp = TerrainColumnSaveStamp(manager, column, -64, -17);
   manager.GetChunk(coord)->SetFluidLocal({0, 0, 0},

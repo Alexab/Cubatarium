@@ -1,4 +1,5 @@
 #include "World/Chunks/ChunkStreamer.h"
+#include "World/Chunks/ChunkResidencyTrace.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/FrameDeadline.h"
@@ -837,11 +838,18 @@ void UChunkStreamer::NoteUnloadSaveCompleted(glm::ivec3 ground)
 {
   const auto capacity = CompletedUnloadColumns.size();
   if (CompletedUnloadCount == capacity)
+  {
+    TraceChunkResidency("hint_full", ground, ground, CompletedUnloadCount, &World.GetChunkManager());
     return;
+  }
   ground.y = 0;
   for (size_t i = 0; i < CompletedUnloadCount; ++i)
     if (CompletedUnloadColumns[(CompletedUnloadHead + i) % capacity] == ground)
+    {
+      TraceChunkResidency("hint_duplicate", ground, ground, i, &World.GetChunkManager());
       return;
+    }
+  TraceChunkResidency("hint_push", ground, ground, CompletedUnloadCount, &World.GetChunkManager());
   CompletedUnloadColumns[(CompletedUnloadHead + CompletedUnloadCount) % capacity] = ground;
   ++CompletedUnloadCount;
 }
@@ -920,7 +928,7 @@ void UChunkStreamer::UnloadDistantChunks(glm::ivec3 /*centerChunk*/,
   size_t scanned = 0;
   std::unordered_set<glm::ivec3, IVec3Hash> savedColumns;
 
-  auto try_unload_column = [&](const glm::ivec3 &ground) -> bool
+  auto try_unload_column = [&](const glm::ivec3 &ground, const char *path) -> bool
   {
     const auto candidate_started = std::chrono::steady_clock::now();
     if (UnloadModeRespectsExhausted(mode) && UFrameDeadline::Get().Exhausted())
@@ -970,6 +978,7 @@ void UChunkStreamer::UnloadDistantChunks(glm::ivec3 /*centerChunk*/,
     if (OnUnloadColumn)
     {
       const auto unload_callback_started = std::chrono::steady_clock::now();
+      TraceChunkResidency(path, ground, ground, CompletedUnloadCount, &World.GetChunkManager());
       const bool unload_allowed = OnUnloadColumn(ground, maxCy);
       const double unload_callback_ms =
           std::chrono::duration<double, std::milli>(
@@ -1065,7 +1074,8 @@ void UChunkStreamer::UnloadDistantChunks(glm::ivec3 /*centerChunk*/,
     ++scanned;
     used_hint = true;
     PreferOrdinaryUnload = true;
-    if (!try_unload_column(revisited))
+    TraceChunkResidency("hint_pop", revisited, revisited, CompletedUnloadCount, &World.GetChunkManager());
+    if (!try_unload_column(revisited, "attempt_hint"))
       return;
   }
   while (unloadOps < unload_limit && scanned < scan_budget &&
@@ -1080,7 +1090,7 @@ void UChunkStreamer::UnloadDistantChunks(glm::ivec3 /*centerChunk*/,
     if (used_hint && ground == revisited)
       continue;
     PreferOrdinaryUnload = false;
-    if (!try_unload_column(ground))
+    if (!try_unload_column(ground, "attempt_cursor"))
     {
       break;
     }
@@ -1177,6 +1187,7 @@ void UChunkStreamer::DrainDeferredUnloadSaves(glm::ivec3 feetBlockPos,
 
     if (OnUnloadColumn)
     {
+      TraceChunkResidency("attempt_deferred", ground, ground, CompletedUnloadCount, &World.GetChunkManager());
       if (!OnUnloadColumn(ground, maxCy))
       {
         ++LastFrameStats.unloadVetoesThisFrame;

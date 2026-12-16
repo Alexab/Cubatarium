@@ -83,6 +83,17 @@ using json = nlohmann::json;
 
 namespace cutum
 {
+static void TraceSaveDifferences(const char *event, const UChunkManager &manager,
+                                 glm::ivec3 ground, const TerrainColumnSaveStamp &stamp,
+                                 uint64_t batch)
+{
+  if (!TraceChunkResidencyEnabled(ground))
+    return;
+  stamp.VisitDifferences(manager, [&](glm::ivec3 coord, int mask) {
+    TraceChunkResidency(event, coord, {ground.x, mask, ground.z}, batch, &manager);
+  });
+}
+
 
 namespace
 {
@@ -5644,6 +5655,8 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
         {
           receipt->second.complete = true;
           receipt->second.success = pending_it->second.Succeeded();
+          TraceSaveDifferences("stamp_at_ack", world.BlockWorld.GetChunkManager(),
+                               save.groundCoord, receipt->second.stamp, save.saveBatchId);
           if (receipt->second.success && world.Streaming && world.Streaming->GetStreamer())
             world.Streaming->GetStreamer()->NoteUnloadSaveCompleted(save.groundCoord);
           TraceChunkResidency(receipt->second.success ? "unload_save_ack" : "unload_save_failed",
@@ -6262,6 +6275,8 @@ bool UWorldPersistence::TrySaveTerrainColumnForUnload(UWorld &world,
               ? "unload_height_changed" :
           saved.catalog != catalog ? "unload_catalog_changed" : "unload_stamp_changed";
       TraceChunkResidency(reason, ground, ground, saved.batch, &world.BlockWorld.GetChunkManager());
+      TraceSaveDifferences("stamp_at_revisit", world.BlockWorld.GetChunkManager(),
+                           ground, saved.stamp, saved.batch);
     }
     UnloadSaveReceipts.erase(receipt);
   }

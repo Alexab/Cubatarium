@@ -36,6 +36,31 @@ public:
         return false;
     return true;
   }
+  // Opt-in diagnostics only. Matches remains the sole stamp acceptance check.
+  template<class Visitor>
+  void VisitDifferences(const UChunkManager &manager, Visitor visit) const
+  {
+    if (States.empty() || Owner.lock() != manager.GetInputRevisionIdentity())
+    {
+      visit(Ground, 128);
+      return;
+    }
+    for (int cy = MinCy; cy <= MaxCy; ++cy)
+    {
+      const glm::ivec3 coord(Ground.x, cy, Ground.z);
+      const auto &a = States[cy - MinCy];
+      const auto b = manager.CaptureTerrainSaveState(coord);
+      const int mask = (a.terrain != b.terrain ? 1 : 0) |
+                       (a.geometry != b.geometry ? 2 : 0) |
+                       (a.content != b.content ? 4 : 0) |
+                       (a.field != b.field ? 8 : 0) |
+                       (a.light != b.light ? 16 : 0) |
+                       (a.wetness != b.wetness ? 32 : 0) |
+                       (a.weatherTime != b.weatherTime ? 64 : 0);
+      if (mask)
+        visit(coord, mask);
+    }
+  }
   bool Covers(glm::ivec3 ground, int min_y, int max_y) const
   {
     return ground == Ground && min_y <= max_y &&

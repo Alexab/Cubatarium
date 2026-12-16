@@ -9335,13 +9335,24 @@
         "sha256": "8240d6fd0e93bb6e0f3d00b93e13d34e38c29059a7bdd5845f2984e2e9f09dcf",
         "bytes": 12628
       }
+    },
+    {
+      "id": "S6.05.V01.LAUNCH_R21",
+      "certificate": "S6_V01_LAUNCH_R21_RESULT_2026_12_16.json",
+      "sha256": "ea78b03659cad5304ce6114b1542ef80a030cc97d8ee7b98eeea758c077e9c73",
+      "status": "FAIL_600S_TIMEOUT_DIAGNOSTIC_RELOAD_PASS_LIGHT_REVISION_CHURN_CAMERA_FAIL",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R21_RESULT_2026_12_16.json",
+        "sha256": "ea78b03659cad5304ce6114b1542ef80a030cc97d8ee7b98eeea758c077e9c73",
+        "bytes": 19499
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01 R21. Trace exact superseded stamp members by section and batch, ACK enqueue depth, dequeue vs ordinary vs deferred attempt and timing. Identify producer before another scheduler change. Do not retain ineffective scheduling if no demonstrated benefit. Require original deadlines, dirty and lifecycle guards. Keep R18-20 failures, camera epoch and draw checks, stale/AIR/binding/reference controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+  "next_action": "S6.05 V01 R22. Separate persisted light bytes from padded sampling and domain refresh in terrain stamp. Verify all light mutation paths and no stale edits; test boundary-only refresh versus changed interior. Reassess WIP scheduling. Recheck strict 600s route. Resolve zero-based frame range in camera and surface readers using R21 raw evidence. Preserve R18-21 failures, stale/AIR/binding/reference controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -22318,5 +22329,14 @@
       "bytes": 12628
     },
     "previous_action": "S6.05 V01 R20. Bound prompt revisits of completed unload saves within current streamer budget. Preserve every authority, stamp, edit, distance, dirty and retry gate, prevent starvation. Test with deterministic backlog and repeat R19 route. Keep R18/19 FAIL and 17 unavailable camera samples, zero-based camera join and physical draw checks before stale control. Preserve remaining live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
+  },
+  "v01_launch_r21_2026_12_16": {
+    "status": "FAIL_600S_TIMEOUT_DIAGNOSTIC_RELOAD_PASS_LIGHT_REVISION_CHURN_CAMERA_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R21_RESULT_2026_12_16.json",
+      "sha256": "ea78b03659cad5304ce6114b1542ef80a030cc97d8ee7b98eeea758c077e9c73",
+      "bytes": 19499
+    },
+    "previous_action": "S6.05 V01 R21. Trace exact superseded stamp members by section and batch, ACK enqueue depth, dequeue vs ordinary vs deferred attempt and timing. Identify producer before another scheduler change. Do not retain ineffective scheduling if no demonstrated benefit. Require original deadlines, dirty and lifecycle guards. Keep R18-20 failures, camera epoch and draw checks, stale/AIR/binding/reference controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
   }
 }
