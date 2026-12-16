@@ -142,6 +142,60 @@ static void TestSynchronousGenerationResidency()
          "one freed opportunity resumes the exact signed sample without skipping it");
 }
 
+static void TestCompletedSaveRevisit()
+{
+  using namespace cutum;
+  UBlockWorld world;
+  UBlockRegistry registry(nullptr);
+  const glm::ivec3 first(40, 0, 3), second(41, 0, 3), last(79, 0, 3);
+  for (int x = first.x; x <= last.x; ++x)
+    world.SetBlock(glm::ivec3(x, -4, 3) * CHUNK_SIZE, 8);
+  world.SetBlock({0, -64, 0}, 8);
+  UChunkStreamer streamer(world, registry, 1, 0, 319, -64);
+  auto &tuning = URuntimeTuning::Get();
+  const int prior = tuning.UnloadAmortizeMode;
+  tuning.UnloadAmortizeMode = kUnloadAmortizeUB;
+  UFrameDeadline::Get().BeginFrame(0);
+  std::vector<glm::ivec3> attempts;
+  bool allow = false;
+  streamer.SetUnloadColumnCallback([&](glm::ivec3 column, int)
+  {
+    attempts.push_back(column);
+    return allow;
+  });
+  const auto pass = [&]() { streamer.UnloadPass({0, -4, 0}, {8, -60, 8}, PlayerCapsule{}); };
+  streamer.SetMaxUnloadOpsPerFrame(1);
+  pass();
+  Expect(attempts == std::vector<glm::ivec3>{first}, "initial veto advances the ordinary cursor");
+  streamer.NoteUnloadSaveCompleted(first);
+  streamer.NoteUnloadSaveCompleted(first);
+  streamer.NoteUnloadSaveCompleted(last);
+  streamer.SetEffectiveUnloadOpsPerFrame(0);
+  pass();
+  Expect(attempts.size() == 1, "completed save cannot exceed zero unload budget");
+  streamer.SetEffectiveUnloadOpsPerFrame(1);
+  pass();
+  Expect(attempts.size() == 2 && attempts.back() == first &&
+             world.GetChunkManager().HasChunk({40, -4, 3}),
+         "prompt revisit still honors veto and a one-attempt budget");
+  pass();
+  Expect(attempts.size() == 3 && attempts.back() == second,
+         "ordinary scan gets a turn while completions wait");
+  allow = true;
+  pass();
+  Expect(attempts.size() == 4 && attempts.back() == last &&
+             !world.GetChunkManager().HasChunk({79, -4, 3}),
+         "duplicate completion cannot delay the next saved column");
+  streamer.NoteUnloadSaveCompleted({0, 0, 0});
+  streamer.NoteUnloadSaveCompleted(last);
+  for (int i = 0; i < 4; ++i)
+    pass();
+  Expect(attempts.size() == 8 && attempts.back().x == 45 &&
+             world.GetChunkManager().HasChunk({0, -4, 0}),
+         "near and retired hints must pass the ordinary authority checks");
+  tuning.UnloadAmortizeMode = prior;
+}
+
 static void TestRetiredUnloadCandidate()
 {
   using namespace cutum;
@@ -553,6 +607,7 @@ int main(int argc,char **argv)
   TestSynchronousGenerationResidency();
   TestAirOnlyColumnLifecycle();
   TestAirRetiresWithTerrainColumn();
+  TestCompletedSaveRevisit();
   TestRetiredUnloadCandidate();
   TestPartialDecodedGeometryCannotAuthorizeUnload();
   cutum::UBlockWorld world;

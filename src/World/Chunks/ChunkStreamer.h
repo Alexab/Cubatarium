@@ -9,6 +9,7 @@
 #include "World/Math/BlockTypes.h"
 #include "World/Streaming/RequiredWorldDomain.h"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <deque>
@@ -200,6 +201,8 @@ public:
   {
     OnUnloadColumn = std::move(fn);
   }
+  // A hint only: the unload callback still owns snapshot validation.
+  void NoteUnloadSaveCompleted(glm::ivec3 ground);
   void NoteColumnSaveQueued() { ++LastFrameStats.savesThisFrame; }
   void NoteUnloadActiveWorkInvalidated()
   {
@@ -354,6 +357,10 @@ private:
   /// Amortized unload scan cursor into last columns snapshot.
   std::vector<glm::ivec3> UnloadColumnSnapshot;
   size_t UnloadScanCursor{0};
+  // Fixed storage. Overflow leaves the receipt for the ordinary scan.
+  std::array<glm::ivec3, 256> CompletedUnloadColumns{};
+  size_t CompletedUnloadHead{0}, CompletedUnloadCount{0};
+  bool PreferOrdinaryUnload{false};
   /// Amortized keep-shell annulus cursor (packed cx,cz relative scan index).
   int KeepShellScanIndex{0};
   /// U-D: save+unload deferred when Exhausted mid-pass.

@@ -5644,6 +5644,8 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
         {
           receipt->second.complete = true;
           receipt->second.success = pending_it->second.Succeeded();
+          if (receipt->second.success && world.Streaming && world.Streaming->GetStreamer())
+            world.Streaming->GetStreamer()->NoteUnloadSaveCompleted(save.groundCoord);
           TraceChunkResidency(receipt->second.success ? "unload_save_ack" : "unload_save_failed",
                               save.groundCoord, save.groundCoord, save.saveBatchId,
                               &world.BlockWorld.GetChunkManager());

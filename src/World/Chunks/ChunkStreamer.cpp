@@ -833,6 +833,19 @@ bool UChunkStreamer::IsCollisionReady(glm::ivec3 feetBlockPos,
   return IsCollisionRingReady(World, feetBlockPos, radiusChunks);
 }
 
+void UChunkStreamer::NoteUnloadSaveCompleted(glm::ivec3 ground)
+{
+  const auto capacity = CompletedUnloadColumns.size();
+  if (CompletedUnloadCount == capacity)
+    return;
+  ground.y = 0;
+  for (size_t i = 0; i < CompletedUnloadCount; ++i)
+    if (CompletedUnloadColumns[(CompletedUnloadHead + i) % capacity] == ground)
+      return;
+  CompletedUnloadColumns[(CompletedUnloadHead + CompletedUnloadCount) % capacity] = ground;
+  ++CompletedUnloadCount;
+}
+
 void UChunkStreamer::UnloadDistantChunks(glm::ivec3 /*centerChunk*/,
                                          glm::ivec3 feetBlockPos,
                                          const glm::vec3 &eyePos,
@@ -1039,6 +1052,22 @@ void UChunkStreamer::UnloadDistantChunks(glm::ivec3 /*centerChunk*/,
     return true;
   };
 
+  // Spend at most one existing scan slot on a completed write. Alternate
+  // with the cursor when a single attempt can consume the whole pass.
+  glm::ivec3 revisited(0);
+  bool used_hint = false;
+  if (CompletedUnloadCount && scan_budget && unload_limit > 0 &&
+      (!PreferOrdinaryUnload || (unload_limit > 1 && scan_budget > 1)))
+  {
+    revisited = CompletedUnloadColumns[CompletedUnloadHead];
+    CompletedUnloadHead = (CompletedUnloadHead + 1) % CompletedUnloadColumns.size();
+    --CompletedUnloadCount;
+    ++scanned;
+    used_hint = true;
+    PreferOrdinaryUnload = true;
+    if (!try_unload_column(revisited))
+      return;
+  }
   while (unloadOps < unload_limit && scanned < scan_budget &&
          UnloadScanCursor < UnloadColumnSnapshot.size())
   {
@@ -1048,6 +1077,9 @@ void UChunkStreamer::UnloadDistantChunks(glm::ivec3 /*centerChunk*/,
     }
     const glm::ivec3 ground = UnloadColumnSnapshot[UnloadScanCursor++];
     ++scanned;
+    if (used_hint && ground == revisited)
+      continue;
+    PreferOrdinaryUnload = false;
     if (!try_unload_column(ground))
     {
       break;

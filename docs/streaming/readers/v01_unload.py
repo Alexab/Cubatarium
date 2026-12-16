@@ -4,10 +4,10 @@ import re
 from v01_removal import inspect, read, D, Path, json, digest
 
 
-def main():
+def main(contract=D/"S6_V01_LAUNCH_R19_2026_12_16.json"):
     if not __debug__:
         raise RuntimeError("Enable assertions")
-    spec = read(D/"S6_V01_LAUNCH_R19_2026_12_16.json")
+    spec = read(contract)
     result = inspect(spec)
     q = Path(spec["artifacts"])
     trace = q/"round-trip-residency.log"
