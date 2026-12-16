@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC trace four missing mesh census columns at stop through scheduling and admission. Preserve all prior movement failures, R40 V12/13 and stage exits.",
+  "next_action": "RC trace (-23,0,0) across dirty scheduler and publication. Preserve all prior movement failures, R40 V12/13 and stage exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12884,5 +12884,14 @@
       "bytes": 33277
     },
     "previous_action": "RC16 repeat World_261 after mixed target proof filtering. Retain all prior movement failures, pending_light_focus and R40/V12/13."
+  },
+  "rc16_owner": {
+    "status": "DIAGNOSTIC_ONLY_ANALYZER_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_OWNER_RESULT_2026_12_16.json",
+      "sha256": "ecbaa4447c33a0008e9e8f287bd83467f65f060e407973c5a836871f3fbbaab3",
+      "bytes": 35952
+    },
+    "previous_action": "RC trace four missing mesh census columns at stop through scheduling and admission. Preserve all prior movement failures, R40 V12/13 and stage exits."
   }
 }
