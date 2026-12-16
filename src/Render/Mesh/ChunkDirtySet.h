@@ -14,7 +14,7 @@ namespace cutum
 {
 
 /// Deduped dual queue of chunk coords pending mesh rebuild.
-/// FirstMeshQ ← MarkDirtyPriority; RemeshQ ← MarkDirty (Cruise wall P1).
+/// FirstMeshQ в†ђ MarkDirtyPriority; RemeshQ в†ђ MarkDirty (Cruise wall P1).
 /// Unified Queue is rebuilt lazily for legacy begin()/end() iteration.
 class UChunkDirtySet
 {
@@ -35,6 +35,8 @@ public:
   }
   /// Drop a deferred ray pin after its visual demand and debt are satisfied.
   void ClearDeferredScreenRayRemesh(glm::ivec3 coord);
+  // One synchronous visit. Callers bound a pass by its initial population.
+  bool NextMaintenanceCoord(glm::ivec3 &coord);
   void AdvanceScheduleFrame() { ++ScheduleFrame; }
   void Erase(glm::ivec3 coord);
   void Clear();
@@ -115,7 +117,7 @@ public:
                          glm::vec2 forward_xz = glm::vec2(0.0f),
                          int focus_radius_for_tail = -1);
 
-  /// P3: stable-partition FirstMeshQ so underfeet / just-relit nh≤2 sit first.
+  /// P3: stable-partition FirstMeshQ so underfeet / just-relit nhв‰¤2 sit first.
   void BoostJustRelitNear(glm::ivec3 focus_ground_chunk, glm::ivec2 relit_xz,
                           int max_horiz);
   /// Keep near-FOV work first, then promote only forward-facing approach
@@ -181,7 +183,7 @@ public:
     return RemeshQ;
   }
 
-  /// Perf-root P2: O(R²) column-index lookup instead of O(|Dirty|) scan.
+  /// Perf-root P2: O(RВІ) column-index lookup instead of O(|Dirty|) scan.
   int CountWithinHorizontalRadius(glm::ivec3 center_chunk,
                                   int radius_chunks) const;
   /// Number of scheduler frames since this coordinate entered its dirty lane.
@@ -208,11 +210,21 @@ private:
   /// Lazy concat FirstMeshQ + RemeshQ for legacy iterators.
   mutable std::vector<glm::ivec3> Queue;
   mutable bool UnifiedDirty{true};
-  /// Packed (x,z) → dirty chunk count in that column (all cy).
+  /// Packed (x,z) в†’ dirty chunk count in that column (all cy).
   std::unordered_map<uint64_t, int> ColumnCounts;
   /// First insertion frame; repeated priority marks must not reset queue age.
   uint64_t ScheduleFrame{0};
-  std::unordered_map<glm::ivec3, uint64_t, IVec3Hash> EnqueueFrameByCoord;
+  // Coordinate links remain valid across hash growth and staged queue copies.
+  struct PendingAge
+  {
+    uint64_t frame;
+    glm::ivec3 previous, next;
+  };
+  using AgeMap = std::unordered_map<glm::ivec3, PendingAge, IVec3Hash>;
+  AgeMap EnqueueFrameByCoord;
+  glm::ivec3 MaintenanceHead{0};
+  std::pair<AgeMap::iterator, bool> AdmitAge(glm::ivec3 coord);
+  void RetireAge(glm::ivec3 coord);
 };
 
 } // namespace cutum

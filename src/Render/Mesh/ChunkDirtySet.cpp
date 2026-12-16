@@ -176,6 +176,51 @@ void PartialSortQueue(std::vector<glm::ivec3> &q, glm::ivec3 focus_ground_chunk,
 
 } // namespace
 
+std::pair<UChunkDirtySet::AgeMap::iterator, bool>
+UChunkDirtySet::AdmitAge(glm::ivec3 coord)
+{
+  auto entry = EnqueueFrameByCoord.try_emplace(coord, PendingAge{ScheduleFrame, coord, coord});
+  if (!entry.second)
+    return entry;
+  if (EnqueueFrameByCoord.size() == 1)
+    MaintenanceHead = coord;
+  else
+  {
+    auto &head = EnqueueFrameByCoord.at(MaintenanceHead);
+    auto &node = entry.first->second;
+    node.previous = head.previous;
+    node.next = MaintenanceHead;
+    EnqueueFrameByCoord.at(node.previous).next = coord;
+    head.previous = coord;
+  }
+  return entry;
+}
+
+void UChunkDirtySet::RetireAge(glm::ivec3 coord)
+{
+  const auto it = EnqueueFrameByCoord.find(coord);
+  if (it == EnqueueFrameByCoord.end())
+    return;
+  const auto &node = it->second;
+  if (node.next != coord)
+  {
+    EnqueueFrameByCoord.at(node.previous).next = node.next;
+    EnqueueFrameByCoord.at(node.next).previous = node.previous;
+    if (MaintenanceHead == coord)
+      MaintenanceHead = node.next;
+  }
+  EnqueueFrameByCoord.erase(it);
+}
+
+bool UChunkDirtySet::NextMaintenanceCoord(glm::ivec3 &coord)
+{
+  if (EnqueueFrameByCoord.empty())
+    return false;
+  coord = MaintenanceHead;
+  MaintenanceHead = EnqueueFrameByCoord.at(coord).next;
+  return true;
+}
+
 void UChunkDirtySet::EnsureUnified() const
 {
   if (!UnifiedDirty)
@@ -284,7 +329,7 @@ void UChunkDirtySet::MarkDirty(glm::ivec3 coord, bool demote_first_mesh)
     membership_added = RemeshSet.insert(coord).second;
     priority_added = priority && PriorityRemeshSet.insert(coord).second;
     screen_ray_added = screen_ray_priority && ScreenRayRemeshSet.insert(coord).second;
-    const auto entry = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame);
+    const auto entry = AdmitAge(coord);
     age = entry.first;
     age_added = entry.second;
     if (!was_first_mesh)
@@ -292,7 +337,7 @@ void UChunkDirtySet::MarkDirty(glm::ivec3 coord, bool demote_first_mesh)
   }
   catch (...)
   {
-    if (age_added) EnqueueFrameByCoord.erase(age);
+    if (age_added) RetireAge(coord);
     if (screen_ray_added) ScreenRayRemeshSet.erase(coord);
     if (priority_added) PriorityRemeshSet.erase(coord);
     if (membership_added) RemeshSet.erase(coord);
@@ -304,7 +349,7 @@ void UChunkDirtySet::MarkDirty(glm::ivec3 coord, bool demote_first_mesh)
     FirstMeshSet.erase(coord);
     ScreenRayFirstMeshSet.erase(coord);
     FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord), FirstMeshQ.end());
-    age->second = ScheduleFrame;
+    age->second.frame = ScheduleFrame;
   }
   DeferredPriorityRemeshSet.erase(coord);
   DeferredScreenRayRemeshSet.erase(coord);
@@ -329,13 +374,13 @@ void UChunkDirtySet::MarkDirtyPriority(glm::ivec3 coord)
     try
     {
       membership_added = FirstMeshSet.insert(coord).second;
-      age_added = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame).second;
+      age_added = AdmitAge(coord).second;
       if (!was_remesh)
         NoteColumnAdd(coord);
     }
     catch (...)
     {
-      if (age_added) EnqueueFrameByCoord.erase(coord);
+      if (age_added) RetireAge(coord);
       if (membership_added) FirstMeshSet.erase(coord);
       FirstMeshQ.erase(FirstMeshQ.begin());
       throw;
@@ -472,7 +517,7 @@ void UChunkDirtySet::Erase(glm::ivec3 coord)
   ScreenRayRemeshSet.erase(coord);
   if (erased)
   {
-    EnqueueFrameByCoord.erase(coord);
+    RetireAge(coord);
     NoteColumnRemove(coord);
     InvalidateUnified();
   }
@@ -525,10 +570,10 @@ UChunkDirtySet::iterator UChunkDirtySet::RemoveAt(iterator it)
   }
   PriorityRemeshSet.erase(coord);
   ScreenRayRemeshSet.erase(coord);
-  EnqueueFrameByCoord.erase(coord);
+  RetireAge(coord);
   NoteColumnRemove(coord);
   auto next = Queue.erase(it);
-  // Unified still matches except removed element — keep valid.
+  // Unified still matches except removed element вЂ” keep valid.
   return next;
 }
 
@@ -739,8 +784,8 @@ void UChunkDirtySet::PrioritizeAgedNearHorizontal(
     {
       return false;
     }
-    const uint64_t age = ScheduleFrame >= it->second
-                             ? ScheduleFrame - it->second
+    const uint64_t age = ScheduleFrame >= it->second.frame
+                             ? ScheduleFrame - it->second.frame
                              : 0;
     return age >= minimum_age_frames &&
            HorizDist(coord, focus_ground_chunk) <= radius;
@@ -748,7 +793,7 @@ void UChunkDirtySet::PrioritizeAgedNearHorizontal(
   const auto enqueue_frame = [&](glm::ivec3 coord)
   {
     const auto it = EnqueueFrameByCoord.find(coord);
-    return it == EnqueueFrameByCoord.end() ? ScheduleFrame : it->second;
+    return it == EnqueueFrameByCoord.end() ? ScheduleFrame : it->second.frame;
   };
   auto less = [&](const glm::ivec3 &a, const glm::ivec3 &b)
   {
@@ -849,11 +894,11 @@ void UChunkDirtySet::PrioritizeAgedPriorityRemeshNearHorizontal(
 uint64_t UChunkDirtySet::GetEnqueueAgeFrames(glm::ivec3 coord) const
 {
   const auto it = EnqueueFrameByCoord.find(coord);
-  if (it == EnqueueFrameByCoord.end() || ScheduleFrame < it->second)
+  if (it == EnqueueFrameByCoord.end() || ScheduleFrame < it->second.frame)
   {
     return 0;
   }
-  return ScheduleFrame - it->second;
+  return ScheduleFrame - it->second.frame;
 }
 
 void UChunkDirtySet::PrioritizeVerticalCy(glm::ivec3 focus_ground_chunk,

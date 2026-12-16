@@ -14,8 +14,48 @@ static void Expect(bool cond, const char *message)
   }
 }
 
+static void TestDirtyMaintenanceOrder(int cap)
+{
+  cutum::UChunkDirtySet queue;
+  for (int i = 0; i < 257; ++i)
+    queue.MarkDirty({i, 0, 0});
+  queue.AdvanceScheduleFrame();
+  queue.MarkDirtyPriority({128, 0, 0});
+  Expect(queue.GetEnqueueAgeFrames({128, 0, 0}) == 1, "promotion keeps age");
+  auto staged = queue;
+  glm::ivec3 coord{};
+  for (int pass = 0; pass < 256; ++pass)
+  {
+    queue.MarkDirty({257 + pass * 2, 0, 0});
+    queue.MarkDirty({258 + pass * 2, 0, 0});
+    queue.Erase({256, 0, 0});
+    queue.MarkDirtyPriority({256, 0, 0});
+    for (int j = 0; j < cap; ++j)
+    {
+      Expect(queue.NextMaintenanceCoord(coord) && queue.Contains(coord), "live maintenance owner");
+      const int rank = pass * cap + j;
+      if (rank < 256)
+        Expect(coord.x == rank, "arrivals and promotions cannot overtake persistent entries");
+    }
+  }
+  for (int i = 0; i < 257; ++i)
+  {
+    Expect(staged.NextMaintenanceCoord(coord) && coord.x == i, "staged independent order");
+    staged.Erase(coord);
+  }
+  Expect(!staged.NextMaintenanceCoord(coord), "last retirement empties ring");
+  queue.Clear();
+  Expect(!queue.NextMaintenanceCoord(coord), "world reset clears order");
+  queue.MarkDirty({8, 0, 0});
+  queue.MarkDirty({9, 0, 0});
+  queue.RemoveAt(queue.begin());
+  Expect(queue.NextMaintenanceCoord(coord) && coord.x == 9, "retired head advances");
+}
+
 int main()
 {
+  TestDirtyMaintenanceOrder(24);
+  TestDirtyMaintenanceOrder(64);
   cutum::UChunkDirtySet dirty;
 
   dirty.MarkDirty(glm::ivec3{0, 0, 0});

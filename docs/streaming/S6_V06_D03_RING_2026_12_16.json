@@ -1,0 +1,77 @@
+{
+  "baseline": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_BASELINE_RESULT_2026_12_16.json",
+    "sha256": "c4169a22525fe897746d19c64f6446dbf8cd45d7be3f555410ff615b154214cf",
+    "bytes": 6511
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "d7d01d979c9657be200e065e1cbb2f4a0c27ac776f3713bb7a48951eee4e3f32",
+      "bytes": 9503
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "4d44337665e2f1c2f180a479dfa7202e120e0851b11fccb2cc46ac82c40408bf",
+      "bytes": 32221
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldMeshServiceTest.cpp",
+      "sha256": "44cddcba81538f7a113eaeda31fc9267628ba71769692769975a4213b16ab065",
+      "bytes": 7550
+    }
+  ],
+  "owner": "Dirty age hash owns circular predecessor and successor coordinates. Insert at tail only after successful allocation. Undo on column failure, splice on erase and RemoveAt, preserve rank on lane moves. Value links survive rehash and staged copy. Hash source measures actual enlarged mapped type. Single synchronous consumer, no ticket escapes.",
+  "cases": {
+    "bounds": [
+      24,
+      64
+    ],
+    "N": 257,
+    "all_live_no_removal": "For each B, actual HasChunk=true on all257, removed0; each call source visits<=B, no unified snapshot copies/iterator scan; all persistent initial entries visited within ceil(257/B):11calls for24,5calls for64.",
+    "mixed_and_all_ghost": "Retire source-absent nodes using same predicate and true bounded unlink; count actual visits/copies/shifts, not merely removals. A live/current protected owner stays retained according to original lifecycle.",
+    "continuous_churn": "256calls,2 genuinely new arrivals per call plus erase/reinsert current anchor; require natural unordered-map rehash. Persistent original targets not erased meet initial11/5-call bounds; later full-pass witnesses use source-derived N-at-boundary bound with arrivals appended behind current waiters. Do not turn N257 into a production cap.",
+    "ownership": "same-key coalescing, normal/priority lane move, deferred RAA/ray flags, admission ordinary-new refusal at all real prefixes, staged-copy refusal, noexcept commit, explicit unload/removal/clear/world switch and fresh current successor; no new ingress needed for retry.",
+    "genuine_original_negative": "Retain original PruneGhostDirty + EnsureUnified implementation/code hash; same actual all-live257 CPU fixture must report257 examined and full unified-copy work despite24/64 removals quota, with actual expectedFAIL. A compile/API mismatch or fabricated assertion is not evidence.",
+    "restoration": "Exact fixed source/profile and same workload positive PASS after negative; preserve all first failures and binary/provenance identities.",
+    "target_plan": [
+      "existing world_mesh_service_test for pure actual queue semantics and numerical instrumentation",
+      "existing decor_mesh_integration_test CPU-only new ghost-prune branch for real cache/HasChunk/RAA admission/refusal paths, coordinated root CLI; no GL/native needed"
+    ]
+  },
+  "subset": "Dirty traversal only. 257 persistent keys in both lanes at 24/64, 256 calls with two arrivals and reinsert, rank under promotion, copy isolation, clear and reuse. No lane unlink cost, RAA, cache or D03 closure claimed.",
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_mesh_service_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^world_mesh_service_test$",
+      "--no-tests=error",
+      "--output-on-failure"
+    ]
+  ],
+  "timeout": [
+    900,
+    120
+  ],
+  "expected": "Zero exits and 1/1 test passed",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-ring",
+  "logs": [
+    "build.log",
+    "test.log"
+  ]
+}
