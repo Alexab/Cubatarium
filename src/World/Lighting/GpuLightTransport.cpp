@@ -67,23 +67,31 @@ layout(std430,binding=1) readonly buffer Material { uint material[]; };
 layout(std430,binding=2) readonly buffer Previous { uint previous[]; };
 layout(std430,binding=3) writeonly buffer Next { uint next_light[]; };
 uniform uvec3 shape;
-uint at(ivec3 p) { return uint(p.x)+shape.x*(uint(p.y)+shape.y*uint(p.z)); }
+void gather(uint i, inout uvec2 brightest) {
+ uint v=previous[i];
+ brightest=max(brightest,uvec2(v&15u,v>>4u));
+}
 void main() {
  uint i=gl_GlobalInvocationID.x;
- if(i>=shape.x*shape.y*shape.z) return;
- uint sky=seeds[i]&15u, block=seeds[i]>>4u;
- if(material[i]!=0u) {
-  ivec3 p=ivec3(i%shape.x,(i/shape.x)%shape.y,i/(shape.x*shape.y));
-  const ivec3 delta[6]=ivec3[6](ivec3(1,0,0),ivec3(-1,0,0),ivec3(0,1,0),ivec3(0,-1,0),ivec3(0,0,1),ivec3(0,0,-1));
-  uint cost=material[i]==2u?2u:1u;
-  for(int n=0;n<6;++n) {
-   ivec3 q=p+delta[n];
-   if(any(lessThan(q,ivec3(0)))||any(greaterThanEqual(q,ivec3(shape)))) continue;
-   uint light=previous[at(q)], s=light&15u, b=light>>4u;
-   sky=max(sky,s>cost?s-cost:0u);
-   block=max(block,b>1u?b-1u:0u);
-  }
+ uint plane=shape.x*shape.y;
+ if(i>=plane*shape.z) return;
+ uint seed=seeds[i], cost=material[i];
+ if(cost==0u || seed==255u) {
+  next_light[i]=seed;
+  return;
  }
+ // All incoming edges to this cell have the same attenuation.
+ // Take the maximum per channel before subtracting the cost.
+ uint x=i%shape.x, y=(i/shape.x)%shape.y;
+ uvec2 brightest=uvec2(0u);
+ if(x>0u) gather(i-1u,brightest);
+ if(x+1u<shape.x) gather(i+1u,brightest);
+ if(y>0u) gather(i-shape.x,brightest);
+ if(y+1u<shape.y) gather(i+shape.x,brightest);
+ if(i>=plane) gather(i-plane,brightest);
+ if(i+plane<plane*shape.z) gather(i+plane,brightest);
+ uint sky=max(seed&15u,brightest.x-min(cost,brightest.x));
+ uint block=max(seed>>4u,brightest.y-min(1u,brightest.y));
  next_light[i]=sky|(block<<4u);
 }
 )";
@@ -119,14 +127,15 @@ void main() {
   if (std::any_of(resources.buffers.begin(), resources.buffers.end(), [](GLuint name) { return name == 0; }))
   { reason = "compute_buffer_create"; return false; }
   {
-    // Upload all seed copies before reusing the same CPU allocation for material.
+    // Pass zero reads immutable seeds directly. Each ping-pong destination
+    // is fully overwritten before its first read.
     std::vector<uint32_t> staging(input.seeds.begin(), input.seeds.end());
-    for (GLuint i : {0u, 2u, 3u, 1u})
+    for (GLuint i : {0u, 1u, 2u, 3u})
     {
       if (i == 1)
         std::copy(input.transmission.begin(), input.transmission.end(), staging.begin());
       glBindBuffer(GL_SHADER_STORAGE_BUFFER, resources.buffers[i]);
-      glBufferData(GL_SHADER_STORAGE_BUFFER, bytes, staging.data(), GL_STREAM_DRAW);
+      glBufferData(GL_SHADER_STORAGE_BUFFER, bytes, i < 2 ? staging.data() : nullptr, GL_STREAM_DRAW);
       if (glGetError() != GL_NO_ERROR) { reason = "compute_buffer_upload"; return false; }
     }
   }
@@ -140,7 +149,7 @@ void main() {
   // positive paths and starts from immutable seeds on every new calculation.
   for (unsigned pass = 0; pass < 15; ++pass)
   {
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, resources.buffers[2 + (pass & 1)]);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, resources.buffers[pass == 0 ? 0 : 2 + (pass & 1)]);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, resources.buffers[3 - (pass & 1)]);
     glDispatchCompute((cells + 127) / 128, 1, 1);
     DispatchCount.fetch_add(1, std::memory_order_relaxed);

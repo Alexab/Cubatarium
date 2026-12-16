@@ -10,6 +10,8 @@
 #include "Render/GlIncludes.h"
 #include "Test/OrdinaryNewObservation.h"
 #include <GLFW/glfw3.h>
+#include <algorithm>
+#include <chrono>
 #include <iostream>
 #include <stdexcept>
 #include <thread>
@@ -216,6 +218,72 @@ void Run(Fixture &fixture)
   std::cout<<"snapshot_edges=field_only_air,partial_profile,dense_cap,backend_exception PASS\n";
 }
 
+void TestDenseTransport(int width, int height, int depth, bool sky_only)
+{
+  LightTransportInput input;
+  input.width = width;
+  input.height = height;
+  input.depth = depth;
+  const int count = width * height * depth;
+  input.seeds.resize(count);
+  input.transmission.resize(count);
+  uint32_t random = 21;
+  for (int i = 0; i < count; ++i)
+  {
+    random = 1664525u * random + 1013904223u;
+    const auto kind = random >> 28;
+    input.transmission[i] = kind < 3 ? 0 : kind < 6 ? 2 : 1;
+    const int sky = kind >= 12 ? 15 : 0;
+    const int block = !sky_only && (random & 63) == 0 ? 15 : 0;
+    input.seeds[i] = static_cast<uint8_t>(sky | (block << 4));
+  }
+  input.seeds[0] = sky_only ? 15 : 255;
+  auto current = input.seeds, next = current;
+  const auto index = [=](int x, int y, int z) { return x + width * (y + height * z); };
+  for (int step = 0; step < 15; ++step)
+  {
+    next = input.seeds;
+    for (int z = 0; z < depth; ++z)
+      for (int y = 0; y < height; ++y)
+        for (int x = 0; x < width; ++x)
+        {
+          const int i = index(x, y, z);
+          if (!input.transmission[i])
+            continue;
+          int sky = next[i] & 15, block = next[i] >> 4;
+          const auto visit = [&](int j)
+          {
+            sky = std::max(sky, (current[j] & 15) - int(input.transmission[i]));
+            block = std::max(block, (current[j] >> 4) - 1);
+          };
+          if (x > 0) visit(index(x - 1, y, z));
+          if (x + 1 < width) visit(index(x + 1, y, z));
+          if (y > 0) visit(index(x, y - 1, z));
+          if (y + 1 < height) visit(index(x, y + 1, z));
+          if (z > 0) visit(index(x, y, z - 1));
+          if (z + 1 < depth) visit(index(x, y, z + 1));
+          next[i] = static_cast<uint8_t>(sky | (block << 4));
+        }
+    current.swap(next);
+  }
+  std::vector<double> timings;
+  for (int trial = 0; trial < (count > 10000 ? 9 : 1); ++trial)
+  {
+    GpuLightTransportWork work;
+    std::string reason;
+    std::vector<uint8_t> result;
+    const auto start = std::chrono::steady_clock::now();
+    Require(TryGpuTransportLight(input, result, work, reason), "dense driver dispatch");
+    timings.push_back(std::chrono::duration<double, std::milli>(
+        std::chrono::steady_clock::now() - start).count());
+    Require(result == current && work.dispatches == 15 && work.readbacks == 1 &&
+                work.scratch_bytes == 16u * count, "dense Jacobi parity and scratch");
+  }
+  std::sort(timings.begin(), timings.end());
+  std::cout << "dense cells=" << count << " sky_only=" << sky_only
+            << " repeats=" << timings.size() << " median_ms=" << timings[timings.size()/2] << '\n';
+}
+
 void TestTransportHostScratch()
 {
   LightTransportInput input;
@@ -309,7 +377,14 @@ int main(int argc,char **argv)
   while(glGetError()!=GL_NO_ERROR) {}
   std::cout<<"GPU: "<<glGetString(GL_RENDERER)<<" GL: "<<glGetString(GL_VERSION)<<'\n';
   int result=0;
-  try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); TestSnapshotHostScratch(); Require(glGetError()==GL_NO_ERROR,"snapshot driver GL state clean"); }
+  try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); TestSnapshotHostScratch();
+    for (bool sky_only : {false, true})
+    {
+      TestDenseTransport(1, 1, 17, sky_only);
+      TestDenseTransport(19, 9, 23, sky_only);
+      TestDenseTransport(80, 128, 80, sky_only);
+    }
+    Require(glGetError()==GL_NO_ERROR,"snapshot driver GL state clean"); }
   catch(const std::exception &e) { std::cerr<<e.what()<<'\n'; result=1; }
   glfwDestroyWindow(window); glfwTerminate(); return result;
 }

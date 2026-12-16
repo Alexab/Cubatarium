@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "RC16 retain two scoped stop passes. Movement still fails 16s missing readiness and frame time. Reduce repeated light transport work without removing physical evidence. Keep V01 R40, R38 obligations, V12/13 and exits.",
+  "next_action": "RC16 measure fixed-point bounds for dense GPU sky work, keep GL33 timing variance and all native gates.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -12929,5 +12929,14 @@
       "bytes": 66282
     },
     "previous_action": "RC16 two World_261 stop repetitions with native GPU profile and same owner sampling. Retain all prior FAIL, V12/13 and R40."
+  },
+  "rc16_gpu": {
+    "status": "PASS_GL43_GL33_PARITY_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_GPU_RESULT_2026_12_16.json",
+      "sha256": "57dd6adea73f4671c9e296a9fdeec9a947015f3c60ab43177ef9bdb7090037b0",
+      "bytes": 6168
+    },
+    "previous_action": "RC16 retain two scoped stop passes. Movement still fails 16s missing readiness and frame time. Reduce repeated light transport work without removing physical evidence. Keep V01 R40, R38 obligations, V12/13 and exits."
   }
 }
