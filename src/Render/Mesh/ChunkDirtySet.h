@@ -7,6 +7,7 @@
 #include <glm/glm.hpp>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -226,6 +227,8 @@ private:
     mutable bool stale{};
   };
   Lane FirstOrder, RemeshOrder;
+  // The priority prefix includes the exact screen-ray prefix.
+  std::optional<glm::ivec3> RayTail, PriorityTail;
   void LinkLane(glm::ivec3 coord, bool first);
   void UnlinkLane(glm::ivec3 coord, bool first);
   void RefreshLane(bool first) const;

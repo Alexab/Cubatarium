@@ -78,8 +78,98 @@ static void TestLinkedLaneRetirement()
   Expect(dirty.RemeshQueue() == sorted, "unlink preserves sorted successors");
 }
 
+static void TestRemeshPrefixBoundaries(int n)
+{
+  cutum::UChunkDirtySet dirty;
+  std::vector<glm::ivec3> rays, priority;
+  auto key = [](int x) { return glm::ivec3{x, 0, 0}; };
+  auto check = [&](const cutum::UChunkDirtySet &owner) {
+    const auto &order = owner.RemeshQueue();
+    Expect(order.size() >= rays.size() + priority.size(), "all urgent tickets retained");
+    size_t i = 0;
+    for (auto k : rays)
+      Expect(order[i++] == k && owner.IsScreenRayRemesh(k), "exact screen order");
+    for (auto k : priority)
+      Expect(order[i++] == k && owner.IsPriorityRemesh(k), "stable repair order");
+    for (; i < order.size(); ++i)
+      Expect(!owner.IsPriorityRemesh(order[i]), "ordinary suffix");
+  };
+  for (int i = 0; i < n; ++i)
+  {
+    auto k = key(i);
+    dirty.MarkDirty(k);
+    if (i % 3 == 0)
+    {
+      dirty.PrioritizeScreenRayRemesh(k);
+      rays.push_back(k);
+    }
+    else
+    {
+      dirty.PrioritizeRemesh(k);
+      priority.push_back(k);
+    }
+  }
+  check(dirty);
+  auto copy = dirty;
+  dirty.Erase(rays.back());
+  rays.pop_back();
+  auto promote = priority.back();
+  priority.pop_back();
+  dirty.PrioritizeScreenRayRemesh(promote);
+  rays.push_back(promote);
+  dirty.MarkDirtyPriority(priority.back());
+  priority.pop_back();
+  dirty.AdvanceScheduleFrame();
+  for (int i = n; i < n + 256; ++i)
+  {
+    auto k = key(i);
+    dirty.MarkDirty(k);
+    if (i % 3 == 0)
+    {
+      dirty.PrioritizeScreenRayRemesh(k);
+      rays.push_back(k);
+    }
+    if (i % 3 == 1)
+    {
+      dirty.PrioritizeRemesh(k);
+      priority.push_back(k);
+    }
+  }
+  check(dirty);
+  dirty.SortByDistanceKey(key(0), 0, false, false, {});
+  check(dirty);
+  dirty.PartialSortByDistanceKey(key(0), 0, false, false, {}, 48);
+  check(dirty);
+  dirty.PrioritizeChunksWithoutMesh([](glm::ivec3 k) { return k.x % 2 == 0; });
+  check(dirty);
+  dirty.PrioritizeAgedPriorityRemeshNearHorizontal(key(1), 0, 1);
+  check(dirty);
+  // Make the last priority ticket the sole overdue in-focus repair.
+  // Its old predecessor must become the insertion boundary for new work.
+  dirty.AdvanceScheduleFrame();
+  const auto overdue = priority.back();
+  priority.pop_back();
+  priority.insert(priority.begin(), overdue);
+  dirty.PrioritizeAgedPriorityRemeshNearHorizontal(overdue, 0, 1);
+  check(dirty);
+  const auto successor = key(n + 256);
+  dirty.MarkDirty(successor);
+  dirty.PrioritizeRemesh(successor);
+  priority.push_back(successor);
+  check(dirty);
+  Expect(copy.GetCount() == static_cast<size_t>(n), "copy isolated");
+  copy.Clear();
+  copy.PrioritizeScreenRayRemesh(key(2));
+  copy.MarkDirty(key(2));
+  copy.MarkDirty(key(3));
+  copy.PrioritizeScreenRayRemesh(key(3));
+  Expect(copy.RemeshQueue().front() == key(2), "fresh ray order after reset");
+}
+
 int main()
 {
+  TestRemeshPrefixBoundaries(257);
+  TestRemeshPrefixBoundaries(4096);
   TestLinkedLaneRetirement();
   TestDirtyMaintenanceOrder(24);
   TestDirtyMaintenanceOrder(64);

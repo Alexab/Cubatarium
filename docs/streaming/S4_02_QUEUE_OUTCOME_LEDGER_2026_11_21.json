@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC S6.04 V07 D04. Trace actual sort and partition calls including lane refresh/publish and urgent pins. Bound visited/copied and service delay under continuous ingress. Preserve V01 R39, V12, V08 dependencies, RC window and all exits.",
+  "next_action": "RC S6.04 V07 D04 R2. Bound missing-set preparation, distance, approach, relit and age ordering with explicit visits, copies and service delay, including lane publish/refresh. Preserve V01 R39 and original tests.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -14668,5 +14668,14 @@
       "bytes": 8744
     },
     "previous_action": "RC V06 D03. Verify actual allocation refusal, staged copy replacement, overlap churn, reset and registration of ghost test. Check limits after change. V07 must account for linked order refresh/publish and priority scans. Preserve V01 R39."
+  },
+  "v07_d04_prefix": {
+    "status": "PASS_PREFIX_BOUNDARIES_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_PREFIX_RESULT_2026_12_16.json",
+      "sha256": "7316260209e57d47281166c50c1055b7fc497229becb1da7b3f99f723e64a353",
+      "bytes": 5136
+    },
+    "previous_action": "RC S6.04 V07 D04. Trace actual sort and partition calls including lane refresh/publish and urgent pins. Bound visited/copied and service delay under continuous ingress. Preserve V01 R39, V12, V08 dependencies, RC window and all exits."
   }
 }

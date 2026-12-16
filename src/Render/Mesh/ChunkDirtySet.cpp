@@ -232,24 +232,25 @@ void UChunkDirtySet::LinkLane(glm::ivec3 coord, bool first)
   auto &lane = first ? FirstOrder : RemeshOrder;
   auto &node = EnqueueFrameByCoord.at(coord);
   lane.stale = true;
+  auto before = lane.head;
+  bool prepend = first;
+  if (!first && PriorityRemeshSet.count(coord))
+  {
+    const bool ray = ScreenRayRemeshSet.count(coord) != 0;
+    const auto &tail = ray ? RayTail : PriorityTail;
+    prepend = !tail;
+    if (tail)
+      before = EnqueueFrameByCoord.at(*tail).laneNext;
+    if (!ray || PriorityTail == RayTail)
+      PriorityTail = coord;
+    if (ray)
+      RayTail = coord;
+  }
   if (!lane.count)
   {
     lane.head = node.lanePrev = node.laneNext = coord;
     ++lane.count;
     return;
-  }
-  auto before = lane.head;
-  bool prepend = first;
-  if (!first && PriorityRemeshSet.count(coord))
-  {
-    const auto &prefix = ScreenRayRemeshSet.count(coord) ? ScreenRayRemeshSet : PriorityRemeshSet;
-    size_t rank = 0;
-    while (rank < lane.count && prefix.count(before))
-    {
-      before = EnqueueFrameByCoord.at(before).laneNext;
-      ++rank;
-    }
-    prepend = rank == 0;
   }
   auto &right = EnqueueFrameByCoord.at(before);
   node.lanePrev = right.lanePrev;
@@ -265,6 +266,23 @@ void UChunkDirtySet::UnlinkLane(glm::ivec3 coord, bool first)
 {
   auto &lane = first ? FirstOrder : RemeshOrder;
   const auto &node = EnqueueFrameByCoord.at(coord);
+  if (!first)
+  {
+    // Membership flags may already reflect the destination lane.
+    // The old head and tails still describe the linked order.
+    auto retire = [&](std::optional<glm::ivec3> &tail)
+    {
+      if (tail && *tail == coord)
+      {
+        if (lane.head == coord)
+          tail.reset();
+        else
+          tail = node.lanePrev;
+      }
+    };
+    retire(RayTail);
+    retire(PriorityTail);
+  }
   if (--lane.count)
   {
     EnqueueFrameByCoord.at(node.lanePrev).laneNext = node.laneNext;
@@ -295,6 +313,13 @@ void UChunkDirtySet::PublishLane(bool first)
   const auto &view = first ? FirstMeshQ : RemeshQ;
   if (view.empty())
     return;
+  if (!first)
+  {
+    if (PriorityTail)
+      PriorityTail = view[PriorityRemeshSet.size() - 1];
+    if (RayTail)
+      RayTail = view[ScreenRayRemeshSet.size() - 1];
+  }
   lane.head = view.front();
   // One lookup per sorted key. The vector already supplies both neighbours.
   for (size_t i = 0; i < view.size(); ++i)
@@ -598,6 +623,8 @@ void UChunkDirtySet::Clear()
 {
   FirstOrder = {};
   RemeshOrder = {};
+  RayTail.reset();
+  PriorityTail.reset();
   FirstMeshQ.clear();
   RemeshQ.clear();
   FirstMeshSet.clear();
@@ -660,12 +687,7 @@ void UChunkDirtySet::SortByDistanceKey(
   SortQueue(FirstMeshQ, focus_ground_chunk, preferred_cy, prefer_lower_cy,
             vertical_valid, missing_mesh, forward_bias_k, forward_xz,
             focus_radius_for_tail);
-  const auto screen_ray_end = std::stable_partition(
-      RemeshQ.begin(), RemeshQ.end(), [&](glm::ivec3 coord)
-      { return ScreenRayRemeshSet.count(coord) > 0; });
-  const auto priority_end = std::stable_partition(
-      screen_ray_end, RemeshQ.end(), [&](glm::ivec3 coord)
-      { return PriorityRemeshSet.count(coord) > 0; });
+  const auto priority_end = RemeshQ.begin() + static_cast<std::ptrdiff_t>(PriorityRemeshSet.size());
   // Keep exact pixel-hit repairs in a stable head lane. Distance sorting the
   // entire RemeshQ used to move a just-promoted screen witness behind dozens
   // of unrelated priority entries before the renderer sampled that frame.
@@ -830,12 +852,7 @@ void UChunkDirtySet::PartialSortByDistanceKey(
   PartialSortQueue(FirstMeshQ, focus_ground_chunk, preferred_cy, prefer_lower_cy,
                    vertical_valid, missing_mesh, fm_front, forward_bias_k,
                    forward_xz, focus_radius_for_tail);
-  const auto screen_ray_end = std::stable_partition(
-      RemeshQ.begin(), RemeshQ.end(), [&](glm::ivec3 coord)
-      { return ScreenRayRemeshSet.count(coord) > 0; });
-  const auto priority_end = std::stable_partition(
-      screen_ray_end, RemeshQ.end(), [&](glm::ivec3 coord)
-      { return PriorityRemeshSet.count(coord) > 0; });
+  const auto priority_end = RemeshQ.begin() + static_cast<std::ptrdiff_t>(PriorityRemeshSet.size());
   const size_t priority_count =
       static_cast<size_t>(priority_end - RemeshQ.begin());
   const size_t ordinary_keep_front =
@@ -911,24 +928,13 @@ void UChunkDirtySet::PrioritizeAgedPriorityRemeshNearHorizontal(
     glm::ivec3 focus_ground_chunk, int radius_chunks,
     uint64_t minimum_age_frames)
 {
+  const auto rays = ScreenRayRemeshSet.size();
+  const auto urgent = PriorityRemeshSet.size();
+  if (urgent - rays < 2)
+    return;
   RefreshLane(false);
-  if (RemeshQ.size() < 2)
-  {
-    return;
-  }
-
-  // The screen-ray sub-prefix is a direct pixel witness; age fairness applies
-  // to the remaining priority lane without reordering those exact hits.
-  const auto screen_ray_end = std::find_if(
-      RemeshQ.begin(), RemeshQ.end(), [&](glm::ivec3 coord)
-      { return ScreenRayRemeshSet.count(coord) == 0; });
-  const auto priority_end = std::find_if(
-      screen_ray_end, RemeshQ.end(), [&](glm::ivec3 coord)
-      { return PriorityRemeshSet.count(coord) == 0; });
-  if (priority_end - screen_ray_end < 2)
-  {
-    return;
-  }
+  const auto screen_ray_end = RemeshQ.begin() + static_cast<std::ptrdiff_t>(rays);
+  const auto priority_end = RemeshQ.begin() + static_cast<std::ptrdiff_t>(urgent);
 
   const int radius = std::max(0, radius_chunks);
   const auto is_overdue_in_focus = [&](glm::ivec3 coord)
@@ -1019,12 +1025,7 @@ void UChunkDirtySet::PrioritizeChunksWithoutMesh(
   }
   if (RemeshQ.size() >= 2)
   {
-    const auto screen_ray_end = std::stable_partition(
-        RemeshQ.begin(), RemeshQ.end(), [&](glm::ivec3 coord)
-        { return ScreenRayRemeshSet.count(coord) > 0; });
-    const auto priority_end = std::stable_partition(
-        screen_ray_end, RemeshQ.end(), [&](glm::ivec3 coord)
-        { return PriorityRemeshSet.count(coord) > 0; });
+    const auto priority_end = RemeshQ.begin() + static_cast<std::ptrdiff_t>(PriorityRemeshSet.size());
     std::stable_sort(priority_end, RemeshQ.end(), by_missing);
   }
   PublishLane(true);
