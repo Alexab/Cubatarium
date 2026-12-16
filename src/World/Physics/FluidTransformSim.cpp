@@ -176,8 +176,8 @@ void RecordChange(FluidSpreadStats &stats, glm::ivec3 block_pos,
   ULiquidDebugTrace::Instance().Record(block_pos, neighbor_pos, reason);
 }
 
-int MaxLevelFromNeighbor(const FluidCellState &neighbor_state,
-                         NeighborAxis axis, int current_max)
+int LevelFromNeighbor(const FluidCellState &neighbor_state,
+                         NeighborAxis axis)
 {
   const int nb_level = LevelFromState(neighbor_state);
   switch (axis)
@@ -185,13 +185,13 @@ int MaxLevelFromNeighbor(const FluidCellState &neighbor_state,
   case NeighborAxis::Upper:
     if (neighbor_state.IsSource())
     {
-      return std::max(current_max, 1);
+      return 1;
     }
     if (nb_level > 0)
     {
       const int boosted = std::min(static_cast<int>(FLUID_LEVEL_MAX),
                                    nb_level + URuntimeTuning::Get().WaterDropBoost);
-      return std::max(current_max, boosted);
+      return boosted;
     }
     break;
   case NeighborAxis::Lower:
@@ -203,15 +203,25 @@ int MaxLevelFromNeighbor(const FluidCellState &neighbor_state,
     }
     if (neighbor_state.IsSource())
     {
-      return std::max(current_max, 1);
+      return 1;
     }
     if (nb_level > 0)
     {
-      return std::max(current_max, nb_level + 1);
+      return nb_level + 1;
     }
     break;
   }
-  return current_max;
+  return 0;
+}
+
+// A horizontal flow at its last level proposes max_level + 1. That
+// exhausted path cannot dry a permeable host still supplied from above.
+// With no valid upper input, keep the ordinary drainage decision.
+int ResolveIncomingLevel(int incoming, int upper, int limit, bool waterlogged)
+{
+  return waterlogged && incoming > limit && upper > 0 && upper <= limit
+             ? upper
+             : incoming;
 }
 
 bool HorizontalSpreadAllowed(const UBlockWorld &blockWorld,
@@ -439,6 +449,7 @@ bool TransformWouldChange(const UBlockWorld &blockWorld,
   int source_count = 0;
   bool source_not_below = false;
   int max_incoming_level = 0;
+  int upper_level = 0;
 
   for (size_t i = 0; i < kDirs.size(); ++i)
   {
@@ -472,9 +483,13 @@ bool TransformWouldChange(const UBlockWorld &blockWorld,
     {
       continue;
     }
-    max_incoming_level =
-        MaxLevelFromNeighbor(neighbor_state, kAxes[i], max_incoming_level);
+    const int incoming = LevelFromNeighbor(neighbor_state, kAxes[i]);
+    if (kAxes[i] == NeighborAxis::Upper)
+      upper_level = incoming;
+    max_incoming_level = std::max(max_incoming_level, incoming);
   }
+  max_incoming_level = ResolveIncomingLevel(
+      max_incoming_level, upper_level, max_level, is_waterlogged_permeable);
 
   bool new_is_source = false;
   int new_level = 0;
@@ -687,6 +702,7 @@ FluidSpreadStats UFluidTransformSim::TickBlock(
   int source_count = 0;
   bool source_not_below = false;
   int max_incoming_level = 0;
+  int upper_level = 0;
 
   for (size_t i = 0; i < kDirs.size(); ++i)
   {
@@ -720,9 +736,13 @@ FluidSpreadStats UFluidTransformSim::TickBlock(
     {
       continue;
     }
-    max_incoming_level =
-        MaxLevelFromNeighbor(neighbor_state, kAxes[i], max_incoming_level);
+    const int incoming = LevelFromNeighbor(neighbor_state, kAxes[i]);
+    if (kAxes[i] == NeighborAxis::Upper)
+      upper_level = incoming;
+    max_incoming_level = std::max(max_incoming_level, incoming);
   }
+  max_incoming_level = ResolveIncomingLevel(
+      max_incoming_level, upper_level, max_level, is_waterlogged_permeable);
 
   bool new_is_source = false;
   int new_level = 0;

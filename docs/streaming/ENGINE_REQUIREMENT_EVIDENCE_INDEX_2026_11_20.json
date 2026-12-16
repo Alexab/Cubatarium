@@ -10116,13 +10116,24 @@
         "sha256": "c3711e5113c70dbea7feeb089f8f08e383774856d4331cf01b924fe9f3b2b8d8",
         "bytes": 181612
       }
+    },
+    {
+      "id": "S6.RC16.FALL",
+      "certificate": "S6_RC16_FALL_RESULT_2026_12_16.json",
+      "sha256": "bf40dfdb95c3d4534e29caa820d46f738a84249b70a661bebf984f3588ac0451",
+      "status": "FAIL_FIRST_PENDING_MOTION_FAIL_AGGREGATE_UNTESTED",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FALL_RESULT_2026_12_16.json",
+        "sha256": "bf40dfdb95c3d4534e29caa820d46f738a84249b70a661bebf984f3588ac0451",
+        "bytes": 82553
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC16 reproduce permeable host with direct upper flow and exhausted horizontal level, ensure no lateral extension or indefinite water after supply removed. Preserve R47, R38, motion and V12/V13 obligations.",
+  "next_action": "RC16 inspect first-mesh frontier availability while moving, retain R47, R38, motion, V12 C_PROVIDER, V13, controls and all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23728,5 +23739,14 @@
       "bytes": 181612
     },
     "previous_action": "RC16 investigate final pending light and missing frontier after real water queue drainage, keep R47 and movement fails, R38, V12 C_PROVIDER, V13, controls and all exits."
+  },
+  "rc16_fall": {
+    "status": "FAIL_FIRST_PENDING_MOTION_FAIL_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FALL_RESULT_2026_12_16.json",
+      "sha256": "bf40dfdb95c3d4534e29caa820d46f738a84249b70a661bebf984f3588ac0451",
+      "bytes": 82553
+    },
+    "previous_action": "RC16 reproduce permeable host with direct upper flow and exhausted horizontal level, ensure no lateral extension or indefinite water after supply removed. Preserve R47, R38, motion and V12/V13 obligations."
   }
 }

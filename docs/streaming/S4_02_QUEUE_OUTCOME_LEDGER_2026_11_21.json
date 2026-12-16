@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "RC16 reproduce permeable host with direct upper flow and exhausted horizontal level, ensure no lateral extension or indefinite water after supply removed. Preserve R47, R38, motion and V12/V13 obligations.",
+  "next_action": "RC16 inspect first-mesh frontier availability while moving, retain R47, R38, motion, V12 C_PROVIDER, V13, controls and all exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -15090,5 +15090,14 @@
       "bytes": 181612
     },
     "previous_action": "RC16 investigate final pending light and missing frontier after real water queue drainage, keep R47 and movement fails, R38, V12 C_PROVIDER, V13, controls and all exits."
+  },
+  "rc16_fall": {
+    "status": "FAIL_FIRST_PENDING_MOTION_FAIL_AGGREGATE_UNTESTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FALL_RESULT_2026_12_16.json",
+      "sha256": "bf40dfdb95c3d4534e29caa820d46f738a84249b70a661bebf984f3588ac0451",
+      "bytes": 82553
+    },
+    "previous_action": "RC16 reproduce permeable host with direct upper flow and exhausted horizontal level, ensure no lateral extension or indefinite water after supply removed. Preserve R47, R38, motion and V12/V13 obligations."
   }
 }

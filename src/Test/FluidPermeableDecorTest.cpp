@@ -222,6 +222,50 @@ static void TestRenewableWaterInGrass(
                     kTestName, "air between two sources still becomes a source");
 }
 
+static void TestUpperFlowAtLateralLimit(
+    const std::shared_ptr<cutum::UBlockDefinitionStorage> &definitions,
+    cutum::UFluidSpreadSystem &fluid)
+{
+  using namespace cutum;
+  for (const int level : {3, 6, 7})
+  {
+    UBlockWorld world;
+    world.SetFluidDefinitions(definitions.get());
+    const glm::ivec3 cell(-1, 70, 93);
+    const auto above = cell + glm::ivec3(0, 1, 0);
+    const auto side = cell + glm::ivec3(1, 0, 0);
+    for (int x = -1; x <= 1; ++x)
+      for (int y = -1; y <= 1; ++y)
+        for (int z = -1; z <= 1; ++z)
+          world.SetBlock(cell + glm::ivec3(x, y, z), kStone);
+    world.SetBlock(cell, kTallGrass);
+    world.SetBlock(side, kWater);
+    world.SetFluidState(side, FluidCellState::Flowing(7).WithKind(FluidKind::Water));
+    world.SetBlock(above, kWater);
+    world.SetFluidState(above, FluidCellState::Flowing(
+        static_cast<uint8_t>(level), true).WithKind(FluidKind::Water));
+    world.SetFluidState(cell, FluidCellState::Flowing(1, true).WithKind(FluidKind::Water));
+    fluid.TickBlock(world, *definitions, 1, cell);
+    const auto wet = world.GetFluidState(cell);
+    FluidTest::Expect(world.GetBlock(cell) == kTallGrass &&
+                          wet.GetKind() == FluidKind::Water && !wet.IsSource() && wet.Level > 0,
+                      kTestName, "exhausted side flow cannot erase a valid upper feed");
+    FluidTest::Expect(!UFluidSpreadSystem::HasSpreadTarget(world, *definitions, cell) &&
+                          fluid.TickBlock(world, *definitions, 2, cell).Changes.empty(),
+                      kTestName, "steady upper feed no longer cycles between wet and dry");
+    world.SetBlock(above, kStone);
+    world.ClearFluidState(above);
+    FluidTest::Expect(UFluidSpreadSystem::HasSpreadTarget(world, *definitions, cell) &&
+                          fluid.TickBlock(world, *definitions, 3, cell).Applied == 1,
+                      kTestName, "removing upper feed dries the host");
+    FluidTest::Expect(world.GetBlock(cell) == kTallGrass &&
+                          !PackFluidCellState(world.GetFluidState(cell)) &&
+                          !UFluidSpreadSystem::HasSpreadTarget(world, *definitions, cell) &&
+                          fluid.TickBlock(world, *definitions, 4, cell).Changes.empty(),
+                      kTestName, "exhausted side flow alone cannot spread");
+  }
+}
+
 static void TestCanopyGridDrainsQueue(
     const std::shared_ptr<cutum::UBlockDefinitionStorage> &definitions,
     cutum::UFluidSpreadSystem &fluid)
@@ -270,6 +314,7 @@ int main()
   TestFlowingWaterOverPermeableDoesNotChurn(definitions, fluid);
   TestSourceNearOpenAirDoesNotStayInLiquidQueue(definitions, fluid);
   TestRenewableWaterInGrass(definitions, fluid);
+  TestUpperFlowAtLateralLimit(definitions, fluid);
   TestCanopyGridDrainsQueue(definitions, fluid);
 
   std::cout << kTestName << ": OK" << std::endl;
