@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <iterator>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -105,6 +106,46 @@ public:
   {
     return FirstMeshSet.count(coord) > 0 || RemeshSet.count(coord) > 0;
   }
+
+  // Borrowed on the cache thread. Like a vector iterator, invalidated by
+  // mutation. RemoveAt returns the successor in the pre-removal order.
+  class PendingIterator
+  {
+    friend class UChunkDirtySet;
+    const UChunkDirtySet *owner{};
+    glm::ivec3 key{0};
+    bool first{}, includeRemesh{};
+    PendingIterator(const UChunkDirtySet *set, glm::ivec3 coord, bool fm, bool both)
+      : owner(set), key(coord), first(fm), includeRemesh(both) {}
+  public:
+    using iterator_category = std::input_iterator_tag;
+    using value_type = glm::ivec3;
+    using difference_type = std::ptrdiff_t;
+    using reference = value_type;
+    using pointer = const value_type *;
+    PendingIterator() = default;
+    reference operator*() const { return key; }
+    pointer operator->() const { return &key; }
+    PendingIterator &operator++();
+    PendingIterator operator++(int) { auto old = *this; ++*this; return old; }
+    bool operator==(const PendingIterator &other) const
+    {
+      return owner == other.owner && (!owner || (key == other.key && includeRemesh == other.includeRemesh));
+    }
+    bool operator!=(const PendingIterator &other) const { return !(*this == other); }
+  };
+  struct PendingRange
+  {
+    PendingIterator start;
+    size_t count;
+    PendingIterator begin() const { return start; }
+    PendingIterator end() const { return {}; }
+    size_t size() const { return count; }
+  };
+  PendingRange Pending() const;
+  PendingRange PendingLane(bool first) const;
+  PendingIterator FindPending(glm::ivec3 key) const;
+  PendingIterator RemoveAt(PendingIterator it);
 
   using iterator = std::vector<glm::ivec3>::iterator;
   using const_iterator = std::vector<glm::ivec3>::const_iterator;
@@ -205,6 +246,7 @@ public:
 private:
   void InvalidateUnified() const { UnifiedDirty = true; }
   void EnsureUnified() const;
+  void ConsumePending(glm::ivec3 coord);
   void NoteColumnAdd(glm::ivec3 coord);
   void NoteColumnRemove(glm::ivec3 coord);
 

@@ -412,8 +412,40 @@ static void TestTallRelitColumn(int n, int y)
   Expect(dirty.FirstMeshQueue().front().x == 1, "boost consumed once");
 }
 
+static void TestBorrowedOrder(int count)
+{
+  cutum::UChunkDirtySet dirty;
+  Expect(dirty.Pending().begin() == dirty.Pending().end(), "empty pending range");
+  for (int i = 0; i < count; ++i)
+  {
+    const glm::ivec3 key(i, 0, 0);
+    if (i % 3 == 0) dirty.MarkDirtyPriority(key);
+    else dirty.MarkDirty(key);
+    if (i % 3 == 1) dirty.PrioritizeScreenRayRemesh(key);
+  }
+  auto legacy = dirty;
+  auto it = dirty.Pending().begin();
+  size_t visited = 0;
+  for (auto old = legacy.begin(); old != legacy.end(); ++old)
+  {
+    Expect(it != dirty.Pending().end() && *it == *old &&
+           dirty.FindPending(*old) == it, "legacy order and direct lookup");
+    ++visited;
+    it = dirty.RemoveAt(it);
+  }
+  Expect(visited == static_cast<size_t>(count) && dirty.empty() &&
+         it == dirty.Pending().end(), "remove across lane boundary");
+  Expect(dirty.FindPending({1,0,0}) == dirty.Pending().end(), "missing pending");
+  dirty.MarkDirty({1,0,0});
+  Expect(dirty.IsScreenRayRemesh({1,0,0}), "ray pin transfers on linked retirement");
+  Expect(dirty.GetStorageSourceSnapshot().cells[2].capacity == 0,
+         "linked consumers need no unified buffer");
+}
+
 int main()
 {
+  TestBorrowedOrder(257);
+  TestBorrowedOrder(4096);
   TestTallRelitColumn(4096, 100000);
   TestTallRelitColumn(257, -99000);
   for (bool first : {true, false})

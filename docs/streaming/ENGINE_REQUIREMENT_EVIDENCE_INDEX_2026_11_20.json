@@ -9654,13 +9654,24 @@
         "sha256": "b0fb5f51e327a94753212900fb64810f80694fa386b4286be10a34ed0fc798cf",
         "bytes": 5501
       }
+    },
+    {
+      "id": "S6.04.V07.D04.VIEW",
+      "certificate": "S6_V07_D04_VIEW_RESULT_2026_12_16.json",
+      "sha256": "820573854801a793a1e6afadbb719274114025047de631c79eed15a53a3e650f",
+      "status": "PASS_ASYNC_LINKED_TRAVERSAL",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_VIEW_RESULT_2026_12_16.json",
+        "sha256": "820573854801a793a1e6afadbb719274114025047de631c79eed15a53a3e650f",
+        "bytes": 7911
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "RC V07 D04 R7. Quantify legacy lane and unified materialization at scheduler boundaries separately from bounded ranking. Reconcile numerical source visits, order, and dispatch evidence before V07 closure. Preserve RC window, V01 R39, V08/V12 prerequisites and all exits.",
+  "next_action": "RC V07 D04 R8. Remove synchronous lane materialization at cursor snapshot without losing fair progress under mutation. Then reconcile V07 ordering scope, residual separate scans and native regression. Preserve RC window and V01 R39, V12.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -22898,5 +22909,14 @@
       "bytes": 5501
     },
     "previous_action": "RC V07 D04 R6. Measure real cache dispatch under steady arrivals with multiple eligible competitors and gates. Account for legacy materialization and service bounds. Preserve native Release regression, V01 R39, V12 and all exits."
+  },
+  "v07_d04_view": {
+    "status": "PASS_ASYNC_LINKED_TRAVERSAL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_VIEW_RESULT_2026_12_16.json",
+      "sha256": "820573854801a793a1e6afadbb719274114025047de631c79eed15a53a3e650f",
+      "bytes": 7911
+    },
+    "previous_action": "RC V07 D04 R7. Quantify legacy lane and unified materialization at scheduler boundaries separately from bounded ranking. Reconcile numerical source visits, order, and dispatch evidence before V07 closure. Preserve RC window, V01 R39, V08/V12 prerequisites and all exits."
   }
 }

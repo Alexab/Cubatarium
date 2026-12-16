@@ -750,10 +750,61 @@ void UChunkDirtySet::Clear()
   UnifiedDirty = false;
 }
 
+UChunkDirtySet::PendingIterator &UChunkDirtySet::PendingIterator::operator++()
+{
+  const auto &lane = first ? owner->FirstOrder : owner->RemeshOrder;
+  const auto next = owner->EnqueueFrameByCoord.at(key).laneNext;
+  if (next != lane.head)
+    key = next;
+  else if (first && includeRemesh && owner->RemeshOrder.count)
+  {
+    key = owner->RemeshOrder.head;
+    first = false;
+  }
+  else
+    owner = nullptr;
+  return *this;
+}
+
+UChunkDirtySet::PendingRange UChunkDirtySet::Pending() const
+{
+  if (empty())
+    return {{}, 0};
+  const bool first = FirstOrder.count != 0;
+  return {PendingIterator(this, first ? FirstOrder.head : RemeshOrder.head, first, true), GetCount()};
+}
+
+UChunkDirtySet::PendingRange UChunkDirtySet::PendingLane(bool first) const
+{
+  const auto &lane = first ? FirstOrder : RemeshOrder;
+  if (!lane.count)
+    return {{}, 0};
+  return {PendingIterator(this, lane.head, first, false), lane.count};
+}
+
+UChunkDirtySet::PendingIterator UChunkDirtySet::FindPending(glm::ivec3 key) const
+{
+  return Contains(key) ? PendingIterator(this, key, IsFirstMesh(key), true) : PendingIterator{};
+}
+
+UChunkDirtySet::PendingIterator UChunkDirtySet::RemoveAt(PendingIterator it)
+{
+  const auto coord = *it;
+  ++it;
+  ConsumePending(coord);
+  InvalidateUnified();
+  return it;
+}
+
 UChunkDirtySet::iterator UChunkDirtySet::RemoveAt(iterator it)
 {
   EnsureUnified();
-  const glm::ivec3 coord = *it;
+  ConsumePending(*it);
+  return Queue.erase(it);
+}
+
+void UChunkDirtySet::ConsumePending(glm::ivec3 coord)
+{
   ScreenRayFirstMeshSet.erase(coord);
   const bool preserve_screen_ray_successor =
       ScreenRayRemeshSet.count(coord) > 0;
@@ -781,9 +832,6 @@ UChunkDirtySet::iterator UChunkDirtySet::RemoveAt(iterator it)
   ScreenRayRemeshSet.erase(coord);
   RetireAge(coord);
   NoteColumnRemove(coord);
-  auto next = Queue.erase(it);
-  // Unified still matches except removed element — keep valid.
-  return next;
 }
 
 // Rank only the rotating window, the currently competitive heads and

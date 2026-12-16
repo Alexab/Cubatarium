@@ -809,7 +809,7 @@ bool UChunkMeshCache::HasUnsatisfiedDirtyInHorizontalRadiusBand(
   {
     return false;
   }
-  for (const glm::ivec3 coord : Dirty)
+  for (const glm::ivec3 coord : Dirty.Pending())
   {
     const int horiz = std::max(std::abs(coord.x - center_chunk.x),
                                std::abs(coord.z - center_chunk.z));
@@ -2446,29 +2446,22 @@ uint8_t UChunkMeshCache::GetDirtyQueueTrace(glm::ivec3 chunk_coord,
 {
   index = -1;
   size = 0;
-  const std::vector<glm::ivec3> *queue = nullptr;
-  uint8_t kind = 0;
-  if (Dirty.IsFirstMesh(chunk_coord))
-  {
-    queue = &Dirty.FirstMeshQueue();
-    kind = 1;
-  }
-  else if (Dirty.Contains(chunk_coord))
-  {
-    queue = &Dirty.RemeshQueue();
-    kind = Dirty.IsPriorityRemesh(chunk_coord) ? 2 : 3;
-  }
-  if (!queue)
-  {
+  if (!Dirty.Contains(chunk_coord))
     return 0;
-  }
-  size = static_cast<int32_t>(queue->size());
-  const auto it = std::find(queue->begin(), queue->end(), chunk_coord);
-  if (it != queue->end())
+  const bool first = Dirty.IsFirstMesh(chunk_coord);
+  const auto lane = Dirty.PendingLane(first);
+  size = static_cast<int32_t>(lane.size());
+  int32_t position = 0;
+  for (const auto key : lane)
   {
-    index = static_cast<int32_t>(it - queue->begin());
+    if (key == chunk_coord)
+    {
+      index = position;
+      break;
+    }
+    ++position;
   }
-  return kind;
+  return first ? 1 : (Dirty.IsPriorityRemesh(chunk_coord) ? 2 : 3);
 }
 
 int UChunkMeshCache::MaybeDropFarthestDirty(glm::ivec3 focus_ground_chunk,
@@ -3035,7 +3028,7 @@ int UChunkMeshCache::ParkDirtyWithinHorizontalRadius(glm::ivec3 center_chunk,
     return 0;
   }
   int parked = 0;
-  for (auto it = Dirty.begin(); it != Dirty.end();)
+  for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end();)
   {
     const auto dx = ChunkRepairAxisDistance(it->x, center_chunk.x);
     const auto dz = ChunkRepairAxisDistance(it->z, center_chunk.z);
@@ -3059,7 +3052,7 @@ bool UChunkMeshCache::FindFirstDirtyInHorizontalRadius(
   {
     return false;
   }
-  for (const glm::ivec3 &coord : Dirty)
+  for (const glm::ivec3 &coord : Dirty.Pending())
   {
     const auto dx = ChunkRepairAxisDistance(coord.x, center_chunk.x);
     const auto dz = ChunkRepairAxisDistance(coord.z, center_chunk.z);
@@ -3182,7 +3175,7 @@ int UChunkMeshCache::DropRemeshDirtyBeyondRadius(glm::ivec3 center_chunk,
   { return IsLightRepairRemesh && IsLightRepairRemesh(coord); };
   int dropped = 0;
   constexpr int kMaxDropPerCall = 6; // A28 T1: DirtyDropped/period ≤800 target
-  for (auto it = Dirty.begin(); it != Dirty.end();)
+  for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end();)
   {
     if (dropped >= kMaxDropPerCall)
     {
@@ -3276,7 +3269,7 @@ int UChunkMeshCache::DropFarFirstMeshDirtyBeyondRadius(glm::ivec3 center_chunk,
   };
   int dropped = 0;
   constexpr int kMaxDropPerCall = 4; // A28 T1: never mass-drop FM into thrash
-  for (auto it = Dirty.begin(); it != Dirty.end();)
+  for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end();)
   {
     if (dropped >= kMaxDropPerCall)
     {
@@ -3337,7 +3330,7 @@ bool UChunkMeshCache::HasDirtyInColumnBand(glm::ivec2 ground_xz, int min_y,
 {
   const int cy0 = FloorDiv(min_y, CHUNK_SIZE);
   const int cy1 = FloorDiv(max_y, CHUNK_SIZE);
-  for (const glm::ivec3 &coord : Dirty)
+  for (const glm::ivec3 &coord : Dirty.Pending())
   {
     if (coord.x == ground_xz.x && coord.z == ground_xz.y && coord.y >= cy0 &&
         coord.y <= cy1)
@@ -3419,7 +3412,7 @@ int UChunkMeshCache::PruneEnterPhantomDirty(const UBlockWorld &world)
     return 0;
   }
   int pruned = 0;
-  for (auto it = Dirty.begin(); it != Dirty.end();)
+  for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end();)
   {
     const glm::ivec3 &c = *it;
     // Terminal hold protects an already visible mesh from enter-time churn.
@@ -7008,7 +7001,7 @@ try
     if (!Dirty.IsFirstMesh(coord) && HasDrawableGreedyMesh(coord))
     {
       uint8_t face_mask = 0;
-      for (const glm::ivec3 &dirty_coord : Dirty)
+      for (const glm::ivec3 &dirty_coord : Dirty.Pending())
       {
         if (dirty_coord == coord)
         {
@@ -12524,7 +12517,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   ReconcileRemeshAfterApply(world);
   if (!PrevDirtyForRevisit.empty() && !Dirty.empty())
   {
-    for (const glm::ivec3 &coord : Dirty)
+    for (const glm::ivec3 &coord : Dirty.Pending())
     {
       if (PrevDirtyForRevisit.count(coord) > 0)
       {
@@ -12568,7 +12561,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   if (EnterLitQuiesce && !Dirty.empty())
   {
     MeshScheduleBudget::Walk enter_walk(Pass::Enter, Dirty.GetCount());
-    for (auto it = Dirty.begin(); it != Dirty.end() && enter_walk.Next();)
+    for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end() && enter_walk.Next();)
     {
       if (!world.GetChunkManager().HasChunk(*it))
       {
@@ -12706,7 +12699,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     if (MeshFocusValid && Dirty.GetCount() > 96)
     {
       MeshScheduleBudget::Walk prune_walk(Pass::Prune, Dirty.GetCount());
-      for (auto it = Dirty.begin(); it != Dirty.end() && prune_walk.Next();)
+      for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end() && prune_walk.Next();)
       {
         // This prune is an admission optimization for ordinary remesh work.
         // Keep exact renderer-visible repair tickets in the active queue.
@@ -12861,7 +12854,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
           // n) times; per-compare GreedyCache.find was burning wall during flight.
           std::unordered_set<glm::ivec3, IVec3Hash> missing_set;
           missing_set.reserve(Dirty.GetCount());
-          for (const glm::ivec3 &coord : Dirty)
+          for (const glm::ivec3 &coord : Dirty.Pending())
           {
             // Empty SoftDefer placeholders must sort as FirstMesh (missing), not
             // remesh.
@@ -12994,7 +12987,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       // Never compact underfeet (horiz==0); keep remesh only outside.
       if (StarveRemeshForHoles || in_flight >= 16 || Dirty.GetCount() > 280)
       {
-        for (auto it = Dirty.begin(); it != Dirty.end();)
+        for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end();)
         {
           const int horiz = MeshScheduleBudget::Horizontal(*it, MeshFocusGroundChunk);
           if (horiz > 0 && horiz > compact_horiz &&
@@ -13312,16 +13305,20 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         {
           trace.mesh_enqueue_reject_reason = enqueue_reject_reason;
         }
-        const auto &schedule_queue =
-            trace_first_mesh ? Dirty.FirstMeshQueue() : Dirty.RemeshQueue();
         trace.relight_queue_kind = trace_first_mesh ? 5 : 4;
-        const auto queue_it = std::find(schedule_queue.begin(),
-                                        schedule_queue.end(), schedule_coord);
-        trace.relight_queue_index =
-            queue_it == schedule_queue.end()
-                ? -1
-                : static_cast<int32_t>(queue_it - schedule_queue.begin());
+        const auto schedule_queue = Dirty.PendingLane(trace_first_mesh);
         trace.relight_queue_size = static_cast<int32_t>(schedule_queue.size());
+        trace.relight_queue_index = -1;
+        int32_t position = 0;
+        for (const auto key : schedule_queue)
+        {
+          if (key == schedule_coord)
+          {
+            trace.relight_queue_index = position;
+            break;
+          }
+          ++position;
+        }
         trace.mesh_dirty_queue_kind =
             trace_first_mesh ? 1
                              : (Dirty.IsPriorityRemesh(schedule_coord) ? 2 : 3);
@@ -13404,7 +13401,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         trace_visible_schedule(1, 0);
         ++LastMeshDirtyScheduleSkipN;
         ++LastMeshDirtyScheduleSkipPipelineN;
-        return Dirty.end();
+        return Dirty.Pending().end();
       }
       if (LastMeshSnapshotMs >= kSnapshotBudgetMs)
       {
@@ -13412,7 +13409,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         ++LastMeshSnapshotDeferStats.ScheduleTimeBudget;
         ++LastMeshDirtyScheduleSkipN;
         ++LastMeshDirtyScheduleSkipSnapshotN;
-        return Dirty.end();
+        return Dirty.Pending().end();
       }
       {
         const double total_elapsed =
@@ -13462,7 +13459,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
           trace_visible_schedule(3, 0);
           ++LastMeshDirtyScheduleSkipN;
           ++LastMeshDirtyScheduleSkipPipelineN;
-          return Dirty.end();
+          return Dirty.Pending().end();
         }
       }
       if (EnterGpuQuiesceDrain && EnterTerminalHeld.count(*it) > 0 &&
@@ -13906,8 +13903,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         {
           break;
         }
-        auto it = std::find(Dirty.begin(), Dirty.end(), coord);
-        if (it == Dirty.end())
+        auto it = Dirty.FindPending(coord);
+        if (it == Dirty.Pending().end())
         {
           continue;
         }
@@ -13932,43 +13929,23 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       // reserved slot. A bounded stale candidate scan can skip blocked owners.
       if (!stale_light_scheduled)
       {
-        std::vector<glm::ivec3> visible_repair_remesh;
-        for (const glm::ivec3 &coord : Dirty.RemeshQueue())
+        // Only the first priority ticket can use this retry. Borrow its key
+        // before scheduling so the consumer may retire the linked node.
+        const auto repairs = Dirty.PendingLane(false);
+        if (repairs.size() && Dirty.IsPriorityRemesh(*repairs.begin()) &&
+            MeshScheduleBudget::Begin(Pass::Priority, repairs.size()) &&
+            scheduled < pre_first_mesh_schedule_limit)
         {
-          if (!Dirty.IsPriorityRemesh(coord))
+          const auto it = Dirty.FindPending(*repairs.begin());
+          const int scheduled_before = scheduled;
+          (void)try_schedule(it, /*count_outside=*/false,
+                             /*count_overflow=*/false,
+                             /*count_reserved=*/false);
+          if (scheduled > scheduled_before)
           {
-            break;
-          }
-          visible_repair_remesh.push_back(coord);
-        }
-        if (MeshScheduleBudget::Begin(Pass::Priority, visible_repair_remesh.size()))
-        {
-          for (const glm::ivec3 &coord : visible_repair_remesh)
-          {
-            if (scheduled >= pre_first_mesh_schedule_limit)
-            {
-              break;
-            }
-            auto it = std::find(Dirty.begin(), Dirty.end(), coord);
-            if (it == Dirty.end())
-            {
-              continue;
-            }
-            const int scheduled_before = scheduled;
-            (void)try_schedule(it, /*count_outside=*/false,
-                               /*count_overflow=*/false,
-                               /*count_reserved=*/false);
-            if (scheduled > scheduled_before)
-            {
-              ++remesh_scheduled;
-              if (remesh_cap > 0)
-              {
-                --remesh_cap;
-              }
-            }
-            // Keep the existing bounded first-candidate retry for ordinary
-            // visible repairs.
-            break;
+            ++remesh_scheduled;
+            if (remesh_cap > 0)
+              --remesh_cap;
           }
         }
       }
@@ -13982,8 +13959,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     {
       int kicked = 0;
       constexpr int kMaxPreferKickFm = 4;
-      for (auto it = Dirty.begin();
-           it != Dirty.end() && kicked < kMaxPreferKickFm; ++it)
+      for (auto it = Dirty.Pending().begin();
+           it != Dirty.Pending().end() && kicked < kMaxPreferKickFm; ++it)
       {
         if (!Dirty.IsFirstMesh(*it))
         {
@@ -14101,7 +14078,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         {
           const int priority_focus_radius = std::max(0, MeshFocusRadiusChunks);
           aged_priority_remesh_n = static_cast<int>(std::count_if(
-              Dirty.RemeshQueue().begin(), Dirty.RemeshQueue().end(),
+              Dirty.PendingLane(false).begin(), Dirty.PendingLane(false).end(),
               [&](const glm::ivec3 &coord)
               {
                 const int horizontal =
@@ -14205,7 +14182,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
           IsFmConsumerStarved(dirty_fm_n, prior_mesh_dirty_schedule_ok_fm_n);
       const double slice_budget_anchor = LastMeshSnapshotMs;
       MeshScheduleBudget::Walk snapshot_walk(Pass::Snapshot, Dirty.GetCount());
-      for (auto it = Dirty.begin(); it != Dirty.end() && snapshot_walk.Next() &&
+      for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end() && snapshot_walk.Next() &&
                                     scheduled < pre_first_mesh_schedule_limit &&
                                     remesh_scheduled < remesh_cap;)
       {
@@ -14243,7 +14220,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         }
         const int scheduled_before = scheduled;
         auto next = try_schedule(it, false, false, false);
-        if (next == Dirty.end())
+        if (next == Dirty.Pending().end())
         {
           break;
         }
@@ -14280,9 +14257,9 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       // ColumnFlow admission is not an executor for an already-queued slice.
       // Borrow at most two existing FM slots and four attempts; every normal
       // snapshot, pipeline, time, source and light gate still applies.
-      const auto ray_limit = MeshScheduleBudget::Begin(Pass::Ray, Dirty.FirstMeshQueue().size());
+      const auto ray_limit = MeshScheduleBudget::Begin(Pass::Ray, Dirty.GetFirstMeshCount());
       std::vector<glm::ivec3> ray_first_mesh;
-      for (const auto coord : Dirty.FirstMeshQueue())
+      for (const auto coord : Dirty.PendingLane(true))
       {
         if (Dirty.IsScreenRayFirstMesh(coord) &&
             MeshScheduleBudget::Horizontal(coord, MeshFocusGroundChunk) <=
@@ -14301,14 +14278,14 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
             scheduled >= max_schedule_per_frame ||
             reserved_focus_scheduled >= first_mesh_cap)
           break;
-        auto it = std::find(Dirty.begin(), Dirty.end(), coord);
-        if (it == Dirty.end() || !Dirty.IsFirstMesh(coord))
+        auto it = Dirty.FindPending(coord);
+        if (it == Dirty.Pending().end() || !Dirty.IsFirstMesh(coord))
           continue;
         const int scheduled_before = scheduled;
         const auto next = try_schedule(it, false, false, true);
         if (scheduled > scheduled_before)
           ++ray_first_mesh_scheduled;
-        if (next == Dirty.end())
+        if (next == Dirty.Pending().end())
           break;
       }
       // Spend at most two existing FirstMesh slots on directly forward h3-h7
@@ -14329,8 +14306,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         constexpr float kForwardReserveMinDot = 0.5f;
         int forward_reserve_scheduled = 0;
         size_t scanned_first_mesh = 0;
-        for (auto it = Dirty.begin();
-             it != Dirty.end() && Dirty.IsFirstMesh(*it) &&
+        for (auto it = Dirty.Pending().begin();
+             it != Dirty.Pending().end() && Dirty.IsFirstMesh(*it) &&
              scanned_first_mesh < forward_limit &&
              forward_reserve_scheduled < kForwardReserveAcceptedLimit &&
              scheduled < max_schedule_per_frame &&
@@ -14363,7 +14340,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
           first_mesh_forward_reserve_candidate = true;
           auto next = try_schedule(it, false, false, true);
           first_mesh_forward_reserve_candidate = false;
-          if (next == Dirty.end())
+          if (next == Dirty.Pending().end())
           {
             break;
           }
@@ -14378,7 +14355,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       int outer_soft_defer_skips = 0;
       constexpr int kMaxOuterSoftDeferSkips = 32;
       MeshScheduleBudget::Walk first_walk(Pass::First, Dirty.GetCount());
-      for (auto it = Dirty.begin(); it != Dirty.end() && first_walk.Next() &&
+      for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end() && first_walk.Next() &&
                                     scheduled < max_schedule_per_frame &&
                                     reserved_focus_scheduled < first_mesh_cap;)
       {
@@ -14416,7 +14393,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         const int scheduled_before = scheduled;
         const int skip_before = LastMeshDirtyScheduleSkipN;
         auto next = try_schedule(it, false, false, true);
-        if (next == Dirty.end())
+        if (next == Dirty.Pending().end())
         {
           break;
         }
@@ -14445,7 +14422,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         const float fx = MeshForwardXz.x / flen;
         const float fz = MeshForwardXz.y / flen;
         MeshScheduleBudget::Walk rear_walk(Pass::Rear, Dirty.GetCount());
-        for (auto it = Dirty.begin(); it != Dirty.end() && rear_walk.Next() &&
+        for (auto it = Dirty.Pending().begin(); it != Dirty.Pending().end() && rear_walk.Next() &&
                                       scheduled < max_schedule_per_frame &&
                                       rear_focus_scheduled < rear_focus_cap;)
         {
@@ -14467,7 +14444,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
           }
           const int scheduled_before = scheduled;
           auto next = try_schedule(it, false, false, false);
-          if (next == Dirty.end())
+          if (next == Dirty.Pending().end())
           {
             break;
           }
@@ -14512,7 +14489,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         reserve_remesh_snap && remesh_scheduled >= remesh_cap &&
         LastMeshSnapshotMs >= kSnapshotBudgetMs * 0.5;
     MeshScheduleBudget::Walk remesh_walk(Pass::Remesh, Dirty.GetCount());
-    for (auto it = Dirty.begin(); !remesh_slice_done && it != Dirty.end() && remesh_walk.Next() &&
+    for (auto it = Dirty.Pending().begin(); !remesh_slice_done && it != Dirty.Pending().end() && remesh_walk.Next() &&
                                   scheduled < max_schedule_per_frame;)
     {
       if (reserve_remesh_snap && Dirty.IsFirstMesh(*it))
@@ -15163,16 +15140,17 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       constexpr size_t kFrontierScanLimit = 64;
       constexpr uint64_t kFrontierMinimumAgeFrames = 8;
       const int focus_radius = std::max(2, MeshFocusRadiusChunks);
-      const auto &first_mesh_queue = Dirty.FirstMeshQueue();
+      const auto first_mesh_queue = Dirty.PendingLane(true);
       const size_t scan_n =
           std::min(kFrontierScanLimit, first_mesh_queue.size());
       size_t selected_index = first_mesh_queue.size();
       uint64_t selected_age = kFrontierMinimumAgeFrames - 1;
       glm::ivec3 selected_coord{};
       const UChunk *selected_chunk = nullptr;
-      for (size_t i = 0; i < scan_n; ++i)
+      auto frontier = first_mesh_queue.begin();
+      for (size_t i = 0; i < scan_n; ++i, ++frontier)
       {
-        const glm::ivec3 coord = first_mesh_queue[i];
+        const glm::ivec3 coord = *frontier;
         const int horiz = MeshScheduleBudget::Horizontal(coord, MeshFocusGroundChunk);
         if (horiz > focus_radius)
         {
@@ -15405,7 +15383,7 @@ void UChunkMeshCache::CaptureDirtyRevisitSnapshot()
   constexpr size_t kRevisitCap = 512;
   try
   {
-    for (const glm::ivec3 &coord : Dirty)
+    for (const glm::ivec3 &coord : Dirty.Pending())
     {
       if (PrevDirtyForRevisit.size() >= kRevisitCap)
         break;

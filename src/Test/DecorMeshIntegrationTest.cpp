@@ -1349,10 +1349,13 @@ static int TestMeshDispatchBound(cutum::UBlockRegistry &registry)
           ++hits;
           if (!service[j]) service[j] = tick;
         }
+      const auto backing = cache.GetDirtyStorageSourceSnapshot();
+      const auto &unified = backing.cells[static_cast<size_t>(ChunkDirtyStorageCell::UnifiedQueue)];
+      passed &= unified.elements == 0;
       std::cerr << "D04 first=" << first << " tick=" << tick
                 << " issued=" << stats.Scheduled << " hits=" << hits
                 << " completed=" << cache.GetMeshCompletedSize()
-                << " dirty=" << cache.GetDirtyCount() << " fm=" << cache.GetLiveDirtyFirstMeshCount()
+                << " unified=" << unified.elements << " dirty=" << cache.GetDirtyCount() << " fm=" << cache.GetLiveDirtyFirstMeshCount()
                 << std::endl;
       passed &= stats.Scheduled == 1 && hits <= 1 && cache.GetMeshCompletedSize() == 1 &&
                 cache.GetDirtyCount() > UChunkDirtySet::OrderingVisits &&

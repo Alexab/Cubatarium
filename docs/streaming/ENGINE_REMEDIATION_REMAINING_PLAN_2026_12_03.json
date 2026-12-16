@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "RC V07 D04 R7. Quantify legacy lane and unified materialization at scheduler boundaries separately from bounded ranking. Reconcile numerical source visits, order, and dispatch evidence before V07 closure. Preserve RC window, V01 R39, V08/V12 prerequisites and all exits.",
+    "immediate_primary": "RC V07 D04 R8. Remove synchronous lane materialization at cursor snapshot without losing fair progress under mutation. Then reconcile V07 ordering scope, residual separate scans and native regression. Preserve RC window and V01 R39, V12.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -15429,7 +15429,7 @@
       "id": "V07",
       "package": "S6.04",
       "title": "D04: ограничить dirty ordering",
-      "status": "IN_PROGRESS_DISPATCH",
+      "status": "IN_PROGRESS_VIEW",
       "depends_on": [
         "V06"
       ],
@@ -15492,6 +15492,14 @@
             "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_DISPATCH_RESULT_2026_12_16.json",
             "sha256": "b0fb5f51e327a94753212900fb64810f80694fa386b4286be10a34ed0fc798cf",
             "bytes": 5501
+          }
+        },
+        {
+          "status": "PASS_ASYNC_LINKED_TRAVERSAL",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_VIEW_RESULT_2026_12_16.json",
+            "sha256": "820573854801a793a1e6afadbb719274114025047de631c79eed15a53a3e650f",
+            "bytes": 7911
           }
         }
       ],
@@ -19237,7 +19245,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "RC V07 D04 R7. Quantify legacy lane and unified materialization at scheduler boundaries separately from bounded ranking. Reconcile numerical source visits, order, and dispatch evidence before V07 closure. Preserve RC window, V01 R39, V08/V12 prerequisites and all exits.",
+  "next_action": "RC V07 D04 R8. Remove synchronous lane materialization at cursor snapshot without losing fair progress under mutation. Then reconcile V07 ordering scope, residual separate scans and native regression. Preserve RC window and V01 R39, V12.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25016,5 +25024,14 @@
       "bytes": 5501
     },
     "previous_action": "RC V07 D04 R6. Measure real cache dispatch under steady arrivals with multiple eligible competitors and gates. Account for legacy materialization and service bounds. Preserve native Release regression, V01 R39, V12 and all exits."
+  },
+  "v07_d04_view": {
+    "status": "PASS_ASYNC_LINKED_TRAVERSAL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_VIEW_RESULT_2026_12_16.json",
+      "sha256": "820573854801a793a1e6afadbb719274114025047de631c79eed15a53a3e650f",
+      "bytes": 7911
+    },
+    "previous_action": "RC V07 D04 R7. Quantify legacy lane and unified materialization at scheduler boundaries separately from bounded ranking. Reconcile numerical source visits, order, and dispatch evidence before V07 closure. Preserve RC window, V01 R39, V08/V12 prerequisites and all exits."
   }
 }
