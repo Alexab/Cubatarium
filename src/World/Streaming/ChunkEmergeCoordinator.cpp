@@ -839,6 +839,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   const int focus_radius = repair_focus->radius;
   using Direct = ColumnDirectFlow;
   Direct::Begin(world, focus_ground);
+  mesh_service.GetCache().SetLeadingMeshMotion(
+      moving && !world.IsEnterSessionActive() && !world.IsEnterLitGateActive());
   mesh_service.SetMeshRebuildFocus(focus_ground, focus_radius,
                                    world.GetStreamingFrameEpoch());
   // Soft-defer / V2a: no first-mesh while PendingLight except underfeet; remesh

@@ -1817,7 +1817,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "STOP by 21:00 Moscow. S6.05 test first mesh admission at leading edge only in spare slots, preserve overflows, focus definitions, thresholds, all exits. Prepare early release backlog.",
+  "next_action": "Stop by 21:00 Moscow. Check repeated boundary relight slices and document release debts, preserve S0-S6.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -15189,5 +15189,14 @@
       "bytes": 68702
     },
     "previous_action": "STOP by 21:00 Moscow. S6.05 use spare foreground light sample slot within original domain on moving frontier, trace actual results, retain all gates. Early release risks and debt backlog."
+  },
+  "rc16_edge": {
+    "status": "EARLY_MESH_IMPROVED_STOP_AND_MOVEMENT_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_EDGE_RESULT_2026_12_16.json",
+      "sha256": "ed027f6524aec70b5ddf07d52fae4a0e35a6e20e82a6c8b322dfbe217cc525fb",
+      "bytes": 89429
+    },
+    "previous_action": "STOP by 21:00 Moscow. S6.05 test first mesh admission at leading edge only in spare slots, preserve overflows, focus definitions, thresholds, all exits. Prepare early release backlog."
   }
 }

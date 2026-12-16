@@ -21,6 +21,20 @@ static void Expect(bool value, const char *message)
 int main()
 {
   {
+    const auto leading = [](glm::ivec3 coord, int slots, int overflow, bool moving, bool miss)
+    {
+      return cutum::CanStartLeadingMesh(moving, miss, slots, overflow, 5, 5,
+                                          {0, 0, 0}, coord, {-1, 0});
+    };
+    Expect(leading({-6,-4,5}, 1, 1, true, false) &&
+               !leading({-6,0,6}, 1, 1, true, false) &&
+               !leading({6,0,0}, 1, 1, true, false) &&
+               !leading({-7,0,0}, 1, 1, true, false) &&
+               !leading({-6,0,0}, 0, 1, true, false) &&
+               !leading({-6,0,0}, 1, 0, true, false) &&
+               !leading({-6,0,0}, 1, 1, false, false) &&
+               !leading({-6,0,0}, 1, 1, true, true),
+           "leading first mesh uses only spare forward capacity");
     using cutum::LeadingLightColumn;
     for (const glm::ivec2 dir : {glm::ivec2(1,0), glm::ivec2(-1,0),
                                  glm::ivec2(0,1), glm::ivec2(0,-1)})

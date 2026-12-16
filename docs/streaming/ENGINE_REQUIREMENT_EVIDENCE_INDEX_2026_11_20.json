@@ -10237,13 +10237,24 @@
         "sha256": "b551fb4675f24b4a1c77c042ebe620dbfc91b39ea0dbc4f91889ad82926e00d6",
         "bytes": 68702
       }
+    },
+    {
+      "id": "S6.RC16.EDGE",
+      "certificate": "S6_RC16_EDGE_RESULT_2026_12_16.json",
+      "sha256": "ed027f6524aec70b5ddf07d52fae4a0e35a6e20e82a6c8b322dfbe217cc525fb",
+      "status": "EARLY_MESH_IMPROVED_STOP_AND_MOVEMENT_FAIL",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_EDGE_RESULT_2026_12_16.json",
+        "sha256": "ed027f6524aec70b5ddf07d52fae4a0e35a6e20e82a6c8b322dfbe217cc525fb",
+        "bytes": 89429
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "STOP by 21:00 Moscow. S6.05 test first mesh admission at leading edge only in spare slots, preserve overflows, focus definitions, thresholds, all exits. Prepare early release backlog.",
+  "next_action": "Stop by 21:00 Moscow. Check repeated boundary relight slices and document release debts, preserve S0-S6.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23948,5 +23959,14 @@
       "bytes": 68702
     },
     "previous_action": "STOP by 21:00 Moscow. S6.05 use spare foreground light sample slot within original domain on moving frontier, trace actual results, retain all gates. Early release risks and debt backlog."
+  },
+  "rc16_edge": {
+    "status": "EARLY_MESH_IMPROVED_STOP_AND_MOVEMENT_FAIL",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_EDGE_RESULT_2026_12_16.json",
+      "sha256": "ed027f6524aec70b5ddf07d52fae4a0e35a6e20e82a6c8b322dfbe217cc525fb",
+      "bytes": 89429
+    },
+    "previous_action": "STOP by 21:00 Moscow. S6.05 test first mesh admission at leading edge only in spare slots, preserve overflows, focus definitions, thresholds, all exits. Prepare early release backlog."
   }
 }

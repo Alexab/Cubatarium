@@ -1,3 +1,4 @@
+#include "World/Streaming/LeadingLightColumn.h"
 #include "Render/Mesh/DirtyDeferredDomain.h"
 #include "Render/Mesh/DirtyMotionDomain.h"
 #include "Render/Mesh/MeshPublicationThreadState.h"
@@ -14386,7 +14387,16 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
                 rec->desired_geom_rev > rec->published_geom_rev;
           }
         }
-        if (horiz > MeshFocusRadiusChunks ||
+        const bool outside = horiz > MeshFocusRadiusChunks;
+        const bool overflow = MeshScheduleMaxHorizontalDist >= 0 &&
+                              horiz > MeshScheduleMaxHorizontalDist;
+        if ((outside && (!CanStartLeadingMesh(
+                              LeadingMeshMotion, focus_missing_for_schedule,
+                              outside_focus_cap - outside_focus_scheduled,
+                              MeshScheduleOverflowPerFrame - overflow_scheduled,
+                              MeshScheduleMaxHorizontalDist, MeshFocusRadiusChunks,
+                              MeshFocusGroundChunk, *it, MeshForwardXz) ||
+                         HasDrawableGreedyMesh(*it))) ||
             (HasDrawableGreedyMesh(*it) && !drawable_with_geom_debt))
         {
           ++LastMeshDirtyScheduleSkipOutsideFocusFmN;
@@ -14395,7 +14405,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         }
         const int scheduled_before = scheduled;
         const int skip_before = LastMeshDirtyScheduleSkipN;
-        auto next = try_schedule(it, false, false, true);
+        auto next = try_schedule(it, outside, outside && overflow, true);
         if (next == Dirty.Pending().end())
         {
           break;

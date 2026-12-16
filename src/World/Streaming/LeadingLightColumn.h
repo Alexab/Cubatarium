@@ -30,4 +30,27 @@ inline std::optional<glm::ivec2> LeadingLightColumn(
     return {};
   return glm::ivec2(int(x), int(z));
 }
+
+// Admission only. The caller still enforces the first-mesh lane, dirty walk,
+// capture time, light, output and pipeline limits.
+inline bool CanStartLeadingMesh(bool moving, bool missing, int outsideLeft,
+                                int overflowLeft, int horizontalLimit,
+                                int radius, glm::ivec3 center, glm::ivec3 coord,
+                                glm::vec2 direction)
+{
+  if (!moving || missing || outsideLeft <= 0 || radius < 1 ||
+      (horizontalLimit >= 0 && int64_t(radius) + 1 > horizontalLimit &&
+       overflowLeft <= 0))
+    return false;
+  const int64_t dx = int64_t(coord.x) - center.x, dz = int64_t(coord.z) - center.z;
+  const int64_t edge = int64_t(radius) + 1;
+  if (std::abs(dx) > edge || std::abs(dz) > edge ||
+      !std::isfinite(direction.x) || !std::isfinite(direction.y))
+    return false;
+  const bool alongX = std::abs(direction.x) >= std::abs(direction.y);
+  const float speed = alongX ? direction.x : direction.y;
+  return std::abs(speed) >= 0.01f &&
+         (alongX ? dx : dz) == (speed > 0 ? edge : -edge) &&
+         std::abs(alongX ? dz : dx) <= radius;
+}
 } // namespace cutum

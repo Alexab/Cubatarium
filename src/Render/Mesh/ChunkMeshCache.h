@@ -1354,6 +1354,7 @@ public:
     SyncHoleFillRadius = std::max(0, radius_chunks);
   }
   /// Cap outside-focus dirty schedules per frame (0 = hard deny).
+  void SetLeadingMeshMotion(bool moving) { LeadingMeshMotion = moving; }
   void SetMaxOutsideFocusMeshPerFrame(int count)
   {
     MaxOutsideFocusMeshPerFrame = std::max(0, count);
@@ -2222,6 +2223,7 @@ private:
   /// SyncRebuildVisibleMissing: fill missing within this Chebyshev radius.
   int SyncHoleFillRadius{1};
   int MaxOutsideFocusMeshPerFrame{2};
+  bool LeadingMeshMotion{false};
   int MaxRearFocusMeshPerFrame{0};
   PendingRemeshAfterApply RemeshAfterApply;
   /// Published neighbor meshes awaiting input/coverage-dependent remesh. Kept
