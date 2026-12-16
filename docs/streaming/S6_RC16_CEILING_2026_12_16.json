@@ -1,0 +1,114 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_GPU_RESULT_2026_12_16.json",
+    "sha256": "57dd6adea73f4671c9e296a9fdeec9a947015f3c60ab43177ef9bdb7090037b0",
+    "bytes": 6168
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\GpuLightTransport.cpp",
+      "sha256": "3895abd00444e909afd36d745b85f21a9cb98bfb0c35eca75f7388e5e34bc55a",
+      "bytes": 7734
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GpuRelightSnapshotDriverTest.cpp",
+      "sha256": "b3ccdf093d02e08878c4075320591b3b90d32c278bb85cb37d345331d1c34542",
+      "bytes": 18883
+    }
+  ],
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "gpu_relight_snapshot_driver_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe",
+      "--gl33"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "gpu_relight_snapshot_driver_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe",
+      "--gl33"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "gpu_relight_snapshot_driver_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\gpu_relight_snapshot_driver_test.exe",
+      "--gl33"
+    ]
+  ],
+  "logs": [
+    "before-build.log",
+    "before43.log",
+    "before33.log",
+    "retry-build.log",
+    "after43.log",
+    "after33.log",
+    "retained-build.log",
+    "retained43.log",
+    "retained33.log"
+  ],
+  "timeout": [
+    1800,
+    30,
+    30,
+    1800,
+    30,
+    30,
+    1800,
+    30,
+    30
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-ceiling",
+  "criteria": "Actual GL4.3 and 3.3+ARB drivers. Exact all bytes vs independent Jacobi reference for 1x1x17,19x9x23,80x128x80. Mixed opaque/air/liquid, both channels and sky only. 9 trials incl first on large. Keep 15 dispatches 1 readback and 16 bytes GPU scratch per cell, state, retirement, fallback, memory checks. Timings descriptive, no V13 approval.",
+  "extension": "Check fixed upper bounds per channel against same Jacobi oracle with low seeds, fully dark volume and open sky over solid floor. Both drivers. Keep all original cases and parity, 15 dispatches and scratch. Explicit carry of previous level uses monotonic recurrence from seeds, no prior frame.",
+  "initial_compile_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-ceiling\\after-build.log",
+    "sha256": "6bee9fab74dd201480b740c8eaeb8c3373dc696069c3c11f19bfa719b51cc6a2",
+    "bytes": 441
+  },
+  "rejected_trial": {
+    "diff": "diff --git a/src/World/Lighting/GpuLightTransport.cpp b/src/World/Lighting/GpuLightTransport.cpp\nindex c34ef95bc..9be9bd3e2 100644\n--- a/src/World/Lighting/GpuLightTransport.cpp\n+++ b/src/World/Lighting/GpuLightTransport.cpp\n@@ -67,6 +67,7 @@ layout(std430,binding=1) readonly buffer Material { uint material[]; };\n layout(std430,binding=2) readonly buffer Previous { uint previous[]; };\n layout(std430,binding=3) writeonly buffer Next { uint next_light[]; };\n uniform uvec3 shape;\n+uniform uvec2 ceiling;\n void gather(uint i, inout uvec2 brightest) {\n  uint v=previous[i];\n  brightest=max(brightest,uvec2(v&15u,v>>4u));\n@@ -75,8 +76,10 @@ void main() {\n  uint i=gl_GlobalInvocationID.x;\n  uint plane=shape.x*shape.y;\n  if(i>=plane*shape.z) return;\n- uint seed=seeds[i], cost=material[i];\n- if(cost==0u || seed==255u) {\n+ // The first pass reads immutable seeds. Every subsequent pass can\n+ // only increase each channel, so keeping the previous value is exact.\n+ uint seed=previous[i], cost=material[i];\n+ if(cost==0u || ((seed&15u)+cost>=ceiling.x && (seed>>4u)+1u>=ceiling.y)) {\n   next_light[i]=seed;\n   return;\n  }\n@@ -123,6 +126,15 @@ void main() {\n   glLinkProgram(resources.program);\n   glGetProgramiv(resources.program, GL_LINK_STATUS, &ok);\n   if (!ok) { reason = \"compute_link\"; return false; }\n+  // No path can exceed the brightest seed of its own channel.\n+  unsigned max_sky = 0, max_emission = 0;\n+  for (const unsigned seed : input.seeds)\n+  {\n+    max_sky = std::max(max_sky, seed & 15u);\n+    max_emission = std::max(max_emission, seed >> 4u);\n+    if (max_sky == 15 && max_emission == 15)\n+      break;\n+  }\n   glGenBuffers(4, resources.buffers.data());\n   if (std::any_of(resources.buffers.begin(), resources.buffers.end(), [](GLuint name) { return name == 0; }))\n   { reason = \"compute_buffer_create\"; return false; }\n@@ -142,11 +154,12 @@ void main() {\n   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, resources.buffers[0]);\n   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, resources.buffers[1]);\n   glUseProgram(resources.program);\n+  glUniform2ui(glGetUniformLocation(resources.program, \"ceiling\"), max_sky, max_emission);\n   glUniform3ui(glGetUniformLocation(resources.program, \"shape\"), input.width, input.height, input.depth);\n   if (glGetError() != GL_NO_ERROR) { reason = \"compute_bindings\"; return false; }\n   work.scratch_bytes = uint64_t(bytes) * 4;\n   // Max light 15, each edge costs >=1: 14 hops suffice; pass 15 settles all\n-  // positive paths and starts from immutable seeds on every new calculation.\n+  // positive paths. Each calculation starts from its own immutable seeds.\n   for (unsigned pass = 0; pass < 15; ++pass)\n   {\n     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, resources.buffers[pass == 0 ? 0 : 2 + (pass & 1)]);\n",
+    "source": {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\GpuLightTransport.cpp",
+      "sha256": "77617a0c897859e8e5d2441f65951f4907e95760436931ab847da7e41667a82a",
+      "bytes": 8347
+    },
+    "reason": "Mixed timings and GL43 floor scenario from 10.2515 to 17.3481 ms, no reliable benefit."
+  }
+}

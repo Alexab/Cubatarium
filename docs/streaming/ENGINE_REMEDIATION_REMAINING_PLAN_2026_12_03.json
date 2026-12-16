@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "RC16 measure fixed-point bounds for dense GPU sky work, keep GL33 timing variance and all native gates.",
+  "next_action": "RC16 pack and restore GPU transport by contiguous rows. Preserve all prior movement failures, R40 V12/13 and exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25240,5 +25240,14 @@
       "bytes": 6168
     },
     "previous_action": "RC16 retain two scoped stop passes. Movement still fails 16s missing readiness and frame time. Reduce repeated light transport work without removing physical evidence. Keep V01 R40, R38 obligations, V12/13 and exits."
+  },
+  "rc16_ceiling": {
+    "status": "PASS_PARITY_CEILING_VARIANT_REJECTED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_CEILING_RESULT_2026_12_16.json",
+      "sha256": "2acebbac16edc34a6b364fd25da22396d33e15e39b8f79b1343fc5c78705cff1",
+      "bytes": 10440
+    },
+    "previous_action": "RC16 measure fixed-point bounds for dense GPU sky work, keep GL33 timing variance and all native gates."
   }
 }

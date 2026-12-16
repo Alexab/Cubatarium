@@ -218,7 +218,7 @@ void Run(Fixture &fixture)
   std::cout<<"snapshot_edges=field_only_air,partial_profile,dense_cap,backend_exception PASS\n";
 }
 
-void TestDenseTransport(int width, int height, int depth, bool sky_only)
+void TestDenseTransport(int width, int height, int depth, bool sky_only, int profile = 0)
 {
   LightTransportInput input;
   input.width = width;
@@ -238,6 +238,22 @@ void TestDenseTransport(int width, int height, int depth, bool sky_only)
     input.seeds[i] = static_cast<uint8_t>(sky | (block << 4));
   }
   input.seeds[0] = sky_only ? 15 : 255;
+  if (profile == 1)
+  {
+    for (auto &value : input.seeds)
+      value &= 0x37;
+  }
+  else if (profile == 2)
+    std::fill(input.seeds.begin(), input.seeds.end(), 0);
+  else if (profile == 3)
+  {
+    for (int i = 0; i < count; ++i)
+    {
+      const bool open = (i / width) % height >= height / 2;
+      input.seeds[i] = open ? 15 : 0;
+      input.transmission[i] = open ? 1 : 0;
+    }
+  }
   auto current = input.seeds, next = current;
   const auto index = [=](int x, int y, int z) { return x + width * (y + height * z); };
   for (int step = 0; step < 15; ++step)
@@ -280,7 +296,7 @@ void TestDenseTransport(int width, int height, int depth, bool sky_only)
                 work.scratch_bytes == 16u * count, "dense Jacobi parity and scratch");
   }
   std::sort(timings.begin(), timings.end());
-  std::cout << "dense cells=" << count << " sky_only=" << sky_only
+  std::cout << "dense cells=" << count << " sky_only=" << sky_only << " profile=" << profile
             << " repeats=" << timings.size() << " median_ms=" << timings[timings.size()/2] << '\n';
 }
 
@@ -384,6 +400,9 @@ int main(int argc,char **argv)
       TestDenseTransport(19, 9, 23, sky_only);
       TestDenseTransport(80, 128, 80, sky_only);
     }
+    TestDenseTransport(19, 9, 23, false, 1);
+    TestDenseTransport(19, 9, 23, false, 2);
+    TestDenseTransport(80, 128, 80, true, 3);
     Require(glGetError()==GL_NO_ERROR,"snapshot driver GL state clean"); }
   catch(const std::exception &e) { std::cerr<<e.what()<<'\n'; result=1; }
   glfwDestroyWindow(window); glfwTerminate(); return result;
