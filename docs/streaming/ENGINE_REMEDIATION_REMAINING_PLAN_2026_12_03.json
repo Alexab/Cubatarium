@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "RC16 fix repeatable storage fixture without touching old artifacts. Rebuild and compare World_261 after two GPU buffers. Retain all original V12/V13, movement, R47, R38 and S0-S6 obligations.",
+  "next_action": "RC16 reproduce two World_261 motions after compact transport. Preserve R47, R38, V12 C_PROVIDER, V13, controls and exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25402,5 +25402,14 @@
       "bytes": 11369
     },
     "previous_action": "RC16 retain linear GPU dispatch. Check resource-safe reduction in light transfer bytes with actual allocation tests and GL parity. Keep R47, R38, motion and V12/V13 obligations."
+  },
+  "rc16_ops": {
+    "status": "PASS_REPEAT_2X2",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_OPS_RESULT_2026_12_16.json",
+      "sha256": "b0d509878c6dabb3c858d097ef2ca5a46674b3edee3e29f9ba3f8a945f7135fa",
+      "bytes": 2570
+    },
+    "previous_action": "RC16 fix repeatable storage fixture without touching old artifacts. Rebuild and compare World_261 after two GPU buffers. Retain all original V12/V13, movement, R47, R38 and S0-S6 obligations."
   }
 }

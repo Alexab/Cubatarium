@@ -2,6 +2,8 @@
 #define NOMINMAX
 #endif
 #include "Test/RootSourceGlContext.h"
+#include <chrono>
+#include <filesystem>
 #include "Gui/Core/GuiKeyCodes.h"
 #include "Gui/Widgets/GuiTabBar.h"
 #include "Gui/Widgets/GuiSliderField.h"
@@ -1383,7 +1385,14 @@ int main(int argc,char **argv){
       Json receipt={{"schema","rigid-model-source-consumer.v1"},{"status",result.at("status")},{"rigid_model_source",result}};
       std::ofstream out(argv[2],std::ios::binary);out<<receipt.dump(2)<<'\n';out.close();return !out||result.at("status")!="PASS"?1:0;
     }
-    const auto statusCatalog=shared_visual_source_fixture::CheckStatusCatalog(argc>1?argv[1]:"application-operation-storage.json");
+    // CTest reuses the report path. Console history, capture output and
+    // icon caches require fresh names and may be retained after a failure.
+    const std::filesystem::path reportPath = argc > 1 ? argv[1] : "application-operation-storage.json";
+    const auto runDir = reportPath.parent_path() /
+        ("ops-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    require(std::filesystem::create_directory(runDir), "fresh application storage fixture directory");
+    const auto fixturePath = runDir / "sample.json";
+    const auto statusCatalog=shared_visual_source_fixture::CheckStatusCatalog(fixturePath);
     RootSourceGlContext gl;UWorld world(nullptr,nullptr);UCore core(nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr);UApplication application(nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr);
     auto guiGpuStorage = gui_gpu_storage_fixture::Run();
     auto report=RunApplicationOperationStorageProbe(application,core,world);Json observations=Json::array();size_t prefixes{},checks{};
@@ -1428,7 +1437,7 @@ int main(int argc,char **argv){
     report["world_progress_storage"]=CheckWorldProgressRequests(application);
     report["main_menu_storage"]=CheckMainMenuRequests(application);
     report["hud_storage"]=CheckInGameHudRequests();
-    report["console_storage"]=CheckConsoleRequests(argc>1?argv[1]:"application-operation-storage.json");
+    report["console_storage"]=CheckConsoleRequests(fixturePath);
     report["death_screen_storage"]=CheckDeathScreenRequests(application);
     CheckDeathScreenActions();
     report["death_screen_storage"]["action_lifecycle"]=true;
@@ -1436,35 +1445,35 @@ int main(int argc,char **argv){
     report["character_page_storage"]=character_page_fixture::Run();
     report["palette_grid_storage"]=CheckPaletteGridRequests();
     report["palette_shell_storage"]=palette_shell_fixture::Run();
-    report["icon_lifecycle"]=icon_lifecycle_fixture::Run(argc>1?argv[1]:"application-operation-storage.json");
+    report["icon_lifecycle"]=icon_lifecycle_fixture::Run(fixturePath);
     report["character_snapshot_storage"]=character_snapshot_fixture::Run();
     report["crafting_storage"]=crafting_storage_fixture::Run();
     report["anvil_storage"]=anvil_storage_fixture::Run();
     report["worldgen_palette_storage"]=worldgen_palette_storage_fixture::Run();
     report["worldgen_palette_owner"]=worldgen_palette_storage_fixture::RunOwnerCensus();
     report["worldgen_palette_compact"]=worldgen_palette_storage_fixture::RunCompactLayout();
-    report["content_preview_owner"]=shared_content_preview_fixture::Run(argc>1?argv[1]:"application-operation-storage.json");
-    report["preview_gpu_storage"]=preview_gpu_storage_fixture::Run(argc>1?argv[1]:"application-operation-storage.json");
-    report["object_icon_owner"]=object_icon_storage_fixture::Run(argc>1?argv[1]:"application-operation-storage.json");
-    report["inventory_icon_service_owner"]=inventory_icon_storage_fixture::Run(argc>1?argv[1]:"application-operation-storage.json");
-    report["inventory_icon_codec_owner"]=inventory_icon_codec_fixture::Run(argc>1?argv[1]:"application-operation-storage.json");
-    report["creature_item_icon_owner"]=creature_item_icon_fixture::Run(argc>1?argv[1]:"application-operation-storage.json");
+    report["content_preview_owner"]=shared_content_preview_fixture::Run(fixturePath);
+    report["preview_gpu_storage"]=preview_gpu_storage_fixture::Run(fixturePath);
+    report["object_icon_owner"]=object_icon_storage_fixture::Run(fixturePath);
+    report["inventory_icon_service_owner"]=inventory_icon_storage_fixture::Run(fixturePath);
+    report["inventory_icon_codec_owner"]=inventory_icon_codec_fixture::Run(fixturePath);
+    report["creature_item_icon_owner"]=creature_item_icon_fixture::Run(fixturePath);
     report["status_catalog_owner"]=std::move(statusCatalog);
     report["shared_visual_sources"]=shared_visual_source_fixture::CheckVisualSources();
-    report["actor_gpu_storage"]=actor_gpu_storage_fixture::Run(argc>1?argv[1]:"application-operation-storage.json",world);
+    report["actor_gpu_storage"]=actor_gpu_storage_fixture::Run(fixturePath,world);
     report["geometry_gpu_storage"]=geometry_gpu_storage_fixture::Run();
-    report["effects_gpu_storage"]=effects_gpu_storage_fixture::Run(argc>1?argv[1]:"application-operation-storage.json");
-    report["flight_capture_cpu_storage"]=flight_capture_cpu_storage_fixture::Run(argc>1?argv[1]:"application-operation-storage.json");
+    report["effects_gpu_storage"]=effects_gpu_storage_fixture::Run(fixturePath);
+    report["flight_capture_cpu_storage"]=flight_capture_cpu_storage_fixture::Run(fixturePath);
     report["compute_gpu_storage"]=compute_gpu_storage_fixture::Run();
-    report["rigid_model_source"]=shared_visual_source_fixture::CheckRigidModels(argc>1?argv[1]:"application-operation-storage.json");
+    report["rigid_model_source"]=shared_visual_source_fixture::CheckRigidModels(fixturePath);
     report["retained_visual_assets"]=shared_visual_source_fixture::CheckRetainedVisualOwners();
     report["visual_cache_keys"]=shared_visual_source_fixture::CheckVisualCacheKeys();
-    report["visual_loader_construction"]=shared_visual_source_fixture::CheckVisualLoaderConstruction(argc>1?argv[1]:"application-operation-storage.json");
+    report["visual_loader_construction"]=shared_visual_source_fixture::CheckVisualLoaderConstruction(fixturePath);
     report["skeleton_mesh_construction"]=shared_visual_source_fixture::CheckSkeletonMeshConstruction();
-    report["visual_file_buffers"]=shared_visual_source_fixture::CheckVisualFileBuffers(argc>1?argv[1]:"application-operation-storage.json");
-    report["visual_filesystem_sources"]=shared_visual_source_fixture::CheckVisualFilesystemSource(argc>1?argv[1]:"application-operation-storage.json");
+    report["visual_file_buffers"]=shared_visual_source_fixture::CheckVisualFileBuffers(fixturePath);
+    report["visual_filesystem_sources"]=shared_visual_source_fixture::CheckVisualFilesystemSource(fixturePath);
     report["item_scene_traversal"]=shared_visual_source_fixture::CheckItemSceneTraversal();
-    report["shared_texture_sources"]=shared_texture_source_fixture::Run(argc>1?argv[1]:"application-operation-storage.json");
-    std::ofstream file(argc>1?argv[1]:"application-operation-storage.json");file<<report.dump(2)<<'\n';require(bool(file),"application operation report write");std::cout<<report.dump()<<'\n';return 0;
+    report["shared_texture_sources"]=shared_texture_source_fixture::Run(fixturePath);
+    std::ofstream file(reportPath);file<<report.dump(2)<<'\n';require(bool(file),"application operation report write");std::cout<<report.dump()<<'\n';return 0;
   }catch(const std::exception &e){std::cerr<<e.what()<<'\n';return 1;}
 }
