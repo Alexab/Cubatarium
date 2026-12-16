@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 RC16 prioritize full volume traversal by distance without losing any page or extending full cycle. Preserve second-ring failures, historical visual, motion, C_MATRIX, V12 C_PROVIDER, V13, W58, W75–77 and all exits.",
+  "next_action": "User 16 Dec 2026 STOP BY 21:00 Moscow. Prioritize streaming delay, then early release risk and debt backlog. Bound underwater work. Preserve S0-S6 scope. Keep dynamic fog, CPU/GPU, motion, stop, matrix and provider failures.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -13199,5 +13199,14 @@
       "bytes": 469487
     },
     "previous_action": "S6.05 V01 RC16. Both runs lack (-1,-4,3) at 27 and 28. Trace full fluid medium published coverage vs actual mismatch regions across adjacent rays. Preserve original failures and full scan fairness, thresholds, V12 C_PROVIDER, V13, C_MATRIX and all exits."
+  },
+  "rc16_box": {
+    "status": "BOX_PASS_FIXED_FOG_PAIRS_PASS_CPU_GPU_PARITY_FAIL_RC_HOLD",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_BOX_RESULT_2026_12_16.json",
+      "sha256": "1769211f1b35871c15533d29ebe3f9450fa3c57be5407c522acc63608b67c924",
+      "bytes": 77903
+    },
+    "previous_action": "S6.05 V01 RC16 prioritize full volume traversal by distance without losing any page or extending full cycle. Preserve second-ring failures, historical visual, motion, C_MATRIX, V12 C_PROVIDER, V13, W58, W75–77 and all exits."
   }
 }

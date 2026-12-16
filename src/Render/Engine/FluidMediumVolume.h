@@ -77,6 +77,45 @@ struct FluidMediumDomain
     return page.x + Extent.x * (page.y + Extent.y * page.z);
   }
 
+  // Enumerate the radius-two box, then its vertical remainder, the
+  // remaining Z rows in the central X strip, and finally both X sides.
+  // These four disjoint regions partition the domain without a work list.
+  int SweepIndex(int rank, int anchorY) const
+  {
+    const int radius = Extent.x / 2;
+    const int start = std::max(0, radius - 2);
+    const int width = Extent.x - 2 * start;
+    const int bottom = std::max(0, anchorY - 2);
+    const int height = std::min(Extent.y - 1, anchorY + 2) - bottom + 1;
+    const int columnCount = width * width;
+    const int stripCount = width * Extent.y * Extent.z;
+    if (rank < columnCount * Extent.y)
+    {
+      // Keep the eye page first even when the box touches a world edge.
+      const int eyeRank = (anchorY - bottom) * columnCount +
+                          (radius - start) * (width + 1);
+      if (rank == 0)
+        rank = eyeRank;
+      else if (rank == eyeRank)
+        rank = 0;
+      const int layer = rank / columnCount;
+      const int y = layer < height ? bottom + layer
+                                  : (layer - height < bottom ? layer - height : layer);
+      return Index({start + rank % width, y, start + rank / width % width});
+    }
+    if (rank < stripCount)
+    {
+      rank -= columnCount * Extent.y;
+      const int z = rank / (width * Extent.y);
+      return Index({start + rank % width, rank / width % Extent.y,
+                    z < start ? z : z + width});
+    }
+    rank -= stripCount;
+    const int x = rank / (Extent.y * Extent.z);
+    return Index({x < start ? x : x + width, rank / Extent.z % Extent.y,
+                  rank % Extent.z});
+  }
+
   glm::ivec3 Page(int index) const
   {
     return {index % Extent.x, index / Extent.x % Extent.y, index / (Extent.x * Extent.y)};
@@ -248,7 +287,8 @@ public:
     MinY = profile.MinY;
     MaxY = profile.MaxY;
     Active = -1;
-    Next = Domain.Index({radius, EyePageY, radius});
+    SweepAnchorY = EyePageY;
+    Next = 0;
     VisitPhase = 0;
     if (Tag == std::numeric_limits<uint32_t>::max())
     {
@@ -286,7 +326,8 @@ public:
       // Reserve one of four visits for a 3x3x3 box, including retries after
       // late terrain arrival. The full cursor never rewinds on camera motion.
       const bool local = Domain.Count > 27 && VisitPhase % 4 == 3;
-      int index = Next;
+      const int regular = Domain.SweepIndex(Next, SweepAnchorY);
+      int index = regular;
       if (local)
       {
         const int n = VisitPhase / 4;
@@ -299,8 +340,14 @@ public:
       // Refusing a budget leaves both cursors on the same candidate.
       const auto consumed = [&]()
       {
-        if (!local || index == Next)
+        if (index == regular)
+        {
           Next = (Next + 1) % Domain.Count;
+          // Re-anchor only between complete sweeps. Vertical motion
+          // cannot cause a page to be skipped or restart the cursor.
+          if (Next == 0)
+            SweepAnchorY = EyePageY;
+        }
         VisitPhase = (VisitPhase + 1) % 108;
       };
       if (Changes->Ready(index) || Changes->Pending(index))
@@ -447,7 +494,7 @@ private:
   uint64_t Epoch{};
   FluidMediumDomain Domain;
   int MinY{}, MaxY{};
-  int Next{}, Active{-1}, EyePageY{};
+  int Next{}, Active{-1}, EyePageY{}, SweepAnchorY{};
   uint32_t Tag{};
   bool Wrapped{};
   uint8_t VisitPhase{};

@@ -4379,15 +4379,37 @@ static void TestFluidMediumVolume(cutum::UBlockRegistry &registry,
   } restore;
   UFrameDeadline::Get().BeginFrame(0);
   {
+    for (int side : {1, 3, 5, 7, 9, 17})
+      for (int depth : {1, 2, 3, 4, 5, 6, 24})
+        for (int anchor = 0; anchor < depth; ++anchor)
+        {
+          const FluidMediumDomain grid{{0, 0, 0}, {side, depth, side}, side * depth * side};
+          std::vector<bool> seen(grid.Count);
+          const glm::ivec3 pivot(side / 2, anchor, side / 2);
+          const int width = std::min(side, 5);
+          const int height = 1 + std::min(anchor, 2) + std::min(depth - 1 - anchor, 2);
+          for (int rank = 0; rank < grid.Count; ++rank)
+          {
+            const int page = grid.SweepIndex(rank, anchor);
+            Expect(page >= 0 && page < grid.Count && !seen[page],
+                   "full sweep visits each page exactly once");
+            Expect(rank != 0 || grid.Page(page) == pivot, "eye page first");
+            seen[page] = true;
+            const auto delta = glm::abs(grid.Page(page) - pivot);
+            Expect((std::max({delta.x, delta.y, delta.z}) <= 2) ==
+                       (rank < width * width * height),
+                   "clipped nearby box precedes all outer pages");
+          }
+        }
     UBlockWorld scene;
     scene.SetVerticalProfile(WorldVerticalProfile(-64, 319));
     scene.SetFluidDefinitions(&definitions);
     const glm::ivec3 camera(22, -43, 51);
     const glm::ivec3 center(1, -3, 3);
     const glm::ivec3 distantPage = center + glm::ivec3(-4, 0, -4);
-    for (int z = -1; z <= 1; ++z)
-      for (int y = -1; y <= 1; ++y)
-        for (int x = -1; x <= 1; ++x)
+    for (int z = -2; z <= 2; ++z)
+      for (int y = -1; y <= 2; ++y)
+        for (int x = -2; x <= 2; ++x)
           scene.SetBlock((center + glm::ivec3(x, y, z)) * CHUNK_SIZE, kWater);
     scene.SetBlock(distantPage * CHUNK_SIZE, kWater);
     FluidMediumVolume local;
@@ -4399,6 +4421,12 @@ static void TestFluidMediumVolume(cutum::UBlockRegistry &registry,
       local.Advance(scene, budget);
       if (local.CanUpload(scene))
         Expect(local.Publish(scene), "admitted medium publication");
+      if (tick == 134)
+        for (int z = -2; z <= 2; ++z)
+          for (int y = -1; y <= 2; ++y)
+            for (int x = -2; x <= 2; ++x)
+              Expect(local.SourceOf(center + glm::ivec3(x, y, z)) != nullptr,
+                     "clipped second ring published within 134 funded ticks");
       if (tick == 108)
         for (int z = -1; z <= 1; ++z)
           for (int y = -1; y <= 1; ++y)
