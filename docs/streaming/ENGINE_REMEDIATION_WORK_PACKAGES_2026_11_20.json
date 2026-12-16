@@ -780,7 +780,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S6.05 V01 R41 validate R40 vertical optical route independently against exact authored inputs, live trace and negative controls. Check opaque depth independently. Preserve horizontal travel failures, R38, RC16, V12 C_PROVIDER, V13, all exits.",
+  "next_action": "S6.05 V01 R42 bind transition capture pose and actual renderer profile to ordinary surface evidence. Preserve horizontal travel failures, R38, RC16, V12 C_PROVIDER, V13, all exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -13019,5 +13019,14 @@
       "bytes": 9940
     },
     "previous_action": "S6.05 V01 R40 partial water isolated fixture, actual crossings, frame and material observations. Preserve R38 obligations, RC16 motion and stop failures, V12 C_PROVIDER, V13, all exits. Rebuild uninstrumented Release."
+  },
+  "v01_r41": {
+    "status": "PASS_VERTICAL_CONTROLS_AND_NEAR_OPAQUE_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R41_RESULT_2026_12_16.json",
+      "sha256": "5bacfb5f56b0d5b68520b10dce54a5e18a5ef03c35440f7a0e06c6e0d8c47ef3",
+      "bytes": 4263
+    },
+    "previous_action": "S6.05 V01 R41 validate R40 vertical optical route independently against exact authored inputs, live trace and negative controls. Check opaque depth independently. Preserve horizontal travel failures, R38, RC16, V12 C_PROVIDER, V13, all exits."
   }
 }

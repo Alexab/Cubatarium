@@ -48,13 +48,23 @@ def authored():
 def observe(trace):
     if not trace.is_file():
         return {"status": "UNTESTED", "reason": "missing_transition_trace"}
+    return check_rows((json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines()))
+
+
+def check_rows(rows):
     points = authored()["waypoints"]
+    previous = -1
+    inputs = set()
+    last = {}
     phases, captures = [], []
     initial = None
     directions = set()
     try:
-        for line in trace.read_text(encoding="utf-8").splitlines():
-            row = json.loads(line)
+        for row in rows:
+            if not math.isfinite(row["time"]) or row["time"] < previous:
+                raise ValueError("time")
+            previous = row["time"]
+            last = row
             x, y, z = row["position"]
             if initial is None:
                 initial = row["external_position_assignments"]
@@ -68,9 +78,12 @@ def observe(trace):
             for key in ("up", "down"):
                 if row[key]:
                     directions.add(key)
+                    inputs.add((row["waypoints_visited"], key))
             wet = y < -47.5
             if row["eye_in_fluid"] is not wet or (wet and not row["eye_column_valid"]):
                 raise ValueError("eye")
+            if type(row["eye_column_valid"]) is not bool:
+                raise ValueError("invalid_interval")
             if row["eye_column_valid"] and (
                     not row["water_block_id"] or row["eye_fluid_id"] != row["water_block_id"]
                     or row["eye_surface_y"] != -47.5 or row["eye_surface_block_y"] != -48
@@ -82,13 +95,15 @@ def observe(trace):
                 i = len(captures) // 13
                 if (i >= 4 or row["waypoints_visited"] != i or
                         row["capture_id"] != len(captures) or not row["flying"] or
-                        math.dist((x, y, z), points[i]["position"]) > 2 or wet != (i % 2 == 0)):
+                        row["state"] != "inspect" or math.dist((x, y, z), points[i]["position"]) > .7 or wet != (i % 2 == 0)):
                     raise ValueError("capture")
                 captures.append(row["capture_id"])
     except (ValueError, KeyError, TypeError, IndexError) as exc:
         return dict(status="FAIL", reason=str(exc), phases=phases, captures=len(captures))
     complete = ([p["wet"] for p in phases] == [True, False, True, False]
-                and len(captures) == 52 and directions == {"up", "down"})
+                and len(captures) == 52 and last.get("state") == "complete"
+                and last.get("waypoints_visited") == 4
+                and {(0, "up"), (1, "up"), (2, "down"), (3, "up")} <= inputs)
     return dict(status="PASS" if complete else "FAIL", reason="transition_observations",
                 phases=phases, captures=len(captures), directions=sorted(directions))
 

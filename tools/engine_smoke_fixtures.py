@@ -104,7 +104,7 @@ def prepare_negative_cave(fixture: Path, minimum_chunks: int, *, flooded: bool =
             "cave_bounds": {"floor": floor_y + 0.5, "ceiling": ceiling_y - 0.5,
                             "z_low": cave_z_low - 0.5, "z_high": cave_z_high + 0.5},
             "route_rise": 30 if wide else 6,
-            "expected_eye_in_fluid": flooded,
+            **({"water_surface_y": -47.5} if transition else {"expected_eye_in_fluid": flooded}),
             "expected_max_eye_y": ceiling_y - 0.5, "route_yaw": 180.0}
 
 
