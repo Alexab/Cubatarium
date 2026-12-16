@@ -19291,7 +19291,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "STOP by 21:00 Moscow. S6.05 trace first mesh at 5 vs 6 horizontal distance, earlier service within existing admission. Preserve RC16 BOX, failed performance and all exits. Prepare early release backlog.",
+  "next_action": "STOP by 21:00 Moscow. S6.05 use spare foreground light sample slot within original domain on moving frontier, trace actual results, retain all gates. Early release risks and debt backlog.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -25519,5 +25519,14 @@
       "bytes": 75809
     },
     "previous_action": "User 16 Dec 2026 STOP BY 21:00 Moscow. Prioritize streaming delay, then early release risk and debt backlog. Bound underwater work. Preserve S0-S6 scope. Keep dynamic fog, CPU/GPU, motion, stop, matrix and provider failures."
+  },
+  "rc16_rim": {
+    "status": "TRACE_LIGHT_PENDING_AT_SIX_MESH_AT_FIVE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_RIM_RESULT_2026_12_16.json",
+      "sha256": "384d20ae220bbdf1e52d4a4f4428e04637a3da29d3b67b9ba54293832e69d4f8",
+      "bytes": 264090
+    },
+    "previous_action": "STOP by 21:00 Moscow. S6.05 trace first mesh at 5 vs 6 horizontal distance, earlier service within existing admission. Preserve RC16 BOX, failed performance and all exits. Prepare early release backlog."
   }
 }
