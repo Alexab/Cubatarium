@@ -4353,6 +4353,57 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
   auto note_detail_trace = [&](const char *path, std::size_t work_n,
                                std::size_t source_n, std::size_t dirty_n)
   {
+    static const bool trace_owners = IsEnvironmentFlagEnabled("CUBATARIUM_MESH_OWNER_TRACE");
+    if (trace_owners && MeshService)
+    {
+      static thread_local std::chrono::steady_clock::time_point next_sample;
+      if (detail_trace_started >= next_sample)
+      {
+        next_sample = detail_trace_started + std::chrono::seconds(2);
+        int sampled = 0;
+        for (const auto key : cache.unfinished_keys)
+        {
+          const auto it = cache.readiness_by_column.find(key);
+          if (it == cache.readiness_by_column.end() ||
+              it->second != FocusColumnVisualClass::MissingMesh)
+            continue;
+          const int cx = static_cast<int>(static_cast<uint32_t>(key >> 32));
+          const int cz = static_cast<int>(static_cast<uint32_t>(key));
+          const auto live = ClassifyFocusColumnVisual(*this, focus_ground_chunk,
+              cx - focus_ground_chunk.x, cz - focus_ground_chunk.z);
+          std::string message = "column=" + std::to_string(cx) + "," + std::to_string(cz) +
+              " focus=" + std::to_string(focus_ground_chunk.x) + "," +
+              std::to_string(focus_ground_chunk.z) + " live_missing=" +
+              std::to_string(live == FocusColumnVisualClass::MissingMesh) +
+              " pending=" + std::to_string(IsPendingLightBeforeMesh({cx, cz}));
+          const auto &mesh = MeshService->GetCache();
+          const int first = FloorDiv(ProceduralTemplate.MinHeight, CHUNK_SIZE);
+          const int last = FloorDiv(ProceduralTemplate.MaxHeight, CHUNK_SIZE);
+          for (int cy = first; cy <= last && cy - first < 32; ++cy)
+          {
+            const glm::ivec3 coord(cx, cy, cz);
+            const auto *chunk = BlockWorld.GetChunkManager().GetChunk(coord);
+            if (!chunk || chunk->IsAirOnly() || MeshService->HasMeshSatisfyingColumnReady(coord))
+              continue;
+            int32_t index = -1, size = 0;
+            const auto lane = mesh.GetDirtyQueueTrace(coord, index, size);
+            message += " cy=" + std::to_string(cy) + " lane=" + std::to_string(lane) +
+                " age=" + std::to_string(mesh.GetDirtyQueueAgeFrames(coord)) +
+                " outside=" + std::to_string(mesh.IsOutsideScheduleFocus(coord)) +
+                " drawable=" + std::to_string(MeshService->HasDrawableGreedyMesh(coord)) +
+                " build=" + std::to_string(MeshService->HasInflightMeshBuild(coord)) +
+                " gpu=" + std::to_string(MeshService->IsPendingGpuApply(coord) ||
+                                         MeshService->IsGpuExtractInFlight(coord)) +
+                " deferred=" + std::to_string(mesh.IsRemeshDeferred(coord));
+          }
+          CubatariumLogInfo("MeshOwnerSample", message);
+          if (++sampled == 8)
+            break;
+        }
+        CubatariumLogInfo("MeshOwnerSample", "sampled=" + std::to_string(sampled) +
+            " total_unfinished=" + std::to_string(cache.count));
+      }
+    }
     if (!detail_trace)
     {
       return;
