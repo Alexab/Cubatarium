@@ -1,0 +1,1133 @@
+{
+  "status": "PASS_MEMBERSHIP_JOIN_ONLY_84_FUNCTIONAL_4_PROTOCOL_NOT_APPROVED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R38_2026_12_16.json",
+    "sha256": "4917b158c292d78ddeddc98398a7fc5870280c314e933802c9950830c3497309",
+    "bytes": 3061
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_phase_bindings.py",
+    "sha256": "ee6655bff38c912d779e96e2bf1856e6fc9a44aa7984ca1602630810419b7113",
+    "bytes": 5781
+  },
+  "phase_bindings": {
+    "phase_counts": {
+      "R1 CLI": 12,
+      "Dedicated adapter": 2,
+      "R35 GPU material chain": 4,
+      "R12 CPU commands": 4,
+      "GLES producer open": 6,
+      "R3 fixed ray": 30,
+      "Transition route open": 6,
+      "R34 scoped controls": 18,
+      "R2 QHD pose": 2,
+      "V12 protocol": 4
+    },
+    "rows": {
+      "startup": {
+        "requirements": [
+          "coverage_map/startup",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+        ],
+        "accepted": false,
+        "remaining": "Final save, component references and release binding",
+        "evidence_class": "R1 CLI"
+      },
+      "frontier": {
+        "requirements": [
+          "coverage_map/frontier",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+        ],
+        "accepted": false,
+        "remaining": "Final save, component references and release binding",
+        "evidence_class": "R1 CLI"
+      },
+      "roundtrip": {
+        "requirements": [
+          "coverage_map/return_eviction_reload",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+        ],
+        "accepted": false,
+        "remaining": "Final save, component references and release binding",
+        "evidence_class": "R1 CLI"
+      },
+      "rgb-air-packed": {
+        "requirements": [
+          "coverage_map/dry_cave",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+        ],
+        "accepted": false,
+        "remaining": "Final save, component references and release binding",
+        "evidence_class": "R1 CLI"
+      },
+      "rgb-air-sync": {
+        "requirements": [
+          "coverage_map/dry_cave",
+          "coverage_map/synchronous_unpacked_request"
+        ],
+        "backend": "desktop-sync-unpacked-core",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+        ],
+        "accepted": false,
+        "remaining": "Final save, component references and release binding",
+        "evidence_class": "R1 CLI"
+      },
+      "wet-cave": {
+        "requirements": [
+          "coverage_map/wet_cave",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+        ],
+        "accepted": false,
+        "remaining": "Final save, component references and release binding",
+        "evidence_class": "R1 CLI"
+      },
+      "read-fault": {
+        "requirements": [
+          "coverage_map/read_recovery",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+        ],
+        "accepted": false,
+        "remaining": "Final save, component references and release binding",
+        "evidence_class": "R1 CLI"
+      },
+      "air-pocket-load": {
+        "requirements": [
+          "coverage_map/air_pocket",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+          "CANDIDATE_CURRENT_COMPONENT_CONTRACT"
+        ],
+        "accepted": false,
+        "remaining": "Native pocket load and independent reference",
+        "evidence_class": "Dedicated adapter"
+      },
+      "source-edit-return": {
+        "requirements": [
+          "coverage_map/source_edit",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+          "CANDIDATE_CURRENT_COMPONENT_CONTRACT"
+        ],
+        "accepted": false,
+        "aggregate": "UNTESTED",
+        "remaining": "Original route visual and performance evidence",
+        "original_draw": "UNTESTED",
+        "supplemental_draw": "PASS",
+        "evidence_class": "R35 GPU material chain"
+      },
+      "source-edit-cold-reload": {
+        "requirements": [
+          "coverage_map/source_edit",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+          "COLD_RELOAD_OWNED_WORLD_CHAIN_ADAPTER"
+        ],
+        "accepted": false,
+        "aggregate": "UNTESTED",
+        "remaining": "Original route visual and performance evidence",
+        "evidence_class": "R35 GPU material chain"
+      },
+      "source-removal-return": {
+        "requirements": [
+          "coverage_map/source_removal",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+          "CANDIDATE_CURRENT_COMPONENT_CONTRACT"
+        ],
+        "accepted": false,
+        "aggregate": "UNTESTED",
+        "remaining": "Original route visual and performance evidence",
+        "original_draw": "UNTESTED",
+        "supplemental_draw": "PASS",
+        "evidence_class": "R35 GPU material chain"
+      },
+      "source-removal-cold-reload": {
+        "requirements": [
+          "coverage_map/source_removal",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+          "COLD_RELOAD_OWNED_WORLD_CHAIN_ADAPTER"
+        ],
+        "accepted": false,
+        "aggregate": "UNTESTED",
+        "remaining": "Original route visual and performance evidence",
+        "evidence_class": "R35 GPU material chain"
+      },
+      "world164-startup": {
+        "requirements": [
+          "coverage_map/startup",
+          "coverage_map/multiple_seed_save",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "WORLD164_EXACT_SNAPSHOT_FREEZE",
+          "ACTUAL_ROUTE_START_POSE_JOIN"
+        ],
+        "accepted": false,
+        "remaining": "Final save, component references and release binding",
+        "evidence_class": "R1 CLI"
+      },
+      "world164-frontier": {
+        "requirements": [
+          "coverage_map/frontier",
+          "coverage_map/multiple_seed_save",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "WORLD164_EXACT_SNAPSHOT_FREEZE",
+          "ACTUAL_ROUTE_START_POSE_JOIN"
+        ],
+        "accepted": false,
+        "remaining": "Final save, component references and release binding",
+        "evidence_class": "R1 CLI"
+      },
+      "world164-roundtrip": {
+        "requirements": [
+          "coverage_map/return_eviction_reload",
+          "coverage_map/multiple_seed_save",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "WORLD164_EXACT_SNAPSHOT_FREEZE",
+          "ACTUAL_ROUTE_START_POSE_JOIN"
+        ],
+        "accepted": false,
+        "remaining": "Final save, component references and release binding",
+        "evidence_class": "R1 CLI"
+      },
+      "desktop-cpu-full-direct-dry-parity": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+        ],
+        "accepted": false,
+        "remaining": "Final save, component references and release binding",
+        "evidence_class": "R1 CLI"
+      },
+      "desktop-cpu-full-direct-wet-parity": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+        ],
+        "accepted": false,
+        "remaining": "Final save, component references and release binding",
+        "evidence_class": "R1 CLI"
+      },
+      "desktop-cpu-full-direct-source-edit-removal-chain": {
+        "requirements": [
+          "coverage_map/source_edit",
+          "coverage_map/source_removal",
+          "coverage_map/backend_parity/desktop-cpu-full-direct"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "edit-return",
+          "edit-cold-reload",
+          "removal-return",
+          "removal-cold-reload"
+        ],
+        "candidate_gaps": [
+          "COLD_RELOAD_OWNED_WORLD_CHAIN_ADAPTER"
+        ],
+        "accepted": false,
+        "remaining": "Native CPU direct chain within 900 seconds",
+        "evidence_class": "R12 CPU commands"
+      },
+      "gles-full-dry-parity": {
+        "requirements": [
+          "coverage_map/backend_parity/gles-full"
+        ],
+        "backend": "gles-full",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+          "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+        ],
+        "accepted": false,
+        "remaining": "GLES native runner, save handoffs and parity evidence",
+        "evidence_class": "GLES producer open"
+      },
+      "gles-full-wet-parity": {
+        "requirements": [
+          "coverage_map/backend_parity/gles-full"
+        ],
+        "backend": "gles-full",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+          "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+        ],
+        "accepted": false,
+        "remaining": "GLES native runner, save handoffs and parity evidence",
+        "evidence_class": "GLES producer open"
+      },
+      "gles-full-source-edit-removal-chain": {
+        "requirements": [
+          "coverage_map/source_edit",
+          "coverage_map/source_removal",
+          "coverage_map/backend_parity/gles-full"
+        ],
+        "backend": "gles-full",
+        "phases": [
+          "edit-return",
+          "edit-cold-reload",
+          "removal-return",
+          "removal-cold-reload"
+        ],
+        "candidate_gaps": [
+          "COLD_RELOAD_OWNED_WORLD_CHAIN_ADAPTER",
+          "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+        ],
+        "accepted": false,
+        "remaining": "GLES native runner, save handoffs and parity evidence",
+        "evidence_class": "GLES producer open"
+      },
+      "optics-desktop-gpu-full-mdi-dry-two-transparent-layers": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-gpu-full-mdi",
+          "coverage_map/effects/dry-two-transparent-layers",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "FINAL_BACKEND_SOURCE_CAPTURE"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            18.0,
+            -36.88,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -53.13010235415599
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-desktop-gpu-full-mdi-wet-near": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-gpu-full-mdi",
+          "coverage_map/effects/wet-near",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "FINAL_BACKEND_SOURCE_CAPTURE"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            22.0,
+            -41.9,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -53.13010235415599
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-desktop-gpu-full-mdi-wet-far-original": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-gpu-full-mdi",
+          "coverage_map/effects/wet-far-original",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "FINAL_BACKEND_SOURCE_CAPTURE"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            22.0,
+            -37.1,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -53.13010235415599
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-desktop-gpu-full-mdi-atmospheric-wet-handoff": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-gpu-full-mdi",
+          "coverage_map/effects/atmospheric-wet-handoff",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "FINAL_BACKEND_SOURCE_CAPTURE"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            22.0,
+            -41.88,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -45.73784101390645
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-desktop-gpu-full-mdi-air-pocket": {
+        "requirements": [
+          "coverage_map/air_pocket",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi",
+          "coverage_map/effects/air-pocket",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "FINAL_BACKEND_SOURCE_CAPTURE"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            22.0,
+            -41.88,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -53.13010235415599
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-desktop-gpu-full-mdi-air-water-surface-transition": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-gpu-full-mdi",
+          "coverage_map/effects/air-water-surface-transition",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "FINAL_BACKEND_SOURCE_CAPTURE"
+        ],
+        "accepted": false,
+        "remaining": "Natural movement across water surface and matched frame references",
+        "evidence_class": "Transition route open"
+      },
+      "optics-desktop-cpu-full-direct-dry-two-transparent-layers": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/effects/dry-two-transparent-layers",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "FINAL_BACKEND_SOURCE_CAPTURE"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            18.0,
+            -36.88,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -53.13010235415599
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-desktop-cpu-full-direct-wet-near": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/effects/wet-near",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "FINAL_BACKEND_SOURCE_CAPTURE"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            22.0,
+            -41.9,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -53.13010235415599
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-desktop-cpu-full-direct-wet-far-original": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/effects/wet-far-original",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "FINAL_BACKEND_SOURCE_CAPTURE"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            22.0,
+            -37.1,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -53.13010235415599
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-desktop-cpu-full-direct-atmospheric-wet-handoff": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/effects/atmospheric-wet-handoff",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "FINAL_BACKEND_SOURCE_CAPTURE"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            22.0,
+            -41.88,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -45.73784101390645
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-desktop-cpu-full-direct-air-pocket": {
+        "requirements": [
+          "coverage_map/air_pocket",
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/effects/air-pocket",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "FINAL_BACKEND_SOURCE_CAPTURE"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            22.0,
+            -41.88,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -53.13010235415599
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-desktop-cpu-full-direct-air-water-surface-transition": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/effects/air-water-surface-transition",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "FINAL_BACKEND_SOURCE_CAPTURE"
+        ],
+        "accepted": false,
+        "remaining": "Natural movement across water surface and matched frame references",
+        "evidence_class": "Transition route open"
+      },
+      "optics-gles-full-dry-two-transparent-layers": {
+        "requirements": [
+          "coverage_map/backend_parity/gles-full",
+          "coverage_map/effects/dry-two-transparent-layers",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "gles-full",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            18.0,
+            -36.88,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -53.13010235415599
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-gles-full-wet-near": {
+        "requirements": [
+          "coverage_map/backend_parity/gles-full",
+          "coverage_map/effects/wet-near",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "gles-full",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            22.0,
+            -41.9,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -53.13010235415599
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-gles-full-wet-far-original": {
+        "requirements": [
+          "coverage_map/backend_parity/gles-full",
+          "coverage_map/effects/wet-far-original",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "gles-full",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            22.0,
+            -37.1,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -53.13010235415599
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-gles-full-atmospheric-wet-handoff": {
+        "requirements": [
+          "coverage_map/backend_parity/gles-full",
+          "coverage_map/effects/atmospheric-wet-handoff",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "gles-full",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            22.0,
+            -41.88,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -45.73784101390645
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-gles-full-air-pocket": {
+        "requirements": [
+          "coverage_map/air_pocket",
+          "coverage_map/backend_parity/gles-full",
+          "coverage_map/effects/air-pocket",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "gles-full",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+        ],
+        "accepted": false,
+        "input_pose": {
+          "camera": [
+            22.0,
+            -41.88,
+            51.0
+          ],
+          "yaw": 180,
+          "pitch": -53.13010235415599
+        },
+        "remaining": "Native fixture, matched ON/OFF capture and full image reference",
+        "evidence_class": "R3 fixed ray"
+      },
+      "optics-gles-full-air-water-surface-transition": {
+        "requirements": [
+          "coverage_map/backend_parity/gles-full",
+          "coverage_map/effects/air-water-surface-transition",
+          "coverage_map/full_image_ON_OFF"
+        ],
+        "backend": "gles-full",
+        "phases": [
+          "observer-ON",
+          "observer-OFF"
+        ],
+        "candidate_gaps": [
+          "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+          "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+          "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+        ],
+        "accepted": false,
+        "remaining": "Natural movement across water surface and matched frame references",
+        "evidence_class": "Transition route open"
+      },
+      "negative-hidden-face": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/six_controls"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "healthy",
+          "one-fault",
+          "exact-restored"
+        ],
+        "candidate_gaps": [
+          "FINAL_PRODUCER_CONSUMER_FREEZE",
+          "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN"
+        ],
+        "accepted": false,
+        "property": "depth",
+        "scope": "CPU direct stationary target and neighbor. All three raw aggregate smoke verdicts UNTESTED, legacy pass false. Joined depth PASS, targeted FAIL, PASS. No complete image, performance or stage acceptance.",
+        "aggregates": {
+          "healthy": "UNTESTED",
+          "one-fault": "UNTESTED",
+          "exact-restored": "UNTESTED"
+        },
+        "remaining": "Final backend, inspection and aggregate gates",
+        "evidence_class": "R34 scoped controls"
+      },
+      "negative-zero-blocklight": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/six_controls"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "healthy",
+          "one-fault",
+          "exact-restored"
+        ],
+        "candidate_gaps": [
+          "FINAL_PRODUCER_CONSUMER_FREEZE",
+          "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN"
+        ],
+        "accepted": false,
+        "property": "rgb",
+        "scope": "CPU Full direct sampled floor only. Exact ordinary shader restored. Different routes in time and sample counts, no identical-frame claim. All three legacy gates false, visual and performance UNTESTED. Historical GPU case retained.",
+        "aggregates": {
+          "healthy": "UNTESTED",
+          "one-fault": "FAIL",
+          "exact-restored": "UNTESTED"
+        },
+        "remaining": "Final backend, inspection and aggregate gates",
+        "evidence_class": "R34 scoped controls"
+      },
+      "negative-stale-removal": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/six_controls"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "healthy",
+          "one-fault",
+          "exact-restored"
+        ],
+        "candidate_gaps": [
+          "FINAL_PRODUCER_CONSUMER_FREEZE",
+          "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN"
+        ],
+        "accepted": false,
+        "property": "camera, bound field and rgb",
+        "scope": "R26 healthy independently replayed. Native CPU Full direct one temporary source edit restored byte for byte. Relinked executable hash differs. Both smoke exits 2, visual/performance UNTESTED. Standard draw gate refused failed camera. Independent raw records show missing positive source and face matches on fault only, retained as failures. All changed bound samples and both RGB samples per hit match residual emitter including five hole faces. No aggregate matrix or performance acceptance.",
+        "aggregates": {
+          "healthy": "UNTESTED",
+          "one-fault": "UNTESTED",
+          "exact-restored": "UNTESTED"
+        },
+        "remaining": "Final backend, inspection and aggregate gates",
+        "evidence_class": "R34 scoped controls"
+      },
+      "negative-air-without-field": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/six_controls"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "healthy",
+          "one-fault",
+          "exact-restored"
+        ],
+        "candidate_gaps": [
+          "FINAL_PRODUCER_CONSUMER_FREEZE",
+          "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN"
+        ],
+        "accepted": false,
+        "property": "camera owner",
+        "scope": "R27 restored healthy replay and two new CPU Full direct saved edit runs. Only local camera consumer field handle missing for frame 65, volume and world ownership intact. Ordinary camera failed exactly once, ordinary dependent draw gate declined evidence. Independent full pixel replay PASS. Restored source byte identical, executable relinked. Both smoke exits 2, visual/performance UNTESTED. No aggregate matrix acceptance.",
+        "aggregates": {
+          "healthy": "UNTESTED",
+          "one-fault": "UNTESTED",
+          "exact-restored": "UNTESTED"
+        },
+        "remaining": "Final backend, inspection and aggregate gates",
+        "evidence_class": "R34 scoped controls"
+      },
+      "negative-wrong-binding": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/six_controls"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "healthy",
+          "one-fault",
+          "exact-restored"
+        ],
+        "candidate_gaps": [
+          "FINAL_PRODUCER_CONSUMER_FREEZE",
+          "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN"
+        ],
+        "accepted": false,
+        "property": "binding frame",
+        "scope": "R31 healthy and two new CPU Full direct saved routes. One previous frame GPU capture at pixel 864,405, exact donor confirmed. Original failure retained. Only frame number corrected offline to verify unrelated properties. Both new smoke exits 2, visual/performance UNTESTED. R29B timeouts retained. Source restored exactly and rebuilt. No aggregate matrix acceptance.",
+        "aggregates": {
+          "healthy": "UNTESTED",
+          "one-fault": "UNTESTED",
+          "exact-restored": "UNTESTED"
+        },
+        "remaining": "Final backend, inspection and aggregate gates",
+        "evidence_class": "R34 scoped controls"
+      },
+      "negative-corrupt-reference": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/six_controls"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "healthy",
+          "one-fault",
+          "exact-restored"
+        ],
+        "candidate_gaps": [
+          "FINAL_PRODUCER_CONSUMER_FREEZE",
+          "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN"
+        ],
+        "accepted": false,
+        "property": "authored rgb",
+        "scope": "Three new saved CPU Full direct dry cave runs with private secondary pack. One well-formed PNG changed with matching file digest. All affected samples missed authored RGB in both buffers and matched changed prediction. Original source and configuration retained. Smoke exits 2, visual/performance UNTESTED. No aggregate matrix, wet, backend or performance acceptance.",
+        "aggregates": {
+          "healthy": "UNTESTED",
+          "one-fault": "UNTESTED",
+          "exact-restored": "UNTESTED"
+        },
+        "remaining": "Final backend, inspection and aggregate gates",
+        "evidence_class": "R34 scoped controls"
+      },
+      "ecology-full-original": {
+        "requirements": [
+          "coverage_map/ecology"
+        ],
+        "backend": "cpu-functional-release",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "MATCHED_ECOLOGY_TEST_CONTENT_PRODUCER_DEPENDENCIES"
+        ],
+        "accepted": false,
+        "remaining": "Full ecology fixture and original thresholds",
+        "evidence_class": "Dedicated adapter"
+      },
+      "qhd2560x1440-desktop-gpu-full-mdi": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-gpu-full-mdi",
+          "coverage_map/qhd2k"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "ACTUAL_WINDOW_FRAMEBUFFER_VIEWPORT_DPI_POLICY",
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+        ],
+        "accepted": false,
+        "remaining": "2k image reference and final paired capture",
+        "evidence_class": "R2 QHD pose"
+      },
+      "qhd2560x1440-desktop-cpu-full-direct": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-cpu-full-direct",
+          "coverage_map/qhd2k"
+        ],
+        "backend": "desktop-cpu-full-direct",
+        "phases": [
+          "normal"
+        ],
+        "candidate_gaps": [
+          "ACTUAL_WINDOW_FRAMEBUFFER_VIEWPORT_DPI_POLICY",
+          "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+        ],
+        "accepted": false,
+        "remaining": "2k image reference and final paired capture",
+        "evidence_class": "R2 QHD pose"
+      },
+      "long-matched-w261": {
+        "requirements": [
+          "coverage_map/backend_parity/desktop-gpu-full-mdi",
+          "coverage_map/long_performance"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "matched-baseline",
+          "candidate"
+        ],
+        "candidate_gaps": [
+          "V12_DURATIONS_REPEATS_THRESHOLDS",
+          "FINAL_SAVE_CONFIG_HOST_CACHE_POWER_DIAGNOSTIC_JOIN"
+        ],
+        "accepted": false,
+        "remaining": "V12 protocol and C_PROVIDER agreement before measurement",
+        "evidence_class": "V12 protocol"
+      },
+      "long-matched-w164": {
+        "requirements": [
+          "coverage_map/multiple_seed_save",
+          "coverage_map/backend_parity/desktop-gpu-full-mdi",
+          "coverage_map/long_performance"
+        ],
+        "backend": "desktop-gpu-full-mdi",
+        "phases": [
+          "matched-baseline",
+          "candidate"
+        ],
+        "candidate_gaps": [
+          "V12_DURATIONS_REPEATS_THRESHOLDS",
+          "FINAL_SAVE_CONFIG_HOST_CACHE_POWER_DIAGNOSTIC_JOIN"
+        ],
+        "accepted": false,
+        "remaining": "V12 protocol and C_PROVIDER agreement before measurement",
+        "evidence_class": "V12 protocol"
+      }
+    }
+  },
+  "scope": "Evidence classes index selected scoped receipts, not an exhaustive run history. Candidate gaps are historical. No row approved or promoted. All final release, save and reference bindings still required.",
+  "next_action": "S6.05 V01 R39. Specify and validate a natural W261 air-water surface crossing route for three optics profiles and both observer states, preserving 600s and all gates. Keep supplemental GPU views separate from exact chain. Keep R35 unmodified, both historical draw UNTESTED. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
+}
