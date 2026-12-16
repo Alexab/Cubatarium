@@ -34,7 +34,7 @@ def evaluate_records(scene, rows, logs, *, action_frame, world_epoch, cell,
         for row in rows:
             if row.get('kind')!='renderer_pixel_probe': continue
             frame=row.get('frame_epoch')
-            if not uint(frame,positive=True): raise ValueError('missing paint identity')
+            if not uint(frame): raise ValueError('missing paint identity')
             if frame==action_frame:
                 unordered+=1; continue
             phase=int(frame>action_frame); count=counts[phase]

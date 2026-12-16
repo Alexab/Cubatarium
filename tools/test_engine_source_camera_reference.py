@@ -91,6 +91,18 @@ class SourceCameraReferenceTest(unittest.TestCase):
     def test_boolean_air_id_is_not_a_material_identity(self):
         self.removal();self.action['observations'][0]['after_id']=False;self.check('FAIL')
 
+    def test_zero_based_paints_keep_exact_action_and_range(self):
+        for row in self.action['observations']:
+            row['frame_epoch'] -= 1
+        self.changes = {i:dict(frame_epoch=i-1) for i in range(1,41)}
+        self.check('PASS')
+        for index, value in ((1,-1),(2,0),(40,40),(40,41)):
+            with self.subTest(index=index,value=value):
+                self.changes[index]['frame_epoch'] = value
+                self.check('FAIL')
+                self.changes[index]['frame_epoch'] = index-1
+        self.check('UNTESTED',self.lines()[:-1])
+
     def test_missing_paint_is_not_complete(self):
         lines=self.lines();del lines[26];self.check('UNTESTED',lines)
 

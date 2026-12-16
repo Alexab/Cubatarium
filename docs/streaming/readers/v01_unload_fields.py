@@ -6,10 +6,9 @@ from v01_unload import D, Path, read, json, digest, main as analyze
 from engine_world_actions import read_binary_cell
 
 
-def main():
+def main(contract=D/"S6_V01_LAUNCH_R21_DIAGNOSTIC_2026_12_16.json"):
     if not __debug__:
         raise RuntimeError("Enable assertions")
-    contract = D/"S6_V01_LAUNCH_R21_DIAGNOSTIC_2026_12_16.json"
     spec = read(contract)
     folder = Path(spec["artifacts"])
     output = StringIO()

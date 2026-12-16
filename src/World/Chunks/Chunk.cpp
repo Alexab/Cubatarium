@@ -248,6 +248,7 @@ void UChunk::SetLightLocal(glm::ivec3 local, int sky_level, int block_level)
     Light.field->SkyLightRevision += (packed & 0x0F) != (next & 0x0F);
     Light.field->BlockLightRevision += (packed & 0xF0) != (next & 0xF0);
     packed = next;
+    ++Light.field->StoredLightRevision;
     ++Light.field->LightFieldRevision;
     InputRevision.NoteMutation();
   }
@@ -268,6 +269,7 @@ void UChunk::ClearLightLocal(glm::ivec3 local)
     Light.field->SkyLightRevision += (packed & 0x0F) != 0;
     Light.field->BlockLightRevision += (packed & 0xF0) != 0;
     packed = 0;
+    ++Light.field->StoredLightRevision;
     ++Light.field->LightFieldRevision;
     InputRevision.NoteMutation();
   }

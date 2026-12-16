@@ -164,7 +164,7 @@
       "V01",
       "V12"
     ],
-    "immediate_primary": "S6.05 V01 R22. Separate persisted light bytes from padded sampling and domain refresh in terrain stamp. Verify all light mutation paths and no stale edits; test boundary-only refresh versus changed interior. Reassess WIP scheduling. Recheck strict 600s route. Resolve zero-based frame range in camera and surface readers using R21 raw evidence. Preserve R18-21 failures, stale/AIR/binding/reference controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+    "immediate_primary": "S6.05 V01 R23. Use existing R21/R22 raw captures first. Trace 38 R22 and 104 R21 missing ordinary floor hits from camera pose through chunk demand, mesh publication, visibility and draw. Preserve all thresholds and FAIL. No stale injection until healthy proof. Keep AIR/binding/reference controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -14544,6 +14544,14 @@
             "sha256": "ea78b03659cad5304ce6114b1542ef80a030cc97d8ee7b98eeea758c077e9c73",
             "bytes": 19499
           }
+        },
+        {
+          "status": "PASS_FRESH_RETURN_AND_CAMERA_FAIL_DRAW_38_MISSING_DEPTH_36_RGB",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R22_RESULT_2026_12_16.json",
+            "sha256": "341bd101724612b753965a0822e15a2aa948682d8219ac4eafe49e8a78d2782a",
+            "bytes": 21734
+          }
         }
       ],
       "actual_active_seconds": null,
@@ -14618,7 +14626,7 @@
           "bytes": 6807
         }
       },
-      "next_action": "S6.05 V01 R22. Separate persisted light bytes from padded sampling and domain refresh in terrain stamp. Verify all light mutation paths and no stale edits; test boundary-only refresh versus changed interior. Reassess WIP scheduling. Recheck strict 600s route. Resolve zero-based frame range in camera and surface readers using R21 raw evidence. Preserve R18-21 failures, stale/AIR/binding/reference controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+      "next_action": "S6.05 V01 R23. Use existing R21/R22 raw captures first. Trace 38 R22 and 104 R21 missing ordinary floor hits from camera pose through chunk demand, mesh publication, visibility and draw. Preserve all thresholds and FAIL. No stale injection until healthy proof. Keep AIR/binding/reference controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
       "pose": {
         "status": "PASS_QHD_W261_ROUTE_ORIGIN_ONLY_LIGHTING_REFERENCE_AND_PERFORMANCE_OPEN",
         "receipt": {
@@ -14961,6 +14969,14 @@
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R21_RESULT_2026_12_16.json",
           "sha256": "ea78b03659cad5304ce6114b1542ef80a030cc97d8ee7b98eeea758c077e9c73",
           "bytes": 19499
+        }
+      },
+      "launch_r22": {
+        "status": "PASS_FRESH_RETURN_AND_CAMERA_FAIL_DRAW_38_MISSING_DEPTH_36_RGB",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R22_RESULT_2026_12_16.json",
+          "sha256": "341bd101724612b753965a0822e15a2aa948682d8219ac4eafe49e8a78d2782a",
+          "bytes": 21734
         }
       }
     },
@@ -18871,7 +18887,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S6.05 V01 R22. Separate persisted light bytes from padded sampling and domain refresh in terrain stamp. Verify all light mutation paths and no stale edits; test boundary-only refresh versus changed interior. Reassess WIP scheduling. Recheck strict 600s route. Resolve zero-based frame range in camera and surface readers using R21 raw evidence. Preserve R18-21 failures, stale/AIR/binding/reference controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
+  "next_action": "S6.05 V01 R23. Use existing R21/R22 raw captures first. Trace 38 R22 and 104 R21 missing ordinary floor hits from camera pose through chunk demand, mesh publication, visibility and draw. Preserve all thresholds and FAIL. No stale injection until healthy proof. Keep AIR/binding/reference controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -24398,5 +24414,14 @@
       "bytes": 19499
     },
     "previous_action": "S6.05 V01 R21. Trace exact superseded stamp members by section and batch, ACK enqueue depth, dequeue vs ordinary vs deferred attempt and timing. Identify producer before another scheduler change. Do not retain ineffective scheduling if no demonstrated benefit. Require original deadlines, dirty and lifecycle guards. Keep R18-20 failures, camera epoch and draw checks, stale/AIR/binding/reference controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
+  },
+  "v01_launch_r22_2026_12_16": {
+    "status": "PASS_FRESH_RETURN_AND_CAMERA_FAIL_DRAW_38_MISSING_DEPTH_36_RGB",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R22_RESULT_2026_12_16.json",
+      "sha256": "341bd101724612b753965a0822e15a2aa948682d8219ac4eafe49e8a78d2782a",
+      "bytes": 21734
+    },
+    "previous_action": "S6.05 V01 R22. Separate persisted light bytes from padded sampling and domain refresh in terrain stamp. Verify all light mutation paths and no stale edits; test boundary-only refresh versus changed interior. Reassess WIP scheduling. Recheck strict 600s route. Resolve zero-based frame range in camera and surface readers using R21 raw evidence. Preserve R18-21 failures, stale/AIR/binding/reference controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
   }
 }

@@ -1179,6 +1179,48 @@ static void TestUnmarkedPartialSavePreservesDisk()
   }
 }
 
+static void TestStoredLightReceipt()
+{
+  using namespace cutum;
+  UBlockWorld world;
+  const glm::ivec3 coord(4, -4, -2), column(4, 0, -2);
+  world.SetBlock(coord * CHUNK_SIZE, 8);
+  auto &manager = world.GetChunkManager();
+  auto &chunk = *manager.GetChunk(coord);
+  const auto capture = [&] { return TerrainColumnSaveStamp(manager, column, -64, -17); };
+  auto stamp = capture();
+  SectionLightVolume volume{};
+  auto revision = chunk.GetLightFieldRevision();
+  Expect(chunk.ReplaceComputedLightVolume(volume, true, true) &&
+             chunk.GetLightFieldRevision() > revision && stamp.Matches(manager),
+         "first sampling publication preserves an unchanged saved plane");
+  revision = chunk.GetLightFieldRevision();
+  volume.cells[SectionLightVolume::Index(-1, 0, 0)] = 0xff;
+  Expect(chunk.ReplaceComputedLightVolume(volume, true, true) &&
+             chunk.GetLightFieldRevision() > revision && stamp.Matches(manager),
+         "changed neighbor padding refreshes rendering without invalidating disk bytes");
+  volume.cells[SectionLightVolume::Index(0, 0, 0)] = 0xa0;
+  chunk.ReplaceComputedLightVolume(volume, true, false);
+  Expect(stamp.Matches(manager), "masked block light is not written by a sky merge");
+  chunk.ReplaceComputedLightVolume(volume, false, true);
+  Expect(!stamp.Matches(manager), "interior block light invalidates a saved plane");
+  stamp = capture();
+  volume.cells[SectionLightVolume::Index(0, 0, 0)] = 0xa7;
+  chunk.ReplaceComputedLightVolume(volume, true, false);
+  Expect(!stamp.Matches(manager), "interior sky light invalidates a saved plane");
+  stamp = capture();
+  chunk.ClearLightLocal({0, 0, 0});
+  Expect(!stamp.Matches(manager), "local clear invalidates a saved plane");
+  stamp = capture();
+  auto data = chunk.GetLightData();
+  data.back() = 0x34;
+  chunk.ReplaceLightData(data);
+  Expect(!stamp.Matches(manager), "whole-plane replacement invalidates a saved plane");
+  stamp = capture();
+  chunk.ReplaceLightData(data);
+  Expect(stamp.Matches(manager), "identical replacement preserves the saved plane");
+}
+
 static void TestColumnSaveReceipts()
 {
   using namespace cutum;
@@ -1590,6 +1632,7 @@ int main()
   TestLoadedAirSlice();
   TestDiskRetryReadSafety();
   TestDiskRetryStorage();
+  TestStoredLightReceipt();
   TestColumnSaveReceipts();
   TestUnmarkedPartialSavePreservesDisk();
   using namespace cutum;

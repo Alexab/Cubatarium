@@ -95,7 +95,7 @@ def evaluate_records(scene, lines, action, plan, material, *, expected_frames,
 
     counts = Counter()
     frames, values = set(), [dict(), dict()]
-    epoch, pending, examples, last_frame = None, [], [], 0
+    epoch, pending, examples, last_frame = None, [], [], -1
     model_levels = {}
     def observe(line):
         nonlocal last_frame
@@ -109,7 +109,9 @@ def evaluate_records(scene, lines, action, plan, material, *, expected_frames,
         if e != epoch:
             counts["foreign_world_samples"] += 1
             return
-        if frame <= last_frame or not 1 <= frame <= expected_frames:
+        # Current streaming epochs start at zero. Retained runs start at
+        # one. Strict ordering and the full count exclude gaps in either range.
+        if frame <= last_frame or frame > expected_frames or (frame == expected_frames and 0 in frames):
             raise ValueError("duplicate or out-of-range paint")
         last_frame = frame
         frames.add(frame)

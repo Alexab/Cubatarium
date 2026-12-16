@@ -303,7 +303,7 @@ UChunkManager::CaptureTerrainSaveState(glm::ivec3 coord) const
   if (const auto field = GetSectionLightField(coord))
   {
     state.field = field->GetIncarnation();
-    state.light = field->LightFieldRevision;
+    state.light = field->StoredLightRevision;
   }
   return state;
 }

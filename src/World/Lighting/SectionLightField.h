@@ -43,6 +43,7 @@ public:
     PaddedLight = other.PaddedLight;
     PaddedDomains = other.PaddedDomains;
     LightFieldRevision = other.LightFieldRevision;
+    StoredLightRevision = other.StoredLightRevision;
     SkyLightRevision = other.SkyLightRevision;
     BlockLightRevision = other.BlockLightRevision;
     Incarnation = NextIncarnation.fetch_add(1, std::memory_order_relaxed);
@@ -82,6 +83,7 @@ private:
       merged = std::make_shared<SectionLightVolume>();
     if (PaddedLight)
       *merged = *PaddedLight;
+    bool stored_changed = false;
     bool sky_changed = sky && !(PaddedDomains & 1);
     bool block_changed = block && !(PaddedDomains & 2);
     for (size_t i = 0; i < volume.cells.size(); ++i)
@@ -102,10 +104,12 @@ private:
               (volume.cells[SectionLightVolume::Index(x, y, z)] & mask);
           sky_changed |= ((LightData[i] ^ next) & 0x0f) != 0;
           block_changed |= ((LightData[i] ^ next) & 0xf0) != 0;
+          stored_changed |= LightData[i] != next;
           LightData[i] = next;
         }
     if (!sky_changed && !block_changed)
       return false;
+    StoredLightRevision += stored_changed;
     PaddedLight = std::move(merged);
     PaddedDomains |= (sky ? 1 : 0) | (block ? 2 : 0);
     ++LightFieldRevision;
@@ -129,6 +133,7 @@ private:
       return false;
     InvalidatePaddedDomains(sky_changed, block_changed);
     LightData = data;
+    ++StoredLightRevision;
     ++LightFieldRevision;
     SkyLightRevision += sky_changed;
     BlockLightRevision += block_changed;
@@ -163,6 +168,9 @@ private:
   std::array<uint8_t, CHUNK_VOLUME> LightData{};
   std::shared_ptr<const SectionLightVolume> PaddedLight;
   uint8_t PaddedDomains{0};
+  // Save codecs write LightData only. Halo changes and renewed sampling
+  // authority still invalidate render consumers through LightFieldRevision.
+  uint64_t StoredLightRevision{0};
   uint64_t LightFieldRevision{0};
   uint64_t SkyLightRevision{0};
   uint64_t BlockLightRevision{0};
