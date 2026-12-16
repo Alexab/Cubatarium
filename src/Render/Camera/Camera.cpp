@@ -1,3 +1,4 @@
+#include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Camera/WorldCameraSweep.h"
 #include "Render/Camera/CameraBasisLogic.h"
@@ -1043,8 +1044,10 @@ void UCamera::UpdateMouseScroll(double Xoffset, double Yoffset)
 void UCamera::UpdateFrameTime()
 {
   auto current_frame = std::chrono::steady_clock::now();
-  DeltaTime = static_cast<float>(
-      std::chrono::duration<double>(current_frame - LastFrame).count());
+  DeltaTime = DiagnosticCameraStepActive && PlanarFreeMoveForward
+                  ? kFixedPhysicsDt
+                  : static_cast<float>(
+                        std::chrono::duration<double>(current_frame - LastFrame).count());
   LastFrame = current_frame;
 }
 

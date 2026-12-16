@@ -9995,13 +9995,24 @@
         "sha256": "949f9eeba2d8d89fb64ecc271ff6357f6174a7bf5ade9fb83f7c0224335708bd",
         "bytes": 1129770
       }
+    },
+    {
+      "id": "S6.V01.R44",
+      "certificate": "S6_V01_R44_RESULT_2026_12_16.json",
+      "sha256": "d462488898647368ca16b08db1497098dd509d2eb4c2c12335f7b25a5fd33137",
+      "status": "PASS_POSE_52_CENTER_DEPTH_RGB_FAIL_FULL_IMAGE_52",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R44_RESULT_2026_12_16.json",
+        "sha256": "d462488898647368ca16b08db1497098dd509d2eb4c2c12335f7b25a5fd33137",
+        "bytes": 944047
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S6.05 V01 R44 finite deterministic input timing check for matched optical captures only. Keep real-time R43 and movement failures unmodified. Preserve R38, RC16, V12 C_PROVIDER, V13, all exits.",
+  "next_action": "S6.05 V01 R45 finite comparison using equal material sample times and disabled performance overlay for both runs. No masks or threshold changes. Preserve R38, RC16, V12 C_PROVIDER, V13, all exits.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -23517,5 +23528,14 @@
       "bytes": 1129770
     },
     "previous_action": "S6.05 V01 R43 bind water draw profile and paired ON/OFF ordinary output. Preserve horizontal travel failures, R38, RC16, V12 C_PROVIDER, V13, all exits."
+  },
+  "v01_r44": {
+    "status": "PASS_POSE_52_CENTER_DEPTH_RGB_FAIL_FULL_IMAGE_52",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R44_RESULT_2026_12_16.json",
+      "sha256": "d462488898647368ca16b08db1497098dd509d2eb4c2c12335f7b25a5fd33137",
+      "bytes": 944047
+    },
+    "previous_action": "S6.05 V01 R44 finite deterministic input timing check for matched optical captures only. Keep real-time R43 and movement failures unmodified. Preserve R38, RC16, V12 C_PROVIDER, V13, all exits."
   }
 }

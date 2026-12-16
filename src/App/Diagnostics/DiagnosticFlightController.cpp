@@ -1,3 +1,4 @@
+#include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "App/Diagnostics/DiagnosticFlightController.h"
 
 #include <algorithm>
@@ -326,7 +327,10 @@ DiagnosticFlightController::Tick(const DiagnosticFlightObservation &o,
                         : o.yaw;
   command.yaw = TurnToward(o.yaw, yaw, dt * 180.0f);
   command.pitch = TurnToward(o.pitch, 0.0f, dt * 90.0f);
-  const bool level = std::abs(o.pitch) < 5.0f;
+  // UP and DOWN follow the camera basis. A residual pitch adds a
+  // horizontal component that depends on the previous render interval.
+  const bool level = DiagnosticCameraStepActive ? command.pitch == 0.0f
+                                                 : std::abs(o.pitch) < 5.0f;
   command.forward = level && horizontal > kHorizontalMotorDeadZone &&
                     std::abs(std::remainder(o.yaw - yaw, 360.0f)) < 10.0f;
   command.up = Flying_ && level && delta.y > 0.35f;

@@ -1,3 +1,4 @@
+#include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "App/Platform/AppRunner.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "App/CatalogApplyEntry.h"
@@ -3427,7 +3428,12 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
         });
 
     FlightCaptureGpuCheckpoint captureCheckpoint;
-    window.Run(native_thread_stack_detail::Enabled() ? &captureCheckpoint : nullptr);
+    {
+      const auto *step = std::getenv("CUBA_QHD_OPTICS_CAMERA_STEP");
+      const ScopedDiagnosticCameraStep optics_step(
+          qhd && !options.DiagnosticRoutePath.empty() && step && step[0] == '1' && !step[1]);
+      window.Run(native_thread_stack_detail::Enabled() ? &captureCheckpoint : nullptr);
+    }
     if (bot_replay)
       bot_replay->Finish();
     window.ClearAutopilotKeys();

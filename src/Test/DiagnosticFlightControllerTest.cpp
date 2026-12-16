@@ -1,3 +1,4 @@
+#include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "App/Diagnostics/DiagnosticFlightController.h"
 
 #include <cmath>
@@ -44,6 +45,22 @@ static void Step(DiagnosticFlightController &bot,
 
 int main()
 {
+  Expect(!DiagnosticCameraStepActive, "optical step must default off");
+  {
+    ScopedDiagnosticCameraStep step(true);
+    DiagnosticFlightController bot;
+    bot.SetRoute({{{0, 6, 0}, true}}, true);
+    DiagnosticFlightObservation o{{22, -58, 51}, 180, 4, 0, false};
+    bot.Tick(o, Clear);
+    o.time = 0.01;
+    const auto turn = bot.Tick(o, Clear);
+    Expect(turn.pitch > 0 && !turn.up && !turn.down, "wait for level vertical input");
+    o.pitch = turn.pitch;
+    o.time = 0.1;
+    const auto rise = bot.Tick(o, Clear);
+    Expect(rise.pitch == 0 && rise.up && !rise.forward, "rise on level input only");
+  }
+  Expect(!DiagnosticCameraStepActive, "optical step escaped flight scope");
   for (const bool yaw_limited : {false, true})
   {
     DiagnosticFlightController bot;
