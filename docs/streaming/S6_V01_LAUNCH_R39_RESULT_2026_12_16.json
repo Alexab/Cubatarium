@@ -1,0 +1,55 @@
+{
+  "status": "PASS_STATIC_ONLY_NATIVE_CROSSING_UNTESTED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R39_2026_12_16.json",
+    "sha256": "925266ea90562d1fb3b2470f713f61d8704919883aaca31e2a9dd71653713723",
+    "bytes": 2234
+  },
+  "route": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_TRANSITION_ROUTE_2026_12_16.json",
+    "sha256": "d4183956d66c9ce4b998f17aa7c0ee58a1bbe9b995f92a0657b041ca722d4826",
+    "bytes": 1019
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\tools\\engine_s6_transition_route.py",
+    "sha256": "1b845e47703f2bf3c5efe387f0645e626c9104632ed0acd1d942194e6de2d5f2",
+    "bytes": 2983
+  },
+  "result": {
+    "rejected": [
+      "no_descent",
+      "relative",
+      "phase",
+      "profile",
+      "deadline",
+      "outside"
+    ],
+    "bindings": [
+      [
+        "optics-desktop-gpu-full-mdi-air-water-surface-transition",
+        "observer-ON"
+      ],
+      [
+        "optics-desktop-gpu-full-mdi-air-water-surface-transition",
+        "observer-OFF"
+      ],
+      [
+        "optics-desktop-cpu-full-direct-air-water-surface-transition",
+        "observer-ON"
+      ],
+      [
+        "optics-desktop-cpu-full-direct-air-water-surface-transition",
+        "observer-OFF"
+      ],
+      [
+        "optics-gles-full-air-water-surface-transition",
+        "observer-ON"
+      ],
+      [
+        "optics-gles-full-air-water-surface-transition",
+        "observer-OFF"
+      ]
+    ]
+  },
+  "next_action": "R40 implement isolated partial water fixture and actual crossing with pose, surface, trace and PNG joins. Preserve R38 obligations."
+}

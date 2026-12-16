@@ -1,0 +1,68 @@
+{
+  "schema": "diagnostic-flight-route.v1",
+  "relative": false,
+  "movement_mode": "fly",
+  "record_replay": false,
+  "waypoints": [
+    {
+      "position": [
+        22,
+        -53,
+        51
+      ],
+      "inspect": true,
+      "inspection_targets": [
+        [
+          14,
+          -47.5,
+          51
+        ]
+      ]
+    },
+    {
+      "position": [
+        22,
+        -42,
+        51
+      ],
+      "inspect": true,
+      "inspection_targets": [
+        [
+          14,
+          -47.5,
+          51
+        ]
+      ]
+    },
+    {
+      "position": [
+        22,
+        -53,
+        51
+      ],
+      "inspect": true,
+      "inspection_targets": [
+        [
+          14,
+          -47.5,
+          51
+        ]
+      ]
+    },
+    {
+      "position": [
+        22,
+        -42,
+        51
+      ],
+      "inspect": true,
+      "inspection_targets": [
+        [
+          14,
+          -47.5,
+          51
+        ]
+      ]
+    }
+  ]
+}
