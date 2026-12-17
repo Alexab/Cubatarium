@@ -22,6 +22,7 @@
 #include "World/Physics/FluidBlockResolver.h"
 
 #include <algorithm>
+#include <array>
 #include <limits>
 #include <cstdlib>
 
@@ -534,6 +535,38 @@ void AppendWaterloggedFluidQuads(IUChunkMeshReader &reader,
   }
 
   const glm::ivec3 chunk_coord = reader.ChunkCoord();
+  // The host block, fluid level and resolved material are identical for
+  // all six faces. Resolve each wet cell once for this mesh. Occlusion
+  // and lighting still use the actual neighbor of each emitted face.
+  const auto origin = chunk_coord * CHUNK_SIZE;
+  const auto cell_index = [](glm::ivec3 p)
+  { return p.x + CHUNK_SIZE * (p.y + CHUNK_SIZE * p.z); };
+  std::array<BlockId, CHUNK_VOLUME> fluid_ids{};
+  std::array<uint8_t, CHUNK_VOLUME> levels{};
+  bool has_fluid = false;
+  for (int z = 0; z < CHUNK_SIZE; ++z)
+    for (int y = 0; y < CHUNK_SIZE; ++y)
+      for (int x = 0; x < CHUNK_SIZE; ++x)
+      {
+        const glm::ivec3 local(x, y, z);
+        if (!MeshIsFluidPermeable(registry, catalog, reader.GetBlockLocal(local)))
+          continue;
+        const auto pos = origin + local;
+        const uint8_t packed = PackFluidCellState(reader.GetFluid(pos));
+        if (!FluidCellHasActiveFluid(packed))
+          continue;
+        const auto id = UFluidBlockResolver::ResolveFluidBlockIdForMesh(
+            reader, *definitions, pos);
+        if (id == BLOCK_AIR)
+          continue;
+        const auto index = cell_index(local);
+        fluid_ids[index] = id;
+        levels[index] = packed;
+        has_fluid = true;
+      }
+  if (!has_fluid)
+    return;
+
   BlockId mask[CHUNK_SIZE][CHUNK_SIZE];
   const bool baked_light = reader.LightInputsPolicy() == MeshLightInputs::Baked;
   uint8_t fluid_mask[CHUNK_SIZE][CHUNK_SIZE];
@@ -565,29 +598,12 @@ void AppendWaterloggedFluidQuads(IUChunkMeshReader &reader,
             local[u_axis] = u;
             local[v_axis] = v;
 
-            const glm::ivec3 world_pos(chunk_coord.x * CHUNK_SIZE + local.x,
-                                       chunk_coord.y * CHUNK_SIZE + local.y,
-                                       chunk_coord.z * CHUNK_SIZE + local.z);
-            const BlockId id = reader.GetBlockLocal(local);
-            if (!MeshIsFluidPermeable(registry, catalog, id))
-            {
-              continue;
-            }
-            const uint8_t packed =
-                PackFluidCellState(reader.GetFluid(world_pos));
-            if (!FluidCellHasActiveFluid(packed))
-            {
-              continue;
-            }
-
-            const BlockId fluid_id =
-                UFluidBlockResolver::ResolveFluidBlockIdForMesh(
-                    reader, *definitions, world_pos);
+            const auto index = cell_index(local);
+            const auto fluid_id = fluid_ids[index];
             if (fluid_id == BLOCK_AIR)
-            {
               continue;
-            }
-
+            const auto packed = levels[index];
+            const auto world_pos = origin + local;
             glm::ivec3 neighbor_offset(0);
             neighbor_offset[axis] = sign;
             if (WaterloggedNeighborHidesFace(reader, registry, catalog,

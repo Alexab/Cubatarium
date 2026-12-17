@@ -2840,6 +2840,61 @@ TestPhysicalGeometryCapture(cutum::UBlockRegistry &registry,
     std::sort(keys.begin(), keys.end());
     return keys;
   };
+  // Waterlogged plants must preserve the same exposed faces, merge boundaries
+  // and packed fluid levels for both kinds of mesh lighting.
+  if (!use_gpu)
+  {
+    UBlockWorld mixed;
+    mixed.SetFluidDefinitions(definitions);
+    mixed.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    constexpr BlockId ids[] = {kStone, kSolidGlass, kWater, kSolidCutout,
+                               kTransparentCutout, kTallGrass, kCubeLiquid,
+                               kSolidCross, kCutoutLeaves, BLOCK_AIR};
+    for (int z = 0; z < CHUNK_SIZE; ++z)
+      for (int y = 0; y < CHUNK_SIZE; ++y)
+        for (int x = 0; x < CHUNK_SIZE; ++x)
+        {
+          const glm::ivec3 pos(x, y, z);
+          const auto id = y < 5 ? kStone : y < 11 ? kWater :
+                          ids[(x + 3 * z + 7 * y) % std::size(ids)];
+          mixed.SetBlock(pos, id);
+          if (id == kTallGrass)
+            mixed.SetFluidState(pos, FluidCellState::Source().WithKind(FluidKind::Water));
+        }
+    for (const auto policy : {MeshLightInputs::PhysicalField, MeshLightInputs::Baked})
+    {
+      const auto input = ChunkMeshSnapshot::Capture(mixed, root, 11, nullptr, nullptr, policy);
+      Expect(registry.IsFluidPermeable(kTallGrass) &&
+                 std::any_of(input.fluid_packed.begin(), input.fluid_packed.end(),
+                             [](uint8_t v) { return FluidCellHasActiveFluid(v); }),
+             "mixed section has a fluid-bearing permeable material");
+      const auto expected = UGreedyMesher::BuildChunkMesh(input, registry, nullptr);
+      const auto build = [&]() { return UGreedyMesher::BuildChunkMesh(input, registry, catalog.get()); };
+      Expect(!expected.empty() && canonical(build()) == canonical(expected),
+             "mixed face materials match uncached geometry, fluids and light");
+      if (std::getenv("CUBA_TEST_TIME_MESH_MATERIALS"))
+      {
+        std::cout << "ordered_wet_faces=" << static_cast<int>(policy);
+        for (const auto &q : build())
+          std::cout << ' ' << q.axis << ',' << q.faceSign << ',' << q.slice << ','
+                    << q.u << ',' << q.v << ',' << q.width << ',' << q.height << ','
+                    << q.Id << ',' << int(q.FluidPacked) << ',' << int(q.FluidSurface)
+                    << ',' << int(q.LightPacked);
+        std::cout << std::endl;
+      }
+      if (policy == MeshLightInputs::PhysicalField && std::getenv("CUBA_TEST_TIME_MESH_MATERIALS"))
+        for (int sample = 0; sample < 5; ++sample)
+        {
+          const auto start = std::chrono::steady_clock::now();
+          for (int i = 0; i < 24; ++i)
+            Expect(build().size() == expected.size(), "stable mixed mesh size");
+          const auto elapsed = std::chrono::steady_clock::now() - start;
+          std::cout << "mesh_materials_24_us="
+                    << std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count()
+                    << std::endl;
+        }
+    }
+  }
   const auto before =
       UGreedyMesher::BuildChunkMesh(physical, registry, catalog.get());
   Expect(before.size() == 6, "physical slab has six merged geometric surfaces");
