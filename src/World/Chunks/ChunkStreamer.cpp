@@ -1,5 +1,4 @@
 #include "World/Chunks/ChunkStreamer.h"
-#include "World/Diagnostics/FlightColumnEdits.h"
 #include "World/Chunks/ChunkResidencyTrace.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
@@ -624,7 +623,6 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
                                  TerrainSeamRemeshNotified);
       return true;
     }
-    TraceFlightColumnEdit("clear_committed", chunkCoord, World.GetChunkManager());
     ClearTerrainColumnChunks(World, chunkCoord, MaxHeight, MinHeight);
     // Clearing a partial committed/disk column removes every terrain slice.
     // Drop the completion marker too: Update uses it as its cheap candidate
@@ -667,7 +665,6 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
         ++LastFrameStats.diskCompleteThisFrame;
         return true;
       }
-      TraceFlightColumnEdit("clear_disk", chunkCoord, World.GetChunkManager());
       ClearTerrainColumnChunks(World, chunkCoord, MaxHeight, MinHeight);
       InvalidateTerrainCompleteCache(chunkCoord);
       clearedPartialDiskLoad = true;
@@ -700,7 +697,6 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
       AsyncGeneration && OnRequestAsyncChunk &&
       !IsTerrainChunkCompleteCached(chunkCoord))
   {
-    TraceFlightColumnEdit("clear_async", chunkCoord, World.GetChunkManager());
     ClearTerrainColumnChunks(World, chunkCoord, MaxHeight, MinHeight);
     // Clearing a partial committed/disk column removes every terrain slice.
     // Drop the completion marker too: Update uses it as its cheap candidate

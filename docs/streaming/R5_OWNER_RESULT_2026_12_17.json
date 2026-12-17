@@ -1,0 +1,26 @@
+{
+  "contract": {
+    "path": "docs/streaming/R5_OWNER_2026_12_17.json",
+    "sha256": "344648598b71fee7211f1df58151b657c9e80081b3d576d8d663d5faa2c2996d"
+  },
+  "runs": [
+    {
+      "exit": 0,
+      "seconds": 35.28354550001677,
+      "log": {
+        "path": "build/desktop-msvc/r5-owner-17/build.log",
+        "sha256": "771b724e03674b51974c36361df1f3152e87d2a1d1c43bf58b5192fd563c0bec"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 3.6331243999884464,
+      "log": {
+        "path": "build/desktop-msvc/r5-owner-17/ctest.log",
+        "sha256": "5cdf5d156ef08c62eedb09e93eebfcae84df0357cc071d2739d5f91a36128430"
+      }
+    }
+  ],
+  "ctest": "Test project C:/Projects/Cubatarium/build/desktop-msvc\n    Start 213: miss_first_mesh_class_test\n1/3 Test #213: miss_first_mesh_class_test .......   Passed    0.01 sec\n    Start 219: decor_mesh_integration_test\n2/3 Test #219: decor_mesh_integration_test ......   Passed    3.56 sec\n    Start 293: edit_mesh_remesh_policy_test\n3/3 Test #293: edit_mesh_remesh_policy_test .....   Passed    0.01 sec\n\n100% tests passed, 0 tests failed out of 3\n\nLabel Time Summary:\nstreaming    =   3.57 sec*proc (2 tests)\nunit         =   3.57 sec*proc (3 tests)\n\nTotal Test time (real) =   3.60 sec\n",
+  "R5": "Focused tests passed, cycle verification remains open"
+}

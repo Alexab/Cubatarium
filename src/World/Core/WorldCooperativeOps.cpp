@@ -1,5 +1,4 @@
 #include "World/Core/WorldCooperativeOps.h"
-#include "World/Diagnostics/FlightColumnEdits.h"
 #include "World/Streaming/ColumnStreamingDriver.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
 #include "World/Streaming/CooperativeDirtyPatch.h"
@@ -1188,7 +1187,6 @@ CooperativeTerrainBounds UWorldCooperativeSession::GetTerrainColumnBounds(
 
 void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
 {
-  TraceFlightColumnEdit("save_begin", {}, world.GetBlockWorld().GetChunkManager());
   Save.SaveChunkCoords.clear();
   Save.WrittenColumns.clear();
   Save.MinY = world.ProceduralTemplate.MinHeight;
@@ -1209,7 +1207,6 @@ void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
       });
   for (const glm::ivec3 &modified : world.ModifiedChunks)
   {
-    TraceFlightColumnEdit("scan", modified, world.GetBlockWorld().GetChunkManager());
     grounds.insert(glm::ivec3(modified.x, 0, modified.z));
   }
   Save.SaveChunkCoords.reserve(grounds.size());

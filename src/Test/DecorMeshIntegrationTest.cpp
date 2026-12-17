@@ -4794,6 +4794,19 @@ static void TestFluidMapMutationDelivery(
   const std::vector<glm::ivec3> changed{{15,-33,15}, {16,-32,15}, {15,-33,16}};
   service.MarkBlocksChunkDirtyBatchFromEdit(
       world, nullptr, changed, modified, true, false);
+  Expect(modified.size() == 3 && !modified.count({1, -3, 0}) &&
+             service.GetCache().IsChunkMeshDirty({1, -3, 0}),
+         "seam neighbors receive mesh work without a terrain save obligation");
+  {
+    std::unordered_set<glm::ivec3, IVec3Hash> writes{{7, 0, 7}};
+    const glm::ivec3 position(-64, 47, 19);
+    service.MarkBlockChunkDirtyFromEdit(world, nullptr, position, writes, true, true);
+    Expect(writes.size() == 2 && writes.count({7, 0, 7}) && writes.count({-4, 2, 1}) &&
+               !writes.count({-5, 2, 1}) && !writes.count({-5, 3, 1}) &&
+               service.GetCache().IsChunkMeshDirty({-5, 2, 1}) &&
+               service.GetCache().IsChunkMeshDirty({-5, 3, 1}),
+           "light ring keeps left and upper neighbors visual and preserves earlier edits");
+  }
   for (const auto pos : changed)
   {
     const auto chunk = UChunkManager::WorldToChunk(pos);

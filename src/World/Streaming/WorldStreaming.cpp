@@ -1,5 +1,4 @@
 #include "World/Streaming/MissProbeHold.h"
-#include "World/Diagnostics/FlightColumnEdits.h"
 #include "World/Streaming/WorldStreaming.h"
 #include "World/Streaming/ColumnRetryProducerBound.h"
 #include "World/Streaming/FastGenerationExitObservation.h"
@@ -1192,7 +1191,6 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks4(UWorld &world)
             std::chrono::high_resolution_clock::now() - save_started).count();
         if (!saved)
           return false;
-        TraceFlightColumnEdit("ack_unload", ground, world.GetBlockWorld().GetChunkManager());
 
         const auto invalidation_started = std::chrono::steady_clock::now();
         // Follow-up work belongs to the resident column being retired. Keep
@@ -4107,8 +4105,7 @@ void UWorldStreaming::PublishFluidSealMutations(
               " coord=(" + std::to_string(changed_coord.x) + "," +
               std::to_string(changed_coord.y) + "," +
               std::to_string(changed_coord.z) + ")");
-    if (world.ModifiedChunks.insert(changed_coord).second)
-      TraceFlightColumnEdit("seal", changed_coord, world.GetBlockWorld().GetChunkManager());
+    world.ModifiedChunks.insert(changed_coord);
     // Fluid maps own a separate cache. MarkDirty may be deferred or denied
     // and deliberately does not invalidate it; deliver the actual mutation
     // once per XZ column before any best-effort visual admission.

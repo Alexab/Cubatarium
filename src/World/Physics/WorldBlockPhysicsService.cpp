@@ -1,5 +1,4 @@
 #include "World/Lighting/IULightingPipeline.h"
-#include "World/Diagnostics/FlightColumnEdits.h"
 #include "World/Lighting/DenseSkyRows.h"
 #include "World/Diagnostics/FlightFrameTiming.h"
 #include "World/Physics/FluidEditLightBatch.h"
@@ -281,8 +280,7 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
   {
     const auto section = UChunkManager::WorldToChunk(pos);
     // Save obligations belong to the mutation, before any visual work.
-    if (world.ModifiedChunks.insert(section).second)
-      TraceFlightColumnEdit("physics", section, world.GetBlockWorld().GetChunkManager());
+    world.ModifiedChunks.insert(section);
     visual_edits.push_back({pos, immediate});
     if (relight)
       light_edits[{section.x, section.z}].Add(pos, geometry_changed);

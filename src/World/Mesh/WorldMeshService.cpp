@@ -1708,6 +1708,11 @@ void UWorldMeshService::MarkBlocksChunkDirtyBatchFromEdit(
     return;
   }
 
+  // Persist the sections containing edits. Neighbor faces and the light
+  // ring may require new meshes even when their terrain is not resident.
+  for (const glm::ivec3 block_pos : block_positions)
+    modified_chunks.insert(UChunkManager::WorldToChunk(block_pos));
+
   for (const glm::ivec3 block_pos : block_positions)
     NotifyFluidSurfaceDirtyAtBlock(block_world, registry, block_pos);
 
@@ -1731,10 +1736,6 @@ void UWorldMeshService::MarkBlocksChunkDirtyBatchFromEdit(
   const EditMeshRemeshDecision decision = EvaluateEditMeshRemesh(policy_in);
   LastEditImmediateN = decision.ImmediateChunks.size();
   LastEditDirtyN = decision.DirtyChunks.size();
-  modified_chunks.insert(decision.ImmediateChunks.begin(),
-                         decision.ImmediateChunks.end());
-  modified_chunks.insert(decision.DirtyChunks.begin(),
-                         decision.DirtyChunks.end());
   if (break_tele)
   {
     break_tele->EditImmediateN = LastEditImmediateN;
