@@ -52,6 +52,7 @@
 #include "World/Diagnostics/FramePerfMonitor.h"
 #include "World/Diagnostics/MeshAuditDiagnostics.h"
 #include "World/Diagnostics/Profile.h"
+#include "World/Lighting/LightUtil.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "WorldGen/Core/ProceduralSettings.h"
@@ -1058,6 +1059,61 @@ nlohmann::json ReadModernPendingCausalRequest()
   return request;
 }
 
+// Diagnostic flights only. Queue ownership is per column, while lighting
+// settlement and publication are properties of individual resident slices.
+nlohmann::json PendingRouteLight(const UWorld &world)
+{
+  const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+  const int radius = world.GetStreamingFocusRadius();
+  std::vector<glm::ivec2> columns;
+  world.CollectPendingLightFocusColumns(focus, radius, columns, 128);
+  const auto &blocks = world.GetBlockWorld();
+  const auto &profile = blocks.GetVerticalProfile();
+  const int minY = UChunkManager::WorldToChunk({0, profile.MinY, 0}).y;
+  const int maxY = UChunkManager::WorldToChunk({0, profile.MaxY, 0}).y;
+  const auto &mesh = world.GetMeshService();
+  auto result = nlohmann::json::array();
+  for (const auto &column : columns)
+  {
+    auto slices = nlohmann::json::array();
+    for (int y = minY; y <= maxY; ++y)
+    {
+      const glm::ivec3 coord(column.x, y, column.y);
+      const auto *chunk = blocks.GetChunkManager().GetChunk(coord);
+      if (!chunk)
+        continue;
+      const bool drawable = mesh.HasDrawableGreedyMesh(coord);
+      const bool dark = drawable && mesh.GetCache().ChunkHasFullyDarkFace(coord);
+      nlohmann::json slice{{"y", y}, {"incarnation", chunk->GetIncarnation()},
+          {"pending", world.IsPendingLightBeforeMeshSlice(coord)},
+          {"settled", world.HasCurrentChunkSliceLightSettlement(coord)},
+          {"drawable", drawable}, {"air", chunk->IsAirOnly()},
+          {"field", chunk->GetLightFieldRevision()},
+          {"meshed", mesh.GetCache().GetMeshedLightRevision(coord)},
+          {"dark_face", dark}, {"stale_dark", dark && mesh.ChunkHasStaleDarkFaces(coord, blocks)}};
+      if (drawable)
+      {
+        int sky = 0, emitted = 0;
+        for (int ly = 0; ly < CHUNK_SIZE; ++ly)
+          for (int lz = 0; lz < CHUNK_SIZE; ++lz)
+            for (int lx = 0; lx < CHUNK_SIZE; ++lx)
+            {
+              const auto light = chunk->GetLightPackedLocal({lx, ly, lz});
+              sky = std::max(sky, UnpackSky(light));
+              emitted = std::max(emitted, UnpackBlock(light));
+            }
+        slice["max_sky"] = sky;
+        slice["max_emitted"] = emitted;
+      }
+      slices.push_back(std::move(slice));
+    }
+    result.push_back({{"x", column.x}, {"z", column.y}, {"resident", std::move(slices)}});
+  }
+  return {{"focus", {focus.x, focus.z}}, {"radius", radius},
+          {"count", world.CountPendingLightBeforeMeshNear(focus, radius)},
+          {"columns", std::move(result)}};
+}
+
 nlohmann::json RenderCameraEvidence(const std::shared_ptr<UCamera> &camera, int width, int height)
 {
   const auto vector = [](glm::vec3 v) { return nlohmann::json{v.x,v.y,v.z}; };
@@ -1296,6 +1352,8 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
   uint64_t rendered_frame_sequence = 0;
   std::unique_ptr<std::ofstream> frameReport;
   uint64_t reportFrames = 0;
+  glm::vec3 lastRouteEye{};
+  unsigned stationaryFrames = 0;
   // Route evidence uses the actual game viewport, independently of the QHD fixture.
   const char *route_path = std::getenv("CUBA_FLIGHT_ROUTE_REPORT");
   const bool observe_route = route_path && *route_path;
@@ -1467,6 +1525,10 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
                 {"drawable", pt.FocusMissDrawableMesh}, {"ready", pt.FocusMissSatisfyingMesh},
                 {"blocked", pt.CameraMoveBlockedSubsteps}, {"underfeet", pt.UnderfeetHasMesh},
                 {"pending_light", pt.PendingLightFocus}};
+            stationaryFrames = eye == lastRouteEye ? stationaryFrames + 1 : 0;
+            lastRouteEye = eye;
+            if (stationaryFrames > 0 && stationaryFrames % 16 == 0)
+              row["route_light"] = PendingRouteLight(*World);
           }
           row["mesh"] = {{"abort",pt.PhaseAbortHeavy}, {"progress",pt.MeshAbortProgressGranted},
                          {"limited",pt.MeshLimitedFrame}, {"prior_zero",pt.MeshPriorZero},

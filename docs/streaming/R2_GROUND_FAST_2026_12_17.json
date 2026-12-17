@@ -1,0 +1,117 @@
+{
+  "stage": "R2",
+  "source": "c4914acab17857c7b43d139e9e4222a9389d0f28",
+  "previous": {
+    "path": "docs/streaming/R2_ROUTE_RESULT_2026_12_17.json",
+    "sha256": "f5672cfe453a60e8008edd0f59887b9188f4d7b012c52237f5553545b225f8bd"
+  },
+  "before": [
+    {
+      "path": "src/App/Platform/WindowManager.cpp",
+      "sha256": "d64fcba86fd4d0e9ee90e4444ebff2646ff005bb09a0db548643fb960f352794"
+    },
+    {
+      "path": "tools/engine_smoke_run.py",
+      "sha256": "a82e97f532dca14c14530b392d8818cfcb1ef505f1738054468f2e935cf4cd28"
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "2875d05e8cc6bf1d3cd17af678c9215d8a5c9e835e46d68897514c4eab85b78d"
+    }
+  ],
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r2-ground-fast-17",
+  "purpose": "R2. Verify true acceleration, motor collisions and complete R3 terrain-facing holds via diagnostic inputs only. Preserve measured R1 gameplay results separately. Add bottom-facing last target for native route observation over water and at shore. Observe pending column identities, resident sections, settled fields, mesh light and sky values at stationary poses.",
+  "required": "Same profile at 1280x720 RD4 on copies. Flat saved stone walking motor with no relocation, no lost support or blocked motion, ordinary out/return + new disk cohort and separate faster outbound crossing at least 16 chunks (>1.5x ordinary measured horizontal blocks/s). Validate telemetry and captures through events. Inspect near terrain, motion gaps, delayed appearance. Both air holds configured for 20s with surface visible. Compare queue/scene start, during, end and ordinary R1 stops. If residual, check actual resident illumination. Include unmodified raw outcomes. No R1 timing credit for diagnostic runs.",
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/test_engine_smoke_run.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r2-ground-fast-17\\walk",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "720",
+      "--route-frames",
+      "--walking",
+      "--fixture-scene",
+      "open-sky-plane"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r2-ground-fast-17\\fast",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "720",
+      "--route-frames",
+      "--route-fast"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r2-ground-fast-17\\shore",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "720",
+      "--route-frames",
+      "--round-trip"
+    ]
+  ],
+  "timeout_seconds": [
+    300,
+    1800,
+    810,
+    810,
+    810
+  ]
+}

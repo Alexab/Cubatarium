@@ -532,7 +532,11 @@ class IsolatedFixtureTest(unittest.TestCase):
         self.assertFalse((self.runtime / ".engine-smoke.lock").exists())
 
     def test_route_frames_require_separate_diagnostic_flight(self):
-        for kwargs in (dict(normal_shutdown=True, flight_timing="play"),
+        with self.assertRaises(ValueError):
+            engine_smoke_run.run("Saved", self.artifacts, route_fast=True, normal_shutdown=True)
+        for kwargs in (dict(normal_shutdown=True, route_fast=True, sprint=True),
+                       dict(normal_shutdown=True, route_fast=True, walking=True),
+                       dict(normal_shutdown=True, flight_timing="play"),
                        dict(normal_shutdown=True, startup_only=True),
                        dict(normal_shutdown=False)):
             with self.assertRaises(ValueError):
@@ -544,9 +548,14 @@ class IsolatedFixtureTest(unittest.TestCase):
               patch.object(engine_smoke_run.subprocess, "check_output", return_value="test-sha"),
               patch.object(engine_smoke_run.subprocess, "Popen", return_value=child)):
             verdict = engine_smoke_run.run("Saved", self.artifacts, normal_shutdown=True,
-                                           route_frames=True, round_trip=True, sprint=True)
+                                           route_frames=True, round_trip=True, route_fast=True)
         route = json.loads((self.artifacts / "route.json").read_text(encoding="utf-8"))
         self.assertTrue(route["route_frames"])
+        self.assertTrue(route["route_fast"])
+        self.assertEqual(route["diagnostic_environment"]["CUBA_FLIGHT_MOVE_SPEED_SCALE"], "2")
+        bot = json.loads((self.artifacts / "bot-route.json").read_text(encoding="utf-8"))
+        self.assertNotIn("inspection_targets", bot["waypoints"][0])
+        self.assertEqual(bot["waypoints"][-1]["inspection_targets"], [[-12, -8, 0]])
         self.assertNotIn("flight_timing", route)
         env = route["diagnostic_environment"]
         self.assertNotIn("CUBA_FLIGHT_QHD_REPORT", env)

@@ -447,9 +447,11 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None,
         qhd_window: bool = False, optics_observer: str | None = None,
         fixed_transition_fog: bool = False, flight_timing: str | None = None,
-        route_frames: bool = False) -> dict:
+        route_frames: bool = False, route_fast: bool = False) -> dict:
+    if route_fast and (not route_frames or walking or sprint):
+        raise ValueError("fast flight requires a separate route observation without walk or sprint")
     if route_frames and (flight_timing or not normal_shutdown or startup_only or
-                         fixture_scene or world_actions or observe_bound_light or qhd_window):
+                         (fixture_scene and not walking) or world_actions or observe_bound_light or qhd_window):
         raise ValueError("route frames require a normal diagnostic flight without timing profiles")
     if flight_timing is not None and (
             flight_timing not in ("play", "diagnostic") or fixture_scene or not normal_shutdown
@@ -748,6 +750,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "10",
             "CUBA_FLIGHT_CAPTURE_ENCODE_DELAY_MS": str(capture_encode_delay_ms),
         })
+        if route_fast:
+            env["CUBA_FLIGHT_MOVE_SPEED_SCALE"] = "2"
         if route_frames:
             env.update({"CUBA_FLIGHT_ROUTE_REPORT": str((artifacts / "rendered-route.jsonl").resolve()),
                         "CUBA_FLIGHT_PERIODIC_RECEIPTS": "1",
@@ -876,6 +880,11 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             import copy
             bot_route["purpose"] = "round_trip"
             bot_route["waypoints"].append(copy.deepcopy(bot_route["waypoints"][0]))
+        if route_frames and not walking:
+            # Leave water or terrain in view throughout the final hold.
+            last = bot_route["waypoints"][-1]
+            x, y, z = last["position"]
+            last["inspection_targets"] = [[x - 12, y - 14, z]]
         if world_actions is not None:
             bot_route["isolated_world"] = fixture.name
             bot_route["world_actions"] = world_actions
@@ -969,6 +978,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             route["zero_blocklight_phase"] = zero_blocklight_phase
         if route_frames:
             route["route_frames"] = True
+            route["route_fast"] = route_fast
         if flight_timing:
             route["flight_timing"] = flight_timing
         (artifacts / "route.json").write_text(json.dumps(route, indent=2) + "\n", encoding="utf-8")
@@ -1446,6 +1456,8 @@ def main() -> int:
     parser.add_argument("--fixed-transition-fog", action="store_true",
                         help="disable adaptive fog pull-in for the QHD water crossing only")
     parser.add_argument("--qhd-window", action="store_true", help="verify 2560x1440 client and post-render viewport")
+    parser.add_argument("--route-fast", action="store_true",
+                        help="double the horizontal flight speed for a separate --route-frames run")
     parser.add_argument("--route-frames", action="store_true",
                         help="record camera, mesh status and timed or near-miss images for visual review")
     parser.add_argument("--flight-timing", choices=("play", "diagnostic"),
@@ -1501,7 +1513,7 @@ def main() -> int:
                   face_repair_only=args.face_repair_only,
                   flow_only=args.flow_only,
                   normal_shutdown=args.normal_shutdown, flight_timing=args.flight_timing,
-                  route_frames=args.route_frames,
+                  route_frames=args.route_frames, route_fast=args.route_fast,
                   qhd_window=args.qhd_window, optics_observer=args.optics_observer,
                   fixed_transition_fog=args.fixed_transition_fog,
                   probe_generation_shutdown=args.probe_generation_shutdown,
