@@ -1586,6 +1586,13 @@ public:
   /// Completed current section publications and light inputs across the full
   /// profile. Draw permission/retained predecessors use GetColumnRenderableState.
   bool IsColumnRenderReady(glm::ivec3 ground) const;
+  struct ColumnReadiness
+  {
+    bool lit{};
+    bool render{};
+  };
+  /// One query for the column stage. Neither answer is retained across updates.
+  ColumnReadiness GetColumnReadiness(glm::ivec3 ground) const;
   /// Canonical resident-section publication completion. AIR/no-surface needs
   /// retirement of all old cube/packed/Cross draws; field demand is separate.
   bool HasCurrentChunkSlicePublication(glm::ivec3 chunk_coord) const;

@@ -332,9 +332,8 @@ bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
 
   // Missing queue metadata does not settle a section's calculation debt.
   // Coarse column labels are scheduling projections, not light certificates.
-  const bool lit_ready = world.IsColumnLitReady(ground);
+  const auto [lit_ready, render_ready] = world.GetColumnReadiness(ground);
   pending_light = pending_light || !lit_ready;
-  const bool render_ready = world.IsColumnRenderReady(ground);
 
   ColumnWorldTruth truth{};
   truth.has_chunk = has_chunk;

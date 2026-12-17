@@ -3597,10 +3597,15 @@ bool UWorld::HasCurrentChunkSlicePublication(glm::ivec3 coord) const
 
 bool UWorld::IsColumnRenderReady(glm::ivec3 ground) const
 {
+  return MeshService && BlockRegistry && GetColumnReadiness(ground).render;
+}
+
+UWorld::ColumnReadiness UWorld::GetColumnReadiness(glm::ivec3 ground) const
+{
   ground.y = 0;
-  if (!MeshService || !BlockRegistry || !IsColumnLitReady(ground) ||
-      !IsTerrainColumnCompleteFast(ground))
-    return false;
+  const bool lit = IsColumnLitReady(ground);
+  if (!lit || !MeshService || !BlockRegistry || !IsTerrainColumnCompleteFast(ground))
+    return {lit, false};
   UBlockWorld::InputStampValidationBatch absence;
   const int min_cy = FloorDiv(ProceduralTemplate.MinHeight, CHUNK_SIZE);
   const int max_cy = FloorDiv(ProceduralTemplate.MaxHeight, CHUNK_SIZE);
@@ -3611,13 +3616,13 @@ bool UWorld::IsColumnRenderReady(glm::ivec3 ground) const
     if (!chunk)
     {
       if (!BlockWorld.IsKnownAbsentAirChunk(coord, &absence))
-        return false;
+        return {lit, false};
       continue;
     }
     if (!HasCurrentChunkSlicePublication(coord))
-      return false;
+      return {lit, false};
   }
-  return true;
+  return {lit, true};
 }
 
 void UWorld::InvalidateChunkSliceRenderReadyMemo() const

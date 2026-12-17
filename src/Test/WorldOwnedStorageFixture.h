@@ -8,6 +8,9 @@
 #include "World/Mesh/WorldMeshService.h"
 #include "Render/Lighting/SectionRenderLightBinding.h"
 #include "Test/PipelineRetainedStorageFixture.h"
+#include <algorithm>
+#include <chrono>
+#include <iostream>
 
 namespace cutum {
 // Friend fixture uses actual UWorld paths and factory-owned members. No world,
@@ -188,6 +191,17 @@ struct WorldOwnedStorageProbe {
     });
     cache.RebuildChunkImmediate(world.BlockWorld, *world.BlockRegistry, coord);
     const auto revision = cache.GetChunkMeshRevision(coord);
+
+    const auto compare_readiness = [&] {
+      const auto both = world.GetColumnReadiness(coord);
+      if (both.lit != world.IsColumnLitReady(coord) ||
+          both.render != world.IsColumnRenderReady(coord) ||
+          (both.render && !both.lit))
+        throw std::runtime_error("combined column readiness diverged");
+      return both;
+    };
+    if (compare_readiness().render)
+      throw std::runtime_error("held geometry cannot certify render readiness");
     const auto field_missing = world.ObserveRequiredPresentationBlocker(coord);
     if (!cache.IsGeometryAwaitingLight(coord) || cache.HasCpuMeshBuildInFlight(coord) ||
         cache.GetPublishCount(coord) != 0 || field_missing["owner"] != "geometry_awaiting_light" ||
@@ -195,6 +209,8 @@ struct WorldOwnedStorageProbe {
       throw std::runtime_error("held geometry did not identify its missing physical field: " + field_missing.dump());
 
     world.GetLightingPipeline().RelightChunk(world.BlockWorld, *world.BlockRegistry, coord, true, true);
+    if (compare_readiness().render)
+      throw std::runtime_error("unpublished geometry cannot certify render readiness");
     const auto settlement_missing = world.ObserveRequiredPresentationBlocker(coord);
     if (settlement_missing["owner"] != "geometry_awaiting_light" ||
         settlement_missing["waiting_for"] != "current_light_settlement" ||
@@ -209,6 +225,44 @@ struct WorldOwnedStorageProbe {
         cache.GetChunkMeshRevision(coord) != revision ||
         !cache.IsPublishedMeshCurrentForInputs(coord, world.BlockWorld))
       throw std::runtime_error("held geometry was not consumed once after the current settlement");
+
+
+    if (!compare_readiness().lit)
+      throw std::runtime_error("published geometry must retain its light inputs");
+    const auto batch = [&](bool combined) {
+      const auto begin = std::chrono::steady_clock::now();
+      int ready = 0;
+      for (int i = 0; i < 200; ++i)
+      {
+        if (combined)
+        {
+          const auto state = world.GetColumnReadiness(coord);
+          ready += int(state.lit) + int(state.render);
+        }
+        else
+        {
+          ready += int(world.IsColumnLitReady(coord));
+          ready += int(world.IsColumnRenderReady(coord));
+        }
+      }
+      const auto end = std::chrono::steady_clock::now();
+      if (ready != 200 * (1 + int(world.IsColumnRenderReady(coord))))
+        throw std::runtime_error("column readiness changed during read-only queries");
+      return std::chrono::duration<double, std::milli>(end - begin).count();
+    };
+    std::vector<double> separate, combined;
+    for (int i = 0; i < 11; ++i)
+    {
+      if (i % 2)
+        combined.push_back(batch(true));
+      separate.push_back(batch(false));
+      if (!(i % 2))
+        combined.push_back(batch(true));
+    }
+    std::sort(separate.begin(), separate.end());
+    std::sort(combined.begin(), combined.end());
+    std::cerr << "column_readiness calls=200 repeats=11 separate_ms=" << separate[5]
+              << " combined_ms=" << combined[5] << '\n';
 
     // Keep both slots populated with waiters while an already-published
     // inside-focus target waits behind the original sticky prefix.
