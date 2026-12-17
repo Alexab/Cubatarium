@@ -1294,10 +1294,15 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
     modernMaterialWritten = true;
   };
   uint64_t rendered_frame_sequence = 0;
-  std::unique_ptr<std::ofstream> qhdReport;
-  uint64_t qhdFrames = 0;
-  if (const char *path = std::getenv("CUBA_FLIGHT_QHD_REPORT"); path && *path)
-    qhdReport = std::make_unique<std::ofstream>(path);
+  std::unique_ptr<std::ofstream> frameReport;
+  uint64_t reportFrames = 0;
+  // Route evidence uses the actual game viewport, independently of the QHD fixture.
+  const char *route_path = std::getenv("CUBA_FLIGHT_ROUTE_REPORT");
+  const bool observe_route = route_path && *route_path;
+  if (observe_route)
+    frameReport = std::make_unique<std::ofstream>(route_path);
+  else if (const char *path = std::getenv("CUBA_FLIGHT_QHD_REPORT"); path && *path)
+    frameReport = std::make_unique<std::ofstream>(path);
   while ((!glfwWindowShouldClose(Window) &&
           !(Application && Application->IsQuitRequested())) &&
          IsRunning)
@@ -1432,7 +1437,7 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
         Render();
       }
       ++rendered_frame_sequence;
-      if (qhdReport && World && Application && Application->GetState() == AppState::InGame)
+      if (frameReport && World && Application && Application->GetState() == AppState::InGame)
       {
         int w{}, h{}, fw{}, fh{};
         float sx{}, sy{};
@@ -1453,6 +1458,16 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
           row["camera"] = RenderCameraEvidence(camera, fw, fh);
           row["streaming_frame_epoch"] = World->GetStreamingFrameEpoch();
           const auto &pt = World->GetPhysicsTelemetry();
+          if (observe_route)
+          {
+            row["route"] = {{"holes", pt.VisualHoles}, {"missing", pt.FocusMissingMesh},
+                {"section", {pt.MissCx, pt.MissCy, pt.MissCz}}, {"distance", pt.MissHoriz},
+                {"stage", pt.FocusMissColumnJobStage}, {"dirty", pt.FocusMissMeshDirty},
+                {"building", pt.FocusMissBuildInFlight}, {"pending_upload", pt.FocusMissPendingGpuApply},
+                {"drawable", pt.FocusMissDrawableMesh}, {"ready", pt.FocusMissSatisfyingMesh},
+                {"blocked", pt.CameraMoveBlockedSubsteps}, {"underfeet", pt.UnderfeetHasMesh},
+                {"pending_light", pt.PendingLightFocus}};
+          }
           row["mesh"] = {{"abort",pt.PhaseAbortHeavy}, {"progress",pt.MeshAbortProgressGranted},
                          {"limited",pt.MeshLimitedFrame}, {"prior_zero",pt.MeshPriorZero},
                          {"critical",pt.MeshAsyncCritical}, {"critical_ms",pt.MeshAsyncCriticalMs},
@@ -1464,8 +1479,8 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
                          {"waiting",pt.MeshPipelineCompletedWaitingN}, {"headroom",pt.MeshPipelineOutputHeadroomN}};
           row["world_epoch"] = World->GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
         }
-        *qhdReport << row.dump() << '\n';
-        ++qhdFrames;
+        *frameReport << row.dump() << '\n';
+        ++reportFrames;
       }
     }
     if (World)
@@ -1585,7 +1600,8 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
             itemField->Frame.WorldEpoch == World->GetMeshService().GetCache().GetCaptureStore().WorldEpoch() &&
             itemField->Frame.StreamingFrameEpoch == World->GetStreamingFrameEpoch())
           itemPhase = itemField->Phase(itemField->Frame.OwnSample, itemField->Frame.SampleCell);
-        const bool periodic = capture_now >= next_capture;
+        const bool periodic = capture_now >= next_capture ||
+            (observe_route && World->GetPhysicsTelemetry().VisualHoles > 0);
         if (PendingDiagnosticCapture || itemPhase || periodic)
         {
           if (PendingDiagnosticCapture || periodic)
@@ -1707,10 +1723,10 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
     if (westWetProgress) westWetProgress->FinishFrame(World.get(), rendered_frame_sequence);
   }
   if (westWetProgress) westWetProgress->DisarmFrame();
-  if (qhdReport)
+  if (frameReport)
   {
-    *qhdReport << nlohmann::json{{"frames", qhdFrames}}.dump() << '\n';
-    qhdReport.reset();
+    *frameReport << nlohmann::json{{"frames", reportFrames}}.dump() << '\n';
+    frameReport.reset();
   }
 
   StopFlightCapture(captureCheckpoint);

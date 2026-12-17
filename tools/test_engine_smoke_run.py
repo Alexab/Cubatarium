@@ -531,6 +531,32 @@ class IsolatedFixtureTest(unittest.TestCase):
         self.assertEqual(self.config.read_bytes(), self.original)
         self.assertFalse((self.runtime / ".engine-smoke.lock").exists())
 
+    def test_route_frames_require_separate_diagnostic_flight(self):
+        for kwargs in (dict(normal_shutdown=True, flight_timing="play"),
+                       dict(normal_shutdown=True, startup_only=True),
+                       dict(normal_shutdown=False)):
+            with self.assertRaises(ValueError):
+                engine_smoke_run.run("Saved", self.artifacts, route_frames=True, **kwargs)
+        (self.runtime / "Cubatarium.exe").write_bytes(b"test executable identity")
+        child = Mock(pid=123, returncode=0)
+        with (patch.object(engine_smoke_run, "ROOT", self.root),
+              patch("flight_sim_run.exe_writable", return_value=True),
+              patch.object(engine_smoke_run.subprocess, "check_output", return_value="test-sha"),
+              patch.object(engine_smoke_run.subprocess, "Popen", return_value=child)):
+            verdict = engine_smoke_run.run("Saved", self.artifacts, normal_shutdown=True,
+                                           route_frames=True, round_trip=True, sprint=True)
+        route = json.loads((self.artifacts / "route.json").read_text(encoding="utf-8"))
+        self.assertTrue(route["route_frames"])
+        self.assertNotIn("flight_timing", route)
+        env = route["diagnostic_environment"]
+        self.assertNotIn("CUBA_FLIGHT_QHD_REPORT", env)
+        self.assertEqual(env["CUBA_FLIGHT_PERIODIC_RECEIPTS"], "1")
+        self.assertEqual(env["CUBA_MISS_FRAME_TRACE"], "1")
+        self.assertEqual(Path(env["CUBA_FLIGHT_ROUTE_REPORT"]),
+                         (self.artifacts / "rendered-route.jsonl").resolve())
+        self.assertNotEqual(verdict["status"], "PASS")
+        self.assertEqual(self.config.read_bytes(), self.original)
+
     def test_round_trip_constructs_return_and_requires_lifecycle_evidence(self):
         (self.runtime / "Cubatarium.exe").write_bytes(b"test executable identity")
         child = Mock(pid=123, returncode=0)

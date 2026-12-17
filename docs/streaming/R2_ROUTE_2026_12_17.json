@@ -1,0 +1,92 @@
+{
+  "stage": "R2",
+  "source": "2a91f17d6790125844841ea262c2c298b4f861b1",
+  "previous": {
+    "path": "docs/streaming/R1_WET_CELLS_RESULT_2026_12_17.json",
+    "sha256": "f07d1beb30d1d653f2c4b7a288d386673972891ea76685fbe2e312aad698ac79"
+  },
+  "before": [
+    {
+      "path": "src/App/Platform/WindowManager.cpp",
+      "sha256": "031f64d97066a138a2915162a03aface576ece9d89dacb44e80a0d25b94485f1"
+    },
+    {
+      "path": "tools/engine_smoke_run.py",
+      "sha256": "ceab53eb10f713e1b565a3bc72f69a69924c8dacc0dd6028511dd6598b264234"
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "f8b14ae248850b0d1ee8972709b87e4b9c188869f7ed0a2c5cd0824f04efdb11"
+    }
+  ],
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r2-route-17",
+  "purpose": "R2. Attach camera and mesh state to same-frame visual evidence. Normal outbound plus sprint out and back, yaw, start, 20s holds. 1280x720 RD4. Match receipts and actual PNGs to frames. Check terrain, visible coverage, route progress, collision availability, near-mesh events and persistence of camera support, and distinguish unrendered directions. Inspect individual events before deciding. Preserve all verdicts. Also collect R3 hold data. Diagnostic overhead excluded from R1.",
+  "required": "Two ordinary R1 flights reviewed separately. No forced stops, falls, late close terrain or visible gaps. Trace reproducible missing or dark sections to delivery. Do not equate any single counter with a visible gap. Confirm natural inputs, no teleports, intact config and world, complete report and normal exit. Diagnostic frames and controls must not change any play settings. No acceptance on missing evidence.",
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/test_engine_smoke_run.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r2-route-17\\outbound",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540",
+      "--route-frames"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r2-route-17\\return",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "720",
+      "--route-frames",
+      "--round-trip",
+      "--sprint"
+    ]
+  ],
+  "timeout_seconds": [
+    300,
+    1800,
+    630,
+    810
+  ]
+}

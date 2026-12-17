@@ -446,7 +446,11 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         probe_fast_generation_exit: bool = False,
         hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None,
         qhd_window: bool = False, optics_observer: str | None = None,
-        fixed_transition_fog: bool = False, flight_timing: str | None = None) -> dict:
+        fixed_transition_fog: bool = False, flight_timing: str | None = None,
+        route_frames: bool = False) -> dict:
+    if route_frames and (flight_timing or not normal_shutdown or startup_only or
+                         fixture_scene or world_actions or observe_bound_light or qhd_window):
+        raise ValueError("route frames require a normal diagnostic flight without timing profiles")
     if flight_timing is not None and (
             flight_timing not in ("play", "diagnostic") or fixture_scene or not normal_shutdown
             or startup_only or world_actions or round_trip or observe_bound_light):
@@ -744,6 +748,12 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "10",
             "CUBA_FLIGHT_CAPTURE_ENCODE_DELAY_MS": str(capture_encode_delay_ms),
         })
+        if route_frames:
+            env.update({"CUBA_FLIGHT_ROUTE_REPORT": str((artifacts / "rendered-route.jsonl").resolve()),
+                        "CUBA_FLIGHT_PERIODIC_RECEIPTS": "1",
+                        "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "0.5",
+                        "CUBA_FLIGHT_FRAME_TIMINGS": "1",
+                        "CUBA_MISS_FRAME_TRACE": "1"})
         if flight_timing:
             env["CUBA_FLIGHT_FRAME_TIMINGS"] = "1"
             if flight_timing == "play":
@@ -957,6 +967,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             route["opaque_observer"] = optics_observer
         if zero_blocklight_phase is not None:
             route["zero_blocklight_phase"] = zero_blocklight_phase
+        if route_frames:
+            route["route_frames"] = True
         if flight_timing:
             route["flight_timing"] = flight_timing
         (artifacts / "route.json").write_text(json.dumps(route, indent=2) + "\n", encoding="utf-8")
@@ -1434,6 +1446,8 @@ def main() -> int:
     parser.add_argument("--fixed-transition-fog", action="store_true",
                         help="disable adaptive fog pull-in for the QHD water crossing only")
     parser.add_argument("--qhd-window", action="store_true", help="verify 2560x1440 client and post-render viewport")
+    parser.add_argument("--route-frames", action="store_true",
+                        help="record camera, mesh status and timed or near-miss images for visual review")
     parser.add_argument("--flight-timing", choices=("play", "diagnostic"),
                         help="buffer raw frame intervals for an isolated route")
     parser.add_argument("--normal-shutdown", action="store_true",
@@ -1487,6 +1501,7 @@ def main() -> int:
                   face_repair_only=args.face_repair_only,
                   flow_only=args.flow_only,
                   normal_shutdown=args.normal_shutdown, flight_timing=args.flight_timing,
+                  route_frames=args.route_frames,
                   qhd_window=args.qhd_window, optics_observer=args.optics_observer,
                   fixed_transition_fog=args.fixed_transition_fog,
                   probe_generation_shutdown=args.probe_generation_shutdown,
