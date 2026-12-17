@@ -13998,6 +13998,41 @@ static void TestFirstComputedLightPublication(
                  legacy_pass.batches[0].batchIndex == 0 &&
                  legacy_pass.batches[0].renderLightBinding == binding,
              "field admission reloads current cohort after material indices change");
+
+      // A packed switch is sent to every pass, including those without this
+      // coordinate. A miss must leave the other sections' light leases live.
+      const auto absent = root + glm::ivec3(1, 0, 0);
+      const auto resident_version = legacy_pass.resident_table_revision;
+      const auto published_version = legacy_pass.publicationVersion;
+      const auto allocation = legacy_pass.batches[0].poolAllocationId;
+      for (auto kind : {PublicationDeltaKind::RepresentationSwitch,
+                        PublicationDeltaKind::Remove})
+      {
+        PublicationDelta delta;
+        delta.kind = kind;
+        delta.coord = absent;
+        legacy_pass.PendingGeometryDirty.insert(absent);
+        Expect(!backend.ApplyPublicationDelta(legacy_pass, delta) &&
+                   !legacy_pass.PendingGeometryDirty.count(absent),
+               "absent section clears its pending work without changing the pass");
+        Expect(legacy_pass.batches.size() == 1 &&
+                   legacy_pass.batches[0].renderLightBinding == binding &&
+                   legacy_pass.batches[0].poolAllocationId == allocation &&
+                   legacy_pass.resident_table_revision == resident_version &&
+                   legacy_pass.publicationVersion == published_version,
+               "missing section removal preserves unrelated GPU light binding");
+      }
+      backend.RefreshPassRefs(legacy_pass, cache, {}, cache.GetMeshRevision(),
+                              cache.GetCullRevision(), 1);
+      Expect(legacy_pass.batches.size() == 1 &&
+                 legacy_pass.batches[0].poolAllocationId == allocation &&
+                 legacy_pass.batches[0].renderLightBinding == binding,
+             "retained section needs no reupload after unrelated removal");
+      backend.RemoveCoord(legacy_pass, root);
+      Expect(legacy_pass.batches.empty() &&
+                 legacy_pass.resident_table_revision == resident_version + 1 &&
+                 legacy_pass.publicationVersion == published_version + 1,
+             "switching the actual section retires its batch exactly once");
       backend.DestroyPass(legacy_pass);
 #endif
     }

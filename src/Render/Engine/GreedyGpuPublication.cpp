@@ -1001,9 +1001,17 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
     LastAppliedDeltaKind_ = delta.kind;
     return false;
   }
+  // The packed switch is broadcast to all passes. Moving a survivor
+  // transfers its light binding, so a miss must return before any move.
+  if (std::none_of(cache.batches.begin(), cache.batches.end(),
+                   [&](const GreedyGpuBatch &batch)
+                   { return batch.chunkCoord == delta.coord; }))
+  {
+    cache.PendingGeometryDirty.erase(delta.coord);
+    return false;
+  }
   std::vector<GreedyGpuBatch> kept;
   kept.reserve(cache.batches.size());
-  bool removed = false;
   for (GreedyGpuBatch &batch : cache.batches)
   {
     if (batch.chunkCoord == delta.coord)
@@ -1011,15 +1019,9 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
       // ReleasePooledBatch also performs the per-batch cleanup. A second
       // DestroyBatchBuffers call here used to delete shared pool handles.
       ReleasePooledBatch(batch, cache.VertexPool);
-      removed = true;
       continue;
     }
     kept.push_back(std::move(batch));
-  }
-  if (!removed)
-  {
-    cache.PendingGeometryDirty.erase(delta.coord);
-    return false;
   }
   cache.batches = std::move(kept);
   cache.PendingGeometryDirty.erase(delta.coord);
