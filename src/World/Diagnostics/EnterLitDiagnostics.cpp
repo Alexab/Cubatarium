@@ -2,15 +2,18 @@
 
 #include "App/Core.h"
 #include "App/Platform/Log.h"
+#include "Core/Environment.h"
 #include "Render/Camera/Camera.h"
-#include "World/Core/World.h"
 #include "World/Chunks/ChunkManager.h"
+#include "World/Core/World.h"
+#include "World/Diagnostics/JobStageTrace.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Persistence/WorldPersistence.h"
 #include "World/Streaming/ChunkRenderDemand.h"
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
 #include "World/Streaming/VisualObligationPolicy.h"
 #include "glog/logging.h"
+#include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <chrono>
@@ -460,7 +463,7 @@ void UEnterLitDiagnostics::Sample(UWorld &world, double elapsed_ms,
         coord, out.mesh_async_blocker_dirty_queue_index,
         out.mesh_async_blocker_dirty_queue_size);
     if (const ChunkRenderDemandRecord *demand =
-            UChunkRenderDemandStore::Get().Find(coord))
+            world.GetRenderDemandStore().Find(coord))
     {
       out.mesh_async_blocker_demand_active =
           demand->has_active_attempt ? 1 : 0;
@@ -546,7 +549,7 @@ void UEnterLitDiagnostics::Sample(UWorld &world, double elapsed_ms,
     out.focus_data_oldest_dirty_satisfying =
         cache.HasMeshSatisfyingColumnReady(oldest_dirty) ? 1 : 0;
     if (const ChunkRenderDemandRecord *demand =
-            UChunkRenderDemandStore::Get().Find(oldest_dirty))
+            world.GetRenderDemandStore().Find(oldest_dirty))
     {
       out.focus_data_oldest_dirty_demand_active =
           demand->has_active_attempt ? 1 : 0;
@@ -601,7 +604,7 @@ void UEnterLitDiagnostics::Sample(UWorld &world, double elapsed_ms,
         out.gate_miss_dirty_queue_size);
     out.gate_miss_dirty_age_frames = cache.GetDirtyQueueAgeFrames(gate_miss);
     const ChunkRenderDemandRecord *demand =
-        UChunkRenderDemandStore::Get().Find(gate_miss);
+        world.GetRenderDemandStore().Find(gate_miss);
     if (demand != nullptr)
     {
       out.gate_miss_demand_active = demand->has_active_attempt ? 1 : 0;
@@ -640,7 +643,7 @@ void UEnterLitDiagnostics::Sample(UWorld &world, double elapsed_ms,
         stuck, out.stuck_dirty_queue_index, out.stuck_dirty_queue_size);
     out.stuck_dirty_age_frames = cache.GetDirtyQueueAgeFrames(stuck);
     const ChunkRenderDemandRecord *demand =
-        UChunkRenderDemandStore::Get().Find(stuck);
+        world.GetRenderDemandStore().Find(stuck);
     if (demand != nullptr)
     {
       out.stuck_demand_active = demand->has_active_attempt ? 1 : 0;
@@ -771,7 +774,7 @@ void UEnterLitDiagnostics::MaybeLog(const EnterLitSample &sample,
 }
 
 void UEnterLitDiagnostics::MaybeLogHeartbeat(const EnterLitSample &sample,
-                                             double heartbeat_ms)
+                                             double heartbeat_ms, UWorld *world)
 {
   if (heartbeat_ms <= 0.0)
   {
@@ -814,6 +817,141 @@ void UEnterLitDiagnostics::MaybeLogHeartbeat(const EnterLitSample &sample,
             << sample.top_dirty_cz << ")"
             << " stuck_dirty=(" << sample.stuck_dirty_cx << ","
             << sample.stuck_dirty_cy << "," << sample.stuck_dirty_cz << ")";
+  if (world && IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
+  {
+    const auto center =
+        UChunkManager::WorldToChunk(world->GetPreferredLoadFocusBlock());
+    const auto &mesh = world->GetMeshService();
+    const auto &cache = mesh.GetCache();
+    struct BumpSample
+    {
+      glm::ivec3 center;
+      std::unordered_map<glm::ivec3, DemandTransitionSpan, IVec3Hash> latest;
+    } bumps{center, {}};
+    UJobStageTrace::ForEachDemandTransitionNewest(
+        UJobStageTrace::kDemandTransitionRingCapacity,
+        [](const DemandTransitionSpan &span, void *context)
+        {
+          auto &samples = *static_cast<BumpSample *>(context);
+          if (span.kind == DemandTransitionKind::MeshRevisionBumped &&
+              span.cx == samples.center.x && span.cz == samples.center.z)
+            samples.latest.try_emplace({span.cx, span.cy, span.cz}, span);
+        },
+        &bumps);
+    const auto catalog =
+        world->GetBlockRegistry().GetDefinitionsCatalogSnapshot();
+    const auto &blocks = world->GetBlockWorld();
+    const bool underfeet_ready = world->IsEnterUnderfeetPresentReady();
+    const bool focus_terrain_ready = world->IsEnterFocusTerrainReady();
+    for (int cy = FloorDiv(world->GetProceduralSettings().MinHeight, CHUNK_SIZE);
+         cy <= FloorDiv(world->GetProceduralSettings().MaxHeight, CHUNK_SIZE); ++cy)
+    {
+      const glm::ivec3 coord(center.x, cy, center.z);
+      const auto *chunk = blocks.GetChunkManager().GetChunk(coord);
+      if (!chunk)
+        continue;
+      const auto pub = cache.GetMeshPublishRevs(coord);
+      const auto *demand = world->GetRenderDemandStore().Find(coord);
+      nlohmann::json row = {
+          {"schema", "enter-section-witness.v1"},
+          {"elapsed_ms", sample.elapsed_ms},
+          {"coord", {coord.x, coord.y, coord.z}},
+          {"nonair", chunk->GetNonAirCount()},
+          {"underfeet_ready", underfeet_ready},
+          {"focus_terrain_ready", focus_terrain_ready},
+          {"air_only", chunk->IsAirOnly()},
+          {"fully_dark", cache.ChunkHasFullyDarkFace(coord)},
+          {"lit_drawable", mesh.ChunkHasLitDrawableFace(coord)},
+          {"stale_dark", mesh.ChunkHasStaleDarkFaces(coord, blocks)},
+          {"light_halo_state",
+           static_cast<int>(cache.GetPublishedLightHaloState(coord, blocks))},
+          {"current_occluded",
+           world->HasCurrentOccludedSlicePublication(coord)},
+          {"provisional_preview", cache.HasProvisionalLightPreview(coord)},
+          {"drawable", mesh.HasDrawableGreedyMesh(coord)},
+          {"mesh_satisfies", mesh.HasMeshSatisfyingColumnReady(coord)},
+          {"render_ready", world->IsChunkSliceRenderReady(coord)},
+          {"light_complete",
+           blocks.HasCompleteLightSamplingCalculation(coord, catalog)},
+          {"light_settled", world->HasCurrentChunkSliceLightSettlement(coord)},
+          {"pending_slice", world->IsPendingLightBeforeMeshSlice(coord)},
+          {"dirty", mesh.IsChunkMeshDirty(coord)},
+          {"soft_held", mesh.IsSoftDeferHeld(coord)},
+          {"mesh_inflight", mesh.HasInflightMeshBuild(coord)},
+          {"gpu_pending",
+           mesh.IsPendingGpuApply(coord) || mesh.IsGpuExtractInFlight(coord)},
+          {"field_light_rev", chunk->GetLightFieldRevision()},
+          {"published_light_rev", pub.light_rev},
+          {"meshed_light_rev", cache.GetMeshedLightRevision(coord)}};
+      if (demand)
+      {
+        row["geom"] = {demand->desired_geom_rev, demand->published_geom_rev};
+        row["light"] = {demand->desired_light_rev, demand->published_light_rev};
+        row["coverage"] = {demand->desired_coverage_gen,
+                           demand->published_coverage_gen};
+        row["active_attempt"] = demand->has_active_attempt;
+      }
+      if (const auto found = bumps.latest.find(coord);
+          found != bumps.latest.end())
+      {
+        const auto &span = found->second;
+        row["last_geom_request"] = {
+            {"before", span.mesh_revision_before},
+            {"after", span.mesh_revision_after},
+            {"reason", UJobStageTrace::MeshRevisionBumpReasonName(
+                           span.mesh_revision_bump_reason)},
+            {"owner_flags", span.mesh_owner_flags},
+            {"event_ms", span.event_ms}};
+      }
+      CubatariumLogInfo("EnterSectionWitness", row.dump());
+    }
+    // Diagnostic sampling, not the required-ring acceptance witness. Include
+    // unresolved neighboring columns so a ready focus cannot hide missing
+    // halo data or a stalled owner elsewhere in the initial visible ring.
+    for (int dz = -4; dz <= 4; ++dz)
+      for (int dx = -4; dx <= 4; ++dx)
+      {
+        const glm::ivec2 col(center.x + dx, center.z + dz);
+        const glm::ivec3 ground(col.x, 0, col.y);
+        int resident = 0, complete = 0, absent_unknown = 0;
+        nlohmann::json incomplete = nlohmann::json::array();
+        for (int cy = FloorDiv(world->GetProceduralSettings().MinHeight, CHUNK_SIZE);
+             cy <= FloorDiv(world->GetProceduralSettings().MaxHeight, CHUNK_SIZE); ++cy)
+        {
+          const glm::ivec3 coord(col.x, cy, col.y);
+          if (blocks.GetChunkManager().HasChunk(coord))
+          {
+            ++resident;
+            if (blocks.HasCompleteLightSamplingCalculation(coord, catalog))
+              ++complete;
+            else
+              incomplete.push_back(cy);
+          }
+          else if (!blocks.IsKnownAbsentAirChunk(coord))
+            ++absent_unknown;
+        }
+        nlohmann::json row = {
+            {"schema", "enter-column-witness.v1"}, {"elapsed_ms", sample.elapsed_ms},
+            {"column", {col.x, col.y}}, {"sample_radius", 4},
+            {"terrain_complete", world->IsTerrainColumnCompleteFast(ground)},
+            {"pending_light", world->IsPendingLightBeforeMesh(col)},
+            {"light_ready", world->IsColumnLitReady(ground)},
+            {"render_ready", world->IsColumnRenderReady(ground)},
+            {"relight_queued", world->IsTerrainColumnRelightQueued(col)},
+            {"relight_inflight", world->IsAsyncRelightColumnInFlight(col)},
+            {"resident_sections", resident}, {"complete_sections", complete},
+            {"incomplete_sections", incomplete}, {"absent_unknown_sections", absent_unknown}};
+        if (const auto *record = world->GetColumnRecords().Find(col))
+        {
+          row["column_visual"] = static_cast<int>(record->visual);
+          row["visual_obligation"] =
+              static_cast<int>(record->visual_obligation);
+          row["legal_dark_settled"] = record->legal_dark_settled;
+        }
+        CubatariumLogInfo("EnterColumnWitness", row.dump());
+      }
+
+  }
   CubatariumFlushLogs();
   std::lock_guard<std::mutex> lock(g_session_mutex);
   if (g_session_open)

@@ -1,0 +1,137 @@
+{
+  "status": "PASS_CURRENT_PHYSICAL20_POSITIVES_AND_ALL817_ORIGINAL_REFUSALS_C08_OPEN",
+  "compiled_source_head": "88ace1561ef8b30c430a8a6953c8ea005d50627a",
+  "positive_summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-physical20-positive-r1\\summary.json",
+    "sha256": "7f25388d34cb67ff73fc90ed72c2c96cf1ff3b2a549e12a24bf21e91dc39217a",
+    "bytes": 58007
+  },
+  "refusal_summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current817-r3\\summary.json",
+    "sha256": "6b2a8b2a98e5c7bf762f453617ff4248a71d29679647dc516848b478e540c344",
+    "bytes": 742591
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current817-r3\\independent-membership-verification.json",
+    "sha256": "ed31b8005ad502209b1f2abf07e3f4f8ab79904e3aeec279dfc7ac2b6b196428",
+    "bytes": 2049
+  },
+  "executable": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current817-r3\\tested-world-owned-storage.exe",
+    "sha256": "f637b89d84556f26185fc354d3becbe9a8180d8c6b3b9f2b68440ffee86520de",
+    "bytes": 16499200
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CURRENT817_CONTRACT_2026_12_11.json",
+    "sha256": "b3cf906dd37bc38d12a42d547beb658bda177d5388eccff4f3a3c6c88d9dee7d",
+    "bytes": 2701
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\tools\\b05_current_refusal_check.py",
+    "sha256": "22f74088ac2a30ebdb6fd0440481ba984e54620c1e675f8c95b4fb6820d3f29e",
+    "bytes": 9972
+  },
+  "preserved_checker_schema_errors": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current817-r1\\summary.json",
+      "sha256": "3bba05bb40e1ceb1cc6a5a36d812e364dd1d87796ac619bbbb071c3182e294f0",
+      "bytes": 484370
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current817-r2\\summary.json",
+      "sha256": "1dc3d6853f0ccd23ee5e44a711b6a90606c239cc42e9708f1b9a0cd6dec62ce5",
+      "bytes": 642232
+    }
+  ],
+  "engine_failures": 0,
+  "unexpected_reader_schema_errors_corrected": 2,
+  "new_builds": 0,
+  "new_positive_processes": 20,
+  "new_refusal_processes": 817,
+  "unique_original_positions": 817,
+  "original_arrays_unchanged": true,
+  "per_operation_passes": {
+    "O03": 2,
+    "O06": 59,
+    "O07": 43,
+    "O08": 59,
+    "O09": 42,
+    "O37": 20,
+    "O38": 11,
+    "O39": 29,
+    "O40": 39,
+    "O41": 39,
+    "O42": 39,
+    "O43": 44,
+    "O44": 43,
+    "O45": 43,
+    "O46": 28,
+    "O47": 32,
+    "O48": 79,
+    "O49": 80,
+    "O50": 43,
+    "O51": 43
+  },
+  "reader_negative_controls": [
+    {
+      "id": "O03",
+      "changed": "consumer.complete",
+      "rejected": true
+    },
+    {
+      "id": "O48",
+      "changed": "after.target_frames",
+      "rejected": true
+    },
+    {
+      "id": "O48",
+      "changed": "data_after.corner_voxel",
+      "rejected": true
+    },
+    {
+      "id": "O48",
+      "changed": "second_after_owner.publication",
+      "rejected": true
+    },
+    {
+      "id": "O49",
+      "changed": "frame_between",
+      "rejected": true
+    },
+    {
+      "id": "O50",
+      "changed": "vertical_recovery.source_before_node",
+      "rejected": true
+    },
+    {
+      "id": "O50",
+      "changed": "after.target_frames",
+      "rejected": true
+    },
+    {
+      "id": "O50",
+      "changed": "after.target_peer_mask",
+      "rejected": true
+    },
+    {
+      "id": "O51",
+      "changed": "vertical_recovery.complete",
+      "rejected": true
+    }
+  ],
+  "callback31_current_receipt": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CALLBACK31_PROGRESS_2026_12_11.json",
+    "sha256": "13851ec2b31ccb37ea55db93c7c1b1332a6d7e82384038ffa899224de0d8c019",
+    "bytes": 31504
+  },
+  "current_positive_operations": 51,
+  "C06": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C06_CONTROLS_ACCEPTANCE_2026_12_11.json",
+    "sha256": "69cffd59b7d74eb5f9e572db0aa7fe401c73270268a4df240b86a943849faa51",
+    "bytes": 5272
+  },
+  "C08_complete": false,
+  "B05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "Current51 positives and exact817 refusals now PASS on one compiled source/binary. Finish C07 native15 selected source/profile dependency decisions or affected executions, B01-B04 affected-source joins and C01-C08/E01-E09/G01-G12 requirement mapping; independent C08 aggregate and committed witness before B05 acceptance. No mandatory prefix removed or rebound; preserve original S0-S6 and OPT01-04."
+}

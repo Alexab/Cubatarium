@@ -1,0 +1,42 @@
+{
+  "head": "53e5b1b7fa3d565820e0eab8dbf3472f8b3df892",
+  "parent": {
+    "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 10105,
+    "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+  },
+  "gate": {
+    "id": "J25",
+    "gate": "Dirty coordinate cardinality and all12-cell capacity histories bounded by supported source domain"
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\r24-flow-refusal-r4\\postcommit-witness.json",
+    "sha256": "bf3fc4d8eba9e4bc6b4bb8d00208387209a9c125f1125bdb2547ad33c7706e4b",
+    "bytes": 680
+  },
+  "P1": {
+    "path": "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json",
+    "size_bytes": 12001,
+    "sha256": "1fd955a83236dfcb7b58664a01b3044611d5bfde751bcd14df39c0b118e90c80"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-storage-r1",
+  "cases": [
+    "J25.I checked per-interval projection from actual 12-cell predecessor, distinct additional signed keys including unqueued pins, explicit reserve maximum. Active dual lane changes, materialization, stale unified, clear, partial reserve, copied and assigned predecessors. Unknown/overflow reject. No global domain claim.",
+    "Pin MSVC growth bounds incl 256-to-2048 forced rehash and vector alignment. Count old/new buffer overlap once. Compare per-cell and independent ordinary allocations before, throughout and after. Keep D01-D08.",
+    "Next J25.II bind original producers, lifetime ceilings and current cache. Later J26-J32, full Release/native acceptance open."
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target chunk_dirty_storage_source_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>"
+  ],
+  "steps": [
+    "build",
+    "storage"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_storage.py"
+}

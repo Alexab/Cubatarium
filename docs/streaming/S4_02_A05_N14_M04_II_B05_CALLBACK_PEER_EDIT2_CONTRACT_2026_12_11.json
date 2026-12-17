@@ -1,0 +1,14 @@
+{
+  "status": "REGISTERED_BEFORE_REAL_PEER_EDIT_RECOVERY",
+  "cases": [10,11],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-peer-edit <case> -1 <raw.json>",
+  "scene": "Separate variant: matching world/profile Y[-80,-1], 5x5x5 resident chunks around original target. All initially air except original target and unrelated retained data. All six peers and their six face neighbors are genuinely resident.",
+  "operation": "After original accepted callback and admission, introduce one stone8 block in each of six actual neighbor chunks through World.ReplaceBlockAt. This invokes real edit light/mesh/physics notifications. No direct dirty/ready/coverage generation writes, no original callback replay.",
+  "consumers": "Same bounded actual relight capture, worker wait, result drain, flow/debt/mesh consumers as CALLBACK_WORKER9",
+  "bounds": {"rounds":32,"seconds":10,"worker_wait_ms":50,"process_timeout_seconds":30,"build_timeout_seconds":600},
+  "gates": ["Release build exit 0", "Original positive and accepted target/unrelated data preserved", "Six real edit APIs return true and stone voxels persist", "Actual GL query successful", "Current drawable plus settlement/live binding", "Original target debt clears through actual peer coverage; no fake generation"],
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-peer-edit2-r1",
+  "qualification": "Recovery qualification of two original callbacks with a genuine new peer input event. Does not convert retained all-air controls to PASS or close callback31/B05.",
+  "B05_complete": false
+}

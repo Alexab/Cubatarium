@@ -1,0 +1,15 @@
+{
+  "status": "REGISTERED_BEFORE_ONE_CURRENT_NATIVE_O37",
+  "path": "S4.02/A05/N14/M05/C07",
+  "reason": "Current desktop U34 Full is GL3.3 with real compute extensions;original coordinator-O37 explicitly selects GL4.3 in WindowManager. C04 unit O37 already exercised actual4.3,but current app2 is not a current app4.3 launch. Do not equate reported API versions. Other14 original coordinator native rows use GL3.3 and retain shared-function reuse method.",
+  "case": "coordinator-O37",
+  "profile": "full",
+  "command": "LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m05_c07_o37_run.py",
+  "gates": "Original native15 independent pipeline evaluator,actual GL4.3+ queries including positive compute/SSBO limits and current GPU pipeline progress/consumer;seven original mandatory smoke components PASS. Exact owned world/config restoration,canonical current source/EXE. No overall full-smoke or whole-native-matrix PASS.",
+  "native_process_seconds": 220,
+  "wrapper_seconds": 360,
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c07-o37-r1",
+  "source_changes": false,
+  "thresholds_weakened": false,
+  "C07_complete": false
+}

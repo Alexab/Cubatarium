@@ -1,0 +1,21 @@
+{
+  "schema": "s4.02.a05.n14-m04-b03.async-flat-install-map.v1",
+  "status": "REGISTERED_AFTER_SECOND_UNCOMPLETED_FIXED_ATTEMPT_BEFORE_ADDITIONAL_BEHAVIOR_FIX",
+  "evidence": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-execution-r3/flat-cross/raw.json",
+  "observed": "Original actual Flat baseline publishes preliminary results and Full control passes. The scheduling-only correction preserves non-preliminary Flat capture but the real async fixture still has publication0/inflight1 after the original5-second wall limit. Keep r2 short-poll prerequisite failure and r3 wall-limited failure separately;no timeout increase.",
+  "producer_queue_owner_install_consumer": {
+    "producer": "Real new Flat section,field0,actual Flat pipeline/configuration,no Full settlement.",
+    "queue": "Actual FirstMesh -> normal captured snapshot -> actual CPU builder/completed result.",
+    "owner": "Read actual job-stage history and completed/awaiting counts from existing passive APIs,not fixture booleans. A current result can be retired/retried without losing data even while no publication is installed.",
+    "install": "ApplyMeshResult defines current_computed_candidate with MeshCandidateMatchesSettledDemand for Full field evidence,then rejects every non-preliminary first mesh lacking that evidence. The first-publication rule currently also covers actual Flat. Geometry/catalog/epoch/incarnation/revision validity is independently checked earlier;these checks must remain required.",
+    "consumer": "Actual Flat first mesh must reach a current publication without a fabricated Full settlement. Full still requires genuine calculation/settlement. Stale Flat geometry remains rejected and its actual successor must be current."
+  },
+  "diagnostic": "Add bounded passive recent-job records plus actual completed/awaiting counts to the existing unit report. No production instrumentation or additional state owners.",
+  "cases": ["flat-cross", "flat-greedy", "full-cross", "flat-stale-cross"],
+  "additional_stale_control": "Submit an actual Flat cross snapshot with max_drain0 and wait for an actual completed worker result using the unchanged2048-tick/5000ms bound. Author another real cross block before draining it,then request ordinary repair. Drain the stale result with scheduling disabled and require publication0/data retained. Pump the actual successor and require current non-preliminary geometry. Never mutate snapshot flags or stamps directly.",
+  "fix_if_proved": "Keep the original Full computed-light candidate and dark/retain policies. For the first-publication rejection only,also recognize actual Flat+Baked geometry with initialized/current input stamps,no stale acceptance,current demand identity,nonzero source revision equal to current and meeting the desired geometry floor. Do not waive stale/catalog/epoch checks or treat Flat geometry as Full light settlement. Supported GPU factory modes remain Full and retain their original field guards.",
+  "protocol": "Same original2048 ticks/5000ms per stage,50ms frame,4/4 pump,no synchronous rebuild,1ms worker wait and220-second native deadline. No new allocations/fields in the production fix;all original affected6+12 cutoffs and9 Release routes remain required.",
+  "baseline_rule": "Execute all4 actual cases before changing the install rejection. Preserve initial3-case baseline and all failed attempts;classify a missing worker publication as prerequisite failure,never PASS. Read actual retired-job reasons before the additional behavior fix.",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-execution-r4",
+  "scope": "Same necessary startup dependency;full G03-G06/C01/C03-C06,B04-B08/N14/N15/N16/P3/P4/A-V and S0-S6 remain OPEN as previously recorded. No audit restart,W81/OS scan,new tolerance or agents. Release/build/GL/native serial."
+}

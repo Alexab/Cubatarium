@@ -1,0 +1,20 @@
+{
+  "status": "REGISTERED_BEFORE_FINITE_PRODUCTION_INPUT_PROBE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain",
+  "baseline_head": "f1a59c44e4c8f8d22003df24b217305cd64d35de",
+  "question": "Can a current N12 handoff component alone bound actual terrain guards after a direct default prefab placement? Existing N13 source comments expressly cover installed declarations,not future pending prefab input. Test the actual missing join before designing a fifth-source factory.",
+  "cases": [
+    "T01: real configured world-owned streamer,required lease,positive current handoff B. Capture immutable real prefab input of B+1 voxels at distinct signed horizontal chunk destinations before any writes. Fixture requires B<=4096 for finite owned resource use;this is not a game quota.",
+    "T02: real default PlaceObjectAt call,no external callback. All B+1 actual writes/values/resident coarse guards preserved;fresh handoff component remains current/known with unchanged B;actual terrain guards exceed B. This is an expected component-scope counterexample,not a failure of accepted N12.",
+    "T03: real N13 direct creation source covers installed result;old direct source stale;immutable pre-write voxel count remains the finite per-call upper for this actual producer. Do not equate that single call's count with all future calls or a closed global terrain bound.",
+    "T04:8 pre-placement immutable input/direct source queries under ordinary allocation refusal allocate0 and preserve strong owners. No engine admission changes or new quota. Current canonical Release provenance recorded. Keep the terrain component and full K02 OPEN regardless of expected probe success."
+  ],
+  "commands": ["LOCAL_ENV.ps1 then Release world_owned_storage_test build", "--column-terrain-bound-coverage <report>", "python -B tools/release_build_with_provenance.py"],
+  "timeouts_seconds": {"build_or_route": 1200, "canonical": 2400},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-terrain-coverage-r1",
+  "next_dependency_if_observed": "Actual pending direct producer input/footprint ownership must join predecessor+N09/N12 admitted ingress. Prior N13 declarations remain accepted for installed data. Finite next work must cover default prefab input,explicit callback target provenance,single-cell/falling/fluid/material paths and other actual manager creation callers before declaring the fifth source. Reuse accepted producer behavior and numeric/lifecycle receipts;do not replay their audit.",
+  "numeric_components_complete": 4,
+  "K02_complete": false,
+  "M06_complete": false,
+  "full_S0_S6_complete": false
+}

@@ -1507,6 +1507,8 @@ const char *UJobStageTrace::StageName(JobStage s)
     return "gpu_counters_ready";
   case JobStage::GpuReady:
     return "gpu_ready";
+  case JobStage::AwaitingLight:
+    return "awaiting_light";
   default:
     return "unknown";
   }
@@ -1571,6 +1573,20 @@ const char *UJobStageTrace::MeshRevisionBumpReasonName(
     return "priority_dirty_enqueued";
   case MeshRevisionBumpReason::InvalidatedInFlight:
     return "invalidated_inflight";
+  case MeshRevisionBumpReason::InvalidatePublishedLightRetry:
+    return "invalidate_published_light_retry";
+  case MeshRevisionBumpReason::InvalidateOrphanedBuild:
+    return "invalidate_orphaned_build";
+  case MeshRevisionBumpReason::InvalidateImmediateRebuild:
+    return "invalidate_immediate_rebuild";
+  case MeshRevisionBumpReason::InvalidateDeferredEdit:
+    return "invalidate_deferred_edit";
+  case MeshRevisionBumpReason::InvalidateImmediateEdit:
+    return "invalidate_immediate_edit";
+  case MeshRevisionBumpReason::InvalidateSynchronousBuild:
+    return "invalidate_synchronous_build";
+  case MeshRevisionBumpReason::InvalidateEditNeighborhood:
+    return "invalidate_edit_neighborhood";
   case MeshRevisionBumpReason::MissingHoleSeamNeighbor:
     return "missing_hole_seam_neighbor";
   case MeshRevisionBumpReason::MarkRelitInstall:

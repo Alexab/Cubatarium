@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Memory/NameStorageSource.h"
 #include "Render/Mesh/ChunkMeshSnapshot.h"
 #include "Render/Mesh/GreedyMeshBatch.h"
 #include "Blocks/BlockRegistry.h"
@@ -12,6 +13,8 @@ namespace cutum
 {
 
 struct BlockDefinitionCatalog;
+class TerrainGpuBufferCensus;
+enum class TerrainGpuBufferRole;
 
 /// Max greedy rects written by compute; Rects SSBO / per-slot hold size.
 inline constexpr uint32_t kMaxGpuRects = 16384u;
@@ -33,13 +36,15 @@ struct GpuGreedyEmitState
   GLuint CountersSsbo{0};
   GLuint VertSsbo{0};
   GLuint IndexSsbo{0};
-  GLuint PackedQuadSsbo{0};
+  bool BatchInputStoresReady{false};
 #endif
   bool InitAttempted{false};
 };
 
-struct GpuGreedyEmitState;
 bool EnsureGpuOpaqueEmit(GpuGreedyEmitState &state);
+void DestroyGpuOpaqueEmit(GpuGreedyEmitState &state);
+void InspectGpuOpaqueEmitBuffers(const GpuGreedyEmitState &state,
+                                 TerrainGpuBufferRole role, TerrainGpuBufferCensus &out);
 
 /// GPF1: mask → greedy-rect → vertex/index emit on GPU (desktop GL only).
 /// When catalog is non-null, eligibility/occupancy use the pinned catalog (Q4).
@@ -48,6 +53,11 @@ bool TryGpuOpaqueEmitToBatches(GpuGreedyEmitState &state,
                                UBlockRegistry &registry, glm::ivec3 coord,
                                std::vector<GreedyMeshBatch> &out_batches,
                                const BlockDefinitionCatalog *catalog = nullptr);
+
+// Requested allocation upper for material scan, vertex assembly, index
+// assembly and delivery. The caller already owns the input snapshot and any
+// previous output backing before this work begins.
+NameStorageEnvelope GpuOpaqueBatchReadbackStorageUpper(size_t rectangles, size_t materials) noexcept;
 
 uint64_t ConsumeGpuOpaqueEmitCount();
 

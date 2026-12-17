@@ -1,0 +1,48 @@
+{
+  "status": "REGISTERED_BEFORE_NG03_CONSUMER_JOIN_CHANGES",
+  "path": "S4.02/A05/N14/M05/C02/NG03/J01",
+  "parent": "S4_02_M05_C02_COMBINED_CLOSURE_CONTRACT_2026_12_11.json",
+  "baseline_head": "303d0cda401d61dbe6528e46c7d98d798c67b1c5",
+  "finding": "Final R01/R02/R03 producer-to-consumer join reaches MarkDirty/MarkDirtyPriorityImpl. Their6 distance expressions subtract int before abs;one policy parameter still int;preferred cy +/-2/1 also needs wide comparison. Accepted residency/IO ownership contracts do not establish this numeric guarantee. This is source evidence,not an observed gameplay failure.",
+  "counterexample": {
+    "coord": 2147483647,
+    "focus": -2147483648,
+    "exact_distance": 4294967295,
+    "old_source_qualified": false,
+    "runtime_failure_claimed": false
+  },
+  "scope": "Only actual dirty consumer bodies reached by the original mapped repair producers,one connected predicate signature and preferred-band helper. Thresholds,queue/RAA/revision/retirement behavior unchanged. No general cache audit.",
+  "finite_checks": {
+    "policy_cases": 704,
+    "preferred_band_cases": 81,
+    "retained": "All current arithmetic/source/protocol/order/focus domains and original tests"
+  },
+  "targets": [
+    "terrain_mesh_dirty_seam_test",
+    "mesh_neighbor_policy_test",
+    "relight_install_planner_test",
+    "mark_relit_characterization_test",
+    "mark_relit_integration_test",
+    "focus_ingress_policy_test",
+    "frame_streaming_budget_test",
+    "visual_ready_for_ring_policy_test",
+    "sticky_overlay_remesh_policy_test",
+    "miss_first_mesh_class_test"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_test": 1200,
+    "canonical_build": 2400
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-consumer-join-r1",
+  "gates": [
+    "All6 actual distances use shared wide helper and wide locals",
+    "Connected policy accepts int64;original truth table preserved;far distance never aliases near",
+    "Preferred slice band comparison remains exact at signed endpoints",
+    "All10 current Release routes,canonical provenance,independent exact-source reader,receipt/index/ledger/commit witness"
+  ],
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

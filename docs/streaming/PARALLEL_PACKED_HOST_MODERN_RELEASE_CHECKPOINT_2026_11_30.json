@@ -1,0 +1,45 @@
+{
+  "schema": "parallel-packed-host-modern-release-checkpoint.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_PHASE_AND_CURRENT_ITEM_ACCEPTED_RAW_NATIVE_GATES_FAIL_PROFILE_MISMATCH_RETAINED",
+  "work_package_progress": {
+    "completed": 30,
+    "total": 42,
+    "new_packages_closed": 0,
+    "full_S0_S6_complete": false
+  },
+  "packed_host_phase": {
+    "path": "docs/streaming/S4_02_Q03_Q05_PACKED_HOST_PHASE_ACCEPTANCE_2026_11_30.json",
+    "bytes": 21216,
+    "sha256": "20f7ed1331df7caa6d3fecbfefc91974a5d22fb0514ed6c51281b7bd545e75a8"
+  },
+  "next_packed_slice": {
+    "path": "docs/streaming/S4_02_Q03_Q05_ACTIVE_WORKER_OVERLAP_SLICE_2026_11_30.json",
+    "bytes": 11026,
+    "sha256": "b04ce4552336339a1e5d9624580e0fa4c5e8d5bf7fa3ed72845384081e9576bb"
+  },
+  "modern_current_item": {
+    "path": "docs/streaming/S5_04_MODERN_ITEM_CURRENT_FIELD_NATIVE_2026_11_30.json",
+    "bytes": 9359,
+    "sha256": "62e4325fa59a8b186853ca4656ef886b27be1c56236f0d1e0e096e865498c6e7"
+  },
+  "framebuffer_profile": {
+    "path": "docs/streaming/S5_04_FRAMEBUFFER_PROFILE_DIAGNOSTIC_2026_11_30.json",
+    "bytes": 2636,
+    "sha256": "fc23835105134ad6142ad4243a55d99e54301cf924b419a553171cd07bef7529"
+  },
+  "common_release": {
+    "path": "build/desktop-msvc/s4-packed-host-phase-join/desktop-release-provenance.json",
+    "bytes": 312010,
+    "sha256": "18bcb8ec3aaee73a6f9b0578b4c815f1a1605a37c214ab2c007dd85a4fa067eb"
+  },
+  "runtime_preservation": {
+    "path": "build/desktop-msvc/s4-packed-host-phase-join/runtime-preservation.json",
+    "bytes": 661,
+    "sha256": "39150d6928e9768a0f2a5b6f6b717b11ae821150dc7b15c82cee378cc734be09"
+  },
+  "full_stage_reconciliation": "OPEN",
+  "full_S0_S6_scope_preserved": true,
+  "no_repeated_audit": true,
+  "source_frozen_through_both_native_runs": true
+}

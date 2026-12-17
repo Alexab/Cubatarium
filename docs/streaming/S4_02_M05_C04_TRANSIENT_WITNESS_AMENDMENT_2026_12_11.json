@@ -1,0 +1,49 @@
+{
+  "status": "REGISTERED_BEFORE_TRANSIENT_WITNESS_FIXTURE_CHANGE",
+  "path": "S4.02/A05/N14/M05/C04",
+  "evidence": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-fixed-r1\\summary.json",
+      "sha256": "8187136e2c861ad534d1ab42a7e667a2258ce4136355abb0a84d765d28ce1a75",
+      "bytes": 5088
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-fixed-r1\\approach\\raw.json",
+      "sha256": "4fd696ae5c4ab258dfb632e1c005b58982a3431fd8c5cfb34e9cbd0dc2393235",
+      "bytes": 2199
+    }
+  ],
+  "map": [
+    "producer: actual approach Tick chooses target west face and current west incarnation",
+    "queue: original8 leading debts precede target;bounded drain leaves target intact",
+    "owner: actual TryBeginBoundaryOverlayRepair records west peer identity before MarkTerrainChunkMeshDirtySeamed",
+    "install: normal synchronous consumer within Tick publishes target3 vs predecessor2 and removes west overlay",
+    "consumer: NoteBoundaryOverlayPublished clears attempted mask and peer identity for now-closed face,so final snapshot cannot witness transient tuple"
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\OrdinaryNewObservation.h",
+      "sha256": "648b5b3bf04402f0e76aff1092f4945516e784b487bb987b759229ec8c740d98",
+      "bytes": 3242
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkRenderDemand.cpp",
+      "sha256": "b68f7e30a9d6b44e1bcfb0bf5f873211bc707fa5e0c1239dee9e2adc8bee202d",
+      "bytes": 57204
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\BoundaryRepairPhysicalIngressFixture.h",
+      "sha256": "6e8e71e7945157aeb6f054af933711a6cd03f53289a6c2049213e1bee34b94ea",
+      "bytes": 10104
+    }
+  ],
+  "change": "Fixture-only nonallocating read-only BeforeAttempt witness on initiating thread reads actual demand tuple and actual west/east incarnation during actual operation. No source mutation,manual masks,callback replacement,synthetic completion or production changes. Require actual observed west tuple;preserve final current successor,advanced publication and missing overlay cleared. Negative case requires no attempted west tuple at any observed point.",
+  "gates": "Same finite4 scenarios,original10s;read-only transient witness plus final physical effect,all data/record/predecessors. Any absence of transient observation remains FAIL.",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-physical-ingress-fixed-r2",
+  "command": "LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m05_c04_physical_ingress_fixed_run.py",
+  "canonical_followup": "Frozen-source python -B tools/release_build_with_provenance.py timeout2400,serialized after4 routes,archive provenance and EXE. This is scoped current canonical compilation,not complete C07/native.",
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

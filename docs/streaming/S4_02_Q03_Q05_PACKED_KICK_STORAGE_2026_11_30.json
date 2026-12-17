@@ -1,0 +1,84 @@
+{
+  "schema": "s4.02.limit.q03-q05.packed-kick-storage.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_WINDOWS_RELEASE_PACKED_KICK_PASS",
+  "scope": "Windows Desktop packed Kick host preparation and actual staging/readback ownership after successful pipeline initialization",
+  "identity": {
+    "source_commit": "e92dbdb7a0f9b94691af3e66c85c4dcb4d3a6101",
+    "fixture_target": "decor_mesh_integration_test",
+    "fixture_config": "Release",
+    "fixture_argument": "--gpu-packed-kick-storage-driver",
+    "ctest": "gpu_packed_kick_storage_driver_test",
+    "allocator": "MSVC STL 145/202604 x64 Release iterator debug level 0",
+    "renderer": "AMD Radeon (TM) Graphics",
+    "gl": "4.3.0 Core Profile Context 22.20.27.09.230330",
+    "native_fixture_seconds": 0.57
+  },
+  "scope_and_source_model": {
+    "startup": "Cold means the first Kick after a successful pipeline Init. Warm means the pipeline has completed and published a previous real packed mesh.",
+    "retained_scratch_requested_bytes": 72483,
+    "retained_scratch_counting": "Five initialized vector backings are examined by actual capacity. They hold two 2,048-element PackedQuad streams, the 5,832 occupancy words, the 2,048 block words and the 2,000 light words. The unused sorted scratch is still an owned retained backing.",
+    "material_domain": "The existing packed format admits at most 1,023 different nonair BlockIds and reserves index zero for AIR. An overfull palette rejects before submission.",
+    "palette_hash_growth": [8, 64, 512, 1024],
+    "palette_hash_counting": "The fresh lookup map includes its sentinel, one node per distinct nonair type and both bucket arrays at a rehash. Duplicate IDs are checked before emplace. The per-cell indices are allocated while the final map and palette are live.",
+    "palette_stage_requested_upper": 51278,
+    "palette_requested_bytes": 2048,
+    "per_cell_indices_requested_bytes": 8231,
+    "visibility_table_requested_bytes": 262183,
+    "additional_requested_peak": 272462,
+    "scratch_plus_additional_requested_peak": 344945,
+    "ownership": "The packed Kick adds one local palette, index temporary and visibility lookup phase. Only the palette joins the actual ticket once a PBO lease is available. Caller capture, catalog, prior draw and allocator staging storage have their own owners. Retained palettes of other active and detached tickets and finished draw ranges stay with the cache pipeline accounting."
+  },
+  "native_results": {
+    "ctest_expected": 1,
+    "ctest_passed": 1,
+    "process_exit_code": 0,
+    "section": [0, -3, 0],
+    "palette_nonair_types": 1023,
+    "interior_types": 1022,
+    "outer_block_ids": [65000, 65001],
+    "cold_allocation_refusal_prefixes": 1031,
+    "warm_allocation_refusal_prefixes": 1031,
+    "total_allocation_refusal_prefixes": 2062,
+    "observed_additional_peak_requested_bytes": 272462,
+    "observed_live_palette_bytes_at_first_upload": 2048,
+    "observed_ssbo_upload_bytes": [23328, 16384, 8192, 8000, 16],
+    "kick_dispatches": 2,
+    "kick_copies": 1,
+    "kick_fences": 1,
+    "packed_shell_faces_per_retry": 6,
+    "same_staging_owner_recoveries": 2,
+    "active_ring_slots": 8,
+    "ninth_kick_allocation_attempts": 0,
+    "palette_overflow_negative": true,
+    "prior_published_slot_preserved": true,
+    "allocation_refusals": "Every measured prefix triggers one ordinary new refusal. Temporary requested live bytes and blocks return to zero. The capture bytes, staging ownership and seeded bytes, scratch addresses, and every readback lease/generation remain. No upload, buffer update, dispatch, copy or fence is submitted for a refused call.",
+    "ring_full": "Eight genuine dispatched tickets lease all eight entries. The ninth call leaves each lease intact and issues zero GL submissions. The fixture waits for the driver, deletes the outstanding counter fences and returns each ticket's own readback and staging slots. The previously refused staging owner subsequently succeeds.",
+    "independent_output": "The fixture models a known-air exterior on all sides and a solid interior. The index-to-full-BlockId order is compared directly with the authored IDs. The driver emits six 16-by-16 shell planes with exact positions and packed light. A single draw range names the authored 16-bit shell material. The warm predecessor keeps its six packed quads byte-for-byte and retains its publication owner until explicitly replaced."
+  },
+  "related_storage": {
+    "logical_gl_certificate": "docs/streaming/S4_02_E12_W59_TERRAIN_GPU_BUFFERS_CERTIFICATE_2026_11_27.json",
+    "ring_storage": "W59 measures the distinct names of eight 16,400-byte PBOs and eight 589,824-byte rectangle SSBOs, total 4,849,792 logical GL bytes. This fixture also observes 8/8 persistent mappings on both initializations. Mappings alias the PBO stores.",
+    "cache_capture_certificate": "docs/streaming/S4_02_Q03_Q05_MESH_SNAPSHOT_OWNERS_2026_11_29.json"
+  },
+  "artifact_sha256": {
+    "build/desktop-msvc/s4-packed-kick-storage/release-build.log": "f7d264c021170df89f80c93377a104869c4cff80ba87871150d78259c30022e7",
+    "build/desktop-msvc/s4-packed-kick-storage/decor-initial.exe": "331aa7af23a1b3e3ef27dd9eae71d210b7ee2fe2347afcb8991aaefc94456e65",
+    "build/desktop-msvc/s4-packed-kick-storage/actual-gl-ctest.log": "8efec1648d62e99cdf2c18498c471ebb09dd865670725b72ccd21f7c924915b2",
+    "build/desktop-msvc/s4-packed-kick-storage/actual-gl-last-test.log": "322495fc1902eb18d06b9818fb26e9983e16e87f4e337c875dd3295a8b18004d"
+  },
+  "scoped_source_sha256": {
+    "src/Render/Mesh/GpuMeshPipeline.cpp": "e500bf536a5270f919214c6776761e566d23747d0dcf1d6aaae17b68b6331059",
+    "src/Render/Mesh/GpuMeshPipeline.h": "ebeb64ef27be691266dcb9f2d8a767d1aca66ee1bca76e7b2b9268c6eb6aedde",
+    "src/Render/Mesh/GpuPackedKickStorage.h": "910c37f5902d5045fbfab11561ab9a1cd3fd794429e4896bb4dd013a5d8e3be6",
+    "src/Test/GpuPackedKickStorageFixture.h": "16221f89e99c257fd7d060ebe96fa919da18513f2184e58decec4d2bf7b0bd8a",
+    "src/Test/DecorMeshIntegrationTest.cpp": "568fd6160b795719de31d0563d556e8602a1900c943e4810f1be57158bce9bb8",
+    "src/Render/Mesh/GpuGreedyFaceExtract.h": "bd5d9be495f7d7c1ed567ce5ba2d173650103cbd9d15aa6e923acfc405d8a923",
+    "src/Render/Mesh/GpuMeshSlotAllocator.h": "d39613e2faeaee5d647e4669ad3e77f75c24105f79408b2790cdbae6868b99c1"
+  },
+  "remaining_scope": [
+    "Packed Finish range growth, optional sort, direct synchronous error cleanup, fresh Init failure/retirement and slot allocator CPU backing require separate evidence.",
+    "Logical GL names, driver sync objects, retained stores and WDDM/process memory have separate lifetimes and observation boundaries.",
+    "The actual Full route, native lighting and fallback matrix, E11/E12 and overall S4.02 remain open."
+  ]
+}

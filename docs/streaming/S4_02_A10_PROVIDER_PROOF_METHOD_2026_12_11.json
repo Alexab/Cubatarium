@@ -1,0 +1,380 @@
+{
+  "schema": "s4.a10.provider-proof-method-proposal.v1",
+  "status": "FINITE_METHOD_TABLE_PROPOSED_EVIDENCE_AND_APPROVAL_OPEN",
+  "authority": {
+    "step_id": "A10",
+    "original_acceptance": [
+      "До реализации для provider-internal/UNATTRIBUTED доменов записаны точное исходное обязательство, способ доказательства и поддерживаемый профиль; отсутствие доказательства не объявляется PASS.",
+      "Существующие PSAPI/WDDM/stack/CRT/TLS/handle наблюдения сведены в совпадающие фазы. Engine requested bytes, physical process totals и kernel/driver charges различимы; двойного счёта нет.",
+      "Соблюдён W81 finite stop: новые перечисления дисковых/OS объектов и повторные directory scans не являются следующим шагом; runtime file locking не утверждается без evidence.",
+      "Контракт утверждён до приёмки; source proof не заменён одним наблюдаемым пиком процесса и исходный объём E12 не сокращён."
+    ],
+    "original_acceptance_sha256": "06d57165965a0cac222ba553af2f4895bbf0268d984612462fc530093982f93c"
+  },
+  "sources": [
+    {
+      "path": "docs/streaming/S4_02_Q01_E12_MATCHED_MEMORY_PHASE_CERTIFICATE_2026_11_28.json",
+      "sha256": "5f6fe8614c6fa24244c0da379b7ee8be8f45f4c39e67834740f633ab8ef1fe04",
+      "bytes": 40273
+    },
+    {
+      "path": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+      "sha256": "1f66ea06645431003dbc1cf7d1a8aa5eb77e5b073355a9f7a4d2759bf65957e3",
+      "bytes": 85802
+    },
+    {
+      "path": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "sha256": "4f06ae4c2a41c6fc155f179560408ec48f642714fcb5e6360d7da28a05235f97",
+      "bytes": 146985
+    },
+    {
+      "path": "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
+      "sha256": "4c9c9e969363d5095227c443ecb78230c3bea7d6da7dfe11d6785eaa102ef41f",
+      "bytes": 10662
+    }
+  ],
+  "rows": [
+    {
+      "id": "P_ENGINE",
+      "domain": "Engine requested storage and escaped/transient owners",
+      "original_obligations": [
+        "escaped assets/render resources",
+        "transient upload/readback/codec candidates",
+        "named owner composition and peak overlap"
+      ],
+      "method": "A09 finite current owner/source closure with actual producer envelopes, admission caps, width formula, same-call source, aliases and release point. Reuse accepted C05/C06 leaves only for matching dependencies.",
+      "pass_gate": "Every required actual source domain/owner is bounded and represented once, including retained predecessors and worker/returned/synchronous/GPU transfers; no mandatory unmodeled source.",
+      "evidence_refs": [
+        "S4_02_Q01_E12_MATCHED_MEMORY_PHASE_CERTIFICATE_2026_11_28.json"
+      ],
+      "implementation_dependency": "A03-A09",
+      "missing_proof": "Whole current A09 closure remains open.",
+      "status": "PROOF_OPEN",
+      "method_approved": false
+    },
+    {
+      "id": "P_ALLOCATOR",
+      "domain": "Allocator/CRT and external library service backing",
+      "original_obligations": [
+        "static vectors replaced between checkpoints",
+        "logging/format conversion scratch",
+        "extra CRT instances and non-default-heap allocations"
+      ],
+      "method": "Pin actual ABI/provider instance and allocation contract at each existing engine API boundary; join requested blocks, provider overhead/reservation and release lifetime without counting the same backing twice. An opaque provider needs a separate valid bound or qualified provider proof; process peaks alone are insufficient.",
+      "pass_gate": "Requested data versus allocator metadata/slack/commit are separate; every required provider has exact supported proof and failure/release behavior.",
+      "evidence_refs": [
+        "S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json"
+      ],
+      "implementation_dependency": "A09 composition then A10 provider joins",
+      "missing_proof": "Finite provider-instance/API inventory and adequate internal overhead bounds not yet bound.",
+      "status": "PROOF_OPEN",
+      "method_approved": false
+    },
+    {
+      "id": "P_THREAD",
+      "domain": "Registered worker/encoding thread stack, TLS and FLS backing",
+      "original_obligations": [
+        "TLS gaps and FLS global callback backing",
+        "remaining encoding thread runtime allocations",
+        "registered stack pages"
+      ],
+      "method": "Reuse registered thread/stack source receipts with current lifetime/ABI and cap joins; distinguish reserved/committed stack pages, per-thread runtime/TLS/FLS and process-wide shared backing. Missing provider ownership stays explicit.",
+      "pass_gate": "All required live thread/runtime families and shared aliases accounted for at matching phases; no inference from thread count to unspecified byte width.",
+      "evidence_refs": [
+        "S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json"
+      ],
+      "implementation_dependency": "Current worker bounds and runtime instance identities",
+      "missing_proof": "TLS/FLS and runtime-provider gaps require explicit source/provider widths and lifetime proof.",
+      "status": "PROOF_OPEN",
+      "method_approved": false
+    },
+    {
+      "id": "P_GL_RESOURCE",
+      "domain": "Engine-owned GL resource payloads and shared aliases",
+      "original_obligations": [
+        "render resources beyond selected graph",
+        "transient texture/upload/framebuffer candidates",
+        "driver resource retention attribution"
+      ],
+      "method": "Join real GL object/lease/incarnation and requested resource descriptors to actual producer, pending/resident/retired lifetime and source byte envelope. Shared or borrowed objects counted once; credits and observations are mirrors unless they own distinct storage.",
+      "pass_gate": "Actual API/backend path and object lifetime proved, including overlap and retirement. Resource payload is not declared to equal all driver physical allocation.",
+      "evidence_refs": [
+        "S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "S4_02_Q01_E12_MATCHED_MEMORY_PHASE_CERTIFICATE_2026_11_28.json"
+      ],
+      "implementation_dependency": "A09 engine GL ownership graph and actual native snapshots",
+      "missing_proof": "Final complete source/resource composition and matching native phases remain open.",
+      "status": "PROOF_OPEN",
+      "method_approved": false
+    },
+    {
+      "id": "P_DRIVER",
+      "domain": "User-mode driver internals and WDDM charges",
+      "original_obligations": [
+        "individual allocations represented by retained WDDM usage",
+        "actual driver retention below aggregate totals",
+        "physical reclamation after process exit"
+      ],
+      "method": "Keep per-process/segment observations distinct from GL requested payload and process commit. Quantitative internal attribution requires a provider-supplied or otherwise valid supported allocation/lifetime proof for the exact driver/profile; WDDM total alone cannot identify owners or certify an upper bound.",
+      "pass_gate": "Original required internal attribution and lifetime obligations have direct proof; opaque/unattributed quantities remain INCOMPLETE.",
+      "evidence_refs": [
+        "S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json"
+      ],
+      "implementation_dependency": "Exact current driver/profile and finite provider proof",
+      "missing_proof": "No adequate whole driver-internal bound/ownership/reclamation proof is supplied by the existing aggregate receipts.",
+      "status": "PROOF_OPEN",
+      "method_approved": false
+    },
+    {
+      "id": "P_PLATFORM_IO",
+      "domain": "Platform search/file/generic-device provider internals",
+      "original_obligations": [
+        "transient search/internal filesystem scratch",
+        "native resources without linked static-UCRT descriptors",
+        "generic device provider attribution"
+      ],
+      "method": "Reuse the established W81 source boundary and caller-owned buffers/handles; bind provider-internal method from a valid provider contract if available. Do not restart directory/object enumeration. Wrapper forwarding, descriptor width or handle count cannot supply unknown internal bytes.",
+      "pass_gate": "Each original provider obligation has exact source/provider evidence; unsupported byte/owner claims remain INCOMPLETE.",
+      "evidence_refs": [
+        "S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json"
+      ],
+      "implementation_dependency": "Finite exact API/provider-instance mapping",
+      "missing_proof": "Existing wrapper explicitly supplies no internal owner or byte width. A valid provider-internal proof method is still required.",
+      "status": "PROOF_OPEN",
+      "method_approved": false
+    },
+    {
+      "id": "P_KERNEL",
+      "domain": "Kernel object/resource charges",
+      "original_obligations": [
+        "kernel file/resource byte sizes",
+        "application versus platform retention"
+      ],
+      "method": "Keep kernel charges in their own accounting domain and join any valid per-process/provider lifetime evidence. Object counts/layouts and process requested bytes do not establish kernel allocation size. No new system-wide or disk-object enumeration.",
+      "pass_gate": "Original quantitative/lifetime requirement has adequate supported evidence; absence of a kernel size contract is not PASS or zero.",
+      "evidence_refs": [
+        "S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json"
+      ],
+      "implementation_dependency": "Exact kernel/provider proof or separately approved method preserving original requirement",
+      "missing_proof": "Required allocation sizes/attribution are not provided by the existing source-boundary receipts.",
+      "status": "PROOF_OPEN",
+      "method_approved": false
+    },
+    {
+      "id": "P_MATCHED_TOTALS",
+      "domain": "Matched process/address-space/stack/GPU observations",
+      "original_obligations": [
+        "matched full process/memory/performance/native matrix",
+        "complete process composition without double counting"
+      ],
+      "method": "Join original named lifecycle phases by PID, EXE/source identity, world/epoch and timestamp/sequence. Preserve private commit, address-space reservation, working set, stack pages and GPU segments as distinct measures. A residual may be calculated only from disjoint same-unit observed components with an explicit mapping.",
+      "pass_gate": "Matched phases and units/lifetimes/aliases are proved; no summing engine requested upper with process commit or WDDM totals. Measurements do not replace missing source/provider upper proof.",
+      "evidence_refs": [
+        "S4_02_Q01_E12_MATCHED_MEMORY_PHASE_CERTIFICATE_2026_11_28.json",
+        "S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json"
+      ],
+      "implementation_dependency": "A09/A10 proofs and frozen S6.06 runtime matrix",
+      "missing_proof": "Full current matrix and required provider joins remain open.",
+      "status": "PROOF_OPEN",
+      "method_approved": false
+    }
+  ],
+  "join_key": [
+    "process_identity",
+    "source_build_identity",
+    "world_epoch",
+    "phase",
+    "snapshot_sequence_or_declared_time_window",
+    "allocation_or_resource_identity",
+    "owner_lifetime"
+  ],
+  "accounting_domains": [
+    "requested_data_upper",
+    "allocator_provider_backing",
+    "process_private_commit",
+    "address_space_reserved",
+    "working_set",
+    "registered_stack_reserved_committed",
+    "GPU_payload_requested",
+    "WDDM_per_segment_usage",
+    "kernel_charge"
+  ],
+  "aggregation_rule": "Only disjoint charges in the same unit/domain may be summed. Diagnostic mirrors and shared owners must not duplicate backing. Do not calculate UNATTRIBUTED by subtracting an engine requested upper from physical process/GPU observations.",
+  "negative_controls_required": [
+    "wrong process or phase join rejected",
+    "stack pages counted as engine requested data rejected",
+    "shared backing counted twice rejected",
+    "requested/commit/GPU/kernel domain mixing rejected",
+    "observed peak substituted for source upper rejected",
+    "opaque provider owner or size declared zero/PASS rejected"
+  ],
+  "finite_stop": "Evaluate only this finite domain/API proof table and existing scoped receipts. For an opaque provider lacking a valid width/ownership contract, record exact missing requirement/method and keep INCOMPLETE; do not launch open-ended OS/disk enumeration. Other engine work continues.",
+  "runtime_commands": "No new runtime/provider probe is authorized by this proposal. Bind exact APIs, commands, profiles, cases/timeouts/artifacts before implementation; reuse existing matching phase receipts where valid.",
+  "acceptance_rule": "A10 closes only when each original mandatory obligation has adequate approved and executed proof, matched totals are valid, and no mandatory UNKNOWN/UNATTRIBUTED/INCOMPLETE is hidden. This proposed table does not grant acceptance.",
+  "new_scope_added": false,
+  "mandatory_requirements_removed": 0,
+  "new_OS_or_disk_enumerations": 0,
+  "A10_complete": false,
+  "C_PROVIDER_complete": false,
+  "original_measurement_obligation_map": [
+    {
+      "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/0",
+      "original_text": "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+      "proof_domains": [
+        "P_ENGINE",
+        "P_GL_RESOURCE",
+        "P_DRIVER"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/1",
+      "original_text": "Transient item or GUI upload and framebuffer candidates and peak overlap",
+      "proof_domains": [
+        "P_ENGINE",
+        "P_GL_RESOURCE",
+        "P_ALLOCATOR"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/2",
+      "original_text": "TLS gaps and complete native, process, performance and memory matrix",
+      "proof_domains": [
+        "P_THREAD",
+        "P_MATCHED_TOTALS"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/3",
+      "original_text": "Transient filesystem internals, logging and format conversion scratch, kernel file object backing and remaining encoding thread runtime allocations",
+      "proof_domains": [
+        "P_PLATFORM_IO",
+        "P_ALLOCATOR",
+        "P_KERNEL",
+        "P_THREAD"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/0",
+      "original_text": "Static vectors replaced between checkpoints and FLS global callback backing",
+      "proof_domains": [
+        "P_ENGINE",
+        "P_ALLOCATOR",
+        "P_THREAD"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/1",
+      "original_text": "Resources reachable indirectly from slots, index liveness, allocations outside the default heap and independent ownership attribution",
+      "proof_domains": [
+        "P_ENGINE",
+        "P_ALLOCATOR",
+        "P_GL_RESOURCE"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/2",
+      "original_text": "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+      "proof_domains": [
+        "P_ENGINE",
+        "P_GL_RESOURCE",
+        "P_DRIVER"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/3",
+      "original_text": "Transient item or GUI upload and framebuffer candidates and peak overlap",
+      "proof_domains": [
+        "P_ENGINE",
+        "P_GL_RESOURCE",
+        "P_ALLOCATOR"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/4",
+      "original_text": "Transient filesystem internals, logging and format conversion scratch, kernel file object backing and remaining encoding thread runtime allocations",
+      "proof_domains": [
+        "P_PLATFORM_IO",
+        "P_ALLOCATOR",
+        "P_KERNEL",
+        "P_THREAD"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/5",
+      "original_text": "Matched full process, memory, performance and native acceptance matrix",
+      "proof_domains": [
+        "P_MATCHED_TOTALS"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/6",
+      "original_text": "Application versus platform retention, file and search backing, kernel object allocation sizes, and attribution of retained driver resources below WDDM totals",
+      "proof_domains": [
+        "P_PLATFORM_IO",
+        "P_KERNEL",
+        "P_DRIVER",
+        "P_MATCHED_TOTALS"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/7",
+      "original_text": "Individual allocations represented by retained WDDM usage and physical reclamation after process exit",
+      "proof_domains": [
+        "P_DRIVER",
+        "P_MATCHED_TOTALS"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/8",
+      "original_text": "Native resource owners without a linked static-UCRT descriptor, transient search and internal filesystem scratch, extra CRT instances and aggregate process bounds",
+      "proof_domains": [
+        "P_PLATFORM_IO",
+        "P_ALLOCATOR",
+        "P_MATCHED_TOTALS"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    },
+    {
+      "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "pointer": "/remaining_measurements/9",
+      "original_text": "Individual providers for generic device objects, transient filesystem scratch, kernel resource byte sizes and the aggregate process bounds",
+      "proof_domains": [
+        "P_PLATFORM_IO",
+        "P_KERNEL",
+        "P_MATCHED_TOTALS"
+      ],
+      "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+    }
+  ],
+  "historical_obligation_rule": "Historical remaining-measurement texts are retained for traceability, not asserted to be fresh defects. Later accepted exact receipts supersede their corresponding gaps; do not reopen accepted leaves without a real dependency change."
+}

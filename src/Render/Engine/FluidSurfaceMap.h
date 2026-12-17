@@ -2,6 +2,8 @@
 #define FLUIDSURFACEMAP_H
 
 #include "Render/Engine/RenderFogSettings.h"
+#include "Render/Engine/FluidMediumVolume.h"
+#include "Render/GlIncludes.h"
 #include "World/Chunks/ChunkManager.h"
 #include <climits>
 #include <cstdint>
@@ -13,10 +15,13 @@ typedef unsigned int GLuint;
 
 namespace cutum
 {
+namespace west_wet_packet { struct Probe; }
 
 class UBlockRegistry;
 class UBlockWorld;
 class UChunkMeshCache;
+class UShaderProgram;
+class UWorld;
 
 struct FluidSurfaceMapFrameStats
 {
@@ -29,6 +34,7 @@ struct FluidSurfaceMapFrameStats
 
 class UFluidSurfaceMap
 {
+  friend struct west_wet_packet::Probe;
 public:
   static constexpr float kNoSurfaceSentinel = URenderFogSettings::NoSurfaceSentinel;
   static constexpr int kMaxFluidShaderSlots = URenderFogSettings::MaxFluidShaderSlots;
@@ -42,13 +48,20 @@ public:
 
   void EnsureGpuResources();
   void DestroyGpuResources();
+  void InspectRenderImages(class RenderImageCensus &out) const;
 
   bool Update(UBlockWorld &world, UBlockRegistry &registry, UChunkMeshCache &cache,
               glm::ivec3 cameraBlockXZ, int scanHintY, uint64_t meshRevision,
               double lastWallMs = 0.0, bool cruise_throttle = false,
-              bool enter_throttle = false);
+              bool enter_throttle = false, uint64_t streamingFrameEpoch = 0);
 
   void Bind(int surfaceYUnit, int fluidIndexUnit, int fluidBottomUnit) const;
+  void AdvanceMedium(const UBlockWorld &world, const UBlockRegistry &registry,
+                     UChunkMeshCache &cache, glm::ivec3 eye, uint64_t frameEpoch);
+  void PrepareMedium(const UBlockWorld &world, const UBlockRegistry &registry,
+                     const UChunkMeshCache &cache, glm::ivec3 eye, bool wanted);
+  void BindMedium(const std::shared_ptr<UShaderProgram> &shader, bool allowed,
+                  const UWorld *world) const;
 
   bool IsValid() const { return Valid; }
   glm::vec2 GetOriginBlockXZ() const { return OriginBlockXZ; }
@@ -87,10 +100,21 @@ private:
   bool RefreshStaging(UBlockWorld &world, UBlockRegistry &registry,
                       UChunkMeshCache &cache, glm::ivec3 cameraBlockXZ,
                       int scanHintY, double lastWallMs, bool cruise_throttle,
-                      bool enter_throttle = false);
+                      bool enter_throttle, uint64_t streamingFrameEpoch);
   void UploadFullGpu();
   void UploadDirtyChunkGpu(glm::ivec3 groundChunk);
   void QueueGpuChunk(glm::ivec3 groundChunk);
+
+  enum class MediumUpload { Success, Refused, Uncertain };
+  MediumUpload UploadMediumPage();
+  bool ClearMediumTag(glm::ivec3 page);
+  void CollectMediumRetirement();
+  FluidMediumVolume Medium;
+  std::array<GLuint, 2> MediumHandles{}, MediumPrior{};
+  GLsync MediumRetirementFence{};
+  glm::ivec3 MediumExtent{0};
+  int MediumTextureEdge{-1};
+  bool MediumMode{false}, MediumQualified{false};
 
   int SizeBlocks{0};
   glm::ivec2 WindowOriginBlock{0};

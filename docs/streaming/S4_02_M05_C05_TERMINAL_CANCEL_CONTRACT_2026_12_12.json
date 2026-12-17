@@ -1,0 +1,56 @@
+{
+  "status": "REGISTERED_BEFORE_TERMINAL_CANCEL2_AND_CURRENT_CANONICAL",
+  "path": "S4.02/A05/N14/M05/C05/W07",
+  "parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C05_LIFECYCLE_CONTRACT_2026_12_12.json",
+    "sha256": "0acd566b157b445fb180e7def41c0178557d2dc42db20bf40871dc63142770da",
+    "bytes": 6427
+  },
+  "surviving12": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c05-surviving-lifecycle-r2\\independent-verification.json",
+    "sha256": "e1d977804236cb9917e7e0807956e59e71aac557b0d9202babfcee7ad7c914f8",
+    "bytes": 26880
+  },
+  "reset8": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c05-lifecycle-fixed-r1\\independent-verification.json",
+    "sha256": "ce0d7d3df039e65fc3bb334edd895bfda95276c93233cf4d7c4bc67ffaa48b80",
+    "bytes": 27710
+  },
+  "cases": [
+    {
+      "case": "terminal-cancel",
+      "profile": "flat"
+    },
+    {
+      "case": "terminal-cancel",
+      "profile": "full"
+    }
+  ],
+  "change": "Only add a distinct isolated CLI case that calls actual mesh.CancelAsyncMeshWork with already accepted target+peer dependency/stale-light queue work. New condition/branch does not change original12 cases. Production sources unchanged.",
+  "gates": "Actual cancellation may clear active dirty/delivery work but cannot lose these accepted durable boundary notifications or data. Independent current mesh remains;normal8 quanta/10s recover target+peer current publications with exact demand/binding epoch/incarnation. Preserve original20 by exact source projection,not replay. Refresh current canonical Release/provenance after terminal2.",
+  "build": [
+    "cmake",
+    "--build",
+    "build/desktop-msvc",
+    "--config",
+    "Release",
+    "--target",
+    "world_owned_storage_test",
+    "--parallel",
+    "8"
+  ],
+  "route": "--boundary-repair-surviving-lifecycle terminal-cancel <profile> <fresh-report>",
+  "command": "LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m05_c05_terminal_cancel_run.py",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c05-terminal-cancel-r1",
+  "timeouts_seconds": {
+    "build": 1200,
+    "process": 1200,
+    "physical": 10,
+    "canonical": 2400
+  },
+  "baseline_head": "0362a1249",
+  "C05_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

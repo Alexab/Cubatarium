@@ -1,7 +1,11 @@
+#include "World/Core/WorldThreadState.h"
 #include "World/Streaming/ColumnFlowExecutor.h"
+#include "World/Streaming/ColumnFlowRecordDomain.h"
+#include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Streaming/ColumnDesiredStage.h"
 #include "World/Streaming/ColumnEmergeState.h"
 #include "World/Streaming/ColumnRecordCoordinator.h"
+#include "World/Streaming/ColumnRecordProducerProtocol.h"
 #include "World/Streaming/ColumnTicketMap.h"
 #include "World/Streaming/ColumnVisualState.h"
 
@@ -38,6 +42,75 @@ UColumnFlowExecutor gExecutor;
 
 UColumnFlowExecutor &GetColumnFlowExecutor() { return gExecutor; }
 
+ColumnFlowRecordDomain UColumnFlowExecutor::ReadRecordDomain(
+    const UWorld &world,int requested,glm::ivec3 focus,int radius) const noexcept
+{
+  ColumnFlowRecordDomain out;
+  if(decide_world_!=&world)return out;
+  const auto &store=world.GetColumnRecords();
+  out.predecessor=store.ReadBirthSource();
+  out.executor=this;
+  out.scheduler=&SchedulerState;
+  out.generation=store.GetFlowIntentGeneration();
+  out.mesh_epoch=world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+  out.focus=focus;
+  out.radius=radius;
+  out.requested=requested;
+  const auto &settings=world.GetProceduralSettings();
+  out.min_y=settings.MinHeight;
+  out.max_y=settings.MaxHeight;
+  out.bound=out.predecessor.world==&world&&out.predecessor.store==&store&&
+      out.predecessor.manager==&world.GetBlockWorld().GetChunkManager()&&
+      SchedulerState.LiveCount()<=UColumnFlowScheduler::kMaxLiveTickets;
+  return out;
+}
+
+bool UColumnFlowExecutor::IsRecordDomainCurrent(const UWorld &world,int requested,
+    glm::ivec3 focus,int radius,const ColumnFlowRecordDomain &source) const noexcept
+{
+  if(!source.Upper())return false;
+  const auto now=ReadRecordDomain(world,requested,focus,radius);
+  return now.bound&&now.predecessor.Same(source.predecessor)&&now.executor==source.executor&&
+      now.scheduler==source.scheduler&&now.generation==source.generation&&
+      now.mesh_epoch==source.mesh_epoch&&now.focus==source.focus&&now.radius==source.radius&&
+      now.requested==source.requested&&now.min_y==source.min_y&&now.max_y==source.max_y;
+}
+
+ColumnRecordBirthProducer UColumnFlowExecutor::MakeRecordBirthProducer(
+    UWorld &world,ColumnRecordProducerKind kind,const void *input,
+    glm::ivec3 position,const ColumnRecordProducerProtocol &protocol) const noexcept
+{
+  const auto &store=world.GetColumnRecords();
+  // Borrow the existing fixed binding directly. Minting an invocation origin
+  // must not enumerate record nodes or reconstruct the source's cell totals.
+  const auto &birth=store.Birth;
+  const auto clock=birth.clock.lock();
+  const auto generation=store.GetFlowIntentGeneration();
+  if(!protocol.known||!protocol.items||!input||!clock||
+     birth.world!=&world||birth.manager!=&world.GetBlockWorld().GetChunkManager()||
+     !birth.frame||birth.overflow||!birth.revision||birth.revision==UINT64_MAX||
+     kind<ColumnRecordProducerKind::FlowStage||kind>ColumnRecordProducerKind::FlowFocus||
+     !generation||generation==UINT64_MAX)return {};
+  ColumnRecordProducerData data;
+  data.kind=kind;data.world=&world;data.owner=this;data.input=input;data.position=position;
+  data.clock=birth.clock;data.frame=world.GetStreamingFrameEpoch();
+  data.input_revision=*clock;data.source_revision=birth.revision;
+  data.epoch=world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+  data.incarnation=generation;data.protocol=protocol.value;data.items=protocol.items;
+  data.min_y=position.y;data.max_y=position.y;
+  return ColumnRecordBirthProducer(std::move(data));
+}
+
+ColumnRecordBirthProducer UColumnFlowExecutor::MakeItemBirthProducer(
+    UWorld &world,ColumnRecordProducerKind kind,const ColumnWorkItem &input) const noexcept
+{
+  const auto protocol=ColumnRecordProducerProtocol::FlowItem(input,
+      world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch(),
+      world.GetColumnRecords().GetFlowIntentGeneration());
+  return MakeRecordBirthProducer(world,kind,&input,
+      {input.column.x,input.cy,input.column.y},protocol);
+}
+
 void UColumnFlowExecutor::BeginFrame()
 {
   promote_pending_ = false;
@@ -46,27 +119,107 @@ void UColumnFlowExecutor::BeginFrame()
   promote_column_ = glm::ivec2(0);
 }
 
+void UColumnFlowExecutor::Clear()
+{
+  if (decide_world_)
+    decide_world_->GetColumnRecords().InvalidateFlowIntents();
+  SchedulerState.Clear();
+  last_dispatch_frame_.clear();
+  dispatch_expiry_.clear();
+  relight_retry_after_frame_.clear();
+  retry_expiry_.clear();
+  intent_cursor_.reset();
+  promote_pending_ = false;
+  promote_enqueued_ = false;
+  promote_priority_ = 0;
+  promote_hold_valid_ = false;
+  capture_pin_valid_ = false;
+  capture_pin_hold_ = false;
+  capture_pin_age_ = 0;
+  decide_world_ = nullptr;
+}
+
+void UColumnFlowExecutor::AdvanceCooldownFrame()
+{
+  ++frame_counter_;
+  while (!dispatch_expiry_.empty() &&
+         frame_counter_ - dispatch_expiry_.front().second >= kEnqueueCooldownFrames)
+  {
+    const auto receipt = dispatch_expiry_.front();
+    dispatch_expiry_.pop_front();
+    const auto current = last_dispatch_frame_.find(receipt.first);
+    if (current != last_dispatch_frame_.end() && current->second == receipt.second)
+      last_dispatch_frame_.erase(current);
+  }
+  while (!retry_expiry_.empty() && retry_expiry_.front().second == frame_counter_)
+  {
+    const auto receipt = retry_expiry_.front();
+    retry_expiry_.pop_front();
+    const auto current = relight_retry_after_frame_.find(receipt.first);
+    if (current != relight_retry_after_frame_.end() && current->second == receipt.second)
+      relight_retry_after_frame_.erase(current);
+  }
+}
+
+namespace
+{
+// Keep the previous stamp valid until its successor has an expiry entry.
+// A failed first append must not leave a key with no retirement path.
+template<class Map, class Receipts>
+void ArmColumnCooldown(Map &index, Receipts &receipts,
+                       const UColumnFlowExecutor::CooldownKey &key, uint32_t stamp)
+{
+  const auto [it, inserted] = index.try_emplace(key, stamp);
+  try
+  {
+    receipts.emplace_back(key, stamp);
+  }
+  catch (...)
+  {
+    if (inserted) index.erase(it);
+    throw;
+  }
+  if (!inserted) it->second = stamp;
+}
+}
+
+void UColumnFlowExecutor::SetDispatchCooldown(const CooldownKey &key)
+{
+  ArmColumnCooldown(last_dispatch_frame_, dispatch_expiry_, key, frame_counter_);
+}
+
+void UColumnFlowExecutor::SetRelightRetryCooldown(const CooldownKey &key)
+{
+  ArmColumnCooldown(relight_retry_after_frame_, retry_expiry_, key,
+                    frame_counter_ + kEnqueueCooldownFrames);
+}
+
 bool UColumnFlowExecutor::ForgetColumnWork(glm::ivec2 column)
 {
   bool forgot_work = SchedulerState.RemoveColumn(column);
-  const auto erase_column_cooldowns = [&](auto &entries)
+  if (decide_world_)
+    forgot_work = decide_world_->GetColumnRecords().ForgetFlowIntents(column) || forgot_work;
+  // Exactly four structural keys can belong to this column. Retirement must
+  // not scan the history of every other column on each successful unload.
+  for (const auto kind : {ColumnWorkKind::RelightThenMesh,
+                          ColumnWorkKind::FirstMesh,
+                          ColumnWorkKind::RemeshSeam,
+                          ColumnWorkKind::PromoteRelight})
   {
-    for (auto it = entries.begin(); it != entries.end();)
-    {
-      if (it->first.x == column.x && it->first.z == column.y)
-      {
-        it = entries.erase(it);
-        forgot_work = true;
-      }
-      else
-      {
-        ++it;
-      }
-    }
-  };
-  erase_column_cooldowns(last_dispatch_frame_);
-  erase_column_cooldowns(relight_retry_after_frame_);
-  forgot_work = column_job_stage_.erase(ColumnKey(column)) != 0 || forgot_work;
+    const auto key = MakeCooldownKey(column, kind);
+    forgot_work = last_dispatch_frame_.erase(key) != 0 || forgot_work;
+    forgot_work = relight_retry_after_frame_.erase(key) != 0 || forgot_work;
+  }
+  if (decide_world_)
+  {
+    auto &records = decide_world_->GetColumnRecords();
+    forgot_work = records.GetFlowJobStage(column) != ColumnJobStage::Absent || forgot_work;
+    ColumnRecordProducerProtocol protocol;protocol.Position({column.x,0,column.y});
+    protocol.Add(static_cast<unsigned>(ColumnJobStage::Absent));protocol.Count(1);
+    records.SetFlowJobStage(column, ColumnJobStage::Absent,
+        MakeRecordBirthProducer(*decide_world_,ColumnRecordProducerKind::FlowRetirement,
+            &column,{column.x,0,column.y},protocol));
+  }
 
   if (promote_pending_ && promote_column_.x == column.x &&
       promote_column_.y == column.y)
@@ -119,18 +272,18 @@ UColumnFlowExecutor::ResolveRelightPromoteColumn(glm::ivec2 fallback) const
 
 ColumnJobStage UColumnFlowExecutor::GetColumnJobStage(glm::ivec2 column) const
 {
-  const auto it = column_job_stage_.find(ColumnKey(column));
-  if (it == column_job_stage_.end())
-  {
-    return ColumnJobStage::Absent;
-  }
-  return it->second;
+  return decide_world_ ? decide_world_->GetColumnRecords().GetFlowJobStage(column)
+                       : ColumnJobStage::Absent;
 }
 
-void UColumnFlowExecutor::SetColumnJobStage(glm::ivec2 column,
+void UColumnFlowExecutor::SetColumnJobStage(UWorld &world, glm::ivec2 column,
                                             ColumnJobStage stage)
 {
-  column_job_stage_[ColumnKey(column)] = stage;
+  ColumnRecordProducerProtocol protocol;protocol.Position({column.x,0,column.y});
+  protocol.Add(static_cast<unsigned>(stage));protocol.Count(1);
+  world.GetColumnRecords().SetFlowJobStage(column, stage,
+      MakeRecordBirthProducer(world,ColumnRecordProducerKind::FlowStage,
+          &stage,{column.x,0,column.y},protocol));
 }
 
 bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
@@ -144,7 +297,7 @@ bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
       glm::ivec3(column.x, min_cy, column.y));
   if (!has_chunk)
   {
-    SetColumnJobStage(column, ColumnJobStage::Absent);
+    SetColumnJobStage(world, column, ColumnJobStage::Absent);
     return false;
   }
 
@@ -155,11 +308,18 @@ bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
   for (int cy = min_cy; cy <= max_cy; ++cy)
   {
     const glm::ivec3 coord(column.x, cy, column.y);
-    if (mesh.IsPendingGpuApply(coord) || mesh.IsGpuExtractInFlight(coord))
+    const bool gpu_owned = mesh.IsPendingGpuApply(coord) || mesh.IsGpuExtractInFlight(coord);
+    if (gpu_owned)
     {
       gpu_pending = true;
     }
-    if (mesh.IsChunkMeshDirty(coord) || mesh.HasInflightMeshBuild(coord))
+    // ActiveMeshSourceRevision spans CPU compute and GPU publication. Its
+    // continued ownership after transfer is not a second CPU worker. A newer
+    // real CPU/capture job can still coexist with an older GPU ticket.
+    if (mesh.IsChunkMeshDirty(coord) ||
+        mesh.GetCache().HasCpuMeshBuildInFlight(coord) ||
+        mesh.GetCache().HasPendingCaptureWork(coord) ||
+        (!gpu_owned && mesh.HasInflightMeshBuild(coord)))
     {
       meshing = true;
     }
@@ -170,19 +330,10 @@ bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
     }
   }
 
-  const ColumnEmergeState emerge = world.GetColumnEmergeState(ground);
-  if (emerge == ColumnEmergeState::Meshing)
-  {
-    meshing = true;
-  }
-  if (emerge == ColumnEmergeState::Lighting)
-  {
-    pending_light = true;
-  }
-
-  const bool render_ready = world.IsColumnRenderReady(ground);
-  const bool lit_ready =
-      !pending_light && !render_ready && has_chunk && !meshing && !gpu_pending;
+  // Missing queue metadata does not settle a section's calculation debt.
+  // Coarse column labels are scheduling projections, not light certificates.
+  const auto [lit_ready, render_ready] = world.GetColumnReadiness(ground);
+  pending_light = pending_light || !lit_ready;
 
   ColumnWorldTruth truth{};
   truth.has_chunk = has_chunk;
@@ -208,7 +359,12 @@ bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
     }
   }
 
-  ColumnRecord &rec = world.GetColumnRecords().GetOrCreate(column);
+  ColumnRecordProducerProtocol protocol;protocol.Position(ground);
+  protocol.Add(truth.has_chunk);protocol.Add(truth.pending_light);protocol.Add(truth.lit_ready);
+  protocol.Add(truth.meshing);protocol.Add(truth.gpu_pending);protocol.Add(truth.render_ready);
+  protocol.Add(truth.published_gpu_handle);protocol.Count(1);
+  ColumnRecord &rec = world.GetColumnRecords().GetOrCreate(column,
+      MakeRecordBirthProducer(world,ColumnRecordProducerKind::FlowTruth,&truth,ground,protocol));
   const ColumnJobStage from_record =
       UColumnRecordCoordinator::SyncFromWorldTruth(rec, truth);
   const ColumnJobStage legacy = DeriveColumnJobStage(
@@ -216,7 +372,7 @@ bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
   // Stage diffs counted once per SyncFocusRing (gauge). Do not
   // LogShadowMismatch here — that exploded to ~10k+/flight (211857) and is not
   // Decide* cutover SoT.
-  SetColumnJobStage(column, from_record);
+  SetColumnJobStage(world, column, from_record);
   return from_record != legacy;
 }
 
@@ -225,12 +381,13 @@ void UColumnFlowExecutor::SyncFocusRingColumnJobStages(UWorld &world,
                                                        int focus_radius)
 {
   int stage_disagree = 0;
-  for (int dz = -focus_radius; dz <= focus_radius; ++dz)
+  const auto ring=ColumnInterestDomain::Read(focus_ground,focus_radius);
+  for (int64_t z=ring.min_z; focus_radius>=0 && z<=ring.max_z; ++z)
   {
-    for (int dx = -focus_radius; dx <= focus_radius; ++dx)
+    for (int64_t x=ring.min_x; x<=ring.max_x; ++x)
     {
       if (SyncColumnJobStageFromWorld(
-              world, glm::ivec2(focus_ground.x + dx, focus_ground.z + dz)))
+              world, glm::ivec2(int(x),int(z))) && stage_disagree<INT_MAX)
       {
         ++stage_disagree;
       }
@@ -247,25 +404,26 @@ void UColumnFlowExecutor::CountFocusRingJobStages(
   out_meshing = 0;
   out_gpu_pending = 0;
   out_render_ready = 0;
-  for (int dz = -focus_radius; dz <= focus_radius; ++dz)
+  const auto ring=ColumnInterestDomain::Read(focus_ground,focus_radius);
+  for (int64_t z=ring.min_z; focus_radius>=0 && z<=ring.max_z; ++z)
   {
-    for (int dx = -focus_radius; dx <= focus_radius; ++dx)
+    for (int64_t x=ring.min_x; x<=ring.max_x; ++x)
     {
       const ColumnJobStage stage = GetColumnJobStage(
-          glm::ivec2(focus_ground.x + dx, focus_ground.z + dz));
+          glm::ivec2(int(x),int(z)));
       switch (stage)
       {
       case ColumnJobStage::PendingLight:
-        ++out_pending_light;
+        if(out_pending_light<INT_MAX)++out_pending_light;
         break;
       case ColumnJobStage::Meshing:
-        ++out_meshing;
+        if(out_meshing<INT_MAX)++out_meshing;
         break;
       case ColumnJobStage::GpuPending:
-        ++out_gpu_pending;
+        if(out_gpu_pending<INT_MAX)++out_gpu_pending;
         break;
       case ColumnJobStage::RenderReady:
-        ++out_render_ready;
+        if(out_render_ready<INT_MAX)++out_render_ready;
         break;
       default:
         break;
@@ -329,7 +487,7 @@ const ColumnRecord &RecordForDecide(UWorld &world, glm::ivec2 column)
   {
     return *rec;
   }
-  thread_local ColumnRecord scratch{};
+  auto &scratch=detail::CallingWorldThreadState().FallbackRecord;
   scratch = {};
   scratch.resident = world.GetBlockWorld().GetChunkManager().HasChunk(
       glm::ivec3(column.x, 0, column.y));
@@ -337,8 +495,34 @@ const ColumnRecord &RecordForDecide(UWorld &world, glm::ivec2 column)
 }
 } // namespace
 
-void UColumnFlowExecutor::Enqueue(const ColumnWorkItem &item)
+void UColumnFlowExecutor::EnqueueForWorld(UWorld &world, const ColumnWorkItem &item)
 {
+  const auto epoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+  world.GetColumnRecords().NoteFlowIntent(item, epoch,
+      MakeItemBirthProducer(world,ColumnRecordProducerKind::FlowWorldIntent,item));
+  // A callback for another/staging world must not retarget the active queue.
+  // Its intent is picked up when that world's consumer binds normally.
+  if (decide_world_ == &world)
+    Enqueue(item);
+}
+
+bool UColumnFlowExecutor::TransferToScheduler(UWorld &world, const ColumnWorkItem &incoming)
+{
+  auto item = incoming;
+  const auto epoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+  auto &intent = world.GetColumnRecords().NoteFlowIntent(item, epoch,
+      MakeItemBirthProducer(world,ColumnRecordProducerKind::FlowTransfer,incoming));
+  item.cy = intent.cy;
+  item.priority = intent.priority;
+  item.scan_full_focus = intent.scan_full_focus;
+  const bool accepted = SchedulerState.Enqueue(item);
+  if (accepted) intent = {};
+  return accepted;
+}
+
+void UColumnFlowExecutor::Enqueue(const ColumnWorkItem &incoming)
+{
+  ColumnWorkItem item = incoming;
   const bool targeted_first_mesh_waits_for_light =
       item.kind == ColumnWorkKind::FirstMesh && !item.scan_full_focus &&
       decide_world_ != nullptr &&
@@ -424,6 +608,16 @@ void UColumnFlowExecutor::Enqueue(const ColumnWorkItem &item)
       return;
     }
   }
+  ColumnFlowIntent *intent = nullptr;
+  if (decide_world_)
+  {
+    const auto epoch = decide_world_->GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    intent = &decide_world_->GetColumnRecords().NoteFlowIntent(item, epoch,
+        MakeItemBirthProducer(*decide_world_,ColumnRecordProducerKind::FlowEnqueue,incoming));
+    item.cy = intent->cy;
+    item.priority = intent->priority;
+    item.scan_full_focus = intent->scan_full_focus;
+  }
   const auto key = MakeCooldownKey(item.column, item.kind);
   const auto it = last_dispatch_frame_.find(key);
   const bool replace_blocked_first_mesh =
@@ -438,11 +632,53 @@ void UColumnFlowExecutor::Enqueue(const ColumnWorkItem &item)
   if (replace_blocked_first_mesh &&
       SchedulerState.ReplaceColumnTicket(item, ColumnWorkKind::FirstMesh))
   {
+    if (intent) *intent = {};
     return;
   }
-  SchedulerState.Enqueue(item);
+  if (decide_world_)
+    TransferToScheduler(*decide_world_, item);
+  else
+    SchedulerState.Enqueue(item);
   // Era17: do NOT arm last_dispatch at Enqueue — HasRepairTicket is Contains
   // only. last_dispatch_frame_ remains enqueue cooldown after Dispatch.
+}
+
+void UColumnFlowExecutor::ReplayAdmissionIntents(UWorld &world)
+{
+  std::vector<glm::ivec2> keys;
+  try
+  {
+    world.GetColumnRecords().CollectKeysAfter(intent_cursor_, ColumnFlowRecordDomain::ReplayKeys, keys);
+  }
+  catch (const std::bad_alloc &)
+  {
+    // The cursor advanced only past keys already collected.
+  }
+  for (const auto column : keys)
+  {
+    const auto *record = world.GetColumnRecords().FindFlowIntents(column,
+        world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch());
+    if (!record) continue;
+    for (size_t kind = 0; kind < record->flow_intent.size(); ++kind)
+    {
+      const auto intent = record->flow_intent[kind];
+      if (!intent.pending) continue;
+      ColumnWorkItem item{};
+      item.column = column;
+      item.kind = static_cast<ColumnWorkKind>(kind);
+      item.cy = intent.cy;
+      item.priority = intent.priority;
+      item.scan_full_focus = intent.scan_full_focus;
+      try
+      {
+        Enqueue(item);
+      }
+      catch (const std::bad_alloc &)
+      {
+        // The durable intent survives until scheduler admission succeeds.
+      }
+    }
+  }
 }
 
 void UColumnFlowExecutor::RunPromoteRelightNow(UWorld &world,
@@ -460,6 +696,19 @@ bool UColumnFlowExecutor::HasRepairTicket(glm::ivec2 column) const
   // Progress (Dirty/Inflight/PendingLight) is tracked separately via
   // UWorld::ColumnHasRepairProgress for NoTicket / Collect skip.
   return SchedulerState.ContainsColumn(column);
+}
+
+bool UColumnFlowExecutor::HasTicketForWorld(const UWorld &world,
+                                           glm::ivec2 column,
+                                           ColumnWorkKind kind) const
+{
+  return decide_world_ == &world && SchedulerState.Contains(column, kind);
+}
+
+bool UColumnFlowExecutor::HasRepairTicketForWorld(const UWorld &world,
+                                                 glm::ivec2 column) const
+{
+  return decide_world_ == &world && HasRepairTicket(column);
 }
 
 bool UColumnFlowExecutor::HasTargetedRepairTicket(glm::ivec2 column) const
@@ -490,28 +739,28 @@ void UColumnFlowExecutor::AdvanceColumn(UWorld &world,
                                         glm::ivec3 focus_ground_horiz,
                                         int focus_radius, int admit_batch)
 {
-  last_dispatch_frame_[MakeCooldownKey(work.column, work.kind)] =
-      frame_counter_;
+  const auto dispatch_key = MakeCooldownKey(work.column, work.kind);
+  SetDispatchCooldown(dispatch_key);
   ColumnEmergeState requested = ColumnEmergeState::Meshing;
   switch (work.kind)
   {
   case ColumnWorkKind::RelightThenMesh:
   case ColumnWorkKind::PromoteRelight:
     requested = ColumnEmergeState::Lighting;
-    SetColumnJobStage(work.column, ColumnJobStage::PendingLight);
+    SetColumnJobStage(world, work.column, ColumnJobStage::PendingLight);
     break;
   case ColumnWorkKind::FirstMesh:
   case ColumnWorkKind::RemeshSeam:
     requested = ColumnEmergeState::Meshing;
-    SetColumnJobStage(work.column, ColumnJobStage::Meshing);
+    SetColumnJobStage(world, work.column, ColumnJobStage::Meshing);
     break;
   }
   const glm::ivec3 ground(work.column.x, 0, work.column.y);
   world.SetColumnEmergeState(ground, requested);
   // Closeout E0/E: TicketMap desire + one-inflight mirror on ColumnRecord.
   {
-    const int horiz = std::max(std::abs(work.column.x - focus_ground_horiz.x),
-                               std::abs(work.column.y - focus_ground_horiz.z));
+    const int horiz = static_cast<int>(std::min<int64_t>(INT_MAX,
+        ChunkRepairHorizontalDistance(work.column,{focus_ground_horiz.x,focus_ground_horiz.z})));
     const ColumnTicketLevel ticket = TicketLevelForRing(horiz);
     const bool missing = work.kind == ColumnWorkKind::FirstMesh;
     const bool pending = work.kind == ColumnWorkKind::RelightThenMesh ||
@@ -519,22 +768,19 @@ void UColumnFlowExecutor::AdvanceColumn(UWorld &world,
     const bool dark = work.kind == ColumnWorkKind::RemeshSeam;
     const ColumnDesiredStage desired = DesiredStageFromTicket(
         ticket, world.GetColumnEmergeState(ground), missing, pending, dark);
-    auto &rec = world.GetColumnRecords().GetOrCreate(work.column);
+    auto protocol=ColumnRecordProducerProtocol::FlowItem(work,
+        world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch(),
+        world.GetColumnRecords().GetFlowIntentGeneration());
+    protocol.Add(static_cast<unsigned>(desired));
+    auto &rec = world.GetColumnRecords().GetOrCreate(work.column,
+        MakeRecordBirthProducer(world,ColumnRecordProducerKind::FlowWork,&work,
+            {work.column.x,work.cy,work.column.y},protocol));
     rec.desired = desired;
-    // Flow relight tickets only request admission into the persistence queue;
-    // they are not the light job itself. Persistence/async state owns that
-    // work. Marking the ticket as an in-flight job here made PendingLight debt
-    // look permanently owned after a FIFO admission refusal.
-    const bool record_tracks_job =
-        !pending && !world.IsPendingLightBeforeMesh(work.column);
-    if (record_tracks_job)
-    {
-      rec.inflight_job = frame_counter_ == 0 ? 1 : frame_counter_;
-      // Q6: stamp pending immediately so RecordWants* / Decide* see in-flight
-      // before the next SyncFocusRing (stops legacy re-feed mismatch spam).
-      rec.pending.token = rec.inflight_job;
-      rec.pending.stage = ColumnJobStage::Meshing;
-    }
+    // Every flow ticket requests admission, including FirstMesh and seam
+    // repair. It is not a worker job. A refused/no-op admission must not
+    // manufacture a token which survives the next world-truth sync and
+    // suppresses recovery. Dirty/capture/CPU/GPU owners supply actual pending
+    // state through SyncColumnJobStageFromWorld after admission.
   }
   const glm::ivec2 *only = work.scan_full_focus ? nullptr : &work.column;
   glm::vec2 forward_xz = world.GetLastMovementDirXz();
@@ -586,9 +832,8 @@ void UColumnFlowExecutor::AdvanceColumn(UWorld &world,
     {
       const CooldownKey retry_key =
           MakeCooldownKey(work.column, ColumnWorkKind::RelightThenMesh);
-      relight_retry_after_frame_[retry_key] =
-          frame_counter_ + kEnqueueCooldownFrames;
-      SchedulerState.Enqueue(work);
+      SetRelightRetryCooldown(retry_key);
+      TransferToScheduler(world, work);
     }
     else
     {
@@ -631,9 +876,8 @@ void UColumnFlowExecutor::AdvanceColumn(UWorld &world,
       retry.cy = kColumnWorkWholeRemeshBandCy;
       const CooldownKey retry_key =
           MakeCooldownKey(retry.column, ColumnWorkKind::RelightThenMesh);
-      relight_retry_after_frame_[retry_key] =
-          frame_counter_ + kEnqueueCooldownFrames;
-      SchedulerState.Enqueue(retry);
+      SetRelightRetryCooldown(retry_key);
+      TransferToScheduler(world, retry);
     }
     break;
   }
@@ -645,14 +889,15 @@ int UColumnFlowExecutor::DrainBudget(UWorld &world, int n,
 {
   BindDecideWorld(&world);
   FlushPromoteRequest();
-  ++frame_counter_;
+  AdvanceCooldownFrame();
+  ReplayAdmissionIntents(world);
   int drained = 0;
   int deferred_n = 0;
   int cooldown_deferred_n = 0;
   // A deadline-deferred high-priority item must not hide an eligible
   // FirstMesh/repair ticket behind it. Probe a small bounded slice of the
   // queue while counting only successfully dispatched work against n.
-  const int probe_budget = std::clamp(std::max(n, 1) * 4, 4, 16);
+  const int probe_budget = ColumnFlowRecordDomain::ProbeBudget(n);
   int probed = 0;
   auto &telemetry = world.GetPhysicsTelemetryMutable();
   telemetry.ColumnFlowQueueLiveN =
@@ -688,8 +933,18 @@ int UColumnFlowExecutor::DrainBudget(UWorld &world, int n,
   std::vector<ColumnWorkItem> deferred;
   deferred.reserve(static_cast<size_t>(probe_budget));
   ColumnWorkItem work{};
-  while (drained < n && probed < probe_budget && SchedulerState.DrainOne(work))
+  while (drained < n && probed < probe_budget && SchedulerState.PeekOne(work))
   {
+    // The scheduler still owns this exact ticket while cold record admission
+    // can fail. After dequeue the durable kind protects deferred work and any
+    // exception before an executable successor accepts it.
+    auto &records = world.GetColumnRecords();
+    const auto intent_epoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    const auto intent_generation = records.GetFlowIntentGeneration();
+    const auto record_epoch = records.Birth.epoch;
+    auto &prepared_intent = records.NoteFlowIntent(work, intent_epoch,
+        MakeItemBirthProducer(world, ColumnRecordProducerKind::FlowTransfer, work));
+    if (!SchedulerState.DrainOne(work)) break;
     ++probed;
     const size_t kind_index = ColumnFlowKindIndex(work.kind);
     if (kind_index < 4)
@@ -703,7 +958,8 @@ int UColumnFlowExecutor::DrainBudget(UWorld &world, int n,
       const auto retry_it = relight_retry_after_frame_.find(retry_key);
       if (retry_it != relight_retry_after_frame_.end())
       {
-        if (frame_counter_ < retry_it->second)
+        const uint32_t remaining = retry_it->second - frame_counter_;
+        if (remaining && remaining <= kEnqueueCooldownFrames)
         {
           deferred.push_back(work);
           if (kind_index < 4)
@@ -761,8 +1017,59 @@ int UColumnFlowExecutor::DrainBudget(UWorld &world, int n,
     const bool reserved_post_deadline_unit =
         deadline_exhausted_before && critical &&
         UFrameDeadline::Get().CriticalUnitsUsed() > critical_units_before;
+    ColumnWorkItem recovery = work;
+    recovery.cy = prepared_intent.cy;
+    recovery.priority = prepared_intent.priority;
+    recovery.scan_full_focus = prepared_intent.scan_full_focus;
+    const bool dispatched_scope_covers_intent =
+        (work.cy == recovery.cy || work.cy == kColumnWorkWholeColumnCy) &&
+        work.priority >= recovery.priority &&
+        (work.scan_full_focus || !recovery.scan_full_focus);
+    // New same-kind submissions made during admission must remain distinct
+    // from this stack-owned input. Restore by merging, never by overwriting.
+    prepared_intent = {};
+    const auto restore_intent = [&]() noexcept
+    {
+      if (decide_world_ != &world || records.Birth.epoch != record_epoch ||
+          records.GetFlowIntentGeneration() != intent_generation ||
+          world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch() != intent_epoch)
+        return;
+      const auto current = records.Records.find(PackColumnKey(work.column));
+      if (current != records.Records.end() &&
+          current->second.flow_intent_epoch == intent_epoch &&
+          current->second.flow_intent_generation == intent_generation)
+        current->second.flow_intent[kind_index].Merge(recovery);
+    };
+    const auto dispatch_key = MakeCooldownKey(work.column, work.kind);
+    const auto previous_dispatch = last_dispatch_frame_.find(dispatch_key);
+    const std::optional<uint32_t> previous_dispatch_frame =
+        previous_dispatch == last_dispatch_frame_.end()
+            ? std::nullopt : std::optional<uint32_t>{previous_dispatch->second};
+    const size_t previous_expiry_size = dispatch_expiry_.size();
     const auto dispatch_started = std::chrono::steady_clock::now();
-    AdvanceColumn(world, work, focus_ground_horiz, focus_radius, admit_batch);
+    try
+    {
+      AdvanceColumn(world, work, focus_ground_horiz, focus_radius, admit_batch);
+    }
+    catch (...)
+    {
+      restore_intent();
+      if (decide_world_ == &world && records.Birth.epoch == record_epoch &&
+          records.GetFlowIntentGeneration() == intent_generation)
+      {
+        const auto current = last_dispatch_frame_.find(dispatch_key);
+        if (!previous_dispatch_frame)
+          last_dispatch_frame_.erase(dispatch_key);
+        else if (current != last_dispatch_frame_.end())
+          current->second = *previous_dispatch_frame;
+        if (dispatch_expiry_.size() == previous_expiry_size + 1 &&
+            dispatch_expiry_.back().first == dispatch_key &&
+            dispatch_expiry_.back().second == frame_counter_)
+          dispatch_expiry_.pop_back();
+      }
+      throw;
+    }
+    if (!dispatched_scope_covers_intent) restore_intent();
     const double dispatch_ms =
         std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - dispatch_started)
@@ -785,7 +1092,7 @@ int UColumnFlowExecutor::DrainBudget(UWorld &world, int n,
   }
   for (const ColumnWorkItem &item : deferred)
   {
-    SchedulerState.Enqueue(item);
+    TransferToScheduler(world, item);
   }
   telemetry.ColumnFlowProbedN = std::max(telemetry.ColumnFlowProbedN, probed);
   telemetry.ColumnFlowCooldownDeferredN =
@@ -845,16 +1152,17 @@ void UColumnFlowExecutor::TickDerived(
     bool prep_over_budget)
 {
   BindDecideWorld(&world);
-  ++frame_counter_;
+  AdmissionSink intent_sink{*this, world};
+  AdvanceCooldownFrame();
   const glm::ivec2 focus(focus_ground_horiz.x, focus_ground_horiz.z);
   std::vector<glm::ivec2> pending_cols;
   std::vector<glm::ivec2> sticky_cols;
   world.CollectPendingLightFocusColumns(focus_ground_horiz, focus_radius,
                                         pending_cols,
-                                        std::max(64, recover_n * 4));
+                                        ColumnFlowRecordDomain::PendingLimit(recover_n));
   world.CollectStickyRemeshFocusColumns(focus_ground_horiz, focus_radius,
                                         sticky_cols,
-                                        std::max(2, recover_n / 2));
+                                        ColumnFlowRecordDomain::StickyLimit(recover_n));
 
   // should_first_mesh FIRST: priority must beat RelightThenMesh (recover+50)
   // or DrainBudget spends the frame on Capture while the rim hole stays empty
@@ -868,7 +1176,7 @@ void UColumnFlowExecutor::TickDerived(
     item.column = focus;
     item.kind = ColumnWorkKind::FirstMesh;
     item.priority =
-        ColumnFlowFirstMeshPriority(100 + admit_n, /*horiz=*/0, focus_radius);
+        ColumnFlowFirstMeshPriority(ColumnFlowRecordDomain::Priority(100LL + admit_n), /*horiz=*/0, focus_radius);
     item.scan_full_focus = true;
     item.cy = kColumnWorkWholeRemeshBandCy;
     Enqueue(item);
@@ -877,7 +1185,16 @@ void UColumnFlowExecutor::TickDerived(
     const ColumnDesiredStage desired = DesiredStageFromTicket(
         ticket, world.GetColumnEmergeState(glm::ivec3(focus.x, 0, focus.y)),
         true, false, false);
-    world.GetColumnRecords().SetDesired(focus, desired);
+    auto protocol=ColumnRecordProducerProtocol::FlowItem(item,
+        world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch(),
+        world.GetColumnRecords().GetFlowIntentGeneration());
+    protocol.Add(static_cast<unsigned>(desired));protocol.Position(focus_ground_horiz);
+    protocol.Add(static_cast<uint32_t>(focus_radius));protocol.Add(moving);
+    protocol.Add(missing_visible_mesh);protocol.Add(visual_holes);protocol.Add(idle_remesh_debt);
+    protocol.Add(static_cast<uint32_t>(admit_n));
+    world.GetColumnRecords().SetDesired(focus, desired,
+        MakeRecordBirthProducer(world,ColumnRecordProducerKind::FlowFocus,&item,
+            {focus.x,item.cy,focus.y},protocol));
   }
 
   // A pending-light column may already have a FirstMesh ticket from an older
@@ -895,8 +1212,7 @@ void UColumnFlowExecutor::TickDerived(
     {
       break;
     }
-    const int horiz =
-        std::max(std::abs(col.x - focus.x), std::abs(col.y - focus.y));
+    const auto horiz = ChunkRepairHorizontalDistance(col, focus);
     if (horiz > orphan_reticket_radius ||
         !SchedulerState.Contains(col, ColumnWorkKind::FirstMesh) ||
         !world.IsPendingLightBeforeMesh(col) ||
@@ -916,8 +1232,8 @@ void UColumnFlowExecutor::TickDerived(
   // While missing FirstMesh, keep Relight priority below FirstMesh (≤99).
   if (!idle_remesh_debt && !idle_focus_dirty_debt && recover_n > 0)
   {
-    const int relight_hi = missing_visible_mesh ? 55 : (recover_n + 50);
-    const int promote_hi = missing_visible_mesh ? 45 : (recover_n + 20);
+    const int64_t relight_hi = missing_visible_mesh ? 55 : (recover_n + 50LL);
+    const int promote_hi = missing_visible_mesh ? 45 : ColumnFlowRecordDomain::Priority(recover_n + 20LL);
     int enq = 0;
     for (const glm::ivec2 &col : pending_cols)
     {
@@ -925,11 +1241,10 @@ void UColumnFlowExecutor::TickDerived(
       {
         break;
       }
-      const int horiz =
-          std::max(std::abs(col.x - focus.x), std::abs(col.y - focus.y));
+      const auto horiz = ChunkRepairHorizontalDistance(col, focus);
       Enqueue(col, ColumnWorkKind::RelightThenMesh,
               ColumnFlowRelightPriorityUnderMiss(
-                  relight_hi - enq, horiz, focus_radius, missing_visible_mesh));
+                  ColumnFlowRecordDomain::Priority(relight_hi - enq), horiz, focus_radius, missing_visible_mesh));
       ++enq;
     }
     // One Promote/frame via coalesce — AdvanceColumn promotes focus radius.
@@ -1001,15 +1316,12 @@ void UColumnFlowExecutor::TickDerived(
                      ? 1
                      : ((!moving && visible_black_n >= 25) ? 6 : 3));
       const int kRingScan = (latch_debt_bias && moving) ? 1 : 4;
-      for (int dz = -kRingScan; dz <= kRingScan && ring_enq < kRingTopK; ++dz)
+      const auto ring = ColumnInterestDomain::Read(fg, kRingScan);
+      for (int64_t z = ring.min_z; z <= ring.max_z && ring_enq < kRingTopK; ++z)
       {
-        for (int dx = -kRingScan; dx <= kRingScan && ring_enq < kRingTopK; ++dx)
+        for (int64_t x = ring.min_x; x <= ring.max_x && ring_enq < kRingTopK; ++x)
         {
-          if (std::max(std::abs(dx), std::abs(dz)) > kRingScan)
-          {
-            continue;
-          }
-          const glm::ivec2 col(fg.x + dx, fg.z + dz);
+          const glm::ivec2 col{int(x), int(z)};
           if (col == focus)
           {
             continue;
@@ -1205,7 +1517,7 @@ void UColumnFlowExecutor::TickDerived(
     }
     if (!stale_dark_cols.empty())
     {
-      EnqueueVisibleBlackRepairTickets(SchedulerState, focus, stale_dark_cols);
+      EnqueueVisibleBlackRepairTickets(intent_sink, focus, stale_dark_cols);
     }
     // FZ2-R6 / FZ2.2-C2a: second collect idle-only; C2c enter peak one-shot.
     // FZ2.7-P15b (ex-P14 F4): also one moving second pass under no_ticket
@@ -1229,7 +1541,7 @@ void UColumnFlowExecutor::TickDerived(
                                          extra, remain);
       if (!extra.empty())
       {
-        EnqueueVisibleBlackRepairTickets(SchedulerState, focus, extra);
+        EnqueueVisibleBlackRepairTickets(intent_sink, focus, extra);
       }
     }
     else if (second_pass_enter_peak)
@@ -1245,13 +1557,13 @@ void UColumnFlowExecutor::TickDerived(
                                            remain);
         if (!extra.empty())
         {
-          EnqueueVisibleBlackRepairTickets(SchedulerState, focus, extra);
+          EnqueueVisibleBlackRepairTickets(intent_sink, focus, extra);
         }
       }
     }
     if (!void_dark_cols.empty())
     {
-      EnqueueVoidDarkRelightTickets(SchedulerState, focus, void_dark_cols);
+      EnqueueVoidDarkRelightTickets(intent_sink, focus, void_dark_cols);
       // G1: Note+FIFO for every void ticket (collect already ≤void_cap ~2–4).
       // Previously only under void_pressure with note_cap=2 → FullyDarkStalled
       // while RelightThenMesh sat in the heap without PendingLight progress.
@@ -1323,12 +1635,12 @@ void UColumnFlowExecutor::TickDerived(
     }
     if (!stale_dark_cols.empty())
     {
-      EnqueueStickyStaleRepairTickets(SchedulerState, focus, /*sticky*/ {},
+      EnqueueStickyStaleRepairTickets(intent_sink, focus, /*sticky*/ {},
                                       stale_dark_cols);
     }
     if (!void_dark_cols.empty())
     {
-      EnqueueVoidDarkRelightTickets(SchedulerState, focus, void_dark_cols);
+      EnqueueVoidDarkRelightTickets(intent_sink, focus, void_dark_cols);
       for (const glm::ivec2 &col : void_dark_cols)
       {
         if (world.IsPendingLightBeforeMesh(col))

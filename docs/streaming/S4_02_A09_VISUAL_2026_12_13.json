@@ -1,0 +1,166 @@
+{
+  "head": "22474840d046c631e64a4af41c5c04ef310f402a",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\postcommit-witness.json",
+    "sha256": "013bf1b4762011b847fc05e202453c021a3958844321128b48d6e6d99e63ebbc",
+    "bytes": 2652
+  },
+  "source_before": "0940f4caffa9aaec161fc60cf13de1acd768c9e3ebd6b94d4bd5df8061414b5a",
+  "preimage": {
+    "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\AppRunner.cpp",
+    "sha256": "aa531c4c24b6df4cd7752fb7831550d728f1b4c6ef6e8c92776bc27e0baeb604",
+    "bytes": 174246
+  },
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "history": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W38_SHARED_PREVIEW_CERTIFICATE_2026_11_26.json",
+      "sha256": "b1f3857a0d6780976bbffb72d02f0abc861c558d339716f40e29ac8a5ad3a5d2",
+      "bytes": 13834
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W39_OBJECT_ICON_CERTIFICATE_2026_11_26.json",
+      "sha256": "6b6070bb2f568c13031a1eeda7c7ae6d9be26e5d88f427fb83ecef453b83a96e",
+      "bytes": 16627
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W40_ICON_SERVICE_CERTIFICATE_2026_11_26.json",
+      "sha256": "32ba276f8feb2dab172f14f8893797fd65d14ff52c7f086b2bcdce0be287fab3",
+      "bytes": 17507
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W41_ICON_CODECS_CERTIFICATE_2026_11_26.json",
+      "sha256": "43cab53ccbe1e73631b0f6a3e0fd9729316a99020124a4fc2d295b13081ea8b4",
+      "bytes": 17531
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W42_CREATURE_ITEM_ICONS_CERTIFICATE_2026_11_26.json",
+      "sha256": "7cd31cb975516c36befb4cb79286cae6127a9e641ecb2c9fac3dcd25cc33af73",
+      "bytes": 25158
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W43_SHARED_VISUAL_SOURCES_CERTIFICATE_2026_11_26.json",
+      "sha256": "7034727948b5f4b27778c4bd217b4aa39841a7efddb80e9a5c779cda403d327f",
+      "bytes": 28939
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W44_SHARED_TEXTURE_SOURCES_CERTIFICATE_2026_11_26.json",
+      "sha256": "aaeded1b9017cd36eb0edf2d0d9fcea4d2c662151f8e6f4375735784f677dcd5",
+      "bytes": 31300
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W45_RIGID_MODELS_CERTIFICATE_2026_11_26.json",
+      "sha256": "f47e388a7ef1706100d1796b6f188faefac73aecef1fbb372fef70ac5d515aa4",
+      "bytes": 15244
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W46_RETAINED_VISUALS_CERTIFICATE_2026_11_26.json",
+      "sha256": "02e1300fcda36eb5ca6af8759750044fb54295f881ffc63e5b8f73bb83e1cea3",
+      "bytes": 29254
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W47_VISUAL_LOADER_SOURCES_CERTIFICATE_2026_11_26.json",
+      "sha256": "beb4ae18cdaf3b85d3ecb0a09d43fc6799ffff8722fc601aaeea57ce942b5093",
+      "bytes": 32601
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W48_MODEL_BUILD_STORAGE_CERTIFICATE_2026_11_26.json",
+      "sha256": "00ceb6d9a101947142c1106ea046b4e00f8cd7b35b30ac955dea451285951399",
+      "bytes": 35237
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W49_VISUAL_FILE_BUFFERS_CERTIFICATE_2026_11_26.json",
+      "sha256": "7d2b43b65375052cc3abf760a64bf36938253516a6074f0b6b8345602d34fc2e",
+      "bytes": 38848
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W50_ITEM_SCENE_TRAVERSAL_CERTIFICATE_2026_11_26.json",
+      "sha256": "09817d563d168fc5c1bbf8a522b0b7e8dce3bcc845dcbfd937b8f8061f21ab9c",
+      "bytes": 40820
+    }
+  ],
+  "commands": {
+    "build": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "stock": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ],
+    "cpu": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480",
+      "--force-cpu-backends"
+    ]
+  },
+  "env": {
+    "stock": {
+      "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock-domain",
+      "CUBA_CATALOG_VISUAL_PHASES": "1"
+    },
+    "cpu": {
+      "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu-domain",
+      "CUBA_CATALOG_VISUAL_PHASES": "1"
+    }
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "stock": 1200,
+    "cpu": 1200
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1",
+  "reader": "python -B docs/streaming/readers/a09_visual.py",
+  "outputs": [
+    "per-command outcomes, logs, provenance, smoke verdicts, route replay and four domain snapshots per path",
+    "verification.json and postcommit-witness.json"
+  ],
+  "cases": [
+    "Release desktop provenance and source freeze. Save and config restored after each route.",
+    "Use isolated motor routes and record replay. Require route, inspection, startup, process and shutdown PASS with replay and no external relocation. Preserve all component verdicts.",
+    "Compare menu, first frame, frame 60 and terminal. Validate supported cache and reference accounting, loader retirement, retained controls, material and shared texture joins. Compare default and CPU selection separately.",
+    "Record gaps explicitly including cold construction, renderer scratch, appearance/pose, equipment, viewmodel, enabled foot diagnostics. No unobserved role inferred from a cache hit."
+  ],
+  "scope": "W38-W50 ordinary motor routes. Separate QA actor evidence required. No S6 aggregate, timing or provider conclusions."
+}

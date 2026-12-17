@@ -1,0 +1,33 @@
+{
+  "base": "7ea53726b",
+  "artifacts": "build\\desktop-msvc\\s6-inputs-r1",
+  "commands": [
+    [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_engine_s6_execution_contract.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_s6_execution_contract.py",
+      "--verify-save-inputs"
+    ]
+  ],
+  "timeout_seconds": [
+    120,
+    120
+  ],
+  "gates": [
+    "Pinned M_SAVE receipt and actual fingerprint both sealed source worlds only. Reject changed seeds, hashes, path, pose, crossed long profiles, missing or stale matrix binding.",
+    "50 rows and 2 V12 long profiles. Source only. Require execution INCOMPLETE (exit 2), no invented approvals.",
+    "Associate all 14 original obligations with eight A10 domains and A09 evidence, preserve FAIL and unsupported."
+  ]
+}

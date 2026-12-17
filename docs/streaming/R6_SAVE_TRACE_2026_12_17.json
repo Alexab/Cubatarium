@@ -1,0 +1,120 @@
+{
+  "stage": "R6 focused rerun after first sweep",
+  "source": "af24c2d9a3e4788c2b66cac13baaf60454cd801c",
+  "before": [
+    {
+      "path": "src/World/Core/WorldCooperativeOps.cpp",
+      "sha256": "305aa42eb13c6103b18a4e0a85522810a5296ab29507ad58659f80206569af20"
+    },
+    {
+      "path": "src/App/Platform/FlightMenuCycles.h",
+      "sha256": "6055b192e36f8fba3be138ebbba1d266e202cd4810a23fed5abc428cfe4a42cf"
+    },
+    {
+      "path": "src/App/Platform/FlightSaveProgress.h",
+      "sha256": "e1d7e7a918aea1ba6c75bc50fcd2f26a6928b109a39db5d23b9e6e1656914a2c"
+    },
+    {
+      "path": "tools/release_save_progress.py",
+      "sha256": "ea98f62d515a032446beca39e8fa106bc3d569c1c78c45e4a814ce3e7352ce51"
+    }
+  ],
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "previous": {
+    "path": "docs/streaming/R5_R6_PROGRESS_RESULT_2026_12_17.json",
+    "sha256": "97aea86f1af416aa25572502a8e666e6a5c83b2f8da2f808a34a6622aea71282"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-trace-17",
+  "criteria": {
+    "R5": "Single-process sequence requires warmup and five menu returns. No substitution by restarting game. Use 5 s quiet menu holds, compare after warmup and all five. Predeclare peak-to-peak of last four menu samples <= max(32 MiB,5% median) process private bytes, <= max(32 MiB,5% median) GPU usage per segment, no persistent positive trend or accumulation of live objects. Ambiguous results remain open. Load same isolated save after each return. One warmup plus five identical 48-block out and back routes. Two seconds in world, five seconds in menu. Keep initial load and normal shutdown. Check counts of resident chunks, light fields, selected GPU buffers and render images.",
+    "R6": "On a copy of existing World_261 and of a newly created flat world, walk >=1 block by normal input, change one nearby loaded block and add two stone blocks to inventory. Use cooperative save. Launch a second process. First observation must recover the full inventory, edited cell and player position within 0.1 block. Preserve original sources and configuration. Completed save recovery UI check in first round remains separate.",
+    "R6_focus": "At the ordinary save before reload observe loaded, decoded, edited and non-air sections of every incomplete candidate. Abort only a diagnostic run on persistent save failure. Never write incomplete data. Compare unchanged movement length to the east on both save fixtures, because west is obstructed at x=21 z=51. Select a populated inventory slot after adding stone. Assert exact inventory and block and position within .1 after restart. No gameplay changes."
+  },
+  "queue": [
+    {
+      "name": "tools",
+      "command": [
+        "python",
+        "-B",
+        "tools/test_engine_smoke_run.py"
+      ],
+      "timeout_seconds": 180,
+      "cwd": "."
+    },
+    {
+      "name": "build",
+      "command": [
+        "python",
+        "-B",
+        "tools/release_build_with_provenance.py"
+      ],
+      "timeout_seconds": 1800,
+      "cwd": "."
+    },
+    {
+      "name": "cycles",
+      "command": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-trace-17\\cycles",
+        "--normal-shutdown",
+        "--minimum-chunks",
+        "16",
+        "--fly-seconds",
+        "1000",
+        "--idle-seconds",
+        "1",
+        "--stop-seconds",
+        "2",
+        "--process-timeout",
+        "1230",
+        "--startup-only",
+        "--menu-cycles"
+      ],
+      "timeout_seconds": 1330,
+      "cwd": "."
+    },
+    {
+      "name": "existing",
+      "command": [
+        "python",
+        "-B",
+        "tools\\release_save_progress.py",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-trace-17\\existing",
+        "--world",
+        "World_261"
+      ],
+      "timeout_seconds": 1210,
+      "cwd": "."
+    },
+    {
+      "name": "use-existing-new-fixture",
+      "cwd": ".",
+      "command": [],
+      "timeout_seconds": 0
+    },
+    {
+      "name": "fresh",
+      "command": [
+        "python",
+        "-B",
+        "tools\\release_save_progress.py",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r6-save-trace-17\\fresh",
+        "--world",
+        "EngineSmoke_Fresh_da97d1d8e20d410daf980912a30b4ce2"
+      ],
+      "timeout_seconds": 1210,
+      "cwd": "."
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "status": "PASS_A09_GUI_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GUI_2026_12_13.json",
+    "sha256": "2c103e0d1b4b53365c0d1400e0ce4efb9803ff57cb2ea3533dac231ee0efc1fc",
+    "bytes": 7233
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_gui.py",
+    "sha256": "c16bd7dd8636192e642b356cf0f5b8aa35019df5331090b1a7f93dbc49852eca",
+    "bytes": 8420
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\verification.json",
+    "sha256": "9a8084e7700a7f4bccb9a1e8d2bc45ee9be18d85978c04437f1fb0546454d281",
+    "bytes": 3710
+  },
+  "result": {
+    "refs": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\registration.json",
+        "sha256": "97fbee08694c41df3dba3075e1cfa76043bc049e94ee1b17f5d717a7c25e93eb",
+        "bytes": 362374
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\build.outcome.json",
+        "sha256": "7361b6b2df9fddb0551cfeecc634f5a51d2d84cb69ed869cd21a047ebae13e78",
+        "bytes": 819
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\operations.outcome.json",
+        "sha256": "869ebe0f49c8145f1f681234f3a43ccd2198aab147adeb647d3e9c539365222f",
+        "bytes": 1043
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\operations.json",
+        "sha256": "3f287d283e9cff77f16a418baab67f73417fe1df779f8233243a03e638e362e6",
+        "bytes": 117769
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\repeat.outcome.json",
+        "sha256": "d4978120326369b2aae4f891f91024aa3f65b36841069f89fd534a90f7902655",
+        "bytes": 1031
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\repeat.json",
+        "sha256": "d1acf87d5a3593ca1637dbfe90820d62979859cf8678e6a62ca3cf2ec2c39493",
+        "bytes": 117770
+      }
+    ],
+    "source": "0940f4caffa9aaec161fc60cf13de1acd768c9e3ebd6b94d4bd5df8061414b5a",
+    "native_source": "6451f53e20a87e2d6667f2c65a2e8ae6abe0c5b74a1931833806ec3908da0d8c",
+    "phase_checks": {
+      "menu": {
+        "context": 1168,
+        "screens": {
+          "main_menu_storage": 2248,
+          "hud_storage": 0,
+          "console_storage": 0,
+          "death_screen_storage": 0,
+          "player_window_storage": 0,
+          "palette_grid_storage": 0,
+          "worldgen_palette_storage": 0
+        },
+        "screen_sum": 2248,
+        "widget_callback_bytes": 0,
+        "operation_extra_separate": 0
+      },
+      "in-game": {
+        "context": 1424,
+        "screens": {
+          "main_menu_storage": 0,
+          "hud_storage": 424,
+          "console_storage": 1288,
+          "death_screen_storage": 1016,
+          "player_window_storage": 5116,
+          "palette_grid_storage": 0,
+          "worldgen_palette_storage": 4104
+        },
+        "screen_sum": 11948,
+        "widget_callback_bytes": 0,
+        "operation_extra_separate": 832
+      }
+    },
+    "fixture_sections": [
+      "gui_context_storage",
+      "world_progress_storage",
+      "main_menu_storage",
+      "hud_storage",
+      "console_storage",
+      "death_screen_storage",
+      "player_window_storage",
+      "palette_grid_storage",
+      "icon_lifecycle",
+      "character_page_storage",
+      "palette_shell_storage",
+      "character_snapshot_storage",
+      "crafting_storage",
+      "anvil_storage",
+      "worldgen_palette_storage",
+      "worldgen_palette_owner",
+      "worldgen_palette_compact"
+    ],
+    "repeat_equal": true,
+    "negative_controls": 8,
+    "context_buffers": 31485,
+    "after_shutdown_buffers": 13559,
+    "history_path_delta": -16,
+    "hidden_palette": 6928,
+    "grid_widgets": 620,
+    "viewport_cases": [
+      [
+        640,
+        480
+      ],
+      [
+        1280,
+        600
+      ],
+      [
+        1100,
+        700
+      ],
+      [
+        1099,
+        700
+      ],
+      [
+        1280,
+        699
+      ]
+    ]
+  },
+  "criteria": [
+    "W21-W23 GUI ownership, listener cleanup, progress failure to recovery and menu release. Bind W13-W15 phase witnesses only with matching dependency set.",
+    "W24-W28 HUD, console, death, player, grid rebuild and retirement. Reconstruct direct retained sums, exclude borrowed log and verify widget callback aliases.",
+    "W29-W34 icon lifecycle, readback retry, GL state, character, palette, crafting and anvil cancellation. Verify refusal and retry controls across repeated runs.",
+    "W35-W37 worldgen palette owner, compact view, preview, stale and foreign controls. Reconcile native hidden and absent states.",
+    "Require all 17 fixture statuses and independent repeat with exact deterministic fields. Reject duplicated context, missing screen, callback mismatch and invalid byte sums."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_GUI"
+  },
+  "next_action": "S4.02 -> A09 W38-W50. Bind cold visual cache and status catalog construction, renderer scratch, actor appearance and pose, fallback graphics, warmed equipment and viewmodel and enabled foot diagnostics to real native route evidence. Reuse scoped W01-W37, retain transient frame/upload and unobserved lifetime obligations, W51-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\postcommit-witness.json",
+    "sha256": "927de3e41a21197ac680a33dcef1a804125228c5eca2c9507e2b13ec37f403ff",
+    "bytes": 2724
+  },
+  "A09_complete": false,
+  "scope": "Two Release fixture runs plus dependency-matched menu and in-game observations. Distinguish shared context, exclusive screen storage, callbacks, retained hidden screens and transient work. Frame/upload in W59-W71.",
+  "native": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\postcommit-witness.json",
+    "sha256": "df8ceb7cc2e52127cc5dc7390bde3d1e20fd30d20761cad861ccc61f6bf4531e",
+    "bytes": 2581
+  },
+  "limits": "Two current Release fixture runs plus dependency-matched earlier menu and in-game snapshots. Only the IO test changed. Console history path allocation accounted separately. Selected screen sums exclude context, transient frame and upload costs, runner and GPU. No whole GUI or process memory claim."
+}

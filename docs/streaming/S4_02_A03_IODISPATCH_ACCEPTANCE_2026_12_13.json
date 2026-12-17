@@ -1,0 +1,140 @@
+{
+  "status": "PASS_A03_IODISPATCH",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_IODISPATCH_R2_2026_12_13.json",
+    "sha256": "2218f5ebcfb7e5acf07ec76edcefa8b5091e85eb16ccb4898edf3d77ca539d9b",
+    "bytes": 4381
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r2\\verification.json",
+    "sha256": "6c57c3ec7daba8d1b1b923d0f9b113a81111da69798ec3f6ca823d12d54aaa56",
+    "bytes": 7590
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_iodispatch.py",
+    "sha256": "3e108905347fd857365a480ab8933ebd02b13009e93efbf82f67059a9b4e1842",
+    "bytes": 15601
+  },
+  "result": {
+    "dispatch": {
+      "active": 6,
+      "admitted": [
+        2,
+        5,
+        1,
+        1
+      ],
+      "callable_bytes": 1448,
+      "foreign_rejected": true,
+      "pending": [
+        2,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "retired": true,
+      "shared": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "world_controls": true
+    },
+    "native": {
+      "menu": {
+        "active": 0,
+        "admitted": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "callable_bytes": 0,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queue_bytes": 0,
+        "separate": false,
+        "workers": 0
+      },
+      "in-game": {
+        "active": 0,
+        "admitted": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "callable_bytes": 0,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queue_bytes": 1600,
+        "separate": true,
+        "workers": 6
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\async_io_storage_test.exe",
+      "sha256": "8c1092f1f17e229ea47ca545b893c1a4e1b69c346d056395c0263b0d246063dc",
+      "bytes": 3963392
+    },
+    "times": {
+      "desktop": 10.66341380000813,
+      "units": 18.729583299995284,
+      "delivery": 0.32698750001145527,
+      "repeat": 0.38441289999173023,
+      "admission": 0.5340768000023672,
+      "lease": 68.33105189999333
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "8e3033328a94b835c0a94bbae51e904da7cb958da02456864462ee923108a41b",
+      "bytes": 22412800
+    },
+    "source": "4ffc6449192b72dab9872133aca8daa79eefe3d19f26f98b072ad717d20c8f50",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\postcommit-witness.json",
+    "sha256": "87753e12a5e450b94f95433dc8d02e7313dfb79766fb50cc1c5f78a7cbe9f580",
+    "bytes": 5015
+  },
+  "previous_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r1\\failure.json",
+    "sha256": "483c5e1414a06f1ac0fd1a6533e86eff613fe29b1ca367484b7e4581dad4772b",
+    "bytes": 4461
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_IODISPATCH"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile UI callbacks outside application menu and completion slots, external resource holders beyond distinct member publications, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Same typed classifier as retained IO view. All six pending job kinds are checked under load, optional background and flags locks against the submitting IO, actual credit family, route and referenced registry or storage. Callable bytes are part of retained backing, not an additional term.",
+    "Two delivery probes with six kinds and fallback load/write queue, controls for registry, storage and unsupported targets. Queued and delivered scopes differ. Active counts are not a full running payload proof. UI, external ownership, remaining contexts and fresh admission remain open."
+  ],
+  "A03_complete": false
+}

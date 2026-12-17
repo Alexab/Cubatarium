@@ -1,0 +1,187 @@
+{
+  "status": "PASS_K08_RELEASE_PENDING_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K08_AGGREGATE_2026_12_12.json",
+    "sha256": "298eee6de060919de278a7646b854bb4f3b1425a49d8ef488a0677ffb4f0d566",
+    "bytes": 9796
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\verification.json",
+    "sha256": "d3caeecae44f253cbe7f1e1f4193d339594c5bd0cf934c3a037e69ec3166222b",
+    "bytes": 38198
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k08_verify.py",
+    "sha256": "8cd3a19cfc6378490117c3b7f29591cbb9df67b3d1162ac6d1a1059c2bb15476",
+    "bytes": 5221
+  },
+  "gate": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k08_gate.py",
+    "sha256": "1bf39db8bc730e15cf6e6ad3e582aa0fb1cebd4a5c278129b9b7504d33e9d682",
+    "bytes": 1530
+  },
+  "source_sha256": "de6b43c389378524940fa53c8b3a329711580c579949a94c8ffe1b2a47a7f96b",
+  "mapping": {
+    "K01": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M06_K01_SOURCE_PROGRESS_2026_12_12.json",
+        "sha256": "7f4e7d02df6989848d7e3fcaf93c68503272c7e09d22c13a2cfcdc619d840c62",
+        "bytes": 3698
+      },
+      "gate": "Pin actual5 coarse,6 metadata,6 retry guards,11 birth APIs,28 semantic producer kinds and7 accepted M05 boundary families. Map actual producer->owner->retirement and existing source contracts;identify current observations versus configured admission limits. Source-navigation acceptance only,not numeric bound.",
+      "verdict": "PASS_COMMITTED_M06_K01_SOURCE_INVENTORY_ONLY"
+    },
+    "K02": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_ACCEPTANCE_2026_12_12.json",
+        "bytes": 5777,
+        "sha256": "1d559e3acf3633c32534fadfb31e9eb1c0f393f93a8bebd9434d5333c3d8ac2e"
+      },
+      "gate": "Actual coarse-owner cardinality source:checked signed interest square/intersection;resident terrain N09/N12/N13 predecessors and admitted ingress;generation N10 caps/output;real async relight admission/window;IO N11 obligations. All inputs tied to same world/frame/source revision and actual guards;missing/stale/expired/overflow reject qualification and retain work. No saturation to a supported SIZE_MAX.",
+      "verdict": "PASS_ORIGINAL_K02_FIVE_COARSE_PRODUCER_BOUNDS"
+    },
+    "K03": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_ACCEPTANCE_2026_12_12.json",
+        "bytes": 5258,
+        "sha256": "b17d7c5781c8a5c3060051a76b61e1ab64b425dedda4379ae3995e3dc24e287f"
+      },
+      "gate": "Metadata6 and marker4 numeric producer bounds. Join actual read/save/veto N11 credits,shared FIFO96 including priority and visible8 only after verifying all producer admission paths;deferred/post-sweep domain and transfer overlap. Distinct shared owners charged once. Missing proof stays OPEN,drain budget is not a storage cap.",
+      "verdict": "PASS_ORIGINAL_K03_METADATA6_MARKER4_PRODUCER_BOUNDS"
+    },
+    "K04": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_ACCEPTANCE_2026_12_12.json",
+        "sha256": "ca45100cb1e649a39c3e71cb3bc958472db9e0f13837b4f9e2af3cdbc04986e4",
+        "bytes": 4653
+      },
+      "gate": "Retry/sample finite job and output domains including explicit lifetime,empty-input,suspension,known AIR and sample leases. Tie producer envelopes to actual retained requests and current frame/epoch/lease serial. Protect accepted work through saturation/resume/cancel/last owner;current retry_count or lease serial alone is not a bound.",
+      "verdict": "PASS_ORIGINAL_K04_RETRY_SAMPLE_PRODUCER_BOUNDS"
+    },
+    "K05": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_ACCEPTANCE_2026_12_12.json",
+        "sha256": "9aec1c2b6d435670c655900f2d62896378c16a02ae01a8a2c53343df11ab5688",
+        "bytes": 4416
+      },
+      "gate": "All28 actual record-birth producer kinds and11 APIs have finite call/input/footprint bounds and real retention association. Flow/stage/direct/marker obligations survive partial admission/refusal on their actual producer;accepted M04 source classification reused but declarations-so-far are not future admission. Record240,node/sentinel304 remain unchanged;fixed new owner/source costs explicitly priced.",
+      "verdict": "PASS_ORIGINAL_K05_RECORD_BIRTH_BOUNDS"
+    },
+    "K06": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K06_ACCEPTANCE_2026_12_12.json",
+        "sha256": "ba4859b042b294d27d6559a9184968cf5b04061d8fb4b387bed36a138866ccab",
+        "bytes": 4117
+      },
+      "gate": "Actual boundary contributions from7 M05 families:checked signed spatial expansion/projection and section multiplicity from actual input envelopes,not an independent list of sample coordinates. Include second-level halo,coalescing/dependency/light/geometry overlap,retained old/current generations and removed-peer restoration. Reuse accepted M05 arithmetic/lifecycle;do not replay it without changed dependency.",
+      "verdict": "PASS_ORIGINAL_K06_BOUNDARY_CONTRIBUTIONS"
+    },
+    "K07": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K07_ACCEPTANCE_2026_12_12.json",
+        "sha256": "51320e7384452a78e770d8ced88a33553504c40c9ca5945b57b19b997fd6b935",
+        "bytes": 5373
+      },
+      "gate": "Checked complete record-only/boundary union before/after deferred->retry->marker->record sweep and transient ingress. Prove successful bounded-history sweep postconditions against real guards;zero budget,partial/throwing sweep and limit_history=false must use predecessor+admission bounds,not pretend post-sweep limits. Compare actual stores as consistency checks only. Missing source/alias/overflow controls reject;global N15 union remains separate.",
+      "verdict": "PASS_ORIGINAL_K07_SWEEP_AND_INGRESS"
+    },
+    "K08": {
+      "gate": "Finite actual Release source/admission/lifecycle/control checks at frozen final implementation,expected source omission failure and exact restoration as required by changed producer paths;independent all8 mapping/receipt/index/ledger/plan/commit/witness. Only then M06 accepted,N14 6/8;M07 final original Release/native and M08 whole N14 remain mandatory.",
+      "positive": [
+        "birth",
+        "writers",
+        "provenance",
+        "flow",
+        "context",
+        "records",
+        "admission",
+        "capture",
+        "retry",
+        "ids",
+        "handoff",
+        "relight",
+        "five",
+        "union",
+        "marker",
+        "deferred",
+        "queue",
+        "join",
+        "creator",
+        "generation",
+        "sync",
+        "async",
+        "protocol",
+        "raw",
+        "lifecycle",
+        "pressure",
+        "retirement",
+        "domain"
+      ],
+      "omission": {
+        "command": [
+          "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+          "-B",
+          "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k08_gate.py",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\omitted.json",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k07-ingress-r1\\union.json"
+        ],
+        "exit_code": 1,
+        "result": {
+          "status": "FAIL_DIRECT_INGRESS_OMITTED",
+          "missing": 251
+        }
+      },
+      "restoration": {
+        "command": [
+          "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+          "-B",
+          "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k08_gate.py",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\union.json",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k07-ingress-r1\\union.json"
+        ],
+        "exit_code": 0,
+        "result": {
+          "status": "PASS",
+          "ingress": 512674,
+          "total": 566315
+        }
+      }
+    }
+  },
+  "runtime_seconds": {
+    "birth": 0.2261134000000311,
+    "writers": 0.07492100000672508,
+    "provenance": 0.07441269999253564,
+    "flow": 0.0898282999987714,
+    "context": 0.07407170000078622,
+    "records": 0.07421530000283383,
+    "admission": 0.07575850001012441,
+    "capture": 0.07550020000780933,
+    "retry": 0.11958049998793285,
+    "ids": 0.10545660000934731,
+    "handoff": 2.8384452000027522,
+    "relight": 0.10379439999815077,
+    "five": 0.2794496000133222,
+    "union": 0.24188020000292454,
+    "marker": 0.08275649999268353,
+    "deferred": 0.07397939999646042,
+    "queue": 0.075058699992951,
+    "join": 0.11983690000488423,
+    "creator": 0.2032180999958655,
+    "generation": 0.34639760000573006,
+    "sync": 0.2717203999927733,
+    "async": 0.34921420000318903,
+    "protocol": 0.2245792000030633,
+    "raw": 0.0815728999878047,
+    "lifecycle": 0.023252600003615953,
+    "pressure": 0.009817000012844801,
+    "retirement": 0.010668000002624467,
+    "domain": 0.05264850000094157,
+    "negative-build": 79.48338229999354,
+    "negative": 0.4680274999991525,
+    "restored-build": 78.67830669999239,
+    "desktop": 14.039534300012747
+  },
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K08 committed witness before M06 acceptance. M07 original Release/native and M08 remain mandatory."
+}

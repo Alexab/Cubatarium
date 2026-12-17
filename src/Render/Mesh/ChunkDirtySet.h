@@ -2,9 +2,14 @@
 #define CHUNKDIRTYSET_H
 
 #include "World/Chunks/ChunkManager.h"
+#include "Render/Mesh/ChunkDirtyStorageSource.h"
+#include "Render/Mesh/MeshMaintenanceOrder.h"
 #include <glm/glm.hpp>
+#include <array>
 #include <cstdint>
 #include <functional>
+#include <optional>
+#include <iterator>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -18,7 +23,7 @@ namespace cutum
 class UChunkDirtySet
 {
 public:
-  void MarkDirty(glm::ivec3 coord);
+  void MarkDirty(glm::ivec3 coord, bool demote_first_mesh = false);
   void MarkDirtyPriority(glm::ivec3 coord);
   /// Keep a visible repair ahead of generic remesh work, including when its
   /// current build owns the chunk and the follow-up Dirty ticket is deferred.
@@ -26,8 +31,35 @@ public:
   /// Keep a screen-ray-confirmed geometry hole at the head of visible repair
   /// work, including across queue sorting and deferred RAA ownership.
   bool PrioritizeScreenRayRemesh(glm::ivec3 coord);
+  /// An urgency hint owned only by an existing FirstMesh queue entry.
+  bool PrioritizeScreenRayFirstMesh(glm::ivec3 coord);
+  bool IsScreenRayFirstMesh(glm::ivec3 coord) const
+  {
+    return ScreenRayFirstMeshSet.count(coord) > 0;
+  }
   /// Drop a deferred ray pin after its visual demand and debt are satisfied.
   void ClearDeferredScreenRayRemesh(glm::ivec3 coord);
+  // One synchronous visit. Callers bound a pass by its initial population.
+  bool NextMaintenanceCoord(glm::ivec3 &coord);
+  // Transient selection only. Consume on the owner thread before mutation.
+  // This is a visit budget, independent of the number of draws dispatched.
+  static constexpr size_t OrderingVisits = 256;
+  using OrderingWindow = std::array<glm::ivec3, OrderingVisits>;
+  size_t ReadOrderingWindow(OrderingWindow &keys);
+
+  struct Ranking
+  {
+    bool focused{}, lower{}, vertical{}, relit{};
+    glm::ivec3 focus{0};
+    glm::ivec2 column{0};
+    glm::vec2 forward{0};
+    float bias{};
+    int preferred{}, radius{}, nearRadius{}, approachRadius{}, relitRadius{};
+  };
+  static constexpr size_t RankingFront = 64;
+  static constexpr size_t RankingLimit = OrderingVisits + 4 * RankingFront;
+  size_t RankLargeQueue(const Ranking &policy,
+                        const std::function<bool(glm::ivec3)> &missing);
   void AdvanceScheduleFrame() { ++ScheduleFrame; }
   void Erase(glm::ivec3 coord);
   void Clear();
@@ -50,11 +82,82 @@ public:
   size_t GetCount() const { return FirstMeshQ.size() + RemeshQ.size(); }
   size_t GetFirstMeshCount() const { return FirstMeshQ.size(); }
   size_t GetRemeshCount() const { return RemeshQ.size(); }
+  // Quiescent owning-thread view. Snapshotting never calls EnsureUnified.
+  // Inline UChunkDirtySet storage belongs to its containing owner separately.
+  ChunkDirtyStorageSource GetStorageSourceSnapshot() const noexcept
+  {
+    ChunkDirtyStorageSource out;out.owner=this;out.unified_current=!UnifiedDirty;
+    out.Vector(ChunkDirtyStorageCell::FirstMeshQueue,FirstMeshQ);
+    out.Vector(ChunkDirtyStorageCell::RemeshQueue,RemeshQ);
+    out.Vector(ChunkDirtyStorageCell::UnifiedQueue,Queue);
+    out.Hash(ChunkDirtyStorageCell::FirstMeshMembership,FirstMeshSet);
+    out.Hash(ChunkDirtyStorageCell::ScreenRayFirstMesh,ScreenRayFirstMeshSet);
+    out.Hash(ChunkDirtyStorageCell::RemeshMembership,RemeshSet);
+    out.Hash(ChunkDirtyStorageCell::PriorityRemesh,PriorityRemeshSet);
+    out.Hash(ChunkDirtyStorageCell::ScreenRayRemesh,ScreenRayRemeshSet);
+    out.Hash(ChunkDirtyStorageCell::DeferredPriority,DeferredPriorityRemeshSet);
+    out.Hash(ChunkDirtyStorageCell::DeferredScreenRay,DeferredScreenRayRemeshSet);
+    out.Hash(ChunkDirtyStorageCell::ColumnCounts,ColumnCounts);
+    out.Hash(ChunkDirtyStorageCell::EnqueueFrames,EnqueueFrameByCoord); // Actual Dirty age-map source row.
+    return out;
+  }
   bool empty() const { return FirstMeshQ.empty() && RemeshQ.empty(); }
   bool Contains(glm::ivec3 coord) const
   {
     return FirstMeshSet.count(coord) > 0 || RemeshSet.count(coord) > 0;
   }
+
+  // Borrowed on the cache thread. Like a vector iterator, invalidated by
+  // mutation. RemoveAt returns the successor in the pre-removal order.
+  class PendingIterator
+  {
+    friend class UChunkDirtySet;
+    const UChunkDirtySet *owner{};
+    glm::ivec3 key{0};
+    bool first{}, includeRemesh{};
+    PendingIterator(const UChunkDirtySet *set, glm::ivec3 coord, bool fm, bool both)
+      : owner(set), key(coord), first(fm), includeRemesh(both) {}
+  public:
+    using iterator_category = std::input_iterator_tag;
+    using value_type = glm::ivec3;
+    using difference_type = std::ptrdiff_t;
+    using reference = value_type;
+    using pointer = const value_type *;
+    PendingIterator() = default;
+    reference operator*() const { return key; }
+    pointer operator->() const { return &key; }
+    PendingIterator &operator++();
+    PendingIterator operator++(int) { auto old = *this; ++*this; return old; }
+    bool operator==(const PendingIterator &other) const
+    {
+      return owner == other.owner && (!owner || (key == other.key && includeRemesh == other.includeRemesh));
+    }
+    bool operator!=(const PendingIterator &other) const { return !(*this == other); }
+  };
+  struct PendingRange
+  {
+    PendingIterator start;
+    size_t count;
+    PendingIterator begin() const { return start; }
+    PendingIterator end() const { return {}; }
+    size_t size() const { return count; }
+  };
+  PendingRange Pending() const;
+  PendingRange PendingLane(bool first) const;
+  PendingIterator FindPending(glm::ivec3 key) const;
+  PendingIterator RemoveAt(PendingIterator it);
+
+  // Publication may retire and re-admit a coordinate during a synchronous
+  // batch. A coordinate alone cannot identify the original pending request.
+  struct SyncTicket
+  {
+    glm::ivec3 coord{0};
+    uint64_t admission{};
+  };
+  SyncTicket SyncStart(bool first, SyncTicket resume) const;
+  SyncTicket SyncNext(SyncTicket current) const;
+  bool SyncCurrent(bool first, SyncTicket ticket) const;
+  bool LaneViewStale(bool first) const { return (first ? FirstOrder : RemeshOrder).stale; }
 
   using iterator = std::vector<glm::ivec3>::iterator;
   using const_iterator = std::vector<glm::ivec3>::const_iterator;
@@ -142,18 +245,8 @@ public:
     DeferredScreenRayRemeshSet.reserve(n);
   }
 
-  const std::vector<glm::ivec3> &FirstMeshQueue() const { return FirstMeshQ; }
-  const std::vector<glm::ivec3> &RemeshQueue() const { return RemeshQ; }
-  std::vector<glm::ivec3> &FirstMeshQueueMutable()
-  {
-    InvalidateUnified();
-    return FirstMeshQ;
-  }
-  std::vector<glm::ivec3> &RemeshQueueMutable()
-  {
-    InvalidateUnified();
-    return RemeshQ;
-  }
+  const std::vector<glm::ivec3> &FirstMeshQueue() const { RefreshLane(true); return FirstMeshQ; }
+  const std::vector<glm::ivec3> &RemeshQueue() const { RefreshLane(false); return RemeshQ; }
 
   /// Perf-root P2: O(R²) column-index lookup instead of O(|Dirty|) scan.
   int CountWithinHorizontalRadius(glm::ivec3 center_chunk,
@@ -165,12 +258,14 @@ public:
 private:
   void InvalidateUnified() const { UnifiedDirty = true; }
   void EnsureUnified() const;
+  void ConsumePending(glm::ivec3 coord);
   void NoteColumnAdd(glm::ivec3 coord);
   void NoteColumnRemove(glm::ivec3 coord);
 
-  std::vector<glm::ivec3> FirstMeshQ;
-  std::vector<glm::ivec3> RemeshQ;
+  mutable std::vector<glm::ivec3> FirstMeshQ;
+  mutable std::vector<glm::ivec3> RemeshQ;
   std::unordered_set<glm::ivec3, IVec3Hash> FirstMeshSet;
+  std::unordered_set<glm::ivec3, IVec3Hash> ScreenRayFirstMeshSet;
   std::unordered_set<glm::ivec3, IVec3Hash> RemeshSet;
   std::unordered_set<glm::ivec3, IVec3Hash> PriorityRemeshSet;
   /// Screen-ray hits form a stable sub-prefix ahead of other priority remesh.
@@ -182,10 +277,56 @@ private:
   mutable std::vector<glm::ivec3> Queue;
   mutable bool UnifiedDirty{true};
   /// Packed (x,z) → dirty chunk count in that column (all cy).
-  std::unordered_map<uint64_t, int> ColumnCounts;
+  struct ColumnState
+  {
+    int count{};
+    size_t firstCount{};
+    int firstY{};
+    uint64_t boost{};
+  };
+  using ColumnMap = std::unordered_map<uint64_t, ColumnState>;
+  ColumnMap ColumnCounts;
   /// First insertion frame; repeated priority marks must not reset queue age.
   uint64_t ScheduleFrame{0};
-  std::unordered_map<glm::ivec3, uint64_t, IVec3Hash> EnqueueFrameByCoord;
+  // Coordinate links remain valid across hash growth and staged queue copies.
+  friend struct ChunkDirtyStorageDomain;
+  friend class UChunkMeshCache;
+  uint64_t MaintenanceSequence{};
+  struct PendingAge
+  {
+    uint64_t frame;
+    glm::ivec3 previous, next;
+    uint64_t rank{}, admission{};
+    glm::ivec3 lanePrev{0}, laneNext{0};
+    glm::ivec3 orderPrev{0}, orderNext{0};
+    glm::ivec3 agePrev{0}, ageNext{0};
+    int columnPrev{}, columnNext{};
+    uint64_t consumedBoost{};
+    enum class AgeLane : uint8_t { None, First, Remesh };
+    AgeLane ageLane{AgeLane::None};
+  };
+  using AgeMap = std::unordered_map<glm::ivec3, PendingAge, IVec3Hash>;
+  AgeMap EnqueueFrameByCoord;
+  glm::ivec3 MaintenanceHead{0}, OrderingHead{0};
+  struct Lane
+  {
+    glm::ivec3 head{0};
+    size_t count{};
+    mutable bool stale{};
+  };
+  Lane FirstOrder, RemeshOrder;
+  std::optional<glm::ivec3> FirstAgeHead, RemeshAgeHead;
+  void RetireAgeVisit(glm::ivec3 coord, PendingAge &node);
+  void AttachAgeVisit(glm::ivec3 coord, PendingAge &node, bool first);
+  void PromoteOverdue(bool first, glm::ivec3 focus, int radius, uint64_t minimum);
+  // The priority prefix includes the exact screen-ray prefix.
+  std::optional<glm::ivec3> RayTail, PriorityTail;
+  void LinkLane(glm::ivec3 coord, bool first);
+  void UnlinkLane(glm::ivec3 coord, bool first);
+  void RefreshLane(bool first) const;
+  void PublishLane(bool first);
+  std::pair<AgeMap::iterator, bool> AdmitAge(glm::ivec3 coord);
+  void RetireAge(glm::ivec3 coord);
 };
 
 } // namespace cutum

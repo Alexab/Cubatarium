@@ -129,6 +129,11 @@ def build_flight_route_identity(args: argparse.Namespace) -> dict:
         "world": args.world,
         "resume": bool(args.resume),
         "teleport_cruise": bool(args.teleport_cruise),
+        "strict_no_relocation": bool(getattr(args, "strict_no_relocation", False)),
+        "diagnostic_route_sha256": (
+            hashlib.sha256(Path(args.diagnostic_route).read_bytes()).hexdigest()
+            if getattr(args, "diagnostic_route", None) else None
+        ),
         "product_start_position": (
             [float(v) for v in args.product_start_position]
             if product_route
@@ -204,54 +209,151 @@ def read_flight_report_resolution(app_report_path: Path) -> list[int] | None:
     return [width, height]
 
 
+def owned_flight_info_logs(
+    logs_dir: Path, process_pid: int, started_at: float, finished_at: float
+) -> tuple[Path, ...]:
+    """Return standard glog INFO shards created by this child, in rotation order."""
+    if type(process_pid) is not int or process_pid <= 0 or finished_at < started_at:
+        return ()
+    candidates = []
+    for path in logs_dir.glob("Cubatarium.exe*.INFO.*"):
+        match = re.fullmatch(
+            r"Cubatarium\.exe.*\.INFO\.(\d{8}-\d{6})\.(\d+)", path.name
+        )
+        if match is None or int(match.group(2)) != process_pid:
+            continue
+        try:
+            # Glog stores local time at second precision in each shard name.
+            created = time.mktime(time.strptime(match.group(1), "%Y%m%d-%H%M%S"))
+            if not math.floor(started_at) <= created <= math.floor(finished_at):
+                continue
+            if path.is_symlink() or not path.is_file():
+                continue
+            modified = path.stat().st_mtime
+            if not started_at - 1.0 <= modified <= finished_at + 1.0:
+                continue
+            candidates.append((created, path.name, path.resolve()))
+        except (OSError, OverflowError, ValueError):
+            continue
+    return tuple(dict.fromkeys(path for _, _, path in sorted(candidates)))
+
+
+def observe_startup_disk_read(
+    record: str, queued: dict[int, tuple[str, int] | None], complete: set[int]
+) -> None:
+    """Join completed saved-column I/O to its earlier owned startup demand."""
+    fields = dict(re.findall(r"([A-Za-z_]+)=([^\s]+)", record))
+    outcome = fields.get("outcome")
+    coord = fields.get("coord", "")
+    if (fields.get("source") != "disk" or outcome not in ("queued", "complete")
+            or re.fullmatch(r"\(-?\d+,0,-?\d+\)", coord) is None):
+        return
+    try:
+        demand = int(fields["demand_id"])
+        slices = int(fields["slices" if outcome == "queued" else "timing_slices"])
+        read_ms = float(fields["file_read_ms"]) if outcome == "complete" else 0.0
+    except (KeyError, ValueError):
+        return
+    if demand <= 0 or slices <= 0:
+        return
+    identity = (coord, slices)
+    if outcome == "queued":
+        if demand in queued:
+            queued[demand] = None
+            complete.discard(demand)
+        else:
+            queued[demand] = identity
+    elif queued.get(demand) == identity and math.isfinite(read_ms) and read_ms > 0:
+        complete.add(demand)
+
+
 def read_world_startup_identity(
     requested_world: str,
     app_report_path: Path,
-    info_log_path: Path | None,
+    info_log_path: Path | tuple[Path, ...] | None,
     started_at: float,
+    *,
+    finished_at: float | None = None,
 ) -> dict:
-    """Report the runtime world and whether startup loaded or generated terrain."""
-    runtime_world = None
+    """Read native startup from a single INFO file or an ordered shard sequence."""
+    app_report = {}
     try:
         if (
             app_report_path.is_file()
             and app_report_path.stat().st_mtime >= started_at - 1.0
+            and (finished_at is None or app_report_path.stat().st_mtime <= finished_at + 1.0)
         ):
-            app_report = json.loads(app_report_path.read_text(encoding="utf-8"))
-            runtime_world = app_report.get("world")
+            payload = json.loads(app_report_path.read_text(encoding="utf-8"))
+            if isinstance(payload, dict):
+                app_report = payload
     except (OSError, json.JSONDecodeError):
         pass
+    runtime_world = app_report.get("world")
+    shards = ((info_log_path,) if isinstance(info_log_path, Path)
+              else tuple(dict.fromkeys(info_log_path or ())))
 
+    legacy_single_file = isinstance(info_log_path, Path)
     startup_rows: list[dict[str, str]] = []
-    if info_log_path is not None and info_log_path.is_file():
+    saw_load_init = False
+    in_spatial_phase = False
+    spatial_phase_finished = False
+    disk_queued: dict[int, tuple[str, int] | None] = {}
+    disk_complete: set[int] = set()
+    for shard in shards:
         try:
-            with info_log_path.open("r", encoding="utf-8", errors="replace") as stream:
+            with shard.open("r", encoding="utf-8", errors="replace") as stream:
                 for line in stream:
-                    marker = "[WorldLoadPerf]"
-                    index = line.find(marker)
-                    if index < 0:
-                        continue
-                    fields = dict(
-                        re.findall(r"([A-Za-z_]+)=([^\s]+)", line[index + len(marker) :])
-                    )
-                    if fields.get("kind") in ("load", "create"):
+                    load_marker = "[WorldLoadPerf]"
+                    index = line.find(load_marker)
+                    if index >= 0:
+                        fields = dict(re.findall(
+                            r"([A-Za-z_]+)=([^\s]+)", line[index + len(load_marker):]
+                        ))
+                        kind, phase = fields.get("kind"), fields.get("phase")
+                        if kind not in ("load", "create") or not phase:
+                            continue
                         startup_rows.append(fields)
-        except OSError:
-            pass
+                        # A WorldLoadPerf phase record is emitted on exit.
+                        if phase == "init":
+                            saw_load_init = kind == "load"
+                            in_spatial_phase = False
+                            spatial_phase_finished = False
+                            disk_queued.clear()
+                            disk_complete.clear()
+                        elif saw_load_init and kind == "load" and phase == "load_chunks":
+                            in_spatial_phase = not legacy_single_file
+                            spatial_phase_finished = False
+                            disk_queued.clear()
+                            disk_complete.clear()
+                        elif in_spatial_phase:
+                            spatial_phase_finished = kind == "load" and phase == "spatial_chunks"
+                            in_spatial_phase = False
+                        continue
 
-    init_row = next(
-        (row for row in startup_rows if row.get("phase") == "init"),
-        startup_rows[0] if startup_rows else {},
-    )
-    startup_kind = init_row.get("kind")
-    same_operation = [
-        row for row in startup_rows if row.get("kind") == startup_kind
-    ]
-    final_row = same_operation[-1] if same_operation else init_row
+                    disk_marker = "[WorldColumnSource]"
+                    index = line.find(disk_marker) if in_spatial_phase else -1
+                    if index >= 0:
+                        observe_startup_disk_read(
+                            line[index + len(disk_marker):], disk_queued, disk_complete
+                        )
+        except OSError:
+            continue
+
+    initial_rows = [i for i, row in enumerate(startup_rows) if row["phase"] == "init"]
+    if len(initial_rows) == 1:
+        startup_rows = startup_rows[initial_rows[0]:]
+    elif not legacy_single_file or initial_rows:
+        # A collected invocation must identify exactly one startup operation.
+        startup_rows = []
+    startup_kind = startup_rows[0]["kind"] if startup_rows else None
+    if any(row["kind"] != startup_kind for row in startup_rows):
+        startup_kind = None
+    final_row = startup_rows[-1] if startup_kind else {}
 
     def read_int(row: dict[str, str], key: str) -> int | None:
         try:
-            return int(row[key])
+            value = int(row[key])
+            return value if value >= 0 else None
         except (KeyError, TypeError, ValueError):
             return None
 
@@ -261,7 +363,8 @@ def read_world_startup_identity(
             return None, None
         left, right = value.split("/", 1)
         try:
-            return int(left), int(right)
+            done, total = int(left), int(right)
+            return (done, total) if 0 <= done <= total else (None, None)
         except ValueError:
             return None, None
 
@@ -271,12 +374,21 @@ def read_world_startup_identity(
     )
     chunk_files_read = read_int(final_row, "chunk_files_read")
     voxels_from_files = read_int(final_row, "voxels_from_files")
+    disk_columns_read = (
+        len(disk_complete) if startup_kind == "load" and spatial_phase_finished
+        and runtime_world == requested_world else 0
+    )
     has_saved_terrain = (
         (chunk_files_read or 0) > 0
         or (voxels_from_files or 0) > 0
-        or (spatial_done or 0) > 0
+        or disk_columns_read > 0
+        # Preserve the legacy caller contract for an explicitly supplied file.
+        or (legacy_single_file and (spatial_done or 0) > 0)
     )
-    if startup_kind == "create":
+    if runtime_world != requested_world:
+        storage_mode = "unknown"
+        cache_mode = "unknown"
+    elif startup_kind == "create":
         storage_mode = "new_world_generated"
         cache_mode = "cold"
     elif startup_kind == "load" and has_saved_terrain:
@@ -294,18 +406,9 @@ def read_world_startup_identity(
     except (KeyError, TypeError, ValueError):
         operation_ms = None
 
-    app_report = {}
-    try:
-        if (
-            app_report_path.is_file()
-            and app_report_path.stat().st_mtime >= started_at - 1.0
-        ):
-            app_report = json.loads(app_report_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        pass
-
     return {
         "requested_world": requested_world,
+        "info_log_shards": [shard.name for shard in shards],
         "runtime_world": runtime_world,
         "runtime_world_matches_requested": (
             runtime_world == requested_world if runtime_world else None
@@ -317,6 +420,7 @@ def read_world_startup_identity(
         "chunk_files_seen": read_int(final_row, "chunk_files_seen"),
         "chunk_files_read": chunk_files_read,
         "voxels_from_files": voxels_from_files,
+        "startup_disk_reads_completed": disk_columns_read,
         "spatial_columns_loaded": spatial_done,
         "spatial_columns_total": spatial_total,
         "generation_columns_completed": generation_done,
@@ -1655,17 +1759,23 @@ def compute_eye_proxy_stop_line(perf_path: Path) -> dict:
         }
 
 
+_owned_flight_processes: dict[int, subprocess.Popen] = {}
+
+
 def kill_cubatarium_orphans() -> int:
-    """Force-kill any Cubatarium.exe trees. Returns number of taskkill attempts."""
-    if sys.platform != "win32":
-        return 0
-    r = subprocess.run(
-        ["taskkill", "/F", "/T", "/IM", "Cubatarium.exe"],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        check=False,
-    )
-    return 0 if r.returncode == 128 else 1
+    """Clean up this runner's children without touching another game session.
+
+    Keep Popen objects, not stale PID files: poll reaps an exited child before
+    deciding whether its PID can still be targeted.
+    """
+    attempts = 0
+    for pid, process in list(_owned_flight_processes.items()):
+        if process.poll() is None:
+            kill_process_tree(pid)
+            attempts += 1
+        else:
+            _owned_flight_processes.pop(pid, None)
+    return attempts
 
 
 def exe_writable(timeout_sec: float = 5.0) -> bool:
@@ -1689,7 +1799,7 @@ def preflight_cleanup() -> None:
     kill_cubatarium_orphans()
     if not exe_writable(5.0):
         raise SystemExit(
-            "FAIL: Cubatarium.exe still locked after kill — abort before build/sim"
+            "FAIL: Cubatarium.exe is locked by another session — abort before build/sim"
         )
 
 
@@ -1716,8 +1826,10 @@ def run_with_timeout(
 ) -> tuple[int, dict]:
     """Run flight-sim while sampling host and app CPU/memory when psutil exists."""
     proc = subprocess.Popen(cmd, cwd=str(cwd))
+    _owned_flight_processes[proc.pid] = proc
     monitor = {
         "schema": "flight-runtime-resources.v1",
+        "process_pid": proc.pid,
         "available": False,
         "disabled_by_user": not sample_resources,
         "sample_interval_sec": 1.0,
@@ -1833,6 +1945,7 @@ def run_with_timeout(
         min(available_memory) if available_memory else None
     )
     monitor["timed_out"] = timed_out
+    _owned_flight_processes.pop(proc.pid, None)
     return (124 if timed_out else int(proc.returncode or 0)), monitor
 
 
@@ -1926,6 +2039,23 @@ def annotate_report_hang_legacy(report: Path, hang_killed: bool, process_rc: int
     report.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
+def resolve_process_timeout(requested: float, seconds: float, fly_stop: bool,
+                            scenario: str | None) -> float:
+    """Honor an explicit wall deadline; retain legacy grace for default runs."""
+    if not math.isfinite(requested):
+        raise ValueError("process timeout must be finite")
+    if requested > 0:
+        return requested
+    timeout = seconds + 120.0
+    if fly_stop and scenario != "fz-manual-plateau":
+        timeout = max(timeout, 420.0)
+    if scenario in ("break-stand", "visual-dig", "visual-blue", "idle-edit-smoke",
+                    "ocean-cruise", "ocean-cruise-enter", "ocean-cruise-stress",
+                    "ocean-cruise-short"):
+        timeout = max(timeout, seconds + 180.0)
+    return timeout
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--world", default="World_164")
@@ -1937,6 +2067,12 @@ def main() -> int:
     ap.add_argument("--seconds", type=float, default=45.0)
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--no-fly", action="store_true")
+    ap.add_argument("--strict-no-relocation", action="store_true",
+                    help="disable native altitude resets and audit external position changes")
+    ap.add_argument("--normal-shutdown", action="store_true",
+                    help="exercise native desktop teardown and record resource retirement")
+    ap.add_argument("--diagnostic-route", type=Path,
+                    help="declarative native diagnostic bot waypoint route")
     ap.add_argument(
         "--no-hold-forward",
         action="store_true",
@@ -2207,6 +2343,8 @@ def main() -> int:
         help="run scenario N times; write report, report_2..N, and report_agg.json",
     )
     args = ap.parse_args()
+    if args.diagnostic_route:
+        args.strict_no_relocation = True
 
     # Instrumented flight analysis is explicit; visible route runs default to
     # no FramePerf collection, perf disk output, or host-resource polling.
@@ -3280,7 +3418,7 @@ def main() -> int:
         )
 
     if not args.skip_preflight:
-        print("preflight: killing orphan Cubatarium.exe (if any)", flush=True)
+        print("preflight: checking Release executable and owned child processes", flush=True)
         preflight_cleanup()
 
     if args.build:
@@ -3294,7 +3432,6 @@ def main() -> int:
             "Release",
             "--parallel",
             "8",
-            "-j7",
             "--target",
             "Cubatarium",
         ]
@@ -3379,6 +3516,12 @@ def main() -> int:
             "--report",
             str(flight_report_path),
         ]
+        if args.strict_no_relocation:
+            sim_cmd.append("--strict-no-relocation")
+        if args.normal_shutdown:
+            sim_cmd.append("--normal-shutdown")
+        if args.diagnostic_route:
+            sim_cmd.extend(["--diagnostic-route", str(args.diagnostic_route.resolve())])
         break_scenarios = ("break-stand", "visual-dig", "idle-edit-smoke")
         if args.scenario in break_scenarios:
             sim_cmd.append("--break-stand")
@@ -3444,29 +3587,21 @@ def main() -> int:
         if args.min_alt_above_sea is not None:
             sim_cmd.extend(["--min-alt-above-sea", str(args.min_alt_above_sea)])
 
-        process_timeout = args.process_timeout
-        if process_timeout <= 0.0:
-            process_timeout = args.seconds + 120.0
-        if args.fly_stop and args.scenario not in ("fz-manual-plateau",):
-            process_timeout = max(process_timeout, 420.0)
-        if args.scenario in (
-            "break-stand",
-            "visual-dig",
-            "visual-blue",
-            "idle-edit-smoke",
-            "ocean-cruise",
-            "ocean-cruise-enter",
-            "ocean-cruise-stress",
-            "ocean-cruise-short",
-        ):
-            process_timeout = max(process_timeout, args.seconds + 180.0)
+        process_timeout = resolve_process_timeout(
+            args.process_timeout, args.seconds, args.fly_stop, args.scenario)
 
         print("running:", " ".join(sim_cmd), flush=True)
         with muted_test_audio(BIN / "config.json"):
             print("test audio: disabled (master/music/ambient/sfx/ui); restoring after exit", flush=True)
+            native_started_at = time.time()
             rc, runtime_resources = run_with_timeout(
                 sim_cmd, BIN, process_timeout, sample_resources=metrics_enabled
             )
+            native_finished_at = time.time()
+        info_shards = owned_flight_info_logs(
+            logs_dir, runtime_resources["process_pid"], native_started_at, native_finished_at
+        )
+        info_log = info_shards[-1] if info_shards else None
         runtime_resources["audio_disabled_for_test"] = True
         runtime_resources_summary = {
             "audio_disabled_for_test": True,
@@ -3509,19 +3644,9 @@ def main() -> int:
             if not metrics_enabled:
                 flight_report = flight_report_path
                 app_report = load_best(flight_report) or {}
-                info_log = None
-                if DIAG.is_file():
-                    import importlib.util
-
-                    spec = importlib.util.spec_from_file_location(
-                        "flight_sim_diag", DIAG
-                    )
-                    if spec and spec.loader:
-                        mod = importlib.util.module_from_spec(spec)
-                        spec.loader.exec_module(mod)
-                        info_log = mod.newest_info_log(t0, logs_dir=logs_dir)
                 world_startup_identity = read_world_startup_identity(
-                    str(args.world), flight_report, info_log, t0
+                    str(args.world), flight_report, info_shards, native_started_at,
+                    finished_at=native_finished_at,
                 )
                 from a21_run_manifest import build_run_manifest
 
@@ -3558,6 +3683,7 @@ def main() -> int:
                     "phase_id": args.phase_id or "unspecified",
                     "scenario": args.scenario,
                     "world": args.world,
+                    "process_pid": runtime_resources["process_pid"],
                     "process_rc": rc,
                     "hang_killed": hang_killed,
                     "process_success": rc == 0 and not hang_killed and app_report_ok,
@@ -3665,20 +3791,9 @@ def main() -> int:
         if getattr(args, "baseline_manual", None):
             analyze_cmd.extend(["--baseline-manual", str(args.baseline_manual)])
         ana = subprocess.call(analyze_cmd)
-        info_log = None
-        if DIAG.is_file():
-            import importlib.util
-
-            spec = importlib.util.spec_from_file_location("flight_sim_diag", DIAG)
-            if spec and spec.loader:
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
-                info_log = mod.newest_info_log(t0, logs_dir=logs_dir)
         world_startup_identity = read_world_startup_identity(
-            str(args.world),
-            flight_report_path,
-            info_log,
-            t0,
+            str(args.world), flight_report_path, info_shards, native_started_at,
+            finished_at=native_finished_at,
         )
         expected_start_focus = expected_product_start_focus(args)
         actual_start_focus = normalize_focus(
@@ -3696,6 +3811,7 @@ def main() -> int:
                 _ann["teleport_cruise"] = bool(args.teleport_cruise)
                 _ann["process_timeout_s"] = float(process_timeout)
                 _ann["runtime_resources"] = runtime_resources
+                _ann["process_pid"] = runtime_resources["process_pid"]
                 # A21 P0.1: bind report to binary/world/route identity.
                 try:
                     from a21_run_manifest import build_run_manifest

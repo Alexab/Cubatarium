@@ -1,0 +1,78 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R22_RESULT_2026_12_16.json",
+    "sha256": "341bd101724612b753965a0822e15a2aa948682d8219ac4eafe49e8a78d2782a",
+    "bytes": 21734
+  },
+  "runs": {
+    "r21": {
+      "root": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r21\\diagnostic",
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\r21-replay.json",
+        "sha256": "6f36f6b3bbf560720f970b7cd20e4ec19fb327b9abb5f45e236b4965f018b3b1",
+        "bytes": 21476
+      },
+      "geometry": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\r21-geometry.json",
+        "sha256": "100b9038bbcc51add66daa64536d64698b631be1d272b9b9ab9c9358ef4ac73d",
+        "bytes": 28446
+      },
+      "perf": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r21\\diagnostic\\logs\\perf_20261216-032627_11608.jsonl",
+        "sha256": "aea33d90f250177cde0b1e2b8b7f3fe59abc57c30d73de1f3457478dc1a22caf",
+        "bytes": 584283780
+      }
+    },
+    "r22": {
+      "root": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\healthy",
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\analysis.json",
+        "sha256": "a9fcc3f41c15d25bc35db7c26cb496d8b991a8d4374bf452b58faabb995d56bc",
+        "bytes": 15126
+      },
+      "geometry": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\r22-geometry.json",
+        "sha256": "670b7fe7fe6ebee5a25b2e82711382ac2f66383430029babee1262e8e183af96",
+        "bytes": 10404
+      },
+      "perf": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r22\\healthy\\logs\\perf_20261216-034715_15764.jsonl",
+        "sha256": "828ea60bd0db74a7f437dce73f0f1473ce3b15654c8e1d2abad8da6bd71760fd",
+        "bytes": 546852668
+      }
+    }
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "e608d814964637ecc051736b495281fcdf2b37e8d4ba82f8c951a394dab5480a",
+      "bytes": 468895
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "6a9cd3623567e6d9cf23203bd244bda8be212340101bdc50188ec58626e00c76",
+      "bytes": 677891
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "8ec85558118c174311767a63ea495f402a3f13f2d0b802662ca6ae0b8da88c39",
+      "bytes": 664157
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_source_hole_draw_reference.py",
+      "sha256": "f173afe7f8b159c9a6b3ad18ec87a1d9953412e0a8da02e1758a41a9800c9000",
+      "bytes": 8720
+    }
+  ],
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_floor_lag.py"
+  ],
+  "timeout_seconds": 240,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r23\\lag.json",
+  "criteria": [
+    "Reconstruct every missing ground ray from R21 and R22 before attributing. Exact epoch, voxel, probe, camera, physical light, published geometry, owner and required radius. No duplicate or excluded samples.",
+    "Report nearest later observed same-section published hit, no claim of uninterrupted ownership or exact first publication. Keep failed geometry and RGB controls open."
+  ]
+}

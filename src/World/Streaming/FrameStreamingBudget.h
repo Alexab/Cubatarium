@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 
 #include "World/Streaming/FrontierStagePolicy.h"
 
@@ -36,7 +37,7 @@ struct FrameStreamingBudgetInput
   bool post_load_ring_not_ready{false};
   /// I18-F6: ingress debt sheds far Capture (nh>3).
   int ingress_debt_level{0};
-  int miss_horiz{99};
+  int64_t miss_horiz{99};
 };
 
 struct FrameStreamingBudgetDecision

@@ -1,0 +1,19 @@
+{
+  "status": "REGISTERED_BEFORE_NATIVE_REMAINING9",
+  "cases": [
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    50,
+    51
+  ],
+  "baseline_head": "718e87d3e54f641619f6a7071360e928f084300f",
+  "gates": "Current canonical Release provenance,exact isolated qualified75-file world,Flat forcedCPU,strict coordinator evaluator,mandatory runtime/startup/normal shutdown/generation shutdown/build provenance/writer PASS,no unexpected component FAIL,exact config/world restoration. Serial,stop first failure.",
+  "B05_complete": false,
+  "original817_individual_positions_complete": true,
+  "full_current_aggregate_complete": false
+}

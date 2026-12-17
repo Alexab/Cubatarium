@@ -1,0 +1,13 @@
+{
+  "status": "REGISTERED_BEFORE_V12_A10_DECISION_PACKETS",
+  "scope": "Prepare concrete finite V12/A10 contracts without running a candidate or weakening original S0-S6 acceptance",
+  "cases": ["V12 unknown numbers remain null and unapproved", "V12 historical baseline retained but changed driver cannot form matched pair", "V12 both long seed/save profiles retained", "A10 all original remaining measurement families mapped", "A10 source upper distinguished from observed physical counters", "A10 opaque provider gap remains INCOMPLETE with finite stop", "Original plan acceptance/card/package counts unchanged"],
+  "validation": "Parse packets, verify source receipt hashes and domain/metric coverage, verify no approvals or execution PASS invented, compare original acceptance and counters before updating progress",
+  "timeout_seconds": 60,
+  "artifacts": "build/desktop-msvc/prelaunch-contract-preparation-20261211-r1",
+  "new_builds": 0,
+  "new_native_runs": 0,
+  "new_OS_or_disk_enumerations": 0,
+  "C_PERFORMANCE_complete": false,
+  "C_PROVIDER_complete": false
+}

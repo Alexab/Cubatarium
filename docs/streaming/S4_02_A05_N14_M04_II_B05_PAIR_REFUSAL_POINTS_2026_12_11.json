@@ -1,0 +1,23 @@
+{
+  "status": "REGISTERED_BEFORE_PAIR_REFUSAL_DIAGNOSTIC",
+  "baseline_head": "4e0375e0fe82e7481006301aa4b75f3a5d5bdafc",
+  "cases": [
+    {
+      "index": 47,
+      "prefixes": [
+        0,
+        39
+      ]
+    },
+    {
+      "index": 48,
+      "prefixes": [
+        0,
+        39
+      ]
+    }
+  ],
+  "scope": "Actual original denial prefix and both real owner/step snapshots only;no recovery or original cutoff PASS accepted. Original operations/arrays untouched. Needed to select legal continuation around unexecuted second producer/real frame boundary.",
+  "remaining_original_positions": 245,
+  "B05_complete": false
+}

@@ -1,0 +1,997 @@
+{
+  "status": "PASS_SELECTED_DYNAMIC_DESCRIPTORS_AND_QUEUE_ALIASES_ONLY_P_GL_RESOURCE_INCOMPLETE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_DYNAMIC_STORES_2026_12_13.json",
+    "sha256": "7a982443d922c3abaf2581dc6e341cb68b683108ed70f8708341e11fc3c7f7f3",
+    "bytes": 4019
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_dynamic_stores.py",
+    "sha256": "9ff79b26305f6bdd43bf5998f9064d17ad66524e48c09375f3f8139191b96539",
+    "bytes": 7120
+  },
+  "result": {
+    "window": {
+      "identity": {
+        "world_epoch": 4,
+        "checked_buffer_names": 189,
+        "glyphs": 123,
+        "glyph_bytes": 10320,
+        "observations": {
+          "block_cracks": {
+            "logical_bytes": 0,
+            "objects": 0
+          },
+          "block_debris": {
+            "logical_bytes": 0,
+            "objects": 0
+          },
+          "blocklight_flood": {
+            "logical_bytes": 0,
+            "objects": 0
+          },
+          "creature_skeletal_indices": {
+            "logical_bytes": 4320,
+            "objects": 30
+          },
+          "creature_skeletal_vertices": {
+            "logical_bytes": 14400,
+            "objects": 30
+          },
+          "creature_skinned_indices": {
+            "logical_bytes": 12240,
+            "objects": 3
+          },
+          "creature_skinned_vertices": {
+            "logical_bytes": 81600,
+            "objects": 3
+          },
+          "fluid_column_scan": {
+            "logical_bytes": 0,
+            "objects": 0
+          },
+          "geometry_cube_instances": {
+            "logical_bytes": 0,
+            "objects": 1
+          },
+          "geometry_face_instances": {
+            "logical_bytes": 0,
+            "objects": 0
+          },
+          "greedy_pool": {
+            "logical_bytes": 134217728,
+            "objects": 4
+          },
+          "influence_lines": {
+            "logical_bytes": 1536,
+            "objects": 1
+          },
+          "sky_gradient": {
+            "logical_bytes": 80,
+            "objects": 1
+          },
+          "transparent_sort": {
+            "logical_bytes": 0,
+            "objects": 0
+          },
+          "weather_particles": {
+            "logical_bytes": 0,
+            "objects": 0
+          }
+        },
+        "per_owner_limits": {
+          "sky_gradient": 80,
+          "block_cracks": 624,
+          "influence_lines": 1536,
+          "block_debris": 12856,
+          "weather_particles": 98056,
+          "fluid_column_scan": 8389632,
+          "transparent_sort": 65536,
+          "blocklight_flood": 65536
+        }
+      },
+      "transport": {
+        "per_call_upper": 16777216,
+        "sample_bytes": [
+          384,
+          384
+        ],
+        "scope": "Four uint32 stores per admitted cell. Controlled GL dispatch only. No inference of production use from an empty shutdown role."
+      },
+      "owner_window": {
+        "pid": 10612,
+        "buffers": 189,
+        "images": 2076,
+        "buffer_bytes": 173839516,
+        "image_bytes": 62143144,
+        "levels": 2084,
+        "active_buffers": [
+          "actor_viewmodel_indices",
+          "actor_viewmodel_vertices",
+          "creature_palette",
+          "creature_part_indices",
+          "creature_part_vertices",
+          "creature_skeletal_indices",
+          "creature_skeletal_vertices",
+          "creature_skinned_indices",
+          "creature_skinned_vertices",
+          "cross_current",
+          "cross_staging",
+          "cross_template",
+          "geometry_crosshair_vertices",
+          "geometry_cube_indices",
+          "geometry_cube_instances",
+          "geometry_cube_vertices",
+          "geometry_outline_indices",
+          "geometry_outline_vertices",
+          "geometry_preview_indices",
+          "geometry_preview_vertices",
+          "greedy_draw",
+          "greedy_pool",
+          "gui_colored",
+          "gui_textured",
+          "influence_lines",
+          "light_rows_alternate",
+          "light_rows_current",
+          "mdi_scratch",
+          "overlay_quad",
+          "packed_compute",
+          "packed_pool",
+          "packed_readback",
+          "preview_cube_indices",
+          "preview_cube_vertices",
+          "preview_surface_indices",
+          "preview_surface_vertices",
+          "sky_gradient",
+          "terrain_scratch",
+          "text_vertices"
+        ],
+        "active_images": [
+          "block_atlas",
+          "block_icon",
+          "cloud_field",
+          "creature_preview_color",
+          "creature_preview_depth",
+          "creature_texture",
+          "fluid_surfaces",
+          "icon_target_color",
+          "icon_target_depth",
+          "item_albedo",
+          "item_preview_color",
+          "item_preview_depth",
+          "light_atlas",
+          "light_metadata",
+          "model_texture",
+          "opaque_depth",
+          "text_glyph"
+        ]
+      },
+      "startup": {
+        "summary": {
+          "pid": 10612,
+          "world": "EngineSmoke_ff788f7579c44ab3ad0681b65094f9a6",
+          "phases": {
+            "before_window_initialization": {
+              "active": 1,
+              "reserved": 1048576,
+              "committed_within_reserved": 77824,
+              "guard_within_committed": 12288,
+              "template_within_loader": 35288,
+              "by_role": {
+                "main": 1
+              }
+            },
+            "after_window_initialization": {
+              "active": 1,
+              "reserved": 1048576,
+              "committed_within_reserved": 106496,
+              "guard_within_committed": 12288,
+              "template_within_loader": 35288,
+              "by_role": {
+                "main": 1
+              }
+            },
+            "before_owner_release": {
+              "active": 25,
+              "reserved": 26214400,
+              "committed_within_reserved": 1384448,
+              "guard_within_committed": 307200,
+              "template_within_loader": 882200,
+              "by_role": {
+                "audio": 1,
+                "job_pool": 23,
+                "main": 1
+              }
+            },
+            "after_owner_release": {
+              "active": 1,
+              "reserved": 1048576,
+              "committed_within_reserved": 552960,
+              "guard_within_committed": 12288,
+              "template_within_loader": 35288,
+              "by_role": {
+                "main": 1
+              }
+            },
+            "after_context_destroy": {
+              "active": 1,
+              "reserved": 1048576,
+              "committed_within_reserved": 552960,
+              "guard_within_committed": 12288,
+              "template_within_loader": 35288,
+              "by_role": {
+                "main": 1
+              }
+            }
+          },
+          "incomplete": {},
+          "smoke": "UNTESTED",
+          "controls_rejected": 20
+        },
+        "changes": {
+          "after_window_initialization": {},
+          "before_owner_release": {
+            "audio": {
+              "entered": 1,
+              "retired": 0,
+              "borrowed": 0
+            },
+            "frame_capture": {
+              "entered": 1,
+              "retired": 1,
+              "borrowed": 0
+            },
+            "job_pool": {
+              "entered": 23,
+              "retired": 0,
+              "borrowed": 0
+            }
+          },
+          "after_owner_release": {
+            "audio": {
+              "entered": 0,
+              "retired": 1,
+              "borrowed": 0
+            },
+            "job_pool": {
+              "entered": 0,
+              "retired": 23,
+              "borrowed": 0
+            }
+          },
+          "after_context_destroy": {}
+        },
+        "controls": [
+          "peak bytes",
+          "slots",
+          "retirement"
+        ],
+        "pool": {
+          "before_window_initialization": {
+            "callers": 1,
+            "covered": true,
+            "epoch": 1,
+            "stable": true,
+            "workers": 0
+          },
+          "after_window_initialization": {
+            "callers": 1,
+            "covered": true,
+            "epoch": 1,
+            "stable": true,
+            "workers": 0
+          },
+          "before_owner_release": {
+            "callers": 1,
+            "covered": true,
+            "epoch": 8,
+            "stable": true,
+            "workers": 23
+          },
+          "after_owner_release": {
+            "callers": 1,
+            "covered": true,
+            "epoch": 15,
+            "stable": true,
+            "workers": 0
+          },
+          "after_context_destroy": {
+            "callers": 1,
+            "covered": true,
+            "epoch": 15,
+            "stable": true,
+            "workers": 0
+          }
+        },
+        "reservation_peak": {
+          "owners": {
+            "audio": {
+              "active": 1,
+              "reserved_bytes": 1048576
+            },
+            "fluid_summary": {
+              "active": 0,
+              "reserved_bytes": 0
+            },
+            "frame_capture": {
+              "active": 1,
+              "reserved_bytes": 1048576
+            },
+            "frame_watchdog": {
+              "active": 0,
+              "reserved_bytes": 0
+            },
+            "job_pool": {
+              "active": 23,
+              "reserved_bytes": 24117248
+            },
+            "main": {
+              "active": 1,
+              "reserved_bytes": 1048576
+            },
+            "profiler": {
+              "active": 0,
+              "reserved_bytes": 0
+            },
+            "profiler_timer": {
+              "active": 0,
+              "reserved_bytes": 0
+            },
+            "sky_field": {
+              "active": 0,
+              "reserved_bytes": 0
+            }
+          },
+          "reserved_bytes": 27262976,
+          "revision": 26
+        },
+        "scope": "Peak registered reservation only. Pool slots sampled at checkpoints only. No commit peak, provider storage or cross-run maximum inferred."
+      },
+      "controls": [
+        "duplicate",
+        "live",
+        "sizes",
+        "epoch"
+      ],
+      "source_differences": {
+        "GL_OWNER_JOIN": [
+          "src/App/Platform/WindowManager.cpp",
+          "src/App/Platform/DesktopShutdownCheckpoint.h",
+          "src/Render/Engine/TerrainGpuBuffers.h"
+        ],
+        "POOL_BUDGET": [
+          "src/Render/Engine/GeometryEngine.cpp",
+          "src/Render/Engine/GeometryEngine.h"
+        ],
+        "ACTOR_REVISION": [
+          "src/Test/ActorGpuStorageFixture.h",
+          "src/Creatures/Visual/CreatureMeshGpuCache.h",
+          "src/Render/Engine/GeometryEngine.cpp"
+        ],
+        "GEOMETRY_STREAM": [
+          "src/Test/GeometryGpuStorageFixture.h",
+          "src/Render/Engine/GeometryEngine.h",
+          "src/Render/Engine/GeometryEngine.cpp"
+        ]
+      },
+      "source_sha256": "bcfb51d59eb2d8f9c33e250b76a79f55ab9be70bdcbc21d27ca57e814911bf75",
+      "world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "provider_rule": "Actual API/backend path and object lifetime proved, including overlap and retirement. Resource payload is not declared to equal all driver physical allocation.",
+      "provider_status": "INCOMPLETE",
+      "scope": "One current context across owner teardown. Buffer names are scoped to this window. No cross-generation identity, pending allocation, process maximum or driver verdict."
+    },
+    "dynamic": {
+      "actors": {
+        "resident_keys": 33,
+        "queued_requests": 23,
+        "queued_keys": 12,
+        "resident_bytes": 112560,
+        "before_reset_upper": 112560,
+        "retired_on_lookup": 0,
+        "new_bytes": 0,
+        "after_admission": 112560
+      },
+      "geometry": {
+        "active": 0,
+        "retained_cpu_payload": 0,
+        "allocated_gl_bytes": 0
+      },
+      "matched_names": 67
+    },
+    "fixture": {
+      "before": {
+        "resident_keys": 2,
+        "queued_requests": 3,
+        "queued_keys": 2,
+        "resident_bytes": 204,
+        "before_reset_upper": 204,
+        "retired_on_lookup": 0,
+        "new_bytes": 72,
+        "after_admission": 276
+      },
+      "changed": {
+        "resident_keys": 2,
+        "queued_requests": 3,
+        "queued_keys": 2,
+        "resident_bytes": 204,
+        "before_reset_upper": 204,
+        "retired_on_lookup": 72,
+        "new_bytes": 144,
+        "after_admission": 276
+      },
+      "after": {
+        "resident_keys": 2,
+        "queued_requests": 3,
+        "queued_keys": 2,
+        "resident_bytes": 204,
+        "before_reset_upper": 204,
+        "retired_on_lookup": 0,
+        "new_bytes": 144,
+        "after_admission": 348
+      },
+      "full": {
+        "active": 1,
+        "retained_cpu_payload": 164,
+        "allocated_gl_bytes": 224
+      },
+      "empty": {
+        "active": 0,
+        "retained_cpu_payload": 176,
+        "allocated_gl_bytes": 224
+      }
+    },
+    "rejected": [
+      [
+        "actor size",
+        "descriptor join"
+      ],
+      [
+        "geometry count",
+        "descriptor join"
+      ],
+      [
+        "queue alias",
+        "queue alias"
+      ],
+      [
+        "short capacity",
+        "short capacity"
+      ]
+    ],
+    "scope": "One owner window and engine draw queue. Admission assumes successful uploads with unchanged revision and no new requests. CPU payload excludes allocator overhead."
+  },
+  "descriptors": {
+    "actors": {
+      "item_revision": 3,
+      "queued": [
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 1142446375156920850,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 11448126971116366234,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 2566359496536676578,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 12600900754233527506,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 3471020764687640762,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 13070110414732764918,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 10368956474670645808,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 5513882659385000042,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 16584361625074858878,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 1142446375156920850,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 11448126971116366234,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 2566359496536676578,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 12600900754233527506,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 3471020764687640762,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 13070110414732764918,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 10368956474670645808,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 5513882659385000042,
+          "skinned": false
+        },
+        {
+          "floats": 120,
+          "indices": 36,
+          "key": 16584361625074858878,
+          "skinned": false
+        },
+        {
+          "floats": 2520,
+          "indices": 756,
+          "key": 9630432788670739286,
+          "skinned": true
+        },
+        {
+          "floats": 3240,
+          "indices": 972,
+          "key": 2782493085286748424,
+          "skinned": true
+        },
+        {
+          "floats": 3240,
+          "indices": 972,
+          "key": 2782493085286748424,
+          "skinned": true
+        },
+        {
+          "floats": 4440,
+          "indices": 1332,
+          "key": 11266232455606502756,
+          "skinned": true
+        },
+        {
+          "floats": 4440,
+          "indices": 1332,
+          "key": 11266232455606502756,
+          "skinned": true
+        }
+      ],
+      "resident": [
+        {
+          "index_name": 141,
+          "indices": 36,
+          "key": 7389951099839191990,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 140
+        },
+        {
+          "index_name": 117,
+          "indices": 36,
+          "key": 15934852252963384386,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 116
+        },
+        {
+          "index_name": 145,
+          "indices": 36,
+          "key": 16196883287871707286,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 144
+        },
+        {
+          "index_name": 119,
+          "indices": 36,
+          "key": 14714282204165469562,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 118
+        },
+        {
+          "index_name": 121,
+          "indices": 36,
+          "key": 14710566293312157238,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 120
+        },
+        {
+          "index_name": 123,
+          "indices": 36,
+          "key": 59939644461203144,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 122
+        },
+        {
+          "index_name": 129,
+          "indices": 36,
+          "key": 17715046089673485926,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 128
+        },
+        {
+          "index_name": 125,
+          "indices": 36,
+          "key": 3311693803778890334,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 124
+        },
+        {
+          "index_name": 131,
+          "indices": 36,
+          "key": 15233180467412754910,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 130
+        },
+        {
+          "index_name": 127,
+          "indices": 36,
+          "key": 18060806619468593746,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 126
+        },
+        {
+          "index_name": 133,
+          "indices": 36,
+          "key": 8703896599661821598,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 132
+        },
+        {
+          "index_name": 139,
+          "indices": 36,
+          "key": 10471823114212207122,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 138
+        },
+        {
+          "index_name": 135,
+          "indices": 36,
+          "key": 3566397126475707166,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 134
+        },
+        {
+          "index_name": 137,
+          "indices": 36,
+          "key": 3927609887853395538,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 136
+        },
+        {
+          "index_name": 149,
+          "indices": 36,
+          "key": 16954135553825688452,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 148
+        },
+        {
+          "index_name": 143,
+          "indices": 36,
+          "key": 5205034496869451690,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 142
+        },
+        {
+          "index_name": 147,
+          "indices": 36,
+          "key": 13379952017394811138,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 146
+        },
+        {
+          "index_name": 151,
+          "indices": 36,
+          "key": 2238167886111124506,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 150
+        },
+        {
+          "index_name": 153,
+          "indices": 36,
+          "key": 18420686248366292206,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 152
+        },
+        {
+          "index_name": 169,
+          "indices": 36,
+          "key": 12600900754233527506,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 168
+        },
+        {
+          "index_name": 155,
+          "indices": 36,
+          "key": 2506765754429660170,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 154
+        },
+        {
+          "index_name": 157,
+          "indices": 36,
+          "key": 11360591591534239162,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 156
+        },
+        {
+          "index_name": 163,
+          "indices": 36,
+          "key": 1142446375156920850,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 162
+        },
+        {
+          "index_name": 165,
+          "indices": 36,
+          "key": 11448126971116366234,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 164
+        },
+        {
+          "index_name": 167,
+          "indices": 36,
+          "key": 2566359496536676578,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 166
+        },
+        {
+          "index_name": 171,
+          "indices": 36,
+          "key": 3471020764687640762,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 170
+        },
+        {
+          "index_name": 173,
+          "indices": 36,
+          "key": 13070110414732764918,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 172
+        },
+        {
+          "index_name": 175,
+          "indices": 36,
+          "key": 10368956474670645808,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 174
+        },
+        {
+          "index_name": 177,
+          "indices": 36,
+          "key": 5513882659385000042,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 176
+        },
+        {
+          "index_name": 179,
+          "indices": 36,
+          "key": 16584361625074858878,
+          "skinned": false,
+          "vertex_bytes": 480,
+          "vertex_name": 178
+        },
+        {
+          "index_name": 181,
+          "indices": 756,
+          "key": 9630432788670739286,
+          "skinned": true,
+          "vertex_bytes": 20160,
+          "vertex_name": 180
+        },
+        {
+          "index_name": 183,
+          "indices": 972,
+          "key": 2782493085286748424,
+          "skinned": true,
+          "vertex_bytes": 25920,
+          "vertex_name": 182
+        },
+        {
+          "index_name": 185,
+          "indices": 1332,
+          "key": 11266232455606502756,
+          "skinned": true,
+          "vertex_bytes": 35520,
+          "vertex_name": 184
+        }
+      ],
+      "skeletal_revision": 3
+    },
+    "geometry": {
+      "batch_capacity": 0,
+      "batch_stride": 88,
+      "batches": [],
+      "cube_count": 0,
+      "cube_name": 5,
+      "face_count": 0,
+      "face_name": 0
+    }
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\DesktopShutdownCheckpoint.h",
+      "sha256": "aa65169b38568abe0064ac7a4dd5840aa70cc0d743e34408bf21df993c0df2ae",
+      "bytes": 4434
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\WindowManager.cpp",
+      "sha256": "cd11e71bd2fa6186427ae7a7732d3ab4cbfdd5d6e932deee7e02f99c947e6188",
+      "bytes": 101840
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureMeshGpuCache.h",
+      "sha256": "092c515c96f7f9ae2f278ab0f240623ce2fc9af5a90a5f00e084676dccc14b15",
+      "bytes": 1836
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureMeshGpuCache.cpp",
+      "sha256": "b395d758a03122bfd0984a5ecbe0ebf2ba3fcff8eed0d5e7042224fbd4d93de4",
+      "bytes": 11088
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\DynamicMeshStorage.h",
+      "sha256": "1d6fbc3a1f7c9d5f44258b3ecbeeaec6a7342daa40c10cd0e22fc58cfc6b04bb",
+      "bytes": 3109
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "4b4f318d6ed78b0880cf62f956fdb99ed9172a769a11034420efcbf63903fc39",
+      "bytes": 457788
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.h",
+      "sha256": "3959698a02065bee316b3636589fc24f149922e50f1148eadf77a095c53592fe",
+      "bytes": 19899
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ActorGpuStorageFixture.h",
+      "sha256": "e11c554fb0c975bab2333706935423bf6c384a56fb92f50e7ed8972c922f20f3",
+      "bytes": 16377
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GeometryGpuStorageFixture.h",
+      "sha256": "32535b6ab803569f47d608b91ddbe7070291a206855f2153da11aa9661286d95",
+      "bytes": 14671
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1\\test-build.log",
+      "sha256": "9783220e84b9f6e85f916f8abee760bbcd60d7a2ecd829dd6c69b3d47b2968f3",
+      "bytes": 20500
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1\\first.log",
+      "sha256": "be7df1ea111467e86d9cfe335a25f2674a28df132586bb7b770ce13ede5f5ad7",
+      "bytes": 85383
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1\\repeat.log",
+      "sha256": "ed6db80a4e5cc3b68a9fbcaafd550a3dd06ad13583a5630ae99977190a3d1681",
+      "bytes": 85391
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1\\first.json",
+      "sha256": "525ee461913c1c248f7725dac9912ebd078711547d056b36453537b73a80bd6f",
+      "bytes": 124131
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1\\repeat.json",
+      "sha256": "eecd0db4f1b0a767aa6a6fad62d1d51504e955688f492a2f6819e3504a5f5093",
+      "bytes": 124133
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1\\build.log",
+      "sha256": "ee5047fcb8ea3891e05b70911cc81a9fd596ce952d9302a670322263b9d450f7",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1\\native.log",
+      "sha256": "5aec071a7f754ac68619d20916c9e4c42f430c03b006bae73d41ece0f722d6b1",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1\\release-provenance.json",
+      "sha256": "695d21d53b1e967cbd814242af17168dfaabc88730a87e58f414ad6784fd8d72",
+      "bytes": 364033
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1\\native\\route.json",
+      "sha256": "1c3f0f988b20df4d52610d759545e8330f78a7efa8f02fd53287aca852dc64d0",
+      "bytes": 383114
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1\\native\\flight_sim_report.json",
+      "sha256": "b69a58730fef444a208cc3b1a579eabc5b52337f1d0070a6300f67ce9ae0be87",
+      "bytes": 682397
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "b71ff0da0a0962c0c4b5fdccea4beed4995b52a3fe3b061221fcfd6b2105998c",
+      "bytes": 1611960
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-dynamic-stores-r1\\native\\smoke-verdict.json",
+      "sha256": "c4f24aa6809c7cb29841f49b44edd2df2c2918ad9c244bb634da1c18507691ab",
+      "bytes": 3273
+    }
+  ],
+  "limitations": "Startup-only smoke exit 2 UNTESTED. Native queue observed. Nonempty fallback batch tested separately from shutdown. One sampled owner window is not a cap on all asset generations. No driver release verdict.",
+  "next_action": "S4.02 A09/A10: reconcile finite provider rows with new GL identity and dynamic joins. W66/W67 selected current and queue payload accounted; no global maximum or cross-generation claim. Retain missing producer envelopes as explicit INCOMPLETE. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

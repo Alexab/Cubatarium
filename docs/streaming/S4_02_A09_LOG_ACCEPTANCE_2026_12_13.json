@@ -1,0 +1,181 @@
+{
+  "status": "PASS_A09_LOG_ROLLBACK_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LOG_2026_12_13.json",
+    "sha256": "87dabd9be583f7a874c9688f21169de87c23f365db01ef3fb61d52bbf7aebbee",
+    "bytes": 4455
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_log.py",
+    "sha256": "28ba7e49f2565ff7464a85bf88764f0398e142bd03002c3a98281798f18db521",
+    "bytes": 3483
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\verification.json",
+    "sha256": "8bb44a70237c5a5f62cec88f4ac865061567adedb91b38e202c6a43fc84af64e",
+    "bytes": 5396
+  },
+  "result": {
+    "source": "061a34c82daa68a174334f1a3b8a75a0987beffaac29d7d74e423892dc8ba99f",
+    "outcomes": {
+      "before": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\before.outcome.json",
+        "sha256": "ddce3a1170f969fea97b36d1655cf0508f93b8d88da8fb4821a8da092c4dd429",
+        "bytes": 592
+      },
+      "before-directory": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\before-directory.outcome.json",
+        "sha256": "80443595cd76db229337982b5ea5f78e1b366f8a879b5d93e1c85076b051662c",
+        "bytes": 1069
+      },
+      "before-banner": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\before-banner.outcome.json",
+        "sha256": "f703b461b49d5887eee1e0e39fe9bf694f0caec5f9f40ec23cbbc5369c09e74b",
+        "bytes": 1057
+      },
+      "fixed": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\fixed.outcome.json",
+        "sha256": "2599450236037919aec8b3202615b44c7646a3da3aa6c88ac94794da726dfd53",
+        "bytes": 627
+      },
+      "fixed-directory": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\fixed-directory.outcome.json",
+        "sha256": "dba11ec735740344afc174a41bf6b3976dda24531a6c987fdfe0cc69a3ec6191",
+        "bytes": 1066
+      },
+      "fixed-banner": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\fixed-banner.outcome.json",
+        "sha256": "00bffbed56d98d47de183fd193bde15469ad59124b371765029c048344e2ea90",
+        "bytes": 1054
+      },
+      "logger": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\logger.outcome.json",
+        "sha256": "d14e8bbc310fcda409c2e7bdbcdf98b75003a2ec9b2d5f2339575ba26a2df9a9",
+        "bytes": 1048
+      },
+      "glog-source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\glog-source.outcome.json",
+        "sha256": "a6137bc9436015e40f8725afe546421d03e912af673b12985c3476a22591f01f",
+        "bytes": 1087
+      },
+      "glog-resources": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\glog-resources.outcome.json",
+        "sha256": "b0fbc6fb25d6d7d86d739683b3b851113c8bff16b4696c39bc17fc4c0a1c0886",
+        "bytes": 1091
+      },
+      "runtime-inline": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\runtime-inline.outcome.json",
+        "sha256": "b272888bcaf712ce413037b3da68158c68bbbe20d8278f2da39df00ca8619f81",
+        "bytes": 1064
+      },
+      "desktop": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\desktop.outcome.json",
+        "sha256": "719077d4399cc00ed7d5e63a1541f43648a1c70925c14f0ecaace331bee0aff6",
+        "bytes": 496
+      }
+    },
+    "provenance": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\release-provenance.json",
+      "sha256": "02125212eecc45609db988345fb0a7800b2eba87fe537116f8af1244ff425f20",
+      "bytes": 362545
+    },
+    "cold": {
+      "before-directory": {
+        "banner": false,
+        "delivered": false,
+        "injected": true,
+        "observed": {
+          "attempts": 1,
+          "blocks": 0,
+          "live": 0,
+          "max_request": 192,
+          "peak": 0,
+          "refusals": 1
+        },
+        "recovered": false,
+        "restored": true,
+        "retained_after_failure": 0,
+        "retired": false,
+        "status": "FAIL",
+        "stopped": true
+      },
+      "before-banner": {
+        "banner": true,
+        "delivered": true,
+        "injected": true,
+        "observed": {
+          "attempts": 13,
+          "blocks": 1,
+          "live": 96,
+          "max_request": 262,
+          "peak": 790,
+          "refusals": 0
+        },
+        "recovered": true,
+        "restored": false,
+        "retained_after_failure": 96,
+        "retired": true,
+        "status": "FAIL",
+        "stopped": false
+      },
+      "fixed-directory": {
+        "banner": false,
+        "delivered": true,
+        "injected": true,
+        "observed": {
+          "attempts": 1,
+          "blocks": 0,
+          "live": 0,
+          "max_request": 192,
+          "peak": 0,
+          "refusals": 1
+        },
+        "recovered": true,
+        "restored": true,
+        "retained_after_failure": 0,
+        "retired": true,
+        "status": "PASS",
+        "stopped": true
+      },
+      "fixed-banner": {
+        "banner": true,
+        "delivered": true,
+        "injected": true,
+        "observed": {
+          "attempts": 13,
+          "blocks": 0,
+          "live": 0,
+          "max_request": 262,
+          "peak": 790,
+          "refusals": 0
+        },
+        "recovered": true,
+        "restored": true,
+        "retained_after_failure": 0,
+        "retired": true,
+        "status": "PASS",
+        "stopped": true
+      }
+    },
+    "warm_messages": 48,
+    "warm_cases": 22,
+    "config_cases": 33
+  },
+  "criteria": [
+    "Before source patch require both injected exceptions, early retry skipped and banner glog startup not unwound. Isolate in separate processes.",
+    "Same fixture on fixed Release must restore prior flags, shutdown iff started, exact retry delivers once, repeated shutdown succeeds. Preserve all exceptions, no unqualified all-heap claim.",
+    "Original lifecycle, configuration, source profile and inline controls pass. Provenance desktop Release build."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-log-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_LOG"
+  },
+  "next_action": "S4.02 -> A09 W04. Reconcile retained logger storage with the original main30344 observation and W02/W04 static, TLS and config terms. Classify actual active site and utility paths. Preserve the fixed W01-W83 map, unresolved renderer candidates and A10 platform separation. No W81 enumeration. A11, V01-V14 and all stage exits remain.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\postcommit-witness.json",
+    "sha256": "ecc9c364c24891fc1798acebbb103d23ac6513116b17555ced37ed87a2efd2f5",
+    "bytes": 2516
+  },
+  "A09_complete": false,
+  "scope": "W04 serial cold adapter rollback only. Directory path allocation refusal and throwing first banner prefix are isolated controls. No process heap, signal handler lifetime or concurrent shutdown verdict. Ordinary initialized configuration and original warm lifecycle retained."
+}

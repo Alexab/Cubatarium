@@ -1,0 +1,9 @@
+{
+  "base": "6846de4d0",
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target legacy_fp_item_field_driver_test --parallel 8",
+  "test": "build/desktop-msvc/Release/legacy_fp_item_field_driver_test.exe . build/desktop-msvc/a09-fallback/{case}/report.json",
+  "cases": ["first","repeat"],
+  "timeout_seconds": [1800,1800,120],
+  "gates": ["four RGBA swatches, stable aliases across 1024 names, restore texture binding and unpack state", "real GL census 16 bytes, shutdown deletion, recreation, no stale handles", "preserve all legacy lighting and equipment controls"]
+}

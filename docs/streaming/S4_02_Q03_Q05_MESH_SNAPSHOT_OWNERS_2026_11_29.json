@@ -1,0 +1,401 @@
+{
+  "schema": "s4.02.limit.q03-q05.mesh-snapshot-owners.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "whole_runtime_memory_complete": false,
+  "source_base_sha": "f31c46a5d",
+  "initial_owner_source_sha": "debf162af7cabfd387b2302282df316f3cbd191b",
+  "source_commit": "3da57cc8262272f68829c537d0235edf045fb6a3",
+  "source_sha256": "a0fac8a5226753481442b7c9d1d19d61ba4493202d886ad1f2a1157e8cf4d663",
+  "executable_sha256": "eb532f77c251b6fc4d6da500cf5ef0e31abbee9ff54ae3fb204edb19136b2b73",
+  "full_route_source_commit": "8d0165c08725f3b18f5c91069fefd5e71d88ffea",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-mesh-snapshot-admission/allocation-free/provenance.json",
+    "sha256": "682675ebb715813b6916f8d11aac27f64e869ed2afe5133a133c1699b0abe512"
+  },
+  "full_route_build": {
+    "path": "build/desktop-msvc/s4-mesh-snapshot-admission/provenance.json",
+    "sha256": "d2e54019f883395ade90bc56fda9a1514ca37b7a669dd5b2afd13140af2a7b1d"
+  },
+  "full_route_executable": {
+    "path": "build/desktop-msvc/s4-mesh-snapshot-admission/frontier-executable.release.exe",
+    "sha256": "c987b8fcbf2222c557c23ed44e847c62ded2e3d187b1faa5d5419a5522438b42"
+  },
+  "current_short_native": {
+    "result": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/allocation-free/short-check.json",
+      "sha256": "d4101afb3ddb2185de359c41b0b7e4f5e3147e73e7f4f7db377fcba9aca255db"
+    },
+    "scope": "Short current-source Windows Release world startup, normal shutdown and enabled task observer",
+    "measured_admissions": 8,
+    "initial_short_budget_exhaustion": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/allocation-free/short-route/smoke-verdict.json",
+      "sha256": "fcfe338ffce4767e9f18dfcf083e8f133b0adae3d18a8561de443807aeeb9c83"
+    },
+    "bounded_route_verdict": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/allocation-free/bounded-route/smoke-verdict.json",
+      "sha256": "4c3948eccd513ef77d1351d8c0c3d50f45b526939dd601dac088ba0948e2d3a1"
+    },
+    "aggregate_smoke_status": "FAIL",
+    "route_limit": "initial_footprint_not_crossed",
+    "displacement_chunks": 4
+  },
+  "release_fixtures": {
+    "artifact": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/fixture.log",
+      "sha256": "09ce801aa1989a5f986c53c404f27d016d3b3c0fd47298ddd9e7073daedb0c0d"
+    },
+    "mesh_task_workers": [
+      {
+        "replace": 0,
+        "task_count": 2,
+        "single_task": 38680,
+        "cohort": 77360,
+        "retired": 0
+      },
+      {
+        "replace": 1,
+        "task_count": 2,
+        "single_task": 38680,
+        "cohort": 77360,
+        "retired": 0
+      }
+    ],
+    "packed_gpu_handoff": {
+      "ready_backing": 38600,
+      "snapshot_bytes": 38400,
+      "pending_queue": 38952,
+      "pending_total": 39176,
+      "retired_queue": 77824
+    },
+    "scope": "The CPU fixture retains two real queued or running tasks and checks refusal prefixes and retirement. The GPU fixture uses ready worker results, verifies byte-admission refusal and acceptance, then publishes current geometry through the real packed path."
+  },
+  "scope": {
+    "counted": "Counted task allocations contain snapshots and callable state. The retained terms also include capture-cache backing, the existing ready-result payload with its separately allocated snapshot, the pending GPU deque blocks and distinct pending packet allocations.",
+    "retirement": "The task allocation retires before its two admission leases. A ready GPU result has its own heap copy. The accepted packet moves that copy into the deque's inline element. Retired packets can leave reusable deque blocks behind.",
+    "composition": "The existing completed payload term covers the ready heap copy. The existing packed delivery term covers the delivery object's inline snapshot and child allocations. Add only task allocation and its allocator plus pending host backing to the prior subtotal.",
+    "limits": "A bounded opt-in sample immediately after ordinary admission observes task backing while the owner thread keeps the capture cache stable. Periodic native phases cover the distinct GPU-ready and pending GPU owners. Shared pointees, other temporary allocations, device staging, admission credit and total Windows process memory have separate scopes."
+  },
+  "negative_controls": {
+    "old_route_missing_mesh_snapshot_owners": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/historical-rejection.log",
+      "sha256": "575806a4993b2e498d5806ad0f4676ff7d81133563dd1addc609e94017c2d6be"
+    },
+    "verifier_units": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/verifier-tests.log",
+      "sha256": "8b7d36c8fd622156d6c91b8fbfb1530ce845cfdc6bfe1c00de31731a2aefb988"
+    },
+    "verifier_unit_count": 26,
+    "initial_route_missing_task_cache_overlap": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/admission-coverage-rejection.log",
+      "sha256": "8f3c3d29d59039dbdf5bd83734ca96570ba6a633e4511e94f2c10336b68ca6e9"
+    },
+    "initial_periodic_native_phases": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-owners/periodic-phases.json",
+      "sha256": "fd402e7a5ea730ea99959afab6f938900b22577c1067481565d792c7d0bac116"
+    },
+    "fixture_failure_before_guard_fix": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/fixture-failed-before-fix.log",
+      "sha256": "e2aa7ca37f307d96e446460dcb1317d4df88d617ffda8e3c957b1eb34fb6f028"
+    },
+    "five_repeats_after_guard_fix": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/diagnostic-fix-test.log",
+      "sha256": "721ccc97ea17b0eeec559298a02c0f2288593c2598112eb85dc9c58541f88e62"
+    }
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "async_relight_storage_test",
+      "async_relight_overflow_refusal_test",
+      "async_relight_pipeline_storage_test",
+      "async_relight_working_storage_test",
+      "async_relight_capture_domain_test",
+      "relight_compute_storage_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_capture_worker_handoff_test",
+      "mesh_worker_allocation_refusal_test",
+      "mesh_pre_credit_memory_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_enter_rejected_cpu_repair_test",
+      "mesh_soft_defer_hold_admission_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "allocator_owner_graph_test",
+      "allocator_worker_threads_test",
+      "allocator_returned_controls_test",
+      "generation_producer_retirement_test",
+      "scheduler_control_refusal_test",
+      "resident_generation_progress_test",
+      "generation_buffer_ownership_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "column_flow_scheduler_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_worker_integration_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test",
+      "chunk_buffer_capture_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test",
+      "gpu_packed_first_reject_driver_test",
+      "gpu_packed_stale_dark_reject_driver_test",
+      "gpu_packed_expired_lit_reject_driver_test",
+      "gpu_packed_live_lit_reject_driver_test",
+      "gpu_relight_snapshot_driver_test",
+      "gpu_relight_snapshot_gl33_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/cpu-ctest.log",
+      "sha256": "4fdba38ecafcf00efb4eaaa8c8573b265e8eadd6728bc4771cb87108ede9b73f"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/gl-ctest.log",
+      "sha256": "bb95397f776835f37da20b3aa3adc8f83275ccf2decfddd3cc4c1b23cc8975ee"
+    }
+  },
+  "side_isolation": {
+    "before": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-owners/before-side-clip-plane.json",
+      "sha256": "853ce38f02e5b67c84609fb755d2c1c787a9ee20596033b1530c7e7daae11682"
+    },
+    "after": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-owners/after-side-clip-plane.json",
+      "sha256": "853ce38f02e5b67c84609fb755d2c1c787a9ee20596033b1530c7e7daae11682"
+    }
+  },
+  "native": {
+    "world": "World_261",
+    "aggregate_smoke_status": "UNTESTED",
+    "components_not_passed": {
+      "visual": "UNTESTED",
+      "performance": "UNTESTED"
+    },
+    "scoped_checks": [
+      "runtime",
+      "build_provenance",
+      "startup",
+      "normal_shutdown",
+      "route",
+      "inspection",
+      "route_path"
+    ],
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "diagnostic_relocations_after_start": 0,
+    "normal_shutdown": "PASS",
+    "phase_checkpoints": 10,
+    "mesh_snapshot_observation": {
+      "task_cache_overlap_phases": 0,
+      "task_cache_admission_samples": [
+        {
+          "schema": "mesh-task-snapshot-storage.v1",
+          "frame_epoch": 1,
+          "capture_world_epoch": 4,
+          "snapshot_bytes": 38400,
+          "work_slot_limit": 8,
+          "task_count": 1,
+          "task_requested_bytes": 38680,
+          "capture_cache_entries": 509,
+          "capture_cache_credits": 509,
+          "capture_cache_requested_bytes": 19783457
+        },
+        {
+          "schema": "mesh-task-snapshot-storage.v1",
+          "frame_epoch": 2,
+          "capture_world_epoch": 4,
+          "snapshot_bytes": 38400,
+          "work_slot_limit": 8,
+          "task_count": 1,
+          "task_requested_bytes": 38680,
+          "capture_cache_entries": 512,
+          "capture_cache_credits": 512,
+          "capture_cache_requested_bytes": 19899782
+        },
+        {
+          "schema": "mesh-task-snapshot-storage.v1",
+          "frame_epoch": 3,
+          "capture_world_epoch": 4,
+          "snapshot_bytes": 38400,
+          "work_slot_limit": 8,
+          "task_count": 1,
+          "task_requested_bytes": 38680,
+          "capture_cache_entries": 512,
+          "capture_cache_credits": 512,
+          "capture_cache_requested_bytes": 19899782
+        },
+        {
+          "schema": "mesh-task-snapshot-storage.v1",
+          "frame_epoch": 4,
+          "capture_world_epoch": 4,
+          "snapshot_bytes": 38400,
+          "work_slot_limit": 8,
+          "task_count": 1,
+          "task_requested_bytes": 38680,
+          "capture_cache_entries": 512,
+          "capture_cache_credits": 512,
+          "capture_cache_requested_bytes": 19899782
+        },
+        {
+          "schema": "mesh-task-snapshot-storage.v1",
+          "frame_epoch": 5,
+          "capture_world_epoch": 4,
+          "snapshot_bytes": 38400,
+          "work_slot_limit": 8,
+          "task_count": 1,
+          "task_requested_bytes": 38680,
+          "capture_cache_entries": 512,
+          "capture_cache_credits": 512,
+          "capture_cache_requested_bytes": 19899782
+        },
+        {
+          "schema": "mesh-task-snapshot-storage.v1",
+          "frame_epoch": 6,
+          "capture_world_epoch": 4,
+          "snapshot_bytes": 38400,
+          "work_slot_limit": 8,
+          "task_count": 1,
+          "task_requested_bytes": 38680,
+          "capture_cache_entries": 512,
+          "capture_cache_credits": 512,
+          "capture_cache_requested_bytes": 19899782
+        },
+        {
+          "schema": "mesh-task-snapshot-storage.v1",
+          "frame_epoch": 7,
+          "capture_world_epoch": 4,
+          "snapshot_bytes": 38400,
+          "work_slot_limit": 8,
+          "task_count": 1,
+          "task_requested_bytes": 38680,
+          "capture_cache_entries": 506,
+          "capture_cache_credits": 506,
+          "capture_cache_requested_bytes": 19667132
+        },
+        {
+          "schema": "mesh-task-snapshot-storage.v1",
+          "frame_epoch": 8,
+          "capture_world_epoch": 4,
+          "snapshot_bytes": 38400,
+          "work_slot_limit": 8,
+          "task_count": 1,
+          "task_requested_bytes": 38680,
+          "capture_cache_entries": 512,
+          "capture_cache_credits": 512,
+          "capture_cache_requested_bytes": 19899782
+        }
+      ],
+      "task_allocation_bytes": 38680,
+      "ready_gpu_snapshot_observed": true,
+      "pending_gpu_snapshot_observed": true
+    },
+    "largest_task_cache_overlap": {
+      "schema": "mesh-task-snapshot-storage.v1",
+      "frame_epoch": 2,
+      "capture_world_epoch": 4,
+      "snapshot_bytes": 38400,
+      "work_slot_limit": 8,
+      "task_count": 1,
+      "task_requested_bytes": 38680,
+      "capture_cache_entries": 512,
+      "capture_cache_credits": 512,
+      "capture_cache_requested_bytes": 19899782
+    },
+    "largest_named_subtotal": {
+      "phase": "first_world_paint",
+      "frame_epoch": 0,
+      "requested_bytes": 162194700
+    },
+    "applied_relight_working_samples": 8,
+    "committed_generation_working_samples": 2,
+    "phase_report": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/retained-phases.json",
+      "sha256": "50aa223584d884f64ff95d76ced70312557fc801a235f04f2bac43bccfd5dc68"
+    },
+    "route": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/frontier/route.json",
+      "sha256": "15c40ec8a89fa79261fc99d7a589ab9221b3ce4bb47b6a56b14919dc16fc8dc1"
+    },
+    "verdict": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/frontier/smoke-verdict.json",
+      "sha256": "2fe53fc1adf6b83fdce191b27db44dd8d59340d69e3b720baece16f3c252b3fd"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s4-mesh-snapshot-admission/frontier/flight_sim_report.json",
+      "sha256": "830af1ca62ff28a47bd4af2f7b24fe8a190da0f776349fac9994f6c0f41431dd"
+    },
+    "phase_logs": [
+      {
+        "path": "build/desktop-msvc/s4-mesh-snapshot-admission/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-074948.14108",
+        "sha256": "7c95ba6e8c87283f070d510e5aff526f055ea5ea54244408ce3910305db06644"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-snapshot-admission/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-075133.14108",
+        "sha256": "5670994533adfe4e75c2d829e52a3fe7c2b4617f303a9e3e6857dd22860d198b"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-snapshot-admission/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-075143.14108",
+        "sha256": "90b5085ca567d0584f772ff9af722d0eb2a718e20d235a0ec5fbc7d586074b0e"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-snapshot-admission/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-075217.14108",
+        "sha256": "f6a2957b866681d18348711efdbb8654c587bf7640fae337ab942881b3d7cccd"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-snapshot-admission/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-075310.14108",
+        "sha256": "7d265f1b474a0405705548851a2432570a8b2de03e7025c99bd541fe37ce7f50"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-snapshot-admission/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-075413.14108",
+        "sha256": "1ba054d3eab043f920665b803a4f05d1a11969bed0425f027557647c9ba4d605"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-snapshot-admission/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-075547.14108",
+        "sha256": "121381d7cbf86e5b64b5ed1f3ed37c50790118bca0a49f824f0c70d1c45de722"
+      }
+    ]
+  },
+  "remaining": [
+    "Join directly observed executing chunk I/O with the retained phase census, reusing the Q10 codec and split-delivery ownership controls.",
+    "Compose remaining synchronous and alternate CPU/GPU mesh temporaries, later generation stages and relight solver scratch across their lifetime overlaps.",
+    "Complete E11/E12 driver and whole-process memory and the full S0–S6 native, backend, performance and visual acceptance."
+  ]
+}

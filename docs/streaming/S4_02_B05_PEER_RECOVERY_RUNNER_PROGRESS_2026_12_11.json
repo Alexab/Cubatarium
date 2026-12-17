@@ -1,0 +1,75 @@
+{
+  "status": "RUNNER_READY_HISTORICAL_INCOMPLETE_CONTROLS_REJECTED_RUNTIME_PENDING",
+  "runner": {
+    "path": "C:\\Projects\\Cubatarium\\tools\\b05_peer_recovery_check.py",
+    "sha256": "c004d6c03e68a9bb08b2aefb02116c4016f05dd605b581bb41e86a7158505444",
+    "bytes": 7068
+  },
+  "offline_checks": [
+    {
+      "case": 10,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-edit-halo2-r1\\10\\raw.json",
+        "sha256": "4377b95d94d18964333b3988d20ea13d6589c4bda7c587bd78a27f279ab37372",
+        "bytes": 845556
+      },
+      "assessment": {
+        "pass": false,
+        "gates": {
+          "no_exception": true,
+          "original_callback": true,
+          "original_data": true,
+          "actual_gl": true,
+          "current_publication": false,
+          "current_inputs": true,
+          "drawable": true,
+          "settled": true,
+          "live_binding": true,
+          "peer_edits_preserved": true,
+          "coverage": false,
+          "face_debt_retired": false,
+          "both_light_domains": true,
+          "peer_owner_observations": false,
+          "minus_z_recalculated": false,
+          "recovery_handoff": false
+        },
+        "B05_complete": false
+      }
+    },
+    {
+      "case": 11,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-edit-halo2-r1\\11\\raw.json",
+        "sha256": "3e958e59fc6638d95bbdd4908141d9238ed640bc77efdd9197ce2d3fe407f3b6",
+        "bytes": 845556
+      },
+      "assessment": {
+        "pass": false,
+        "gates": {
+          "no_exception": true,
+          "original_callback": true,
+          "original_data": true,
+          "actual_gl": true,
+          "current_publication": false,
+          "current_inputs": true,
+          "drawable": true,
+          "settled": true,
+          "live_binding": true,
+          "peer_edits_preserved": true,
+          "coverage": false,
+          "face_debt_retired": false,
+          "both_light_domains": true,
+          "peer_owner_observations": false,
+          "minus_z_recalculated": false,
+          "recovery_handoff": false
+        },
+        "B05_complete": false
+      }
+    }
+  ],
+  "run_command": "python -B tools/b05_peer_recovery_check.py --run build/desktop-msvc/s4-blockmerge-source/b05-peer-light-recovery-r1",
+  "new_builds": 0,
+  "new_runtime_cases": 0,
+  "cpp_toolchain_available": false,
+  "B05_complete": false
+}

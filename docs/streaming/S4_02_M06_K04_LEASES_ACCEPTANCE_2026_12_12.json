@@ -1,0 +1,49 @@
+{
+  "status": "PASS_K04_5_CURRENT_LEASE_REFERENCES",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_LEASES_2026_12_12.json",
+    "sha256": "20566d3cfe0677660b72099f507fafcce4d34aef932a62c1ccf1fb63b3a03c3f",
+    "bytes": 3377
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-leases-r1\\verification.json",
+    "sha256": "c0b3080c3ceac4f0b31a4343262a94efbe2fe08f85bea8e9bcbbd74205390551",
+    "bytes": 25213
+  },
+  "source_sha256": "4576cfc92b8e819e813dc810013e7cf92cdaf38858a0b60126da7811ed1a591d",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_AGGREGATE_ACCEPTANCE_2026_12_12.json",
+    "sha256": "0af2ab7a32ffeccea483c03d97ecd00d68fdb721e47977a597a6dd163705ce17",
+    "bytes": 3875
+  },
+  "actual": {
+    "air": 1,
+    "allocation_attempts": 0,
+    "empty_owners": 3,
+    "owners": 48,
+    "passed": true,
+    "protected": [
+      1,
+      2
+    ],
+    "samples": 2,
+    "targets": 4,
+    "through_frames": [
+      2,
+      5,
+      3
+    ]
+  },
+  "layout": {
+    "admission": 168,
+    "result": 912,
+    "snapshot": 1152,
+    "spec": 272,
+    "world": 20072
+  },
+  "validation": "Four async lifecycle modes and CTest, 17 world routes including R01-R06 and selected out-of-band AIR + geometry leases, canonical Release. Same-frame renewal changes both selected AIR references at unchanged lease serial. Inclusive expiry, removal, recreation, suspension and world epoch checked.",
+  "limits": "Same-call reference bound for one deferred member. Selected reads additionally validate the lease identity and deadline. Aggregate counts alone do not authenticate individual deadlines. No retirement changes or whole producer union.",
+  "K04_5_complete": true,
+  "K04_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.6. Join actual retry and sample producers and outputs with K02 coarse and K03 metadata guards. Cover predecessor, admission, transfer, retirement and suspension, missing/foreign/stale/expired/overflow/alias controls. Keep K04.7/.8, K05-K08, M07-M08, N15-N16, P3-P4 and all remaining A/V and S0-S6 exits open."
+}

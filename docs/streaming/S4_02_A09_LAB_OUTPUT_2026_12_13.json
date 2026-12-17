@@ -1,0 +1,51 @@
+{
+  "base": "9477b5994",
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_PAIR_PROGRESS_2026_12_13.json",
+      "sha256": "319f975813d1aafd06c70e647a97cda7340bebb358ff71b8b38d339a60b12468",
+      "bytes": 6454
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_STAGE_PROGRESS_2026_12_13.json",
+      "sha256": "a68f3b372e1ab5afcd710c81ba8023083703f32e4dc8f6f4312fd55f0c559f37",
+      "bytes": 4022
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_GENERATION_PROGRESS_2026_12_13.json",
+      "sha256": "e31b5d02c1980e833c485e6376a3fb2a3a60337db975b92b1d41e9435c43c83e",
+      "bytes": 3949
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_PREVIEW_JOIN_PROGRESS_2026_12_13.json",
+      "sha256": "fc26741c2bfe53da2fe1d37089383349ae61b8f2d4082981b3c80cbafe6ab286",
+      "bytes": 3652
+    }
+  ],
+  "commands": [
+    "python -B tools/release_build_with_provenance.py",
+    "python -B tools/engine_smoke_run.py --world World_261 --artifacts build\\desktop-msvc\\a09-lab-output-r1\\native --startup-only --normal-shutdown --process-timeout 240"
+  ],
+  "env": {
+    "CUBA_ITEM_LAB_PREVIEW_GPU_QA": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-output-r1\\lab.json"
+  },
+  "timeouts": [
+    1800,
+    360
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-lab-output-r1",
+  "gates": [
+    "Release W261 native Item Lab orbit transitions bucket, iron_pickaxe, waterskin, bucket and repeat. Check weak old model expiry after invalidation. Before publication measure candidate and displayed textures together, unique CPU asset owners, live GL stores.",
+    "Reject candidate after render before panel publication and verify name retirement before reuse. Retry both panels. Preserve scene 1/5/6 and original readback/retirement checks, normal exit and config restoration. Startup-only smoke UNTESTED expected."
+  ],
+  "prior_run": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_TARGET_PROGRESS_2026_12_13.json",
+    "sha256": "29c6d063bf2a24cb9a05a3615b58e7b532f59d800c472d5b3e98f9197e946937",
+    "bytes": 7938
+  },
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  }
+}

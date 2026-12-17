@@ -1,0 +1,50 @@
+{
+  "status": "PASS_WORLD_RELIGHT_NONWRAPPING_ID_DOMAIN_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Relight/world-job-ID",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_RELIGHT_ID_CONTRACT_2026_12_12.json",
+    "bytes": 2604,
+    "sha256": "8ba338f862fc950cdd5d361eb4a6cb0e7dd2ca1e58a7710048eccda862673832"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-relight-id-r2\\verification.json",
+    "bytes": 12377,
+    "sha256": "e456766eabc4f322fac777d5bf630bb254d4b2cb3970a12c826a36cb852b5329"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_relight_id_verify.py",
+    "bytes": 7054,
+    "sha256": "7f573670c67f80b2953d4fe9876d1a5f43a048a09bdd39eb60ddd24a13654495"
+  },
+  "source_sha256": "b05daeab1d0aa8382dbcfaad4f8f076b8559ffd1c5b06d7e5c0b0aa4f17fd795",
+  "original_actual_wrap_cases": 5,
+  "corrected_actual_ID_cases": 5,
+  "actual_player_light_samples_compared": 8192,
+  "actual_deferred_and_returned_requests_preserved": true,
+  "actual_last_ID_and_column_guards_preserved": true,
+  "actual_handoff_allocation_prefixes": 92,
+  "fresh_original_M01_groups": 7,
+  "fresh_original_M03_groups": 6,
+  "canonical_Release_current": true,
+  "negative_reader_controls": 7,
+  "verified_references": 44,
+  "production_change": "Only world-owned async ID admission and the existing player fallback;new helper has no state. New terrain/chunk/player async admission rejects exhausted ID,deferred/returned original requests remain in place. No per-world or per-record fields added. Standalone builder automatic IDs are not claimed qualified by this increment.",
+  "new_owner_fields": 0,
+  "new_per_record_fields": 0,
+  "next_numeric_source_gate": {
+    "source": {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Jobs\\JobThreadPool.h",
+      "bytes": 28817,
+      "sha256": "0c18c115a91d1dfd63247c868c33ed0c8934050f0b0e9b05801a8e5869f7e1c5"
+    },
+    "condition": "Cap0 is lossless/unbounded;the128 completed contribution requires a qualified positive world-owned completed capacity,not a blanket bound on arbitrary builder calls. Actual World0 setter uses automatic positive depth. Prove and validate this before numeric source acceptance."
+  },
+  "native_runs": 0,
+  "numeric_relight_bound_accepted": false,
+  "K02_numeric_components_complete": 3,
+  "K02_numeric_components_total": 5,
+  "M06_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 relight numeric source,then terrain and five-source binding. World-owned job-ID boundary now Release-qualified: all5 original wrap cases reproduced;all5 corrected PASS,8192 player sky/block samples match actual async-disabled Full counterpart,exact deferred/returned requests preserved;last representable ID accepted and subsequent terrain/chunk admissions refused without wrap. Actual deferred handoff92-prefix,M01/M03 and canonical Release current. Next before code register actual world-owned relight coarse bound factory/currentness cases. Candidate executing/completed/returned union uses checked max(shared configured work slots,preexisting live reserved slots)+positive completed envelope128+one returned result,only after proving actual ID-to-center association and all world builder entry paths. Critical source gate: Completed queue Cap0 is lossless/unbounded;real World setter maps0 to positive automatic depth and constructor uses positive depth/tuning. Do not claim128 for arbitrary builder SetCompletedCapacity(0);read actual positive capacity and reject unsupported/missing/overflow source without altering accepted work. Exercise real queued/completed/overflow/cancel/returned transitions,cap lowered below retained work,stale/foreign/expired/missing sources and passive0-allocation reads. Current counts only consistency or explicit preexisting reserved credits,not map peak/future admission. K02 numeric3/5,M06 1/8,N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08/M07/M08/N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits. No accepted audit/native replay,OS/disk enumeration,Debug,agents,new quota or accepted-work deletion. V01 matrix,V12 numeric protocol,A10 final provider proof still gate forecast."
+}

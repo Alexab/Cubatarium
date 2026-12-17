@@ -1,0 +1,25 @@
+{
+  "status": "REGISTERED_BEFORE_LAYOUT_PROBE_AND_CONTEXT_CODE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context",
+  "baseline_head": "08da759ae31373a56ded92fa89915a40d86e2657",
+  "problem": "The two common terrain creation branches currently record Geometry/DecodedAir declarations,not which actual admitted producer owns the future write. A factory cannot infer closed future coverage from streamer flags or historical declarations. Preserve the accepted installed-only N13 source and add separate caller-context evidence.",
+  "phases": [
+    "C01 measured Release layout of existing TerrainCreationState,Source,ChunkManager,BlockWorld,World,Streamer and304-byte record model BEFORE production code;no speculative fixed-owner size claim",
+    "C02 fixed non-owning scoped producer kind plus separate unscoped-cold marker at both common creation branches;existing installed declarations/Complete remain unchanged. Nesting,exception,clear and exhaustion conservative;no allocation,quota or discarded work",
+    "C03 actual public edit scopes after successful existing admission/preflight;real preallocation source witnesses show producer context,raw cold direct writes remain explicitly unqualified,existing-column materialization does not introduce a new horizontal owner",
+    "C04 actual streamer/generation callback and scheduler install context with real existing declared write-source provenance;do not label unknown/custom callbacks as known",
+    "C05 actual IO/decoded/ChunkBuffer apply context and real token/cancel/output ownership;no synthetic relabeling of a foreign buffer",
+    "C06 actual cooperative input/direct/worker installs and real predecessor transition capture;do not reset unknown history in a diagnostic getter",
+    "C07 actual loaded-only/vertical physics closure and explicit raw/custom target omission controls;fixed owner/source/stack pricing and affected Release checks",
+    "C08 closed numeric terrain predecessor+admitted union and full5-source binding only after all required producer contexts and finite inputs are proven;all missing/unknown/overflow/stale cases retain work and reject qualification"
+  ],
+  "initial_candidate": "Use currently unused padding for byte-sized qualitative context fields if actual MSVC layout permits;do not pack pointers,change alignment,or assume bytes are free. A private RAII scope may borrow the existing state. Numeric future footprint/credit/lease sources remain mandatory;context alone is not a bound.",
+  "pricing_rule": "Record actual before/after sizes and ordinary requests. If fixed layout grows,price it and identify only affected receipt dependencies before accepting. All record/payload/node fields remain unchanged;no new heap/TLS owner is authorized merely by this proposal.",
+  "first_commands": ["LOCAL_ENV.ps1 then Release world_owned_storage_test build", "--terrain-creator-source-layout <report>"],
+  "timeouts_seconds": {"build_or_route": 1200},
+  "first_artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-layout-r1",
+  "scope": "Full original K02/M06/N14/S0-S6 retained. No fifth component or parent acceptance from C01/C02/C03 alone. No full audit restart or agent work.",
+  "numeric_components_complete": 4,
+  "K02_complete": false,
+  "M06_complete": false
+}

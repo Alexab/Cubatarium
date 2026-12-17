@@ -1,0 +1,138 @@
+{
+  "status": "PASS_W66_ITEM_GENERATION_ONLY_P_GL_RESOURCE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_REVISION_2026_12_13.json",
+    "sha256": "79af0eadde87b8ea01b9703df43c754048557ae602ad05ed525660839f40d721",
+    "bytes": 1206
+  },
+  "result": {
+    "candidate_bytes": 132,
+    "item_reloads": 3,
+    "resident_bytes": 336,
+    "retired_buffers": 6,
+    "transform_hits": 180
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ActorGpuStorageFixture.h",
+      "sha256": "737e8d017fa5f339ea73dc22f7496981beebecdf3b46604e44558f8e2b99b65a",
+      "bytes": 15237
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureMeshGpuCache.h",
+      "sha256": "f104b4c513cf132b6ab89e28e6ab037f2940922965a84c2056f95f28de80c24b",
+      "bytes": 1799
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\WornEquipmentDrawer.cpp",
+      "sha256": "7bb5b3d641a72df575a3d83a9b468dc74b83c5fde674776e4899eb9b0b0579d9",
+      "bytes": 48083
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureVisualGltf.cpp",
+      "sha256": "58a54adbc4cd5411dec845ad2a4adbcd8b6469c84e31b6e89abccfaff362eb3e",
+      "bytes": 13484
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureVisualBoneSkeleton.cpp",
+      "sha256": "e333ccf8d3eba3645da7c608f8766c40125bfe1cb3df310c6dc8ff5a11defd66",
+      "bytes": 17670
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\CreaturePreviewRenderer.cpp",
+      "sha256": "043afa2c7825161fdacd5ddab0f829de686280a9bdc49a74934c98ef723a3bb1",
+      "bytes": 41386
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Screens\\ItemLabScreen.cpp",
+      "sha256": "c2c50ce1a54ebd7c4dafabe482400726fc718ba7d43dae20bd2321d03c5b8aad",
+      "bytes": 29143
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemDefinitionStorage.cpp",
+      "sha256": "f7224ef5868c31cd20c2b0076fed6d0bb7c02b374eb5d4cfedea675b8df19a54",
+      "bytes": 14853
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\LegacyVisualAssetCache.h",
+      "sha256": "9689b6bd3adff7a135c0f8728c81d0a8170a88e249b0affeea7eaca5e397df93",
+      "bytes": 1414
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\FpViewmodelRenderer.cpp",
+      "sha256": "6fc0fdbc09724d6bfd2206f6841fc000c9ea02e1740adff2f2f507ab26bddf2c",
+      "bytes": 81080
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\CreatureDrawPass.cpp",
+      "sha256": "43a47d2e3e2fb9f87b5d1e4f10780e9a107333ff16a6f1e10b5d86b3776ecc3a",
+      "bytes": 97129
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureMeshGpuCache.cpp",
+      "sha256": "b395d758a03122bfd0984a5ecbe0ebf2ba3fcff8eed0d5e7042224fbd4d93de4",
+      "bytes": 11088
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureMeshGpuHash.h",
+      "sha256": "2a85f679a7836287e918ec4ac21b69bab73a3c785b4ada84bca2e6f509f772df",
+      "bytes": 1399
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\Gltf\\CreatureGltfLoader.cpp",
+      "sha256": "9a60e5bdf03528e614b3888b50b12ba9a4983b65ca2857dd5f28c31801ccee7f",
+      "bytes": 17125
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\BoneSkeleton\\BoneSkeletonCubeMeshBuilder.cpp",
+      "sha256": "daf2d42178628e8d9d83766f8bd45dfeee8e3df4944f0ed624a61c1c830181b1",
+      "bytes": 10905
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\ResourcePacks\\CreaturePackMerge.cpp",
+      "sha256": "d21ff2aea15914578a8870eb154af69623153e01ac422a6bf4eab9a7d53fb043",
+      "bytes": 2677
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "d8faac403fae058c4c42f6bf630e25c17b10ec70240415a7ade26e6ffc407ddd",
+      "bytes": 445587
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-revision-r1\\build.log",
+      "sha256": "f2adf4931b14be8e3082d69fa562bbf334344f0509e9c2b619bb9a3b1e8b3c6f",
+      "bytes": 18362
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-revision-r1\\first.log",
+      "sha256": "1b029c601a172b3e08d8e3b713da3843f68915d47816eedb787712938f17e9cd",
+      "bytes": 83322
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-revision-r1\\repeat.log",
+      "sha256": "06b0581fc990cd2b88a05cdaf049a0593c630942f2a6dddf8f5725eb8c381153",
+      "bytes": 83328
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-revision-r1\\first.json",
+      "sha256": "da8670bd58ca131e79aba5621984bcc8b0c8fc2416f3efaeacbd3a1fc061d929",
+      "bytes": 120022
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-revision-r1\\repeat.json",
+      "sha256": "a538d1ac401ced4b533b5f3ca0e932ba8d3d473e3aa8ab84c28d784485af6901",
+      "bytes": 120022
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "6169a5f2bf5d5cdb190afcdeaedf812acdd554eeefddc275a148bbb55564fdc3",
+      "bytes": 15686144
+    }
+  ],
+  "scope": "Two Release trials using real GL. Item Lab revision API invoked directly, not through UI. Queue meshes reference asset cubes, glTF primitives or equipment including boxes built from item definitions. First person uses ArmSource cubes. Matrices and bone palette are outside keys. Shared skeletal table clears on first skeletal lookup after item revision, including unchanged cubes. Skinned entries independent until pack reset or teardown. Queued prior assets may be submitted again. No proof of total distinct input keys or driver residency.",
+  "next_action": "S4.02 A09/A10 W63 glyph admission and replacement. Carry W66 unique asset cardinality and queued old aliases, W67 geometry, W68 effects and W69 compute. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

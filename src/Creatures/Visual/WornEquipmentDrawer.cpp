@@ -1,4 +1,5 @@
 #include "Creatures/Visual/WornEquipmentDrawer.h"
+#include "Creatures/Visual/CreatureMeshGpuCache.h"
 
 #include "App/Platform/IUPlatformPaths.h"
 #include "Creatures/Core/Creature.h"
@@ -16,6 +17,9 @@
 #include "Items/ItemInspectionSource.h"
 #include "Items/ItemPresentationMath.h"
 #include "Items/ItemVisualDefaults.h"
+#include "Items/LegacyHeldCarrierDrawAudit.h"
+#include "Items/NaturalWornBodyFieldAudit.h"
+#include "Items/LegacyVisualAssetCache.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/GlIncludes.h"
 
@@ -29,6 +33,7 @@
 #include <iostream>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -146,14 +151,48 @@ WearLocal LoadWear(const std::string &itemId, size_t slot)
   return w;
 }
 
+// Inspecting a cold renderer must not allocate hash buckets or sentinels.
+template<class Value>
+struct EquipmentMetadata
+{
+  std::mutex mutex;
+  std::optional<std::unordered_map<std::string, Value>> table;
+  uint64_t revision{};
+
+  auto &Current()
+  {
+    if (!table)
+      table.emplace();
+    SyncItemModelCache(*table, revision);
+    return *table;
+  }
+
+  template<class Measure>
+  void Inspect(VisualAssetCensus &census, size_t index, Measure measure)
+  {
+    const std::lock_guard lock(mutex);
+    StlSourceStorage bytes;
+    if (table)
+    {
+      bytes.Hash(*table);
+      for (const auto &[key, value] : *table)
+      {
+        bytes.Text(key);
+        measure(bytes, value);
+      }
+    }
+    census.AddEquipmentMetadata(index, table ? table->size() : 0, sizeof(*this), bytes);
+  }
+};
+
+EquipmentMetadata<std::string> wornPaths, resolvedPaths;
+const UItemDefinitionStorage *resolvedDefinitions = nullptr;
+
 std::string ResolveWornGltfRel(const std::string &itemId,
                                IUPlatformPaths &paths)
 {
-  static std::mutex mutex;
-  static std::unordered_map<std::string, std::string> cache;
-  static uint64_t revision = 0;
-  std::lock_guard<std::mutex> lock(mutex);
-  SyncItemModelCache(cache, revision);
+  const std::lock_guard lock(wornPaths.mutex);
+  auto &cache = wornPaths.Current();
   const auto found = cache.find(itemId);
   if (found != cache.end())
     return found->second;
@@ -242,17 +281,13 @@ std::string ResolveGltfRelUncached(const std::string &itemId, bool worn)
 
 std::string ResolveGltfRel(const std::string &itemId, bool worn = false)
 {
-  static std::mutex mutex;
-  static std::unordered_map<std::string, std::string> cache;
-  static uint64_t revision = 0;
-  static const UItemDefinitionStorage *definitions = nullptr;
-  std::lock_guard<std::mutex> lock(mutex);
-  if (definitions != g_ItemDefinitions)
+  const std::lock_guard lock(resolvedPaths.mutex);
+  auto &cache = resolvedPaths.Current();
+  if (resolvedDefinitions != g_ItemDefinitions)
   {
     cache.clear();
-    definitions = g_ItemDefinitions;
+    resolvedDefinitions = g_ItemDefinitions;
   }
-  SyncItemModelCache(cache, revision);
   const auto key = itemId + (worn ? "|wear" : "|held");
   if (const auto found = cache.find(key); found != cache.end())
     return found->second;
@@ -316,6 +351,33 @@ BoneSkeletonCubeMeshCpu BuildBoxMesh(const glm::vec3 &center,
     base += 4;
   }
   return mesh;
+}
+
+// Publish only after construction. A cold census must not build the mesh,
+// and ordinary submissions use the function-local static without locking.
+std::mutex looseCubeMutex;
+std::shared_ptr<const LegacyItemPartsMesh> looseCubeOwner;
+
+const std::shared_ptr<const LegacyItemPartsMesh> &LooseCube()
+{
+  static const auto &cube = []() -> const std::shared_ptr<const LegacyItemPartsMesh> &
+  {
+    auto mesh = BuildBoxMesh(glm::vec3(0), glm::vec3(1));
+    const int slots[] = {2, 0, 5, 4, 3, 1};
+    for (size_t vertex = 0; vertex < 24; ++vertex)
+    {
+      auto &u = mesh.interleavedPosUv[vertex * 5 + 3];
+      auto &v = mesh.interleavedPosUv[vertex * 5 + 4];
+      u = (slots[vertex / 4] + u) / 6.f;
+      v = 1 - v;
+    }
+    auto parts = std::make_shared<LegacyItemPartsMesh>();
+    parts->meshes.push_back(std::move(mesh));
+    const std::lock_guard lock(looseCubeMutex);
+    looseCubeOwner = std::move(parts);
+    return looseCubeOwner;
+  }();
+  return cube;
 }
 
 std::vector<BoneSkeletonCubeMeshCpu> LoadPartsMeshes(const std::string &itemId)
@@ -396,7 +458,9 @@ std::vector<BoneSkeletonCubeMeshCpu> LoadPartsMeshes(const std::string &itemId)
 void DrawMeshImmediateOrQueue(CreatureDrawQueue *queue, UShaderProgram *shader,
                               const glm::mat4 &mvp, GLuint tex,
                               const BoneSkeletonCubeMeshCpu &mesh,
-                              bool immediate)
+                              bool immediate,
+                              const std::shared_ptr<const void> &meshOwner,
+                              const glm::mat4 *world_model = nullptr)
 {
   if (mesh.interleavedPosUv.empty() || mesh.indices.empty())
   {
@@ -404,37 +468,12 @@ void DrawMeshImmediateOrQueue(CreatureDrawQueue *queue, UShaderProgram *shader,
   }
   if (immediate && shader)
   {
-    static GLuint vao = 0, vbo = 0, ebo = 0;
-    if (vao == 0)
-    {
-      glGenVertexArrays(1, &vao);
-      glGenBuffers(1, &vbo);
-      glGenBuffers(1, &ebo);
-    }
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tex);
     shader->Use();
     shader->SetInt("texture0", 0);
     shader->SetMat4("mvp_matrix", mvp);
-    glBindVertexArray(vao);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(
-        GL_ARRAY_BUFFER,
-        static_cast<GLsizeiptr>(mesh.interleavedPosUv.size() * sizeof(float)),
-        mesh.interleavedPosUv.data(), GL_STREAM_DRAW);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-    glBufferData(
-        GL_ELEMENT_ARRAY_BUFFER,
-        static_cast<GLsizeiptr>(mesh.indices.size() * sizeof(unsigned)),
-        mesh.indices.data(), GL_STREAM_DRAW);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), nullptr);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
-                          reinterpret_cast<void *>(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
-    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(mesh.indices.size()),
-                   GL_UNSIGNED_INT, nullptr);
-    glBindVertexArray(0);
+    CreatureMeshGpuCache::Instance().DrawLegacyEquipment(mesh);
     return;
   }
   if (queue)
@@ -443,84 +482,45 @@ void DrawMeshImmediateOrQueue(CreatureDrawQueue *queue, UShaderProgram *shader,
     req.Kind = CreatureDrawKind::SkeletalMesh;
     req.Mvp = mvp;
     req.Texture = tex;
-    req.SkeletalMesh = &mesh;
+    req.SkeletalMesh = {meshOwner, &mesh};
+    if (world_model)
+    {
+      glm::vec3 low, high;
+      if (CreatureMeshLocalClipBounds(mesh, low, high))
+        req.WorldBounds = TransformDrawWorldBounds(low, high, *world_model);
+    }
     queue->Push(std::move(req));
   }
+}
+
+LegacyVisualAssetCache<CreatureGltfMeshAsset> &EquipmentGltfAssets()
+{
+  static LegacyVisualAssetCache<CreatureGltfMeshAsset> cache;
+  return cache;
+}
+
+LegacyVisualAssetCache<const LegacyItemPartsMesh> &EquipmentPartsAssets()
+{
+  static LegacyVisualAssetCache<const LegacyItemPartsMesh> cache;
+  return cache;
 }
 
 std::shared_ptr<CreatureGltfMeshAsset> LoadItemGltf(const std::string &itemId,
                                                     bool worn = false)
 {
-  static std::mutex mu;
-  static std::unordered_map<std::string, std::shared_ptr<CreatureGltfMeshAsset>>
-      cache;
-  static uint64_t cacheRevision = 0;
-  std::lock_guard<std::mutex> lock(mu);
-  SyncItemModelCache(cache, cacheRevision);
-  const std::string key = itemId + (worn ? "|worn" : "|held");
-  const auto it = cache.find(key);
-  if (it != cache.end())
+  return EquipmentGltfAssets().Get(itemId + (worn ? "|worn" : "|held"), [&]()
   {
-    return it->second;
-  }
-  const std::string rel = ResolveGltfRel(itemId, worn);
-  if (rel.empty())
-  {
-    return nullptr;
-  }
-  IUPlatformPaths *paths = IUPlatformPaths::TryGet();
-  if (!paths)
-  {
-    return nullptr;
-  }
-  const auto abs = (paths->AssetRoot() / rel).string();
-  auto asset = CreatureGltfLoader::LoadFromFile(abs);
-  if (asset)
-  {
-    cache[key] = asset;
-  }
-  return asset;
+    const std::string rel = ResolveGltfRel(itemId, worn);
+    IUPlatformPaths *paths = IUPlatformPaths::TryGet();
+    if (rel.empty() || !paths)
+      return std::shared_ptr<CreatureGltfMeshAsset>{};
+    return CreatureGltfLoader::LoadFromFile((paths->AssetRoot() / rel).string());
+  });
 }
 
 GLuint SolidColorTex(const std::string &itemId)
 {
-  static std::mutex mu;
-  static std::unordered_map<std::string, GLuint> cache;
-  std::lock_guard<std::mutex> lock(mu);
-  const auto it = cache.find(itemId);
-  if (it != cache.end())
-  {
-    return it->second;
-  }
-  unsigned char r = 160, g = 160, b = 170;
-  if (itemId.find("leather") != std::string::npos)
-  {
-    r = 120;
-    g = 78;
-    b = 42;
-  }
-  else if (itemId.find("iron") != std::string::npos)
-  {
-    r = 170;
-    g = 175;
-    b = 185;
-  }
-  else if (itemId.find("copper") != std::string::npos)
-  {
-    r = 184;
-    g = 115;
-    b = 51;
-  }
-  const unsigned char rgba[4] = {r, g, b, 255};
-  GLuint tex = 0;
-  glGenTextures(1, &tex);
-  glBindTexture(GL_TEXTURE_2D, tex);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE,
-               rgba);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-  cache[itemId] = tex;
-  return tex;
+  return ItemGltfTextureCache::Instance().EquipmentFallback(itemId);
 }
 
 glm::mat4 WearLocalMatrix(const WearLocal &w)
@@ -574,13 +574,15 @@ void QueueItemSurface(CreatureDrawQueue *queue,
                       const std::filesystem::path &path, const glm::mat4 &vp,
                       const glm::mat4 &model, bool loose = false,
                       const ItemVisualInputs &inputs = {},
-                      const std::string &visibleRoot = {})
+                      const std::string &visibleRoot = {},
+                      uint64_t light_sample_instance = 0)
 {
   if (!queue)
     throw std::logic_error("Item surfaces require the shared draw queue");
   auto item = std::make_shared<ItemDrawRequest>();
   item->Asset = asset;
   item->Path = path;
+  item->LightSampleInstance = light_sample_instance;
   item->ViewProjection = vp;
   item->Model = model;
   item->State = EvaluateItemVisualState(*asset, inputs);
@@ -605,16 +607,15 @@ struct WornItemLocal
   glm::vec3 itemLow{0.f}, itemHigh{0.f};
 };
 
+EquipmentMetadata<std::shared_ptr<WornItemLocal>> wearFits;
+
 // wear.json parsing and the mesh-extent fit walk are per-item constants:
 // build them once per (item, slot), drop on item definition reloads like the
 // other item model caches (SyncItemModelCache).
 const WornItemLocal &CachedWornItemLocal(const std::string &itemId, size_t slot)
 {
-  static std::mutex mu;
-  static std::unordered_map<std::string, std::shared_ptr<WornItemLocal>> cache;
-  static uint64_t cacheRevision = 0;
-  std::lock_guard<std::mutex> lock(mu);
-  SyncItemModelCache(cache, cacheRevision);
+  const std::lock_guard lock(wearFits.mutex);
+  auto &cache = wearFits.Current();
   const std::string key =
       ItemInspectionCacheKey(itemId) + "|" + std::to_string(slot);
   const auto it = cache.find(key);
@@ -671,6 +672,7 @@ void SubmitAuthoredWear(CreatureDrawQueue *queue,
   {
     if (section.Slot != slot)
       continue;
+    CreatureDrawQueue::SourceRange attachments(queue, DrawSource::Worn, section.Bones.size());
     for (const auto &bone : section.Bones)
     {
       glm::mat4 pose(1.f);
@@ -697,7 +699,8 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
                        const std::string &itemId, size_t slot,
                        const glm::mat4 &viewProj, const glm::mat4 &bodyMat,
                        const BoneMatrixLookupFn &bones, bool immediate,
-                       const BoneBoundsLookupFn &bounds)
+                       const BoneBoundsLookupFn &bounds,
+                       NaturalWornBodyFieldAudit::LegacyWornWitness *legacy = nullptr)
 {
   if (itemId.empty())
   {
@@ -720,6 +723,24 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
   const WornItemLocal &worn = CachedWornItemLocal(itemId, slot);
   const std::filesystem::path gltfAbs = ResolveGltfAbs(itemId, true);
   const GLuint fallbackTex = SolidColorTex(itemId);
+  if (surface)
+    legacy = nullptr;
+  if (legacy)
+  {
+    ++legacy->Admissions;
+    legacy->Path = gltfAbs;
+    legacy->ViewProjection = viewProj;
+    legacy->Fit = worn.fit;
+    legacy->SourceLow = worn.itemLow;
+    legacy->SourceHigh = worn.itemHigh;
+    const auto &wear = worn.wear;
+    const auto *paths = IUPlatformPaths::TryGet();
+    legacy->DefaultWear = paths && !FindItemInspectionSource(itemId) &&
+        !paths->AssetExists("models/items/" + itemId + "/wear.json") &&
+        wear.bones.size() == 2 && wear.bones[0] == "hat" && wear.bones[1] == "head" &&
+        wear.offset == glm::vec3(0.f) && wear.eulerDeg == glm::vec3(0.f) &&
+        wear.scale == 1.f && !wear.boneVolume && !wear.hasFitBounds;
+  }
 
   auto wearBones = worn.wear.bones;
   bool articulatedLegs = false;
@@ -736,6 +757,8 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
         articulatedLegs = true;
       }
     }
+  CreatureDrawQueue::SourceRange wornRange(queue, DrawSource::Worn, wearBones.size(),
+                                          surface ? 1 : asset->primitives.size());
   for (const std::string &originalBone : wearBones)
   {
     std::string boneName = originalBone;
@@ -765,7 +788,8 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
       }
       fit = FitCreatureWearToRegion(worn.itemLow, worn.itemHigh, region);
     }
-    const glm::mat4 local = WearLocalMatrix(worn.wear) * fit;
+    const glm::mat4 wearLocal = WearLocalMatrix(worn.wear);
+    const glm::mat4 local = wearLocal * fit;
     const glm::mat4 model = bodyMat * boneMat * local;
     if (surface)
     {
@@ -773,6 +797,15 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
       continue;
     }
     const glm::mat4 mvp = viewProj * model;
+    const size_t attachment = legacy ? legacy->AttachmentCount++ : 0;
+    if (legacy && attachment < legacy->Attachments.size())
+    {
+      legacy->WearLocal = wearLocal;
+      auto &witness = legacy->Attachments[attachment];
+      witness.Bone = boneName;
+      witness.World = bodyMat * boneMat;
+      witness.Model = model;
+    }
     for (const GltfPrimitiveCpu &prim : asset->primitives)
     {
       if (prim.mesh.interleavedPosUv.empty() || prim.mesh.indices.empty())
@@ -784,45 +817,19 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
       {
         tex = ItemGltfTextureCache::Instance().Get(gltfAbs, prim.textureStem);
       }
+      const bool fileTexture = tex != 0;
       if (tex == 0)
       {
         tex = fallbackTex;
       }
       if (immediate && shader)
       {
-        static GLuint vao = 0, vbo = 0, ebo = 0;
-        if (vao == 0)
-        {
-          glGenVertexArrays(1, &vao);
-          glGenBuffers(1, &vbo);
-          glGenBuffers(1, &ebo);
-        }
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, tex);
         shader->Use();
         shader->SetInt("texture0", 0);
         shader->SetMat4("mvp_matrix", mvp);
-        glBindVertexArray(vao);
-        glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        glBufferData(GL_ARRAY_BUFFER,
-                     static_cast<GLsizeiptr>(prim.mesh.interleavedPosUv.size() *
-                                             sizeof(float)),
-                     prim.mesh.interleavedPosUv.data(), GL_STREAM_DRAW);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER,
-                     static_cast<GLsizeiptr>(prim.mesh.indices.size() *
-                                             sizeof(unsigned)),
-                     prim.mesh.indices.data(), GL_STREAM_DRAW);
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
-                              nullptr);
-        glEnableVertexAttribArray(0);
-        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
-                              reinterpret_cast<void *>(3 * sizeof(float)));
-        glEnableVertexAttribArray(1);
-        glDrawElements(GL_TRIANGLES,
-                       static_cast<GLsizei>(prim.mesh.indices.size()),
-                       GL_UNSIGNED_INT, nullptr);
-        glBindVertexArray(0);
+        CreatureMeshGpuCache::Instance().DrawLegacyEquipment(prim.mesh);
       }
       else if (queue)
       {
@@ -830,62 +837,63 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
         req.Kind = CreatureDrawKind::SkeletalMesh;
         req.Mvp = mvp;
         req.Texture = tex;
-        req.SkeletalMesh = &prim.mesh;
+        req.SkeletalMesh = {asset, &prim.mesh};
+        if (legacy && attachment < legacy->Attachments.size())
+        {
+          const size_t primitive = static_cast<size_t>(&prim - asset->primitives.data());
+          if (primitive < legacy->kSourcePrimitiveCount)
+          {
+            auto &witness = legacy->Primitives[attachment * legacy->kSourcePrimitiveCount + primitive];
+            witness.Attachment = attachment;
+            witness.SourcePrimitive = primitive;
+            witness.QueueIndex = queue->Size();
+            witness.TextureStem = &prim.textureStem;
+            witness.FileTexture = fileTexture;
+            witness.AliasedOwner = !req.SkeletalMesh.owner_before(asset) && !asset.owner_before(req.SkeletalMesh);
+            witness.Issue.Mesh = req.SkeletalMesh.get();
+            witness.Issue.SubmittedMvp = req.Mvp;
+            witness.Issue.SubmittedTexture = req.Texture;
+          }
+        }
         queue->Push(std::move(req));
       }
     }
   }
 }
 
-struct PartsMeshesFit
+std::shared_ptr<const LegacyItemPartsMesh> CachedPartsMeshes(const std::string &itemId)
 {
-  std::vector<BoneSkeletonCubeMeshCpu> meshes;
-  glm::mat4 fit{1.f};
-};
-
-const PartsMeshesFit &CachedPartsMeshes(const std::string &itemId)
-{
-  static std::mutex mu;
-  static std::unordered_map<std::string, std::unique_ptr<PartsMeshesFit>> cache;
-  static uint64_t cacheRevision = 0;
-  std::lock_guard<std::mutex> lock(mu);
-  // Parts follow the item's model_path: a resource-pack apply reloads the
-  // definitions, so the cache must not keep the old pack's meshes.
-  SyncItemModelCache(cache, cacheRevision);
-  std::unique_ptr<PartsMeshesFit> &slot = cache[itemId];
-  if (slot)
+  return EquipmentPartsAssets().Get(itemId, [&]()
   {
-    return *slot;
-  }
-  slot = std::make_unique<PartsMeshesFit>();
-  slot->meshes = LoadPartsMeshes(itemId);
-  if (slot->meshes.empty())
-  {
-    slot->meshes.push_back(BuildBoxMesh(glm::vec3(0.f, 0.18f, 0.f),
-                                        glm::vec3(0.07f, 0.38f, 0.07f)));
-  }
-  glm::vec3 minV(1e9f), maxV(-1e9f);
-  for (const auto &mesh : slot->meshes)
-  {
-    for (size_t i = 0; i + 4 < mesh.interleavedPosUv.size(); i += 5)
+    auto slot = std::make_shared<LegacyItemPartsMesh>();
+    slot->meshes = LoadPartsMeshes(itemId);
+    if (slot->meshes.empty())
     {
-      const glm::vec3 p(mesh.interleavedPosUv[i], mesh.interleavedPosUv[i + 1],
-                        mesh.interleavedPosUv[i + 2]);
-      minV = glm::min(minV, p);
-      maxV = glm::max(maxV, p);
+      slot->meshes.push_back(BuildBoxMesh(glm::vec3(0.f, 0.18f, 0.f),
+                                          glm::vec3(0.07f, 0.38f, 0.07f)));
     }
-  }
-  if (minV.x <= maxV.x)
-  {
-    const glm::vec3 center = (minV + maxV) * 0.5f;
-    const glm::vec3 ext = maxV - minV;
-    const float maxExtent =
-        std::max(1e-5f, std::max(ext.x, std::max(ext.y, ext.z)));
-    const float scale = 0.7f / maxExtent;
-    slot->fit = glm::scale(glm::mat4(1.f), glm::vec3(scale)) *
-                glm::translate(glm::mat4(1.f), -center);
-  }
-  return *slot;
+    glm::vec3 minV(1e9f), maxV(-1e9f);
+    for (const auto &mesh : slot->meshes)
+    {
+      for (size_t i = 0; i + 4 < mesh.interleavedPosUv.size(); i += 5)
+      {
+        const glm::vec3 p(mesh.interleavedPosUv[i], mesh.interleavedPosUv[i + 1],
+                          mesh.interleavedPosUv[i + 2]);
+        minV = glm::min(minV, p);
+        maxV = glm::max(maxV, p);
+      }
+    }
+    if (minV.x <= maxV.x)
+    {
+      const glm::vec3 center = (minV + maxV) * 0.5f;
+      const glm::vec3 ext = maxV - minV;
+      const float maxExtent = std::max(1e-5f, std::max(ext.x, std::max(ext.y, ext.z)));
+      const float scale = 0.7f / maxExtent;
+      slot->fit = glm::scale(glm::mat4(1.f), glm::vec3(scale)) *
+                  glm::translate(glm::mat4(1.f), -center);
+    }
+    return slot;
+  });
 }
 
 struct WieldGripLocal
@@ -894,14 +902,13 @@ struct WieldGripLocal
   glm::mat4 rotation{1.f}, fit{1.f};
 };
 
+EquipmentMetadata<std::shared_ptr<WieldGripLocal>> gripFits;
+
 const WieldGripLocal &CachedWieldGrip(const std::string &itemId,
                                       const CreatureGltfMeshAsset &asset)
 {
-  static std::mutex mutex;
-  static std::unordered_map<std::string, std::shared_ptr<WieldGripLocal>> cache;
-  static uint64_t revision = 0;
-  std::lock_guard<std::mutex> lock(mutex);
-  SyncItemModelCache(cache, revision);
+  const std::lock_guard lock(gripFits.mutex);
+  auto &cache = gripFits.Current();
   if (const auto found = cache.find(itemId); found != cache.end())
     return *found->second;
   auto entry = std::make_shared<WieldGripLocal>();
@@ -1000,6 +1007,7 @@ void SubmitItemOnSingleBone(CreatureDrawQueue *queue, UShaderProgram *shader,
           glm::inverse(boneMat) *
           ItemBowModelMatrix(*surface, glm::vec3(boneMat * glm::vec4(palm, 1)),
                              head, scale);
+    CreatureDrawQueue::SourceRange heldSurface(queue, DrawSource::Held, 1);
     QueueItemSurface(queue, surface, surfacePath, viewProj,
                      bodyMat * boneMat * local, false, inputs);
     return;
@@ -1021,6 +1029,7 @@ void SubmitItemOnSingleBone(CreatureDrawQueue *queue, UShaderProgram *shader,
     }
     const std::filesystem::path gltfAbs = ResolveGltfAbs(itemId);
     const glm::mat4 mvp = viewProj * bodyMat * boneMat * local;
+    CreatureDrawQueue::SourceRange heldMeshes(queue, DrawSource::Held, asset->primitives.size());
     for (const GltfPrimitiveCpu &prim : asset->primitives)
     {
       if (prim.mesh.interleavedPosUv.empty() || prim.mesh.indices.empty())
@@ -1036,22 +1045,22 @@ void SubmitItemOnSingleBone(CreatureDrawQueue *queue, UShaderProgram *shader,
       {
         tex = fallbackTex;
       }
-      DrawMeshImmediateOrQueue(queue, shader, mvp, tex, prim.mesh, immediate);
+      DrawMeshImmediateOrQueue(queue, shader, mvp, tex, prim.mesh, immediate,
+                               asset);
     }
     return;
   }
 
-  // parts_v1 / procedural rod when glTF missing. Built once per item and
-  // never replaced: queued draws keep pointers into these meshes until the
-  // frame's flush, and rebuilding per call (with a JSON read from disk every
-  // frame) left the queue of an earlier wielder of the same item dangling.
-  const PartsMeshesFit &partsFit = CachedPartsMeshes(itemId);
+  // A queued draw can outlive the cache generation that supplied its mesh.
+  const auto partsFit = CachedPartsMeshes(itemId);
   wear.offset.y += .05f;
   wearLocal = WearLocalMatrix(wear);
-  const glm::mat4 mvp = viewProj * bodyMat * boneMat * wearLocal * partsFit.fit;
-  for (const auto &mesh : partsFit.meshes)
+  const glm::mat4 mvp = viewProj * bodyMat * boneMat * wearLocal * partsFit->fit;
+  CreatureDrawQueue::SourceRange heldParts(queue, DrawSource::Held, partsFit->meshes.size());
+  for (const auto &mesh : partsFit->meshes)
   {
-    DrawMeshImmediateOrQueue(queue, shader, mvp, fallbackTex, mesh, immediate);
+    DrawMeshImmediateOrQueue(queue, shader, mvp, fallbackTex, mesh, immediate,
+                             partsFit);
   }
 }
 
@@ -1078,70 +1087,87 @@ void ResolveWieldParams(const UItemDefinitionStorage *items,
 
 } // namespace
 
-void WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
+void WornEquipmentDrawer::InspectVisualAssets(VisualAssetCensus &census)
+{
+  const auto path = [](StlSourceStorage &out, const std::string &value) { out.Text(value); };
+  wornPaths.Inspect(census, 0, path);
+  resolvedPaths.Inspect(census, 1, path);
+  wearFits.Inspect(census, 2, [](StlSourceStorage &out, const auto &fit) {
+    out.SharedObject<WornItemLocal>();
+    out.VectorBacking(fit->wear.bones);
+    for (const auto &bone : fit->wear.bones)
+      out.Text(bone);
+  });
+  gripFits.Inspect(census, 3, [](StlSourceStorage &out, const auto &) {
+    out.SharedObject<WieldGripLocal>();
+  });
+  EquipmentGltfAssets().Inspect(census, VisualAssetOwner::Equipment);
+  EquipmentPartsAssets().Inspect(census, VisualAssetOwner::Equipment);
+  const std::lock_guard lock(looseCubeMutex);
+  census.Add(looseCubeOwner, VisualAssetOwner::Equipment);
+}
+
+bool WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
                                       const std::string &id,
                                       const glm::mat4 &vp,
                                       const glm::mat4 &model, glm::vec3 size,
                                       unsigned int blockTexture, bool onSupport,
-                                      const ItemVisualInputs &inputs)
+                                      const ItemVisualInputs &inputs,
+                                      uint64_t light_sample_instance)
 {
   const auto surfacePath = ResolveGltfAbs(id);
   if (const auto surface = FindSurface(surfacePath))
   {
+    CreatureDrawQueue::SourceRange loose(&queue, DrawSource::WorldItem, 1);
     QueueItemSurface(&queue, surface, surfacePath, vp,
                      model * ItemLooseLocalMatrix(*surface, size, onSupport),
-                     true, inputs);
-    return;
+                     true, inputs, {}, light_sample_instance);
+    return false;
   }
   if (auto asset = LoadItemGltf(id))
   {
     const auto path = ResolveGltfAbs(id);
+    CreatureDrawQueue::SourceRange looseMeshes(&queue, DrawSource::WorldItem, asset->primitives.size());
     for (const auto &prim : asset->primitives)
     {
       auto tex = ItemGltfTextureCache::Instance().Get(path, prim.textureStem);
       if (!tex)
         tex = SolidColorTex(id);
-      DrawMeshImmediateOrQueue(
-          &queue, nullptr,
-          vp * model *
-              FitGltfToBone(*asset, std::max({size.x, size.y, size.z})),
-          tex, prim.mesh, false);
+      const auto world_model =
+          model * FitGltfToBone(*asset, std::max({size.x, size.y, size.z}));
+      DrawMeshImmediateOrQueue(&queue, nullptr, vp * world_model, tex,
+                               prim.mesh, false, asset, &world_model);
     }
+    return true;
   }
   else
   {
-    static const auto cube = []
-    {
-      auto mesh = BuildBoxMesh(glm::vec3(0), glm::vec3(1));
-      const int slots[] = {2, 0, 5, 4, 3, 1};
-      for (size_t vertex = 0; vertex < 24; ++vertex)
-      {
-        auto &u = mesh.interleavedPosUv[vertex * 5 + 3];
-        auto &v = mesh.interleavedPosUv[vertex * 5 + 4];
-        u = (slots[vertex / 4] + u) / 6.f;
-        v = 1 - v;
-      }
-      return mesh;
-    }();
-    DrawMeshImmediateOrQueue(
-        &queue, nullptr, vp * model * glm::scale(glm::mat4(1), size),
-        blockTexture ? blockTexture : SolidColorTex(id), cube, false);
+    const auto &cube = LooseCube();
+    CreatureDrawQueue::SourceRange looseCube(&queue, DrawSource::WorldItem, 1);
+    const auto world_model = model * glm::scale(glm::mat4(1), size);
+    DrawMeshImmediateOrQueue(&queue, nullptr, vp * world_model,
+                             blockTexture ? blockTexture : SolidColorTex(id),
+                             cube->meshes.front(), false, cube, &world_model);
   }
+  return false;
 }
-void WornEquipmentDrawer::SubmitCarried(
+bool WornEquipmentDrawer::SubmitCarried(
     CreatureDrawQueue &queue, const std::string &id, const glm::mat4 &vp,
     const glm::mat4 &model, glm::vec3 size, glm::vec3 carrierRight,
-    unsigned int blockTexture, const ItemVisualInputs &inputs)
+    unsigned int blockTexture, const ItemVisualInputs &inputs,
+    uint64_t light_sample_instance)
 {
   const auto path = ResolveGltfAbs(id);
   if (const auto asset = FindSurface(path))
   {
+    CreatureDrawQueue::SourceRange carried(&queue, DrawSource::WorldItem, 1);
     QueueItemSurface(&queue, asset, path, vp,
                      model * ItemCarryLocalMatrix(*asset, carrierRight), true,
-                     inputs);
-    return;
+                     inputs, {}, light_sample_instance);
+    return false;
   }
-  SubmitLoose(queue, id, vp, model, size, blockTexture, false, inputs);
+  return SubmitLoose(queue, id, vp, model, size, blockTexture, false, inputs,
+                     light_sample_instance);
 }
 bool WornEquipmentDrawer::CarriedContacts(const std::string &id,
                                           glm::vec3 carrierRight, float scale,
@@ -1209,8 +1235,39 @@ void WornEquipmentDrawer::SubmitFromCreature(CreatureDrawQueue &queue,
   }
   for (size_t i = 0; i < slots.size(); ++i)
   {
+    auto *audit = UNaturalWornBodyFieldAuditScope::Current;
+    const bool selected = audit && i == 0 && audit->Actor == creature.GetId() &&
+        slots[i].ItemId == (audit->LegacyProfile ? "qa_legacy_leather_head" : "leather_head") &&
+        audit->ArmorInstance == creature.GetInventory().GetEquippedArmor(i).instanceId;
+    auto *legacy = selected && audit->LegacyProfile ? &audit->LegacyWorn : nullptr;
+    const auto first = selected ? queue.Size() : 0;
     SubmitItemOnBones(&queue, nullptr, slots[i].ItemId, i, viewProj, bodyMat,
-                      bones, false, bounds);
+                      bones, false, bounds, legacy);
+    if (legacy)
+    {
+      audit->WornRangeFirst = first;
+      audit->WornRangeEnd = queue.Size();
+      continue;
+    }
+    if (!selected || queue.Size() != first + 1)
+      continue;
+    const auto &draw = queue.InspectRequests()[first];
+    if (draw.Kind != CreatureDrawKind::ItemSurface || !draw.ItemSurface)
+      continue;
+    auto &worn = audit->Worn;
+    ++worn.Admissions;
+    audit->WornRangeFirst = first;
+    audit->WornRangeEnd = queue.Size();
+    worn.Request = draw.ItemSurface.get();
+    worn.Path = worn.Request->Path;
+    worn.ViewProjection = viewProj;
+    worn.SubmittedMvp = draw.Mvp;
+    worn.OwnSamplePositionPresent = worn.Request->LightSamplePosition.has_value();
+    glm::mat4 hatPose(1.f);
+    worn.HatPrepared = bones("hat", hatPose) && bounds &&
+        bounds("hat", worn.HatLow, worn.HatHigh);
+    if (worn.HatPrepared)
+      worn.HatWorld = bodyMat * hatPose;
   }
 }
 
@@ -1240,6 +1297,13 @@ void WornEquipmentDrawer::SubmitWieldedFromCreature(
   }
   if (creature.HumanMotion.BowPresentationWeight > .001f)
     offId.clear();
+
+  auto *heldAudit = UHeldLegacyCarrierDrawAuditScope::Current;
+  if (heldAudit && (heldAudit->Actor != creature.GetId() || !active ||
+                    active->instanceId != heldAudit->ExpectedInstance ||
+                    mainId != "raw_meat" || !offId.empty()))
+    heldAudit = nullptr;
+  const auto heldFirst = heldAudit ? queue.Size() : 0;
   SubmitWieldedPreview(
       &queue, nullptr, mainId, offId, items, viewProj, bodyMat, bones, false,
       bounds,
@@ -1249,6 +1313,27 @@ void WornEquipmentDrawer::SubmitWieldedFromCreature(
                                creature.GetInventory().Count(
                                    InventoryEntryKind::Item, "arrow") > 0),
       MakeItemVisualInputs(&off));
+  if (heldAudit)
+  {
+    ++heldAudit->Submissions;
+    heldAudit->ItemInstance = active->instanceId;
+    heldAudit->HeldRangeFirst = heldFirst;
+    heldAudit->HeldRangeEnd = queue.Size();
+    heldAudit->ModelPath = ResolveGltfAbs(mainId);
+    if (heldAudit->HeldRangeEnd - heldFirst == heldAudit->Primitives.size())
+    {
+      for (size_t i = 0; i < heldAudit->Primitives.size(); ++i)
+      {
+        const auto &request = queue.InspectRequests()[heldFirst + i];
+        if (request.Kind != CreatureDrawKind::SkeletalMesh)
+          continue;
+        auto &issue = heldAudit->Primitives[i];
+        issue.Mesh = request.SkeletalMesh.get();
+        issue.SubmittedMvp = request.Mvp;
+        issue.SubmittedTexture = request.Texture;
+      }
+    }
+  }
 }
 
 void WornEquipmentDrawer::SubmitWieldedPreview(

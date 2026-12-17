@@ -1,0 +1,15 @@
+{
+  "status": "REGISTERED_BEFORE_PRODUCTION_CHANGE",
+  "scope": "Remove only the stale active-attempt metadata veto from zero-coverage peer admission. Existing exact current-publication, identity, drawable, no-debt and all-six-loaded-neighbor gates remain. NoteFaceDebt remains the producer. No attempt reset or generation assignment.",
+  "cases": [
+    {"id": "authority", "command": "world_owned_storage_test.exe --column-coordinator-consumer-edit-halo 10 -1 <raw.json>"},
+    {"id": "cutover", "command": "world_owned_storage_test.exe --column-coordinator-consumer-edit-halo 11 -1 <raw.json>"},
+    {"id": "unknown_input_control", "command": "world_owned_storage_test.exe --column-coordinator-consumer-binding 10 -1 <raw.json>"}
+  ],
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "limits": {"build_seconds":600,"process_seconds":30,"fixture_rounds":32,"fixture_seconds":10},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/b05-current-peer-admission-r1",
+  "gates": ["Release build exit0", "Original callback and voxel preservation", "Positive lower peer receives real coverage admission", "Unknown input control cannot publish current target", "Record exact remaining masks/owners; stale minus-Z proof remains unsatisfied until real recalculation"],
+  "not_proven_here": ["minus-Z light recovery", "four hold cases", "joins/C06/C08", "full B05 and S0-S6"],
+  "B05_complete": false
+}

@@ -1,0 +1,26 @@
+{
+  "status": "REGISTERED_BEFORE_EXECUTION",
+  "path": "S4.02/A05/N14/M05/C06",
+  "baseline": "7b90d43f9771333529abfe6ced990b5a09495318",
+  "scope": "Actual boundary producer omission, independent retained repair/data, exact restoration, current passive/context controls and explicit existing owner prices. No global N or whole native matrix claim.",
+  "cases": [9, 10, 11, 13],
+  "case_meaning": "Installed NoteFaceDebt in legacy/compat/default regimes, and installed nonzero NoteFaceDebtOverlayMask in legacy regime. Existing actual-writer fixture, real production callback and node allocator witness; no new fixture or JSON-only omission.",
+  "omission": "In MakeRecordBirthProducer only, return an empty producer for CoordinatorFaceDebt and CoordinatorFaceMask before reading the store. Archive original and exact omitted bytes. No change to accepted work, queues or terrain paths.",
+  "sequence": "Current-source positive4 -> Release omitted-source build -> expected source FAIL4 with real debt/data retained -> exact byte restoration in finally -> Release restored-source build -> positive4 -> context/lifecycle/common-birth/pricing -> physical boundary consumer -> canonical Release provenance.",
+  "gates": [
+    "Every omission process terminates normally with exit1, status FAIL, semantic_source_before_node false, no exception; positive and restored exit0 with semantic source true.",
+    "All three phases preserve independent data, same actual repair queue/set ownership, record/demand masks, hot-source behavior and exact request arrays. Common source before node remains valid. Missing semantic attribution cannot qualify.",
+    "Current existing coordinator context route supplies missing/foreign/stale/expired/overflow and real factory guards, eight passive reads under ordinary refusal, zero requests and preserved strong owners; inspect each actual gate, do not infer from exit code alone.",
+    "Current record source lifecycle and actual fixed boundary owner pricing routes join supported payload240, node/sentinel304, fixed record source344 and C03 coordinator costs without changing ownership or layout.",
+    "Restored physical consumer uses actual GL context and ordinary production mesh consumer. No fabricated handles, completion or queue state.",
+    "Reader rejects altered semantic/data/queue/mask/request/expiry/allocation/pricing evidence; historical accepted C01-C05 are not replayed. C06 accepted only after independent evidence join and authority updates plus commit witness."
+  ],
+  "routes": ["--column-coordinator-record-writers-case <case> -1 <report>", "--column-coordinator-source-contexts <report>", "--column-record-source-lifecycle <report>", "--column-record-birth-source <report>", "--boundary-repair-owner-pricing <report>", "--column-coordinator-consumer-peer-edit 10 -1 <report>"],
+  "command": "LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m05_c06_source_run.py",
+  "timeouts_seconds": {"build": 1200, "process": 1200, "canonical": 2400},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c06-source-controls-r1",
+  "C06_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

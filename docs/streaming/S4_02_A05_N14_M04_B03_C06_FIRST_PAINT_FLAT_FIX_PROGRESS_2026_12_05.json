@@ -1,0 +1,56 @@
+{
+  "status": "PASS_SCOPED_FLAT_CURRENT_REMESH4_ORIGINAL_ASYNC4_NATIVE_OPEN",
+  "regression_cases_pass": 4,
+  "original_async_cases_pass": 4,
+  "baseline_current_flat_counterexamples": 2,
+  "full_uncomputed_control_pass": true,
+  "escaped_flat_stale_control_pass": true,
+  "sync_flat_current_pass": true,
+  "only_renderer_decisions_changed": true,
+  "fixture_changed_after_baseline": false,
+  "original_stale_and_Full_bodies_preserved": true,
+  "new_heap_owners_or_fields": 0,
+  "canonical_rebuilt": false,
+  "native_cases_executed": 0,
+  "native53_complete": false,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B05_complete": false,
+  "baseline_causal_proof": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-first-paint-flat-regression-r3\\baseline-causal-proof.json",
+    "sha256": "e60a6b371daf0c5ce53e75f849cb13bdb4aeb878b3296e46c6c8d4e13dec28f9",
+    "bytes": 4170
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-first-paint-flat-fixed-r1\\source-freeze.json",
+    "sha256": "8003569a4fa2527c3bc24c1542338a39d182b2d6aade8d93164f4e1a93ab6f14",
+    "bytes": 340956
+  },
+  "unit_outcome": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-first-paint-flat-fixed-r1\\unit-outcome.json",
+    "sha256": "3f1aa38858ed228171cfbdce4f5c1b81bfe7517132d5bfe5087b19ed19b3eef0",
+    "bytes": 3688
+  },
+  "verified_reference_count": 66,
+  "schema": "s4.02.b03.c06.first-paint-flat-fix-progress.v1",
+  "date": "2026-12-05",
+  "tested_head": "b805f1ab748fbace0f8f0919585e46313523a181",
+  "source_sha256": "fd2b97b9ca9f9c30dbd4a22bd3b61d79232e21661eb22912e637aad8625bf244",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-first-paint-flat-fixed-r1\\independent-verification.json",
+    "sha256": "8f2fed3836a0f7d30f8c79dcde8374db05bb04cf20961164b1c05e6708a3e309",
+    "bytes": 25866
+  },
+  "scope_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_FIRST_PAINT_FLAT_REGRESSION_CONTRACT_2026_12_05.json",
+    "sha256": "e4c2caa0c9f195bdb71d443bc18a7e6c5d03ce4e73e490c1192aa45e6b3fcc2d",
+    "bytes": 6501
+  },
+  "scope": "Four actual current-remesh regressions and original async4 only,with old real counterexamples preserved. Exact current Flat geometry no longer requires Full field settlement at async/sync commit;stale/Full bodies unchanged. Canonical/new native53 and older changed renderer dependencies remain OPEN pending explicit source effects. No whole C03/C04/C06/B03/B05 or parent/card acceptance.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-first-paint-flat-fixed-r1/checkpoint-r1/first-paint-flat-fix-acceptance.json",
+  "next_action": "A05.N14.M04.II.B03.C06: Local first-paint Flat failure corrected at b805f1ab7 after genuine unchanged-engine counterexamples. Actual CPU current job retirement had source_geom==desired_geom and DarkMeshRejected;Full uncomputed guard and escaped stale control behaved correctly. Same immutable fixture now passes all F1-F4:current async Flat field0 remesh,current synchronous Flat field0 remesh,Full retained predecessor until real calculation,and escaped stale Flat rejection/current successor. Original async4 also PASS at frozen fixed source;independent reader verifies exact two current-candidate renderer decisions and unchanged stale/Full bodies,no new fields/heap owners. Original r1 compile FAIL,r2 pipeline prerequisite failures,r3 old semantic counterexamples and native53 attempt34 PASS/one first-paint FAIL/18 unexecuted retained. This scoped local4+4 receipt does not requalify native53,current C03/C04/C06/B03/G06/fullB05 or all older changed renderer consumers. Next finite step:register exact dependency dispositions before reusing affected unit74/1290 logical+4 additional current sites,G01 Full,native4/strict160/legacy1803/371;do not blindly rerun accepted unaffected work. Rebuild canonical Release/provenance for the real source change,freeze new original native53 membership and unchanged75/config/deadlines/six components;execute original failed U35 first as regression confirmation,then all other required members under same frozen code with explicit reuse/requalification dispositions. Preserve original IDs/acceptance;no blind retry or timeout relaxation. Then final original8 C02/all83,current9 routes/source omission+restore and exact41 physical/11 logical inventory/source/owner map,independent full C01-C06/B03 receipt,index/ledger/plan,commit/witness. Prepared final83 driver not executed. B03 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration."
+}

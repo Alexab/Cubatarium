@@ -1,6 +1,7 @@
 #include "World/Mesh/EditMeshRemeshPolicy.h"
 
 #include <cstdlib>
+#include <climits>
 #include <iostream>
 #include <string>
 
@@ -24,6 +25,28 @@ int main()
 {
   using cutum::EditMeshRemeshInput;
   using cutum::EvaluateEditMeshRemesh;
+
+  {
+    const std::vector<glm::ivec3> blocks{{-1,47,-1},{0,47,-1},{-1,47,0},{800,80,800}};
+    const auto expected = cutum::CollectEditRemeshChunkCoords(blocks,true,false);
+    for (int tick = 0; tick < 2; ++tick)
+    {
+      cutum::PhysicsEditInvalidations batch;
+      auto pending = expected;
+      int repeated = 0;
+      for (auto block : blocks)
+        for (auto section : cutum::CollectEditRemeshChunkCoords({block},true,false))
+          if (batch.NeedsInvalidation(section))
+            Expect(pending.erase(section) == 1, "duplicate or unexpected invalidation");
+          else
+            ++repeated;
+      Expect(pending.empty() && repeated > 0, "physics tick must cover the exact section union");
+    }
+    cutum::PhysicsEditInvalidations full;
+    for (int x = 0; x < 512; ++x)
+      Expect(full.NeedsInvalidation({x,0,0}), "capacity must never hide a new section");
+    Expect(!full.NeedsInvalidation({0,0,0}), "retain the first invalidation at capacity");
+  }
 
   {
     EditMeshRemeshInput in;
@@ -133,6 +156,44 @@ int main()
            "edge edit: both seam neighbors prioritized");
   }
 
+  for (int axis = 0; axis < 3; ++axis)
+    for (int edge : {INT_MIN, INT_MAX})
+      for (int inward : {0, 1})
+      {
+        glm::ivec3 pos(8);
+        pos[axis] = edge == INT_MIN ? edge + inward : edge - inward;
+        const auto center = cutum::detail::EditWorldToChunk(pos);
+        Expect(cutum::CollectEditBoundaryNeighborChunks({pos}).empty(),
+               "signed endpoint cannot cross the world boundary");
+        for (bool patch : {false,true})
+          for (bool ring : {false,true})
+          {
+            EditMeshRemeshInput input;
+            input.BlockPositions = {pos,pos};
+            input.SyncNeighborChunks = true;
+            input.PreferGpuStorePatch = patch;
+            input.SyncLightRing = ring;
+            const auto result = EvaluateEditMeshRemesh(input);
+            const size_t count = result.ImmediateChunks.size() + result.DirtyChunks.size();
+            Expect(count == (ring ? 18u : patch ? 6u : 1u), "clipped edit footprint");
+            for (auto list : {&result.ImmediateChunks,&result.DirtyChunks})
+              for (auto key : *list)
+                for (int i=0;i<3;++i)
+                {
+                  const auto origin = int64_t(key[i])*cutum::CHUNK_SIZE;
+                  Expect(origin>=INT_MIN && origin+cutum::CHUNK_SIZE-1<=INT_MAX &&
+                         std::abs(int64_t(key[i])-center[i])<=1,"no opposite-edge mesh");
+                }
+          }
+      }
+
+  for (int block : {-17,-16,-1,0,15,16})
+  {
+    const glm::ivec3 p(block);
+    const auto faces = cutum::CollectEditBoundaryNeighborChunks({p});
+    Expect(faces.size()==3 && cutum::CollectEditRemeshChunkCoords({p},true,false).size()==4,
+           "valid signed corners retain three seams");
+  }
   if (gFails != 0)
   {
     std::cerr << "edit_mesh_remesh_policy_test: " << gFails << " failures\n";

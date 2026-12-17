@@ -1,0 +1,123 @@
+{
+  "schema": "engine-s4-03-atomic-publication-acceptance.v1",
+  "date": "2026-11-29",
+  "package": "S4.03",
+  "status": "COMPLETE",
+  "scope": "Section geometry and physical field publication, compatible cutover, predecessor retention and current successor progress. Evidence combines fixed section fixtures with the in-application UWorld publication path.",
+  "plan": {
+    "contract": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+    "contract_sha256": "d800890610829451858f4bb3e611419bc1fc1c9a4ad43df70dc4d4f9543b0234",
+    "steps": [9, 10, 11],
+    "checklist": "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+    "checklist_sha256_at_review": "3f3e5f334b21ebec75f2af204d4079926eecb4bf11e798232af5a24600b93503"
+  },
+  "source": {
+    "production_notice_fix": "f6d02cf0c3afa2cb71cc7e2576fd93ac1fa1e72f",
+    "cpu_release_verification": "d511c36eb2907d8da2f016d4077c1338466d9f10",
+    "release_provenance_git_sha": "55e17938d1bc939847e4992c31e2aefea78fa893",
+    "native_manifest_git_sha": "b6ebd0133493da2884f678aa230fb4a425ce42bd",
+    "source_snapshot_sha256": "9da2c02ed9faba4f2ee52e3a8ada615d160eccae011a4dc4497ad7a836da6409",
+    "native_manifest_delta": "The manifest commit adds only the S6.03 evidence document compared with the build provenance commit. The desktop binary hash matches the Release build provenance.",
+    "selected_input_sha256": {
+      "src/Render/Mesh/ChunkMeshCache.cpp": "f7bd842dca693ae233009c1fb69871fb660fd3f0f52c3f638d5471ec3b0b044e",
+      "src/Test/DecorMeshIntegrationTest.cpp": "320359c0c887e14ce5fc4c34d27f69dc015a86d56f518da285bd740b8e7958df",
+      "src/App/Platform/TerrainSaveFailureProbe.h": "26e1901e426056e52fb2745e8dc217fdaf408f3b51d7e26236cbbc377a207f99",
+      "src/World/Core/World.cpp": "d0d9871f2c596426217a6c02de9eef96a2692f9d777f3f63955bfbced91f3f02"
+    }
+  },
+  "requirements": [
+    {
+      "id": "geometry-first",
+      "status": "PASS",
+      "checks": "TestGeometryWaitsForPhysicalLight holds one completed synchronous or asynchronous CPU owner until the physical field is certified. It checks exactly one compatible publication with matching demand revisions and all 8,000 padded cells read back through the actual GL binding. TestPackedGeometryWaitsForPhysicalLight checks the same handoff for the original compute slot generation, unchanged quad bytes, one kick and one finish, actual GL field and stable publication without resubmission."
+    },
+    {
+      "id": "field-first",
+      "status": "PASS",
+      "checks": "TestFirstComputedLightPublication installs the field before scheduling actual mesh work. It checks compatible geometry and field snapshots, exact field incarnation and revision, and an actual GL binding in asynchronous and synchronous cases. The native gpu_queued checkpoint has a settled field and incomplete publication. The gpu_published checkpoint has a live packed slot after one kick and one finish with six quads and zero pending applies."
+    },
+    {
+      "id": "late-predecessor",
+      "status": "PASS",
+      "checks": "TestCertifiedGeometrySurvivesInflightLight gates the actual worker until the target or face-adjacent geometry changes. The original result is rejected before resource preparation, exact dirty debt remains, and a second actual worker completes the current publication. The light-only cases pair the unchanged geometry with the current field. Native relight_stale_read_set rejects the old completed field and installs the certified successor."
+    },
+    {
+      "id": "replacement-incarnation",
+      "status": "PASS",
+      "checks": "The CPU case 14 and packed case 7 recreate a target at the same coordinate while holding the old geometry. The old candidate remains unpublished and its owner retires. The native section_owner_column_aggregate scenario replaces its lower section, rejects the old settlement, computes and settles the current field, and then obtains the real lower-section publication in lower_only. The independent relight_stale_incarnation case rejects a completed predecessor after equal AIR dependency replacement, with stale_applied=0, validation_reason=5 and certified successor job 9401."
+    },
+    {
+      "id": "atomic-cutover-and-predecessor-retention",
+      "status": "PASS",
+      "checks": "After a real topology edit the native fixture asserts the same live predecessor binding while draw permission stays available. At light_only_successor the lower section still has publication count 1, geometry revision 1 and light revision 2, with the new field settled separately. At current_successor the lower section has publication count 2, geometry revision 2 and light revision 3. Both sections have current inputs and current publications. All 12 observed resource preparations matched geometry and succeeded. The actual packed predecessor retains the same live and recorded GPU handle while the new target remains incomplete. The current CPU successor then restores readiness and the GPU handle retires. The binding driver also checks retention through synchronous and asynchronous resource refusal and recovery without discarding the previous publication."
+    }
+  ],
+  "negative_controls": [
+    "A deliberately changed geometry content stamp paired with the real certified field fails actual SectionRenderLightBindings::Prepare. A stale source epoch also fails preparation and refresh.",
+    "A field proof invalidated after first-mesh capture leaves no normal drawable and preserves retry debt. Bytes without a certificate are identified as provisional preview and carry no physical render-light snapshot.",
+    "A dead binding or a binding with the wrong epoch cannot replace a published predecessor. Native light_only_successor keeps completion and current lower publication false while the new field is ready.",
+    "The S4.02 synchronous completion regression had a live delivery owner during the original callback. Its existing CPU red replay is recorded in S4_02_SYNCHRONOUS_PUBLICATION_RETIREMENT_2026_11_29.json. The four fixed owner-retirement modes passed. Current native lower_only records one callback and zero promotions, followed by two callbacks and one promotion at both_published."
+  ],
+  "release_cpu_support": {
+    "passed": 7,
+    "ctest_log": "build/desktop-msvc/s4-sync-callback-retirement/related-ctest.log",
+    "ctest_log_sha256": "53febef90c71e068a76d4b0e625d5b31fb4ecff1dfd3c88f621f17426b7ae3ef",
+    "fixed_callback_modes_log": "build/desktop-msvc/s4-sync-callback-retirement/lifecycle-test.log",
+    "fixed_callback_modes_log_sha256": "32328954e372bbbff929bad7c73ecae7160e5aaf3990a70b10d4cfdb2117d2bc"
+  },
+  "release_gl": {
+    "status": "PASS",
+    "passed": 2,
+    "skipped": 0,
+    "renderer": "AMD Radeon (TM) Graphics",
+    "driver": "22.20.27.09.230330",
+    "ctest_command": ["ctest", "--test-dir", "build/desktop-msvc", "-C", "Release", "-R", "^(section_render_light_bindings_driver_test|gpu_geometry_light_lifecycle_driver_test)$", "--output-on-failure"],
+    "contexts": {
+      "section_render_light_bindings_driver_test": "3.3.0 Core Profile",
+      "gpu_geometry_light_lifecycle_driver_test": "4.3.0 Core Profile"
+    },
+    "artifacts_sha256": {
+      "build/desktop-msvc/Release/decor_mesh_integration_test.exe": "38f65ebbf1fa109e67408f2a2b810f1988e89a0b6f5fd53aefa66efb94574fd7",
+      "build/desktop-msvc/s5-atlas-binding-eviction/release-build.log": "3894303a5544add70e57554975c004727212f9eb8a247a940a175ff221a305e2",
+      "build/desktop-msvc/s5-atlas-binding-eviction/publication-gl-ctest.log": "e05644501785c7fd20287e0d3491d432a6e625a69f2192f9f33894513faedee2",
+      "build/desktop-msvc/s5-atlas-binding-eviction/publication-gl-last-test.log": "c92681c84c21a8d62728a4438da78fb3a361b88ce4fd7da985c6e5fa9f532bcf"
+    }
+  },
+  "release_native": {
+    "probe_status": "PASS",
+    "probe_passed_cases": 20,
+    "flight_sim_exit_code": 0,
+    "normal_shutdown_status": "PASS",
+    "checkpoints": [
+      {"phase": "lower_only", "complete": false, "callbacks": 1, "promotions": 0},
+      {"phase": "both_published", "complete": true, "callbacks": 2, "promotions": 1},
+      {"phase": "retained_stale", "complete": false, "light_current": false, "draw_permission": true, "lower_publications": 1},
+      {"phase": "light_only_successor", "complete": false, "light_current": true, "draw_permission": true, "lower_publications": 1},
+      {"phase": "current_successor", "complete": true, "light_current": true, "draw_permission": true, "lower_publications": 2},
+      {"phase": "gpu_queued", "complete": false, "light_current": true, "queued": 1},
+      {"phase": "gpu_published", "complete": true, "kick": 1, "finish": 1, "quads": 6, "residency": 25769803776},
+      {"phase": "gpu_predecessor_not_current", "complete": false, "job_stage": "LitReady", "retained_gpu": 25769803776, "record_gpu": 25769803776},
+      {"phase": "cpu_successor_after_gpu", "complete": true, "current_sections": 2}
+    ],
+    "aggregate_smoke_status": "UNTESTED",
+    "aggregate_smoke_exit_code": 1,
+    "aggregate_smoke_limitation": "The aggregate adapter reports terrain_save_failure and save_error_ui as missing_required_component. Both independently written primary reports have status PASS. This certificate uses the primary S4.03 assertions and GL receipts. The aggregate runner qualification remains open.",
+    "artifacts_sha256": {
+      "bin/Cubatarium.exe": "cd7adaddf081c430b7c49bb3c2fbd9802edb4e4cbb91da7c2436d15f1f54427a",
+      "build/desktop-msvc/s5-atlas-binding-eviction/desktop-provenance.json": "03a7fbae646020749db41c1f4f5b5cb863ad193dfc704fdd1ed7c427af4c8791",
+      "build/desktop-msvc/s4-sync-callback-retirement/native-current-55e/runner.log": "08e3bf3577daf31bdd43b35d33abec2a68be7b7811a5b04195ee3d6f39fe78fd",
+      "build/desktop-msvc/s4-sync-callback-retirement/native-current-55e/flight_sim_report.json": "17ba0f954657f5a53ae8a699d73ca73b5b9f88a65eec619dc4bf8d288055d9f6",
+      "build/desktop-msvc/s4-sync-callback-retirement/native-current-55e/terrain-save-probe/report.json": "7b79eb5f0729145036743ad4b9f1bdd81481e572263261b448888e0ddb061f36",
+      "build/desktop-msvc/s4-sync-callback-retirement/native-current-55e/terrain-save-probe/save-error-ui/report.json": "1efb743772abede98222f9b8e2dc7770d7ca4be1fa93e8c72ca4cdf0ea5da78d",
+      "build/desktop-msvc/s4-sync-callback-retirement/native-current-55e/desktop-normal-shutdown.json": "90c9c1764ceebd40addfc7f5408bc8bc80fc6db97403e8e28df76e943b16c5d4",
+      "build/desktop-msvc/s4-sync-callback-retirement/native-current-55e/smoke-verdict.json": "a14bd67966ec5e9864eafee6d844aa2c244b3aaeaeeb114c85bc5c6e3f874328"
+    }
+  },
+  "limits": [
+    "The ordering cases use controlled fixtures on Windows x64 Release and the recorded Radeon OpenGL driver. The native publication checkpoint uses the engine cache and production promotion function on the application context.",
+    "The scope ends at compatible publication, actual GL field data, retained predecessor and UWorld progress. The independent world shader, consumer, framebuffer, backend and acceptance matrix requirements remain in S5 and S6.",
+    "The same-coordinate incarnation controls cover old section geometry and old field input. Whole-world pending-queue teardown has separate S4.02 evidence.",
+    "The GL run also passed the eviction and fenced reuse control for S5.02. That result has its own acceptance scope."
+  ],
+  "full_S0_S6_complete": false
+}

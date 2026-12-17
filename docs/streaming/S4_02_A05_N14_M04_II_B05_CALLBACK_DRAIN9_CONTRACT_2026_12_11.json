@@ -1,0 +1,12 @@
+{
+  "status": "REGISTERED_BEFORE_ACTUAL_CONSUMER_CONTINUATION",
+  "cases": [9,10,11,12,13,20,21,28,29],
+  "route": "original callback -> actual debt queue -> MissingMesh census -> AdmitUnfinishedVisualDemand -> actual persistence relight owner -> DrainTerrainRelightQueueBudget/DrainAsyncRelightResults -> ColumnFlow DrainBudget -> real mesh rebuild consumer -> publication",
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-drain <case> -1 <raw.json>",
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "bounds": {"rounds":32,"seconds":10,"process_timeout_seconds":30,"build_timeout_seconds":600,"relight_budget":1,"async_apply_budget":4,"flow_budget":1,"mesh_schedule_budget":8,"mesh_apply_budget":8,"frame_budget_ms":50},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-drain-r1",
+  "gates": ["Actual GL context and queried renderer/version", "Original positive producer and accepted data preserved", "Record concrete relight/flow/mesh owners after admission and every bounded consumer quantum", "No callback replay or direct dirty/readiness/generation/publication writes", "Current input-matching drawable publication required for physical success"],
+  "failure_policy": "Retain actual bounded incomplete or failure; do not call it physical PASS or B05. Map missing prerequisite before further changes.",
+  "scope": "Nine-case route qualification, all other callback31 and full S0-S6 remain required"
+}

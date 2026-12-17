@@ -1,0 +1,41 @@
+{
+  "base": "d3ed88393",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_STACK_OVERLAP_PROGRESS_2026_12_13.json",
+    "sha256": "af709ae4129b3c62dcf94adc143a7a4bcb3193b0a28af989f8dfdace8f417f8f",
+    "bytes": 11485
+  },
+  "inputs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W55_WINDOWS_CRT_THREADS_CERTIFICATE_2026_11_26.json",
+      "sha256": "4d58ca3c216eb7ee847cbdc7752231b32dd619567d2bf9230019115a914b0cd6",
+      "bytes": 18329
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W56_WINDOWS_CRT_LOCALE_CERTIFICATE_2026_11_26.json",
+      "sha256": "6983eb701c4d5e8c3e5f56de5cef247adf4cd54f27cac58302f602bcd8c5b708",
+      "bytes": 17153
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W57_WINDOWS_EXECUTABLE_TLS_CERTIFICATE_2026_11_26.json",
+      "sha256": "b897d2de142d36dba16287383eb4e22768653a5c506fcb2b60c41494b09226d8",
+      "bytes": 15055
+    }
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-crt-current-r1",
+  "commands": [
+    "python -B docs/streaming/readers/a09_crt_current.py",
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1\n$b=\"build/desktop-msvc/a09-crt-current-r1\"\ncmake --build build/desktop-msvc --config Release --target async_io_storage_test --parallel 8 *> \"$b/test-build.log\"\nGet-Content \"$b/test-build.log\" -Tail 4\nif($LASTEXITCODE){exit 1}\n@'\nimport subprocess,pathlib\nb=pathlib.Path(\"build/desktop-msvc/a09-crt-current-r1\")\nfor case in (\"first\",\"repeat\"):\n with (b/(case+\".log\")).open('xb') as f:\n  x=subprocess.run([\"build/desktop-msvc/Release/async_io_storage_test.exe\",\"--crt-thread-locale\",str(b/(case+\".json\"))],stdout=f,stderr=subprocess.STDOUT,timeout=120)\n print(case,x.returncode,flush=True)\n if x.returncode:raise SystemExit(1)\n'@ | python -B -\nif($LASTEXITCODE){exit 1}\npython -B tools/release_build_with_provenance.py *> \"$b/build.log\"\nGet-Content \"$b/build.log\" -Tail 4\nexit $LASTEXITCODE"
+  ],
+  "timeout_seconds": [
+    120,
+    1800,
+    120,
+    120,
+    1800
+  ],
+  "gates": [
+    "Pin historical measurement sources, verify all ten typedefs against current headers, compiler version, linked static SDK UCRT and x64 Release runtime. Compile both independent probes with current toolchain and compare all sizes and offsets.",
+    "Execute existing W55 and W56 lifetime fixtures twice via isolated switch. Keep all other CRT IO and loader gates pinned, W57 unsupported. Verify desktop build. No new OS or disk enumeration."
+  ]
+}

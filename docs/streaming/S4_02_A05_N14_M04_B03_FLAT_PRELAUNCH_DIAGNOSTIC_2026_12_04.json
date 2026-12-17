@@ -1,0 +1,22 @@
+{
+  "schema":"s4.02.a05.n14-m04-b03.flat-prelaunch-diagnostic.v1",
+  "status":"REGISTERED_AFTER_REAL_NATIVE_FAIL_BEFORE_DIAGNOSTIC_CODE",
+  "baseline_head":"574b22e5b",
+  "unit_evidence":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-enclosure-execution-r3/independent-verification.json",
+  "native_evidence":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-enclosure-native-execution-r1/full-only-outcome.json",
+  "failure":"native-focus-flat-r1/outcome.json:actual220-second flight deadline;no first-world-paint completion,normal retirement,generation probe or record-writer report. Three original Full cases PASS. Config profile SHA337bf82605b204dc5e58e7575d8ac9c91e1dac20ad9ef852b7a42c1d55674a38,source world/seed/fixture/render-distance and explicit CPU selector match the prior accepted Flat G01 run. Config and bounded source restored exactly. Do not weaken timeout or relabel missing reports as PASS.",
+  "producer_queue_owner_install_consumer":{
+    "producer":"Actual arriving/computed light/geometry inputs queue PriorityLightDependencyRepair against published meshes",
+    "queue":"PendingMeshDependencyInvalidations_ retains208 rows in late Flat log;DrainMeshDependencyInvalidations repeatedly emits admission_failed with no Dirty/RAA/live owner",
+    "owner":"Same actual cache/world/publication and its resident callback,returned/awaiting results,private field hint and enter guards;determine which actual early-return path owns or settles this request",
+    "install":"MarkDirtyPriorityImpl can legitimately skip an already-current redundant repair,keep a returned/awaiting owner,queue a field hint,deny residency,or respect enter quiescence. The dependency consumer currently recognizes only Dirty/RAA/CPU/GPU owners afterward",
+    "consumer":"First-world presentation/ordinary mesh work must make progress while preserving actual dependency debt and usable predecessors"
+  },
+  "finite_hypotheses":["H1:actual already-current redundant repair is correctly skipped but its dependency row is never retired","H2:actual residency callback/world mismatch or enter/returned/awaiting owner explains the refusal;do not assume H1 without the real observation"],
+  "diagnostic":"Add only fields to the existing opt-in watched admission_failed trace:current input proof,resident gate,guard-world identity,returned/awaiting/hint ownership and enter quiescence. No new state fields,admission changes,queue clearing,forced callbacks or source classification. Log remains gated by the existing visual trace and watched coordinate.",
+  "commands":[". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","python -B tools/release_build_with_provenance.py;exact cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8","Original focused CPU-Flat native command from enclosure-native contract,unchanged220-second deadline,fresh diagnostic artifacts"],
+  "timeouts_seconds":{"canonical_build":2400,"native_wrapper":1200,"native_process":220},
+  "next_gate":"Observe the actual earliest failed admission fields before any behavior fix. If H1 is reproduced,first add a real current-publication/dependency repeated-notification case and prove baseline failure;otherwise follow the observed owner/gate. Preserve the native FAIL and all unit140/Full positives.",
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-flat-prelaunch-diagnostic-r1",
+  "scope":"Diagnostic not acceptance. Full G03/G04/C03/C04/B03 and final C06 one-head gates OPEN. All B04-B08/N14/N15/N16/P3/P4/A-V/S0-S6 retained;35/42 packages,23 cards. No audit restart,W81/OS scan,new tolerance or agents;Release/build/GL/native serial."
+}

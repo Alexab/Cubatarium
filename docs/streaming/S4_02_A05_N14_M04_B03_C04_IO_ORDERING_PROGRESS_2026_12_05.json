@@ -1,0 +1,85 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.c04-io-ordering-progress.v1",
+  "status": "VERIFIED_IO_ORDERING_FIX_FOUR98_IO5_HOST_ABI_C04_OPEN",
+  "date": "2026-12-05",
+  "source_commit": "d7e1d23f42bc37ccf529aea52993395970ca297d",
+  "source_sha256": "b4a3f89fbdce021112d31e58156db277198b675dc2ab30e54dc16fb8aa821fcc",
+  "verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r4/io-ordering-progress-verification.json",
+    "sha256": "e06ba73872b76bdc6c4a4c55e47b87fb00244f1053c039d79e452b4408ffc832",
+    "size_bytes": 136342
+  },
+  "artifacts": {
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r4/source-freeze.json",
+      "sha256": "174bac6866e13ec3e5023676826ca06b94caf8394f3a416725e78eeb9aa68642",
+      "size_bytes": 340537
+    },
+    "build-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r4/build-r1/outcome.json",
+      "sha256": "0671da9ed5abc8f11d30d5ff00c1c79af3779774d9c41146c925bbabc5906554",
+      "size_bytes": 337865
+    },
+    "baseline-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r4/baseline-outcome.json",
+      "sha256": "2c80da91e44c0d35ed9e51435ce48ceec5e75d7f416cf1c2b29dca6266b56c4e",
+      "size_bytes": 2356
+    },
+    "positive-membership.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r4/positive-membership.json",
+      "sha256": "bb7ad9ccd51e6daed8b5f3b31d51c1c5fe1e0add655b6b83c0eb913d5c3c793f",
+      "size_bytes": 3327
+    },
+    "refusal-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r4/refusal-outcome.json",
+      "sha256": "f27b1d9b355abfd1e1ade2e4dc29e9d344b16a807e21f14f8cece1fe07d3b30c",
+      "size_bytes": 32503
+    },
+    "io-regression-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r4/io-regression-outcome.json",
+      "sha256": "50a16c0286f81cd9dd00d6a8e13db6cb335b65320a3174b7275fcd0c7aa0363f",
+      "size_bytes": 2074
+    },
+    "abi-pricing-r2/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r4/abi-pricing-r2/outcome.json",
+      "sha256": "c134cabf58afaf7193908b3fa87e901c7a7e34746771cb7e985745d9d388441b",
+      "size_bytes": 1734
+    },
+    "full-fixed-existing-trace-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r4/full-fixed-existing-trace-r1/outcome.json",
+      "sha256": "80b31b2a66f83824d2e498bb4a6423d56fae8e97672512d046c689f4b6e8d840",
+      "size_bytes": 2383
+    }
+  },
+  "original_cases_pass": 4,
+  "original_notification_cutoffs_pass": 98,
+  "current_IO_and_field_routes_pass": 5,
+  "pending_node_added_bytes": 8,
+  "maximum_pending_rows": 32,
+  "maximum_added_node_bytes": 256,
+  "ready_key_local_bytes": 384,
+  "new_payload_owners": 0,
+  "world_and_persistence_inline_delta": 0,
+  "current_host_ABI_only": true,
+  "native_C04_cases_executed": 0,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "B03_contract_cases": "4/6",
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false,
+  "previous_baseline": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_TRUSTED_STICKY_BASELINE_2026_12_05.json",
+    "sha256": "15233e8a75778668848f29e61f1f4be4aa50f3e340ed3a40167f95ddcb8ccb1e",
+    "size_bytes": 5978
+  },
+  "ordering_contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_IO_ORDERING_CONTRACT_2026_12_05.json",
+    "sha256": "d56f5976a590df4f41e0a9caef2912e73cb0270081735616e14f612b649cd9fc",
+    "size_bytes": 7195
+  },
+  "next_action": "A05.N14.M04.II.B03.C04:production IO ordering fix d7e1d23f42bc37ccf529aea52993395970ca297d saved. Original Standard/Consume x Full/Flat positives4 PASS;all98 original notification allocation cutoffs PASS;N11 read/save/install/default plus field ownership5 PASS. Existing diagnostic trace proves actual restore2+1 before disk finalization,no target flag clear,and real trusted sticky/current consumer. Actual host compiler prices pending node+8 bytes,max32 rows+256 bytes,local ready array384;World/persistence inline unchanged,full B06 ABI remains OPEN. Verified partial progress only,C04 not accepted. Next:three actual missing/corrupt/foreign persisted-input controls;actual finalization refusal and bounded/fair/cancel/duplicate/folder-switch staging controls;canonical native4 plus strict reader controls;current affected9 routes/all83 C02 cutoffs;independent original C04 then C06/fullB03 receipt/index/ledger/commit/witness. Preserve real unknown neighbor Intent/B04 and known current W02 Emerge. C01/C02/C03/C05 accepted4/6;C04/C06/B03/G06 OPEN,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. All original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 retained. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no completion forecast. Sequential root,Release only,no audit restart/agents/W81 OS scans/new tolerances."
+}

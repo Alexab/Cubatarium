@@ -1,11 +1,14 @@
+#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef WORLD_H
 #define WORLD_H
+#include <system_error>
 
 #include "Activity/IUWorldPerception.h"
 #include "App/Settings/RenderSettings.h"
 #include "Blocks/BlockDefinition.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
+#include "Core/Jobs/JobThreadPool.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureBounds.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
@@ -14,6 +17,7 @@
 #include "Game/Physics/ThrowSettings.h"
 #include "Game/WorldDifficulty.h"
 #include "Game/WorldGameMode.h"
+#include "Render/Mesh/GreedyMesher.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/StreamingAltitudePolicy.h"
 #include "World/Collision/WorldCollision.h"
@@ -26,6 +30,8 @@
 #include "World/Environment/WorldEnvironment.h"
 #include "World/IO/ChunkStorageTypes.h"
 #include "World/Interaction/BlockBreakService.h"
+#include "World/Lighting/PendingLightCoverage.h"
+#include "World/Lighting/RelightRetryQueue.h"
 #include "World/Math/CollisionVolume.h"
 #include "World/Math/GridMath.h"
 #include "World/Physics/PhysicsProfile.h"
@@ -35,22 +41,28 @@
 #include "World/Streaming/EnterSessionPhase.h"
 #include "World/Streaming/EnterVisualGate.h"
 #include "World/Streaming/RelightInstallPlanner.h"
+#include "World/Streaming/RequiredPresentationCoverage.h"
+#include "World/Streaming/RequiredSectionScan.h"
 #include "World/Streaming/VisibleBlackAttribution.h"
 #include "World/Streaming/WorldBorderPolicy.h"
 #include "World/View/WorldViewSettings.h"
 #include "WorldGen/Core/IUWorldGenPipeline.h"
+#include "World/Core/WorldOwnedStorage.h"
+#include "World/Streaming/StickyRemeshColumns.h"
 #include "WorldGen/Core/ProceduralSettings.h"
-#include "WorldGen/Core/WorldGenSets.h"
+#include "WorldGen/Core/WorldGenInputState.h"
 #include "WorldGen/Features/ObjectFeatureConfig.h"
 #include <algorithm>
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <limits>
+#include <list>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -65,6 +77,22 @@ namespace cutum
 {
 
 struct RuntimeOverlayFlushResult;
+class UCore;
+class UApplication;
+class UDesktopPlatformWindow;
+class UChunkMeshCache;
+class UWorld;
+struct ColumnWorldRecordDomain;
+// The driver holds both owners, and this invocation never survives Tick.
+struct WorldEarlyFluidMedium
+{
+  using Function = void (*)(void *, const UWorld &, const UBlockWorld &,
+                            const UBlockRegistry &, UChunkMeshCache &,
+                            glm::ivec3, uint64_t);
+  void *Owner{};
+  Function Advance{};
+};
+class UChunkRenderDemandStore;
 
 /// Draw readiness SoT (TD-ARCH-028). Telemetry unfinished/holes derive from
 /// this.
@@ -172,6 +200,8 @@ struct CreatureDefinition;
 
 class UWorldViewBinding;
 class UAsyncRelightBuilder;
+class SceneLightRefresh;
+struct BlockEmissionPublication;
 class IULightingPipeline;
 class UViewEngine;
 class UTextureCubeStorage;
@@ -180,9 +210,14 @@ class UItemDefinitionStorage;
 class UUser;
 class UCamera;
 class UWorldMeshService;
+class PhysicsEditInvalidations;
+class PhysicsImmediateBatch;
 class UChunkStorageService;
 class UWorldPersistence;
+class WorldSaveRelocation;
+struct TerrainRelightQueueSizes;
 class UWorldStreaming;
+struct FastGenerationExitObservation;
 class UChunkEmergeCoordinator;
 class IUPhysicsScheduler;
 class UWorldBlockPhysicsService;
@@ -200,7 +235,6 @@ struct UBackgroundQuiesceState
   {
     Start,
     StreamingOff,
-    ChunkGenCancel,
     DrainIo,
     CancelWorkers,
     WaitRelight,
@@ -211,7 +245,6 @@ struct UBackgroundQuiesceState
 
   Phase phase{Phase::Start};
   int drainIoPasses{0};
-  int waitChunkGenPasses{0};
   int waitRelightPasses{0};
   int waitMeshPasses{0};
   static constexpr int kMaxDrainIoPasses = 32;
@@ -221,6 +254,13 @@ struct UBackgroundQuiesceState
 class UWorld : public IUWorldPerception
 {
 public:
+  MemberCallbackStorageSnapshot InspectStoredEnterCallback(bool known) const noexcept;
+  MemberCallbackStorageSnapshot InspectStoredMemberCallbacks(const UGeometryEngine *geometry,const UApplication *application,const AllocatorSourcePhase &phase,bool known) const noexcept;
+
+  WorldOwnedStorageSnapshot InspectOwnedGeneratorsAndCallbacks(const class UCore *core,const class UApplication *application,bool source_history_known) const noexcept;
+  UChunkRenderDemandStore &GetRenderDemandStore();
+  const UChunkRenderDemandStore &GetRenderDemandStore() const;
+
   enum class WeatherType
   {
     Clear = 0,
@@ -346,6 +386,9 @@ public:
                            bool skip_quiesce = false);
   /// Write world_data.json only (view, packs, seed metadata) — no terrain dump.
   void PersistWorldMetadata();
+  bool RequestWorldMetadataSave() noexcept;
+  std::error_code TickWorldMetadataSave(std::chrono::steady_clock::time_point now);
+  void SuspendWorldMetadataSave() noexcept;
 
   void BeginCooperativeLoad(const std::string &world_folder_path);
   bool TickCooperativeLoad(class IUProgressSink &sink, int chunkBudget);
@@ -353,7 +396,16 @@ public:
   bool ForceCapEnterGameLoad(class IUProgressSink &sink);
   void BeginCooperativeSave(const std::string &world_folder_path,
                             bool resume_streaming_after_save = true);
+  /// Returns terminal status; inspect GetCooperativeSaveError for success.
   bool TickCooperativeSave(class IUProgressSink &sink, int chunkBudget);
+  void BeginCooperativeStagedSave(const std::string &staging_folder);
+  bool TickCooperativeStagedSave(class IUProgressSink &sink, int chunkBudget,
+                                 WorldSaveRelocation &relocation);
+  bool CanCommitCooperativeStagedSave() const;
+  void CommitCooperativeStagedSave(std::string destination) noexcept;
+  const std::string &GetCooperativeSaveError() const;
+  std::error_code GetCooperativeSaveErrorCode() const;
+  bool IsCooperativeSaveDiskFull() const;
   void BeginCooperativeCreate(const std::string &world_name,
                               bool prepare_visuals = true);
   bool TickCooperativeCreate(class IUProgressSink &sink, int columnBudget);
@@ -361,10 +413,9 @@ public:
   void CancelCooperativeOperation();
   bool BlocksAsyncRelightDrain() const;
 
-  /// Drop loaded terrain/mesh work before replacing the world
-  /// (SaveThenCreate/Load). Does NOT latch BackgroundQuiesceFinished (that
-  /// breaks cooperative create).
-  void AbandonTerrainForWorldReplace();
+  /// Poll old generation retirement, then drop the outgoing terrain and mesh
+  /// work for SaveThenCreate/Load. Call again on a later frame if still busy.
+  [[nodiscard]] bool TryAbandonTerrainForWorldReplace();
 
   std::shared_ptr<UUser> GetUser(const std::string &Name);
   bool AddUser(const std::string &Name);
@@ -403,9 +454,12 @@ public:
   void WaitForPendingMeshJobs();
   void WaitForPendingRelightJobs();
   bool WaitForPendingRelightJobsFor(std::chrono::milliseconds timeout);
+  /// The close runner polls generation after quiesce and any requested save.
+  /// It can keep processing frames while a cancelled worker finishes.
+  [[nodiscard]] bool TryFinalizeShutdownAfterQuiesce();
   void PrepareForShutdown();
-  /// Flight-sim / harness: short joins so exit cannot hang experiments.
-  void PrepareForShutdownFast();
+  /// Flight-only preparation for immediate std::_Exit with no C++ teardown.
+  void PrepareForShutdownFast(FastGenerationExitObservation *observation = nullptr);
   /// UX U5: metadata-only session refresh (storage marker, users,
   /// creatures, world data) without the full terrain-column dump or the
   /// 2s quiesce join. Terrain is persisted by the streaming layer / coop
@@ -423,6 +477,11 @@ public:
   bool IsBackgroundQuiesceFinished() const { return BackgroundQuiesceFinished; }
   void RefreshBlockRegistry();
   void OnBlockRegistryChanged();
+  void OnBlockRegistryEmissionChanged(const BlockEmissionPublication &publication) noexcept;
+  /// Existing owner-thread tick and explicit cooperative drains share this
+  /// bounded service. False retains a durable retry obligation.
+  bool DrainPendingBlockEmissionRefresh() noexcept;
+  bool HasPendingBlockEmissionRefresh() const noexcept { return BlockEmissionRefreshPending; }
   void OnBlockRegistryRuntimeOverlayChanged(
       const RuntimeOverlayFlushResult *flush = nullptr);
   void SetOnBlockRegistryChanged(std::function<void()> callback)
@@ -501,6 +560,17 @@ public:
   void ResetPhysicsRuntimeState();
   void WarmupSpawnAreaForEnterGame();
   void PrepareEnterGameSession();
+  int GetRequiredPresentationRadius() const;
+  void MaintainRequiredWorldInputs(int data_budget, int light_visit_budget);
+  void RefreshSceneLightSampleBeforePaint(glm::ivec3 cell);
+  /// StopOnDebt may return a partial, necessarily unready census. Only the
+  /// default complete traversal supplies a diagnostic/first-paint witness.
+  RequiredPresentationCoverage SampleRequiredPresentationCoverage(
+      RequiredPresentationProbeMode mode =
+          RequiredPresentationProbeMode::FullCensus) const;
+  bool ValidateRequiredEnterPresentation(double elapsed_ms);
+  void RecordFirstRenderedRequiredRing();
+
   bool IsEnterStreamingWarmupSettled() const;
   void TickEnterStreamingWarmup(int iteration_budget);
   /// Era43: mesh emerge drain while ingress frozen (no UpdateStreaming).
@@ -670,13 +740,14 @@ public:
     return ItemDefinitions;
   }
 
-  WorldGenSets &GetWorldGenSets() { return WorldGenSetsData; }
-  const WorldGenSets &GetWorldGenSets() const { return WorldGenSetsData; }
-  void SetWorldGenSets(WorldGenSets sets);
+  WorldGenSets &GetWorldGenSets() { return WorldGenInputs.EditSettings(); }
+  const WorldGenSets &GetWorldGenSets() const { return WorldGenInputs.Settings(); }
+  const WorldGenInputState &GetWorldGenInputState() const noexcept { return WorldGenInputs; }
+  void SetWorldGenSets(const WorldGenSets &sets);
   void SaveWorldGenSetsToDisk();
   const ObjectFeatureConfig &GetResolvedObjectFeatures() const
   {
-    return ResolvedObjectFeatures;
+    return WorldGenInputs.ResolvedFeatures();
   }
   void RebuildResolvedObjectFeatures();
   void RebuildWorldGenPipeline();
@@ -800,6 +871,7 @@ public:
   GetResolvedAppearance(const UCreature &creature) const;
   std::shared_ptr<const ResolvedCreatureAppearance>
   GetResolvedAppearanceShared(const UCreature &creature) const;
+  std::string GetEffectiveAppearanceSkinId(const UCreature &creature) const;
 
   void LoadCreatures(const std::string &file_name);
   void SaveCreatures(const std::string &file_name);
@@ -862,7 +934,7 @@ public:
   void DoMovement();
   void RunLegacyPhysicsFrame();
   /// Era14: streaming/mesh phase outside locomotion (TD-ARCH-040).
-  void TickWorldStreamingPhase();
+  void TickWorldStreamingPhase(WorldEarlyFluidMedium fluidMedium = {});
 
   // RunLegacyPhysicsFrame stages (audit phase 6): streaming collision
   // readiness, controlled-body camera sync, NPC intents, controlled
@@ -1031,7 +1103,6 @@ public:
     double physicsCollisionReadyWaitMs{0.0};
     uint64_t physicsVisualRemeshBacklog{0};
     uint64_t physicsCollisionRebuildBacklog{0};
-    int pendingPlayerRelights{0};
     int pendingBgRelights{0};
     int asyncRelightInflight{0};
     uint64_t relightDiscardedLate{0};
@@ -1155,6 +1226,11 @@ public:
   {
     return LightingSettingsData;
   }
+  /// Main-thread draw consumer: renews bounded in-domain physical demand even
+  /// when the caller still has a previous presentation sample to display.
+  SceneLightSample RequestSceneLightSample(glm::ivec3 cell,
+                                           SceneLightConsumer consumer,
+                                           uint64_t consumer_identity = 0);
   void SetTimeOfDayNormalized(float value);
   void AddTimeOfDayNormalized(float delta);
   void SetTimeFrozen(bool frozen) { EnvironmentStateData.TimeFrozen = frozen; }
@@ -1269,25 +1345,37 @@ public:
                             bool include_block_light = true);
   void RelightPlayerEdit(const std::vector<glm::ivec3> &block_positions,
                          int min_world_y);
-  void EnqueueAsyncTerrainColumnRelight(
+  /// At this limit, a producer retains its request until the world has room.
+  static constexpr size_t kAsyncRelightRequestLimit = 96;
+  bool HasAsyncRelightAdmissionRoom() const;
+  RelightCaptureInputDomain ReadDeferredRelightInput(uint64_t job_id) const noexcept;
+  std::optional<RelightOwnerInputs> ReadRelightOwnerInputs() const;
+  bool EnqueueAsyncTerrainColumnRelight(
       int world_x, int world_z, int min_y, int max_y,
       bool include_skylight = true, bool include_block_light = true,
       bool finalize_pending_gate = true, bool visible_draw_gate_repair = false,
       const char *audit_source = "unspecified");
-  void EnqueueAsyncChunkSkylightRelight(glm::ivec3 chunk_coord,
+  [[nodiscard]] bool EnqueueAsyncChunkSkylightRelight(glm::ivec3 chunk_coord,
                                         int frontier_iterations = 1);
-  void EnqueueAsyncChunkRelight(glm::ivec3 chunk_coord, bool include_skylight,
+  [[nodiscard]] bool EnqueueAsyncChunkRelight(glm::ivec3 chunk_coord, bool include_skylight,
                                 bool include_block_light,
                                 int frontier_iterations);
   int DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
                                bool enqueue_background_frontier);
   bool HasPendingAsyncRelightWork() const;
   int GetAsyncRelightInFlightCount() const;
+  /// Owner-thread QA watermark; reading it never submits or retains work.
+  uint64_t GetLastAssignedAsyncRelightJobIdForObservation() const
+  {
+    return NextAsyncRelightJobId;
+  }
   size_t GetRelightCompletedSize() const;
   size_t GetRelightCompletedCapacity() const;
   uint64_t GetRelightCompletedDiscardedOverflow() const;
+  /// Zero restores the automatic capacity of the live world's queue.
   void SetRelightCompletedCapacity(size_t cap);
   bool IsAsyncRelightColumnInFlight(glm::ivec2 ground_xz) const;
+  void ReleaseInactiveAsyncRelightColumn(glm::ivec2 ground_xz);
   bool IsTerrainColumnRelightQueued(glm::ivec2 ground_xz) const;
   /// Add exact FIFO/ColumnFlow ownership to opt-in renderer draw-gate traces.
   void PopulateRendererRelightQueueTrace(glm::ivec2 chunk_column,
@@ -1348,13 +1436,20 @@ public:
   /// Near-focus columns waiting for first light before first mesh (plan A).
   void NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
                                   const char *audit_source = nullptr);
-  /// FZ2.2-O1: idempotent Note — skip inflight/already-Noted; counts dups in
-  /// telem.
+  /// Always merge coverage; false suppresses only duplicate queue admission.
   bool TryNotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
                                      const char *audit_source = nullptr);
   /// Era23 I-V5: NotePendingLight + priority FIFO on void enqueue (ColumnFlow).
   void EnqueueVoidDarkColumnRelightNote(glm::ivec2 col_xz);
-  void ClearPendingLightBeforeMesh(glm::ivec2 ground_xz);
+  /// Reconcile only physically proven sections; true when no work remains.
+  bool ClearPendingLightBeforeMesh(glm::ivec2 ground_xz);
+  /// Retire the mesh-gating range after settlement or column retirement.
+  /// Persistence owns cancellation of separately scheduled bands on unload.
+  void RetirePendingLightBeforeMesh(glm::ivec2 ground_xz);
+  /// Current geometry proof only. Does not attest physical-light readiness.
+  bool HasCurrentNoSurfaceProof(glm::ivec3 coord) const;
+  bool HasCurrentColumnLightCoverage(glm::ivec2 ground_xz, int min_y,
+                                     int max_y) const;
   void NoteVisibleFirstMeshRelightBand(glm::ivec2 chunk_xz, int min_y,
                                        int max_y);
   bool IsPendingLightBeforeMesh(glm::ivec2 ground_xz) const;
@@ -1366,6 +1461,8 @@ public:
   /// True only for a current, validated calculation stamp; revision zero is
   /// valid when the calculation completed without changing the light field.
   bool HasCurrentChunkSliceLightSettlement(glm::ivec3 chunk_coord) const;
+  /// Current published zero-quad geometry with matching calculated light.
+  bool HasCurrentOccludedSlicePublication(glm::ivec3 chunk_coord) const;
   bool HasPendingLightBeforeMeshNear(glm::ivec3 focus_ground_horiz,
                                      int radius_chunks) const;
   size_t GetPendingLightBeforeMeshCount() const
@@ -1373,9 +1470,11 @@ public:
     return PendingLightBeforeMesh.size();
   }
   int GetPendingTerrainRelightFifoCount() const;
-  /// Drop farthest PendingLight columns that already have mesh (not cold
-  /// holes).
-  int TrimPendingLightBeforeMesh(glm::ivec3 focus_ground_horiz, int soft_cap);
+  TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
+  static bool IsColumnHistoryDiagnosticsEnabled();
+  std::string FormatColumnHistoryWindow() const;
+  /// Retire proved ranges toward the soft cap with a bounded scan.
+  int ReconcilePendingLightUnderPressure(int soft_cap);
   int TrimFarRelightFifoFarthest(glm::ivec3 focus_ground_horiz, int soft_cap);
   int CountPendingLightBeforeMeshNear(glm::ivec3 focus_ground_horiz,
                                       int radius_chunks) const;
@@ -1479,14 +1578,24 @@ public:
   /// Run the bounded demand-store upkeep independently of telemetry census.
   void MaintainChunkRenderDemandStore();
   void MaintainChunkRenderDemandStore(double now_ms);
-  /// True when column has left the light gate (LitReady / Meshing /
-  /// RenderReady).
+  /// Current section calculation/no-surface/known-AIR aggregate; coarse emerge
+  /// labels cannot certify light readiness.
   bool IsColumnLitReady(glm::ivec3 ground) const;
   /// True when column may unlock outer streaming rings (LitReady+).
   bool IsColumnVisualReadyForRing(glm::ivec3 ground) const;
-  /// Strict visible contract: no pending light, stable mesh, render-safe
-  /// column.
+  /// Completed current section publications and light inputs across the full
+  /// profile. Draw permission/retained predecessors use GetColumnRenderableState.
   bool IsColumnRenderReady(glm::ivec3 ground) const;
+  struct ColumnReadiness
+  {
+    bool lit{};
+    bool render{};
+  };
+  /// One query for the column stage. Neither answer is retained across updates.
+  ColumnReadiness GetColumnReadiness(glm::ivec3 ground) const;
+  /// Canonical resident-section publication completion. AIR/no-surface needs
+  /// retirement of all old cube/packed/Cross draws; field demand is separate.
+  bool HasCurrentChunkSlicePublication(glm::ivec3 chunk_coord) const;
   /// R4.6.1: Streamer TerrainCompleteCache on ring probes (fallback raw
   /// complete).
   bool IsTerrainColumnCompleteFast(glm::ivec3 ground) const;
@@ -1506,6 +1615,8 @@ public:
   FocusRingVisualCensus GetFocusRingVisualCensus() const;
   /// True when current geometry/light publication has only unsettled face debt.
   bool HasStablePublishedFaceDebt(glm::ivec3 coord) const;
+  /// Pre-admission record bounds for this world and request.
+  ColumnWorldRecordDomain ReadWorldRecordDomain(int max_n) const noexcept;
   /// A37 H2: owned desire→admit for unfinished keys (replaces Kick as writer).
   /// Returns number of NewDemand/MarkDirty admits this call.
   int AdmitUnfinishedVisualDemand(int max_n = 8);
@@ -1552,7 +1663,14 @@ public:
   void SetFocusRingVisualSample(const FocusRingVisualSample &sample) const;
   uint64_t GetStreamingFrameEpoch() const { return StreamingFrameEpoch; }
   const UWorldStreaming *GetStreamingService() const { return Streaming.get(); }
-  void AdvanceStreamingFrameEpoch() { ++StreamingFrameEpoch; }
+  template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
+    out.BlockStorage(BlockDefinitions,"world");out.Merge(BlockMergeRegistry);out.TextureCubes(TextureCubeInstance);
+    out.Registry(BlockRegistry.get());out.FeaturesValue(GetResolvedObjectFeatures());
+    out.MeshService(MeshService.get());out.Streaming(Streaming.get());out.Persistence(Persistence.get());
+    out.Relight(AsyncRelight.get());out.Coop(CoopSession.get());
+    if (ReturnedRelightResult) out.RelightResult(*ReturnedRelightResult);
+  }
+  void AdvanceStreamingFrameEpoch() { if(StreamingFrameEpoch!=UINT64_MAX)++StreamingFrameEpoch; }
   /// Split unfinished focus by movement/view forward (dot>=0 ahead, else
   /// behind).
   void CountUnfinishedVisualByFacing(glm::ivec3 focus_ground_chunk,
@@ -1566,7 +1684,8 @@ public:
                            int clear_pending_budget);
   /// Supplemental async relight FIFO drain (adds to RelightDrainMs). Used by
   /// MeshEmerge cold-hole same-tick promote→drain so SoftDefer can lift.
-  void DrainRelightQueuesBudget(int max_player_jobs, int max_bg_columns);
+  void DrainTerrainRelightQueueBudget(int max_columns);
+  void RecoverPendingLightWork(int max_admissions);
   /// Idle sync relight for focus pending columns that already have preview
   /// mesh.
   int DrainIdleFocusPendingLight(glm::ivec3 focus_ground_horiz,
@@ -1606,11 +1725,14 @@ public:
   void ClearCreaturesAndUsers();
 
   friend class UWorldViewBinding;
+  friend class ActorStorageCensus;
   friend class UMovementDiagnosticsRecorder;
   friend class UBlockPlacementService;
   friend class UBlockBreakService;
 
 private:
+  auto MakeStoredSyncEnterVisualGateQuiesceFlags0();
+
   void TraceRelightWatchdog();
   bool CanRecoverUnlitFocusMeshes(int max_columns) const;
   bool HasMeshOrFirstMeshOwner(glm::ivec3 coord) const;
@@ -1625,7 +1747,37 @@ private:
   void EnsureVisualRepairDirtyPriority(glm::ivec3 coord);
 
   friend class UWorldCooperativeSession;
+  friend void RunTerrainSaveFailureProbe(UCore &core);
+  friend struct StreamingSchedulerReinitProbe;
+  friend struct WorldOwnedStorageProbe;
+  friend struct TerrainReadAdmissionSourceProbe;
+  friend struct TerrainSaveAdmissionSourceProbe;
+  friend struct TerrainIoInstallSourceProbe;
+  friend struct CooperativeTerrainBoundsSourceProbe;
+  friend struct CooperativeTerrainInputSourceProbe;
+  friend struct CooperativeTerrainDirectSourceProbe;
+  friend struct CooperativeTerrainWorkerSourceProbe;
+  friend struct CooperativeTerrainHandoffSourceProbe;
+  friend struct TerrainCreatorGenerationContextProbe;
+  friend struct CooperativeTerrainLifecycleSourceProbe;
+  RelightRequestAdmission MakeRelightAdmission(const RelightJobSpec &input, uint64_t job_id,
+      const RelightJobSpec *predecessor, RelightRequestAdmission::Path path) const noexcept;
+  friend struct ColumnRecordNativeWriterProbe;
+  friend struct CoordinatorPhysicalWriterProbe;
+  friend struct CoordinatorCoverageWriterProbe;
+  friend struct WorldInputsWorldBindingProbe;
+  friend struct WorldOwnedStorageInspector;
+  friend struct CatalogMeshSources;
+  friend struct MemberCallbackStorageInspector;
+  friend struct CallbackRootSourceProbe;
+  void RebuildWorldGenPipelineFromResolvedSources();
+  friend struct WorldKnownAirVersionCallback;
+  friend struct WorldColumnMeshDirtyCallback;
+  friend struct WorldPopulationInvalidationCallback;
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
   friend class UWorldStreaming;
+  void ResetColumnHistoryWindows();
   friend class UWorldPersistence;
   friend class UChunkEmergeCoordinator;
   bool CheckRayIntersection(
@@ -1667,8 +1819,9 @@ private:
   /// signal arrives from IO/generation threads; drain on the main tick.
   void SubscribeChunkPopulationInvalidation();
   void DrainChunkPopulationInvalidations();
-  std::mutex ChunkPopulationMutex_;
-  std::vector<glm::ivec3> ChunkPopulationPending_;
+  // Unbounded storage, bounded consumer: a busy frame defers events, never
+  // retires geometry obligations that have not reached their neighbors.
+  UCompletedJobQueue<glm::ivec3> ChunkPopulationPending_;
   void DrainAsyncRelightResults();
   void TickMeshEmerge();
   void ApplyUserToCamera(const std::shared_ptr<UUser> &user);
@@ -1678,10 +1831,12 @@ private:
   bool TryAddFluidObject(glm::ivec3 blockPos, BlockId liquidId);
   void ApplyBreakSiteFluidFlood(glm::ivec3 blockPos,
                                 std::vector<glm::ivec3> &mesh_touch_blocks);
-  void ApplyEditLighting(const std::vector<glm::ivec3> &block_positions);
-  void ApplyEditFastRelight(const std::vector<glm::ivec3> &block_positions);
-  void EnqueueAsyncPlayerRelight(const std::vector<glm::ivec3> &block_positions,
+  void UpdateEditRelightTelemetry();
+  void ApplyEditFastRelight(const std::vector<glm::ivec3> &block_positions,
+                            PhysicsEditInvalidations *batch = nullptr);
+  bool EnqueueAsyncPlayerRelight(const std::vector<glm::ivec3> &block_positions,
                                  int min_world_y);
+  bool HasAsyncRelightJobIdRoom() const;
   void EnsureAsyncRelightBuilder();
   void CancelAsyncRelightWork();
   /// primary_grounds: column XZ whose light job completed — only these clear
@@ -1695,11 +1850,18 @@ private:
                               bool visible_draw_gate_repair = false);
   /// FZ2.7-B3: apply planner output (MarkRelit refactor).
   void ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &column,
-                           const glm::ivec3 &ground, bool finalize_gate);
+                           const glm::ivec3 &ground, bool finalize_gate,
+                           bool light_repair_reserved);
+  ColumnRecordBirthProducer MakeColumnRecordBirthProducer(
+      ColumnRecordProducerKind kind,const void *input,glm::ivec3 position,
+      uint64_t protocol,uint64_t items,int min_y=0,int max_y=0) const noexcept;
   void EnsurePlayerOnGround();
+  std::optional<size_t> GetFreeTerrainColumnsForEdit() const;
+  bool CanEditTerrainAt(glm::ivec3 block_pos) const;
   void MarkBlockChunkDirty(glm::ivec3 blockPos,
                            bool sync_neighbor_chunks = false,
-                           bool sync_light_ring = false);
+                           bool sync_light_ring = false,
+                           PhysicsImmediateBatch *batch = nullptr);
   void MarkBlocksChunkDirtyBatch(const std::vector<glm::ivec3> &block_positions,
                                  bool sync_neighbor_chunks = false,
                                  bool sync_light_ring = false,
@@ -1763,8 +1925,7 @@ private:
   std::unique_ptr<UWorldViewBinding> ViewBinding;
   UObjectLibrary *ObjectLibrary{nullptr};
   UItemDefinitionStorage *ItemDefinitions{nullptr};
-  WorldGenSets WorldGenSetsData;
-  ObjectFeatureConfig ResolvedObjectFeatures;
+  WorldGenInputState WorldGenInputs;
 
   std::shared_ptr<UBlockDefinitionStorage> BlockDefinitions;
   std::shared_ptr<class UBlockMergeRegistry> BlockMergeRegistry;
@@ -1776,6 +1937,9 @@ private:
   std::unique_ptr<UWorldStreaming> Streaming;
   std::unique_ptr<UWorldPersistence> Persistence;
   std::unique_ptr<UAsyncRelightBuilder> AsyncRelight;
+  RelightRetryQueue DeferredRelightRetries;
+  std::optional<RelightComputeResult> ReturnedRelightResult;
+  bool ApplyingReturnedRelight{false};
   std::unique_ptr<IULightingPipeline> LightingPipeline;
   uint64_t NextAsyncRelightJobId{1};
   bool StepUpEnabled{true};
@@ -1810,8 +1974,12 @@ private:
   std::string LastEnterSettleReason;
   double LastEnterGateElapsedMs{0.0};
   EnterSessionPhase EnterSessionPhaseValue{EnterSessionPhase::None};
+  bool FirstRenderedRequiredRingRecorded{false};
+  double LastRequiredRingDiagnosticMs{-2000.0};
+  RequiredSectionScan RequiredPublicationRepairScan;
+
   bool EnterLitSnapshotCaptured{false};
-  /// Era47: once snapshot debt=0 under gate, stay quiesced despite fifo blips.
+  /// Derived from current required publications; new debt reopens consumers.
   bool EnterLitQuiesceLatched{false};
   /// Latch IsCreateSpawnWarmupSettled after first true — avoid O(FOV) debt
   /// recount every cruise frame (prep_softdefer_setup was ~33–55ms).
@@ -1837,10 +2005,10 @@ private:
   bool IsEnterLitSnapshotColumnResolved(glm::ivec2 col_chunk_xz) const;
   /// True if column has any chunk in enter visibility cy-band.
   bool ColumnHasTerrainInEnterVisualBand(glm::ivec2 col_chunk_xz) const;
-  struct PendingRelightMeshColumnRange
+  struct PendingRelightMeshColumnRange : PendingLightCoverage
   {
-    int min_y{0};
-    int max_y{0};
+    std::optional<uint64_t> last_finalize_epoch;
+    std::list<glm::ivec2>::iterator repair_scan_entry;
   };
   struct GroundColumnHash
   {
@@ -1857,13 +2025,37 @@ private:
   int EnterVisualWorkPeak{0};
   UEnterVisualGate EnterVisualGateCtrl;
   /// Near columns: light must apply before first mesh dirty.
-  std::unordered_map<glm::ivec2, PendingRelightMeshColumnRange,
-                     GroundColumnHash>
-      PendingLightBeforeMesh;
+  using PendingLightRanges =
+      std::unordered_map<glm::ivec2, PendingRelightMeshColumnRange, GroundColumnHash>;
+  struct ColumnLightMaintenanceObservation
+  {
+    size_t pending_visits{0};
+    size_t sticky_visits{0};
+    size_t section_checks{0};
+  };
+  static constexpr std::size_t kColumnLightMaintenanceVisits = 32;
+  bool HasCurrentColumnLightCoverage(glm::ivec2 column, int min_y, int max_y,
+                                     ColumnLightMaintenanceObservation *observation) const;
+  bool IsColumnLitReady(glm::ivec3 ground,
+                        ColumnLightMaintenanceObservation *observation) const;
+  bool ClearPendingLightBeforeMesh(glm::ivec2 column,
+                                  ColumnLightMaintenanceObservation *observation);
+  nlohmann::json ObserveRequiredPresentationBlocker(glm::ivec3 coord) const;
+  int ClearPendingLightAfterMeshCommitted(int max_columns,
+                                         ColumnLightMaintenanceObservation *observation);
+  PendingLightRanges::iterator ErasePendingLightRange(PendingLightRanges::iterator range);
+  int ReconcilePendingLightRanges(std::size_t target_count, int max_admissions,
+                                  ColumnLightMaintenanceObservation *observation = nullptr);
+  std::list<glm::ivec2> PendingLightRepairScan;
+  std::optional<std::list<glm::ivec2>::iterator> PendingLightAfterMeshCursor;
+  PendingLightRanges PendingLightBeforeMesh;
+  ColumnHistoryWindow PendingLightHistoryWindow;
   /// Lit columns awaiting remesh after MarkRelit (GreedyMesh present, stale).
-  std::unordered_set<glm::ivec2, GroundColumnHash> StickyRemeshAfterLight;
+  StickyRemeshColumns<GroundColumnHash> StickyRemeshAfterLight;
+  bool ServiceStickyRemeshFirst{false};
   /// Columns with an async terrain-column relight job in flight (chunk xz).
-  std::unordered_set<glm::ivec2, GroundColumnHash> AsyncRelightColumnsInFlight;
+  std::unordered_map<glm::ivec2, uint64_t, GroundColumnHash>
+      AsyncRelightColumnsInFlight;
   std::unordered_map<glm::ivec2, ColumnEmergeState, GroundColumnHash>
       ColumnEmergeStates;
   /// Incremental mirror for the logger-only stage counts; avoids a periodic
@@ -1880,10 +2072,6 @@ private:
   bool SpawnAreaPreparedByCooperativeLoad{false};
   bool ShutdownPrepared{false};
   bool BackgroundQuiesceFinished{false};
-  void
-  PrepareForShutdownWithBudgets(std::chrono::milliseconds quiesce_budget,
-                                std::chrono::milliseconds abandon_budget,
-                                std::chrono::milliseconds mesh_idle_budget);
   int RenderDistanceChunks{4};
   int EffectiveRenderDistance{4};
   /// Fog-only RD (pull-in); 0 → use EffectiveRenderDistance via getter.
@@ -1895,7 +2083,8 @@ private:
   float PresentedFogStartBlocks{-1.0f};
   /// Hole/unfinished debt while near fluid / sea — fog A+B boost.
   bool NearWaterUnfinishedFog{false};
-  float EffectiveFogStartRatio{0.85f};
+  // Use the configured ratio until streaming publishes its first override.
+  float EffectiveFogStartRatio{-1.0f};
   float AltitudeAboveTerrain{0.0f};
   StreamingAltitudePolicyParams AltitudeParams;
   glm::vec3 LastCameraPosition{0.0f};
@@ -1928,6 +2117,11 @@ private:
   double LastAppUpdateMs{0.0};
   double LastWorldTickMs{0.0};
   double LastPrepareFrameMs{0.0};
+  std::unique_ptr<SceneLightRefresh> SceneLightRefreshBeforePaint;
+  bool BlockEmissionRefreshPending{false}, DrainingBlockEmissionRefresh{false};
+  bool BlockEmissionRefreshSweepStarted{false}, BlockEmissionRefreshSweepUnsettled{false};
+  uint64_t BlockEmissionRefreshGeometryRevision{0};
+  std::optional<glm::ivec3> BlockEmissionRefreshCursor;
   double LastRenderWindowSetupMs{0.0};
   double LastRenderFrameSetupMs{0.0};
   double LastRenderEquipmentSetupMs{0.0};
@@ -1993,6 +2187,15 @@ private:
   /// Perf-root P2: per-frame memo for IsChunkSliceRenderReady (draw path).
   mutable uint64_t SliceReadyMemoEpoch{UINT64_MAX};
   mutable std::unordered_map<glm::ivec3, bool, IVec3Hash> SliceReadyMemo;
+  static constexpr size_t NoSurfaceCacheLimit=16384;
+  struct NoSurfaceCacheEntry
+  {
+    SectionGeometryRenderInputs inputs;
+    std::optional<SectionNoSurfaceProof> proof;
+  };
+  mutable std::unordered_map<glm::ivec3, NoSurfaceCacheEntry, IVec3Hash>
+      NoSurfaceCache;
+
   /// Phase5 S2: same-frame memo for NeedsEnterGameMeshWarmup (enter phase
   /// only).
   mutable uint64_t EnterWarmupSampleEpoch{UINT64_MAX};

@@ -1,16 +1,27 @@
+#include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "App/Platform/WindowManager.h"
+#include "App/Platform/FlightCaptureGpuCheckpoint.h"
+#include "App/Platform/DesktopShutdownCheckpoint.h"
+#include "Render/Engine/DynamicMeshStorage.h"
 #include "App/Application.h"
 #include "App/Core.h"
+#include "App/SaveFailurePolicy.h"
 #include "App/Platform/CursorCapture.h"
 #include "App/Platform/InputManager.h"
 #include "App/Platform/Log.h"
 #include "App/Settings/AppState.h"
 #include "Blocks/Input/BlockInputController.h"
 #include "Core/FrameStageWatchdog.h"
+#include "Core/Memory/NativeThreadStack.h"
+#include "Core/Memory/ScopedPngEncoder.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "Core/Progress/IUProgressSink.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureInventory.h"
 #include "Creatures/Definition/CreatureDefinition.h"
+#include "Creatures/Visual/CreatureTextureStorage.h"
+#include "Creatures/Visual/CreatureBonePaletteGpu.h"
+#include "Creatures/Visual/CreatureMeshGpuCache.h"
 #include "Creatures/Diagnostics/CreaturePassTimingProbe.h"
 #include "Creatures/Influence/InfluenceApplier.h"
 #include "Creatures/Influence/InfluenceResolver.h"
@@ -21,17 +32,27 @@
 #include "Game/WorldGameMode.h"
 #include "Gui/Core/GuiMetrics.h"
 #include "Gui/Interfaces/IUInventoryViewModel.h"
+#include "Items/ItemGltfTextureCache.h"
+#include "Items/ItemSurfaceFieldObservation.h"
+#include "Items/ItemSurfaceRenderer.h"
+#include "Test/Native/ModernPendingMaterialCapture.h"
+#include "Test/Native/SelectedLightRecovery.h"
+#include "Test/Native/WestWetProgressReceipt.h"
 #include "Render/Backend/RenderBackendCaps.h"
 #include "Render/Engine/GeometryEngine.h"
+#include "Render/Engine/WestTransparentContextGuard.h"
 #include "Render/Engine/ViewEngine.h"
+#include "Render/Gl/PersistentComputeStorage.h"
+#include "Render/Mesh/GpuMeshPipeline.h"
 #include "Render/Pipeline/GlStateMask.h"
 #include "Render/Pipeline/GlStateScope.h"
+#include "Render/Textures/TextureCube.h"
 #include "ThirdParty/stb_image.h"
-#include "ThirdParty/stb_image_write.h"
 #include "World/Core/World.h"
 #include "World/Diagnostics/FramePerfMonitor.h"
 #include "World/Diagnostics/MeshAuditDiagnostics.h"
 #include "World/Diagnostics/Profile.h"
+#include "World/Lighting/LightUtil.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "WorldGen/Core/ProceduralSettings.h"
@@ -41,12 +62,14 @@
 #include <condition_variable>
 #include <cstdlib>
 #include <cstring>
-#include <deque>
 #include <filesystem>
+#include <fstream>
+#include <tuple>
 #include <iomanip>
 #include <iostream>
 #include <limits>
 #include <mutex>
+#include <nlohmann/json.hpp>
 #include <sstream>
 #include <stdexcept>
 #include <thread>
@@ -136,14 +159,45 @@ bool ReadFlightCaptureEnvBool(const char *name)
 class UFlightCaptureService
 {
 public:
-  UFlightCaptureService() : Worker([this] { WorkerLoop(); }) {}
+  explicit UFlightCaptureService(bool sampleCodec = false, PngAllocationObserver probe = {})
+      : SampleCodec(sampleCodec), Probe(probe), Worker([this] { WorkerLoop(); }) {}
 
   ~UFlightCaptureService() { Shutdown(); }
+
+  FlightCaptureCpuStorage InspectCpuStorage()
+  {
+    std::lock_guard lock(Mutex);
+    auto snapshot = Cpu;
+    snapshot.serviceInlineBytes = sizeof(*this);
+    snapshot.slotLimit = KPboSlotCount;
+    snapshot.queueLimit = KMaxQueuedImages;
+    snapshot.codecSampled = SampleCodec;
+    snapshot.pathBackingSupported = StlSourceStorage::SupportedProfile();
+    snapshot.workerFrameInlineBytes = sizeof(Frame);
+    snapshot.receiptInlineBytes = sizeof(FlightCaptureReceipt);
+#ifdef _WIN32
+    DWORD flags{};
+    snapshot.workerHandleObserved = Worker.joinable() && GetHandleInformation(Worker.native_handle(), &flags) != 0;
+#endif
+    return snapshot;
+  }
+
+  void InspectGpuBuffers(TerrainGpuBufferCensus &out) const
+  {
+    for (const PboSlot &slot : PboSlots)
+      out.Add(TerrainGpuBufferRole::WindowCapture, slot.Buffer);
+  }
 
   bool HasPendingGpuReadback() const
   {
     return std::any_of(PboSlots.begin(), PboSlots.end(),
                        [](const PboSlot &slot) { return slot.Busy; });
+  }
+
+  bool CanQueueCapture() const
+  {
+    return std::any_of(PboSlots.begin(), PboSlots.end(),
+                       [](const PboSlot &slot) { return !slot.Busy; });
   }
 
   void PollCompleted()
@@ -169,50 +223,35 @@ public:
         continue;
       }
 
-      GLint previous_pack_buffer = 0;
-      glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &previous_pack_buffer);
-      glBindBuffer(GL_PIXEL_PACK_BUFFER, slot.Buffer);
-      const size_t byte_count = static_cast<size_t>(slot.Payload.Width) *
-                                static_cast<size_t>(slot.Payload.Height) * 4u;
-      const auto *mapped = static_cast<const unsigned char *>(glMapBufferRange(
-          GL_PIXEL_PACK_BUFFER, 0, static_cast<GLsizeiptr>(byte_count),
-          GL_MAP_READ_BIT));
-      bool copied = false;
-      if (mapped)
+      if (!CopyPixels(slot))
       {
-        slot.Payload.Pixels.assign(mapped, mapped + byte_count);
-        copied = glUnmapBuffer(GL_PIXEL_PACK_BUFFER) == GL_TRUE;
-      }
-      glBindBuffer(GL_PIXEL_PACK_BUFFER,
-                   static_cast<GLuint>(previous_pack_buffer));
-
-      if (!copied)
-      {
-        CubatariumLogInfo("FlightCapture",
-                          "GPU readback map failed index=" +
-                              std::to_string(slot.Payload.Index));
+        CubatariumLogInfo("FlightCapture", "GPU readback copy failed index=" +
+                                            std::to_string(slot.Payload.Index));
         ReleaseSlot(slot);
         continue;
       }
-
-      Frame frame = std::move(slot.Payload);
-      const uint32_t frame_index = frame.Index;
-      ReleaseSlot(slot);
-      if (!QueueImage(std::move(frame), false))
+      // A completed diagnostic frame remains owned by its bounded PBO slot
+      // while the encoder is full. QueueImage does not move on rejection.
+      // Releasing the slot first used to silently drop already-accepted PNGs.
+      if (QueueImage(slot, false))
+        ReleaseSlot(slot);
+      else
       {
-        CubatariumLogInfo(
-            "FlightCapture",
-            "PNG worker queue full; dropped completed frame index=" +
-                std::to_string(frame_index));
+        ++EncoderBackpressureCount;
+        if ((EncoderBackpressureCount & (EncoderBackpressureCount - 1)) == 0)
+          CubatariumLogInfo("FlightCapture",
+                            "encoder_backpressure retained=" +
+                                std::to_string(EncoderBackpressureCount));
       }
     }
   }
 
   bool QueueCapture(GLFWwindow *window, const std::filesystem::path &path,
                     uint32_t index, float camera_x, float camera_y,
-                    GLenum source_buffer)
+                    GLenum source_buffer,
+                    std::optional<FlightCaptureReceipt> receipt)
   {
-    if (!window || !EnsurePboBuffers())
+    if (!window)
     {
       return false;
     }
@@ -238,38 +277,50 @@ public:
     {
       return false;
     }
-    const size_t byte_count =
-        static_cast<size_t>(width) * static_cast<size_t>(height) * 4u;
-    if (byte_count >
-        static_cast<size_t>(std::numeric_limits<GLsizeiptr>::max()))
+    // Reserve room for the optional receipt before consuming a readback slot.
+    const size_t suffix = receipt ? 5 : 0;
+    if (path.empty() || path.native().size() > 32766 - suffix ||
+        path.filename().native().size() > 255 - suffix || !RgbaPngRequestUpper(width, height))
+      return false;
+    const auto extentBytes = RgbaPngInputBytes(width, height);
+    if (!extentBytes || extentBytes > static_cast<size_t>(std::numeric_limits<GLsizeiptr>::max()))
     {
       return false;
     }
+    const auto byte_count = static_cast<GLsizeiptr>(extentBytes);
+    Frame payload{width, height, path, index, camera_x, camera_y, source_buffer, {}, std::move(receipt)};
+    StlSourceStorage pathStorage;
+    pathStorage.Text(payload.Path.native());
+    payload.PathBytes = pathStorage.bytes.requested;
 
-    GLint previous_read_framebuffer = 0;
-    GLint previous_read_buffer = GL_BACK;
-    GLint previous_pack_alignment = 4;
-    GLint previous_pack_buffer = 0;
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous_read_framebuffer);
-    glGetIntegerv(GL_READ_BUFFER, &previous_read_buffer);
-    glGetIntegerv(GL_PACK_ALIGNMENT, &previous_pack_alignment);
-    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &previous_pack_buffer);
-
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
-    glReadBuffer(source_buffer);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    const PackCaptureScope pack(source_buffer);
+    const bool cold = !slot->Buffer;
+    if (cold)
+      glGenBuffers(1, &slot->Buffer);
+    if (!slot->Buffer)
+      return false;
     glBindBuffer(GL_PIXEL_PACK_BUFFER, slot->Buffer);
-    glBufferData(GL_PIXEL_PACK_BUFFER, static_cast<GLsizeiptr>(byte_count),
-                 nullptr, GL_STREAM_READ);
+    if (slot->StoreBytes != byte_count)
+    {
+      glBufferData(GL_PIXEL_PACK_BUFFER, byte_count, nullptr, GL_STREAM_READ);
+      if (glGetError() != GL_NO_ERROR)
+      {
+        slot->StoreBytes = 0;
+        if (cold)
+        {
+          glDeleteBuffers(1, &slot->Buffer);
+          slot->Buffer = 0;
+        }
+        return false;
+      }
+      slot->StoreBytes = byte_count;
+    }
+    else if (glGetError() != GL_NO_ERROR)
+      return false;
     glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    if (glGetError() != GL_NO_ERROR)
+      return false;
     GLsync fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-
-    glBindBuffer(GL_PIXEL_PACK_BUFFER,
-                 static_cast<GLuint>(previous_pack_buffer));
-    glPixelStorei(GL_PACK_ALIGNMENT, previous_pack_alignment);
-    glBindFramebuffer(GL_READ_FRAMEBUFFER,
-                      static_cast<GLuint>(previous_read_framebuffer));
-    glReadBuffer(static_cast<GLenum>(previous_read_buffer));
 
     if (!fence)
     {
@@ -281,10 +332,17 @@ public:
       return false;
     }
 
-    slot->Payload = Frame{width,    height,   path,          index,
-                          camera_x, camera_y, source_buffer, {}};
+    slot->Payload = std::move(payload);
     slot->Fence = fence;
     slot->Busy = true;
+    {
+      std::lock_guard lock(Mutex);
+      ++Cpu.acceptedFrames;
+      ++Cpu.current.activeSlots;
+      Cpu.current.slotPathBytes += slot->Payload.PathBytes;
+      Cpu.current.slotReceipts += slot->Payload.Receipt.has_value();
+      ObserveCpuStorage();
+    }
     return true;
   }
 
@@ -315,14 +373,12 @@ public:
 
     for (PboSlot &slot : PboSlots)
     {
-      if (slot.Fence)
-      {
-        glDeleteSync(slot.Fence);
-        slot.Fence = nullptr;
-      }
+      ReleaseSlot(slot);
+      if (slot.Buffer)
+        glDeleteBuffers(1, &slot.Buffer);
+      slot.Buffer = 0;
+      slot.StoreBytes = 0;
     }
-    glDeleteBuffers(static_cast<GLsizei>(PboSlots.size()), PboBuffers.data());
-    PboBuffers.fill(0);
     Stopped = true;
   }
 
@@ -337,11 +393,14 @@ private:
     float CameraY{};
     GLenum SourceBuffer{GL_BACK};
     std::vector<unsigned char> Pixels;
+    std::optional<FlightCaptureReceipt> Receipt;
+    size_t PathBytes{};
   };
 
   struct PboSlot
   {
     GLuint Buffer{};
+    GLsizeiptr StoreBytes{};
     GLsync Fence{};
     Frame Payload;
     bool Busy{};
@@ -349,31 +408,94 @@ private:
 
   static constexpr size_t KPboSlotCount = 3;
   static constexpr size_t KMaxQueuedImages = 4;
+  size_t EncoderBackpressureCount{0};
 
-  bool EnsurePboBuffers()
+  struct PackCaptureScope
   {
-    if (std::all_of(PboBuffers.begin(), PboBuffers.end(),
-                    [](GLuint buffer) { return buffer != 0; }))
+    static constexpr std::array<GLenum, 4> Fields{
+        GL_PACK_ALIGNMENT, GL_PACK_ROW_LENGTH, GL_PACK_SKIP_ROWS, GL_PACK_SKIP_PIXELS};
+    std::array<GLint, Fields.size()> Previous{};
+    GLint ReadFramebuffer{}, DefaultReadBuffer{}, PackBuffer{};
+
+    explicit PackCaptureScope(GLenum source)
     {
-      return true;
-    }
-    if (std::any_of(PboBuffers.begin(), PboBuffers.end(),
-                    [](GLuint buffer) { return buffer != 0; }))
-    {
-      glDeleteBuffers(static_cast<GLsizei>(PboBuffers.size()),
-                      PboBuffers.data());
-      PboBuffers.fill(0);
-      for (PboSlot &slot : PboSlots)
+      glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &ReadFramebuffer);
+      glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &PackBuffer);
+      glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+      glGetIntegerv(GL_READ_BUFFER, &DefaultReadBuffer);
+      glReadBuffer(source);
+      for (size_t i = 0; i < Fields.size(); ++i)
       {
-        slot.Buffer = 0;
+        glGetIntegerv(Fields[i], &Previous[i]);
+        glPixelStorei(Fields[i], i == 0 ? 1 : 0);
       }
     }
-    glGenBuffers(static_cast<GLsizei>(PboBuffers.size()), PboBuffers.data());
-    for (size_t i = 0; i < PboSlots.size(); ++i)
+    ~PackCaptureScope()
     {
-      PboSlots[i].Buffer = PboBuffers[i];
+      for (size_t i = 0; i < Fields.size(); ++i)
+        glPixelStorei(Fields[i], Previous[i]);
+      glBindBuffer(GL_PIXEL_PACK_BUFFER, static_cast<GLuint>(PackBuffer));
+      glReadBuffer(static_cast<GLenum>(DefaultReadBuffer));
+      glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(ReadFramebuffer));
     }
-    return PboBuffers[0] != 0 && PboBuffers[1] != 0 && PboBuffers[2] != 0;
+  };
+
+  void ObserveCpuStorage()
+  {
+    const auto &s = Cpu.current;
+    if (s.LiveBytes() > Cpu.atPeakLive.LiveBytes())
+      Cpu.atPeakLive = s;
+    if (s.AdmittedBytes() > Cpu.atPeakAdmission.AdmittedBytes())
+      Cpu.atPeakAdmission = s;
+    if (s.TrackedLiveBytes() > Cpu.atPeakTracked.TrackedLiveBytes())
+      Cpu.atPeakTracked = s;
+    Cpu.peakCodecLiveRequestBytes = std::max(Cpu.peakCodecLiveRequestBytes, s.codecLiveRequestBytes);
+  }
+
+  static void ObserveCodec(void *context, size_t live, size_t pending) noexcept
+  {
+    auto &service = *static_cast<UFlightCaptureService *>(context);
+    {
+      std::lock_guard lock(service.Mutex);
+      service.Cpu.current.codecLiveRequestBytes = live;
+      service.Cpu.current.codecPendingRequestBytes = pending;
+      service.ObserveCpuStorage();
+    }
+    if (service.Probe.sample)
+      service.Probe.sample(service.Probe.context, live, pending);
+  }
+
+  bool CopyPixels(PboSlot &slot)
+  {
+    if (!slot.Payload.Pixels.empty())
+      return true;
+    if (slot.StoreBytes <= 0)
+      return false;
+    auto &pixels = slot.Payload.Pixels;
+    try
+    {
+      std::lock_guard lock(Mutex);
+      pixels.resize(static_cast<size_t>(slot.StoreBytes));
+      ++Cpu.current.copiedSlots;
+      Cpu.current.slotPixelBytes += pixels.capacity();
+      ObserveCpuStorage();
+    }
+    catch (const std::bad_alloc &)
+    {
+      return false;
+    }
+    GLint previous = 0;
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &previous);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, slot.Buffer);
+    const void *mapped = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, slot.StoreBytes, GL_MAP_READ_BIT);
+    bool copied = false;
+    if (mapped)
+    {
+      std::memcpy(pixels.data(), mapped, pixels.size());
+      copied = glUnmapBuffer(GL_PIXEL_PACK_BUFFER) == GL_TRUE;
+    }
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, static_cast<GLuint>(previous));
+    return copied;
   }
 
   void ReleaseSlot(PboSlot &slot)
@@ -383,24 +505,52 @@ private:
       glDeleteSync(slot.Fence);
       slot.Fence = nullptr;
     }
-    slot.Payload = Frame{};
+    {
+      std::lock_guard lock(Mutex);
+      if (const auto charge = slot.Payload.Pixels.capacity())
+      {
+        --Cpu.current.copiedSlots;
+        Cpu.current.slotPixelBytes -= charge;
+      }
+      if (slot.Payload.Width)
+      {
+        --Cpu.current.activeSlots;
+        Cpu.current.slotPathBytes -= slot.Payload.PathBytes;
+        Cpu.current.slotReceipts -= slot.Payload.Receipt.has_value();
+      }
+      slot.Payload = Frame{};
+    }
     slot.Busy = false;
   }
 
-  bool QueueImage(Frame &&frame, bool wait_for_space)
+  bool QueueImage(PboSlot &slot, bool wait_for_space)
   {
     std::unique_lock<std::mutex> lock(Mutex);
     if (wait_for_space)
     {
       QueueSpaceAvailable.wait(
           lock,
-          [this] { return ImageJobs.size() < KMaxQueuedImages || StopWorker; });
+          [this] { return Cpu.current.queuedFrames < KMaxQueuedImages || StopWorker; });
     }
-    if (ImageJobs.size() >= KMaxQueuedImages || StopWorker)
+    if (Cpu.current.queuedFrames >= KMaxQueuedImages || StopWorker)
     {
       return false;
     }
-    ImageJobs.push_back(std::move(frame));
+    const auto charge = slot.Payload.Pixels.capacity();
+    const auto pathCharge = slot.Payload.PathBytes;
+    const bool hasReceipt = slot.Payload.Receipt.has_value();
+    ImageJobs[(QueueHead + Cpu.current.queuedFrames) % KMaxQueuedImages] = std::move(slot.Payload);
+    slot.Payload = Frame{};
+    --Cpu.current.copiedSlots;
+    Cpu.current.slotPixelBytes -= charge;
+    --Cpu.current.activeSlots;
+    Cpu.current.slotPathBytes -= pathCharge;
+    Cpu.current.slotReceipts -= hasReceipt;
+    ++Cpu.current.queuedFrames;
+    Cpu.current.queuedPixelBytes += charge;
+    Cpu.current.queuedPathBytes += pathCharge;
+    Cpu.current.queuedReceipts += hasReceipt;
+    ObserveCpuStorage();
     lock.unlock();
     WorkAvailable.notify_one();
     return true;
@@ -422,31 +572,14 @@ private:
         ReleaseSlot(slot);
         continue;
       }
-      GLint previous_pack_buffer = 0;
-      glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &previous_pack_buffer);
-      glBindBuffer(GL_PIXEL_PACK_BUFFER, slot.Buffer);
-      const size_t byte_count = static_cast<size_t>(slot.Payload.Width) *
-                                static_cast<size_t>(slot.Payload.Height) * 4u;
-      const auto *mapped = static_cast<const unsigned char *>(glMapBufferRange(
-          GL_PIXEL_PACK_BUFFER, 0, static_cast<GLsizeiptr>(byte_count),
-          GL_MAP_READ_BIT));
-      bool copied = false;
-      if (mapped)
+      if (CopyPixels(slot))
       {
-        slot.Payload.Pixels.assign(mapped, mapped + byte_count);
-        copied = glUnmapBuffer(GL_PIXEL_PACK_BUFFER) == GL_TRUE;
-      }
-      glBindBuffer(GL_PIXEL_PACK_BUFFER,
-                   static_cast<GLuint>(previous_pack_buffer));
-      if (copied)
-      {
-        Frame frame = std::move(slot.Payload);
-        ReleaseSlot(slot);
-        if (!QueueImage(std::move(frame), true))
+        if (!QueueImage(slot, true))
         {
           CubatariumLogInfo("FlightCapture",
                             "could not queue completed frame during shutdown");
         }
+        ReleaseSlot(slot);
       }
       else
       {
@@ -458,71 +591,200 @@ private:
     }
   }
 
+  bool WriteOutput(const std::filesystem::path &path, const unsigned char *data, size_t length,
+                   FlightCaptureOutput output, size_t temporaryBytes)
+  {
+#ifdef _WIN32
+    struct File
+    {
+      HANDLE handle;
+      ~File()
+      {
+        if (handle != INVALID_HANDLE_VALUE)
+          CloseHandle(handle);
+      }
+    } file{CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr,
+                       CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr)};
+    if (file.handle == INVALID_HANDLE_VALUE)
+    {
+      std::lock_guard lock(Mutex);
+      ++Cpu.openFailures;
+      return false;
+    }
+    {
+      std::lock_guard lock(Mutex);
+      ++Cpu.opens;
+      ++Cpu.current.liveOutputFiles;
+      Cpu.peakOpenFiles = std::max(Cpu.peakOpenFiles, Cpu.current.liveOutputFiles);
+      Cpu.current.writeTemporaryBytes = temporaryBytes;
+      ObserveCpuStorage();
+      if (SampleCodec)
+      {
+        auto &sample = Cpu.lastWrite[static_cast<size_t>(output)];
+        DWORD flags{}, handles{};
+        sample.capture = Cpu.current;
+        sample.payloadBytes = length;
+        sample.fileHandleObserved = GetHandleInformation(file.handle, &flags) != 0;
+        sample.workerThreadId = GetCurrentThreadId();
+        sample.workerStack = ReadCurrentNativeStack();
+        sample.processHandlesObserved = GetProcessHandleCount(GetCurrentProcess(), &handles) != 0;
+        sample.processHandles = handles;
+        sample.process = ReadWindowsProcessMemory();
+      }
+    }
+    size_t offset = 0;
+    while (offset < length)
+    {
+      const auto request = static_cast<DWORD>(std::min<size_t>(length - offset, MAXDWORD));
+      DWORD written{};
+      if (!WriteFile(file.handle, data + offset, request, &written, nullptr) || !written)
+        break;
+      offset += written;
+    }
+    {
+      std::lock_guard lock(Mutex);
+      const bool closed = CloseHandle(file.handle) != 0;
+      if (closed)
+        file.handle = INVALID_HANDLE_VALUE;
+      --Cpu.current.liveOutputFiles;
+      Cpu.current.writeTemporaryBytes = 0;
+      Cpu.closes += closed;
+      Cpu.closeFailures += !closed;
+      return offset == length && closed;
+    }
+#else
+    (void)output;
+    (void)temporaryBytes;
+    std::ofstream file(path, std::ios::binary | std::ios::trunc);
+    if (!file)
+      return false;
+    file.write(reinterpret_cast<const char *>(data), static_cast<std::streamsize>(length));
+    file.close();
+    return !file.fail();
+#endif
+  }
+
   void WorkerLoop()
   {
+    const NativeThreadStackOwner nativeStack(NativeThreadKind::FrameCapture);
     for (;;)
     {
       Frame frame;
       {
         std::unique_lock<std::mutex> lock(Mutex);
         WorkAvailable.wait(lock,
-                           [this] { return StopWorker || !ImageJobs.empty(); });
-        if (ImageJobs.empty() && StopWorker)
+                           [this] { return StopWorker || Cpu.current.queuedFrames != 0; });
+        if (Cpu.current.queuedFrames == 0 && StopWorker)
         {
           return;
         }
-        frame = std::move(ImageJobs.front());
-        ImageJobs.pop_front();
+        frame = std::move(ImageJobs[QueueHead]);
+        ImageJobs[QueueHead] = Frame{};
+        QueueHead = (QueueHead + 1) % KMaxQueuedImages;
+        --Cpu.current.queuedFrames;
+        Cpu.current.queuedPixelBytes -= frame.Pixels.capacity();
+        Cpu.current.encoderPixelBytes = frame.Pixels.capacity();
+        Cpu.current.queuedPathBytes -= frame.PathBytes;
+        Cpu.current.encoderPathBytes = frame.PathBytes;
+        Cpu.current.queuedReceipts -= frame.Receipt.has_value();
+        Cpu.current.encoderReceipt = frame.Receipt.has_value();
+        ObserveCpuStorage();
       }
       QueueSpaceAvailable.notify_one();
 
+      // Diagnostic-only saturation control. This delays the encoder worker,
+      // never the render thread, to exercise bounded capture backpressure.
+      static const auto encoder_delay =
+          std::chrono::milliseconds(static_cast<int>(
+              std::clamp(ReadFlightCaptureEnvFloat(
+                             "CUBA_FLIGHT_CAPTURE_ENCODE_DELAY_MS", 0.0f),
+                         0.0f, 10000.0f)));
+      if (encoder_delay.count() > 0)
+        std::this_thread::sleep_for(encoder_delay);
       bool saved = false;
       try
       {
-        const size_t row_bytes = static_cast<size_t>(frame.Width) * 4u;
-        std::vector<unsigned char> row(row_bytes);
-        for (int y = 0; y < frame.Height / 2; ++y)
-        {
-          const size_t top = static_cast<size_t>(y) * row_bytes;
-          const size_t bottom =
-              static_cast<size_t>(frame.Height - 1 - y) * row_bytes;
-          std::memcpy(row.data(), frame.Pixels.data() + top, row_bytes);
-          std::memcpy(frame.Pixels.data() + top, frame.Pixels.data() + bottom,
-                      row_bytes);
-          std::memcpy(frame.Pixels.data() + bottom, row.data(), row_bytes);
-        }
-
         std::error_code ec;
         std::filesystem::create_directories(frame.Path.parent_path(), ec);
-        saved =
-            !ec &&
-            row_bytes <= static_cast<size_t>(std::numeric_limits<int>::max()) &&
-            stbi_write_png(frame.Path.string().c_str(), frame.Width,
-                           frame.Height, 4, frame.Pixels.data(),
-                           static_cast<int>(row_bytes)) != 0;
+        struct Output
+        {
+          UFlightCaptureService &service;
+          const Frame &frame;
+          uint64_t checksum{14695981039346656037ull};
+        } output{*this, frame};
+        saved = !ec && EncodeRgbaPng({frame.Pixels.data(), frame.Pixels.size(), frame.Width,
+                                      frame.Height, true}, &output,
+            [](void *context, const unsigned char *png, size_t length, size_t) {
+              auto &out = *static_cast<Output *>(context);
+              if (!out.service.WriteOutput(out.frame.Path, png, length, FlightCaptureOutput::Png, 0))
+                return false;
+              if (out.frame.Receipt)
+                for (size_t i = 0; i < length; ++i)
+                {
+                  out.checksum ^= png[i];
+                  out.checksum *= 1099511628211ull;
+                }
+              return true;
+            }, SampleCodec ? PngAllocationObserver{this, ObserveCodec} : PngAllocationObserver{});
+        if (saved && frame.Receipt)
+        {
+          // Bind the completed encoder output to the immutable readback pose.
+          const auto base = frame.Path.filename();
+          const auto name = base.u8string();
+          auto receiptPath = frame.Path;
+          receiptPath += ".json";
+          const auto text = EncodeFlightCaptureReceipt(*frame.Receipt, frame.Index, frame.Width,
+              frame.Height, output.checksum, {reinterpret_cast<const char *>(name.data()), name.size()},
+              frame.SourceBuffer == GL_FRONT);
+          StlSourceStorage storage;
+          storage.Text(base.native());
+          storage.Text(name);
+          storage.Text(receiptPath.native());
+          storage.Text(text);
+          saved = WriteOutput(receiptPath, reinterpret_cast<const unsigned char *>(text.data()),
+                              text.size(), FlightCaptureOutput::Receipt, storage.bytes.requested);
+        }
       }
       catch (...)
       {
         saved = false;
       }
-      CubatariumLogInfo(
-          "FlightCapture",
-          std::string(saved ? "saved" : "write failed") +
-              " index=" + std::to_string(frame.Index) + " source=" +
-              (frame.SourceBuffer == GL_FRONT ? "GL_FRONT" : "GL_BACK") +
-              " camera_x=" + std::to_string(frame.CameraX) + " camera_y=" +
-              std::to_string(frame.CameraY) + " path=" + frame.Path.string());
+      {
+        std::lock_guard lock(Mutex);
+        std::vector<unsigned char>().swap(frame.Pixels);
+        Cpu.current.encoderPixelBytes = 0;
+        Cpu.persistedFrames += saved;
+      }
+      {
+        const auto path = frame.Path.u8string();
+        CubatariumLogInfo(
+            "FlightCapture",
+            std::string(saved ? "saved" : "write failed") +
+                " index=" + std::to_string(frame.Index) + " source=" +
+                (frame.SourceBuffer == GL_FRONT ? "GL_FRONT" : "GL_BACK") +
+                " camera_x=" + std::to_string(frame.CameraX) + " camera_y=" +
+                std::to_string(frame.CameraY) + " path=" + std::string(path.begin(), path.end()));
+      }
+      {
+        std::lock_guard lock(Mutex);
+        frame = Frame{};
+        Cpu.current.encoderPathBytes = 0;
+        Cpu.current.encoderReceipt = 0;
+      }
     }
   }
 
-  std::array<GLuint, KPboSlotCount> PboBuffers{};
   std::array<PboSlot, KPboSlotCount> PboSlots{};
-  std::mutex Mutex;
+  mutable std::mutex Mutex;
   std::condition_variable WorkAvailable;
   std::condition_variable QueueSpaceAvailable;
-  std::deque<Frame> ImageJobs;
+  std::array<Frame, KMaxQueuedImages> ImageJobs{};
+  size_t QueueHead{};
+  FlightCaptureCpuStorage Cpu;
   bool StopWorker{};
   bool Stopped{};
+  const bool SampleCodec;
+  const PngAllocationObserver Probe;
   std::thread Worker;
 };
 
@@ -549,15 +811,28 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
     return false;
   }
 
+  const char *writer_path = std::getenv("CUBA_FLIGHT_QA_RECORD_WRITERS");
+  const char *writer_case = std::getenv("CUBA_FLIGHT_QA_RECORD_WRITER_CASE");
+  const bool coordinator_gpu_qa = writer_path && *writer_path && writer_case &&
+      std::string(writer_case) == "coordinator-O37";
+
   auto createWindow = [&](bool multisample) -> GLFWwindow *
   {
     glfwDefaultWindowHints();
     glfwWindowHint(GLFW_VISIBLE, visible ? GLFW_TRUE : GLFW_FALSE);
+    // A resizable decorated window may be clamped to the desktop work area.
+    // Only the hidden QHD flight requires an oversized fixed client surface.
+    if (const char *trace = std::getenv("CUBA_FLIGHT_QHD_REPORT");
+        !visible && trace && *trace && width == 2560 && height == 1440)
+    {
+      glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
+      glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+    }
     if (visible)
     {
       glfwWindowHint(GLFW_FOCUS_ON_SHOW, GLFW_TRUE);
     }
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, coordinator_gpu_qa ? 4 : 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     if (multisample)
@@ -588,6 +863,7 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
   {
     CubatariumLogError(
         "Window",
+        coordinator_gpu_qa ? "Failed to create required QA OpenGL 4.3 Core window." :
         "Failed to create OpenGL 3.3 window. Install or update your GPU "
         "driver (OpenGL 3.3 Core required).");
     glfwTerminate();
@@ -612,7 +888,9 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
   if (glewInit() != GLEW_OK)
   {
     CubatariumLogError("Window", "Failed to initialize GLEW");
+    const auto retired_transparent_context=reinterpret_cast<uintptr_t>(Window);
     glfwDestroyWindow(Window);
+    west_transparent_guard::ContextDestroyed(retired_transparent_context);
     Window = nullptr;
     glfwTerminate();
     return false;
@@ -620,6 +898,7 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
   RefreshRenderBackendCapsFromGl();
 #endif
 
+  west_transparent_guard::ContextCreated(reinterpret_cast<uintptr_t>(Window));
   // Настройка OpenGL
   InitializeOpenGL();
 
@@ -761,7 +1040,265 @@ void UWindowManager::ApplyPresentSettings()
                                   " SwapInterval=" + std::to_string(interval));
 }
 
-void UWindowManager::Run()
+namespace
+{
+nlohmann::json ReadModernPendingCausalRequest()
+{
+  const auto *path = std::getenv("CUBA_MODERN_ITEM_FIELD_OBSERVE");
+  if (!path || !*path) return nlohmann::json::object();
+  std::ifstream input{std::filesystem::path(path)};
+  nlohmann::json request;
+  input >> request;
+  if (!request.value("require_causal_material", false)) return nlohmann::json::object();
+  const auto world = request.at("world").get<std::string>();
+  if (request.at("item_instance") != uint64_t{117625122491269154ull} ||
+      request.at("cell") != nlohmann::json::array({-326,-60,51}) ||
+      request.at("width") != 1280 || request.at("height") != 720 ||
+      world.size() < 2 || world.substr(world.size() - 2) != "QA")
+    throw std::runtime_error("Modern causal material R1 requires its original isolated item/route profile");
+  return request;
+}
+
+// Diagnostic flights only. Queue ownership is per column, while lighting
+// settlement and publication are properties of individual resident slices.
+nlohmann::json PendingRouteLight(const UWorld &world)
+{
+  const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+  const int radius = world.GetStreamingFocusRadius();
+  std::vector<glm::ivec2> columns;
+  world.CollectPendingLightFocusColumns(focus, radius, columns, 128);
+  const auto &blocks = world.GetBlockWorld();
+  const auto &profile = blocks.GetVerticalProfile();
+  const int minY = UChunkManager::WorldToChunk({0, profile.MinY, 0}).y;
+  const int maxY = UChunkManager::WorldToChunk({0, profile.MaxY, 0}).y;
+  const auto &mesh = world.GetMeshService();
+  auto result = nlohmann::json::array();
+  for (const auto &column : columns)
+  {
+    auto slices = nlohmann::json::array();
+    for (int y = minY; y <= maxY; ++y)
+    {
+      const glm::ivec3 coord(column.x, y, column.y);
+      const auto *chunk = blocks.GetChunkManager().GetChunk(coord);
+      if (!chunk)
+        continue;
+      const bool drawable = mesh.HasDrawableGreedyMesh(coord);
+      const bool dark = drawable && mesh.GetCache().ChunkHasFullyDarkFace(coord);
+      nlohmann::json slice{{"y", y}, {"incarnation", chunk->GetIncarnation()},
+          {"pending", world.IsPendingLightBeforeMeshSlice(coord)},
+          {"settled", world.HasCurrentChunkSliceLightSettlement(coord)},
+          {"drawable", drawable}, {"air", chunk->IsAirOnly()},
+          {"field", chunk->GetLightFieldRevision()},
+          {"meshed", mesh.GetCache().GetMeshedLightRevision(coord)},
+          {"dark_face", dark}, {"stale_dark", dark && mesh.ChunkHasStaleDarkFaces(coord, blocks)}};
+      if (drawable)
+      {
+        int sky = 0, emitted = 0;
+        for (int ly = 0; ly < CHUNK_SIZE; ++ly)
+          for (int lz = 0; lz < CHUNK_SIZE; ++lz)
+            for (int lx = 0; lx < CHUNK_SIZE; ++lx)
+            {
+              const auto light = chunk->GetLightPackedLocal({lx, ly, lz});
+              sky = std::max(sky, UnpackSky(light));
+              emitted = std::max(emitted, UnpackBlock(light));
+            }
+        slice["max_sky"] = sky;
+        slice["max_emitted"] = emitted;
+      }
+      slices.push_back(std::move(slice));
+    }
+    result.push_back({{"x", column.x}, {"z", column.y}, {"resident", std::move(slices)}});
+  }
+  return {{"focus", {focus.x, focus.z}}, {"radius", radius},
+          {"count", world.CountPendingLightBeforeMeshNear(focus, radius)},
+          {"columns", std::move(result)}};
+}
+
+nlohmann::json RenderCameraEvidence(const std::shared_ptr<UCamera> &camera, int width, int height)
+{
+  const auto vector = [](glm::vec3 v) { return nlohmann::json{v.x,v.y,v.z}; };
+  const auto matrix = [](const glm::mat4 &value) {
+    auto json = nlohmann::json::array();
+    for (int col = 0; col != 4; ++col)
+      for (int row = 0; row != 4; ++row) json.push_back(value[col][row]);
+    return json;
+  };
+  const auto lens = camera->GetPerspectiveLens();
+  return {{"position", vector(camera->GetRenderPosition())}, {"front", vector(camera->GetFront())},
+    {"world_up", vector(camera->GetWorldUp())}, {"fov_deg", lens.VerticalFovDegrees},
+    {"aspect_ratio", lens.AspectRatio}, {"near_plane", lens.NearPlane}, {"far_plane", lens.FarPlane},
+    {"view", matrix(camera->GetViewMatrix())}, {"projection", matrix(camera->GetProjection())},
+    {"viewport", {0,0,width,height}}};
+}
+
+std::unique_ptr<ItemSurfaceFieldObservation> ReadItemSurfaceFieldObservation()
+{
+  const char *path = std::getenv("CUBA_MODERN_ITEM_FIELD_OBSERVE");
+  if (!path || !*path)
+    return {};
+  const char *captures = std::getenv("CUBA_FLIGHT_CAPTURE_DIR");
+  if (!captures || !*captures)
+    throw std::runtime_error("item field observation requires the flight capture directory");
+  std::ifstream input{std::filesystem::path(path)};
+  nlohmann::json request;
+  input >> request;
+  auto observation = std::make_unique<ItemSurfaceFieldObservation>();
+  const auto &instance = request.at("item_instance");
+  const auto &cell = request.at("cell");
+  if (!instance.is_number_unsigned() || instance.get<uint64_t>() == 0 ||
+      !cell.is_array() || cell.size() != 3 ||
+      !std::all_of(cell.begin(), cell.end(), [](const auto &axis)
+      {
+        return axis.is_number_integer() && axis >= std::numeric_limits<int>::min() &&
+               axis <= std::numeric_limits<int>::max();
+      }))
+    throw std::runtime_error("invalid item field observation identity");
+  for (const auto *name : {"modern_item_pending.png", "modern_item_current.png",
+                           "modern_item_field_summary.json"})
+  {
+    const auto output = std::filesystem::path(captures) / name;
+    if (std::filesystem::exists(output) || std::filesystem::exists(output.string() + ".json") ||
+        std::filesystem::exists(output.string() + ".item.json"))
+      throw std::runtime_error("item field observation output already exists");
+  }
+  observation->ItemInstance = instance.get<uint64_t>();
+  observation->Cell = {cell[0].get<int>(), cell[1].get<int>(), cell[2].get<int>()};
+  return observation;
+}
+
+void WriteItemSurfaceFieldObservation(ItemSurfaceFieldObservation &observation,
+                                        ItemSurfaceFieldPhase phase,
+                                        const std::filesystem::path &png,
+                                        const FlightCaptureReceipt &receipt)
+{
+  const auto &frame = observation.Frame;
+  if (frame.RenderedFrameSequence == 0 || frame.RenderedFrameSequence != receipt.frameSequence)
+    throw std::runtime_error("item issue and readback frame sequence mismatch");
+  const auto &sample = frame.OwnSample;
+  const auto vector = [](const auto &value)
+  {
+    auto json = nlohmann::json::array();
+    for (glm::length_t axis = 0; axis < value.length(); ++axis)
+      json.push_back(value[axis]);
+    return json;
+  };
+  const auto matrix = [](const glm::mat4 &value)
+  {
+    auto json = nlohmann::json::array();
+    for (int col = 0; col < 4; ++col)
+      for (int row = 0; row < 4; ++row)
+        json.push_back(value[col][row]);
+    return json;
+  };
+  auto draws = nlohmann::json::array();
+  for (const auto &draw : frame.Draws)
+    draws.push_back(
+        {{"primitive", draw.Primitive}, {"node", draw.Node}, {"material", draw.Material},
+         {"index_count", draw.Indices}, {"program", draw.Program}, {"texture", draw.Texture},
+         {"uniforms_present", draw.UniformsPresent}, {"uModel", matrix(draw.Model)},
+         {"uMvp", matrix(draw.Mvp)}, {"uCamera", vector(draw.Camera)},
+         {"uLightDirection", vector(draw.LightDirection)}, {"uFogColor", vector(draw.FogColor)},
+         {"uEmissive", vector(draw.Emissive)}, {"uColor", vector(draw.Color)},
+         {"uLightIntensity", draw.UniformGain}, {"uAmbient", draw.Ambient},
+         {"uFog", draw.Fog}, {"uMetallic", draw.Metallic}, {"uRoughness", draw.Roughness},
+         {"uInspectionMode", draw.InspectionMode}, {"uAlbedo", draw.AlbedoUnit},
+         {"active_texture_unit", draw.ActiveTextureUnit}});
+  const bool pending = phase == ItemSurfaceFieldPhase::Pending;
+  const nlohmann::json report =
+      {{"schema", "modern-loose-item-field-frame.v1"},
+       {"phase", pending ? "pending" : "current"},
+       {"capture_id", receipt.captureId},
+       {"rendered_frame_sequence", frame.RenderedFrameSequence},
+       {"receipt_frame_sequence", receipt.frameSequence},
+       {"png", png.filename().string()}, {"source", "GL_BACK"},
+       {"camera_position", receipt.position}, {"yaw", receipt.yaw}, {"pitch", receipt.pitch},
+       {"world_epoch", frame.WorldEpoch}, {"streaming_frame_epoch", frame.StreamingFrameEpoch},
+       {"body_id", frame.BodyId}, {"item_instance", observation.ItemInstance},
+       {"on_support", frame.OnSupport},
+       {"body_position", vector(frame.BodyPosition)}, {"sample_position", vector(frame.SamplePosition)},
+       {"asset_path", frame.ModelPath.generic_string()},
+       {"own_sample",
+        {{"cell", vector(frame.SampleCell)}, {"physical", frame.Physical},
+         {"rounded_cell_solid", frame.RoundedCellSolid},
+         {"state", static_cast<int>(sample.state)}, {"ready", sample.IsReady()},
+         {"packed", sample.packed ? nlohmann::json(static_cast<int>(*sample.packed)) : nlohmann::json{}},
+         {"field_incarnation", sample.field_incarnation}, {"field_revision", sample.field_revision}}},
+       {"presentation",
+        {{"source", frame.OwnSampleUsed ? "current_own_sample" : "provisional_queue_light"},
+         {"sky_block", vector(frame.PresentationPair)}, {"cpu_gain", frame.CpuGain}}},
+       {"environment",
+        {{"day_night_factor", frame.DayFactor}, {"moon_night_factor", frame.MoonFactor},
+         {"weather_sky_attenuation", frame.SkyAttenuation},
+         {"precipitation_intensity", frame.Precipitation}, {"min_ambient", frame.MinAmbient}}},
+       {"render_inputs",
+        {{"camera", vector(frame.ProfileCamera)}, {"light_direction", vector(frame.ProfileLightDirection)},
+         {"fog_color", vector(frame.ProfileFogColor)}, {"ambient", frame.ProfileAmbient},
+         {"fog_enabled", frame.FogEnabled}, {"fog_horizontal", frame.FogHorizontal},
+         {"fog_start", frame.FogStart}, {"fog_end", frame.FogEnd}, {"fog_density", frame.FogDensity}}},
+       {"framebuffer_srgb", frame.FramebufferSrgb}, {"actual_draws", std::move(draws)}};
+  auto path = png;
+  path += ".item.json";
+  std::ofstream output(path);
+  output << report.dump(2) << '\n';
+  output.close();
+  if (!output)
+    throw std::runtime_error("unable to write the item field capture witness");
+  (pending ? observation.PendingQueued : observation.CurrentQueued) =
+      ItemSurfaceFieldObservation::CapturedIdentity{
+          frame.RenderedFrameSequence, frame.WorldEpoch, sample.field_incarnation, frame.BodyId};
+}
+
+void WriteItemSurfaceFieldSummary(const ItemSurfaceFieldObservation &observation)
+{
+  const auto captures = std::filesystem::path(std::getenv("CUBA_FLIGHT_CAPTURE_DIR"));
+  const auto written = [&](const char *name)
+  {
+    const auto png = captures / name;
+    return std::filesystem::is_regular_file(png) &&
+           std::filesystem::is_regular_file(png.string() + ".json") &&
+           std::filesystem::is_regular_file(png.string() + ".item.json");
+  };
+  const bool pendingFiles = written("modern_item_pending.png");
+  const bool currentFiles = written("modern_item_current.png");
+  nlohmann::json summary =
+      {{"schema", "modern-loose-item-field-observation.v1"},
+       {"item_instance", observation.ItemInstance},
+       {"cell", {observation.Cell.x, observation.Cell.y, observation.Cell.z}},
+       {"pending_queued", observation.PendingQueued.has_value()},
+       {"current_queued", observation.CurrentQueued.has_value()},
+       {"pending_files_present", pendingFiles}, {"current_files_present", currentFiles},
+       {"storage_inline",
+        {{"scope_stack", sizeof(UItemSurfaceDrawAuditScope)},
+         {"scope_tls_pointer", sizeof(UItemSurfaceDrawAuditScope::Current)},
+         {"observer", sizeof(ItemSurfaceFieldObservation)}, {"frame", sizeof(ItemSurfaceFieldFrame)},
+         {"primitive", sizeof(ItemSurfaceFieldPrimitive)}}}};
+  if (observation.PendingQueued && observation.CurrentQueued)
+  {
+    const auto &pending = *observation.PendingQueued;
+    const auto &current = *observation.CurrentQueued;
+    const bool inOrder = pending.RenderedFrameSequence < current.RenderedFrameSequence;
+    const bool sameBody = pending.WorldEpoch == current.WorldEpoch && pending.BodyId == current.BodyId;
+    const bool sameField = sameBody && pending.FieldIncarnation == current.FieldIncarnation;
+    summary["phase_pair"] =
+        {{"pending_precedes_current", inOrder}, {"same_world_and_body", sameBody},
+         {"same_field_incarnation", sameField},
+         {"status", !inOrder || !sameField ? "nontransition" :
+                    pendingFiles && currentFiles ? "ordered_same_field_observations" :
+                                                  "incomplete_capture_files"}};
+  }
+  else
+  {
+    summary["phase_pair"] = {{"status", "incomplete_observation"}};
+  }
+  std::ofstream output(captures / "modern_item_field_summary.json");
+  output << summary.dump(2) << '\n';
+  output.close();
+  if (!output)
+    throw std::runtime_error("unable to write the item field observation summary");
+}
+} // namespace
+
+void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
 {
   if (!IsInitialized)
   {
@@ -772,11 +1309,64 @@ void UWindowManager::Run()
   IsRunning = true;
   ApplyPresentSettings();
   UFramePerfMonitor::EnsureSession();
+  auto westWetProgress = WestWetProgressReceipt::Create();
 
+  auto itemField = ReadItemSurfaceFieldObservation();
+  const auto causalRequest = ReadModernPendingCausalRequest();
+  std::unique_ptr<NativeModernPendingMaterialCapture> modernMaterial;
+  std::unique_ptr<NativeSelectedLightRecovery> selectedRecovery;
+  nlohmann::json inspectionAnchor;
+  std::filesystem::path modernMaterialReport;
+  bool modernMaterialWritten = false;
+  if (!causalRequest.empty())
+  {
+    if (!World || !itemField)
+      throw std::runtime_error("Modern causal material capture requires its world and selected item");
+    const auto folder = std::filesystem::path(std::getenv("CUBA_FLIGHT_CAPTURE_DIR"));
+    std::filesystem::create_directories(folder);
+    modernMaterialReport = folder / "modern_pending.material-summary.json";
+    if (std::filesystem::exists(modernMaterialReport))
+      throw std::runtime_error("Modern causal material report must be fresh");
+    modernMaterial = NativeModernPendingMaterialCapture::Create(
+        folder, itemField->ItemInstance, itemField->Cell, causalRequest);
+    selectedRecovery = std::make_unique<NativeSelectedLightRecovery>(
+        *World, itemField->Cell, causalRequest.at("world").get<std::string>());
+  }
+  ULightPublicationObservationScope publicationScope(
+      selectedRecovery ? &selectedRecovery->Publication : nullptr);
+  const auto finishModernMaterial = [&] {
+    if (!modernMaterial || modernMaterialWritten) return;
+    selectedRecovery->Stop();
+    modernMaterial->ReleaseScratch();
+    auto report = modernMaterial->Serialize();
+    report["causal"] = selectedRecovery->Serialize();
+    report["inspection_anchor_camera"] = inspectionAnchor;
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+    if (!WriteExclusiveFpDepthJson(modernMaterialReport, report))
+      throw std::runtime_error("Cannot write fresh modern causal material summary");
+#else
+    throw std::runtime_error("Modern causal optical capture requires desktop OpenGL");
+#endif
+    modernMaterialWritten = true;
+  };
+  uint64_t rendered_frame_sequence = 0;
+  std::unique_ptr<std::ofstream> frameReport;
+  uint64_t reportFrames = 0;
+  glm::vec3 lastRouteEye{};
+  unsigned stationaryFrames = 0;
+  // Route evidence uses the actual game viewport, independently of the QHD fixture.
+  const char *route_path = std::getenv("CUBA_FLIGHT_ROUTE_REPORT");
+  const bool observe_route = route_path && *route_path;
+  if (observe_route)
+    frameReport = std::make_unique<std::ofstream>(route_path);
+  else if (const char *path = std::getenv("CUBA_FLIGHT_QHD_REPORT"); path && *path)
+    frameReport = std::make_unique<std::ofstream>(path);
   while ((!glfwWindowShouldClose(Window) &&
           !(Application && Application->IsQuitRequested())) &&
          IsRunning)
   {
+    if (selectedRecovery) selectedRecovery->BeginFrame(rendered_frame_sequence + 1);
+    if (westWetProgress) westWetProgress->StartFrame(World.get(), rendered_frame_sequence);
     const auto frame_begin = std::chrono::high_resolution_clock::now();
     DeltaTime =
         std::chrono::duration<double>(frame_begin - LastFrameTime).count();
@@ -866,7 +1456,94 @@ void UWindowManager::Run()
     const auto render_begin = std::chrono::high_resolution_clock::now();
     {
       UFrameStageWatchdog::Scope stage("window.render");
-      Render();
+      if (itemField && !(itemField->PendingQueued && itemField->CurrentQueued))
+      {
+        itemField->Frame = ItemSurfaceFieldFrame{};
+        UItemSurfaceDrawAuditScope observation(nullptr, nullptr, itemField.get());
+        itemField->Frame.RenderedFrameSequence = rendered_frame_sequence + 1;
+        if (modernMaterial)
+        {
+          int width{}, height{};
+          glfwGetFramebufferSize(Window, &width, &height);
+          const auto camera = World->GetCurrentUserCamera();
+          auto cameraInputs = camera ? RenderCameraEvidence(camera, width, height) : nlohmann::json{};
+          if (inspectionAnchor.is_null() && PendingDiagnosticCapture == std::optional<unsigned>{27} &&
+              width == 1280 && height == 720 && camera)
+            inspectionAnchor = cameraInputs;
+          const bool inVisit = !inspectionAnchor.is_null() && cameraInputs == inspectionAnchor &&
+              DiagnosticCapturesQueued >= 27 && DiagnosticCapturesQueued <= 30 &&
+              (!PendingDiagnosticCapture || (*PendingDiagnosticCapture >= 27 && *PendingDiagnosticCapture <= 29));
+          const bool authority = modernMaterial->HasPending()
+              ? selectedRecovery->HasFreshPublication()
+              : selectedRecovery->HasHeldCompleteCalculation();
+          nlohmann::json context = {{"camera", std::move(cameraInputs)},
+            {"eligible_inspection", inVisit && authority && !modernMaterialWritten && !selectedRecovery->Failure()},
+            {"visit", {{"inspection_capture_id", 27}, {"diagnostic_captures_queued", DiagnosticCapturesQueued},
+              {"pending_diagnostic_capture", PendingDiagnosticCapture ? nlohmann::json(*PendingDiagnosticCapture) : nlohmann::json{}},
+              {"rendered_frame_sequence", rendered_frame_sequence + 1}}},
+            {"publication_controller", selectedRecovery->Serialize()}};
+          modernMaterial->PrepareFrame(*itemField, std::move(context));
+        }
+        Render();
+        if (modernMaterial && modernMaterial->HasPending() && !selectedRecovery->IsReleased())
+          selectedRecovery->ReleaseAfterPending();
+        if (modernMaterial && (modernMaterial->Complete() || selectedRecovery->Failure()))
+          finishModernMaterial();
+      }
+      else
+      {
+        Render();
+      }
+      ++rendered_frame_sequence;
+      if (frameReport && World && Application && Application->GetState() == AppState::InGame)
+      {
+        int w{}, h{}, fw{}, fh{};
+        float sx{}, sy{};
+        GLint viewport[4]{}, target = -1;
+        glfwGetWindowSize(Window, &w, &h);
+        glfwGetFramebufferSize(Window, &fw, &fh);
+        glfwGetWindowContentScale(Window, &sx, &sy);
+        glGetIntegerv(GL_VIEWPORT, viewport);
+        glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
+        nlohmann::json row{{"frame", rendered_frame_sequence}, {"client", {w,h}},
+            {"framebuffer", {fw,fh}}, {"scale", {sx,sy}}, {"target", target},
+            {"viewport", {viewport[0],viewport[1],viewport[2],viewport[3]}}};
+        if (const auto camera = World->GetCurrentUserCamera())
+        {
+          const auto eye = camera->GetPosition();
+          row["eye"] = {eye.x, eye.y, eye.z};
+          row["angles"] = {camera->GetYaw(), camera->GetPitch()};
+          row["camera"] = RenderCameraEvidence(camera, fw, fh);
+          row["streaming_frame_epoch"] = World->GetStreamingFrameEpoch();
+          const auto &pt = World->GetPhysicsTelemetry();
+          if (observe_route)
+          {
+            row["route"] = {{"holes", pt.VisualHoles}, {"missing", pt.FocusMissingMesh},
+                {"section", {pt.MissCx, pt.MissCy, pt.MissCz}}, {"distance", pt.MissHoriz},
+                {"stage", pt.FocusMissColumnJobStage}, {"dirty", pt.FocusMissMeshDirty},
+                {"building", pt.FocusMissBuildInFlight}, {"pending_upload", pt.FocusMissPendingGpuApply},
+                {"drawable", pt.FocusMissDrawableMesh}, {"ready", pt.FocusMissSatisfyingMesh},
+                {"blocked", pt.CameraMoveBlockedSubsteps}, {"underfeet", pt.UnderfeetHasMesh},
+                {"pending_light", pt.PendingLightFocus}};
+            stationaryFrames = eye == lastRouteEye ? stationaryFrames + 1 : 0;
+            lastRouteEye = eye;
+            if (stationaryFrames > 0 && stationaryFrames % 16 == 0)
+              row["route_light"] = PendingRouteLight(*World);
+          }
+          row["mesh"] = {{"abort",pt.PhaseAbortHeavy}, {"progress",pt.MeshAbortProgressGranted},
+                         {"limited",pt.MeshLimitedFrame}, {"prior_zero",pt.MeshPriorZero},
+                         {"critical",pt.MeshAsyncCritical}, {"critical_ms",pt.MeshAsyncCriticalMs},
+                         {"exceeded",pt.MeshAsyncExceeded}, {"post",pt.MeshAsyncBudget}, {"consumed",pt.MeshAsyncConsumed},
+                         {"completed",pt.MeshAsyncCompleted}, {"deferred",pt.MeshAsyncDeferred},
+                         {"schedule",pt.AbortScheduleFinal}, {"drain",pt.AbortDrainFinal},
+                         {"first",pt.MeshDirtyScheduleOkFmN}, {"remesh",pt.MeshDirtyScheduleOkRemeshN},
+                         {"drained",pt.MeshDirtyDrainN}, {"pressure",pt.MeshPipelineBackpressureActive},
+                         {"waiting",pt.MeshPipelineCompletedWaitingN}, {"headroom",pt.MeshPipelineOutputHeadroomN}};
+          row["world_epoch"] = World->GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+        }
+        *frameReport << row.dump() << '\n';
+        ++reportFrames;
+      }
     }
     if (World)
     {
@@ -938,7 +1615,7 @@ void UWindowManager::Run()
     {
       if (!FlightCapture)
       {
-        FlightCapture = std::make_unique<UFlightCaptureService>();
+        FlightCapture = std::make_unique<UFlightCaptureService>(captureCheckpoint != nullptr);
       }
       FlightCapture->PollCompleted();
 
@@ -977,15 +1654,39 @@ void UWindowManager::Run()
                   std::chrono::duration<double>(capture_delay_seconds));
           capture_schedule_initialized = true;
         }
-        if (capture_now >= next_capture)
+        std::optional<ItemSurfaceFieldPhase> itemPhase;
+        if (itemField && !PendingDiagnosticCapture && camera &&
+            itemField->Frame.Admissions == 1 && itemField->Frame.MatchingRequests == 1 &&
+            !itemField->Frame.Draws.empty() &&
+            itemField->Frame.RenderedFrameSequence == rendered_frame_sequence &&
+            itemField->Frame.WorldEpoch == World->GetMeshService().GetCache().GetCaptureStore().WorldEpoch() &&
+            itemField->Frame.StreamingFrameEpoch == World->GetStreamingFrameEpoch())
+          itemPhase = itemField->Phase(itemField->Frame.OwnSample, itemField->Frame.SampleCell);
+        const bool periodic = capture_now >= next_capture ||
+            (observe_route && World->GetPhysicsTelemetry().VisualHoles > 0);
+        if (PendingDiagnosticCapture || itemPhase || periodic)
         {
-          next_capture =
-              capture_now +
-              std::chrono::duration_cast<std::chrono::steady_clock::duration>(
-                  std::chrono::duration<double>(capture_interval_seconds));
+          if (PendingDiagnosticCapture || periodic)
+            next_capture = capture_now +
+                std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                    std::chrono::duration<double>(capture_interval_seconds));
           std::ostringstream filename;
-          filename << "frame_" << std::setw(3) << std::setfill('0')
-                   << capture_index++ << ".png";
+          if (PendingDiagnosticCapture)
+          {
+            filename << "inspection_" << std::setw(4) << std::setfill('0')
+                     << *PendingDiagnosticCapture << ".png";
+          }
+          else if (itemPhase)
+          {
+            filename << (*itemPhase == ItemSurfaceFieldPhase::Pending
+                             ? "modern_item_pending.png" : "modern_item_current.png");
+          }
+          else
+          {
+            filename << "frame_" << std::setw(3) << std::setfill('0')
+                     << capture_index << ".png";
+          }
+          ++capture_index;
           const std::filesystem::path capture_path =
               std::filesystem::path(flight_capture_dir) / filename.str();
           {
@@ -994,8 +1695,18 @@ void UWindowManager::Run()
             const float camera_y =
                 camera ? camera->GetPosition().y
                        : std::numeric_limits<float>::quiet_NaN();
-            if (!FlightCapture->QueueCapture(Window, capture_path, frame_index,
-                                             camera_x, camera_y, GL_BACK))
+            std::optional<FlightCaptureReceipt> receipt;
+            const char *periodic = std::getenv("CUBA_FLIGHT_PERIODIC_RECEIPTS");
+            const bool recordPeriodic = periodic && periodic[0] == '1' && !periodic[1];
+            if ((PendingDiagnosticCapture || itemPhase || recordPeriodic) && camera)
+            {
+              const auto position = camera->GetPosition();
+              receipt = FlightCaptureReceipt{PendingDiagnosticCapture.value_or(frame_index), rendered_frame_sequence,
+                  {position.x, position.y, position.z}, camera->GetYaw(), camera->GetPitch()};
+            }
+            const auto itemReceipt = itemPhase ? receipt : std::nullopt;
+            if (!QueueFlightCapture(capture_path, frame_index, camera_x, camera_y, GL_BACK,
+                                    std::move(receipt)))
             {
               CubatariumLogInfo("FlightCapture",
                                 "Unable to queue framebuffer capture index=" +
@@ -1005,13 +1716,20 @@ void UWindowManager::Run()
             }
             else
             {
+              if (PendingDiagnosticCapture)
+              {
+                ++DiagnosticCapturesQueued;
+                PendingDiagnosticCapture.reset();
+              }
+              if (itemPhase && itemReceipt)
+                WriteItemSurfaceFieldObservation(*itemField, *itemPhase, capture_path, *itemReceipt);
               CubatariumLogInfo("FlightCapture",
                                 "queued index=" + std::to_string(frame_index) +
                                     " source=GL_BACK" +
                                     " camera_x=" + std::to_string(camera_x) +
                                     " camera_y=" + std::to_string(camera_y) +
                                     " path=" + capture_path.string());
-              capture_front_after_swap = flight_capture_front_after_swap;
+              capture_front_after_swap = flight_capture_front_after_swap && !itemPhase;
               if (capture_front_after_swap)
               {
                 front_capture_path = capture_path.parent_path() /
@@ -1036,9 +1754,8 @@ void UWindowManager::Run()
     if (capture_front_after_swap && FlightCapture)
     {
       UFrameStageWatchdog::Scope stage("window.frame_capture_front");
-      if (!FlightCapture->QueueCapture(
-              Window, front_capture_path, front_capture_index,
-              front_capture_camera_x, front_capture_camera_y, GL_FRONT))
+      if (!QueueFlightCapture(front_capture_path, front_capture_index,
+                              front_capture_camera_x, front_capture_camera_y, GL_FRONT))
       {
         CubatariumLogInfo(
             "FlightCapture",
@@ -1065,13 +1782,19 @@ void UWindowManager::Run()
         std::chrono::duration<double, std::milli>(frame_end - frame_begin)
             .count();
     RecordFrameTiming(swap_wait_ms, frame_wall_ms);
+    if (westWetProgress) westWetProgress->FinishFrame(World.get(), rendered_frame_sequence);
+  }
+  if (westWetProgress) westWetProgress->DisarmFrame();
+  if (frameReport)
+  {
+    *frameReport << nlohmann::json{{"frames", reportFrames}}.dump() << '\n';
+    frameReport.reset();
   }
 
-  if (FlightCapture)
-  {
-    FlightCapture->Shutdown();
-    FlightCapture.reset();
-  }
+  StopFlightCapture(captureCheckpoint);
+  finishModernMaterial();
+  if (itemField)
+    WriteItemSurfaceFieldSummary(*itemField);
   UCreaturePassTimingProbe::ShutdownSession();
   UFramePerfMonitor::Shutdown();
 }
@@ -1096,6 +1819,54 @@ void UWindowManager::RecordFrameTiming(double swap_wait_ms,
                                      frame_wall_ms);
     Application->RecordItemPerformanceFrame(frame_wall_ms, swap_wait_ms);
   }
+}
+
+bool UWindowManager::QueueFlightCapture(const std::filesystem::path &path, uint32_t index,
+                                         float cameraX, float cameraY, GLenum source,
+                                         std::optional<FlightCaptureReceipt> receipt)
+{
+  if (!Window)
+    return false;
+  if (!FlightCapture)
+    FlightCapture = std::make_unique<UFlightCaptureService>();
+  return FlightCapture->QueueCapture(Window, path, index, cameraX, cameraY, source, std::move(receipt));
+}
+
+void UWindowManager::InspectFlightCaptureGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  if (FlightCapture)
+    FlightCapture->InspectGpuBuffers(out);
+}
+
+void UWindowManager::SetFlightCaptureMemoryProbe(PngAllocationObserver observer)
+{
+  if (!FlightCapture)
+    FlightCapture = std::make_unique<UFlightCaptureService>(true, observer);
+}
+
+FlightCaptureCpuStorage UWindowManager::InspectFlightCaptureCpuStorage() const
+{
+  return FlightCapture ? FlightCapture->InspectCpuStorage() : FlightCaptureCpuStorage{};
+}
+
+void UWindowManager::StopFlightCapture(FlightCaptureGpuCheckpoint *checkpoint)
+{
+  TerrainGpuBufferCensus names;
+  if (checkpoint)
+  {
+    InspectFlightCaptureGpuBuffers(names);
+    checkpoint->beforeShutdown = names.Read();
+    checkpoint->cpuBeforeShutdown = InspectFlightCaptureCpuStorage();
+  }
+  if (FlightCapture)
+  {
+    FlightCapture->Shutdown();
+    if (checkpoint)
+      checkpoint->cpuAfterShutdown = InspectFlightCaptureCpuStorage();
+  }
+  FlightCapture.reset();
+  if (checkpoint)
+    checkpoint->afterShutdown = names.Read();
 }
 
 void UWindowManager::SetStopPredicate(std::function<bool()> predicate)
@@ -1174,6 +1945,8 @@ void UWindowManager::Update()
   using clock = std::chrono::steady_clock;
   if (World)
   {
+    // A loading paint can reuse the same UWorld before another streaming tick.
+    World->GetMeshService().GetCache().ResetEarlyFluidSurfaceBudget();
     PhysicsTelemetry &tele = World->GetPhysicsTelemetryMutable();
     tele.ViewsMs = 0.0;
     tele.DoMovementMs = 0.0;
@@ -1243,7 +2016,16 @@ void UWindowManager::Update()
     {
       const auto t0 = clock::now();
       UFrameStageWatchdog::Scope stage("world.streaming_phase");
-      World->TickWorldStreamingPhase();
+      const auto phaseWorld = World;
+      const auto phaseGeometry = Geometries;
+      phaseWorld->TickWorldStreamingPhase({phaseGeometry.get(), [](void *owner,
+          const UWorld &phase, const UBlockWorld &blocks, const UBlockRegistry &registry,
+          UChunkMeshCache &cache, glm::ivec3 eye, uint64_t frameEpoch)
+      {
+        auto &geometry = *static_cast<UGeometryEngine *>(owner);
+        if (auto *medium = geometry.BorrowFluidMediumForStreaming(&phase))
+          medium->AdvanceMedium(blocks, registry, cache, eye, frameEpoch);
+      }});
       World->GetPhysicsTelemetryMutable().WorldStreamingPhaseMs =
           std::chrono::duration<double, std::milli>(clock::now() - t0).count();
     }
@@ -1394,10 +2176,14 @@ void UWindowManager::Update()
     }
   }
 
+  TickAutosaveTimer(std::chrono::steady_clock::now());
+}
+
+void UWindowManager::TickAutosaveTimer(std::chrono::steady_clock::time_point now)
+{
   if (Core && World && Application &&
       Application->GetState() == AppState::InGame)
   {
-    const auto now = std::chrono::steady_clock::now();
     // Loading can exceed the interval; do not fire autosave on the first
     // InGame frame or the hitch starves streaming/flight for minutes.
     if (!SeenInGameForAutosave)
@@ -1457,12 +2243,13 @@ void UWindowManager::RefreshEditHotSticky()
   }
 }
 
-void UWindowManager::TickBudgetedAutosave()
+void UWindowManager::TickBudgetedAutosave(std::chrono::steady_clock::time_point now)
 {
   if (!AutosaveEnabled)
   {
     AutosaveRequested = false;
     AutosaveInProgress = false;
+    AutosaveRetryAt = {};
     return;
   }
   if (!World || !Core || !Application ||
@@ -1473,12 +2260,15 @@ void UWindowManager::TickBudgetedAutosave()
     {
       AutosaveInProgress = false;
       AutosaveRequested = false;
+      AutosaveRetryAt = {};
     }
     return;
   }
   PhysicsTelemetry &tele = World->GetPhysicsTelemetryMutable();
   if (AutosaveRequested && !AutosaveInProgress)
   {
+    if (now < AutosaveRetryAt)
+      return;
     if (IsEditHotForAutosave())
     {
       ++tele.AutosaveDeferredN;
@@ -1493,7 +2283,8 @@ void UWindowManager::TickBudgetedAutosave()
     World->BeginCooperativeSave(folder);
     AutosaveInProgress = true;
     AutosaveRequested = false;
-    LastAutosaveTime = std::chrono::steady_clock::now();
+    AutosaveRetryAt = {};
+    LastAutosaveTime = now;
   }
   if (!AutosaveInProgress)
   {
@@ -1512,14 +2303,48 @@ void UWindowManager::TickBudgetedAutosave()
   UNullProgressSink sink;
   if (World->TickCooperativeSave(sink, /*chunkBudget=*/1))
   {
+    const bool failed = !World->GetCooperativeSaveError().empty();
+    const auto error = World->GetCooperativeSaveErrorCode();
+    if (failed)
+      CubatariumLogError("Autosave", World->GetCooperativeSaveError());
     World->ResumeAfterSessionSave();
     AutosaveInProgress = false;
-    LastAutosaveTime = std::chrono::steady_clock::now();
+    LastAutosaveTime = now;
+    if (failed && SaveFailureNeedsNewLocation(error))
+    {
+      const bool disk_full = error == std::errc::no_space_on_device;
+      Application->ShowFatalSaveFailure(
+          disk_full ? "The save disk is full. Your latest changes remain in memory."
+                    : "The current save location cannot store this world. Your latest changes remain in memory.");
+    }
+    else if (failed)
+    {
+      AutosaveRequested = true;
+      AutosaveRetryAt = now + kSaveRetryDelay;
+    }
   }
+}
+
+bool UWindowManager::IsDiagnosticCaptureReady()
+{
+  // Pump zero-wait readbacks before the bot chooses its next stable pose.
+  // This also gives diagnostic captures precedence over periodic captures.
+  if (FlightCapture)
+    FlightCapture->PollCompleted();
+  return !PendingDiagnosticCapture &&
+         (!FlightCapture || FlightCapture->CanQueueCapture());
 }
 
 void UWindowManager::Render()
 {
+  const char *animation = DiagnosticCameraStepActive && PendingDiagnosticCapture
+                              ? std::getenv("CUBA_QHD_OPTICS_ANIMATION")
+                              : nullptr;
+  const ScopedDiagnosticAnimation sample(
+      animation && animation[0] == '1' && !animation[1],
+      PendingDiagnosticCapture.value_or(0));
+  if (PendingDiagnosticCapture && Geometries)
+    Geometries->RequestDiagnosticPixelProbe();
   if (World)
   {
     World->SetLastRenderWindowSetupMs(0.0);
@@ -1896,7 +2721,7 @@ void UWindowManager::SetTextRenderer(
   }
 }
 
-void UWindowManager::Shutdown()
+void UWindowManager::Shutdown(DesktopShutdownCheckpoint *checkpoint)
 {
   if (!IsInitialized)
   {
@@ -1913,11 +2738,49 @@ void UWindowManager::Shutdown()
     glfwMakeContextCurrent(Window);
   }
 
-  if (FlightCapture)
+  TerrainGpuBufferCensus shutdownBuffers;
+  RenderImageCensus shutdownImages;
+  using Owners = std::tuple<std::weak_ptr<UApplication>, std::weak_ptr<UCore>,
+      std::weak_ptr<UGeometryEngine>, std::weak_ptr<UWorld>, std::weak_ptr<UTextRenderer>, std::weak_ptr<UViewEngine>>;
+  std::optional<Owners> owners;
+  if (checkpoint && Window && glfwGetCurrentContext() == Window)
   {
-    FlightCapture->Shutdown();
-    FlightCapture.reset();
+    checkpoint->contextBefore = true;
+    owners.emplace(Application, Core, Geometries, World, TextRenderer, Views);
+    checkpoint->ownersBefore = std::apply([](const auto &...owner) { return std::array{!owner.expired()...}; }, *owners);
+    if (Geometries)
+    {
+      Geometries->InspectTerrainGpuBuffers(shutdownBuffers);
+      Geometries->InspectActorGpuBuffers(shutdownBuffers);
+      Geometries->InspectGeometryGpuBuffers(shutdownBuffers);
+      Geometries->InspectEffectsGpuBuffers(shutdownBuffers);
+      Geometries->InspectRenderImages(shutdownImages);
+    }
+    if (World)
+      if (const auto *pipeline = World->GetMeshService().GetCache().GetGpuMeshPipeline())
+        pipeline->InspectGpuBuffers(shutdownBuffers);
+    if (Application)
+    {
+      Application->InspectGuiGpuBuffers(shutdownBuffers);
+      Application->InspectPreviewGpuBuffers(shutdownBuffers);
+      Application->InspectIconReadbackGpuBuffers(shutdownBuffers);
+      Application->InspectActorGpuBuffers(shutdownBuffers);
+      Application->InspectRenderImages(shutdownImages);
+    }
+    CreatureMeshGpuCache::Instance().InspectGpuBuffers(shutdownBuffers);
+    InspectCreatureBonePaletteGpu(shutdownBuffers);
+    InspectPersistentComputeGpuBuffers(shutdownBuffers);
+    InspectFlightCaptureGpuBuffers(shutdownBuffers);
+    if (World)
+      checkpoint->worldEpoch = World->GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    checkpoint->buffersBefore = shutdownBuffers.Read(&checkpoint->bufferIdentities);
+    if (Geometries)
+      checkpoint->dynamicMeshStorage = DynamicMeshStorage::Read(*Geometries);
+    checkpoint->imagesBefore = shutdownImages.Read();
+    checkpoint->beforeOwners = ReadWindowsMemoryCheckpoint(WindowsMemoryDetail::ModuleImages, &checkpoint->tlsHistory);
   }
+
+  StopFlightCapture();
 
   if (World)
   {
@@ -1935,17 +2798,61 @@ void UWindowManager::Shutdown()
   Geometries.reset();
   Views.reset();
   World.reset();
+  if (Window && glfwGetCurrentContext() == Window)
+  {
+    if (Core)
+    {
+      if (const auto atlases = Core->GetTextureCubeStorage())
+        atlases->Clear();
+      if (const auto textures = Core->GetCreatureTextureStorage())
+        textures->Clear();
+    }
+    ItemGltfTextureCache::ClearForContextShutdown();
+    ReleasePersistentComputeGpuStorage();
+  }
   Core.reset();
+
+  if (owners)
+  {
+    checkpoint->contextAfterOwners = glfwGetCurrentContext() == Window;
+    checkpoint->ownersRetired = std::apply([](const auto &...owner) { return std::array{owner.expired()...}; }, *owners);
+    owners.reset();
+    if (checkpoint->contextAfterOwners)
+    {
+      checkpoint->buffersAfter = shutdownBuffers.Read();
+      for (auto &buffer : checkpoint->bufferIdentities)
+        buffer.retired = !glIsBuffer(buffer.name);
+      checkpoint->imagesAfter = shutdownImages.Read();
+    }
+    checkpoint->afterOwners = ReadWindowsMemoryCheckpoint(WindowsMemoryDetail::ModuleImages, &checkpoint->tlsHistory);
+  }
 
   if (Window)
   {
+    const auto retired_transparent_context=reinterpret_cast<uintptr_t>(Window);
     glfwDestroyWindow(Window);
+    west_transparent_guard::ContextDestroyed(retired_transparent_context);
     Window = nullptr;
   }
 
+  if (checkpoint)
+  {
+    checkpoint->contextReleased = checkpoint->contextBefore && !glfwGetCurrentContext();
+#ifdef _WIN32
+    if (checkpoint->contextReleased && !wglGetCurrentContext())
+      checkpoint->gpuAfterWindowDestroy = ReadWindowsGpuMemory();
+#endif
+  }
   glfwTerminate();
   IsInitialized = false;
   IsRunning = false;
+  if (checkpoint)
+  {
+#ifdef _WIN32
+    checkpoint->contextReleased = checkpoint->contextReleased && !wglGetCurrentContext();
+#endif
+    checkpoint->afterContext = ReadWindowsMemoryCheckpoint(WindowsMemoryDetail::ModuleImages, &checkpoint->tlsHistory);
+  }
 }
 
 void UWindowManager::RenderUI()

@@ -1,0 +1,36 @@
+{
+  "status": "REGISTERED_BEFORE_RELEASE_BUILD_TEST_FIX_ONLY",
+  "prior_failed_attempt": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback120-r1\\summary.json",
+    "sha256": "416a97926d903f751fa402c330e072a4291e912d3d1c077b829efea32a74ecae",
+    "bytes": 1142
+  },
+  "failed_raw": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback120-r1\\O01\\0\\raw.json",
+    "sha256": "5b69ce852e73ab17c287d01e0c68c8ec06fb0aa49143c3de99e9904fd95d184d",
+    "bytes": 2667
+  },
+  "cause": "Fixture requires prefix==-1 before consumer observation although actual refusal, accepted data/debt/intents, same-input retry and all original operation checks already pass. Refusal request_sizes intentionally empty in old schema; expose separate attempt_request_sizes from the existing allocation witness.",
+  "changes": [
+    "Only src/Test/ColumnCoordinatorActualWriterFixture.h: expose existing sizes as attempt_request_sizes outside refusal scope",
+    "Only replace prefix==-1&&complete consumer precondition by complete, which requires the original operation or unchanged-input retry to have succeeded"
+  ],
+  "source_scope": "Test fixture only; direct include graph WorldOwnedStorageTest.cpp and ColumnCoordinatorSourceContextFixture.h, both unit test paths. No production/native fixture or engine behavior changes. Old native25 remains original immutable proof pending exact test-only dependency/provenance join.",
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "checks": [
+    "Fresh O01/0 with identical current hold inputs; actual refusal and source/data/intents/retry preserved plus physical current successor",
+    "Then current callback31 positives/original arrays and all120 ordered refusal positions; no changed membership, input, timeout or quanta",
+    "Exact source diff contains only two registered test report/precondition hunks",
+    "Before gpu32 refresh canonical provenance via required Release wrapper; join prior native25 by unchanged production/native inputs and exact archived executable identity, or explicitly revalidate affected cases"
+  ],
+  "limits_seconds": {
+    "build": 1200,
+    "process": 30,
+    "physical": 10,
+    "recovery_quanta": 32
+  },
+  "historical_FAIL_preserved": true,
+  "B05_complete": false,
+  "C08_complete": false,
+  "full_S0_S6_complete": false
+}

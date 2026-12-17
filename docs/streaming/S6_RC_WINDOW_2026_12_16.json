@@ -1,0 +1,30 @@
+{
+  "start_moscow": "2026-12-16T08:37:00+03:00",
+  "target_moscow": "2026-12-16T16:37:00+03:00",
+  "purpose": "User requested main fixes in eight hours. No automatic release or acceptance.",
+  "windows": [
+    [
+      "08:37–11:37",
+      "V06 D03. Original all-live negative, bounded fair maintenance, ownership regression and source accounting."
+    ],
+    [
+      "11:37–13:37",
+      "V07 D04 after V06. Bound ordering and verify urgent work and service delay."
+    ],
+    [
+      "13:37–15:07",
+      "V09/V10 reconcile D06/D07. V08 D05 source preparation only until V12. Prioritize reproducible visual regressions."
+    ],
+    [
+      "15:07–16:37",
+      "Release rebuild, targeted regression and RC checkpoint with explicit residuals."
+    ]
+  ],
+  "rules": "Sequential. Checkpoints are planning targets. Carry unresolved gates forward. Preserve V01 R39, V02-V14 dependencies, thresholds, all failures and S0-S6 exits. No final release until complete.",
+  "baseline": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_BASELINE_2026_12_16.json",
+    "sha256": "275ccdb551de9cd08565f26f4c2b0f59b84d91271f988ca8775ab465afc181dc",
+    "bytes": 11292
+  },
+  "deferred_return": "S6.05 V01 R39. Specify and validate a natural W261 air-water surface crossing route for three optics profiles and both observer states, preserving 600s and all gates. Keep supplemental GPU views separate from exact chain. Keep R35 unmodified, both historical draw UNTESTED. CPU total 900 and GLES chain remain open. R34 six scoped controls joined, aggregate visual/performance and R17 startup-only inspection gaps retained. Preserve R29B timeout history, R32 CPU control complete. Preserve R28 single camera identity fault. Preserve R27 original missing positive checks in fault phase and separate counterfactual evidence. No claim of comprehensive visual or performance acceptance. Preserve R25 draw FAIL as history. Retain R18–22 failures, live controls, GPU zero, native edit chain, GLES, R9/R10 gaps, natural transitions, W58, W75–77, movement failures, C_MATRIX and V12 C_PROVIDER approval and all exits."
+}

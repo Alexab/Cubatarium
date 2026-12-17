@@ -1,3 +1,4 @@
+#include "App/StoredApplicationActions.h"
 #include "App/Input/InputRouter.h"
 
 #include "App/Application.h"
@@ -153,7 +154,7 @@ bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
   {
     if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE)
     {
-      app.SaveIfNeededAndProceed([&app]() { app.ReturnToMainMenu(); });
+      app.SaveIfNeededAndProceed(ApplicationReturnMenuAction{&app});
       return true;
     }
     const bool spectatorCameraKey =
@@ -206,35 +207,16 @@ bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
         app.SyncCursorVisibility();
         return true;
       }
-      if (app.SurvivalInventoryOpen)
-      {
-        app.SurvivalInventoryOpen = false;
-        if (app.SurvivalInventoryScreen)
-        {
-          app.SurvivalInventoryScreen->SetVisible(false);
-        }
-        app.GuiContext->ClearInputState();
-        app.SyncCursorVisibility();
-        return true;
-      }
       if (app.CraftingOpen)
       {
-        app.CraftingOpen = false;
-        if (app.CraftingScreen)
-        {
-          app.CraftingScreen->SetVisible(false);
-        }
+        app.CloseCraftingScreen();
         app.GuiContext->ClearInputState();
         app.SyncCursorVisibility();
         return true;
       }
       if (app.AnvilOpen)
       {
-        app.AnvilOpen = false;
-        if (app.AnvilScreen)
-        {
-          app.AnvilScreen->SetVisible(false);
-        }
+        app.CloseAnvilScreen();
         app.GuiContext->ClearInputState();
         app.SyncCursorVisibility();
         return true;
@@ -362,9 +344,14 @@ bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
 
     if (!app.ConsoleOpen && KeyNameIs(app.Ui.WorldGenKey, key))
     {
-      app.WorldGenOpen = !app.WorldGenOpen;
       if (app.WorldGenOpen)
       {
+        app.CloseWorldGenScreen();
+        app.GuiContext->ClearInputState();
+      }
+      else if (app.WorldGenScreen)
+      {
+        app.WorldGenOpen = true;
         app.PaletteOpen = false;
         app.CharacterSheetOpen = false;
         if (app.PaletteScreen)
@@ -375,14 +362,7 @@ bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
         {
           app.CharacterSheetScreen->SetVisible(false);
         }
-      }
-      else
-      {
-        app.GuiContext->ClearInputState();
-      }
-      if (app.WorldGenScreen)
-      {
-        app.WorldGenScreen->SetVisible(app.WorldGenOpen);
+        app.WorldGenScreen->SetVisible(true);
       }
       app.SyncCursorVisibility();
       return true;
@@ -393,14 +373,10 @@ bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
       if (app.CharacterSheetOpen)
       {
         app.PaletteOpen = false;
-        app.WorldGenOpen = false;
+        app.CloseWorldGenScreen();
         if (app.PaletteScreen)
         {
           app.PaletteScreen->SetVisible(false);
-        }
-        if (app.WorldGenScreen)
-        {
-          app.WorldGenScreen->SetVisible(false);
         }
       }
       else
@@ -446,7 +422,7 @@ bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
             from.slot = source % 10;
             SlotAddress to;
             to.surface = SlotSurface::Hotbar;
-            to.bar = app.GameSession->GetCharacterStatsSnapshot().activeRow;
+            to.bar = app.GameSession->GetActiveHotbarRow();
             to.slot = static_cast<size_t>(hotbarSlot);
             app.GameSession->BeginDragFromSlot(from, entry);
             app.GameSession->DropOnSlot(to);
@@ -462,6 +438,11 @@ bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
   if (action == GLFW_PRESS && app.State == AppState::MainMenu &&
       key == GLFW_KEY_ESCAPE)
   {
+    if (app.ProgressScreen)
+    {
+      app.ScheduleDeferredMenuAction(ApplicationShowMenuAction{&app});
+      return true;
+    }
     if (app.MainMenuScreen && app.MainMenuScreen->IsQuitConfirmationVisible())
     {
       app.MainMenuScreen->ShowQuitConfirmation(false);
@@ -560,17 +541,11 @@ bool UInputRouter::RouteMouseButton(UApplication &app, int button, bool pressed,
     event.Mods |= GLFW_MOD_CONTROL;
 #endif
 
-  if (app.PaletteOpen && app.PaletteScreen &&
+  if (app.PaletteScreen && (app.PaletteOpen || !pressed) &&
       event.Button == GuiMouseButton::Left)
   {
     app.PaletteScreen->SetPointerPressed(pressed);
   }
-  if (app.WorldGenOpen && app.WorldGenScreen &&
-      event.Button == GuiMouseButton::Left)
-  {
-    app.WorldGenScreen->SetPointerPressed(pressed);
-  }
-
   if (app.State == AppState::InGame && pressed &&
       event.Button == GuiMouseButton::Middle && !app.ConsoleOpen &&
       !app.PaletteOpen && !app.CharacterSheetOpen && !app.CraftingOpen &&
@@ -705,13 +680,6 @@ bool UInputRouter::RouteMouseMove(UApplication &app, int x, int y,
           return true;
         }
         break;
-      case UApplication::OverlayPointerCapture::SurvivalInventory:
-        if (app.SurvivalInventoryOpen && app.SurvivalInventoryScreen &&
-            routeCapturedMove(app.SurvivalInventoryScreen->GetRoot()))
-        {
-          return true;
-        }
-        break;
       case UApplication::OverlayPointerCapture::Crafting:
         if (app.CraftingOpen && app.CraftingScreen &&
             routeCapturedMove(app.CraftingScreen->GetRoot()))
@@ -762,10 +730,6 @@ bool UInputRouter::RouteMouseMove(UApplication &app, int x, int y,
     if (app.CharacterSheetOpen && app.CharacterSheetScreen)
     {
       handled |= routeMove(app.GetPlayerWindowRoot());
-    }
-    if (app.SurvivalInventoryOpen && app.SurvivalInventoryScreen)
-    {
-      handled |= routeMove(app.SurvivalInventoryScreen->GetRoot());
     }
     if (app.CraftingOpen && app.CraftingScreen)
     {

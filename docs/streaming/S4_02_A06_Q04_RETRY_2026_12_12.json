@@ -1,0 +1,80 @@
+{
+  "head": "d302cae883241eabac2a2bdbb6fdb07e01eb4c2a",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
+    "sha256": "7e8933c15b8d436dcccdec2059d36914a4d59f15ee72498423c28100bf1ed768",
+    "bytes": 2522
+  },
+  "original": [
+    "LIMIT-C1.Q03_Q05",
+    "LIMIT-C1.Q04",
+    "LIMIT-C1.Q06"
+  ],
+  "legacy": {
+    "id": "S4.02.LIMIT.Q04.retry-count-byte-envelope",
+    "status": "SCOPED_PASS",
+    "receipt": "build/desktop-msvc/s4-mesh-retry-cap-acceptance-20261121.json",
+    "scope": "CPU retry union1024, lossless pressure refusal/current successor, allocator byte accounting, keyed exact retirement. Global Dirty/record/pipeline/performance claims excluded."
+  },
+  "receipt": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-retry-cap-acceptance-20261121.json",
+    "sha256": "29587f771e28baba2f8993df716dc3be7566f53879068bded9f7ca3da1a98b1a",
+    "bytes": 3733
+  },
+  "scope": "A06 Q04 retry ownership only, full remaining A06 and S0-S6 retained",
+  "remaining": [
+    "Q03/Q05 capture store, shared runtime slots and byte limits, pool and every legacy producer bound",
+    "completion capacity, returned and active worker storage including drain preparation",
+    "Q06 GPU pending, slots, readback and separate preallocated fields/store",
+    "integrated acceptance including Q04 lifecycle evidence and current publication"
+  ],
+  "cases": [
+    "Overflow 1024, full refusal, existing key replacement, exact retirement, current geometry and 1023 transferred once",
+    "Mixed 512+512 stale and overflow, exact retirement and 512+511 transferred",
+    "Discarded 1024 actual stale deliveries, distinct refused, same key admitted, stale acknowledgement preserves replacement, all 1024 acknowledged once",
+    "Release PMR live/peak at saturation and retained after acknowledgement, exact snapshot count/capacity and receipt width, numeric producer limits, no old byte reuse",
+    "Original retry receipt artifact split and current cache/owner transfer source; keep same-key, growth, RAA, cancellation and pressure controls"
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "decor_mesh_integration_test",
+      "--parallel",
+      "8"
+    ],
+    "decor": [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^decor_mesh_integration_test$",
+      "--no-tests=error",
+      "--timeout",
+      "300",
+      "-V"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1200,
+    "decor": 420,
+    "reader": 120
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q04-retry-r1",
+  "outputs": [
+    "registration.json",
+    "build.log",
+    "decor.log",
+    "*.outcome.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a06_q04_retry.py",
+  "acceptance": "Fresh Release decor test PASS, all listed checks, unchanged source while executing. Do not equate PMR requests with whole memory or sum of both retry snapshots. Prior historical FAIL preserved."
+}

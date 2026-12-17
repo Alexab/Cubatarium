@@ -1,0 +1,82 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_PHYSICS_RESULT_2026_12_16.json",
+    "sha256": "c68f2ed31b987d1ecba8a0989b18ecc7899b782403afd018d088db47a8b2f274",
+    "bytes": 30921
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+      "sha256": "55d9562d238e2fc7ade0f29b6bc230e8dbebaaa0fc1cda993693f3fc89987405",
+      "bytes": 33447
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RelightResultInstallTest.cpp",
+      "sha256": "51abbbc7e35405b63951fe5def17f77499f55d32ff2d4cf57de973e6c68a2b0b",
+      "bytes": 131934
+    }
+  ],
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "relight_result_install_test",
+      "chunk_lighting_propagation_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\relight_result_install_test.exe",
+      "--sky-frontier"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "relight_result_install_test",
+      "chunk_lighting_propagation_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\relight_result_install_test.exe",
+      "--sky-frontier"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build\\desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(relight_result_install|chunk_lighting_propagation|light_(sync-noop|sync-neighbor|sync-halo|unknown-boundary|sparse-sky|sync-parity|edit-contract|edit-memory|six-faces))_test$",
+      "--output-on-failure",
+      "--no-tests=error",
+      "--timeout",
+      "180"
+    ]
+  ],
+  "logs": [
+    "before-build.log",
+    "before.log",
+    "after-build.log",
+    "after.log",
+    "ctest.log"
+  ],
+  "timeout": [
+    1800,
+    120,
+    1800,
+    120,
+    1200
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-sky",
+  "criteria": "CPU sky only. Suppress initial seeds incapable of increasing any neighbor, preserve six boundary directions, liquid attenuation and later increases. All 8000 padded cells per scenario match independent Jacobi, fewer seeds for mixed sunlight, repeated output identical. Preserve all Release gates and prior FAIL. Timings descriptive only."
+}

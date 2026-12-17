@@ -1,0 +1,363 @@
+{
+  "schema": "s4.02.limit.q03-q05.packed-active-worker-overlap.acceptance.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_ONE_HELD_STOCK_WORKER_RELEASE_PASS",
+  "requirement": "LIMIT-C1.Q03_Q05",
+  "preregistered_card": {
+    "path": "docs/streaming/S4_02_Q03_Q05_ACTIVE_WORKER_OVERLAP_SLICE_2026_11_30.json",
+    "size_bytes": 11026,
+    "sha256": "b04ce4552336339a1e5d9624580e0fa4c5e8d5bf7fa3ed72845384081e9576bb"
+  },
+  "sealed_input_dependencies": {
+    "count": 7,
+    "all_sha256_match": true,
+    "sources": [
+      {
+        "path": "docs/streaming/S4_02_Q03_Q05_PACKED_HOST_PHASE_COMPOSITION_2026_11_30.json",
+        "size_bytes": 13117,
+        "sha256": "bc51be6a4fe6d7a2b6c2b4b34a8147c78179853673bb1bfd3559a724e2a56d6e"
+      },
+      {
+        "path": "docs/streaming/S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_JOIN_2026_11_29.json",
+        "size_bytes": 8208,
+        "sha256": "6ccc5b742db38db93449a89600f332270f01e584bccb5e1321c4c3930ef4780a"
+      },
+      {
+        "path": "docs/streaming/S4_02_Q03_Q05_RETAINED_PAYLOAD_CERTIFICATE_2026_11_29.json",
+        "size_bytes": 8919,
+        "sha256": "4495a539e3eabac9d6ba62888a0c9a042aab49582bc65929678511d535b2ecf0"
+      },
+      {
+        "path": "docs/streaming/S4_02_Q03_Q05_STOCK_CPU_MESH_WORKING_STORAGE_2026_11_29.json",
+        "size_bytes": 9689,
+        "sha256": "a69289cae2ab273d8036ead7b0fb4f977a04c730ab5bd2fbfacbda1aa2682f5c"
+      },
+      {
+        "path": "docs/streaming/S4_02_Q01_L3_CAPTURE_WORKER_HANDOFF_CERTIFICATE_2026_11_29.json",
+        "size_bytes": 8596,
+        "sha256": "20ee1212a3e5e4e97344b174f0e60793bb350b0a07054340d7a029132e234118"
+      },
+      {
+        "path": "docs/streaming/S4_02_E12_W07_ALLOCATOR_WORKERS_CERTIFICATE_2026_11_26.json",
+        "size_bytes": 49036,
+        "sha256": "500a713a590018b3b38f5a9e6af62909f905a1d9d2b93ed2e0b6fd8e9bca1f03"
+      },
+      {
+        "path": "docs/streaming/S4_02_Q01_L3_BAKED_LEGACY_PUBLICATION_CERTIFICATE_2026_11_28.json",
+        "size_bytes": 12059,
+        "sha256": "017956b2f6517a65dbeb7dec90b0e2b1b0904de24a0b6666c44a14b675194a4e"
+      }
+    ]
+  },
+  "scope": {
+    "profile": "Windows Desktop x64 Release, MSVC STL 145/202604, iterator debug level 0, same cache and packed render context.",
+    "actual": "One real forced stock CPU task at its post-geometry pre-credit owner boundary while a distinct ordinary asynchronous Pass B packed job has an actual first range-allocation refusal and then a same-ticket success.",
+    "time": "One allocation epoch and one owning-worker hold cover both actual Finish records. The old preceding worker-pool gate was only for scheduling the task allocation outside the requested-geometry epoch.",
+    "limits": "The retained live worker snapshot is after geometry construction returned. Geometry scratch/old-new growth that already retired is not measured in this instant. The source upper applies to the stock geometry operation separately."
+  },
+  "identity": {
+    "starting_checkpoint": "46175ac4c",
+    "owned_Cpp_source_commit": "1acf821d0",
+    "release_target": "decor_mesh_integration_test",
+    "command": "--gpu-packed-active-worker-driver <dedicated-jsonl>",
+    "source_files": [
+      {
+        "path": "src/Render/Mesh/AsyncMeshBuilder.cpp",
+        "size_bytes": 41319,
+        "sha256": "ca42d9793f6140b92374e7aac94a5c3f02fd41c3f5db927a16c66c5c6cacd3bf"
+      },
+      {
+        "path": "src/Render/Mesh/GpuPackedHostPhase.h",
+        "size_bytes": 2990,
+        "sha256": "5d45944291815469f947139419ee444d0371ba9acbe1714c7d02d38d85ad271c"
+      },
+      {
+        "path": "src/Test/GpuPackedHostPhaseFixture.h",
+        "size_bytes": 23816,
+        "sha256": "4a30e5b760e551ea77618e556a5b3fb345dd08eedcdf11c04b2d1d3518a92126"
+      },
+      {
+        "path": "src/Test/GpuPackedActiveWorkerFixture.h",
+        "size_bytes": 25456,
+        "sha256": "5d7d8f9d545047c741cf6bab14106389f3d4874efd47beb2f7f89532ab47e216"
+      },
+      {
+        "path": "src/Test/DecorMeshIntegrationTest.cpp",
+        "size_bytes": 779313,
+        "sha256": "cd86e50cd5d12fbe4dc01b073af83603ef34bcead1ed4824eaeabc082b0956c4"
+      },
+      {
+        "path": "CMakeLists.txt",
+        "size_bytes": 191866,
+        "sha256": "0f361234e6a13cf9c0cd1e745c73a064a2c922e9c05c3248399ba495123d426d"
+      }
+    ],
+    "qualification": "Fixture EXE/log and relevant current C++ source widths are pinned. This EXE is distinct from the canonical desktop application.",
+    "final_verifier_commit": "92cac5969",
+    "verifier_sources": [
+      {
+        "path": "tools/engine_packed_active_worker.py",
+        "size_bytes": 20171,
+        "sha256": "de0d4fcd346d7a2480b4cb3a1fddf46e51463458b29fb6246fa6b843a5b41505"
+      },
+      {
+        "path": "tools/test_engine_packed_active_worker.py",
+        "size_bytes": 12404,
+        "sha256": "605da4d52f848bdf9e5e6cc8ae12a861685d963ff32fefa3179eae0d750357d1"
+      }
+    ]
+  },
+  "release_r1": {
+    "targeted_ctest": "PASS_5_OF_5",
+    "tests": [
+      "gpu_packed_active_worker_driver_test",
+      "gpu_packed_host_phase_driver_test",
+      "gpu_packed_host_phase_histogram_driver_test",
+      "mesh_pre_credit_memory_test",
+      "mesh_capture_worker_handoff_test"
+    ],
+    "direct_raw_review": "Exact selected invariants independently checked; strict replay passed on the same immutable raw witness.",
+    "strict_replay_status": "PASS_SCOPED_ONE_HELD_STOCK_WORKER",
+    "strict_replay_receipt": {
+      "path": "build/desktop-msvc/s4-packed-active-worker/validator-replay-r3.json",
+      "size_bytes": 2487,
+      "sha256": "617d4fa44bb7eaa0d3dba162e9ebdf22ec81ea2b42f6b94d6a17be8b813f799e"
+    },
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-packed-active-worker/active-worker-r1.jsonl",
+        "size_bytes": 6637,
+        "sha256": "69002e5afeece5d757e16d3e10df9ecad0ba124608314543ebdbf10636631fdd"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-worker/decor-r1.exe",
+        "size_bytes": 9373184,
+        "sha256": "4ce444e2641ed02174c2bcdd003863620f389a1cd69e30581a27948b4deda81f"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-worker/release-build-r1.log",
+        "size_bytes": 6012,
+        "sha256": "d8599351bf069fb3695febcfc8660798d0e89de0523d3813a157f6628c4054da"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-worker/targeted-ctest-r1.log",
+        "size_bytes": 1021,
+        "sha256": "6ab03352eb0f90218535fe2179599ccf9a3a90deea13ea91c5ee8979f75f274a"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-worker/targeted-last-test-r1.log",
+        "size_bytes": 9704,
+        "sha256": "6bfaddb8e7c137fa4196005e129d62a978bc60490a0bbb6c9e6c81c76349ce11"
+      }
+    ],
+    "unit_checks": {
+      "passed": 16,
+      "total": 16,
+      "log": {
+        "path": "build/desktop-msvc/s4-packed-active-worker/validator-unit-r3.log",
+        "size_bytes": 2864,
+        "sha256": "89cdf3ca8dc33c4e5c19a058817f0de3f2b4cdf19f68ea272b9dd2c0ac426ecd"
+      }
+    },
+    "actual_data_negative_controls": {
+      "passed": 22,
+      "total": 22,
+      "receipt": {
+        "path": "build/desktop-msvc/s4-packed-active-worker/actual-data-controls-r3/actual-data-controls.json",
+        "size_bytes": 13180,
+        "sha256": "0791e246a086f8d54a06f8420344e560a285d41cab3724cb5d0b3655864b08a2"
+      },
+      "log": {
+        "path": "build/desktop-msvc/s4-packed-active-worker/actual-data-controls-r3.log",
+        "size_bytes": 184,
+        "sha256": "9d1f41658857795823ec636e291e867a9cbd3fed574e8efc89601c871fe801ae"
+      },
+      "artifact_runner": {
+        "path": "build/desktop-msvc/s4-packed-active-worker/active-worker-actual-controls.py",
+        "size_bytes": 7927,
+        "sha256": "7184edf4ae779050c32ad8c088734c5d88c693c5c12b16110708a48f923ae3e2"
+      },
+      "pristine_original_working_and_complete_checker_receipt_restored": true
+    }
+  },
+  "worker_source_and_observed_terms": {
+    "worker_job": 3,
+    "worker_coord": [
+      2,
+      0,
+      0
+    ],
+    "packed_job": 2,
+    "packed_coord": [
+      0,
+      0,
+      0
+    ],
+    "allocation_epoch": 1,
+    "stock_geometry_source_upper_bytes": 38345857,
+    "post_geometry_live_requested_bytes": 1536,
+    "post_geometry_ordinary_new_blocks": 5,
+    "pre_hold_worker_allocation_attempts": 26,
+    "geometry_children": [
+      {
+        "kind": "batches",
+        "id": 1708397429936,
+        "capacity": 1,
+        "element_bytes": 72,
+        "bytes": 72
+      },
+      {
+        "kind": "vertices",
+        "id": 1708399202864,
+        "capacity": 28,
+        "element_bytes": 40,
+        "bytes": 1120
+      },
+      {
+        "kind": "indices",
+        "id": 1708205370864,
+        "capacity": 42,
+        "element_bytes": 4,
+        "bytes": 168
+      }
+    ],
+    "empty_cross_hash_backing_bytes": 176,
+    "task_pmr_bytes": 38680,
+    "task_pmr_allocations": 1,
+    "inline_snapshot_and_snapshot_reservation_bytes": 38400,
+    "alias_accounting": "The 38,400-byte snapshot is inline in the one 38,680-byte PMR task already present in the worker baseline. Its credit is a reservation and is not a second owned allocation. Shared catalog aliases have the same raw identity; the world geometry token and retry owner are carried for correlation. Their shared control/pointee allocations remain C06/E11 obligations, separate from the selected named geometry sum. The fixture has no physical render-light alias.",
+    "isolation": "The queued task predates the ordinary-new epoch. The real worker records its live geometry before waiting, after all builder owner/completion/allocator locks are released. Render Finish sees one same-builder in-flight task and no ready/completed result. Both start-live samples equal the worker's observed live bytes. No observer epoch reset occurs while tracked blocks are live."
+  },
+  "render_phase_composition": {
+    "same_cache_baseline_bytes": 172406,
+    "same_worker_root_baseline_bytes": 76847,
+    "same_packed_scratch_bytes": 72483,
+    "same_pre_temporary_named_baseline_bytes": 321736,
+    "unrepresented_palettes_bytes": 0,
+    "packed_palette_bytes_already_in_pending_baseline": 2048,
+    "before_refusal_measured_differential_bytes": 0,
+    "refusal_request_bytes": 512,
+    "refusal_count": 1,
+    "retry_measured_differential_peak_bytes": 1920,
+    "retry_peak_in_ordinary_new_epoch_including_held_geometry_bytes": 3456,
+    "retry_measured_retained_range_bytes": 1152,
+    "observed_named_join_refused_bytes": 323272,
+    "observed_named_join_ready_peak_bytes": 325192,
+    "source_derived_join_upper_for_current_named_baseline_bytes": 38741351,
+    "formula_qualification": "For observed totals add the 1,536-byte held geometry once and the actual render differential. For the source-derived alternative substitute the 38,345,857-byte worker source upper and 73,758-byte fresh range source upper, without adding the measured loads again. None is a per-process, all-thread or world cap.",
+    "ownership": "A's exact ticket and published predecessor survive the real refusal. Its 1,152-byte range moves once to the reusable delivery with the same pending palette and credits; both source and destination equations were rechecked from R1."
+  },
+  "retirement": {
+    "exact_cpu_result_handoff_count": 1,
+    "same_geometry_allocations_after_handoff": true,
+    "actual_result_reservation_bytes": 7424,
+    "result_reservation_note": "7,424 is the real admitted result reservation at handoff. It is independent from 1,536 live named geometry bytes and from the pre-credit source upper.",
+    "final_live_ordinary_requested_bytes": 0,
+    "final_live_ordinary_blocks": 0,
+    "final_task_pmr_bytes": 0,
+    "final_in_flight": 0,
+    "final_ready_or_completed": 0,
+    "final_reservations": {
+      "result_bytes": 0,
+      "snapshot_bytes": 0,
+      "gpu_bytes": 0,
+      "work_slots": 0
+    }
+  },
+  "observer_storage_outside_selected_requested_heap": {
+    "atomic_sink_bytes": 8,
+    "fixture_selection_pointer_bytes": 8,
+    "worker_receipt_bytes": 416,
+    "hold_gate_bytes": 592,
+    "render_recorder_bytes": 35928,
+    "existing_render_observer_tls_bytes_per_thread": 16,
+    "existing_render_sample_stack_bytes": 1216,
+    "classification": "8-byte production opt-in atomic sink slot. The selector pointer, hold gate, worker receipt and fixed render recorder belong to the test fixture. Worker receipt bytes include the shape held inline by the gate; do not add the same inline copy twice. Its owner also has a separate temporary local while forming the receipt. No persistent task payload layout change. Native stack/OS commitment stays outside this census."
+  },
+  "next_finite_slice_from_existing_owner_order": {
+    "status": "PLANNED_UNTESTED",
+    "scope": "Controlled simultaneous held stock mesh cohort of two real jobs in one cache, plus a single existing ordinary Pass B Finish protocol. This extends the active worker coverage called out by the preregistration and uses the existing W07 owner-thread epoch method.",
+    "next_action": "Use two already available stock worker slots and two distinct actual job/capture/coordinate and owning-thread IDs. Establish both post-geometry pre-credit holds in one ordinary-new epoch, measure the two PMR task owners, observe one existing Finish refusal/retry across the open cohort, then retire both exact CPU results with one same-epoch end census.",
+    "acceptance": [
+      "Both owning-thread witnesses are live during the exact packed phases and have disjoint geometry IDs. Join their shared catalog/world roots once and each inline capture once inside its actual task.",
+      "Held ordinary live observations equal the sum of supported geometry children, plus independently named unrepresented terms if any. The existing worker baseline contains exactly the measured PMR task backing once. No production worker limit is changed.",
+      "Reject duplicate or missing worker/thread/job/epoch witnesses, expired holds, overlapping geometry IDs or duplicate root backing. Following exact CPU handoffs restore the original outstanding task/credit/result ownership."
+    ],
+    "still_not_covered_by_that_cohort": "An actual in-algorithm stock worker scratch sample before temporary retirement requires a separate named live-allocation stage. Other backends, detached/global/thread roots, arbitrary owner multiplicity, C06/E12 and full/performance/native matrices keep their original scope.",
+    "stop_condition": "Seal one cohort certificate or identify a concrete missing safe owner-thread seam. Keep this open if a live exact cohort cannot be established without changing gameplay admission."
+  },
+  "remaining_open": {
+    "multiple_active_worker_cohorts": "OPEN",
+    "active_in_algorithm_worker_high_water": "OPEN",
+    "other_worker_geometry_and_GLES_baked_backend_paths": "OPEN",
+    "pipeline_metadata_and_context_root_multiplicity": "OPEN",
+    "C06_E11_shared_owner_composition": "OPEN",
+    "E12_upstream_driver_WDDM_and_process_memory": "OPEN",
+    "original_performance_visual_native_full_S0_S6_matrix": "OPEN",
+    "S4_02_package": "OPEN"
+  },
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "measurement_scope_qualification": {
+    "scope": "The two Finish windows; not the whole ProcessPendingGpuMeshes call or process peak",
+    "outside_window_released_attempt_gaps": {
+      "before_first_finish": 2,
+      "between_finishes": 2
+    },
+    "same_epoch_named_live_subtotal_bytes": 325192,
+    "named_requested_source_upper_bytes": 38741351,
+    "upper_is_measured_peak_or_process_cap": false,
+    "known_geometry_live_before_each_finish_bytes": 1536,
+    "actual_differential_peaks_bytes": [
+      0,
+      1920
+    ],
+    "no_epoch_reset_with_live_blocks": true,
+    "no_historical_peak_or_unknown_live_subtraction": true
+  },
+  "historical_oracle_failures": [
+    {
+      "cause": "Incorrect unique numeric generation assumption: SourceCaptureGeneration denotes shared CapturePolicyGeneration_; actual cache/builder/world, coordinate, job/revision and policy qualify capture ownership.",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-packed-active-worker/validator-replay-r1.log",
+        "size_bytes": 79,
+        "sha256": "a3017f822c8cd5fd93dd80c7df0f91be0b3199c57dfa85c94a146dbd3f82df98"
+      }
+    },
+    {
+      "cause": "Incorrect zero transient attempts outside measured windows assumption. Corrected monotonic counters retain exact current live backing, same epoch and no interposed refusal; whole outer ProcessPendingGpuMeshes peak is not claimed.",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-packed-active-worker/validator-replay-r2.log",
+        "size_bytes": 73,
+        "sha256": "b59506a3136ec625d17736ed1c917024f62e40e79e97e92651f2660efcd56a13"
+      }
+    },
+    {
+      "cause": "Initial unit expectation collided with another invalid identity first. Available tool-output note retained; original failed raw unit log was unavailable.",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-packed-active-worker/initial-unit-expectation-collision.note.json",
+        "size_bytes": 989,
+        "sha256": "3b2707003b20b248340453d0e134a53677f1afbab0f57e1779086cda187fb579"
+      }
+    }
+  ],
+  "canonical_desktop_release": {
+    "provenance": {
+      "path": "build/desktop-msvc/s4-packed-active-worker/desktop-release-provenance-r2.json",
+      "size_bytes": 312606,
+      "sha256": "1ea69fa77499ed69062811d7c011f7e990a29b86a58cc9481fced726a8d664d7"
+    },
+    "retained_exe": {
+      "path": "build/desktop-msvc/s4-packed-active-worker/verified-Cubatarium-r2.exe",
+      "size_bytes": 20144640,
+      "sha256": "311ac61bf6ddd5dd103b7ecc9b70e8ed61c15d38c76abacac6f3df4d05fbef8f"
+    },
+    "build_log": {
+      "path": "build/desktop-msvc/s4-packed-active-worker/desktop-release-build-r2.log",
+      "size_bytes": 16062,
+      "sha256": "f331c947a263d0cc2c15f1bfa1122b056b6a02dcf7acbf121648a42cde5c85bf"
+    },
+    "source_commit": "92cac596954d2ae2a1dce5bf1b22ae74668dbedd",
+    "scope": "Common frozen source before separate FP tool native rooms. First canonical PASS is retained; r2 changes only the two corrected oracle files and generated version identity, with C++ inputs unchanged."
+  }
+}

@@ -35,6 +35,7 @@ public:
   static int VisibleListHeight(const GuiTheme *theme);
 
 private:
+  friend class UNewWorldScreen;
   void SyncListItems();
   void UpdateWarnings();
   static std::string FormatPackLabel(const InstalledPackInfo &pack);

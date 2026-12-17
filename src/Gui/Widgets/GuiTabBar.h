@@ -17,8 +17,12 @@ public:
   UGuiTabBar(const GuiTheme *theme);
 
   void SetTabs(std::vector<std::string> labels);
+  void SetTabs(std::vector<std::string> labels, std::vector<bool> enabled);
   void SetTabEnabled(std::vector<bool> enabled);
+  void SetTabEnabled(size_t index, bool enabled);
   int GetActiveTab() const { return ActiveTab; }
+  const std::vector<std::string> &GetTabLabels() const { return Labels; }
+  const std::vector<bool> &GetEnabledTabs() const { return Enabled; }
   void SetActiveTab(int tab);
   void SetOnTabChanged(std::function<void(int)> handler);
 
@@ -28,6 +32,9 @@ public:
   int GetPreferredHeight() const override;
 
 private:
+  friend class UNewWorldScreen;
+  friend class UPlayerWindowScreen;
+  friend class UWorldGenPaletteScreen;
   const GuiTheme *Theme;
   std::vector<std::string> Labels;
   std::vector<bool> Enabled;

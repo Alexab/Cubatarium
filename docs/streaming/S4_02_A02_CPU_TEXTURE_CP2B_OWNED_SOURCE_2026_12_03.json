@@ -1,0 +1,402 @@
+{
+  "schema": "s4.02.a02.cpu-texture-cp2b-owned-source.v1",
+  "status": "PASS_SCOPED_CP2B_OWNED_WITH_ORIGINAL_CPU_GL",
+  "date": "2026-12-03",
+  "source_commit": "5b33531ad9ad527d74a4c0a7e8efff40eb11b4a2",
+  "source_sha256": "55a457d39a5653d48944a9e241b84f83818852b55c4d9963473070a20fcd1e2b",
+  "contract": {
+    "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_SOURCE_CONTRACT_2026_12_03.json",
+    "size_bytes": 10788,
+    "sha256": "760bcd401cffa186893d68d657007ebed78fdc6394286629d65a4b717f2611a3"
+  },
+  "prior_CP1": {
+    "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP1_BASE_SOURCE_2026_12_03.json",
+    "size_bytes": 25371,
+    "sha256": "44dfd0fb10e8cbc74fbb3da0a61093f2a1924aa744ed85a64e7649e2320d7613"
+  },
+  "prior_CP2a": {
+    "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2A_BATCH_SOURCE_2026_12_03.json",
+    "size_bytes": 11967,
+    "sha256": "dd49145b15f77d7a322895325a63013caee2ad3610db27b44ff4c1547bfb022e"
+  },
+  "accepted_increment": "CP2b private actual owned atlas buffer builder/resize/copy/replace/move/clear/disposal and actual legacy descriptor JSON/file/copy/move sources. Actual publication scratch and legacy loader consume same private owned data once. Typed binding remains CP2c;no CpuTexture family acceptance.",
+  "A01": "COMPLETE_REUSED",
+  "A02": "IN_PROGRESS_6_OF_9_UNCHANGED",
+  "family_mask": 63,
+  "CpuTexture_family_qualified": false,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 24,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "phase_steps_complete": 1,
+  "phase_steps_total": 3,
+  "phase_gates": [
+    {
+      "id": "O01",
+      "pass": true
+    },
+    {
+      "id": "O02",
+      "pass": true
+    },
+    {
+      "id": "O03",
+      "pass": true
+    },
+    {
+      "id": "O04",
+      "pass": true
+    },
+    {
+      "id": "O05",
+      "pass": true
+    },
+    {
+      "id": "O06",
+      "pass": true
+    },
+    {
+      "id": "O07",
+      "pass": true
+    },
+    {
+      "id": "O08",
+      "pass": true
+    },
+    {
+      "id": "O09",
+      "pass": true
+    },
+    {
+      "id": "O10",
+      "pass": true
+    },
+    {
+      "id": "O11",
+      "pass": true
+    },
+    {
+      "id": "O12",
+      "pass": true
+    },
+    {
+      "id": "O13",
+      "pass": true
+    },
+    {
+      "id": "O14",
+      "pass": true
+    },
+    {
+      "id": "O15",
+      "pass": true
+    },
+    {
+      "id": "O16",
+      "pass": true
+    },
+    {
+      "id": "O17",
+      "pass": true
+    },
+    {
+      "id": "O18",
+      "pass": true
+    }
+  ],
+  "newly_complete_original_cases": [
+    "C19",
+    "C21",
+    "C26"
+  ],
+  "partial_original_cases": {
+    "C25": "Producer snapshot0requests/checked arithmetic and revision helper overflow PASS. Full typed reader metadata/overflow controls remain CP2c.",
+    "C27": "Public raw mutable atlas/descriptor cannot construct owned source classes or submit scalar envelope PASS. Actual typed source refusal for public copies remains CP2c."
+  },
+  "cases_complete_across_CP1_CP2a_CP2b": 22,
+  "cases_total": 32,
+  "remaining_original_cases": [
+    "C22",
+    "C23",
+    "C24",
+    "C25",
+    "C27",
+    "C28",
+    "C29",
+    "C30",
+    "C31",
+    "C32"
+  ],
+  "acceptance": {
+    "retained_source_observations": [
+      {
+        "name": "atlas_spare_rebuild",
+        "value": {
+          "attempts": 1,
+          "live": 8232,
+          "pass": true,
+          "retired": true,
+          "source": 8232,
+          "values": true
+        }
+      },
+      {
+        "name": "atlas_assignment",
+        "value": {
+          "attempts": 2,
+          "live": 96,
+          "pass": true,
+          "retired": true,
+          "source": 96,
+          "values": true
+        }
+      },
+      {
+        "name": "atlas_clear",
+        "value": {
+          "attempts": 1,
+          "live": 8232,
+          "pass": true,
+          "retired": true,
+          "source": 8232,
+          "values": true
+        }
+      },
+      {
+        "name": "legacy_file_copy",
+        "value": {
+          "attempts": 51,
+          "live": 576,
+          "pass": true,
+          "retired": true,
+          "source": 576,
+          "values": true
+        }
+      },
+      {
+        "name": "legacy_compile",
+        "value": {
+          "attempts": 6,
+          "live": 576,
+          "pass": true,
+          "retired": true,
+          "source": 576,
+          "values": true
+        }
+      },
+      {
+        "name": "legacy_assignment",
+        "value": {
+          "attempts": 4,
+          "live": 576,
+          "pass": true,
+          "retired": true,
+          "source": 576,
+          "values": true
+        }
+      }
+    ],
+    "refusals": {
+      "atlas_ordinary_refusal": {
+        "attempts": 1,
+        "caught": true,
+        "offset": 0,
+        "retired": true,
+        "retry": {
+          "attempts": 1,
+          "live": 96,
+          "pass": true,
+          "retired": true,
+          "source": 96,
+          "values": true
+        },
+        "safe_current": true
+      },
+      "atlas_decoder_refusal": {
+        "attempts": 3,
+        "negative_semantics": true,
+        "offset": 2,
+        "retired": true,
+        "retry": {
+          "attempts": 2,
+          "live": 96,
+          "pass": true,
+          "retired": true,
+          "source": 96,
+          "values": true
+        }
+      },
+      "legacy_assignment_refusal": {
+        "attempts": 4,
+        "caught": true,
+        "offset": 3,
+        "preserved": true,
+        "retired": true,
+        "retry": true
+      }
+    },
+    "layout": {
+      "owned_atlas": 72,
+      "owned_legacy": 104,
+      "publication_stage": 264,
+      "raw_atlas": 40,
+      "raw_legacy": 64
+    },
+    "metadata": "Owned atlas72 vs public raw40:+32 inline bytes;owned legacy104 vs public raw64:+40 inline bytes. Actual publication stage264. No extra retained pixel/data copy,per-entry metadata or source directory. Root/shared factory policy remains full typed/default-owner work.",
+    "atlas_producer": "Actual common original pixel compiler unchanged. Rebuild invalidates per-owner clock before mutation and declares current vector backing at successful/exception exit. Explicit resize/copy/move/clear each declare actual current backing;copied vector capacity comes from actual destination copy. Snapshot reads private scalar source/completeness/overflow only.",
+    "legacy_producer": "Actual JSON texture push and actual destination copy push each feed new current stored string source. Snapshot combines fixed name/vector shape and private children aggregate/current row count in O(1). Private readonly data is consumed by actual legacy production loader;public raw APIs move out ordinary values without source adoption. Original int-default ID conversion and JSON/file exception semantics preserved.",
+    "controls": [
+      {
+        "name": "atlas",
+        "expected": "Two independent full pixel semantic checks PASS,actual source completion omitted ->source known FAIL,rc1,no later cases;exact positive CPP restored.",
+        "restoration": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/control-atlas-r1/restoration.json",
+          "size_bytes": 328036,
+          "sha256": "e3c46705a7e60efe63fdd964c7c9fe8a7d7ef4df61a666265494e6cdef01a64c"
+        }
+      },
+      {
+        "name": "legacy",
+        "expected": "Atlas boundary PASS,two legacy field semantic checks PASS,actual stored-row source feed omitted ->source known FAIL,rc1,no later cases;exact positive CPP restored.",
+        "restoration": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/control-legacy-r1/restoration.json",
+          "size_bytes": 328037,
+          "sha256": "33e0d571273d6be086c32c3e873fad4cbe96233ab4fd7faefc4e2e7ad25be906"
+        }
+      }
+    ],
+    "C21_completion": "Accepted batch ordinary/decoder refusal and identical fresh-owner retry from CP2a plus owned atlas ordinary/decoder refusal,current safe source,retirement/retry from this CP2b.",
+    "unchanged_CPU": {
+      "phases": 4,
+      "ordinary_prefixes": 225,
+      "decoder_prefixes": 36,
+      "candidate_cases": 9
+    },
+    "unchanged_GL_prefixes": 607,
+    "accepted_source_regressions": "All12 CP2a,all14 CP1 and WorldInputs CPU27 source routes PASS;original CPU/GL test oracle files unchanged."
+  },
+  "artifacts": {
+    "preregistration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/preregistration.json",
+      "size_bytes": 5527,
+      "sha256": "acb13340ab70d81a33d543289772031a4d967fc132e8dffcf43f5fc5b6dff340"
+    },
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/source-freeze.json",
+      "size_bytes": 330574,
+      "sha256": "6f6a7909491b3a7576c66134e9b6204d7355f6c4784d0afc227d2cbf3409e061"
+    },
+    "source-change.patch": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/source-change.patch",
+      "size_bytes": 29560,
+      "sha256": "3e71e1d734eda398266e1fed7499f17f2113438f4ff37ca582e61133b850eb05"
+    },
+    "run_owned.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/run_owned.py",
+      "size_bytes": 8362,
+      "sha256": "d5424176b8242159554eb8b4420b83dabb61e3ae77a71e8629d84d14dbc3f63c"
+    },
+    "control-atlas-r1/restoration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/control-atlas-r1/restoration.json",
+      "size_bytes": 328036,
+      "sha256": "e3c46705a7e60efe63fdd964c7c9fe8a7d7ef4df61a666265494e6cdef01a64c"
+    },
+    "control-legacy-r1/restoration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/control-legacy-r1/restoration.json",
+      "size_bytes": 328037,
+      "sha256": "33e0d571273d6be086c32c3e873fad4cbe96233ab4fd7faefc4e2e7ad25be906"
+    },
+    "positive-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/positive-outcome.json",
+      "size_bytes": 328643,
+      "sha256": "c55dbd479e89b6ab21d03b75a39f01a63c0ccc6e15fe696b9253084532fb0d67"
+    },
+    "gl-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/gl-outcome.json",
+      "size_bytes": 328271,
+      "sha256": "ec118b5b5345a9b7463cf55ce7ce48d2785405eb1b2baf72f9ae1d722936da85"
+    },
+    "independent_reader.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/independent_reader.py",
+      "size_bytes": 12424,
+      "sha256": "f5771f2fbee8256aec054ce4c95f2c715d01e7c67ad59834564cb3b8e21f6a6e"
+    },
+    "independent-verification.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/independent-verification.json",
+      "size_bytes": 21047,
+      "sha256": "1fbe2f29792c597d92b8ce7819c51aa69717246528dd8ee6b4f75ce4d5f9ffdb"
+    },
+    "independent-reader-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2b-owned-execution-r1/independent-reader-r1/outcome.json",
+      "size_bytes": 1009,
+      "sha256": "fdf5613aa1033de40c82febb15e8c509a91202b462c00e7e97a1b44756c84849"
+    }
+  },
+  "protected_ref_count": 57,
+  "historical_source_pins": {
+    "src/Render/Textures/TextureCube.cpp": {
+      "commit": "5b33531ad9ad527d74a4c0a7e8efff40eb11b4a2",
+      "git_blob_lf_sha256": "a2b347e4721a26754a8f6af24f37842d55fd43c1dad767058e5433a23417b623",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp2b-owned-execution-r1\\postimages\\src\\Render\\Textures\\TextureCube.cpp",
+        "sha256": "4aab79d3af977f9baf23ae191b40416a20ed1fc85f28dcff2af153e505ec5e6b",
+        "bytes": 31859
+      }
+    },
+    "src/Render/Textures/TextureCube.h": {
+      "commit": "5b33531ad9ad527d74a4c0a7e8efff40eb11b4a2",
+      "git_blob_lf_sha256": "03ead57dae43e02c5b78f97aea02450f2e38d01ecc4feea7690e8a45f26e1642",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp2b-owned-execution-r1\\postimages\\src\\Render\\Textures\\TextureCube.h",
+        "sha256": "7eb3bb5733fa633914bdb890e4ebce104ca785e21554a5ba5b33826702b95bfb",
+        "bytes": 9029
+      }
+    },
+    "src/Test/WorldGenScatterBlockResolveTest.cpp": {
+      "commit": "5b33531ad9ad527d74a4c0a7e8efff40eb11b4a2",
+      "git_blob_lf_sha256": "7b42823cca5e9841d3b4bdd372b38f15920b71e19ab36dd3319d81f1e4727f8f",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp2b-owned-execution-r1\\postimages\\src\\Test\\WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "ea9fca11783b5765f41b614d5752cc02a91306ff768218c236ebe9aab312077f",
+        "bytes": 37372
+      }
+    },
+    "src/Test/CpuTextureOwnedSourceFixture.h": {
+      "commit": "5b33531ad9ad527d74a4c0a7e8efff40eb11b4a2",
+      "git_blob_lf_sha256": "517032274c24e02d6891e896c9ceb461e1c225cf88058733cdfb9ede8cad1d8c",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp2b-owned-execution-r1\\postimages\\src\\Test\\CpuTextureOwnedSourceFixture.h",
+        "sha256": "517032274c24e02d6891e896c9ceb461e1c225cf88058733cdfb9ede8cad1d8c",
+        "bytes": 14391
+      }
+    }
+  },
+  "metrics": {
+    "scope": "Measured CP2b actual private owned atlas and legacy descriptor sources only",
+    "coding_active_seconds": null,
+    "focused_checks": 18,
+    "original_cases_newly_complete": 3,
+    "original_cases_partial": 2,
+    "actual_refusals": 3,
+    "genuine_controls": 2,
+    "related_routes": 1,
+    "original_CPU": {
+      "phases": 4,
+      "ordinary_prefixes": 225,
+      "decoder_prefixes": 36,
+      "candidate_cases": 9
+    },
+    "original_GL_prefixes": 607,
+    "build_seconds": 57.68825850007124,
+    "verification_seconds": 3.1022290003020316,
+    "positive_attempts": 1,
+    "failed_hypotheses": 0,
+    "timing_note": "Coding active duration not instrumented;no estimate invented."
+  },
+  "canonical": "Historical application binary;final CpuTexture CP3 canonical build and consumers pending. No new native/game/performance run.",
+  "scope_preserved": "Original A02 nine families/A03-A04 full18owners/default admission/C05/C06/E12/LIMIT-C1 and all other A/V/S0-S6 obligations unchanged. All stage exits remain open.",
+  "next_action": "CP2c actual typed base/batch/owned-atlas/owned-legacy source versions/control/alias/expired-owner/public-unfed/overflow guards and actual7-family127 missing2 guard;then CP3 full32/canonical/consumers/receipt.",
+  "agent_policy": "Sequential root work;no agents launched."
+}

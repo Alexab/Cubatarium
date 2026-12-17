@@ -1,0 +1,184 @@
+{
+  "status": "PASS_C05_ALL_EIGHT_ORIGINAL_GATES",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C05",
+  "baseline_head": "cdb35b1888fcf27c06143aefb1d2af616882f50f",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_EXECUTION_CONTRACT_2026_12_12.json",
+    "bytes": 5442,
+    "sha256": "f3574e02431dc74bf7bbe0320b7307bc7dad470b1411761aeb1f91900367874c"
+  },
+  "join_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I08_JOIN_CONTRACT_2026_12_12.json",
+    "bytes": 5774,
+    "sha256": "25ee0acc0465e92d7c0ad3899b2d7f6f938b34976e2841bf7317ff7da6382424"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i08-join-r1\\verification.json",
+    "bytes": 29639,
+    "sha256": "a610b5551c80426d8223486c34661f5a6a27712998e91e2a96570e1fe2050183"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c05_i08_verify.py",
+    "bytes": 8280,
+    "sha256": "5a6ea46bc59136290d51bbad262280f944665c27947205b5a0c3a31e3efb625e"
+  },
+  "historical_preservation": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i08-join-r1\\historical-preservation.json",
+    "bytes": 2044,
+    "sha256": "f2111dc76b7cd6f0c9c9deb7e0c2774eacceed836498dd9949b4db4572cbbf62"
+  },
+  "source_sha256": "9af0531fb077db852df625280f1729da9b792fdcacd95fb6484772c0e6afeba7",
+  "verified_references": 87,
+  "reader_mutations_rejected": 5,
+  "original_cases": [
+    {
+      "id": "I01",
+      "gate": "Actual two-demand single-slice reads: first real geometry allocation refusal conserves both physical results and leaves no premature consumed_slices acknowledgement;retry installs exact same data without a new read. Preserve observed pre-fix failure."
+    },
+    {
+      "id": "I02",
+      "gate": "Real geometry and decoded/absent AIR allocation/receipt refusal prefixes. Protect accepted current/suffix result and actual owner intent;post-install failure cannot replay an immutable disk base over newer in-memory edits. Recovery uses existing credits/ring;no new quota or discarded work."
+    },
+    {
+      "id": "I03",
+      "gate": "Actual stored synchronous binary/JSON/known-absent column paths have supported Io context before cold creation only with checked one-column ingress and exact real world/manager/storage binding. Scope retires on refusal/return;foreign consumer and raw direct storage remain explicitly unqualified."
+    },
+    {
+      "id": "I04",
+      "gate": "Actual async decoded geometry/AIR and revalidated absent outputs: exact pending demand,shared cancellation handle,current token,validated target/frame and actual same-world ingress before Io context;scope ends before unrelated mesh/finalize work."
+    },
+    {
+      "id": "I05",
+      "gate": "Actual stale/cancelled/duplicate/foreign-frame/missing-source and parked-capacity outputs do not obtain supported context or lose original work/data. No class-name/codec-format-only tagging."
+    },
+    {
+      "id": "I06",
+      "gate": "Actual existing edited geometry/AIR and retry base conservation,partial signed-height columns,decoded data provenance and AIR cancellation ownership unchanged. Reuse accepted N11 semantics and fresh affected original routes."
+    },
+    {
+      "id": "I07",
+      "gate": "Passive current/source reads allocate0;fixed state/source/manager/world/record layouts unchanged or explicitly priced;new borrowed local source/scope sizes measured. No heap/TLS owner or per-record fields for classification."
+    },
+    {
+      "id": "I08",
+      "gate": "Independent all8 case mapping,registered controls and source restoration,current canonical Release/provenance,receipt/index/ledger/plan/commit/witness. C05 only,not numeric terrain or parent acceptance."
+    }
+  ],
+  "mapping": [
+    {
+      "id": "I01",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I01_ACCEPTANCE_2026_12_12.json",
+        "bytes": 5275,
+        "sha256": "36ebbe46ce7b71abba690249ec0376b9d41b1b573721bd7f7b7df1d653d34c3b"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-recovery-r2\\verification.json",
+        "bytes": 16448,
+        "sha256": "481ff4a8230db3b7068219be18ed0738b016e9679b6ba3d1cf7430fed10af743"
+      }
+    },
+    {
+      "id": "I02",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I02_ACCEPTANCE_2026_12_12.json",
+        "bytes": 8925,
+        "sha256": "760d1196f64fdcc9a8fa9bb9157ed710df89774a5f86d863437e192dc341398e"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i02-prefix-fixed-r3\\verification.json",
+        "bytes": 27804,
+        "sha256": "f19fbe18c8993d5674e36b4846ba35d453495aa1dfe73e470fd2c2832155336f"
+      }
+    },
+    {
+      "id": "I03",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I03_ACCEPTANCE_2026_12_12.json",
+        "bytes": 6667,
+        "sha256": "5af62d86c2d0fbc5b175de6db56b7f665db51faa43f7c38e68e4b841e9659bb2"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i03-r1\\verification.json",
+        "bytes": 15676,
+        "sha256": "6c5941c0987d74c1c7a749cf5adcb8d33bf92f18681ac90bc634e1d4002c840f"
+      }
+    },
+    {
+      "id": "I04",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I04_ACCEPTANCE_2026_12_12.json",
+        "bytes": 10539,
+        "sha256": "ce683fcff0ac6e4cf7ef4ab90a8d2eb81b26216ec0801008874cadef25e93bb0"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i04-r3\\verification.json",
+        "bytes": 29724,
+        "sha256": "37f90add19502378a9bd80484f05a63015845937bda30cfea0a762e32caddb7b"
+      }
+    },
+    {
+      "id": "I05",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I05_ACCEPTANCE_2026_12_12.json",
+        "bytes": 4840,
+        "sha256": "27d2e019c67fd094ce994b22925345bdeaa350c793da0b6239988f2f8a370928"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i05-r1\\verification.json",
+        "bytes": 10103,
+        "sha256": "a475d755e1fb9bab4a4ef5a1924df4dd175bbfdd25608ea12f3e7f2e6411b74a"
+      }
+    },
+    {
+      "id": "I06",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I06_ACCEPTANCE_2026_12_12.json",
+        "bytes": 5094,
+        "sha256": "cda3e5148fae1d4cf62c24b9a6c44fb1fd304fd387e5a4fd56ae6ee08756cd14"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i06-reconcile-r1\\verification.json",
+        "bytes": 9364,
+        "sha256": "a19dc84f0f9c04f2af91227f3e811d5bd1bbf8be3e121a383dfa9f30ee32974d"
+      }
+    },
+    {
+      "id": "I07",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I07_ACCEPTANCE_2026_12_12.json",
+        "bytes": 3265,
+        "sha256": "c800215cc2a4b11ec8c38d3a36e2f5126da4d635b90df9f018656986bf5b9cf1"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i07-r1\\verification.json",
+        "bytes": 9588,
+        "sha256": "b842c5e614d4d07630b8b6d7be9fe778f13baecd147631691cc880d01a0013dd"
+      }
+    },
+    {
+      "id": "I08",
+      "gate": "Independent join all eight original gates,exact artifacts/canonical provenance,receipt/index/ledger/plan/commit and postcommit witness."
+    }
+  ],
+  "production_compile_inputs_unchanged_since_I04": true,
+  "current_canonical_Release_provenance": true,
+  "source_restored": true,
+  "C05_cases_complete": 8,
+  "C05_cases_total": 8,
+  "C05_complete": true,
+  "context_phases_complete": 5,
+  "context_phases_total": 8,
+  "K02_numeric_components_complete": 4,
+  "K02_numeric_components_total": 5,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "packages_complete": 35,
+  "packages_total": 42,
+  "execution_cards_remaining": 23,
+  "full_S0_S6_complete": false,
+  "desktop_native_run": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06: register finite actual cooperative input/direct/worker installs and real predecessor transition capture before edits;reuse accepted N12 input/entry/output/lifecycle receipts exactly. Do not infer closed terrain domain from context or reset unknown history in getters. Then C07 loaded-only/vertical physics/raw-custom omission closure and pricing,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+}

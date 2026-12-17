@@ -30,12 +30,27 @@ void UGuiTabBar::SetTabEnabled(std::vector<bool> enabled)
   }
 }
 
+void UGuiTabBar::SetTabs(std::vector<std::string> labels, std::vector<bool> enabled)
+{
+  enabled.resize(labels.size(), true);
+  Labels.swap(labels);
+  Enabled.swap(enabled);
+  if (ActiveTab >= static_cast<int>(Labels.size()))
+    ActiveTab = Labels.empty() ? 0 : static_cast<int>(Labels.size()) - 1;
+}
+
 void UGuiTabBar::SetActiveTab(int tab)
 {
   if (tab >= 0 && tab < static_cast<int>(Labels.size()))
   {
     ActiveTab = tab;
   }
+}
+
+void UGuiTabBar::SetTabEnabled(size_t index, bool enabled)
+{
+  if (index < Enabled.size())
+    Enabled[index] = enabled;
 }
 
 void UGuiTabBar::SetOnTabChanged(std::function<void(int)> handler)
@@ -54,7 +69,7 @@ void UGuiTabBar::Draw(UGuiRenderer &renderer)
   {
     return;
   }
-  const int tabW = Bounds.W / static_cast<int>(Labels.size());
+    const int tabW = std::max(1, Bounds.W / static_cast<int>(Labels.size()));
   for (size_t i = 0; i < Labels.size(); ++i)
   {
     GuiRect tabRect{Bounds.X + static_cast<int>(i) * tabW, Bounds.Y, tabW,
@@ -99,7 +114,7 @@ bool UGuiTabBar::OnMouseDown(const GuiMouseEvent &event)
   {
     return false;
   }
-  const int tabW = Bounds.W / static_cast<int>(Labels.size());
+  const int tabW = std::max(1, Bounds.W / static_cast<int>(Labels.size()));
   const int index = (event.X - Bounds.X) / tabW;
   if (index >= 0 && index < static_cast<int>(Labels.size()))
   {

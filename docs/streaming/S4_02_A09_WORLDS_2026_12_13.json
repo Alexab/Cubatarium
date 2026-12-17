@@ -1,0 +1,144 @@
+{
+  "head": "f9e898571592c3ea5e9de7e27ca5f9c321e328cb",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\postcommit-witness.json",
+    "sha256": "e7989751e2b464f77f783d9f0a2e742d2b3dd5d5f592fe47d825d8bf4328ed2f",
+    "bytes": 3226
+  },
+  "source": "6451f53e20a87e2d6667f2c65a2e8ae6abe0c5b74a1931833806ec3908da0d8c",
+  "history": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W13_WORLD_OWNED_CERTIFICATE_2026_11_26.json",
+      "sha256": "305f33363a1e51144f084e2472c231218a6d2c1bb286cdfbfab01f35a21046d6",
+      "bytes": 380833
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W14_RETAINED_ROOTS_CERTIFICATE_2026_11_26.json",
+      "sha256": "841b3a66e6722509b9bd96338c8615c78dfd594efb61a1f163cd861a970ec885",
+      "bytes": 358441
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W15_APPLICATION_OPERATIONS_CERTIFICATE_2026_11_26.json",
+      "sha256": "d3352c72fa7eea1f79967ff6f1f4c8af618c6c7b14cd8e566a1412fb6c4771f2",
+      "bytes": 342354
+    }
+  ],
+  "profile": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_PROFILE_ACCEPTANCE_2026_12_13.json",
+    "sha256": "e965d442392ca61557a2eef0570816ac4428b06b5e4e4810766a467ca9d37c8e",
+    "bytes": 20923
+  },
+  "provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-storage-r1\\release-provenance.json",
+    "sha256": "bc2ab3a126d2d7a3c4f9e2a10947f81a9637f6c85341973bbd05f48a06c589f1",
+    "bytes": 362545
+  },
+  "commands": {
+    "units": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "application_operation_storage_test",
+      "worldgen_scatter_block_resolve_test",
+      "world_owned_storage_test",
+      "root_storage_source_test",
+      "member_callback_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "worldowned": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\worldowned.json"
+    ],
+    "member-callbacks": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\member_callback_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\member-callbacks.json"
+    ],
+    "root-storage": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\root_storage_source_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\root-storage.json"
+    ],
+    "actions": [
+      "build/desktop-msvc/Release/application_operation_storage_test.exe",
+      "--action-lifetime",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\actions.json"
+    ],
+    "operations": [
+      "build/desktop-msvc/Release/application_operation_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\operations.json"
+    ],
+    "whole": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--merge-rebuild-whole-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\whole.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/application_operation_storage_test.exe",
+      "--action-lifetime",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\repeat.json"
+    ],
+    "reapply": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\reapply",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ]
+  },
+  "env": {
+    "CUBA_CATALOG_ROOT_SOURCE": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\roots",
+    "CUBA_PACK_REAPPLY": "1",
+    "CUBA_STARTUP_PROGRESS": "1",
+    "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\domain"
+  },
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "timeout_seconds": {
+    "units": 1800,
+    "worldowned": 300,
+    "member-callbacks": 300,
+    "root-storage": 300,
+    "actions": 300,
+    "operations": 300,
+    "whole": 300,
+    "repeat": 300,
+    "reapply": 1200
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1",
+  "reader": "python -B docs/streaming/readers/a09_worlds.py",
+  "outputs": [
+    "per-command outcomes and reports",
+    "flight runtime and root phase files",
+    "verification.json"
+  ],
+  "cases": [
+    "W13 generation, lighting and ten callback cells. Match borrowed context, source request totals and retirement.",
+    "W14 five root kinds and 35 member slots, weak and repeated identities counted once. Parent and embedded shells separate.",
+    "W15 move/execute, nested and replacement, exception and retirement. Separate executing, runner, captured bytes and member wrappers.",
+    "Release menu and in-game root and domain snapshots, forced pack reapply. Match A04 owner totals and aliases to active world. Reject duplicates, omitted and invalid inputs. Exact configuration and world restoration. Require normal generation shutdown and provenance."
+  ],
+  "scope": "Current launcher, two native phases and selected fixture transitions. Exclude GPU and process totals. No W81 or full visual verdict."
+}

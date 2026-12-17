@@ -1,0 +1,94 @@
+{
+  "schema": "smoke-terrain-ui-component-integration.v1",
+  "date": "2026-11-29",
+  "scope": "Wire the already emitted terrain and save-error UI native reports into the opt-in smoke verdict after startup scope reduction and before finalization",
+  "native_replay": {
+    "status": "PASS",
+    "archive": "build/desktop-msvc/s4-sync-callback-retirement/native-current-55e",
+    "launch_git_sha": "b6ebd0133493da2884f678aa230fb4a425ce42bd",
+    "release_build_git_sha": "55e17938d1bc939847e4992c31e2aefea78fa893",
+    "release_exe_sha256": "cd7adaddf081c430b7c49bb3c2fbd9802edb4e4cbb91da7c2436d15f1f54427a",
+    "build_provenance_sha256": "03a7fbae646020749db41c1f4f5b5cb863ad193dfc704fdd1ed7c427af4c8791",
+    "historical_input_sha256": {
+      "route.json": "56ac0495b910b93226e0c8ee30e4b10cf56f11c7d2e8d3b36aa6c1b2b9d8d5d7",
+      "legacy-gates.json": "043850cdce8f96c63d886c629610c1a96e80f7411f21987afc9bd205bc00ed7b",
+      "smoke-verdict.json": "a14bd67966ec5e9864eafee6d844aa2c244b3aaeaeeb114c85bc5c6e3f874328",
+      "flight_sim_report.json": "17ba0f954657f5a53ae8a699d73ca73b5b9f88a65eec619dc4bf8d288055d9f6",
+      "terrain-save-probe/report.json": "7b79eb5f0729145036743ad4b9f1bdd81481e572263261b448888e0ddb061f36",
+      "terrain-save-probe/save-error-ui/report.json": "1efb743772abede98222f9b8e2dc7770d7ca4be1fa93e8c72ca4cdf0ea5da78d"
+    },
+    "replay_artifact": "build/desktop-msvc/s4-sync-callback-retirement/native-current-55e-terrain-ui-components-replay.json",
+    "replay_artifact_sha256": "cbbaa44af62b5f1af2576f4f7b996f074f41124fa4fdfa1a130fb407955916da",
+    "original_outputs_preserved": true,
+    "components": {
+      "terrain_save_failure": {
+        "status": "PASS",
+        "cases": 20,
+        "mode": "save_lifecycle"
+      },
+      "save_error_ui": {
+        "status": "PASS",
+        "queued_disk_full_fault_count": 1
+      }
+    },
+    "aggregate_before": "UNTESTED",
+    "aggregate_after": "UNTESTED",
+    "still_untested": {
+      "route": "not_requested_in_startup_only_scope",
+      "inspection": "not_requested_in_startup_only_scope",
+      "visual": "not_requested_in_startup_only_scope",
+      "fixture_opaque_depth": "not_requested_in_startup_only_scope",
+      "performance": "no_approved_performance_baseline"
+    }
+  },
+  "comparison": {
+    "archive": "build/desktop-msvc/s4-q01-write-extents-flat",
+    "route_options": {
+      "flat_publication": true,
+      "face_repair_only": false,
+      "flow_only": true
+    },
+    "flow_component": "PASS",
+    "save_lifecycle_covered": false,
+    "presented_as_default": "FAIL",
+    "ui_component": "FAIL",
+    "ui_reason": "Historical direct fatal-handler fixture did not inject disk-full through the WindowManager autosave scheduler",
+    "historical_input_sha256": {
+      "route.json": "79a3ac38f745026fd0797ca89d01c285c91e3abfe532befd2ddb8e85d608cf4e",
+      "legacy-gates.json": "e3be3427cb072379cc5382e88d6913ac5a7eb7430c312dcec0cf609a5b152084",
+      "smoke-verdict.json": "3aa06f2e1a95c028fb5e757a400f1732394f0be89fb3236a77ee97cb340ba8da",
+      "flight_sim_report.json": "839ac4bc6396b6145eaac289dd3f4eb0021bde558962acc6d48ca247422e6a79",
+      "terrain-save-probe/report.json": "90575405ae76800fee6ba14fb2c8046861d8dba7a2837e23617b2dee7b8e00cf",
+      "terrain-save-probe/save-error-ui/report.json": "65452306584f549021ae5d0dcc569bf6dff02cb667c4dbc9510066928d481ce9"
+    }
+  },
+  "scoped_contract": {
+    "missing_report": "UNTESTED",
+    "malformed_or_incomplete_success_or_native_failure": "FAIL",
+    "valid_matching_report": "PASS",
+    "report_modes": [
+      "save_lifecycle",
+      "flat_section_publication",
+      "face_repair_lifecycle",
+      "flow_signed_publication"
+    ],
+    "flat_save_lifecycle_covered": false,
+    "ui_scope": "Observed save error, mouse retry and the isolated queued disk-full autosave failure. The displayed error message is an expected positive witness.",
+    "aggregation": "The existing mandatory components and finalize contract still determine aggregate smoke status."
+  },
+  "verification": {
+    "python_tests_passed": 52,
+    "test_commands": [
+      "python -B -m unittest discover -s tools -p test_engine_terrain_probe_evidence.py -v",
+      "python -B -m unittest discover -s tools -p test_engine_smoke_run.py",
+      "python -B -m unittest discover -s tools -p test_engine_verdict_contract.py"
+    ],
+    "native_execution": false,
+    "native_build": false
+  },
+  "limitations": [
+    "This replay changes the interpretation of sealed reports only. The archived binaries, native verdict and legacy gate bytes retain their historical identity.",
+    "The writer reports a narrow isolated terrain and UI fixture. Flat reports cover their requested case. General route, visual, inspection and performance acceptance keep their existing gates.",
+    "The UI report verifies the isolated queued capture fault and recovery surface. Wider autosave entry points and disk failure locations keep their existing acceptance requirements."
+  ]
+}

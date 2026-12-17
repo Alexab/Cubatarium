@@ -1,0 +1,1228 @@
+{
+  "contract": {
+    "path": "docs/streaming/R1_FOCUS_2026_12_17.json",
+    "sha256": "f4956ee31f50f9a887cab9a5e4e3c74598d25786cafc4993c15e7cdda7531df9"
+  },
+  "artifact": {
+    "path": "build/desktop-msvc/r1-focus-17/timing-result.json",
+    "sha256": "71782a4fe0febc436cd0c62c9a71e4567405f97864fbb2935836a46c36b4d0e8"
+  },
+  "runs": [
+    {
+      "profile": "diagnostic",
+      "folder": "build\\desktop-msvc\\r1-focus-17\\diagnostic1",
+      "segments": {
+        "motion": {
+          "frames": 1557,
+          "seconds": 53.4493335,
+          "fps": 29.1303913078729,
+          "median_ms": 29.4686,
+          "p95_ms": 70.9331,
+          "max_ms": 124.9271,
+          "over_100_ms": 2,
+          "stutter_review": true,
+          "mean_ms": {
+            "wall_ms": 34.32840944123314,
+            "physics_ms": 8.974426846499679,
+            "move_ms": 0.2726300578034682,
+            "block_ms": 8.552036929993577,
+            "drain_ms": 0.14966974951830442,
+            "stream_ms": 15.739693770070648,
+            "mesh_ms": 6.68646981374438,
+            "render_ms": 8.874408349389853,
+            "blocks_ms": 0.0005124598587026332,
+            "fluids_ms": 0.2558786769428388,
+            "relight_ms": 6.4928333975594095,
+            "visual_ms": 1.7959427103403982,
+            "light_near_geometry_ms": 2.0842490044958253,
+            "light_near_level_ms": 0.2100374438021837,
+            "light_ring_geometry_ms": 1.230253628773282,
+            "light_ring_level_ms": 0.10448471419396275,
+            "light_far_geometry_ms": 2.4298610147719972,
+            "light_far_level_ms": 0.4043267180475273
+          }
+        },
+        "stop": {
+          "frames": 1034,
+          "seconds": 19.989189,
+          "fps": 51.72796154961565,
+          "median_ms": 19.1766,
+          "p95_ms": 20.698,
+          "max_ms": 33.3683,
+          "over_100_ms": 0,
+          "stutter_review": false,
+          "mean_ms": {
+            "wall_ms": 19.33190425531915,
+            "physics_ms": 0.06837785299806576,
+            "move_ms": 0.06447862669245648,
+            "block_ms": 0.0022756286266924566,
+            "drain_ms": 0.001539651837524178,
+            "stream_ms": 14.361296228239846,
+            "mesh_ms": 1.8490562862669246,
+            "render_ms": 4.707385396518375,
+            "blocks_ms": 0.0004439071566731141,
+            "fluids_ms": 0.0007362669245647969,
+            "relight_ms": 0.0001788201160541586,
+            "visual_ms": 6.37330754352031e-05,
+            "light_near_geometry_ms": 0.0,
+            "light_near_level_ms": 0.0,
+            "light_ring_geometry_ms": 0.0,
+            "light_ring_level_ms": 0.0,
+            "light_far_geometry_ms": 0.0,
+            "light_far_level_ms": 0.0
+          }
+        },
+        "other": {
+          "frames": 1231,
+          "seconds": 30.6386512,
+          "fps": 40.17800888049536,
+          "median_ms": 20.2922,
+          "p95_ms": 44.465,
+          "max_ms": 101.6367,
+          "over_100_ms": 1,
+          "stutter_review": false,
+          "mean_ms": {
+            "wall_ms": 24.889237367993502,
+            "physics_ms": 2.882520958570268,
+            "move_ms": 0.2935003249390739,
+            "block_ms": 2.5814666937449227,
+            "drain_ms": 0.0074714865962632005,
+            "stream_ms": 15.890136149471974,
+            "mesh_ms": 2.433745085296507,
+            "render_ms": 5.887474979691308,
+            "blocks_ms": 0.00049374492282697,
+            "fluids_ms": 0.06608578391551584,
+            "relight_ms": 2.5104398050365555,
+            "visual_ms": 0.002233549959382616,
+            "light_near_geometry_ms": 0.0,
+            "light_near_level_ms": 0.0,
+            "light_ring_geometry_ms": 0.0,
+            "light_ring_level_ms": 0.0,
+            "light_far_geometry_ms": 1.8967605199025184,
+            "light_far_level_ms": 0.6040476848090983
+          }
+        }
+      },
+      "minimum_met": false,
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "smoke_status": "UNTESTED",
+      "slowest_motion": [
+        {
+          "frame": 854.0,
+          "wall_ms": 124.9271,
+          "time_s": 20.3656382,
+          "forward": 1.0,
+          "stopped": 0.0,
+          "x": 12.9372968674,
+          "y": 74.2873382568,
+          "z": 51.1983718872,
+          "physics_ms": 20.5356,
+          "move_ms": 0.5483,
+          "block_ms": 19.4579,
+          "drain_ms": 0.5291,
+          "stream_ms": 48.776,
+          "mesh_ms": 14.8013,
+          "render_ms": 52.8951,
+          "blocks_ms": 0.0005,
+          "fluids_ms": 0.3425,
+          "relight_ms": 12.5739,
+          "visual_ms": 6.5321,
+          "edits": 3.0,
+          "columns": 2.0,
+          "reused": 1.0,
+          "sky_rows": 0.0,
+          "blocked": 0.0,
+          "missing": 1.0,
+          "distance": 1.0,
+          "holes": 1.0,
+          "pending": 8.0,
+          "underfeet": 1.0,
+          "light_near_geometry_calls": 1.0,
+          "light_near_geometry_ms": 12.4646,
+          "light_near_level_calls": 0.0,
+          "light_near_level_ms": 0.0,
+          "light_ring_geometry_calls": 0.0,
+          "light_ring_geometry_ms": 0.0,
+          "light_ring_level_calls": 0.0,
+          "light_ring_level_ms": 0.0,
+          "light_far_geometry_calls": 0.0,
+          "light_far_geometry_ms": 0.0,
+          "light_far_level_calls": 0.0,
+          "light_far_level_ms": 0.0
+        },
+        {
+          "frame": 2340.0,
+          "wall_ms": 124.236,
+          "time_s": 70.4678542,
+          "forward": 1.0,
+          "stopped": 0.0,
+          "x": -273.12008667,
+          "y": 74.2873382568,
+          "z": 51.1983718872,
+          "physics_ms": 13.861,
+          "move_ms": 0.0557,
+          "block_ms": 13.2679,
+          "drain_ms": 0.5373,
+          "stream_ms": 37.3398,
+          "mesh_ms": 9.9056,
+          "render_ms": 72.2759,
+          "blocks_ms": 0.0003,
+          "fluids_ms": 1.1502,
+          "relight_ms": 12.0866,
+          "visual_ms": 0.0246,
+          "edits": 40.0,
+          "columns": 5.0,
+          "reused": 2.0,
+          "sky_rows": 2.0,
+          "blocked": 0.0,
+          "missing": 1.0,
+          "distance": 5.0,
+          "holes": 0.0,
+          "pending": 0.0,
+          "underfeet": 1.0,
+          "light_near_geometry_calls": 0.0,
+          "light_near_geometry_ms": 0.0,
+          "light_near_level_calls": 0.0,
+          "light_near_level_ms": 0.0,
+          "light_ring_geometry_calls": 0.0,
+          "light_ring_geometry_ms": 0.0,
+          "light_ring_level_calls": 0.0,
+          "light_ring_level_ms": 0.0,
+          "light_far_geometry_calls": 2.0,
+          "light_far_geometry_ms": 11.8674,
+          "light_far_level_calls": 1.0,
+          "light_far_level_ms": 0.0261
+        },
+        {
+          "frame": 1001.0,
+          "wall_ms": 97.7444,
+          "time_s": 26.8876779,
+          "forward": 1.0,
+          "stopped": 0.0,
+          "x": -20.1426715851,
+          "y": 74.2873382568,
+          "z": 51.1983718872,
+          "physics_ms": 34.6716,
+          "move_ms": 0.504,
+          "block_ms": 33.8719,
+          "drain_ms": 0.2955,
+          "stream_ms": 44.2981,
+          "mesh_ms": 10.7136,
+          "render_ms": 16.3868,
+          "blocks_ms": 0.0005,
+          "fluids_ms": 0.2405,
+          "relight_ms": 27.0569,
+          "visual_ms": 6.5612,
+          "edits": 11.0,
+          "columns": 3.0,
+          "reused": 0.0,
+          "sky_rows": 1.0,
+          "blocked": 0.0,
+          "missing": 1.0,
+          "distance": 5.0,
+          "holes": 0.0,
+          "pending": 0.0,
+          "underfeet": 1.0,
+          "light_near_geometry_calls": 2.0,
+          "light_near_geometry_ms": 14.2648,
+          "light_near_level_calls": 0.0,
+          "light_near_level_ms": 0.0,
+          "light_ring_geometry_calls": 1.0,
+          "light_ring_geometry_ms": 12.7881,
+          "light_ring_level_calls": 0.0,
+          "light_ring_level_ms": 0.0,
+          "light_far_geometry_calls": 0.0,
+          "light_far_geometry_ms": 0.0,
+          "light_far_level_calls": 0.0,
+          "light_far_level_ms": 0.0
+        },
+        {
+          "frame": 851.0,
+          "wall_ms": 96.9395,
+          "time_s": 20.0571251,
+          "forward": 1.0,
+          "stopped": 0.0,
+          "x": 13.9572973251,
+          "y": 74.2873382568,
+          "z": 51.1983718872,
+          "physics_ms": 25.5188,
+          "move_ms": 0.4599,
+          "block_ms": 24.6937,
+          "drain_ms": 0.3652,
+          "stream_ms": 53.6017,
+          "mesh_ms": 7.1227,
+          "render_ms": 15.8941,
+          "blocks_ms": 0.0004,
+          "fluids_ms": 0.4565,
+          "relight_ms": 17.9536,
+          "visual_ms": 6.2728,
+          "edits": 8.0,
+          "columns": 2.0,
+          "reused": 0.0,
+          "sky_rows": 1.0,
+          "blocked": 0.0,
+          "missing": 1.0,
+          "distance": 5.0,
+          "holes": 0.0,
+          "pending": 5.0,
+          "underfeet": 1.0,
+          "light_near_geometry_calls": 1.0,
+          "light_near_geometry_ms": 5.883,
+          "light_near_level_calls": 1.0,
+          "light_near_level_ms": 12.0085,
+          "light_ring_geometry_calls": 0.0,
+          "light_ring_geometry_ms": 0.0,
+          "light_ring_level_calls": 0.0,
+          "light_ring_level_ms": 0.0,
+          "light_far_geometry_calls": 0.0,
+          "light_far_geometry_ms": 0.0,
+          "light_far_level_calls": 0.0,
+          "light_far_level_ms": 0.0
+        },
+        {
+          "frame": 850.0,
+          "wall_ms": 94.5436,
+          "time_s": 19.9601856,
+          "forward": 1.0,
+          "stopped": 0.0,
+          "x": 14.2972974777,
+          "y": 74.2873382568,
+          "z": 51.1983718872,
+          "physics_ms": 33.4775,
+          "move_ms": 0.5944,
+          "block_ms": 32.4366,
+          "drain_ms": 0.4465,
+          "stream_ms": 44.9588,
+          "mesh_ms": 7.7643,
+          "render_ms": 14.1114,
+          "blocks_ms": 0.0005,
+          "fluids_ms": 0.4204,
+          "relight_ms": 24.0413,
+          "visual_ms": 7.9591,
+          "edits": 6.0,
+          "columns": 3.0,
+          "reused": 1.0,
+          "sky_rows": 1.0,
+          "blocked": 0.0,
+          "missing": 1.0,
+          "distance": 5.0,
+          "holes": 0.0,
+          "pending": 5.0,
+          "underfeet": 1.0,
+          "light_near_geometry_calls": 1.0,
+          "light_near_geometry_ms": 5.8652,
+          "light_near_level_calls": 1.0,
+          "light_near_level_ms": 18.1125,
+          "light_ring_geometry_calls": 0.0,
+          "light_ring_geometry_ms": 0.0,
+          "light_ring_level_calls": 0.0,
+          "light_ring_level_ms": 0.0,
+          "light_far_geometry_calls": 0.0,
+          "light_far_geometry_ms": 0.0,
+          "light_far_level_calls": 0.0,
+          "light_far_level_ms": 0.0
+        },
+        {
+          "frame": 999.0,
+          "wall_ms": 93.9538,
+          "time_s": 26.716795,
+          "forward": 1.0,
+          "stopped": 0.0,
+          "x": -19.4626789093,
+          "y": 74.2873382568,
+          "z": 51.1983718872,
+          "physics_ms": 28.8443,
+          "move_ms": 0.5744,
+          "block_ms": 28.1128,
+          "drain_ms": 0.157,
+          "stream_ms": 43.6472,
+          "mesh_ms": 19.0915,
+          "render_ms": 18.3089,
+          "blocks_ms": 0.0005,
+          "fluids_ms": 0.3335,
+          "relight_ms": 22.9245,
+          "visual_ms": 4.8425,
+          "edits": 17.0,
+          "columns": 3.0,
+          "reused": 1.0,
+          "sky_rows": 0.0,
+          "blocked": 0.0,
+          "missing": 1.0,
+          "distance": 5.0,
+          "holes": 0.0,
+          "pending": 1.0,
+          "underfeet": 1.0,
+          "light_near_geometry_calls": 1.0,
+          "light_near_geometry_ms": 10.1553,
+          "light_near_level_calls": 0.0,
+          "light_near_level_ms": 0.0,
+          "light_ring_geometry_calls": 1.0,
+          "light_ring_geometry_ms": 12.6849,
+          "light_ring_level_calls": 0.0,
+          "light_ring_level_ms": 0.0,
+          "light_far_geometry_calls": 0.0,
+          "light_far_geometry_ms": 0.0,
+          "light_far_level_calls": 0.0,
+          "light_far_level_ms": 0.0
+        },
+        {
+          "frame": 2101.0,
+          "wall_ms": 93.8187,
+          "time_s": 60.3203576,
+          "forward": 1.0,
+          "stopped": 0.0,
+          "x": -212.316375732,
+          "y": 74.2873382568,
+          "z": 51.1983718872,
+          "physics_ms": 27.6119,
+          "move_ms": 0.0827,
+          "block_ms": 27.1277,
+          "drain_ms": 0.4015,
+          "stream_ms": 48.0642,
+          "mesh_ms": 11.9323,
+          "render_ms": 17.8315,
+          "blocks_ms": 0.0015,
+          "fluids_ms": 0.6988,
+          "relight_ms": 26.4019,
+          "visual_ms": 0.018,
+          "edits": 16.0,
+          "columns": 5.0,
+          "reused": 1.0,
+          "sky_rows": 4.0,
+          "blocked": 0.0,
+          "missing": 1.0,
+          "distance": 5.0,
+          "holes": 0.0,
+          "pending": 3.0,
+          "underfeet": 1.0,
+          "light_near_geometry_calls": 0.0,
+          "light_near_geometry_ms": 0.0,
+          "light_near_level_calls": 0.0,
+          "light_near_level_ms": 0.0,
+          "light_ring_geometry_calls": 1.0,
+          "light_ring_geometry_ms": 9.9327,
+          "light_ring_level_calls": 0.0,
+          "light_ring_level_ms": 0.0,
+          "light_far_geometry_calls": 3.0,
+          "light_far_geometry_ms": 16.3724,
+          "light_far_level_calls": 0.0,
+          "light_far_level_ms": 0.0
+        },
+        {
+          "frame": 852.0,
+          "wall_ms": 93.8098,
+          "time_s": 20.1509349,
+          "forward": 1.0,
+          "stopped": 0.0,
+          "x": 13.6172971725,
+          "y": 74.2873382568,
+          "z": 51.1983718872,
+          "physics_ms": 29.6448,
+          "move_ms": 0.4953,
+          "block_ms": 28.8656,
+          "drain_ms": 0.2838,
+          "stream_ms": 44.4661,
+          "mesh_ms": 8.2794,
+          "render_ms": 16.3817,
+          "blocks_ms": 0.0004,
+          "fluids_ms": 0.395,
+          "relight_ms": 21.8547,
+          "visual_ms": 6.5939,
+          "edits": 10.0,
+          "columns": 2.0,
+          "reused": 0.0,
+          "sky_rows": 0.0,
+          "blocked": 0.0,
+          "missing": 1.0,
+          "distance": 5.0,
+          "holes": 0.0,
+          "pending": 5.0,
+          "underfeet": 1.0,
+          "light_near_geometry_calls": 2.0,
+          "light_near_geometry_ms": 21.8529,
+          "light_near_level_calls": 0.0,
+          "light_near_level_ms": 0.0,
+          "light_ring_geometry_calls": 0.0,
+          "light_ring_geometry_ms": 0.0,
+          "light_ring_level_calls": 0.0,
+          "light_ring_level_ms": 0.0,
+          "light_far_geometry_calls": 0.0,
+          "light_far_geometry_ms": 0.0,
+          "light_far_level_calls": 0.0,
+          "light_far_level_ms": 0.0
+        },
+        {
+          "frame": 2280.0,
+          "wall_ms": 93.7175,
+          "time_s": 67.8207311,
+          "forward": 1.0,
+          "stopped": 0.0,
+          "x": -257.419128418,
+          "y": 74.2873382568,
+          "z": 51.1983718872,
+          "physics_ms": 13.7662,
+          "move_ms": 0.0553,
+          "block_ms": 13.6775,
+          "drain_ms": 0.0333,
+          "stream_ms": 24.8336,
+          "mesh_ms": 4.9597,
+          "render_ms": 54.8821,
+          "blocks_ms": 0.0006,
+          "fluids_ms": 0.4368,
+          "relight_ms": 13.2182,
+          "visual_ms": 0.0149,
+          "edits": 29.0,
+          "columns": 2.0,
+          "reused": 0.0,
+          "sky_rows": 2.0,
+          "blocked": 0.0,
+          "missing": 0.0,
+          "distance": 0.0,
+          "holes": 0.0,
+          "pending": 0.0,
+          "underfeet": 1.0,
+          "light_near_geometry_calls": 0.0,
+          "light_near_geometry_ms": 0.0,
+          "light_near_level_calls": 0.0,
+          "light_near_level_ms": 0.0,
+          "light_ring_geometry_calls": 0.0,
+          "light_ring_geometry_ms": 0.0,
+          "light_ring_level_calls": 0.0,
+          "light_ring_level_ms": 0.0,
+          "light_far_geometry_calls": 2.0,
+          "light_far_geometry_ms": 13.2156,
+          "light_far_level_calls": 0.0,
+          "light_far_level_ms": 0.0
+        },
+        {
+          "frame": 1739.0,
+          "wall_ms": 93.7039,
+          "time_s": 46.2648832,
+          "forward": 1.0,
+          "stopped": 0.0,
+          "x": -128.511260986,
+          "y": 74.2873382568,
+          "z": 51.1983718872,
+          "physics_ms": 0.3773,
+          "move_ms": 0.3684,
+          "block_ms": 0.0053,
+          "drain_ms": 0.0034,
+          "stream_ms": 23.7083,
+          "mesh_ms": 9.4863,
+          "render_ms": 69.1963,
+          "blocks_ms": 0.0012,
+          "fluids_ms": 0.0026,
+          "relight_ms": 0.0002,
+          "visual_ms": 0.0001,
+          "edits": 0.0,
+          "columns": 0.0,
+          "reused": 0.0,
+          "sky_rows": 0.0,
+          "blocked": 0.0,
+          "missing": 0.0,
+          "distance": 0.0,
+          "holes": 0.0,
+          "pending": 0.0,
+          "underfeet": 1.0,
+          "light_near_geometry_calls": 0.0,
+          "light_near_geometry_ms": 0.0,
+          "light_near_level_calls": 0.0,
+          "light_near_level_ms": 0.0,
+          "light_ring_geometry_calls": 0.0,
+          "light_ring_geometry_ms": 0.0,
+          "light_ring_level_calls": 0.0,
+          "light_ring_level_ms": 0.0,
+          "light_far_geometry_calls": 0.0,
+          "light_far_geometry_ms": 0.0,
+          "light_far_level_calls": 0.0,
+          "light_far_level_ms": 0.0
+        }
+      ],
+      "artifacts": {
+        "route.json": "0bcc64196e2e9f8b20bcbd8a9d027dc25f9f42630d6da8972e8c48a65a682c02",
+        "flight-frames.csv": "2a90ac0e7ecc55e6be8b26d55fcc0946e55c7965b47ad1d67e99e07f87977a93",
+        "flight_sim_report.json": "472282de64043355813b1d76b07b24fb38cc371590e5a83b9fb548425abf5bba",
+        "bot-route.json": "6f9b17a3d1b9216ece59c90e91fb86960311fbe1fd38f0b6f2dac0e20bb731f5",
+        "smoke-verdict.json": "6763e80ad52465a7124a770fdd7737c03b5af1f7f9e1a4a4b21f8e67473dced3",
+        "legacy-gates.json": "fb9b6aedf77b89d3bc34b285dd07754661b128ad4c41517b710963001fbcacde",
+        "desktop-normal-shutdown.json": "930dffa9c79f572cbff2b3c3f11504e0e35a4b7a852fe6456c69f05cef6671ce",
+        "diagnostic_bot.jsonl": "05e7fa5669d215584db3153ebf5c436aa9ef3fe3cdb5ec44068df70356123b8e",
+        "runner.log": "918793d11cad912309673933e2d39c7816d2f96e5b5e06080ef4b370442f8928"
+      },
+      "moving_frames_over100_with_multiple_light_columns": 1,
+      "blocked_frames": 0,
+      "near_mesh_signal_frames": 2,
+      "renderer": "I20261217 12:25:19.740246 12052 RenderBackendCapsProbe.cpp:129] [RenderBackendCaps] probe version=\"3.3.0 Core Profile Context 26.12.1.261116\" renderer=\"AMD Radeon (TM) Graphics\" compute=1 ssbo=1 mdi=1",
+      "flight_local": [
+        "2026-12-17T12:25:18",
+        "2026-12-17T12:28:48"
+      ],
+      "spike_analysis": {
+        "perf": {
+          "path": "build/desktop-msvc/r1-focus-17/diagnostic1/logs/perf_20261217-122520_14620.jsonl",
+          "sha256": "8b540bc9bc24e65a63e9566c6ba83d111cdd92f8d1699af131d7d7b0321f9ab7"
+        },
+        "scope": "motion spikes only. CSV frame=perf frame_epoch+1 and mesh_ms matches to <0.003 ms. Dispatch time excludes worker and delivery.",
+        "spikes": 2,
+        "dirty_above15": 0,
+        "above80_pending": 0,
+        "max_first_mesh_ms": 0.4245,
+        "peaks": [
+          {
+            "frame_epoch": 853,
+            "player_x": 13,
+            "motion_wall_ms": 124.9271,
+            "relight_ms": 12.5739,
+            "mesh_emerge_ms": 14.8013,
+            "prep_dirty_thrash_ms": 1.648,
+            "mark_relit_total_ms": 0.0607,
+            "pending_light_n": 84,
+            "dirty_n": 327,
+            "column_flow_dispatch_first_mesh_ms_max": 0.2944
+          },
+          {
+            "frame_epoch": 2339,
+            "player_x": -273,
+            "motion_wall_ms": 124.236,
+            "relight_ms": 12.0866,
+            "mesh_emerge_ms": 9.9056,
+            "prep_dirty_thrash_ms": 0.0014,
+            "mark_relit_total_ms": 0.0425,
+            "pending_light_n": 76,
+            "dirty_n": 270,
+            "column_flow_dispatch_first_mesh_ms_max": 0.4245
+          }
+        ]
+      },
+      "stop_tail": {
+        "seconds": 2,
+        "frames": 105,
+        "relight_ms": 0.016900000000000002,
+        "edits": 0.0,
+        "pending_mean": 0.0
+      },
+      "motion_edits": 14025.0
+    }
+  ],
+  "observations": {
+    "path": "build/desktop-msvc/r1-focus-17/observed-load.jsonl",
+    "sha256": "a2cee76f0718cdba05d475b9ab8821d3bfdde5e1ecafeb15a246c0a3273ab027"
+  },
+  "load": "Observation samples only, not continuous.",
+  "tests_passed": null,
+  "analyzer_tests_passed": null,
+  "inputs": [
+    {
+      "path": "src/World/Streaming/WorldStreaming.cpp",
+      "sha256": "8c72e8c60fbeeb74825f42676b42ff194023ec2a57530be1b85d148e07c2d133"
+    },
+    {
+      "path": "src/World/Core/World.cpp",
+      "sha256": "b815bfb7831831595f578e2f7eed6b70cba45dc28a6b245caf69b24e2723e1db"
+    },
+    {
+      "path": "src/World/Core/BlockWorld.cpp",
+      "sha256": "61c55ccb7c9403d8891e0599ecca3434453fea0154919f94a2ccf826d57f0d7e"
+    }
+  ],
+  "binary": {
+    "path": "build/desktop-msvc/r1-focus-17/Cubatarium.exe",
+    "sha256": "961acf726ee3fb2e937360c6193e8f8c0bb809f193c565ed5915a5d6fe2c96ce"
+  },
+  "provenance": {
+    "path": "build/desktop-msvc/r1-focus-17/release-provenance.json",
+    "sha256": "0ad03953cf53544e0d0fba94acbdd88789593351f3bd7696969546a659845af5"
+  },
+  "logs": [
+    {
+      "path": "build/desktop-msvc/r1-focus-17/run2.log",
+      "sha256": "eb9aa4fc73f86ad71c232c75247f7dd99feba864a3ef8289b184ac7df7acf207"
+    },
+    {
+      "path": "build/desktop-msvc/r1-focus-17/run3.log",
+      "sha256": "9f1f544b8b490370e58454604dc13e2920f757050d04d8889ce34f8e43d47feb"
+    }
+  ],
+  "restored": true,
+  "focus": {
+    "perf": {
+      "path": "build/desktop-msvc/r1-focus-17/diagnostic1/logs/perf_20261217-122520_14620.jsonl",
+      "sha256": "8b540bc9bc24e65a63e9566c6ba83d111cdd92f8d1699af131d7d7b0321f9ab7"
+    },
+    "scope": "Unweighted mean over perf periods wholly inside phase by both consecutive epoch boundaries. Nested clocks overlap. CSV end windows use all recorded frames.",
+    "motion": {
+      "periods": 25,
+      "period_means": {
+        "world_streaming_phase_ms": 16.1797,
+        "update_streaming_ms": 3.3961,
+        "async_chunk_systems_ms": 6.2019,
+        "async_chunk_pre_scheduler_ms": 2.4173,
+        "async_chunk_post_scheduler_ms": 1.0891,
+        "async_chunk_scheduler_tick_ms": 2.1961,
+        "mesh_emerge_ms": 6.5762,
+        "prep_refresh_pressure_ms": 2.241,
+        "prep_refresh_facing_ms": 1.1417,
+        "prep_refresh_darkface_ms": 0.3756,
+        "prep_refresh_unfinished_ms": 0.2729,
+        "prep_dirty_thrash_ms": 0.2293,
+        "prep_refresh_has_missing_ms": 0.3121,
+        "prep_refresh_pending_ms": 0.0013,
+        "prep_schedule_policy_ms": 0.2327,
+        "prep_refresh_gap_ms": 0.0008,
+        "prep_refresh_diet_flags_ms": 0.2393,
+        "prep_refresh_camera_complete_ms": 0.0,
+        "geometry_paint_ms": 9.2921,
+        "render_total_ms": 9.4989
+      },
+      "period_last_sample_means": {
+        "streamer_update_ms": 2.1304,
+        "streamer_unload_ms": 0.3034,
+        "commit_apply_ms": 2.1484,
+        "mesh_emerge_prep_ms": 5.6027,
+        "prep_sync_focus_ring_ms": 4.5582,
+        "prep_unfinished_calls_n": 0.4,
+        "prep_unfinished_full_n": 0.12,
+        "prep_unfinished_incremental_n": 0.28
+      }
+    },
+    "stop": {
+      "periods": 9,
+      "period_means": {
+        "world_streaming_phase_ms": 14.3765,
+        "update_streaming_ms": 2.2481,
+        "async_chunk_systems_ms": 10.2776,
+        "async_chunk_pre_scheduler_ms": 10.2464,
+        "async_chunk_post_scheduler_ms": 0,
+        "async_chunk_scheduler_tick_ms": 0,
+        "mesh_emerge_ms": 1.8481,
+        "prep_refresh_pressure_ms": 9.5879,
+        "prep_refresh_facing_ms": 8.1297,
+        "prep_refresh_darkface_ms": 0.1972,
+        "prep_refresh_unfinished_ms": 0.0438,
+        "prep_dirty_thrash_ms": 0.0024,
+        "prep_refresh_has_missing_ms": 0.1553,
+        "prep_refresh_pending_ms": 0.0009,
+        "prep_schedule_policy_ms": 0.0005,
+        "prep_refresh_gap_ms": 0.001,
+        "prep_refresh_diet_flags_ms": 0.0003,
+        "prep_refresh_camera_complete_ms": 0.0,
+        "geometry_paint_ms": 4.5183,
+        "render_total_ms": 4.7044
+      },
+      "period_last_sample_means": {
+        "streamer_update_ms": 1.906,
+        "streamer_unload_ms": 0.0003,
+        "commit_apply_ms": 0,
+        "mesh_emerge_prep_ms": 1.4666,
+        "prep_sync_focus_ring_ms": 1.1956,
+        "prep_unfinished_calls_n": 1,
+        "prep_unfinished_full_n": 0,
+        "prep_unfinished_incremental_n": 1
+      }
+    },
+    "stop_periods": [
+      {
+        "frame_epoch": 2926,
+        "pending_light": 65,
+        "pending_light_focus": 6,
+        "pending_light_focus_n": 6,
+        "underfeet_pending_light": 0,
+        "dark_face_near_n": 23,
+        "dark_face_stale_near_n": 23,
+        "visual_holes": 0,
+        "near_focus_holes": 0
+      },
+      {
+        "frame_epoch": 3028,
+        "pending_light": 65,
+        "pending_light_focus": 6,
+        "pending_light_focus_n": 6,
+        "underfeet_pending_light": 0,
+        "dark_face_near_n": 23,
+        "dark_face_stale_near_n": 23,
+        "visual_holes": 0,
+        "near_focus_holes": 0
+      },
+      {
+        "frame_epoch": 3130,
+        "pending_light": 65,
+        "pending_light_focus": 6,
+        "pending_light_focus_n": 6,
+        "underfeet_pending_light": 0,
+        "dark_face_near_n": 23,
+        "dark_face_stale_near_n": 23,
+        "visual_holes": 0,
+        "near_focus_holes": 0
+      },
+      {
+        "frame_epoch": 3232,
+        "pending_light": 61,
+        "pending_light_focus": 3,
+        "pending_light_focus_n": 3,
+        "underfeet_pending_light": 0,
+        "dark_face_near_n": 23,
+        "dark_face_stale_near_n": 23,
+        "visual_holes": 0,
+        "near_focus_holes": 0
+      },
+      {
+        "frame_epoch": 3337,
+        "pending_light": 58,
+        "pending_light_focus": 0,
+        "pending_light_focus_n": 0,
+        "underfeet_pending_light": 0,
+        "dark_face_near_n": 23,
+        "dark_face_stale_near_n": 23,
+        "visual_holes": 0,
+        "near_focus_holes": 0
+      },
+      {
+        "frame_epoch": 3442,
+        "pending_light": 58,
+        "pending_light_focus": 0,
+        "pending_light_focus_n": 0,
+        "underfeet_pending_light": 0,
+        "dark_face_near_n": 23,
+        "dark_face_stale_near_n": 23,
+        "visual_holes": 0,
+        "near_focus_holes": 0
+      },
+      {
+        "frame_epoch": 3547,
+        "pending_light": 58,
+        "pending_light_focus": 0,
+        "pending_light_focus_n": 0,
+        "underfeet_pending_light": 0,
+        "dark_face_near_n": 23,
+        "dark_face_stale_near_n": 23,
+        "visual_holes": 0,
+        "near_focus_holes": 0
+      },
+      {
+        "frame_epoch": 3653,
+        "pending_light": 58,
+        "pending_light_focus": 0,
+        "pending_light_focus_n": 0,
+        "underfeet_pending_light": 0,
+        "dark_face_near_n": 23,
+        "dark_face_stale_near_n": 23,
+        "visual_holes": 0,
+        "near_focus_holes": 0
+      },
+      {
+        "frame_epoch": 3758,
+        "pending_light": 58,
+        "pending_light_focus": 0,
+        "pending_light_focus_n": 0,
+        "underfeet_pending_light": 0,
+        "dark_face_near_n": 23,
+        "dark_face_stale_near_n": 23,
+        "visual_holes": 0,
+        "near_focus_holes": 0
+      }
+    ],
+    "stop_2s_windows": [
+      {
+        "pending": [
+          6.0,
+          6.0
+        ],
+        "holes": [
+          0.0,
+          0.0
+        ],
+        "underfeet": [
+          1.0,
+          1.0
+        ],
+        "blocked": [
+          0.0,
+          0.0
+        ],
+        "edits": [
+          0.0,
+          0.0
+        ],
+        "wall_ms": [
+          17.4276,
+          30.8546
+        ],
+        "mesh_ms": [
+          1.5579,
+          2.6847
+        ],
+        "stream_ms": [
+          13.1736,
+          16.924
+        ],
+        "relight_ms": [
+          0.0001,
+          0.0009
+        ]
+      },
+      {
+        "pending": [
+          6.0,
+          6.0
+        ],
+        "holes": [
+          0.0,
+          0.0
+        ],
+        "underfeet": [
+          1.0,
+          1.0
+        ],
+        "blocked": [
+          0.0,
+          0.0
+        ],
+        "edits": [
+          0.0,
+          0.0
+        ],
+        "wall_ms": [
+          17.6502,
+          33.3683
+        ],
+        "mesh_ms": [
+          1.4984,
+          2.607
+        ],
+        "stream_ms": [
+          13.2994,
+          16.0457
+        ],
+        "relight_ms": [
+          0.0001,
+          0.0005
+        ]
+      },
+      {
+        "pending": [
+          6.0,
+          6.0
+        ],
+        "holes": [
+          0.0,
+          0.0
+        ],
+        "underfeet": [
+          1.0,
+          1.0
+        ],
+        "blocked": [
+          0.0,
+          0.0
+        ],
+        "edits": [
+          0.0,
+          0.0
+        ],
+        "wall_ms": [
+          17.7389,
+          32.4603
+        ],
+        "mesh_ms": [
+          1.4852,
+          2.8006
+        ],
+        "stream_ms": [
+          13.408,
+          23.0135
+        ],
+        "relight_ms": [
+          0.0001,
+          0.0006
+        ]
+      },
+      {
+        "pending": [
+          6.0,
+          6.0
+        ],
+        "holes": [
+          0.0,
+          0.0
+        ],
+        "underfeet": [
+          1.0,
+          1.0
+        ],
+        "blocked": [
+          0.0,
+          0.0
+        ],
+        "edits": [
+          0.0,
+          0.0
+        ],
+        "wall_ms": [
+          17.7954,
+          33.0295
+        ],
+        "mesh_ms": [
+          1.5101,
+          2.6023
+        ],
+        "stream_ms": [
+          13.5868,
+          17.5884
+        ],
+        "relight_ms": [
+          0.0001,
+          0.0007
+        ]
+      },
+      {
+        "pending": [
+          0.0,
+          6.0
+        ],
+        "holes": [
+          0.0,
+          0.0
+        ],
+        "underfeet": [
+          1.0,
+          1.0
+        ],
+        "blocked": [
+          0.0,
+          0.0
+        ],
+        "edits": [
+          0.0,
+          0.0
+        ],
+        "wall_ms": [
+          16.1867,
+          29.3151
+        ],
+        "mesh_ms": [
+          1.5388,
+          2.6378
+        ],
+        "stream_ms": [
+          10.7747,
+          17.4381
+        ],
+        "relight_ms": [
+          0.0001,
+          0.0007
+        ]
+      },
+      {
+        "pending": [
+          0.0,
+          0.0
+        ],
+        "holes": [
+          0.0,
+          0.0
+        ],
+        "underfeet": [
+          1.0,
+          1.0
+        ],
+        "blocked": [
+          0.0,
+          0.0
+        ],
+        "edits": [
+          0.0,
+          0.0
+        ],
+        "wall_ms": [
+          17.2581,
+          31.2605
+        ],
+        "mesh_ms": [
+          1.5048,
+          2.6302
+        ],
+        "stream_ms": [
+          12.7825,
+          16.1394
+        ],
+        "relight_ms": [
+          0.0001,
+          0.0006
+        ]
+      },
+      {
+        "pending": [
+          0.0,
+          0.0
+        ],
+        "holes": [
+          0.0,
+          0.0
+        ],
+        "underfeet": [
+          1.0,
+          1.0
+        ],
+        "blocked": [
+          0.0,
+          0.0
+        ],
+        "edits": [
+          0.0,
+          0.0
+        ],
+        "wall_ms": [
+          17.3262,
+          31.0445
+        ],
+        "mesh_ms": [
+          1.4785,
+          2.8564
+        ],
+        "stream_ms": [
+          12.8872,
+          16.6623
+        ],
+        "relight_ms": [
+          0.0001,
+          0.0005
+        ]
+      },
+      {
+        "pending": [
+          0.0,
+          0.0
+        ],
+        "holes": [
+          0.0,
+          0.0
+        ],
+        "underfeet": [
+          1.0,
+          1.0
+        ],
+        "blocked": [
+          0.0,
+          0.0
+        ],
+        "edits": [
+          0.0,
+          0.0
+        ],
+        "wall_ms": [
+          17.3425,
+          28.9554
+        ],
+        "mesh_ms": [
+          1.4924,
+          2.5661
+        ],
+        "stream_ms": [
+          12.8482,
+          15.7679
+        ],
+        "relight_ms": [
+          0.0001,
+          0.0008
+        ]
+      },
+      {
+        "pending": [
+          0.0,
+          0.0
+        ],
+        "holes": [
+          0.0,
+          0.0
+        ],
+        "underfeet": [
+          1.0,
+          1.0
+        ],
+        "blocked": [
+          0.0,
+          0.0
+        ],
+        "edits": [
+          0.0,
+          0.0
+        ],
+        "wall_ms": [
+          17.4479,
+          29.6211
+        ],
+        "mesh_ms": [
+          1.5032,
+          2.9459
+        ],
+        "stream_ms": [
+          12.8349,
+          16.5014
+        ],
+        "relight_ms": [
+          0.0001,
+          0.0006
+        ]
+      },
+      {
+        "pending": [
+          0.0,
+          0.0
+        ],
+        "holes": [
+          0.0,
+          0.0
+        ],
+        "underfeet": [
+          1.0,
+          1.0
+        ],
+        "blocked": [
+          0.0,
+          0.0
+        ],
+        "edits": [
+          0.0,
+          0.0
+        ],
+        "wall_ms": [
+          17.1839,
+          31.8043
+        ],
+        "mesh_ms": [
+          1.4963,
+          2.6321
+        ],
+        "stream_ms": [
+          12.7927,
+          16.1687
+        ],
+        "relight_ms": [
+          0.0001,
+          0.0006
+        ]
+      }
+    ],
+    "settled_pending_after_seconds": 8.796729200000001,
+    "near_mesh_signal_x": [
+      13.27729702,
+      12.9372968674
+    ]
+  },
+  "build_inputs": {
+    "path": "src/World/Diagnostics/FramePerfMonitor.cpp",
+    "sha256": "3717e1e8a1ac92465f64a3d373272cc4327f1b8c6f60a7199b5eec5e7430c0af"
+  },
+  "status": "R1_FOCUS_DIAGNOSTIC_ONLY",
+  "conclusion": "Mean of 25 motion periods. Facing readiness scan >1ms per frame. Focus-ring sync is a last-sample statistic only. Its column stage queries lighting twice, directly and through render readiness. Measure this duplicate in isolation. Diagnostic pending count clears at 8.82s, unverified visual impact. No acceptance."
+}

@@ -1,0 +1,23 @@
+{
+  "status": "REGISTERED_BEFORE_CURRENT_C07_EXECUTION",
+  "path": "S4.02/A05/N14/M05/C07",
+  "baseline_head": "18276397ab1ad38c3943d19a1c5871e4c989bbc6",
+  "scope": "Frozen M05 affected Release routes and explicit original native branch dispositions. Source unchanged since accepted C06. No blanket native replay and no inference of whole S6 matrix.",
+  "unit_current": ["--boundary-repair-envelope"],
+  "same_source_reuse": ["C06 --column-record-birth-source", "C06 --column-record-source-lifecycle", "C06 actual coordinator cases9/10/11/13 and real Full edit-halo consumer", "C05 real Full/Flat lifecycle22 including current terminal2 by exact selected-source projection"],
+  "native_current": ["U34-g05-open-sky-consume-full", "U35-g05-open-sky-consume-flat"],
+  "native_membership": "build/desktop-msvc/s4-blockmerge-source/b05-c07-predecessor-release-r1/native57-dependency-decisions.json plus accepted native15; total72 existing logical rows. Two selected current Full/Flat rows do not silently close other70. Each other row requires actual changed-source dependency disposition before C07 acceptance; final full N14 Release matrix remains M07.",
+  "native_gates": "Preserve original M04 B07 native reader gates, runtime/startup/observation/provenance/normal shutdown/generation shutdown/column-record writer PASS; actual original operation/repeat/consumer and GL evidence; exact75-file owned source world and config restoration; original route and timeout. Whole smoke remains UNTESTED where scoped startup route omits full visual/performance work.",
+  "unit_gates": "Existing exact-key independent assessor:14 distinct full signed XYZ coordinates including original aliases and signed endpoints;actual shared production mutator,duplicate0,BeginFrame clear/readmit,all measured refusal positions retain membership and identical retry. Envelope fixture alone is not whole C02 arithmetic acceptance.",
+  "reuse_gates": "Compare frozen whole compile snapshot to C06/C05 current terminal registrations and canonical provenance. Validate their immutable receipts and committed witnesses. Retain source-specific prior proofs; do not relabel old executables as compiled current.",
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "original_config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "command": "LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m05_c07_frozen_run.py",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c07-frozen-r1",
+  "timeouts_seconds": {"unit": 1200, "native_process": 220, "native_wrapper": 360},
+  "C07_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

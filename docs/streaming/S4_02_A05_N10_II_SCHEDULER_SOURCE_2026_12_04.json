@@ -1,0 +1,197 @@
+{
+  "schema": "s4.02.a05.n10-ii.scheduler-source.v1",
+  "status": "PASS_SCOPED_A05_N10_II_ACTUAL_SOURCE_AND_OWNER_LIMITS",
+  "date": "2026-12-04",
+  "source_commit": "0d6aa31b722f9e47543fb788ea4679dd61aaa72d",
+  "source_sha256": "b080a36566bdd1ccdc1c6821f7994dfdeadd1cf0031a1706e71ce25d6189076c",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N10_II_SCHEDULER_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 5013,
+    "sha256": "ae54962d1d72fe54bb3c492128598f5af7688d386eed9d52f2a991f08f08c420"
+  },
+  "authoritative_owner_amendment": {
+    "path": "docs/streaming/S4_02_A05_N10_II_OWNER_MAP_ADDENDUM_2026_12_04.json",
+    "size_bytes": 2606,
+    "sha256": "f4a52b5dc35b83c272e8aa2b3c6f37731bfde1c994249620f423945474483d11"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-ii-scheduler-source-execution-r3/checkpoint-r1/n10-ii-acceptance.json",
+    "schema": "a05-n10-ii-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N10_II_SCHEDULER_SOURCE"
+  },
+  "acceptance_precondition": "This scoped phaseII receipt requires its committed witness linking all8 G05/G06 subchecks,current tested source,sealed binaries,actual producer source/owner transitions,original3 consumer routes/all4 refused prefixes,fresh G01-G04 and affected original allocator graph to committed plan/index/ledger. N10 remains OPEN6/8;A05 remains9/32.",
+  "accepted_increment": "Fixed8 published source slots share the existing persistent retained-result counter coallocation. Exact same result leases own queued/running/ready/Tick-batch/returned source metadata through last physical retirement. Actual pinned pipeline binds weak canonical owner/ticket and publishes before writes;out-of-domain writes invalidate before data changes. Unknown outer populators stay unknown until their actual returned buffer is checked. Trusted exact production type preparing state has no output yet;actual absent returned storage is distinct from unknown. Request1024/configured metadata/retained8 source caps are read from actual production owners. Missing row,below-live configuration,unknown or overflow cannot qualify zero. Source getters read fixed metadata,allocate0,and add no payload/input/TLS owner.",
+  "N10_cases_complete": 6,
+  "N10_cases_total": 8,
+  "N10_phases_complete": 2,
+  "N10_phases_total": 3,
+  "N10_complete": false,
+  "accepted_G_cases": [
+    "G05",
+    "G06"
+  ],
+  "subchecks": [
+    {
+      "id": "G05.1",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "G05.2",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "G05.3",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "G05.4",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "G06.1",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "G06.2",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "G06.3",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "G06.4",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    }
+  ],
+  "remaining_N10_cases": [
+    "G07",
+    "G08"
+  ],
+  "A05_cases_complete": 9,
+  "A05_cases_total": 32,
+  "A05_new_original_cases_closed": 0,
+  "prior_phaseI_receipt": {
+    "path": "docs/streaming/S4_02_A05_N10_I_GENERATION_SOURCE_2026_12_04.json",
+    "size_bytes": 8427,
+    "sha256": "0c081cb5901a500f57b1270de6b217128b3ca129d7e941f151ac243283182ab7"
+  },
+  "acceptance": {
+    "actual_request_limit": 1024,
+    "actual_new_1025th_request": "REFUSED_EXISTING_IDENTITY_PRESERVED",
+    "configured_below_live": "UNSUPPORTED_WITH_CURRENT_DATA_RETAINED",
+    "retained_source_slots": 8,
+    "source_counter_owner_factory_bytes": 304,
+    "source_counter_owner_note": "One persistent default make_shared<GenerationResultSourceOwner>{atomic count,fixed bank}. This304-byte factory is unrelated to the separately accepted Q01 map-node304*(N+1) formula. No extra permanent ControlMemory allocation.",
+    "original_transient_controls_zero": "PASS_ALL4_REFUSED_PREFIXES_UNCHANGED",
+    "source_protocol_kinds": 11,
+    "new_buffer_ordinary_budget_bytes": 38088,
+    "buffer_inline": 16,
+    "result_inline": 64,
+    "request_inline_change": "Weak observer appended to preserve prior aggregate field order;worker callable tracked actual size. No new TLS global.",
+    "metadata_query_requests": 0,
+    "all8_ready_source_sum": 192,
+    "pressure7_source_sum": 168,
+    "batch_and_recaptured_source_sum": 169,
+    "actual_old_new_prefab_bounds": [
+      24,
+      1
+    ],
+    "old_settings_seed": 41,
+    "same_slot_stale_observer": "REJECTED",
+    "active_cancellation": "CHARGE_AND_SOURCE_HELD_UNTIL_LAST_PHYSICAL_OWNER",
+    "ordinary_refusal_retry": "SAME_ORIGINAL_REQUEST_NO_NEW_INGRESS",
+    "all_payload_source_settings_credits_retired": true,
+    "affected_phaseI": "PASS_FRESH_G01_G04",
+    "affected_allocator_graph": "PASS_ORIGINAL_11_KIND_SOURCE_AND_ORDINARY_ORACLE",
+    "original_consumers": {
+      "resident": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-ii-scheduler-source-execution-r3/original-resident-r1/outcome.json",
+        "size_bytes": 661789,
+        "sha256": "3ddda133700b0a0bfb6c3c352595ee4e23290fde3f336fb103495297b9a883d7"
+      },
+      "refusal": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-ii-scheduler-source-execution-r3/original-refusal-r1/outcome.json",
+        "size_bytes": 661772,
+        "sha256": "d1b6481048b1640ebf5fda1f6e7b47414699ff65156436f019180b441074d7f9"
+      },
+      "buffer": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-ii-scheduler-source-execution-r3/original-buffer-r1/outcome.json",
+        "size_bytes": 661778,
+        "sha256": "2e41874b42924a939580533c2f10fed283b3da9872f4fabf16a59348d7513cb9"
+      }
+    }
+  },
+  "historical_attempts": [
+    {
+      "attempt": "r1",
+      "kind": "FIXTURE_SHUTDOWN_WAIT_DRAINED_READY",
+      "map": "producer -> ready -> shutdown-oriented wait drains -> owner released -> no observer",
+      "resolution": "worker-only Pool.WaitIdleFor from accepted original test;fixture only",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-ii-scheduler-source-execution-r1/positive-focused-r1/raw.json",
+        "size_bytes": 2274,
+        "sha256": "cf9673f00f4c58a0212959755dcb9e15e2d26cba3270ae581a17e790d9add149"
+      }
+    },
+    {
+      "attempt": "r2",
+      "kind": "PERSISTENT_BANK_IN_TRANSIENT_CONTROL_RESOURCE",
+      "map": "fixed bank -> ControlMemory stays nonzero -> all4 original exact retry predicates reject",
+      "resolution": "same existing persistent result-counter coallocation includes bank;transient controls return0;actual full root width304 and observer canonical owner in unchanged11-kind source protocol",
+      "raw": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-ii-scheduler-source-execution-r2/original-refusal-r1/raw.json",
+        "size_bytes": 1462,
+        "sha256": "7e42255fe3b6b6959702c39da926829edbc2d46d284c60f8f427fc304ef6477e"
+      }
+    }
+  ],
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-ii-scheduler-source-execution-r3/independent-verification.json",
+    "size_bytes": 29129,
+    "sha256": "7fb8cc11c36c68c636a2255ae4ab6493c1186b07e498b1dbf50e60977932d276"
+  },
+  "protected_refs_count": 98,
+  "metrics": {
+    "scope": "Measured final phaseII pass only;prior two attempts separately preserved",
+    "coding_active_seconds": null,
+    "phase_checks_expected": 8,
+    "phase_checks_pass": 8,
+    "expected_fail_controls": 1,
+    "phase_checks_untested": 0,
+    "build_seconds": 51.240690800128505,
+    "verification_seconds": 0.6216280998196453,
+    "prior_fixture_failures": 1,
+    "prior_engine_accounting_regressions": 1,
+    "before_second_fix_producer_owner_map": {
+      "path": "docs/streaming/S4_02_A05_N10_II_OWNER_MAP_ADDENDUM_2026_12_04.json",
+      "size_bytes": 2606,
+      "sha256": "f4a52b5dc35b83c272e8aa2b3c6f37731bfde1c994249620f423945474483d11"
+    },
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 23,
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "This is source/count/transfer phase evidence,not full N10/global N/process bound. G07 full affected original generation/codec/owner/worker/returned/runtime source consumers and G08 complete full8/commit witness remain required. All N11-N16/R17-R24/J25-J32,A03/A04 actual18/default/C05/C06/E12/LIMIT and all A/V/S0-S6/stage exits remain required. Existing criteria retained;no new tolerance/audit restart/W81 scan. Exact canonical Release/provenance before later native/final acceptance;source publication runtime cost still S6 performance scope.",
+  "next_action": "N10_III G07 full affected original generation/codec/owner/worker/returned/runtime source consumers;G08 independent full8/commit witness;only then original N10 closes. N11-N16/P3/P4 and full S0-S6 remain required.",
+  "agent_policy": "Sequential root,no agents launched,no parallel agents without acute necessity"
+}

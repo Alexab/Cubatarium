@@ -1,0 +1,138 @@
+{
+  "logical_writer_ids": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08"
+  ],
+  "current_physical_rows": 42,
+  "original_physical_rows_retained": 41,
+  "logical_B04_rows": 8,
+  "real_F05_predequeue_preparation": true,
+  "original_positive_cases": 19,
+  "original_refusal_positions": 40,
+  "original_refusal_positions_pass": 40,
+  "original_request_membership_preserved": true,
+  "default_scheduler_capacity": 1024,
+  "all_four_intent_kinds_and_partial_replay_qualified": true,
+  "exact_actual_queue_owner_epoch_generation_lifecycle_qualified": true,
+  "genuine_F04_omission_cases": 4,
+  "context_cases_pass": 8,
+  "forged_contexts_rejected": 23,
+  "passive_states": 12,
+  "passive_iterations_per_context_execution": 96,
+  "passive_ordinary_requests": 0,
+  "passive_strong_owners_preserved": true,
+  "exact_source_restoration": true,
+  "current_release_routes": 6,
+  "actual_current_native_launches": 2,
+  "source_qualified_native_physical_branches": 55,
+  "original_native_physical_cases": 57,
+  "original_B03_unit_cases_preserved": 74,
+  "record_node_bytes": 304,
+  "record_sentinel_bytes": 304,
+  "fixed_store_source_bytes": 344,
+  "world_bytes": 19744,
+  "world_coallocated_bytes": 19760,
+  "new_per_record_fields": 0,
+  "new_heap_owners": 0,
+  "full_supported_ABI_qualified": false,
+  "B04_complete": true,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "remaining_M04_cases": [
+    "B05",
+    "B06",
+    "B07",
+    "B08"
+  ],
+  "schema": "s4.02.original-b04-flow-writers-acceptance.v1",
+  "date": "2026-12-11",
+  "status": "PASS_ORIGINAL_B04_C01_C08_REQUIRES_COMMITTED_WITNESS",
+  "tested_head": "4b24b99dfbfb949583f84364cdb30ae4265bbd3d",
+  "source_sha256": "7bb1dd471c696c36e41755964ef97d9faa4e62a5a2442ca79609947158442234",
+  "original_gates": [
+    {
+      "id": "C01",
+      "verdict": "PASS",
+      "requirement": "Freeze actual8 source rows,aliases,invoking owner/input/dominance/effect/consumer. Preserve original full41 physical/11 B03 mapping and accepted B01-B03;no inventory-as-producer-source substitution."
+    },
+    {
+      "id": "C02",
+      "verdict": "PASS",
+      "requirement": "Baseline real EnqueueForWorld4 kinds before production changes. Read actual before-node source without allocations;save all4 data/intent/common-source results even when typed semantic source is missing. This expected missing-source baseline does not close B04."
+    },
+    {
+      "id": "C03",
+      "verdict": "PASS",
+      "requirement": "F01-F08 actual cold/hot/noncreating and downstream effects;all4 kinds across inactive/active/staging worlds and actual consumer binding. Typed source before each reachable cold insertion;exact actual owner,world,item/truth/stage/work/focus. Dominated paths declare0;never force synthetic cold branches."
+    },
+    {
+      "id": "C04",
+      "verdict": "PASS",
+      "requirement": "Observe exact ordinary allocation request order/count for each finite reachable cold and pressure operation before denial. Freeze those original indices,then one fresh process per original cutoff. Actual refusal preserves unrelated data,retained intent/scope/priority and queue ownership;same unmodified retry succeeds. No blanket count shrinkage or additional acceptance levels."
+    },
+    {
+      "id": "C05",
+      "verdict": "PASS",
+      "requirement": "Default actual1024-ticket scheduler pressure;all4 durable intent kinds with concrete negative cy and whole-band/whole-column scopes,priority and scan scope;partial same-column admission clears only transferred kind. Real replay/rebind/retarget/cancel/forget/retirement and actual monotonic ticket generation. Reuse unchanged accepted original flow pressure/replay receipts only after precise dependency check."
+    },
+    {
+      "id": "C06",
+      "verdict": "PASS",
+      "requirement": "Genuine omission of actual F04 producer argument gives semantic-source FAIL while independent data/intent/common source survives. Exact source restoration. Missing/foreign/stale input/epoch/generation/owner contexts reject qualification;noncreating retirement and8 passive queries allocate0 and preserve strong counts. Record payload/node/sentinel304 unchanged;fixed state directly priced;full ABI/lifecycle domain still B06."
+    },
+    {
+      "id": "C07",
+      "verdict": "PASS",
+      "requirement": "At final frozen source run affected original Release routes:world_owned_storage_test --column-flow-record-writers, --column-record-birth-source, --column-record-writer-provenance,original world report;root_storage_source_test;column_flow_scheduler_test. Requalify only genuinely affected B03 dependencies. Rendering evidence is mandatory if an actual rendering branch changes or cannot be proved by the real headless consumer;no unit-only inference of native success."
+    },
+    {
+      "id": "C08",
+      "verdict": "PASS",
+      "requirement": "Independent source/raw/allocation/actual-ticket/retained-intent/consumer/omission/restoration reader maps C01-C08 and F01-F08,then original B04 receipt->index/ledger/plan->commit->committed witness. Only after all cases M04 becomes4/8;M04/N14/A05/S0-S6 remain OPEN.",
+      "commit_witness_required_before_acceptance": true
+    }
+  ],
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-final-aggregate-r2\\independent-verification.json",
+    "sha256": "265637cf67ae94b9c21d209c16dd9cc6c2d1782b7b42d11455397588c18a116d",
+    "bytes": 290481
+  },
+  "owner_input_consumer": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-final-aggregate-r2\\current-owner-input-consumer-map.json",
+    "sha256": "1b615195845dce6d8d6effea2e768f023a110172656ca8bb36f16146099a496d",
+    "bytes": 27438
+  },
+  "current_inventory": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-final-aggregate-r2\\current-inventory.json",
+    "sha256": "b0c9671deda91002c2d79f785ef9d3b90bf500b06c95dc024282694fa0b76ccd",
+    "bytes": 11889
+  },
+  "reader_clarification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-final-aggregate-r2\\historical-baseline-reader-clarification.json",
+    "sha256": "8cf8b59312b44b11f37f50cd23b2e54f7b4040091632be1c93e1b05399dabbe4",
+    "bytes": 1423
+  },
+  "parent_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
+    "sha256": "68fcff58dd22b280a3e6763639ac71daa5d3a96206f79f1243e97224af7b6dbf",
+    "bytes": 13065
+  },
+  "original_B04_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_CONTRACT_2026_12_10.json",
+    "sha256": "4a98b002d1d6b9ef009d0716053b058234195e9eaf863eae051fc4d4e1fb26ae",
+    "bytes": 9940
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-final-aggregate-r2/checkpoint-b04-r1/b04-acceptance.json",
+  "verified_reference_count": 997,
+  "scope": "Only original B04 C01-C08 closes after committed witness. M04 B01-B04 accepted4/8,phase1/3;B05-B08 remain OPEN. N14 stays3/8,A05 13/32,no package/card or whole M04/N14/S0-S6 acceptance. Portable ABI remains B06.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B04 original C01-C08 complete only with committed full B04 witness. All8 logical Flow writers plus actual F05 pre-dequeue preparation qualified;current full42 physical rows=original41 retained+real queue-owned preparation,30 runtime/12 gated. Original19 actual cases/all40 exact allocation cutoffs and same-input retry PASS;default1024 pressure/all4 exact intent kinds,partial same-column admission,replay/retarget/rebind/retirement and actual monotonic ticket/flow generations preserved. Actual14/3 failure repaired without losing accepted work;old FAIL and prior unexecuted13 now completed retained. Genuine F04 source omission all4 semantic FAIL with data/common source/exact intent intact;exact restoration and current contexts K01-K08 PASS,23 forged contexts reject,12 passive states*8=96 zero-allocation iterations/strong owners preserved. Node/sentinel304,source344,world19744/coallocated19760,no per-record fields or extra heap owners;portable ABI still B06. Final6 Release routes/full19 and precise B03 dependencies qualified:original74 unit cases/57 native physical IDs retained,current actual canonical Full/Flat2 with real GL and active dispatch plus55 exact isolated physical source qualifications;historical EXE/startup/source identities never relabeled current. Independent997-reference C01-C08/source/raw/allocator/queue/consumer/control/restoration proof;historical baseline source bytes exactly re-created via original Git checkout filters and archived separately,not compared to intentionally fixed current file. M04 now4/8 B01-B04 only,phases1/3,N14 stays3/8,A05 13/32,35/42 packages,23 cards. NEXT B05 register actual ChunkEmergeCoordinator soft-defer/first-mesh,focus,publication,face debt/mask/clear/neighbor repair and all gated diagnostic source rows from current42 inventory;freeze actual producer->queue->owner->install->consumer,real input/source preimages,finite cases/cutoffs/commands/timeouts/artifacts before code. Preserve current publication/debt and predecessor;no synthetic handles/flags,source checklist as production bound,or M05 signed envelope/M06 finite-union overclaim. Reuse accepted B01-B04/M01-M03 and actual current canonical Full/Flat evidence only at unchanged dependencies. Preserve B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds."
+}

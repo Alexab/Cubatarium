@@ -1,0 +1,67 @@
+{
+  "status": "PASS_J27_PRESSURE",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J27_PRESSURE_2026_12_12.json",
+    "sha256": "39202176a933b1afd844bd9843263ecd903faedca8f3321243ce89b36708714b",
+    "bytes": 2630
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j27-pressure-r1\\verification.json",
+    "sha256": "ad89a0a3e4b9c6500dc6e1eb1953b554e08a02332e6eab3770c62a6188750188",
+    "bytes": 2067
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j27_pressure.py",
+    "sha256": "deb3b5f8293f9b22b6b7dde1c4b6fc203893ee6e24f25f47e8e12b73f4caee5a",
+    "bytes": 3811
+  },
+  "result": {
+    "pressure_keys": 257,
+    "turns": 20,
+    "builds": 257,
+    "dirty": 0,
+    "original_edges": 2,
+    "explicit_retirement": 255,
+    "coalescing": 5,
+    "admission": 3,
+    "retry_raa": 4,
+    "same_key": 4
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\postcommit-witness.json",
+    "sha256": "587183cbaba573d941a3b6c6726ce65c8b90ec0a1c61dc84931ffb8765a3d5b0",
+    "bytes": 655
+  },
+  "parents": {
+    "Q02-R1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-acceptance-20261121.json",
+      "sha256": "403ff9a0bdc3820d2b24b7ad5aafc6e2022cbdf5a152aab9c51bca99dd7ab0c6",
+      "bytes": 1596
+    },
+    "Q02-C1": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-admission-owner-debt-acceptance-20261121.json",
+      "sha256": "3eb68615f2138d6100e803a7cf9b532da3a07ad45d217d2ca6cc7ffecb5523f9",
+      "bytes": 2947
+    },
+    "Q02-C2": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-retry-raa-acceptance-20261121.json",
+      "sha256": "732f99543d899923b9d20e44a4100223e36ddabd5a00118814e2f17c2866eebe",
+      "bytes": 2352
+    }
+  },
+  "gate": {
+    "id": "J27",
+    "gate": "Pressure/readmission/coalescing/current publication and exact retirement without lost demand"
+  },
+  "argument": [
+    "Two full 257-key populations with actual previous publications and changed blocks. Original edge path explicitly retires 255 and publishes two. Rotation path re-admits the refused tail after 64 slots return, wraps the FIFO, checks exclusive ownership and revision at every focus change, and publishes 257 current successors with quota one and no new dirty ingress.",
+    "CPU Flat, test adapter uses actual parking and capture with controlled focus and light settlement. This proves transfer under these inputs, not arbitrary focus fairness or GPU completion. Original zero quota, old-result overflow, cancellation, admission debt, RAA, removal and reset controls rerun. Historical native reports only reused at original scope."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j27-pressure-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J27_PRESSURE"
+  },
+  "A05_cases_complete": 27,
+  "J27_complete": true,
+  "next_action": "S4.02 -> A05 -> P4 -> J28. Check cross-owner and world lifecycle, same-coordinate successors, late CPU delivery, queued/kicked/dispatched GPU unload and neighboring leases. Reuse scoped Q02-R1/C1/C2 plus J25 retire, J26 backing, J27 pressure and current decor receipts. Preserve J29-J32, remaining A/V and S0-S6 exits."
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "s5.04.ui-static-policy-next-slice.v1",
+  "status": "SOURCE_CLASSIFICATION_AND_EXISTING_PROOF_RECONCILIATION_PENDING",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_SKINNED_RAT_BODY_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 24995,
+    "sha256": "6a201d0fda8d90d72718735620ae9101cbb1806b950bfc109cb653412b70bc3c"
+  },
+  "authority": [
+    {
+      "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "size_bytes": 52951,
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7"
+    },
+    {
+      "path": "build/desktop-msvc/s5-skinned-rat/baseline-masters-985fd632a/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 180497,
+      "sha256": "babbac535ec6bad5adbf8e257b27ced8417e16835745400f60757be54141de5a"
+    }
+  ],
+  "consumer": "Original S5.04 explicit UI/static presentation semantics and independence from preceding world lighting. Classify concrete callsites; a shared shader name does not classify generic static world draws as UI.",
+  "reuse_existing_proofs": [
+    {
+      "path": "docs/streaming/S5_04_LEGACY_FP_FIELD_GL_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 6555,
+      "sha256": "7ca8dc46943c2bd7f9498a1701114a1fa7c3777e1e42f2d46a2405593c9cef30"
+    },
+    {
+      "path": "docs/streaming/S5_04_EFFECT_BILLBOARD_FIELD_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 2749,
+      "sha256": "2bde829e23d78d853ecd35795837c7acc5ec7dde3b2f588430b227f12027298d"
+    }
+  ],
+  "finite_steps": [
+    "Reconcile existing original consumer-ledger row and concrete UI icon/prefab, item preview/studio, creature preview and emissive billboard callers. Record intended unlit/presentation policy separately from world-field consumers.",
+    "Link accepted legacy GUI icon/studio framebuffer proof after litworld gain.25 and accepted effect billboard litEnabled0/followingworld restore1; preserve their exact original scope and do not repeat native scenes.",
+    "Check the specific existing gap: ordinary UCreaturePreviewRenderer dedicated creature_preview/creature_preview_skinned programs. If closure requires it, add one actual existing driver/FBO draw of known rat after lit-world predecessors0/1, bind-state and nonempty framebuffer independence using real assets. No new world/AI/clip matrix.",
+    "Seal one classification/reconciliation card against the original row. Keep generic world static/rigid-parts and required backend/scenario gates distinct; proceed to next explicit original gap without inventing asset-combination requirements."
+  ],
+  "remaining": "Distinct original textured/rigid-parts, S5.05 backend/CPU-GPU construction, S6 native/performance/memory/scenarios and full S4.02 remain OPEN. Other unproven model/clip/hand variants are evidence limits, not automatic new mandatory full matrices.30/42 unchanged; final matrix refresh once source frozen.",
+  "full_S0_S6_complete": false
+}

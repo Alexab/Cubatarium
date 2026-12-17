@@ -8,6 +8,7 @@
 #include "World/Streaming/StreamIngressPolicy.h"
 #include <algorithm>
 #include <cstddef>
+#include <climits>
 #include <cstdint>
 
 namespace cutum
@@ -34,7 +35,7 @@ struct MeshWorkAdmissionInput
   /// GPU readback ring depth (kReadbackRing); used for enqueue_gpu_budget.
   int ring_depth{8};
   /// Nearest focus miss Chebyshev horiz; <0 = unknown (skip K3 remesh band).
-  int nearest_miss_horiz{-1};
+  int64_t nearest_miss_horiz{-1};
   /// Nearest focus miss signed chunk Y; kNoChunkSlice = unknown. Era17: cy≤1 ⇒ FirstMesh class.
   /// Era20: cy≤3 OR mh≤4 (manual 214034 miss_cy=3 mh=4).
   int nearest_miss_cy{kNoChunkSlice};
@@ -76,7 +77,7 @@ struct MeshWorkAdmissionInput
 /// Rim miss (horiz≥3) must not latch fog, carve stream, or DeepBacklog forever
 /// (manual 152933: nh=4–5 standing → wall med 265 / fog_debt 97%).
 inline bool IsNearFocusMissUrgent(bool visual_holes, bool missing_underfeet,
-                                  int nearest_miss_horiz)
+                                  int64_t nearest_miss_horiz)
 {
   if (missing_underfeet)
   {
@@ -92,7 +93,7 @@ inline bool IsNearFocusMissUrgent(bool visual_holes, bool missing_underfeet,
 
 /// Era20 I-M1: FirstMesh priority class while FOV holes (manual 214034).
 inline bool IsMissFirstMeshClass(bool holes, int nearest_miss_cy,
-                                 int nearest_miss_horiz)
+                                 int64_t nearest_miss_horiz)
 {
   if (!holes)
   {
@@ -177,7 +178,7 @@ inline bool ShouldSuppressFmAdmissionCarveOut(int unfinished_visual,
 inline int ArmHoleDrainEmergencyCarveOutFrames(
     int current_remain, bool holes_moving, bool fm_queue_empty,
     bool schedule_starved, bool suppress_carve, bool rim_hole_pressure,
-    bool fm_consumer_starved, bool moving, int nearest_miss_horiz)
+    bool fm_consumer_starved, bool moving, int64_t nearest_miss_horiz)
 {
   if (holes_moving && fm_queue_empty && schedule_starved && !suppress_carve &&
       !rim_hole_pressure)
@@ -237,7 +238,7 @@ inline bool IsFmConsumerStarved(int dirty_fm_n, int mesh_schedule_ok_n,
 /// Phase 5.7R7: remesh Dirty walk scan cap (max(48, max_schedule*8)).
 inline int DirtyRemeshScanCap(int max_schedule_per_frame)
 {
-  return std::max(48, std::max(0, max_schedule_per_frame) * 8);
+  return int(std::clamp<int64_t>(int64_t(max_schedule_per_frame) * 8, 48, INT_MAX));
 }
 
 inline size_t MeshWorkQueuedApprox(const MeshWorkAdmissionInput &in)
@@ -1594,6 +1595,25 @@ inline void ApplyRemeshAdmitBackpressure(MeshWorkAdmission &adm,
     adm.max_schedule =
         std::max(adm.max_schedule, adm.first_mesh_schedule + adm.remesh_schedule);
   }
+}
+
+struct MeshAbortProgress
+{
+  int schedule{0};
+  int drain{0};
+};
+
+// Only the otherwise idle abort path may borrow a single asynchronous slot
+// from its original frame allocation. Never displace a protected lane.
+inline MeshAbortProgress MeshProgressOnIdleAbort(
+    const MeshWorkAdmission &adm, uint64_t epoch, int initial_schedule,
+    int initial_drain, bool dirty, bool waiting, bool output_pressure)
+{
+  if (epoch == 0 || epoch % 4 != 0 ||
+      adm.mode != MeshWorkAdmission::Mode::Normal || adm.enforce_schedule_lanes)
+    return {};
+  return {dirty && initial_schedule > 0 && !output_pressure ? 1 : 0,
+          waiting && initial_drain > 0 ? 1 : 0};
 }
 
 inline int FinalizeSchedule(int proposed_schedule, const MeshWorkAdmission &adm)

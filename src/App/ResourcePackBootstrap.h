@@ -14,6 +14,14 @@ namespace cutum
 
 class UCore;
 
+// Additional caller-owned values that stay live across a synchronous apply.
+struct ForwardedPackInputs
+{
+  const ResourcePackSelection *selection{};
+  const std::vector<std::string> *ids{};
+  const std::string *text{};
+};
+
 /// Resource-pack application and runtime block overlay (extracted from UCore).
 class UResourcePackBootstrap
 {
@@ -22,7 +30,8 @@ public:
 
   bool ApplyResourcePacks(UCore &core,
                           const std::vector<std::string> &enabledIds);
-  bool ApplyResourcePacks(UCore &core, const ResourcePackSelection &selection);
+  bool ApplyResourcePacks(UCore &core, const ResourcePackSelection &selection,
+                          ForwardedPackInputs outer = {});
   void ApplyResourcePacksAfterWorldDataLoaded(UCore &core);
   void ReloadCreatureCatalog(UCore &core,
                              const std::vector<ResourcePackManifest> &packs);
@@ -32,6 +41,8 @@ public:
 
   bool RegisterRuntimeBlock(UCore &core, const BlockDefinition &def,
                             const std::array<std::string, 6> &textureStems);
+  BlockEmissionPublication SetRuntimeBlockEmission(UCore &core, BlockId id,
+                                                   int emission);
   void BeginRuntimeBlockBatch(UCore &core);
   void EndRuntimeBlockBatch(UCore &core);
   void FlushRuntimeBlockOverlay(UCore &core);

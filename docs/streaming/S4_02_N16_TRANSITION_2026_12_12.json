@@ -1,0 +1,33 @@
+{
+  "head": "cd455c2a42179ee7cea70b9b2fb963adcb7790ef",
+  "parent": {
+    "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 10105,
+    "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+  },
+  "gate": {
+    "id": "N16",
+    "gate": "Actual frame/entry/quiesce/world replacement associations and transient overlap;default supported domain must qualify"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-transition-r1",
+  "scope": "N16 budgeted quiesce and same-address replacement. Default live coordinator frame remains open.",
+  "cases": [
+    "Keep original 27 retained measurements, N15 phase and original Release assertions.",
+    "Require current seven-part projection on begin, after each zero-budget tick through Done within 32 ticks, then resume. Preserve edited terrain.",
+    "Capture finalized worker bank at departure, reject live predecessor or stale input, reconstruct world at identical address and preserve old results. Only release-only revisions may lower overlap. Validate 8,7,0 physical outputs against fresh new world totals. Unknown and changing banks must reject."
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --column-metadata-producer-bound <fresh-json>",
+    "world_owned_storage_test.exe --terrain-union-source <fresh-json>",
+    "world_owned_storage_test.exe --cooperative-terrain-lifecycle-source <fresh-json>",
+    "world_owned_storage_test.exe --terrain-union-protocol <fresh-json>",
+    "world_owned_storage_test.exe --column-five-source-bound <fresh-json>",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "desktop": 2400
+  }
+}

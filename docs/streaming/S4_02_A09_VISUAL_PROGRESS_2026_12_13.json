@@ -1,0 +1,860 @@
+{
+  "status": "INCOMPLETE_A09_VISUAL_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_2026_12_13.json",
+    "sha256": "48b02281c99f756a3a348193ff9aba7d4cf3e4d169dcefff78996828008e5eb5",
+    "bytes": 7031
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_visual.py",
+    "sha256": "1322b1d2c4da8864c742b9d9bdb3c5335766b7b9b070541b3b91bdf9a742090f",
+    "bytes": 13936
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\verification.json",
+    "sha256": "2e1b25722a837f0ae04d63026e06721fc48bd90d7e5c92222fe59bc44373f583",
+    "bytes": 28752
+  },
+  "result": {
+    "paths": {
+      "stock": {
+        "tail": [
+          {
+            "frame_epoch": 1532,
+            "focus_cx": -18,
+            "focus_cz": 3,
+            "focus_missing_mesh": 1,
+            "miss_cx": -23,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "miss_witness_age_frames": 420
+          },
+          {
+            "frame_epoch": 1538,
+            "focus_cx": -18,
+            "focus_cz": 3,
+            "focus_missing_mesh": 1,
+            "miss_cx": -23,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "miss_witness_age_frames": 426
+          },
+          {
+            "frame_epoch": 1543,
+            "focus_cx": -18,
+            "focus_cz": 3,
+            "focus_missing_mesh": 1,
+            "miss_cx": -23,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "miss_witness_age_frames": 431
+          },
+          {
+            "frame_epoch": 1549,
+            "focus_cx": -18,
+            "focus_cz": 3,
+            "focus_missing_mesh": 1,
+            "miss_cx": -23,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "miss_witness_age_frames": 437
+          },
+          {
+            "frame_epoch": 1554,
+            "focus_cx": -18,
+            "focus_cz": 3,
+            "focus_missing_mesh": 1,
+            "miss_cx": -23,
+            "miss_cy": -4,
+            "miss_cz": 6,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "miss_witness_age_frames": 442
+          }
+        ],
+        "metrics": {
+          "wall_ms_med": 297.659,
+          "post_stop_mesh_missing_max": 1.0,
+          "post_stop_readiness_debt_max": 0.0,
+          "post_stop_visible_black_max": 0.0,
+          "post_stop_focus_visual_terrain_incomplete_max": 0.0,
+          "visual_holes_rate": 0.0
+        },
+        "legacy_pass": false,
+        "legacy_failed": {
+          "gates": [
+            "stream_pressure_red_rate_le_0_30",
+            "wall_ms_med_le_25",
+            "spawn_soft_defer_progress",
+            "miss_stuck_max_run_sec_le_4",
+            "miss_end_eq_0",
+            "miss_end_stop_eq_0",
+            "post_stop_focus_miss_zero",
+            "post_stop_miss_low_cy_zero",
+            "post_stop_underfeet_ok_miss_zero",
+            "tail_focus_miss_zero",
+            "tail_miss_low_cy_zero",
+            "tail_underfeet_ok_miss_zero",
+            "opaque_idle_churn_max_le_120",
+            "cruise_schedule_ok_med_ge_2",
+            "mesh_schedule_retry_after_capture_gt_0",
+            "witness_latch_diet_share_ge_0_70",
+            "wall_ms_fly_le_120",
+            "effective_holes_blink_rate_le_0_05",
+            "policy_headers_have_budget",
+            "wall_ms_fly_le_33",
+            "wall_ms_fly_le_16_6",
+            "scene_ms_le_5",
+            "stream_phase_ms_le_5"
+          ],
+          "gates_stop": []
+        },
+        "backend": "mesher=gpu_greedy store=mdi_vertex_pool cull=gpu_frustum",
+        "phases": {
+          "menu": {
+            "roles": {
+              "cache": 3,
+              "world": 3,
+              "preview": 3,
+              "queue": 0,
+              "equipment": 0,
+              "viewmodel": 0,
+              "diagnostic": 0
+            },
+            "files": 6,
+            "definitions": 0,
+            "scene": 0,
+            "skeleton": 0,
+            "queue": 0,
+            "icons": 203
+          },
+          "in-game": {
+            "roles": {
+              "cache": 5,
+              "world": 3,
+              "preview": 4,
+              "queue": 0,
+              "equipment": 0,
+              "viewmodel": 0,
+              "diagnostic": 0
+            },
+            "files": 11,
+            "definitions": 2,
+            "scene": 2,
+            "skeleton": 1,
+            "queue": 216,
+            "icons": 206
+          },
+          "frame-60": {
+            "roles": {
+              "cache": 5,
+              "world": 3,
+              "preview": 4,
+              "queue": 0,
+              "equipment": 0,
+              "viewmodel": 0,
+              "diagnostic": 0
+            },
+            "files": 11,
+            "definitions": 2,
+            "scene": 2,
+            "skeleton": 1,
+            "queue": 216,
+            "icons": 206
+          },
+          "terminal": {
+            "roles": {
+              "cache": 6,
+              "world": 37,
+              "preview": 4,
+              "queue": 8,
+              "equipment": 0,
+              "viewmodel": 0,
+              "diagnostic": 0
+            },
+            "files": 28,
+            "definitions": 2,
+            "scene": 2,
+            "skeleton": 4,
+            "queue": 6087,
+            "icons": 206
+          }
+        },
+        "aggregate": "UNTESTED",
+        "components": {
+          "runtime": "PASS",
+          "route": "PASS",
+          "startup": "PASS",
+          "visual": "UNTESTED",
+          "inspection": "PASS",
+          "route_path": "PASS",
+          "controller_replay": "PASS",
+          "build_provenance": "PASS",
+          "performance": "UNTESTED",
+          "normal_shutdown": "PASS"
+        },
+        "trace_rows": 388,
+        "replayed_ticks": 1435,
+        "negative_controls": 16
+      },
+      "cpu": {
+        "tail": [
+          {
+            "frame_epoch": 1468,
+            "focus_cx": -18,
+            "focus_cz": 3,
+            "focus_missing_mesh": 1,
+            "miss_cx": -23,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "miss_witness_age_frames": 923
+          },
+          {
+            "frame_epoch": 1473,
+            "focus_cx": -18,
+            "focus_cz": 3,
+            "focus_missing_mesh": 1,
+            "miss_cx": -23,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "miss_witness_age_frames": 928
+          },
+          {
+            "frame_epoch": 1480,
+            "focus_cx": -18,
+            "focus_cz": 3,
+            "focus_missing_mesh": 1,
+            "miss_cx": -23,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "miss_witness_age_frames": 935
+          },
+          {
+            "frame_epoch": 1487,
+            "focus_cx": -18,
+            "focus_cz": 3,
+            "focus_missing_mesh": 1,
+            "miss_cx": -23,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "miss_witness_age_frames": 942
+          },
+          {
+            "frame_epoch": 1494,
+            "focus_cx": -18,
+            "focus_cz": 3,
+            "focus_missing_mesh": 1,
+            "miss_cx": -23,
+            "miss_cy": -4,
+            "miss_cz": 8,
+            "focus_miss_drawable_mesh": 1,
+            "focus_miss_satisfying_mesh": 1,
+            "miss_witness_age_frames": 949
+          }
+        ],
+        "metrics": {
+          "wall_ms_med": 294.3245,
+          "post_stop_mesh_missing_max": 1.0,
+          "post_stop_readiness_debt_max": 0.0,
+          "post_stop_visible_black_max": 0.0,
+          "post_stop_focus_visual_terrain_incomplete_max": 0.0,
+          "visual_holes_rate": 0.0
+        },
+        "legacy_pass": false,
+        "legacy_failed": {
+          "gates": [
+            "stream_pressure_red_rate_le_0_30",
+            "wall_ms_med_le_25",
+            "post_load_ring_not_ready_eq_0",
+            "miss_stuck_max_run_sec_le_4",
+            "miss_end_eq_0",
+            "miss_end_stop_eq_0",
+            "post_stop_focus_miss_zero",
+            "post_stop_miss_low_cy_zero",
+            "post_stop_underfeet_ok_miss_zero",
+            "tail_focus_miss_zero",
+            "tail_miss_low_cy_zero",
+            "tail_underfeet_ok_miss_zero",
+            "cruise_schedule_ok_med_ge_2",
+            "mesh_schedule_retry_after_capture_gt_0",
+            "witness_latch_diet_share_ge_0_70",
+            "wall_ms_fly_le_120",
+            "effective_holes_blink_rate_le_0_05",
+            "policy_headers_have_budget",
+            "wall_ms_fly_le_33",
+            "wall_ms_fly_le_16_6",
+            "scene_ms_le_5",
+            "stream_phase_ms_le_5"
+          ],
+          "gates_stop": []
+        },
+        "backend": "mesher=cpu_greedy store=cpu_staging cull=cpu_frustum",
+        "phases": {
+          "menu": {
+            "roles": {
+              "cache": 3,
+              "world": 3,
+              "preview": 3,
+              "queue": 0,
+              "equipment": 0,
+              "viewmodel": 0,
+              "diagnostic": 0
+            },
+            "files": 6,
+            "definitions": 0,
+            "scene": 0,
+            "skeleton": 0,
+            "queue": 0,
+            "icons": 203
+          },
+          "in-game": {
+            "roles": {
+              "cache": 5,
+              "world": 3,
+              "preview": 4,
+              "queue": 0,
+              "equipment": 0,
+              "viewmodel": 0,
+              "diagnostic": 0
+            },
+            "files": 11,
+            "definitions": 2,
+            "scene": 2,
+            "skeleton": 1,
+            "queue": 216,
+            "icons": 206
+          },
+          "frame-60": {
+            "roles": {
+              "cache": 5,
+              "world": 3,
+              "preview": 4,
+              "queue": 0,
+              "equipment": 0,
+              "viewmodel": 0,
+              "diagnostic": 0
+            },
+            "files": 11,
+            "definitions": 2,
+            "scene": 2,
+            "skeleton": 1,
+            "queue": 216,
+            "icons": 206
+          },
+          "terminal": {
+            "roles": {
+              "cache": 7,
+              "world": 41,
+              "preview": 4,
+              "queue": 2,
+              "equipment": 0,
+              "viewmodel": 0,
+              "diagnostic": 0
+            },
+            "files": 22,
+            "definitions": 2,
+            "scene": 2,
+            "skeleton": 2,
+            "queue": 9111,
+            "icons": 206
+          }
+        },
+        "aggregate": "UNTESTED",
+        "components": {
+          "runtime": "PASS",
+          "route": "PASS",
+          "startup": "PASS",
+          "visual": "UNTESTED",
+          "inspection": "PASS",
+          "route_path": "PASS",
+          "controller_replay": "PASS",
+          "build_provenance": "PASS",
+          "performance": "UNTESTED",
+          "normal_shutdown": "PASS"
+        },
+        "trace_rows": 378,
+        "replayed_ticks": 1371,
+        "negative_controls": 16
+      }
+    },
+    "required": {
+      "stock": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "controller_replay": "PASS",
+        "build_provenance": "PASS",
+        "route_path": "PASS",
+        "normal_shutdown": "PASS"
+      },
+      "cpu": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "controller_replay": "PASS",
+        "build_provenance": "PASS",
+        "route_path": "PASS",
+        "normal_shutdown": "PASS"
+      }
+    },
+    "actor": {
+      "phases": {
+        "menu": {
+          "roles": {
+            "cache": 3,
+            "world": 3,
+            "preview": 3,
+            "queue": 0,
+            "equipment": 0,
+            "viewmodel": 0,
+            "diagnostic": 0
+          },
+          "files": 6,
+          "definitions": 0,
+          "scene": 0,
+          "skeleton": 0,
+          "queue": 0,
+          "icons": 203
+        },
+        "in-game": {
+          "roles": {
+            "cache": 7,
+            "world": 3,
+            "preview": 4,
+            "queue": 0,
+            "equipment": 0,
+            "viewmodel": 2,
+            "diagnostic": 0
+          },
+          "files": 14,
+          "definitions": 2,
+          "scene": 3,
+          "skeleton": 2,
+          "queue": 216,
+          "icons": 206
+        },
+        "frame-60": {
+          "roles": {
+            "cache": 7,
+            "world": 3,
+            "preview": 4,
+            "queue": 0,
+            "equipment": 0,
+            "viewmodel": 2,
+            "diagnostic": 0
+          },
+          "files": 14,
+          "definitions": 2,
+          "scene": 3,
+          "skeleton": 2,
+          "queue": 216,
+          "icons": 206
+        },
+        "terminal": {
+          "roles": {
+            "cache": 12,
+            "world": 19,
+            "preview": 4,
+            "queue": 6,
+            "equipment": 0,
+            "viewmodel": 2,
+            "diagnostic": 1
+          },
+          "files": 23,
+          "definitions": 2,
+          "scene": 3,
+          "skeleton": 3,
+          "queue": 2808,
+          "icons": 206
+        }
+      },
+      "foot_observations": 240,
+      "legacy_pass": false,
+      "exit_code": 1,
+      "diagnostic_observed": true,
+      "viewmodel_observed": true,
+      "role_sources": {
+        "bones": {
+          "cache": 2,
+          "diagnostic": 0,
+          "equipment": 0,
+          "preview": 0,
+          "queue": 0,
+          "viewmodel": 1,
+          "world": 1
+        },
+        "gltf": {
+          "cache": 4,
+          "diagnostic": 1,
+          "equipment": 0,
+          "preview": 0,
+          "queue": 3,
+          "viewmodel": 0,
+          "world": 8
+        },
+        "item_draw": {
+          "cache": 0,
+          "diagnostic": 0,
+          "equipment": 0,
+          "preview": 0,
+          "queue": 0,
+          "viewmodel": 0,
+          "world": 0
+        },
+        "items": {
+          "cache": 3,
+          "diagnostic": 0,
+          "equipment": 0,
+          "preview": 1,
+          "queue": 0,
+          "viewmodel": 1,
+          "world": 0
+        },
+        "legacy_parts": {
+          "cache": 0,
+          "diagnostic": 0,
+          "equipment": 0,
+          "preview": 0,
+          "queue": 0,
+          "viewmodel": 0,
+          "world": 0
+        },
+        "palette": {
+          "cache": 0,
+          "diagnostic": 0,
+          "equipment": 0,
+          "preview": 0,
+          "queue": 3,
+          "viewmodel": 0,
+          "world": 7
+        },
+        "rigid": {
+          "cache": 3,
+          "diagnostic": 0,
+          "equipment": 0,
+          "preview": 3,
+          "queue": 0,
+          "viewmodel": 0,
+          "world": 3
+        }
+      },
+      "legacy_table_bytes": 0,
+      "legacy_failed": [
+        "stream_pressure_red_rate_le_0_30",
+        "wall_ms_med_le_25",
+        "chunks_traveled_ge_3",
+        "post_load_ring_not_ready_eq_0",
+        "spawn_soft_defer_progress",
+        "mesh_async_floor_when_dirty",
+        "miss_stuck_max_run_sec_le_4",
+        "miss_end_eq_0",
+        "miss_end_stop_eq_0",
+        "post_stop_focus_miss_zero",
+        "post_stop_miss_low_cy_zero",
+        "post_stop_underfeet_ok_miss_zero",
+        "tail_focus_miss_zero",
+        "tail_miss_low_cy_zero",
+        "tail_underfeet_ok_miss_zero",
+        "opaque_idle_churn_max_le_120",
+        "cruise_schedule_ok_med_ge_2",
+        "mesh_schedule_retry_after_capture_gt_0",
+        "witness_latch_diet_share_ge_0_70",
+        "policy_headers_have_budget",
+        "wall_ms_fly_le_33",
+        "wall_ms_fly_le_16_6",
+        "scene_ms_le_5",
+        "stream_phase_ms_le_5"
+      ]
+    },
+    "fixture_cases": [
+      "content_preview_owner",
+      "object_icon_owner",
+      "inventory_icon_service_owner",
+      "inventory_icon_codec_owner",
+      "creature_item_icon_owner",
+      "shared_visual_sources",
+      "shared_texture_sources",
+      "rigid_model_source",
+      "retained_visual_assets",
+      "visual_loader_construction",
+      "skeleton_mesh_construction",
+      "visual_file_buffers",
+      "item_scene_traversal"
+    ],
+    "source": "1a7e42f5c3972c4d772407f2262cdaa9d2b5b808f77d28cac44c44f0e8ae3073",
+    "refs": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\registration.json",
+        "sha256": "acd296e2f461ff1ce40de5d412efd30feb2b8b42bfa306793cc5d7d9e842ec2f",
+        "bytes": 362578
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\release-provenance.json",
+        "sha256": "cd0693513ca730b1808dd1539e5a4bc7eee3fd5ee3acea4871dfe485ef926f7f",
+        "bytes": 362545
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\build.outcome.json",
+        "sha256": "468bba886f752439478343d5a682a2da250c879e31d44685eae22b05e1924d8e",
+        "bytes": 723
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock.outcome.json",
+        "sha256": "356c7ff20b125c5df3838b6ad1fe6197143a7b375635725deb30d948a1ac4e0e",
+        "bytes": 1118
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock\\route.json",
+        "sha256": "9ad80e5b58ede69be3043c3c7c60a5ecb505888deabbdaa5b0a7a0c1f684c62a",
+        "bytes": 381665
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261213-102543.4756",
+        "sha256": "68ca935cd23d4d6af356ef3cbf420f050c0bfd356595cb05be1d73dee49f1f99",
+        "bytes": 33669251
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261213-103003.4756",
+        "sha256": "014d82eaa7fd1fcb86ef478c837c012681fe367573f08e6e48d9d85dfe5c49ac",
+        "bytes": 1896939
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock-domain\\flight-menu.json",
+        "sha256": "6b71651c84b202524b2ec22a7c5f94c773eec4a859405a9c07045807584c2f16",
+        "bytes": 1387426
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock-domain\\flight-in-game.json",
+        "sha256": "f146f6cc8748873e948329c00b8da79502ec8b44deb79a6f8f7464ae3f46f6ed",
+        "bytes": 1396342
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock-domain\\flight-frame-60.json",
+        "sha256": "608dee7aa3261f27f9da786e6a4c321ade56152d6fdedb77a4a4addde7ee429e",
+        "bytes": 1396094
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock-domain\\flight-terminal.json",
+        "sha256": "e1b7cf93e3d529178fd3e18fe96e24332f029bd8e875148a3f1779c1fbfc400a",
+        "bytes": 1399229
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock\\flight_sim_report.json",
+        "sha256": "5f8fac6ad0bd18ba8f02bb8c78b5283d1be080275e3c3555cf47ae53d7acf7bc",
+        "bytes": 682476
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock\\smoke-verdict.json",
+        "sha256": "2d52ef6b214b8cbb7d72e43d5fd91fdc3c9f9db38dcb803a22fc694a7a8b257d",
+        "bytes": 5073
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock\\diagnostic_bot.jsonl",
+        "sha256": "8305243f511b1aff6c66e918ac506d151abe317bbc23632703983609c9682a45",
+        "bytes": 191400
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock\\controller-replay-evidence.json",
+        "sha256": "0b8af0fa9b07364914091d1664dafdc5185dd988a4eed1681c2704f4e4ebb73c",
+        "bytes": 465
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock\\legacy-gates.json",
+        "sha256": "c369d6f0e9fcb18d3b6f981674bc29cfb5f922cba7bcbbdfec76004d9c6ad91e",
+        "bytes": 39335
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock\\logs\\perf_20261213-102544_4756.jsonl",
+        "sha256": "0a1bd4a0c73034ae656c8057125a55e05dfe6371d84438b1d523f148693c0ca9",
+        "bytes": 247796183
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu.outcome.json",
+        "sha256": "bdf484607e8c9fae58ab7da592ebdb09de310338ed7c866fdd2b2bdfe74cce33",
+        "bytes": 1142
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu\\route.json",
+        "sha256": "e603abe6893d9001a26eba937d5eac8392fbf8684144003ffcdb4d873d0e7b51",
+        "bytes": 381689
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261213-103057.20824",
+        "sha256": "f2a31bca28e5975ee6bf8654d15fec12ff8f4377bef5326d271bff067edd7601",
+        "bytes": 33234183
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu-domain\\flight-menu.json",
+        "sha256": "76563565414cc8018200160108c1060cb136048e923f5ec280b303e263a747a8",
+        "bytes": 1387426
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu-domain\\flight-in-game.json",
+        "sha256": "e3fcd399c10eb1670f4f1fe4207378f368dfe6292eac2b415d1f796cb15e0e62",
+        "bytes": 1396315
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu-domain\\flight-frame-60.json",
+        "sha256": "cc0fdba6bc011c471f6fb1ddcfea81e1a3a9676f5d231f443ad92d82470fb864",
+        "bytes": 1397375
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu-domain\\flight-terminal.json",
+        "sha256": "ccebbda9f50fa61ffb88c9d60faa64f445df2e94f727c6ada6dab4a7441911ea",
+        "bytes": 1400513
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu\\flight_sim_report.json",
+        "sha256": "f474232da1d7ff8f131f21544015939fce262d27cf90d7f810112c37caa60baa",
+        "bytes": 683106
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu\\smoke-verdict.json",
+        "sha256": "63d192084bf459beab960e149e96a48406bd8912e14c419eaa44ace14e1c26dc",
+        "bytes": 5074
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu\\diagnostic_bot.jsonl",
+        "sha256": "e78f280ebdb9bc7e04c8862a03326ef5f14e0f35864360857690373cba6ba1fa",
+        "bytes": 184543
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu\\controller-replay-evidence.json",
+        "sha256": "6f8e31cdf6812448374ad647f0049348219ad4d1e692afd060a3e684c4516b9d",
+        "bytes": 465
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu\\legacy-gates.json",
+        "sha256": "d9457fe6c33f4e28cdb70b25155a49a34e08a7455b4c3744f52497cd30add96c",
+        "bytes": 39148
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu\\logs\\perf_20261213-103058_20824.jsonl",
+        "sha256": "51642454c8d0e852d6d5a87487379a25c40a9538ccec0b16b993ec605803b527",
+        "bytes": 237005121
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_ACTOR_2026_12_13.json",
+        "sha256": "3f46ad8d2954923d6542c7f33616155e167eedf1b549f42991b6745b7404b500",
+        "bytes": 3170
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\unit.outcome.json",
+        "sha256": "3de2a4c4383c5694761f759d2fd8b39e62d389eaa370b301e5472256e1eaa69c",
+        "bytes": 789
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\operations.outcome.json",
+        "sha256": "7b6fde8fbbd90503dd58b7fc58804767b8cfd8dbcffc64332f034d620da73b1b",
+        "bytes": 799
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor.outcome.json",
+        "sha256": "18e4877be9a0a51441f2e939b5c4bc4283952d9db7ed07118f498186b7c06a13",
+        "bytes": 2095
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\operations.json",
+        "sha256": "5ecd4796181737e7a6bfa8c4559b347ef6192f1848bbb736317d5f8b49fa0a29",
+        "bytes": 117769
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor\\flight_sim_report.json",
+        "sha256": "1ba7ba072e953a48efb1c6b91c3b5f9e9d3f7e75fb829444a270624492c27a4f",
+        "bytes": 682213
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor-domain\\flight-menu.json",
+        "sha256": "82bf01022b56abab0d165c6a824a50394bc597e7b99ef205217b5b010e01bcc7",
+        "bytes": 1387426
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor-domain\\flight-in-game.json",
+        "sha256": "eb355f109d46c06216938e75a497b754d618b9f610584162feb3c357144f7d19",
+        "bytes": 1399406
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor-domain\\flight-frame-60.json",
+        "sha256": "61c9eaa67682ac453f9b7758a543801471a03d9f2f532950807c751698105f40",
+        "bytes": 1399166
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor-domain\\flight-terminal.json",
+        "sha256": "956d262b792a8c71f470ddc24d3044acd57fd8e59005dccc0718e731b2793e8d",
+        "bytes": 1399238
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor\\legacy-gates.json",
+        "sha256": "435d52afacaff1e299ce9372843c14bb9742720ef5dea61b6717626221b412c2",
+        "bytes": 43552
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor\\feet.jsonl",
+        "sha256": "c787daeed23d42071d06c28131cb4f1cb462ecd05e154ca88aa57f60cd90a882",
+        "bytes": 5070134
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor\\desktop-normal-shutdown.json",
+        "sha256": "64e5e5d0473626558602e9742807055fb3877eb37a7155d430f8c56df8ef7c73",
+        "bytes": 1547512
+      }
+    ],
+    "open": [
+      "W38-W50 incomplete: legacy equipment and viewmodel caches, construction peaks, renderer scratch, appearance/pose, fallback and temporary owner composition",
+      "Legacy gate failures retained including end-of-route mesh signal despite drawable/satisfying sampled coordinate. Resolve with phase-matched observations.",
+      "S6 visual and performance untested"
+    ]
+  },
+  "criteria": [
+    "Release desktop provenance and source freeze. Save and config restored after each route.",
+    "Use isolated motor routes and record replay. Require route, inspection, startup, process and shutdown PASS with replay and no external relocation. Preserve all component verdicts.",
+    "Compare menu, first frame, frame 60 and terminal. Validate supported cache and reference accounting, loader retirement, retained controls, material and shared texture joins. Compare default and CPU selection separately.",
+    "Record gaps explicitly including cold construction, renderer scratch, appearance/pose, equipment, viewmodel, enabled foot diagnostics. No unobserved role inferred from a cache hit."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\postcommit-witness.json",
+    "status": "COMMITTED_INCOMPLETE_A09_VISUAL"
+  },
+  "next_action": "S4.02 -> A09 W38-W50 OPEN. Preserve both 304-block motor routes, 240 foot observations and viewmodel bones/items. Next isolate legacy equipment and viewmodel cache consumers without player relocation. Join cold construction, renderer scratch, appearance/pose, fallback and temporary holders. Carry both routes legacy mesh discrepancies into phase-matched gate reconciliation before final acceptance. Retain W51-W83, A10, A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\postcommit-witness.json",
+    "sha256": "013bf1b4762011b847fc05e202453c021a3958844321128b48d6e6d99e63ebbc",
+    "bytes": 2652
+  },
+  "A09_complete": false,
+  "scope": "W38-W50 ordinary motor routes. Separate QA actor evidence required. No S6 aggregate, timing or provider conclusions.",
+  "actor_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_ACTOR_2026_12_13.json",
+    "sha256": "3f46ad8d2954923d6542c7f33616155e167eedf1b549f42991b6745b7404b500",
+    "bytes": 3170
+  },
+  "runner": {
+    "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\AppRunner.cpp",
+    "sha256": "29286b278d710b3e2171d0f8fb99114fbc1884b46fe0aeafc5863c341561653a",
+    "bytes": 175022
+  },
+  "provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\release-provenance.json",
+    "sha256": "cd0693513ca730b1808dd1539e5a4bc7eee3fd5ee3acea4871dfe485ef926f7f",
+    "bytes": 362545
+  },
+  "limits": "Aggregate UNTESTED on stock and CPU routes. Both legacy gate sets fail. Isolated actor harness exit 1 despite application exit 0. No legacy warmed equipment/viewmodel or complete renderer verdict."
+}

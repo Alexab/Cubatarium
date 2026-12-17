@@ -1,0 +1,203 @@
+{
+  "schema": "s4.02.q01.l3.capture-worker-handoff.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "source_base_sha": "52faaf5cc",
+  "fixed_commit": "0092f4bbd499f52cd5c9b8b0582fa6bfd0b5faa1",
+  "source_sha256": "a0abaefd904c1cad4b988e610c5464d9e85ad94849244edee5bce3bb162a2a95",
+  "executable_sha256": "1d454bfc55530c654e74045122d12c8b257c9c854c7f5d7783972781b691bab6",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-capture-worker-fixed/provenance.json",
+    "sha256": "79d052c58b0c558307605a597f2ac251e204e79b81636b4e1864c015ca804b08"
+  },
+  "release_mode_projects": {
+    "desktop": {
+      "path": "build/desktop-msvc/CubatariumObjects_render_mesh.vcxproj",
+      "sha256": "baa77a61f51a102d3e18cf4d5da1c602dfe15a4037f1d083ae7cb961489cd6e6"
+    },
+    "fixture": {
+      "path": "build/desktop-msvc/capture_worker_integration_test.vcxproj",
+      "sha256": "d28f1fcc5b9fd5c6cf4e3786d7433a025ab2e8b48eb5baf182af3493aac9cde2"
+    }
+  },
+  "negative_controls": [
+    {
+      "status": "ORIGINAL_RELEASE_FIXTURE_SKIPS_DISABLED_OPTIONAL_PATH",
+      "artifact": {
+        "path": "build/desktop-msvc/s4-capture-worker-default/fixture.log",
+        "sha256": "0326313c325ee8ee5c862fa7dd389140226987700b914e7baa937b6d6fb172f1"
+      }
+    },
+    {
+      "status": "ORIGINAL_INFLIGHT_ENTRY_WITHOUT_EXECUTABLE_CAPTURE",
+      "command": [
+        "capture_worker_integration_test.exe",
+        "--baseline"
+      ],
+      "artifact": {
+        "path": "build/desktop-msvc/s4-capture-worker-baseline/fixture.log",
+        "sha256": "815af574e90be42ca1f40da3a45e0888445922c65c8110abdcbce90317f76976"
+      }
+    }
+  ],
+  "fixed": {
+    "scope": "The opt-in Release fixture executes the real capture worker and cache handoff. Packet and credit travel together from admission, through ready and a refused delivery, to the cache entry. The ordinary scheduler publishes one actual first mesh.",
+    "observed_allocations": {
+      "capture_worker_admission": {
+        "allocation_prefixes": 3,
+        "requested_heap_peak_bytes": 39544
+      },
+      "cache_worker_capture_admission": {
+        "allocation_prefixes": 7,
+        "requested_heap_peak_bytes": 39760
+      },
+      "cache_worker_capture_delivery": {
+        "allocation_prefixes": 2,
+        "requested_heap_peak_bytes": 38791
+      }
+    },
+    "completion_allocations": 0,
+    "worker_outstanding_limit": 64,
+    "cache_pending_and_ready_limit": 64,
+    "cache_worker_inflight_limit": 8,
+    "shared_snapshot_credit_bytes_per_packet": 65536,
+    "recovery": "A refused submission retains Dirty without an orphan packet. Repeated cache refusal preserves the exact ready identity and credit. Saturation preserves each accepted packet and retries after cancellation.",
+    "retirement": "The fixture covers queued and ready cancellation, a stale world edit and eviction after two refused drains. Each retires its own credit.",
+    "fixture": {
+      "path": "build/desktop-msvc/s4-capture-worker-fixed/fixture.log",
+      "sha256": "6ccc2ab67a73dd9aebb39ed9b0cea8f38e477ad1460c92c0a2db64b9d8577c47"
+    }
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_capture_worker_handoff_test",
+      "mesh_worker_allocation_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_enter_rejected_cpu_repair_test",
+      "mesh_soft_defer_hold_admission_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "column_flow_scheduler_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_worker_integration_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test",
+      "gpu_packed_first_reject_driver_test",
+      "gpu_packed_stale_dark_reject_driver_test",
+      "gpu_packed_expired_lit_reject_driver_test",
+      "gpu_packed_live_lit_reject_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-capture-worker-fixed/cpu-ctest.log",
+      "sha256": "d6f75784ebc0e8c3e13d979c24448a12e63abe413433281b8e5f319351122d29"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-capture-worker-fixed/gl-ctest.log",
+      "sha256": "c7ad1f816bc6ac1b4f74f6d7cc56575029f4ab850b3a4dd60dbf81b4f5e65e21"
+    }
+  },
+  "native": {
+    "world_source": "World_261",
+    "scope": "Full frontier regression on the new executable.",
+    "components": {
+      "runtime": "PASS",
+      "build_provenance": "PASS",
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "route": "PASS",
+      "inspection": "PASS",
+      "route_path": "PASS"
+    },
+    "aggregate": "UNTESTED",
+    "runner_exit": 2,
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "position_assignments_after_start": 0,
+    "default_optional_worker_activity_max": 0,
+    "default_optional_worker_verified_frames": 799,
+    "frame_telemetry": {
+      "path": "build/desktop-msvc/s4-capture-worker-fixed/frontier/logs/perf_20261129-045308_21788.jsonl",
+      "sha256": "05b038e71c85ad07e332604e3835f6b648a9f33fdc78bdb40f69aab0334859aa"
+    },
+    "config_restored_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-capture-worker-fixed/frontier/route.json",
+        "sha256": "68fb3f83b67d81f37f6820ad8f874152ec68078f114c64a01eb880b4638c4d4e"
+      },
+      {
+        "path": "build/desktop-msvc/s4-capture-worker-fixed/frontier/scoped-profile.json",
+        "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-capture-worker-fixed/frontier/smoke-verdict.json",
+        "sha256": "c5de79d150d4d5f077ff64d65b04bccab9ab83ec8b791d4271552320e4a0db8e"
+      },
+      {
+        "path": "build/desktop-msvc/s4-capture-worker-fixed/frontier/desktop-normal-shutdown.json",
+        "sha256": "e5c23704855661b4730174dd8afbbfb2527b7dfac9b9e0dd944206fca85dbb54"
+      },
+      {
+        "path": "build/desktop-msvc/s4-capture-worker-fixed/frontier/flight_sim_report.json",
+        "sha256": "92490fe3f1c232587a58c987267f6f08d6e42dfddad43b17f94724c63d266516"
+      },
+      {
+        "path": "build/desktop-msvc/s4-capture-worker-fixed/frontier/diagnostic_bot.jsonl",
+        "sha256": "32620be01ce68834db0bf4ea6c7dcbd89f3880a1c79fd530255526b3850d59b4"
+      },
+      {
+        "path": "build/desktop-msvc/s4-capture-worker-fixed/frontier/ordered-route-path-evidence.json",
+        "sha256": "872acd83ec5507c370b42dd7339eb7296e32c5663d4026b55be99d5c38387a73"
+      }
+    ]
+  },
+  "remaining": [
+    "Continue LIMIT-C1.Q03_Q05 by joining overlapping mesh, generation and relight owners at matched phases. Start from the existing S4_02_Q01_E12_MATCHED_MEMORY_PHASE and S4_02_Q01_E12_MESH_PUBLICATION_OVERLAP certificates.",
+    "Complete the E12 process and driver overlap with the existing source and Windows platform evidence. Keep the full matched native, backend, performance, memory and visual matrix.",
+    "Full S4.02 and S0–S6 acceptance remain open."
+  ]
+}

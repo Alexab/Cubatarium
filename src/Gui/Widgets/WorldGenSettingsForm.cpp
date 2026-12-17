@@ -1,3 +1,4 @@
+#include "Gui/Core/GuiOwnerAction.h"
 #include "Gui/Widgets/WorldGenSettingsForm.h"
 #include "Gui/Core/GuiTheme.h"
 #include "Gui/Widgets/GuiCheckbox.h"
@@ -90,13 +91,12 @@ void UWorldGenSettingsForm::WireTerrainQualityHint(UGuiCheckbox &box,
 {
   box.SetDescription(description);
   box.SetOnDescriptionHover(
-      [this](const std::string &text)
-      {
-        if (TerrainQualityHintLabel)
+      GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, const std::string &text) {
+        if (self->TerrainQualityHintLabel)
         {
-          TerrainQualityHintLabel->SetText(text);
+          self->TerrainQualityHintLabel->SetText(text);
         }
-      });
+      }});
 }
 
 void UWorldGenSettingsForm::SetHintText(const std::string &text)
@@ -740,7 +740,7 @@ void UWorldGenSettingsForm::AddWidgetsTo(UGuiPanel &panel)
   genList->SetVisibleRowCount(6);
   genList->SetSelectedIndex(
       UWorldGeneratorRegistry::IndexOf(FormSettings.Generator));
-  genList->SetOnSelectionChanged([this](int index) { OnGeneratorSelected(index); });
+  genList->SetOnSelectionChanged(GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, int index) { self->OnGeneratorSelected(index); }});
   panel.AddChild(std::move(genList));
 
   GeneratorDescLabel = AddLabel(panel, "");
@@ -751,7 +751,7 @@ void UWorldGenSettingsForm::AddWidgetsTo(UGuiPanel &panel)
   presetList->SetItems({"Balanced", "Realistic", "Sparse structures", "Smooth terrain"});
   presetList->SetVisibleRowCount(4);
   presetList->SetSelectedIndex(PresetIndexFromId(FormSettings.WorldGenPresetId));
-  presetList->SetOnSelectionChanged([this](int index) { OnPresetSelected(index); });
+  presetList->SetOnSelectionChanged(GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, int index) { self->OnPresetSelected(index); }});
   panel.AddChild(std::move(presetList));
 
   SeedLabel = AddLabel(panel, "World seed (empty = random):");
@@ -769,15 +769,15 @@ void UWorldGenSettingsForm::AddWidgetsTo(UGuiPanel &panel)
   StructureDensityField = AddSlider(panel, "Structure density:",
                                     StructureDensityLabel, 0.f, 2.f, 0.05f, 2);
   TreesBox = AddCheckbox(panel, "Trees",
-                         [this](bool v) { FormSettings.EnableTrees = v; });
+                         GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.EnableTrees = v; }});
   StructuresBox = AddCheckbox(panel, "Structures",
-                              [this](bool v) { FormSettings.EnableStructures = v; });
+                              GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.EnableStructures = v; }});
   CavesBox = AddCheckbox(panel, "Caves",
-                         [this](bool v) { FormSettings.EnableCaves = v; });
+                         GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.EnableCaves = v; }});
   OresBox = AddCheckbox(panel, "Ores",
-                        [this](bool v) { FormSettings.EnableOres = v; });
+                        GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.EnableOres = v; }});
   WaterBox = AddCheckbox(panel, "Fill water (oceans, lakes)",
-                         [this](bool v) { FormSettings.FillWater = v; });
+                         GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.FillWater = v; }});
 
   // ---- Advanced tab ----------------------------------------------------
   SeaLevelField = AddSlider(panel, "Sea level:", SeaLevelLabel, 16.f, 160.f, 1.f, 0);
@@ -795,7 +795,7 @@ void UWorldGenSettingsForm::AddWidgetsTo(UGuiPanel &panel)
   backendList->SetSelectedIndex(
       FormSettings.TerrainBackendMode == TerrainBackend::Density3D ? 1 : 0);
   backendList->SetOnSelectionChanged(
-      [this](int index) { OnTerrainBackendSelected(index); });
+      GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, int index) { self->OnTerrainBackendSelected(index); }});
   panel.AddChild(std::move(backendList));
 
   auto packLabel = AddLabel(panel, "Worldgen pack:");
@@ -828,7 +828,7 @@ void UWorldGenSettingsForm::AddWidgetsTo(UGuiPanel &panel)
   }
   packList->SetSelectedIndex(pack_selected);
   packList->SetOnSelectionChanged(
-      [this](int index) { OnWorldGenPackSelected(index); });
+      GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, int index) { self->OnWorldGenPackSelected(index); }});
   panel.AddChild(std::move(packList));
   WorldGenPackDescLabel = AddLabel(panel, "");
   RefreshWorldGenPackDescription();
@@ -836,9 +836,9 @@ void UWorldGenSettingsForm::AddWidgetsTo(UGuiPanel &panel)
   DecorationDensityField = AddSlider(panel, "Decoration density:",
                                      DecorationDensityLabel, 0.f, 2.f, 0.05f, 2);
   GroundCoverBox = AddCheckbox(panel, "Ground cover",
-                               [this](bool v) { FormSettings.EnableGroundCover = v; });
+                               GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.EnableGroundCover = v; }});
   DecorationBox = AddCheckbox(panel, "Decoration",
-                              [this](bool v) { FormSettings.EnableDecoration = v; });
+                              GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.EnableDecoration = v; }});
   OreDensityField =
       AddSlider(panel, "Ore density:", OreDensityLabel, 0.f, 2.f, 0.05f, 2);
   TerrainErosionField =
@@ -874,7 +874,7 @@ void UWorldGenSettingsForm::AddWidgetsTo(UGuiPanel &panel)
   panel.AddChild(std::move(caveStyle));
 
   RavinesBox = AddCheckbox(panel, "Ravines (shallow dells)",
-                           [this](bool v) { FormSettings.Ravines.enabled = v; });
+                           GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.Ravines.enabled = v; }});
   RavineRarityField = AddSlider(panel, "Ravine rarity (higher = rarer):",
                                 RavineRarityLabel, 100.f, 2000.f, 50.f, 0);
   RavineAquaticMaxDepthField =
@@ -882,37 +882,37 @@ void UWorldGenSettingsForm::AddWidgetsTo(UGuiPanel &panel)
                 0.f, 16.f, 1.f, 0);
   RavineFillWaterBox =
       AddCheckbox(panel, "Fill ravines with water",
-                  [this](bool v) { FormSettings.Ravines.fillWater = v; });
+                  GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.Ravines.fillWater = v; }});
   LavaBox = AddCheckbox(panel, "Fill lava",
-                        [this](bool v) { FormSettings.FillLava = v; });
+                        GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.FillLava = v; }});
   FireBox = AddCheckbox(panel, "Fill fire",
-                        [this](bool v) { FormSettings.FillFire = v; });
+                        GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.FillFire = v; }});
 
   TerrainQualityLabel = AddLabel(panel, "Terrain quality:");
   UnifiedHeightFieldBox = AddCheckbox(
       panel, "Unified height field (legacy)",
-      [this](bool v) { FormSettings.Tuning.useUnifiedHeightField = v; });
+      GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.Tuning.useUnifiedHeightField = v; }});
   WireTerrainQualityHint(
       *UnifiedHeightFieldBox,
       "Legacy heightmap pipeline: blend biome height profiles into one "
       "continuous surface before coast and erosion passes.");
   AnalyticValleysBox = AddCheckbox(
       panel, "Rivers and valleys",
-      [this](bool v) { FormSettings.Tuning.useAnalyticValleys = v; });
+      GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.Tuning.useAnalyticValleys = v; }});
   WireTerrainQualityHint(
       *AnalyticValleysBox,
       "Meandering river valleys carved on lowlands. Off = no rivers carved "
       "after the terrain pass.");
   MudflowErosionBox = AddCheckbox(
       panel, "Mudflow erosion",
-      [this](bool v) { FormSettings.Tuning.useMudflowErosion = v; });
+      GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.Tuning.useMudflowErosion = v; }});
   WireTerrainQualityHint(
       *MudflowErosionBox,
       "Chunk post-pass: moves dirt/gravel/sand one block down steep slopes "
       "(max 2 iterations) before fluid fill.");
   DensityRefineParityBox = AddCheckbox(
       panel, "Density refine parity (legacy)",
-      [this](bool v) { FormSettings.Tuning.useDensityRefineParity = v; });
+      GuiOwnerAction{this, +[](UWorldGenSettingsForm *self, bool v) { self->FormSettings.Tuning.useDensityRefineParity = v; }});
   WireTerrainQualityHint(
       *DensityRefineParityBox,
       "Worldgen profiles before 3 only: apply the heightmap refinement chain "

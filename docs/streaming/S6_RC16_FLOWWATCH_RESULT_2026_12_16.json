@@ -1,0 +1,6168 @@
+{
+  "status": "REPRODUCED_PERMEABLE_FALLING_CYCLE_MOTION_FAIL",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FLOWWATCH_2026_12_16.json",
+    "sha256": "a6c3582003fc2b4b52c592fd1393edf65e1e1cda7ecdd2df923c24c1847b6c1e",
+    "bytes": 4266
+  },
+  "run": {
+    "smoke": {
+      "schema": "engine-smoke-verdict.v1",
+      "status": "UNTESTED",
+      "components": {
+        "runtime": {
+          "status": "PASS",
+          "reason": "native_process",
+          "exit_code": 0
+        },
+        "route": {
+          "status": "PASS",
+          "reason": "frontier_route_covered",
+          "displacement_chunks": 19,
+          "outside_initial_resident_samples": 1895
+        },
+        "startup": {
+          "status": "PASS",
+          "reason": "first_world_paint_required_ring_census",
+          "evidence": {
+            "certified_no_surface_sections": 470,
+            "columns": 81,
+            "domain": "configured-render-ring.v1",
+            "expected_columns": 81,
+            "expected_sections": 1944,
+            "focus": [
+              1,
+              4,
+              3
+            ],
+            "known_air_sections": 1203,
+            "light_unready_sections": 0,
+            "max_y": 319,
+            "min_y": -64,
+            "missing_data_columns": 0,
+            "phase": "first_world_paint",
+            "publication_unready_sections": 0,
+            "radius": 4,
+            "ready": true,
+            "render_distance_chunks": 4,
+            "render_pass_complete": true,
+            "resident_air_sections": 0,
+            "schema": "required-presentation-witness.v2",
+            "sections": 1944,
+            "surface_sections": 741,
+            "unknown_sections": 0,
+            "world_epoch": 4
+          },
+          "scope": "configured render-distance ring publication/input readiness; no pixel or physical-light oracle"
+        },
+        "visual": {
+          "status": "UNTESTED",
+          "reason": "missing_visual_reference",
+          "samples": 9944,
+          "captures": 86,
+          "attributed_samples": 0,
+          "faults": 0
+        },
+        "inspection": {
+          "status": "PASS",
+          "reason": "inspection_capture_coverage",
+          "requested": 24,
+          "queued": 24,
+          "verified": 24
+        },
+        "route_path": {
+          "schema": "engine-route-path-evidence.v1",
+          "status": "PASS",
+          "reason": "ordered_route_path_observed",
+          "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+          "waypoints": [
+            {
+              "waypoint": 0,
+              "time": 6.16246,
+              "position": [
+                21.533,
+                74.0174,
+                51.1984
+              ]
+            },
+            {
+              "waypoint": 1,
+              "time": 76.7032,
+              "position": [
+                -282.038,
+                74.2874,
+                51.1984
+              ]
+            }
+          ],
+          "samples": 209,
+          "excursion_blocks": 303.571,
+          "cave_containment": false
+        },
+        "build_provenance": {
+          "status": "PASS",
+          "reason": "source_and_executable_match_build",
+          "record_sha256": "f328ead17bff0f58aec5248deaf80a54224963a41b44ec4687e1cea9029f4808",
+          "scope": "Declared source inputs and executable identity; not dependency/compiler parity"
+        },
+        "performance": {
+          "status": "UNTESTED",
+          "reason": "no_approved_performance_baseline",
+          "observations": "legacy-gates.json",
+          "scope": "Legacy proxy metrics retained; no matched workload/hardware baseline acceptance"
+        },
+        "normal_shutdown": {
+          "status": "PASS",
+          "artifact": "desktop-normal-shutdown.json",
+          "reason": "verified_desktop_retirement"
+        }
+      },
+      "malformed_trace_rows": 0,
+      "backend_observations": {
+        "maxima": {
+          "cpu_light_seed_apply": 100,
+          "gpu_light_seed_apply": 0,
+          "gpu_light_readback": 0
+        },
+        "positive_records": {
+          "cpu_light_seed_apply": 3
+        },
+        "records_by_kind": {
+          "spike": 88,
+          "period": 55,
+          "blink": 14,
+          "near_focus_witness_resolved_before_fog": 1,
+          "shutdown": 1
+        },
+        "invalid_counter_rows": 0,
+        "scope": "observed CPU/GPU sky counters; not per-job correctness or compute parity"
+      },
+      "scope": "one-way frontier route and sampled reference checks; not full-screen proof",
+      "runner_exit_code": 1,
+      "inspection_evidence": {
+        "verified": 24,
+        "requested": 24,
+        "reason": "inspection_views_joined_to_png",
+        "join_strength": "request_readback_frame_pose_png"
+      },
+      "required_components": [
+        "build_provenance",
+        "inspection",
+        "normal_shutdown",
+        "performance",
+        "route",
+        "route_path",
+        "runtime",
+        "startup",
+        "visual"
+      ],
+      "publication_diagnostics": {
+        "artifact": "mesh-publication-diagnostics.json",
+        "scope": "diagnostics only; does not alter acceptance"
+      }
+    },
+    "analyzer": {
+      "perf_jsonl": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-flowwatch\\motion1\\logs\\perf_20261216-135737_6184.jsonl",
+      "periods": 55,
+      "steady_periods": 53,
+      "spikes": 88,
+      "hole_key": "unfinished_visual",
+      "hole_signal_semantics": "unfinished_visual classifies XZ columns in the streaming focus ring; a nonzero value does not by itself mean a blank or dark framebuffer pixel; post-stop class counts are emitted separately when available",
+      "readiness_debt_key": "unfinished_visual",
+      "readiness_debt_signal_semantics": "unfinished_visual classifies XZ columns in the streaming focus ring; a nonzero value does not by itself mean a blank or dark framebuffer pixel; post-stop class counts are emitted separately when available",
+      "visual_hole_key": "visual_holes",
+      "visual_hole_signal_semantics": "near-focus missing-mesh pressure proxy; the current miss probe can return clear while a prior positive is retained briefly by the streaming hysteresis; not direct framebuffer-pixel evidence",
+      "legacy_metric_semantics": {
+        "holes_rate": "alias of readiness_debt_rate; deprecated name",
+        "effective_holes_rate": "alias of readiness_debt_rate; deprecated name",
+        "post_stop_missing_max": "alias of post_stop_readiness_debt_max; deprecated name",
+        "post_stop_focus_miss_max": "legacy key; prefer post_stop_mesh_missing_max when emitted",
+        "post_stop_effective_holes_rate": "composite unresolved-state rate; use explicit readiness and visual coverage metrics"
+      },
+      "stop_gate_signal_semantics": {
+        "post_stop_missing_zero": "readiness-debt count is zero",
+        "post_stop_visible_black_no_ticket_zero": "visible-black no-ticket count excluding equal-revision legal dark geometry is zero; older schemas fall back to raw count",
+        "post_stop_effective_holes_zero": "composite unresolved-state rate is at most 0.05",
+        "post_stop_visual_holes_zero": "near-focus mesh-coverage proxy is zero with sufficient samples"
+      },
+      "unfinished_key": "unfinished_visual",
+      "metrics": {
+        "holes_rate": 0.3584905660377358,
+        "readiness_debt_rate": 0.3584905660377358,
+        "visual_holes_rate": 0.0,
+        "visual_holes_fresh_clear_probe_n": 0,
+        "visual_holes_fresh_clear_probe_share": null,
+        "visual_holes_sample_coverage": 1.0,
+        "visual_holes_blink_rate": 0.0,
+        "visual_holes_blink_transitions": 0,
+        "visual_holes_longest_run": 0,
+        "visual_holes_longest_clear_run": 53,
+        "unfinished_visual_rate": 0.3584905660377358,
+        "readiness_debt_blink_rate": 0.28846153846153844,
+        "effective_holes_rate": 0.3584905660377358,
+        "effective_holes_blink_rate": 0.28846153846153844,
+        "effective_holes_blink_transitions": 15,
+        "effective_holes_longest_hole_run": 5,
+        "effective_holes_longest_clear_run": 17,
+        "visible_black_blink_rate": 0.0,
+        "visible_black_blink_transitions": 0,
+        "visible_black_longest_run": 0,
+        "black_sticky_blink_rate": 0.0,
+        "black_sticky_blink_transitions": 0,
+        "black_sticky_longest_run": 0,
+        "visual_instability_blink_rate": 0.28846153846153844,
+        "visual_instability_blink_transitions": 15,
+        "visual_instability_longest_bad_run": 5,
+        "relight_capture_partial_rate": 0.5434782608695652,
+        "relight_apply_partial_frames": 6,
+        "relight_apply_final_frames": 31,
+        "pending_partial_capture_sec": 0.0,
+        "relight_deferred_far_pending_max": 197.0,
+        "mesh_async_stuck_sec": 0.0,
+        "dirty_med": 254.0,
+        "dirty_max": 347.0,
+        "pending_light_focus_med": 1.0,
+        "red_rate": 1.0,
+        "wall_ms_med": 43.5119,
+        "wall_ms_fly_med": 37.0769,
+        "fly_void_near_max": 2561.0,
+        "fly_visible_black_max": 0.0,
+        "void_peak_period_idx": 12,
+        "void_drain_rate": 58.20454545454545,
+        "emerge_spike_frac": 0.25,
+        "fly_fluid_map_cpu_max": 0.120498,
+        "fly_frontier_pressure_frac": 0.6285714285714286,
+        "chunk_count_end": 2003.0,
+        "enter_void_near_max": 874.0,
+        "enter_unfinished_max": 36.0,
+        "enter_pending_max": 26.0,
+        "enter_softdefer_empty_max": 77.0,
+        "enter_unlit_max": 15.0,
+        "cruise_pending_med": 0.0,
+        "cruise_fifo_med": 18.0,
+        "cruise_unlit_med": 0.0,
+        "cruise_softdefer_empty_med": 0.0,
+        "cruise_relight_completed_med": 1.0,
+        "cruise_relight_completion_ring_occupancy_med": 0.0,
+        "cruise_schedule_ok_med": 2.0,
+        "cruise_schedule_ok_when_positive_med": 2.0,
+        "cruise_idle_spike_share": 1.0,
+        "mesh_schedule_retry_max": 0.0,
+        "cruise_capture_retarget_med": 4.0,
+        "cruise_witness_pin_age_med": 9.5,
+        "cruise_relight_completed_spike_med": 1.0,
+        "cruise_relight_apply_final_med": 1.0,
+        "cruise_fm_enqueue_med": 1.0,
+        "cruise_dirty_fm_med": 206.0,
+        "cruise_admission_mode3_share": 0.7631578947368421,
+        "cruise_capture_retarget_blocked_ratio": 0.1069182389937107,
+        "mesh_emerge_ms": 6.72778,
+        "world_streaming_phase_ms": 17.2074,
+        "mesh_waterfall_snapshot_med": 0.21175,
+        "mesh_waterfall_schedule_med": 0.36024999999999996,
+        "mesh_waterfall_drain_med": 0.0072,
+        "mesh_waterfall_gpu_med": 0.7464,
+        "mesh_waterfall_kick_med": 0.23020000000000002,
+        "mesh_waterfall_finish_med": 1.9826,
+        "mesh_waterfall_async_drain_med": 0.05455,
+        "fly_only_wall_ms_med": 37.0769,
+        "visual_holes_telemetry_mismatch_rate": 0.0,
+        "dominant_schedule_blocker_mode": "zero_fm_cap",
+        "mesh_snapshot_ms": 0.21175,
+        "mesh_gpu_kick_ms": 0.23020000000000002,
+        "mesh_gpu_finish_ms": 1.9826,
+        "dominant_schedule_blocker": "zero_fm_cap",
+        "dominant_schedule_blocker_subreason": "zero_fm_cap",
+        "dominant_completion_stall": "complete",
+        "dominant_wall_stage": "stream",
+        "effective_fps_fly": 26.97097114375797,
+        "wall_stream_share": 0.26902572760937404,
+        "wall_emerge_share": 0.18145476024155202,
+        "wall_prep_share": 0.07501921681693993,
+        "wall_render_share": 0.36055198789542814,
+        "input_ms_fly_med": 0.0036,
+        "render_total_fly_med": 13.36815,
+        "witness_latch_diet_frames": 0,
+        "witness_latch_diet_share": 0.0,
+        "segment_fly_cruise_periods": 8,
+        "segment_edit_burst_periods": 45,
+        "segment_stop_idle_periods": 18,
+        "empty_fm_completion_stuck_frames": 0,
+        "visual_holes_telemetry_mismatch_frames": 0,
+        "cruise_relight_completed_throughput": 0.9259259259259259,
+        "unfinished_visual": 0.0,
+        "visible_black_focus_n": 0.0,
+        "stream_ms": 9.97464,
+        "scene_ms": 9.12584,
+        "stream_phase_ms": 17.2074,
+        "prep_untagged_gap_med": 0.0009,
+        "prep_refresh_gap_ms": 0.0009,
+        "prep_gap_honest_med": 0.0008,
+        "gap_explained": 0.9996421206803547,
+        "prep_refresh_pressure_ms": 2.78148,
+        "chain_stall_sec": 0.0,
+        "relight_apply_to_markrelit_med": 1.0,
+        "markrelit_to_fm_dirty_med": 0.0,
+        "fm_dirty_to_gpu_finish_med": 2.0,
+        "ticketed_vb_consume_total": 0,
+        "stop_vb_budget_active_share": 0.0,
+        "stream_prep_share": 0.27885517672818266,
+        "stream_emerge_share": 0.6744885028432104,
+        "emerge_prep_other_share": 0.000968927497494153,
+        "schedule_ok_zero_rate": 0.09210526315789473,
+        "dark_face_stale_near_n": 24.0,
+        "dirty_ghost_n": 0.0,
+        "cruise_fifo_dropped_delta": 397.0,
+        "cruise_fifo_trim_deferred_delta": 0.0,
+        "cruise_fifo_overflow_evicted_delta": 397.0,
+        "cruise_fifo_overflow_dropped_delta": 397.0,
+        "cruise_false_clear_delta": 0.0,
+        "mesh_sync_fly_med": 0.0,
+        "wall_ms_no_holes_med": 25.3155,
+        "dirty_med_no_holes": 247.0,
+        "mesh_async_med_no_holes": 1.0,
+        "spike_count": 88,
+        "spike_max_wall": 527.41,
+        "spike_max_wall_holes": 527.41,
+        "spike_max_world_extra": 3.6411,
+        "spike_world_extra_dominant_rate": 0.0,
+        "dominant_spike_class": "other",
+        "dominant_heavy_spike_class": "relight",
+        "world_extra_fly_med": 0.01286,
+        "world_extra_fly_p95": 0.722643,
+        "world_extra_fly_max": 1.86224,
+        "tick_env_fly_med": 0.0022,
+        "tick_env_fly_p95": 0.0036,
+        "tick_env_fly_max": 0.0048,
+        "block_input_fly_med": 0.0013,
+        "block_input_fly_p95": 0.0023,
+        "block_input_fly_max": 0.0028,
+        "world_extra_stop_med": 0.012183800000000002,
+        "tick_env_stop_med": 0.0021,
+        "block_input_stop_med": 0.0013,
+        "break_complete_sum": 0,
+        "break_inflight_race_sum": 0,
+        "break_dark_face_sum": 0,
+        "mesh_async_med": 1.0,
+        "mesh_async_med_when_dirty": 11.0,
+        "post_load_ring_idle_max": 0.0,
+        "unfinished_idle_max": 36.0,
+        "softdefer_capture_ticks_idle": 135.0,
+        "pending_light_idle_delta": 1.0,
+        "pending_light_idle_end": 1.0,
+        "stop_dark_face_near_end": 23.0,
+        "stop_dark_face_near_max": 23.0,
+        "stop_dark_face_stale_near_end": 23.0,
+        "stop_dark_face_void_near_end": 0.0,
+        "stuck_async_holes_sec": 0.0,
+        "cold_relight_holes_sec": 0.0,
+        "vb_without_pending_light_focus_sec": 0.0,
+        "relight_drain_near_zero_while_vb_sec": 0.0,
+        "softdefer_capture_zero_while_vb_sec": 0.0,
+        "heal_on_hot_sec": 0.0,
+        "soft_defer_empty_stuck_sec": 0.0,
+        "mesh_discarded_late_delta_cruise": 0.0,
+        "vb_progress_without_dark_clear_sec": 0.0,
+        "miss_cy_gt1_frac": 1.0,
+        "enter_app_update_max": 309.839,
+        "dirty_high_sec": 0.0,
+        "miss_stuck_max_run_sec": 10.0,
+        "miss_stuck_frames": 5,
+        "miss_stuck_cx": -18,
+        "miss_stuck_cz": 3,
+        "miss_end": 0.0,
+        "miss_end_stop": 0.0,
+        "post_stop_focus_miss_max": 0.0,
+        "post_stop_miss_low_cy_n": 0,
+        "post_stop_underfeet_ok_miss_n": 0,
+        "tail_focus_miss_max": 0.0,
+        "tail_miss_low_cy_n": 0,
+        "tail_underfeet_ok_miss_n": 0,
+        "opaque_idle_churn_max": 1012.0,
+        "nh_no_miss_rate": 0.0,
+        "chunks_traveled": 19,
+        "focus_start": [
+          1,
+          3
+        ],
+        "focus_end": [
+          -18,
+          3
+        ],
+        "gates_pass_count": 26,
+        "gates_total": 40,
+        "post_stop_pending_med": 6.0,
+        "post_stop_black_sticky_max": 0.0,
+        "post_stop_demand_stop_converged": false,
+        "demand_stop_converged": false,
+        "post_stop_visible_black_max": 0.0,
+        "post_stop_visible_black_no_ticket_max": 0.0,
+        "post_stop_visible_black_no_ticket_excluding_legal_dark_max": 0.0,
+        "post_stop_visible_black_progress_min": 0.0,
+        "post_stop_visible_black_stalled_max": 0.0,
+        "post_stop_missing_max": 0.0,
+        "post_stop_readiness_debt_max": 0.0,
+        "post_stop_readiness_debt_rate": 0.0,
+        "post_stop_focus_visual_terrain_incomplete_max": 0.0,
+        "post_stop_focus_visual_terrain_incomplete_end": 0.0,
+        "post_stop_focus_visual_terrain_incomplete_samples": 5,
+        "post_stop_focus_visual_pending_light_max": 0.0,
+        "post_stop_focus_visual_pending_light_end": 0.0,
+        "post_stop_focus_visual_pending_light_samples": 5,
+        "post_stop_focus_visual_sticky_remesh_max": 0.0,
+        "post_stop_focus_visual_sticky_remesh_end": 0.0,
+        "post_stop_focus_visual_sticky_remesh_samples": 5,
+        "post_stop_focus_visual_stale_dark_max": 0.0,
+        "post_stop_focus_visual_stale_dark_end": 0.0,
+        "post_stop_focus_visual_stale_dark_samples": 5,
+        "post_stop_focus_visual_missing_mesh_max": 0.0,
+        "post_stop_focus_visual_missing_mesh_end": 0.0,
+        "post_stop_focus_visual_missing_mesh_samples": 5,
+        "post_stop_focus_visual_gpu_in_flight_max": 0.0,
+        "post_stop_focus_visual_gpu_in_flight_end": 0.0,
+        "post_stop_focus_visual_gpu_in_flight_samples": 5,
+        "post_stop_focus_visual_not_loaded_max": 0.0,
+        "post_stop_focus_visual_not_loaded_end": 0.0,
+        "post_stop_focus_visual_not_loaded_samples": 5,
+        "post_stop_focus_visual_not_ready_state_max": 0.0,
+        "post_stop_focus_visual_not_ready_state_end": 0.0,
+        "post_stop_focus_visual_not_ready_state_samples": 5,
+        "post_stop_focus_visual_face_debt_max": 0.0,
+        "post_stop_focus_visual_face_debt_end": 0.0,
+        "post_stop_focus_visual_face_debt_samples": 5,
+        "post_stop_focus_visual_ready_max": 121.0,
+        "post_stop_focus_visual_ready_end": 121.0,
+        "post_stop_focus_visual_ready_samples": 5,
+        "post_stop_mesh_missing_max": 0.0,
+        "post_stop_visual_holes_rate": 0.0,
+        "post_stop_visual_holes_sample_coverage": 1.0,
+        "post_stop_visual_holes_max": 0.0,
+        "post_stop_effective_holes_rate": 0.0,
+        "post_stop_unresolved_visual_state_rate": 0.0,
+        "post_stop_effective_holes_blink_rate": 0.0,
+        "post_stop_effective_holes_blink_transitions": 0,
+        "post_stop_longest_hole_run": 0,
+        "post_stop_longest_clear_run": 5,
+        "gates_stop_pass_count": 11,
+        "gates_stop_total": 13,
+        "post_stop_relight_med": 1.622,
+        "post_stop_not_ready_med": 0.0,
+        "post_stop_not_ready_end": 0.0,
+        "stop_not_ready_delta": -11.0,
+        "stop_pending_delta": 6.0,
+        "post_stop_focus_dirty_med": 0.0,
+        "post_stop_focus_dirty_end": 0.0,
+        "stop_focus_dirty_delta": -22.0,
+        "stop_mesh_apply_stale_delta": 0.0,
+        "stop_mesh_discarded_late_delta": 0.0,
+        "post_stop_unfinished_ahead_med": 6.0,
+        "post_stop_unfinished_behind_med": 2.0,
+        "stop_segment_periods": 18,
+        "stop_tail_periods": 5,
+        "stop_pending_plateau_sec": 6.0,
+        "stop_wall_med": 55.2494,
+        "healthy_unfinished_rate": 0.0,
+        "manual_idle": true,
+        "contaminated_idle": 1.0,
+        "place_complete_sum": 0,
+        "edit_immediate_max": 4.0,
+        "physics_block_steady_p95": 76.1463,
+        "calm_stop_periods": 0,
+        "recovery_stop_periods": 0,
+        "contaminated_stop_periods": 18,
+        "calm_stop_wall_med": 55.2494,
+        "calm_stop_wall_p95": null,
+        "calm_stop_emerge_med": 2.327705,
+        "calm_stop_stream_med": 12.9846,
+        "calm_stop_phys_med": null,
+        "recovery_stop_wall_med": null,
+        "contaminated_stop_wall_med": 55.2494,
+        "stop_emerge_med": 2.327705,
+        "stop_stream_med": 12.9846,
+        "stop_phys_med": 34.7265,
+        "stop_relight_med": 1.6094,
+        "stop_mesh_immediate_med": 0.0,
+        "stop_mesh_dirty_tick_med": 0.17175,
+        "stop_mesh_prep_med": 1.9257,
+        "stop_mesh_prep_missing_med": 0.0010500000000000002,
+        "stop_mesh_prep_unfinished_med": 0.00375,
+        "stop_mesh_prep_sticky_med": 0.009149999999999998,
+        "stop_mesh_prep_drop_dirty_med": 0.0,
+        "stop_mesh_prep_other_med": 0.00295,
+        "physics_block_ms_p95": 58.4999,
+        "backend_store_mode": "mdi_vertex_pool",
+        "backend_mesher_mode": "gpu_greedy",
+        "backend_cull_mode": "gpu_frustum",
+        "backend_store_mdi": 1.0,
+        "backend_mesher_gpu": 1.0,
+        "backend_cull_gpu": 1.0,
+        "gpu_draw_cmds_med": 543.0,
+        "gpu_cull_ms_med": 0.1055,
+        "vertex_pool_fill_med": 0.28458,
+        "gpu_cull_indirect_med": 1.0,
+        "gpu_mesh_vbo_dispatch_med": 0.0,
+        "gpu_light_seed_apply_med": 0.0,
+        "gpu_mask_readback_med": 0.0,
+        "gpu_blocklight_flood_med": 0.0,
+        "gpu_fluid_readback_med": 0.0,
+        "gpu_light_readback_med": 0.0,
+        "gpu_opaque_emit_gpu_med": 0.0,
+        "gpu_opaque_emit_gpu_max": 0.0,
+        "gpu_transparent_sort_gpu_med": 0.0,
+        "gpu_transparent_sort_gpu_max": 0.0,
+        "gpu_fallback_rate": 0.03773584905660377,
+        "gpu_fluid_scan_on_med": 1.0,
+        "backend_fluid_mode": "gpu_fluid_surface",
+        "backend_lighting_mode": "gpu_full",
+        "backend_lighting_flat": 0.0,
+        "backend_lighting_full": 1.0,
+        "caps_has_compute": 1.0,
+        "caps_has_ssbo": 1.0,
+        "caps_probe_completed": 1.0,
+        "android_gpu_user_pref": 1.0,
+        "android_gpu_effective": 0.0,
+        "android_gpu_deny_reason": "n/a",
+        "gl_version": "3.3.0 Core Profile Context 26.12.1.261116",
+        "gl_renderer": "AMD Radeon (TM) Graphics",
+        "opaque_cmd_total_med": 827.0,
+        "opaque_cmd_on_med": 360.0,
+        "opaque_culled_frac_med": 0.5646916565900847,
+        "cross_batch_count_med": 1.0,
+        "cpu_aabb_would_on_med": 360.0,
+        "edit_immediate_n_med": 2.0,
+        "edit_dirty_n_med": 5.0,
+        "edit_neighbor_pending_frames_med": 1.0,
+        "pool_unsync_uploads_med": 0.0,
+        "pool_fence_wait_ms_med": 0.0,
+        "chunk_meshed_culled0_med": 490.0,
+        "chunk_meshed_unlit_med": 1.0,
+        "chunk_not_ready_med": 0.0,
+        "opaque_on_min": 69.0,
+        "mesh_warmup_timeout_dirty_residual": 1.0,
+        "enter_soft_settle_blocked_dirty_residual": 0.0,
+        "enter_mesh_dirty_residual_n": 878.0,
+        "blue_screen_suspect": 0.0
+      },
+      "gates": {
+        "visual_holes_sample_coverage_ge_0_95": true,
+        "visual_holes_rate_le_0_10": true,
+        "dirty_med_le_400": true,
+        "dirty_not_plateau_gt800_10s": true,
+        "pending_light_focus_med_le_15": true,
+        "stream_pressure_red_rate_le_0_30": false,
+        "mesh_async_not_stuck_10s": true,
+        "wall_ms_med_le_25": false,
+        "chunks_traveled_ge_3": true,
+        "post_load_ring_not_ready_eq_0": true,
+        "spawn_soft_defer_progress": false,
+        "mesh_async_floor_when_dirty": true,
+        "stop_dark_face_near_lt_100": true,
+        "miss_stuck_max_run_sec_le_4": false,
+        "miss_end_eq_0": true,
+        "miss_end_stop_eq_0": true,
+        "post_stop_focus_miss_zero": true,
+        "post_stop_miss_low_cy_zero": true,
+        "post_stop_underfeet_ok_miss_zero": true,
+        "tail_focus_miss_zero": true,
+        "tail_miss_low_cy_zero": true,
+        "tail_underfeet_ok_miss_zero": true,
+        "opaque_idle_churn_max_le_120": false,
+        "emerge_spike_frac_le_0_05": false,
+        "chunk_not_ready_med_le_4": true,
+        "cruise_schedule_ok_med_ge_2": true,
+        "mesh_schedule_retry_after_capture_gt_0": false,
+        "witness_latch_diet_share_ge_0_70": false,
+        "wall_ms_fly_le_120": true,
+        "effective_holes_blink_rate_le_0_05": false,
+        "stream_ms_le_90": true,
+        "prep_untagged_gap_le_35": true,
+        "policy_headers_have_budget": false,
+        "nh_no_miss_rate_le_025": true,
+        "wall_ms_fly_le_33": false,
+        "wall_ms_fly_le_16_6": false,
+        "attribution_refresh_self_ratio_le_0_10": true,
+        "attribution_scene_self_ratio_le_0_10": true,
+        "scene_ms_le_5": false,
+        "stream_phase_ms_le_5": false
+      },
+      "gates_stop": {
+        "post_stop_pending_med_le_15": false,
+        "post_stop_black_sticky_zero": true,
+        "post_stop_visible_black_no_ticket_zero": true,
+        "post_stop_visible_black_stalled_zero": true,
+        "post_stop_missing_zero": true,
+        "post_stop_visual_holes_zero": true,
+        "post_stop_effective_holes_zero": true,
+        "post_stop_pending_falling": false,
+        "post_stop_relight_active": true,
+        "post_stop_pending_not_plateau_8s": true,
+        "post_stop_healthy_fps_not_unfinished": true,
+        "post_stop_not_ready_falling": true,
+        "post_stop_focus_dirty_falling": true
+      },
+      "soft": {
+        "pending_trend_rising_while_traveling": false,
+        "black_proxy_rate": 0.0,
+        "black_proxy_soft_fail": false,
+        "holes_rate_raw": 0.3584905660377358,
+        "visual_holes_rate_raw": 0.0,
+        "readiness_debt_rate_raw": 0.3584905660377358,
+        "mesh_async_stuck_sec": 0.0,
+        "cold_relight_holes_sec": 0.0,
+        "wall_ms_fly_le_33": false,
+        "wall_ms_fly_le_16_6": false,
+        "attribution_refresh_self_ratio": 0.00028879875930910793,
+        "attribution_refresh_self_ratio_le_0_10": true,
+        "attribution_scene_self_ratio": 0.0383411188492747,
+        "attribution_scene_self_ratio_le_0_10": true,
+        "scene_ms_le_5": false,
+        "stream_phase_ms_le_5": false,
+        "vb_without_pending_light_focus_sec": 0.0,
+        "relight_drain_near_zero_while_vb_sec": 0.0,
+        "chain_stall_sec": 0.0,
+        "stream_prep_share": 0.27885517672818266,
+        "stream_emerge_share": 0.6744885028432104,
+        "emerge_prep_other_share": 0.000968927497494153,
+        "schedule_ok_zero_rate": 0.09210526315789473,
+        "softdefer_capture_zero_while_vb_sec": 0.0,
+        "heal_on_hot_sec": 0.0,
+        "heal_on_hot_soft_fail": false,
+        "soft_defer_empty_stuck_sec": 0.0,
+        "soft_defer_empty_stuck_soft_fail": false,
+        "mesh_discarded_late_delta_cruise": 0.0,
+        "vb_progress_without_dark_clear_sec": 0.0,
+        "miss_cy_gt1_frac": 1.0,
+        "enter_app_update_max": 309.839,
+        "enter_app_update_soft_fail": true,
+        "vb_without_pending_light_focus_soft_fail": false,
+        "relight_drain_dead_while_vb_soft_fail": false,
+        "softdefer_capture_dead_while_vb_soft_fail": false,
+        "relight_fifo_stuck_soft_fail": false,
+        "relight_false_clear_soft_fail": false,
+        "stable_holes_soft_fail": false,
+        "black_sticky_flicker_soft_fail": false,
+        "visual_instability_soft_fail": true,
+        "pending_partial_capture_soft_fail": false,
+        "cruise_relight_completed_med": 1.0,
+        "cruise_relight_completion_ring_occupancy_med": 0.0,
+        "cruise_fifo_dropped_delta": 397.0,
+        "cruise_fifo_trim_deferred_delta": 0.0,
+        "cruise_fifo_overflow_evicted_delta": 397.0,
+        "cruise_fifo_overflow_dropped_delta": 397.0,
+        "cruise_false_clear_delta": 0.0,
+        "gates_stop": {
+          "post_stop_pending_med_le_15": false,
+          "post_stop_black_sticky_zero": true,
+          "post_stop_visible_black_no_ticket_zero": true,
+          "post_stop_visible_black_stalled_zero": true,
+          "post_stop_missing_zero": true,
+          "post_stop_visual_holes_zero": true,
+          "post_stop_effective_holes_zero": true,
+          "post_stop_pending_falling": false,
+          "post_stop_relight_active": true,
+          "post_stop_pending_not_plateau_8s": true,
+          "post_stop_healthy_fps_not_unfinished": true,
+          "post_stop_not_ready_falling": true,
+          "post_stop_focus_dirty_falling": true
+        },
+        "stop_segment_periods": 18,
+        "stop_pending_delta": 6.0,
+        "stop_not_ready_delta": -11.0,
+        "stop_focus_dirty_delta": -22.0,
+        "stop_mesh_apply_stale_delta": 0.0,
+        "stop_mesh_discarded_late_delta": 0.0,
+        "stop_recovery_ok": false,
+        "dominant_spike_class": "other",
+        "dominant_heavy_spike_class": "relight",
+        "spike_bucket_counts": {
+          "relight": 1,
+          "stream": 27,
+          "other": 38,
+          "emerge": 22
+        },
+        "heavy_spike_bucket_counts": {
+          "relight": 1
+        },
+        "spike_max_world_extra": 3.6411,
+        "spike_world_extra_dominant_rate": 0.0,
+        "soft_world_extra_ok": true,
+        "parity_within_2x": null,
+        "parity_within_2x_soft_fail": false
+      },
+      "pass": false
+    },
+    "owner_tail": [
+      "column=-21,3 focus=-16,3 live_missing=1 pending=1 cy=-4 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=-3 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=-2 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=-1 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=0 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=1 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=2 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=3 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0",
+      "column=-21,4 focus=-16,3 live_missing=1 pending=1 cy=-4 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=-3 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=-2 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=-1 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=0 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=1 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=2 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=3 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0",
+      "column=-21,5 focus=-16,3 live_missing=1 pending=1 cy=-4 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=-3 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=-2 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=-1 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=0 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=1 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=2 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0 cy=3 lane=0 age=0 outside=1 drawable=0 build=0 gpu=0 deferred=0",
+      "sampled=8 total_unfinished=11",
+      "column=-21,-2 focus=-16,3 live_missing=1 pending=1 cy=-4 lane=0 age=0 outside=0 drawable=0 build=1 gpu=0 deferred=0 cy=1 lane=0 age=0 outside=0 drawable=0 build=1 gpu=0 deferred=0 cy=2 lane=0 age=0 outside=0 drawable=0 build=1 gpu=0 deferred=0 cy=3 lane=0 age=0 outside=0 drawable=0 build=1 gpu=0 deferred=0",
+      "column=-21,-1 focus=-16,3 live_missing=1 pending=1 cy=-4 lane=0 age=0 outside=0 drawable=0 build=1 gpu=0 deferred=0 cy=2 lane=0 age=0 outside=0 drawable=0 build=1 gpu=0 deferred=0 cy=3 lane=0 age=0 outside=0 drawable=0 build=1 gpu=0 deferred=0",
+      "column=-21,0 focus=-16,3 live_missing=1 pending=1 cy=-4 lane=0 age=0 outside=0 drawable=0 build=1 gpu=0 deferred=0 cy=-2 lane=0 age=0 outside=0 drawable=0 build=1 gpu=1 deferred=0 cy=-1 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=0 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=1 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=2 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=3 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0",
+      "column=-21,5 focus=-16,3 live_missing=1 pending=1 cy=-4 lane=0 age=0 outside=0 drawable=0 build=1 gpu=1 deferred=0 cy=-3 lane=0 age=0 outside=0 drawable=0 build=1 gpu=1 deferred=0 cy=-2 lane=0 age=0 outside=0 drawable=0 build=1 gpu=1 deferred=0 cy=0 lane=0 age=0 outside=0 drawable=0 build=1 gpu=1 deferred=0 cy=1 lane=0 age=0 outside=0 drawable=0 build=1 gpu=1 deferred=0 cy=3 lane=0 age=0 outside=0 drawable=0 build=1 gpu=0 deferred=0",
+      "column=-21,6 focus=-16,3 live_missing=1 pending=1 cy=-4 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=-3 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=-2 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=-1 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=0 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=1 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=2 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=3 lane=0 age=0 outside=0 drawable=0 build=1 gpu=0 deferred=0",
+      "column=-21,7 focus=-16,3 live_missing=1 pending=1 cy=-4 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=-3 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=-2 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=-1 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=0 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=1 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=2 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=3 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0",
+      "column=-21,8 focus=-16,3 live_missing=1 pending=1 cy=-4 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=-3 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=-2 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=-1 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=0 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=1 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=2 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0 cy=3 lane=0 age=0 outside=0 drawable=0 build=0 gpu=0 deferred=0",
+      "sampled=7 total_unfinished=7"
+    ],
+    "chunks": 19,
+    "artifacts": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-flowwatch\\motion1\\logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-135736.6184",
+        "sha256": "942ae777929b0196543edeccb10a24d410d6ce309d25356e220da42542bbbd90",
+        "bytes": 33672714
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-flowwatch\\motion1.log",
+        "sha256": "bca85f97dc464a8b7adf6e562a894bea1f3ca69860ecfbafb9bf162b8ba88fe1",
+        "bytes": 3387
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-flowwatch\\motion1\\runner.log",
+        "sha256": "537cf91dd4596cafc6c9d04fadbfcfb3d02f3b8eb04ff3ecae0dcd2eeb026784",
+        "bytes": 23096
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-flowwatch\\motion1\\smoke-verdict.json",
+        "sha256": "dd2cbea045dd06dd3a189acda93a5b90fc0da87398ec1a0092e834386f1ae5cc",
+        "bytes": 4503
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-flowwatch\\motion1\\flight_sim_report.json",
+        "sha256": "71d2e58f54335a0e060fa9d9e812bf728f2bcee5adc8e199753d8c1b3725da56",
+        "bytes": 2346
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-flowwatch\\motion1\\logs\\perf_20261216-135737_6184.jsonl",
+        "sha256": "5e3ad13b4dd62f71c0290e8173efa1107942c030ac2aa8fcd52fc8e817537b6f",
+        "bytes": 297224183
+      }
+    ]
+  },
+  "restored": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Physics\\WorldBlockPhysicsService.cpp",
+    "sha256": "3f4ce42cd19dd111e613ebf24a69b3f6ef588a5cdf208651fd306565942d9fdd",
+    "bytes": 16733
+  },
+  "build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-flowwatch\\build.log",
+    "sha256": "4ebd0c1b9fe80cb519805737d1dbe05e2260a1a1c1a7f92455b2b9dc5e974e78",
+    "bytes": 16094
+  },
+  "provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-flowwatch\\release-provenance.json",
+    "sha256": "f328ead17bff0f58aec5248deaf80a54224963a41b44ec4687e1cea9029f4808",
+    "bytes": 366078
+  },
+  "smoke_exit_codes": [
+    2
+  ],
+  "edits": 7438,
+  "cells": 4834,
+  "events": {
+    "-2,71,93": [
+      {
+        "tick": "928",
+        "xyz": "-2,71,93",
+        "before": "0/0",
+        "after": "575/27",
+        "down": "0",
+        "geometry": "1",
+        "neighbors": "560/0,575/31,457/0,0/0,0/0,568/18,"
+      },
+      {
+        "tick": "964",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "969",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "974",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "979",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "984",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "989",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "994",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "999",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1004",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1009",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1014",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1019",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1024",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1029",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1034",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1039",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1044",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1049",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1054",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1059",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1064",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1069",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1074",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1079",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1084",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1089",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1094",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1099",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1104",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1109",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1114",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1119",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1124",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1129",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1134",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1139",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1144",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1149",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1154",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1159",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1164",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1169",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1174",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1179",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1184",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1189",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1194",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1199",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1204",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1209",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1214",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1219",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1224",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1229",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1234",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1239",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1244",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1249",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1254",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1259",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1264",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1269",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1274",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1279",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1284",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1289",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1294",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1299",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1304",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1309",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1314",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1319",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1324",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1329",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1334",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1339",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1344",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1349",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1354",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1359",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1364",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1369",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1374",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1379",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1384",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1389",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1394",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1399",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1404",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1409",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1414",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1419",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1424",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1429",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1434",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1439",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1444",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1449",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1454",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1459",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1464",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1469",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1474",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1479",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1484",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1489",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1494",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1499",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1504",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1509",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1514",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1519",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1524",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1529",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1534",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1539",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1544",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1549",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1554",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1559",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1564",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1569",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1574",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1579",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1584",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1589",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1594",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      },
+      {
+        "tick": "1599",
+        "xyz": "-2,71,93",
+        "before": "575/27",
+        "after": "575/27",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "560/0,575/31,457/25,0/0,0/0,568/22,"
+      }
+    ],
+    "-2,70,93": [
+      {
+        "tick": "965",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "970",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "975",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "980",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "985",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "990",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "995",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1000",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1005",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1010",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1015",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1020",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1025",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1030",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1035",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1040",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1045",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1050",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1055",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1060",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1065",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1070",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1075",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1080",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1085",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1090",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1095",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1100",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1105",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1110",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1115",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1120",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1125",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1130",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1135",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1140",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1145",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1150",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1155",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1160",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1165",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1170",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1175",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1180",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1185",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1190",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1195",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1200",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1205",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1210",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1215",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1220",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1225",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1230",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1235",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1240",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1245",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1250",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1255",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1260",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1265",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1270",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1275",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1280",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1285",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1290",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1295",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1300",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1305",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1310",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1315",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1320",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1325",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1330",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1335",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1340",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1345",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1350",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1355",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1360",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1365",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1370",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1375",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1380",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1385",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1390",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1395",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1400",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1405",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1410",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1415",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1420",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1425",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1430",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1435",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1440",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1445",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1450",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1455",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1460",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1465",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1470",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1475",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1480",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1485",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1490",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1495",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1500",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1505",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1510",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1515",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1520",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1525",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1530",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1535",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1540",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1545",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1550",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1555",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1560",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1565",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1570",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1575",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1580",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1585",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1590",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1595",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      },
+      {
+        "tick": "1600",
+        "xyz": "-2,70,93",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "560/0,575/23,560/0,575/27,362/0,560/0,"
+      }
+    ],
+    "44,66,61": [
+      {
+        "tick": "856",
+        "xyz": "44,66,61",
+        "before": "0/0",
+        "after": "575/31",
+        "down": "0",
+        "geometry": "1",
+        "neighbors": "2251/0,575/31,2251/0,575/30,0/0,575/31,"
+      },
+      {
+        "tick": "858",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/0,575/31,2251/25,575/22,0/0,575/31,"
+      },
+      {
+        "tick": "863",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "868",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "873",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "878",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "883",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "888",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "893",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "898",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "903",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "908",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "913",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "918",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "923",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "928",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "958",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "963",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "968",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "973",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "978",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "983",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "988",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "993",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "998",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1003",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1008",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1013",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1018",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1023",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1028",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1033",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1038",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1043",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1048",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1053",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1058",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1063",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1068",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1073",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1078",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1083",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1088",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1093",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1098",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1103",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1108",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1113",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1118",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1123",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1128",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1133",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1138",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1143",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1148",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1153",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1158",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1163",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1168",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1173",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1178",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1183",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1188",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1193",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1198",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1203",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1208",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1213",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1218",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1223",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1228",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1233",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1238",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1243",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1248",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1253",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1258",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1263",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1268",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1273",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1278",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1283",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1288",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1293",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1298",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1303",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1308",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1313",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1318",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1323",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      },
+      {
+        "tick": "1328",
+        "xyz": "44,66,61",
+        "before": "575/31",
+        "after": "575/31",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "2251/23,575/31,2251/25,575/22,575/25,575/23,"
+      }
+    ],
+    "44,65,61": [
+      {
+        "tick": "859",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "864",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "869",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "874",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "879",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "884",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "889",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "894",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "899",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "904",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "909",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "914",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "919",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "924",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "930",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "960",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "964",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "969",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "974",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "979",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "984",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "989",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "994",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "999",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1004",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1009",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1014",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1019",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1024",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1029",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1034",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1039",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1044",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1049",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1054",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1059",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1064",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1069",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1074",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1079",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1084",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1089",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1094",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1099",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1104",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1109",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1114",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1119",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1124",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1129",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1134",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1139",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1144",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1149",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1154",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1159",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1164",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1169",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1174",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1179",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1184",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1189",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1194",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1199",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1204",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1209",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1214",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1219",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1224",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1229",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1234",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1239",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1244",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1249",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1254",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1259",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1264",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1269",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1274",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1279",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1284",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1289",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1294",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1299",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1304",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1309",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1314",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1319",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1324",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      },
+      {
+        "tick": "1329",
+        "xyz": "44,65,61",
+        "before": "2251/25",
+        "after": "2251/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "362/0,575/25,560/0,575/31,575/23,575/25,"
+      }
+    ],
+    "28,72,92": [
+      {
+        "tick": "978",
+        "xyz": "28,72,92",
+        "before": "0/0",
+        "after": "575/30",
+        "down": "0",
+        "geometry": "1",
+        "neighbors": "0/0,457/21,457/0,0/0,401/0,575/27,"
+      },
+      {
+        "tick": "981",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "986",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "991",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "996",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1001",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1006",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1011",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1016",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1021",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1026",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1031",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1036",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1041",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1046",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1051",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1056",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1061",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1066",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1071",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1076",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1081",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1086",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1091",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1096",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1101",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1106",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1111",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1116",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1121",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1126",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1131",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1136",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1141",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1146",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1151",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1156",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1161",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1166",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1171",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1176",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1181",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1186",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1191",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1196",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1201",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1206",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1211",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1216",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1221",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1226",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1231",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1236",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1241",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1246",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1251",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1256",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1261",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1266",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1271",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1276",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1281",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1286",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1291",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1296",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1301",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1306",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1311",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1316",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1321",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1326",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1331",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1336",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1341",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1346",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1351",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1356",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1361",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1366",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1371",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      },
+      {
+        "tick": "1376",
+        "xyz": "28,72,92",
+        "before": "575/30",
+        "after": "575/30",
+        "down": "1",
+        "geometry": "0",
+        "neighbors": "575/20,457/23,457/25,0/0,401/31,575/27,"
+      }
+    ],
+    "28,71,92": [
+      {
+        "tick": "982",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/21,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "987",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "992",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "997",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1002",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1007",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1012",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1017",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1022",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1027",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1032",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1037",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1042",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1047",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1052",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1057",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1062",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1067",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1072",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1077",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1082",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1087",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1092",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1097",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1102",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1107",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1112",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1117",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1122",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1127",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1132",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1137",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1142",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1147",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1152",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1157",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1162",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1167",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1172",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1177",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1182",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1187",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1192",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1197",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1202",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1207",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1212",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1217",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1222",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1227",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1232",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1237",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1242",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1247",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1252",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1257",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1262",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1267",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1272",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1277",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1282",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1287",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1292",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1297",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1302",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1307",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1312",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1317",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1322",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1327",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1332",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1337",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1342",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1347",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1352",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1357",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1362",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1367",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1372",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      },
+      {
+        "tick": "1377",
+        "xyz": "28,71,92",
+        "before": "457/25",
+        "after": "457/0",
+        "down": "0",
+        "geometry": "0",
+        "neighbors": "575/23,560/0,560/0,575/30,372/23,457/23,"
+      }
+    ]
+  },
+  "scope": "Upper feeds flowing level 1 falling into permeable host. Side flow 7 contributes 8, masking valid upper level, causing dry and refill with unchanged neighboring inputs. 128,90,79 repeats at three hosts, no geometry change. Neighbor order -X +X -Y +Y -Z +Z. This does not account for all real geometry loads. No motion or stop acceptance."
+}

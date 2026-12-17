@@ -7,7 +7,9 @@
 #include "World/Streaming/MeshLitGate.h"
 #include "World/Streaming/MeshWorkAdmission.h"
 
+#include <chrono>
 #include <cstdio>
+#include <thread>
 
 namespace
 {
@@ -331,17 +333,57 @@ int main()
     Expect(!TryEnqueueFluidSummaryWorker(job, req, true),
            "empty-flags rejected");
     Expect(!job.enqueued, "empty job not flagged");
-    // A29 U3: drain with flags fills ready summary.
+    // DrainOne also has an inline fallback. Wait for the worker itself to
+    // finish before consuming, including after a complete shutdown/restart.
+    for (unsigned cycle = 1; cycle <= 2; ++cycle)
     {
       std::vector<uint8_t> flags(static_cast<size_t>(16 * 16 * 16), 0);
-      flags[static_cast<size_t>((8 * 16 + 0) * 16 + 0)] = 1;
+      const int top = 7 + cycle;
+      flags[static_cast<size_t>(top * 16 * 16)] = 1;
       FluidSummaryWorkerJob filled{};
       Expect(TryEnqueueFluidSummaryWorker(filled, req, true, flags.data(),
                                           flags.size(), 42ull, 7),
              "flagged worker enqueued");
+      cutum::EnsureFluidSummaryWorkerStarted();
+      auto &queue = cutum::FluidSummaryQueuesState();
+      const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+      bool completed = false;
+      do
+      {
+        {
+          std::lock_guard<std::mutex> lock(queue.mu);
+          completed = queue.completed.size() == 1 && queue.pending.empty();
+        }
+        if (!completed)
+          std::this_thread::sleep_for(std::chrono::milliseconds(1));
+      } while (!completed && std::chrono::steady_clock::now() < deadline);
       FluidColumnSummary built{};
-      Expect(DrainOneFluidSummaryWorker(built), "flagged drain");
-      Expect(built.ready && built.tops[0] == 8, "worker filled tops");
+      Expect(completed && DrainOneFluidSummaryWorker(built), "worker completion drain");
+      Expect(built.ready && built.tops[0] == top, "worker filled tops");
+#ifdef _WIN32
+      const auto check_owner = [cycle](bool active)
+      {
+        using namespace cutum::native_thread_stack_detail;
+        if (!Enabled())
+          return;
+        const RegistryLock lock;
+        const auto row = Rows[static_cast<size_t>(cutum::NativeThreadKind::FluidSummary)];
+        Expect(row.entered == cycle && row.retired == cycle - unsigned(active) &&
+                   row.active == unsigned(active) && row.peakActive == 1 &&
+                   row.borrowed == 0 && (row.reserved > 0) == active,
+               "one independent fluid stack, released on join");
+        std::printf("fluid cycle=%u active=%zu entered=%zu retired=%zu reserved=%zu\n",
+                    cycle, row.active, row.entered, row.retired, row.reserved);
+      };
+      check_owner(true);
+#endif
+      Expect(cutum::ShutdownFluidSummaryWorker(2000), "worker shutdown before restart");
+      Expect(!queue.worker.joinable() && !queue.started.load() &&
+                 queue.pending.empty() && queue.completed.empty(),
+             "joined worker retains no work");
+#ifdef _WIN32
+      check_owner(false);
+#endif
     }
   }
 

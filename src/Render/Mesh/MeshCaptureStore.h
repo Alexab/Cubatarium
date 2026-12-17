@@ -4,6 +4,7 @@
 #include "World/Chunks/ChunkManager.h"
 #include "World/Streaming/WorkToken.h"
 #include "Core/Jobs/PipelineAdmission.h"
+#include "Core/Memory/NameStorageSource.h"
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -20,11 +21,30 @@ class UMeshCaptureStore
 {
 public:
   static constexpr size_t kMaxRetainedEntries = 512;
+  struct StorageSnapshot
+  {
+    NameStorageEnvelope backing;
+    size_t entries{}, credits{};
+  };
+  StorageSnapshot InspectStorage() const;
+  template<class Inspector> void InspectCatalogRoots(Inspector &out) const
+  {for(const auto &entry:Store_)out.MeshSnapshot(entry.second.data);}
 
   void Invalidate(glm::ivec3 coord);
   void InvalidateAll();
   void BumpWorldEpoch();
   uint64_t WorldEpoch() const { return WorldEpoch_; }
+  /// Invalidates captures without changing published world/field ownership.
+  bool SetLightInputsPolicy(MeshLightInputs policy);
+  MeshLightInputs LightInputsPolicy() const { return LightInputsPolicy_; }
+  uint64_t CapturePolicyGeneration() const { return CapturePolicyGeneration_; }
+  bool MatchesCaptureOwner(uint64_t world_epoch, uint64_t generation,
+                           MeshLightInputs policy) const
+  {
+    return world_epoch == WorldEpoch_ &&
+           generation == CapturePolicyGeneration_ &&
+           policy == LightInputsPolicy_;
+  }
 
   std::optional<ChunkMeshSnapshot> TryGet(const UBlockWorld &world,
                                           glm::ivec3 coord,
@@ -40,13 +60,17 @@ public:
                  uint64_t world_epoch, ChunkMeshSnapshot snapshot,
                  const DependencyStamp *expected_deps = nullptr,
                  std::unique_ptr<UPipelineCreditGuard> credit = nullptr);
+  /// Keep ownership with the caller through validation and slot allocation.
+  bool TryCommitRetaining(glm::ivec3 coord, uint64_t source_revision,
+                          uint64_t world_epoch, ChunkMeshSnapshot &snapshot,
+                          const DependencyStamp *expected_deps,
+                          std::unique_ptr<UPipelineCreditGuard> &credit);
 
   void Commit(glm::ivec3 coord, uint64_t source_revision,
               uint64_t world_epoch, ChunkMeshSnapshot snapshot,
               std::unique_ptr<UPipelineCreditGuard> credit = nullptr);
 
-  /// Capture + commit. Returns nullopt when snapshot admission credit is
-  /// exhausted (Q7/R2) — never a fake empty Ready snapshot.
+  /// Capture + commit. Returns nullopt when snapshot memory cannot be admitted.
   std::optional<ChunkMeshSnapshot> CaptureAndStore(const UBlockWorld &world,
                                                    glm::ivec3 coord,
                                                    uint64_t source_revision);
@@ -95,13 +119,16 @@ private:
     std::unique_ptr<UPipelineCreditGuard> credit;
     uint64_t last_access_sequence{0};
   };
-  bool EvictLeastRecentlyUsed(bool require_credit);
+  using Entries = std::unordered_map<glm::ivec3, Entry, IVec3Hash>;
+  Entries::iterator FindLeastRecentlyUsed(bool require_credit);
   uint64_t WorldEpoch_{1};
+  MeshLightInputs LightInputsPolicy_{MeshLightInputs::Baked};
+  uint64_t CapturePolicyGeneration_{1};
   uint64_t NextAccessSequence_{1};
   uint64_t StaleEntryEvictions_{0};
   uint64_t CapacityEvictions_{0};
   uint64_t PressureEvictions_{0};
-  std::unordered_map<glm::ivec3, Entry, IVec3Hash> Store_;
+  Entries Store_;
   ChunkMeshSnapshot::NeighborVisualDrawableFn NeighborDrawableFn_{nullptr};
   void *NeighborDrawableCtx_{nullptr};
   int LastStoreHitN_{0};

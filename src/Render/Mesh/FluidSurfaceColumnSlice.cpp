@@ -1,12 +1,15 @@
 #include "World/Fluids/FluidSurfaceColumnSlice.h"
 
+#include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/FrameDeadline.h"
+#include "Render/Engine/WestWetProgress.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "World/Core/FluidSurfaceScanTuning.h"
+#include "World/Math/GridMath.h"
 #include "World/Fluids/FluidColumnSummary.h"
 #include "World/Math/GridMath.h"
 
@@ -381,6 +384,190 @@ uint8_t FluidSurfaceIndexForBlock(BlockId id, const UBlockRegistry &registry)
     return 1;
   }
   return 0;
+}
+
+FluidSurfaceCpuBudget::FluidSurfaceCpuBudget(double allowanceMs)
+    : Start_(std::chrono::steady_clock::now()),
+      EstimateRemainingMs_(std::clamp(allowanceMs, 0.0, kSyncBudgetMs))
+{
+}
+
+bool FluidSurfaceCpuBudget::TryStartColumn()
+{
+  // Charge the complete top scan and worst contiguous bottom walk up front.
+  if ((MediumReadsStarted_ && !SharedEstimateFits(kMaxReadsPerColumn)) ||
+      !TryDebit(kColumnEstimateMs))
+    return false;
+  ++ColumnsStarted_;
+  return true;
+}
+
+bool FluidSurfaceCpuBudget::SharedEstimateFits(int reads) const
+{
+  const auto &deadline = UFrameDeadline::Get();
+  const double used = double(ColumnsStarted_) * kMaxReadsPerColumn + MediumReadsStarted_;
+  return deadline.BudgetMs() <= 0.0 ||
+         (used + reads) * kEstimatePerReadMs <= deadline.BudgetMs();
+}
+
+bool FluidSurfaceCpuBudget::TryStartMediumReads(int reads)
+{
+  if (reads <= 0 || !SharedEstimateFits(reads) ||
+      !TryDebit(double(reads) * kEstimatePerReadMs))
+    return false;
+  MediumReadsStarted_ += reads;
+  return true;
+}
+
+bool FluidSurfaceCpuBudget::TryDebit(double cost)
+{
+  const double elapsed =
+      std::chrono::duration<double, std::milli>(
+          std::chrono::steady_clock::now() - Start_).count();
+  using west_wet_progress::ScanProgress;
+  const auto noteRefusal = [&](unsigned ScanProgress::*counter, double sharedRemaining)
+  {
+    if (auto *row = west_wet_progress::Active; row && row->CurrentStep)
+    {
+      auto &scan=*row->CurrentStep;
+      ++(scan.*counter);
+      scan.LastEstimateLeftMs = EstimateRemainingMs_;
+      scan.LastLocalLeftMs = kSyncBudgetMs - elapsed;
+      scan.LastSharedBudgetMs = UFrameDeadline::Get().BudgetMs();
+      scan.LastSharedRemainingMs = sharedRemaining;
+    }
+  };
+  if (EstimateRemainingMs_ < cost)
+  {
+    noteRefusal(&ScanProgress::EstimateRefusals, -1.0);
+    return false;
+  }
+  if (kSyncBudgetMs - elapsed < cost)
+  {
+    noteRefusal(&ScanProgress::ClockRefusals, -1.0);
+    return false;
+  }
+  const double sharedRemaining = UFrameDeadline::Get().RemainingMs();
+  if (sharedRemaining < cost)
+  {
+    noteRefusal(&ScanProgress::SharedDeadlineRefusals, sharedRemaining);
+    return false;
+  }
+  EstimateRemainingMs_ -= cost;
+  return true;
+}
+
+bool FluidSurfaceCpuBuild::Section::operator==(const Section &other) const
+{
+  return Incarnation == other.Incarnation && BlockRevision == other.BlockRevision &&
+         Resident == other.Resident;
+}
+
+bool FluidSurfaceCpuBuild::Source::operator==(const Source &other) const
+{
+  return World == other.World && Ground == other.Ground &&
+         WorldEpoch == other.WorldEpoch &&
+         CatalogRevision == other.CatalogRevision && ScanHintY == other.ScanHintY &&
+         MinY == other.MinY && MaxY == other.MaxY && Sections == other.Sections;
+}
+
+FluidSurfaceCpuBuild::Source FluidSurfaceCpuBuild::CaptureSource(
+    const UBlockWorld &world, const UBlockRegistry &registry,
+    uint64_t worldEpoch, glm::ivec3 ground, int scanHintY)
+{
+  const auto &profile = world.GetVerticalProfile();
+  Source source{&world, ground, worldEpoch,
+                GeometryCatalogRevision(registry.GetDefinitionsCatalogSnapshot()),
+                scanHintY, profile.MinY, profile.MaxY};
+  const int first = FloorDiv(scanHintY - FluidSurfaceScanTuning::ScanDown, CHUNK_SIZE);
+  const int last = FloorDiv(scanHintY + FluidSurfaceScanTuning::ScanUp, CHUNK_SIZE);
+  // Missing sections all contribute AIR to the existing block-ID scan.
+  for (int cy = first; cy <= last; ++cy)
+  {
+    if (const auto *chunk = world.GetChunkManager().GetChunk({ground.x, cy, ground.z}))
+    {
+      source.Sections[static_cast<size_t>(cy - first)] =
+          {chunk->GetIncarnation(), chunk->GetBlockIdRevision(), true};
+    }
+  }
+  return source;
+}
+
+std::optional<glm::ivec3> FluidSurfaceCpuBuild::Ground() const
+{
+  if (Active_)
+  {
+    return Source_.Ground;
+  }
+  return std::nullopt;
+}
+
+const FluidSurfaceColumnSlice *FluidSurfaceCpuBuild::Step(
+    const UBlockWorld &world, const UBlockRegistry &registry, uint64_t worldEpoch,
+    glm::ivec3 ground, int scanHintY, FluidSurfaceCpuBudget &budget, int maxColumns)
+{
+  west_wet_progress::CpuStep observation(
+      west_wet_progress::Active, ground, NextColumn_, budget.ColumnsStarted());
+  const auto source = CaptureSource(world, registry, worldEpoch, ground, scanHintY);
+  const auto noteChange = [&](const Source &now, unsigned flag)
+  {
+    if (!observation.Progress)
+      return;
+    auto &row = *observation.Progress;
+    ++row.Resets;
+    row.ResetMask |= flag;
+    if (Source_.World != now.World) row.ResetMask |= west_wet_progress::World;
+    if (Source_.WorldEpoch != now.WorldEpoch) row.ResetMask |= west_wet_progress::Epoch;
+    if (Source_.Ground != now.Ground) row.ResetMask |= west_wet_progress::Ground;
+    if (Source_.CatalogRevision != now.CatalogRevision) row.ResetMask |= west_wet_progress::Catalog;
+    if (Source_.ScanHintY != now.ScanHintY) row.ResetMask |= west_wet_progress::ScanBand;
+    if (Source_.MinY != now.MinY || Source_.MaxY != now.MaxY) row.ResetMask |= west_wet_progress::VerticalProfile;
+    if (Source_.Sections != now.Sections) row.ResetMask |= west_wet_progress::Sections;
+  };
+  if (!Active_ || !(Source_ == source))
+  {
+    if (observation.Progress && !Active_)
+      ++observation.Progress->Starts;
+    else if (observation.Progress)
+      noteChange(source, 0);
+    Source_ = source;
+    Active_ = true;
+    Slice_ = FluidSurfaceColumnSlice{};
+    NextColumn_ = 0;
+  }
+
+  const int remaining = CHUNK_SIZE * CHUNK_SIZE - NextColumn_;
+  const int end = NextColumn_ + std::clamp(maxColumns, 0, remaining);
+  while (NextColumn_ < end && budget.TryStartColumn())
+  {
+    const int lx = NextColumn_ % CHUNK_SIZE;
+    const int lz = NextColumn_ / CHUNK_SIZE;
+    const auto column = FindFluidColumnSurfaceAt(
+        world, registry, ground.x * CHUNK_SIZE + lx, ground.z * CHUNK_SIZE + lz,
+        scanHintY);
+    if (column.valid)
+    {
+      Slice_.SurfaceBlockY[lz][lx] = static_cast<int16_t>(column.surfaceBlockY);
+      Slice_.BottomBlockY[lz][lx] = static_cast<int16_t>(column.bottomBlockY);
+      Slice_.FluidId[lz][lx] = column.fluidId;
+    }
+    ++NextColumn_;
+  }
+  observation.RecordColumns(budget.ColumnsStarted());
+  if (NextColumn_ != CHUNK_SIZE * CHUNK_SIZE)
+  {
+    return nullptr;
+  }
+  const auto finalSource = CaptureSource(world, registry, worldEpoch, ground, scanHintY);
+  if (!(Source_ == finalSource))
+  {
+    noteChange(finalSource, west_wet_progress::FinalValidation);
+    Reset();
+    return nullptr;
+  }
+  if (observation.Progress)
+    ++observation.Progress->CpuComplete;
+  return &Slice_;
 }
 
 FluidSurfaceColumnSlice

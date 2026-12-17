@@ -1,0 +1,23 @@
+{
+  "base": "fbb37a6d3",
+  "artifacts": "build\\desktop-msvc\\a09-fluid-owner-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_DESKTOP_THREAD_PROGRESS_2026_12_13.json",
+    "sha256": "557336a7b8662baf2e00709e9f108dbb309a52a679e0bcad56c9c4d6397040fd",
+    "bytes": 36488
+  },
+  "build": "cmake --build build/desktop-msvc --config Release --target mesh_publish_contract_test --parallel 8",
+  "test": "ctest --test-dir build/desktop-msvc -C Release -R ^mesh_publish_contract_test$ --no-tests=error --timeout 30 --repeat until-fail:20 -V",
+  "timeout_seconds": [
+    600,
+    600
+  ],
+  "cases": [
+    "ordinary",
+    "CUBATARIUM_WORLD_MEMORY_PHASES=1"
+  ],
+  "gates": [
+    "Reject empty. Require actual worker completion within 5 seconds before drain, no caller fallback. Check top, shutdown, restart, duplicate start singleton and join.",
+    "Enabled Windows registration: registered FluidSummary active=1, nonzero reserve, no borrowed main, exact retirement after both joins. Test executable only. No desktop width transfer or CRT claim."
+  ]
+}

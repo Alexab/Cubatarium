@@ -1,0 +1,47 @@
+{
+  "schema":"s4.02.b03.c06.legacy-focus-current-prefix-contract.v1",
+  "status":"REGISTERED_AFTER_REAL_SITE_DIAGNOSTIC_BEFORE_CURRENT24_REFUSALS",
+  "date":"2026-12-05",
+  "source_sha256":"8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "diagnostic":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-focus-diagnostic-r1/execution-outcome.json",
+  "scope":"Original legacy focus/flat24 source dependency. Four real current/old-sync-only Full/Flat controls preserve exact respective arrays and original functional gates. Source/header restored byte-for-byte,ordinary Release unit rebuilt,canonical unchanged. No producer fix reverted or dummy work added.",
+  "causal_owner_result":"Old hash3 versus registry1 remints a central priority Remesh plus lower FirstMesh and uses both admission slots. Correct registry1/publication1 skips the ready central slice and admits both genuinely missing lower/upper FirstMesh owners. Actual per-slice before/after states and real MAP-resolved stacks establish the roles. Full retains real central repair and exact26 original requests in both variants.",
+  "original_flat_slot_map":{
+    "indices_are_zero_based":true,
+    "unchanged":"original0..13 -> current0..13",
+    "explicit":[
+      {"original":14,"bytes":12,"site":"UChunkDirtySet::MarkDirty+0xf7 RemeshQ insertion","current_flat":"GUARDED_NO_REDUNDANT_CENTRAL_REQUEST","same_reachable_current_legacy_full_refusal":16},
+      {"original":15,"bytes":32,"site":"UChunkDirtySet::MarkDirty+0x12e RemeshSet node","current_flat":"GUARDED_NO_REDUNDANT_CENTRAL_REQUEST","same_reachable_current_legacy_full_refusal":17},
+      {"original":16,"bytes":40,"site":"UChunkDirtySet::MarkDirty+0x1ab enqueue-frame node","current_flat":"GUARDED_NO_REDUNDANT_CENTRAL_REQUEST","same_reachable_current_legacy_full_refusal":18},
+      {"original":17,"bytes":32,"site":"ColumnCounts(0,0) initialization","current_flat":16,"disposition":"Same column initialization transfers from redundant central Remesh to required lower FirstMesh."},
+      {"original":18,"bytes":32,"site":"UChunkDirtySet::PrioritizeRemesh+0xac priority membership","current_flat":"GUARDED_NO_REDUNDANT_CENTRAL_REQUEST","same_reachable_current_legacy_full_refusal":20},
+      {"original":19,"bytes":32,"site":"Required lower FirstMesh membership","current_flat":14},
+      {"original":20,"bytes":40,"site":"Required lower enqueue-frame node","current_flat":15},
+      {"original":21,"bytes":40,"site":"Required lower revision node","current_flat":17},
+      {"original":22,"bytes":32,"site":"Environment flag name","current_flat":22},
+      {"original":23,"bytes":80,"site":"Environment flag entry vector","current_flat":23}
+    ]
+  },
+  "additional_actual_current_sites":[
+    {"current_flat":18,"bytes":24,"site":"UChunkDirtySet::MarkDirtyPriority+0xad FirstMeshQ growth for second missing section"},
+    {"current_flat":19,"bytes":32,"site":"UChunkDirtySet::MarkDirtyPriority+0xce required upper membership"},
+    {"current_flat":20,"bytes":40,"site":"UChunkDirtySet::MarkDirtyPriority+0xf5 required upper enqueue-frame node"},
+    {"current_flat":21,"bytes":40,"site":"UChunkMeshRevisionRegistry::Bump+0x38 required upper revision node"}
+  ],
+  "accounting_rule":"Every original24 ID remains:20 map to actual current positions and4 are named guarded absence obligations,with identical profile-independent owner allocation/rollback sites actually covered by accepted current legacy Full16/17/18/20. Four additional actual current positions are explicitly new required-owner sites. Current Flat executes24 real refusals,not a claim that the old/current24 positions are identical. Legacy entire6/140:116 unchanged+24 current actual=140 real current refusals;original140 consists of136 mapped real positions+4 guarded absences,and4 additional current sites. Cohort68 remains separate and unchanged. Do not equate original logical counts and actual refusal counts without this map.",
+  "gates":[
+    "Independent re-decode of actual raw/MAP confirms exact original24/current24 mapping,4 original removed central sites,4 current added upper sites,column initialization transfer and actual required owner/revision transitions. No size-only site inference.",
+    "Reuse exact accepted legacy Full26/current116 source/site/refusal proofs at unchanged source;do not rerun them. Same owner insertion/rollback operations have no lighting-profile branch. Actual Flat no-redundant-request proof is separate.",
+    "Run one ordinary restored focus/flat positive,require exact current24 ordered array,original physical/data/source/predecessor/retry/current consumer and no diagnostic field. Then all current cutoffs0..23 really deny allocations and pass those original gates. Central ready mesh must remain non-dirty after operation/retry.",
+    "Source/HEAD/EXE frozen throughout;canonical unchanged. Preserve all old evidence and open-count observations. No full native/C03/C04/C06/B03 acceptance from this focused memory proof.",
+    "Independent receipt,index/ledger/remaining plan,commit/witness. Only then proceed to original canonical native53."
+  ],
+  "commands":{
+    "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "run":"build/desktop-msvc/Release/world_owned_storage_test.exe --column-record-native-writer focus flat <-1|0..23> <fresh raw.json>;CUBATARIUM_FORCE_CPU=1;diagnostic/trace/audit flags cleared only for process scope",
+    "driver":"python -B build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-focus-diagnostic-r1/run_current_prefixes.py"
+  },
+  "timeout_seconds":{"each_process":1200,"physical_frame":10},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-focus-diagnostic-r1/current-focus-prefixes: pre-run source/EXE/driver/contract registration,ordinary positive/current24 raw/log/outcomes,old/current/new site accounting,independent receipt and committed witness.",
+  "scope_preserved":"Original full S0-S6,cohort68/1150 and older original enclosure6/140 retained. Added current allocation sites are not replacements for old IDs. Original native53 and all parent/package/stage obligations remain.35/42 packages,23 cards,A05 13/32,B03 accepted4/6 unchanged. Root sequential,Release only,no source edits/agents/OS-disk enumeration."
+}

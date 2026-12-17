@@ -1,0 +1,533 @@
+{
+  "status": "GPU_SUPPLEMENTAL_CAMERA_AND_DRAW_PASS_BOTH_ACTIONS_AGGREGATE_UNTESTED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R37_2026_12_16.json",
+    "sha256": "d55e1a14dd8c852d922e366cef64917c3966709d5faf476f57117d2a69da55b7",
+    "bytes": 8959
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_physical_preview.py",
+      "sha256": "770d7bb4303fed9bbe4feb0f7f2db52bd7d116d6293ab12318703af1d2bbfd05",
+      "bytes": 3086
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Diagnostics\\FramePerfMonitor.cpp",
+      "sha256": "3717e1e8a1ac92465f64a3d373272cc4327f1b8c6f60a7199b5eec5e7430c0af",
+      "bytes": 358651
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_bound_field_evidence.py",
+      "sha256": "8b70c5c2fc8dee855a9d409ea0c4f3a8fbba05da0c4e9e3c67a88a66de458fc5",
+      "bytes": 4044
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_floor_light_reference.py",
+      "sha256": "353d979dbd1736ca27493be55a9a93e961f492cf405341960bc4f9e10eeb2f50",
+      "bytes": 10240
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_source_draw_reference.py",
+      "sha256": "a89b9644292772b1410bf58c32e997f84aa16e3a111672d030c0ecf6d52373ca",
+      "bytes": 9760
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_source_hole_draw_reference.py",
+      "sha256": "871aa49cc5aa7b4a666ced3f520efb98bb2cb6540e37d8653f1f60863f5c3e70",
+      "bytes": 8694
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\test_engine_source_hole_draw_reference.py",
+      "sha256": "0bf395acfe0842962341e50eb65f4ab0773e245ce7332a9c5837d686e2e7ba68",
+      "bytes": 8913
+    }
+  ],
+  "results": {
+    "source-edit-return": {
+      "material": {
+        "source": "EngineSmoke_653fd326296d470292b820582e3b44f9",
+        "before": "beb8e9d6d3fc086fe64f74b474d17c63cf39da3af2afee5488c37d5d302650af",
+        "target": "EngineSmoke_87953a9ec3fc46d1a9881a6500f014a9",
+        "after": "c19d0a7a7bcb13cd6955766db4aeb3b4ebf7d8b9c173c4344613a9990adcb24a",
+        "input_cell": {
+          "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_653fd326296d470292b820582e3b44f9\\chunks\\1_-4_3.cchunk",
+          "sha256": "7f59ed1c4bc361796291d7e681f06c8df743dc8e898b40adf3d00462a517513d",
+          "section": [
+            1,
+            -4,
+            3
+          ],
+          "local": [
+            6,
+            15,
+            3
+          ],
+          "id": 560
+        },
+        "output_cell": {
+          "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_87953a9ec3fc46d1a9881a6500f014a9\\chunks\\1_-4_3.cchunk",
+          "sha256": "7deb5d7265fdf6a765e8329eb476c60b3bfe4bd101bc4ae7aec5bc632d918298",
+          "section": [
+            1,
+            -4,
+            3
+          ],
+          "local": [
+            6,
+            15,
+            3
+          ],
+          "id": 376
+        },
+        "aggregate": "UNTESTED",
+        "scope": "persisted material only",
+        "exit_code": 2
+      },
+      "probes": {
+        "probes": 14300,
+        "requested": 55,
+        "physical": 55,
+        "clear": 55
+      },
+      "perf": "d5a121abd4aad2ae52b58f1b6c667b48c7a282979a1c4d62272fcbae2e1517f9",
+      "artifacts": {
+        "route.json": "2ad9468c91837254f9c9123b9503789d9aff7b10da4e50d5e08ed31c807a50e3",
+        "bot-route.json": "cdbb59d6b9a6c8731ef6b082933284289328287dd3c496af0873772fd33cc378",
+        "flight_sim_report.json": "3b02bb48c89372ca4282dfe5cf4111b479ebf4d9c70dfa3655639bca511f99f9",
+        "world-actions-evidence.json": "7c61a7f6369ef9751126302fd85c552b3972a29c4fa91ead1071148c68d5233b",
+        "smoke-verdict.json": "f757f30c10929510647da0d952df1d230298f2905c5d3e16b199f24189601b23",
+        "Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-081322.17952": "b35c347e10cf86c28e574382eadbba356d82bafed658a2f4af2d3cefc7da729d",
+        "Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-082020.17952": "43b6ac0f98f72dd478db4836d8cfd864e0c22634f74c1aa189676ec9868f1e83"
+      },
+      "camera": {
+        "schema": "engine-source-camera-reference.v1",
+        "status": "PASS",
+        "reason": "frame_bound_declared_source_transport",
+        "scope": "Declared roofed AIR, sky0 and15-Manhattan canonical CPU values before/after one verified source edit; no GPU/shader, lifetime or publication-latency acceptance",
+        "action_frame": 1164,
+        "counts": {
+          "before_samples": 1164,
+          "before_ready": 1164,
+          "before_source_effect_samples": 1164,
+          "unordered_action_frame": 1,
+          "after_samples": 2740,
+          "after_ready": 2740,
+          "after_source_effect_samples": 1037
+        },
+        "faults": 0,
+        "expected_paints": 3905,
+        "world_epoch": 4,
+        "observed_paints": 3905,
+        "transitions": [
+          {
+            "cell": [
+              22,
+              -45,
+              51
+            ],
+            "before": [
+              9
+            ],
+            "after": [
+              11
+            ]
+          }
+        ],
+        "examples": [],
+        "missing_coverage": []
+      },
+      "draw": {
+        "schema": "engine-source-draw-reference.v1",
+        "status": "PASS",
+        "reason": "frame_bound_source_draw_transport",
+        "scope": "One verified opaque floor source edit, actual same-frame GPU-bound field and independent constant-texture framebuffer RGB; no AIR-hole/wet/transparency/full-backend/latency acceptance",
+        "action_frame": 1164,
+        "world_epoch": 4,
+        "counts": {
+          "before": {
+            "rows": 1780,
+            "source_effect": 170,
+            "field_checked": 808,
+            "field_faults": 0,
+            "field_unjoined": 0
+          },
+          "after": {
+            "rows": 12520,
+            "source_effect": 242,
+            "field_checked": 3616,
+            "field_faults": 0,
+            "field_unjoined": 0
+          }
+        },
+        "unordered_action_rows": 0,
+        "components": {
+          "before": {
+            "field": {
+              "status": "PASS",
+              "reason": "analytic_floor_draw_source_light",
+              "checked": 808,
+              "positive_expected": 754,
+              "faults": 0,
+              "source_counts": {
+                "cpu": 0,
+                "packed_gpu": 808,
+                "bound_gpu": 808
+              },
+              "missing_bound_fields": 0,
+              "positive_bound_with_baked_zero": 754,
+              "frame_epochs": 22,
+              "observed_emitter_cells": 2,
+              "distinct_floor_cells": 315,
+              "distinct_expected_levels": 15,
+              "skipped": 972,
+              "skip_reasons": {
+                "unscoped_floor_cell": 155,
+                "not_downward_valid_ray": 708,
+                "not_joined_floor_depth": 109
+              },
+              "missing_coverage": [],
+              "examples": [],
+              "scope": "prepared dry-cave opaque floor CPU/packed baked light or explicit same-draw GPU-bound field readback joined to analytic framebuffer depth; requested bound proof never falls back to baked data; no shaded RGB, transparency or full-screen acceptance"
+            },
+            "rgb": {
+              "schema": "engine-floor-rgb-reference.v1",
+              "status": "PASS",
+              "reason": "analytic_positive_floor_normal_rgb",
+              "scope": "independent positive blocklight + constant opaque material normal-color world framebuffer at sampled floor rays; no whole-screen/wet/transparency/backend acceptance",
+              "checked": 754,
+              "faults": 0,
+              "frame_epochs": 22,
+              "distinct_cells": 269,
+              "expected_levels": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "draw_sources": [
+                2
+              ],
+              "unwitnessed": 0,
+              "skipped": 1026,
+              "examples": [],
+              "missing_coverage": []
+            }
+          },
+          "after": {
+            "field": {
+              "status": "PASS",
+              "reason": "analytic_floor_draw_source_light",
+              "checked": 3616,
+              "positive_expected": 3104,
+              "faults": 0,
+              "source_counts": {
+                "cpu": 67,
+                "packed_gpu": 3549,
+                "bound_gpu": 3616
+              },
+              "missing_bound_fields": 0,
+              "positive_bound_with_baked_zero": 3104,
+              "frame_epochs": 100,
+              "observed_emitter_cells": 12,
+              "distinct_floor_cells": 2876,
+              "distinct_expected_levels": 15,
+              "skipped": 8904,
+              "skip_reasons": {
+                "unscoped_floor_cell": 1109,
+                "not_downward_valid_ray": 5836,
+                "not_joined_floor_depth": 1959
+              },
+              "missing_coverage": [],
+              "examples": [],
+              "scope": "prepared dry-cave opaque floor CPU/packed baked light or explicit same-draw GPU-bound field readback joined to analytic framebuffer depth; requested bound proof never falls back to baked data; no shaded RGB, transparency or full-screen acceptance"
+            },
+            "rgb": {
+              "schema": "engine-floor-rgb-reference.v1",
+              "status": "PASS",
+              "reason": "analytic_positive_floor_normal_rgb",
+              "scope": "independent positive blocklight + constant opaque material normal-color world framebuffer at sampled floor rays; no whole-screen/wet/transparency/backend acceptance",
+              "checked": 3104,
+              "faults": 0,
+              "frame_epochs": 100,
+              "distinct_cells": 2382,
+              "expected_levels": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "draw_sources": [
+                1,
+                2
+              ],
+              "unwitnessed": 0,
+              "skipped": 9416,
+              "examples": [],
+              "missing_coverage": []
+            }
+          }
+        },
+        "missing_coverage": [],
+        "examples": []
+      }
+    },
+    "source-removal-return": {
+      "material": {
+        "source": "EngineSmoke_c77bfd561e0e476d94e98b6b217af2eb",
+        "before": "6958e7748b1d49424bb851c216b89d243519680778ad54e640d60cdb2691264e",
+        "target": "EngineSmoke_500496c3ed7744fd95484d6c665aad79",
+        "after": "5d184b6fccaf29a5fcc1a7578cc08544183b3fae7f7e2f109f41fe692d270c8a",
+        "input_cell": {
+          "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_c77bfd561e0e476d94e98b6b217af2eb\\chunks\\1_-4_3.cchunk",
+          "sha256": "be86e1b38c27bc8265786a2576969f793ab1b856db1850c37160ea3bdf30fc69",
+          "section": [
+            1,
+            -4,
+            3
+          ],
+          "local": [
+            6,
+            15,
+            3
+          ],
+          "id": 376
+        },
+        "output_cell": {
+          "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_500496c3ed7744fd95484d6c665aad79\\chunks\\1_-4_3.cchunk",
+          "sha256": "76462d3d50a3ff386a4a90b7ab757893fc579e8cd622b68195f997ca9523446d",
+          "section": [
+            1,
+            -4,
+            3
+          ],
+          "local": [
+            6,
+            15,
+            3
+          ],
+          "id": 0
+        },
+        "aggregate": "UNTESTED",
+        "scope": "persisted material only",
+        "exit_code": 2
+      },
+      "probes": {
+        "probes": 18300,
+        "requested": 95,
+        "physical": 88,
+        "clear": 88
+      },
+      "perf": "c73032289f386c75bdf124fe68b7eaac2db43c2ab850de6f1f7918adc65ff78c",
+      "artifacts": {
+        "route.json": "d32019020edb1e7b5a956ee9e9f893b16aa59fecf62add0330ae168e3f052324",
+        "bot-route.json": "00a10efd818c95bdf32ab3272d8e157893ca871fea8db6ecba73c93b7e2a0897",
+        "flight_sim_report.json": "ea25b85cb11e638aca3beb13684d0ad7f2073bfaf12d56e9a68cd02d8f124f1a",
+        "world-actions-evidence.json": "a6bfdbfc02c744327a00e63ee09fedc6ef66cf81453dc6630041a9a89566bdc8",
+        "smoke-verdict.json": "422c833566b96bbf2d86bcfa21aa0fa8d37a184577be6865f1cccd79447ecf97",
+        "Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-082233.18296": "c9f07cde1a3165ef3b50f59fbdfce475ea5ebb4bb40cf0a48a7eff72c5310f06",
+        "Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-082927.18296": "3133c7dab15c94a432c98b8c69ba05d99536e5f848cea3c7e2972ba242f4caae"
+      },
+      "camera": {
+        "schema": "engine-source-camera-reference.v1",
+        "status": "PASS",
+        "reason": "frame_bound_declared_source_transport",
+        "scope": "Declared roofed AIR, sky0 and15-Manhattan canonical CPU values before/after one verified source edit; no GPU/shader, lifetime or publication-latency acceptance",
+        "action_frame": 1547,
+        "counts": {
+          "before_samples": 1547,
+          "before_ready": 1547,
+          "before_source_effect_samples": 1547,
+          "unordered_action_frame": 1,
+          "after_samples": 3230,
+          "after_ready": 3230,
+          "after_source_effect_samples": 1055
+        },
+        "faults": 0,
+        "expected_paints": 4778,
+        "world_epoch": 4,
+        "observed_paints": 4778,
+        "transitions": [
+          {
+            "cell": [
+              22,
+              -45,
+              51
+            ],
+            "before": [
+              11
+            ],
+            "after": [
+              9
+            ]
+          }
+        ],
+        "examples": [],
+        "missing_coverage": []
+      },
+      "draw": {
+        "schema": "engine-source-hole-draw-reference.v1",
+        "status": "PASS",
+        "reason": "frame_bound_source_hole_transport",
+        "scope": "One verified glowstone-to-AIR action: declared-voxel light transport, ordinary floor and five new hole faces, same-frame GPU binding and independently witnessed constant opaque normal-color RGB; no roof/wall/whole-screen/wet/transparency/backend/latency acceptance",
+        "action_frame": 1547,
+        "world_epoch": 4,
+        "counts": {
+          "before": {
+            "rows": 2260,
+            "field_checked": 1090,
+            "field_faults": 0,
+            "field_unjoined": 0,
+            "missing_bound": 0,
+            "source_effect": 297,
+            "rgb_checked": 1017,
+            "rgb_faults": 0,
+            "unwitnessed": 0,
+            "geometry_faults": 0
+          },
+          "after": {
+            "rows": 16040,
+            "field_checked": 5351,
+            "field_faults": 0,
+            "field_unjoined": 0,
+            "missing_bound": 0,
+            "source_effect": 215,
+            "rgb_checked": 4662,
+            "rgb_faults": 0,
+            "unwitnessed": 0,
+            "geometry_faults": 0
+          }
+        },
+        "unordered_action_rows": 0,
+        "field_hole_faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "rgb_hole_faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "draw_sources": {
+          "before": {
+            "2": 1090
+          },
+          "after": {
+            "2": 5320,
+            "1": 31
+          }
+        },
+        "missing_coverage": [],
+        "examples": []
+      }
+    }
+  },
+  "scope": "GPU supplemental views only. R35 unchanged. Aggregate visual and performance UNTESTED. Seven removal-route requests without verified bypass excluded.",
+  "checks": "Release build PASS, native driver 1/1 PASS, unittest discovery 10+12+4 PASS. Empty direct script launches excluded.",
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\discover0.log",
+      "sha256": "037ec0e54851528be4988529d442d59589ccb31d3619e45d433dd976589d755f",
+      "bytes": 2022
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\discover1.log",
+      "sha256": "8051978f11d1c0ffb56b61e4200cdb164baf7257d6a83be479e1472d060a8caa",
+      "bytes": 2158
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\discover2.log",
+      "sha256": "d11ceee6e76d26853eb7f74e388b067036a5b19241f0f3aa1fc708e8fe14584c",
+      "bytes": 807
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\replay.json",
+      "sha256": "be76d0f5bc59fbb09f4fd047a28022f7970482e2fdc872d8539e0d87137c681b",
+      "bytes": 13667
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\source-edit-return.exit.json",
+      "sha256": "86294ec3c9aef0eb88e5160d634b56eef2fa4f2f0dda73b55deb682ae99fd85a",
+      "bytes": 201
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\source-edit-return.json",
+      "sha256": "6b3cf1b7fa86415002f5aeae66362ad4fbf72906e694b95431d73f9da34a912f",
+      "bytes": 241
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\source-edit-return.log",
+      "sha256": "3d3b98e66e7af0d42d7abf8fac80a420d291075853e306074d4d2b1f0f8a8262",
+      "bytes": 5046
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\source-removal-return.exit.json",
+      "sha256": "86294ec3c9aef0eb88e5160d634b56eef2fa4f2f0dda73b55deb682ae99fd85a",
+      "bytes": 201
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\source-removal-return.json",
+      "sha256": "ae16bb08b28abe9e96c7ca823d9074104640dea10516e6fb4f29cc8574b3fe0c",
+      "bytes": 239
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\source-removal-return.log",
+      "sha256": "3417f00c3cb0a9f1d98ebf1cb34afa84396a8921befc4744d7db4b5100e34297",
+      "bytes": 4954
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\test0.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\test1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\test2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\test3.log",
+      "sha256": "2fc873477e26892530b79456456410bf6f208c4293ba5f28f799fe19d743d5ec",
+      "bytes": 16086
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\test4.log",
+      "sha256": "030d736bb7083edad2ce4b1899b41e833efc5f942d419a511a20791c7b299d16",
+      "bytes": 366
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r37\\test5.log",
+      "sha256": "694f41e6bcccc7d3ce72cd1974b4ea29abc3f5e26ca28018bf7d3f294ba6041f",
+      "bytes": 372
+    }
+  ]
+}

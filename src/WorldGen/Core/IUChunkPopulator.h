@@ -1,10 +1,13 @@
 #pragma once
+#include "WorldGen/Core/RuntimeTextInputSource.h"
+#include "Core/Memory/GenerationAllocator.h"
 
 #include "World/Chunks/ChunkBuffer.h"
 #include "World/Chunks/ChunkGenerationToken.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Core/WorldGenStageId.h"
+#include "WorldGen/Core/PipelineOwnerKey.h"
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -31,6 +34,9 @@ struct ChunkPopulateRequest
   /// Captured on schedule thread; pinned for the whole Populate job.
   WorldGenContentSnapshot content;
   std::function<bool()> shouldCancel;
+  // Weak exact retained-result lease. Appended to preserve existing aggregate
+  // input field order. No extra TLS or input/payload owner.
+  GenerationColumnSourceObserver outputSource;
 };
 
 struct ChunkPopulateTiming
@@ -65,9 +71,13 @@ struct ChunkPopulateTiming
   bool detailEnabled{false};
 };
 
+inline constexpr size_t kChunkPopulateMetricWindow=1024;
+
 struct ChunkPopulateMetric
 {
+  // Lifetime accepted samples, sum and maximum; distribution is recent window.
   uint64_t count{0};
+  size_t sampleCount{0};
   double totalMs{0.0};
   double medianMs{0.0};
   double p95Ms{0.0};
@@ -76,6 +86,8 @@ struct ChunkPopulateMetric
 
 struct ChunkPopulateSummary
 {
+  size_t distributionWindowCapacity{kChunkPopulateMetricWindow};
+  size_t sampleStorageBytes{0};
   uint64_t completedCount{0};
   uint64_t discardedCount{0};
   uint64_t detailCount{0};
@@ -110,6 +122,16 @@ struct ChunkPopulateSummary
 
 struct ChunkPopulateDiagnostics
 {
+  struct ThreadScratchSnapshot {
+    size_t resident_chunks{0}; bool coarse_cache_active{false};
+    size_t retained_seed_text_capacity_bytes{0};
+    size_t retained_config_text_capacity_bytes{0};
+    uint64_t pipeline_builds{0};
+    size_t pipeline_settings_key_inline_bytes{0},pipeline_owner_key_inline_bytes{0};
+    PipelineWeakShellCensus pipeline_weak_shells;
+  };
+  // Calling-thread diagnostic only; no cross-worker traversal.
+  static ThreadScratchSnapshot GetThreadScratchSnapshot(bool default_owner_profile=false);
   static void Record(const ChunkPopulateTiming &timing, bool discarded = false);
   static ChunkPopulateTiming GetLast();
   static ChunkPopulateSummary GetSummary();
@@ -125,6 +147,7 @@ struct ChunkPopulateResult
   /// IntraChunkSeal already applied in gen buffer (V_fluid: skip pocket seal on
   /// commit). LiveShoreAir still deferred via DeferredShoreSealQueue.
   bool fluidSealed{false};
+  std::shared_ptr<GenerationColumnSourceLease> cooperativeSourceLease;
 };
 
 class IUChunkPopulator
@@ -132,6 +155,9 @@ class IUChunkPopulator
 public:
   virtual ~IUChunkPopulator() = default;
   virtual ChunkPopulateResult Populate(const ChunkPopulateRequest &request) = 0;
+  virtual GenerationQueuedInputSource ReadQueuedInputSource(const ChunkPopulateRequest &) const noexcept {return {};}
+  virtual GenerationInputEnvironment ReadQueuedInputEnvironment() const noexcept {return {};}
+  virtual GenerationQueuedInputSource ReadUnscheduledGridInputSource(const ChunkPopulateRequest &) const noexcept {return {};}
 };
 
 class UPipelineChunkPopulator : public IUChunkPopulator
@@ -141,8 +167,14 @@ public:
                           std::string worldgenOwnerPackId);
 
   ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override;
+  GenerationQueuedInputSource ReadQueuedInputSource(const ChunkPopulateRequest &request) const noexcept override;
+  GenerationInputEnvironment ReadQueuedInputEnvironment() const noexcept override;
+  GenerationQueuedInputSource ReadUnscheduledGridInputSource(const ChunkPopulateRequest &request) const noexcept override;
+  const std::string &GetQueuedInputOwnerLabel() const noexcept {return WorldgenOwnerPackId;}
 
 private:
+  GenerationQueuedInputSource ReadQueuedInputSourceImpl(const ChunkPopulateRequest &request,bool column_cave_gate) const noexcept;
+  friend RuntimeTextInputSourceSnapshot ReadRuntimeTextInputSource(const UPipelineChunkPopulator &) noexcept;
   UBlockRegistry &Registry;
   UObjectLibrary *Objects;
   std::string WorldgenOwnerPackId;
@@ -152,7 +184,7 @@ private:
 /// procedural trees/shrubs/scatter plus object voxels from the vegetation,
 /// ground cover, decoration and structure pools. Blocks absent here fall
 /// back to rank 0 (terrain rules) in cross-chunk conflict resolution.
-std::vector<std::pair<BlockId, int>> CollectFloraFeatureBlockRanks(
+GenerationVector<std::pair<BlockId, int>> CollectFloraFeatureBlockRanks(
     UBlockRegistry &registry, UObjectLibrary *objects,
     const std::string &ownerPackId, const ObjectFeatureConfig *features);
 

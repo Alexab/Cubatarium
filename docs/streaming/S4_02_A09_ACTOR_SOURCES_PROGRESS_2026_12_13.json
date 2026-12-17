@@ -1,0 +1,167 @@
+{
+  "status": "PASS_SCOPED_FRAME_SOURCES_3_OF_7_NATIVE_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_SOURCES_2026_12_13.json",
+    "sha256": "e2857fcbd0af7b3069c685ff37eaf9bde7d615f262e00c0d50f515a2cedb0823",
+    "bytes": 2016
+  },
+  "native": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_SOURCES_NATIVE_2026_12_13.json",
+    "sha256": "408ef16df0dfc887a328907bfa1726976e7f1dba67d7a0b7d51b8d23f5fbfda0",
+    "bytes": 961
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_actor_sources.py",
+    "sha256": "0f37560b6f825789341fe47cdd0a7d17288bb3ac4b820315731979483ed3712d",
+    "bytes": 2314
+  },
+  "command": "python -B docs/streaming/readers/a09_actor_sources.py",
+  "timeout": 120,
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-sources-r1\\build.log",
+      "sha256": "9df9fbeaec8505d3698a22367b0d6eb20d57046db03dade442963a07233fff99",
+      "bytes": 269
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-sources-r1\\desktop.log",
+      "sha256": "d1b7c2f0a0d4eeec30ccce83f0fd3e2282f81d194a7ce5de9035aeab40c33de9",
+      "bytes": 20466
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-sources-r1\\native.log",
+      "sha256": "3b94811ff5e6ab54b08af10b692b484e7b43c21a88d544e046efaa9ced5253bc",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-sources-r1\\release-provenance.json",
+      "sha256": "5e0fad255e89a2157c75da1b454bd9ce2eadca920ae2b1c9de29ffa2b996b78b",
+      "bytes": 364150
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-sources-r1\\source-join.json",
+      "sha256": "9886cf81210af7386dad5deea87951973043ca75103f3db65cd119fb72aaf520",
+      "bytes": 1659
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-sources-r1\\test.log",
+      "sha256": "f44a2450cad6a97bcd21dd2c46d6efec5b4dfcde716645571e4926d3ef4d7212",
+      "bytes": 4046
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\CreatureQueueStorage.h",
+      "sha256": "5ba17ad8c51329b418c098fcd8e6ad3b09d8226b1d285e887ab25c476e964dcd",
+      "bytes": 3185
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureDrawQueue.h",
+      "sha256": "9fc082cfaadc02a2b53b4d4e3bf6aa367ba84bb7db17563b1f32f58f65e04b7e",
+      "bytes": 5493
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureVisualBoneSkeleton.cpp",
+      "sha256": "9efbc8efbf4b58136ab48438cd18680e28eab567d1010223cdaee87554bbc225",
+      "bytes": 17858
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureVisualGltf.cpp",
+      "sha256": "40c85911cc28f140f891c78ed6d4c05590206abb4da3eca52a1a3d3a780d9c3c",
+      "bytes": 13586
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureVisualRigid.cpp",
+      "sha256": "4554071b1a907d9b24b338d20a4b39baa1e828784550d2d6e88c6b0ed3faa0a0",
+      "bytes": 12565
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureVisualSprite.cpp",
+      "sha256": "cdaf343be4bd3eff1d98e4c8fad7e54aefd22f88a52425c65535464b89c5a194",
+      "bytes": 2794
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\WornEquipmentDrawer.cpp",
+      "sha256": "696748cd7b7cd5ff2edb55d9abcf9bc10a0f937e1cf65d3bf01569a06a0ab887",
+      "bytes": 48964
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\DynamicMeshStorage.h",
+      "sha256": "aa11dc6970e2b5c7bffb4e351dfc33899f8e75d0554085d5419cd59f366e0766",
+      "bytes": 4577
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\CreatureDrawQueueTest.cpp",
+      "sha256": "5019d0c6d47c89bdb90df65d5902297ddd9d9223e8db810d9e37366920966b44",
+      "bytes": 16534
+    }
+  ],
+  "result": {
+    "frame": {
+      "bone": 27,
+      "capacity_upper": 42,
+      "flush_upper_bytes": 13215,
+      "gltf": 6,
+      "held": 0,
+      "initial_capacity": 28,
+      "push_upper_bytes": 15198,
+      "request_upper": 38,
+      "rigid": 0,
+      "sprite": 0,
+      "submitted": 38,
+      "world_item": 5,
+      "worn": 0
+    },
+    "retained": 15,
+    "dynamic": {
+      "actors": {
+        "resident_keys": 34,
+        "queued_requests": 15,
+        "queued_keys": 13,
+        "resident_bytes": 131328,
+        "before_reset_upper": 131328,
+        "retired_on_lookup": 0,
+        "new_bytes": 0,
+        "after_admission": 131328
+      },
+      "geometry": {
+        "active": 0,
+        "retained_cpu_payload": 0,
+        "allocated_gl_bytes": 0
+      },
+      "matched_names": 69
+    },
+    "observed": [
+      "gltf",
+      "bone",
+      "world_item"
+    ],
+    "absent": [
+      "rigid",
+      "sprite",
+      "worn",
+      "held"
+    ],
+    "verdict": "UNTESTED",
+    "evidence": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-sources-r1\\native\\smoke-verdict.json",
+        "sha256": "50aade3d9554cce2c767fc36b59fe8203f7cd57d58a3a771322a149ad5bfef0e",
+        "bytes": 3273
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-sources-r1\\native\\desktop-normal-shutdown.json",
+        "sha256": "7eda68175faa1afd95cec4211f6ca19edfec8279d2ce8921cdc11a3715e8fa23",
+        "bytes": 1606986
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-sources-r1\\native\\route.json",
+        "sha256": "c28d556a7c0fcf8d0910663e526f92881e7d0b685f538ba4845a5efc30310e35",
+        "bytes": 383230
+      }
+    ]
+  },
+  "scope": "Per cleared queue through frame submission. All source ranges assumed visible for upper bound, even if discarded. Actual volume 38 pushes and 15 retained. Projected peaks are not measured allocations. Startup-only smoke exited 2 aggregate UNTESTED. No gameplay caps, global peak, allocator overhead, stack, external assets or driver acceptance.",
+  "next_action": "S4.02 A09 use existing rigid, sprite, worn and held production fixtures for the four missing source paths. Join shared palette and item ownership by source without multiplying aliases. Preserve unbounded global counts, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

@@ -1,24 +1,30 @@
 #ifndef CHUNK_H
 #define CHUNK_H
 
+#include "World/Lighting/SectionLightField.h"
+#include "Core/Memory/ScopedSharedAllocation.h"
 #include "World/Math/BlockTypes.h"
+#include "World/Chunks/FluidMediumChangeGrid.h"
 #include "World/Math/FluidCellState.h"
 #include <array>
 #include <atomic>
 #include <cstdint>
 #include <glm/glm.hpp>
+#include <memory>
 #include <mutex>
 
 namespace cutum
 {
 
-constexpr int CHUNK_SIZE = 16;
-constexpr int CHUNK_VOLUME = CHUNK_SIZE * CHUNK_SIZE * CHUNK_SIZE;
-
 class UChunk
 {
 public:
+  static constexpr int kGeometryBoundaryDepth = 2;
   explicit UChunk(glm::ivec3 chunkCoord);
+  UChunk(const UChunk &) = default;
+  /// A managed destination keeps its coordinate/clock and starts a fresh
+  /// identity.
+  UChunk &operator=(const UChunk &other);
 
   glm::ivec3 GetCoord() const { return Coord; }
   BlockId GetBlockLocal(glm::ivec3 local) const;
@@ -53,21 +59,38 @@ public:
 
   const std::array<uint8_t, CHUNK_VOLUME> &GetLightData() const
   {
-    return LightData;
+    return Light.field->LightData;
   }
-  // Legacy bulk writers invalidate conservatively on acquiring mutable access.
-  // Read-only callers must use GetLightData().
-  std::array<uint8_t, CHUNK_VOLUME> &GetLightDataMutable()
-  {
-    ++LightFieldRevision;
-    return LightData;
-  }
-
+  /// Atomic main-thread replacement. Unchanged channels retain their identity.
+  bool ReplaceLightData(const std::array<uint8_t, CHUNK_VOLUME> &data);
+  bool ReplaceComputedLightVolume(const SectionLightVolume &volume, bool sky,
+                                  bool block, std::shared_ptr<SectionLightVolume> replacement = {});
   /// FZ2.7-B1: bumped on any light-field mutation (Apply merge, relight seed).
-  uint64_t GetLightFieldRevision() const { return LightFieldRevision; }
+  const SectionLightField &GetSectionLightField() const { return *Light.field; }
+  uint64_t GetLightFieldRevision() const
+  {
+    return Light.field->LightFieldRevision;
+  }
+  uint64_t GetSkyLightRevision() const { return Light.field->SkyLightRevision; }
+  uint64_t GetBlockLightRevision() const
+  {
+    return Light.field->BlockLightRevision;
+  }
   uint64_t GetIncarnation() const { return Incarnation; }
   uint64_t GetContentRevision() const { return ContentRevision; }
-  void BumpLightFieldRevision() { ++LightFieldRevision; }
+  uint64_t GetBlockIdRevision() const { return BlockIdRevision; }
+  const std::array<uint64_t, 6> &GetBoundaryContentRevisions() const
+  {
+    return BoundaryContentRevisions;
+  }
+  void BumpLightFieldRevision()
+  {
+    ++Light.field->LightFieldRevision;
+    InputRevision.NoteMutation();
+  }
+
+  /// Main-thread calculation provenance is owned by this resident generation.
+  void ClearLightCalculationProofs() { Light.field->LightProofs = {}; }
 
   static int LocalIndex(glm::ivec3 local);
 
@@ -77,56 +100,132 @@ public:
   /// the top self cost of the streaming tick.
   bool TryGetCachedHaloSignature(int index, uint64_t &out) const
   {
-    std::lock_guard<std::mutex> lock(HaloSigCache.Mutex);
-    if (HaloSigCache.Valid[index] &&
-        HaloSigCache.Incarnation[index] == Incarnation &&
-        HaloSigCache.LightRev[index] == LightFieldRevision)
+    std::lock_guard<std::mutex> lock(Light.field->HaloSigCache.Mutex);
+    if (Light.field->HaloSigCache.Valid[index] &&
+        Light.field->HaloSigCache.Incarnation[index] == Incarnation &&
+        Light.field->HaloSigCache.LightRev[index] ==
+            Light.field->LightFieldRevision)
     {
-      out = HaloSigCache.Sig[index];
+      out = Light.field->HaloSigCache.Sig[index];
       return true;
     }
     return false;
   }
   void StoreCachedHaloSignature(int index, uint64_t value) const
   {
-    std::lock_guard<std::mutex> lock(HaloSigCache.Mutex);
-    HaloSigCache.Valid[index] = true;
-    HaloSigCache.Incarnation[index] = Incarnation;
-    HaloSigCache.LightRev[index] = LightFieldRevision;
-    HaloSigCache.Sig[index] = value;
+    std::lock_guard<std::mutex> lock(Light.field->HaloSigCache.Mutex);
+    Light.field->HaloSigCache.Valid[index] = true;
+    Light.field->HaloSigCache.Incarnation[index] = Incarnation;
+    Light.field->HaloSigCache.LightRev[index] = Light.field->LightFieldRevision;
+    Light.field->HaloSigCache.Sig[index] = value;
   }
 
 private:
-  /// Copyable wrapper: a copy starts with an empty memo.
-  struct HaloSignatureMemo
+  friend struct AsyncIoStorageInspector;
+  friend class AllocatorOwnerCensus;
+  friend class UBlockWorld;
+  friend class UChunkManager;
+  friend class UChunkMeshCache;
+
+  // Main-thread only. An allocation refusal can link this resident section to
+  // its mesh cache without creating a new ticket. Copies never copy a link.
+  struct MeshAdmissionLink
   {
-    mutable std::mutex Mutex;
-    bool Valid[27]{};
-    uint64_t Incarnation[27]{};
-    uint64_t LightRev[27]{};
-    uint64_t Sig[27]{};
-    HaloSignatureMemo() = default;
-    HaloSignatureMemo(const HaloSignatureMemo &) {}
-    HaloSignatureMemo &operator=(const HaloSignatureMemo &)
+    MeshAdmissionLink() = default;
+    MeshAdmissionLink(const MeshAdmissionLink &) noexcept {}
+    MeshAdmissionLink &operator=(const MeshAdmissionLink &) = delete;
+    ~MeshAdmissionLink() { Clear(); }
+
+    void Append(MeshAdmissionLink &root, const UChunk &section) noexcept
     {
-      for (bool &v : Valid)
-      {
-        v = false;
-      }
+      Unlink();
+      owner = &root;
+      chunk = &section;
+      next = &root;
+      prev = root.prev;
+      prev->next = this;
+      root.prev = this;
+    }
+    void Unlink() noexcept
+    {
+      if (!owner)
+        return;
+      prev->next = next;
+      next->prev = prev;
+      owner = nullptr;
+      chunk = nullptr;
+      prev = next = this;
+    }
+    void Clear() noexcept
+    {
+      Unlink();
+      while (next != this)
+        next->Unlink();
+    }
+    bool Empty() const noexcept { return next == this; }
+
+    MeshAdmissionLink *prev{this};
+    MeshAdmissionLink *next{this};
+    MeshAdmissionLink *owner{nullptr};
+    const UChunk *chunk{nullptr};
+  };
+  mutable MeshAdmissionLink MeshAdmission;
+  /// Copies of voxel data do not acquire ownership of the source world's
+  /// clock. Assignment preserves the destination binding and invalidates it.
+  struct InputRevisionBinding
+  {
+    std::shared_ptr<ChunkInputRevisionClock> clock;
+    std::shared_ptr<uint64_t> geometry_clock;
+    InputRevisionBinding() = default;
+    InputRevisionBinding(const InputRevisionBinding &) {}
+    InputRevisionBinding &operator=(const InputRevisionBinding &)
+    {
+      NoteGeometryMutation();
+      return *this;
+    }
+    void NoteMutation() const
+    {
+      if (clock)
+        ++clock->Value;
+    }
+    void NoteGeometryMutation() const
+    {
+      NoteMutation();
+      if (geometry_clock)
+        ++*geometry_clock;
+    }
+  };
+  InputRevisionBinding InputRevision;
+  struct LightFieldBinding
+  {
+    std::shared_ptr<SectionLightField> field{
+        MakeScopedShared<SectionLightField>()};
+    LightFieldBinding() = default;
+    LightFieldBinding(const LightFieldBinding &other)
+        : field(MakeScopedShared<SectionLightField>(*other.field))
+    {
+    }
+    LightFieldBinding &operator=(const LightFieldBinding &other)
+    {
+      *field = *other.field;
       return *this;
     }
   };
-  mutable HaloSignatureMemo HaloSigCache;
+  LightFieldBinding Light;
   glm::ivec3 Coord;
   std::array<BlockId, CHUNK_VOLUME> Data{};
   std::array<uint8_t, CHUNK_VOLUME> FluidData{};
-  std::array<uint8_t, CHUNK_VOLUME> LightData{};
   float SurfaceWetness{0.0f};
   double WeatherLastUpdateSec{0.0};
-  uint64_t LightFieldRevision{0};
   inline static std::atomic<uint64_t> NextIncarnation{1};
   uint64_t Incarnation{NextIncarnation.fetch_add(1, std::memory_order_relaxed)};
   uint64_t ContentRevision{0};
+  uint64_t BlockIdRevision{0};
+  // Runtime-only clocks for the six voxel/fluid boundary slabs (-X,+X,...).
+  // Incarnation still protects replacement/reuse; own geometry uses full
+  // content.
+  std::array<uint64_t, 6> BoundaryContentRevisions{};
+  void NoteContentMutation(glm::ivec3 local);
   bool Dirty{true};
   /// Count of non-air blocks; IsAirOnly() when zero (avoids 4096-voxel scans).
   int NonAirCount{0};

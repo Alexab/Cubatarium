@@ -3,7 +3,7 @@
 #include "App/Settings/RenderSettings.h"
 #include "World/Core/World.h"
 #include <glm/glm.hpp>
-#include <future>
+#include "Render/Engine/SkyCoverageField.h"
 #include <memory>
 #include <vector>
 
@@ -25,9 +25,12 @@ public:
             const glm::mat3 &inv_view_rot, const glm::vec3 &camera_pos,
             const glm::mat4 &inv_projection, float horizon_boost = 0.0f);
   void InvalidateGpuResources();
+  void InspectRenderImages(class RenderImageCensus &out) const;
+  void InspectGpuBuffers(class TerrainGpuBufferCensus &out) const;
   double GetLastDrawMs() const { return LastDrawMs; }
 
 private:
+  friend struct EffectsGpuStorageProbe;
   bool EnsureBuffers();
   void DestroyBuffers();
   bool UpdateWeatherFieldTexture(const UWorld &world, PerformancePreset preset,
@@ -36,20 +39,7 @@ private:
   unsigned int SkyVao{0};
   unsigned int SkyVbo{0};
   unsigned int WeatherFieldTexture{0};
-  int WeatherFieldResolution{0};
-  glm::vec2 WeatherFieldCenter{0.0f};
-  float WeatherFieldWorldSize{8192.0f};
-  float WeatherFieldLastUpdateSec{-1.0f};
-  std::vector<uint8_t> WeatherFieldPixels;
-  /// Cloud coverage is ~0.45 s of CPU at 256^2; it is built on a worker and
-  /// swapped in when ready instead of stalling the render thread every second.
-  struct PendingWeatherField
-  {
-    std::future<std::vector<uint8_t>> pixels;
-    glm::vec2 center{0.0f};
-    int resolution{0};
-  };
-  PendingWeatherField PendingField;
+  SkyCoverageField Coverage;
   double LastDrawMs{0.0};
 };
 

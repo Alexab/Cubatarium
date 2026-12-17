@@ -1,0 +1,1903 @@
+{
+  "criteria": [
+    "Require positive engine verdicts for C05/C06/E11/E12 and LIMIT-C1, all 31 ledger rows and 13 current source entries. Preserve explicit inapplicability and Q04 reuse. Record outstanding external memory requirements under V12/V13.",
+    "Frozen Release source, counters, retirement and affected native regression checks must pass. No S6 long runs required for S4.02 package acceptance."
+  ],
+  "handoff": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_S6_MEMORY_HANDOFF_2026_12_13.json",
+    "sha256": "c53a91319f7df1e6224eecab2996d0117d9ac3a71fbc5ba7e5cff78cc991ac7f",
+    "bytes": 8310
+  },
+  "head": "a6c66bd171bf3c3de17ca9a6a9237513ea83736c",
+  "tree": "611d42dfc4c3ae4add2308840bbf39eaad5ccff1",
+  "inputs": {
+    "A01": {
+      "path": "docs/streaming/S4_02_A01_WHOLE_OPERATION_SOURCE_2026_12_03.json",
+      "size_bytes": 42323,
+      "sha256": "ceac94b3ba142636c1f1a1ccc6910f8e185ea5bbd9b4502827a4010c83a99c53"
+    },
+    "A02": {
+      "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_INPUT_SOURCE_2026_12_04.json",
+      "size_bytes": 36959,
+      "sha256": "8de78385b436ea6a5e43614f2b93a4488f4b411699616add17f670c6141ee8c8"
+    },
+    "A03": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "db21d090d52093f3cdd73e440881aa78d7ee62985f9004d1f93a2fe068b81796",
+      "bytes": 25914
+    },
+    "A04": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_PROFILE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e965d442392ca61557a2eef0570816ac4428b06b5e4e4810766a467ca9d37c8e",
+      "bytes": 20923
+    },
+    "A05": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json",
+      "sha256": "132b4400b935bcb070861990bdd33146c6bb770a9079bf03ff0ad9e2b65bdb41",
+      "bytes": 26965
+    },
+    "A06": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+      "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+      "bytes": 16708
+    },
+    "A07": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "d2e44bb0911f9c1b12fffb152040b7cb736be290a93605257d1090fbc7599b63",
+      "bytes": 18958
+    },
+    "A08": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+      "bytes": 16201
+    },
+    "A09": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ENGINE_ACCEPTANCE_PROGRESS_2026_12_15.json",
+      "sha256": "657dcf8d6f8a45da449dcf8c9dc74f88fd696f42219322c8ec6736db7d28d782",
+      "bytes": 24903
+    },
+    "A10": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ENGINE_ACCEPTANCE_PROGRESS_2026_12_16.json",
+      "sha256": "1d008f00d7dfac99ac0a13468e4a33421d5cb8fcba135b3adb06374361e871c0",
+      "bytes": 4700
+    }
+  },
+  "rows": [
+    {
+      "id": "Q01-R1",
+      "queue": "Q01",
+      "status": "REUSE",
+      "required_result": "Zero admission retains unpublished demand without ghost running token; reissue publishes; seam no-op retires without token.",
+      "evidence": "build/desktop-msvc/s4-mesh-same-key-fixed-20261121-native/terrain-save-probe/report.json"
+    },
+    {
+      "id": "Q01-C1",
+      "queue": "Q01",
+      "status": "REUSE",
+      "required_result": "Upgrade/replace coalesces signed Y bands without losing requested work; remove/clear retires old ticket; repeated current demand completes.",
+      "evidence": "build/desktop-msvc/s4-flow-publication-acceptance-20261121.json",
+      "coverage_note": "Q01-C1: scheduler repro5 violations fixed by lossless scope union; local Release scheduler/audit tests PASS, remove/clear/ABA/exact signed scope/full-focus/urgency. Actual current CPU/Flat native6 cases same-kind/upgrade/dependent replacement x initial/reissue: real executor admission and both cy-3/+2 current drawable publications. Accepted ticket ingress adapter, no derived-producer/backend/Full-light/framebuffer/fairness/heap-cap claim."
+    },
+    {
+      "id": "Q02-R1",
+      "queue": "Q02",
+      "status": "REUSE",
+      "required_result": "Completed CPU overflow/cancel returns dirty and actual current successor publishes; protected lease survives.",
+      "evidence": "build/desktop-msvc/s4-mesh-same-key-acceptance-20261121.json"
+    },
+    {
+      "id": "Q02-C1",
+      "queue": "Q02",
+      "status": "REUSE",
+      "required_result": "Work-slot, snapshot-byte and result-byte refusal retain exact dirty obligation, remove no newer owner, then publish without fresh ingress.",
+      "evidence": "build/desktop-msvc/s4-admission-owner-debt-acceptance-20261121.json",
+      "coverage_note": "Typed builder outcomes tested directly; cache runtime scenes exercise work/snapshot/result envelopes. Cache handles every synchronous Enqueue false identically by retaining its dirty iterator; no separate WorkerPoolRejected cache scene claimed. Exact newer-ID checks retain executable owners during orphan cleanup; mixed owner/coalescing remains separate Q02-C2/Q06."
+    },
+    {
+      "id": "Q02-C2",
+      "queue": "Q02",
+      "status": "REUSE",
+      "required_result": "Dirty/deferred coalescing and outside-keep eviction: retain required demand or explicitly retire abandoned demand; later return/repeated demand publishes.",
+      "subcases": [
+        {
+          "id": "Q02-C2.1",
+          "status": "REUSE",
+          "scope": "Same-frame post-publication geometry mutation ordinary/priority/mixed dirty calls, active-job stale-input coalescing, unchanged repair hint no-op; actual current successor.",
+          "evidence": "build/desktop-msvc/s4-same-frame-dirty-acceptance-20261121.json"
+        },
+        {
+          "id": "Q02-C2.2",
+          "status": "REUSE",
+          "scope": "Deferred normal return/dedup and explicit removal/reset retirement; actual re-entry/current publication. Include Baked hard-zero remesh quota: no lost geometry demand before later nonzero admission.",
+          "evidence": "build/desktop-msvc/s4-deferred-zero-quota-acceptance-20261121.json",
+          "coverage_note": "Friend isolates exact production transfer DeferRemeshCoord→Dirty.Erase; consumer focus-return/removal/reset/current publication are real public cache paths. Does not independently exercise every producer defer-selection branch. Hard-zero quota uses actual production scheduler, not friend. Ring cap256 eviction/RAA remain separate .3/.4. Reset proof is cache reset without an old running worker, not complete world-switch proof."
+        },
+        {
+          "id": "Q02-C2.3",
+          "status": "REUSE",
+          "scope": "Deferred ring cap256 eviction retains live obligation or explicit abandonment; later demand/focus return completes.",
+          "evidence": "build/desktop-msvc/s4-deferred-capacity-acceptance-20261121.json",
+          "coverage_note": "Friend isolates exact transfer mechanism, rather than saturating every scheduler selection branch. Two edge obligations publish; middle255 intentionally terminate by removal. No assertion of bulk execution/fairness/performance or global Dirty memory cap. Those remain LIMIT-C1/S4.05/S6.04/S6.06."
+        },
+        {
+          "id": "Q02-C2.4",
+          "status": "REUSE",
+          "scope": "Old executable retry receipt versus newer accepted owner and RAA follow-up coalescing; no duplicate/lost current work. Reuse Q04-C2 cancellation/removal where exact transition matches.",
+          "evidence": "build/desktop-msvc/s4-retry-raa-acceptance-20261121.json",
+          "coverage_note": "Scripted actor-boundary admission/frame adapter isolates interleaving; no claim the full runtime scheduler naturally produced all4 scenes. CPU scope; mixed GPU/field RAA and resource lifecycle remain Q06. No independent framebuffer/performance oracle."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-retry-raa-acceptance-20261121.json",
+      "coverage_note": "CPU dirty/deferred lifecycle composed from .1/.2/.3/.4 receipts and Q04-C2 explicit CPU cancellation/removal/lease proof. Complete current normal decor target revalidates dependent cases; GPU/field ownership remains Q06."
+    },
+    {
+      "id": "Q03-C1",
+      "queue": "Q03",
+      "status": "REUSE",
+      "required_result": "Production main-thread capture credit refusal, retained-store capacity/pressure eviction and stale input each recapture current input and complete demanded publication.",
+      "evidence": "build/desktop-msvc/s4-capture-lifetime-acceptance-20261121.json",
+      "coverage_note": "Capture producer invoked through existing test adapter that configures actual cache policy; denied capture itself is not a full runtime scheduler refusal scene. Existing Q02-C1 separately proves scheduler snapshot refusal/current successor. Capacity fixture uses actual captures of absent sections, not512 demanded residents. No GPU/framebuffer/performance proof."
+    },
+    {
+      "id": "Q03-N1",
+      "queue": "Q03",
+      "status": "INAPPLICABLE",
+      "required_result": "Optional worker capture admission/cancel is unreachable in production while kWorkerCaptureEnabled=false; optional tests cannot substitute production proof. Reopen if enabled.",
+      "evidence": "src/Render/Mesh/MeshCaptureWorker.h",
+      "opt_in_fixture_evidence": "S4_02_Q01_L3_CAPTURE_WORKER_HANDOFF_CERTIFICATE_2026_11_29.json",
+      "opt_in_fixture_scope": "Worker admission, one credit through ready and cache ownership, queue refusal, cancellation, eviction and one current first-mesh publication. Production coverage remains source-specific."
+    },
+    {
+      "id": "Q04-R1",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "Completed overflow returns exact current publication debt.",
+      "evidence": "build/desktop-msvc/s4-mesh-overflow-acceptance-20261121.json"
+    },
+    {
+      "id": "Q04-R2",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "Full completed cancellation keeps replacement debt; successor publishes without MarkDirty.",
+      "evidence": "build/desktop-msvc/s4-mesh-cancel-acceptance-20261121.json"
+    },
+    {
+      "id": "Q04-R3",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "Selective cancellation preserves protected queued/running/completed identities; outside queued credits release; late outside cannot overflow protected result.",
+      "evidence": "build/desktop-msvc/s4-mesh-lease-worker-acceptance-20261121.json"
+    },
+    {
+      "id": "Q04-R4",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "Old running/completed result retires while newer same-key owner/result remains, without duplicate discarded-coordinate retry.",
+      "evidence": "build/desktop-msvc/s4-mesh-same-key-acceptance-20261121.json"
+    },
+    {
+      "id": "Q04-C1",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "Completed-capacity reduction/overflow with superseded same-key entries preserves newer owner/result and emits no duplicate executable retry; genuinely dropped unowned job retains retry.",
+      "evidence": "build/desktop-msvc/s4-mesh-capacity-supersession-acceptance-20261121.json"
+    },
+    {
+      "id": "Q04-C2",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "ForgetInflight/eviction of queued/running/completed job rejects late result; valid current demand completes, abandoned demand retires explicitly; include late arrival after successor drained.",
+      "subcases": [
+        {
+          "id": "Q04-C2.1",
+          "status": "REUSE",
+          "scope": "Explicit Forget queued/running/completed and directly superseded old worker after newer owner fully drained: no old result/retry, fresh913 geometry completes.",
+          "evidence": "build/desktop-msvc/s4-mesh-retirement-acceptance-20261121.json"
+        },
+        {
+          "id": "Q04-C2.2",
+          "status": "REUSE",
+          "scope": "Actual cache RemoveColumn/RemoveChunk running/completed: owner retires, no dirty resurrection, same-frame new demand publishes current Flat geometry using actual light fill/settlement.",
+          "evidence": "build/desktop-msvc/s4-mesh-retirement-acceptance-20261121.json"
+        },
+        {
+          "id": "Q04-C2.3",
+          "status": "REUSE",
+          "scope": "Whole-builder/whole-cache cancellation queued/running/completed and cancelled predecessor released after a fully drained new successor; verify explicit abandonment vs KeepDirty owner transfer.",
+          "evidence": "build/desktop-msvc/s4-mesh-cancellation-acceptance-20261121.json",
+          "coverage_note": "Builder queue cancellation is exercised directly. Cache transfer is stage-independent: CancelAsyncInFlightKeepDirty iterates ActiveMeshSourceRevision, never tests queued/running state; whole-cache cancellation clears the same owner set. Cache running/completed fixtures prove actual handoff/current publication; no direct cache queued scene is claimed."
+        },
+        {
+          "id": "Q04-C2.4",
+          "status": "REUSE",
+          "scope": "Outside-radius CPU abandonment/lease policy: valid retained demand completes, explicitly abandoned demand does not resurrect. Mixed GPU/field owners remain Q06-C2.",
+          "evidence": "build/desktop-msvc/s4-outside-cpu-acceptance-20261121.json",
+          "coverage_note": "Exact queued Forget mechanism reused and rerun in current complete decor test; outside-radius cache predicate is stage-independent. Actual radius-specific cache scenes cover running/completed, not a separately gated queued cache scene."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-outside-cpu-acceptance-20261121.json",
+      "scope_note": "CPU lifecycle composed with .1/.2/.3 receipts; complete current decor test reruns all dependent cases. Mixed GPU/field resource queues remain Q06."
+    },
+    {
+      "id": "Q04-C3",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "WorkSlotRejected/SnapshotBudgetRejected/WorkerPoolRejected/ResultMemoryBudgetRejected return credits and exact debt; no overwritten newer owner. Share downstream evidence with Q02-C1.",
+      "evidence": "build/desktop-msvc/s4-admission-owner-debt-acceptance-20261121.json",
+      "coverage_note": "Typed builder outcomes tested directly; cache runtime scenes exercise work/snapshot/result envelopes. Cache handles every synchronous Enqueue false identically by retaining its dirty iterator; no separate WorkerPoolRejected cache scene claimed. Exact newer-ID checks retain executable owners during orphan cleanup; mixed owner/coalescing remains separate Q02-C2/Q06."
+    },
+    {
+      "id": "Q05-C1",
+      "queue": "Q05",
+      "status": "REUSE",
+      "required_result": "Bind existing container/credit Release outputs to exact tested mechanisms: TryEnqueue rejection, tagged queued cancellation, completed drop/capacity reduction and release-on-idle. Reuse compatible logs; run only missing mechanism proof.",
+      "evidence": "build/desktop-msvc/s4-container-credit-acceptance-20261121.json",
+      "coverage_note": "Mechanism-specific source reuse, not identical whole historical source tree. Legacy Enqueue remains unbounded. Numeric producer envelopes LIMIT-C1; performance S6. No new test run necessary."
+    },
+    {
+      "id": "Q06-R1",
+      "queue": "Q06",
+      "status": "REUSE",
+      "required_result": "Actual CPU-to-GPU ownership/current publication and AIR/Cross retirement, scoped to accepted paths.",
+      "evidence": "build/desktop-msvc/s4-section-owner-acceptance-20261120.json"
+    },
+    {
+      "id": "Q06-C1",
+      "queue": "Q06",
+      "status": "REUSE",
+      "required_result": "GPU pending admission/slot/byte refusal and extraction failure return demand to actual owner; successor publishes on actual GPU path.",
+      "subcases": [
+        {
+          "id": "Q06-C1.1",
+          "status": "REUSE",
+          "scope": "Actual worker result→pending enqueue frame quota refusal including quiesce owner, and current GPU successor.",
+          "evidence": "build/desktop-msvc/s4-gpu-quota-acceptance-20261121.json",
+          "coverage_note": "Native startup/Flat regression, not native injection of quota boundary. Driver scripts per-frame admission after real worker, not claim runtime organically selects every interleaving. GPU cancellation/eviction/reset/mixed late owners remain Q06-C2; full memory producer envelopes LIMIT-C1."
+        },
+        {
+          "id": "Q06-C1.2",
+          "status": "REUSE",
+          "scope": "Actual GL4.3 driver: two allocated staging slots deny consumer; exact queued/extract/Active retained, no publication. Release slots without ingress; actual GPU overflow terminates and CPU recovery publishes98304 vertices, no dirty/pending.",
+          "evidence": "build/desktop-msvc/s4-gpu-slot-refusal-acceptance-20261121.json",
+          "coverage_note": "Allocator pressure injected via test adapter. Existing QueuePacked adapter bypasses normal worker→pending admission. Does not prove enqueue quota refusal or byte admission. CPU fallback is intentional for actual oversized extraction; not claimed GPU-successor success. No new desktop native needed for test-only scene; current app provenance predates this test change."
+        },
+        {
+          "id": "Q06-C1.3",
+          "status": "REUSE",
+          "scope": "Actual deferred worker result→normal ApplyMeshResult with cap baseline refuses; Dirty/same revision retained/no ghost/no credit leak. Lift cap256MiB without MarkDirty, same current input accepted/charged, actual GL packed GPU publication current, pending0 and credits baseline. Driver1.81s + normal decor2.62s PASS.",
+          "evidence": "build/desktop-msvc/s4-gpu-byte-acceptance-20261121.json",
+          "coverage_note": "Native Flat regression API PASS, not native byte fault injection. Driver binds actual pipeline2slots via test adapter, real worker/result/apply/compute/publication. Frame quota Q06-C1.1 remains; cancel/eviction/reset/mixed late owners Q06-C2 and global envelopes LIMIT-C1 remain open."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-gpu-quota-acceptance-20261121.json",
+      "coverage_note": "Composed .1 frame quota/current GPU publication, .2 slot/extraction failure/current CPU fallback, .3 byte refusal/current GPU successor. Typed hard extraction failure intentionally uses canonical CPU recovery rather than retry same oversized GPU section. Q06-C2 mixed lifetime and LIMIT-C1 full envelopes remain open."
+    },
+    {
+      "id": "Q06-C2",
+      "queue": "Q06",
+      "status": "REUSE",
+      "required_result": "GPU pending cancel/eviction/reset and late completion preserve newer mixed CPU/GPU/field owners; current demand completes, abandoned owner retires. Pair permutations S4.03, ABA S5.02.",
+      "subcases": [
+        {
+          "id": "Q06-C2.1",
+          "status": "REUSE",
+          "scope": "All10 boundary/current1. Cancel releases pending/staging/readback/byte credits; no late publication. KeepDirty retains same revision/current successor without MarkDirty, abandonment allows explicitly fresh demand, protected exact original completes. No Dirty/RAA/pending tails.",
+          "evidence": "build/desktop-msvc/s4-gpu-pending-cancel-acceptance-20261121.json",
+          "coverage_note": "Negative run directly reproduced fullcancel only; missing KeepDirty pending cleanup source-confirmed and fixed cases positive. Post-kick glFinish does not separately force each Dispatched/Kicked transition or guarantee compute still running. Internal Kicked, reset/world/policy retirement/current successor and mixed late CPU/field owner cases remain Q06-C2. No stage closure."
+        },
+        {
+          "id": "Q06-C2.2",
+          "status": "REUSE",
+          "scope": "Exact Kicked phase cleanup/credits/current successor; reset/world/policy retirement reuse existing identity proofs and fill missing current-demand completion.",
+          "subcases": [
+            {
+              "id": "Q06-C2.2a",
+              "status": "REUSE",
+              "scope": "Exact Kicked5 operation cases pass before fix. MarkAllDirty queued reset negative leaves pending/credit. After fix all18 operation/phase cases boundary1/current1. Reset queued/dispatched/kicked frees ticket/credit immediately, no late pub; fresh demand in new capture epoch publishes current actual GPU.",
+              "evidence": "build/desktop-msvc/s4-gpu-kicked-reset-acceptance-20261121.json",
+              "coverage_note": "Native startup/Flat regression not reset fault injection. Cache reset proof is not full UWorld replacement with live old CPU/field worker. Policy/world retirement and mixed newer CPU/field owner versus old GPU outcome remain Q06-C2.2b/.3; no S4.02/stage closure."
+            },
+            {
+              "id": "Q06-C2.2b",
+              "status": "REUSE",
+              "scope": "Policy/world retirement with old live work: reject old epoch/policy owners, release only old resources, current demand completes. Reuse existing policy and awaiting-light identity evidence where exact.",
+              "subcases": [
+                {
+                  "id": "Q06-C2.2b.1",
+                  "status": "REUSE",
+                  "scope": "Existing queued and post-kick policy ABA reject stale capture owner, free old staging/PBO and preserve current replacement Active/capture. Both now continue same demanded dirty request through actual Flat settlement/cache worker/result/GL pipeline to exactly1 current GPU publication and zero Dirty/RAA/pending, without new MarkDirty. Driver PASS.",
+                  "evidence": "build/desktop-msvc/s4-gpu-policy-successor-acceptance-20261121.json",
+                  "coverage_note": "Initial stale pending comes from existing QueuePacked adapter. Does not prove complete ConfigureCapturePolicy transition or full UWorld replacement with live old worker. Those remain Q06-C2.2b.2; mixed newer CPU/field owner remains .3."
+                },
+                {
+                  "id": "Q06-C2.2b.2",
+                  "status": "REUSE",
+                  "scope": "Actual ConfigureCapturePolicy and full UWorld retirement with old live work/current successor.",
+                  "subcases": [
+                    {
+                      "id": "Q06-C2.2b.2-policy",
+                      "status": "REUSE",
+                      "scope": "Actual ConfigureCapturePolicy selected through public settings/world identity/prepare callback and public DrainPendingGpuMeshes(max0). At queued/dispatched/kicked old pending/credits released, Dirty retained, generation advanced with stable world epoch. Real return to Flat cannot reuse original generation; same request actual GPU successor publishes current with no new MarkDirty/no tails. All3 boundary/current1.",
+                      "evidence": "build/desktop-msvc/s4-gpu-config-policy-acceptance-20261121.json",
+                      "coverage_note": "Intermediate prepare callback intentionally refuses physical resource allocation; no Full physical publication claim. Complete UWorld teardown/replacement/live old worker and mixed CPU-field owners remain open."
+                    },
+                    {
+                      "id": "Q06-C2.2b.2-world",
+                      "status": "REUSE",
+                      "scope": "Full UWorld teardown/replacement while old work exists: no old debt/publication, current world demand completes.",
+                      "evidence": "build/desktop-msvc/s4-world-replacement-acceptance-20261121.json",
+                      "coverage_note": "No separately gated still-running CPU during UWorld teardown or actual GPU already-in-flight UWorld teardown scene claimed. Stage-specific exact retirement is composed from existing accepted cases. No complete save/load/generation/IO world-switch acceptance; Q09/Q10/S4.06 retain those. Diagnostic explicitly selects real GPU mesher for scoped GPU fixture within CPU-selected outer Flat session. Mixed newer CPU/field owner vs old GPU remains Q06-C2.3."
+                    }
+                  ],
+                  "evidence": "build/desktop-msvc/s4-world-replacement-acceptance-20261121.json"
+                }
+              ],
+              "evidence": "build/desktop-msvc/s4-world-replacement-acceptance-20261121.json"
+            }
+          ],
+          "evidence": "build/desktop-msvc/s4-world-replacement-acceptance-20261121.json",
+          "coverage_note": "No separately gated still-running CPU during UWorld teardown or actual GPU already-in-flight UWorld teardown scene claimed. Stage-specific exact retirement is composed from existing accepted cases. No complete save/load/generation/IO world-switch acceptance; Q09/Q10/S4.06 retain those. Diagnostic explicitly selects real GPU mesher for scoped GPU fixture within CPU-selected outer Flat session. Mixed newer CPU/field owner vs old GPU remains Q06-C2.3."
+        },
+        {
+          "id": "Q06-C2.3",
+          "status": "REUSE",
+          "scope": "Old GPU outcomes preserve newer mixed CPU/field owner and current publication; genuine follow-up debt survives. Pair permutations S4.03, ABA S5.02.",
+          "subcases": [
+            {
+              "id": "Q06-C2.3-CPU",
+              "status": "REUSE",
+              "scope": "All6 old GPU queued/dispatched/exact Kicked × no-edit/genuine-edit preserve newer exact CPU Active/capture without Dirty/RAA manufacture. No edit current in1 build; third cube retains RAA, rejects stale attempt, exactly1 follow-up current (2 builds). No tails.",
+              "evidence": "build/desktop-msvc/s4-mixed-gpu-cpu-acceptance-20261121.json",
+              "coverage_note": "Initial GPU pending via QueuePacked adapter; actual newer bounded cache builder admission and frame adapter, promise-gated real CPU compute/publication. Not claim organically produced full scheduler overlap. New GPU marker/owner and field owner cases remain Q06-C2.3-GPU/FIELD."
+            },
+            {
+              "id": "Q06-C2.3-GPU",
+              "status": "REUSE",
+              "scope": "All3 old queued/dispatched/exact Kicked preserve newer actual worker/result-admitted GPU pending/Active/current capture and extract marker, no Dirty/RAA manufacture; actual current GPU publication exactly1, no tails.",
+              "evidence": "build/desktop-msvc/s4-mixed-gpu-gpu-acceptance-20261121.json",
+              "coverage_note": "Old pending via existing QueuePacked adapter, newer actual bounded cache builder admission/frame adapter and normal ApplyMeshResult with real GPU byte credit. Runtime scheduler overlap scripted at actor boundary. For phases1/2 consumer may finish current newer in same call; no invented forced timing. FIELD owner remains Q06-C2.3-FIELD. Index rebuild/per-frame cost remains LIMIT-C1/S4.05/S6."
+            },
+            {
+              "id": "Q06-C2.3-FIELD",
+              "status": "REUSE",
+              "scope": "Actual GL packed physical field: published refresh admission rejected/no ghost while GPU pending; older compatible geometry publishes actual current field. Subsequent admitted field refresh completes with current binding, unchanged packed geometry bytes/publication count, no Dirty/RAA. excluded1/compatible1/refreshed1. ProbeCertifiedBinding verifies actual resident field.",
+              "evidence": "build/desktop-msvc/s4-gpu-field-owner-acceptance-20261121.json",
+              "coverage_note": "GeometryAwaitingLight retains exact Active source; superseded GPU early check is stage-independent and preserves unequal newer source without capture invalidation or DropGeometryAwaitingLight. Actual oldGPU/newCPU identity test plus current retained geometry/field completion/cancel/identity suites supply matching properties. No separately injected oldGPU/newawaitingfield scene claimed. Pair permutations S4.03, atlas ABA S5.02, consumer/backend/framebuffer/performance/memory full matrix remain full original scope. Q06-C2 closure does not close S4.02 or parent S4."
+            }
+          ],
+          "evidence": "build/desktop-msvc/s4-gpu-field-owner-acceptance-20261121.json"
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-gpu-field-owner-acceptance-20261121.json",
+      "coverage_note": "Composed .1 pending cancellation/lease, .2 exact phase/reset/policy/actual UWorld retirement and .3 CPU/GPU newer-owner/field admission proof. Each receipt retains adapter and stage-composition limits; no pair/performance/full memory claim."
+    },
+    {
+      "id": "Q07-R1",
+      "queue": "Q07",
+      "status": "REUSE",
+      "required_result": "Exact relight specs survive queued/running/completed cancellation/overflow; stale epoch/incarnation rejected; actual successor completes and world retirement does not leak old debt.",
+      "evidence": "build/desktop-msvc/s3-world-relight-lifecycle-receipt-20261120.json"
+    },
+    {
+      "id": "Q08-R1",
+      "queue": "Q08",
+      "status": "REUSE",
+      "required_result": "Persisted compatible certificates accepted; incompatible/legacy light rebuilt without losing world edits; no-op does not erase physical debt.",
+      "evidence": "build/desktop-msvc/s3-persisted-certificate-acceptance-20261120.json"
+    },
+    {
+      "id": "Q08-C1",
+      "queue": "Q08",
+      "status": "REUSE",
+      "required_result": "FIFO admission refusal/promotion/coalescing preserves exact signed Y band for column/player/boundary/draw-gate/FirstMesh requests, then actual light install completes.",
+      "subcases": [
+        {
+          "id": "Q08-C1.COLUMN",
+          "status": "REUSE",
+          "scope": "Actual isolated Full CPU UWorld profile[-48,31], resident sectionsY-40/+24. Normal column enqueue[-48,-33], priority enqueue[16,31], repeated Promote: one exact signed[-48,31] priority key/deque. Real FIFO drain installs current sampling certificates for both requested sections and pending0.",
+          "evidence": "build/desktop-msvc/s4-fifo-column-band-acceptance-20261121.json",
+          "coverage_note": "No pressure refusal/deferred admission, PLAYER/BOUNDARY/DRAW_GATE/FIRST_MESH producer acceptance from this case. S3 solver correctness/worker cancellation reused only at exact transport properties. Full scoped calculation fixture within outer Flat CPU startup session, no Full framebuffer or GPU solver claim. Q08-C2 trim/reset and LIMIT-C1 memory bounds remain separate."
+        },
+        {
+          "id": "Q08-C1.PRESSURE",
+          "status": "REUSE",
+          "scope": "Actual FIFO backpressure admission refusal retains signed band in deferred owner; re-admission installs current target without new ingress.",
+          "evidence": "build/desktop-msvc/s4-fifo-pressure-band-acceptance-20261121.json",
+          "coverage_note": "Blockers deliberately abandoned through public Cancel; no trim/eviction/fairness acceptance from that operation. No arbitrary sleep/private container injection. Scoped Full CPU light install inside outer Flat startup, no Full framebuffer/backend parity claim. PLAYER/BOUNDARY/DRAW_GATE/FIRST_MESH and Q08-C2/LIMIT-C1 remain open."
+        },
+        {
+          "id": "Q08-C1.PLAYER",
+          "status": "REUSE",
+          "scope": "Thirty-two real place and break operations in Full CPU at Y=-40 and Y=24 settle cross-column light inline. The test-only queue has been removed, and the explicit visual QA relight computes both signed slices.",
+          "evidence": "S4_02_Q08_PLAYER_EDITS_CERTIFICATE_2026_11_27.json",
+          "historical_fifo_evidence": "build/desktop-msvc/s4-player-band-acceptance-20261121.json",
+          "coverage_note": "Retained player queue storage is zero. The historical receipt covers the retired fixture-only queue. Synchronous scratch, shared worker storage, visual/backend parity and the complete workload retain their original scope."
+        },
+        {
+          "id": "Q08-C1.BOUNDARY",
+          "status": "REUSE",
+          "scope": "Boundary dependency producer preserves exact signed band and bypasses only correct no-op guard; actual install.",
+          "evidence": "build/desktop-msvc/s4-boundary-band-acceptance-20261121.json",
+          "coverage_note": "No independently settled normal-producer rejection or direct boundary-specific pressure scene claimed; guard/common pressure behavior source-composed with accepted PRESSURE fixture. Trimming/reset Q08-C2, caps LIMIT-C1 and Full framebuffer/backend parity remain open. Scoped Full calculation inside outer Flat startup. No production change."
+        },
+        {
+          "id": "Q08-C1.DRAW_GATE",
+          "status": "REUSE",
+          "scope": "Visible draw-gate admission/coalescing retains exact signed target band through actual capture/install.",
+          "evidence": "build/desktop-msvc/s4-visible-bands-acceptance-20261121.json",
+          "coverage_note": "No arbitrary reserve-victim/trim/reset/fairness matrix acceptance (Q08-C2). Scoped Full CPU transport/install inside outer Flat startup, not Full framebuffer/GPU parity. No production change. Q08-C1 closure composes6 existing producer/pressure receipts with exact limits; S4.02 and full stages remain OPEN."
+        },
+        {
+          "id": "Q08-C1.FIRST_MESH",
+          "status": "REUSE",
+          "scope": "FirstMesh exact signed band survives surface-range selection/coalescing through actual install.",
+          "evidence": "build/desktop-msvc/s4-visible-bands-acceptance-20261121.json",
+          "coverage_note": "No arbitrary reserve-victim/trim/reset/fairness matrix acceptance (Q08-C2). Scoped Full CPU transport/install inside outer Flat startup, not Full framebuffer/GPU parity. No production change. Q08-C1 closure composes6 existing producer/pressure receipts with exact limits; S4.02 and full stages remain OPEN."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-visible-bands-acceptance-20261121.json",
+      "coverage_note": "Composed COLUMN/PRESSURE/PLAYER/BOUNDARY/DRAW_GATE/FIRST_MESH receipts. Exact signed target/current install, source-specific noncoalescing and admission limits retained. No trim/reset/performance/backend/full-stage claim."
+    },
+    {
+      "id": "Q08-C2",
+      "queue": "Q08",
+      "status": "REUSE",
+      "required_result": "FIFO trimming/eviction/quiesce/reset transfers valid demand to deferred/restore owner; section restore retries current target; no debt crosses world retirement.",
+      "subcases": [
+        {
+          "id": "Q08-C2.TRIM",
+          "status": "REUSE",
+          "scope": "Actual public normal/priority FIFO target column9 signed[-48,31] plus protected survivor0. Public farthest trim cap1/focus0 transfers only target to DeferredFar exact signed band. Explicit survivor retirement then public re-admission at9 preserves original priority/band without target ingress. Actual Full CPU FIFO drain installs current target negative/positive certificates, pending0.",
+          "evidence": "build/desktop-msvc/s4-fifo-trim-acceptance-20261121.json",
+          "coverage_note": "No private container injection/sleeps. Deliberate survivor cancellation is not its execution/fairness proof. Automatic soft-cap/visible-victim eviction, quiesce/reset/world retirement and section restore remain Q08-C2 mechanisms; memory caps LIMIT-C1. Scoped Full CPU calculation inside Flat outer startup, not framebuffer/backend parity. No production change."
+        },
+        {
+          "id": "Q08-C2.EVICTION",
+          "status": "REUSE",
+          "scope": "Automatic soft-cap and visible-reserve/far-victim replacement preserve exact valid band/deferred owner; actual current successor. Reuse common transfer mechanism only at exact property.",
+          "evidence": "build/desktop-msvc/s4-fifo-eviction-acceptance-20261121.json",
+          "coverage_note": "No survivor execution/fairness or process memory claim. Protected blockers deliberately retired. Other outcomes of shared-FIFO reserve admission/rejection inherit common admission mechanism Q08-C1, not separately saturated all combinations. Quiesce/reset/world retirement and section restore remain Q08-C2. Scoped Full calculation within Flat startup, not rendered Full/backend parity."
+        },
+        {
+          "id": "Q08-C2.QUIESCE_RESET",
+          "status": "REUSE",
+          "scope": "Queued/deferred FIFO obligations survive quiesce/resume or explicitly retire on reset/world replacement; no old debt crosses worlds. Reuse accepted exact S3 worker retry lifecycle.",
+          "evidence": "build/desktop-msvc/s4-fifo-quiesce-reset-acceptance-20261121.json",
+          "coverage_note": "Quiesce fixture does not explicitly drain while paused or separately gate running worker; accepted S3 exact worker cancel/quiesce/resume receipt reused at matching scope. Only persistence relight owners/markers in this row, not whole generation/IO/physics/flow world-switch acceptance (their original rows remain). Section restore RESTORE still open. Scoped calculation/ownership, no framebuffer/performance/full memory claim."
+        },
+        {
+          "id": "Q08-C2.RESTORE",
+          "status": "REUSE",
+          "scope": "Section light restore retries only current target, retires stale world/incarnation, preserves pending obligation through actual current restore/install.",
+          "evidence": "build/desktop-msvc/s4-restore-owner-acceptance-20261121.json",
+          "coverage_note": "Compatible disk content may restore under fresh runtime incarnation; load token and canonical input validation define ownership. No every-backend/framebuffer/complete load-save world-switch/performance proof. Q08-C2 closure is property-specific composition; S4.02/full stages remain OPEN."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-restore-owner-acceptance-20261121.json",
+      "coverage_note": "Composed TRIM/EVICTION/QUIESCE_RESET/RESTORE receipts with producer/source/adapter limits retained; not full backend/performance/load-save acceptance."
+    },
+    {
+      "id": "Q09-R1",
+      "queue": "Q09",
+      "status": "REUSE",
+      "required_result": "Warm fluid cache invalidated before readiness for actual generation-owner callbacks; actual desktop CPU packed surface matches direct query at negative Y.",
+      "evidence": "build/desktop-msvc/s4-mesh-same-key-fixed-20261121-native/terrain-save-probe/report.json"
+    },
+    {
+      "id": "Q09-C1",
+      "queue": "Q09",
+      "status": "REUSE",
+      "required_result": "Generation reject/cancel/reset/eviction and stale ready-commit reject old generation, preserve live demand and install actual current arrival.",
+      "subcases": [
+        {
+          "id": "Q09-C1.STALE_READY",
+          "status": "REUSE",
+          "scope": "Controlled IUChunkPopulator generates real one-block buffers; actual production scheduler/pool/ready queue, zero commit budget parks Ready. Registry advances before commit and protected live marker is installed. Old reject/no callbacks/metadata retired, new token2 buffer applies current marker and callback once without extra cancellation.",
+          "evidence": "build/desktop-msvc/s4-generation-stale-ready-acceptance-20261121.json",
+          "coverage_note": "Controlled payload does not prove UPipelineChunkPopulator algorithm/backend parity; actual buffer ApplyTo/current arrival ownership is covered. Actual UWorld terrain/fluid arrival callbacks reused only matching property. Q09 cancellation/reset/outside/admission remain, pool legacy Enqueue has no typed capacity rejection and global envelope LIMIT-C1. No full stage/render/performance claim."
+        },
+        {
+          "id": "Q09-C1.CANCEL_RESET",
+          "status": "REUSE",
+          "scope": "Actual queued/running/completed generation cancellation/reset, no stale resurrection or loss of newer owner; current reissue arrives.",
+          "evidence": "build/desktop-msvc/s4-generation-cancel-acceptance-20261121.json",
+          "coverage_note": "Controlled IUChunkPopulator payload; actual scheduler/pool/ready/buffer ApplyTo. Queued is scheduler queued, not saturated pool queued. Public Cancel API defect; app Invalidate already revoked tokens. No generator algorithm/backend/framebuffer/performance/full memory acceptance. OUTSIDE/ADMISSION remain Q09-C1; full S0..S6 OPEN."
+        },
+        {
+          "id": "Q09-C1.OUTSIDE",
+          "status": "REUSE",
+          "scope": "Outside-radius abandonment/eviction removes old generation owner without harming retained live demand; current return arrives.",
+          "evidence": "build/desktop-msvc/s4-generation-outside-acceptance-20261121.json",
+          "coverage_note": "Controlled payload, actual scheduler/pool/ready/buffer ApplyTo and same radius method used by WorldStreaming. Scheduler queued/running/completed stages; no separate pool saturation or camera travel/generator algorithm/backend/framebuffer/performance claim. Existing cancellation9/stale-ready regression PASS. Q09-C1 ADMISSION and LIMIT-C1 remain; full S0..S6 OPEN."
+        },
+        {
+          "id": "Q09-C1.ADMISSION",
+          "status": "REUSE",
+          "scope": "Actual request rejection/coalescing/priority refresh and discarded completion terminate explicitly or retain live demand/current arrival. Distinguish unbounded legacy pool enqueue from typed capacity denial (LIMIT-C1).",
+          "evidence": "build/desktop-msvc/s4-generation-admission-acceptance-20261121.json",
+          "coverage_note": "Controlled IUChunkPopulator payload; actual scheduler/pool/ready/buffer ApplyTo. Same-token discarded is interface injection, not ordinary PipelineChunkPopulator failure; production discarded comes from cancellation checkpoints. Actual request rejection is non-column Y; capacity denial absent from legacy unbounded Enqueue and stays LIMIT-C1. No generator algorithm/backend/framebuffer/performance/full memory acceptance; full S0..S6 OPEN."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-generation-admission-acceptance-20261121.json",
+      "coverage_note": "Four finite subcases accepted by matching receipts; latest native revalidates actual owner/current arrival. Controlled IUChunkPopulator payload; actual scheduler/pool/ready/buffer ApplyTo. Same-token discarded is interface injection, not ordinary PipelineChunkPopulator failure; production discarded comes from cancellation checkpoints. Actual request rejection is non-column Y; capacity denial absent from legacy unbounded Enqueue and stays LIMIT-C1. No generator algorithm/backend/framebuffer/performance/full memory acceptance; full S0..S6 OPEN."
+    },
+    {
+      "id": "Q10-R1",
+      "queue": "Q10",
+      "status": "REUSE",
+      "required_result": "Actual incremental disk slice invalidates fluid map before finalize and final surface matches direct query.",
+      "evidence": "build/desktop-msvc/s4-mesh-same-key-fixed-20261121-native/terrain-save-probe/report.json"
+    },
+    {
+      "id": "Q10-C1",
+      "queue": "Q10",
+      "status": "REUSE",
+      "required_result": "Load cancellation/retry/reject/stale snapshot: no old slice erases newer state; pending completion and retry exhaustion terminate explicitly; current reissue loads fully.",
+      "subcases": [
+        {
+          "id": "Q10-C1.RETRY_EXHAUSTION",
+          "status": "REUSE",
+          "scope": "Actual bounded retry exhaustion retains data/local edits/unresolved state/cooldown; current reissue fully recovers.",
+          "evidence": "build/desktop-msvc/s4-load-retry-acceptance-20261121.json",
+          "coverage_note": "Actual serializer/storage files and WorldPersistence/AsyncChunkIo workers/results/retries; existing production diagnostic injects five upper19 returning failures. Actual local lower deletion retained through retries/current24-section recovery. Explicit clock adapter expires retry deadline; not wall-clock one-second timing or OS open/read fault. No actual queued/running cancellation/newer owner race/outside/reset/cold save/Full light/backend/framebuffer/performance/memory claim. Remaining Q10 subcases and full S0..S6 OPEN."
+        },
+        {
+          "id": "Q10-C1.ADMISSION",
+          "status": "REUSE",
+          "scope": "Actual missing dependency/save-pending/disk-miss/cooldown rejection and duplicate request preserve explicit owner/current completion. Legacy Enqueue unbounded capacity LIMIT-C1.",
+          "evidence": "build/desktop-msvc/s4-load-admission-acceptance-20261121.json",
+          "coverage_note": "Actual public RequestAsyncTerrainColumnLoad and real disk files/workers/results; missing registry/disk miss refusals; storage pending-save marker adapter (not concurrent save-worker). Normalized Y duplicate and actual partial-load duplicate preserve exact cancellation owner/demand/count/token/edit. Actual current24-section completion after blockers released, cooldown reused in same run. Legacy Enqueue unbounded has no capacity denial; below-profile discovery guard source-specific profile compatibility; LIMIT-C1 retains envelope. No cancellation/newer race/radius/reset/OS fault/cold save/backend/framebuffer/performance/memory acceptance; full S0..S6 OPEN."
+        },
+        {
+          "id": "Q10-C1.CANCEL_STALE",
+          "status": "REUSE",
+          "scope": "Exact queued/running/ready/partial cancel and old result vs newer owner; current reissue completes, old slice cannot erase new terrain/edit.",
+          "evidence": "build/desktop-msvc/s4-load-cancel-stale-acceptance-20261121.json",
+          "coverage_note": "Actual disk24-frame cohorts/IO pool/real decoded payloads and WorldPersistence cancel/current commit. Queued workers promise-held; running actual read/decode demand-specific probe before final cancellation check; Ready/partial exact actual returned payloads delayed outside queue/requeued while new jobs held. Timeouts asserted false. Known lower base/local deletion retains incarnation; partial AIR in resident geometry column deliberately retained for save integrity. Not AIR-only retirement proof, OS-blocked read/decoder algorithm/backend/framebuffer/cold-save/performance/memory acceptance. AIR-only safety existing source-specific mechanism; OUTSIDE_RESET remains. Full S0..S6 OPEN."
+        },
+        {
+          "id": "Q10-C1.OUTSIDE_RESET",
+          "status": "REUSE",
+          "scope": "Actual outside-radius/abort/world replacement retires abandoned load owner and current reissue completes without stale state resurrection.",
+          "evidence": "build/desktop-msvc/s4-load-outside-reset-acceptance-20261121.json",
+          "coverage_note": "Actual radius/abort/UWorld permanent replacement with real target/peer disk cohorts, one actual partial AIR install, independent preexisting AIR, optional actual materialized edit. Actual late old payloads delayed/requeued while current real workers gate-held; current target24, radius retained peer24, cancelled peers0. AIR-only retirement and new field incarnation, exact preexisting/edit preservation except intentional permanent world discard. Codec preexisting AIR/delayed delivery/time gate are explicit adapters, not OS-blocked reads, camera travel/full world-switch save transaction/Full light/backend/framebuffer/performance/memory acceptance. Caps LIMIT-C1, full S0..S6 OPEN."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-load-outside-reset-acceptance-20261121.json",
+      "coverage_note": "All4 finite load outcomes accepted via property-specific receipts; latest actual native revalidates retry/admission/cancel/new owner/retirement/current completion. Actual radius/abort/UWorld permanent replacement with real target/peer disk cohorts, one actual partial AIR install, independent preexisting AIR, optional actual materialized edit. Actual late old payloads delayed/requeued while current real workers gate-held; current target24, radius retained peer24, cancelled peers0. AIR-only retirement and new field incarnation, exact preexisting/edit preservation except intentional permanent world discard. Codec preexisting AIR/delayed delivery/time gate are explicit adapters, not OS-blocked reads, camera travel/full world-switch save transaction/Full light/backend/framebuffer/performance/memory acceptance. Caps LIMIT-C1, full S0..S6 OPEN."
+    },
+    {
+      "id": "Q10-C2",
+      "queue": "Q10",
+      "status": "REUSE",
+      "required_result": "Save admission/completion failure or stale snapshot cannot clear newer dirty-save; unload/world-switch respects pending save ownership; cold read proves latest mutation. Fatal/menu/relocation remains S4.06.",
+      "subcases": [
+        {
+          "id": "Q10-C2.ADMISSION",
+          "status": "REUSE",
+          "evidence": "build/desktop-msvc/s4-save-owner-acceptance-20261121.json",
+          "scope": "Actual current missing-dependency/incomplete/unresolved/pending-save/duplicate admission preserves dirty until real writer ACK and exact cold latest."
+        },
+        {
+          "id": "Q10-C2.FAILURE_STALE",
+          "status": "REUSE",
+          "evidence": "build/desktop-msvc/s4-save-owner-reuse-20261121.json",
+          "scope": "Actual historical sync/async failure/retry and newer edit invalidates ACK, dirty/new cold data preserved; producer/ACK/stamp/codec exact current source match."
+        },
+        {
+          "id": "Q10-C2.ABORT_SWITCH",
+          "status": "REUSE",
+          "evidence": "build/desktop-msvc/s4-save-owner-reuse-20261121.json",
+          "scope": "Actual historical old-folder ACK/index, abort retaining immutable writes, snapshot/cooperative/timeout/save-before-operation fences and cold latest. Current exact save dispatch/helper/runner source matched; temporary resume retention separately Q08/Q11, not whole-current-EXE/UI acceptance."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-save-owner-acceptance-20261121.json",
+      "coverage_note": "Current actual save admission/held writer/ACK/cold latest data plus property-specific historical write failure/stale ACK/unload/folder switch/writer-fence/timeout native reuse. Historical EXE is explicitly historical; exact16 current save method/dispatch regions and6 complete dependency files plus native save suffix verified. Current resume/temporary retention changes separately current-proven Q08/Q11; no current whole-EXE cooperative UI/physics concurrency claim. Marker/dependency/unresolved adapters explicit; legacy enqueue capacity LIMIT-C1. Autosave scheduling/silent transient recovery/fatal menu/full transactional relocation remain S4.06, backend/framebuffer/performance/full memory original stages. Full S0..S6 OPEN."
+    },
+    {
+      "id": "Q11-C1",
+      "queue": "Q11",
+      "status": "REUSE",
+      "required_result": "Physics-seed/shore-seal dedupe coalesces required work; eviction/reset retires abandoned work while live terrain arrival receives seed/seal and preserves current fluid-map/light/save obligations. Reuse S2.05 only where path matches.",
+      "subcases": [
+        {
+          "id": "Q11-C1.RETENTION",
+          "status": "REUSE",
+          "scope": "Actual temporary UWorld quiesce/resume retains exact accepted seed/shore/dedupe/intra state; permanent world replacement retires all. Direct pending-owner adapter, no actual physical drain claim.",
+          "evidence": "build/desktop-msvc/s4-seed-seal-lifetime-acceptance-20261121.json",
+          "coverage_note": "Existing friend directly installs already-accepted seed/shore/dedupe/intra pending owners. Actual UWorld temporary quiesce versus permanent Abandon; exact state only. Resume invoked after measurement; no paused drain/current physical successor or actual producer/dedupe/eviction proof. Those remain Q11 PRODUCER_DEDUPE/DRAIN/ABANDONMENT. No framebuffer/backend/performance/full memory acceptance. Full S0..S6 OPEN."
+        },
+        {
+          "id": "Q11-C1.PRODUCER_DEDUPE",
+          "status": "REUSE",
+          "scope": "Actual async/sync/seal mutation ingress and same-column dedupe retain all required seed and intra/shore obligations.",
+          "subcases": [
+            {
+              "id": "Q11-C1.PRODUCER_DEDUPE.ASYNC_ARRIVAL",
+              "status": "REUSE",
+              "evidence": "build/desktop-msvc/s4-seed-arrival-band-acceptance-20261121.json",
+              "coverage_note": "Friend invokes actual installed InitChunkScheduler callback at controlled arrival boundaries; Q09 separately proves actual scheduler ApplyTo/callback. Not generator algorithm execution here. Actual queued section requests drained via real SeedPhysicsOnChunkCommitted with fluids enabled and Flowing(3), resulting two distinct fluid-frontier entries. Not streaming frame-budget drain, full physics simulation, full shore/intra seal completion, sync ingress or eviction/new-world successor. Seed queue append semantics, caps LIMIT-C1. No framebuffer/backend/performance acceptance; Q11/full S0..S6 OPEN."
+            },
+            {
+              "id": "Q11-C1.PRODUCER_DEDUPE.SYNC_ARRIVAL",
+              "status": "REUSE",
+              "scope": "Actual synchronous generation-lighting hook shore enqueue/dedupe and retained obligations.",
+              "evidence": "build/desktop-msvc/s4-seal-sync-acceptance-20261121.json",
+              "coverage_note": "Friend invokes actual installed sync/async production callbacks at controlled arrival boundaries; actual sync intra seal invoked on small signed fixture, not sync generation algorithm/camera travel. Queue/dedupe only, no actual deferred shore drain/current physical successor proof. Q11 DRAIN/ABANDONMENT remain; caps LIMIT-C1. No framebuffer/backend/performance/full memory acceptance."
+            },
+            {
+              "id": "Q11-C1.PRODUCER_DEDUPE.SEAL_MUTATION",
+              "status": "REUSE",
+              "scope": "Match actual seal mutation ingress and current downstream source to accepted S2.05 evidence; fill exact missing property only.",
+              "evidence": "build/desktop-msvc/s4-seal-mutation-reuse-20261121.json",
+              "coverage_note": "Actual near/far mutation receipts native prove ModifiedChunks/save ownership, exact changed input light obligations and warm fluid map invalidation before visual admission. Function unchanged since accepted actual build (git_sha records pre-WIP; committed fixed blob separately matched to recorded file hash). Seed push per deduped changed chunk is source composition at same executed loop, not independently asserted historical seed count. Physical seed mechanism separately current-tested in async arrival fixture. Property-specific historical reuse, not current whole-source/EXE claim; no actual shore algorithm completion, streaming queue drain, cold save or framebuffer proof. Q11 DRAIN/ABANDONMENT remain."
+            }
+          ],
+          "evidence": "build/desktop-msvc/s4-seal-sync-acceptance-20261121.json",
+          "coverage_note": "Composed exact ingress receipts, not physical streaming drain/abandonment. Child limits retained."
+        },
+        {
+          "id": "Q11-C1.DRAIN",
+          "status": "REUSE",
+          "scope": "Actual seed/seal terminal outcome and current arrival/downstream fluid-map/light/save obligations. Reuse S2.05 only matching property/source.",
+          "evidence": "build/desktop-msvc/s4-seed-seal-drain-acceptance-20261121.json",
+          "coverage_note": "Direct accepted pending-owner adapter composed with actual ingress receipts. Actual TickAsyncChunkSystems consumes work in2 ticks; actual relight drain and CPU immediate mesh rebuild between ticks release healthy policy gates. Actual seed frontier, intra/shore fill, downstream save/light/map owners and current recomputed map. No direct seed/seal call in this fixture. Not paused-drain/far-lane/general fairness/cold save/Full physical-light/framebuffer/backend/performance/full memory acceptance. Q11 ABANDONMENT and LIMIT-C1 remain; full S0..S6 OPEN."
+        },
+        {
+          "id": "Q11-C1.ABANDONMENT",
+          "status": "REUSE",
+          "scope": "Unload/eviction/reset retires old work without new-world resurrection; current repeated demand executes. Count/byte/cost envelopes LIMIT-C1.",
+          "subcases": [
+            {
+              "id": "Q11-C1.ABANDONMENT.UNLOAD_REISSUE",
+              "status": "REUSE",
+              "evidence": "build/desktop-msvc/s4-seed-seal-unload-acceptance-20261121.json",
+              "coverage_note": "Actual public UnloadPass with real installed callback, synchronous column save and RAM removal. Direct accepted pending-owner adapter, fixed explicit unload observer at kept64 (not camera travel). Exact veto/survivor/old retirement and actual new chunk incarnation/production callback reissue. Fresh request acceptance here, physical successor composed separately with DRAIN; permanent replacement/current successor remains CHECK. No full load/save/cold reload/backend/framebuffer/performance acceptance. Linear deque filter cost LIMIT-C1/S6.04; full S0..S6 OPEN."
+            },
+            {
+              "id": "Q11-C1.ABANDONMENT.REPLACEMENT_CURRENT",
+              "status": "REUSE",
+              "scope": "Actual permanent UWorld replacement retires old accepted owners and current new-world seed/seal physically executes in same world object, not only empty queue. Compose existing exact reset/ingress/drain mechanisms; add only missing transition.",
+              "evidence": "build/desktop-msvc/s4-seed-seal-replacement-acceptance-20261121.json",
+              "coverage_note": "Actual UWorld Abandon clears old terrain/accepted pending owners; same object current section fresh incarnation, actual streaming tick seed/seal and downstream save/light/map/current map, old-only column3 stays absent. Pending-state adapter composed with actual ingress receipts; healthy-frame relight/CPU immediate mesh preparation. Not full world-load/save transaction, native camera travel, Full physical-light/framebuffer/backend/performance/memory/general fairness proof. Far-lane policy source-composed with same consumer; fairness S4.05, caps LIMIT-C1. Full S0..S6 OPEN."
+            }
+          ],
+          "evidence": "build/desktop-msvc/s4-seed-seal-replacement-acceptance-20261121.json",
+          "coverage_note": "Exact unload/save-veto/new-incarnation ingress and permanent replacement physical successor composition. Child limits retained."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-seed-seal-replacement-acceptance-20261121.json",
+      "coverage_note": "RETENTION/PRODUCER_DEDUPE/DRAIN/ABANDONMENT accepted by exact scoped receipts. Actual UWorld Abandon clears old terrain/accepted pending owners; same object current section fresh incarnation, actual streaming tick seed/seal and downstream save/light/map/current map, old-only column3 stays absent. Pending-state adapter composed with actual ingress receipts; healthy-frame relight/CPU immediate mesh preparation. Not full world-load/save transaction, native camera travel, Full physical-light/framebuffer/backend/performance/memory/general fairness proof. Far-lane policy source-composed with same consumer; fairness S4.05, caps LIMIT-C1. Full S0..S6 OPEN."
+    },
+    {
+      "id": "Q12-R1",
+      "queue": "Q12",
+      "status": "REUSE",
+      "required_result": "Current publication and retained presentation debt have section-owned evidence, including repeated demand/incarnation.",
+      "evidence": "build/desktop-msvc/s4-section-owner-acceptance-20261120.json"
+    },
+    {
+      "id": "Q12-C1",
+      "queue": "Q12",
+      "status": "REUSE",
+      "required_result": "Face-repair dedupe/cancel/eviction/reset and repeated presentation demand preserve exact repair owner or explicitly retire demand; actual successor clears debt.",
+      "subcases": [
+        {
+          "id": "Q12-C1.PEER_REPAIR",
+          "status": "REUSE",
+          "scope": "Actual queue dedupe/budget0/missing peer retains request; actual peer coverage transfers dependency; target real current successor completes.",
+          "evidence": "build/desktop-msvc/s4-face-peer-acceptance-20261121.json"
+        },
+        {
+          "id": "Q12-C1.OVERLAY_REPAIR",
+          "status": "REUSE",
+          "scope": "Target-local boundary overlay repair once per peer identity/coverage/light state, actual current target republish clears overlay obligation.",
+          "evidence": "build/desktop-msvc/s4-face-overlay-acceptance-20261121.json",
+          "coverage_note": "Q12-C1.OVERLAY_REPAIR: actual missing-peer overlay capture/publication, exact production callback installer and repair drain, same actual peer incarnation/coverage/target-light tuple refused, real current overlay-free target successor. Absence oracle/request adapters explicit; no independent framebuffer/Full-light/backend/fairness/cap acceptance."
+        },
+        {
+          "id": "Q12-C1.RETIRE_RESET",
+          "status": "REUSE",
+          "scope": "Actual target removal retires old request; new incarnation/repeated demand and permanent world epoch replacement complete current successor.",
+          "coverage_note": "Q12-C1.RETIRE_RESET: actual removal, fresh incarnation and public permanent world replacement; exact production epoch ingress adapter. No full focus tick/overlay/route/backend/framebuffer/fairness acceptance.",
+          "evidence": "build/desktop-msvc/s4-face-replacement-acceptance-20261121.json"
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-face-overlay-acceptance-20261121.json",
+      "coverage_note": "All three finite lifecycle subcases accepted; no separate queue cancel/eviction API. Actual removal and epoch reset explicitly retire demand. Storage caps/cost remain LIMIT-C1; fairness S4.05; pair/backend/framebuffer later packages."
+    },
+    {
+      "id": "LIMIT-C1",
+      "queue": "Q01..Q12",
+      "status": "CHECK",
+      "required_result": "Resolve production caps/admission envelope at actual producers for Q02/Q06/Q08/Q09/Q10/Q11/Q12. Explicitly distinguish uncapped storage from frame drain budgets; implement required bound where original contract requires it. Include Q04 OverflowCoords/DiscardedCoords retry-vector envelope and per-coordinate Forget filtering cost; no bounded-cost claim follows from pool/completed caps alone.",
+      "subcases": [
+        {
+          "id": "LIMIT-C1.Q01",
+          "status": "PASS",
+          "required_result": "Scheduler1024/admission and world-owned projection lifetime PASS. With the current insertion-ordered retirement and admission counters, the Release MSVC store uses 96 inline bytes and requests 304*(N+1) bytes for records and the sentinel. The general live world-record cardinality N remains open. Upstream OS and process footprint are part of S6.06. LIMIT remains CHECK.",
+          "record_retirement_order_evidence": "S4_02_Q08_MOVING_RETIREMENT_CERTIFICATE_2026_11_27.json",
+          "partial_evidence": "build/desktop-msvc/s4-flow-storage-acceptance-20261121.json",
+          "retirement_evidence": "build/desktop-msvc/s4-flow-forget-acceptance-20261121.json",
+          "dispatch_expiry_evidence": "build/desktop-msvc/s4-flow-expiry-acceptance-20261121.json",
+          "metadata_evidence": "build/desktop-msvc/s4-flow-metadata-acceptance-20261121.json",
+          "world_owner_evidence": "build/desktop-msvc/s4-flow-world-acceptance-20261121.json",
+          "producer_inventory": "S4_02_Q01_PRODUCER_ENVELOPE_2026_11_21.json",
+          "remaining_steps": [
+            "Q01.L1",
+            "Q01.L2",
+            "Q01.L3"
+          ],
+          "count_admission_evidence": "build/desktop-msvc/s4-flow-cap-acceptance-20261121.json",
+          "world_record_retirement_observation": "build/desktop-msvc/s4-flow-world-record-retire-observation-20261121.json",
+          "startup_regression": "Scoped barrier fix passes controlled Loading consumer and exact original startup fixture; historical FAIL retained. S4.04/full matrix open; return to live metadata cardinality/bytes.",
+          "startup_transition_evidence": "build/desktop-msvc/s4-first-paint-transition-20261121.json",
+          "entry_terrain_admission_evidence": "S4_02_Q01_ENTRY_TERRAIN_ADMISSION_CERTIFICATE_2026_11_28.json",
+          "matched_phase_memory_evidence": "S4_02_Q01_E12_MATCHED_MEMORY_PHASE_CERTIFICATE_2026_11_28.json",
+          "mesh_publication_overlap_evidence": "S4_02_Q01_E12_MESH_PUBLICATION_OVERLAP_CERTIFICATE_2026_11_28.json",
+          "returned_mesh_refusal_evidence": "S4_02_Q01_L3_RETURNED_MESH_REFUSAL_CERTIFICATE_2026_11_28.json",
+          "returned_mesh_refusal_result": "Two physical CPU worker completions keep their original result credits through four persistent allocation refusals during owner-thread delivery. Same-source recovery publishes both results without recapture. Explicit eviction refunds the head and the original following result publishes. The returned FIFO prefix is bounded by 32 and is measured separately from the worker ring. Sixteen selected Release checks and the required Flat and Full gates pass. Full travels 19 chunks without relocation and verifies 24 captures.",
+          "returned_mesh_refusal_remaining": "Verify the same refusal and ownership contract for synchronous and packed-GPU results and dependency handoffs. Preserve original renderer, worker, platform, visual, performance and native coverage.",
+          "packed_delivery_refusal_evidence": "S4_02_Q01_L3_PACKED_DELIVERY_REFUSAL_CERTIFICATE_2026_11_28.json",
+          "packed_delivery_refusal_result": "The Release OpenGL control keeps the original staging slot, all six quad records and both credits through four owner-thread allocation refusals in each of three modes. Recovery publishes the same slot. Explicit eviction and world-epoch expiry release the exact original slot. The stale owner transfers current demand to Dirty. Sixteen selected Release checks and the required World_261 Flat and Full gates pass. Full traverses 19 chunks without relocation and verifies 24 captures.",
+          "packed_delivery_refusal_remaining": "Verify the synchronous mesh result and subsequent dependency handoffs under continuing refusal. Retain the original renderer, worker, platform, visual, performance and native coverage.",
+          "ready_field_handoff_evidence": "S4_02_Q01_L3_READY_FIELD_HANDOFF_CERTIFICATE_2026_11_28.json",
+          "ready_field_handoff_result": "The Release controls preserve original CPU backing and packed staging generation and bytes through four actual allocation refusals per mode after a current field becomes ready. Recovery publishes the exact candidate, eviction refunds the result credit, and CPU eviction from the callback suppresses publication. All 18 selected checks pass. World_261 Flat and Full runtime, startup and normal shutdown pass. The Full route travels 19 chunks, records zero external camera assignments and confirms 24 captures.",
+          "ready_field_handoff_remaining": "Retain deterministic camera attribution and the original movement and stationary gates. Verify remaining mesh and dependency handoffs, pre-completion and baked/legacy failure paths, and the full platform, performance, visual and native matrix.",
+          "synchronous_delivery_refusal_evidence": "S4_02_Q01_L3_SYNCHRONOUS_DELIVERY_REFUSAL_CERTIFICATE_2026_11_28.json",
+          "synchronous_delivery_refusal_result": "The Release fixture preserves the same in-memory vertex backing through four owner-thread allocation refusals after one completed synchronous physical CPU build in each mode. Its pending delivery holds 7600 bytes. A regular tick publishes the exact geometry after recovery. Eviction retires the pending result with no publication. All 16 selected Release checks and the World_261 Flat gates pass. Full startup and normal shutdown pass. The Full route fails after 95 external camera position assignments. Inspection verifies 18 of 24 captures.",
+          "synchronous_delivery_refusal_remaining": "Identify the external camera assignments and incomplete inspection receipts in Full. Verify the exact CPU and packed handoff when a dependency becomes ready and allocation remains refused. Retain synchronous input and pre-completion bounds, baked and legacy coverage, and the complete worker, platform, visual, performance and native criteria.",
+          "mesh_publication_overlap_result": "Five allocation-refusal prefixes retain the original geometry candidate and its obligation. The same candidate is admitted and retired after refusal ends. OpenGL observes a packed predecessor and waiting CPU successor with an 8016-byte light volume that retires at publication. In World_261 the Full queue reaches 32 waiting sections at cooperative completion. Two moving observations each retain two predecessors with waiting successors. The Flat and Full sample sets reconcile aliases with the live world and preserve packed staging charges. All 16 selected Release checks pass. Full travels 19 chunks without relocation, verifies 24 captures and shuts down normally.",
+          "mesh_publication_overlap_remaining": "Keep a durable caller-side owner across continuing allocation refusal and verify the exact successor, mesh and dependency handoffs. Include renderer and worker-held copies, driver-retained allocations, generation, active and returned codec data, service and allocator costs. Preserve the original complete S0–S6 matrix.",
+          "matched_phase_memory_result": "World_261 provides 3 Flat startup samples and 10 Full startup, motion and save samples. Independent checks reconcile the named engine subtotal, Windows commit and address space, registered stack pages and WDDM segment readings for the same process. A moving frame has 24 write credits and two resident save holds. Fifteen selected Release tests pass. Full travels 19 chunks without relocation, verifies 24 captures and shuts down normally.",
+          "matched_phase_memory_remaining": "Bound the overlap of current and predecessor fields and mesh publications, live generation and mesh payloads, active and returned codec data, and service and allocator memory. Verify exact successor under pressure and subsequent mesh and dependency handoffs. Preserve the complete original S0-S6 acceptance matrix.",
+          "entry_terrain_admission_result": "Ordinary cold admission applies during entry. Required reads and whole generated footprints may publish through the current presentation data lease at saturation. The last disk plan and credit permit required work. Optional ready and requested owners finish after capacity returns. Current and predecessor terrain composition and the full native matrix remain open.",
+          "startup_barrier_receipt": "build/desktop-msvc/s4-first-paint-barrier-acceptance-20261121.json",
+          "stage_projection_evidence": "build/desktop-msvc/s4-flow-stage-projection-acceptance-20261121.json",
+          "record_allocator_evidence": "build/desktop-msvc/s4-world-record-allocator-acceptance-20261121.json",
+          "limit_join": {
+            "card": "A05",
+            "receipt": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+              "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+              "bytes": 5242
+            }
+          },
+          "before_limit_join": "CHECK",
+          "queue_limits": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
+          }
+        },
+        {
+          "id": "LIMIT-C1.Q02",
+          "status": "PASS",
+          "required_result": "Dirty/deferred/RAA producer count and storage envelope; retain exact live demand on pressure, release on eviction/reset; distinguish existing deferred256 cap from global Dirty.",
+          "limit_join": {
+            "card": "A05",
+            "receipt": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+              "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+              "bytes": 5242
+            }
+          },
+          "before_limit_join": "CHECK",
+          "queue_limits": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
+          }
+        },
+        {
+          "id": "LIMIT-C1.Q03_Q05",
+          "status": "PASS",
+          "required_result": "Compose existing capture512/shared snapshot96MiB/result128MiB/work8 credits and TryEnqueue pending256 with actual callers; legacy Enqueue not bounded by that cap.",
+          "relight_shared_admission_evidence": "build/desktop-msvc/s4-relight-shared-admission-acceptance-20261121.json",
+          "partial_result": "Mesh/relight/generation active compute now obey shared work slots and bounded TryEnqueue; relight and generation denial/current successors have current native receipts. Overall payload-byte/count composition remains CHECK: existing mesh snapshot/result credits do not cover all relight/gen captured and ready payloads; those envelopes remain Q08/Q09.",
+          "generation_shared_admission_evidence": "build/desktop-msvc/s4-generation-shared-admission-acceptance-20261121.json",
+          "mesh_completion_delivery_storage_evidence": "S4_02_Q03_Q05_MESH_COMPLETION_DELIVERY_STORAGE_2026_11_29.json",
+          "mesh_completion_resize_storage_evidence": "S4_02_Q03_Q05_MESH_COMPLETION_RESIZE_STORAGE_2026_11_29.json",
+          "mesh_completion_cancellation_storage_evidence": "S4_02_Q03_Q05_MESH_COMPLETION_CANCELLATION_STORAGE_2026_11_29.json",
+          "mesh_drain_preparation_envelope_evidence": "S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_ENVELOPE_2026_11_29.json",
+          "mesh_drain_preparation_join_evidence": "S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_JOIN_2026_11_29.json",
+          "dense_gpu_batch_readback_evidence": "S4_02_Q03_Q05_DENSE_GPU_BATCH_READBACK_2026_11_29.json",
+          "gpu_greedy_batch_storage_evidence": "S4_02_Q03_Q05_GPU_GREEDY_BATCH_STORAGE_2026_11_29.json",
+          "synchronous_greedy_storage_evidence": "S4_02_Q03_Q05_SYNCHRONOUS_GREEDY_STORAGE_2026_11_29.json",
+          "terrain_io_background_storage_evidence": "S4_02_Q03_Q05_TERRAIN_IO_BACKGROUND_STORAGE_2026_11_29.json",
+          "terrain_io_returned_storage_evidence": "S4_02_Q03_Q05_TERRAIN_IO_RETURNED_STORAGE_2026_11_29.json",
+          "terrain_io_working_storage_evidence": "S4_02_Q03_Q05_TERRAIN_IO_WORKING_STORAGE_2026_11_29.json",
+          "mesh_snapshot_owners_evidence": "S4_02_Q03_Q05_MESH_SNAPSHOT_OWNERS_2026_11_29.json",
+          "relight_working_storage_evidence": "S4_02_Q03_Q05_RELIGHT_WORKING_STORAGE_2026_11_29.json",
+          "generation_working_storage_evidence": "S4_02_Q03_Q05_GENERATION_WORKING_STORAGE_2026_11_29.json",
+          "generation_buffer_owner_evidence": "S4_02_Q03_Q05_GENERATION_BUFFER_OWNERS_2026_11_29.json",
+          "stock_cpu_mesh_working_storage_evidence": "S4_02_Q03_Q05_STOCK_CPU_MESH_WORKING_STORAGE_2026_11_29.json",
+          "retained_payload_phase_evidence": "S4_02_Q03_Q05_RETAINED_PAYLOAD_CERTIFICATE_2026_11_29.json",
+          "retained_payload_phase_scope": "Current named retained sources, including capture cache, completed CPU meshes and generation ready storage. Active scratch, payload ownership before credits, I/O, driver and process composition remain open.",
+          "alternate_face_batch_and_real_gl_evidence": {
+            "legacy_gl": {
+              "path": "S4_02_Q03_Q05_LEGACY_FACE_GL_2026_11_30.json",
+              "sha256": "5cc0bf59f2ac26ff33bffa2c958e50528c44c8d80cbf5adc79152bbdb5e4eefa"
+            },
+            "material_batches": {
+              "path": "S4_02_Q03_Q05_ALTERNATE_MATERIAL_BATCH_STORAGE_2026_11_30.json",
+              "sha256": "7521314ea73e42b9795149f414090823e753b4c191044db3fd14d05e008c8acb"
+            },
+            "cache_fallback": {
+              "path": "S4_02_Q03_Q05_CACHE_CPU_FALLBACK_2026_11_30.json",
+              "sha256": "89e8159fe338f39a4a1ca77f77da1134fda3c0683f9cd30ec72d7f5b87dbe2c0"
+            }
+          },
+          "limit_join": {
+            "card": "A06",
+            "receipt": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+              "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+              "bytes": 5242
+            }
+          },
+          "before_limit_join": "CHECK",
+          "queue_limits": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
+          }
+        },
+        {
+          "id": "LIMIT-C1.Q04",
+          "status": "REUSE",
+          "required_result": "OverflowCoords/DiscardedCoords numeric retry envelope and exact terminal retention; per-coordinate Forget cost distinct from worker/completed caps.",
+          "retry_coalescing_evidence": "build/desktop-msvc/s4-mesh-retry-coalescing-acceptance-20261121.json",
+          "partial_result": "Q04 scoped limit property accepted:1024 union coordinate cap; caller retains refused Dirty demand; actual overflow/mixed-stale saturation/release/current successor PASS. PMR node/bucket accounting and release verified; conservative two-set98368 requested bytes on current MSVC, excluding separate pipeline/OS/transfer storage. Exact Forget retry filtering now keyed; whole method still bounded pool/completed filters, no O(1) whole-call claim. Global owner caps/fairness remain other OPEN groups.",
+          "capacity_evidence": "build/desktop-msvc/s4-mesh-retry-cap-acceptance-20261121.json",
+          "limit_join": {
+            "card": "A06",
+            "receipt": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+              "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+              "bytes": 5242
+            }
+          }
+        },
+        {
+          "id": "LIMIT-C1.Q06",
+          "status": "PASS",
+          "required_result": "GPU pending actual256MiB credits/slots/readback and producer envelope; account for preallocated buffers/independent field memory separately.",
+          "limit_join": {
+            "card": "A06",
+            "receipt": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+              "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+              "bytes": 5242
+            }
+          },
+          "before_limit_join": "CHECK",
+          "queue_limits": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
+          }
+        },
+        {
+          "id": "LIMIT-C1.Q08",
+          "status": "PASS",
+          "required_result": "Deferred relight FIFO/maps and pending bands: live-column producer envelope, storage/release under pressure/quiesce/eviction.",
+          "deferred_interest_evidence": "S4_02_Q08_DEFERRED_INTEREST_CERTIFICATE_2026_11_27.json",
+          "marker_interest_evidence": "S4_02_Q08_MARKER_INTEREST_CERTIFICATE_2026_11_27.json",
+          "fifo_terrain_evidence": "S4_02_Q08_FIFO_TERRAIN_CERTIFICATE_2026_11_27.json",
+          "player_edit_queue_evidence": "S4_02_Q08_PLAYER_EDITS_CERTIFICATE_2026_11_27.json",
+          "active_fifo_capacity_evidence": "S4_02_Q08_FIFO_CAPACITY_CERTIFICATE_2026_11_27.json",
+          "pending_coverage_evidence": "S4_02_Q08_PENDING_COVERAGE_CERTIFICATE_2026_11_27.json",
+          "pending_pressure_evidence": "S4_02_Q08_PENDING_PRESSURE_CERTIFICATE_2026_11_27.json",
+          "moving_retirement_evidence": "S4_02_Q08_MOVING_RETIREMENT_CERTIFICATE_2026_11_27.json",
+          "marker_columns_evidence": "S4_02_Q08_MARKER_COLUMNS_CERTIFICATE_2026_11_27.json",
+          "history_pressure_evidence": "S4_02_Q08_HISTORY_PRESSURE_CERTIFICATE_2026_11_27.json",
+          "history_windows_evidence": "S4_02_Q08_HISTORY_WINDOWS_CERTIFICATE_2026_11_27.json",
+          "synchronous_edit_scratch_evidence": "S4_02_Q08_EDIT_SCRATCH_CERTIFICATE_2026_11_27.json",
+          "physics_tick_relight_evidence": "S4_02_Q08_PHYSICS_BATCH_CERTIFICATE_2026_11_27.json",
+          "fluid_light_input_evidence": "S4_02_Q08_FLUID_LIGHT_INPUT_CERTIFICATE_2026_11_27.json",
+          "synchronous_relight_phase_storage_evidence": "S4_02_Q08_RELIGHT_PHASE_STORAGE_CERTIFICATE_2026_11_28.json",
+          "relight_retained_storage_evidence": "S4_02_Q08_RELIGHT_RETAINED_STORAGE_CERTIFICATE_2026_11_28.json",
+          "recycled_chunk_storage_evidence": "S4_02_Q08_RECYCLED_CHUNK_STORAGE_CERTIFICATE_2026_11_28.json",
+          "async_relight_storage_evidence": "S4_02_Q08_ASYNC_RELIGHT_STORAGE_CERTIFICATE_2026_11_28.json",
+          "completed_resize_evidence": "S4_02_Q08_COMPLETED_RESIZE_CERTIFICATE_2026_11_28.json",
+          "mesh_completed_drain_evidence": "S4_02_Q08_MESH_DRAIN_CERTIFICATE_2026_11_28.json",
+          "relight_completed_overflow_evidence": "S4_02_Q08_RELIGHT_OVERFLOW_CERTIFICATE_2026_11_28.json",
+          "mesh_completed_overflow_evidence": "S4_02_Q08_MESH_OVERFLOW_CERTIFICATE_2026_11_28.json",
+          "mesh_dirty_handoff_evidence": "S4_02_Q08_DIRTY_HANDOFF_CERTIFICATE_2026_11_28.json",
+          "streaming_composition_evidence": "S4_02_Q08_STREAMING_COMPOSITION_CERTIFICATE_2026_11_28.json",
+          "stale_mesh_dirty_handoff_evidence": "S4_02_Q08_STALE_MESH_DIRTY_HANDOFF_CERTIFICATE_2026_11_28.json",
+          "relight_capture_domain_evidence": "S4_02_Q08_RELIGHT_CAPTURE_DOMAIN_CERTIFICATE_2026_11_28.json",
+          "relight_compute_storage_evidence": "S4_02_Q08_RELIGHT_COMPUTE_STORAGE_CERTIFICATE_2026_11_28.json",
+          "relight_retry_pressure_evidence": "S4_02_Q08_RELIGHT_RETRY_PRESSURE_CERTIFICATE_2026_11_28.json",
+          "moving_relight_retry_evidence": "S4_02_Q08_MOVING_RELIGHT_RETRY_CERTIFICATE_2026_11_28.json",
+          "world_relight_admission_capacity_evidence": "S4_02_Q08_RELIGHT_ADMISSION_CAPACITY_CERTIFICATE_2026_11_28.json",
+          "air_light_install_evidence": "S4_02_Q08_AIR_LIGHT_INSTALL_CERTIFICATE_2026_11_28.json",
+          "returned_relight_apply_evidence": "S4_02_Q08_RELIGHT_APPLY_REFUSAL_CERTIFICATE_2026_11_28.json",
+          "relight_phase_composition_evidence": "S4_02_Q08_RELIGHT_PHASE_COMPOSITION_CERTIFICATE_2026_11_28.json",
+          "relight_phase_composition_result": "Physical relight rings stay within 128 slots each. A wrapped shrink requests one new buffer, preserves the old queue on refusal and reuses both exact retry nodes. Flat holds two fields and their proofs, the returned head and the live ring together. Normalized fixed bounds join worker and request owners with alternate preparation, drain and resize phases. Dynamic fields and metadata, active I/O, platform and later handoffs remain open.",
+          "returned_relight_apply_result": "One exact returned result stays owned through AIR field or proof preparation refusal. The native control protects resident revisions and preserves FIFO order. Pause, epoch recapture and world retirement pass. The retained owner counts toward 96. Compose simultaneous prepared outputs and remaining mesh/dependency handoffs with the joined memory limit.",
+          "air_light_install_result": "Computed AIR payload and scan entry are staged before the field index commits. All sixteen admission refusal cases recover and retire their exact field. The scan preserves a refused head. One changed AIR install with an older held field and proof and an incoming result reaches 41991 requested bytes. Multi-output delivery ownership and total simultaneous AIR and proof storage remain open.",
+          "world_relight_admission_capacity_result": "World bounds its retained requests to 96, with one additional node during replay. FIFO and cooperative startup keep their requests until World has room. A 128-request refusal window reaches 96 retained, 32 refused and 13328 requested bytes. Pinned 24-section mixed list and builder index use an upper of 4797606 requested bytes including replay and bucket growth. The world column-ID map, upstream publishers and simultaneous AIR/result/platform storage remain separate terms.",
+          "moving_relight_retry_result": "Terrain-column retries follow the existing interest and owner checks through a 32-visit pass that preserves FIFO order. In the 96-step Release control, peak entries fall from 196 to 14 and peak requested bytes fall from 25992 to 1968. Resident, pending-save and exact AIR sample owners keep their requests. The full number and backing of distinct simultaneous owners remain in LIMIT-C1.",
+          "partial_result": "Deferred and marker passes cover keys without column records. Bounded FIFO selection keeps waiters, captures ready data and demanded AIR, and retires stale keys. The active FIFO has a shared 96-key maximum and the exact visible reserve holds up to eight targets. A pending range stores its 24-section mask and endpoints in 12 value bytes and accepts or reconciles its section changes atomically. Pressure releases proved coverage through a 32-range rotation. Deferred bands, world records and grouped marker columns get insertion-ordered retirement visits during moving ingress. One marker column holds up to four tags and one 96-byte node. The production retirement limit composes active owners and restores the retained-history bound with 32-key scratch. Source counters report temporary admissions and peak live counts from reset through Full warmup and between normal passes. Motion evidence includes the full sweep time and per-lane checks. The retired player lane contributes zero retained storage. General admission ceilings, synchronous edit scratch, deadline acceptance and the full workload remain open.",
+          "limit_join": {
+            "card": "A07",
+            "receipt": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+              "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+              "bytes": 5242
+            }
+          },
+          "before_limit_join": "CHECK",
+          "queue_limits": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
+          }
+        },
+        {
+          "id": "LIMIT-C1.Q09",
+          "status": "PASS",
+          "required_result": "Generation Requested/Active/Ready/pool producer envelope and retirement; legacy pool submission not assumed numerically bounded.",
+          "shared_admission_evidence": "build/desktop-msvc/s4-generation-shared-admission-acceptance-20261121.json",
+          "partial_result": "Count/lifetime/settings admission and metadata accounting accepted. Actual UChunkBuffer allocation ownership now stable through deep copy/move/vector/Ready requeue/stale/apply; native8 Ready41664 bytes ->exact1 release ->0 after install. Capture/negative-height/fluid IO and scoped existing tree-boundary/rank checks PASS; full vegetation ecology precondition FAIL retained S6.05. Compute/Ready buffer byte enforcement now scoped PASS: shared128MiB base/explicit sole-job floor; actual preallocation refusal, exact automatic retry, cancellation/new-owner, oversized floor and final release verified. Queue/control/worker/Tick/memo/idle-configuration owners now property-accepted in the linked producer envelope. Remaining E10 active scratch/transient settings, E11 catalog payloads and E12 platform/S6 process-memory dependency stay OPEN. Admission candidate now pre-reserved before copy:952 accepted/952 actual snapshots,12 canonical-capacity boundaries,32MiB caller spare capacity ignored, gated cancellation/replay/oversized/final0 PASS. Owner-before-value struct members retain credit through actual snapshot and worker strings destruction; E10 algorithm temporaries still OPEN. Five numerical working-vector routes now pre-reserve exact shared job allocations;5/5 quota refusals, escaped/copy/move/alignment/exception lifetime, original64-point cave hash, configured/default ore voxel parity and sole-job1936-byte valley floor PASS. Per-column ore catalog copy removed. ObjectFeaturePlacer containers/histories, flora-rank staging and derived resolver text remain E10 OPEN. Object working5 vectors/2 voxel-index maps and lazy per-chunk scatter state now share preallocation quota;3 early/2 late no-write refusals, exact1571-voxel10-case old hash,32 distinct job owners/16 normal+16 unwind/MaxPerChunk preserved/final0 PASS. Fixture scatter retained192 bytes fully freed, not an input-independent cap. Four diagnostic string/history stores, flora rank staging and resolver-derived text remain E10 OPEN. Four diagnostic history/name stores now bounded by job/curr catalog ownership:1MiB key/64-byte quota refusal,32 version retirement/weak owners,4-worker1793 exact evaluations,warning alias first-mark race,nested selection/unwind and same-name publication isolation PASS. Schema v2 current-catalog lifetime visible in actual audit-enabled native output:20 rules/1460 numeric bytes,14 active profiles/74 placed. Derived payload73*N plus8*N prepare scratch belongs to explicit E11 composition. Flora rank/helper text/E11/E12 remain OPEN. Flora staging and derived read names now scoped PASS:3/3 refusals,12 fresh-capacity boundaries,8192-link terminal/raw/cycle cases,escaped rank ownership and pointer/legacy transfer parity,native merge no-synthetic lookup semantics. Newly reachable refresh-name refusal reproduced actual2097216 retained text after early refund; fixed early cleanup gives retained0/peer1 and actual generator recovery/cancel PASS. Owned biome-result keys/catalog-load/mutation temporaries remain E10; E11/E12/full S0..S6 OPEN. Surface/cave key output now aliases immutable registry under shared owner;64KiB actual column identity old0->fixed1,256 copies/18 builtins,both sources,real cave callback parity,escaped source retirement/same-name replacement/final weak expiry PASS. Reference value16 bytes; legacy explicit materialization signatures retained. Additional alias pin owners compose with E11. Catalog-load/mutating-registry text/E11/E12/full S0..S6 stay OPEN. Pack selector/mutable merge derived temporaries now scoped PASS: old0/4 mutation refusals plus2 selector bypasses -> fixed6/6 preallocation refusals/no added entries/peer1/final0. Warm selector identity/local fallback IDs/legacy synthetic behavior and real population recovery/cancel/native PASS. Cold loader transient/source payload and persistent Tier A warning history remain explicit E10/E11; E12/full S0..S6 remain OPEN. E10 pinned Populate producer property now accepted: factory no longer cold-loads/publishes catalog under valid Pack pin;6 generators old6 global versions ->fixed0,actual cold TLS population/global identity unchanged,64KiB selector moved/no unused disk path; unpinned explicit/fallback load retained. Tier A warning history now18 flags per registry/epoch and18 constant views,32 aliases1+1 warnings,Rebuild reset,5 registries/4608 concurrent resolves/90 warnings/final0 PASS. E11 image/source/payload/version/cache-owner composition and E12/full S0..S6 remain OPEN. Biome image global pixels/dimensions removed; const image belongs to Pack publication and copies share exact allocation. Same-name2x1->1x2/scale/color old-preserved0->1;64 pack copies share6-byte fixture payload;4 readers/16 publications/32768 queries/0 mismatches,failed reload/decode/default isolation,original Pack retirement while image survives and final strong image retirement PASS. E11 cache/version/source-total composition and E12/full S0..S6 remain OPEN. Existing TLS registry/content suspicion now reproduced and scoped-fixed: registry switch15616->0 old/15616 fixed; procedural->image stale strategy158 old/0 fixed voxel mismatches. Exact85-scalar key (332-byte optional) +6 weak owners/object pointer104 bytes,registry lifetime token handles ABA;8 reuses/15 numeric changes/4 catalog owners/definitions publication/alias address/reused registry address/payload expiry/constructor quota retry/final0 PASS. E11 source payload/root lifecycle and E12 weak coallocation/platform/full S0..S6 matrix remain OPEN. Supplied catalog storage census now available in actual native report:1646584 known object/vector/text/map-value/diagnostic bytes +500768 verified MSVC table node/sentinel/bucket bytes,137 owners/130 prefabs.128 snapshot dedup/capacity/alias/no-lazy/no retention checks,4 actual allocator states/final0 PASS. C04 unsupplied roots,C05 construction peak,C06 global/TLS graph,E12 control/upstream and full S0..S6/S6.06 remain OPEN; not a total process cap. C04 supplied mutable resource/current-thread roots now counted: native7500796 known+1353288 separate unordered/tree/list requested bytes,143 owners. Shared resource graph/overlay/pixel-copy/LRU semantics,7 reader slots/old-version/pin/last-read retirement and12 actual container allocation states/final0 PASS. C05 construction,C06 all roots,E12 control/upstream/platform and full S0..S6/S6.06 remain OPEN. C05 explicit copies removed:10 JSON subtree sites and3 whole-file staging routes; baseline/fix semantic,BOM/CRLF,malformed/reload/old-owner,Release/native startup/save-flow PASS. Remaining DOM/lexer/parser/source-domain/candidate/decoder/atlas peak,C06 all roots,E12 and full S0..S6 remain OPEN. Not a heap/RSS cap. C05 texture output now adopted via RAII/shared owner,no pixel vector copy;one checked atlas for create/update/recreation. CPU frame-loss1->2 fixed;7 real GL readbacks,frame metadata/invalid predecessor retention,legacy BOM/CRLF and prior resource/TLS/native/save regressions PASS. Source worksheet leaves R_i/D_i decoder allocations,JSON/source/candidate/publication peak,C06/E12/full S0..S6 OPEN;not process/GPU cap. C05 STBI exact requested output/header and conservative admitted realloc/internal envelope observable. Original owner across nested/escaped/cross-thread/4 readers,6 PNG persistent allocation failure prefixes,real CRT rollback,normal conversion/retry/Pack and8 native GL readbacks PASS. R16416/D29216,RGB Pack D28800/vector12288,native all hooks0 live. Prefix32 charged,fixed192 global/TLS16 and scoped-ledger metadata separated. Practical production input/all-format limit policy,JSON/candidate/published composition,C06/E12/S6/full S0..S6 remain OPEN. C05 JSON source/parser/destructor model at19 catalog reads:12 valid/9 exact error+stream,16 actual new-request/destruction scenes and negative extra-allocation PASS. Native2184 parses,max paired prefab48442/model1114702,active0;ordinary new observation only,not total heap. Original C05 source-domain bound retained,practical asset cap not newly required. Remaining file/path/external settings/compiled candidate/prior-current and all decoder format/source composition,C06/E12/full S0..S6 OPEN.",
+          "result_credit_evidence": "build/desktop-msvc/s4-generation-result-credit-acceptance-20261121.json",
+          "priority_index_evidence": "build/desktop-msvc/s4-generation-priority-index-acceptance-20261121.json",
+          "token_retirement_evidence": "build/desktop-msvc/s4-generation-token-retirement-acceptance-20261121.json",
+          "request_capacity_evidence": "build/desktop-msvc/s4-generation-request-cap-acceptance-20261121.json",
+          "metadata_domain_evidence": "build/desktop-msvc/s4-generation-metadata-domain-acceptance-20261121.json",
+          "metadata_allocator_evidence": "build/desktop-msvc/s4-generation-metadata-allocator-acceptance-20261121.json",
+          "settings_byte_evidence": "build/desktop-msvc/s4-generation-settings-byte-acceptance-20261121.json",
+          "buffer_ownership_evidence": "build/desktop-msvc/s4-generation-buffer-ownership-acceptance-20261121.json",
+          "buffer_byte_evidence": "build/desktop-msvc/s4-generation-buffer-quota-acceptance-20261121.json",
+          "scratch_release_evidence": "build/desktop-msvc/s4-generation-scratch-release-acceptance-20261121.json",
+          "diagnostic_window_evidence": "build/desktop-msvc/s4-generation-metrics-window-acceptance-20261121.json",
+          "queue_storage_evidence": "build/desktop-msvc/s4-generation-queue-storage-acceptance-20261121.json",
+          "control_allocation_evidence": "build/desktop-msvc/s4-generation-control-allocation-acceptance-20261121.json",
+          "worker_batch_evidence": "build/desktop-msvc/s4-generation-worker-batch-acceptance-20261121.json",
+          "retained_seed_text_evidence": "build/desktop-msvc/s4-generation-retained-settings-acceptance-20261121.json",
+          "density_memo_evidence": "build/desktop-msvc/s4-density-memo-acceptance-20261121.json",
+          "coarse_lake_evidence": "build/desktop-msvc/s4-coarse-lake-memo-acceptance-20261121.json",
+          "configuration_text_evidence": "build/desktop-msvc/s4-config-text-acceptance-20261121.json",
+          "scratch_payload_evidence": "build/desktop-msvc/s4-scratch-payload-acceptance-20261121.json",
+          "scratch_metadata_evidence": "build/desktop-msvc/s4-scratch-metadata-acceptance-20261121.json",
+          "scratch_field_evidence": "build/desktop-msvc/s4-scratch-field-acceptance-20261121.json",
+          "context_transfer_evidence": "build/desktop-msvc/s4-context-transfer-acceptance-20261121.json",
+          "active_settings_text_evidence": "build/desktop-msvc/s4-active-settings-text-acceptance-20261121.json",
+          "producer_envelope": "S4_02_Q09_PRODUCER_ENVELOPE_2026_11_21.json",
+          "admission_settings_evidence": "build/desktop-msvc/s4-admission-settings-text-acceptance-20261121.json",
+          "numeric_working_vectors_evidence": "build/desktop-msvc/s4-numeric-working-vectors-acceptance-20261121.json",
+          "placement_working_containers_evidence": "build/desktop-msvc/s4-placement-working-containers-acceptance-20261121.json",
+          "feature_diagnostic_stores_evidence": "build/desktop-msvc/s4-feature-diagnostic-stores-acceptance-20261121.json",
+          "rank_derived_name_evidence": "build/desktop-msvc/s4-rank-derived-name-acceptance-20261121.json",
+          "biome_key_owner_evidence": "build/desktop-msvc/s4-biome-key-owner-acceptance-20261121.json",
+          "selector_mutation_name_evidence": "build/desktop-msvc/s4-selector-mutation-name-acceptance-20261121.json",
+          "catalog_warning_factory_evidence": "build/desktop-msvc/s4-catalog-owners-acceptance-20261121.json",
+          "biome_image_owner_evidence": "build/desktop-msvc/s4-biome-image-owner-acceptance-20261121.json",
+          "pipeline_cache_owner_evidence": "build/desktop-msvc/s4-pipeline-cache-owner-acceptance-20261121.json",
+          "catalog_storage_evidence": "build/desktop-msvc/s4-catalog-storage-acceptance-20261121.json",
+          "resource_thread_census_evidence": "build/desktop-msvc/s4-resource-census-acceptance-20261121.json",
+          "source_json_copy_evidence": "build/desktop-msvc/s4-source-json-acceptance-20261121.json",
+          "atlas_construction_evidence": "build/desktop-msvc/s4-atlas-construction-acceptance-20261121.json",
+          "stbi_allocation_evidence": "build/desktop-msvc/s4-stbi-allocation-acceptance-20261121.json",
+          "catalog_json_source_evidence": "build/desktop-msvc/s4-json-source-acceptance-20261121.json",
+          "decoder_formats_evidence": "build/desktop-msvc/s4-decoder-formats-acceptance-20261122.json",
+          "decoder_formats_partial_result": "Ordinary RGB/RGBA decoder source request envelopes for all9 compiled families;18 fixtures/72 file-memory cases,111 persistent allocation refusal prefixes,36 byte refusals/36 retries/36 short headers PASS. Checked conversion element counts before allocation; size_t byte multiplication preserves supported2GiB intermediate; allocation refusal frees input and returns before flip. PIC incomplete core and PNG signed initial-size fixes PASS. Native world startup and8 real GL texture readbacks PASS. C05 file/path/stream/preparsed settings/compiled candidate/prior-current overlap,C06/E12/S4.06/S6/full S0..S6 OPEN;23/42 unchanged.",
+          "worldgen_sets_source_evidence": "build/desktop-msvc/s4-worldgen-sets-acceptance-20261122.json",
+          "worldgen_sets_source_partial_result": "WorldGenSets ResolveObjectFeatures source selection/construction scoped PASS: choose each world/global pool before copy,exact admitted rule reserve and biome/subbiome reserves;no temporary copy of overridden global pools.48 schema1..3/source-mask cases,5 wide/legacy/scatter/invalid-pool cases,27 persistent ordinary-new refusal prefixes+exact retries and unmodeled-allocation negative control PASS. Baseline45/48 fail under64KiB diagnostic request ceiling due unused256KiB source-name copy;fixed48/48 PASS,ceiling is test-only. Wide selected rules peak3551836/model11015817 requested bytes,final0. Full C05/C06/E12/S4.06/S6/S0..S6 remain OPEN;23/42 unchanged.",
+          "settings_input_source_evidence": "build/desktop-msvc/s4-worldgen-sets-input-acceptance-20261122.json",
+          "settings_input_source_partial_result": "WorldGenSets DOM/default/upgrade source-request envelopes scoped PASS:17 parse cases,3 defaults (unloaded,loaded4 modes,pinned enum source),6 schema/profile upgrade cases,238 persistent ordinary-new refusal prefixes+exact retries,negative allocation control. Wide257-entry peak1155143/model23546468;257-section rehash peak245735/model13112074;ignored depth4096 uses iterative shape walk. Upgrade observes arbitrary256KiB caller spare string capacity;old+new capacity is not inferred from string length.53 resolver regressions PASS. No production behavior or new process/TLS counters introduced;full C05/Q09/C06/E12/S0..S6 OPEN,23/42 unchanged.",
+          "retained_inputs_evidence": "build/desktop-msvc/s4-source-input-retained-acceptance-20261122.json",
+          "retained_inputs_partial_result": "Retained supplied WorldGenSets/default-nlohmann DOM storage now capacity-aware and source/allocator verified.10 live ordinary-new states match exactly,including6-map empty1192,spare settings80752,prior/current union128692,clear-retained106936,DOM large string/binary/array/tree55932,cleared42398,depth4096=163840,joined inputs1296;duplicate/child-first roots deduplicated. Negative unrelated allocation detected,all output credits released. MSVC large-request39-byte alignment prefix separate from payload and map metadata. Native current WorldGenSets63204 heap components +392 inline shell;resolved-feature member adds51368 known catalog components (includes176-byte inline shell),joined2 feature configs/shared owners143 unchanged. No new owning control block/lazy publication.53 resolver +26 settings-construction cases/238 refusal retries still PASS. C05 total construction/C06/E12/full S0..S6 OPEN,23/42 unchanged.",
+          "catalog_file_lifetime_evidence": "build/desktop-msvc/s4-catalog-files-acceptance-20261122.json",
+          "catalog_file_lifetime_partial_result": "19 production catalog file reads now close FILE/OS handle before compiled candidate construction,including parser exceptions. Managed CatalogJsonDocument carries pre-admitted geometric depth retirement path,cleans partial DOM on parser failure and complete DOM during candidate unwinding without new allocation. Duplicate-key old subtrees retired before builder replacement;same nlohmann DOM builder/no second parse. Initial persistent-refusal fixture terminated before report (3221226505),diagnostic reached refusal prefix9;library destroy(value_t) source allocates flatten stack. Fixed7 file/equivalence cases +2221 persistent prefixes/retries PASS;5 candidate-refusal retirements make0 new requests;128 file cohorts46->46 handles;Unicode path and actual native capacity16487 bytes exact. Full biome/scatter,JSON16 new-request cases,settings/resolver/retained/catalog/cache/pinned regressions PASS. Native2184 parses,active0,paired largest48442bytes/model1115150;document40/SAX136 inline bytes. Full C05/C06/E12/S4.06/S6/S0..S6 OPEN,23/42 unchanged.",
+          "filesystem_source_evidence": "build/desktop-msvc/s4-filesystem-source-acceptance-20261122.json",
+          "filesystem_source_partial_result": "Normal filesystem traversal/name source-domain bound scoped PASS on pinned MSVC Release SDK. W=max full native path length high-water;D=max attempted directory descents including empty dirs;P=prefix bytes. One current entry path,recursive vector stores handle cells.6 cases:empty,81 files,deep18/empty19/Unicode,large8193-byte qualified-name prefix,input spare native capacity not copied.384 persistent ordinary-new refusal prefixes+exact retries:all source requests below bound,final0,OS handle count restored;entry-sampled handle high-water19 <=source upper20. Iterator copies allocate0 and last copy retains implementation. Initial shared block+path request bytes match exactly. Overflow and unrelated-allocation negative controls PASS. File2221/refusal and retained-input regressions PASS. Native compiled layout88/120 shared blocks,8 handle cell,16 iterator,64 entry,640 creator,592 find-data bytes matches unit. No production traversal algorithm changed;C05/C06/E12/full S0..S6 OPEN,23/42 unchanged.",
+          "filesystem_error_source_evidence": "build/desktop-msvc/s4-filesystem-error-source-acceptance-20261122.json",
+          "filesystem_error_source_partial_result": "Filesystem diagnostic source-request bound scoped PASS:operation O,actual localized builtin category message M and native W1/W2 path lengths;13-byte unknown fallback,canonical path copies,_Makestr and _Pretty_message string growth/alignment.12 cases no/one/two/long paths+operation,unknown/generic code,replacement UTF16,actual missing/non-directory/file_size/rename failures.81 persistent ordinary-new refusals+exact retries including copy and strict invalidUTF32:final0 and handle restoration. Long O4097,W8193+5001 observed new peak57171/model737412;no fixed English-message domain. Copied exception owns distinct path/text buffers;overflow/unmodeled allocation controls PASS.384 normal-filesystem refusal regression PASS. Native type sizes filesystem_error136/system_error40/error_code16;runtime/startup/GL8/save/UI/config/provenance PASS. No production error or notification policy change. C05/C06/E12/S4.06/S6/full S0..S6 remain OPEN,23/42 unchanged.",
+          "candidate_source_evidence": "build/desktop-msvc/s4-catalog-candidate-acceptance-20261122.json",
+          "candidate_source_partial_result": "Four production DOM-to-candidate stages source/refusal scoped PASS:shared CompileObjectFeatureCatalog(+diagnostic prepare),CompileWorldGenRefsCatalog,CompileResourcePackManifest and existing ParseBlockFromJson. Feature/refs object allocation now after input parse,not overlapping parser before candidate use.19 semantic/long/wide/wrong-kind/fallback cases,1708 persistent ordinary-new refusal prefixes+exact retries including129 rule diagnostics and257 slot rehash;all final0,pure builders leave active snapshots unchanged. Parsed resource block definition/type/texture/node payload adopted by pointer identity instead of deep copy. End-to-end feature loader baseline prefix39 threw after publishing new snapshot because post-commit path logging allocated;logging moved before no-throw atomic publication. All40 final loader failure boundaries keep original active snapshot and release credits. Full biome/scatter and scoped catalog/cache/pinned regressions PASS. C05/C06/E12/full S0..S6 OPEN,23/42 unchanged.",
+          "limit_join": {
+            "card": "A08",
+            "receipt": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+              "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+              "bytes": 5242
+            }
+          },
+          "before_limit_join": "CHECK"
+        },
+        {
+          "id": "LIMIT-C1.Q10",
+          "status": "PASS",
+          "required_result": "Load/save/flag IO queued-running-completed payload count/bytes, pending maps/retry producer envelope and release; avoid dropping unsaved data.",
+          "read_admission_evidence": "S4_02_Q10_READ_ADMISSION_CERTIFICATE_2026_11_27.json",
+          "read_admission_result": "Each I/O instance admits at most 256 slice reads from queued job through executing, completed, drained and requeued results. A world retains at most 32 column plans. A compact signed-Y plan resumes unsent slices in admission order without treating pressure as absent terrain. The native fixture fills both limits, coalesces a live demand, refuses a new saved column and installs it through the normal streamer after capacity returns. A separate out-of-profile save fixture verifies bounded submissions and cancellation without changing the file on disk. The existing terrain resolver still rejects an invalid column extent.",
+          "write_admission_evidence": "S4_02_Q10_WRITE_ADMISSION_CERTIFICATE_2026_11_27.json",
+          "write_admission_result": "The terrain writer reserves the full column before capturing light receipts or chunk snapshots. Up to 256 operations are covered from preparation to running work and final results, and at most 256 unload receipts retain accepted acknowledgments or retry state. The world flag producer reserves one independent operation before copying flags and acknowledges that exact folder/revision. Flat verifies refusal with 24 free slots, retry of the whole 25-operation save, active and returned batches, and cold replay of the terrain edit and deferred flag revision. A persisted flag retains its signature and still requires current light coverage for gameplay. Both native profiles verify startup and teardown.",
+          "retry_index_evidence": "S4_02_Q10_RETRY_INDEX_CERTIFICATE_2026_11_27.json",
+          "retry_index_result": "Up to 256 active read plans and exhausted-read cooldown owners coexist per world, including up to 32 active plans. The exhausted request transfers its reservation to the exact column cooldown and keeps the unread-terrain guard. Deadlines expire on the world tick. Each I/O instance retains one queued or active speculative index job and the world retries only its current deferred binding. Each storage instance retains four folder index entries. A late save to an evicted folder is observed when that folder is rebuilt from actual disk. Native startup and normal shutdown pass in Flat and Full.",
+          "binary_read_evidence": "S4_02_Q10_BINARY_READ_CERTIFICATE_2026_11_27.json",
+          "binary_read_result": "CCHK versions 1 through 4 retain all allowed 16-bit palette entries and use at most 4096 runs. A shared synchronous and asynchronous reader reserves the exact binary file extent up to 155687 bytes, checks the end of the opened stream and closes it before decoding. Packed palette entries are borrowed from the input. The decoder releases the raw data before result publication and uses one inline light plane. A bounded unsealed prefix still exposes its parsed geometry to diagnostics while terrain application requires an exact frame. A one-byte excess is refused before requesting payload memory, leaves terrain protected and permits later reads. The joined peak includes MSVC alignment and covers the binary input and single-chunk decoded table requests under the observed load slot and worker counts.",
+          "json_stream_evidence": "S4_02_Q10_JSON_STREAM_CERTIFICATE_2026_11_27.json",
+          "json_stream_result": "The synchronous and worker JSON chunk routes parse the open stream directly. The retained values are scalar terrain fields, one voxel record, and the decoded slice. No full-file vector, second text copy or voxel DOM belongs to these routes. The stream keeps one separator per whitespace run outside quoted strings and preserves token boundaries. The physical fixture verifies repeated cells, duplicate members, historical block names, weather, refusal, retry and protection after malformed trailing input. Independent ordinary allocation observation joins repeated voxels and whitespace to the same peak as one compact voxel with matching token size and depth. Tokenizer token length, lexer diagnostic text across runs of literals and punctuation, parser nesting, registry lookup and error-path scratch remain input-dependent. Compose those limits with the existing I/O request credits, write snapshots, receipts, flags, per-folder index contents and Q01.L2. Keep the full native/performance/memory matrix and original S0–S6 acceptance requirements. 23 of 42 packages complete.",
+          "json_lexer_evidence": "S4_02_Q10_JSON_LEXER_CERTIFICATE_2026_11_27.json",
+          "json_lexer_result": "The pinned Windows Release JSON lexer skips collection of raw diagnostic text for the terrain adapter. Other JSON adapters retain their existing raw diagnostic text. The installed package is unchanged. The scoped ordinary allocation probe compares one literal against 262145 literals, verifies that malformed trailing input still refuses to publish terrain, and retains independent long-string and deep-nesting controls. The sync and worker fixture remains bound to the same physical JSON format and retirement checks. Decoded tokenizer values, parser nesting, registry lookup and error-path scratch remain input-dependent. Compose their limits with I/O request credits, write snapshots, receipts, flags, per-folder index contents and Q01.L2. Keep the complete native/performance/memory matrix and original S0–S6 acceptance requirements. 23 of 42 packages complete.",
+          "json_read_limits_evidence": "S4_02_Q10_JSON_READ_LIMITS_CERTIFICATE_2026_11_27.json",
+          "json_read_limits_result": "The pinned Windows Release terrain lexer validates arbitrary ignored string lengths using a 16-byte prefix. The parser accepts up to 16385 containers including the root and 4096 bytes per number. A legacy name can carry 65536 decoded bytes; the reader keeps one additional byte to identify oversize. The voxel can still use a valid numeric ID or a subsequent valid type. Invalid Unicode or a raw null suffix prevents terrain certification. Ordinary focused allocation observations cover exact limits and excess cases. The physical sync and worker fixture reads a large ignored string and retains its previous compatibility and retirement checks. The decoder's final requested-byte composition must include registry lookup and synthetic names, error scratch, terrain results and simultaneous read owners. Compose those terms with write snapshots, serialized backing, lighting receipts, flags, per-folder index contents and Q01.L2. The full native/performance/memory matrix and original S0–S6 acceptance requirements remain in scope. 23 of 42 packages complete.",
+          "synthetic_registry_evidence": "S4_02_Q10_SYNTHETIC_REGISTRY_CERTIFICATE_2026_11_27.json",
+          "synthetic_registry_result": "Legacy terrain names retain their established synthetic lookup. Synthetic admission stops at the 16-bit runtime limit, admits 61440 sequential runtime IDs and preserves their name and reverse mappings. Synthetic and rebuild ID bindings roll back all index and descriptor rows on a failed publication. Ordinary allocation refusal prefixes preserve existing IDs and permit exact retries. The physical disk worker and synchronous reload use the same registry entry. Retained placeholder cache bytes, qualified lookup scratch, synthetic strings and allocator capacity must join the Q10 byte composition. Whole-catalog rebuild rollback and side effects of successful per-voxel lookups before final JSON certification remain separate. Complete the write snapshot and encoded payload, receipts, flags, file indexes and Q01.L2, and retain the full native/performance/memory matrix and S0–S6 criteria. 23 of 42 packages complete.",
+          "json_write_evidence": "S4_02_Q10_JSON_WRITE_CERTIFICATE_2026_11_27.json",
+          "json_write_result": "The terrain JSON v4 writer sizes and fills one output allocation. Its independent ordinary request observation matches that allocation and a 64-byte numeric formatting buffer is on the stack. Empty, sparse and dense files match the v4 byte reference, including full-width IDs, packed fluid, signed coordinates and floating-point terrain weather. The single allocation refusal retires all backing and the retry emits the same bytes. Flat confirms physical async write and synchronous reload of 4096 voxels. The payload bound is per executing terrain JSON writer. Compose save snapshots and their shared light owners, binary encoding, persisted light receipts, flags, paths, file indexes and Q01.L2. The peak read term still includes registry names, synthetic entries and placeholder assets. The full native/performance/memory matrix and S0–S6 acceptance criteria remain open. 23 of 42 packages complete.",
+          "binary_write_evidence": "S4_02_Q10_BINARY_WRITE_CERTIFICATE_2026_11_27.json",
+          "binary_write_result": "The CCHK v4 writer keeps one fixed palette on the stack, counts runs and emits them directly into one exact-size buffer. The all-air, mixed and full unique-block fixtures match old format bytes through an independent reference. The collision control covers repeated lookups, and the refused output allocation leaves no retained backing. Flat physically writes and reloads the maximum emitted CCHK frame. The write payload and palette are per active binary writer. Compose these terms with save snapshots and retained padded light, receipts, flags, paths, file indexes and Q01.L2. Verify the absence of calculation-proof owners in captured snapshots. The read peak still includes registry names, synthetic entries and placeholder assets. The full native/performance/memory matrix and S0–S6 acceptance criteria remain in scope. 23 of 42 packages complete.",
+          "save_snapshot_evidence": "S4_02_Q10_SAVE_SNAPSHOT_CERTIFICATE_2026_11_27.json",
+          "save_snapshot_result": "Ordinary resident and decoded AIR save captures contain one detached chunk, its separate shared control and one coallocated light field. Padded sampling data and calculation proof owners retire with the source world. Resident captures retain persisted bytes in both formats, and decoded AIR retains its CCHK bytes after retirement. The physical fixture holds 256 independent snapshots, rejects the 257th request and saves all 256 after source retirement. A pinned ordinary-allocation snapshot occupies 17496 bytes. Snapshot plus encoder heap totals are per I/O instance and exclude other owners. Complete receipt payloads, flags, result credits, paths, file indexes, synchronous overlap, scoped allocator and process composition, the read registry and Q01.L2. Retain full native/performance/memory verification and S0–S6 acceptance. 23 of 42 packages complete.",
+          "receipt_write_evidence": "S4_02_Q10_RECEIPT_WRITE_CERTIFICATE_2026_11_27.json",
+          "receipt_write_result": "The column light v1 writer uses a canonical row emitter and one exact-size output allocation. An oversized serialized column fails before output allocation or replacement. The same emitter feeds the checksum without heap scratch for ordinary ASCII signatures. The fixtures retain byte identity, checksum rejection, Unicode and escaped strings, physical reload and retry. The 8 MiB logical and 8388647-byte MSVC output requests cover the output buffer. Escaped signature temporaries and filesystem paths are separate. Retain the current reader, repair its combined DOM and file backing, and account receipt source ownership, flags, results, paths, indexes, the read registry and Q01.L2. Full native/performance/memory and S0–S6 acceptance stay in scope. 23 of 42 packages complete.",
+          "receipt_read_evidence": "S4_02_Q10_RECEIPT_READ_CERTIFICATE_2026_11_27.json",
+          "receipt_read_result": "Read a bounded v1 column light file as typed receipts through a fixed 4096-byte input buffer. Every accepted row passes footprint validation and the canonical checksum. A result is returned only after complete syntax, size, column and ordering checks. The fixtures retain last duplicate members, escaped strings and exact physical reload, and reject excess bytes, depth and raw NUL. This bounds serialized file extent and removes the file copy and whole JSON tree. The typed output, one active row, bounded lexical storage and filesystem backing remain distinct terms. Complete queued and returned receipt admission and ownership, flag and result metadata, paths, indexes, read registry and Q01.L2 composition. The complete S0-S6 acceptance matrix stays in scope. 23 of 42 packages complete.",
+          "receipt_owners_evidence": "S4_02_Q10_RECEIPT_OWNERS_CERTIFICATE_2026_11_27.json",
+          "receipt_owners_result": "Charge receipt section backing on both I/O directions using the existing I/O slot ownership and check submitted write vector and section capacities before reserving a job. Production column capture and read retain the existing per-column limit. The restore queue reserves by count and payload bytes, links waiting and replacement nodes without allocating, and preserves accounting if a new node request is refused. The physical worker result releases its column wrapper and read credit while the same section survives in the bounded world restore queue. The section charge and column vector terms apply to the actual producer routes. Join active capture, reader, writer and restore scratch with the receipt and terrain owners, flag and result metadata, paths, indexes, registry and Q01.L2. Shared section identities can overlap between the returned I/O results and restore owner. Keep whole-process, performance and native S0-S6 acceptance in scope. 23 of 42 packages complete.",
+          "flags_write_evidence": "S4_02_Q10_FLAGS_WRITE_CERTIFICATE_2026_11_27.json",
+          "flags_write_result": "Stream the sorted and deduplicated v2 flag coordinate pairs through a 32-byte row buffer into the temporary file. Preserve signature escaping, canonical bytes, the atomic replacement and exact revision and credit. The writer preserves the old commit on controlled temporary path refusal or invalid UTF-8 and successfully retries. The physical producer defers and replays its revision while the existing flag credit is occupied. The ordinary peaks exclude the already allocated input snapshot and include asynchronous submission, temporary-file and result scopes. The producer takes one snapshot of eight bytes per marked column before allocator alignment. Join the live set backing, flag read parse and result metadata, paths and disk indexes with active terrain, receipt, registry, allocator and Q01.L2 terms. Keep full S0-S6 acceptance. 23 of 42 packages complete.",
+          "flags_read_evidence": "S4_02_Q10_FLAGS_READ_CERTIFICATE_2026_11_27.json",
+          "flags_read_result": "Read v2 completion flags by staging one native hash set and publishing after validated EOF, signature and schema. Preserve signed coordinates and last duplicate members. Deduplicate coordinates without extra node allocations and validate ignored extensions through the bounded lexer. The native world resets the old bucket high water before loading a replacement and retries a refused physical file. The loaded metadata still requires live light coverage. The MSVC set measurement accounts for current nodes, sentinel and buckets. Join its cardinality and bucket growth and the optional reset allocation refusal with flag writer snapshots and result metadata, paths, indexes, read registry and Q01.L2. Full native, performance, memory and S0-S6 acceptance stays in scope. 23 of 42 packages complete.",
+          "disk_index_evidence": "S4_02_Q10_DISK_INDEX_CERTIFICATE_2026_11_27.json",
+          "disk_index_result": "Retain sorted unique signed slice coordinates in one packed array per indexed column. Derive the highest slice and presence from the same array. Preserve filename grammar and both disk encodings. An allocation refusal after a physical commit retires the stale cache and the next lookup rebuilds it from disk. The fixtures observe four folders at most, one speculative warmup, native dual-format deduplication and recovery. Join measured per-folder column and slice high water, bucket history and directory traversal with the dirty refresh overlap, result metadata, path roots, read registry and Q01.L2. The complete S0-S6 native, performance and memory matrix stays in scope. 23 of 42 packages complete.",
+          "io_metadata_evidence": "S4_02_Q10_IO_METADATA_CERTIFICATE_2026_11_27.json",
+          "io_metadata_result": "Move the authored world folder from job to result, keep stable operation tags, and derive the terrain path only in the physical write or active diagnostics. A failed range cleanup reports the first failure and processes all remaining slices. Prepare lossless completion ring backing for the existing credit limits, including growth from a wrapped head. A held result retains its credit until delivery and release. The completion rings are allocated up front per active I/O instance. Compose their simultaneous returned-vector backing, retained strings, paths, read registry, disk-index high water, flag and terrain payloads and Q01.L2. Full native, performance, memory and S0-S6 acceptance remain in scope. 23 of 42 packages complete.",
+          "read_registry_evidence": "S4_02_Q10_READ_REGISTRY_CERTIFICATE_2026_11_27.json",
+          "read_registry_result": "Check lookup lengths against published names before making impossible qualified keys on ordinary reads. Preserve generation name-credit controls and successful qualification, exact and local precedence. Borrow a suffix for the disk synthetic Tier A check. Store each placeholder key once in its stable LRU node while indexing it by view. Preserve replacement, collision sharing, rollback and physical legacy fallback. Join registry entry high water, remaining possible qualified scratch and placeholder backing with I/O payloads, metadata, paths, disk indexes and Q01.L2. Whole-catalog replacement and early legacy mutations before full terrain certification stay in the plan. Full S0-S6 acceptance remains open. 23 of 42 packages complete.",
+          "json_packed_fluid_evidence": "S4_02_Q10_JSON_PACKED_FLUID_CERTIFICATE_2026_11_27.json",
+          "json_packed_fluid_result": "Accept the stored unsigned fluid byte for non-air JSON cells before certifying their frame. Zero or omitted fluid remains valid for air. Physical JSON save and stream reload preserve falling water, and publication on a live column token preserves the byte. Malformed suffix and invalid fluid controls cannot certify terrain. The existing lexer, codec admission and decoded buffer ownership remain in force.",
+          "ready_owner_evidence": "S4_02_Q10_READY_OWNERSHIP_CERTIFICATE_2026_11_27.json",
+          "ready_owner_result": "Reserve one ranked selection and one result vector before moving any ready result. The optional field-dependent result gets the first slot, then ordinary ranking and ties apply. A ranking refusal leaves the original ready queue for the next tick. Reuse the delivered vector for the deferred suffix and compact the cancelled ring in place. The native fixture joins the ring slot requests with one full returned vector while all read credits are occupied, releases one credit for its successor, and then retires cancelled and escaped results.",
+          "live_composition_evidence": "S4_02_Q10_IO_COMPOSITION_CERTIFICATE_2026_11_27.json",
+          "active_codec_composition_evidence": "S4_02_Q10_ACTIVE_CODEC_COMPOSITION_CERTIFICATE_2026_11_28.json",
+          "active_codec_composition_result": "Actual terrain and flag codec scratch and two escaped vectors of one shared save batch are sampled together. The diagnostic accepts distinct delivery buffers with one credit and refuses a repeated vector. Both dedicated and shared terrain pool cases pass. Numeric encoding uses no temporary block registry. The Q08/Q10 named subtotal includes binary read and write payloads, save snapshots and rings. Dynamic world, JSON, receipts, flags, index and platform terms remain open.",
+          "live_composition_result": "Join actual pending callable and path allocations, parked workers, completed results and supplied delivered buffers. Shared payload and admission controls are joined once, with per-direction slots matched against live counters. Include pool, ring and delivered vector backing and the same storage index. The legacy fixture measures the supplied live registry graph including its synthetic entry and placeholder cache once. Omitted unique credits and foreign deliveries fail the observation.",
+          "disk_index_history_evidence": "S4_02_Q10_DISK_HISTORY_CERTIFICATE_2026_11_27.json",
+          "disk_index_history_result": "Bound stale removals independently of the live savestate at 256 columns and 16384 packed slice slots per cached folder. Unindexed absent cleanup creates no dirty records. An over-budget invalidation retires the cached folder. Refreshes share the warmup filename grammar. Verified save acknowledgements and fresh reconstruction protect committed and removed slices. A fresh bucket table moves surviving nodes after a large shrink.",
+          "limit_join": {
+            "card": "A07",
+            "receipt": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+              "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+              "bytes": 5242
+            }
+          },
+          "before_limit_join": "CHECK",
+          "queue_limits": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+            "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+            "bytes": 3147
+          }
+        },
+        {
+          "id": "LIMIT-C1.Q11_Q12",
+          "status": "PASS",
+          "required_result": "Seed/seal and face-repair pending storage versus actual ingress/residency, duplicates/retirement/cap admission; existing drain budgets are not memory limits.",
+          "limit_join": {
+            "card": "A08",
+            "receipt": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LIMIT_JOIN_PROGRESS_2026_12_13.json",
+              "sha256": "495e66821282d9a35332c0474965787b73b6fe25531e83bd9288f9b8b3635057",
+              "bytes": 5242
+            }
+          },
+          "before_limit_join": "CHECK"
+        }
+      ]
+    }
+  ],
+  "source_limits": [
+    {
+      "queues": [
+        "Q01"
+      ],
+      "source": "src/World/Streaming/ColumnFlowScheduler.h",
+      "observed": "Q01 supported record domain N and allocator 304*(N+1), plus scheduler lifecycle and pressure. Combined default owner/admission and S4.02 remain open.",
+      "before_A05": "Scheduler max1024 live/index entries, existing-key merge allowed at full, new-key refusal explicit. Owned/internal policy ingress retains refused intent in source-world records; bounded64-record readmission current native PASS. Dispatch/retry metadata source bounds48 each. World-record/stage cardinality and allocator byte accounting not closed.",
+      "A05": {
+        "status": "PASS_J32_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "132b4400b935bcb070861990bdd33146c6bb770a9079bf03ff0ad9e2b65bdb41",
+          "bytes": 26965
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A05_J32"
+        }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    },
+    {
+      "queues": [
+        "Q02"
+      ],
+      "source": "src/Render/Mesh/ChunkDirtySet.h",
+      "observed": "Q02 twelve-cell Dirty backing and per-call source bounds, deferred FIFO 256 and separate RAA, reentry and actual publication. Combined default owner/admission and S4.02 remain open.",
+      "before_A05": "ReserveCapacity is reservation, not hard cap. Deferred/dirty producer bounds require LIMIT-C1.",
+      "A05": {
+        "status": "PASS_J32_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "132b4400b935bcb070861990bdd33146c6bb770a9079bf03ff0ad9e2b65bdb41",
+          "bytes": 26965
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A05_J32"
+        }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    },
+    {
+      "queues": [
+        "Q03"
+      ],
+      "source": "src/Render/Mesh/MeshCaptureStore.h",
+      "observed": "kMaxRetainedEntries=512; snapshot byte credits shared with Q05; capacity and pressure eviction. Worker capture disabled.",
+      "cpu_join": {
+        "status": "PASS_A06_CPU_JOIN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_CPU_JOIN_ACCEPTANCE_2026_12_12.json",
+          "sha256": "cb9db0405fa77ced3f9f4a77f253008785795b259b1bdcf5544bc7d6a90c6cd3",
+          "bytes": 5041
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_CPU_JOIN"
+        }
+      },
+      "A06": {
+        "status": "PASS_A06_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+          "bytes": 16708
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_MAPPING"
+        }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    },
+    {
+      "queues": [
+        "Q04",
+        "Q05"
+      ],
+      "source": "src/Core/Jobs/PipelineAdmission.h",
+      "observed": "Defaults: snapshot96MiB, result128MiB, GPU256MiB, shared work slots8. Runtime setters exist; record actual fixture settings in receipts.",
+      "cpu_join": {
+        "status": "PASS_A06_CPU_JOIN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_CPU_JOIN_ACCEPTANCE_2026_12_12.json",
+          "sha256": "cb9db0405fa77ced3f9f4a77f253008785795b259b1bdcf5544bc7d6a90c6cd3",
+          "bytes": 5041
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_CPU_JOIN"
+        }
+      },
+      "A06": {
+        "status": "PASS_A06_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+          "bytes": 16708
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_MAPPING"
+        }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    },
+    {
+      "queues": [
+        "Q04"
+      ],
+      "source": "src/Render/Mesh/AsyncMeshBuilder.h",
+      "observed": "Pipeline depth workers*6; completed default runtime MeshCompletedSlots or workers*6; completed capacity mutable.",
+      "current_retry": {
+        "status": "PASS_A06_Q04_RETRY_CURRENT_RELEASE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q04_RETRY_ACCEPTANCE_2026_12_12.json",
+          "sha256": "a43b4245c0bffe367401782eab223db2399fdd2f503b4130e02d47d12b8fb040",
+          "bytes": 4053
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q04-retry-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_Q04_RETRY"
+        }
+      },
+      "cpu_join": {
+        "status": "PASS_A06_CPU_JOIN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_CPU_JOIN_ACCEPTANCE_2026_12_12.json",
+          "sha256": "cb9db0405fa77ced3f9f4a77f253008785795b259b1bdcf5544bc7d6a90c6cd3",
+          "bytes": 5041
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_CPU_JOIN"
+        }
+      },
+      "A06": {
+        "status": "PASS_A06_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+          "bytes": 16708
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_MAPPING"
+        }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    },
+    {
+      "queues": [
+        "Q05"
+      ],
+      "source": "src/Core/Jobs/JobThreadPool.h",
+      "observed": "TryEnqueue default pending256; legacy Enqueue lossless/unbounded. Do not claim boundedness of all callers from TryEnqueue alone. Lossless API itself imposes no pending cap. Per-owner production calls bounded separately by IO credits (513 shared or 256+257 split, flags1) and cooperative leases (at most8).",
+      "producer_counts": {
+        "status": "PASS_A06_Q05_POOL_PRODUCERS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q05_POOL_ACCEPTANCE_2026_12_12.json",
+          "sha256": "9984e6a5eeb17405eb45714f19b88d95c468643e5b3f02b206cd504c62ee8cf8",
+          "bytes": 6767
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_Q05_POOL"
+        }
+      },
+      "A06": {
+        "status": "PASS_A06_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+          "bytes": 16708
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_MAPPING"
+        }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    },
+    {
+      "queues": [
+        "Q06"
+      ],
+      "source": "src/Render/Mesh/GpuMeshPipeline.h",
+      "observed": "Default packed slots2048/readback8; GPU pending byte credits256MiB now acquired by actual ApplyMeshResult and owned through pending lifetime. Pending payload+reserved staging envelope; globally preallocated pipeline buffers/shared fields separate. Full producer/memory envelope LIMIT-C1, cancel/late mixed-owner Q06-C2.",
+      "q06_gpu": {
+        "status": "PASS_A06_Q06_GPU",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q06_GPU_ACCEPTANCE_2026_12_12.json",
+          "sha256": "96898c7c269bc3173244a32b6169ab30439a1ec00c38aa59cd411dd2b92c1b8c",
+          "bytes": 7488
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_Q06_GPU"
+        }
+      },
+      "A06": {
+        "status": "PASS_A06_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+          "bytes": 16708
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_MAPPING"
+        }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    },
+    {
+      "queues": [
+        "Q08",
+        "Q10"
+      ],
+      "source": "src/World/Persistence/WorldPersistence.h",
+      "observed": "Load retry max4; FIFO priority/normal and deferred Y-band maps; pending load/save maps. Retry count/drain budget is not memory cap; production limits require LIMIT-C1.",
+      "q08_queues": {
+        "status": "PASS_A07_Q08_QUEUES",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q08_QUEUES_ACCEPTANCE_2026_12_12.json",
+          "sha256": "81833c3b066cf4430c95283ed2481e0889b241057c77b33f9dc3532f9bd796fd",
+          "bytes": 7666
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A07_Q08_QUEUES"
+        }
+      },
+      "q08_async": {
+        "status": "PASS_A07_Q08_ASYNC",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q08_ASYNC_ACCEPTANCE_2026_12_13.json",
+          "sha256": "27df9217772cc197af266969f0813ec8293e8ebf63758118aa26d58aa4d78c87",
+          "bytes": 4844
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A07_Q08_ASYNC"
+        }
+      },
+      "q10_delivery": {
+        "status": "PASS_A07_Q10_DELIVERY",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_DELIVERY_ACCEPTANCE_2026_12_13.json",
+          "sha256": "efbb5c7e61afd5d0ee9274d9113726ef0cafdae44c9ea6316af8a89e3bb46f8b",
+          "bytes": 18739
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A07_Q10_DELIVERY"
+        }
+      },
+      "q10_pending": {
+        "status": "PASS_A07_Q10_PENDING",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_PENDING_ACCEPTANCE_2026_12_13.json",
+          "sha256": "d4769ffcf71f2b0acda5ec272873dc8f5943e0db0ae2d473a5b81f5091fe5fb0",
+          "bytes": 14551
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A07_Q10_PENDING"
+        }
+      },
+      "A07": {
+        "status": "PASS_A07_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+          "sha256": "d2e44bb0911f9c1b12fffb152040b7cb736be290a93605257d1090fbc7599b63",
+          "bytes": 18958
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A07_MAPPING"
+        }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    },
+    {
+      "queues": [
+        "Q10"
+      ],
+      "source": "src/World/IO/AsyncChunkIO.h",
+      "observed": "Legacy Enqueue for background IO; completed load/save queues and separate light-flags pool. Must inspect producer envelope before claiming bounded memory.",
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    },
+    {
+      "queues": [
+        "Q04"
+      ],
+      "source": "src/Render/Mesh/AsyncMeshBuilder.cpp",
+      "observed": "Forget now retires exact queued/completed job and matching retry receipts. Retry vectors and per-coordinate cancellation scans have no separately verified numeric envelope in this receipt; LIMIT-C1/S6.04 retain this obligation. No permanent job-history map introduced.",
+      "cpu_join": {
+        "status": "PASS_A06_CPU_JOIN",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_CPU_JOIN_ACCEPTANCE_2026_12_12.json",
+          "sha256": "cb9db0405fa77ced3f9f4a77f253008785795b259b1bdcf5544bc7d6a90c6cd3",
+          "bytes": 5041
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_CPU_JOIN"
+        }
+      },
+      "A06": {
+        "status": "PASS_A06_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+          "bytes": 16708
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A06_MAPPING"
+        }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    },
+    {
+      "queues": [
+        "Q09"
+      ],
+      "source": "src/World/Chunks/ChunkLoadScheduler.h",
+      "observed": "Actual request and physical output leases, per-input signed write domains, active, ready and Tick ownership. Combined A08 open.",
+      "q09_generation": {
+        "status": "PASS_A08_Q09_GENERATION",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q09_GENERATION_ACCEPTANCE_2026_12_13.json",
+          "sha256": "7751214075cd2a5bb4a7bad6460cebbb9a35c533469e9ad1e747948553d7aba9",
+          "bytes": 24107
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_Q09_GENERATION"
+        }
+      },
+      "a08_joint": {
+        "status": "PASS_A08_JOINT",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_JOINT_ACCEPTANCE_2026_12_13.json",
+          "sha256": "7c55debc88a82d3fbb71cf900db705c6a15e89d3e994ac3a7d0e843f93c1ae8d",
+          "bytes": 6625
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_JOINT"
+        }
+      },
+      "A08": {
+        "status": "PASS_A08_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+          "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+          "bytes": 16201
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_MAPPING"
+        }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    },
+    {
+      "queues": [
+        "Q11"
+      ],
+      "source": "src/World/Streaming/WorldStreaming.cpp",
+      "observed": "Seed list and index, shore deque and indices, rollback, retry and replacement. Joint bound and native drain pending.",
+      "q11_seal": {
+        "status": "PASS_A08_Q11_SEAL",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q11_SEAL_ACCEPTANCE_2026_12_13.json",
+          "sha256": "27b1757998a23cec9ff9833c5d8b364b2e236146e8eaf3223bb0b5d2d8e0a0e0",
+          "bytes": 3502
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_Q11_SEAL"
+        }
+      },
+      "a08_native": {
+        "status": "PASS_A08_NATIVE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_NATIVE_ACCEPTANCE_2026_12_13.json",
+          "sha256": "3aa34f371b43ba8a9e4b249e594532fe501e1ccbc812125559eb84c4acc292e5",
+          "bytes": 3063
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_NATIVE"
+        }
+      },
+      "a08_joint": {
+        "status": "PASS_A08_JOINT",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_JOINT_ACCEPTANCE_2026_12_13.json",
+          "sha256": "7c55debc88a82d3fbb71cf900db705c6a15e89d3e994ac3a7d0e843f93c1ae8d",
+          "bytes": 6625
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_JOINT"
+        }
+      },
+      "a08_storage": {
+        "status": "PASS_A08_STORAGE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_STORAGE_ACCEPTANCE_2026_12_13.json",
+          "sha256": "bbfef1341d8785ff0a86ecdf975497e425cbcd0a9662cb50973d33be5318d0d2",
+          "bytes": 5659
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_STORAGE"
+        }
+      },
+      "a08_ingress": {
+        "status": "PASS_A08_INGRESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_INGRESS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "535fc1c36cec0bfbc02e3d0e595c4a20da6cee64f19c004de9389db0269b55cd",
+          "bytes": 2307
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-ingress-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_INGRESS"
+        }
+      },
+      "a08_profile": {
+        "status": "PASS_A08_PROFILE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_PROFILE_ACCEPTANCE_2026_12_13.json",
+          "sha256": "ebdc3d80dec2bceb5a12e66d84c55a3392778c18c0f696397ba70aacf9749866",
+          "bytes": 4040
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_PROFILE"
+        }
+      },
+      "A08": {
+        "status": "PASS_A08_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+          "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+          "bytes": 16201
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_MAPPING"
+        }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    },
+    {
+      "queues": [
+        "Q12"
+      ],
+      "source": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "observed": "Actual FIFO, index, rollback, retirement, rotation and epoch change. Joint domain and native acceptance pending.",
+      "q12_face": {
+        "status": "PASS_A08_Q12_FACE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q12_FACE_ACCEPTANCE_2026_12_13.json",
+          "sha256": "7e648d1474c2527cc98a9f1a8365aedc26038db43ca3a5656bdcd00cc4ac5244",
+          "bytes": 7178
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r2\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_Q12_FACE"
+        }
+      },
+      "a08_native": {
+        "status": "PASS_A08_NATIVE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_NATIVE_ACCEPTANCE_2026_12_13.json",
+          "sha256": "3aa34f371b43ba8a9e4b249e594532fe501e1ccbc812125559eb84c4acc292e5",
+          "bytes": 3063
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_NATIVE"
+        }
+      },
+      "a08_joint": {
+        "status": "PASS_A08_JOINT",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_JOINT_ACCEPTANCE_2026_12_13.json",
+          "sha256": "7c55debc88a82d3fbb71cf900db705c6a15e89d3e994ac3a7d0e843f93c1ae8d",
+          "bytes": 6625
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_JOINT"
+        }
+      },
+      "a08_storage": {
+        "status": "PASS_A08_STORAGE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_STORAGE_ACCEPTANCE_2026_12_13.json",
+          "sha256": "bbfef1341d8785ff0a86ecdf975497e425cbcd0a9662cb50973d33be5318d0d2",
+          "bytes": 5659
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-storage-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_STORAGE"
+        }
+      },
+      "a08_ingress": {
+        "status": "PASS_A08_INGRESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_INGRESS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "535fc1c36cec0bfbc02e3d0e595c4a20da6cee64f19c004de9389db0269b55cd",
+          "bytes": 2307
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-ingress-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_INGRESS"
+        }
+      },
+      "a08_profile": {
+        "status": "PASS_A08_PROFILE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_PROFILE_ACCEPTANCE_2026_12_13.json",
+          "sha256": "ebdc3d80dec2bceb5a12e66d84c55a3392778c18c0f696397ba70aacf9749866",
+          "bytes": 4040
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-profile-r2\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_PROFILE"
+        }
+      },
+      "A08": {
+        "status": "PASS_A08_MAPPING_REQUIRES_COMMITTED_WITNESS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+          "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+          "bytes": 16201
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-mapping-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_MAPPING"
+        }
+      },
+      "queue_limits": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_LIMITS_PROGRESS_2026_12_13.json",
+        "sha256": "92b3bc74318f0f5209c44a935f7454ae93059887071b155b42fe004e0c36a655",
+        "bytes": 3147
+      }
+    }
+  ],
+  "tests": [
+    "item_render_asset_test",
+    "log_allocation_lifecycle_test",
+    "log_runtime_source_test",
+    "glog_resource_source_test",
+    "async_relight_lifecycle_test",
+    "async_relight_storage_test",
+    "async_relight_resize_test",
+    "async_relight_overflow_refusal_test",
+    "async_relight_pipeline_storage_test",
+    "async_relight_working_storage_test",
+    "async_relight_capture_domain_test",
+    "relight_compute_storage_test",
+    "relight_retry_pressure_test",
+    "relight_retry_retirement_test",
+    "air_relight_install_test",
+    "catalog_relight_queue_owners_test",
+    "mesh_worker_overflow_refusal_test",
+    "mesh_dirty_handoff_test",
+    "mesh_capture_policy_refusal_test",
+    "mesh_capture_allocation_refusal_test",
+    "mesh_capture_worker_handoff_test",
+    "mesh_worker_allocation_refusal_test",
+    "mesh_pre_credit_memory_test",
+    "published_light_refusal_test",
+    "published_light_cancel_refusal_test",
+    "published_light_notification_test",
+    "mesh_publication_notice_test",
+    "mesh_boundary_repair_notice_test",
+    "mesh_orphan_first_repair_test",
+    "mesh_enter_rejected_cpu_repair_test",
+    "sync_mesh_dirty_progress_test",
+    "mesh_soft_defer_hold_admission_test",
+    "mesh_cpu_lifecycle_handoff_test",
+    "stale_mesh_dirty_handoff_test",
+    "catalog_publication_roots_test",
+    "catalog_mesh_queue_owners_test",
+    "catalog_running_mesh_owner_join_test",
+    "catalog_publication_roots_driver_test",
+    "gpu_material_visibility_gles_driver_test",
+    "gpu_material_visibility_driver_test",
+    "gpu_legacy_face_storage_driver_test",
+    "gpu_cache_fallback_delivery_driver_test",
+    "gpu_packed_kick_storage_driver_test",
+    "gpu_packed_sync_finish_driver_test",
+    "gpu_packed_async_range_driver_test",
+    "gpu_packed_histogram_range_driver_test",
+    "gpu_packed_mutable_read_driver_test",
+    "gpu_packed_host_phase_driver_test",
+    "gpu_packed_host_phase_histogram_driver_test",
+    "gpu_packed_active_worker_driver_test",
+    "gpu_packed_active_cohort_driver_test",
+    "gpu_packed_stock_transient_driver_test",
+    "section_render_light_bindings_driver_test",
+    "gpu_geometry_light_lifecycle_driver_test",
+    "gpu_packed_settings_handoff_driver_test",
+    "gpu_packed_publication_notice_driver_test",
+    "gpu_packed_boundary_notice_driver_test",
+    "gpu_packed_parked_repair_driver_test",
+    "gpu_packed_first_reject_driver_test",
+    "gpu_packed_stale_dark_reject_driver_test",
+    "gpu_packed_expired_lit_reject_driver_test",
+    "gpu_packed_live_lit_reject_driver_test",
+    "cross_light_bindings_gles_driver_test",
+    "pipeline_retained_storage_test",
+    "runtime_name_storage_test",
+    "engine_thread_storage_test",
+    "allocator_owner_source_test",
+    "allocator_owner_census_test",
+    "catalog_runtime_domain_test",
+    "allocator_owner_graph_test",
+    "allocator_worker_threads_test",
+    "worker_storage_lifetime_test",
+    "allocator_returned_controls_test",
+    "generation_producer_retirement_test",
+    "scheduler_control_refusal_test",
+    "resident_generation_progress_test",
+    "generation_buffer_ownership_test",
+    "catalog_cooperative_owners_test",
+    "gpu_light_transport_driver_test",
+    "completed_job_queue_test",
+    "column_flow_scheduler_test",
+    "decor_mesh_integration_test",
+    "chunk_dirty_storage_source_test",
+    "inventory_icon_fingerprint_test",
+    "catalog_worker_retirement_test",
+    "texture_publication_driver_test",
+    "texture_publication_mixed_window_test",
+    "catalog_gpu_texture_owner_binding_test"
+  ],
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "allocator_owner_source_test",
+      "application_operation_storage_test",
+      "async_io_storage_test",
+      "async_relight_lifecycle_test",
+      "catalog_worker_retirement_test",
+      "chunk_dirty_storage_source_test",
+      "column_flow_scheduler_test",
+      "completed_job_queue_test",
+      "decor_mesh_integration_test",
+      "engine_thread_storage_test",
+      "gpu_light_transport_driver_test",
+      "inventory_icon_fingerprint_test",
+      "item_render_asset_test",
+      "log_allocation_lifecycle_test",
+      "pipeline_retained_storage_test",
+      "runtime_name_storage_test",
+      "texture_publication_driver_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-j",
+      "1",
+      "--no-tests=error",
+      "--timeout",
+      "180",
+      "--output-on-failure",
+      "--output-junit",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\tests.xml",
+      "-R",
+      "^(item_render_asset_test|log_allocation_lifecycle_test|log_runtime_source_test|glog_resource_source_test|async_relight_lifecycle_test|async_relight_storage_test|async_relight_resize_test|async_relight_overflow_refusal_test|async_relight_pipeline_storage_test|async_relight_working_storage_test|async_relight_capture_domain_test|relight_compute_storage_test|relight_retry_pressure_test|relight_retry_retirement_test|air_relight_install_test|catalog_relight_queue_owners_test|mesh_worker_overflow_refusal_test|mesh_dirty_handoff_test|mesh_capture_policy_refusal_test|mesh_capture_allocation_refusal_test|mesh_capture_worker_handoff_test|mesh_worker_allocation_refusal_test|mesh_pre_credit_memory_test|published_light_refusal_test|published_light_cancel_refusal_test|published_light_notification_test|mesh_publication_notice_test|mesh_boundary_repair_notice_test|mesh_orphan_first_repair_test|mesh_enter_rejected_cpu_repair_test|sync_mesh_dirty_progress_test|mesh_soft_defer_hold_admission_test|mesh_cpu_lifecycle_handoff_test|stale_mesh_dirty_handoff_test|catalog_publication_roots_test|catalog_mesh_queue_owners_test|catalog_running_mesh_owner_join_test|catalog_publication_roots_driver_test|gpu_material_visibility_gles_driver_test|gpu_material_visibility_driver_test|gpu_legacy_face_storage_driver_test|gpu_cache_fallback_delivery_driver_test|gpu_packed_kick_storage_driver_test|gpu_packed_sync_finish_driver_test|gpu_packed_async_range_driver_test|gpu_packed_histogram_range_driver_test|gpu_packed_mutable_read_driver_test|gpu_packed_host_phase_driver_test|gpu_packed_host_phase_histogram_driver_test|gpu_packed_active_worker_driver_test|gpu_packed_active_cohort_driver_test|gpu_packed_stock_transient_driver_test|section_render_light_bindings_driver_test|gpu_geometry_light_lifecycle_driver_test|gpu_packed_settings_handoff_driver_test|gpu_packed_publication_notice_driver_test|gpu_packed_boundary_notice_driver_test|gpu_packed_parked_repair_driver_test|gpu_packed_first_reject_driver_test|gpu_packed_stale_dark_reject_driver_test|gpu_packed_expired_lit_reject_driver_test|gpu_packed_live_lit_reject_driver_test|cross_light_bindings_gles_driver_test|pipeline_retained_storage_test|runtime_name_storage_test|engine_thread_storage_test|allocator_owner_source_test|allocator_owner_census_test|catalog_runtime_domain_test|allocator_owner_graph_test|allocator_worker_threads_test|worker_storage_lifetime_test|allocator_returned_controls_test|generation_producer_retirement_test|scheduler_control_refusal_test|resident_generation_progress_test|generation_buffer_ownership_test|catalog_cooperative_owners_test|gpu_light_transport_driver_test|completed_job_queue_test|column_flow_scheduler_test|decor_mesh_integration_test|chunk_dirty_storage_source_test|inventory_icon_fingerprint_test|catalog_worker_retirement_test|texture_publication_driver_test|texture_publication_mixed_window_test|catalog_gpu_texture_owner_binding_test)$"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\async_io_storage_test.exe",
+      "build\\desktop-msvc\\a11-joint-release-r1\\async_io_storage_test.json"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "build\\desktop-msvc\\a11-joint-release-r1\\application_operation_storage_test.json"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\startup",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ],
+    [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "build/desktop-msvc/a11-joint-release-r1/gui",
+      "--startup-only",
+      "--normal-shutdown",
+      "--process-timeout",
+      "300"
+    ]
+  ],
+  "timeout_seconds": [
+    2100,
+    4500,
+    300,
+    300,
+    1800,
+    600,
+    420
+  ],
+  "env": {
+    "CUBA_ITEM_LAB_PREVIEW_GPU_QA": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a11-joint-release-r1\\lab.json"
+  },
+  "gates": [
+    "All 88 CTest Release cases pass without skips plus IO and application storage evidence",
+    "two native startup-only runs with provenance startup runtime normal exit and config restoration, generation shutdown and World_261 Item Lab with same context retirement. Unrequested route and full performance remain UNTESTED",
+    "31 ledger dispositions and 13 source entries, explicit inactive Q03-N1 and reused Q04, engine C05/C06/E11/E12 with preserved external gates"
+  ],
+  "artifacts": "build\\desktop-msvc\\a11-joint-release-r1"
+}

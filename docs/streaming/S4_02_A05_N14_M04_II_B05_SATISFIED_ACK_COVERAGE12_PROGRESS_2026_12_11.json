@@ -1,0 +1,68 @@
+{
+  "status": "PASS_ACTUAL_SATISFIED_ACK7_AND_ORIGINAL_O40_O51_PHYSICAL_REFUSALS_NATIVE_OPEN",
+  "head": "7909c834ae5de3b36255fe0d28c57f7b004fd84a",
+  "source_sha256": "2bb127c7f8231dd34007be4c7ebe2e5e9e67cc88f353544076a9e62498440e82",
+  "controls_passed": 7,
+  "actual_original_positive_case_ids": [
+    "O40",
+    "O41",
+    "O42",
+    "O43",
+    "O44",
+    "O45",
+    "O46",
+    "O47",
+    "O48",
+    "O49",
+    "O50",
+    "O51"
+  ],
+  "actual_original_positive_cases": 12,
+  "new_original_physical_cutoffs": 552,
+  "historical_physical_cutoffs_preserved": 265,
+  "physical_cutoffs_total": 817,
+  "expected_rejection_cases": [
+    "O46",
+    "O47"
+  ],
+  "rejected_cases_recovery_accepted": false,
+  "original_operations_unchanged": true,
+  "exact_engine_inverse": true,
+  "historical_control_failures_retained": 2,
+  "physical_refusals_complete": false,
+  "native_coverage13_complete": false,
+  "full51_request_membership_complete": false,
+  "full_original_refusal_matrix_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "verified_reference_count": 79,
+  "schema": "s4.02.b05-satisfied-ack-coverage12-progress.v1",
+  "date": "2026-12-11",
+  "tested_head": "7909c834ae5de3b36255fe0d28c57f7b004fd84a",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-satisfied-ack-repair-r3\\independent-verification.json",
+    "sha256": "18f6d13fd0aeb52484e1c543cdd3c3caea0d312694aedebbba116819d1593e78",
+    "bytes": 22141
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-satisfied-ack-repair-r3\\source-freeze.json",
+    "sha256": "1d882f0882006d04448fa9a9656ff8c75c2a7aef8b1acb08b2f2a7d79e3fbe53",
+    "bytes": 339587
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_SATISFIED_ACK_REPAIR_2026_12_11.json",
+    "sha256": "ba7bfd6273abf57028b8e7532fd3d485fbf8012691da0481fd1d05d9f3c4fd9a",
+    "bytes": 4180
+  },
+  "oracle_correction": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_SATISFIED_ACK_RECOVERY_ORACLE_2026_12_11.json",
+    "sha256": "0ef03c94e2c87196aa5ee12c703f5313b1fce282698fc4b5f827e9fa1c84c917",
+    "bytes": 1567
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-satisfied-ack-repair-r3/checkpoint-repair-r1/b05-satisfied-ack-coverage12.json",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 satisfied-ack repair and original O40-O51 scoped positive evidence accepted only,not full B05. Actual current published requests with inactive absent geometry/light desire now acknowledge only matching targets;no allocation/new attempt/coverage,active/newer/inactive desires preserved. Exact entire production CPP inverse;actual7 controls and existing demand regression PASS. Both initial final-oracle FAILs retained:normal immediate rebuild advances actual work3->4;correct final control requires real post-rebuild publication=current work>=newer request. Original shared12 setup/operations/criteria unchanged;all O40-O51 PASS,queried GL,real empty->drawable/current successor/signed horizontal/normal same-frame coalescing versus next-frame/vertical effects and independentY63 preserved. O46 unknown and O47 real recreated incarnation below retained generation prove actual rejection only;their recovery still OPEN. Frozen552 new ordinary physical positions;prior265 preserved,total817. Together with historical39 there is individual positive evidence for all original51,but full51 current physical-consumer/denial/native qualification is NOT complete. No replay of accepted O39. NEXT fix finite C04 physical denial membership from original arrays before running refusals:all20 physical cases,817 slots,original nonGL108 receipt retained;normal recovery and data/owner conservation required,do not invent cold branches or shrink arrays. Join physical consumers for prior callback-only31;C06 genuine E01 omission/context/passive/restoration;C07 canonical current Release,strict shared coverage/pipeline native wrapper gates and actual native/dependencies;C08 entire B05 receipt/witness. Keep remaining B06-B08/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full S0-S6 exits. M04 4/8,B01-B04 only;N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds."
+}

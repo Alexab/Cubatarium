@@ -1,0 +1,126 @@
+{
+  "status": "PASS_TALL_RELIT_AND_RETRY_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_COLUMNS_2026_12_16.json",
+    "sha256": "b49ece86806b1bf376c2059458afd90b9bc517c5f2581435d0793814425c933f",
+    "bytes": 8993
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_AGE_RESULT_2026_12_16.json",
+    "sha256": "6b2359d8eaf78f22c256054e848bb854f51f8c8007ff8fd2117185676d983389",
+    "bytes": 5306
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "60ff3364687205d06bf550e6572305db139896d156d0618892c27831ca610d49",
+      "bytes": 11997
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "e8270d2d62a98b32b7fcb6e77fdf5e04df9af3bd9f3017cdeefdde15196dd95e",
+      "bytes": 47299
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldMeshServiceTest.cpp",
+      "sha256": "41da6f466174887b12a480f35fd9dec211ea58c7a2eeb49ac6255833c2948b73",
+      "bytes": 22288
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "758c476b4ef8cb1a89368418ea014fb60d24637d079e3d3ffde3a0b97046e5a2",
+      "bytes": 666008
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtyStorageDomain.h",
+      "sha256": "01cea552127c2d2273752b269f832c196c2093f932575f60467663e9cd0c6872",
+      "bytes": 5271
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\backing.json",
+      "sha256": "1e4646d05805ac343819e082aec13b39335b65e60b5086006a155f7576e0c39b",
+      "bytes": 690
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\backing.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\build.log",
+      "sha256": "5181a129db8ad6380bf759b00a711b5f63e8c78171fd21d0be57bd841623322e",
+      "bytes": 4033
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\ctest.log",
+      "sha256": "29a7e9ffe2dd804960b148b4c6eb9bdf4b527f27b679519968ae2d66be649fb6",
+      "bytes": 902
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\deferred.json",
+      "sha256": "9d6a117baa8ba24a72fc0888a6d81fb2a7b904a698f483443d458e9aa7c597b4",
+      "bytes": 2289
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\deferred.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\final.json",
+      "sha256": "2e8234843df19668349e03f53b856b05584fc5eaf1abd53df18e64da5adb9486",
+      "bytes": 84970
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\final.log",
+      "sha256": "cc4e9b95ab866274b49efa57797bfd8f178d8eb84539d875d2bd7f3ae14acfe5",
+      "bytes": 51
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\fixed-negative-build.log",
+      "sha256": "54068dc7abca2b4ad2708037248919fac83cdba247bb630342f4c2931bc8d4e5",
+      "bytes": 261
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\fixed-negative.log",
+      "sha256": "3f8326416627cf9c10fccf8e44d53249160f63b97964c76e6ea6aee52f94d25b",
+      "bytes": 69
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\negative-build.log",
+      "sha256": "938dffd6bb0d93f69dd8828c49f12ff24683b39709a809d2ec16d7ce6bce7302",
+      "bytes": 218
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\negative.log",
+      "sha256": "6d588cd4107cd0c6cc2ba722f8aaf2e028985378d4008a95be844fc65fb32244",
+      "bytes": 65
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\owners.log",
+      "sha256": "fe9d070f39662f71b76deeba33b40a99f800ee581352b8e47519166e50a48904",
+      "bytes": 24799
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\retry-negative-build.log",
+      "sha256": "90d94da7158c7cb01289e998dd637a8ab143ba6467b19c7fd71990c3f0427797",
+      "bytes": 211
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-columns\\retry-negative.log",
+      "sha256": "e22b49f0be08d5c959d9c03f758b5fe4eaf49958dcc9be0392d55fd713effa24",
+      "bytes": 29
+    }
+  ],
+  "checks": "Test project C:/Projects/Cubatarium/build/desktop-msvc\n    Start  87: mesh_ghost_prune_bound_test\n1/5 Test  #87: mesh_ghost_prune_bound_test .......   Passed    0.08 sec\n    Start  88: mesh_dirty_handoff_test\n2/5 Test  #88: mesh_dirty_handoff_test ...........   Passed    0.09 sec\n    Start 104: stale_mesh_dirty_handoff_test\n3/5 Test #104: stale_mesh_dirty_handoff_test .....   Passed    0.08 sec\n    Start 241: world_mesh_service_test\n4/5 Test #241: world_mesh_service_test ...........   Passed    0.08 sec\n    Start 242: chunk_dirty_storage_source_test\n5/5 Test #242: chunk_dirty_storage_source_test ...   Passed    0.03 sec\n\n100% tests passed, 0 tests failed out of 5\n\nLabel Time Summary:\nintegration    =   0.26 sec*proc (3 tests)\nmemory         =   0.26 sec*proc (3 tests)\nstreaming      =   0.26 sec*proc (3 tests)\nunit           =   0.11 sec*proc (2 tests)\n\nTotal Test time (real) =   0.39 sec\n",
+  "history": [
+    "world_mesh_service_test: sparse tall relit outside camera probe\n",
+    "world_mesh_service_test: overflow relit considered on fair rotation\n",
+    "world_mesh_service_test: OK\n"
+  ],
+  "bound": "Two column map lookups with up to 64 actual FirstMesh keys per column independent of Y extent. One-shot column epochs for overflow owners on fair selection. New admissions inherit consumed epoch. Total <=512 candidate inputs. Retry after failed 100th visibility query repeats identical prefix. Map projection charges actual node types.",
+  "scope": "257/4096 plus sparse and dense synthetic columns. No native route or dispatch acceptance. V07 open.",
+  "next_action": "RC V07 D04 R6. Measure real cache dispatch under steady arrivals with multiple eligible competitors and gates. Account for legacy materialization and service bounds. Preserve native Release regression, V01 R39, V12 and all exits."
+}

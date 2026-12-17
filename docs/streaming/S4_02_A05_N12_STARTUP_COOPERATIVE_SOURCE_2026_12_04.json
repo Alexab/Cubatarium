@@ -1,0 +1,655 @@
+{
+  "schema": "s4.02.a05.n12.startup-cooperative-source.v1",
+  "status": "PASS_FULL8_N12_STARTUP_COOPERATIVE_SOURCE_REQUIRES_COMMITTED_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "d474831ea29177eeda4420d378b5932a73f287dd",
+  "source_sha256": "5a7fc336e6bfc3ee771730c993c1890c49a94983fc5532c2b4276119c6c7ce4e",
+  "original_contract": {
+    "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
+    "size_bytes": 7334,
+    "sha256": "ffafbef446bcf0265c7fa515f83a54d6450d58f3e5706264b2b1313fe2afc87a"
+  },
+  "full_acceptance_contract": {
+    "path": "docs/streaming/S4_02_A05_N12_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 7029,
+    "sha256": "dc09e674a4f1b07e4683bac15e8116a5cce77488b55d58eb3526bbd5f1d93267"
+  },
+  "native_diagnostic_contract": {
+    "path": "docs/streaming/S4_02_A05_N12_III_NATIVE_RECONCILIATION_DIAGNOSTIC_2026_12_04.json",
+    "size_bytes": 3595,
+    "sha256": "d3e44d75f855bf381b11ead43a323ce4b79c59642cd19187f679350ede2f57b0"
+  },
+  "terminal_mesh_fixture_contract": {
+    "path": "docs/streaming/S4_02_A05_N12_III_TERMINAL_MESH_FIXTURE_CONTRACT_2026_12_04.json",
+    "size_bytes": 4219,
+    "sha256": "aa1255bf8ece20886ac6cbab314eba41aab2db2532c909860913a614839410e1"
+  },
+  "terminal_successor_coverage_contract": {
+    "path": "docs/streaming/S4_02_A05_N12_III_TERMINAL_SUCCESSOR_COVERAGE_2026_12_04.json",
+    "size_bytes": 2594,
+    "sha256": "7031a5ae6292e169a5ca986834aac1e6b23f812098b63d2cc7962c8edf809eb1"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/checkpoint-r1/n12-full-acceptance.json",
+    "schema": "a05-n12-full-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_FULL8_N12_STARTUP_COOPERATIVE_SOURCE"
+  },
+  "acceptance_precondition": "N12 full8 acceptance requires committed witness proving original K01-K08,F01-F08,all43 final-source unit routes,fresh genuine source omission/exact restore,current canonical Release,both original native physical profiles and exact source/config restoration,receipt/index/ledger/plan. This closes only original N12;A05 remains OPEN12/32,P2 4/8,N13-N16 and all full S0-S6 remain mandatory.",
+  "accepted_increment": "All original checked geometry/input/predecessor/direct/cooperative worker/entry-handoff/retarget/lifecycle sources are composed with actual current world-owned producers and physical last owners. Historical K01-K06 receipts and committed witnesses remain immutable;all original consumers are requalified at the final source. Fresh original physical native cases in Flat and Full retain exact legacy3/two saved columns,generation49/combined52/observed50,spatial25/observed1/combined49,wide110/120,scan4 and cursor/path retirement. Native Flat exposed an outstanding Dirty mesh obligation in the existing ordinary maintenance fixture. Actual diagnostics prove the pending range was correctly retained;the fixture requests one ordinary real mesh successor when none was naturally pending,then services exactly one real synchronous successor,requires an increased publication counter and clean terminal state,then executes the same4 original bounded cleanup passes. No Dirty/pending owner is manually cleared and no engine service/order/budget/threshold changes. Both complete native terrain reports and required startup/runtime/shutdown/provenance components pass. Global motion/inspection/visual/performance remain outside this startup scope and mandatory in the full matrix. Unsupported producers remain unknown;no current extent/posthoc count replaces historical output declarations.",
+  "cases": [
+    {
+      "id": "K01",
+      "status": "PASS",
+      "original_gate": "Checked signed rectangle counts/intersections/union,legacy+disk+generation sum and aligned direct/worker offset expansion;empty/unknown/overflow explicit. Actual existing cooperative legacy/spatial/generation input getter preserves old valid3/25/49/52/110/120 values and actual saved edits;genuine actual disk count row omission rejects source without changing data.",
+      "prior_committed_evidence": {
+        "witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k01-checked-cooperative-bounds-execution-r2/checkpoint-r1/k01-acceptance.json",
+          "size_bytes": 3836,
+          "sha256": "2ac3236a9c38b15c7ff73d0645707c80ad99b4652cf71a23849294558d1a7be8"
+        },
+        "receipt": {
+          "path": "docs/streaming/S4_02_A05_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS_SOURCE_2026_12_04.json",
+          "size_bytes": 7084,
+          "sha256": "1d188e3c1a2d78a307c38f45d6ee128ddea14b386032d23e7e380ef56460abe0"
+        },
+        "accepted_source_commit": "ef967146d2722d3cbae91a1dd4585acbe0c56f29"
+      },
+      "current_source_evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/positive-k01-r1/outcome.json",
+        "size_bytes": 667181,
+        "sha256": "2b34825e5bf0b0531ff2cb6a1066e521a783621270d6e43e29c3afae5f2f93f4"
+      }
+    },
+    {
+      "id": "K02",
+      "status": "PASS",
+      "original_gate": "Actual same-call legacy/spatial plan cardinality source across incremental scan,accepted input,consumption/vector retirement/cancel/new operation. Actual predecessor resident N0 captured before producers;source ownership/epoch/unknown scan/zero/overflow and passive querying. Input rows alone do not qualify generation writes or complete N12.",
+      "prior_committed_evidence": {
+        "witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/checkpoint-r1/k02-acceptance.json",
+          "size_bytes": 4548,
+          "sha256": "73cd09685ab3e06b223be223b4fa87ae19debc616033fe7f5ce78ee97bc0b661"
+        },
+        "receipt": {
+          "path": "docs/streaming/S4_02_A05_N12_I_K02_INPUT_PREDECESSOR_SOURCE_2026_12_04.json",
+          "size_bytes": 10180,
+          "sha256": "34cc7d38fcd8dfec21229e5446d87206a135e73c7c28cbc2d687d4bcf5432ede"
+        },
+        "accepted_source_commit": "768884fb1ae2ec4dd3b19e4c193e8a2c27cd0a7b"
+      },
+      "current_source_evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/positive-k02-r1/outcome.json",
+        "size_bytes": 667181,
+        "sha256": "ead554bb495522e48cf1d1dc56027cc8ac5746c321b69ddf8e77e0b7568e943d"
+      }
+    },
+    {
+      "id": "K03",
+      "status": "PASS",
+      "original_gate": "Actual synchronous cooperative generator configuration and prewrite extent source,full configured input/coordinate limits,unknown/custom producer rejection and output footprint. Do not query only current external settings after old outputs wrote.",
+      "prior_committed_evidence": {
+        "witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/checkpoint-r1/k03-acceptance.json",
+          "size_bytes": 5580,
+          "sha256": "18a527823bb7a70c3848b8324ae0f3e6c75685f5c536d6fd0665d591e89ac1d3"
+        },
+        "receipt": {
+          "path": "docs/streaming/S4_02_A05_N12_II_K03_DIRECT_WRITE_SOURCE_2026_12_04.json",
+          "size_bytes": 11790,
+          "sha256": "4c128ef53df5c34cf9b78ec53a7696d3fb66d29507a6e0b8c649687054cd48a5"
+        },
+        "accepted_source_commit": "33647c0233589ae772f7b617a820398be5ece0ba"
+      },
+      "current_source_evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/positive-k03-r1/outcome.json",
+        "size_bytes": 667183,
+        "sha256": "c8f460a9733efbb40ef933e4855074c341c4e09426b8a0f3e467e3a8181d3e3b"
+      }
+    },
+    {
+      "id": "K04",
+      "status": "PASS",
+      "original_gate": "Actual cooperative worker queued/active/ready/returned/escaped output leases and captured input configuration,full prewrite source and last owner;old/new config/buffer mutation/cancel/overflow. No replacement by current extents,posthoc buffer census or historical peaks.",
+      "prior_committed_evidence": {
+        "witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/checkpoint-r1/k04-acceptance.json",
+          "size_bytes": 7355,
+          "sha256": "cec2f4025a773e3a7682b0a41dc57b78e458afb7e6c9cc8bd769d9a1c970e3d8"
+        },
+        "receipt": {
+          "path": "docs/streaming/S4_02_A05_N12_II_K04_WORKER_OUTPUT_SOURCE_2026_12_04.json",
+          "size_bytes": 20547,
+          "sha256": "d2b0f3375c2282d2e64a1a9a72faf557d6b27b6d3aad3b742c1595bc78571b0f"
+        },
+        "accepted_source_commit": "86cd09798a800fdeb16c2b664833f0d1d529718c"
+      },
+      "current_source_evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/positive-k04-r1/outcome.json",
+        "size_bytes": 667183,
+        "sha256": "7b12e7c3ca11d75a7807d167359f1e6c9bb9ce71033096e6f334480bf556610a"
+      }
+    },
+    {
+      "id": "K05",
+      "status": "PASS",
+      "original_gate": "Actual startup predecessor/entry consumer leases and streaming handoff;complete supported default cardinality for prior terrain plus all still-live outputs. Retarget retains old leases/results until real retirement;required input domain may have a center independent of keep ring.",
+      "prior_committed_evidence": {
+        "witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r5/checkpoint-r1/k05-acceptance.json",
+          "size_bytes": 6031,
+          "sha256": "ce78003697f417d751c74655f62064a6d06d93c9bbefd851f0f000a930ed4d8e"
+        },
+        "receipt": {
+          "path": "docs/streaming/S4_02_A05_N12_II_K05_ENTRY_HANDOFF_SOURCE_2026_12_04.json",
+          "size_bytes": 20577,
+          "sha256": "c8db180b9b3aa0f334996515bb1524d3ad0b969d613aa09c6494df1c16ef7d78"
+        },
+        "accepted_source_commit": "72f95a6b73e99649e14c4bb6fbf960e066dd852c"
+      },
+      "current_source_evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/positive-k05-r1/outcome.json",
+        "size_bytes": 667182,
+        "sha256": "c39775856d518c364fa9c69b062a4f2ee1b159928bf18290a958a0412b6c94b4"
+      }
+    },
+    {
+      "id": "K06",
+      "status": "PASS",
+      "original_gate": "Actual current operation/world/frame/entry/quiesce replacement and abort/cancel/retry associations;inactive explicit known-empty,unknown sources reject,pre-existing/edited data preserved. N13 direct-edit/no-streaming and N16 full union associations still required.",
+      "prior_committed_evidence": {
+        "witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/checkpoint-r1/k06-acceptance.json",
+          "size_bytes": 8157,
+          "sha256": "3a017d07c5047882e5f63b4462f3038c2fa817aad4c2a48af975c245ef13f155"
+        },
+        "receipt": {
+          "path": "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_SOURCE_2026_12_04.json",
+          "size_bytes": 24684,
+          "sha256": "b92c4298b4412ddffe5512c0ca171e22e5c0e23853e82cdd24425182e6bb5551"
+        },
+        "accepted_source_commit": "03405103277ccf87a698ef80f69b47f0212d368c"
+      },
+      "current_source_evidence": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/positive-k06-r1/outcome.json",
+        "size_bytes": 667200,
+        "sha256": "1af6d71bd21a4d28e935baeeaac06e3164f2a4b4c222f0ee6de142ffcd38662b"
+      }
+    },
+    {
+      "id": "K07",
+      "status": "PASS",
+      "original_gate": "Fresh affected original Release checked geometry/cooperative/required-domain/generation/IO/retained/default owner consumers. Reuse accepted native physical cooperative receipt only at unchanged dependencies;fresh native only through registered Release tools/canonical source when required. No visual or performance acceptance from isolated generation observer fixture.",
+      "current_unit_routes": 39,
+      "cleanup_dependency_routes": 3,
+      "reconciliation_route": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/reconciliation-r1/outcome.json",
+        "size_bytes": 666772,
+        "sha256": "0dcfe86b93b68399f5daa91f8393094aafebc1a44b0d193bdb276582bd812500"
+      },
+      "canonical": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/canonical-build-r1/outcome.json",
+        "size_bytes": 666681,
+        "sha256": "ceea01ed666c069fb0e6554f5e7f4176fea1a2e74471c966ba7f4aaf794b1084"
+      },
+      "native": {
+        "flat": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/native-flat-r1/outcome.json",
+          "size_bytes": 671386,
+          "sha256": "82966d2d6ffa221fae7da0be8036b901ff9a3ebdcc8eedaeaf2d37442c78e6f3"
+        },
+        "full": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/native-full-r1/outcome.json",
+          "size_bytes": 671386,
+          "sha256": "f0abafb68c5f7a002d4d966a05f2caa0dd328c95123b95bd5a918b3682191029"
+        }
+      }
+    },
+    {
+      "id": "K08",
+      "status": "PASS",
+      "original_gate": "Independent all8 map/receipt/index/ledger/commit and required committed witness;only then original N12 closes and A05 becomes12/32. All remaining N13-N16/P3/P4/A03/A04/A-V/S0-S6 and stage exits mandatory.",
+      "acceptance_requires_full_receipt_index_ledger_commit_witness": true
+    }
+  ],
+  "full_acceptance_subchecks": [
+    {
+      "id": "F1",
+      "status": "PASS"
+    },
+    {
+      "id": "F2",
+      "status": "PASS"
+    },
+    {
+      "id": "F3",
+      "status": "PASS"
+    },
+    {
+      "id": "F4",
+      "status": "PASS"
+    },
+    {
+      "id": "F5",
+      "status": "PASS"
+    },
+    {
+      "id": "F6",
+      "status": "PASS"
+    },
+    {
+      "id": "F7",
+      "status": "PASS"
+    },
+    {
+      "id": "F8",
+      "status": "PASS"
+    }
+  ],
+  "prior_scoped": {
+    "K01": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k01-checked-cooperative-bounds-execution-r2/checkpoint-r1/k01-acceptance.json",
+        "size_bytes": 3836,
+        "sha256": "2ac3236a9c38b15c7ff73d0645707c80ad99b4652cf71a23849294558d1a7be8"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS_SOURCE_2026_12_04.json",
+        "size_bytes": 7084,
+        "sha256": "1d188e3c1a2d78a307c38f45d6ee128ddea14b386032d23e7e380ef56460abe0"
+      },
+      "accepted_source_commit": "ef967146d2722d3cbae91a1dd4585acbe0c56f29"
+    },
+    "K02": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/checkpoint-r1/k02-acceptance.json",
+        "size_bytes": 4548,
+        "sha256": "73cd09685ab3e06b223be223b4fa87ae19debc616033fe7f5ce78ee97bc0b661"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N12_I_K02_INPUT_PREDECESSOR_SOURCE_2026_12_04.json",
+        "size_bytes": 10180,
+        "sha256": "34cc7d38fcd8dfec21229e5446d87206a135e73c7c28cbc2d687d4bcf5432ede"
+      },
+      "accepted_source_commit": "768884fb1ae2ec4dd3b19e4c193e8a2c27cd0a7b"
+    },
+    "K03": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/checkpoint-r1/k03-acceptance.json",
+        "size_bytes": 5580,
+        "sha256": "18a527823bb7a70c3848b8324ae0f3e6c75685f5c536d6fd0665d591e89ac1d3"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N12_II_K03_DIRECT_WRITE_SOURCE_2026_12_04.json",
+        "size_bytes": 11790,
+        "sha256": "4c128ef53df5c34cf9b78ec53a7696d3fb66d29507a6e0b8c649687054cd48a5"
+      },
+      "accepted_source_commit": "33647c0233589ae772f7b617a820398be5ece0ba"
+    },
+    "K04": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/checkpoint-r1/k04-acceptance.json",
+        "size_bytes": 7355,
+        "sha256": "cec2f4025a773e3a7682b0a41dc57b78e458afb7e6c9cc8bd769d9a1c970e3d8"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N12_II_K04_WORKER_OUTPUT_SOURCE_2026_12_04.json",
+        "size_bytes": 20547,
+        "sha256": "d2b0f3375c2282d2e64a1a9a72faf557d6b27b6d3aad3b742c1595bc78571b0f"
+      },
+      "accepted_source_commit": "86cd09798a800fdeb16c2b664833f0d1d529718c"
+    },
+    "K05": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r5/checkpoint-r1/k05-acceptance.json",
+        "size_bytes": 6031,
+        "sha256": "ce78003697f417d751c74655f62064a6d06d93c9bbefd851f0f000a930ed4d8e"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N12_II_K05_ENTRY_HANDOFF_SOURCE_2026_12_04.json",
+        "size_bytes": 20577,
+        "sha256": "c8db180b9b3aa0f334996515bb1524d3ad0b969d613aa09c6494df1c16ef7d78"
+      },
+      "accepted_source_commit": "72f95a6b73e99649e14c4bb6fbf960e066dd852c"
+    },
+    "K06": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/checkpoint-r1/k06-acceptance.json",
+        "size_bytes": 8157,
+        "sha256": "3a017d07c5047882e5f63b4462f3038c2fa817aad4c2a48af975c245ef13f155"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_SOURCE_2026_12_04.json",
+        "size_bytes": 24684,
+        "sha256": "b92c4298b4412ddffe5512c0ca171e22e5c0e23853e82cdd24425182e6bb5551"
+      },
+      "accepted_source_commit": "03405103277ccf87a698ef80f69b47f0212d368c"
+    }
+  },
+  "prior_K06_receipt": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_SOURCE_2026_12_04.json",
+    "size_bytes": 24684,
+    "sha256": "b92c4298b4412ddffe5512c0ca171e22e5c0e23853e82cdd24425182e6bb5551"
+  },
+  "prior_K06_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/checkpoint-r1/k06-acceptance.json",
+    "schema": "a05-n12-k06-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N12_K06_LIFECYCLE_SOURCE"
+  },
+  "prior_parent_N11_receipt": {
+    "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
+    "size_bytes": 25565,
+    "sha256": "61851f58f161b6e464a5d74d7d685c1fb885212ebb5acb70f5a3102c8916f208"
+  },
+  "prior_parent_N11_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/checkpoint-r1/n11-full-acceptance.json",
+    "schema": "a05-n11-full-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
+  },
+  "current_unit_independent": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/unit-independent-verification.json",
+    "size_bytes": 96358,
+    "sha256": "7d742a478ef36ac3c4d298e0343e1d0c10e4a338c73040eefc2165128ee2907a"
+  },
+  "current_canonical": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/canonical-build-r1/outcome.json",
+    "size_bytes": 666681,
+    "sha256": "ceea01ed666c069fb0e6554f5e7f4176fea1a2e74471c966ba7f4aaf794b1084"
+  },
+  "canonical_exe_sha256": "d0aa6670f8af032330a9747ac1bd13dab862a4addfdfc1fbd7a00f43853c50c5",
+  "native_profiles": {
+    "flat": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/native-flat-r1/outcome.json",
+        "size_bytes": 671386,
+        "sha256": "82966d2d6ffa221fae7da0be8036b901ff9a3ebdcc8eedaeaf2d37442c78e6f3"
+      },
+      "required_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "terrain_save_failure": "PASS",
+        "save_error_ui": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS"
+      },
+      "cooperative": {
+        "candidate_paths_released": true,
+        "cases": [
+          {
+            "flat_generation_upper": 49,
+            "legacy_candidates": 3,
+            "legacy_columns": 2,
+            "legacy_plus_flat_observed": 50,
+            "legacy_plus_flat_upper": 52,
+            "parallel": false,
+            "spatial_disk_observed": 1,
+            "spatial_disk_upper": 25,
+            "spatial_plus_flat_upper": 49,
+            "wide_synchronous_upper": 110,
+            "wide_worker_upper": 120
+          },
+          {
+            "flat_generation_upper": 49,
+            "legacy_candidates": 3,
+            "legacy_columns": 2,
+            "legacy_plus_flat_observed": 50,
+            "legacy_plus_flat_upper": 52,
+            "parallel": true,
+            "spatial_disk_observed": 1,
+            "spatial_disk_upper": 25,
+            "spatial_plus_flat_upper": 49,
+            "wide_synchronous_upper": 110,
+            "wide_worker_upper": 120
+          }
+        ],
+        "scan_batches": 4,
+        "scan_cancelled_cursor_released": true,
+        "scope": "Physical terrain writes with the isolated direct mesh observer detached",
+        "status": "PASS"
+      },
+      "held_mesh_preparation": {
+        "dirty_after_bake": false,
+        "dirty_after_install": true,
+        "dirty_before_consume": true,
+        "ordinary_successor_requested": false,
+        "prior_publications": 1,
+        "successor_consumed": true,
+        "terminal_clean": true,
+        "terminal_publications": 2
+      },
+      "ordinary_legal_dark_ticks": [
+        {
+          "legal_dark_still_pending": true,
+          "pending_visits": 32,
+          "retired": 0,
+          "section_checks": 0,
+          "sticky_visits": 32,
+          "tick": 1
+        },
+        {
+          "legal_dark_still_pending": false,
+          "pending_visits": 7,
+          "retired": 1,
+          "section_checks": 1,
+          "sticky_visits": 0,
+          "tick": 2
+        },
+        {
+          "legal_dark_still_pending": false,
+          "pending_visits": 32,
+          "retired": 0,
+          "section_checks": 0,
+          "sticky_visits": 32,
+          "tick": 3
+        },
+        {
+          "legal_dark_still_pending": false,
+          "pending_visits": 32,
+          "retired": 0,
+          "section_checks": 0,
+          "sticky_visits": 32,
+          "tick": 4
+        }
+      ],
+      "restoration": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/native-flat-r1/restoration.json",
+        "size_bytes": 332753,
+        "sha256": "b479ab9713d40a819b74740112be97cf4be136841885144f42f419f625af77a6"
+      },
+      "smoke_overall": "UNTESTED",
+      "full_visual_performance_qualified": false
+    },
+    "full": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/native-full-r1/outcome.json",
+        "size_bytes": 671386,
+        "sha256": "f0abafb68c5f7a002d4d966a05f2caa0dd328c95123b95bd5a918b3682191029"
+      },
+      "required_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "terrain_save_failure": "PASS",
+        "save_error_ui": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS"
+      },
+      "cooperative": {
+        "candidate_paths_released": true,
+        "cases": [
+          {
+            "flat_generation_upper": 49,
+            "legacy_candidates": 3,
+            "legacy_columns": 2,
+            "legacy_plus_flat_observed": 50,
+            "legacy_plus_flat_upper": 52,
+            "parallel": false,
+            "spatial_disk_observed": 1,
+            "spatial_disk_upper": 25,
+            "spatial_plus_flat_upper": 49,
+            "wide_synchronous_upper": 110,
+            "wide_worker_upper": 120
+          },
+          {
+            "flat_generation_upper": 49,
+            "legacy_candidates": 3,
+            "legacy_columns": 2,
+            "legacy_plus_flat_observed": 50,
+            "legacy_plus_flat_upper": 52,
+            "parallel": true,
+            "spatial_disk_observed": 1,
+            "spatial_disk_upper": 25,
+            "spatial_plus_flat_upper": 49,
+            "wide_synchronous_upper": 110,
+            "wide_worker_upper": 120
+          }
+        ],
+        "scan_batches": 4,
+        "scan_cancelled_cursor_released": true,
+        "scope": "Physical terrain writes with the isolated direct mesh observer detached",
+        "status": "PASS"
+      },
+      "held_mesh_preparation": {
+        "dirty_after_bake": false,
+        "dirty_after_install": false,
+        "dirty_before_consume": true,
+        "ordinary_successor_requested": true,
+        "prior_publications": 1,
+        "successor_consumed": true,
+        "terminal_clean": true,
+        "terminal_publications": 2
+      },
+      "ordinary_legal_dark_ticks": [
+        {
+          "legal_dark_still_pending": true,
+          "pending_visits": 32,
+          "retired": 0,
+          "section_checks": 0,
+          "sticky_visits": 32,
+          "tick": 1
+        },
+        {
+          "legal_dark_still_pending": false,
+          "pending_visits": 7,
+          "retired": 1,
+          "section_checks": 1,
+          "sticky_visits": 0,
+          "tick": 2
+        },
+        {
+          "legal_dark_still_pending": false,
+          "pending_visits": 32,
+          "retired": 0,
+          "section_checks": 0,
+          "sticky_visits": 32,
+          "tick": 3
+        },
+        {
+          "legal_dark_still_pending": false,
+          "pending_visits": 32,
+          "retired": 0,
+          "section_checks": 0,
+          "sticky_visits": 32,
+          "tick": 4
+        }
+      ],
+      "restoration": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/native-full-r1/restoration.json",
+        "size_bytes": 332753,
+        "sha256": "b479ab9713d40a819b74740112be97cf4be136841885144f42f419f625af77a6"
+      },
+      "smoke_overall": "UNTESTED",
+      "full_visual_performance_qualified": false
+    }
+  },
+  "historical_native_attempts": {
+    "historical_flat_failure": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r1/native-flat-r1/outcome.json",
+      "size_bytes": 670348,
+      "sha256": "ff98ef99968594072092a4d5045f8a0664bebab36742a7fadb0fefee6ca5fffc"
+    },
+    "historical_diagnostic": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-native-reconciliation-diagnostic-r1/diagnostic-terminal.json",
+      "size_bytes": 333509,
+      "sha256": "cfdaf2e4fd7aafefd2542afce8eec2d64328a02d885a7e32ba55fba18bfcdda2"
+    },
+    "prior_unexercised_flat": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r2/native-flat-r1/outcome.json",
+      "size_bytes": 671387,
+      "sha256": "b6b0a6b5c993ebb950815086830e6fad62b56ccf087e65a135f8923c8c1e67bd"
+    },
+    "prior_unexercised_full": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r2/native-full-r1/outcome.json",
+      "size_bytes": 671387,
+      "sha256": "1a2a40a8ee008d9a63b032718f33642b29f1744fc21600fa4cbf500ab93a8f3b"
+    }
+  },
+  "historical_failures_preserved": "Both original Flat native and diagnostic runs remain FAIL. Their recorded actual Dirty owner/current field/current mesh explain the missing terminal-mesh precondition. Native Full r1 comparison remains immutable. Earlier K01-K06 historical FAILs,expected controls and immutable exact parity oracles are retained by their original and current independent witnesses.",
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/independent-verification.json",
+    "size_bytes": 182155,
+    "sha256": "2f05886d93e27bfc2083dc75ed0a8ab1ef9e3eaef58b449e82804861e8604dc4"
+  },
+  "protected_refs_count": 633,
+  "metrics": {
+    "scope": "Full original N12 K01-K08 only;no whole N/default18/process/full S0-S6",
+    "cases_expected": 8,
+    "cases_pass": 8,
+    "cases_untested": 0,
+    "phases_complete": 3,
+    "phases_total": 3,
+    "original_Release_routes": 39,
+    "cleanup_dependency_routes": 3,
+    "original_reconciliation_routes": 1,
+    "total_current_unit_routes": 43,
+    "genuine_current_source_omission_controls": 1,
+    "current_cleanup_explicit_refusal_controls": 1,
+    "current_canonical_release": true,
+    "native_profiles": [
+      "flat",
+      "full"
+    ],
+    "native_physical_cases_per_profile": 2,
+    "native_scope_components": "runtime,startup,normal_shutdown,generation_shutdown,build_provenance,observation,terrain_save_failure,save_error_ui",
+    "exact_source_config_restoration": true,
+    "native_successor_consumed_profiles": 2,
+    "ordinary_maintenance_passes": 4,
+    "visits_per_lane_max": 32,
+    "section_checks_max": 1536,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N12_cases": "8/8",
+  "N12_phases": "3/3",
+  "N12_complete": true,
+  "A05_cases": "12/32",
+  "A05_P2_cases": "4/8",
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "startup_cooperative_component_qualified": true,
+  "whole_N_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "canonical_current_source_verified": true,
+  "desktop_native_run": true,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "scope_preserved": "Full N13-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain mandatory. N09/N10/N11/P1/A01/A02 retained. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/full audit restart. Release only,all builds/native/GL serial,no agents.",
+  "next_action": "35/42 packages;23 cards. Original N12 complete8/8 only with required committed witness;A05 now12/32,P2 4/8 and still OPEN. NEXT N13 actual direct-edit/nonstreaming/physics producer source and ownership,then N14-N16 complete full N;P3 R17-R24 and P4 J25-J32 remain. K01-K06 immutable receipts retained and all39 original Release routes+3 cleanup+original reconciliation requalified at current source;fresh exact canonical Release and original physical native cases in Flat/Full PASS within declared scope. Source/config restored. Native global motion/inspection/visual/performance UNTESTED outside this startup scope;full required S0-S6 matrix remains mandatory. All A03/A04/A-V/actual18/default/C05/C06/E12/LIMIT/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents."
+}

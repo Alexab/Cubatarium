@@ -1,0 +1,120 @@
+{
+  "status": "REGISTERED_BEFORE_I08_JOIN",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C05/I08",
+  "original_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_EXECUTION_CONTRACT_2026_12_12.json",
+    "bytes": 5442,
+    "sha256": "f3574e02431dc74bf7bbe0320b7307bc7dad470b1411761aeb1f91900367874c"
+  },
+  "cases": [
+    {
+      "id": "I01",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I01_ACCEPTANCE_2026_12_12.json",
+        "bytes": 5275,
+        "sha256": "36ebbe46ce7b71abba690249ec0376b9d41b1b573721bd7f7b7df1d653d34c3b"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-recovery-r2\\verification.json",
+        "bytes": 16448,
+        "sha256": "481ff4a8230db3b7068219be18ed0738b016e9679b6ba3d1cf7430fed10af743"
+      }
+    },
+    {
+      "id": "I02",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I02_ACCEPTANCE_2026_12_12.json",
+        "bytes": 8925,
+        "sha256": "760d1196f64fdcc9a8fa9bb9157ed710df89774a5f86d863437e192dc341398e"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i02-prefix-fixed-r3\\verification.json",
+        "bytes": 27804,
+        "sha256": "f19fbe18c8993d5674e36b4846ba35d453495aa1dfe73e470fd2c2832155336f"
+      }
+    },
+    {
+      "id": "I03",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I03_ACCEPTANCE_2026_12_12.json",
+        "bytes": 6667,
+        "sha256": "5af62d86c2d0fbc5b175de6db56b7f665db51faa43f7c38e68e4b841e9659bb2"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i03-r1\\verification.json",
+        "bytes": 15676,
+        "sha256": "6c5941c0987d74c1c7a749cf5adcb8d33bf92f18681ac90bc634e1d4002c840f"
+      }
+    },
+    {
+      "id": "I04",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I04_ACCEPTANCE_2026_12_12.json",
+        "bytes": 10539,
+        "sha256": "ce683fcff0ac6e4cf7ef4ab90a8d2eb81b26216ec0801008874cadef25e93bb0"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i04-r3\\verification.json",
+        "bytes": 29724,
+        "sha256": "37f90add19502378a9bd80484f05a63015845937bda30cfea0a762e32caddb7b"
+      }
+    },
+    {
+      "id": "I05",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I05_ACCEPTANCE_2026_12_12.json",
+        "bytes": 4840,
+        "sha256": "27d2e019c67fd094ce994b22925345bdeaa350c793da0b6239988f2f8a370928"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i05-r1\\verification.json",
+        "bytes": 10103,
+        "sha256": "a475d755e1fb9bab4a4ef5a1924df4dd175bbfdd25608ea12f3e7f2e6411b74a"
+      }
+    },
+    {
+      "id": "I06",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I06_ACCEPTANCE_2026_12_12.json",
+        "bytes": 5094,
+        "sha256": "cda3e5148fae1d4cf62c24b9a6c44fb1fd304fd387e5a4fd56ae6ee08756cd14"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i06-reconcile-r1\\verification.json",
+        "bytes": 9364,
+        "sha256": "a19dc84f0f9c04f2af91227f3e811d5bd1bbf8be3e121a383dfa9f30ee32974d"
+      }
+    },
+    {
+      "id": "I07",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I07_ACCEPTANCE_2026_12_12.json",
+        "bytes": 3265,
+        "sha256": "c800215cc2a4b11ec8c38d3a36e2f5126da4d635b90df9f018656986bf5b9cf1"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i07-r1\\verification.json",
+        "bytes": 9588,
+        "sha256": "b842c5e614d4d07630b8b6d7be9fe778f13baecd147631691cc880d01a0013dd"
+      }
+    },
+    {
+      "id": "I08",
+      "gate": "Independent join all eight original gates,exact artifacts/canonical provenance,receipt/index/ledger/plan/commit and postcommit witness."
+    }
+  ],
+  "gates": [
+    "I01 fresh actual2-result recovery from I04 on identical production;original observed failure preserved.",
+    "I02 all30 allocation prefixes,all3 postinstall families,pending-decode omission control.",
+    "I03 all8 synchronous groups including foreign/direct/absent.",
+    "I04 all8 async groups including owner/token/cancel/publication and exact scope.",
+    "I05 actual5 new controls plus exact accepted reuse R01-R03.",
+    "I06 all6 lifecycle mappings and original N11/join current on unchanged production.",
+    "I07 fresh Release actual ABI and all new borrowed value extents,actual pricing and passive allocation0.",
+    "I08 current source-restoration equality,canonical Release/provenance,all receipts and aggregate commit/witness."
+  ],
+  "command": "python -B docs/streaming/readers/n14_m06_k02_creator_c05_i08_verify.py",
+  "timeout_seconds": 120,
+  "artifacts": "fresh n14-m06-k02-creator-c05-i08-join-r1",
+  "scope": "Accept C05 only;creator phases5/8,K02 numeric4/5 still open. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5source and all S0-S6 remain mandatory."
+}

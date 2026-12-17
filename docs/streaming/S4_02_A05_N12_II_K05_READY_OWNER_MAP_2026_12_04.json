@@ -1,0 +1,17 @@
+{
+  "schema":"s4.02.a05.n12-ii.k05.ready-owner-map.v1",
+  "status":"REGISTERED_BEFORE_FIXTURE_WAIT_CORRECTION_NOT_ACCEPTED",
+  "historical_failures":["build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r1/focused-build-r1/outcome.json","build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r2/focused-run-r1/outcome.json"],
+  "observed":"r2 Release build passed. Runtime returned1 in0.25 seconds at actual old ready generation output in default handoff source. It already passed the actual N0 boundary,entry disk above50,world-owned cooperative handoff,eight escaped families/retarget/last owner and real synchronous generator checks. The assertion follows UChunkLoadScheduler::WaitForWorkersIdle,whose source explicitly drains Completed on every iteration;that helper is unsuitable for observing a retained ready result.",
+  "producer_queue_owner_install_consumer_map":[
+    {"stage":"producer/admission","actual":"RequestLoad -> authoritative Queue/QueuedRequests -> Tick -> StartQueuedGenerationWorkers -> real ScheduleWorker and source/result guards"},
+    {"stage":"worker/ready owner","actual":"Real UPipelineChunkPopulator declares output before writing,then Completed retains the actual PendingResult/result guard"},
+    {"stage":"fixture observation","actual":"WaitForWorkersIdle calls Completed.DrainAll before testing idle. This test call retires the very ready result the following assertion intended to observe;it is not evidence that the actual source omitted a live owner"},
+    {"stage":"install consumer","actual":"Use existing InspectJobPools/GetSnapshot metadata to wait at most15 seconds for pending=active=0 without extracting results;then read the real ready source,retarget,and invoke the actual Tick install path with its ingress declaration"}
+  ],
+  "finite_correction":"Fixture only: replace that consuming wait with a bounded observation of the actual pool's pending/active snapshot through InspectJobPools. Keep ready==known==1,all original source/data checks and15-second deadline. Production WaitForWorkersIdle and all engine logic unchanged. r3 reuses the full H1-H8 requirements,including genuine omission/exact restore and38 affected routes;no K05 acceptance from focused preparation.",
+  "commands":["LOCAL_ENV.ps1 first","cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","world_owned_storage_test --cooperative-terrain-handoff-source <fresh-report>"],
+  "timeout_seconds":1200,
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r3;all r1/r2 evidence immutable",
+  "preserved":"K05 OPEN,N12 4/8,A05 11/32;full S0-S6 and prior accepted work unchanged. Sequential root,no agents."
+}

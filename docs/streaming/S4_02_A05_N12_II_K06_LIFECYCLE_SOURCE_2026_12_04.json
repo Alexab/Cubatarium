@@ -1,0 +1,491 @@
+{
+  "schema": "s4.02.a05.n12-ii.k06.lifecycle-source.v1",
+  "status": "PASS_SCOPED_N12_II_K06_LIFECYCLE_SOURCE",
+  "date": "2026-12-04",
+  "source_commit": "03405103277ccf87a698ef80f69b47f0212d368c",
+  "source_sha256": "2871d10390462d80347f6ad919ed062e4f454b23559d0712a7460aa6d284fd6a",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_CONTRACT_2026_12_04.json",
+    "size_bytes": 7196,
+    "sha256": "f621aa30a315b553e6a3456d42ae392006334734245893e3cf7c6fc4eb8de563"
+  },
+  "fixture_addenda": [
+    {
+      "path": "docs/streaming/S4_02_A05_N12_II_K06_QUIESCE_FIXTURE_ADDENDUM_2026_12_04.json",
+      "size_bytes": 2747,
+      "sha256": "6d1ea8d0e504fd73a71fbe6d991836a44d6a662c4daf2ee99e3c3c32bc36219e"
+    },
+    {
+      "path": "docs/streaming/S4_02_A05_N12_II_K06_FLAGS_POOL_BARRIER_ADDENDUM_2026_12_04.json",
+      "size_bytes": 2213,
+      "sha256": "ba13f06548105d56a2612e2de316d5e07a82a69d17b5d16e2e8d28c668aba367"
+    }
+  ],
+  "full_N12_contract": {
+    "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
+    "size_bytes": 7334,
+    "sha256": "ffafbef446bcf0265c7fa515f83a54d6450d58f3e5706264b2b1313fe2afc87a"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/checkpoint-r1/k06-acceptance.json",
+    "schema": "a05-n12-k06-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N12_K06_LIFECYCLE_SOURCE"
+  },
+  "acceptance_precondition": "K06 and6/8 N12 acceptance require the committed witness linking all8 L1-L8,39 current Release routes,fresh genuine omission/exact restore,receipt/plan/index/ledger. N12 remains OPEN;K07/K08 mandatory,A05 unchanged11/32.",
+  "accepted_increment": "The real same-world BeginSave/Load/Create resets retain the identical actual cooperative output bank before old worker closures join. Escaped results and buffer owners keep all physical8 credits across resets,cancel,retry and allocation refusal;one real last-owner retirement admits one successor. A foreign still-live bank remains unsupported and blocks successor admission until last retirement;producer-side recovery then creates a correctly bound root. The borrowed terrain handoff packet binds actual world.Streaming/persistence/cooperative roots,registry weak lifetime,frame,full entry phase,streamer/streaming/fill flags and operation/streaming lifecycle revisions. Actual abort/cancel/quiesce/resume/replacement transitions invalidate old equal-count packets. Saturation rejects exhausted epochs. Real synchronous and budgeted quiesce preserve edited terrain and physical ownership;the fixture observes all actual3 IO worker pools while only production Ticks consume ACKs. Explicit inactive known-empty0 is supported only without actual producers/data;no-streamer edited terrain stays unknown for N13. Real world expiry and same-address replacement reject old packets even while8 escaped loans remain physically live. Unknown callback ingress stays unknown across resume. Active/inactive/unknown current queries each8 allocate0 and preserve strong owners. No new per-column field/protocol kind or global N/full frame authority. All39 original affected Release routes pass,including unchanged exact26 N10 consumers,strict independent cold9,all4 I06 overlap modes,actual default IO joins and all K01-K05.",
+  "accepted_N12_case": "K06",
+  "K06_subchecks": [
+    {
+      "id": "L1",
+      "status": "PASS"
+    },
+    {
+      "id": "L2",
+      "status": "PASS"
+    },
+    {
+      "id": "L3",
+      "status": "PASS"
+    },
+    {
+      "id": "L4",
+      "status": "PASS"
+    },
+    {
+      "id": "L5",
+      "status": "PASS"
+    },
+    {
+      "id": "L6",
+      "status": "PASS"
+    },
+    {
+      "id": "L7",
+      "status": "PASS"
+    },
+    {
+      "id": "L8",
+      "status": "PASS"
+    }
+  ],
+  "actual_results": {
+    "N12_complete": false,
+    "active_query_count": 8,
+    "active_query_requests": 0,
+    "all_frame_entry_pause_flags": true,
+    "boundary_checks": [
+      true,
+      true,
+      true
+    ],
+    "boundary_data_preserved": true,
+    "budgeted_quiesce_ticks": 6,
+    "cases": {
+      "L1": true,
+      "L2": true,
+      "L3": true,
+      "L4": true,
+      "L5": true,
+      "L6": true
+    },
+    "dedicated_flags_pool_observed": true,
+    "expired_world_escaped_families": 8,
+    "foreign_root_recovery": true,
+    "inactive_query_count": 8,
+    "inactive_query_requests": 0,
+    "new_per_column_fields": 0,
+    "operation_refusal_preserved_bank": true,
+    "operation_reset_kinds": 3,
+    "physical_limit": 8,
+    "quiesce_worker_pools": 3,
+    "registry_replacement_rejected": true,
+    "same_bank_across_operations": true,
+    "saturating_exhaustion_controls": true,
+    "schema": "cooperative-terrain-lifecycle-k06.v1",
+    "session_inline_bytes": 1280,
+    "status": "PASS_FOCUSED_K06_REQUIRES_AFFECTED_CONSUMERS_AND_COMMITTED_WITNESS",
+    "unknown_query_count": 8,
+    "unknown_query_requests": 0,
+    "whole_N_qualified": false
+  },
+  "historical_failures": {
+    "historical_r1": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r1/focused-run-r1/outcome.json",
+      "size_bytes": 667175,
+      "sha256": "3900837690e04513657b5659177a4648de7bbf9894f0e31a5266664b4f534451"
+    },
+    "historical_r2": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r2/focused-run-r1/outcome.json",
+      "size_bytes": 667175,
+      "sha256": "545f389ed2e62b4e847b216040b0f31aaee95158124a72c66052a0e84942dcf1"
+    },
+    "historical_r3": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r3/focused-run-r1/outcome.json",
+      "size_bytes": 667174,
+      "sha256": "68d6bd31e2835cac6d4020b370eff47997e7820f9c758e3e510f587cc8c9aeb2"
+    },
+    "historical_r4": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r4/positive-k04-r1/outcome.json",
+      "size_bytes": 666935,
+      "sha256": "8abc5b9fcd2083ef6e9e38258089ddeeb74ab402bf1d918401a4d7ae4b8cc423"
+    },
+    "historical_r6": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r6/scratch-rollback-r1/outcome.json",
+      "size_bytes": 667235,
+      "sha256": "ae55b0eac64efd37930d62a3940c134f02768aa12fe7a56d995d5f4e139fa90e"
+    }
+  },
+  "cleanup_dependency_actual_results": {
+    "release": {
+      "K06_accepted": false,
+      "after_bytes": 1240,
+      "allocation_attempts": 1,
+      "baseline_bytes": 1240,
+      "destructor": false,
+      "edited_block": 8,
+      "full_bytes": 16816,
+      "refused": true,
+      "schema": "cooperative-scratch-cleanup-refusal.v1",
+      "status": "EXPECTED_EXPLICIT_RELEASE_ALLOCATION_REFUSAL"
+    },
+    "destructor": {
+      "K06_accepted": false,
+      "after_bytes": 1240,
+      "allocation_attempts": 0,
+      "baseline_bytes": 1240,
+      "destructor": true,
+      "edited_block": 8,
+      "full_bytes": 16816,
+      "refused": false,
+      "schema": "cooperative-scratch-cleanup-refusal.v1",
+      "status": "PASS_ACTUAL_DESTRUCTOR_ALLOCATION_FREE"
+    },
+    "rollback": {
+      "K06_accepted": false,
+      "after_bytes": 1240,
+      "baseline_bytes": 1240,
+      "cleanup_allocation_attempts": 0,
+      "cleanup_cycles": 8,
+      "edited_block": 8,
+      "preparation_requests": 16,
+      "prepared_metadata_bytes": 1240,
+      "quota_final_bytes": 0,
+      "quota_limit_bytes": 262144,
+      "refused_prefixes": 16,
+      "schema": "cooperative-scratch-cleanup-rollback.v1",
+      "status": "PASS_PREPARATION_ROLLBACK_AND_ALLOCATION_FREE_CLEANUP",
+      "strong_owners_unchanged": true
+    }
+  },
+  "cleanup_fix_summary": "Deterministically reproduced bad_alloc escaping actual scratch destruction is fixed by preparing the9 existing container baselines before fallible population. Destruction swaps and frees them before releasing quota,with0 ordinary allocation attempts. The measured fixed prepared backing1240bytes belongs to the same actual metadata resource and is represented in fresh owner/source consumers;all16 actual constructor refusal prefixes and8 denied cleanup cycles pass with original quotas and data. Explicit fresh-container API refusal stays real;historical K04 crash exact timing identity is not inferred.",
+  "cleanup_baseline": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-scratch-cleanup-diagnostic-r1/diagnostic-aggregate.json",
+    "size_bytes": 333251,
+    "sha256": "c48c68aec1b6f51e383fb778421e6d9dd9a5f3f13192bdc41aa95902f6289734"
+  },
+  "cleanup_fix_contract": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K06_SCRATCH_RELEASE_FIX_CONTRACT_2026_12_04.json",
+    "size_bytes": 3769,
+    "sha256": "65df5459f18e98ffa733dc98312f9d8ba96a5bda321134abaf7e4c04b5930f9e"
+  },
+  "control": {
+    "mode": "FRESH_GENUINE_CURRENT_WORLD_LIFECYCLE_ROW_OMISSION",
+    "source_commit": "03405103277ccf87a698ef80f69b47f0212d368c",
+    "genuine_omission_preserved_actual_data": true,
+    "boundary_checks": [
+      true,
+      true,
+      false
+    ],
+    "exact_restoration": true,
+    "fresh_binary_executed": true
+  },
+  "prior_K05_receipt": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K05_ENTRY_HANDOFF_SOURCE_2026_12_04.json",
+    "size_bytes": 20577,
+    "sha256": "c8db180b9b3aa0f334996515bb1524d3ad0b969d613aa09c6494df1c16ef7d78"
+  },
+  "prior_K05_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r5/checkpoint-r1/k05-acceptance.json",
+    "schema": "a05-n12-k05-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N12_K05_ENTRY_HANDOFF_SOURCE"
+  },
+  "prior_full_N11_receipt": {
+    "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
+    "size_bytes": 25565,
+    "sha256": "61851f58f161b6e464a5d74d7d685c1fb885212ebb5acb70f5a3102c8916f208"
+  },
+  "prior_full_N11_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/checkpoint-r1/n11-full-acceptance.json",
+    "schema": "a05-n11-full-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
+  },
+  "affected_original_consumers": {
+    "k06": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/positive-k06-r1/outcome.json",
+      "size_bytes": 667183,
+      "sha256": "7a3c746df3f9fbe9d3e02ff7b3257add5c0f767f1464b7253fbe68ef155a07cd"
+    },
+    "k05": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/positive-k05-r1/outcome.json",
+      "size_bytes": 667164,
+      "sha256": "30695e85f3ade93dfb1e44fcb9ad5e46b488d6b9f7fe1744551603027c2d36f0"
+    },
+    "k01": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/positive-k01-r1/outcome.json",
+      "size_bytes": 667163,
+      "sha256": "e084e1cd0ee9a948a7a9ca2625caa2aa9afbf884e7083f01f037864a64f8fb5f"
+    },
+    "k02": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/positive-k02-r1/outcome.json",
+      "size_bytes": 667163,
+      "sha256": "791f3e94d5abfbd46de91bf5b43d0a475952b17f52770dd70e00f558b6f4fa60"
+    },
+    "k03": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/positive-k03-r1/outcome.json",
+      "size_bytes": 667165,
+      "sha256": "2abb9716c60b58cc24bec6d173a37881ac3eacacb9f5e8dcae6f561c7504378c"
+    },
+    "k04": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/positive-k04-r1/outcome.json",
+      "size_bytes": 667166,
+      "sha256": "8a589de83563f28b6cde65f270784ee396f6ab4899523402f20ab313e06e87c9"
+    },
+    "world": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/positive-world-r1/outcome.json",
+      "size_bytes": 667131,
+      "sha256": "0cfd0f58cca22e403f436df5d4e5faeb0ba465af058ad5097b4eba72072e51fb"
+    },
+    "root": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/positive-root-r1/outcome.json",
+      "size_bytes": 667126,
+      "sha256": "a184aa7ffee3918578b4feda2cda16bd90f37ba0ae3ee032c41812afacb5b75a"
+    },
+    "required": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/positive-required-r1/outcome.json",
+      "size_bytes": 666745,
+      "sha256": "3af5e0aab773825613fadd0682604bf47bacacc86122c845362a1cd6d9f090a1"
+    },
+    "n09": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/positive-n09-r1/outcome.json",
+      "size_bytes": 667173,
+      "sha256": "d2472db72581f4e1c2091f2611215a5e84f136ceee06b4afed8624daf83dbf28"
+    },
+    "i06": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/positive-i06-r1/outcome.json",
+      "size_bytes": 667150,
+      "sha256": "9e58f8d3cbc0a3431b1a0a1d34f9b04f7c5bfeea120ade0a2afab409630f42a0"
+    },
+    "iojoin": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/positive-iojoin-r1/outcome.json",
+      "size_bytes": 667169,
+      "sha256": "ed23ab3e64bd5605b898a9e6dedb6e466dfed1f926b2e17b861d269b2271ee5a"
+    },
+    "T01": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T01-r1/outcome.json",
+      "size_bytes": 667453,
+      "sha256": "73442da52f2c34e6682d97fa3dca38da9810fbc93bb6a004aa6dcc041ce1c3f6"
+    },
+    "T02": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T02-r1/outcome.json",
+      "size_bytes": 667532,
+      "sha256": "1fcb79013a343c92b8ef11c3b4f5e241a49c27563caf26e83a6f34d00a6aa3db"
+    },
+    "T03": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T03-r1/outcome.json",
+      "size_bytes": 667494,
+      "sha256": "14efef189cb78da98558763a6230678afa970ebc6ee9eb26a74a0c6ee9ee5da1"
+    },
+    "T04": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T04-r1/outcome.json",
+      "size_bytes": 667459,
+      "sha256": "4f4c62d9440740a7ffdb0a28fb4c36ea4406b784d5dea746ce7d7910f4314397"
+    },
+    "T05": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T05-r1/outcome.json",
+      "size_bytes": 667463,
+      "sha256": "1e63e168d56f108c2dd1762fab62d6cc772f1635573cd6596d75812387ebddae"
+    },
+    "T06": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T06-r1/outcome.json",
+      "size_bytes": 667464,
+      "sha256": "7ac805a8c67d7302636b32d8e8ba17e59225fd51be06e94bd8e27341c85379aa"
+    },
+    "T07": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T07-r1/outcome.json",
+      "size_bytes": 667468,
+      "sha256": "cf16d83d3305f9ff72bee4f21de1c167730f2a431421b479c92faa3d6bb7933f"
+    },
+    "T08": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T08-r1/outcome.json",
+      "size_bytes": 667459,
+      "sha256": "52d624ced8d92ac5ef8261e08630b4bbb62befb4227eaf752f934fb9c6eb4a36"
+    },
+    "T09": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T09-r1/outcome.json",
+      "size_bytes": 667484,
+      "sha256": "7504094a578a4cc2d9c986f71c41ead19ee6520d959064a83d1b4e8762dd7a3c"
+    },
+    "T10": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T10-r1/outcome.json",
+      "size_bytes": 667482,
+      "sha256": "7ddf043a8bf22674da7566e9b6f61f7ec00b6aa0173a19c28947badc1dc8c82b"
+    },
+    "T11": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T11-r1/outcome.json",
+      "size_bytes": 667464,
+      "sha256": "2bfc8331cc47dc3421e9b3e224c3bab2c9b096399b42cf7e14f2feaae7a92eaa"
+    },
+    "T12": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T12-r1/outcome.json",
+      "size_bytes": 667456,
+      "sha256": "22c7e12c6e3fc8630e88ce883c01091b2f6ac44eddd8fe9133c272118f59e609"
+    },
+    "T13": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T13-r1/outcome.json",
+      "size_bytes": 667394,
+      "sha256": "a4296dcee2aa5c6cc15deba6a8779984e71487cf49db26e7cc32c1ab4a8138e3"
+    },
+    "T14": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T14-r1/outcome.json",
+      "size_bytes": 667425,
+      "sha256": "d4f4f99b269efbba5dc14abe322b5b76919d3955cc8c7271e4b6d5f2b9dd516a"
+    },
+    "T15": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T15-r1/outcome.json",
+      "size_bytes": 667388,
+      "sha256": "7439d2019e1345670f7361692c7bfcbb596ffcc8d2387154f2fe6042942d586a"
+    },
+    "T16": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T16-r1/outcome.json",
+      "size_bytes": 667018,
+      "sha256": "db75240d88d0e51834b2296897ffa330c50f65b34d49c637d74d20e736e32d66"
+    },
+    "T17": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T17-r1/outcome.json",
+      "size_bytes": 667181,
+      "sha256": "01ce5194d991a3cd1d50c79892ae2b6e6a9ade044034044d81caf6be1c477c2b"
+    },
+    "T18": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T18-r1/outcome.json",
+      "size_bytes": 667704,
+      "sha256": "4b7d06f1e94515b514f9b9a8523f83c563ba65cab20fc10b0028505e560456e4"
+    },
+    "T19": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T19-r1/outcome.json",
+      "size_bytes": 667021,
+      "sha256": "7fee05a54384eef8eaf5f73293e08ca71abe52bc8eba553e08b0ce40230dbb0d"
+    },
+    "T20": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T20-r1/outcome.json",
+      "size_bytes": 667034,
+      "sha256": "641da6d4b5bd8c0b303e4973fcf77e24d0357e47704156c5b627c05e1df5531f"
+    },
+    "T21": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T21-r1/outcome.json",
+      "size_bytes": 666988,
+      "sha256": "9b0aab0b83dff18cb9abd88b7113257fe836a9ee816f148ecf308a6c60f3ca9b"
+    },
+    "T22": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T22-r1/outcome.json",
+      "size_bytes": 667019,
+      "sha256": "ec3a4f324dacc2eff7fcc52e6310fbc43f5e0c07dfebc9b781fc9243f10db2b1"
+    },
+    "T23": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T23-r1/outcome.json",
+      "size_bytes": 667073,
+      "sha256": "81e7c6109cf6f9fe73bd77dc8c6be625e7c9e6f81669d2fd34758bff3a085bef"
+    },
+    "T24": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T24-r1/outcome.json",
+      "size_bytes": 667012,
+      "sha256": "216c522e5fa23b738dff7ed079e4b3136ddcb3fbc85bdb2e452380ff8ef9d104"
+    },
+    "T25": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T25-r1/outcome.json",
+      "size_bytes": 666993,
+      "sha256": "270e239db9f25fd265bf43b556f841dfbad00ee0d178fb0a5305782799ef08b6"
+    },
+    "T26": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T26-r1/outcome.json",
+      "size_bytes": 667445,
+      "sha256": "891a48e480821aeddc8f95c87f6f8b9679c23d21998ccb361b0701e4faed74ae"
+    },
+    "T27": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/route-T27-r1/outcome.json",
+      "size_bytes": 667637,
+      "sha256": "8b593acb55fec7a129b911eec5076cf57a37ffd4aa8b4bd44b2d5f3ef89477b3"
+    }
+  },
+  "representation_dependency_requalification": {
+    "status": "PASS_CURRENT_SOURCE_FIXED_LIFECYCLE_METADATA_AND_SAME_PHYSICAL_BANK",
+    "fresh_routes": 39,
+    "N10_original_consumers": 26,
+    "I06_all_four_overlap_modes": true,
+    "actual_default_IO_root_join": true,
+    "independent_cold9": true,
+    "exact90_parity": true,
+    "allocator_protocol_kinds_unchanged": 12,
+    "historical_receipts_and_oracles_immutable": true
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/independent-verification.json",
+    "size_bytes": 93712,
+    "sha256": "ec1bdd586b43e23512ddf50b91a8927a0bfdc3a19ec5c0e302d1d9c9fa14c86c"
+  },
+  "protected_refs_count": 313,
+  "metrics": {
+    "scope": "Whole K06 only,all original L1-L8 and deterministic cleanup dependency;no global N or forecast",
+    "cleanup_dependency_routes": 3,
+    "cleanup_baseline_expected_terminal_controls": 1,
+    "cleanup_explicit_refusal_controls": 1,
+    "prepared_metadata_bytes": 1240,
+    "preparation_refused_prefixes": 16,
+    "cleanup_cycles": 8,
+    "cleanup_allocation_attempts": 0,
+    "subchecks_expected": 8,
+    "subchecks_pass": 8,
+    "subchecks_untested": 0,
+    "positive_routes": 39,
+    "genuine_expected_fail_controls": 1,
+    "control_mode": "FRESH_GENUINE_CURRENT_WORLD_LIFECYCLE_ROW_OMISSION",
+    "historical_failed_attempts": 5,
+    "historical_failures_closed": "R6 initial measurement FAIL retained;corrected exemplar retires actual manager before live0 assertion. Initial3 focused quiesce fixture failures retained and closed by observing all3 actual IO pools. Historical affected K04 terminal retained;exact timing identity not claimed. A separate actual destructor reproduction establishes bad_alloc from fresh-container reconstruction. Current prepared swap/free path passes unchanged direct refusal,actual formerly fatal destructor,all preparation rollback prefixes and8 quota-safe denied cleanup cycles,plus original39 Release routes. All historical artifacts retained.",
+    "physical_limit": 8,
+    "operation_reset_kinds": 3,
+    "session_inline_bytes": 1280,
+    "budgeted_quiesce_ticks": 6,
+    "quiesce_worker_pools": 3,
+    "query_count_each": 8,
+    "query_requests_each": 0,
+    "new_per_column_fields": 0,
+    "original_N10_consumers": 26,
+    "fresh_I06_overlap_modes": 4,
+    "fresh_default_IO_join": true,
+    "independent_cold9": true,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N12_cases": "6/8",
+  "N12_phases": "2/3",
+  "N12_I_cases": "2/2",
+  "N12_II_cases": "4/4",
+  "N12_complete": false,
+  "A05_cases": "11/32_UNCHANGED",
+  "A05_P2_cases": "3/8_UNCHANGED",
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "lifecycle_component_qualified": true,
+  "whole_N_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "K07/K08 full N12 acceptance remain. Full N13-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits mandatory. All accepted N10/N11/K01-K05 retained with fresh affected dependency requalification. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/full audit restart. Canonical exact Windows Release/provenance before later native/final acceptance.",
+  "next_action": "35/42 packages;23 cards;A05 remains11/32,P2 3/8. K06 lifecycle component accepted only with committed witness:one actual physical8 cooperative output bank across all Begin/reset/refusal/cancel/retry;foreign root blocks admission until last retirement;actual world-owned service/persistence/registry/frame/full entry/quiesce/replacement associations;inactive empty0 and actual expiry/same-address controls;active/inactive/unknown queries allocate0. N12 OPEN6/8,phaseI2/2,phaseII4/4,phases2/3. NEXT N12_III K07 then K08 complete full N12 acceptance;N13-N16/P3/P4/A03/A04/all A-V/S0-S6/stage exits remain. All accepted K01-K05,N10,N11,P1,N09,A01,A02 retained with fresh39 affected Release routes. No global N/default18/full frame union or native/performance acceptance. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,root sequential,no agents;canonical before later native/final acceptance.",
+  "agent_policy": "Sequential root,no agents without acute necessity"
+}

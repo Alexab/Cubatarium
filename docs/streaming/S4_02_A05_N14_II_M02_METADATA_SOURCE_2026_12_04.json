@@ -1,0 +1,181 @@
+{
+  "schema": "s4.02.a05.n14-m02.metadata-owner-source.v1",
+  "status": "PASS_SCOPED_N14_M02_METADATA_OWNERS_REQUIRES_COMMITTED_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "4346fcc4a583b7db5717fc02d5407cf1d9d4457d",
+  "source_sha256": "72a9be658b9d28b2b25702170f4efa0a82bf7bcbd8b3bca081324f6193727900",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N14_II_M02_METADATA_CONTRACT_2026_12_04.json",
+    "size_bytes": 9295,
+    "sha256": "33e0faad3951ade90363998af80831b7857f606728801e6b499a0cb551185c44"
+  },
+  "compilation_addendum": {
+    "path": "docs/streaming/S4_02_A05_N14_II_M02_FIXTURE_COMPILATION_2026_12_04.json",
+    "size_bytes": 1310,
+    "sha256": "8b3e007f0c70f79ea83446fad200fa5080c6a8f12f9e13e3922bb69ac8f60b5a"
+  },
+  "historical_compile_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r1/focused-build-r1/outcome.json",
+    "size_bytes": 668629,
+    "sha256": "1f1952be2bf345edba904da28a299511f26f1b777f2ef51232609c03b884f35f"
+  },
+  "prior_M01_certificate": {
+    "path": "docs/streaming/S4_02_A05_N14_I_COARSE_GUARD_SOURCE_2026_12_04.json",
+    "size_bytes": 7393,
+    "sha256": "f4ef96c96ddafadfb152832a4a952c8c6fb5242db4f29b847ee50228376688f2"
+  },
+  "prior_M01_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-i-coarse-guards-execution-r1/checkpoint-r1/n14-i-acceptance.json",
+    "schema": "a05-n14-i-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N14_I_COARSE_GUARDS"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r2/checkpoint-r1/n14-m02-acceptance.json",
+    "schema": "a05-n14-m02-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N14_M02_METADATA_OWNERS"
+  },
+  "accepted_increment": "M02 only. Six actual metadata guard cells share production IO/queued/metadata consumers with original short-circuit order. Source is borrowed current classification/lane cardinalities,not a lease,producer ceiling or global N. Read/save/ACK/veto provenance,all four marker kinds,FIFO96/visible8 coalescing/refusal/nearer replacement,real deferred-to-FIFO/visible successors and overlapping last-owner retirement preserve accepted work and markers. Marker-only stale bookkeeping has no invented independent work owner. Unknown provenance/missing row/unrepresentable origin cannot qualify as supported zero. Same-call source uses checked block origin and actual lifetime/frame/folder/storage/input identities,without per-world/per-record fields or strong pins. M03-M08 remain required.",
+  "original_case": "N14",
+  "subcase": "M02",
+  "groups": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "Q5",
+    "Q6",
+    "Q7",
+    "Q8"
+  ],
+  "current_routes": {
+    "focused": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m02-metadata-execution-r2\\restored-focused-r1\\outcome.json",
+      "sha256": "06f67a1f4b702f663628e346174bb9750c209b9f5e523f97f3378f27a50880ec",
+      "bytes": 669679
+    },
+    "m01": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m02-metadata-execution-r2\\restored-m01-r1\\outcome.json",
+      "sha256": "fb69674f4b7ca2a1d86228ed9ed4cf571e8120153e1a32d248a045bc8455666d",
+      "bytes": 669670
+    },
+    "world": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m02-metadata-execution-r2\\restored-world-r1\\outcome.json",
+      "sha256": "5c411f01d4a92fd5debff8c7d5dede40a5f0cf45dbfbf10d303d2733c7010024",
+      "bytes": 669611
+    },
+    "root": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m02-metadata-execution-r2\\restored-root-r1\\outcome.json",
+      "sha256": "656a3132824f954e51fd0bc4f91fa2d99b2b2e860078af23ab933eee9ca5b190",
+      "bytes": 669606
+    },
+    "flow": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m02-metadata-execution-r2\\restored-flow-r1\\outcome.json",
+      "sha256": "a7cf8c120579cafd14f5d18a5b530e209a434731d3f7706f001b4b853eb88bc5",
+      "bytes": 669217
+    },
+    "read": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m02-metadata-execution-r2\\restored-read-r1\\outcome.json",
+      "sha256": "99600a2fcbfe162f4be0d9a5258e30a75cc2e52526a10b30925d2fdba5579915",
+      "bytes": 669669
+    },
+    "save": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m02-metadata-execution-r2\\restored-save-r1\\outcome.json",
+      "sha256": "10a0c6739900eaf155ff152bc339bb4ffa6eb08d7497d0415f2cbc91ddc8ea8d",
+      "bytes": 669669
+    },
+    "install": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m02-metadata-execution-r2\\restored-install-r1\\outcome.json",
+      "sha256": "bf2be34691973a3070988641846f3753c256d7c327788a5f19d22caa807b12c9",
+      "bytes": 669673
+    },
+    "catalog": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m02-metadata-execution-r2\\restored-catalog-r1\\outcome.json",
+      "sha256": "7b4480f5a2f8719cfb588941fa6bd28830a0963aebadf82671802421514e0795",
+      "bytes": 669675
+    },
+    "retry": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m02-metadata-execution-r2\\restored-retry-r1\\outcome.json",
+      "sha256": "e56e15f38ecd8b65304a30f96ecb29dc34f1de04afa9d972bc36aa17bb3454ea",
+      "bytes": 669267
+    }
+  },
+  "source_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r2/source-freeze.json",
+    "size_bytes": 336644,
+    "sha256": "92d83c52aa944e4276c2083d6befd92a740bbd7596490ba52272f8901e283e7f"
+  },
+  "genuine_omission_control": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r2/control-r1/run/outcome.json",
+    "size_bytes": 669666,
+    "sha256": "032527de35a6d962d6d18516861d553371a776886808599d4d7c0a98c52466e2"
+  },
+  "exact_restoration": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r2/control-r1/restoration.json",
+    "size_bytes": 334143,
+    "sha256": "fa08101691cd6cec33e3986e8d91f85a670574503e2a76b007779d78db3771ff"
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r2/independent-verification.json",
+    "size_bytes": 21730,
+    "sha256": "37a9931ea8da7964d78f6b9881178e3057e61992a4f7dfcd8c29656261c349ce"
+  },
+  "independent_reader_execution": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r2/independent-reader-r1/outcome.json",
+    "size_bytes": 668844,
+    "sha256": "6ca1a100629a16c32948a0adc05ace2ce8f79b7d9259dfbc8827bb428cede853"
+  },
+  "metrics": {
+    "actual_metadata_owner_rows": 6,
+    "focused_passes": 2,
+    "affected_routes": 10,
+    "genuine_omission_controls": 1,
+    "omission_boundary": [
+      true,
+      true,
+      false
+    ],
+    "exact_source_restoration": true,
+    "queries_each_state": 8,
+    "ordinary_query_requests": 0,
+    "actual_fifo_capacity": 96,
+    "actual_visible_capacity": 8,
+    "actual_marker_kinds": 4,
+    "actual_transfer_kinds": 2,
+    "forged_controls": 18,
+    "signed_origin_cases": 6,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "new_per_record_fields": 0,
+    "raw_refs_verified": 75,
+    "scope": "M02 metadata classification/current lane sizes only;not complete producer bounds or full N14",
+    "historical_compile_failure_preserved": true,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N14_cases": "2/8",
+  "N14_phases": "1/3",
+  "M02_complete": true,
+  "N14_complete": false,
+  "A05_cases": "13/32",
+  "A05_P2_cases": "5/8",
+  "whole_N_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "remaining_original_cases": [
+    "M03",
+    "M04",
+    "M05",
+    "M06",
+    "M07",
+    "M08"
+  ],
+  "scope_preserved": "All original retry/sample exact leases,record-only/flow/debt/boundary births,checked finite producer/transient bounds,and full final current M07/M08 proof. All N15/N16/P3/P4 and full A-V/S0-S6 original requirements and thresholds remain. No audit restart or old-world enumeration.",
+  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8. N13 full8 and M01 retained. N14 M02 accepted only with scoped committed witness:all6 actual metadata guards share normal production evaluators;actual read/save batch/save veto/deferred/FIFO/visible reservation,all4 marker kinds,real geometry/AIR and returned ACKs,real FIFO96/reserve8 pressure/refusal/nearer replacement and2 actual transfers;overlap29->28->24->16->0 retains one real record until last owner.18 forged and6 signed-origin controls,eight current/empty/active/unknown queries allocate0,304-byte node/sentinel unchanged. Genuine omitted actual Visible row gives boundary[true,true,false],real reserve/marker/record retained,exact restore;ten current affected Release routes and independent raw/source checks PASS. Historical r1 fixture compilation FAIL preserved;only fixture macro/private-helper correction,production criteria unchanged. N14 remains2/8,phases1/3,full N14 OPEN. NEXT N14.II M03 actual retry jobs and known-AIR/light-sample render-demand epoch/frame/lifetime protection through completion/refusal/cancel/overflow/clear;then M04 record births/flow/publish/debt,M05 signed boundary and lifecycle,M06 checked producer/transient bounds;M07-M08 final full qualification/commit witness. M02 current lane counts are not complete producer ceilings or global N. Full N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no parallel agents without acute necessity."
+}

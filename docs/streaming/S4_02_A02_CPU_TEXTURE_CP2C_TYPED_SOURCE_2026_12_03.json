@@ -1,0 +1,343 @@
+{
+  "schema": "s4.02.a02.cpu-texture-cp2c-typed-source.v1",
+  "status": "PASS_SCOPED_CP2C_TYPED_WITH_ORIGINAL_CPU_GL",
+  "date": "2026-12-03",
+  "source_commit": "cafa7ede288a32ed4004f0c870167a4a1450acdc",
+  "source_sha256": "73f09dbbbe192b140320a025d8e1f70295995d275dffc69efdfd660322a8c64b",
+  "contract": {
+    "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_SOURCE_CONTRACT_2026_12_03.json",
+    "size_bytes": 10788,
+    "sha256": "760bcd401cffa186893d68d657007ebed78fdc6394286629d65a4b717f2611a3"
+  },
+  "prior_CP1": {
+    "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP1_BASE_SOURCE_2026_12_03.json",
+    "size_bytes": 25371,
+    "sha256": "44dfd0fb10e8cbc74fbb3da0a61093f2a1924aa744ed85a64e7649e2320d7613"
+  },
+  "prior_CP2a": {
+    "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2A_BATCH_SOURCE_2026_12_03.json",
+    "size_bytes": 11967,
+    "sha256": "dd49145b15f77d7a322895325a63013caee2ad3610db27b44ff4c1547bfb022e"
+  },
+  "prior_CP2b": {
+    "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2B_OWNED_SOURCE_2026_12_03.json",
+    "size_bytes": 15301,
+    "sha256": "9965fc8aeb11ee5093fe69d9bde5fcf3db0cee52a825c4012dd2b152dc42e4da"
+  },
+  "accepted_increment": "CP2c actual typed base storage,decoded batch,owned atlas and owned legacy descriptor version sources;all original CP2 C15-C27 complete by CP2a/b/c receipts. CP3 full32/canonical/consumers still required before CpuTexture family acceptance.",
+  "A01": "COMPLETE_REUSED",
+  "A02": "IN_PROGRESS_6_OF_9_UNCHANGED",
+  "family_mask_accepted": 63,
+  "actual7_family_guard_observed_mask": 127,
+  "CpuTexture_family_qualified": false,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 24,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "phase_steps_complete": 2,
+  "phase_steps_total": 3,
+  "phase_gates": [
+    {
+      "id": "T01",
+      "pass": true
+    },
+    {
+      "id": "T02",
+      "pass": true
+    },
+    {
+      "id": "T03",
+      "pass": true
+    },
+    {
+      "id": "T04",
+      "pass": true
+    },
+    {
+      "id": "T05",
+      "pass": true
+    },
+    {
+      "id": "T06",
+      "pass": true
+    },
+    {
+      "id": "T07",
+      "pass": true
+    },
+    {
+      "id": "T08",
+      "pass": true
+    },
+    {
+      "id": "T09",
+      "pass": true
+    },
+    {
+      "id": "T10",
+      "pass": true
+    },
+    {
+      "id": "T11",
+      "pass": true
+    },
+    {
+      "id": "T12",
+      "pass": true
+    },
+    {
+      "id": "T13",
+      "pass": true
+    },
+    {
+      "id": "T14",
+      "pass": true
+    },
+    {
+      "id": "T15",
+      "pass": true
+    },
+    {
+      "id": "T16",
+      "pass": true
+    }
+  ],
+  "newly_complete_original_cases": [
+    "C22",
+    "C23",
+    "C24",
+    "C25",
+    "C27"
+  ],
+  "partial_original_cases": [],
+  "cases_complete_across_CP1_CP2": 27,
+  "cases_total": 32,
+  "remaining_original_cases": [
+    "C28",
+    "C29",
+    "C30",
+    "C31",
+    "C32"
+  ],
+  "acceptance": {
+    "variants": [
+      {
+        "alias": true,
+        "control_conflict": true,
+        "decoder": 0,
+        "independent_conflict": true,
+        "kind": 1,
+        "metadata": true,
+        "metadata_requests": 0,
+        "null_expired": true,
+        "ordinary": 8928,
+        "owned_source": 8856,
+        "retirement": true,
+        "root_factory_separate": 72,
+        "snapshot": true,
+        "versions": true,
+        "weak_factory_tail": 72,
+        "wrong_stamp_family": true
+      },
+      {
+        "alias": true,
+        "control_conflict": true,
+        "decoder": 48,
+        "independent_conflict": true,
+        "kind": 2,
+        "metadata": true,
+        "metadata_requests": 0,
+        "null_expired": true,
+        "ordinary": 560,
+        "owned_source": 480,
+        "retirement": true,
+        "root_factory_separate": 128,
+        "snapshot": true,
+        "versions": true,
+        "weak_factory_tail": 128,
+        "wrong_stamp_family": true
+      },
+      {
+        "alias": true,
+        "control_conflict": true,
+        "decoder": 0,
+        "independent_conflict": true,
+        "kind": 3,
+        "metadata": true,
+        "metadata_requests": 0,
+        "null_expired": true,
+        "ordinary": 8320,
+        "owned_source": 8232,
+        "retirement": true,
+        "root_factory_separate": 88,
+        "snapshot": true,
+        "versions": true,
+        "weak_factory_tail": 88,
+        "wrong_stamp_family": true
+      },
+      {
+        "alias": true,
+        "control_conflict": true,
+        "decoder": 0,
+        "independent_conflict": true,
+        "kind": 4,
+        "metadata": true,
+        "metadata_requests": 0,
+        "null_expired": true,
+        "ordinary": 696,
+        "owned_source": 576,
+        "retirement": true,
+        "root_factory_separate": 120,
+        "snapshot": true,
+        "versions": true,
+        "weak_factory_tail": 120,
+        "wrong_stamp_family": true
+      }
+    ],
+    "binding": {
+      "actual_mask": 127,
+      "all": 511,
+      "legacy_supported": true,
+      "supported": false,
+      "upper": 0
+    },
+    "public_copies": {
+      "rejected": true,
+      "same_address": true,
+      "same_control": true,
+      "unknown": true
+    },
+    "layout": {
+      "frame": 1240,
+      "profile": 136
+    },
+    "weak_ownership": "Four actual default factories72/128/88/120 are separate from typed payload. Source+factory equals ordinary+normalized decoder. Strong owner retirement on another thread frees all payload/decoder;weak root factory remains only until profile reset,then0.",
+    "typed_source": "Private actual owner snapshot reader,root revision and subtype kind1..4 in existing stamp.child_revision;no new profile data. Explicit typed producer overloads establish CpuTexture tag. Base/batch/owned-atlas/owned-legacy current mutable versions all reject stale stamps;aliases require same object/control/stamp;independent owner or independent control conflicts.",
+    "raw_guard": "Public mutable atlas/legacy copies and legitimate first-member const projections with identical address/control remain unsupported. No external scalar/graph/production-source adoption.",
+    "metadata": "All4 capture/current/add/alias/binder under fail-after0 allocate0. Checked helper arithmetic/revision overflow and explicit new-source-overflow refusal pass. Profile136/frame1240 unchanged;decoder companion already included once in payload.",
+    "expected_control": "Actual typed base capture omitted only;two full actual registration field predicates PASS,typed source known FAIL,rc1,no later cases;exact positive header restoration PASS.",
+    "unchanged_CPU": {
+      "phases": 4,
+      "ordinary_prefixes": 225,
+      "decoder_prefixes": 36,
+      "candidate_cases": 9
+    },
+    "unchanged_GL_prefixes": 607,
+    "accepted_source_regressions": "All18 CP2b,all12 CP2a,all14 CP1 and WorldInputs CPU27 source routes PASS;original CPU/GL test oracle files unchanged.",
+    "scope_rule": "Actual7-family127 is one real selected input version per family. Missing GpuPublication/RuntimeText still unqualified0 even with legacy maxima. Full owner domain/population/union/default admission remains A03/A04/all18 rows."
+  },
+  "artifacts": {
+    "preregistration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2c-typed-execution-r1/preregistration.json",
+      "size_bytes": 4877,
+      "sha256": "945ddf47f22673be9a22028ed2af92fe253130a5fb0d65a7610a9a337f8d7a67"
+    },
+    "source-review.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2c-typed-execution-r1/source-review.json",
+      "size_bytes": 586,
+      "sha256": "b6b3a8d1f98a1a96856b2304d8eb6b12d4e9b02e53b2ca341e279c0f72e616f4"
+    },
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2c-typed-execution-r1/source-freeze.json",
+      "size_bytes": 330333,
+      "sha256": "91ee2dd37687f863b5824060d5d43868f3940b9d296008621353acb6d2b68914"
+    },
+    "source-change.patch": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2c-typed-execution-r1/source-change.patch",
+      "size_bytes": 22510,
+      "sha256": "501575982cf303ef256b2d257b752439638857abd3ae07cb6e5fcb561c1ecfff"
+    },
+    "run_typed.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2c-typed-execution-r1/run_typed.py",
+      "size_bytes": 8692,
+      "sha256": "ad1c3f8d57a5d7980c5fc2423765dcdcaffda80fe9ecf515ebee2afe4ded2134"
+    },
+    "control-r1/restoration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2c-typed-execution-r1/control-r1/restoration.json",
+      "size_bytes": 328147,
+      "sha256": "317dd826f35ed3a42c71f1b95e5052d0f58ce37878a8fcfae0cffb56c76818d5"
+    },
+    "positive-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2c-typed-execution-r1/positive-outcome.json",
+      "size_bytes": 328757,
+      "sha256": "f51e3979e2c5abfd2f3ec76a2307a6cdcf4ceeb4cf61b09d59a20ad6b08a2225"
+    },
+    "gl-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2c-typed-execution-r1/gl-outcome.json",
+      "size_bytes": 328388,
+      "sha256": "c35128ac44da5569b738b1a8d866d8af2ea6d9a0fb63bec396587b2146511220"
+    },
+    "independent_reader.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2c-typed-execution-r1/independent_reader.py",
+      "size_bytes": 11541,
+      "sha256": "e42a4dc82a01ad1f8716748d74c1589f0a37be9313f64e06520cd0f72613879f"
+    },
+    "independent-verification.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2c-typed-execution-r1/independent-verification.json",
+      "size_bytes": 18068,
+      "sha256": "04a2566341bbb6ac09c6baa489e9137c90b664098d8222ac5711fc67ae99a563"
+    },
+    "independent-reader-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp2c-typed-execution-r1/independent-reader-r1/outcome.json",
+      "size_bytes": 1008,
+      "sha256": "f2e09bf7e3df3083dc7d6fc80f6b7e7bdcd254db3bef77ccb72bc64882b0eb77"
+    }
+  },
+  "protected_ref_count": 49,
+  "historical_source_pins": {
+    "src/WorldGen/Core/CatalogInputFamilySource.h": {
+      "commit": "cafa7ede288a32ed4004f0c870167a4a1450acdc",
+      "git_blob_lf_sha256": "a2cc7f4298f625c057ef957ba1b67b0d0d0631757b824b56d18cf69ae1fc1f11",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp2c-typed-execution-r1\\postimages\\src\\WorldGen\\Core\\CatalogInputFamilySource.h",
+        "sha256": "a2cc7f4298f625c057ef957ba1b67b0d0d0631757b824b56d18cf69ae1fc1f11",
+        "bytes": 19159
+      }
+    },
+    "src/Test/WorldGenScatterBlockResolveTest.cpp": {
+      "commit": "cafa7ede288a32ed4004f0c870167a4a1450acdc",
+      "git_blob_lf_sha256": "ef49b00c8e529b6b7d84c7188fc370a7c62455489bb1d0639af46d98a4e5facc",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp2c-typed-execution-r1\\postimages\\src\\Test\\WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "76b9c31102266e8500a5efcd66c0f7bf2fdbfb4aca029440d7b269dc27182bb9",
+        "bytes": 37554
+      }
+    },
+    "src/Test/CpuTextureTypedSourceFixture.h": {
+      "commit": "cafa7ede288a32ed4004f0c870167a4a1450acdc",
+      "git_blob_lf_sha256": "8df9f2e11ee5cd5717d5076b6a7a1283027a2174a4846c703337f8a2c97710d4",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp2c-typed-execution-r1\\postimages\\src\\Test\\CpuTextureTypedSourceFixture.h",
+        "sha256": "8df9f2e11ee5cd5717d5076b6a7a1283027a2174a4846c703337f8a2c97710d4",
+        "bytes": 15681
+      }
+    }
+  },
+  "metrics": {
+    "scope": "Measured final CP2c typed CpuTexture bindings only",
+    "coding_active_seconds": null,
+    "focused_checks": 16,
+    "owner_variants": 4,
+    "original_cases_newly_complete": 5,
+    "genuine_controls": 1,
+    "related_routes": 1,
+    "original_CPU": {
+      "phases": 4,
+      "ordinary_prefixes": 225,
+      "decoder_prefixes": 36,
+      "candidate_cases": 9
+    },
+    "original_GL_prefixes": 607,
+    "build_seconds": 55.75719190039672,
+    "verification_seconds": 2.927822000114247,
+    "positive_attempts": 1,
+    "failed_hypotheses": 0,
+    "timing_note": "Coding active duration not instrumented;no estimate invented."
+  },
+  "canonical": "Historical application binary;final CpuTexture CP3 canonical build and consumers pending. No new native/game/performance run.",
+  "scope_preserved": "Original A02 nine families/A03-A04 full18owners/default admission/C05/C06/E12/LIMIT-C1 and all other A/V/S0-S6 obligations unchanged. All stage exits remain open.",
+  "next_action": "CP3 C28 actual merge/placeholder/registration consumers same source owner;C29-C30 full original CPU/GL revalidation;C31 canonical Release/provenance and original2 consumers;C32 independent full32 receipt/index/ledger/commit before CpuTexture family7/9.",
+  "agent_policy": "Sequential root work;no agents launched."
+}

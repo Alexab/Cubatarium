@@ -1,0 +1,29 @@
+{
+  "status": "FAIL_PEER_EDIT_FIXTURE_UNSUPPORTED_VERTICAL_RANGE",
+  "tested_head": "3fe3dfe63",
+  "build": {
+    "exit_code": 0,
+    "session": 55495,
+    "configuration": "Release",
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-peer-edit2-r1\\tested-world-owned-storage.exe",
+      "sha256": "12dfb9b0ac69f8a4be42f200408baa05b9e39f6274274e582bb3ab3794e57496",
+      "bytes": 16342528
+    }
+  },
+  "raw": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-peer-edit2-r1\\10\\raw.json",
+    "sha256": "d7403154572606511f7584b092147f61548a14f8082504634ae911c5f993cdc6",
+    "bytes": 56590
+  },
+  "outcome": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-peer-edit2-r1\\10\\outcome.json",
+    "sha256": "d9890e4f54a7c142bc72f8797fc8f5883d5fc61f5eabc6ad451a9dfcfc576013",
+    "bytes": 1291
+  },
+  "exception": "pending light range exceeds the supported world profile",
+  "case11": "NOT_RUN_AFTER_FIRST_UNEXPECTED_FAILURE",
+  "finding": "Six real ReplaceBlockAt calls succeeded and original producer/data gates passed. Consumer raised out_of_range: PendingLightCoverage supports default world Y[-64,319], while this new fixture requested MinHeight=-80. A fixture error, not proof of queue loss. Original producer PASS status persisted after consumer exception; runner correctly rejected exception regardless of status. Fix report to FAIL on any exception.",
+  "next_action": "Separately preregister corrected recovery variant entirely inside supported profile: target cy=-2, profile[-64,15], resident context cy[-4,0]. This is a new signed-coordinate recovery variant of original callback functions, not a requalification of original fixed-coordinate cutoff arrays. Original baseline/all-air controls remain unchanged. Preserve full source/context joins as open until reconciled.",
+  "B05_complete": false
+}

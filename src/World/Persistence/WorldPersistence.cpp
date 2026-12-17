@@ -1,5 +1,7 @@
+#include "Core/Memory/StlSourceStorage.h"
 #include "World/Persistence/WorldPersistence.h"
 #include "App/Platform/Log.h"
+#include "App/SaveFailurePolicy.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Environment.h"
 #include "Creatures/Core/Creature.h"
@@ -20,15 +22,22 @@
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkBuffer.h"
 #include "World/Chunks/ChunkManager.h"
+#include "World/Chunks/ChunkResidencyTrace.h"
 #include "World/Chunks/ChunkStreamer.h"
 #include "World/Chunks/TerrainColumnUtil.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
 #include "World/Diagnostics/JobStageTrace.h"
+#include "World/IO/AtomicWorldFile.h"
+#include "World/IO/TerrainSliceLoad.h"
+#include "World/IO/ColumnLightFlagReader.h"
+#include "World/IO/ColumnLightFlagsWriter.h"
 #include "World/Lighting/ChunkLighting.h"
+#include "World/Lighting/LightCacheCertificate.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Math/GridMath.h"
+#include <limits>
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Streaming/ChunkRenderDemand.h"
 #include "World/Streaming/ColumnEmergeState.h"
@@ -36,13 +45,17 @@
 #include "World/Streaming/ColumnFlowScheduler.h"
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
 #include "World/Streaming/NearFovWorkPriority.h"
+#include "World/Streaming/RelightCaptureQueue.h"
 #include "World/Streaming/RelightFifoPolicy.h"
+#include "World/Streaming/RequiredWorldDomain.h"
 #include "World/Streaming/SoftDeferEmptyPolicy.h"
 #include "World/Streaming/WorldColumnRequestId.h"
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <queue>
 #include <tuple>
+#include <type_traits>
 #include <unordered_set>
 #include <utility>
 
@@ -70,15 +83,45 @@ using json = nlohmann::json;
 
 namespace cutum
 {
+static void TraceSaveDifferences(const char *event, const UChunkManager &manager,
+                                 glm::ivec3 ground, const TerrainColumnSaveStamp &stamp,
+                                 uint64_t batch)
+{
+  if (!TraceChunkResidencyEnabled(ground))
+    return;
+  stamp.VisitDifferences(manager, [&](glm::ivec3 coord, int mask) {
+    TraceChunkResidency(event, coord, {ground.x, mask, ground.z}, batch, &manager);
+  });
+}
+
 
 namespace
 {
 
+// The shared FIFO holds at most the default runtime pressure budget, including
+// priority work. The visible reserve below owns up to eight additional targets.
+constexpr int kTerrainRelightFifoCapacity = 96;
 constexpr int kVisibleDrawGateRelightTargetLimit = 8;
 constexpr auto kDeferredFarRelightAgeServiceDelay =
     std::chrono::milliseconds(1500);
 constexpr auto kDeferredFarRelightAgeServiceInterval =
     std::chrono::milliseconds(250);
+
+glm::ivec2 RelightColumnOrigin(glm::ivec2 block_xz)
+{
+  return glm::ivec2(FloorDiv(block_xz.x, CHUNK_SIZE),
+                   FloorDiv(block_xz.y, CHUNK_SIZE)) * CHUNK_SIZE;
+}
+
+std::optional<glm::ivec2> RelightBlockOrigin(glm::ivec2 column)
+{
+  const int64_t x = int64_t(column.x) * CHUNK_SIZE;
+  const int64_t z = int64_t(column.y) * CHUNK_SIZE;
+  if (x < std::numeric_limits<int>::min() || x > std::numeric_limits<int>::max() ||
+      z < std::numeric_limits<int>::min() || z > std::numeric_limits<int>::max())
+    return std::nullopt;
+  return glm::ivec2(static_cast<int>(x), static_cast<int>(z));
+}
 
 int ColumnTopBlockY(const UWorld &world, glm::ivec2 ground_xz, int max_y)
 {
@@ -118,6 +161,11 @@ bool ColumnSurfaceBandHasUnsettledOrStaleDarkFace(const UWorld &world,
                                                   glm::ivec2 ground_xz,
                                                   int band_min, int band_max)
 {
+  // Coarse Empty/LitReady and an absent mesh cannot certify disk light.
+  // Keep the physical obligation when optional cache restoration rejected or
+  // has not yet supplied a current calculation for the requested band.
+  if (!world.HasCurrentColumnLightCoverage(ground_xz, band_min, band_max))
+    return true;
   // A zero-light face is not automatically stale (caves and shaded faces are
   // common). Keep relight work while that slice is unsettled, or when the
   // current light field proves the baked dark face stale.
@@ -141,8 +189,6 @@ bool ColumnSurfaceBandHasUnsettledOrStaleDarkFace(const UWorld &world,
   return world.IsPendingLightBeforeMesh(ground_xz);
 }
 
-constexpr float kMaxReasonablePlayerY = 512.0f;
-constexpr float kMinReasonablePlayerY = -32.0f;
 
 bool IsWorldColumnSourceTraceEnabled()
 {
@@ -192,7 +238,11 @@ void LogWorldColumnSave(const char *outcome, glm::ivec3 coord,
                               std::to_string(coord.z) + ") " + details;
   if (always)
   {
-    CubatariumLogError("WorldColumnSave", message);
+    // These are recoverable save/read-admission diagnostics. The resident
+    // owner remains authoritative while the normal retry policy runs. The
+    // error adapter opens a synchronous player dialog on Windows, so it must
+    // not block this path. Fatal storage decisions belong to the save flow.
+    CubatariumLogInfo("WorldColumnSave", message);
   }
   else
   {
@@ -218,11 +268,66 @@ bool HasChunkDataFiles(const std::string &chunks_dir)
   return false;
 }
 
+bool CanPublishTerrainReadAtCapacity(const UWorld &world, glm::ivec3 ground)
+{
+  if (world.GetBlockWorld().GetChunkManager().HasResidentTerrainColumn(ground))
+    return true;
+  const auto *streaming = world.GetStreamingService();
+  const auto *streamer = streaming ? streaming->GetStreamer() : nullptr;
+  const auto *reserve = streamer ? streamer->GetEntryTerrainReserve() : nullptr;
+  return reserve && reserve->Contains(ground);
+}
+
 } // namespace
 
-UWorldPersistence::UWorldPersistence()
+auto UWorldPersistence::MakeStoredUWorldPersistence0()
+{
+  return [](glm::ivec3 column, const ColumnLightCaptureStats &stats)
+    {
+      CubatariumLogInfo(
+          "PersistedLightCapture",
+          "column=(" + std::to_string(column.x) + "," +
+              std::to_string(column.z) +
+              ") fields=" + std::to_string(stats.fields) +
+              " padded=" + std::to_string(stats.padded) +
+              " current=" + std::to_string(stats.current) +
+              " retained_current=" + std::to_string(stats.retained_current) +
+              " equivalent_catalog=" +
+              std::to_string(stats.equivalent_catalog) +
+              " stale_inputs=" + std::to_string(stats.stale_inputs) +
+              " no_context=" + std::to_string(stats.no_context) +
+              " exported=" + std::to_string(stats.exported) +
+              " frozen_context=" + std::to_string(stats.frozen_context) +
+              " complete_context=" + std::to_string(stats.complete_context) +
+              " recorded_output=" + std::to_string(stats.recorded_output) +
+              " bytes=" + std::to_string(stats.bytes) +
+              " stale_sample=" + std::to_string(stats.has_stale_sample) +
+              " stale_reason=" + std::to_string(stats.stale_reason) +
+              " stale_coord=(" + std::to_string(stats.stale_coord.x) + "," +
+              std::to_string(stats.stale_coord.y) + "," +
+              std::to_string(stats.stale_coord.z) +
+              ") absent_before=" + std::to_string(stats.absent_before) +
+              " absent_now=" + std::to_string(stats.absent_now) +
+              " incarnation_before=" +
+              std::to_string(stats.incarnation_before) +
+              " incarnation_now=" + std::to_string(stats.incarnation_now) +
+              " content_before=" + std::to_string(stats.content_before) +
+              " content_now=" + std::to_string(stats.content_now));
+    };
+}
+
+UWorldPersistence::UWorldPersistence(UWorld *world_context)
+    : WorldContext(world_context)
 {
   ChunkStorage = std::make_unique<UChunkStorageService>();
+  AirCancellationProbe =
+      DiskAirCancellationProbe(DiskAirCancellationProbe::Parse(
+          std::getenv("CUBA_DISK_AIR_CANCEL_PROBE")));
+  ReadFailureProbe = DiskReadFailureProbe(DiskAirCancellationProbe::Parse(
+      std::getenv("CUBA_DISK_READ_FAILURE_PROBE")));
+  if (IsEnvironmentFlagEnabled("CUBA_SURFACE_LIGHT_DIAGNOSTICS"))
+    ChunkStorage->ObserveLightCapture =
+        MakeStoredUWorldPersistence0();
 }
 
 void UWorldPersistence::SetWorldFolderPath(const std::string &path)
@@ -231,6 +336,10 @@ void UWorldPersistence::SetWorldFolderPath(const std::string &path)
   {
     return;
   }
+
+  if (WorldContext)
+    while (!PendingAsyncColumnLoadSlices.empty())
+      CancelAsyncTerrainColumnLoad(*WorldContext, PendingAsyncColumnLoadSlices.begin()->first);
 
   SaveColumnLightFlagsIfDirty();
   if (!FlushColumnLightFlagsForWorldSwitch())
@@ -241,19 +350,48 @@ void UWorldPersistence::SetWorldFolderPath(const std::string &path)
     CubatariumLogInfo("WorldColumnSave", message);
   }
 
+  if (ChunkStorage)
+    for (const auto &pending : PendingAsyncColumnSaveSlices)
+      ChunkStorage->ClearColumnSavePending(pending.first);
+  PendingAsyncColumnSaveSlices.clear();
   WorldFolderPath = path;
-  LightCompleteColumns.clear();
+  WorldMetadataRetryAt = {};
+  ReadFailureEditCell.reset();
+  ReadFailureRecoverySaveDemand.reset();
+  ReadFailureRecoverySaveRequested = false;
+  FailedColumnRetryAfter.clear();
+  UnloadSaveReceipts.clear();
+  PendingSectionLightRestores.Clear();
+  ResetLightCompleteColumns();
+  LightCompleteSignature.clear();
   LightCompleteDirty = false;
   LightCompleteLoaded = false;
   ++LightCompleteRevision;
   LightCompleteSaveFailures = 0;
   LightCompleteSaveRetryAt = {};
+  DiskIndexWarmupPending = false;
   if (!WorldFolderPath.empty())
   {
     EnsureChunkIoInitialized();
-    AsyncChunkIo->RequestDiskIndexWarmup(*ChunkStorage, WorldFolderPath);
+    DiskIndexWarmupPending =
+        !AsyncChunkIo->RequestDiskIndexWarmup(*ChunkStorage, WorldFolderPath);
     LoadColumnLightFlags();
   }
+}
+
+void UWorldPersistence::ActivateRelocatedFolder(std::string folder) noexcept
+{
+  // The session save fenced all old handles and wrote the current flag
+  // revision to staging. A full source volume must never be flushed here.
+  WorldFolderPath = std::move(folder);
+  WorldMetadataRetryAt = {};
+  ReadFailureEditCell.reset();
+  ReadFailureRecoverySaveDemand.reset();
+  ReadFailureRecoverySaveRequested = false;
+  FailedColumnRetryAfter.clear();
+  UnloadSaveReceipts.clear();
+  PendingSectionLightRestores.Clear();
+  DiskIndexWarmupPending = true;
 }
 
 bool UWorldPersistence::HasPersistedTerrainOnDisk(
@@ -318,7 +456,51 @@ ChunkWriteFormat UWorldPersistence::GetChunkWriteFormat() const
 
 bool UWorldPersistence::IsColumnLightComplete(glm::ivec2 ground_xz) const
 {
-  return LightCompleteColumns.count(ground_xz) != 0;
+  const auto &signature = CurrentLightCacheSignature();
+  return !signature.empty() && signature == LightCompleteSignature &&
+         LightCompleteColumns.count(ground_xz) != 0 && WorldContext &&
+         WorldContext->HasCurrentColumnLightCoverage(
+             ground_xz, WorldContext->ProceduralTemplate.MinHeight,
+             WorldContext->ProceduralTemplate.MaxHeight);
+}
+
+const std::string &UWorldPersistence::CurrentLightCacheSignature() const
+{
+  static const std::string unavailable;
+  if (!WorldContext || !WorldContext->BlockRegistry)
+    return unavailable;
+  const auto catalog =
+      WorldContext->BlockRegistry->GetDefinitionsCatalogSnapshot();
+  if (!catalog)
+    return unavailable;
+  const auto &profile = WorldContext->BlockWorld.GetVerticalProfile();
+  const int mode = static_cast<int>(WorldContext->GetRenderSettings().Lighting);
+  if (catalog != LightSignatureCatalog || profile.MinY != LightSignatureMinY ||
+      profile.MaxY != LightSignatureMaxY || mode != LightSignatureMode)
+  {
+    CachedExpectedLightSignature =
+        MakeLightCacheSignature(profile, *catalog, mode);
+    LightSignatureCatalog = catalog;
+    LightSignatureMinY = profile.MinY;
+    LightSignatureMaxY = profile.MaxY;
+    LightSignatureMode = mode;
+  }
+  return CachedExpectedLightSignature;
+}
+
+bool UWorldPersistence::EnsureLightCacheSignatureCurrent()
+{
+  const auto &signature = CurrentLightCacheSignature();
+  if (signature.empty())
+    return false;
+  if (LightCompleteSignature != signature)
+  {
+    ResetLightCompleteColumns();
+    LightCompleteSignature = signature;
+    LightCompleteDirty = true;
+    ++LightCompleteRevision;
+  }
+  return true;
 }
 
 void UWorldPersistence::SetColumnLightComplete(glm::ivec2 ground_xz,
@@ -327,6 +509,15 @@ void UWorldPersistence::SetColumnLightComplete(glm::ivec2 ground_xz,
 {
   if (complete)
   {
+    // A partial band, transient result or mesh handoff cannot certify a
+    // persisted whole-column flag.
+    if (!WorldContext ||
+        !WorldContext->HasCurrentColumnLightCoverage(
+            ground_xz, WorldContext->ProceduralTemplate.MinHeight,
+            WorldContext->ProceduralTemplate.MaxHeight))
+      return;
+    if (!EnsureLightCacheSignatureCurrent())
+      return;
     if (LightCompleteColumns.insert(ground_xz).second)
     {
       LightCompleteDirty = true;
@@ -367,9 +558,22 @@ void UWorldPersistence::ClearColumnLightComplete(glm::ivec2 ground_xz,
   }
 }
 
-void UWorldPersistence::LoadColumnLightFlags()
+void UWorldPersistence::ResetLightCompleteColumns()
 {
   LightCompleteColumns.clear();
+  // Retire the previous binding's high-water bucket array. The cleared set
+  // can still be reused if the replacement empty table cannot be allocated.
+  if (LightCompleteColumns.bucket_count() > 8)
+  {
+    try { decltype(LightCompleteColumns){}.swap(LightCompleteColumns); }
+    catch (const std::bad_alloc &) {}
+  }
+}
+
+void UWorldPersistence::LoadColumnLightFlags()
+{
+  ResetLightCompleteColumns();
+  LightCompleteSignature.clear();
   LightCompleteDirty = false;
   LightCompleteLoaded = true;
   const bool audit = IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
@@ -397,31 +601,30 @@ void UWorldPersistence::LoadColumnLightFlags()
   }
   try
   {
-    std::ifstream file(path);
+    std::ifstream file(path, std::ios::binary);
     if (!file.is_open())
     {
       log_load("open_failed");
       return;
     }
-    const json data = json::parse(file);
-    if (!data.contains("complete") || !data["complete"].is_array())
+    auto signature = CurrentLightCacheSignature();
+    switch (ReadColumnLightFlags(file, signature, LightCompleteColumns))
     {
-      log_load("invalid_schema");
-      return;
+    case ColumnLightFlagRead::Loaded:
+      LightCompleteSignature.swap(signature);
+      log_load("loaded");
+      break;
+    case ColumnLightFlagRead::InvalidDocument:
+      log_load("parse_failed");
+      break;
+    case ColumnLightFlagRead::Incompatible:
+      log_load("signature_or_schema_mismatch");
+      break;
     }
-    for (const auto &entry : data["complete"])
-    {
-      if (!entry.is_array() || entry.size() < 2)
-      {
-        continue;
-      }
-      LightCompleteColumns.emplace(entry[0].get<int>(), entry[1].get<int>());
-    }
-    log_load("loaded");
   }
-  catch (const json::exception &)
+  catch (const std::bad_alloc &)
   {
-    log_load("parse_failed");
+    // The staged set was never published. Normal lighting still runs.
   }
 }
 
@@ -429,6 +632,8 @@ void UWorldPersistence::SaveColumnLightFlagsIfDirty(
     double *snapshot_ms, double *enqueue_ms, std::size_t *complete_columns_n,
     uint64_t *saved_revision)
 {
+  if (!EnsureLightCacheSignatureCurrent())
+    return;
   if (!LightCompleteDirty || WorldFolderPath.empty() ||
       LightCompleteSaveInFlight ||
       std::chrono::steady_clock::now() < LightCompleteSaveRetryAt)
@@ -442,6 +647,9 @@ void UWorldPersistence::SaveColumnLightFlagsIfDirty(
     return;
   }
 
+  auto credit = AsyncChunkIo->ReserveFlagSave();
+  if (!credit)
+    return;
   const auto snapshot_started = std::chrono::steady_clock::now();
   std::vector<glm::ivec2> complete_columns;
   complete_columns.reserve(LightCompleteColumns.size());
@@ -459,30 +667,66 @@ void UWorldPersistence::SaveColumnLightFlagsIfDirty(
   {
     *complete_columns_n = complete_columns.size();
   }
-  LightCompleteSaveWorldFolder = WorldFolderPath;
-  LightCompleteSaveRevision = LightCompleteRevision;
+  std::string folder = WorldFolderPath;
+  const auto revision = LightCompleteRevision;
+  const auto count = complete_columns.size();
+  const auto enqueue_started = std::chrono::steady_clock::now();
+  AsyncChunkIo->QueueColumnLightFlagsSave(std::move(credit), folder, revision,
+      std::move(complete_columns), LightCompleteSignature);
+  LightCompleteSaveWorldFolder = std::move(folder);
+  LightCompleteSaveRevision = revision;
   if (saved_revision)
   {
     *saved_revision = LightCompleteSaveRevision;
   }
   LightCompleteSaveInFlight = true;
-  const auto enqueue_started = std::chrono::steady_clock::now();
   if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
   {
     CubatariumLogInfo(
         "RelightAudit",
         "light_flags event=save_queued world=" + LightCompleteSaveWorldFolder +
             " revision=" + std::to_string(LightCompleteSaveRevision) +
-            " complete_n=" + std::to_string(complete_columns.size()));
+            " complete_n=" + std::to_string(count));
   }
-  AsyncChunkIo->RequestSaveColumnLightFlags(LightCompleteSaveWorldFolder,
-                                            LightCompleteSaveRevision,
-                                            std::move(complete_columns));
   if (enqueue_ms)
   {
     *enqueue_ms = std::chrono::duration<double, std::milli>(
                       std::chrono::steady_clock::now() - enqueue_started)
                       .count();
+  }
+}
+
+uint64_t UWorldPersistence::WriteSessionLightFlags(const std::string &folder)
+{
+  const bool signature_current = EnsureLightCacheSignatureCurrent();
+  if (!LightCompleteDirty)
+    return LightCompleteRevision;
+  if (!signature_current || LightCompleteSaveInFlight)
+    throw std::system_error(std::make_error_code(std::errc::resource_unavailable_try_again),
+                            "Current light settings are not ready to save");
+  const auto path = std::filesystem::path(folder) / "column_light.json";
+  const auto escaped_signature = json(LightCompleteSignature).dump();
+  std::array<char, kFlagRowBufferBytes> row;
+  const auto error = WriteWorldFileAtomically(path, [&](std::ostream &file) {
+    StreamColumnLightFlags(file, LightCompleteColumns, escaped_signature, row);
+  });
+  if (error)
+    throw std::filesystem::filesystem_error("Cannot save column light metadata", path, error);
+  return LightCompleteRevision;
+}
+
+bool UWorldPersistence::SessionLightFlagsCurrent(uint64_t revision) const noexcept
+{
+  return revision == LightCompleteRevision && !LightCompleteSaveInFlight;
+}
+
+void UWorldPersistence::AcknowledgeSessionLightFlags(uint64_t revision) noexcept
+{
+  if (SessionLightFlagsCurrent(revision))
+  {
+    LightCompleteDirty = false;
+    LightCompleteSaveFailures = 0;
+    LightCompleteSaveRetryAt = {};
   }
 }
 
@@ -509,6 +753,7 @@ void UWorldPersistence::ProcessColumnLightFlagSaveResults(
   std::vector<AsyncColumnLightFlagsSaveResult> results =
       AsyncChunkIo->DrainColumnLightFlagsSaves(queue_mutex_wait_ms,
                                                queue_mutex_held_ms);
+  AsyncChunkIo->ObserveReturnedStorage(AsyncIoJobKind::Flags, {nullptr, nullptr, &results});
   if (result_count)
   {
     *result_count = results.size();
@@ -536,6 +781,9 @@ void UWorldPersistence::ProcessColumnLightFlagSaveResults(
           result.worker_queue_wait_ms;
       tick_metrics->light_flags_worker_service_ms = result.worker_service_ms;
     }
+    if (!LightCompleteSaveInFlight || result.worldFolder != LightCompleteSaveWorldFolder ||
+        result.revision != LightCompleteSaveRevision)
+      continue;
     LightCompleteSaveInFlight = false;
     LightCompleteSaveWorldFolder.clear();
     LightCompleteSaveRevision = 0;
@@ -543,6 +791,7 @@ void UWorldPersistence::ProcessColumnLightFlagSaveResults(
 
     if (result.success)
     {
+      AsyncChunkIo->NoteTerrainStorageConsumed(AsyncIoJobKind::Flags, result.revision, glm::ivec3(0));
       LightCompleteSaveFailures = 0;
       if (result.worldFolder == WorldFolderPath &&
           result.revision == LightCompleteRevision)
@@ -589,7 +838,7 @@ bool UWorldPersistence::FlushColumnLightFlagsForWorldSwitch()
     }
 
     const auto now = std::chrono::steady_clock::now();
-    if (LightCompleteSaveInFlight)
+    if (LightCompleteSaveInFlight || AsyncChunkIo->GetOutstandingFlagSaveCount())
     {
       const auto remaining =
           std::chrono::duration_cast<std::chrono::milliseconds>(deadline - now);
@@ -631,7 +880,7 @@ void UWorldPersistence::EnqueueBoundaryDependencyRelight(UWorld &world,
                              FloorDiv(world_z, CHUNK_SIZE));
   const glm::ivec2 world_key(ground_xz.x * CHUNK_SIZE,
                              ground_xz.y * CHUNK_SIZE);
-  PendingBoundaryDependencyRelightKeys.insert(world_key);
+  RelightMarkers.MarkBoundary(world_key);
 
   const glm::ivec3 focus =
       UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
@@ -786,10 +1035,10 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
     int world_x, int world_z, const bool priority, int min_y, int max_y,
     const bool visible_admission, const char *producer, UWorld *world_context)
 {
-  const glm::ivec2 key(world_x, world_z);
   // Block-space key → column xz for light_complete invalidation.
   const glm::ivec2 ground_xz(FloorDiv(world_x, CHUNK_SIZE),
                              FloorDiv(world_z, CHUNK_SIZE));
+  const glm::ivec2 key = ground_xz * CHUNK_SIZE;
   const bool audit_admission =
       IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
   const auto log_queue_request = [&](const char *outcome)
@@ -825,9 +1074,7 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
     const char *queue =
         priority_index >= 0 ? "priority" : (fifo_index >= 0 ? "fifo" : "none");
     const int queue_index = priority_index >= 0 ? priority_index : fifo_index;
-    const auto queued_band = PendingTerrainColumnRelightYBands.find(key);
-    const bool has_queued_band =
-        queued_band != PendingTerrainColumnRelightYBands.end();
+    const auto queued_band = RelightMarkers.FindBand(key, RelightBandKind::Queued);
     const bool pending_light =
         world_context && world_context->IsPendingLightBeforeMesh(ground_xz);
     const bool lit_ready =
@@ -843,8 +1090,8 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
             std::to_string(key.x) + "," + std::to_string(key.y) +
             ") requested_band=" + std::to_string(min_y) + ":" +
             std::to_string(max_y) + " queued_band=" +
-            (has_queued_band ? std::to_string(queued_band->second.x) + ":" +
-                                   std::to_string(queued_band->second.y)
+            (queued_band ? std::to_string(queued_band->x) + ":" +
+                               std::to_string(queued_band->y)
                              : std::string("none")) +
             " priority=" + std::to_string(priority) +
             " visible=" + std::to_string(visible_admission) +
@@ -861,7 +1108,7 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
   // queue is full. Otherwise normal-capacity producers can repeatedly capture
   // an already-lit column and create self-sustaining relight churn.
   if (!visible_admission && world_context &&
-      PendingBoundaryDependencyRelightKeys.count(key) == 0 &&
+      !RelightMarkers.HasBoundary(key) &&
       PendingTerrainColumnRelightKeys.count(key) == 0)
   {
     const int world_min_y = world_context->ProceduralTemplate.MinHeight;
@@ -884,8 +1131,8 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
 
     const bool pending_light =
         world_context->IsPendingLightBeforeMesh(ground_xz);
-    const bool column_lit_ready = world_context->IsColumnLitReady(
-        glm::ivec3(ground_xz.x, 0, ground_xz.y));
+    const bool column_lit_ready = world_context->HasCurrentColumnLightCoverage(
+        ground_xz, no_op_min_y, no_op_max_y);
     const bool band_needs_relight =
         !pending_light && column_lit_ready &&
         ColumnSurfaceBandHasUnsettledOrStaleDarkFace(*world_context, ground_xz,
@@ -919,6 +1166,12 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
   }
   // Phase 5.7R5: unified FIFO admit — new enqueues outside nh≤1 blocked under
   // BP. Already-keyed columns may still Promote (drain-owner / pin repair).
+  const bool is_pin = ShouldProtectRelightFifoPinKey(
+      ground_xz.x, ground_xz.y, RelightFifoPinValid, RelightFifoPinCx,
+      RelightFifoPinCz);
+  const bool force_priority =
+      priority || ShouldForcePinColumnPriority(is_pin, RelightEnqueueMissHoriz_,
+                                               RelightEnqueueWitnessHoldN_);
   if (PendingTerrainColumnRelightKeys.count(key) == 0)
   {
     const int fifo_n = static_cast<int>(PendingTerrainColumnRelightKeys.size());
@@ -930,7 +1183,9 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
     }
     const bool fifo_backpressured =
         !ShouldAdmitRelightFifoEnqueue(fifo_n, horiz);
-    if (!visible_admission && fifo_backpressured)
+    const bool saturated_pin = is_pin && force_priority &&
+        fifo_n >= kTerrainRelightFifoCapacity;
+    if (!visible_admission && fifo_backpressured && !saturated_pin)
     {
       // A prior denial already retained this exact work in DeferredFar. While
       // the same pressure rule still blocks it, repeated producers must merge
@@ -965,7 +1220,7 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
         return;
       }
     }
-    if (!visible_admission && fifo_backpressured)
+    if (!visible_admission && fifo_backpressured && !saturated_pin)
     {
       TraceDeniedRelightAdmission(ground_xz, min_y, max_y, world_context,
                                   producer, fifo_n, horiz, key, priority);
@@ -979,11 +1234,27 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
                             "fifo_admission_denied");
       return;
     }
+    if (fifo_n >= kTerrainRelightFifoCapacity)
+    {
+      const bool can_replace = !visible_admission && force_priority &&
+          (is_pin || (RelightFifoTrimFocusValid && horiz <= 1));
+      if (!can_replace ||
+          EvictFarthestTerrainRelight(
+              {ground_xz.x, 0, ground_xz.y}, RelightFifoTrimProtectHoriz(),
+              {}, "fifo_capacity_replacement") < 0)
+      {
+        ClearColumnLightComplete(ground_xz, "relight_fifo_capacity");
+        DeferFarRelightColumn(ground_xz, min_y, max_y, force_priority,
+                              "fifo_capacity_deferred");
+        log_queue_request("fifo_capacity_deferred");
+        return;
+      }
+    }
   }
   ClearColumnLightComplete(ground_xz, "relight_enqueued");
   if (max_y >= min_y)
   {
-    auto &band = PendingTerrainColumnRelightYBands[key];
+    auto &band = RelightMarkers.EnsureBand(key, RelightBandKind::Queued, glm::ivec2{});
     if (PendingTerrainColumnRelightKeys.count(key) == 0)
     {
       band = glm::ivec2(min_y, max_y);
@@ -1003,13 +1274,6 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
     log_queue_request("coalesced");
     return;
   }
-  const int pin_cx = RelightFifoPinCx;
-  const int pin_cz = RelightFifoPinCz;
-  const bool is_pin = ShouldProtectRelightFifoPinKey(
-      ground_xz.x, ground_xz.y, RelightFifoPinValid, pin_cx, pin_cz);
-  const bool force_priority =
-      priority || ShouldForcePinColumnPriority(is_pin, RelightEnqueueMissHoriz_,
-                                               RelightEnqueueWitnessHoldN_);
   if (force_priority)
   {
     if (is_pin)
@@ -1040,7 +1304,7 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
       const int cx = FloorDiv(it->x, CHUNK_SIZE);
       const int cz = FloorDiv(it->y, CHUNK_SIZE);
       if (ShouldProtectRelightFifoTrimVictim(
-              cx, cz, RelightFifoPinValid, pin_cx, pin_cz,
+              cx, cz, RelightFifoPinValid, RelightFifoPinCx, RelightFifoPinCz,
               RelightFifoTrimFocusValid, RelightFifoTrimFocusCx,
               RelightFifoTrimFocusCz))
       {
@@ -1060,7 +1324,7 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
                                         "soft_cap_overflow");
     PendingTerrainColumnRelights.erase(victim_it);
     PendingTerrainColumnRelightKeys.erase(victim);
-    PendingTerrainColumnRelightYBands.erase(victim);
+    RelightMarkers.EraseBand(victim, RelightBandKind::Queued);
     ++RelightFifoOverflowDroppedN;
   }
   log_queue_request("inserted");
@@ -1085,9 +1349,9 @@ bool UWorldPersistence::EnqueueVisibleRelight(
   {
     *out_victim_horiz = -1;
   }
-  const glm::ivec2 key(world_x, world_z);
   const glm::ivec2 ground_xz(FloorDiv(world_x, CHUNK_SIZE),
                              FloorDiv(world_z, CHUNK_SIZE));
+  const glm::ivec2 key = ground_xz * CHUNK_SIZE;
   const int horiz = std::max(std::abs(ground_xz.x - focus_ground.x),
                              std::abs(ground_xz.y - focus_ground.z));
   if (max_horiz < 0 || horiz > max_horiz)
@@ -1199,7 +1463,8 @@ bool UWorldPersistence::EnqueueVisibleRelight(
   }
 
   const int fifo_n = GetPendingTerrainColumnRelightCount();
-  if (ShouldAdmitRelightFifoEnqueue(fifo_n, horiz))
+  if (fifo_n < kTerrainRelightFifoCapacity &&
+      ShouldAdmitRelightFifoEnqueue(fifo_n, horiz))
   {
     // This branch has already admitted against the caller's current focus.
     // Bypass EnqueueTerrainColumnRelight's second pressure check, which uses
@@ -1220,38 +1485,9 @@ bool UWorldPersistence::EnqueueVisibleRelight(
     return admitted;
   }
 
-  // Keep total relight work bounded: replace one queued entry outside the
-  // current visible repair ring. The queue can be priority-heavy, so inspect
-  // both deques. Preserve the active miss pin; the wider focus trim halo is
-  // too broad here and can otherwise block every draw-gate repair.
-  std::deque<glm::ivec2> *victim_queue = nullptr;
-  auto victim_it = PendingTerrainColumnRelights.end();
-  int victim_horiz = horiz;
-  const auto find_farthest_unpinned_victim = [&](std::deque<glm::ivec2> &queue)
-  {
-    for (auto it = queue.begin(); it != queue.end(); ++it)
-    {
-      const int cx = FloorDiv(it->x, CHUNK_SIZE);
-      const int cz = FloorDiv(it->y, CHUNK_SIZE);
-      const int candidate_horiz = std::max(std::abs(cx - focus_ground.x),
-                                           std::abs(cz - focus_ground.z));
-      if (candidate_horiz <= victim_horiz ||
-          ShouldProtectRelightFifoPinKey(cx, cz, RelightFifoPinValid,
-                                         RelightFifoPinCx, RelightFifoPinCz) ||
-          std::find(protected_visible_columns.begin(),
-                    protected_visible_columns.end(),
-                    glm::ivec2(cx, cz)) != protected_visible_columns.end())
-      {
-        continue;
-      }
-      victim_queue = &queue;
-      victim_it = it;
-      victim_horiz = candidate_horiz;
-    }
-  };
-  find_farthest_unpinned_victim(PendingTerrainColumnRelights);
-  find_farthest_unpinned_victim(PendingTerrainColumnRelightsPriority);
-  if (!victim_queue)
+  const int victim_horiz = EvictFarthestTerrainRelight(
+      focus_ground, horiz, protected_visible_columns, "visible_exact_replacement");
+  if (victim_horiz < 0)
   {
     // Keep the existing shared-FIFO reserve first. If no safe victim exists,
     // retain a small number of exact draw-gate targets outside the shared FIFO;
@@ -1259,7 +1495,7 @@ bool UWorldPersistence::EnqueueVisibleRelight(
     // another item. This preserves visible work without growing/churning the
     // priority deque.
     constexpr int kVisibleRelightReserve = kVisibleDrawGateRelightTargetLimit;
-    if (ShouldAdmitRelightFifoEnqueue(
+    if (fifo_n < kTerrainRelightFifoCapacity && ShouldAdmitRelightFifoEnqueue(
             fifo_n, horiz, /*fifo_backpressure=*/16 + kVisibleRelightReserve))
     {
       EnqueueTerrainColumnRelightImpl(world_x, world_z, /*priority=*/true,
@@ -1269,6 +1505,7 @@ bool UWorldPersistence::EnqueueVisibleRelight(
       if (admitted)
       {
         prioritize_visible_repair();
+        clear_deferred_far();
       }
       if (outcome)
       {
@@ -1279,6 +1516,7 @@ bool UWorldPersistence::EnqueueVisibleRelight(
     if (DeferredVisibleDrawGateRelightYBands.size() <
         static_cast<size_t>(kVisibleRelightReserve))
     {
+      ClearColumnLightComplete(ground_xz, "visible_relight_reserved");
       DeferredVisibleDrawGateRelightYBands.emplace(key,
                                                    glm::ivec2(min_y, max_y));
       clear_deferred_far();
@@ -1321,8 +1559,11 @@ bool UWorldPersistence::EnqueueVisibleRelight(
     if (farthest_deferred != DeferredVisibleDrawGateRelightYBands.end())
     {
       const glm::ivec2 victim = farthest_deferred->first;
+      PreserveRelightFifoVictimAsDeferred(victim, /*priority=*/true,
+                                          "visible_exact_replacement");
       DeferredVisibleDrawGateRelightYBands.erase(farthest_deferred);
-      PendingVisibleDrawGateRelightYBands.erase(victim);
+      RelightMarkers.EraseBand(victim, RelightBandKind::DrawGate);
+      ClearColumnLightComplete(ground_xz, "visible_relight_reserved");
       DeferredVisibleDrawGateRelightYBands.emplace(key,
                                                    glm::ivec2(min_y, max_y));
       clear_deferred_far();
@@ -1343,14 +1584,6 @@ bool UWorldPersistence::EnqueueVisibleRelight(
   {
     *out_victim_horiz = victim_horiz;
   }
-  const glm::ivec2 victim = *victim_it;
-  PreserveRelightFifoVictimAsDeferred(
-      victim, victim_queue == &PendingTerrainColumnRelightsPriority,
-      "visible_exact_replacement");
-  victim_queue->erase(victim_it);
-  PendingTerrainColumnRelightKeys.erase(victim);
-  PendingTerrainColumnRelightYBands.erase(victim);
-  ++RelightFifoOverflowDroppedN;
   EnqueueTerrainColumnRelightImpl(world_x, world_z, /*priority=*/true, min_y,
                                   max_y, /*visible_admission=*/true, producer);
   const bool admitted = PendingTerrainColumnRelightKeys.count(key) != 0;
@@ -1364,6 +1597,49 @@ bool UWorldPersistence::EnqueueVisibleRelight(
     *outcome = admitted ? 3 : 4;
   }
   return admitted;
+}
+
+int UWorldPersistence::EvictFarthestTerrainRelight(
+    glm::ivec3 focus_ground, int farther_than,
+    const std::vector<glm::ivec2> &protected_columns, const char *reason)
+{
+  std::deque<glm::ivec2> *victim_queue = nullptr;
+  std::deque<glm::ivec2>::iterator victim;
+  int victim_horiz = farther_than;
+  const auto find_victim = [&](std::deque<glm::ivec2> &queue)
+  {
+    for (auto it = queue.begin(); it != queue.end(); ++it)
+    {
+      const glm::ivec2 column(FloorDiv(it->x, CHUNK_SIZE),
+                              FloorDiv(it->y, CHUNK_SIZE));
+      const int horiz = std::max(std::abs(column.x - focus_ground.x),
+                                 std::abs(column.y - focus_ground.z));
+      if (horiz <= victim_horiz ||
+          ShouldProtectRelightFifoPinKey(column.x, column.y, RelightFifoPinValid,
+                                        RelightFifoPinCx, RelightFifoPinCz) ||
+          std::find(protected_columns.begin(), protected_columns.end(), column) !=
+              protected_columns.end())
+      {
+        continue;
+      }
+      victim_queue = &queue;
+      victim = it;
+      victim_horiz = horiz;
+    }
+  };
+  find_victim(PendingTerrainColumnRelights);
+  find_victim(PendingTerrainColumnRelightsPriority);
+  if (!victim_queue)
+    return -1;
+
+  const glm::ivec2 key = *victim;
+  PreserveRelightFifoVictimAsDeferred(
+      key, victim_queue == &PendingTerrainColumnRelightsPriority, reason);
+  victim_queue->erase(victim);
+  PendingTerrainColumnRelightKeys.erase(key);
+  RelightMarkers.EraseBand(key, RelightBandKind::Queued);
+  ++RelightFifoOverflowDroppedN;
+  return victim_horiz;
 }
 
 bool UWorldPersistence::EnqueueVisibleDrawGateRelight(
@@ -1383,13 +1659,8 @@ void UWorldPersistence::NoteVisibleFirstMeshRelight(glm::ivec2 world_block_key,
   {
     return;
   }
-  auto [it, inserted] = PendingVisibleFirstMeshRelightYBands.try_emplace(
-      world_block_key, glm::ivec2(min_y, max_y));
-  if (!inserted)
-  {
-    it->second.x = std::min(it->second.x, min_y);
-    it->second.y = std::max(it->second.y, max_y);
-  }
+  RelightMarkers.MergeBand(RelightColumnOrigin(world_block_key), RelightBandKind::FirstMesh,
+                           {min_y, max_y});
 }
 
 void UWorldPersistence::ClearVisibleFirstMeshRelightIfNotQueued(
@@ -1397,10 +1668,11 @@ void UWorldPersistence::ClearVisibleFirstMeshRelightIfNotQueued(
 {
   const glm::ivec2 ground_xz(FloorDiv(world_block_key.x, CHUNK_SIZE),
                              FloorDiv(world_block_key.y, CHUNK_SIZE));
-  if (PendingTerrainColumnRelightKeys.count(world_block_key) == 0 &&
+  world_block_key = ground_xz * CHUNK_SIZE;
+  if (!HasQueuedTerrainRelightOwner(world_block_key) &&
       DeferredFarRelightColumns.count(ground_xz) == 0)
   {
-    PendingVisibleFirstMeshRelightYBands.erase(world_block_key);
+    RelightMarkers.EraseBand(world_block_key, RelightBandKind::FirstMesh);
   }
 }
 
@@ -1411,14 +1683,15 @@ bool UWorldPersistence::TryEnqueueTerrainColumnRelight(UWorld &world,
 {
   const glm::ivec2 ground_xz(FloorDiv(world_x, CHUNK_SIZE),
                              FloorDiv(world_z, CHUNK_SIZE));
-  const int max_y_eff = max_y >= 0 ? max_y : world.ProceduralTemplate.MaxHeight;
+  const int max_y_eff =
+      max_y != -1 ? max_y : world.ProceduralTemplate.MaxHeight;
   const int band_min = std::clamp(min_y, world.ProceduralTemplate.MinHeight,
                                   world.ProceduralTemplate.MaxHeight);
   const int band_max = std::clamp(std::max(band_min, max_y_eff), band_min,
                                   world.ProceduralTemplate.MaxHeight);
   const bool pending_light = world.IsPendingLightBeforeMesh(ground_xz);
   const bool column_lit_ready =
-      world.IsColumnLitReady(glm::ivec3(ground_xz.x, 0, ground_xz.y));
+      world.HasCurrentColumnLightCoverage(ground_xz, band_min, band_max);
   const bool band_needs_relight = !pending_light && column_lit_ready &&
                                   ColumnSurfaceBandHasUnsettledOrStaleDarkFace(
                                       world, ground_xz, band_min, band_max);
@@ -1437,18 +1710,17 @@ void UWorldPersistence::DeferFarRelightColumn(glm::ivec2 ground_xz, int min_y,
                                               int max_y, bool priority,
                                               const char *reason)
 {
-  auto it = DeferredFarRelightColumns.find(ground_xz);
-  const bool inserted = it == DeferredFarRelightColumns.end();
+  DeferredColumnAdmissions.BeforeInput(DeferredFarRelightColumns.size(),1);
+  auto [it, inserted] = DeferredFarRelightColumns.try_emplace(ground_xz);
   const glm::ivec2 old_band =
       inserted ? glm::ivec2(min_y, max_y) : it->second.y_band;
   const bool old_priority = inserted ? false : it->second.priority;
-  if (it == DeferredFarRelightColumns.end())
+  if (inserted)
   {
-    DeferredFarRelightEntry entry{};
-    entry.y_band = glm::ivec2(min_y, max_y);
-    entry.priority = priority;
-    entry.first_deferred_at = std::chrono::steady_clock::now();
-    it = DeferredFarRelightColumns.emplace(ground_xz, entry).first;
+    it->second.y_band = glm::ivec2(min_y, max_y);
+    it->second.first_deferred_at = std::chrono::steady_clock::now();
+    DeferredFarRelightRetirement.Append(it->second.retirement, ground_xz,
+                                       DeferredFarRelightColumns.size());
   }
   else if (max_y >= min_y)
   {
@@ -1531,7 +1803,69 @@ void UWorldPersistence::ClearDeferredFarRelightColumn(glm::ivec2 ground_xz,
             std::to_string(it->second.priority) + " deferred_far_n=" +
             std::to_string(DeferredFarRelightColumns.size()));
   }
+  DeferredFarRelightRetirement.Forget(it->second.retirement);
   DeferredFarRelightColumns.erase(it);
+  DeferredColumnAdmissions.Erased(DeferredFarRelightColumns.empty());
+}
+
+void UWorldPersistence::CollectDeferredFarRelightKeys(size_t budget,
+                                                     std::vector<glm::ivec2> &keys)
+{
+  DeferredFarRelightRetirement.Collect(std::min(budget, DeferredFarRelightColumns.size()), keys);
+}
+
+void UWorldPersistence::CollectTerrainRelightMarkerKeys(size_t budget,
+                                                        std::vector<glm::ivec2> &keys)
+{
+  RelightMarkers.CollectRetirementKeys(budget, keys);
+}
+
+std::optional<bool> UWorldPersistence::QueryQueuedMetadataOwnerCell(ColumnMetadataOwnerCell cell,glm::ivec2 world_key) const noexcept
+{
+  switch(cell)
+  {
+  case ColumnMetadataOwnerCell::Fifo: return PendingTerrainColumnRelightKeys.count(world_key)!=0;
+  case ColumnMetadataOwnerCell::Visible: return DeferredVisibleDrawGateRelightYBands.count(world_key)!=0; // Actual visible reservation retention guard.
+  default:return std::nullopt;
+  }
+}
+
+bool UWorldPersistence::HasQueuedTerrainRelightOwner(glm::ivec2 world_key) const
+{
+  // Preserve FIFO-first short circuit. Unknown guard coverage retains work.
+  for(const auto cell:{ColumnMetadataOwnerCell::Fifo,ColumnMetadataOwnerCell::Visible})
+  {
+    const auto owner=QueryQueuedMetadataOwnerCell(cell,world_key);
+    if(!owner||*owner)return true;
+  }
+  return false;
+}
+
+int UWorldPersistence::EraseTerrainRelightMarkers(glm::ivec2 world_key)
+{
+  return static_cast<int>(RelightMarkers.EraseColumn(world_key));
+}
+
+void UWorldPersistence::RetireTerrainRelightMarkers(glm::ivec2 ground_xz)
+{
+  const auto key = RelightBlockOrigin(ground_xz);
+  if (key && !HasQueuedTerrainRelightOwner(*key) && DeferredFarRelightColumns.count(ground_xz) == 0)
+    EraseTerrainRelightMarkers(*key);
+}
+
+bool UWorldPersistence::TryRetireDeferredFarRelightColumn(glm::ivec2 ground_xz)
+{
+  if (DeferredFarRelightColumns.count(ground_xz) == 0)
+    return false;
+  const auto world_key = RelightBlockOrigin(ground_xz);
+  if (world_key && HasQueuedTerrainRelightOwner(*world_key))
+    return false;
+
+  ClearColumnLightComplete(ground_xz, "deferred_relight_left_interest");
+  ClearDeferredFarRelightColumn(ground_xz, "deferred_relight_left_interest");
+  if (world_key)
+    EraseTerrainRelightMarkers(*world_key);
+  return true;
 }
 
 void UWorldPersistence::PreserveRelightFifoVictimAsDeferred(
@@ -1556,19 +1890,15 @@ void UWorldPersistence::PreserveRelightFifoVictimAsDeferred(
       max_y = std::max(max_y, band.y);
     }
   };
-  if (const auto it = PendingTerrainColumnRelightYBands.find(world_block_key);
-      it != PendingTerrainColumnRelightYBands.end())
+  for (const auto kind : {RelightBandKind::Queued, RelightBandKind::DrawGate, RelightBandKind::FirstMesh})
   {
-    merge_band(it->second);
+    if (const auto band = RelightMarkers.FindBand(world_block_key, kind))
+      merge_band(*band);
   }
-  if (const auto it = PendingVisibleDrawGateRelightYBands.find(world_block_key);
-      it != PendingVisibleDrawGateRelightYBands.end())
-  {
-    merge_band(it->second);
-  }
-  if (const auto it =
-          PendingVisibleFirstMeshRelightYBands.find(world_block_key);
-      it != PendingVisibleFirstMeshRelightYBands.end())
+  // A bounded visible-side-lane victim has no shared-FIFO band entry.
+  // Capture its exact interval before the producer erases the old owner.
+  if (const auto it = DeferredVisibleDrawGateRelightYBands.find(world_block_key);
+      it != DeferredVisibleDrawGateRelightYBands.end())
   {
     merge_band(it->second);
   }
@@ -1601,16 +1931,16 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
   static auto last_admission_audit = std::chrono::steady_clock::time_point{};
   static auto last_aged_service_detail_audit =
       std::chrono::steady_clock::time_point{};
-  if (DeferredFarRelightColumns.empty())
+  if (DeferredFarRelightColumns.empty() || pin_horiz < 0)
   {
-    world.GetPhysicsTelemetryMutable().RelightDeferredFarPendingN = 0;
+    world.GetPhysicsTelemetryMutable().RelightDeferredFarPendingN =
+        static_cast<int>(DeferredFarRelightColumns.size());
     return 0;
   }
   const size_t deferred_before = DeferredFarRelightColumns.size();
   const int fifo_before = GetPendingTerrainColumnRelightCount();
   int admitted = 0;
   int in_range = 0;
-  int outside_range = 0;
   int fifo_blocked = 0;
   int already_queued = 0;
   int already_inflight = 0;
@@ -1623,27 +1953,87 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
   glm::ivec2 nearest_coord{};
   bool have_aged_service_candidate = false;
   glm::ivec2 aged_service_coord{};
-  DeferredFarRelightEntry aged_service_entry{};
+  bool aged_service_priority = false;
   int aged_service_horiz = -1;
   auto oldest_aged_service_time = std::chrono::steady_clock::time_point::max();
   const auto admission_now = std::chrono::steady_clock::now();
-  std::vector<glm::ivec2> to_erase;
-  to_erase.reserve(DeferredFarRelightColumns.size());
-  std::vector<glm::ivec2> already_satisfied_to_erase;
-  for (const auto &kv : DeferredFarRelightColumns)
+  const auto distance_to_focus = [&](glm::ivec2 column)
   {
-    const glm::ivec2 ground_xz = kv.first;
-    const int horiz = std::max(std::abs(ground_xz.x - focus_ground.x),
-                               std::abs(ground_xz.y - focus_ground.z));
+    return std::max(std::abs(int64_t(column.x) - focus_ground.x),
+                    std::abs(int64_t(column.y) - focus_ground.z));
+  };
+  const uint64_t diameter = 2 * uint64_t(pin_horiz) + 1;
+  const uint64_t area = diameter * diameter;
+  std::vector<glm::ivec2> candidates;
+  candidates.reserve(static_cast<size_t>(std::min<uint64_t>(deferred_before, area)));
+  if (deferred_before <= area)
+  {
+    for (const auto &entry : DeferredFarRelightColumns)
+      if (distance_to_focus(entry.first) <= pin_horiz)
+        candidates.push_back(entry.first);
+  }
+  else
+  {
+    const auto lower = [pin_horiz](int axis)
+    {
+      return std::max<int64_t>(std::numeric_limits<int>::min(), int64_t(axis) - pin_horiz);
+    };
+    const auto upper = [pin_horiz](int axis)
+    {
+      return std::min<int64_t>(std::numeric_limits<int>::max(), int64_t(axis) + pin_horiz);
+    };
+    for (int64_t x = lower(focus_ground.x); x <= upper(focus_ground.x); ++x)
+      for (int64_t z = lower(focus_ground.z); z <= upper(focus_ground.z); ++z)
+      {
+        const glm::ivec2 column(static_cast<int>(x), static_cast<int>(z));
+        if (DeferredFarRelightColumns.count(column))
+          candidates.push_back(column);
+      }
+  }
+  const size_t outside_range = deferred_before - candidates.size();
+  // Give existing inner work first access to ordinary FIFO slots. The
+  // independent oldest-request pass still considers both rings together.
+  if (pin_horiz > RelightMissPinMaxHoriz())
+    std::partition(candidates.begin(), candidates.end(), [&](glm::ivec2 col)
+    { return distance_to_focus(col) <= RelightMissPinMaxHoriz(); });
+
+  const auto transfer_to_fifo = [&](glm::ivec2 column, DeferredFarRelightEntry entry)
+  {
+    const glm::ivec2 world_key = column * CHUNK_SIZE;
+    const glm::ivec2 band = entry.y_band;
+    const int dropped_before = RelightFifoOverflowDroppedN;
+    ++enqueue_attempts;
+    // Coalesce the deferred interval into a queued successor, even while an
+    // older job is running. Column identity alone does not establish coverage.
+    EnqueueTerrainColumnRelightImpl(world_key.x, world_key.y, entry.priority,
+                                    band.x, band.y, /*visible_admission=*/true);
+    if (!GetTerrainColumnRelightQueueInfo(world_key).in_deque)
+    {
+      ++enqueue_rejected;
+      enqueue_trimmed += RelightFifoOverflowDroppedN > dropped_before ? 1 : 0;
+      return false;
+    }
+    world.TryNotePendingLightBeforeMesh({column.x, 0, column.y}, band.x, band.y, __FUNCTION__);
+    // A later admission can displace this key back into deferred storage.
+    // Retire the transferred record now so the new deferral survives.
+    ClearDeferredFarRelightColumn(column, "deferred_far_admitted");
+    ++admitted;
+    return true;
+  };
+
+  // Admission can add a displaced FIFO key to the map. Walk the captured
+  // keys instead of advancing a map iterator across that mutation.
+  for (const glm::ivec2 ground_xz : candidates)
+  {
+    const auto found = DeferredFarRelightColumns.find(ground_xz);
+    if (found == DeferredFarRelightColumns.end())
+      continue;
+    const DeferredFarRelightEntry entry = found->second;
+    const int horiz = static_cast<int>(distance_to_focus(ground_xz));
     if (nearest_horiz < 0 || horiz < nearest_horiz)
     {
       nearest_horiz = horiz;
       nearest_coord = ground_xz;
-    }
-    if (horiz > pin_horiz)
-    {
-      ++outside_range;
-      continue;
     }
     ++in_range;
     // A different in-flight relight may have satisfied this deferred request
@@ -1651,25 +2041,26 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
     // deferred owner has not yet been revisited; the capture path would later
     // discard the same band as a no-op after it had occupied queue capacity.
     const int band_min =
-        std::max(world.ProceduralTemplate.MinHeight, kv.second.y_band.x);
+        std::max(world.ProceduralTemplate.MinHeight, entry.y_band.x);
     const int band_max =
-        std::max(band_min, kv.second.y_band.y >= band_min
-                               ? kv.second.y_band.y
+        std::max(band_min, entry.y_band.y >= band_min
+                               ? entry.y_band.y
                                : world.ProceduralTemplate.MaxHeight);
-    const glm::ivec3 ground(ground_xz.x, 0, ground_xz.y);
+    const glm::ivec2 world_key = ground_xz * CHUNK_SIZE;
+    const bool boundary_dependency = RelightMarkers.HasBoundary(world_key);
     const bool pending_light = world.IsPendingLightBeforeMesh(ground_xz);
-    const bool column_lit_ready = world.IsColumnLitReady(ground);
+    const bool column_lit_ready = !boundary_dependency && !pending_light &&
+        world.HasCurrentColumnLightCoverage(ground_xz, band_min, band_max);
     const bool band_needs_relight =
         !pending_light && column_lit_ready &&
         ColumnSurfaceBandHasUnsettledOrStaleDarkFace(world, ground_xz, band_min,
                                                      band_max);
-    if (PendingBoundaryDependencyRelightKeys.count(glm::ivec2(
-            ground_xz.x * CHUNK_SIZE, ground_xz.y * CHUNK_SIZE)) == 0 &&
+    if (!boundary_dependency &&
         ShouldSkipNoOpTerrainRelightEnqueue(pending_light, column_lit_ready,
                                             band_needs_relight))
     {
       ++world.GetPhysicsTelemetryMutable().RelightSkippedNoOpEnqueueN;
-      already_satisfied_to_erase.push_back(ground_xz);
+      ClearDeferredFarRelightColumn(ground_xz, "already_satisfied");
       if (audit_admission)
       {
         CubatariumLogInfo(
@@ -1677,8 +2068,8 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
             "deferred_far_skip coord=(" + std::to_string(ground_xz.x) + "," +
                 std::to_string(ground_xz.y) +
                 ") reason=already_satisfied band=" +
-                std::to_string(kv.second.y_band.x) + ":" +
-                std::to_string(kv.second.y_band.y) +
+                std::to_string(entry.y_band.x) + ":" +
+                std::to_string(entry.y_band.y) +
                 " pending=" + std::to_string(pending_light) +
                 " lit_ready=" + std::to_string(column_lit_ready) +
                 " band_needs=" + std::to_string(band_needs_relight));
@@ -1686,13 +2077,13 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
       continue;
     }
     // Use the same live-FIFO predicate as EnqueueTerrainColumnRelightImpl.
-    // The wider deferral pin (currently four) is a service horizon, not the
+    // The wider retry radius is a service horizon, not the
     // FIFO's tighter nh<=1 pressure admission rule.
     const int fifo_n = GetPendingTerrainColumnRelightCount();
-    if (!ShouldAdmitRelightFifoEnqueue(fifo_n, horiz))
+    const bool queued_before = IsTerrainColumnRelightQueued(world_key);
+    if (!queued_before && !ShouldAdmitRelightFifoEnqueue(fifo_n, horiz))
     {
       ++fifo_blocked;
-      const auto &entry = kv.second;
       if (entry.first_deferred_at != std::chrono::steady_clock::time_point{} &&
           admission_now - entry.first_deferred_at >=
               kDeferredFarRelightAgeServiceDelay)
@@ -1702,7 +2093,7 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
         const bool same_age_but_better =
             have_aged_service_candidate &&
             entry.first_deferred_at == oldest_aged_service_time &&
-            (entry.priority != aged_service_entry.priority
+            (entry.priority != aged_service_priority
                  ? entry.priority
                  : (horiz < aged_service_horiz ||
                     (horiz == aged_service_horiz &&
@@ -1713,54 +2104,20 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
         {
           have_aged_service_candidate = true;
           aged_service_coord = ground_xz;
-          aged_service_entry = entry;
+          aged_service_priority = entry.priority;
           aged_service_horiz = horiz;
           oldest_aged_service_time = entry.first_deferred_at;
         }
       }
       continue;
     }
-    const glm::ivec2 band = kv.second.y_band;
-    const glm::ivec2 world_key(ground_xz.x * CHUNK_SIZE,
-                               ground_xz.y * CHUNK_SIZE);
-    const bool async_owned = world.IsAsyncRelightColumnInFlight(ground_xz);
-    const bool queued_before = IsTerrainColumnRelightQueued(world_key);
-    bool enqueue_caused_fifo_drop = false;
     already_queued += queued_before ? 1 : 0;
-    already_inflight += async_owned ? 1 : 0;
-    if (!async_owned && !queued_before)
-    {
-      ++enqueue_attempts;
-      // This entry already passed the live FIFO admission check above using
-      // focus_ground. Match EnqueueVisibleRelight: skip the second pressure
-      // check in EnqueueTerrainColumnRelightImpl, which recomputes distance
-      // against the independently stored trim focus and can reject this same
-      // work after the outer admission decision.
-      const int fifo_dropped_before = RelightFifoOverflowDroppedN;
-      EnqueueTerrainColumnRelightImpl(world_key.x, world_key.y,
-                                      kv.second.priority, band.x, band.y,
-                                      /*visible_admission=*/true);
-      enqueue_caused_fifo_drop =
-          RelightFifoOverflowDroppedN > fifo_dropped_before;
-    }
-    const bool accepted =
-        IsTerrainColumnRelightQueued(world_key) || async_owned;
-    if (!accepted)
-    {
-      ++enqueue_rejected;
-      enqueue_trimmed += enqueue_caused_fifo_drop ? 1 : 0;
-      // If the bounded FIFO does not retain the key, keep this deferred
-      // record and let a later admission pass retry it.
-      continue;
-    }
-    world.TryNotePendingLightBeforeMesh(glm::ivec3(ground_xz.x, 0, ground_xz.y),
-                                        band.x, band.y, __FUNCTION__);
-    to_erase.push_back(ground_xz);
-    ++admitted;
+    already_inflight += world.IsAsyncRelightColumnInFlight(ground_xz) ? 1 : 0;
+    transfer_to_fifo(ground_xz, entry);
   }
   const int fifo_soft_cap = URuntimeTuning::Get().RelightFifoSoftCap;
   const int aged_service_fifo_limit =
-      fifo_soft_cap > 0 ? fifo_soft_cap * 3 / 4 : 0;
+      std::clamp(fifo_soft_cap, 0, kTerrainRelightFifoCapacity) * 3 / 4;
   const bool aged_service_interval_elapsed =
       LastDeferredFarAgeServiceAttemptAt ==
           std::chrono::steady_clock::time_point{} ||
@@ -1790,27 +2147,15 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
         world.IsAsyncRelightColumnInFlight(aged_service_coord);
     const bool queued_before = IsTerrainColumnRelightQueued(world_key);
     const int aged_service_fifo_before = GetPendingTerrainColumnRelightCount();
-    if (!async_owned && !queued_before)
-    {
-      EnqueueTerrainColumnRelightImpl(
-          world_key.x, world_key.y, aged_service_entry.priority,
-          aged_service_entry.y_band.x, aged_service_entry.y_band.y,
-          /*visible_admission=*/true);
-    }
-    const bool accepted =
-        async_owned || IsTerrainColumnRelightQueued(world_key);
+    const auto found = DeferredFarRelightColumns.find(aged_service_coord);
+    const bool accepted = found != DeferredFarRelightColumns.end() &&
+        transfer_to_fifo(aged_service_coord, found->second);
     if (accepted)
     {
       const bool pin_in_flight =
           RelightFifoPinValid && world.IsAsyncRelightColumnInFlight(glm::ivec2(
                                      RelightFifoPinCx, RelightFifoPinCz));
       PrioritizeTerrainColumnRelight(world_key, pin_in_flight);
-      world.TryNotePendingLightBeforeMesh(
-          glm::ivec3(aged_service_coord.x, 0, aged_service_coord.y),
-          aged_service_entry.y_band.x, aged_service_entry.y_band.y,
-          __FUNCTION__);
-      to_erase.push_back(aged_service_coord);
-      ++admitted;
       ++aged_service_admitted;
       ++world.GetPhysicsTelemetryMutable().RelightDeferredFarAgeAdmitN;
       LastDeferredFarAgeServiceWorldKey = world_key;
@@ -1829,7 +2174,7 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
           pin_valid && world.IsAsyncRelightColumnInFlight(pin_coord);
       const auto age_ms =
           std::chrono::duration_cast<std::chrono::milliseconds>(
-              admission_now - aged_service_entry.first_deferred_at)
+              admission_now - oldest_aged_service_time)
               .count();
       CubatariumLogInfo(
           "RelightAudit",
@@ -1853,14 +2198,6 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
               std::to_string(pin_coord.x) + "," + std::to_string(pin_coord.y) +
               ") pin_inflight=" + (pin_in_flight ? "1" : "0"));
     }
-  }
-  for (const glm::ivec2 &key : to_erase)
-  {
-    ClearDeferredFarRelightColumn(key, "deferred_far_admitted");
-  }
-  for (const glm::ivec2 &key : already_satisfied_to_erase)
-  {
-    ClearDeferredFarRelightColumn(key, "already_satisfied");
   }
   auto &telem = world.GetPhysicsTelemetryMutable();
   telem.RelightDeferredFarPendingN =
@@ -1942,6 +2279,7 @@ void UWorldPersistence::PromoteTerrainColumnRelight(glm::ivec2 world_block_key)
   // is incorrectly treated as a different pinned target.
   const glm::ivec2 column(FloorDiv(world_block_key.x, CHUNK_SIZE),
                           FloorDiv(world_block_key.y, CHUNK_SIZE));
+  world_block_key = column * CHUNK_SIZE;
   if (RelightFifoPinValid &&
       column != glm::ivec2(RelightFifoPinCx, RelightFifoPinCz))
   {
@@ -1974,6 +2312,7 @@ void UWorldPersistence::PromoteTerrainColumnRelight(glm::ivec2 world_block_key)
 bool UWorldPersistence::PrioritizeTerrainColumnRelight(
     glm::ivec2 world_block_key, bool pin_in_flight)
 {
+  world_block_key = RelightColumnOrigin(world_block_key);
   if (PendingTerrainColumnRelightKeys.count(world_block_key) == 0)
   {
     return false;
@@ -2016,7 +2355,8 @@ bool UWorldPersistence::PrioritizeTerrainColumnRelight(
 }
 
 bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
-    UWorld &world, glm::ivec3 focus_ground, int radius_chunks, int scan_cap)
+    UWorld &world, glm::ivec3 focus_ground, int radius_chunks, int scan_cap,
+    bool async_capture)
 {
   if (radius_chunks < 0 || scan_cap <= 0)
   {
@@ -2024,7 +2364,7 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
   }
   const auto target_service_radius = [&](glm::ivec2 world_key)
   {
-    return PendingVisibleFirstMeshRelightYBands.count(world_key) != 0
+    return RelightMarkers.FindBand(world_key, RelightBandKind::FirstMesh)
                ? std::max(radius_chunks,
                           kVisualStageFirstMeshRelightForwardHoriz)
                : radius_chunks;
@@ -2039,6 +2379,7 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
   glm::ivec2 visible_target{};
   glm::ivec2 visible_band{};
   int visible_distance = radius_chunks + 1;
+  const bool fifo_full = GetPendingTerrainColumnRelightCount() >= kTerrainRelightFifoCapacity;
   std::vector<glm::ivec2> expired_visible;
   for (const auto &entry : DeferredVisibleDrawGateRelightYBands)
   {
@@ -2054,11 +2395,16 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
     {
       DeferFarRelightColumn(column, entry.second.x, entry.second.y,
                             /*priority=*/true, "visible_gate_expired");
-      PendingVisibleDrawGateRelightYBands.erase(world_key);
+      RelightMarkers.EraseBand(world_key, RelightBandKind::DrawGate);
       expired_visible.push_back(world_key);
       continue;
     }
     if (distance > service_radius || world.IsAsyncRelightColumnInFlight(column))
+    {
+      continue;
+    }
+    if (!already_queued && fifo_full &&
+        !HasTerrainRelightCaptureInput(world, column, async_capture))
     {
       continue;
     }
@@ -2079,15 +2425,12 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
     DeferredVisibleDrawGateRelightYBands.erase(world_key);
   }
 
-  // A draw-gate rejection that was admitted to the shared FIFO keeps its
-  // exact Y-band in PendingVisibleDrawGateRelightYBands. Re-run that exact
-  // lane at dequeue time as well: generic nearest-column sorting below can
-  // otherwise replace the earlier admission pin with unrelated PendingLight
-  // work on every Capture iteration.
-  for (const auto &entry : PendingVisibleDrawGateRelightYBands)
+  // Visible repair for admitted columns can only select live FIFO keys.
+  // The separate reserve above supplies candidates still waiting for a slot.
+  for (const glm::ivec2 world_key : PendingTerrainColumnRelightKeys)
   {
-    const glm::ivec2 world_key = entry.first;
-    if (PendingTerrainColumnRelightKeys.count(world_key) == 0)
+    const auto visible_kind = RelightMarkers.VisibleKind(world_key);
+    if (!visible_kind)
     {
       continue;
     }
@@ -2095,7 +2438,9 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
                             FloorDiv(world_key.y, CHUNK_SIZE));
     const int distance = std::max(std::abs(column.x - focus_ground.x),
                                   std::abs(column.y - focus_ground.z));
-    if (distance > target_service_radius(world_key) ||
+    const int service_radius = *visible_kind == RelightBandKind::FirstMesh
+        ? std::max(radius_chunks, kVisualStageFirstMeshRelightForwardHoriz) : radius_chunks;
+    if (distance > service_radius ||
         world.IsAsyncRelightColumnInFlight(column))
     {
       continue;
@@ -2108,39 +2453,6 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
       have_visible_target = true;
       visible_target_is_deferred = false;
       visible_target = world_key;
-      visible_band = entry.second;
-      visible_distance = distance;
-    }
-  }
-
-  // FirstMesh relights can be reserved one column beyond the ordinary
-  // renderer-repair ring. Let those exact bands reach the front of the same
-  // bounded queue lane once they are inside that approach horizon.
-  for (const auto &entry : PendingVisibleFirstMeshRelightYBands)
-  {
-    const glm::ivec2 world_key = entry.first;
-    if (PendingTerrainColumnRelightKeys.count(world_key) == 0)
-    {
-      continue;
-    }
-    const glm::ivec2 column(FloorDiv(world_key.x, CHUNK_SIZE),
-                            FloorDiv(world_key.y, CHUNK_SIZE));
-    const int distance = std::max(std::abs(column.x - focus_ground.x),
-                                  std::abs(column.y - focus_ground.z));
-    if (distance > target_service_radius(world_key) ||
-        world.IsAsyncRelightColumnInFlight(column))
-    {
-      continue;
-    }
-    if (!have_visible_target || distance < visible_distance ||
-        (distance == visible_distance &&
-         (world_key.x < visible_target.x ||
-          (world_key.x == visible_target.x && world_key.y < visible_target.y))))
-    {
-      have_visible_target = true;
-      visible_target_is_deferred = false;
-      visible_target = world_key;
-      visible_band = entry.second;
       visible_distance = distance;
     }
   }
@@ -2150,25 +2462,41 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
     if (visible_target_is_deferred &&
         PendingTerrainColumnRelightKeys.count(visible_target) == 0)
     {
-      EnqueueTerrainColumnRelightImpl(
-          visible_target.x, visible_target.y, /*priority=*/true, visible_band.x,
-          visible_band.y, /*visible_admission=*/true);
-      if (PendingTerrainColumnRelightKeys.count(visible_target) != 0)
+      // A ready reserved target gets a slot even when the shared queue is
+      // full. The displaced key keeps its band and retry age in DeferredFar.
+      if (!fifo_full || EvictFarthestTerrainRelight(focus_ground, -1, {},
+                                                   "visible_exact_replacement") >= 0)
       {
-        ClearDeferredFarRelightColumn(
-            glm::ivec2(FloorDiv(visible_target.x, CHUNK_SIZE),
-                       FloorDiv(visible_target.y, CHUNK_SIZE)),
-            "visible_target_admitted");
-      }
-      if (PendingVisibleFirstMeshRelightYBands.count(visible_target) == 0)
-      {
-        PendingVisibleDrawGateRelightYBands[visible_target] = visible_band;
+        const glm::ivec2 column(FloorDiv(visible_target.x, CHUNK_SIZE),
+                                FloorDiv(visible_target.y, CHUNK_SIZE));
+        glm::ivec2 queued_band = visible_band;
+        const auto deferred = DeferredFarRelightColumns.find(column);
+        if (deferred != DeferredFarRelightColumns.end() &&
+            deferred->second.y_band.y >= deferred->second.y_band.x)
+        {
+          queued_band.x = std::min(queued_band.x, deferred->second.y_band.x);
+          queued_band.y = std::max(queued_band.y, deferred->second.y_band.y);
+        }
+        EnqueueTerrainColumnRelightImpl(visible_target.x, visible_target.y,
+                                        /*priority=*/true, queued_band.x,
+                                        queued_band.y, /*visible_admission=*/true);
+        if (PendingTerrainColumnRelightKeys.count(visible_target) != 0)
+        {
+          ClearDeferredFarRelightColumn(column, "visible_target_admitted");
+          if (!RelightMarkers.FindBand(visible_target, RelightBandKind::FirstMesh))
+          {
+            RelightMarkers.SetBand(visible_target, RelightBandKind::DrawGate, visible_band);
+          }
+        }
       }
     }
-    const bool pin_in_flight =
-        RelightFifoPinValid && world.IsAsyncRelightColumnInFlight(glm::ivec2(
-                                   RelightFifoPinCx, RelightFifoPinCz));
-    return PrioritizeTerrainColumnRelight(visible_target, pin_in_flight);
+    if (PendingTerrainColumnRelightKeys.count(visible_target) != 0)
+    {
+      const bool pin_in_flight =
+          RelightFifoPinValid && world.IsAsyncRelightColumnInFlight(glm::ivec2(
+                                     RelightFifoPinCx, RelightFifoPinCz));
+      return PrioritizeTerrainColumnRelight(visible_target, pin_in_flight);
+    }
   }
 
   if (PendingTerrainColumnRelightsPriority.empty())
@@ -2248,24 +2576,7 @@ int UWorldPersistence::PromoteNearTerrainColumnRelights(glm::ivec3 focus_ground,
   return promoted;
 }
 
-void UWorldPersistence::EnqueuePlayerRelight(
-    const std::vector<glm::ivec3> &block_positions)
-{
-  if (block_positions.empty())
-  {
-    return;
-  }
-  int min_y = block_positions.front().y;
-  for (const glm::ivec3 &pos : block_positions)
-  {
-    min_y = std::min(min_y, pos.y);
-  }
-  min_y -= CHUNK_SIZE;
-  PendingPlayerRelights.push_back(PlayerRelightRequest{block_positions, min_y});
-}
-
-void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
-                                           int max_bg_columns)
+void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_columns)
 {
   auto &capture_telem = world.GetPhysicsTelemetryMutable();
   const bool audit_relight =
@@ -2286,8 +2597,9 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
     int boundary_markers_in_fifo = 0;
     int boundary_markers_in_deferred = 0;
     int boundary_markers_without_owner = 0;
-    for (const glm::ivec2 &key : PendingBoundaryDependencyRelightKeys)
-    {
+    int boundary_markers = 0;
+    RelightMarkers.VisitBoundaryKeys([&](glm::ivec2 key) {
+      ++boundary_markers;
       const bool in_fifo = PendingTerrainColumnRelightKeys.count(key) != 0;
       const glm::ivec2 ground_xz(FloorDiv(key.x, CHUNK_SIZE),
                                  FloorDiv(key.y, CHUNK_SIZE));
@@ -2295,7 +2607,7 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
       boundary_markers_in_fifo += in_fifo ? 1 : 0;
       boundary_markers_in_deferred += in_deferred ? 1 : 0;
       boundary_markers_without_owner += (in_fifo || in_deferred) ? 0 : 1;
-    }
+    });
     CubatariumLogInfo(
         "RelightAudit",
         std::string("capture phase=") + phase + " drained=" +
@@ -2303,7 +2615,7 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
             " stop=" + std::to_string(capture_telem.RelightCaptureStopReason) +
             " fifo=" + std::to_string(GetPendingTerrainColumnRelightCount()) +
             " boundary_markers=" +
-            std::to_string(PendingBoundaryDependencyRelightKeys.size()) +
+            std::to_string(boundary_markers) +
             " boundary_in_fifo=" + std::to_string(boundary_markers_in_fifo) +
             " boundary_in_deferred=" +
             std::to_string(boundary_markers_in_deferred) +
@@ -2336,7 +2648,7 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
     RelightFifoTrimFocusCz = focus_chunk.z;
     const glm::ivec3 focus_horiz(focus_chunk.x, 0, focus_chunk.z);
     AdmitDeferredFarRelightColumns(world, focus_horiz,
-                                   RelightMissPinMaxHoriz());
+        DeferredRelightServiceRadius(world.GetStreamingFocusRadius()));
   }
   {
     const auto &phys = world.GetPhysicsTelemetry();
@@ -2369,16 +2681,6 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
     telem.RelightFifoOverflowDroppedTotal +=
         static_cast<uint64_t>(std::max(0, overflow));
   };
-  int drained_player = 0;
-  while (!PendingPlayerRelights.empty() && drained_player < max_player_jobs)
-  {
-    const PlayerRelightRequest request =
-        std::move(PendingPlayerRelights.front());
-    PendingPlayerRelights.pop_front();
-    world.RelightPlayerEdit(request.block_positions, request.min_world_y);
-    ++drained_player;
-  }
-
   if (max_bg_columns <= 0)
   {
     capture_telem.RelightCaptureStopReason = 2;
@@ -2399,6 +2701,8 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
                         world.AllowsAsyncLighting();
   const glm::ivec3 focus_chunk =
       UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+  const int relight_retention_radius = world.Streaming
+      ? world.Streaming->GetColumnWorkRetentionRadius(world, focus_chunk) : 0;
   const glm::ivec3 focus_horiz(focus_chunk.x, 0, focus_chunk.z);
   const int focus_radius = world.GetStreamingFocusRadius();
   const int pending_light_focus_n =
@@ -2873,14 +3177,10 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
         {
           draw_gate_target_keys.push_back(draw_gate_target_key);
         }
-        auto [band_it, inserted] =
-            PendingVisibleDrawGateRelightYBands.try_emplace(
-                draw_gate_target_key,
-                glm::ivec2(target.min_world_y, target.max_world_y));
-        if (!inserted)
+        if (!target.settled_mesh_repair)
         {
-          band_it->second.x = std::min(band_it->second.x, target.min_world_y);
-          band_it->second.y = std::max(band_it->second.y, target.max_world_y);
+          RelightMarkers.MergeBand(draw_gate_target_key, RelightBandKind::DrawGate,
+                                   {target.min_world_y, target.max_world_y});
         }
       }
       if (UJobStageTrace::VisualBlackTraceEnabled())
@@ -2908,7 +3208,7 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
         trace.relight_band_min_y = target.min_world_y;
         trace.relight_band_max_y = target.max_world_y;
         if (const ChunkRenderDemandRecord *demand =
-                UChunkRenderDemandStore::Get().Find(target.rejected_slice))
+                world.GetRenderDemandStore().Find(target.rejected_slice))
         {
           trace.world_epoch = demand->world_epoch;
           trace.demand_incarnation = demand->incarnation;
@@ -3240,6 +3540,8 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
     telem.CaptureBgCapN = bg_cap;
     telem.CaptureBandCy = band_cy;
   }
+  if (async_bg)
+    world.ReconcileAsyncRelightColumnInFlight();
   const auto drain_loop_t0 = std::chrono::high_resolution_clock::now();
   auto drain_one = [&]()
   {
@@ -3306,36 +3608,41 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
     }
     const int inflight_now = world.GetAsyncRelightInFlightCount();
     capture_telem.RelightCaptureInFlightN = inflight_now;
-    if (async_bg && inflight_now >= max_inflight)
+    // Keep the FIFO entry and its exact band until World can own it.
+    // Only the main thread admits new World requests.
+    if (async_bg && (inflight_now >= max_inflight || !world.HasAsyncRelightAdmissionRoom()))
     {
       capture_telem.RelightCaptureStopReason = 7;
       return false;
     }
     PrioritizeNearestTerrainColumnRelight(
-        world, focus_chunk, RelightMissPinMaxHoriz(), /*scan_cap=*/64);
-    glm::ivec2 col;
+        world, focus_chunk, RelightMissPinMaxHoriz(), /*scan_cap=*/64, async_bg);
     bool dequeued_priority = false;
-    int queue_size_after_dequeue = 0;
-    if (!PendingTerrainColumnRelightsPriority.empty())
-    {
-      col = PendingTerrainColumnRelightsPriority.front();
-      PendingTerrainColumnRelightsPriority.pop_front();
-      dequeued_priority = true;
-      queue_size_after_dequeue =
-          static_cast<int>(PendingTerrainColumnRelightsPriority.size());
-    }
-    else if (!PendingTerrainColumnRelights.empty())
-    {
-      col = PendingTerrainColumnRelights.front();
-      PendingTerrainColumnRelights.pop_front();
-      queue_size_after_dequeue =
-          static_cast<int>(PendingTerrainColumnRelights.size());
-    }
-    else
+    const auto next_column = cutum::PopRelightColumn(
+        PendingTerrainColumnRelightsPriority, PendingTerrainColumnRelights,
+        [&](glm::ivec2 key)
+        {
+          const glm::ivec2 column(FloorDiv(key.x, CHUNK_SIZE), FloorDiv(key.y, CHUNK_SIZE));
+          if (async_bg && world.IsAsyncRelightColumnInFlight(column))
+            return RelightQueueDecision::Wait;
+          if (HasTerrainRelightCaptureInput(world, column, async_bg))
+            return RelightQueueDecision::Capture;
+          if (!world.Streaming || world.Streaming->HasColumnWorkRetentionOwner(
+                                      world, column, focus_chunk, relight_retention_radius))
+            return RelightQueueDecision::Wait;
+          RetireTerrainRelightColumnState(key, "capture_outside_interest");
+          return RelightQueueDecision::Retire;
+        },
+        dequeued_priority);
+    if (!next_column)
     {
       capture_telem.RelightCaptureStopReason = 8;
       return false;
     }
+    const glm::ivec2 col = *next_column;
+    const int queue_size_after_dequeue = static_cast<int>(
+        dequeued_priority ? PendingTerrainColumnRelightsPriority.size()
+                          : PendingTerrainColumnRelights.size());
     if (audit_relight)
     {
       CubatariumLogInfo(
@@ -3348,17 +3655,16 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
     }
     int relight_min = world.ProceduralTemplate.MinHeight;
     int relight_max = max_y;
-    const auto band_it = PendingTerrainColumnRelightYBands.find(col);
-    bool queued_band_defined =
-        band_it != PendingTerrainColumnRelightYBands.end();
+    const auto band = RelightMarkers.FindBand(col, RelightBandKind::Queued);
+    const bool queued_band_defined = band.has_value();
     glm::ivec2 queued_band(world.ProceduralTemplate.MinHeight, max_y);
-    if (band_it != PendingTerrainColumnRelightYBands.end())
+    if (band)
     {
-      queued_band = band_it->second;
+      queued_band = *band;
       relight_min =
-          std::max(world.ProceduralTemplate.MinHeight, band_it->second.x);
-      relight_max = std::min(max_y, band_it->second.y);
-      PendingTerrainColumnRelightYBands.erase(band_it);
+          std::max(world.ProceduralTemplate.MinHeight, band->x);
+      relight_max = std::min(max_y, band->y);
+      RelightMarkers.EraseBand(col, RelightBandKind::Queued);
       if (relight_max < relight_min)
       {
         relight_min = world.ProceduralTemplate.MinHeight;
@@ -3370,23 +3676,28 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
     bool exact_draw_gate_band = false;
     bool exact_first_mesh_band = false;
     const bool exact_boundary_dependency_band =
-        PendingBoundaryDependencyRelightKeys.count(col) != 0;
+        RelightMarkers.HasBoundary(col);
+    const auto retire_boundary_capture = [&]()
+    {
+      // A different band's capture can leave the deferred exact request live.
+      if (exact_boundary_dependency_band &&
+          DeferredFarRelightColumns.count(ground_xz) == 0 &&
+          PendingTerrainColumnRelightKeys.count(col) == 0)
+        RelightMarkers.EraseBoundary(col);
+    };
     int retained_band_min = -1;
     int retained_band_max = -1;
     if (async_bg)
     {
-      const auto visible_band_it =
-          PendingVisibleDrawGateRelightYBands.find(col);
-      if (visible_band_it != PendingVisibleDrawGateRelightYBands.end())
+      if (const auto visible_band = RelightMarkers.FindBand(col, RelightBandKind::DrawGate))
       {
-        const glm::ivec2 visible_band = visible_band_it->second;
         const int exact_min =
-            std::max(world.ProceduralTemplate.MinHeight, visible_band.x);
-        const int exact_max = std::min(max_y, visible_band.y);
+            std::max(world.ProceduralTemplate.MinHeight, visible_band->x);
+        const int exact_max = std::min(max_y, visible_band->y);
         if (exact_max >= exact_min)
         {
           exact_draw_gate_band = true;
-          if (queued_band_defined && queued_band != visible_band)
+          if (queued_band_defined && queued_band != *visible_band)
           {
             retained_band_min =
                 std::max(world.ProceduralTemplate.MinHeight, queued_band.x);
@@ -3409,20 +3720,18 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
         }
         else
         {
-          PendingVisibleDrawGateRelightYBands.erase(visible_band_it);
+          RelightMarkers.EraseBand(col, RelightBandKind::DrawGate);
           DeferredVisibleDrawGateRelightYBands.erase(col);
         }
       }
     }
     if (!exact_draw_gate_band)
     {
-      const auto first_mesh_band_it =
-          PendingVisibleFirstMeshRelightYBands.find(col);
-      if (first_mesh_band_it != PendingVisibleFirstMeshRelightYBands.end())
+      if (const auto first_mesh_band = RelightMarkers.FindBand(col, RelightBandKind::FirstMesh))
       {
         const int exact_min = std::max(world.ProceduralTemplate.MinHeight,
-                                       first_mesh_band_it->second.x);
-        const int exact_max = std::min(max_y, first_mesh_band_it->second.y);
+                                       first_mesh_band->x);
+        const int exact_max = std::min(max_y, first_mesh_band->y);
         if (exact_max >= exact_min)
         {
           exact_first_mesh_band = true;
@@ -3442,17 +3751,18 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
         }
         else
         {
-          PendingVisibleFirstMeshRelightYBands.erase(first_mesh_band_it);
+          RelightMarkers.EraseBand(col, RelightBandKind::FirstMesh);
         }
       }
     }
-    // Era36/37 B1: clamp Capture Y-band to visible surface — drop underground.
+    // Surface scheduling is optional; durable requested work cannot be clipped.
     const int requested_relight_min = relight_min;
     const int requested_relight_max = relight_max;
     bool surface_band_adjusted = false;
     const int col_top_y = ColumnTopBlockY(world, ground_xz, max_y);
     if (!exact_draw_gate_band && !exact_first_mesh_band &&
-        !exact_boundary_dependency_band)
+        !exact_boundary_dependency_band &&
+        !world.IsPendingLightBeforeMesh(ground_xz))
     {
       const auto col_band = RelightSurfaceBandForColumn(
           focus_block.y, col_top_y, CHUNK_SIZE, max_y, relight_min, relight_max,
@@ -3476,7 +3786,8 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
             glm::ivec3(ground_xz.x, 0, ground_xz.y), relight_min, relight_max,
             __FUNCTION__);
       }
-      else
+      else if (world.HasCurrentColumnLightCoverage(
+                   ground_xz, requested_relight_min, requested_relight_max))
       {
         if (audit_relight)
         {
@@ -3491,11 +3802,21 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
         world.ClearPendingLightBeforeMesh(ground_xz);
         ++telem.RelightFalseClearN;
         PendingTerrainColumnRelightKeys.erase(col);
-        PendingVisibleDrawGateRelightYBands.erase(col);
-        PendingVisibleFirstMeshRelightYBands.erase(col);
-        PendingBoundaryDependencyRelightKeys.erase(col);
+        RelightMarkers.EraseBand(col, RelightBandKind::DrawGate);
+        RelightMarkers.EraseBand(col, RelightBandKind::FirstMesh);
+        retire_boundary_capture();
         DeferredVisibleDrawGateRelightYBands.erase(col);
         return skipped_inflight < std::max(8, max_bg_columns * 4);
+      }
+      else
+      {
+        // Surface heuristics cannot discard an unproven underground band.
+        relight_min = requested_relight_min;
+        relight_max = requested_relight_max;
+        surface_band_adjusted = false;
+        world.NotePendingLightBeforeMesh({ground_xz.x, 0, ground_xz.y},
+                                         relight_min, relight_max,
+                                         "retain_unproven_underground");
       }
     }
     const int horiz_dist = std::max(std::abs(ground_xz.x - focus_horiz.x),
@@ -3552,6 +3873,15 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
         band_cy > 0 && !miss_finalize_band)
     {
       const int band_h = band_cy * CHUNK_SIZE;
+      if (!moving && exact_boundary_dependency_band &&
+          world.IsPendingLightBeforeMesh(ground_xz))
+      {
+        relight_max = cutum::PendingBoundaryCaptureTop(
+            relight_min, relight_max, band_h, [&](int low, int high)
+            {
+              return world.HasCurrentColumnLightCoverage(ground_xz, low, high);
+            });
+      }
       const int span = relight_max - relight_min;
       if (span > band_h)
       {
@@ -3572,7 +3902,9 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
       if (finalize_gate)
       {
         const uint64_t epoch = world.GetStreamingFrameEpoch();
-        const auto fit = RelightLastFinalizeEpoch_.find(ground_xz);
+        const auto owner = world.PendingLightBeforeMesh.find(ground_xz);
+        const auto last_finalize_epoch = owner != world.PendingLightBeforeMesh.end()
+            ? owner->second.last_finalize_epoch : std::nullopt;
         const bool band_needs = ColumnSurfaceBandNeedsRelight(
             world, ground_xz, relight_min, relight_max);
         const auto &cap_telem = world.GetPhysicsTelemetry();
@@ -3592,17 +3924,12 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
           ++telem.RelightFinalizeDedupN;
         }
         else if (!exact_first_mesh_band &&
-                 fit != RelightLastFinalizeEpoch_.end() &&
-                 epoch >= fit->second && (epoch - fit->second) < 4 &&
-                 world.IsPendingLightBeforeMesh(ground_xz) && !band_needs &&
+                 last_finalize_epoch && epoch >= *last_finalize_epoch &&
+                 epoch - *last_finalize_epoch < 4 && !band_needs &&
                  !consume_finalize_carve)
         {
           finalize_gate = false;
           ++telem.RelightFinalizeDedupN;
-        }
-        else if (finalize_gate)
-        {
-          RelightLastFinalizeEpoch_[ground_xz] = epoch;
         }
       }
       telem.RelightCaptureFinalize = finalize_gate ? 1 : 0;
@@ -3620,14 +3947,12 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
       {
         if (has_remainder)
         {
-          PendingTerrainColumnRelightYBands[col] =
-              glm::ivec2(remainder_min, remainder_max);
+          RelightMarkers.SetBand(col, RelightBandKind::Queued, {remainder_min, remainder_max});
         }
         else if (relight_min > world.ProceduralTemplate.MinHeight ||
                  relight_max < max_y)
         {
-          PendingTerrainColumnRelightYBands[col] =
-              glm::ivec2(relight_min, relight_max);
+          RelightMarkers.SetBand(col, RelightBandKind::Queued, {relight_min, relight_max});
         }
         // ColdApply A5: do not push_back a second deque entry if already keyed.
         if (PendingTerrainColumnRelightKeys.insert(col).second)
@@ -3666,11 +3991,11 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
       // Keep the precise rejected slice attached while the request is merely
       // dequeued or requeued behind in-flight work. It is consumed only when
       // the corresponding relight job is actually submitted below.
-      PendingVisibleDrawGateRelightYBands.erase(col);
+      RelightMarkers.EraseBand(col, RelightBandKind::DrawGate);
     }
     if (exact_first_mesh_band)
     {
-      PendingVisibleFirstMeshRelightYBands.erase(col);
+      RelightMarkers.EraseBand(col, RelightBandKind::FirstMesh);
     }
     DeferredVisibleDrawGateRelightYBands.erase(col);
     PendingTerrainColumnRelightKeys.erase(col);
@@ -3708,34 +4033,27 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
           exact_draw_gate_band,
           exact_boundary_dependency_band ? "boundary_dependency"
                                          : "streaming_fifo");
-      if (exact_boundary_dependency_band)
-      {
-        PendingBoundaryDependencyRelightKeys.erase(col);
-      }
     }
     else
     {
       world.RelightTerrainColumn(col.x, col.y, relight_min, relight_max, false);
-      if (exact_boundary_dependency_band)
-      {
-        PendingBoundaryDependencyRelightKeys.erase(col);
-      }
     }
+    retire_boundary_capture();
+    if (finalize_gate)
+    {
+      // Only unfinished light work can benefit from this short retry delay.
+      const auto owner = world.PendingLightBeforeMesh.find(ground_xz);
+      if (owner != world.PendingLightBeforeMesh.end())
+        owner->second.last_finalize_epoch = world.GetStreamingFrameEpoch();
+    }
+    // A sliced job owns only its captured band. Retain every unproved
+    // remainder, including negative sections below the surface heuristic.
+    if (has_remainder && world.HasCurrentColumnLightCoverage(
+                             ground_xz, remainder_min, remainder_max))
+      has_remainder = false;
     if (has_remainder)
     {
-      // Era36 B1: underground remainder is invisible — do not requeue.
-      if (remainder_max < surface_band_min)
-      {
-        remainder_min = -1;
-        has_remainder = false;
-      }
-      else
-      {
-        remainder_min = std::max(remainder_min, surface_band_min);
-      }
-    }
-    if (has_remainder)
-    {
+      RelightMarkers.MarkBoundary(col);
       // SoftDefer: remainder band must stay hot within focus, otherwise
       // finalize_pending_gate=true can be starved and PendingLight keeps
       // rising while mesh_async stays at 0.
@@ -3769,24 +4087,18 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
       const bool depth_full = !ShouldAdmitRelightCapture(
           static_cast<int>(world.GetRelightCompletedSize()),
           world.GetAsyncRelightInFlightCount(), depth_cap);
-      if (depth_full)
+      if (depth_full && PendingTerrainColumnRelightKeys.count(col) == 0 &&
+          GetPendingTerrainColumnRelightCount() < kTerrainRelightFifoCapacity)
       {
-        PendingTerrainColumnRelightYBands[col] =
-            glm::ivec2(remainder_min, remainder_max);
-        if (PendingTerrainColumnRelightKeys.insert(col).second)
+        RelightMarkers.SetBand(col, RelightBandKind::Queued, {remainder_min, remainder_max});
+        PendingTerrainColumnRelightKeys.insert(col);
+        if (remainder_priority)
         {
-          if (remainder_priority)
-          {
-            PendingTerrainColumnRelightsPriority.push_back(col);
-          }
-          else
-          {
-            PendingTerrainColumnRelights.push_back(col);
-          }
+          PendingTerrainColumnRelightsPriority.push_back(col);
         }
         else
         {
-          PromoteTerrainColumnRelight(col);
+          PendingTerrainColumnRelights.push_back(col);
         }
       }
       else
@@ -3816,10 +4128,27 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
   harvest_fifo_overflow();
 }
 
-void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world,
-                                                   int max_columns)
+bool UWorldPersistence::HasTerrainRelightCaptureInput(const UWorld &world, glm::ivec2 column,
+                                                      bool async_capture) const
 {
-  DrainRelightQueues(world, 0, max_columns);
+  const auto &blocks = world.GetBlockWorld();
+  if (blocks.GetChunkManager().HasResidentTerrainColumn({column.x, 0, column.y}))
+    return true;
+  if (!async_capture || !world.MeshService)
+    return false;
+
+  // A geometry-free column can still produce a demanded physical AIR field.
+  const auto &demand = world.GetRenderDemandStore();
+  const auto epoch = world.MeshService->GetCache().GetCaptureStore().WorldEpoch();
+  const auto &profile = blocks.GetVerticalProfile();
+  for (int cy = profile.MinChunkY(CHUNK_SIZE); cy <= profile.MaxChunkY(CHUNK_SIZE); ++cy)
+  {
+    const glm::ivec3 coord(column.x, cy, column.y);
+    if (demand.HasLightSampleDemand(coord, epoch, world.GetStreamingFrameEpoch()) &&
+        blocks.IsKnownAbsentAirChunk(coord))
+      return true;
+  }
+  return false;
 }
 
 int UWorldPersistence::GetPendingTerrainColumnRelightCount() const
@@ -3828,46 +4157,100 @@ int UWorldPersistence::GetPendingTerrainColumnRelightCount() const
                           PendingTerrainColumnRelightsPriority.size());
 }
 
+std::optional<UWorldPersistence::RelightQueueStorage>
+UWorldPersistence::ReadRelightQueueStorage(
+    const UWorld &world, const ColumnMetadataQueueBound &queue,
+    const DeferredColumnAdmissionSource &deferred,
+    const MarkerColumnAdmissionSource &markers) const noexcept
+{
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  const auto &m = queue.metadata;
+  const auto d = deferred.ColumnsUpper(), n = markers.ColumnsUpper();
+  const auto kinds = markers.MarkerEntriesUpper();
+  if (!StlSourceStorage::SupportedProfile() || !d || !n || !kinds ||
+      !IsColumnMetadataQueueBoundCurrent(world, m.ground, queue) ||
+      !IsDeferredColumnAdmissionSourceCurrent(world, deferred) ||
+      !IsMarkerColumnAdmissionSourceCurrent(world, markers) ||
+      queue.shared_fifo_limit != 96 || queue.visible_limit != 8 ||
+      m.fifo_entries != m.lanes[4] || m.lanes[3] > *d ||
+      m.markers[1] > *n || m.markers[0] > *kinds)
+    return std::nullopt;
+
+  RelightQueueStorage out;
+  // Each deque can retain its own peak. Two coordinates per block, plus
+  // a partially occupied block at each end, fit a 64-slot doubling map.
+  static_assert(sizeof(glm::ivec2) == 8);
+  out.fifo = 2 * 64 * (2 * sizeof(glm::ivec2) + sizeof(void *));
+  out.key_buckets = PendingTerrainColumnRelightKeys.bucket_count();
+  out.visible_buckets = DeferredVisibleDrawGateRelightYBands.bucket_count();
+  // Default MSVC hash growth from 8 to 64 to 512. Price the whole
+  // bucket vector even after erasure, plus one sentinel per list.
+  if (out.key_buckets > 512 || out.visible_buckets > 64)
+    return std::nullopt;
+  using Key = decltype(PendingTerrainColumnRelightKeys)::value_type;
+  using Band = decltype(DeferredVisibleDrawGateRelightYBands)::value_type;
+  StlSourceStorage keys, visible, total;
+  keys.Buffer(512, 2 * sizeof(void *));
+  keys.Add(97 * sizeof(std::_List_node<Key, void *>));
+  visible.Buffer(64, 2 * sizeof(void *));
+  visible.Add(9 * sizeof(std::_List_node<Band, void *>));
+  out.keys = keys.bytes.requested;
+  out.visible = visible.bytes.requested;
+
+  using Far = decltype(DeferredFarRelightColumns)::value_type;
+  out.deferred_node = sizeof(std::_Tree_node<Far, void *>);
+  out.marker_node = UTerrainRelightMarkers::NodeWidth();
+  // Individual small node requests. All marker bits share a column node.
+  if (!out.marker_node || out.marker_node >= 4096 || out.deferred_node >= 4096 ||
+      *d >= SIZE_MAX / out.deferred_node || *n >= SIZE_MAX / out.marker_node ||
+      m.markers[2] != (m.markers[1] + 1) * out.marker_node)
+    return std::nullopt;
+  out.deferred = (*d + 1) * out.deferred_node;
+  out.markers = (*n + 1) * out.marker_node;
+  for (auto bytes : {out.fifo, out.keys, out.visible, out.deferred, out.markers})
+    total.Add(bytes);
+  if (!total.bytes.supported || total.bytes.overflow)
+    return std::nullopt;
+  out.retained_upper = total.bytes.requested;
+  return out;
+#else
+  return std::nullopt;
+#endif
+}
+
+TerrainRelightQueueSizes UWorldPersistence::GetTerrainRelightQueueSizes() const
+{
+  return {PendingTerrainColumnRelights.size() + PendingTerrainColumnRelightsPriority.size(),
+          PendingTerrainColumnRelightKeys.size(), DeferredFarRelightColumns.size(),
+          DeferredVisibleDrawGateRelightYBands.size(), RelightMarkers.MarkerCount(),
+          RelightMarkers.ColumnCount(), RelightMarkers.GetAllocationSnapshot().live_bytes};
+}
+
 bool UWorldPersistence::IsTerrainColumnRelightQueued(
     glm::ivec2 world_block_key) const
 {
-  return PendingTerrainColumnRelightKeys.count(world_block_key) != 0;
+  return PendingTerrainColumnRelightKeys.count(RelightColumnOrigin(world_block_key)) != 0;
 }
 
-int UWorldPersistence::CancelTerrainColumnRelight(glm::ivec2 world_block_key)
+int UWorldPersistence::RetireTerrainRelightColumnState(glm::ivec2 world_block_key, const char *reason)
 {
   const glm::ivec2 ground_xz(FloorDiv(world_block_key.x, CHUNK_SIZE),
                              FloorDiv(world_block_key.y, CHUNK_SIZE));
-  world_block_key =
-      glm::ivec2(ground_xz.x * CHUNK_SIZE, ground_xz.y * CHUNK_SIZE);
-  int removed = 0;
-  const auto remove_from_queue = [&](std::deque<glm::ivec2> &queue)
-  {
-    for (auto it = queue.begin(); it != queue.end();)
-    {
-      if (it->x == world_block_key.x && it->y == world_block_key.y)
-      {
-        it = queue.erase(it);
-        ++removed;
-      }
-      else
-      {
-        ++it;
-      }
-    }
-  };
-  remove_from_queue(PendingTerrainColumnRelightsPriority);
-  remove_from_queue(PendingTerrainColumnRelights);
-  removed += PendingTerrainColumnRelightKeys.erase(world_block_key);
-  removed += PendingTerrainColumnRelightYBands.erase(world_block_key);
-  removed += PendingVisibleDrawGateRelightYBands.erase(world_block_key);
-  removed += PendingVisibleFirstMeshRelightYBands.erase(world_block_key);
+  int removed = static_cast<int>(PendingTerrainColumnRelightKeys.erase(world_block_key));
+  removed += EraseTerrainRelightMarkers(world_block_key);
   removed += DeferredVisibleDrawGateRelightYBands.erase(world_block_key);
-  removed += PendingBoundaryDependencyRelightKeys.erase(world_block_key);
-  removed += RelightLastFinalizeEpoch_.erase(world_block_key);
+  if (WorldContext)
+  {
+    const auto owner = WorldContext->PendingLightBeforeMesh.find(ground_xz);
+    if (owner != WorldContext->PendingLightBeforeMesh.end() && owner->second.last_finalize_epoch)
+    {
+      owner->second.last_finalize_epoch.reset();
+      ++removed;
+    }
+  }
   if (DeferredFarRelightColumns.count(ground_xz) != 0)
   {
-    ClearDeferredFarRelightColumn(ground_xz, "column_evicted");
+    ClearDeferredFarRelightColumn(ground_xz, reason);
     ++removed;
   }
   if (RelightFifoPinValid && RelightFifoPinCx == ground_xz.x &&
@@ -3876,8 +4259,25 @@ int UWorldPersistence::CancelTerrainColumnRelight(glm::ivec2 world_block_key)
     RelightFifoPinValid = false;
     ++removed;
   }
+  return removed;
+}
+
+int UWorldPersistence::CancelTerrainColumnRelight(glm::ivec2 world_block_key)
+{
+  world_block_key = RelightColumnOrigin(world_block_key);
+  const auto remove_from_queue = [&](std::deque<glm::ivec2> &queue)
+  {
+    const auto before = queue.size();
+    queue.erase(std::remove(queue.begin(), queue.end(), world_block_key), queue.end());
+    return static_cast<int>(before - queue.size());
+  };
+  const int priority_removed = remove_from_queue(PendingTerrainColumnRelightsPriority);
+  const int ordinary_removed = remove_from_queue(PendingTerrainColumnRelights);
+  const int removed = priority_removed + ordinary_removed +
+      RetireTerrainRelightColumnState(world_block_key, "column_evicted");
   if (removed > 0 && IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
   {
+    const glm::ivec2 ground_xz = world_block_key / CHUNK_SIZE;
     CubatariumLogInfo("RelightAudit",
                       "cancel relight column=(" + std::to_string(ground_xz.x) +
                           "," + std::to_string(ground_xz.y) +
@@ -3890,10 +4290,10 @@ UWorldPersistence::TerrainColumnRelightQueueInfo
 UWorldPersistence::GetTerrainColumnRelightQueueInfo(
     glm::ivec2 world_block_key) const
 {
+  world_block_key = RelightColumnOrigin(world_block_key);
   TerrainColumnRelightQueueInfo out{};
   out.keyed = PendingTerrainColumnRelightKeys.count(world_block_key) != 0;
-  out.boundary_dependency =
-      PendingBoundaryDependencyRelightKeys.count(world_block_key) != 0;
+  out.boundary_dependency = RelightMarkers.HasBoundary(world_block_key);
   out.deferred_visible =
       DeferredVisibleDrawGateRelightYBands.count(world_block_key) != 0;
   const glm::ivec2 ground_xz(FloorDiv(world_block_key.x, CHUNK_SIZE),
@@ -3934,12 +4334,11 @@ UWorldPersistence::GetTerrainColumnRelightQueueInfo(
     }
   }
 
-  const auto band_it = PendingTerrainColumnRelightYBands.find(world_block_key);
-  if (band_it != PendingTerrainColumnRelightYBands.end())
+  if (const auto band = RelightMarkers.FindBand(world_block_key, RelightBandKind::Queued))
   {
     out.y_band_defined = true;
-    out.min_world_y = band_it->second.x;
-    out.max_world_y = band_it->second.y;
+    out.min_world_y = band->x;
+    out.max_world_y = band->y;
   }
   else if (const auto visible_it =
                DeferredVisibleDrawGateRelightYBands.find(world_block_key);
@@ -3949,13 +4348,12 @@ UWorldPersistence::GetTerrainColumnRelightQueueInfo(
     out.min_world_y = visible_it->second.x;
     out.max_world_y = visible_it->second.y;
   }
-  else if (const auto first_mesh_it =
-               PendingVisibleFirstMeshRelightYBands.find(world_block_key);
-           first_mesh_it != PendingVisibleFirstMeshRelightYBands.end())
+  else if (const auto first_mesh_band =
+               RelightMarkers.FindBand(world_block_key, RelightBandKind::FirstMesh))
   {
     out.y_band_defined = true;
-    out.min_world_y = first_mesh_it->second.x;
-    out.max_world_y = first_mesh_it->second.y;
+    out.min_world_y = first_mesh_band->x;
+    out.max_world_y = first_mesh_band->y;
   }
   return out;
 }
@@ -4068,7 +4466,7 @@ int UWorldPersistence::TrimFarRelightFifoFarthest(glm::ivec3 focus_ground,
       {
         PreserveRelightFifoVictimAsDeferred(key, priority, "farthest_trim");
         PendingTerrainColumnRelightKeys.erase(key);
-        PendingTerrainColumnRelightYBands.erase(key);
+        RelightMarkers.EraseBand(key, RelightBandKind::Queued);
       }
     }
     q.swap(kept);
@@ -4119,28 +4517,24 @@ void UWorldPersistence::ClearPendingRelights(const char *reason)
                             std::to_string(entry.first.y) + ")");
     }
   }
-  PendingPlayerRelights.clear();
   PendingTerrainColumnRelights.clear();
   PendingTerrainColumnRelightsPriority.clear();
   PendingTerrainColumnRelightKeys.clear();
-  PendingTerrainColumnRelightYBands.clear();
-  PendingVisibleDrawGateRelightYBands.clear();
-  PendingVisibleFirstMeshRelightYBands.clear();
+  RelightMarkers.Clear();
   DeferredVisibleDrawGateRelightYBands.clear();
-  PendingBoundaryDependencyRelightKeys.clear();
+  DeferredFarRelightRetirement.Clear();
   DeferredFarRelightColumns.clear();
+  DeferredColumnAdmissions.Cleared();
+  if (WorldContext)
+    for (auto &entry : WorldContext->PendingLightBeforeMesh)
+      entry.second.last_finalize_epoch.reset();
   LastDeferredFarAgeServiceAttemptAt = {};
   LastDeferredFarAgeServiceWorldKey = {};
   LastDeferredFarAgeServiceWorldKeyValid = false;
 }
 
-int UWorldPersistence::GetPendingPlayerRelightCount() const
-{
-  return static_cast<int>(PendingPlayerRelights.size());
-}
-
 void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
-    UWorld &world, glm::ivec3 ground_coord, PendingAsyncColumnLoadState state)
+    UWorld &world, glm::ivec3 ground_coord, PendingAsyncColumnLoadState &state)
 {
   const auto finalize_started = std::chrono::steady_clock::now();
   if (ground_coord.y != 0)
@@ -4157,7 +4551,16 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
         std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - finalize_started)
             .count();
+    const auto interval_ms = [](auto begin, auto end)
+    {
+      return std::to_string(begin == std::chrono::steady_clock::time_point{} || end < begin
+                                ? -1.0
+                                : std::chrono::duration<double, std::milli>(end - begin).count());
+    };
     return " timing_slices=" + std::to_string(state.timing_slice_count) +
+           " through_slices_ms=" + interval_ms(state.requested_at, state.slices_completed_at) +
+           " restore_round_ms=" + interval_ms(state.slices_completed_at, state.restore_round_completed_at) +
+           " ready_wait_ms=" + interval_ms(state.restore_round_completed_at, finalize_started) +
            " disk_discovery_ms=" + std::to_string(state.disk_discovery_ms) +
            " format_detect_ms=" + std::to_string(state.format_detect_ms) +
            " worker_queue_ms=" + std::to_string(state.worker_queue_ms) +
@@ -4205,11 +4608,17 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
   };
   const int max_height = world.ProceduralTemplate.MaxHeight;
   const int min_height = world.ProceduralTemplate.MinHeight;
-  MaterializeRequiredTerrainColumnSlices(world.BlockWorld, ground_coord,
-                                         max_height, state.highest_cy_on_disk,
-                                         min_height);
 
   const bool has_disk = state.highest_cy_on_disk != kNoChunkSliceOnDisk;
+  if (has_disk && !state.had_disk_read_failure && !state.had_invalid_token)
+    if (!ChunkStorage->ResolveTerrainColumnRead(world.BlockWorld,
+                                                WorldFolderPath, ground_coord,
+                                                max_height, min_height))
+    {
+      state.had_disk_read_failure = true;
+      world.BlockWorld.GetChunkManager().MarkTerrainColumnReadUnresolved(
+          ground_coord);
+    }
   const bool complete =
       IsTerrainChunkComplete(world.BlockWorld, ground_coord, max_height,
                              state.highest_cy_on_disk == kNoChunkSliceOnDisk
@@ -4225,8 +4634,11 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
                 std::chrono::steady_clock::now() - state.requested_at)
                 .count();
 
-  if (should_retry && state.retry_generation < kMaxAsyncColumnLoadRetries)
+  if (should_retry && state.highest_cy_on_disk >= FloorDiv(min_height, CHUNK_SIZE) &&
+      state.retry_generation < kMaxAsyncColumnLoadRetries)
   {
+    world.BlockWorld.GetChunkManager().MarkTerrainColumnReadUnresolved(
+        ground_coord);
     LogWorldColumnSource(
         "disk", "retry", ground_coord,
         "highest_cy=" + std::to_string(state.highest_cy_on_disk) +
@@ -4236,15 +4648,15 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
             " token_invalid=" + (state.had_invalid_token ? "1" : "0") +
             " complete=" + (complete ? "1" : "0") + " elapsed_ms=" +
             std::to_string(load_ms) + async_io_trace_details());
-    ClearTerrainColumnChunks(world.BlockWorld, ground_coord, max_height,
-                             min_height);
     PendingAsyncColumnLoadState retry_state;
-    const int load_to_cy = state.highest_cy_on_disk;
-    const int min_cy = FloorDiv(min_height, CHUNK_SIZE);
-    retry_state.remaining_results = load_to_cy - min_cy + 1;
-    retry_state.demand_id = state.demand_id;
+    retry_state.cancellation = std::make_shared<std::atomic<bool>>(false);
+    if (state.cancellation)
+      state.cancellation->store(true, std::memory_order_release);
+    PendingSectionLightRestores.CancelColumn(ground_coord);
+    if (world.Streaming)
+      world.Streaming->GetChunkGenTokens().Bump(ground_coord);
+    retry_state.demand_id = NextWorldColumnRequestId();
     retry_state.highest_cy_on_disk = state.highest_cy_on_disk;
-    retry_state.cancellation = state.cancellation;
     retry_state.requested_at = state.requested_at;
     retry_state.disk_discovery_ms = state.disk_discovery_ms;
     retry_state.retry_generation = state.retry_generation + 1;
@@ -4265,47 +4677,23 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
     retry_state.apply_max_ms = state.apply_max_ms;
     retry_state.deserialize_apply_ms = state.deserialize_apply_ms;
     retry_state.deserialize_apply_max_ms = state.deserialize_apply_max_ms;
-    PendingAsyncColumnLoadSlices[ground_coord] = retry_state;
-    const glm::ivec3 focus =
-        UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
-    const int sea_cy = FloorDiv(world.ProceduralTemplate.SeaLevel, CHUNK_SIZE);
-    std::vector<int> cy_order;
-    cy_order.reserve(static_cast<size_t>(retry_state.remaining_results));
-    auto push_cy = [&](int cy)
+    try
     {
-      if (cy < min_cy || cy > load_to_cy)
-      {
-        return;
-      }
-      if (std::find(cy_order.begin(), cy_order.end(), cy) == cy_order.end())
-      {
-        cy_order.push_back(cy);
-      }
-    };
-    push_cy(focus.y);
-    if (world.ProceduralTemplate.FillWater)
-    {
-      push_cy(sea_cy);
+      BeginTerrainColumnRead(world, ground_coord, retry_state, false);
+      TraceChunkResidency("disk_column_retry", ground_coord, ground_coord,
+                          state.demand_id, &world.BlockWorld.GetChunkManager());
+      TraceChunkResidency("disk_column_queued", ground_coord, ground_coord,
+                          retry_state.demand_id,
+                          &world.BlockWorld.GetChunkManager());
     }
-    const int focus_radius = std::max(focus.y - min_cy, load_to_cy - focus.y);
-    for (int d = 1; d <= focus_radius; ++d)
+    catch (...)
     {
-      push_cy(focus.y - d);
-      push_cy(focus.y + d);
+      retry_state.cancellation->store(true, std::memory_order_release);
+      throw; // The original map row still owns its exact installed terrain.
     }
-    for (int cy = min_cy; cy <= load_to_cy; ++cy)
-    {
-      push_cy(cy);
-    }
-    const auto token =
-        world.Streaming->GetChunkGenTokens().Current(ground_coord);
-    for (int cy : cy_order)
-    {
-      AsyncChunkIo->RequestLoad(
-          glm::ivec3(ground_coord.x, cy, ground_coord.z), *ChunkStorage,
-          *world.BlockRegistry, WorldFolderPath, token,
-          retry_state.cancellation, retry_state.demand_id);
-    }
+    static_assert(std::is_nothrow_move_assignable_v<PendingAsyncColumnLoadState>);
+    retry_state.installed_terrain = std::move(state.installed_terrain);
+    state = std::move(retry_state);
     return;
   }
 
@@ -4322,13 +4710,32 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
             async_io_trace_details());
     if (has_disk)
     {
-      ClearTerrainColumnChunks(world.BlockWorld, ground_coord, max_height,
-                               min_height);
-      RemoveTerrainColumnFromDisk(ground_coord, max_height, min_height);
+      world.BlockWorld.GetChunkManager().MarkTerrainColumnReadUnresolved(
+          ground_coord);
+      FailedColumnRetryAfter[ground_coord] =
+          std::chrono::steady_clock::now() + std::chrono::seconds(1);
+      TraceChunkResidency("disk_read_exhausted", ground_coord, ground_coord,
+                          state.demand_id, &world.BlockWorld.GetChunkManager());
     }
     return;
   }
 
+  if (state.had_disk_read_failure || state.had_invalid_token)
+  {
+    world.BlockWorld.GetChunkManager().MarkTerrainColumnReadUnresolved(
+        ground_coord);
+    FailedColumnRetryAfter[ground_coord] =
+        std::chrono::steady_clock::now() + std::chrono::seconds(1);
+    return;
+  }
+  FailedColumnRetryAfter.erase(ground_coord);
+  if (has_disk && ReadFailureProbe.Enabled())
+    TraceChunkResidency("disk_read_recovered", ground_coord, ground_coord,
+                        state.demand_id, &world.BlockWorld.GetChunkManager());
+
+  if (has_disk && !state.had_disk_read_failure && !state.had_invalid_token)
+    TraceChunkResidency("disk_column_complete", ground_coord, ground_coord,
+                        state.demand_id, &world.BlockWorld.GetChunkManager());
   LogWorldColumnSource(
       has_disk ? "disk" : "empty-disk-column", "complete", ground_coord,
       "highest_cy=" + std::to_string(state.highest_cy_on_disk) +
@@ -4341,6 +4748,10 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
   {
     return;
   }
+
+  if (has_disk)
+    world.Streaming->QueueLoadedTerrainPhysics(world, ground_coord,
+                                               state.highest_cy_on_disk);
 
   if (has_disk || complete)
   {
@@ -4505,7 +4916,7 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
           {
             continue;
           }
-          GetColumnFlowExecutor().Enqueue(n, ColumnWorkKind::RelightThenMesh,
+          GetColumnFlowExecutor().EnqueueForWorld(world, n, ColumnWorkKind::RelightThenMesh,
                                           /*priority=*/50);
           ++world.GetPhysicsTelemetryMutable().DiskLightRepairedN;
           break;
@@ -4540,11 +4951,72 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
     }
   }
   world.Streaming->GetStreamer()->NotifyChunkCommitted(ground_coord);
+  if (ReadFailureEditCell && !ReadFailureRecoverySaveRequested &&
+      UChunkManager::WorldToChunk(*ReadFailureEditCell).x == ground_coord.x &&
+      UChunkManager::WorldToChunk(*ReadFailureEditCell).z == ground_coord.z)
+    ReadFailureRecoverySaveDemand = state.demand_id;
+}
+
+std::size_t UWorldPersistence::DrainPendingSectionLightRestores(UWorld &world)
+{
+  if (!world.BlockRegistry || !world.Streaming)
+    return 0;
+  const auto stats = PendingSectionLightRestores.Drain(
+      world.BlockWorld, world.BlockRegistry->GetDefinitionsCatalogSnapshot(),
+      [&](glm::ivec3 coord, uint64_t owner)
+      {
+        return world.Streaming->GetChunkGenTokens()
+                   .Current({coord.x, 0, coord.z})
+                   .sequence == owner;
+      },
+      [&](glm::ivec3 coord)
+      { world.NoteChunkSliceLightCalculationSettled(coord); });
+  if (stats.restored || stats.rejected || stats.cancelled)
+  {
+    std::string rejection_details;
+    for (size_t n = 0; n < stats.reasons.size(); ++n)
+      if (stats.reasons[n])
+        rejection_details +=
+            " reject_" +
+            std::string(SectionLightRestoreFailureName(
+                static_cast<SectionLightRestoreFailure>(n))) +
+            "=" + std::to_string(stats.reasons[n]);
+    CubatariumLogInfo(
+        "PersistedLight",
+        "restored=" + std::to_string(stats.restored) +
+            " rejected=" + std::to_string(stats.rejected) +
+            " cancelled=" + std::to_string(stats.cancelled) + " pending=" +
+            std::to_string(PendingSectionLightRestores.Size()) + " bytes=" +
+            std::to_string(PendingSectionLightRestores.RetainedBytes()) +
+            rejection_details);
+    if (stats.first_rejected)
+    {
+      const auto &[coord, d] = *stats.first_rejected;
+      const auto xyz = [](glm::ivec3 v)
+      {
+        return std::to_string(v.x) + "," + std::to_string(v.y) + "," +
+               std::to_string(v.z);
+      };
+      CubatariumLogInfo("PersistedLightReject",
+                        "target=" + xyz(coord) + " reason=" +
+                            SectionLightRestoreFailureName(d.reason) +
+                            " has_input=" + std::to_string(d.has_input) +
+                            " input=" + xyz(d.input_coord) +
+                            " known=" + std::to_string(d.current_known) +
+                            " expected=" + std::to_string(d.expected) +
+                            " current=" + std::to_string(d.current));
+    }
+  }
+  return stats.restored + stats.rejected + stats.cancelled +
+         stats.waiting + stats.current;
 }
 
 AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
-    UWorld &world, std::size_t max_slice_applies_override, double max_apply_ms)
+    UWorld &world, std::size_t max_slice_applies_override, double max_apply_ms,
+    std::optional<std::size_t> terrain_limit, const RequiredDataLease *entry_reserve,
+    ChunkIoDrainIntent intent)
 {
+  NoteTerrainIoWorld(world);
   const auto tick_started = std::chrono::steady_clock::now();
   AsyncChunkIoTickMetrics metrics;
   if (!ChunkStorage)
@@ -4555,6 +5027,10 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     metrics.unattributed_ms = metrics.tick_wall_ms;
     return metrics;
   }
+  ExpireTerrainReadCooldowns(tick_started);
+  if (DiskIndexWarmupPending && AsyncChunkIo && intent == ChunkIoDrainIntent::Ordinary)
+    DiskIndexWarmupPending =
+        !AsyncChunkIo->RequestDiskIndexWarmup(*ChunkStorage, WorldFolderPath);
 
   const auto light_flags_result_drain_started =
       std::chrono::steady_clock::now();
@@ -4586,8 +5062,15 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
         " results_n=" + std::to_string(metrics.light_flags_result_count);
     CubatariumLogInfo("StreamingDetail", message);
   }
+  bool light_restores_drained = false;
   if (AsyncChunkIo && world.ProceduralTemplate.AsyncChunkIo)
   {
+    if (AirCancellationProbe.Enabled())
+      AirCancellationProbe.ObserveFocus(
+          UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock()));
+    if (ReadFailureProbe.Enabled())
+      ReadFailureProbe.ObserveFocus(
+          UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock()));
     const auto discard_started = std::chrono::steady_clock::now();
     metrics.cancelled_discard_n = AsyncChunkIo->DiscardCancelledLoads();
     metrics.discard_cancelled_ms =
@@ -4652,11 +5135,59 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     // limit. The time budget can still stop application early and requeue the
     // remainder, while budget-eligible ticks can drain beyond a fixed batch of
     // four without rescanning the whole queue after every applied slice.
-    const std::size_t max_ranked_loads = max_slice_applies;
-    auto completed_loads = AsyncChunkIo->DrainLoadsBestByKeyUpTo(
-        max_ranked_loads, result_rank, &metrics.ready_loads_before_n,
-        &metrics.result_selection_mutex_wait_ms,
-        &metrics.result_selection_mutex_held_ms);
+    const auto &chunks = world.BlockWorld.GetChunkManager();
+    const auto can_apply = [&](const AsyncChunkLoadResult &load)
+    {
+      if (!terrain_limit || chunks.GetResidentTerrainColumnCount() < *terrain_limit)
+        return true;
+      const glm::ivec3 ground(load.coord.x, 0, load.coord.z);
+      if ((entry_reserve && entry_reserve->Contains(ground)) || chunks.HasResidentTerrainColumn(ground))
+        return true;
+      const auto pending = PendingAsyncColumnLoadSlices.find(ground);
+      // Obsolete results can still release their credit at saturation.
+      return pending == PendingAsyncColumnLoadSlices.end() ||
+             load.demandId != pending->second.demand_id ||
+             load.cancellation != pending->second.cancellation ||
+             !load.token.IsValidFor(ground, world.Streaming
+                 ? world.Streaming->GetChunkGenTokens().Current(ground).sequence
+                 : load.token.sequence);
+    };
+    const std::size_t residents = chunks.GetResidentTerrainColumnCount();
+    // Each disk result can install at most one new horizontal terrain column.
+    // Limit a batch that can cross the threshold. Once full, filter on the
+    // actual resident key so other slices of an admitted column still progress.
+    const std::size_t max_ranked_loads = terrain_limit && residents < *terrain_limit
+        ? std::min(max_slice_applies, *terrain_limit - residents)
+        : max_slice_applies;
+    const auto field_input_required = [&](const AsyncChunkLoadResult &load)
+    {
+      const glm::ivec3 column(load.coord.x, 0, load.coord.z);
+      const auto pending = PendingAsyncColumnLoadSlices.find(column);
+      return pending != PendingAsyncColumnLoadSlices.end() &&
+             load.cancellation &&
+             !load.cancellation->load(std::memory_order_acquire) &&
+             load.demandId == pending->second.demand_id &&
+             load.cancellation == pending->second.cancellation &&
+             world.MeshService &&
+             world.MeshService->GetCache().NeedsPhysicalFieldInputColumn(
+                 column);
+    };
+    const bool prefer_field_input =
+        PreferFieldInputLoadNext_ && world.MeshService &&
+        world.MeshService->GetCache().GetGeometryAwaitingLightCount() != 0;
+    std::vector<AsyncChunkLoadResult> completed_loads;
+    try
+    {
+      completed_loads = AsyncChunkIo->DrainConsumerLoadsUpTo(
+          max_ranked_loads, result_rank, field_input_required, prefer_field_input,
+          &metrics.ready_loads_before_n, &metrics.result_selection_mutex_wait_ms,
+          &metrics.result_selection_mutex_held_ms, can_apply);
+    }
+    catch (const std::bad_alloc &)
+    {
+      // Ranking leaves the entire batch queued on refusal. Try on a later tick.
+    }
+    AsyncChunkIo->ObserveReturnedStorage(AsyncIoJobKind::Load, {&completed_loads, nullptr, nullptr});
     metrics.result_selection_ms =
         std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - result_selection_time)
@@ -4664,253 +5195,526 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     metrics.selected_loads_n = completed_loads.size();
     const auto result_apply_started = std::chrono::steady_clock::now();
     std::size_t next_load = 0;
-    while (next_load < completed_loads.size() &&
-           applied_slices < max_slice_applies)
+    std::size_t return_from = 0;
+    bool pending_slice_marked = false;
+    try
     {
-      if (apply_budget_expired())
-      {
-        break;
-      }
-      AsyncChunkLoadResult &load = completed_loads[next_load++];
-      ++applied_slices;
-      const glm::ivec3 ground(load.coord.x, 0, load.coord.z);
-      auto pending_it = PendingAsyncColumnLoadSlices.find(ground);
-      if (pending_it == PendingAsyncColumnLoadSlices.end())
+      while (next_load < completed_loads.size() &&
+             applied_slices < max_slice_applies)
       {
         if (apply_budget_expired())
         {
           break;
         }
-        continue;
-      }
+        AsyncChunkLoadResult &load = completed_loads[next_load++];
+        return_from = next_load - 1;
+        pending_slice_marked = false;
+        ++applied_slices;
+        const glm::ivec3 ground(load.coord.x, 0, load.coord.z);
+        auto pending_it = PendingAsyncColumnLoadSlices.find(ground);
+        if (pending_it == PendingAsyncColumnLoadSlices.end())
+        {
+          if (load.cancellation &&
+              load.cancellation->load(std::memory_order_acquire))
+          {
+            TraceChunkResidency("disk_result_cancelled", load.coord, ground,
+                                load.demandId,
+                                &world.BlockWorld.GetChunkManager());
+            ++metrics.cancelled_discard_n;
+          }
+          return_from = next_load;
+          if (apply_budget_expired())
+          {
+            break;
+          }
+          continue;
+        }
 
-      PendingAsyncColumnLoadState &state = pending_it->second;
-      const bool same_demand = load.demandId == state.demand_id &&
-                               load.cancellation == state.cancellation;
-      const bool result_cancelled =
-          !load.cancellation ||
-          load.cancellation->load(std::memory_order_acquire);
-      if (!same_demand || result_cancelled)
-      {
-        LogWorldColumnSource(
-            "disk", "stale_result", ground,
-            "demand_id=" + std::to_string(load.demandId) +
-                " active_demand_id=" + std::to_string(state.demand_id) +
-                " same_owner=" + (same_demand ? "1" : "0") +
-                " cancelled=" + (result_cancelled ? "1" : "0"));
-        continue;
-      }
-      if (trace_async_io)
-      {
-        ++state.timing_slice_count;
-        state.format_detect_ms += load.formatDetectMs;
-        if (load.workerStartedAt != std::chrono::steady_clock::time_point{} &&
-            load.submittedAt != std::chrono::steady_clock::time_point{})
+        PendingAsyncColumnLoadState &state = pending_it->second;
+        const bool same_demand = load.demandId == state.demand_id &&
+                                 load.cancellation == state.cancellation;
+        const bool result_cancelled =
+            !load.cancellation ||
+            load.cancellation->load(std::memory_order_acquire);
+        if (!same_demand || result_cancelled)
         {
-          const double worker_queue_ms =
-              std::chrono::duration<double, std::milli>(load.workerStartedAt -
-                                                        load.submittedAt)
-                  .count();
-          state.worker_queue_ms += worker_queue_ms;
-          state.worker_queue_max_ms =
-              std::max(state.worker_queue_max_ms, worker_queue_ms);
+          TraceChunkResidency(result_cancelled ? "disk_result_cancelled"
+                                               : "disk_result_stale",
+                              load.coord, ground, load.demandId,
+                              &world.BlockWorld.GetChunkManager());
+          LogWorldColumnSource(
+              "disk", "stale_result", ground,
+              "demand_id=" + std::to_string(load.demandId) +
+                  " active_demand_id=" + std::to_string(state.demand_id) +
+                  " same_owner=" + (same_demand ? "1" : "0") +
+                  " cancelled=" + (result_cancelled ? "1" : "0"));
+          return_from = next_load;
+          continue;
         }
-        state.file_open_ms += load.fileOpenMs;
-        state.file_read_ms += load.fileReadMs;
-        state.file_read_max_ms =
-            std::max(state.file_read_max_ms, load.fileReadMs);
-        state.deserialize_ms += load.deserializeMs;
-        state.deserialize_max_ms =
-            std::max(state.deserialize_max_ms, load.deserializeMs);
-        if (load.workerFinishedAt != std::chrono::steady_clock::time_point{})
+        if (state.remaining_results == 0)
         {
-          const double result_wait_ms =
-              std::chrono::duration<double, std::milli>(
-                  std::chrono::steady_clock::now() - load.workerFinishedAt)
-                  .count();
-          state.result_wait_ms += result_wait_ms;
-          state.result_wait_max_ms =
-              std::max(state.result_wait_max_ms, result_wait_ms);
+          return_from = next_load;
+          continue; // This completed owner is waiting for restore/finalization.
         }
-      }
-      // The requested format is already carried with a successful worker
-      // result. Re-check the filesystem only after a read failure, where the
-      // file may have disappeared between request and open.
-      ChunkDiskFormat disk_format = load.format;
-      if (!load.success && load.format != ChunkDiskFormat::Absent)
-      {
-        const auto probe_started =
-            trace_async_io ? std::chrono::steady_clock::now()
-                           : std::chrono::steady_clock::time_point{};
-        disk_format =
-            ChunkStorage->DetectFormatOnDisk(WorldFolderPath, load.coord);
+        if (!state.consumed_slices.insert(load.coord).second)
+        {
+          TraceChunkResidency("disk_result_duplicate", load.coord, ground,
+                              load.demandId, &world.BlockWorld.GetChunkManager());
+          return_from = next_load;
+          continue;
+        }
+        pending_slice_marked = true;
+        if (trace_async_io && prefer_field_input && applied_slices == 1 &&
+            field_input_required(load))
+          LogWorldColumnSource("disk", "field_input_promoted", ground,
+                               "slice_y=" + std::to_string(load.coord.y) +
+                                   " demand_id=" + std::to_string(load.demandId));
         if (trace_async_io)
         {
-          const double probe_ms =
-              std::chrono::duration<double, std::milli>(
-                  std::chrono::steady_clock::now() - probe_started)
-                  .count();
-          state.disk_probe_ms += probe_ms;
-          state.disk_probe_max_ms = std::max(state.disk_probe_max_ms, probe_ms);
-        }
-      }
-      const uint64_t current_sequence =
-          world.Streaming
-              ? world.Streaming->GetChunkGenTokens().Current(ground).sequence
-              : load.token.sequence;
-      const bool token_valid = load.token.IsValidFor(ground, current_sequence);
-
-      const auto world_apply_started = std::chrono::steady_clock::now();
-      bool chunk_input_changed = false;
-      const auto apply_started_at =
-          trace_async_io ? std::chrono::steady_clock::now()
-                         : std::chrono::steady_clock::time_point{};
-      if (load.success && token_valid && world.BlockRegistry)
-      {
-        const UChunkBuffer *buffer = load.decodedBuffer.get();
-        if (buffer && !buffer->IsEmpty())
-        {
-          buffer->ApplyToChunk(world.BlockWorld, load.coord);
-          chunk_input_changed = true;
-          if (buffer->HasChunkLightData())
+          ++state.timing_slice_count;
+          state.format_detect_ms += load.formatDetectMs;
+          if (load.workerStartedAt != std::chrono::steady_clock::time_point{} &&
+              load.submittedAt != std::chrono::steady_clock::time_point{})
           {
-            state.had_disk_light = true;
+            const double worker_queue_ms =
+                std::chrono::duration<double, std::milli>(load.workerStartedAt -
+                                                          load.submittedAt)
+                    .count();
+            state.worker_queue_ms += worker_queue_ms;
+            state.worker_queue_max_ms =
+                std::max(state.worker_queue_max_ms, worker_queue_ms);
           }
+          state.file_open_ms += load.fileOpenMs;
+          state.file_read_ms += load.fileReadMs;
+          state.file_read_max_ms =
+              std::max(state.file_read_max_ms, load.fileReadMs);
+          state.deserialize_ms += load.deserializeMs;
+          state.deserialize_max_ms =
+              std::max(state.deserialize_max_ms, load.deserializeMs);
+          if (load.workerFinishedAt != std::chrono::steady_clock::time_point{})
+          {
+            const double result_wait_ms =
+                std::chrono::duration<double, std::milli>(
+                    std::chrono::steady_clock::now() - load.workerFinishedAt)
+                    .count();
+            state.result_wait_ms += result_wait_ms;
+            state.result_wait_max_ms =
+                std::max(state.result_wait_max_ms, result_wait_ms);
+          }
+        }
+        // The requested format is already carried with a successful worker
+        // result. Re-check the filesystem only after a read failure, where the
+        // file may have disappeared between request and open.
+        ChunkDiskFormat disk_format = load.format;
+        if (!load.success && load.format != ChunkDiskFormat::Absent)
+        {
+          const auto probe_started =
+              trace_async_io ? std::chrono::steady_clock::now()
+                             : std::chrono::steady_clock::time_point{};
+          disk_format =
+              ChunkStorage->DetectFormatOnDisk(WorldFolderPath, load.coord);
+          if (trace_async_io)
+          {
+            const double probe_ms =
+                std::chrono::duration<double, std::milli>(
+                    std::chrono::steady_clock::now() - probe_started)
+                    .count();
+            state.disk_probe_ms += probe_ms;
+            state.disk_probe_max_ms = std::max(state.disk_probe_max_ms, probe_ms);
+          }
+        }
+        const uint64_t current_sequence =
+            world.Streaming
+                ? world.Streaming->GetChunkGenTokens().Current(ground).sequence
+                : load.token.sequence;
+        const bool token_valid = load.token.IsValidFor(ground, current_sequence);
+        if (token_valid && load.columnLight && !result_cancelled)
+          for (const auto &receipt : *load.columnLight)
+            state.has_persisted_light =
+                PendingSectionLightRestores.Offer(receipt, load.token.sequence) ||
+                state.has_persisted_light;
+
+        const auto world_apply_started = std::chrono::steady_clock::now();
+        const auto owned_air_before =
+            state.installed_terrain.GetAirInstallCount();
+        bool chunk_input_changed = false;
+        const auto apply_started_at =
+            trace_async_io ? std::chrono::steady_clock::now()
+                           : std::chrono::steady_clock::time_point{};
+        const auto known_io_context=[&](bool input_supported)
+        {
+          if(!input_supported||!world.BlockRegistry||world.Persistence.get()!=this||!world.Streaming||!world.Streaming->GetStreamer())return false;
+          const auto *streamer=world.Streaming->GetStreamer();
+          const auto ingress=streamer->GetTerrainIngressSource();
+          const auto source=ReadTerrainReadAdmissionSource(world);
+          return ingress.Complete()&&ingress.manager==&world.BlockWorld.GetChunkManager()&&ingress.owner==streamer&&
+            IsTerrainReadAdmissionSourceBound(world,source)&&load.token.IsValidFor(ground,state.token.sequence)&&
+            AsyncChunkIo->IsTerrainLoadResultBound(load,*this,*ChunkStorage,*world.BlockRegistry);
+        };
+        if (!token_valid)
+        {
+          state.had_invalid_token = true;
+        }
+        else if (load.success && world.BlockRegistry && load.decodedBuffer)
+        {
+          if(world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(TerrainColumnRectangle{ground.x,ground.x,ground.z,ground.z}); // Actual decoded IO ingress preinstall source.
+          {
+            const auto frame=load.decodedBuffer->ReadDecodedTerrainWriteSource(load.coord);
+            const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+                known_io_context(load.decodedBuffer->IsDecodedTerrainWriteSourceCurrent(frame))?
+                  TerrainCreationProducerKind::Io:TerrainCreationProducerKind::Unsupported,uint64_t{1});
+            chunk_input_changed = ApplyTerrainSliceLoad(
+              world.BlockWorld, load.coord, load.decodedBuffer.get(), nullptr,
+              load.token, current_sequence, result_cancelled,
+              &state.installed_terrain);
+          }
+          if (!chunk_input_changed)
+            state.had_disk_read_failure = true;
+          else if (load.decodedBuffer->HasChunkLightData())
+            state.had_disk_light = true;
+        }
+        else if (disk_format == ChunkDiskFormat::Absent)
+        {
+          // Revalidate exact absence now, not just the worker's old observation.
+          const auto air = ChunkStorage->ReadKnownAbsentTerrainSlice(
+              WorldFolderPath, load.coord);
+          if(air&&world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(TerrainColumnRectangle{ground.x,ground.x,ground.z,ground.z}); // Actual absent IO ingress preinstall source.
+          {
+            const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+                known_io_context(bool(air))?TerrainCreationProducerKind::Io:TerrainCreationProducerKind::Unsupported,uint64_t{1});
+            chunk_input_changed =
+              air &&
+              ApplyTerrainSliceLoad(world.BlockWorld, load.coord, nullptr, &*air,
+                                    load.token, current_sequence,
+                                    result_cancelled, &state.installed_terrain);
+          }
+          if (!chunk_input_changed)
+            state.had_disk_read_failure = true;
         }
         else
         {
-          world.BlockWorld.GetChunkManager().EnsureChunk(load.coord);
-          chunk_input_changed = true;
+          state.had_disk_read_failure = true;
         }
-      }
-      else if (disk_format == ChunkDiskFormat::Absent)
-      {
-        world.BlockWorld.GetChunkManager().EnsureChunk(load.coord);
-        chunk_input_changed = true;
-      }
-      else if (!token_valid)
-      {
-        state.had_invalid_token = true;
-      }
-      else
-      {
-        state.had_disk_read_failure = true;
-      }
-      if (chunk_input_changed && world.MeshService)
-      {
-        // Disk slices are applied incrementally, before column finalization.
-        // Invalidate dependent drawable meshes at each successful slice so
-        // neighbors cannot keep a mesh captured against the old halo while
-        // the rest of this column is still loading.
-        const std::vector<glm::ivec3> changed_input_chunks{load.coord};
-        world.MeshService->QueueMeshDependencyInvalidations(
-            world.BlockWorld, changed_input_chunks, "disk_slice_apply");
-      }
-      metrics.world_apply_ms +=
-          std::chrono::duration<double, std::milli>(
-              std::chrono::steady_clock::now() - world_apply_started)
-              .count();
-      if (trace_async_io)
-      {
-        const double apply_ms =
+        const bool installed_air =
+            state.installed_terrain.GetAirInstallCount() > owned_air_before;
+        if (chunk_input_changed && load.success && load.decodedBuffer)
+          AsyncChunkIo->NoteTerrainStorageConsumed(AsyncIoJobKind::Load, load.demandId, load.coord);
+        if (state.had_disk_read_failure || state.had_invalid_token)
+          world.BlockWorld.GetChunkManager().MarkTerrainColumnReadUnresolved(
+              ground);
+        if (load.injectedInvalidFrame && token_valid && load.success &&
+            load.decodedBuffer &&
+            !load.decodedBuffer->HasDecodedTerrainFrame(load.coord) &&
+            !chunk_input_changed)
+        {
+          TraceChunkResidency("disk_read_frame_rejected", load.coord, ground,
+                              state.demand_id,
+                              &world.BlockWorld.GetChunkManager());
+          if (ReadFailureProbe.CheckSaveOnce())
+            ObserveReadFailureSaveProbe(world, ground, state.demand_id);
+        }
+        if (installed_air)
+          TraceChunkResidency("disk_air_owned", load.coord, ground,
+                              state.demand_id,
+                              &world.BlockWorld.GetChunkManager());
+        if (chunk_input_changed && TraceChunkResidencyEnabled(load.coord))
+        {
+          auto &manager = world.BlockWorld.GetChunkManager();
+          TraceChunkResidency("disk_slice_read_valid", load.coord, ground,
+                              state.demand_id, &manager);
+          if (const auto *chunk = manager.GetChunk(load.coord))
+            TraceChunkResidency("disk_geometry_owner", load.coord, ground,
+                                chunk->GetIncarnation(), &manager);
+          else if (const auto field = manager.GetSectionLightField(load.coord))
+            TraceChunkResidency("disk_air_owner", load.coord, ground,
+                                field->GetIncarnation(), &manager);
+          if (ReadFailureEditCell &&
+              UChunkManager::WorldToChunk(*ReadFailureEditCell) == load.coord)
+            TraceChunkResidency("disk_read_edit_current", load.coord,
+                                *ReadFailureEditCell,
+                                manager.GetBlock(*ReadFailureEditCell), &manager);
+        }
+        if (chunk_input_changed && world.MeshService)
+        {
+          // Query caches must observe each installed slice, even while the
+          // remaining column results postpone all finalize/visual dirty work.
+          world.MeshService->InvalidateFluidSurfaceForColumn(ground, true);
+          // Disk slices are applied incrementally, before column finalization.
+          // Invalidate dependent drawable meshes at each successful slice so
+          // neighbors cannot keep a mesh captured against the old halo while
+          // the rest of this column is still loading.
+          const std::vector<glm::ivec3> changed_input_chunks{load.coord};
+          world.MeshService->QueueMeshDependencyInvalidations(
+              world.BlockWorld, changed_input_chunks, "disk_slice_apply");
+        }
+        metrics.world_apply_ms +=
             std::chrono::duration<double, std::milli>(
-                std::chrono::steady_clock::now() - apply_started_at)
+                std::chrono::steady_clock::now() - world_apply_started)
                 .count();
-        state.apply_ms += apply_ms;
-        state.apply_max_ms = std::max(state.apply_max_ms, apply_ms);
-        const double deserialize_apply_ms = load.deserializeMs + apply_ms;
-        state.deserialize_apply_ms += deserialize_apply_ms;
-        state.deserialize_apply_max_ms =
-            std::max(state.deserialize_apply_max_ms, deserialize_apply_ms);
-      }
+        if (trace_async_io)
+        {
+          const double apply_ms =
+              std::chrono::duration<double, std::milli>(
+                  std::chrono::steady_clock::now() - apply_started_at)
+                  .count();
+          state.apply_ms += apply_ms;
+          state.apply_max_ms = std::max(state.apply_max_ms, apply_ms);
+          const double deserialize_apply_ms = load.deserializeMs + apply_ms;
+          state.deserialize_apply_ms += deserialize_apply_ms;
+          state.deserialize_apply_max_ms =
+              std::max(state.deserialize_apply_max_ms, deserialize_apply_ms);
+        }
 
-      --state.remaining_results;
-      if (state.remaining_results > 0)
-      {
+        --state.remaining_results;
+        pending_slice_marked = false;
+        return_from = next_load;
+        const bool staged_result =
+            AirCancellationProbe.Enabled() && installed_air &&
+            std::any_of(completed_loads.begin() + next_load,
+                        completed_loads.end(),
+                        [&](const auto &ready)
+                        {
+                          return ready.demandId == state.demand_id &&
+                                 ready.cancellation == state.cancellation;
+                        });
+        if (AirCancellationProbe.Enabled() &&
+            AirCancellationProbe.TryCancel(
+                ground, installed_air,
+                world.BlockWorld.GetChunkManager().HasResidentGeometryColumn(
+                    ground),
+                state.remaining_results, staged_result))
+        {
+          TraceChunkResidency("disk_air_probe_cancel", ground, ground,
+                              state.demand_id,
+                              &world.BlockWorld.GetChunkManager());
+          // Actual cancellation invalidates the request and removes only its
+          // exact AIR installs. A fresh request uses the normal disk IO path.
+          CancelAsyncTerrainColumnLoad(world, ground);
+          if (world.Streaming)
+            world.Streaming->GetChunkGenTokens().Bump(ground);
+          RequestAsyncTerrainColumnLoad(world, ground,
+                                        NextWorldColumnRequestId());
+          continue; // state/pending_it were erased by cancellation
+        }
+        if (state.remaining_results > 0)
+        {
+          if (apply_budget_expired())
+          {
+            break;
+          }
+          continue;
+        }
+
+        // A query during incremental installation may have cached false.
+        // Recheck actual terrain while the optional light tickets rotate.
+        if (!state.had_disk_read_failure && !state.had_invalid_token &&
+            world.Streaming && world.Streaming->GetStreamer())
+          world.Streaming->GetStreamer()->InvalidateTerrainSliceEvidence(ground);
+
+        // Keep the sole demand/install owner for one fair optional-cache round.
+        // A cache miss still takes ordinary recovery,never grants readiness.
+        static_assert(SectionLightRestoreQueue::MaxCount <= UINT16_MAX);
+        if (trace_async_io)
+          state.slices_completed_at = std::chrono::steady_clock::now();
+        state.restore_visits_remaining = static_cast<uint16_t>(
+            state.has_persisted_light && !state.had_disk_read_failure &&
+                    !state.had_invalid_token
+                ? PendingSectionLightRestores.Size()
+                : 0);
+
         if (apply_budget_expired())
         {
           break;
         }
-        continue;
+      }
+      metrics.processed_loads_n = next_load;
+      metrics.applied_slices_n = applied_slices;
+      metrics.requeued_loads_n = completed_loads.size() - next_load;
+      metrics.result_processing_ms =
+          std::chrono::duration<double, std::milli>(
+              std::chrono::steady_clock::now() - result_apply_started)
+              .count();
+      if (applied_slices > 0)
+        PreferFieldInputLoadNext_ = !PreferFieldInputLoadNext_;
+      if (next_load < completed_loads.size())
+      {
+        const auto requeue_started = std::chrono::steady_clock::now();
+        std::size_t deferred_end = next_load;
+        for (std::size_t i = next_load; i < completed_loads.size(); ++i)
+        {
+          const auto &load = completed_loads[i];
+          if (load.cancellation &&
+              load.cancellation->load(std::memory_order_acquire))
+          {
+            TraceChunkResidency("disk_result_cancelled", load.coord,
+                                {load.coord.x, 0, load.coord.z}, load.demandId,
+                                &world.BlockWorld.GetChunkManager());
+            ++metrics.cancelled_discard_n;
+            continue;
+          }
+          // Keep the live suffix in order using the selected result backing.
+          if (i != deferred_end)
+            std::swap(completed_loads[deferred_end], completed_loads[i]);
+          ++deferred_end;
+        }
+        metrics.requeued_loads_n = deferred_end - next_load;
+        AsyncChunkIo->RequeueLoads(completed_loads.data() + next_load, metrics.requeued_loads_n,
+                                   &metrics.result_requeue_mutex_wait_ms,
+                                   &metrics.result_requeue_mutex_held_ms);
+        metrics.result_requeue_ms =
+            std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - requeue_started)
+                .count();
       }
 
-      const PendingAsyncColumnLoadState finished = state;
-      PendingAsyncColumnLoadSlices.erase(pending_it);
-      const auto finalize_started = std::chrono::steady_clock::now();
-      FinalizeAsyncTerrainColumnLoad(world, ground, finished);
-      metrics.column_finalize_ms +=
-          std::chrono::duration<double, std::milli>(
-              std::chrono::steady_clock::now() - finalize_started)
-              .count();
-
-      if (apply_budget_expired())
+    }
+    catch (...)
+    {
+      if (pending_slice_marked)
       {
+        const auto &failed = completed_loads[return_from];
+        const auto pending = PendingAsyncColumnLoadSlices.find({failed.coord.x, 0, failed.coord.z});
+        if (pending != PendingAsyncColumnLoadSlices.end() &&
+            pending->second.demand_id == failed.demandId &&
+            pending->second.cancellation == failed.cancellation)
+          pending->second.consumed_slices.erase(failed.coord);
+      }
+      // Physical read credits cover the borrowed batch and the existing ring.
+      // Keep the exact decoded data, tokens and cancellation owners for retry.
+      if (return_from < completed_loads.size())
+        AsyncChunkIo->RequeueLoads(completed_loads.data() + return_from,
+                                  completed_loads.size() - return_from);
+      throw;
+    }
+
+    // Applied and discarded results release credits before the next wave.
+    // Deferred plans remain in their original column owners while full.
+    completed_loads.clear();
+
+    // One existing bounded restore pass, not one sweep per completed column.
+    const std::size_t restore_visits = DrainPendingSectionLightRestores(world);
+    light_restores_drained = true;
+    std::array<glm::ivec3, kMaxPendingTerrainColumnLoads> ready_columns{};
+    std::size_t ready_count = 0;
+    for (auto &[ground, pending] : PendingAsyncColumnLoadSlices)
+    {
+      if (pending.remaining_results != 0)
+        continue;
+      // Cancellation/replacement can remove tickets before their turn. An
+      // empty optional queue must never retain a completed IO owner forever.
+      pending.restore_visits_remaining = static_cast<uint16_t>(
+          std::min<std::size_t>(pending.restore_visits_remaining,
+              PendingSectionLightRestores.Size() + restore_visits));
+      pending.restore_visits_remaining -= static_cast<uint16_t>(
+          std::min<std::size_t>(pending.restore_visits_remaining, restore_visits));
+      if (trace_async_io && pending.restore_visits_remaining == 0 &&
+          pending.restore_round_completed_at == std::chrono::steady_clock::time_point{})
+        pending.restore_round_completed_at = std::chrono::steady_clock::now();
+      if (pending.restore_visits_remaining == 0 && ready_count < ready_columns.size())
+        ready_columns[ready_count++] = ground;
+    }
+    // New completions cannot repeatedly overtake an older retained owner.
+    std::sort(ready_columns.begin(), ready_columns.begin() + ready_count,
+              [&](glm::ivec3 a, glm::ivec3 b)
+              {
+                const auto ta = PendingAsyncColumnLoadSlices.at(a).requested_at;
+                const auto tb = PendingAsyncColumnLoadSlices.at(b).requested_at;
+                return std::tie(ta, a.x, a.z) < std::tie(tb, b.x, b.z);
+              });
+    std::size_t finalized = 0;
+    for (std::size_t n = 0; n < ready_count && finalized < max_slice_applies; ++n)
+    {
+      const bool expired = (applied_slices > 0 || finalized > 0) &&
+          std::chrono::duration<double, std::milli>(
+              std::chrono::steady_clock::now() - apply_started).count() >=
+              effective_apply_budget_ms;
+      if (expired)
+      {
+        metrics.apply_time_budget_hit = true;
         break;
       }
+      const auto ground = ready_columns[n];
+      const auto pending = PendingAsyncColumnLoadSlices.find(ground);
+      if (pending == PendingAsyncColumnLoadSlices.end() || pending->second.remaining_results != 0)
+        continue;
+      const auto finalize_started = std::chrono::steady_clock::now();
+      // A refused handoff leaves the actual map owner available for retry.
+      FinalizeAsyncTerrainColumnLoad(world, ground, pending->second);
+      if (pending->second.remaining_results == 0)
+        PendingAsyncColumnLoadSlices.erase(ground);
+      ++finalized;
+      const double finalize_ms = std::chrono::duration<double, std::milli>(
+          std::chrono::steady_clock::now() - finalize_started).count();
+      metrics.column_finalize_ms += finalize_ms;
+      metrics.result_processing_ms += finalize_ms;
     }
-    metrics.processed_loads_n = next_load;
-    metrics.applied_slices_n = applied_slices;
-    metrics.requeued_loads_n = completed_loads.size() - next_load;
-    metrics.result_processing_ms =
-        std::chrono::duration<double, std::milli>(
-            std::chrono::steady_clock::now() - result_apply_started)
-            .count();
-    if (next_load < completed_loads.size())
-    {
-      const auto requeue_started = std::chrono::steady_clock::now();
-      std::vector<AsyncChunkLoadResult> deferred;
-      deferred.reserve(completed_loads.size() - next_load);
-      for (std::size_t i = next_load; i < completed_loads.size(); ++i)
-      {
-        deferred.push_back(std::move(completed_loads[i]));
-      }
-      AsyncChunkIo->RequeueLoads(std::move(deferred),
-                                 &metrics.result_requeue_mutex_wait_ms,
-                                 &metrics.result_requeue_mutex_held_ms);
-      metrics.result_requeue_ms =
-          std::chrono::duration<double, std::milli>(
-              std::chrono::steady_clock::now() - requeue_started)
-              .count();
-    }
+    // Includes retry rows just prepared above, as in the original handoff.
+    PumpTerrainColumnReads(world);
 
     const auto save_drain_started = std::chrono::steady_clock::now();
-    for (AsyncChunkSaveRequest &save : AsyncChunkIo->DrainSaves())
+    const auto drain_saves = [&] {
+      auto results = AsyncChunkIo->DrainSaves();
+      AsyncChunkIo->ObserveReturnedStorage(AsyncIoJobKind::Save, {&completed_loads, &results, nullptr});
+      return results;
+    };
+    for (AsyncChunkSaveRequest &save : drain_saves())
     {
-      if (!save.cleanupOnly)
+      const bool cleanup = save.IsCleanup();
+      if (!cleanup)
       {
         ++metrics.saves_processed_n;
       }
-      if (save.success && !save.cleanupOnly)
-      {
+      // A successful old-folder job still changed that folder's disk index.
+      // This is independent of permission to ACK/retire current-world data.
+      if (save.success && !cleanup)
         ChunkStorage->RecordChunkSliceSaved(save.worldFolder, save.coord);
-      }
       auto pending_it = PendingAsyncColumnSaveSlices.find(save.groundCoord);
-      if (pending_it != PendingAsyncColumnSaveSlices.end())
+      if (save.worldFolder != WorldFolderPath ||
+          pending_it == PendingAsyncColumnSaveSlices.end() ||
+          !pending_it->second.Consume(save))
+        continue; // Late, duplicate or foreign ACK cannot complete this save.
+
+      if (save.success)
+        AsyncChunkIo->NoteTerrainStorageConsumed(TerrainSaveJobKind(save.operation), save.saveBatchId, save.coord);
+
+      if (pending_it->second.Complete())
       {
-        --pending_it->second;
-        if (pending_it->second <= 0)
+        if (auto receipt = UnloadSaveReceipts.find(save.groundCoord);
+            receipt != UnloadSaveReceipts.end() && receipt->second.batch == save.saveBatchId)
         {
-          PendingAsyncColumnSaveSlices.erase(pending_it);
-          ChunkStorage->ClearColumnSavePending(save.groundCoord);
+          receipt->second.complete = true;
+          receipt->second.success = pending_it->second.Succeeded();
+          TraceSaveDifferences("stamp_at_ack", world.BlockWorld.GetChunkManager(),
+                               save.groundCoord, receipt->second.stamp, save.saveBatchId);
+          if (receipt->second.success && world.Streaming && world.Streaming->GetStreamer())
+            world.Streaming->GetStreamer()->NoteUnloadSaveCompleted(save.groundCoord);
+          TraceChunkResidency(receipt->second.success ? "unload_save_ack" : "unload_save_failed",
+                              save.groundCoord, save.groundCoord, save.saveBatchId,
+                              &world.BlockWorld.GetChunkManager());
+          receipt->second.retryAfter = std::chrono::steady_clock::now() + std::chrono::seconds(1);
         }
-      }
-      else
-      {
+        PendingAsyncColumnSaveSlices.erase(pending_it);
         ChunkStorage->ClearColumnSavePending(save.groundCoord);
       }
-      std::string outcome;
+      if (save.success && !IsWorldColumnSaveTraceEnabled())
+        continue;
+      const char *outcome;
       std::string details;
-      if (save.cleanupOnly)
+      if (cleanup)
       {
-        outcome = save.success ? "stale_cleanup_done" : "stale_cleanup_failed";
-        details = "operation=" + save.cleanupOperation +
+        outcome = save.operation == AsyncSaveOperation::LightReceipts
+                      ? (save.success ? "light_receipts_written"
+                                      : "light_receipts_failed")
+                      : (save.success ? "stale_cleanup_done"
+                                      : "stale_cleanup_failed");
+        details = std::string("operation=") + AsyncSaveOperationName(save.operation) +
                   " slices=" + std::to_string(save.cleanupSliceCount) +
                   " duration_ms=" + std::to_string(save.cleanupMs);
       }
       else
       {
         outcome = save.success ? "slice_written" : "slice_failed";
-        details = "file=" + save.filePath;
+        details = "file=" + ChunkStorage->ChunkFilePath(save.worldFolder, save.coord, save.format);
       }
       if (!save.error.empty())
       {
@@ -4925,18 +5729,36 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
           std::to_string(AsyncChunkIo->GetLoadPendingJobCount()) +
           " io_background_jobs=" +
           std::to_string(AsyncChunkIo->GetBackgroundPendingJobCount());
-      LogWorldColumnSave(outcome.c_str(), save.coord, details, !save.success);
+      LogWorldColumnSave(outcome, save.coord, details, !save.success);
     }
     metrics.save_drain_ms =
         std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - save_drain_started)
             .count();
   }
+  if (!light_restores_drained)
+    DrainPendingSectionLightRestores(world);
+  if (ReadFailureRecoverySaveDemand && ReadFailureEditCell &&
+      intent == ChunkIoDrainIntent::Ordinary)
+  {
+    // Flight-sim disables autosave. Keep the recovered demand until the
+    // real write path admits it so an occupied budget cannot hide the check.
+    auto ground = UChunkManager::WorldToChunk(*ReadFailureEditCell);
+    ground.y = 0;
+    if (RequestAsyncTerrainColumnSave(world, ground))
+    {
+      TraceChunkResidency("disk_read_recovery_save_queued", ground, ground,
+                          *ReadFailureRecoverySaveDemand, &world.BlockWorld.GetChunkManager());
+      ReadFailureRecoverySaveRequested = true;
+      ReadFailureRecoverySaveDemand.reset();
+    }
+  }
   const auto light_flags_save_started = std::chrono::steady_clock::now();
-  SaveColumnLightFlagsIfDirty(&metrics.light_flags_snapshot_ms,
-                              &metrics.light_flags_enqueue_ms,
-                              &metrics.light_flags_complete_columns_n,
-                              &metrics.light_flags_saved_revision);
+  if (intent == ChunkIoDrainIntent::Ordinary)
+    SaveColumnLightFlagsIfDirty(&metrics.light_flags_snapshot_ms,
+                                &metrics.light_flags_enqueue_ms,
+                                &metrics.light_flags_complete_columns_n,
+                                &metrics.light_flags_saved_revision);
   metrics.light_flags_save_ms =
       std::chrono::duration<double, std::milli>(
           std::chrono::steady_clock::now() - light_flags_save_started)
@@ -4980,11 +5802,12 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
   return metrics;
 }
 
-bool UWorldPersistence::IsAsyncChunkIoQuiescent() const
+bool UWorldPersistence::IsAsyncChunkIoQuiescent(ChunkIoDrainIntent intent) const
 {
   if (!PendingAsyncColumnLoadSlices.empty() ||
       !PendingAsyncColumnSaveSlices.empty() || LightCompleteSaveInFlight ||
-      (!WorldFolderPath.empty() && LightCompleteDirty))
+      (intent == ChunkIoDrainIntent::Ordinary &&
+       !WorldFolderPath.empty() && LightCompleteDirty))
   {
     return false;
   }
@@ -4992,7 +5815,8 @@ bool UWorldPersistence::IsAsyncChunkIoQuiescent() const
   {
     return true;
   }
-  return AsyncChunkIo->CompletedLoadsEmpty() &&
+  return !AsyncChunkIo->HasOutstandingJobs() &&
+         AsyncChunkIo->CompletedLoadsEmpty() &&
          AsyncChunkIo->CompletedSavesEmpty() &&
          AsyncChunkIo->CompletedColumnLightFlagsSavesEmpty();
 }
@@ -5023,23 +5847,17 @@ void UWorldPersistence::TraceAsyncChunkIoShutdownState() const
   CubatariumLogInfo("WorldColumnSave", message);
 }
 
-bool UWorldPersistence::TickDrainAsyncChunkIo(UWorld &world, int max_iterations)
+bool UWorldPersistence::TickDrainAsyncChunkIo(UWorld &world, int max_iterations,
+                                               ChunkIoDrainIntent intent)
 {
   const int iterations = std::max(1, max_iterations);
   for (int i = 0; i < iterations; ++i)
   {
-    TickAsyncChunkIo(world);
+    TickAsyncChunkIo(world, 0, 0.0, std::nullopt, nullptr, intent);
   }
-  if (!IsAsyncChunkIoQuiescent())
-  {
-    return false;
-  }
-  if (AsyncChunkIo)
-  {
-    (void)AsyncChunkIo->DrainLoads();
-    (void)AsyncChunkIo->DrainSaves();
-  }
-  return IsAsyncChunkIoQuiescent();
+  // Only TickAsyncChunkIo may consume results: even a late old-folder ACK
+  // must update its disk index, while current batches retain exact ownership.
+  return IsAsyncChunkIoQuiescent(intent);
 }
 
 void UWorldPersistence::FlushAsyncChunkIo(UWorld &world)
@@ -5068,24 +5886,28 @@ void UWorldPersistence::FlushAsyncChunkIo(UWorld &world)
   }
 }
 
-void UWorldPersistence::AbortAsyncChunkIo()
+void UWorldPersistence::AbortAsyncChunkIo(UWorld &world)
 {
-  (void)AbortAsyncChunkIoFor(std::chrono::milliseconds(200));
+  (void)AbortAsyncChunkIoFor(world, std::chrono::milliseconds(200));
 }
 
 bool UWorldPersistence::AbortAsyncChunkIoFor(
-    const std::chrono::milliseconds timeout)
+    UWorld &world, const std::chrono::milliseconds timeout, ChunkIoDrainIntent intent)
 {
+  if(world.Persistence.get()==this&&world.Streaming)world.Streaming->NoteTerrainLifecycleTransition();
+  NoteTerrainIoWorld(world);
+  PendingSectionLightRestores.Clear();
   const auto abort_started = std::chrono::steady_clock::now();
   bool cancelled_loads = false;
-  for (const auto &entry : PendingAsyncColumnLoadSlices)
+  for (auto &entry : PendingAsyncColumnLoadSlices)
   {
-    const PendingAsyncColumnLoadState &state = entry.second;
+    auto &state = entry.second;
     if (state.cancellation)
     {
       state.cancellation->store(true, std::memory_order_release);
       cancelled_loads = true;
     }
+    const auto retired_air = RetireCancelledAirLoad(world, entry.first, state);
     const double elapsed_ms =
         state.requested_at == std::chrono::steady_clock::time_point{}
             ? 0.0
@@ -5096,6 +5918,7 @@ bool UWorldPersistence::AbortAsyncChunkIoFor(
                          "demand_id=" + std::to_string(state.demand_id) +
                              " reason=abort_async_io remaining_slices=" +
                              std::to_string(state.remaining_results) +
+                             " retired_air=" + std::to_string(retired_air) +
                              " elapsed_ms=" + std::to_string(elapsed_ms));
   }
   if (cancelled_loads && AsyncChunkIo)
@@ -5104,44 +5927,134 @@ bool UWorldPersistence::AbortAsyncChunkIoFor(
     (void)AsyncChunkIo->DiscardCancelledLoads();
   }
   PendingAsyncColumnLoadSlices.clear();
-  PendingAsyncColumnSaveSlices.clear();
   if (!AsyncChunkIo)
   {
     return true;
   }
+  // Cancelling a terrain read never cancels an immutable save. Dropping
+  // queued save jobs/results loses their completion owners and can let a
+  // newer synchronous save race an older active writer to the same files.
   (void)AsyncChunkIo->DiscardCancelledLoads();
-  (void)AsyncChunkIo->DrainLoads();
-  (void)AsyncChunkIo->DrainSaves();
-  AsyncChunkIo->CancelPending();
-  if (timeout.count() <= 0)
-  {
-    return true;
-  }
-  const bool idle = AsyncChunkIo->WaitIdleFor(timeout);
-  (void)AsyncChunkIo->DiscardCancelledLoads();
-  (void)AsyncChunkIo->DrainLoads();
-  (void)AsyncChunkIo->DrainSaves();
-  return idle;
+  if (timeout.count() > 0)
+    (void)AsyncChunkIo->WaitIdleFor(timeout);
+  TickAsyncChunkIo(world, 0, 0.0, std::nullopt, nullptr, intent);
+  return IsAsyncChunkIoQuiescent(intent);
 }
 
-void UWorldPersistence::RequestAsyncTerrainColumnLoad(UWorld &world,
-                                                      glm::ivec3 ground_coord,
-                                                      uint64_t demand_id)
+std::optional<int> UWorldPersistence::TerrainReadOrder::TakeNext()
 {
+  if (std::exchange(focus_pending, false))
+    return focus;
+  if (std::exchange(sea_pending, false))
+    return sea;
+  while (below >= min_cy || above <= max_cy)
+  {
+    // Lower Y wins the tie, matching the original focus-outwards order.
+    const bool take_below = below >= min_cy &&
+        (above > max_cy || int64_t(focus) - below <= int64_t(above) - focus);
+    const int cy = take_below ? below-- : above++;
+    if (!sea || cy != *sea)
+      return cy;
+  }
+  return std::nullopt;
+}
+
+void UWorldPersistence::BeginTerrainColumnRead(UWorld &world, glm::ivec3 ground,
+    PendingAsyncColumnLoadState &state, bool include_light)
+{
+  const int min_cy = FloorDiv(world.ProceduralTemplate.MinHeight, CHUNK_SIZE);
+  const int max_cy = state.highest_cy_on_disk;
+  const int focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock()).y;
+  const int sea = FloorDiv(world.ProceduralTemplate.SeaLevel, CHUNK_SIZE);
+  state.read_order = {focus, min_cy, max_cy, std::min(focus - 1, max_cy),
+                      std::max(focus + 1, min_cy), std::nullopt,
+                      focus >= min_cy && focus <= max_cy, false};
+  if (world.ProceduralTemplate.FillWater && sea != focus && sea >= min_cy && sea <= max_cy)
+  {
+    state.read_order.sea = sea;
+    state.read_order.sea_pending = true;
+  }
+  state.remaining_results = max_cy - min_cy + 1;
+  state.token = world.Streaming->GetChunkGenTokens().Current(ground);
+  state.include_light_receipts = include_light;
+}
+
+void UWorldPersistence::SubmitTerrainColumnReads(UWorld &world, glm::ivec3 ground,
+    PendingAsyncColumnLoadState &state)
+{
+  // Admission and the read-failure probe are both owned by this world thread.
+  // Ready cold slices may all wait for a terrain slot. Keep the last read
+  // credit for a column whose slices can publish at terrain capacity.
+  const auto read_limit = UAsyncChunkIO::kMaxOutstandingLoads -
+      (CanPublishTerrainReadAtCapacity(world, ground) ? 0u : 1u);
+  while (AsyncChunkIo->GetOutstandingLoadCount() < read_limit)
+  {
+    auto next = state.read_order;
+    const auto cy = next.TakeNext();
+    if (!cy)
+      return;
+    const glm::ivec3 coord(ground.x, *cy, ground.z);
+    if (!AsyncChunkIo->RequestTerrainLoad(*this,coord, *ChunkStorage, *world.BlockRegistry, WorldFolderPath,
+                                   state.token, state.cancellation, state.demand_id,
+                                   state.include_light_receipts, ReadFailureProbe.InjectFor(coord)))
+      return;
+    state.read_order = next;
+    state.include_light_receipts = false;
+  }
+}
+
+void UWorldPersistence::PumpTerrainColumnReads(UWorld &world)
+{
+  if (!world.BlockRegistry || AsyncChunkIo->GetOutstandingLoadCount() >= UAsyncChunkIO::kMaxOutstandingLoads)
+    return;
+  std::array<decltype(PendingAsyncColumnLoadSlices)::iterator, kMaxPendingTerrainColumnLoads> ordered;
+  auto end = ordered.begin();
+  for (auto it = PendingAsyncColumnLoadSlices.begin(); it != PendingAsyncColumnLoadSlices.end(); ++it)
+    *end++ = it;
+  // A newer load cannot take capacity ahead of a column admitted earlier.
+  std::sort(ordered.begin(), end, [](const auto a, const auto b) {
+    return std::tie(a->second.requested_at, a->first.x, a->first.z) <
+           std::tie(b->second.requested_at, b->first.x, b->first.z);
+  });
+  for (auto it = ordered.begin(); it != end; ++it)
+    SubmitTerrainColumnReads(world, (*it)->first, (*it)->second);
+}
+
+void UWorldPersistence::ExpireTerrainReadCooldowns(std::chrono::steady_clock::time_point now)
+{
+  for (auto entry = FailedColumnRetryAfter.begin(); entry != FailedColumnRetryAfter.end();)
+  {
+    if (entry->second <= now)
+      entry = FailedColumnRetryAfter.erase(entry);
+    else
+      ++entry;
+  }
+}
+
+TerrainColumnRead UWorldPersistence::RequestAsyncTerrainColumnLoad(
+    UWorld &world, glm::ivec3 ground_coord, uint64_t demand_id)
+{
+  NoteTerrainIoWorld(world);
   EnsureChunkIoInitialized();
   if (!AsyncChunkIo || !ChunkStorage || !world.BlockRegistry)
   {
-    return;
+    return TerrainColumnRead::Deferred;
   }
   if (ground_coord.y != 0)
   {
     ground_coord.y = 0;
   }
-  if (ChunkStorage->IsColumnSavePending(ground_coord) ||
-      PendingAsyncColumnLoadSlices.count(ground_coord) > 0)
+  const auto now = std::chrono::steady_clock::now();
+  if (const auto retry = FailedColumnRetryAfter.find(ground_coord); retry != FailedColumnRetryAfter.end())
   {
-    return;
+    if (now < retry->second)
+      return TerrainColumnRead::Deferred;
+    FailedColumnRetryAfter.erase(retry);
   }
+  if (ChunkStorage->IsColumnSavePending(ground_coord))
+    return TerrainColumnRead::Deferred;
+  if (PendingAsyncColumnLoadSlices.count(ground_coord))
+    return TerrainColumnRead::Pending;
   PendingAsyncColumnLoadState state;
   const bool trace_async_io = IsWorldColumnSourceTraceEnabled();
   if (trace_async_io && demand_id == 0)
@@ -5167,17 +6080,31 @@ void UWorldPersistence::RequestAsyncTerrainColumnLoad(UWorld &world,
                          "demand_id=" + std::to_string(demand_id) +
                              " highest_cy=-1 pending_save=0 discovery_ms=" +
                              std::to_string(state.disk_discovery_ms));
-    return;
+    return TerrainColumnRead::Absent;
   }
   state.requested_at = std::chrono::steady_clock::now();
   const int min_cy = FloorDiv(world.ProceduralTemplate.MinHeight, CHUNK_SIZE);
+  // Match synchronous loading and ignore disk slices outside the active profile.
+  state.highest_cy_on_disk = std::min(state.highest_cy_on_disk,
+                                     FloorDiv(world.ProceduralTemplate.MaxHeight, CHUNK_SIZE));
   if (state.highest_cy_on_disk < min_cy)
+    return TerrainColumnRead::Absent;
+  // Reserve admission for work that can publish at both owner limits.
+  const auto reserved = CanPublishTerrainReadAtCapacity(world, ground_coord) ? 0u : 1u;
+  if (PendingAsyncColumnLoadSlices.size() >= kMaxPendingTerrainColumnLoads - reserved)
+    return TerrainColumnRead::Deferred;
+  const auto owner_limit = kMaxTerrainReadOwners - reserved;
+  if (PendingAsyncColumnLoadSlices.size() + FailedColumnRetryAfter.size() >= owner_limit)
   {
-    return;
+    ExpireTerrainReadCooldowns(now);
+    // The final read completion replaces its active plan with a cooldown on
+    // failure. Reserve both phases with the same limit.
+    if (PendingAsyncColumnLoadSlices.size() + FailedColumnRetryAfter.size() >= owner_limit)
+      return TerrainColumnRead::Deferred;
   }
-  state.remaining_results = state.highest_cy_on_disk - min_cy + 1;
+
+  BeginTerrainColumnRead(world, ground_coord, state, true);
   state.cancellation = std::make_shared<std::atomic<bool>>(false);
-  PendingAsyncColumnLoadSlices[ground_coord] = state;
   LogWorldColumnSource(
       "disk", "queued", ground_coord,
       "highest_cy=" + std::to_string(state.highest_cy_on_disk) +
@@ -5185,67 +6112,272 @@ void UWorldPersistence::RequestAsyncTerrainColumnLoad(UWorld &world,
           " slices=" + std::to_string(state.remaining_results) +
           " discovery_ms=" + std::to_string(state.disk_discovery_ms));
 
-  // I/O order: player cy / sea surface first, then expand. Finalize still waits
-  // for the full column, but near-surface slices land in RAM sooner and mesh
-  // can start as soon as light finishes after finalize.
-  const glm::ivec3 focus =
-      UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
-  const int sea_cy = FloorDiv(world.ProceduralTemplate.SeaLevel, CHUNK_SIZE);
-  std::vector<int> cy_order;
-  cy_order.reserve(static_cast<size_t>(state.remaining_results));
-  auto push_cy = [&](int cy)
+  TraceChunkResidency("disk_column_queued", ground_coord, ground_coord,
+                      state.demand_id, &world.BlockWorld.GetChunkManager());
+  PendingAsyncColumnLoadSlices.emplace(ground_coord, std::move(state));
+  PumpTerrainColumnReads(world);
+  return TerrainColumnRead::Pending;
+}
+
+void UWorldPersistence::ObserveReadFailureSaveProbe(UWorld &world,
+                                                    glm::ivec3 ground,
+                                                    uint64_t demand_id)
+{
+  auto &manager = world.BlockWorld.GetChunkManager();
+  const glm::ivec3 cell(ground.x * CHUNK_SIZE + 1, -4 * CHUNK_SIZE + 1,
+                        ground.z * CHUNK_SIZE + 1);
+  const auto coord = UChunkManager::WorldToChunk(cell);
+  const auto *chunk = manager.GetChunk(coord);
+  const auto stone = world.BlockRegistry->GetIdByTypeName("stone");
+  TraceChunkResidency("disk_read_edit_before", coord, cell,
+                      manager.GetBlock(cell), &manager);
+  if (chunk && manager.HasDecodedTerrainSlice(coord) && stone != BLOCK_AIR &&
+      manager.GetBlock(cell) == stone && world.ReplaceBlockAt(cell, "air"))
   {
-    if (cy < min_cy || cy > state.highest_cy_on_disk)
+    ReadFailureEditCell = cell;
+    TraceChunkResidency("disk_read_edit_after", coord, cell,
+                        manager.GetBlock(cell), &manager);
+    TraceChunkResidency("disk_read_edit_owner", coord, cell,
+                        chunk->GetIncarnation(), &manager);
+  }
+  else
+    TraceChunkResidency("disk_read_edit_failed", coord, cell, demand_id,
+                        &manager);
+
+  // Bounded diagnostic snapshots of the actual files around the real rejected
+  // save API call. Python verifies byte equality and decodes their payloads.
+  using Snapshot = std::unordered_map<std::string, std::vector<uint8_t>>;
+  const auto capture = [&]() -> std::optional<Snapshot>
+  {
+    Snapshot files;
+    size_t total = 0;
+    const auto add = [&](const std::string &relative)
     {
-      return;
-    }
-    if (std::find(cy_order.begin(), cy_order.end(), cy) == cy_order.end())
+      const auto path = std::filesystem::path(WorldFolderPath) / relative;
+      std::error_code ec;
+      if (std::filesystem::is_symlink(path, ec) || ec)
+        return false;
+      const auto bytes = std::filesystem::file_size(path, ec);
+      if (ec || bytes > 16 * 1024 * 1024 || total + bytes > 16 * 1024 * 1024)
+        return false;
+      std::vector<uint8_t> data;
+      if (!ChunkStorage->ReadBytesFromFile(path.string(), data))
+        return false;
+      total += data.size();
+      files.emplace(relative, std::move(data));
+      return true;
+    };
+    std::error_code ec;
+    for (const auto &entry :
+         std::filesystem::directory_iterator(WorldFolderPath, ec))
+      if (entry.is_regular_file() &&
+          !add(entry.path().filename().generic_string()))
+        return {};
+    if (ec)
+      return {};
+    for (int cy = -4; cy <= 19; ++cy)
     {
-      cy_order.push_back(cy);
+      const glm::ivec3 slice(ground.x, cy, ground.z);
+      const auto format =
+          ChunkStorage->DetectFormatOnDisk(WorldFolderPath, slice);
+      if (format == ChunkDiskFormat::Absent)
+        return {};
+      const auto path =
+          ChunkStorage->ChunkFilePath(WorldFolderPath, slice, format);
+      const auto relative = std::filesystem::path(path)
+                                .lexically_relative(WorldFolderPath)
+                                .generic_string();
+      if (!add(relative))
+        return {};
     }
+    return files;
   };
-  push_cy(focus.y);
-  if (world.ProceduralTemplate.FillWater)
+  const auto before = capture();
+  TraceChunkResidency("disk_read_dirty_before", ground, ground,
+                      world.ModifiedChunks.size(), &manager);
+  try
   {
-    push_cy(sea_cy);
+    world.SaveSessionSnapshotMetadataOnly(WorldFolderPath);
+    TraceChunkResidency("disk_read_save_accepted", ground, ground, demand_id,
+                        &manager);
   }
-  const int focus_radius =
-      std::max(focus.y - min_cy, state.highest_cy_on_disk - focus.y);
-  for (int d = 1; d <= focus_radius; ++d)
+  catch (const std::exception &error)
   {
-    push_cy(focus.y - d);
-    push_cy(focus.y + d);
+    TraceChunkResidency(
+        std::string_view(error.what()).find("Cannot save unread terrain") == 0
+            ? "disk_read_save_rejected"
+            : "disk_read_save_unexpected_exception",
+        ground, ground, demand_id, &manager);
   }
-  for (int cy = min_cy; cy <= state.highest_cy_on_disk; ++cy)
+  TraceChunkResidency("disk_read_dirty_after", ground, ground,
+                      world.ModifiedChunks.size(), &manager);
+  const auto after = capture();
+  if (!before || !after || *before != *after)
+    return;
+  if (const char *output = std::getenv("CUBA_DISK_READ_FAILURE_ARTIFACTS");
+      output && *output)
   {
-    push_cy(cy);
-  }
-  const auto token = world.Streaming->GetChunkGenTokens().Current(ground_coord);
-  for (int cy : cy_order)
-  {
-    AsyncChunkIo->RequestLoad(glm::ivec3(ground_coord.x, cy, ground_coord.z),
-                              *ChunkStorage, *world.BlockRegistry,
-                              WorldFolderPath, token, state.cancellation,
-                              state.demand_id);
+    const auto root = std::filesystem::path(output);
+    json manifest = {{"schema", "disk-read-save-files.v1"},
+                     {"column", {ground.x, ground.z}},
+                     {"demand_id", demand_id},
+                     {"files", json::array()}};
+    for (const auto &[relative, data] : *before)
+    {
+      for (const char *phase : {"before", "after"})
+      {
+        const auto path = root / phase / relative;
+        std::filesystem::create_directories(path.parent_path());
+        const auto &payload =
+            std::string_view(phase) == "before" ? data : after->at(relative);
+        std::ofstream file(path, std::ios::binary);
+        file.write(reinterpret_cast<const char *>(payload.data()),
+                   payload.size());
+        if (!file.good())
+          return;
+      }
+      manifest["files"].push_back({{"path", relative}, {"bytes", data.size()}});
+    }
+    std::ofstream file(root / "manifest.json");
+    file << manifest.dump(2) << '\n';
+    if (file.good())
+      TraceChunkResidency("disk_read_files_snapshot", ground, ground,
+                          before->size(), &manager);
   }
 }
 
-void UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
+bool UWorldPersistence::TrySaveTerrainColumnForUnload(UWorld &world,
+                                                     glm::ivec3 ground)
+{
+  NoteTerrainIoWorld(world);
+  ground.y = 0;
+  if (!world.BlockRegistry || !ChunkStorage ||
+      world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(ground))
+    return false;
+  const auto &settings = world.GetProceduralSettings();
+  const int profile_slices = FloorDiv(settings.MaxHeight, CHUNK_SIZE) -
+                             FloorDiv(settings.MinHeight, CHUNK_SIZE) + 1;
+  const bool large_profile = profile_slices > int(UAsyncChunkIO::kMaxOutstandingWrites) - 2;
+  if (!settings.AsyncChunkIo || large_profile)
+  {
+    if (ChunkStorage->IsColumnSavePending(ground))
+      return false;
+    TerrainColumnSaveStamp stamp(world.BlockWorld.GetChunkManager(), ground,
+                                 settings.MinHeight, settings.MaxHeight);
+    const bool saved = SaveTerrainColumn(ground, world.BlockWorld, *world.BlockRegistry,
+                                          settings.MaxHeight, settings.MinHeight);
+    if (!saved || !stamp.Matches(world.BlockWorld.GetChunkManager()))
+      return false;
+    AcknowledgeTerrainColumnEdits(world.BlockWorld.GetChunkManager(),
+                                  world.ModifiedChunks, ground, stamp,
+                                  settings.MinHeight, settings.MaxHeight);
+    if (saved && world.Streaming && world.Streaming->GetStreamer())
+      world.Streaming->GetStreamer()->NoteColumnSaveQueued();
+    return saved;
+  }
+  const auto now = std::chrono::steady_clock::now();
+  const auto catalog = world.BlockRegistry->GetDefinitionsCatalogSnapshot();
+  if (auto receipt = UnloadSaveReceipts.find(ground); receipt != UnloadSaveReceipts.end())
+  {
+    const auto &saved = receipt->second;
+    if (!saved.complete)
+      return false;
+    if (saved.success && saved.folder == WorldFolderPath &&
+        saved.minY == settings.MinHeight && saved.maxY == settings.MaxHeight &&
+        saved.catalog == catalog && saved.stamp.Matches(world.BlockWorld.GetChunkManager()))
+    {
+      TraceChunkResidency("disk_save_committed", ground, ground, saved.batch,
+                          &world.BlockWorld.GetChunkManager());
+      AcknowledgeTerrainColumnEdits(world.BlockWorld.GetChunkManager(),
+                                    world.ModifiedChunks, ground, saved.stamp,
+                                    saved.minY, saved.maxY);
+      UnloadSaveReceipts.erase(receipt);
+      return true;
+    }
+    if (!saved.success && now < saved.retryAfter)
+      return false;
+    if (TraceChunkResidencyEnabled(ground))
+    {
+      const char *reason = !saved.success ? "unload_retry" :
+          saved.folder != WorldFolderPath ? "unload_folder_changed" :
+          saved.minY != settings.MinHeight || saved.maxY != settings.MaxHeight
+              ? "unload_height_changed" :
+          saved.catalog != catalog ? "unload_catalog_changed" : "unload_stamp_changed";
+      TraceChunkResidency(reason, ground, ground, saved.batch, &world.BlockWorld.GetChunkManager());
+      TraceSaveDifferences("stamp_at_revisit", world.BlockWorld.GetChunkManager(),
+                           ground, saved.stamp, saved.batch);
+    }
+    UnloadSaveReceipts.erase(receipt);
+  }
+  if (ChunkStorage->IsColumnSavePending(ground) || PendingAsyncColumnSaveSlices.count(ground))
+    return false;
+  TerrainColumnSaveStamp stamp(world.BlockWorld.GetChunkManager(), ground,
+                                settings.MinHeight, settings.MaxHeight);
+  if (!stamp.Matches(world.BlockWorld.GetChunkManager()))
+    return false;
+  if (UnloadSaveReceipts.size() >= UAsyncChunkIO::kMaxOutstandingWrites)
+  {
+    // Only cached acknowledgments and expired retry delays can be displaced.
+    // The column and its dirty stamps stay authoritative until unload.
+    auto reusable = UnloadSaveReceipts.end();
+    for (auto it = UnloadSaveReceipts.begin(); it != UnloadSaveReceipts.end(); ++it)
+      if (it->second.complete && (it->second.success || now >= it->second.retryAfter) &&
+          (reusable == UnloadSaveReceipts.end() || it->second.retryAfter < reusable->second.retryAfter))
+        reusable = it;
+    if (reusable == UnloadSaveReceipts.end())
+      return false;
+    TraceChunkResidency("unload_receipt_displaced", reusable->first, ground,
+                        reusable->second.batch, &world.BlockWorld.GetChunkManager());
+    UnloadSaveReceipts.erase(reusable);
+  }
+  const auto receipt = UnloadSaveReceipts.emplace(ground, UnloadSaveReceipt{
+      std::move(stamp), catalog, WorldFolderPath, settings.MinHeight, settings.MaxHeight}).first;
+  try
+  {
+    if (!RequestAsyncTerrainColumnSave(world, ground))
+    {
+      UnloadSaveReceipts.erase(receipt);
+      return false;
+    }
+  }
+  catch (...)
+  {
+    UnloadSaveReceipts.erase(receipt);
+    throw;
+  }
+  const auto batch = PendingAsyncColumnSaveSlices.at(ground).BatchId();
+  receipt->second.batch = batch;
+  if (world.Streaming && world.Streaming->GetStreamer())
+    world.Streaming->GetStreamer()->NoteColumnSaveQueued();
+  TraceChunkResidency("disk_save_waiting", ground, ground, batch,
+                      &world.BlockWorld.GetChunkManager());
+  return false; // Keep RAM until all actual writes ACK this exact snapshot.
+}
+
+bool UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
                                                       glm::ivec3 ground_coord)
 {
+  NoteTerrainIoWorld(world);
   const auto request_started = std::chrono::steady_clock::now();
   if (!AsyncChunkIo || !ChunkStorage || !world.BlockRegistry)
   {
-    return;
+    return false;
   }
   if (ground_coord.y != 0)
   {
     ground_coord.y = 0;
   }
+  if (world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(
+          ground_coord))
+  {
+    LogWorldColumnSave("blocked_unresolved_disk_read", ground_coord,
+                       "world_folder=" + WorldFolderPath, true);
+    return false;
+  }
   if (ChunkStorage->IsColumnSavePending(ground_coord) ||
       PendingAsyncColumnSaveSlices.count(ground_coord) > 0)
   {
-    return;
+    return false;
   }
   const int max_height = world.ProceduralTemplate.MaxHeight;
   const int min_height = world.ProceduralTemplate.MinHeight;
@@ -5259,24 +6391,9 @@ void UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
           .count();
   if (!complete)
   {
-    ChunkStorage->MarkColumnSavePending(ground_coord);
-    PendingAsyncColumnSaveSlices[ground_coord] = 1;
-    AsyncChunkIo->RequestRemoveTerrainColumn(
-        ground_coord, max_height, min_height, *ChunkStorage, WorldFolderPath);
-    if (IsWorldColumnSaveTraceEnabled())
-    {
-      LogWorldColumnSave(
-          "discard_incomplete_queued", ground_coord,
-          "max_height=" + std::to_string(max_height) +
-              " complete_ms=" + std::to_string(completeness_ms) +
-              " cleanup_operation=full_column" + " total_ms=" +
-              std::to_string(
-                  std::chrono::duration<double, std::milli>(
-                      std::chrono::steady_clock::now() - request_started)
-                      .count()) +
-              " world_folder=" + WorldFolderPath);
-    }
-    return;
+    LogWorldColumnSave("blocked_incomplete_terrain", ground_coord,
+                       "world_folder=" + WorldFolderPath, true);
+    return false; // Incompleteness is never deletion authority.
   }
   const int min_cy = FloorDiv(min_height, CHUNK_SIZE);
   const int max_cy = FloorDiv(max_height, CHUNK_SIZE);
@@ -5287,77 +6404,79 @@ void UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
       std::chrono::duration<double, std::milli>(
           std::chrono::steady_clock::now() - disk_index_started)
           .count();
-  const auto highest_non_air_started = std::chrono::steady_clock::now();
-  const int highest_non_air = GetHighestNonAirChunkSlice(
+  const auto highest_data_started = std::chrono::steady_clock::now();
+  const int highest_data = GetHighestTerrainSliceForSave(
       world.BlockWorld, ground_coord, max_height, min_height);
-  const double highest_non_air_ms =
+  const double highest_data_ms =
       std::chrono::duration<double, std::milli>(
-          std::chrono::steady_clock::now() - highest_non_air_started)
+          std::chrono::steady_clock::now() - highest_data_started)
           .count();
-  int highest_to_save = highest_non_air;
+  int highest_to_save = highest_data;
   if (highest_on_disk != kNoChunkSliceOnDisk)
   {
     highest_to_save = highest_to_save == kNoTerrainChunkSlice
                           ? highest_on_disk
                           : std::max(highest_on_disk, highest_to_save);
   }
-  if (highest_to_save == kNoTerrainChunkSlice)
-  {
-    LogWorldColumnSave("skip_empty", ground_coord,
-                       "world_folder=" + WorldFolderPath);
-    return;
-  }
-  highest_to_save = std::clamp(highest_to_save, min_cy, max_cy);
+  const bool field_only = highest_to_save == kNoTerrainChunkSlice;
+  const int first_cy = field_only ? 0 : min_cy;
+  highest_to_save = field_only ? -1 : std::clamp(highest_to_save, min_cy, max_cy);
+  const int save_count = highest_to_save - first_cy + 1;
+  const int stale_slice_count = field_only ? 0 : max_cy - highest_to_save;
+  auto credit = AsyncChunkIo->ReserveTerrainWrites(
+      static_cast<size_t>(save_count) + 1 + (stale_slice_count > 0));
+  if (!credit)
+    return false;
 
   const auto materialize_started = std::chrono::steady_clock::now();
-  int save_count = 0;
-  for (int cy = min_cy; cy <= highest_to_save; ++cy)
+  for (int cy = first_cy; cy <= highest_to_save; ++cy)
   {
     const glm::ivec3 slice(ground_coord.x, cy, ground_coord.z);
-    if (!world.BlockWorld.GetChunkManager().HasChunk(slice))
+    if (!world.BlockWorld.GetChunkManager().HasLoadedTerrainSlice(slice))
     {
-      world.BlockWorld.GetChunkManager().EnsureChunk(slice);
+      LogWorldColumnSave("skip_unknown_slice", ground_coord,
+                         "slice_y=" + std::to_string(cy) +
+                             " world_folder=" + WorldFolderPath);
+      return false;
     }
-    ++save_count;
   }
   const double materialize_ms =
       std::chrono::duration<double, std::milli>(
           std::chrono::steady_clock::now() - materialize_started)
           .count();
-  const int stale_slice_count = std::max(0, max_cy - highest_to_save);
-  const int cleanup_operation_count = stale_slice_count > 0 ? 1 : 0;
+  // Capture before pending-save absence gates, including field-only columns.
+  auto light = ChunkStorage->CaptureColumnLight(ground_coord, world.BlockWorld, *world.BlockRegistry);
+  const uint64_t batch_id = NextWorldColumnRequestId();
   const auto pending_started = std::chrono::steady_clock::now();
-  ChunkStorage->MarkColumnSavePending(ground_coord);
-  PendingAsyncColumnSaveSlices[ground_coord] =
-      save_count + cleanup_operation_count;
+  const auto pending = PendingAsyncColumnSaveSlices.try_emplace(ground_coord, batch_id,
+      WorldFolderPath, ground_coord, first_cy, highest_to_save, stale_slice_count > 0).first;
   const double pending_setup_ms =
       std::chrono::duration<double, std::milli>(
           std::chrono::steady_clock::now() - pending_started)
           .count();
   const auto enqueue_started = std::chrono::steady_clock::now();
-  for (int cy = min_cy; cy <= highest_to_save; ++cy)
+  try
   {
-    const glm::ivec3 slice(ground_coord.x, cy, ground_coord.z);
-    AsyncChunkIo->RequestSave(
-        slice, *ChunkStorage, WorldFolderPath, world.BlockWorld,
-        *world.BlockRegistry,
-        world.Streaming->GetChunkGenTokens().Current(ground_coord));
+    ChunkStorage->MarkColumnSavePendingForIo(ground_coord,*AsyncChunkIo,credit);
+    AsyncChunkIo->QueueTerrainColumnSave(std::move(credit), ground_coord,
+        first_cy, highest_to_save, max_cy, *ChunkStorage, WorldFolderPath,
+        world.BlockWorld, std::move(light), batch_id);
+  }
+  catch (...)
+  {
+    ChunkStorage->ClearColumnSavePending(ground_coord);
+    PendingAsyncColumnSaveSlices.erase(pending);
+    throw;
   }
   const double snapshot_enqueue_ms =
       std::chrono::duration<double, std::milli>(
           std::chrono::steady_clock::now() - enqueue_started)
           .count();
-  const auto cleanup_enqueue_started = std::chrono::steady_clock::now();
-  if (cleanup_operation_count > 0)
+  if (field_only)
   {
-    AsyncChunkIo->RequestRemoveChunkSlices(ground_coord, highest_to_save + 1,
-                                           max_cy, *ChunkStorage,
-                                           WorldFolderPath);
+    LogWorldColumnSave("skip_empty", ground_coord, "world_folder=" + WorldFolderPath);
+    return true;
   }
-  const double cleanup_enqueue_ms =
-      std::chrono::duration<double, std::milli>(
-          std::chrono::steady_clock::now() - cleanup_enqueue_started)
-          .count();
   if (IsWorldColumnSaveTraceEnabled())
   {
     LogWorldColumnSave(
@@ -5367,11 +6486,10 @@ void UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
             " stale_slices=" + std::to_string(stale_slice_count) +
             " complete_ms=" + std::to_string(completeness_ms) +
             " disk_index_ms=" + std::to_string(disk_index_ms) +
-            " highest_non_air_ms=" + std::to_string(highest_non_air_ms) +
+            " highest_data_ms=" + std::to_string(highest_data_ms) +
             " materialize_ms=" + std::to_string(materialize_ms) +
             " snapshot_enqueue_ms=" + std::to_string(snapshot_enqueue_ms) +
             " pending_setup_ms=" + std::to_string(pending_setup_ms) +
-            " cleanup_enqueue_ms=" + std::to_string(cleanup_enqueue_ms) +
             " total_ms=" +
             std::to_string(
                 std::chrono::duration<double, std::milli>(
@@ -5379,25 +6497,59 @@ void UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
                     .count()) +
             " world_folder=" + WorldFolderPath);
   }
+  return true;
 }
 
-void UWorldPersistence::CancelAsyncTerrainColumnLoad(glm::ivec3 ground_coord)
+std::size_t UWorldPersistence::RetireCancelledAirLoad(
+    UWorld &world, glm::ivec3 ground_coord, PendingAsyncColumnLoadState &state)
 {
+  // Called only after this demand's cancellation flag is published. Exact
+  // install receipts cannot remove pre-existing, replaced or edited terrain.
+  if (!state.cancellation ||
+      !state.cancellation->load(std::memory_order_acquire))
+    return 0;
+  const auto retired =
+      state.installed_terrain.RetireAir(world.BlockWorld.GetChunkManager());
+  if (!retired.empty())
+  {
+    if (world.Streaming && world.Streaming->GetStreamer())
+      world.Streaming->GetStreamer()->InvalidateTerrainSliceEvidence(ground_coord);
+    PendingSectionLightRestores.CancelColumn(ground_coord);
+    ClearColumnLightComplete({ground_coord.x, ground_coord.z},
+                             "cancelled_disk_air_retired");
+    if (world.MeshService)
+      world.MeshService->QueueMeshDependencyInvalidations(
+          world.BlockWorld, retired, "cancelled_disk_air_retired");
+    TraceChunkResidency("disk_air_cancelled", ground_coord, ground_coord,
+                        state.demand_id, &world.BlockWorld.GetChunkManager());
+  }
+  return retired.size();
+}
+
+void UWorldPersistence::CancelAsyncTerrainColumnLoad(
+    UWorld &world, glm::ivec3 ground_coord, bool retain_for_column_save)
+{
+  NoteTerrainIoWorld(world);
   if (ground_coord.y != 0)
   {
     ground_coord.y = 0;
   }
+  PendingSectionLightRestores.CancelColumn(ground_coord);
   const auto pending = PendingAsyncColumnLoadSlices.find(ground_coord);
   if (pending == PendingAsyncColumnLoadSlices.end())
   {
     return;
   }
-  const PendingAsyncColumnLoadState state = pending->second;
+  auto state = std::move(pending->second);
   if (state.cancellation)
   {
     state.cancellation->store(true, std::memory_order_release);
   }
   PendingAsyncColumnLoadSlices.erase(pending);
+  const auto retired_air =
+      retain_for_column_save
+          ? 0
+          : RetireCancelledAirLoad(world, ground_coord, state);
   if (AsyncChunkIo)
   {
     AsyncChunkIo->NoteLoadCancellation();
@@ -5413,12 +6565,14 @@ void UWorldPersistence::CancelAsyncTerrainColumnLoad(glm::ivec3 ground_coord)
       "disk", "cancelled_unloaded", ground_coord,
       "demand_id=" + std::to_string(state.demand_id) +
           " remaining_slices=" + std::to_string(state.remaining_results) +
+          " retired_air=" + std::to_string(retired_air) +
           " elapsed_ms=" + std::to_string(elapsed_ms));
 }
 
 int UWorldPersistence::CancelAsyncTerrainColumnLoadsOutsideRadius(
     UWorld &world, glm::ivec3 center, int radius_chunks)
 {
+  NoteTerrainIoWorld(world);
   center.y = 0;
   const int radius = std::max(0, radius_chunks);
   int cancelled = 0;
@@ -5434,12 +6588,13 @@ int UWorldPersistence::CancelAsyncTerrainColumnLoadsOutsideRadius(
       continue;
     }
 
-    const PendingAsyncColumnLoadState state = pending->second;
+    auto state = std::move(pending->second);
     if (state.cancellation)
     {
       state.cancellation->store(true, std::memory_order_release);
     }
     pending = PendingAsyncColumnLoadSlices.erase(pending);
+    const auto retired_air = RetireCancelledAirLoad(world, ground, state);
     if (world.Streaming)
     {
       world.Streaming->GetChunkGenTokens().Bump(ground);
@@ -5456,6 +6611,7 @@ int UWorldPersistence::CancelAsyncTerrainColumnLoadsOutsideRadius(
             " distance_chunks=" + std::to_string(distance) +
             " radius_chunks=" + std::to_string(radius) +
             " remaining_slices=" + std::to_string(state.remaining_results) +
+            " retired_air=" + std::to_string(retired_air) +
             " elapsed_ms=" + std::to_string(elapsed_ms));
     ++cancelled;
   }
@@ -5477,6 +6633,332 @@ bool UWorldPersistence::IsTerrainColumnDiskLoadPending(
   return PendingAsyncColumnLoadSlices.count(ground_coord) > 0;
 }
 
+std::optional<bool> UWorldPersistence::QueryColumnMetadataOwnerCell(ColumnMetadataOwnerCell cell,glm::ivec3 ground) const noexcept
+{
+  ground.y=0;
+  switch(cell)
+  {
+  case ColumnMetadataOwnerCell::Read:return PendingAsyncColumnLoadSlices.count(ground)!=0;
+  case ColumnMetadataOwnerCell::SaveBatch:return PendingAsyncColumnSaveSlices.count(ground)!=0;
+  case ColumnMetadataOwnerCell::SaveVeto:return ChunkStorage&&ChunkStorage->IsColumnSavePending(ground);
+  case ColumnMetadataOwnerCell::Deferred:return DeferredFarRelightColumns.count({ground.x,ground.z})!=0;
+  case ColumnMetadataOwnerCell::Fifo:
+  case ColumnMetadataOwnerCell::Visible:
+    if(const auto key=RelightBlockOrigin({ground.x,ground.z}))return QueryQueuedMetadataOwnerCell(cell,*key);
+    // A block-key queue cannot contain an unrepresentable column origin.
+    // Full source qualification still rejects this unsupported input domain.
+    return false;
+  default:return std::nullopt;
+  }
+}
+
+bool UWorldPersistence::HasTerrainColumnIoOwner(glm::ivec3 ground) const
+{
+  for(unsigned i=0;i<3;++i)
+  {
+    const auto owner=QueryColumnMetadataOwnerCell(static_cast<ColumnMetadataOwnerCell>(i),ground);
+    if(!owner||*owner)return true;
+  }
+  return false;
+}
+
+size_t UWorldPersistence::GetTerrainColumnIoOwnerCountUpperBound() const
+{
+  return PendingAsyncColumnLoadSlices.size() + PendingAsyncColumnSaveSlices.size() +
+         (ChunkStorage ? ChunkStorage->PendingSaveColumns.size() : 0);
+}
+
+TerrainReadAdmissionSource UWorldPersistence::ReadTerrainReadAdmissionSource(const UWorld &world) const
+{
+  TerrainReadAdmissionSource out;out.persistence=this;out.world=&world;
+  out.world_bound=WorldContext==&world && TerrainIoSourcesWorldKnown;
+  out.world_identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
+  out.storage_identity=ChunkStorage?ChunkStorage->GetKnownAirEvidenceIdentity():0;
+  out.folder_revision=LightCompleteRevision;
+  out.plans=PendingAsyncColumnLoadSlices.size();out.cooldowns=FailedColumnRetryAfter.size();
+  out.plan_limit=kMaxPendingTerrainColumnLoads;out.covered|=1;
+  out.owner_limit=kMaxTerrainReadOwners;out.covered|=2; // Actual combined terrain read-owner cap source.
+  out.io_enabled=bool(AsyncChunkIo);if(AsyncChunkIo)out.io=AsyncChunkIo->ReadAdmissionSource();
+  return out;
+}
+
+bool UWorldPersistence::IsTerrainReadAdmissionSourceBound(const UWorld &world,
+    const TerrainReadAdmissionSource &source) const
+{
+  if(!source.Complete() || source.persistence!=this || source.world!=&world || WorldContext!=&world || !TerrainIoSourcesWorldKnown ||
+     !ChunkStorage || source.storage_identity!=ChunkStorage->GetKnownAirEvidenceIdentity() ||
+     source.folder_revision!=LightCompleteRevision || source.plan_limit!=kMaxPendingTerrainColumnLoads ||
+     source.owner_limit!=kMaxTerrainReadOwners || source.io_enabled!=bool(AsyncChunkIo))return false;
+  const auto identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
+  if(source.world_identity.owner_before(identity) || identity.owner_before(source.world_identity))return false;
+  return !AsyncChunkIo || AsyncChunkIo->IsAdmissionSourceBound(source.io);
+}
+
+TerrainSaveAdmissionSource UWorldPersistence::ReadTerrainSaveAdmissionSource(const UWorld &world) const
+{
+  TerrainSaveAdmissionSource out;out.persistence=this;out.world=&world;
+  out.world_bound=WorldContext==&world && TerrainIoSourcesWorldKnown;
+  out.world_identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
+  if(ChunkStorage)
+  {
+    out.storage_identity=ChunkStorage->GetKnownAirEvidenceIdentity();
+    out.storage_revision=ChunkStorage->GetKnownAirEvidenceRevision();
+    out.markers=ChunkStorage->PendingSaveColumns.size();
+    out.markers_bound=ChunkStorage->PendingSaveSourceBound(AsyncChunkIo.get());
+  }
+  out.folder_revision=LightCompleteRevision;
+  out.batches=PendingAsyncColumnSaveSlices.size();out.receipts=UnloadSaveReceipts.size();
+  out.batch_limit=UAsyncChunkIO::kMaxOutstandingWrites;out.covered|=1;
+  out.receipt_limit=UAsyncChunkIO::kMaxOutstandingWrites;out.covered|=2; // Actual unload-save receipt-cap source.
+  if(out.markers_bound){out.marker_limit=UAsyncChunkIO::kMaxOutstandingWrites;out.covered|=4;}
+  out.io_enabled=bool(AsyncChunkIo);if(AsyncChunkIo)out.io=AsyncChunkIo->ReadAdmissionSource();
+  return out;
+}
+
+bool UWorldPersistence::IsTerrainSaveAdmissionSourceBound(const UWorld &world,
+    const TerrainSaveAdmissionSource &source) const
+{
+  if(!source.Complete() || source.persistence!=this || source.world!=&world || WorldContext!=&world ||
+     !TerrainIoSourcesWorldKnown || !ChunkStorage ||
+     source.storage_identity!=ChunkStorage->GetKnownAirEvidenceIdentity() ||
+     source.storage_revision!=ChunkStorage->GetKnownAirEvidenceRevision() ||
+     source.folder_revision!=LightCompleteRevision || source.batch_limit!=UAsyncChunkIO::kMaxOutstandingWrites ||
+     source.marker_limit!=UAsyncChunkIO::kMaxOutstandingWrites || source.receipt_limit!=UAsyncChunkIO::kMaxOutstandingWrites ||
+     source.io_enabled!=bool(AsyncChunkIo) || !ChunkStorage->PendingSaveSourceBound(AsyncChunkIo.get()))return false;
+  const auto identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
+  if(source.world_identity.owner_before(identity) || identity.owner_before(source.world_identity))return false;
+  return !AsyncChunkIo || AsyncChunkIo->IsAdmissionSourceBound(source.io);
+}
+
+TerrainIoInstallSource UWorldPersistence::ReadTerrainIoInstallSource(const UWorld &world) const
+{
+  return {ReadTerrainReadAdmissionSource(world),ReadTerrainSaveAdmissionSource(world),
+          world.GetBlockWorld().GetChunkManager().GetTerrainResidencySourceSnapshot(),TerrainSliceInstallDomain::Read()};
+}
+
+bool UWorldPersistence::IsTerrainIoInstallSourceCurrent(const UWorld &world,
+    const TerrainIoInstallSource &source) const
+{
+  if(!source.Complete() || !source.install.Same(TerrainSliceInstallDomain::Read()) ||
+     !IsTerrainReadAdmissionSourceBound(world,source.reads) || !IsTerrainSaveAdmissionSourceBound(world,source.saves) ||
+     !world.GetBlockWorld().GetChunkManager().IsTerrainResidencySourceCurrent(source.resident))return false;
+  const auto current=ReadTerrainIoInstallSource(world);
+  return source.reads.plans==current.reads.plans && source.reads.cooldowns==current.reads.cooldowns &&
+         source.saves.batches==current.saves.batches && source.saves.markers==current.saves.markers &&
+         source.saves.receipts==current.saves.receipts && source.reads.io.admitted==current.reads.io.admitted &&
+         source.reads.io.completed==current.reads.io.completed && source.saves.io.admitted==current.saves.io.admitted &&
+         source.saves.io.completed==current.saves.io.completed;
+}
+
+bool UWorldPersistence::IsTerrainIoRootBindingCurrent(const UWorld &world,
+    const TerrainIoInstallSource &source,const AllocatorSourcePhase &phase,
+    const AsyncIoRootBinding &binding) const
+{
+  // Idle/returned batches need no borrowed storage reference. Their physical
+  // IO join still needs an independent submitting-world/root association.
+  return IsTerrainIoInstallSourceCurrent(world,source) && AsyncChunkIo && ChunkStorage && world.BlockRegistry &&
+         phase.IsOpen() && phase.epoch && binding.epoch==phase.epoch &&
+         binding.io==reinterpret_cast<uintptr_t>(AsyncChunkIo.get()) &&
+         binding.storage==reinterpret_cast<uintptr_t>(ChunkStorage.get()) &&
+         binding.registry==reinterpret_cast<uintptr_t>(world.BlockRegistry.get()) &&
+         binding.registry_lifetime==reinterpret_cast<uintptr_t>(world.BlockRegistry->GetLifetimeIdentity().get());
+}
+
+UWorldPersistence::IoAdmissionSnapshot UWorldPersistence::ReadIoAdmission() const
+{
+  if (!AsyncChunkIo)
+    return {};
+  return {AsyncChunkIo->GetOutstandingLoadCount(), AsyncChunkIo->GetOutstandingWriteCount(),
+          AsyncChunkIo->GetOutstandingFlagSaveCount(), UAsyncChunkIO::kMaxOutstandingLoads,
+          UAsyncChunkIO::kMaxOutstandingWrites, UAsyncChunkIO::kMaxOutstandingFlagSaves};
+}
+
+UWorldPersistence::TerrainIoMemorySnapshot UWorldPersistence::InspectTerrainIoMemory(
+    const UChunkManager &chunks, AsyncIoStorageIdentity *scratch, size_t scratch_count) const
+{
+  TerrainIoMemorySnapshot out;
+  if (AsyncChunkIo)
+    out.queues = AsyncChunkIo->InspectRetainedIo(scratch, scratch_count);
+  out.pending_reads = PendingAsyncColumnLoadSlices.size();
+  out.pending_saves = PendingAsyncColumnSaveSlices.size();
+  out.save_receipts = UnloadSaveReceipts.size();
+  out.restore_sections = PendingSectionLightRestores.Size();
+  out.restore_payload_bytes = PendingSectionLightRestores.RetainedBytes();
+  StlSourceStorage flags;
+  flags.Hash(LightCompleteColumns);
+  out.flag_columns = flags.bytes;
+
+  for (const auto &entry : PendingAsyncColumnSaveSlices)
+    out.resident_save_holds += chunks.HasResidentTerrainColumn(entry.first);
+  if (ChunkStorage)
+  {
+    out.index = ChunkStorage->InspectDiskIndexStorage();
+    for (const auto &ground : ChunkStorage->PendingSaveColumns)
+      if (!PendingAsyncColumnSaveSlices.count(ground))
+        out.resident_save_holds += chunks.HasResidentTerrainColumn(ground);
+  }
+  for (const auto &entry : UnloadSaveReceipts)
+    if ((!entry.second.complete || !entry.second.success) &&
+        !PendingAsyncColumnSaveSlices.count(entry.first) &&
+        (!ChunkStorage || !ChunkStorage->PendingSaveColumns.count(entry.first)))
+      out.resident_save_holds += chunks.HasResidentTerrainColumn(entry.first);
+  return out;
+}
+
+bool UWorldPersistence::HasTerrainColumnMetadataOwner(glm::ivec3 ground) const
+{
+  if(HasTerrainColumnIoOwner(ground))
+    return true;
+  const auto deferred=QueryColumnMetadataOwnerCell(ColumnMetadataOwnerCell::Deferred,ground);
+  if(!deferred||*deferred)return true;
+  const auto key=RelightBlockOrigin({ground.x,ground.z});
+  return key&&HasQueuedTerrainRelightOwner(*key);
+}
+
+ColumnMetadataOwnerSource UWorldPersistence::ReadColumnMetadataOwnerSource(const UWorld &world,glm::ivec3 ground) const noexcept
+{
+  ground.y=0;ColumnMetadataOwnerSource out;out.world=&world;out.persistence=this;out.storage=ChunkStorage.get();out.ground=ground;
+  const auto &manager=world.BlockWorld.GetChunkManager();out.clock=manager.GetInputRevisionIdentity();out.input_revision=manager.GetInputRevision();
+  out.frame=world.GetStreamingFrameEpoch();out.folder_revision=LightCompleteRevision;
+  out.owned_service=WorldContext==&world&&world.Persistence.get()==this&&TerrainIoSourcesWorldKnown;
+  out.save_veto_provenance_known=ChunkStorage&&ChunkStorage->PendingSaveSourceBound(AsyncChunkIo.get());
+  if(ChunkStorage){out.storage_identity=ChunkStorage->GetKnownAirEvidenceIdentity();out.storage_revision=ChunkStorage->GetKnownAirEvidenceRevision();}
+  for(unsigned i=0;i<static_cast<unsigned>(ColumnMetadataOwnerCell::Count);++i)
+    if(const auto owner=QueryColumnMetadataOwnerCell(static_cast<ColumnMetadataOwnerCell>(i),ground))
+    {out.covered|=1u<<i;if(*owner)out.owners|=1u<<i;}
+  const auto key=RelightBlockOrigin({ground.x,ground.z});out.block_origin_representable=bool(key);
+  if(key)
+  {
+    for(unsigned i=0;i<3;++i)if(RelightMarkers.FindBand(*key,static_cast<RelightBandKind>(i)))out.marker_kinds|=1u<<i;
+    if(RelightMarkers.HasBoundary(*key))out.marker_kinds|=8;
+  }
+  out.lanes={PendingAsyncColumnLoadSlices.size(),PendingAsyncColumnSaveSlices.size(),
+    ChunkStorage?ChunkStorage->PendingSaveColumns.size():0,DeferredFarRelightColumns.size(),
+    PendingTerrainColumnRelightKeys.size(),DeferredVisibleDrawGateRelightYBands.size()};
+  out.fifo_entries=PendingTerrainColumnRelights.size()+PendingTerrainColumnRelightsPriority.size();
+  out.markers={RelightMarkers.MarkerCount(),RelightMarkers.ColumnCount(),RelightMarkers.GetAllocationSnapshot().live_bytes};
+  return out;
+}
+
+bool UWorldPersistence::IsColumnMetadataOwnerSourceCurrent(const UWorld &world,glm::ivec3 ground,
+    const ColumnMetadataOwnerSource &source) const noexcept
+{
+  return source.Known()&&source.Same(ReadColumnMetadataOwnerSource(world,ground));
+}
+
+ColumnMetadataQueueBound UWorldPersistence::ReadColumnMetadataQueueBound(const UWorld &world,glm::ivec3 ground) const noexcept
+{
+  ColumnMetadataQueueBound out;
+  out.metadata=ReadColumnMetadataOwnerSource(world,ground);
+  out.shared_fifo_limit=kTerrainRelightFifoCapacity;
+  out.visible_limit=kVisibleDrawGateRelightTargetLimit;
+  out.covered=3;out.bound=true;
+  if(!IsColumnMetadataQueueBoundCurrent(world,ground,out))out.bound=false;
+  return out;
+}
+
+bool UWorldPersistence::IsColumnMetadataQueueBoundCurrent(const UWorld &world,glm::ivec3 ground,
+    const ColumnMetadataQueueBound &source) const noexcept
+{
+  return source.Known()&&source.shared_fifo_limit==kTerrainRelightFifoCapacity&&
+      source.visible_limit==kVisibleDrawGateRelightTargetLimit&&
+      IsColumnMetadataOwnerSourceCurrent(world,ground,source.metadata);
+}
+
+DeferredColumnAdmissionSource UWorldPersistence::ReadDeferredColumnAdmissionSource(const UWorld &world) const noexcept
+{
+  DeferredColumnAdmissionSource out;out.world=&world;out.persistence=this;
+  const auto &manager=world.GetBlockWorld().GetChunkManager();
+  out.clock=manager.GetInputRevisionIdentity();out.input_revision=manager.GetInputRevision();
+  out.frame=world.GetStreamingFrameEpoch();out.folder_revision=LightCompleteRevision;
+  out.revision=DeferredColumnAdmissions.GetRevision();
+  if(const auto upper=DeferredColumnAdmissions.ColumnsUpper())out.upper=*upper;
+  out.bound=WorldContext==&world&&world.Persistence.get()==this&&TerrainIoSourcesWorldKnown;
+  return out;
+}
+
+bool UWorldPersistence::IsDeferredColumnAdmissionSourceCurrent(const UWorld &world,const DeferredColumnAdmissionSource &source) const noexcept
+{
+  return source.ColumnsUpper()&&source.Same(ReadDeferredColumnAdmissionSource(world));
+}
+
+MarkerColumnAdmissionSource UWorldPersistence::ReadMarkerColumnAdmissionSource(const UWorld &world) const noexcept
+{
+  MarkerColumnAdmissionSource out;out.context=ReadDeferredColumnAdmissionSource(world);
+  out.context.revision=RelightMarkers.AdmissionRevision();
+  out.context.upper=RelightMarkers.AdmittedColumnsUpper().value_or(UINT64_MAX);
+  out.owner=&RelightMarkers;out.marker_kinds=RelightMarkers.MarkerKindLimit();
+  return out;
+}
+
+bool UWorldPersistence::IsMarkerColumnAdmissionSourceCurrent(const UWorld &world,const MarkerColumnAdmissionSource &source) const noexcept
+{
+  return source.MarkerEntriesUpper()&&source.Same(ReadMarkerColumnAdmissionSource(world));
+}
+
+void UWorldPersistence::PublishDeferredHistoryCeiling(uint64_t ceiling) noexcept
+{
+  if(DeferredFarRelightColumns.size()<=ceiling)DeferredColumnAdmissions.TightenAfterSweep(ceiling);
+}
+
+void UWorldPersistence::PublishMarkerHistoryCeiling(uint64_t ceiling) noexcept
+{
+  RelightMarkers.CertifyHistoryCeiling(ceiling);
+}
+
+ColumnMetadataProducerBound UWorldPersistence::ReadColumnMetadataProducerBound(const UWorld &world,glm::ivec3 ground,glm::ivec3 focus,int radius) const noexcept
+{
+  ColumnMetadataProducerBound out;
+  try
+  {
+    ground.y=0;
+    if(!world.GetStreamingService())return out;
+    out.coarse=world.GetStreamingService()->ReadColumnCoarseProducerBound(world,{ground.x,ground.z},focus,radius);out.covered|=1;
+    out.queue=ReadColumnMetadataQueueBound(world,ground);out.covered|=2;
+    out.deferred=ReadDeferredColumnAdmissionSource(world);out.covered|=4;
+    out.markers=ReadMarkerColumnAdmissionSource(world);out.covered|=8;out.bound=true;
+    if(!IsColumnMetadataProducerBoundCurrent(world,ground,focus,radius,out))out.bound=false;
+  }
+  catch(...){out.bound=false;}
+  return out;
+}
+
+bool UWorldPersistence::IsColumnMetadataProducerBoundCurrent(const UWorld &world,glm::ivec3 ground,glm::ivec3 focus,int radius,
+    const ColumnMetadataProducerBound &source) const noexcept
+{
+  try
+  {
+    return source.BookkeepingColumnsUpper()&&world.GetStreamingService()&&world.GetStreamingService()->IsColumnCoarseProducerBoundCurrent(world,{ground.x,ground.z},focus,radius,source.coarse)&&
+        IsColumnMetadataQueueBoundCurrent(world,ground,source.queue)&&IsDeferredColumnAdmissionSourceCurrent(world,source.deferred)&&
+        IsMarkerColumnAdmissionSourceCurrent(world,source.markers);
+  }
+  catch(...){return false;}
+}
+
+ColumnMetadataIoQueueBound UWorldPersistence::ReadColumnMetadataIoQueueBound(const UWorld &world,glm::ivec3 ground) const noexcept
+{
+  ColumnMetadataIoQueueBound out;
+  try
+  {
+    out.queue=ReadColumnMetadataQueueBound(world,ground);
+    out.io=ReadTerrainIoInstallSource(world);out.bound=true;
+    if(!IsColumnMetadataIoQueueBoundCurrent(world,ground,out))out.bound=false;
+  }
+  catch(...){out.bound=false;}
+  return out;
+}
+
+bool UWorldPersistence::IsColumnMetadataIoQueueBoundCurrent(const UWorld &world,glm::ivec3 ground,
+    const ColumnMetadataIoQueueBound &source) const noexcept
+{
+  try
+  {
+    return source.IndexedColumnsUpper()&&IsColumnMetadataQueueBoundCurrent(world,ground,source.queue)&&
+        IsTerrainIoInstallSourceCurrent(world,source.io);
+  }
+  catch(...){return false;}
+}
+
 int UWorldPersistence::LoadTerrainColumn(glm::ivec3 coord,
                                          UBlockWorld &block_world,
                                          UBlockRegistry &registry,
@@ -5490,14 +6972,21 @@ int UWorldPersistence::LoadTerrainColumn(glm::ivec3 coord,
                                          registry, max_height, min_height);
 }
 
-void UWorldPersistence::SaveTerrainColumn(glm::ivec3 ground_coord,
+bool UWorldPersistence::SaveTerrainColumn(glm::ivec3 ground_coord,
                                           UBlockWorld &block_world,
                                           UBlockRegistry &registry,
                                           int max_height, int min_height)
 {
   if (!ChunkStorage)
   {
-    return;
+    return false;
+  }
+  if (block_world.GetChunkManager().HasUnresolvedTerrainColumnRead(
+          ground_coord))
+  {
+    LogWorldColumnSave("blocked_unresolved_disk_read", ground_coord,
+                       "world_folder=" + WorldFolderPath, true);
+    return false;
   }
   if (ground_coord.y != 0)
   {
@@ -5506,12 +6995,11 @@ void UWorldPersistence::SaveTerrainColumn(glm::ivec3 ground_coord,
   if (!IsTerrainChunkComplete(block_world, ground_coord, max_height,
                               kNoTerrainChunkSlice, min_height))
   {
-    // Incomplete in RAM must not preserve a stale complete column on disk
-    // (e.g. ocean file left after quit mid-land-gen → straight coast cut).
-    RemoveTerrainColumnFromDisk(ground_coord, max_height, min_height);
-    return;
+    LogWorldColumnSave("blocked_incomplete_terrain", ground_coord,
+                       "world_folder=" + WorldFolderPath, true);
+    return false;
   }
-  ChunkStorage->SaveTerrainColumn(ground_coord, block_world, WorldFolderPath,
+  return ChunkStorage->SaveTerrainColumn(ground_coord, block_world, WorldFolderPath,
                                   registry, max_height, min_height);
 }
 
@@ -5531,17 +7019,21 @@ void UWorldPersistence::RemoveTerrainColumnFromDisk(glm::ivec3 ground_coord,
                                             max_height, nullptr, min_height);
 }
 
-void UWorldPersistence::PurgeIncompleteTerrainColumn(UBlockWorld &block_world,
-                                                     glm::ivec3 ground_coord,
-                                                     int max_height,
-                                                     int min_height)
+void UWorldPersistence::PreserveIncompleteTerrainColumn(
+    UBlockWorld &block_world, glm::ivec3 ground_coord)
 {
   if (ground_coord.y != 0)
   {
     ground_coord.y = 0;
   }
-  ClearTerrainColumnChunks(block_world, ground_coord, max_height, min_height);
-  RemoveTerrainColumnFromDisk(ground_coord, max_height, min_height);
+  // Incompleteness after reading an existing save is not deletion authority.
+  if (!ChunkStorage ||
+      ChunkStorage->GetHighestChunkSliceOnDisk(WorldFolderPath, ground_coord) ==
+          kNoChunkSliceOnDisk)
+    return; // An actual disk miss may still start a new procedural producer.
+  block_world.GetChunkManager().MarkTerrainColumnReadUnresolved(ground_coord);
+  LogWorldColumnSource("disk", "incomplete_preserved", ground_coord,
+                       "world_folder=" + WorldFolderPath);
 }
 
 void UWorldPersistence::LoadInitialTerrainColumns(UWorld &world,
@@ -5567,9 +7059,7 @@ void UWorldPersistence::LoadInitialTerrainColumns(UWorld &world,
               world.BlockWorld, ground, world.ProceduralTemplate.MaxHeight,
               kNoTerrainChunkSlice, world.ProceduralTemplate.MinHeight))
       {
-        PurgeIncompleteTerrainColumn(world.BlockWorld, ground,
-                                     world.ProceduralTemplate.MaxHeight,
-                                     world.ProceduralTemplate.MinHeight);
+        PreserveIncompleteTerrainColumn(world.BlockWorld, ground);
       }
     }
   }
@@ -5830,13 +7320,12 @@ void UWorldPersistence::SaveUsers(UWorld &world, const std::string &file_name)
     objects[user_name] = user_json;
   }
 
-  std::ofstream file(file_name);
-  if (!file)
-    throw std::runtime_error("Cannot open user ownership snapshot");
-  file << objects.dump(4);
-  file.flush();
-  if (!file)
-    throw std::runtime_error("Cannot write user ownership snapshot");
+  const auto text = objects.dump(4);
+  std::error_code failure;
+  if (!world.GetChunkStorage().WriteBytesAtomically(
+          file_name, std::vector<uint8_t>(text.begin(), text.end()), &failure))
+    throw std::filesystem::filesystem_error(
+        "Cannot save user ownership snapshot", file_name, failure);
 }
 
 void UWorldPersistence::LoadWorldData(UWorld &world,
@@ -5967,8 +7456,7 @@ void UWorldPersistence::LoadWorldData(UWorld &world,
     if (d.contains("worldgen_sets") && d["worldgen_sets"].is_object())
     {
       std::string wg_error;
-      if (!ParseWorldGenSets(d["worldgen_sets"], world.WorldGenSetsData,
-                             wg_error))
+      if (!world.WorldGenInputs.ParseSettings(d["worldgen_sets"],wg_error))
       {
         std::cerr << "LoadWorldData: worldgen_sets error: " << wg_error
                   << std::endl;
@@ -5976,7 +7464,7 @@ void UWorldPersistence::LoadWorldData(UWorld &world,
       else
       {
         std::string val_error;
-        if (!ValidateWorldGenSets(world.WorldGenSetsData, val_error))
+        if (!ValidateWorldGenSets(world.WorldGenInputs.Settings(), val_error))
         {
           std::cerr << "LoadWorldData: worldgen_sets validation: " << val_error
                     << std::endl;
@@ -6082,9 +7570,47 @@ void UWorldPersistence::LoadWorldData(UWorld &world,
   }
 }
 
+void UWorldPersistence::RequestWorldMetadataSave() noexcept
+{
+  if (WorldMetadataRetryAt == std::chrono::steady_clock::time_point{} ||
+      WorldMetadataRetryAt == std::chrono::steady_clock::time_point::max())
+    WorldMetadataRetryAt = std::chrono::steady_clock::now();
+}
+
+std::error_code UWorldPersistence::TickWorldMetadataSave(
+    UWorld &world, std::chrono::steady_clock::time_point now)
+{
+  if (WorldMetadataRetryAt == std::chrono::steady_clock::time_point{} || now < WorldMetadataRetryAt)
+    return {};
+  WorldMetadataRetryAt = now + kSaveRetryDelay;
+  try
+  {
+    SaveWorldData(world, WorldFolderPath + "/world_data.json");
+    return {};
+  }
+  catch (const std::system_error &error)
+  {
+    CubatariumLogError("SaveMetadata", error.what());
+    return error.code();
+  }
+  catch (const std::exception &error)
+  {
+    CubatariumLogError("SaveMetadata", error.what());
+    return std::make_error_code(std::errc::io_error);
+  }
+}
+
+void UWorldPersistence::SuspendWorldMetadataSave() noexcept
+{
+  WorldMetadataRetryAt = std::chrono::steady_clock::time_point::max();
+}
+
 void UWorldPersistence::SaveWorldData(UWorld &world,
                                       const std::string &file_name)
 {
+  const bool acknowledges_current_metadata =
+      WorldMetadataRetryAt != std::chrono::steady_clock::time_point{} &&
+      file_name == WorldFolderPath + "/world_data.json";
   json world_data;
 
   world_data["world_name"] = world.WorldName;
@@ -6122,7 +7648,7 @@ void UWorldPersistence::SaveWorldData(UWorld &world,
   {
     world_data["catalog_fingerprint"] = world.CatalogFingerprint;
   }
-  WriteWorldGenSets(world_data, world.WorldGenSetsData);
+  WriteWorldGenSets(world_data, world.WorldGenInputs.Settings());
   if (auto camera = world.GetCurrentUserCamera())
   {
     world.SetViewSettings(camera->CaptureWorldViewSettings());
@@ -6159,12 +7685,23 @@ void UWorldPersistence::SaveWorldData(UWorld &world,
   WriteWorldDifficulty(world_data, world.GetDifficulty());
   WriteHardcoreWorldCompleted(world_data, world.IsHardcoreDead());
 
-  std::ofstream file(file_name);
-  if (file.is_open())
-  {
-    file << world_data.dump(4);
-    file.close();
-  }
+  const auto text = world_data.dump(4);
+  std::error_code failure;
+  if (!world.GetChunkStorage().WriteBytesAtomically(
+          file_name, std::vector<uint8_t>(text.begin(), text.end()), &failure))
+    throw std::filesystem::filesystem_error(
+        "Cannot save world metadata", file_name, failure);
+  // This writer serializes the current world synchronously. A current-folder
+  // write covers every UI setting admitted before it, including a later edit
+  // during an earlier autosave phase. A staging write must await its locator.
+  if (acknowledges_current_metadata)
+    WorldMetadataRetryAt = {};
+}
+
+MemberCallbackStorageSnapshot UWorldPersistence::InspectStoredLightObserver(bool known)const noexcept {
+  MemberCallbackStorageSnapshot out;auto &self=*const_cast<UWorldPersistence*>(this);
+  SetReferenceMemberCallback(out,MemberCallbackCell::LightObserver,ChunkStorage?&ChunkStorage->ObserveLightCapture:nullptr,self.MakeStoredUWorldPersistence0(),0,reinterpret_cast<uintptr_t>(this),known);
+  return out;
 }
 
 } // namespace cutum

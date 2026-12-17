@@ -1,0 +1,48 @@
+{
+  "status": "PASS_CURRENT_ORIGINAL_G05_UNIT32_777_NATIVE_OPEN",
+  "current_G05_unit_cases": 32,
+  "current_G05_actual_refusals": 777,
+  "original_G05_logical_obligations": 777,
+  "new_guarded_absence_obligations": 0,
+  "all_original_ordered_arrays_unchanged": true,
+  "actual_Full_GPU_cases": 16,
+  "actual_Flat_counterpart_cases": 16,
+  "actual_SLA_positive_cases": 4,
+  "current_G05_unit_dependency_complete": true,
+  "current_G05_native_complete": false,
+  "full_G05_complete": false,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B05_complete": false,
+  "positive_membership_label_clarification": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_G05_METADATA_CLARIFICATION_2026_12_05.json",
+    "sha256": "8909e371e8cfdd9fd15f7e7612dca976e2aba1dd5ef4cc64854d64c09e58812b",
+    "bytes": 1950
+  },
+  "preserved_first_reader_failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-g05-current-r1\\independent-reader-run-r1\\outcome.json",
+    "sha256": "2844f9d3519c98fbb23954339925448509e78a9332efe97b09dc0477c3bb37a4",
+    "bytes": 1002
+  },
+  "schema": "s4.02.b03.c06.g05-current-progress.v1",
+  "date": "2026-12-05",
+  "tested_head": "6e140ec86942a30e09876eaca1185800c1052816",
+  "source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-g05-current-r1\\independent-verification-r2.json",
+    "sha256": "766b6404b0b2b3d4150b72160fe248fe4a3cbbd8ac6f4f584e42a2b5f64a723d",
+    "bytes": 996563
+  },
+  "scope_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_G05_CURRENT_CONTRACT_2026_12_05.json",
+    "sha256": "13d3f5d2b7c8b6703f65ac4ec55354ad171be66023ce045d9e3aac830f53a375",
+    "bytes": 6183
+  },
+  "scope": "Current G05 original unit GL32/777 dependency only. Full G05 canonical native/C04/C06/B03 not accepted. No original case or position removed. No engine/test source change.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g05-current-r1/checkpoint-r1/g05-acceptance.json",
+  "next_action": "A05.N14.M04.II.B03.C06: All original G05 queued/stall/kick/OpenSky eight kinds xStandard/Consume xFull/Flat32 current unit positives preserve every exact original array/count. All777 original actual refusal positions PASS at exact unchanged source8eab3e46/ordinary Release EXE. Actual Full compute/SSBO/gpu_greedy ready queue and live current GPU successor;Flat actual current no-queue counterpart. Typed before-node source,main-thread operation,no active/completed CPU worker,original stall/ninth-kick/repeat/live/SLA dispositions,real3100ms wait and unchanged8-second fixture bounds,retained data/field/CPU-or-GPU predecessor/accepted owners,same-input retry/equivalent/passive-accounting and actual current consumer all pass. No G05 membership substitutions or guarded absence obligations. Accepted current G03 unit4/98 actual+7 explicitly guarded=105 logical and G04 unit10/250 retained without rerun. G03 native4,G04 native10,G05 native32 and full G03/G04/G05/C04/C06/B03/G06/fullB05 remain OPEN. Next finite step:register remaining original async4/required6/retirement3/world-isolation8 positives and original required6/retirement12 positions,plus explicit reuse of current G02 Flat0-allocation positive at unchanged source. Freeze exact original schemas/counts before faults;do not invent size arrays for count-only schemas. Then all53 current canonical native cases,final8 C02/all83,exact41-physical/11-logical inventory/source omission+restore and independent full C04/C06/B03 receipt/index/ledger/commit/witness. Existing native4/371/current nine Release routes/source control reused only at exact actual dependencies;no S0-S6 audit restart. Original68 positive case IDs,1150 logical refusal obligations,53 native cases preserved. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration."
+}

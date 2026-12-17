@@ -1,0 +1,127 @@
+{
+  "head": "e8cb447e2f82a2714cac9accda5e637ef929c639",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-credit-r1\\postcommit-witness.json",
+    "sha256": "725f838f97b7aace0ef5e929a43d92ecc99f70617b3016bc56a9f8aacba6adbd",
+    "bytes": 3220
+  },
+  "scope": "S4.02 A03 RQ01 P01 actual cooperative generation request settings retained by pool closures at a stable boundary. Other worker contexts and callback histories open.",
+  "cases": [
+    "C1 Observe actual copied ProceduralSettings seed, pack and preset external requests through queue, execution, retry and destruction. No foreign pointer reads. Reject stale or in-progress scheduling and overflow. Bound external holders by cooperative queue and workers. Supply runtime text maximum once.",
+    "C2 Real K04 producer twice. Eight requests with large seed held across world settings replacement, exact retirement on completion. Cancellation releases pending copies but preserves active copies until join. Allocation refusal retry retains original seed. Existing K05 K06, versions, cooperative owners, scheduler and buffer tests retain PASS.",
+    "C3 Release startup menu and in game. Require cooperative storage stable and contributing to current text, existing nine inputs and 18 member terms, provenance, runtime, observation, startup and normal/generation shutdown PASS. Only unrequested route/inspection/visual/depth/performance may remain untested.",
+    "C2 correction: all eight retained before dispatch with four parked workers, zero after drain and cancellation. K04 actual feature barrier may already have ready results. Require 8=active+pending+ready, held bytes exactly (active+pending)*per request, active equals workers, ready retains zero. Preserve original K04 gates and all remaining tests."
+  ],
+  "commands": {
+    "desktop": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "units": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "catalog_worker_retirement_test",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "scheduler": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--generation-scheduler-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\scheduler.json"
+    ],
+    "queued": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--queued-versions",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\queued.json"
+    ],
+    "coop": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--cooperative-owners",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\coop.json"
+    ],
+    "buffer": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--generation-buffer-ownership",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\buffer.json"
+    ],
+    "worker": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--cooperative-terrain-worker-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\worker.json"
+    ],
+    "worker2": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--cooperative-terrain-worker-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\worker2.json"
+    ],
+    "handoff": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--cooperative-terrain-handoff-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\handoff.json"
+    ],
+    "lifecycle": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--cooperative-terrain-lifecycle-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\lifecycle.json"
+    ],
+    "lease": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\lease",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ]
+  },
+  "expected": "cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+  "env": {
+    "CUBA_CATALOG_ROOT_SOURCE": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\roots"
+  },
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "timeout_seconds": {
+    "desktop": 1800,
+    "units": 1800,
+    "scheduler": 300,
+    "queued": 300,
+    "coop": 300,
+    "buffer": 300,
+    "worker": 300,
+    "worker2": 300,
+    "handoff": 300,
+    "lifecycle": 300,
+    "lease": 1200
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2",
+  "reader": "python -B docs/streaming/readers/a03_coop.py",
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r1\\failure.json",
+    "sha256": "5d5a8d5d3f9c4325c367b3b8bd5eb9df6f86bc2b9ba5c0f542759577300d129e",
+    "bytes": 3910
+  }
+}

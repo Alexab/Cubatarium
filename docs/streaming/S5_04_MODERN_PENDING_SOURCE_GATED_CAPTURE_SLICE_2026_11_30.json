@@ -1,0 +1,37 @@
+{
+  "schema": "s5.04.source-gated-existing-visit-slice.v1",
+  "status": "NEXT_SOURCE_ONLY_IMPLEMENTATION_UNTESTED_NO_NATIVE_RETRY",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "authority": {
+    "path": "docs/streaming/S5_04_MODERN_PENDING_CAUSAL_RECOVERY_SLICE_2026_11_30.json",
+    "size_bytes": 8416,
+    "sha256": "4720c283799ee4ef676faa26d17a19f9cfa6085887a0e8b16c2a5f6d2eddd7b1"
+  },
+  "R1_first_outcome": {
+    "path": "build/desktop-msvc/s5-modern-pending-causal-r1/native-r1/first-native-outcome-r1.json",
+    "size_bytes": 10847,
+    "sha256": "b31fa95d5db2ff2d37b3c55f9c8e4f3562b55f0b2b181df14e8f7f1a21dd9dfd"
+  },
+  "source_eligibility_diagnosis": {
+    "path": "build/desktop-msvc/s5-modern-pending-causal-r1/source-eligibility-actual-poses-r1.json",
+    "size_bytes": 43639,
+    "sha256": "42d86f051edae72ec3d856ad625c5a454751d125a50539e24c4b7b8a0db3abbd"
+  },
+  "hypothesis": "Capturing the first arbitrary phase before source eligibility can select a spin pose without any guarded interior pixel. R1 establishes this exact observation in both phases, not a material defect. Evaluate the already-fixed independent source eligibility before selecting each optical paint.",
+  "unchanged_requirements": [
+    "Original persistent UID/cell/model/config/route, 1280x720 and ordinary inspection27..29; same exact camera between phases.",
+    "Same independent raw pose/camera source arithmetic, source triangles, .125px guard, depth/source-floor separation, source mip/color intervals and fixed2-code final allowance; actual GPU state only checks membership.",
+    "Hold only target proof with scalar observer/no retained result; release only after actual admitted Pending. Require fresh ordinary job after release watermark, same incarnation, complete physical proof and actual Computed before that admitted phase.",
+    "Original historical FAIL and both R1 optical FAILs remain. No resize/zoom/asset/pose/policy changes or criteria inferred from measured pixels."
+  ],
+  "finite_steps": [
+    "First implement and unit-check metadata-only source eligibility over the pinned source model and ordinary raw age/body/camera inputs. Match the frozen independent Python selector on exact R1 rejected poses and the finite preflight accepted/rejected source cases. No captured RGB/D24/mip values may enter selection.",
+    "Integrate a bounded opt-in selection predicate before optical payloads. Ineligible Pending paints keep the existing hold; the first qualifying natural Pending paint in the same existing visit can capture and release. After actual fresh publication, apply the same source predicate to Computed within that same camera visit. Retain only fixed scalar selection counters and the one phase pair.",
+    "Before any native continuation seal source/CPU tests, exact binaries, predicates, unchanged route/criteria and one fresh-case process deadline. Do not repeat R1 unchanged.",
+    "Run only one newly justified case after preflight qualifies the source gate, reusing existing route/window. Missing either eligible phase within the finite visit is explicit FAIL/incomplete. No extension of the route/window or repeated identical launches.",
+    "Independently join causal identity/certificates, both actual normal material bindings, source RGB/D24/mips and meaningful actual-copy negative controls with exact restore. Close original pending material criterion only if all required joins pass."
+  ],
+  "stop": "The current R1 has stopped. This document schedules a new source-only implementation claim; it does not turn R1 into optical PASS or launch another native case.",
+  "full_S0_S6_complete": false
+}

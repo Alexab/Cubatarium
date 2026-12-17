@@ -5,7 +5,11 @@
 #include "WorldGen/Sampling/AquiferSampler.h"
 #include "WorldGen/Sampling/BiomeDefinitionRegistry.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
+#include "WorldGen/Core/ImmutableCatalogInputSource.h"
+#include <mutex>
 #include <memory>
+#include <limits>
+#include <utility>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -245,11 +249,39 @@ struct WorldGenPackInfo
   std::string Description;
 };
 
+inline bool CheckedBiomeMapRgbBytes(size_t width,size_t height,size_t &bytes) noexcept
+{
+  bytes=0;
+  if(!width || !height || width>std::numeric_limits<size_t>::max()/3/height) return false;
+  bytes=width*height*3;return true;
+}
+
+class WorldGenBiomeMapImage
+{
+public:
+  struct DecoderFree {void operator()(unsigned char *pixels) const noexcept;};
+  using OwnedPixels=std::unique_ptr<unsigned char,DecoderFree>;
+  WorldGenBiomeMapImage(int width,int height,OwnedPixels pixels,size_t bytes) noexcept
+      :Width(width),Height(height),Pixels(std::move(pixels)),Bytes(bytes) {}
+  const int Width,Height;
+  const unsigned char *Data() const noexcept {return Pixels.get();}
+  size_t ByteCount() const noexcept {return Bytes;}
+  size_t DecodedRequestBytes() const noexcept;
+private:
+  OwnedPixels Pixels;
+  size_t Bytes;
+};
+
+// The path is borrowed; the immutable result owns the decoder allocation.
+std::shared_ptr<const WorldGenBiomeMapImage> DecodeWorldGenBiomeMapImage(const char *path);
+
 struct WorldGenPack
 {
   std::string Id{"default"};
   WorldGenBiomeMode BiomeMode{WorldGenBiomeMode::Procedural};
   std::string BiomeMapImagePath;
+  // Decoded payload belongs to this immutable publication; pack copies share it.
+  std::shared_ptr<const WorldGenBiomeMapImage> BiomeMapImage;
   int BiomeMapBlockScale{4};
   float BiomeBlendRadius{-1.0f};
   WorldGenPackPipeline Pipeline;
@@ -267,6 +299,23 @@ struct WorldGenPack
   std::vector<BiomeHandle> CaveClimateBiomes;
 };
 
+enum class WorldGenPackDocument {Root, Pipeline, Height, Climate, Ores,
+  Valleys, Lakes, Ravines, Caves, Aquifers};
+struct PackRegistryRetainedSource;
+// Borrowed DOM application shared by file loaders and source/semantic checks.
+void ApplyWorldGenPackDocument(WorldGenPackDocument kind,
+    const nlohmann::json &json, WorldGenPack &pack,PackRegistryRetainedSource *source=nullptr);
+BiomePackDefinition CompileWorldGenBiomeCatalog(const nlohmann::json &json,
+    const std::string &biomeId,NameStorageEnvelope *completedSource=nullptr);
+
+struct WorldGenPackBiomeIndex
+{
+  std::shared_ptr<const UBiomeDefinitionRegistry> Registry;
+  std::vector<BiomeHandle> Surface;
+  std::vector<BiomeHandle> Cave;
+};
+WorldGenPackBiomeIndex CompileWorldGenPackBiomeIndex(const WorldGenPack &pack,NameStorageEnvelope *registrySource=nullptr);
+
 class UWorldGenPack
 {
 public:
@@ -278,6 +327,11 @@ public:
   /// Prefer GetSnapshot() for cross-thread / long-lived readers.
   static const WorldGenPack &Get();
   static std::shared_ptr<const WorldGenPack> GetSnapshot();
+  static CatalogInputSourcePublication<WorldGenPack> GetInputSourceSnapshot();
+  static size_t InputSourcePublicationInlineBytes() noexcept;
+  static std::shared_ptr<const WorldGenPack> GetThreadReadSnapshot();
+  static void ReleaseThreadRead() noexcept;
+  static const std::string &GetActiveDirectoryForCensus() {return ActivePackDir;}
   static const PackHeightConfig &HeightConfig();
   static const PackClimateConfig &ClimateConfig();
   static const PackOresConfig &OresConfig();
@@ -305,9 +359,16 @@ public:
   static BiomeId BiomeAtImage(int worldX, int worldZ);
 
 private:
-  static void Publish(std::shared_ptr<const WorldGenPack> pack);
+  static std::shared_ptr<const WorldGenPack> &ThreadReadKeep();
+  static std::shared_ptr<const WorldGenPack> MakeInitial();
+  static void CaptureInputSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const WorldGenPack> &root,const NameStorageEnvelope &body) noexcept;
+  friend class PackPublicationHistory;
+  static void Publish(std::shared_ptr<const WorldGenPack> pack,const ImmutableCatalogInputSource &source,
+                      const NameStorageEnvelope &registryBody);
   // Published via atomic load/store for cross-thread readers.
   static std::shared_ptr<const WorldGenPack> Active;
+  static ImmutableCatalogInputSource ActiveSource;
+  static std::mutex ActiveSourceMutex;
   static std::string ActivePackDir;
 };
 

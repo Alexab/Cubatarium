@@ -1,0 +1,265 @@
+{
+  "status": "PASS_J25_RESIDENT_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_RESIDENT_R2_2026_12_12.json",
+    "sha256": "73434b49c33e50f7dfcd987100f9558a4ce1248dd703b76a98ce625ae291eadc",
+    "bytes": 5465
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-resident-r2\\verification.json",
+    "sha256": "7460013d52e4f88572612ab07646f9c041d916902b598a13df6d272a5bcc8343",
+    "bytes": 114770
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_resident.py",
+    "sha256": "3222cf11953de9fcc762782056bb7ee0b2426649b5c53db879b6bff2a069f521",
+    "bytes": 18777
+  },
+  "results": [
+    {
+      "name": "gpu",
+      "passes": 6,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "cpu",
+      "passes": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "gpu7",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": null,
+      "refusals": 1
+    },
+    {
+      "name": "cpu0",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": null,
+      "refusals": 1
+    }
+  ],
+  "resident": [
+    {
+      "profile": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        6,
+        3512,
+        3640
+      ],
+      "first": [
+        -5,
+        266,
+        3,
+        [
+          5,
+          9,
+          0,
+          0,
+          0
+        ],
+        3,
+        2468,
+        1716,
+        2,
+        1
+      ],
+      "last": [
+        -36,
+        390,
+        3,
+        [
+          5,
+          6,
+          0,
+          0,
+          0
+        ],
+        4,
+        2824,
+        1716,
+        2,
+        1
+      ],
+      "steps": 32
+    },
+    {
+      "profile": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        6,
+        3512,
+        3640
+      ],
+      "first": [
+        -5,
+        266,
+        3,
+        [
+          5,
+          9,
+          0,
+          0,
+          0
+        ],
+        3,
+        2468,
+        1716,
+        2,
+        1
+      ],
+      "last": [
+        -36,
+        390,
+        3,
+        [
+          5,
+          6,
+          0,
+          0,
+          0
+        ],
+        4,
+        2824,
+        1716,
+        2,
+        1
+      ],
+      "steps": 32
+    }
+  ],
+  "assumptions": [
+    "Guarded direct world batches only. Geometry identity, revision, owner, epoch and resident predicate verified. Calls can revisit resident keys freely on a stable generation. Each next interval projects actual prior storage plus its incoming set and must fit the same fixed profile.",
+    "Fixture uses one carried set plus incoming residents for 32 unload/reload steps. This is not a global residence or priority-pin limit. Explicit nonresident owners require additional sources. R1 failed to compile due to Windows small macro, retained."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-resident-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_RESIDENT"
+  },
+  "A05_cases_complete": 24,
+  "J25_complete": false,
+  "next_action": "S4.02 -> A05 -> P4 -> J25. Join resident repeated-batch closure with nonresident carried keys and pins (RAA and live delivery owners), signed regions and reserve limits in supported source profile. Confirm global producer coverage and no accumulating stale storage before J25 acceptance. J26-J32, remaining A/V and S0-S6 exits open."
+}

@@ -10,15 +10,36 @@ namespace cutum
 
 class UDesktopPlatformWindow : public IUPlatformWindow
 {
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
+
 public:
   bool Initialize(int width, int height, const char *title) override;
   bool InitializeHidden(int width, int height, const char *title);
   void SetStopPredicate(std::function<bool()> predicate);
   void SetAutopilotKey(KeyCode key, bool held);
   void ClearAutopilotKeys();
+  bool IsDiagnosticCaptureReady()
+  {
+    return WindowManager.IsDiagnosticCaptureReady();
+  }
+  bool RequestDiagnosticCapture(unsigned id)
+  {
+    return WindowManager.RequestDiagnosticCapture(id);
+  }
+  unsigned GetDiagnosticCapturesQueued() const
+  {
+    return WindowManager.GetDiagnosticCapturesQueued();
+  }
   void SetAutosaveEnabled(bool enabled);
   void Run() override;
+  void Run(FlightCaptureGpuCheckpoint *checkpoint) { WindowManager.Run(checkpoint); }
+  void InspectFlightCaptureGpuBuffers(class TerrainGpuBufferCensus &out) const override
+  {
+    WindowManager.InspectFlightCaptureGpuBuffers(out);
+  }
   void Shutdown() override;
+  void Shutdown(DesktopShutdownCheckpoint &checkpoint) { WindowManager.Shutdown(&checkpoint); }
   void PollEvents() override;
   void SwapBuffers() override;
   glm::ivec2 GetFramebufferSize() const override;

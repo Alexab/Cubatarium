@@ -1,0 +1,45 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.c04-native4-original-reader-membership-clarification.v1",
+  "status": "EXACT_ORIGINAL_MEMBERSHIP_PRESERVED_COUNT_LABEL_CORRECTED",
+  "date": "2026-12-05",
+  "source_commit": "4516019155fa7c4faab0e4e9566157616b28689a",
+  "registered_before_execution": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/original-reader-membership-clarification.json",
+    "sha256": "e61412d9714aa763dbada5912838eb121cb7f84ed549480d481c908420ef10b5",
+    "size_bytes": 1627
+  },
+  "original_contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_NATIVE4_EXECUTION_CONTRACT_2026_12_05.json",
+    "sha256": "cf99e94ace8eebe893837dae925689677a8fd25f8e50191b079fe63a3df62285",
+    "size_bytes": 10828
+  },
+  "affected_gate": "G07",
+  "original_legacy_controls": 63,
+  "original_GPU_controls": 1740,
+  "original_combined_controls": 1803,
+  "native_new_controls": 160,
+  "scope_change": false,
+  "rule": "The G07 text mislabeled the original combined1803 controls as GPU-only. The accepted original G05 receipt and exact saved ordered IDs/selectors/profiles/request flags/outcomes establish63 legacy +1740 GPU =1803. The executable original case builder reproduces every old case. No old control omitted or expectation changed. The clarification artifact was registered before current GPU control execution;historical contract bytes and failed counter guard are retained.",
+  "actual_control_outcomes": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/trusted-sticky-launcher-controls-r1/outcome.json",
+      "sha256": "bdb37b1d4a186878d05d054d989685a3b12eec51fb52e00d08c0a89c26d95994",
+      "size_bytes": 142904
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/legacy-launcher-controls-r1/outcome.json",
+      "sha256": "6bb62941e313c6da991ac69c98b2af6e9369afb1ac036cbb56419d04269b5ca9",
+      "size_bytes": 48487
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/gpu-launcher-controls-r2/outcome.json",
+      "sha256": "66c10004fe9e2c0d81635329b26a8382f80512392ff29017715357373305633e",
+      "size_bytes": 1425255
+    }
+  ],
+  "preserved_counter_attempt": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/gpu-controls-attempt-r1.json",
+    "sha256": "187456411745c8ecfd54e3f23341325ddf04c143147edc11971d71ed62c46cd3",
+    "size_bytes": 896
+  }
+}

@@ -1,4 +1,5 @@
 #include "Render/Engine/MdiVertexPoolStore.h"
+#include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Backend/GpuHotPathFallback.h"
 #include "Render/Camera/GpuPassRefreshPolicy.h"
 #include "Render/GlIncludes.h"
@@ -15,6 +16,15 @@
 
 namespace cutum
 {
+void UMdiVertexPoolStore::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  using Role = TerrainGpuBufferRole;
+  for (const auto name : {IndirectBuffer, CullFrustumUbo, CullStatsSsbo, MappedVbo})
+    out.Add(Role::MdiScratch, name);
+  for (const auto name : CullStatsAsync_.Staging)
+    out.Add(Role::MdiScratch, name);
+}
+
 namespace
 {
 
@@ -464,6 +474,15 @@ double UMdiVertexPoolStore::LastCullGpuExecMs() const
   return LastCullGpuExecMs_;
 }
 
+bool UMdiVertexPoolStore::SupportsDrawLightRows() const
+{
+#if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
+  return false;
+#else
+  return AllowBaseInstance && (GLEW_VERSION_4_2 || GLEW_ARB_base_instance);
+#endif
+}
+
 size_t UMdiVertexPoolStore::BuildIndirectCommandsRange(
     const GreedyGpuPassCache &cache, size_t begin, size_t end,
     std::vector<DrawElementsIndirectCommand> &out)
@@ -496,7 +515,7 @@ size_t UMdiVertexPoolStore::BuildIndirectCommandsRange(
         static_cast<uint32_t>(gpu.eboByteOffset / sizeof(uint32_t));
     cmd.baseVertex =
         static_cast<int32_t>(gpu.vboByteOffset / sizeof(GreedyMeshVertex));
-    cmd.baseInstance = 0;
+    cmd.baseInstance = SupportsDrawLightRows() ? static_cast<uint32_t>(i) : 0;
     out.push_back(cmd);
   }
   return out.size();
@@ -697,6 +716,7 @@ void UMdiVertexPoolStore::RebuildIndirectCmdTable(GreedyGpuPassCache &cache)
     return;
   }
   std::vector<DrawElementsIndirectCommand> cmds(n);
+  cache.IndirectUsesLightRows = SupportsDrawLightRows();
   std::vector<float> spheres(n * 4);
   std::vector<float> aabb_min(n * 4, 0.f);
   std::vector<float> aabb_max(n * 4, 0.f);
@@ -716,7 +736,7 @@ void UMdiVertexPoolStore::RebuildIndirectCmdTable(GreedyGpuPassCache &cache)
           static_cast<uint32_t>(b.eboByteOffset / sizeof(uint32_t));
       cmd.baseVertex =
           static_cast<int32_t>(b.vboByteOffset / sizeof(GreedyMeshVertex));
-      cmd.baseInstance = 0;
+      cmd.baseInstance = SupportsDrawLightRows() ? static_cast<uint32_t>(i) : 0;
     }
     spheres[i * 4 + 0] = b.cullSphere[0];
     spheres[i * 4 + 1] = b.cullSphere[1];

@@ -1,0 +1,158 @@
+{
+  "schema": "s4.02.a05.n11-ii.i05.save-admission-source.v1",
+  "status": "PASS_SCOPED_N11_II_I05_ACTUAL_SAVE_ADMISSION_SOURCE",
+  "date": "2026-12-04",
+  "source_commit": "302228815497f4c3438910a0d517d6f8f7d83676",
+  "source_sha256": "f4593ff1f0f4b96348ef49526f309c781f0fbe710997919cc48d8d5dcc86b0f2",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_ADMISSION_CONTRACT_2026_12_04.json",
+    "size_bytes": 3944,
+    "sha256": "a68ebabe11a5984df2b4125ff68191682e444ea83f61502057694b699f5b64ae"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r3/checkpoint-r1/i05-acceptance.json",
+    "schema": "a05-n11-i05-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N11_I05_SAVE_ADMISSION_SOURCE"
+  },
+  "acceptance_precondition": "This receipt and5/8 N11 case count require committed witness linking all6 subchecks,current source/builds,actual save/ACK/failure/retry/RAM transitions,affected source and original full World/IO/root consumers,and committed receipt/plan/index/ledger. N11 OPEN,phaseII2/3,A05 unchanged10/32.",
+  "accepted_increment": "Fixed source binds actual batch256,unload receipt256 and pending marker256 producer caps. Normal producer authenticates marker using same nonzero actual reserved write credit before queue transfer;manual/null/zero/wrong-family/foreign/mixed-owner marks preserve veto but source is unknown,never count-fitting. One weak existing-counter tag and one known flag per storage,no per-column new nodes. Existing storage revision plus fixed current provenance check invalidate stale views. One sticky submitting-world flag rejects prior read/save binding after foreign ingress without rejecting game requests. Queries borrow weak world/counter identities and do not initialize IO or census resident data. Actual geometry costs2credits,returned ACKs keep credit and RAM veto;foreign/stale/duplicate controls cannot complete missing operations.128 actual full decoded AIR saves reserve256 frame/light credits,129th defers;two real waves fill256 cached receipts;257th reuses. Ready ACKs retain pending owners;actual Tick releases pending/physical credits while256cached receipts can be reused. Save admission does not install resident terrain. Real fixture-only write failure leaves RAM and default automatic retry delay;recoverable diagnostic no longer enters synchronous modal error adapter,verified with dialog suppression explicitly false;actual later retry and exact edited stamp complete.",
+  "retry_log_map": {
+    "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_RETRY_LOG_MAP_2026_12_04.json",
+    "size_bytes": 2552,
+    "sha256": "1d85b8879a89849caf22deb9b0c0211bbf9754da29bd7d79f00204123b10186a"
+  },
+  "historical_retry_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r2/positive-focused-r1/outcome.json",
+    "size_bytes": 662998,
+    "sha256": "f8aabed0eeddbb834b15e53aa59ae54b7e99aac527b4862daeeac5ab86015c90"
+  },
+  "error_dialog_suppression_disabled": true,
+  "pressure_addendum": {
+    "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_PRESSURE_ADDENDUM_2026_12_04.json",
+    "size_bytes": 2062,
+    "sha256": "f793aad880b8a10f1c915afe2a0e138a44e0b47fb21eb27b706d4f152d8f128c"
+  },
+  "historical_failed_attempt": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r1/positive-focused-r1/outcome.json",
+    "size_bytes": 662988,
+    "sha256": "04d63fe3a0fabb3950ba51c34f84bba4e70a119ed284bb299d69f3fd6d392208"
+  },
+  "pressure_qualification": "128 two-credit decoded AIR saves per wave,129th deferred;two waves receipt256,257th reuses",
+  "accepted_N11_case": "I05",
+  "I05_subchecks": [
+    {
+      "id": "W1",
+      "status": "PASS"
+    },
+    {
+      "id": "W2",
+      "status": "PASS"
+    },
+    {
+      "id": "W3",
+      "status": "PASS"
+    },
+    {
+      "id": "W4",
+      "status": "PASS"
+    },
+    {
+      "id": "W5",
+      "status": "PASS"
+    },
+    {
+      "id": "W6",
+      "status": "PASS"
+    }
+  ],
+  "prior_I04_accepted_receipt": {
+    "path": "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_SOURCE_2026_12_04.json",
+    "size_bytes": 6592,
+    "sha256": "405f23b09d813673a5e28517bb82dfcb16536e6590032fdd5967b1a7cb219b35"
+  },
+  "prior_I04_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i04-read-admission-execution-r1/checkpoint-r1/i04-acceptance.json",
+    "schema": "a05-n11-i04-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N11_I04_READ_ADMISSION_SOURCE"
+  },
+  "acceptance": {
+    "actual_batch_limit": 256,
+    "authenticated_marker_limit": 256,
+    "actual_unload_receipt_limit": 256,
+    "save_obligations_upper": 768,
+    "obligation_upper_is_not_column_or_global_N": true,
+    "query_count": 8,
+    "query_requests": 0,
+    "strong_owner_counts_unchanged": true,
+    "manual_marker_never_implies_admission": true,
+    "actual_write_failure_and_quiet_retry": true,
+    "ram_overlap_preserved": true,
+    "edited_stamp_preserved": true,
+    "foreign_ingress_folder_and_world_retirement_rejected": true,
+    "source_omission": "EXPECTED_FAIL_ACTUAL_RECEIPT_CAP_ROW_WITH_REAL_CAP_UNCHANGED",
+    "exact_restore": true,
+    "affected_read_source": "PASS",
+    "affected_io_source": "PASS",
+    "original_full_world_consumer": "PASS_EXACT_ORDINARY_BYTES_REFUSAL_RETRY_FINAL0",
+    "original_full_io_consumer": "PASS",
+    "original_full_root_consumer": "PASS_ACTUAL_COALLOCATIONS_CONTAINMENT_FINAL0"
+  },
+  "fixture_clock_control": "Only existing failed receipt retry deadline expired after default delay refusal.",
+  "source_field_costs": {
+    "storage": "one fixed weak existing-counter tag and one bool;no per-column nodes",
+    "persistence": "one sticky submitting-world provenance flag",
+    "actual_factory_bytes": "fresh original world/root consumers match actual ordinary allocations including current sizeof;no hardcoded old byte constant"
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r3/independent-verification.json",
+    "size_bytes": 21195,
+    "sha256": "19421561313b64d5baf7577a1764f27b48f73c629494b7909c765b16eb9f62df"
+  },
+  "protected_refs_count": 68,
+  "metrics": {
+    "scope": "Measured I05 increment only;no forecast",
+    "coding_active_seconds": null,
+    "I05_subchecks_expected": 6,
+    "I05_subchecks_pass": 6,
+    "I05_subchecks_untested": 0,
+    "genuine_expected_fail_controls": 1,
+    "historical_failed_attempts": 2,
+    "historical_failures_closed": [
+      "decoded AIR two-credit pressure qualification",
+      "recoverable save log opened blocking modal;actual retry now diagnostic-only with dialog suppression disabled"
+    ],
+    "positive_routes": 6,
+    "original_full_consumers": [
+      "world_owned_storage_test",
+      "async_io_storage_test",
+      "root_storage_source_test"
+    ],
+    "fresh_affected_consumers": [
+      "I04 read source",
+      "I01-I03 IO source"
+    ],
+    "build_seconds": 68.15436060004868,
+    "verification_seconds": 10.809668599627912,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N11_cases": "5/8",
+  "N11_phases": "1/3",
+  "N11_II_cases": "2/3",
+  "N11_complete": false,
+  "A05_cases": "10/32_UNCHANGED",
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "I06 actual install/partial/AIR/cancel/world association and resident footprint remains mandatory,then I07/I08 full N11.768 overlapping save metadata obligations are not global N or physical payload bytes. I01-I04,N10,A01,A02,P1,N09 retained. Full N12-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81/OS scan/full audit restart. Canonical exact Windows Release/provenance before later native/final acceptance.",
+  "next_action": "N11II I06 actual validated install/partial/AIR/cancel/world association and resident footprint;then I07/I08 full N11. No whole N or canonical acceptance from I05. All S0-S6 retained.",
+  "agent_policy": "Sequential root,no agents without acute necessity"
+}

@@ -1,0 +1,176 @@
+{
+  "status": "PASS_SCOPED_GLTF_QUEUE_RELOAD_OWNERS_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_RELOAD_2026_12_13.json",
+    "sha256": "503134e4ae42f0ca91fb740865f2222dc33673fbc6261710cd1f72b62535e261",
+    "bytes": 1213
+  },
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-reload-r1\\0.log",
+      "sha256": "0953d3cfbec2c02dd069ab29edb63f150ea5cd6c3309269a5baaccdc0eab2147",
+      "bytes": 16348
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-reload-r1\\1.log",
+      "sha256": "e64ae83296ff90f77ee20e392558f891df28366c42a0f53b8f9146e8f44133c3",
+      "bytes": 86865
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-reload-r1\\2.log",
+      "sha256": "b2d4304667030e1c74e1574c982f1b3b5d89b283d73f2b8b2dd6febdc2bd9dc0",
+      "bytes": 86876
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-reload-r1\\first.json",
+      "sha256": "f2b659470eab75872e8cd3b997ba42a4e6f2d31a4cd28455580c26edce6a2904",
+      "bytes": 126795
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-reload-r1\\repeat.json",
+      "sha256": "38c40a91a5aca4a0c6eb3435513100b0f4e2faa523a4a401219af9c2dca471d5",
+      "bytes": 126796
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ActorGpuStorageFixture.h",
+      "sha256": "f0bcbfc54cade8351105ed293ad64d93759d0487221fc4f7da1d7517dc12f33e",
+      "bytes": 25927
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureVisualGltf.cpp",
+      "sha256": "baf19c2b45ad311869913c12204fa807f30ddd1cf72bd50c582f7f62f811a4f1",
+      "bytes": 13435
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\Gltf\\CreatureGltfCache.cpp",
+      "sha256": "0d59ea79e4dbac7ab7e545bc7950cf4bb74979b3192cec22ff7618210e312fba",
+      "bytes": 4419
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\ActorStorageCensus.h",
+      "sha256": "4ecd971375df2910d2d0c2ed92d242b2ac8f614177bc0ef32c711de73dfac613",
+      "bytes": 5875
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\VisualAssetCensus.h",
+      "sha256": "d866659838115cf299b3eea0e7eea26dd18dacd577ef74bb4af597a4a31bde9c",
+      "bytes": 9985
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\GltfPaletteStorage.h",
+      "sha256": "97b1b228472c8a587c13748674fe595ecba100221d01f8e69b1e7bbb79c1f67d",
+      "bytes": 1035
+    }
+  ],
+  "trials": [
+    [
+      {
+        "bytes": 3450,
+        "detached_meshes": 0,
+        "joints": 17,
+        "nodes": 18,
+        "phase": "shared",
+        "poses": 1,
+        "requests": 2,
+        "scratch": 2322
+      },
+      {
+        "bytes": 4578,
+        "detached_meshes": 0,
+        "joints": 17,
+        "nodes": 18,
+        "phase": "replacement",
+        "poses": 2,
+        "requests": 3,
+        "scratch": 2322
+      },
+      {
+        "bytes": 5706,
+        "detached_meshes": 1,
+        "joints": 17,
+        "nodes": 18,
+        "phase": "reload",
+        "poses": 3,
+        "requests": 4,
+        "scratch": 2322
+      },
+      {
+        "bytes": 3450,
+        "detached_meshes": 0,
+        "joints": 17,
+        "nodes": 18,
+        "phase": "release",
+        "poses": 1,
+        "requests": 0,
+        "scratch": 2322
+      },
+      {
+        "bytes": 3450,
+        "detached_meshes": 0,
+        "joints": 17,
+        "nodes": 18,
+        "phase": "reuse",
+        "poses": 1,
+        "requests": 1,
+        "scratch": 2322
+      }
+    ],
+    [
+      {
+        "bytes": 3450,
+        "detached_meshes": 0,
+        "joints": 17,
+        "nodes": 18,
+        "phase": "shared",
+        "poses": 1,
+        "requests": 2,
+        "scratch": 2322
+      },
+      {
+        "bytes": 4578,
+        "detached_meshes": 0,
+        "joints": 17,
+        "nodes": 18,
+        "phase": "replacement",
+        "poses": 2,
+        "requests": 3,
+        "scratch": 2322
+      },
+      {
+        "bytes": 5706,
+        "detached_meshes": 1,
+        "joints": 17,
+        "nodes": 18,
+        "phase": "reload",
+        "poses": 3,
+        "requests": 4,
+        "scratch": 2322
+      },
+      {
+        "bytes": 3450,
+        "detached_meshes": 0,
+        "joints": 17,
+        "nodes": 18,
+        "phase": "release",
+        "poses": 1,
+        "requests": 0,
+        "scratch": 2322
+      },
+      {
+        "bytes": 3450,
+        "detached_meshes": 0,
+        "joints": 17,
+        "nodes": 18,
+        "phase": "reuse",
+        "poses": 1,
+        "requests": 1,
+        "scratch": 2322
+      }
+    ]
+  ],
+  "scope": "Two Release GL fixtures. Same shipped rat rig across actual cache revision change. Skin scratch plus unique matrix control and backing requests only. Mesh owner lifetime checked separately. No global maximum, native world, observer storage or driver claim.",
+  "next_action": "S4.02 A09 W38-W50 close actor accounting checkpoint by reconciling changed inline CreatureDrawQueue size with containing pass, geometry engine and preview lifetimes. Reuse scoped actor tests, no more pose variants without a discrepancy. Keep W59-W71 transient upload, global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

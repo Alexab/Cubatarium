@@ -1,0 +1,130 @@
+{
+  "status": "REGISTERED_BEFORE_FINAL_C02_JOIN",
+  "path": "S4.02/A05/N14/M05/C02/NG03",
+  "baseline_head": "bd6c6ab98a223509543fa57e358d866dad5a558d",
+  "source_sha256": "3c1abbf5c2b84cf412fa4f0d23a5090be21d5ee7eaaee210aaa2c4c92d86a609",
+  "original_C02_gate": "Checked numeric envelope for all mapped neighbor offsets, horizontal distances, vertical profile slice/block bounds and source identities. Explicit int minimum/maximum, block-to-chunk representable edges, negative coordinates, all6 faces, diagonal halo and empty/clamped bands. No signed overflow or truncation-based identity; out-of-domain remains explicit unsupported or conservative pending, never supported zero.",
+  "source_map": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-source-map-r1\\source-map.json",
+    "sha256": "5baad129df0a05667eb9a98ed18e0a546954a84c20287a28928826ccb8f4fb30",
+    "bytes": 54189
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "source": "src/World/Core/MarkRelitInstall.cpp",
+      "gate": "Actual whole-batch/plan representability before settlement/finalization;block XYZ+slice ends from checked helper;wide focus input+extended source encoding;world-clipped sea/padded bands."
+    },
+    {
+      "id": "R02",
+      "source": "src/Render/Mesh/ChunkMeshCache.cpp",
+      "gate": "Checked26 discovery/inverse halo offsets;Unavailable unknown halo;both dependency/stale-light wide order keys and3 activation gates;clamp enqueue budget before multiplication. Actual queue/refusal/lifecycle belongs to C04/C05."
+    },
+    {
+      "id": "R03",
+      "source": "src/World/Mesh/WorldMeshService.cpp",
+      "gate": "Normal/priority and fluid horizontal visit use real shared helpers;invalid interval exits;block limits FloorDiv16 constrain cy to[-134217728,134217727];inclusive wide iteration and checked XYZ neighbor intersection."
+    },
+    {
+      "id": "R04",
+      "source": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "gate": "6 faces and second-level halo checked;face arrays/shifts use0..5;wide queue bound before narrowing;real vertical SliceBounds uses int64 multiply/add then clips to valid int profile or returns no intersection."
+    },
+    {
+      "id": "R05",
+      "source": "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+      "gate": "All3 exact XYZ coalescing ingress;checked peer/block conversions and sea range before admission;focus envelope before scan admits exact radius only if signed linear indices and full XZ extent fit. Derive residual focus XZ additions,dx^2+dz^2,reserve and cy +/- constants from these actual sources;camera and sea/profile cy origins explicitly bound."
+    },
+    {
+      "id": "R06",
+      "source": "src/World/Streaming/ChunkRenderDemand.cpp",
+      "gate": "Exact signed XYZ keys and uint64 world/incarnation/peer/target-light tuple fields,face index guarded before shifts/arrays;missing peer generation remains0 and never satisfies unknown debt;wide focus source encoding no32bit alias. This is numeric/type identity,not runtime replacement/lifecycle proof."
+    },
+    {
+      "id": "R07",
+      "source": "src/Render/Mesh/ChunkMeshCache.cpp",
+      "gate": "Actual RemoveColumn body byte-identical apart from shared int64 inclusive traversal. INT_MAX endpoint and reversed ranges terminate correctly;profile-derived world unload bounds are FloorDiv16. No lifecycle acceptance from arithmetic alone."
+    }
+  ],
+  "component_receipts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_EXACT_KEY_PROGRESS_2026_12_11.json",
+      "sha256": "adc98f5e2c78dd3db84e419927bf8ace1c357f5525927b78d03f1ed37899ac74",
+      "bytes": 2535
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_REPAIR_ARITHMETIC_PROGRESS_2026_12_11.json",
+      "sha256": "d2976de1ee1185b292bb70193c8762eb21c97402fe180b1df4e9007a2113769c",
+      "bytes": 2845
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_BLOCK_BANDS_PROGRESS_2026_12_11.json",
+      "sha256": "4c7f5d6fd944e81910f4bed5d9fc063db9f37aa0deb250a28875300c88dd7882",
+      "bytes": 2898
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_DIRECT_DISTANCE_PROGRESS_2026_12_11.json",
+      "sha256": "1acdf95e667f2f2620096d9d80d45592d14450ee3764adb35c6fd27130eddeda",
+      "bytes": 3015
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_POLICY_DISTANCE_PROGRESS_2026_12_11.json",
+      "sha256": "329cd779e2067ed9f1a1871c784a34e9cd4e4d56681261ed4b9853f4f23d50de",
+      "bytes": 4403
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_DISTANCE_SOURCE_PROTOCOL_PROGRESS_2026_12_11.json",
+      "sha256": "7ebf63c8a3ae6b525d3aeae12b2424390169bfeb3af278300d3d668e2f254b1b",
+      "bytes": 3392
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_NEIGHBOR_INGRESS_PROGRESS_2026_12_11.json",
+      "sha256": "fe91da6aceb1e64f6125370d0faf5a3c748d27e6e77bde32e3554d216bc21b33",
+      "bytes": 3483
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_SEA_PROFILE_PROGRESS_2026_12_11.json",
+      "sha256": "125449b176ba21da0ac343391004a7ee02020243080e71ff607ed8077c787d5e",
+      "bytes": 2495
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_BLOCK_ORIGIN_PROGRESS_2026_12_11.json",
+      "sha256": "48482c7a6a205f1b399f7f698acbc7596afb67ad945a2b4638e80fa7e039cafe",
+      "bytes": 3360
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_NUMERIC_INGRESS_PROGRESS_2026_12_11.json",
+      "sha256": "a3d5406d79f6ba4727778c5814de8e9635748fb434e19eb58097fdec84ba1918",
+      "bytes": 3093
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_DEPENDENCY_ORDER_PROGRESS_2026_12_11.json",
+      "sha256": "e19197738cd1cfb24132aa34f8bd5329c409c9b8be1257b639c17f01e16259fd",
+      "bytes": 2374
+    }
+  ],
+  "latest_frozen_verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-focus-envelope-r1\\independent-verification.json",
+    "sha256": "12f9ac10e6581ceddffd76459e2beb76e855218c39562982b974665f434653e6",
+    "bytes": 124664
+  },
+  "gates": [
+    "All7 original source families explicit numeric/source-identity proofs;no replacement by69 navigation count",
+    "Latest frozen9 routes/canonical provenance current;verify refs,archived source preimages and component receipt scope without rerunning accepted audit",
+    "Independent mathematical domains for residual FloorDiv16 cy bounds,face/halo indices and admitted focus scan expressions",
+    "Negative controls reject missing family,unresolved numeric gap,foreign source,missing retained domain and false lifecycle acceptance",
+    "Only C02 moves to accepted after reader PASS->receipt->index/ledger/plan->commit->committed witness. M05 becomes2/8;N14 remains4/8,A0513/32,35/42 packages;all C03-C08 and full S0-S6 remain OPEN"
+  ],
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/n14_m05_c02_closure_verify.py"
+  ],
+  "timeout_seconds": 1200,
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c02-closure-r1",
+  "new_builds_required_if_source_unchanged": 0,
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

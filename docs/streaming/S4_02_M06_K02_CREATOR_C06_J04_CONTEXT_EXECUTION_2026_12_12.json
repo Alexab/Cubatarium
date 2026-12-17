@@ -1,0 +1,40 @@
+{
+  "status": "REGISTERED_BEFORE_DISK_CONTEXT_PATCH",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C06/J04",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-context-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.cpp",
+      "bytes": 153081,
+      "sha256": "fca64e9ab1bc8376dceb41397e856e9a394023f2384010e85e06ca8de13d18a0"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-context-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.h",
+      "bytes": 15436,
+      "sha256": "c4f2d354a6c6ea93ce7fd090e6d8d1951ae40f3e48c43a210f950b92fab946bb"
+    }
+  ],
+  "reuse": "L02 automatic same-file/no-allocation retry accepted;C05 async private-delivery paths unchanged and reusable only by exact source projection.",
+  "runtime_cases": [
+    "L01 binary/JSON scanned exact current legacy candidate,geometry and decoded AIR;passive preallocation source queries8 allocate0.",
+    "L03 signed one-column actual spatial queue with geometry/decodedAIR/knownabsentAIR and private provenance;original incomplete/save-pending semantics.",
+    "L04 actual spatial cold allocation refusal,current queue index unchanged,zero ordinary recovery allocations,next normal handler call retries.",
+    "L05 real Save unresolved-column recovery,one-column ingress publication,current source binding and automatic refusal/retry;test actual cooperative Tick under refused allocations.",
+    "L06 actual unsealed candidate,raw direct LoadOne outside retained queue,foreign operation/folder,missing streamer for Save recovery,invalid profile;valid legacy data preserved under Unsupported.",
+    "L07 actual fixed session/base ABI and Input/ReadAdmission/Ingress/scope values,passive query0,original N12 and IO/C05 routes.",
+    "L08 all original requirements/controls/provenance/current source restoration and acceptance commit/witness."
+  ],
+  "helper": "Private boolean same-call helper only:no new data members. Require active initialized current finite operation input,actual persistence/world/read source/folder,checked slice/profile. Legacy/spatial require their retained actual candidate/rectangle. Save additionally actual unresolved marker and same-world current ingress published before read.",
+  "exception_policy": "Spatial bad_alloc returns immediately without progress allocation and keeps row;Save synchronous read bad_alloc returns keeping unresolved marker. If actual Tick final diagnostics allocate during refused Save recovery,qualify a narrow bad_alloc catch only while actual unresolved terrain intent remains in Init;do not alter fatal system_error handling or general save transitions.",
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "python -B docs/streaming/readers/n14_m06_k02_creator_c06_j04_context_run.py",
+    "python -B docs/streaming/readers/n14_m06_k02_creator_c06_j04_context_verify.py"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "canonical": 2400
+  },
+  "artifacts": "fresh n14-m06-k02-creator-c06-j04-context-rN",
+  "scope": "Full J04 L01-L08 retained;J05-J08,C07/C08 and all S0-S6 remain mandatory. No accepted full audit restart."
+}

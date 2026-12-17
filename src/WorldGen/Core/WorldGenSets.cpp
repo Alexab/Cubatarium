@@ -1,9 +1,11 @@
 #include "WorldGen/Core/WorldGenSets.h"
+#include "WorldGen/Core/WorldGenInputState.h"
 #include "WorldGen/Features/ObjectFeatureConfig.h"
 #include "WorldGen/Sampling/BiomeRegistry.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <stdexcept>
 #include <nlohmann/json.hpp>
 
 namespace cutum
@@ -12,8 +14,9 @@ namespace cutum
 namespace
 {
 
-ObjectFeatureRule ToFeatureRule(const WorldGenObjectEntry &entry)
+ObjectFeatureRule ToFeatureRule(const WorldGenObjectEntry &entry,NameStorageEnvelope *completed=nullptr)
 {
+  WorldGenResolvedRuleSource source;
   ObjectFeatureRule rule;
   rule.ObjectName = entry.ObjectName;
   rule.Spacing = entry.Spacing;
@@ -27,9 +30,13 @@ ObjectFeatureRule ToFeatureRule(const WorldGenObjectEntry &entry)
   rule.Tree = entry.Tree;
   rule.Shrub = entry.Shrub;
   rule.Ecology = entry.Ecology;
+  rule.BiomeKeys.reserve(entry.Biomes.size());
+  rule.Biomes.reserve(entry.Biomes.size());
+  rule.SubBiomes.reserve(entry.SubBiomes.size());
   for (const auto &b : entry.Biomes)
   {
     rule.BiomeKeys.push_back(b);
+    source.Key(rule.BiomeKeys.back());
     const BiomeId biome = BiomeIdFromString(b);
     if (biome != BiomeId::Invalid)
     {
@@ -40,11 +47,24 @@ ObjectFeatureRule ToFeatureRule(const WorldGenObjectEntry &entry)
   {
     rule.SubBiomes.push_back(SubBiomeIdFromString(s));
   }
+  if(completed)*completed=source.Finish(rule);
   return rule;
 }
 
-WorldGenObjectEntry FromFeatureRule(const ObjectFeatureRule &rule)
+ObjectFeatureRule CopyResolvedFeatureRule(const ObjectFeatureRule &old,NameStorageEnvelope &completed)
 {
+  ObjectFeatureRule rule;WorldGenResolvedRuleSource source;
+  rule.ObjectName=old.ObjectName;rule.Biomes=old.Biomes;rule.Spacing=old.Spacing;rule.Weight=old.Weight;
+  rule.ChancePerColumn=old.ChancePerColumn;rule.SeedOffset=old.SeedOffset;rule.PlacementYOffset=old.PlacementYOffset;
+  rule.SubBiomes=old.SubBiomes;rule.Mode=old.Mode;rule.Scatter=old.Scatter;rule.Surface=old.Surface;
+  rule.Tree=old.Tree;rule.Shrub=old.Shrub;rule.Ecology=old.Ecology;
+  rule.BiomeKeys.reserve(old.BiomeKeys.size());for(const auto &key:old.BiomeKeys){rule.BiomeKeys.push_back(key);source.Key(rule.BiomeKeys.back());}
+  completed=source.Finish(rule);return rule;
+}
+
+WorldGenObjectEntry FromFeatureRule(const ObjectFeatureRule &rule,NameStorageEnvelope *completed=nullptr)
+{
+  WorldGenEntryRetainedSource source;
   WorldGenObjectEntry entry;
   entry.ObjectName = rule.ObjectName;
   entry.Spacing = rule.Spacing;
@@ -60,7 +80,8 @@ WorldGenObjectEntry FromFeatureRule(const ObjectFeatureRule &rule)
   entry.Ecology = rule.Ecology;
   if (!rule.BiomeKeys.empty())
   {
-    entry.Biomes = rule.BiomeKeys;
+    entry.Biomes.reserve(rule.BiomeKeys.size());
+    for(const auto &key:rule.BiomeKeys){entry.Biomes.push_back(key);source.Key(entry.Biomes.back());}
   }
   else
   {
@@ -69,13 +90,16 @@ WorldGenObjectEntry FromFeatureRule(const ObjectFeatureRule &rule)
       if (b != BiomeId::Invalid)
       {
         entry.Biomes.push_back(BiomeIdToString(b));
+        source.Key(entry.Biomes.back());
       }
     }
   }
   for (SubBiomeId s : rule.SubBiomes)
   {
     entry.SubBiomes.push_back(SubBiomeIdToString(s));
+    source.Key(entry.SubBiomes.back());
   }
+  if(completed)*completed=source.Finish(entry);
   return entry;
 }
 
@@ -305,7 +329,8 @@ void WriteEcology(const FeatureEcologyProfile &ecology, nlohmann::json &item)
 
 void ParseObjectPool(
     const nlohmann::json &pool,
-    std::unordered_map<std::string, WorldGenObjectSection> &out)
+    std::unordered_map<std::string, WorldGenObjectSection> &out,
+    WorldGenSetsRetainedSource *completed=nullptr,size_t poolIndex=0)
 {
   if (!pool.is_object())
   {
@@ -314,6 +339,7 @@ void ParseObjectPool(
   for (auto it = pool.begin(); it != pool.end(); ++it)
   {
     WorldGenObjectSection section;
+    WorldGenSectionRetainedSource sectionSource;
     if (!it.value().contains("entries") || !it.value()["entries"].is_array())
     {
       continue;
@@ -321,6 +347,7 @@ void ParseObjectPool(
     for (const auto &item : it.value()["entries"])
     {
       WorldGenObjectEntry entry;
+      WorldGenEntryRetainedSource entrySource;
       const std::string modeName = item.value("mode", "object");
       const auto mode = UObjectFeatureTypeRegistry::Find(modeName);
       if (!mode)
@@ -369,6 +396,7 @@ void ParseObjectPool(
           if (b.is_string())
           {
             entry.Biomes.push_back(b.get<std::string>());
+            entrySource.Key(entry.Biomes.back());
           }
         }
       }
@@ -379,6 +407,7 @@ void ParseObjectPool(
           if (s.is_string())
           {
             entry.SubBiomes.push_back(s.get<std::string>());
+            entrySource.Key(entry.SubBiomes.back());
           }
         }
       }
@@ -387,16 +416,35 @@ void ParseObjectPool(
               : !entry.ObjectName.empty())
       {
         section.Entries.push_back(std::move(entry));
+        sectionSource.Entry(entrySource.Finish(section.Entries.back())); // Actual successful world settings entry emission.
       }
     }
     out[it.key()] = std::move(section);
+    if(completed){const auto stored=out.find(it.key());completed->Row(poolIndex,stored->first,sectionSource.Finish(stored->second));}
   }
 }
 
 void AppendPool(
     std::vector<ObjectFeatureRule> &out,
-    const std::unordered_map<std::string, WorldGenObjectSection> &sections)
+    const std::unordered_map<std::string, WorldGenObjectSection> &sections,WorldGenResolvedRetainedSource *source)
 {
+  size_t count = 0;
+  for (const auto &pair : sections)
+  {
+    for (const auto &entry : pair.second.Entries)
+    {
+      const bool included = entry.Mode == ObjectFeatureRuleMode::ScatterBlocks
+                                ? !entry.Scatter.BlockName.empty()
+                                : !entry.ObjectName.empty();
+      if (included)
+      {
+        if (count == out.max_size())
+          throw std::length_error("worldgen feature pool too large");
+        ++count;
+      }
+    }
+  }
+  out.reserve(count);
   for (const auto &pair : sections)
   {
     for (const auto &entry : pair.second.Entries)
@@ -405,19 +453,19 @@ void AppendPool(
       {
         if (!entry.Scatter.BlockName.empty())
         {
-          out.push_back(ToFeatureRule(entry));
+          NameStorageEnvelope body;out.push_back(ToFeatureRule(entry,&body));if(source)source->Rule(body);
         }
       }
       else if (!entry.ObjectName.empty())
       {
-        out.push_back(ToFeatureRule(entry));
+        NameStorageEnvelope body;out.push_back(ToFeatureRule(entry,&body));if(source)source->Rule(body);
       }
     }
   }
 }
 
 void RestoreLegacyFeatureMetadata(std::vector<ObjectFeatureRule> &rules,
-                                  const std::vector<ObjectFeatureRule> &global)
+                                  const std::vector<ObjectFeatureRule> &global,WorldGenResolvedRetainedSource *source)
 {
   for (ObjectFeatureRule &rule : rules)
   {
@@ -452,16 +500,18 @@ void RestoreLegacyFeatureMetadata(std::vector<ObjectFeatureRule> &rules,
     {
       continue;
     }
+    const auto before=WorldInputProfileText(rule);
     rule.Tree = authored->Tree;
     rule.Shrub = authored->Shrub;
     rule.Ecology = authored->Ecology;
     rule.Surface = authored->Surface;
+    if(source){SubtractWorldInputSource(source->children,before);AddWorldInputSource(source->children,WorldInputProfileText(rule));}
   }
 }
 
 void UpgradeLegacyFeatureMetadata(
     std::unordered_map<std::string, WorldGenObjectSection> &sections,
-    const std::vector<ObjectFeatureRule> &global)
+    const std::vector<ObjectFeatureRule> &global,WorldGenSetsRetainedSource *source=nullptr)
 {
   for (auto &sectionPair : sections)
   {
@@ -484,18 +534,20 @@ void UpgradeLegacyFeatureMetadata(
       {
         continue;
       }
+      const auto before=WorldInputProfileText(entry);
       entry.Tree = authored->Tree;
       entry.Shrub = authored->Shrub;
       entry.Ecology = authored->Ecology;
       entry.Surface = authored->Surface;
+      if(source){SubtractWorldInputSource(source->children,before);AddWorldInputSource(source->children,WorldInputProfileText(entry));}
     }
   }
 }
 
 } // namespace
 
-bool ParseWorldGenSets(const nlohmann::json &root, WorldGenSets &out,
-                       std::string &error)
+static bool ParseWorldGenSetsImpl(const nlohmann::json &root, WorldGenSets &out,
+                       std::string &error,WorldGenSetsRetainedSource *source)
 {
   out = WorldGenSets{};
   if (!root.is_object())
@@ -512,14 +564,18 @@ bool ParseWorldGenSets(const nlohmann::json &root, WorldGenSets &out,
   if (root.contains("objects") && root["objects"].is_object())
   {
     const auto &objects = root["objects"];
-    ParseObjectPool(objects.value("vegetation", nlohmann::json::object()),
-                    out.VegetationSections);
-    ParseObjectPool(objects.value("ground_cover", nlohmann::json::object()),
-                    out.GroundCoverSections);
-    ParseObjectPool(objects.value("decoration", nlohmann::json::object()),
-                    out.DecorationSections);
-    ParseObjectPool(objects.value("structures", nlohmann::json::object()),
-                    out.StructureSections);
+    const auto parsePool = [&](const char *name, auto &sections,size_t index)
+    {
+      const auto member = objects.find(name);
+      if (member != objects.end())
+      {
+        ParseObjectPool(*member, sections,source,index);
+      }
+    };
+    parsePool("vegetation", out.VegetationSections,0);
+    parsePool("ground_cover", out.GroundCoverSections,1);
+    parsePool("decoration", out.DecorationSections,2);
+    parsePool("structures", out.StructureSections,3);
   }
   if (root.contains("terrain") && root["terrain"].is_object())
   {
@@ -528,6 +584,7 @@ bool ParseWorldGenSets(const nlohmann::json &root, WorldGenSets &out,
       WorldGenTerrainSlot slot;
       slot.Block = it.value().value("block", "");
       out.Terrain[it.key()] = slot;
+      if(source){const auto stored=out.Terrain.find(it.key());StlSourceStorage s;s.Text(stored->second.Block);source->Row(4,stored->first,s.bytes);}
     }
   }
   if (root.contains("ores") && root["ores"].is_object())
@@ -538,10 +595,14 @@ bool ParseWorldGenSets(const nlohmann::json &root, WorldGenSets &out,
       slot.Enabled = it.value().value("enabled", true);
       slot.DensityMultiplier = it.value().value("density_multiplier", 1.0f);
       out.Ores[it.key()] = slot;
+      if(source){const auto stored=out.Ores.find(it.key());source->Row(5,stored->first,{0,StlSourceStorage::SupportedProfile(),false});}
     }
   }
   return true;
 }
+
+bool ParseWorldGenSets(const nlohmann::json &root,WorldGenSets &out,std::string &error)
+{return ParseWorldGenSetsImpl(root,out,error,nullptr);}
 
 void WriteWorldGenSets(nlohmann::json &root, const WorldGenSets &sets)
 {
@@ -635,7 +696,7 @@ void WriteWorldGenSets(nlohmann::json &root, const WorldGenSets &sets)
   root["worldgen_sets"] = std::move(wg);
 }
 
-WorldGenSets BuildDefaultWorldGenSets()
+static WorldGenSets BuildDefaultWorldGenSetsImpl(WorldGenSetsRetainedSource *source)
 {
   WorldGenSets sets;
   sets.SchemaVersion = 3;
@@ -644,60 +705,66 @@ WorldGenSets BuildDefaultWorldGenSets()
     return sets;
   }
   const ObjectFeatureConfig &cfg = UObjectFeatureConfigStorage::Get();
-  auto bucket = [](const std::vector<ObjectFeatureRule> &rules)
+  auto bucket = [](const std::vector<ObjectFeatureRule> &rules,WorldGenSectionRetainedSource &ledger)
   {
     WorldGenObjectSection section;
     for (const auto &rule : rules)
     {
-      section.Entries.push_back(FromFeatureRule(rule));
+      NameStorageEnvelope body;
+      section.Entries.push_back(FromFeatureRule(rule,&body));
+      ledger.Entry(body);
     }
     return section;
   };
-  sets.VegetationSections["default"] = bucket(cfg.Vegetation);
-  sets.GroundCoverSections["default"] = bucket(cfg.GroundCover);
-  sets.DecorationSections["default"] = bucket(cfg.Decoration);
-  sets.StructureSections["default"] = bucket(cfg.Structures);
+  const auto install=[&](auto &table,const auto &rules,size_t index){WorldGenSectionRetainedSource ledger;
+    table["default"]=bucket(rules,ledger);if(source){const auto stored=table.find("default");source->Row(index,stored->first,ledger.Finish(stored->second));}};
+  install(sets.VegetationSections,cfg.Vegetation,0);install(sets.GroundCoverSections,cfg.GroundCover,1);
+  install(sets.DecorationSections,cfg.Decoration,2);install(sets.StructureSections,cfg.Structures,3);
   return sets;
 }
 
-ObjectFeatureConfig ResolveObjectFeatures(const WorldGenSets &sets,
+WorldGenSets BuildDefaultWorldGenSets(){return BuildDefaultWorldGenSetsImpl(nullptr);}
+
+static ObjectFeatureConfig ResolveObjectFeaturesImpl(const WorldGenSets &sets,
                                           const ObjectFeatureConfig &global,
-                                          int worldgenProfileVersion)
+                                          int worldgenProfileVersion,WorldGenResolvedRetainedSource *source)
 {
-  ObjectFeatureConfig resolved = global;
-  if (!sets.VegetationSections.empty())
+  // Select each source before copying: an overridden global pool must never
+  // be built and discarded. Diagnostics on a copied builder start fresh.
+  ObjectFeatureConfig resolved;
+  resolved.CaveFeatures.reserve(global.CaveFeatures.size());
+  for(const auto &rule:global.CaveFeatures){resolved.CaveFeatures.push_back(rule);if(source)source->Cave(resolved.CaveFeatures.back());}
+  resolved.VegetationDistribution = global.VegetationDistribution;
+  resolved.GroundCoverDistribution = global.GroundCoverDistribution;
+  resolved.structureCellSize = global.structureCellSize;
+  resolved.structureChancePerCell = global.structureChancePerCell;
+  resolved.structureMinSpacing = global.structureMinSpacing;
+  const auto resolvePool = [source](auto &target, const auto &sections, const auto &fallback)
   {
-    resolved.Vegetation.clear();
-    AppendPool(resolved.Vegetation, sets.VegetationSections);
-  }
-  if (!sets.GroundCoverSections.empty())
-  {
-    resolved.GroundCover.clear();
-    AppendPool(resolved.GroundCover, sets.GroundCoverSections);
-  }
-  if (!sets.DecorationSections.empty())
-  {
-    resolved.Decoration.clear();
-    AppendPool(resolved.Decoration, sets.DecorationSections);
-  }
-  if (!sets.StructureSections.empty())
-  {
-    resolved.Structures.clear();
-    AppendPool(resolved.Structures, sets.StructureSections);
-  }
+    if (sections.empty()) {target.reserve(fallback.size());for(const auto &old:fallback){NameStorageEnvelope body;
+      target.push_back(CopyResolvedFeatureRule(old,body));if(source)source->Rule(body);}}
+    else AppendPool(target, sections,source);
+  };
+  resolvePool(resolved.Vegetation, sets.VegetationSections, global.Vegetation);
+  resolvePool(resolved.GroundCover, sets.GroundCoverSections, global.GroundCover);
+  resolvePool(resolved.Decoration, sets.DecorationSections, global.Decoration);
+  resolvePool(resolved.Structures, sets.StructureSections, global.Structures);
   if (sets.SchemaVersion == 1 && worldgenProfileVersion >= 2)
   {
-    RestoreLegacyFeatureMetadata(resolved.Vegetation, global.Vegetation);
-    RestoreLegacyFeatureMetadata(resolved.GroundCover, global.GroundCover);
-    RestoreLegacyFeatureMetadata(resolved.Decoration, global.Decoration);
-    RestoreLegacyFeatureMetadata(resolved.Structures, global.Structures);
+    RestoreLegacyFeatureMetadata(resolved.Vegetation, global.Vegetation,source);
+    RestoreLegacyFeatureMetadata(resolved.GroundCover, global.GroundCover,source);
+    RestoreLegacyFeatureMetadata(resolved.Decoration, global.Decoration,source);
+    RestoreLegacyFeatureMetadata(resolved.Structures, global.Structures,source);
   }
   return resolved;
 }
 
-void UpgradeLegacyWorldGenSetMetadata(WorldGenSets &sets,
+ObjectFeatureConfig ResolveObjectFeatures(const WorldGenSets &sets,const ObjectFeatureConfig &global,int profile)
+{return ResolveObjectFeaturesImpl(sets,global,profile,nullptr);}
+
+static void UpgradeLegacyWorldGenSetMetadataImpl(WorldGenSets &sets,
                                       const ObjectFeatureConfig &global,
-                                      int worldgenProfileVersion)
+                                      int worldgenProfileVersion,WorldGenSetsRetainedSource *source)
 {
   if (worldgenProfileVersion < 2 || sets.SchemaVersion >= 3)
   {
@@ -705,14 +772,85 @@ void UpgradeLegacyWorldGenSetMetadata(WorldGenSets &sets,
   }
   if (sets.SchemaVersion == 1)
   {
-    UpgradeLegacyFeatureMetadata(sets.VegetationSections, global.Vegetation);
-    UpgradeLegacyFeatureMetadata(sets.GroundCoverSections, global.GroundCover);
-    UpgradeLegacyFeatureMetadata(sets.DecorationSections, global.Decoration);
-    UpgradeLegacyFeatureMetadata(sets.StructureSections, global.Structures);
+    UpgradeLegacyFeatureMetadata(sets.VegetationSections, global.Vegetation,source);
+    UpgradeLegacyFeatureMetadata(sets.GroundCoverSections, global.GroundCover,source);
+    UpgradeLegacyFeatureMetadata(sets.DecorationSections, global.Decoration,source);
+    UpgradeLegacyFeatureMetadata(sets.StructureSections, global.Structures,source);
   }
   // Schema 3 stores sea-relative elevation ranges explicitly. Earlier arrays
   // remain absolute Y values when their original reference cannot be known.
   sets.SchemaVersion = 3;
+}
+
+void UpgradeLegacyWorldGenSetMetadata(WorldGenSets &sets,const ObjectFeatureConfig &global,int profile)
+{UpgradeLegacyWorldGenSetMetadataImpl(sets,global,profile,nullptr);}
+
+static WorldGenSets CopyWorldGenSetsInput(const WorldGenSets &input,WorldGenSetsRetainedSource &source)
+{
+  WorldGenSets out;out.SchemaVersion=input.SchemaVersion;
+  const auto pool=[&](auto &destination,const auto &original,size_t index){
+    destination.max_load_factor(original.max_load_factor());destination.rehash(original.bucket_count());
+    for(const auto &pair:original){WorldGenObjectSection section;WorldGenSectionRetainedSource sectionSource;
+      section.Entries.reserve(pair.second.Entries.size());
+      for(const auto &old:pair.second.Entries){WorldGenObjectEntry entry;WorldGenEntryRetainedSource child;
+        entry.ObjectName=old.ObjectName;entry.Spacing=old.Spacing;entry.Weight=old.Weight;
+        entry.ChancePerColumn=old.ChancePerColumn;entry.SeedOffset=old.SeedOffset;entry.PlacementYOffset=old.PlacementYOffset;
+        entry.Mode=old.Mode;entry.Scatter=old.Scatter;entry.Surface=old.Surface;entry.Tree=old.Tree;entry.Shrub=old.Shrub;entry.Ecology=old.Ecology;
+        entry.Biomes.reserve(old.Biomes.size());for(const auto &key:old.Biomes){entry.Biomes.push_back(key);child.Key(entry.Biomes.back());}
+        entry.SubBiomes.reserve(old.SubBiomes.size());for(const auto &key:old.SubBiomes){entry.SubBiomes.push_back(key);child.Key(entry.SubBiomes.back());}
+        section.Entries.push_back(std::move(entry));sectionSource.Entry(child.Finish(section.Entries.back()));
+      }
+      const auto stored=destination.emplace(pair.first,std::move(section));
+      source.Row(index,stored.first->first,sectionSource.Finish(stored.first->second));
+    }
+  };
+  pool(out.VegetationSections,input.VegetationSections,0);pool(out.GroundCoverSections,input.GroundCoverSections,1);
+  pool(out.DecorationSections,input.DecorationSections,2);pool(out.StructureSections,input.StructureSections,3);
+  out.Terrain.max_load_factor(input.Terrain.max_load_factor());out.Terrain.rehash(input.Terrain.bucket_count());
+  for(const auto &pair:input.Terrain){const auto stored=out.Terrain.emplace(pair.first,pair.second);StlSourceStorage s;
+    s.Text(stored.first->second.Block);source.Row(4,stored.first->first,s.bytes);}
+  out.Ores.max_load_factor(input.Ores.max_load_factor());out.Ores.rehash(input.Ores.bucket_count());
+  for(const auto &pair:input.Ores){const auto stored=out.Ores.emplace(pair.first,pair.second);source.Row(5,stored.first->first,{0,StlSourceStorage::SupportedProfile(),false});}
+  return out;
+}
+
+void WorldGenInputState::AdvanceSourceRevision() noexcept
+{
+  NameStorageEnvelope clock{0,true,RevisionOverflow};AdvanceWorldInputRevision(Revision,clock);
+  RevisionOverflow=clock.overflow;
+}
+void WorldGenInputState::BeginSettingsMutation() noexcept
+{AdvanceSourceRevision();SetsSource.children.supported=false;}
+void WorldGenInputState::InstallSettings(WorldGenSets &&sets,const WorldGenSetsRetainedSource &source)
+{
+  BeginSettingsMutation();Sets=std::move(sets);SetsSource=source;
+}
+WorldGenSets &WorldGenInputState::EditSettings() noexcept
+{Exposed=true;BeginSettingsMutation();return Sets;}
+bool WorldGenInputState::ParseSettings(const nlohmann::json &root,std::string &error)
+{
+  BeginSettingsMutation();WorldGenSetsRetainedSource next;
+  const bool completed=ParseWorldGenSetsImpl(root,Sets,error,&next);if(completed)SetsSource=next;return completed;
+}
+void WorldGenInputState::AssignDefaults()
+{WorldGenSetsRetainedSource source;auto next=BuildDefaultWorldGenSetsImpl(&source);InstallSettings(std::move(next),source);}
+void WorldGenInputState::AssignCopy(const WorldGenSets &input)
+{WorldGenSetsRetainedSource source;auto next=CopyWorldGenSetsInput(input,source);InstallSettings(std::move(next),source);}
+void WorldGenInputState::MoveSettingsFrom(WorldGenInputState &&input)
+{
+  if(this==&input)return;auto source=input.SetsSource;const bool exposed=input.Exposed;
+  input.BeginSettingsMutation();Exposed=Exposed||exposed;RevisionOverflow=RevisionOverflow||input.RevisionOverflow;InstallSettings(std::move(input.Sets),source);
+}
+void WorldGenInputState::UpgradeSettings(const ObjectFeatureConfig &global,int profile)
+{
+  if(profile<2||Sets.SchemaVersion>=3)return;
+  auto source=SetsSource;BeginSettingsMutation();UpgradeLegacyWorldGenSetMetadataImpl(Sets,global,profile,&source);SetsSource=source;
+}
+void WorldGenInputState::RebuildResolved(const ObjectFeatureConfig &global,int profile)
+{
+  WorldGenResolvedRetainedSource source;auto next=ResolveObjectFeaturesImpl(Sets,global,profile,&source);
+  static_assert(std::is_nothrow_move_assignable_v<ObjectFeatureConfig>);
+  AdvanceSourceRevision();Resolved=std::move(next);ResolvedSource=source;
 }
 
 bool ValidateWorldGenSets(const WorldGenSets &sets, std::string &error)

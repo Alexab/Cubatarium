@@ -1,0 +1,52 @@
+{
+  "prior": {
+    "status": "PASS_A09_IO_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_IO_ACCEPTANCE_2026_12_13.json",
+      "sha256": "334335eda2b46e6149cb8f511baee5490f07f361a948d515093fc8dfcd979619",
+      "bytes": 9076
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A09_IO"
+    }
+  },
+  "cases": [
+    "separate load and background pools",
+    "shared pool and cancellation"
+  ],
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "async_io_storage_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build/desktop-msvc/Release/async_io_storage_test.exe",
+      "--engine-io",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-io-retirement-r1\\io.json"
+    ],
+    [
+      "build/desktop-msvc/Release/async_io_storage_test.exe",
+      "--delivery-overlap",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-io-retirement-r1\\delivery.json"
+    ]
+  ],
+  "timeout_seconds": [
+    900,
+    180,
+    180
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-io-retirement-r1",
+  "gates": [
+    "four distinct counters per queue survive drain with zero balance, no remaining strong aliases",
+    "eight weak witnesses expired after queue destruction, then reset observers",
+    "normal and delivery fixtures pass, no provider verdict"
+  ]
+}

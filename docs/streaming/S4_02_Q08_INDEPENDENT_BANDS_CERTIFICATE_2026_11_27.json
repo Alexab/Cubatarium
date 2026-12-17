@@ -1,0 +1,159 @@
+{
+  "schema": "cubatarium.s4.02.q08.independent_bands.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q08_INDEPENDENT_BAND_SETTLEMENT_PASS_Q08_LIMITS_OPEN",
+  "scope": "The Full CPU control uses two signed XZ columns outside the immediate deferred service radius. Each starts with real stone sections and an exact upper boundary band [16,31] denied under pressure. A direct lower-section calculation in one column and a normal FIFO lower-band calculation in the other prove only the lower band [-48,-33]. Mesh-gate reconciliation removes the lower owner and leaves the upper deferred interval and its boundary marker. The upper band enters the FIFO without new request ingress, gains its own current coverage, and retires all associated owners. Native save veto and actual unload checks still pass.",
+  "allocation": "Pending light retirement removes the mesh range and its scan node. The existing deferred record owns the upper band until transfer to an actual FIFO successor. The existing exact marker remains while either schedule needs it. The fix adds no retained queue structures.",
+  "negative_control": {
+    "base_release_exe_sha256": "34fb36f1044f2ee669c574601375b48a1699b4721decb0665f34ec7a6e6275d3",
+    "cases": [
+      {
+        "lower_certified": true,
+        "lower_pending": true,
+        "lower_retired": true,
+        "owners_retired": false,
+        "through_fifo": false,
+        "upper_boundary_retained": true,
+        "upper_certified": false,
+        "upper_deferred_before_low": true,
+        "upper_preserved": false,
+        "upper_still_unproven": true,
+        "upper_successor_exact": false
+      },
+      {
+        "lower_certified": true,
+        "lower_pending": true,
+        "lower_retired": true,
+        "owners_retired": true,
+        "through_fifo": true,
+        "upper_boundary_retained": false,
+        "upper_certified": false,
+        "upper_deferred_before_low": true,
+        "upper_preserved": false,
+        "upper_still_unproven": true,
+        "upper_successor_exact": false
+      }
+    ],
+    "scope": "Both paths certify and retire the lower range. Both lose the upper deferred record while its light remains unproven. Direct reconciliation leaves a stray marker. FIFO capture loses the marker as well. No exact successor enters the FIFO in either case."
+  },
+  "remaining": "Establish the current-world ownership domain for deferred and geometry-free relight keys during travel, including keys outside current interest and overlaps with pending reads, generation and I/O. Compose those counts with registry, disk index, Full warmup and physics. The original movement, visual, performance and memory matrix and full 23-of-42 package checkpoint remain open.",
+  "release_tests": [
+    "relight_install_planner_test",
+    "async_relight_lifecycle_test",
+    "catalog_relight_queue_owners_test",
+    "relight_result_install_test",
+    "pending_light_coverage_test",
+    "light_calculation_certificate_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "demanded_air_lifetime_test",
+    "section_skylight_frontier_test",
+    "decor_mesh_integration_test",
+    "negative_height_storage_test",
+    "section_light_field_ownership_test",
+    "miss_first_mesh_class_test"
+  ],
+  "profiles": {
+    "flat": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "relight_independent_bands": [
+        {
+          "lower_certified": true,
+          "lower_pending": true,
+          "lower_retired": true,
+          "owners_retired": true,
+          "through_fifo": false,
+          "upper_boundary_retained": true,
+          "upper_certified": true,
+          "upper_deferred_before_low": true,
+          "upper_preserved": true,
+          "upper_still_unproven": true,
+          "upper_successor_exact": true
+        },
+        {
+          "lower_certified": true,
+          "lower_pending": true,
+          "lower_retired": true,
+          "owners_retired": true,
+          "through_fifo": true,
+          "upper_boundary_retained": true,
+          "upper_certified": true,
+          "upper_deferred_before_low": true,
+          "upper_preserved": true,
+          "upper_still_unproven": true,
+          "upper_successor_exact": true
+        }
+      ],
+      "relight_deferred_unload": {
+        "deferred_before_unload": true,
+        "held_at_save_veto": true,
+        "retired_at_unload": true
+      }
+    },
+    "full": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED"
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "5122bcfc2c5c0db591042cefd969a5ae4f424fe58334df7fab6ba68ff1c4aaec",
+  "build": {
+    "config": "Release",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "git_sha": "41efa83f48d768ee333795cc38362a69274c5916",
+    "exe_sha256": "585cd58226af36ee17ef3500ce59be63834c9b62836d533b8f674b7567564237"
+  },
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-independent-bands-before-provenance.json": "8b15f6c0c39c9b8ae1f5e6c9fd8ccc03a2d81165a49b9b85a9317d3fe776f142",
+    "build/desktop-msvc/s4-q08-independent-bands-before-flat/route.json": "a354bbd5aadb08edaa3bf0a17a337e16bfc0749bf0a0df7ccc77a189b02fec03",
+    "build/desktop-msvc/s4-q08-independent-bands-before-flat/terrain-save-probe/report.json": "c35e5e5eb2bd911f1ac9acda9b3d2d901b1598e05036fdeaa9d314ec355d75eb",
+    "build/desktop-msvc/s4-q08-independent-bands-before-build.log": "302a433e362bf2d00a914291b7eb822f3bebbe921d02fd2579729d543c10b830",
+    "build/desktop-msvc/s4-q08-independent-bands-before-flat.log": "0836d9f96a8f820c0138932856fdde5c7154a7146f5cd7e232d9ca91600ccc35",
+    "build/desktop-msvc/s4-q08-independent-bands-provenance.json": "c0e42ca7f9e485a4284d3f3af8e09b5ebe2acb40a8aa4ac59a4582590b3967a8",
+    "build/desktop-msvc/s4-q08-independent-bands-release.log": "ee24d3f6f9ef59f26da052868514ce830bd1532e624d4ebc33908eb7f33d81f4",
+    "build/desktop-msvc/s4-q08-independent-bands-test-build.log": "b57ecd8b41dda2f03b02a8e9f402838bd60e6cf96ac5de14a68943c78d226902",
+    "build/desktop-msvc/s4-q08-independent-bands-ctest.log": "388d7354bb9af1503812664771c826f35db4d5bac205f2345612192601c37cb4",
+    "build/desktop-msvc/s4-q08-independent-bands-before-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-independent-bands-flat/route.json": "1df1187122d803ace6022dc0a4f319c8abee8ad3a0b40102e9241b3d7bc9de63",
+    "build/desktop-msvc/s4-q08-independent-bands-flat/smoke-verdict.json": "2942d1e218f2aa05f25e5c6e1decaf482aab32158820f6219a08b83b13d8982f",
+    "build/desktop-msvc/s4-q08-independent-bands-flat/flight_sim_report.json": "11ac02f45cfdbd8904b846d542e68dd23ffd3ca6e02ef99131813883f3ee8304",
+    "build/desktop-msvc/s4-q08-independent-bands-flat/desktop-normal-shutdown.json": "92e2ffc3d50d5db941fefc8a87b19ba3574e586191ccabf88a67a62f89d5293a",
+    "build/desktop-msvc/s4-q08-independent-bands-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-independent-bands-flat/legacy-gates.json": "65a9ef7b82e65d239350edb8e14705d4370174ce2e9daa162ebabd4288015813",
+    "build/desktop-msvc/s4-q08-independent-bands-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-independent-bands-flat.log": "444a1599d38cac6952f3f0eadc1285a0dfc36eca46008e594fa0c84ef5f0bc3c",
+    "build/desktop-msvc/s4-q08-independent-bands-flat/terrain-save-probe/report.json": "ad5911b02ac538b4621d1d9e958585d291180d3046bff0dfb5ff08c6e05787a8",
+    "build/desktop-msvc/s4-q08-independent-bands-full/route.json": "63fbbad8b9b0c0fa115a6e3770dbfa9a282a11e33f3570482586b8267a573d90",
+    "build/desktop-msvc/s4-q08-independent-bands-full/smoke-verdict.json": "c16ce45377132b119b0c12721c34ad0944d2063562bda270e94907cc8aaec68d",
+    "build/desktop-msvc/s4-q08-independent-bands-full/flight_sim_report.json": "e58894a2ece16e121a8c7c4f17de3df4d65d687c9f09babb4a53dc781a4707d7",
+    "build/desktop-msvc/s4-q08-independent-bands-full/desktop-normal-shutdown.json": "45eaa4aeb5d7f524f9b52a574074d5ba4cabdbfb7d3d6bdb9319862a79db2323",
+    "build/desktop-msvc/s4-q08-independent-bands-full/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-independent-bands-full/legacy-gates.json": "91f2b53a53bcc3c3393999efe52d4186071ef1060528962e5476f5373da77173",
+    "build/desktop-msvc/s4-q08-independent-bands-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-independent-bands-full.log": "c0e1056fddc5bf8ccd629dd3e61a7887a31c802fe156fd34a49e89b2963b6c51"
+  }
+}

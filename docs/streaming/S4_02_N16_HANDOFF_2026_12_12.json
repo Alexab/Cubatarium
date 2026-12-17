@@ -1,0 +1,34 @@
+{
+  "head": "8ca26c5277291db7da358419f62fdbceea9bbe36",
+  "parent": {
+    "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 10105,
+    "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+  },
+  "gate": {
+    "id": "N16",
+    "gate": "Actual frame/entry/quiesce/world replacement associations and transient overlap;default supported domain must qualify"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-handoff-r1",
+  "scope": "N16 terrain handoff interval before coordinator flow. No speculative next-phase budgets. Current full frame and default verification remain separate.",
+  "cases": [
+    "N15 regression with saturated retries and phase budgets unchanged",
+    "real public edit refusal/retry, grid, worker active/returned/retarget/retired, scheduler ready/installed, pending IO and disk geometry/AIR. Compute from live owners and compare source components.",
+    "actual frame, entry phase, streaming pause, quiescence, resume, replacement retirement, old-source invalidation. Retain all original lifecycle assertions.",
+    "Unknown and stale candidates remain unsupported. Aggregate acceptance requires default phase checks."
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --column-metadata-producer-bound <fresh-json>",
+    "world_owned_storage_test.exe --terrain-union-source <fresh-json>",
+    "world_owned_storage_test.exe --cooperative-terrain-lifecycle-source <fresh-json>",
+    "world_owned_storage_test.exe --terrain-union-protocol <fresh-json>",
+    "world_owned_storage_test.exe --column-five-source-bound <fresh-json>",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "desktop": 2400
+  }
+}

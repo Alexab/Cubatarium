@@ -1,0 +1,128 @@
+{
+  "status": "REGISTERED_BEFORE_REAL_QUEUE_PUBLICATION",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/queued-input/publication",
+  "head": "7819e6b5c459849932cf95f90d6e48cc78880752",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-registration-r1\\preimages\\src\\World\\Chunks\\GenerationColumnSourcePublication.h",
+      "bytes": 7665,
+      "sha256": "2c7d75f840a523d30a0fade2454e3d4b13b59f7b5546f2d7cfdf2bb677f408a6"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-registration-r1\\preimages\\src\\World\\Chunks\\ChunkLoadScheduler.cpp",
+      "bytes": 53442,
+      "sha256": "2c824bec5e32d2e1913fc3b4f513784e52837aa1eb482c5864f2afdaf602b82e"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-registration-r1\\preimages\\src\\World\\Chunks\\ChunkLoadScheduler.h",
+      "bytes": 14516,
+      "sha256": "aac26a4aa43728d667678d8cd4bb473f71eb2e2e5f8f84c8014b326ef769e904"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-registration-r1\\preimages\\src\\WorldGen\\Core\\IUChunkPopulator.h",
+      "bytes": 6111,
+      "sha256": "87c34b37963c407540d8b5560a89c971fc7f6b35f55210cd0defec4ca451dccb"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-registration-r1\\preimages\\src\\WorldGen\\Core\\PipelineChunkPopulator.cpp",
+      "bytes": 39353,
+      "sha256": "86e048cb7fa7bca31e0b11d843efbb4078b5fd824712dd90f9793ace17d731ee"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-registration-r1\\preimages\\src\\WorldGen\\Core\\CooperativePopulateDispatch.h",
+      "bytes": 1824,
+      "sha256": "b5ce0d468f9e2fcc61b1cf91c8afd7e5eef340925ed45091332d5ee3ed15a57d"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-registration-r1\\preimages\\src\\World\\Objects\\ObjectLibrary.h",
+      "bytes": 5432,
+      "sha256": "88a5d85acb458aa5e3797df63b66ee977ddb82d4e7af1e1036ee8f3fc4160d9c"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-registration-r1\\preimages\\src\\World\\Objects\\ObjectLibrary.cpp",
+      "bytes": 18483,
+      "sha256": "73c96f70ec3a782b6bc592ee0d27647c409a5ba2255e372e49639b84683922fe"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-registration-r1\\preimages\\src\\WorldGen\\Features\\ObjectFeatureConfig.cpp",
+      "bytes": 25992,
+      "sha256": "b2b3dd03df57d7729f29bd1886d82bb1e6d214b9ed6166046cf151c155c03088"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-registration-r1\\preimages\\src\\Test\\CooperativeTerrainWorkerSourceFixture.h",
+      "bytes": 32976,
+      "sha256": "fbd5fb3abc6c7f13d31e3a71955917648d6bc8923a98473498b8416cc69b8baa"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 51224,
+      "sha256": "d8714a949192b94dd41300ddc2cbef7df31114f0a6471f62c4fe15ac8d3488b8"
+    }
+  ],
+  "model": [
+    "Publish actual captured ChunkPopulateRequest footprint on its original observer/ticket BEFORE both scheduler and cooperative enqueue. Resolve same cave gate/pack defaults/config/mask using borrowed input;do not construct preview world/pipeline.",
+    "Plan metadata separate from actual state/columns,so private exact source matching and all original preparing/ready semantics remain unchanged. Actual returned/empty/released slots clear plan weak keys.",
+    "Mutable-input monotonic stamp covers prefab library lifetime/committed mutation and append-only object/cave strategy registration. Immutable content stays owned by original captured request. Registry lifetime/catalog weak identities complete environment;missing/stale/exhausted reject. Global stamp is conservative and may reject active plans after unrelated library changes;finished physical outputs use their actual independent envelopes.",
+    "Active future upper is checked planned contribution plus actual current declaration;finished output uses actual contribution only. No zero substitution for unknown/preparing without a current plan.",
+    "No new queue,quota,request/result/record fields or heap control block. Planned source expected72 bytes per existing8 slots=576 fixed bank bytes;scope weak inputs2 per live planned slot clear at actual finalization. Temporary one settings copy is priced explicitly and failure yields unknown metadata while actual work/admission remains original."
+  ],
+  "cases": [
+    {
+      "id": "P01",
+      "gate": "Actual cooperative default producer publishes8 footprints before worker dispatch;feature-gated active+Preparing snapshot has finite checked planned+actual union while old source preparing semantics remain unchanged."
+    },
+    {
+      "id": "P02",
+      "gate": "Eight passive current-plan queries allocate0,preserve original physical leases,input/content owners and actual unchanged world data."
+    },
+    {
+      "id": "P03",
+      "gate": "Captured feature/global content replacement does not replace queued request snapshots. Mutable prefab/strategy change or registry catalog change invalidates active plans without cancelling/dropping jobs."
+    },
+    {
+      "id": "P04",
+      "gate": "Same original jobs finish after invalidation;all actual envelopes remain known after plan metadata/weak keys retire. Retained old output survives later grid/reset and new input."
+    },
+    {
+      "id": "P05",
+      "gate": "Real default scheduler dispatch/ready/install path uses its original result ticket;new admission snapshot rejects reservation gaps and preserves old actual-source binding/consumer behavior."
+    },
+    {
+      "id": "P06",
+      "gate": "Metadata ordinary allocation refusal/missing content/foreign pin/unknown populator/provider returns unknown rather than fabricated0;actual worker continues. No recovery allocation or changed quota."
+    },
+    {
+      "id": "P07",
+      "gate": "Wrong/retired ticket,stale snapshot,missing/foreign/expired environment and checked sum/zero/exhausted stamp controls reject;actual cancel/last owner releases plans with same physical bank."
+    },
+    {
+      "id": "P08",
+      "gate": "Measure actual fixed bank/root/slot/source/snapshot sizes and weak-key bounds;request,result,buffer,lease,record and all queue capacities unchanged. Temporary settings/source values are not a stack peak claim."
+    },
+    {
+      "id": "P09",
+      "gate": "Original generation/cooperative direct/worker/retained-output/core Release routes pass at frozen implementation;canonical Release provenance."
+    },
+    {
+      "id": "P10",
+      "gate": "Independent source/runtime/references receipt/index/ledger/plan/commit witness. This closes only actual physical queued publication;unscheduled grid suffix and full terrain/five-source union remain OPEN."
+    }
+  ],
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-queued-input-publication <fresh>/publication.json",
+    "existing creator generation/cooperative worker/direct,cooperative worker source and numeric core routes",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_unit": 1200,
+    "desktop": 2400
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-c08-publication-r1",
+  "queued_plan_complete": false,
+  "T02_complete": false,
+  "C08_complete": false,
+  "full_S0_S6_complete": false
+}

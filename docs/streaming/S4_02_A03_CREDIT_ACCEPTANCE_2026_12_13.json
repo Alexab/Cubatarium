@@ -1,0 +1,105 @@
+{
+  "status": "PASS_A03_CREDIT",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CREDIT_2026_12_13.json",
+    "sha256": "69ca1d7ffef5744fdabe5c417efca5a77c9dfe77765a3b3ddb5f4e63a90334f1",
+    "bytes": 4401
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-credit-r1\\verification.json",
+    "sha256": "11baac4a6e1c7ba1960f2aea347a8364336287b95db685acf5c5aca0a3ceed95",
+    "bytes": 10045
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_credit.py",
+    "sha256": "fe3c519e9d59ec0785f776e542bfdbb240516527251f7750f154006ed1fabf42",
+    "bytes": 6122
+  },
+  "result": {
+    "settings": {
+      "accepted_before_byte_refusal": 948,
+      "actual_successor": true,
+      "base_budget": 16777216,
+      "caller_spare_capacity_ignored": true,
+      "cancelled_worker_holds_charge": true,
+      "canonical_capacity_charge": true,
+      "charged_before": 16766328,
+      "copy_boundary_cases": 16,
+      "final_charge": 0,
+      "fixed_charge": 808,
+      "normal_peak_charge": 16766328,
+      "normal_producer_readmission": true,
+      "normal_reset_releases": true,
+      "one_oversized_request_floor": true,
+      "oversized_limit": 16778774,
+      "oversized_reentry": true,
+      "refusal_before_copy": true,
+      "refusal_without_owner": true,
+      "same_snapshot_merge": true,
+      "snapshots_created": 948,
+      "worker_exact": true,
+      "worker_text_bytes": 8439
+    },
+    "checks": [
+      "G05.1",
+      "G05.4",
+      "G05.3",
+      "G05.2",
+      "G06.1",
+      "G06.2",
+      "G06.3",
+      "G06.4"
+    ],
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "sha256": "d21e540e928eccd92f0afab695f6760460e17478b372ac0c088a7104bedff3d1",
+      "bytes": 1915392
+    },
+    "names": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\runtime_name_storage_test.exe",
+      "sha256": "d90b2c2309d0d2a5e7530ee2a15e48fdcac64986c990ca121293602366f1e4a7",
+      "bytes": 830976
+    },
+    "times": {
+      "desktop": 62.94780290000199,
+      "units": 40.005573799993726,
+      "scheduler": 0.253105299998424,
+      "queued": 0.012960200008819811,
+      "coop": 0.008452900001429953,
+      "buffer": 0.0104356999945594,
+      "names": 0.013245199996163137,
+      "lease": 48.86484179999388,
+      "flow": 49.18706190001103
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "13f0d6464b38c6096534c91cc2748c062c023c905b5fd17200f9d51146a20b23",
+      "bytes": 22363648
+    },
+    "source": "611f1e6d8dbdd654959bcd50838215c37f02ab329e9afe0ce1c05074a570a862",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-names-r4\\postcommit-witness.json",
+    "sha256": "297ecf15b9cca739e2a04ac9c301d292de00c763c6738a4cfb58388117b9f915",
+    "bytes": 4827
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-credit-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_CREDIT"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile retained non-current resource publications and queued/UI callbacks, cooperative settings copies and non-scheduler workers beyond the verified scheduler pair. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Initial Flat run omitted the requested flow phase. Reused the Release executable and repeated with explicit --flow-only, retaining both reports.",
+    "Charge both immutable and worker text requests with MSVC large-allocation slack before admission and after construction. Keep raw metadata capacity distinct. Actual worker measured while stopped at the cancellation barrier. Independent native threshold checks and allocation probe agree.",
+    "Does not cover cooperative scheduling locals, unrelated callback histories or total platform costs. Startup smoke excludes routes, inspection, images, opaque depth and performance."
+  ],
+  "A03_complete": false
+}

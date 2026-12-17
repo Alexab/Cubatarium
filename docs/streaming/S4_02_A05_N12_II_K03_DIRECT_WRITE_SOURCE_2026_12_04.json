@@ -1,0 +1,228 @@
+{
+  "schema": "s4.02.a05.n12-ii.k03.direct-write-source.v1",
+  "status": "PASS_SCOPED_N12_II_K03_DIRECT_WRITE_SOURCE",
+  "date": "2026-12-04",
+  "source_commit": "33647c0233589ae772f7b617a820398be5ece0ba",
+  "source_sha256": "090747a32d39697b54ca28190bd6bab1205229271f4be9379eece5cb5dc7c35a",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K03_DIRECT_WRITE_CONTRACT_2026_12_04.json",
+    "size_bytes": 5486,
+    "sha256": "179a806b7887f109a9b2863d02b793d42aaaa3cc740b767742bc88553b72d4b1"
+  },
+  "full_N12_contract": {
+    "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
+    "size_bytes": 7334,
+    "sha256": "ffafbef446bcf0265c7fa515f83a54d6450d58f3e5706264b2b1313fe2afc87a"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/checkpoint-r1/k03-acceptance.json",
+    "schema": "a05-n12-k03-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N12_K03_DIRECT_WRITE_SOURCE"
+  },
+  "acceptance_precondition": "K03 and3/8 N12 acceptance require committed witness linking all8 C1-C8,actual frozen source and Release controls/routes,receipt/plan/index/ledger. N12 remains OPEN;K04-K08 mandatory,A05 unchanged11/32.",
+  "accepted_increment": "Actual generation grid validates radius,coordinate,cardinality and both int progress rows before queues;sorting and loop sentinels use64bit arithmetic,budget multiplication checked. Actual AdvanceGeneration pins same-call content and publishes declared full-grid extent from exact configured pipeline/context/callback source BEFORE actual GenerateColumn. Fixed per-session cumulative envelope retains older declarations across external settings,prefab,pipeline and grid changes. Actual Flat and LegacyHash full grids49 columns;actual signed Overworld wide110 declaration contains real authored output crossing base grid. Unknown/custom/derived/callback/foreign-context sources stay unsupported while data is preserved;known unaddressable declaration refuses before producer call. Actual ordinary refusal retains conservative declaration and earlier partial data;cancel retains envelope,new operation epoch/foreign/expired/forged metadata reject.8 passive queries allocate0,actual default factory fixed metadata matches ordinary bytes and retires0. Genuine actual prewrite publication omission leaves grid/generated and edited values intact but boundary[true,true,false] rejects;exact restore.10 fresh Release routes pass including K01/K02 and full original world/root/IO/signed storage/required/cooperative owners/generation-column producer.",
+  "accepted_N12_case": "K03",
+  "K03_subchecks": [
+    {
+      "id": "C1",
+      "status": "PASS"
+    },
+    {
+      "id": "C2",
+      "status": "PASS"
+    },
+    {
+      "id": "C3",
+      "status": "PASS"
+    },
+    {
+      "id": "C4",
+      "status": "PASS"
+    },
+    {
+      "id": "C5",
+      "status": "PASS"
+    },
+    {
+      "id": "C6",
+      "status": "PASS"
+    },
+    {
+      "id": "C7",
+      "status": "PASS"
+    },
+    {
+      "id": "C8",
+      "status": "PASS"
+    }
+  ],
+  "historical_fail": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r1/control-r1/build/outcome.json",
+    "size_bytes": 664338,
+    "sha256": "3ba88523859450dbb6e3e870b5e7369e9b39d4c0c312d4328cf71c2640b5cad0"
+  },
+  "fixture_addendum": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K03_FIXTURE_DECLARATION_ADDENDUM_2026_12_04.json",
+    "size_bytes": 841,
+    "sha256": "3fc7082bf7ad1af5e534536d6b996f79017a87b405f73dad5acf7abdd895daeb"
+  },
+  "historical_runtime_fail": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r2/positive-focused-r1/outcome.json",
+    "size_bytes": 665454,
+    "sha256": "00fb911a361db02b983ce8f9bea38996419151ffb8081ab34274d9e5aee0715d"
+  },
+  "fixture_owner_map": {
+    "path": "docs/streaming/S4_02_A05_N12_II_K03_FIXTURE_OWNER_MAP_2026_12_04.json",
+    "size_bytes": 2348,
+    "sha256": "256843520d856e99a237ae105b5d6cb2cdc1a7e96d17611da450ee0e2f98d102"
+  },
+  "actual_results": {
+    "N12_complete": false,
+    "boundary_checks": [
+      true,
+      true,
+      true
+    ],
+    "boundary_data_preserved": true,
+    "cases": {
+      "C1": true,
+      "C2": true,
+      "C3": true,
+      "C4": true,
+      "C5": true,
+      "C6": true,
+      "C7_positive_boundary": true
+    },
+    "custom_and_unknown_producer_data_preserved": true,
+    "factory_bytes": 1416,
+    "factory_model": 1416,
+    "fixed_direct_metadata_bytes": 104,
+    "flat_columns": 49,
+    "grid_chunk_columns": 49,
+    "grid_samples": 9409,
+    "grid_worker_samples": 12544,
+    "legacy_columns": 49,
+    "new_per_column_fields": 0,
+    "old_output_preserved_after_config_library_pipeline_changes": true,
+    "ordinary_refusal_preserves_prewrite_domain": true,
+    "schema": "cooperative-terrain-direct-k03.v1",
+    "source_query_count": 8,
+    "source_query_requests": 0,
+    "status": "PASS_SCOPED_N12_II_K03_DIRECT_WRITE_SOURCE",
+    "whole_N_qualified": false,
+    "wide_actual_columns": 50,
+    "wide_columns_upper": 110,
+    "worker_entry_handoff_source_qualified": false
+  },
+  "prior_K02_receipt": {
+    "path": "docs/streaming/S4_02_A05_N12_I_K02_INPUT_PREDECESSOR_SOURCE_2026_12_04.json",
+    "size_bytes": 10180,
+    "sha256": "34cc7d38fcd8dfec21229e5446d87206a135e73c7c28cbc2d687d4bcf5432ede"
+  },
+  "prior_K02_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/checkpoint-r1/k02-acceptance.json",
+    "schema": "a05-n12-k02-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N12_K02_INPUT_PREDECESSOR_SOURCE"
+  },
+  "prior_full_N11_receipt": {
+    "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
+    "size_bytes": 25565,
+    "sha256": "61851f58f161b6e464a5d74d7d685c1fb885212ebb5acb70f5a3102c8916f208"
+  },
+  "prior_full_N11_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/checkpoint-r1/n11-full-acceptance.json",
+    "schema": "a05-n11-full-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
+  },
+  "source_omission": "PASS_EXPECTED_FAIL_ACTUAL_DIRECT_PREWRITE_ROW_DATA_PRESERVED",
+  "exact_restore": true,
+  "affected_original_consumers": {
+    "k01": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/retained-k01-r1/outcome.json",
+      "size_bytes": 665408,
+      "sha256": "9b639f60c8600981a046fc869fbd294e74787f1aec27d567f26cb1e0657e0bd5"
+    },
+    "k02": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/retained-k02-r1/outcome.json",
+      "size_bytes": 665408,
+      "sha256": "026bd3eae5377a30378360b628bef31171e1f36e4a8619fecee2b8a0c17262f7"
+    },
+    "world": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/original-world-r1/outcome.json",
+      "size_bytes": 665379,
+      "sha256": "8bcac241138f7039666b042df75be327c85efe528e77aaf69faff5a4f607490a"
+    },
+    "root": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/original-root-r1/outcome.json",
+      "size_bytes": 665374,
+      "sha256": "ab6b8e6fc3e52614c1ef7c9fd563d41a7f067b6e1dca426ed149e6fc49902d11"
+    },
+    "io": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/original-io-r1/outcome.json",
+      "size_bytes": 665351,
+      "sha256": "91b88e6bdb079b495c8fa929491a0f45186a4b53511afadd7a2f8e03a438f0f2"
+    },
+    "negative-height": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/original-negative-height-r1/outcome.json",
+      "size_bytes": 665020,
+      "sha256": "de127f6f11b4a09b0957713a1078b328733d628dff3029a2c3013cac00a4cef7"
+    },
+    "required": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/original-required-r1/outcome.json",
+      "size_bytes": 664990,
+      "sha256": "12142e2137647b0e607669416f4cd7e868f36dd72bd7d77cee3bc6043e49888f"
+    },
+    "owners": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/original-cooperative-owners-r1/outcome.json",
+      "size_bytes": 665468,
+      "sha256": "4984299ac123a859b16e101e7c5c7a6086712ed2c37163cf5ce988b032dfefad"
+    },
+    "generation": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/original-generation-source-r1/outcome.json",
+      "size_bytes": 665446,
+      "sha256": "d4c6d912d67980635afb43545271b0320990b23018eff5c26595bbb2b90a0cda"
+    }
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/independent-verification.json",
+    "size_bytes": 27846,
+    "sha256": "58c8004b1ff2ae3d0a7364800886f7b017a0430e89339df451533e885213b2f5"
+  },
+  "protected_refs_count": 85,
+  "metrics": {
+    "scope": "Measured K03 increment only;no forecast",
+    "K03_subchecks_expected": 8,
+    "K03_subchecks_pass": 8,
+    "K03_subchecks_untested": 0,
+    "genuine_expected_fail_controls": 1,
+    "historical_failed_attempts": 2,
+    "historical_failure_closed": "C3538 split;after owner map,manual contexts resolve block slots as normal factory does. Production and gates unchanged",
+    "positive_routes": 10,
+    "build_seconds": 65.87318280013278,
+    "verification_seconds": 9.462101199897006,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N12_cases": "3/8",
+  "N12_phases": "1/3",
+  "N12_I_cases": "2/2",
+  "N12_II_cases": "1/4",
+  "N12_complete": false,
+  "A05_cases": "11/32_UNCHANGED",
+  "A05_P2_cases": "3/8_UNCHANGED",
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "worker_entry_handoff_source_qualified": false,
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "K01/K02 operation inputs and K03 past direct declarations only. K03 actual direct write source accepted;K04 captured queued/active/ready/returned/escaped output,K05 startup/entry/handoff/retarget old leases,K06 lifecycle/current world/epoch,K07 original consumers and K08 full N12 acceptance remain required. Accepted N11 full8,N10,P1,N09,A01,A02,K01/K02 retained. Full N13-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81/OS scan/full audit restart. Canonical exact Windows Release/provenance before later native/final acceptance.",
+  "next_action": "35/42 packages;23 cards;A05 remains11/32,P2 3/8. K01/K02 and N11 full8/N10/P1/N09/A01/A02 retained. K03 checked grid and actual cumulative direct prewrite source accepted only with committed witness;N12 OPEN3/8,phaseI2/2,phaseII1/4. NEXT K04 actual captured cooperative queued/active/ready/returned/escaped output source and last owner;then K05 entry/handoff/retarget,K06 lifecycle/current world/epoch,K07/K08 full N12 acceptance. Direct declarations do not qualify worker/entry/global N. All N13-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No audit restart/W81 scan/new tolerances;Release only,root sequential,no agents;canonical before later native/final acceptance.",
+  "agent_policy": "Sequential root,no agents without acute necessity"
+}

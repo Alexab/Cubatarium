@@ -44,6 +44,7 @@ function(cubatarium_add_test)
 endfunction()
 
 
+
 # MSVC desktop static CRT (/MT). Skip for GNU-style Clang on Windows (e.g. linux-ninja preset).
 set(CUBATARIUM_MSVC_DESKTOP FALSE)
 if(WIN32)
@@ -97,6 +98,12 @@ endif()
 # every build by the cubatarium_version target (see cmake/GenerateVersionHeader.cmake).
 set(CUBATARIUM_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
 file(MAKE_DIRECTORY "${CUBATARIUM_GENERATED_DIR}")
+set(CUBATARIUM_CRT_FILE_TABLE_PROFILE 0)
+if(CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION STREQUAL "10.0.26100.0")
+    set(CUBATARIUM_CRT_FILE_TABLE_PROFILE 1)
+endif()
+file(GENERATE OUTPUT "${CUBATARIUM_GENERATED_DIR}/WindowsCrtFileTableProfile.h"
+    CONTENT "#pragma once\n#define CUBATARIUM_CRT_FILE_TABLE_PROFILE ${CUBATARIUM_CRT_FILE_TABLE_PROFILE}\n")
 set(_cubatarium_version_args
     -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
     -DTEMPLATE=${CMAKE_SOURCE_DIR}/src/Version.h.in
@@ -137,7 +144,12 @@ if(NOT ANDROID)
     find_package(GLEW REQUIRED)
     find_package(Freetype REQUIRED)
     find_package(nlohmann_json REQUIRED)
-    find_package(glog CONFIG REQUIRED)
+    include(cmake/CubatariumJsonLexer.cmake)
+    if(CUBATARIUM_MSVC_DESKTOP)
+        include(cmake/CubatariumGlog.cmake)
+    else()
+        find_package(glog CONFIG REQUIRED)
+    endif()
     # vcpkg glog exports /Zc:__cplusplus for MSVC ABI; clang++ (GNU driver) rejects it.
     if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
        AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU")
@@ -290,6 +302,9 @@ set(SOURCES
     src/Creatures/Player/User.cpp
     src/Render/Engine/ViewEngine.cpp
     src/World/Core/World.cpp
+    src/World/Core/WorldOwnedStorage.cpp
+    src/World/Core/WorldMemberCallbackStorage.cpp
+    src/Core/Memory/RootStorageSource.cpp
     src/World/Core/MarkRelitInstall.cpp
     src/World/Adapters/WorldRenderReadAdapter.cpp
     src/World/Core/WorldViewBinding.cpp
@@ -320,6 +335,7 @@ set(SOURCES
     src/World/Lighting/LightingSeedBackendFactory.cpp
     src/World/Persistence/WorldPersistence.cpp
     src/World/Streaming/WorldStreaming.cpp
+    src/World/Streaming/DirectTerrainWorldSource.cpp
     src/World/Streaming/MemoryBudgetController.cpp
     src/World/Streaming/ChunkEmergeCoordinator.cpp
     src/World/Streaming/ColumnFlowScheduler.cpp
@@ -382,6 +398,10 @@ set(SOURCES
     src/Render/Engine/GreedyGpuPublication.cpp
     src/Render/Engine/GreedyVertexPool.cpp
     src/Render/Engine/GreedyVertexPoolLifetime.cpp
+    src/Render/Lighting/SectionLightAtlas.cpp
+    src/Render/Lighting/SectionLightBindingTable.cpp
+    src/Render/Lighting/SectionRenderLightBindings.cpp
+    src/Render/Lighting/SectionLightDrawTable.cpp
     src/Render/Engine/CrossGpuBackend.cpp
     src/Render/Backend/RenderBackendFactory.cpp
     src/Render/Backend/RenderBackendSelect.cpp
@@ -401,6 +421,7 @@ set(SOURCES
     src/Render/Mesh/GpuFluidColumnScan.cpp
     src/World/Lighting/GpuSkylightColumnSeed.cpp
     src/World/Lighting/GpuBlocklightFlood.cpp
+    src/World/Lighting/GpuLightTransport.cpp
     src/Render/Engine/MdiVertexPoolStore.cpp
     src/Render/Engine/DistanceFog.cpp
     src/Render/Engine/HorizonFogColor.cpp
@@ -587,13 +608,17 @@ set(SOURCES
     src/Gui/Screens/PlayerWindowScreen.cpp
     src/Gui/Screens/CharacterSheetScreen.cpp
     src/Gui/Screens/CreativePaletteScreen.cpp
-    src/Gui/Screens/SurvivalInventoryScreen.cpp
     src/Gui/Screens/DeathScreen.cpp
     src/Gui/Screens/CraftingScreen.cpp
     src/Gui/Screens/AnvilScreen.cpp
     src/Gui/Screens/WorldGenPaletteScreen.cpp
     src/Gui/Screens/WorldProgressScreen.cpp
     src/App/Platform/AppRunner.cpp
+    src/App/Platform/StreamingSchedulerReinitProbe.cpp
+    src/App/Platform/AsyncIoStorageFixture.cpp
+    src/App/ApplicationOperationStorage.cpp
+    src/App/StoredApplicationActions.cpp
+    src/App/Diagnostics/DiagnosticFlightController.cpp
     src/App/Platform/DesktopPlatformPaths.cpp
     src/App/Platform/GameDataRoot.cpp
     src/App/Platform/DesktopPlatformWindow.cpp
@@ -601,6 +626,13 @@ set(SOURCES
     src/App/Platform/Log.cpp
     src/App/Platform/WorkerJobKind.cpp
 )
+
+# AppRunner includes the opt-in native diagnostics. Its Release object may
+# exceed the standard COFF section count as those typed checks grow.
+if(CUBATARIUM_MSVC_DESKTOP)
+  set_property(SOURCE src/App/Platform/AppRunner.cpp APPEND PROPERTY
+      COMPILE_OPTIONS "$<$<CONFIG:Release>:/bigobj>")
+endif()
 
 set(HEADERS
     src/Render/Camera/Camera.h
@@ -637,6 +669,7 @@ set(HEADERS
     src/World/Lighting/LightUtil.h
     src/World/Lighting/ChunkLighting.h
     src/World/Lighting/ChunkRelightSnapshot.h
+    src/World/Lighting/LightCalculationSettlement.h
     src/World/Lighting/AsyncRelightBuilder.h
     src/World/Lighting/IULightingPipeline.h
     src/World/Lighting/FullLightingPipeline.h
@@ -785,7 +818,6 @@ set(HEADERS
     src/Gui/Screens/ConsoleScreen.h
     src/Gui/Screens/WorldGenPaletteScreen.h
     src/Gui/Screens/CreativePaletteScreen.h
-    src/Gui/Screens/SurvivalInventoryScreen.h
     src/Gui/Screens/DeathScreen.h
     src/Gui/Screens/CraftingScreen.h
     src/Gui/Screens/AnvilScreen.h
@@ -937,8 +969,12 @@ if(MSVC AND CMAKE_GENERATOR MATCHES "^Visual Studio")
     target_compile_definitions(CubatariumCompileConfig INTERFACE
         $<$<CONFIG:Debug>:CUBATARIUM_DEBUG>
     )
+    if(CUBATARIUM_MSVC_DESKTOP)
+        target_compile_definitions(CubatariumCompileConfig INTERFACE CUBATARIUM_GLOG_RESOURCE_SOURCE=1)
+    endif()
     if(WIN32)
         target_compile_definitions(CubatariumCompileConfig INTERFACE WIN32 GLEW_STATIC)
+        target_link_libraries(CubatariumCompileConfig INTERFACE ole32 uuid)
     endif()
     if(CUBATARIUM_ENABLE_TRACY)
         target_link_libraries(CubatariumCompileConfig INTERFACE TracyClient)
@@ -962,6 +998,10 @@ if(MSVC AND CMAKE_GENERATOR MATCHES "^Visual Studio")
     foreach(_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
         set(_object_target "CubatariumObjects_${_group}")
         add_library(${_object_target} OBJECT ${CUBATARIUM_OBJECT_SOURCES_${_group}})
+        # The executable's dependency only orders its own sources/link. These
+        # object libraries also include Version.h and must see the refreshed
+        # header before their compiler dependency scan, including MSBuild's.
+        add_dependencies(${_object_target} cubatarium_version)
         target_link_libraries(${_object_target} PRIVATE CubatariumCompileConfig)
         set_property(TARGET ${_object_target} PROPERTY
             MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
@@ -978,6 +1018,61 @@ if(MSVC)
     target_compile_options(${PROJECT_NAME} PRIVATE /MP)
 endif()
 
+cubatarium_add_test(NAME position_assignment_audit_test
+    SOURCES src/Test/PositionAssignmentAuditTest.cpp
+    LIBRARIES glm::glm)
+add_test(NAME position_assignment_audit_test COMMAND $<TARGET_FILE:position_assignment_audit_test>)
+set_tests_properties(position_assignment_audit_test PROPERTIES LABELS "unit;streaming")
+
+cubatarium_add_test(NAME world_vertical_profile_test
+    SOURCES src/Test/WorldVerticalProfileTest.cpp src/World/Math/GridMath.cpp
+    LIBRARIES glm::glm)
+add_test(NAME world_vertical_profile_test COMMAND $<TARGET_FILE:world_vertical_profile_test>)
+set_tests_properties(world_vertical_profile_test PROPERTIES LABELS "unit;streaming")
+
+cubatarium_add_test(NAME mesh_reconcile_snapshot_test
+    SOURCES src/Test/MeshReconcileSnapshotTest.cpp
+    LIBRARIES glm::glm)
+add_test(NAME mesh_reconcile_snapshot_test COMMAND $<TARGET_FILE:mesh_reconcile_snapshot_test>)
+set_tests_properties(mesh_reconcile_snapshot_test PROPERTIES LABELS "unit;streaming")
+
+cubatarium_add_test(NAME light_cache_certificate_test
+    SOURCES src/Test/LightCacheCertificateTest.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME light_cache_certificate_test COMMAND $<TARGET_FILE:light_cache_certificate_test>)
+set_tests_properties(light_cache_certificate_test PROPERTIES LABELS "unit;streaming")
+
+cubatarium_add_test(NAME diagnostic_flight_controller_test
+    SOURCES src/Test/DiagnosticFlightControllerTest.cpp
+            src/App/Diagnostics/DiagnosticFlightController.cpp
+    LIBRARIES glm::glm)
+add_test(NAME diagnostic_flight_controller_test COMMAND $<TARGET_FILE:diagnostic_flight_controller_test>)
+set_tests_properties(diagnostic_flight_controller_test PROPERTIES LABELS "unit;streaming")
+
+cubatarium_add_test(NAME diagnostic_flight_replay_test
+    SOURCES src/Test/DiagnosticFlightReplayTest.cpp
+            src/App/Diagnostics/DiagnosticFlightController.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME diagnostic_flight_replay_test COMMAND $<TARGET_FILE:diagnostic_flight_replay_test>)
+set_tests_properties(diagnostic_flight_replay_test PROPERTIES LABELS "unit;streaming")
+
+cubatarium_add_test(NAME diagnostic_flight_replay
+    SOURCES src/App/Diagnostics/DiagnosticFlightReplayMain.cpp
+            src/App/Diagnostics/DiagnosticFlightController.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME diagnostic_world_actions_test
+    SOURCES src/Test/DiagnosticWorldActionsTest.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME diagnostic_world_actions_test COMMAND $<TARGET_FILE:diagnostic_world_actions_test>)
+set_tests_properties(diagnostic_world_actions_test PROPERTIES LABELS "unit;streaming")
+
+cubatarium_add_test(NAME framebuffer_surface_cell_test
+    SOURCES src/Test/FramebufferSurfaceCellTest.cpp src/World/Math/GridMath.cpp
+    LIBRARIES glm::glm)
+add_test(NAME framebuffer_surface_cell_test COMMAND $<TARGET_FILE:framebuffer_surface_cell_test>)
+set_tests_properties(framebuffer_surface_cell_test PROPERTIES LABELS "unit;rendering")
+
 cubatarium_add_test(NAME chunk_load_priority_test
     SOURCES
         src/World/Chunks/ChunkLoadPriority.cpp
@@ -987,6 +1082,12 @@ cubatarium_add_test(NAME chunk_load_priority_test
 cubatarium_add_test(NAME completed_job_queue_test
     SOURCES
         src/Test/CompletedJobQueueTest.cpp)
+
+cubatarium_add_test(NAME ready_data_admission_test
+    SOURCES src/Test/ReadyDataAdmissionTest.cpp
+    LIBRARIES glm::glm)
+add_test(NAME ready_data_admission_test COMMAND $<TARGET_FILE:ready_data_admission_test>)
+set_tests_properties(ready_data_admission_test PROPERTIES LABELS "unit;streaming")
 
 cubatarium_add_test(NAME audio_event_queue_test
     SOURCES
@@ -1037,13 +1138,59 @@ cubatarium_add_test(NAME terrain_column_util_test
     DEFINITIONS CUTUM_PHYSICS_LIGHT_REGISTRY
     LIBRARIES glm::glm)
 
+cubatarium_add_test(NAME chunk_residency_trace_test
+    SOURCES src/Test/ChunkResidencyTraceTest.cpp
+    LIBRARIES glm::glm Threads::Threads)
+add_test(NAME chunk_residency_trace_overflow_test
+    COMMAND $<TARGET_FILE:chunk_residency_trace_test> overflow)
+set_tests_properties(chunk_residency_trace_overflow_test PROPERTIES LABELS "unit")
+add_test(NAME chunk_residency_trace_start_column_test
+    COMMAND $<TARGET_FILE:chunk_residency_trace_test> start)
+set_tests_properties(chunk_residency_trace_start_column_test PROPERTIES LABELS "unit")
+add_test(NAME chunk_residency_trace_secondary_test
+    COMMAND $<TARGET_FILE:chunk_residency_trace_test> secondary)
+add_test(NAME chunk_residency_trace_secondary_overflow_test
+    COMMAND $<TARGET_FILE:chunk_residency_trace_test> secondary-overflow)
+set_tests_properties(chunk_residency_trace_secondary_test
+    chunk_residency_trace_secondary_overflow_test PROPERTIES LABELS "unit")
+
+cubatarium_add_test(NAME chunk_streamer_committed_column_test
+    SOURCES
+        src/World/IO/BinaryChunkSerializer.cpp
+        src/World/Chunks/Chunk.cpp
+        src/World/Chunks/ChunkManager.cpp
+        src/World/Chunks/ChunkBuffer.cpp
+        src/World/Chunks/TerrainColumnUtil.cpp
+        src/World/Chunks/ChunkStreamer.cpp
+        src/World/Chunks/ChunkLoadPriority.cpp
+        src/World/Physics/CollisionReadiness.cpp
+        src/World/Core/RuntimeTuning.cpp
+        src/World/Core/BlockWorld.cpp
+        src/World/Core/IUBlockWriter.cpp
+        src/Blocks/BlockRegistry.cpp
+        src/Blocks/BlockDefinition.cpp
+        src/Blocks/BlockDefinitionStorage.cpp
+        src/World/Physics/MaterialReactionRules.cpp
+        src/World/Physics/MaterialReactionRulesRegistry.cpp
+        src/World/Math/FluidCellState.cpp
+        src/World/Math/GridMath.cpp
+        src/Test/ChunkStreamerCommittedColumnTest.cpp
+    DEFINITIONS CUTUM_PHYSICS_LIGHT_REGISTRY
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+
 cubatarium_add_test(NAME negative_height_storage_test
     SOURCES
+        src/Core/Jobs/JobThreadPool.cpp
+        src/Core/Jobs/JobThreadBudget.cpp
+        src/App/Platform/WorkerJobKind.cpp
+        src/World/IO/AsyncChunkIO.cpp
         src/World/Chunks/Chunk.cpp
         src/World/Chunks/ChunkManager.cpp
         src/World/Chunks/ChunkBuffer.cpp
         src/World/Chunks/TerrainColumnUtil.cpp
         src/World/Core/BlockWorld.cpp
+        src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/Lighting/LightUtil.cpp
         src/World/Core/IUBlockWriter.cpp
         src/World/IO/BinaryChunkSerializer.cpp
         src/World/IO/JsonChunkSerializer.cpp
@@ -1058,13 +1205,19 @@ cubatarium_add_test(NAME negative_height_storage_test
         src/World/Math/GridMath.cpp
         src/Test/NegativeHeightStorageTest.cpp
     DEFINITIONS CUTUM_PHYSICS_LIGHT_REGISTRY
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json Threads::Threads)
 
 cubatarium_add_test(NAME world_mesh_service_test
     SOURCES
         src/Render/Mesh/ChunkDirtySet.cpp
         src/Test/WorldMeshServiceTest.cpp
     LIBRARIES glm::glm)
+
+cubatarium_add_test(NAME chunk_dirty_storage_source_test
+    SOURCES
+        src/Render/Mesh/ChunkDirtySet.cpp
+        src/Test/ChunkDirtyStorageSourceTest.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 
 cubatarium_add_test(NAME chunk_mesh_revision_test
     SOURCES
@@ -1105,6 +1258,7 @@ cubatarium_add_test(NAME locomotion_state_derive_test
     SOURCES
         src/Creatures/Locomotion/LocomotionStateDerive.cpp
         src/Creatures/Locomotion/CreatureLocomotionFacts.cpp
+        src/World/Math/GridMath.cpp
         src/Test/LocomotionStateDeriveTest.cpp
     LIBRARIES glm::glm)
 
@@ -1349,6 +1503,7 @@ cubatarium_add_test(NAME capture_worker_integration_test
         src/Render/Mesh/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Test/CaptureWorkerIntegrationTest.cpp
+    DEFINITIONS CUBATARIUM_CAPTURE_WORKER_FIXTURE=1
     LIBRARIES glm::glm)
 
 cubatarium_add_test(NAME capture_incremental_test
@@ -1371,6 +1526,7 @@ cubatarium_add_test(NAME capture_token_validation_test
         src/Render/Mesh/MeshCaptureStore.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Test/CaptureTokenValidationTest.cpp
+    DEFINITIONS CUBATARIUM_CAPTURE_WORKER_FIXTURE=1
     LIBRARIES glm::glm)
 
 set(PHYSICS_FLUID_SIM_SOURCES
@@ -1750,6 +1906,12 @@ set_tests_properties(environment_light_test PROPERTIES LABELS "unit;creatures")
 # Collision boxes must match the visible glTF model (see tools/creature_bounds_audit.py).
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+  foreach(engine_tool_test IN ITEMS engine_smoke_verdict engine_smoke_run)
+    add_test(NAME ${engine_tool_test}_test
+        COMMAND ${Python3_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tools/test_${engine_tool_test}.py"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_tests_properties(${engine_tool_test}_test PROPERTIES LABELS "unit;streaming")
+  endforeach()
   add_test(NAME creature_bounds_audit_test
       COMMAND ${Python3_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tools/creature_bounds_audit.py" --check
       WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
@@ -1795,6 +1957,7 @@ cubatarium_add_test(NAME chunk_lighting_propagation_test
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
         src/World/Lighting/LightUtil.cpp
         src/World/Lighting/ChunkLighting.cpp
+        src/World/Lighting/FullLightingPipeline.cpp
         src/World/Lighting/ChunkRelightSnapshot.cpp
         src/Test/GpuBlocklightFloodHostStub.cpp
         src/Test/GpuSkylightSeedHostStub.cpp
@@ -1802,11 +1965,18 @@ cubatarium_add_test(NAME chunk_lighting_propagation_test
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 
+foreach(_sync_light_mode sync-noop sync-neighbor sync-halo unknown-boundary sparse-sky sync-parity edit-contract edit-memory six-faces)
+  add_test(NAME light_${_sync_light_mode}_test
+      COMMAND $<TARGET_FILE:chunk_lighting_propagation_test> --${_sync_light_mode})
+  set_tests_properties(light_${_sync_light_mode}_test PROPERTIES LABELS "unit;lighting;streaming")
+endforeach()
+
 cubatarium_add_test(NAME chunk_bulk_blocklight_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
         src/World/Lighting/LightUtil.cpp
         src/World/Lighting/ChunkLighting.cpp
+        src/World/Lighting/ChunkRelightSnapshot.cpp
         src/Test/GpuBlocklightFloodHostStub.cpp
         src/Test/GpuSkylightSeedHostStub.cpp
         src/Test/ChunkBulkBlockLightTest.cpp
@@ -1850,7 +2020,9 @@ cubatarium_add_test(NAME fluid_mesh_faces_test
 
 cubatarium_add_test(NAME fog_range_smoother_test
     SOURCES
-        src/Test/FogRangeSmootherTest.cpp)
+        src/Test/FogRangeSmootherTest.cpp
+        src/Render/Engine/DistanceFog.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 
 cubatarium_add_test(NAME seam_absent_neighbor_test
     SOURCES
@@ -1934,12 +2106,100 @@ cubatarium_add_test(NAME relight_install_planner_test
         src/Test/RelightInstallPlannerTest.cpp
     LIBRARIES glm::glm)
 
+cubatarium_add_test(NAME section_light_field_ownership_test
+    SOURCES
+        src/Test/SectionLightFieldOwnershipTest.cpp
+        src/World/Chunks/Chunk.cpp
+        src/World/Chunks/ChunkManager.cpp
+        src/World/Math/FluidCellState.cpp
+        src/World/Math/GridMath.cpp
+    LIBRARIES glm::glm)
+add_test(NAME section_light_field_ownership_test
+    COMMAND $<TARGET_FILE:section_light_field_ownership_test>)
+set_tests_properties(section_light_field_ownership_test PROPERTIES LABELS "unit;lighting;streaming")
+
 cubatarium_add_test(NAME chunk_render_demand_test
     SOURCES
         src/Test/ChunkRenderDemandTest.cpp
         src/World/Streaming/ChunkRenderDemand.cpp
+        src/World/Math/GridMath.cpp
+        src/World/Chunks/Chunk.cpp
+        src/World/Math/FluidCellState.cpp
         src/World/Diagnostics/JobStageTrace.cpp
     LIBRARIES glm::glm)
+
+cubatarium_add_test(NAME async_relight_lifecycle_test
+    SOURCES
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/Blocks/BlockDefinitionStorage.cpp
+        src/World/Lighting/LightUtil.cpp
+        src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/Lighting/AsyncRelightBuilder.cpp
+        src/World/Diagnostics/JobStageTrace.cpp
+        src/Core/Jobs/JobThreadPool.cpp
+        src/Core/Jobs/JobThreadBudget.cpp
+        src/Core/Jobs/PipelineAdmission.cpp
+        src/App/Platform/WorkerJobKind.cpp
+        src/Test/AsyncRelightLifecycleTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+
+if(CUBATARIUM_MSVC_DESKTOP)
+  cubatarium_add_test(NAME log_allocation_lifecycle_test
+      SOURCES src/App/Platform/Log.cpp src/App/Platform/WorkerJobKind.cpp src/WorldGen/Core/Noise.cpp src/Test/LogAllocationLifecycleTest.cpp
+      LIBRARIES glog::glog nlohmann_json::nlohmann_json
+      WIN32_LIBRARIES dbghelp)
+  add_test(NAME log_allocation_lifecycle_test COMMAND $<TARGET_FILE:log_allocation_lifecycle_test>
+      ${CMAKE_CURRENT_BINARY_DIR}/log-allocation-lifecycle.json)
+  set_tests_properties(log_allocation_lifecycle_test PROPERTIES LABELS "integration;memory;logging" TIMEOUT 120)
+  add_test(NAME log_runtime_source_test COMMAND $<TARGET_FILE:log_allocation_lifecycle_test>
+      --source-profile ${CMAKE_CURRENT_BINARY_DIR}/log-runtime-source.json)
+  set_tests_properties(log_runtime_source_test PROPERTIES LABELS "integration;memory;logging" TIMEOUT 120)
+  add_test(NAME glog_resource_source_test COMMAND $<TARGET_FILE:log_allocation_lifecycle_test>
+      --resources ${CMAKE_CURRENT_BINARY_DIR}/glog-resource-source.json)
+  set_tests_properties(glog_resource_source_test PROPERTIES LABELS "integration;memory;logging" TIMEOUT 120)
+endif()
+add_test(NAME async_relight_lifecycle_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test>)
+set_tests_properties(async_relight_lifecycle_test PROPERTIES TIMEOUT 20)
+add_test(NAME async_relight_storage_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --storage)
+set_tests_properties(async_relight_storage_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+add_test(NAME async_relight_resize_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --resize)
+set_tests_properties(async_relight_resize_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+add_test(NAME async_relight_overflow_refusal_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --overflow-refusal)
+set_tests_properties(async_relight_overflow_refusal_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+add_test(NAME async_relight_pipeline_storage_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --pipeline-storage)
+set_tests_properties(async_relight_pipeline_storage_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+if(CUBATARIUM_MSVC_DESKTOP)
+  add_test(NAME async_relight_working_storage_test
+      COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --working-storage)
+  set_tests_properties(async_relight_working_storage_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+endif()
+add_test(NAME async_relight_capture_domain_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --capture-domain)
+set_tests_properties(async_relight_capture_domain_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 30)
+add_test(NAME relight_compute_storage_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --compute-storage)
+set_tests_properties(relight_compute_storage_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+add_test(NAME relight_retry_pressure_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --retry-pressure)
+set_tests_properties(relight_retry_pressure_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+add_test(NAME relight_retry_retirement_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --retry-retirement)
+set_tests_properties(relight_retry_retirement_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+if(CUBATARIUM_MSVC_DESKTOP)
+  add_test(NAME air_relight_install_test
+      COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --air-field-install)
+  set_tests_properties(air_relight_install_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+endif()
+add_test(NAME catalog_relight_queue_owners_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --catalog-queue-owners
+        ${CMAKE_CURRENT_BINARY_DIR}/catalog-relight-queue-owners.json)
+set_tests_properties(catalog_relight_queue_owners_test PROPERTIES LABELS "integration;catalog" TIMEOUT 120)
 
 cubatarium_add_test(NAME relight_result_install_test
     SOURCES
@@ -1947,18 +2207,44 @@ cubatarium_add_test(NAME relight_result_install_test
         src/Blocks/BlockDefinitionStorage.cpp
         src/World/Lighting/LightUtil.cpp
         src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/Streaming/ChunkRenderDemand.cpp
+        src/World/Diagnostics/JobStageTrace.cpp
         src/Test/RelightResultInstallTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+
+add_test(NAME pending_light_coverage_test
+    COMMAND $<TARGET_FILE:relight_result_install_test> --pending-coverage)
+set_tests_properties(pending_light_coverage_test PROPERTIES LABELS "unit;streaming;lighting")
+add_test(NAME light_calculation_certificate_test
+    COMMAND $<TARGET_FILE:relight_result_install_test> --light-proof)
+set_tests_properties(light_calculation_certificate_test PROPERTIES LABELS "unit;streaming;lighting")
+add_test(NAME section_light_geometry_test
+    COMMAND $<TARGET_FILE:relight_result_install_test> --geometry-halo)
+set_tests_properties(section_light_geometry_test PROPERTIES LABELS "unit;streaming;lighting;cpu")
+add_test(NAME section_light_job_order_test
+    COMMAND $<TARGET_FILE:relight_result_install_test> --job-order)
+set_tests_properties(section_light_job_order_test PROPERTIES LABELS "unit;streaming;lighting;cpu" TIMEOUT 120)
+add_test(NAME demanded_air_lifetime_test
+    COMMAND $<TARGET_FILE:relight_result_install_test> --demand-air)
+set_tests_properties(demanded_air_lifetime_test PROPERTIES LABELS "unit;streaming;lighting;cpu" TIMEOUT 30)
+add_test(NAME section_skylight_frontier_test
+    COMMAND $<TARGET_FILE:relight_result_install_test> --sky-frontier)
+set_tests_properties(section_skylight_frontier_test PROPERTIES LABELS "unit;streaming;lighting;cpu" TIMEOUT 30)
 
 cubatarium_add_test(NAME gpu_skylight_seed_fluid_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
         src/Blocks/BlockDefinitionStorage.cpp
         src/World/Lighting/LightUtil.cpp
+        src/World/Lighting/GpuSkylightColumnSeed.cpp
         src/Test/GpuSkylightSeedFluidTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME required_data_coverage_test
+    SOURCES src/Test/RequiredDataCoverageTest.cpp
+    LIBRARIES glm::glm)
 
 cubatarium_add_test(NAME mark_relit_integration_test
     SOURCES
@@ -1968,6 +2254,10 @@ cubatarium_add_test(NAME mark_relit_integration_test
 cubatarium_add_test(NAME focus_ingress_policy_test
     SOURCES
         src/Test/FocusIngressPolicyTest.cpp)
+
+cubatarium_add_test(NAME nearest_visible_slice_test
+    SOURCES src/Test/NearestVisibleSliceTest.cpp
+    LIBRARIES glm::glm)
 
 cubatarium_add_test(NAME frame_streaming_budget_test
     SOURCES
@@ -2104,6 +2394,17 @@ cubatarium_add_test(NAME gpu_greedy_face_extract_test
         src/Render/Mesh/ChunkMeshSnapshot.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME greedy_face_batch_storage_test
+    SOURCES src/Test/GreedyFaceBatchStorageTest.cpp
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/Render/Mesh/ChunkMeshSnapshot.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME greedy_face_batch_storage_test
+    COMMAND $<TARGET_FILE:greedy_face_batch_storage_test>)
+set_tests_properties(greedy_face_batch_storage_test PROPERTIES
+    LABELS "unit;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
 
 cubatarium_add_test(NAME gpu_extract_mesher_parity_test
     SOURCES
@@ -2281,7 +2582,27 @@ cubatarium_add_test(NAME fluid_placement_liquid_decor_test
 
 cubatarium_add_test(NAME decor_mesh_integration_test
     SOURCES
+        src/World/Mesh/WorldMeshService.cpp
+        src/World/Mesh/EditMeshRemeshPolicy.cpp
+        src/Test/WorldMeshServiceCameraStub.cpp
+        src/World/IO/BinaryChunkSerializer.cpp
+        src/Render/Engine/ShaderManager.cpp
+        src/App/Platform/IUPlatformPaths.cpp
+        src/Render/Engine/CrossGpuBackend.cpp
+        src/Render/Engine/GreedyGpuBackend.cpp
+        src/Render/Engine/GreedyGpuPublication.cpp
+        src/Render/Engine/GreedyVertexPool.cpp
+        src/Render/Engine/MdiVertexPoolStore.cpp
+        src/Render/Backend/GpuHotPathFallback.cpp
+        src/World/Core/RuntimeTuning.cpp
+        src/Render/Lighting/SectionLightDrawTable.cpp
+        src/Render/Lighting/SectionLightAtlas.cpp
+        src/Render/Lighting/SectionLightBindingTable.cpp
+        src/Render/Lighting/SectionRenderLightBindings.cpp
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/World/Lighting/LightUtil.cpp
+        src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/Lighting/FlatLightingPipeline.cpp
         src/Core/Jobs/JobThreadPool.cpp
         src/App/Platform/WorkerJobKind.cpp
         src/Core/Jobs/JobThreadBudget.cpp
@@ -2300,10 +2621,11 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Render/Mesh/FluidSurfaceColumnSlice.cpp
         src/Render/Mesh/GpuGreedyOpaqueEmit.cpp
+        src/Render/Mesh/GpuGreedyMesher.cpp
         src/Render/Mesh/GpuMeshPipeline.cpp
         src/Render/Mesh/GpuMeshSlotAllocator.cpp
         src/Render/Backend/RenderBackendCaps.cpp
-        src/Test/GpuFluidColumnScanHostStub.cpp
+        src/Test/GpuFluidColumnScanPreferStub.cpp
         src/Render/Mesh/GreedyMesher.cpp
         src/World/Core/FluidColumnSurfaceQuery.cpp
         src/World/Physics/FluidSpreadSystem.cpp
@@ -2318,6 +2640,218 @@ cubatarium_add_test(NAME decor_mesh_integration_test
     LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog OpenGL::GL GLEW::GLEW)
 if(WIN32)
     target_link_libraries(decor_mesh_integration_test dbghelp)
+    target_include_directories(decor_mesh_integration_test PRIVATE ${CUBATARIUM_GENERATED_DIR})
+endif()
+add_test(NAME mesh_worker_overflow_refusal_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-overflow-refusal)
+set_tests_properties(mesh_worker_overflow_refusal_test PROPERTIES LABELS "integration;streaming;memory" TIMEOUT 30)
+add_test(NAME mesh_dispatch_bound_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-dispatch-bound)
+set_tests_properties(mesh_dispatch_bound_test PROPERTIES LABELS "integration;streaming" TIMEOUT 120)
+add_test(NAME mesh_ghost_prune_bound_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --ghost-prune-bound)
+set_tests_properties(mesh_ghost_prune_bound_test PROPERTIES LABELS "integration;streaming;memory" TIMEOUT 30)
+add_test(NAME mesh_dirty_handoff_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-dirty-handoff)
+set_tests_properties(mesh_dirty_handoff_test PROPERTIES LABELS "integration;streaming;memory" TIMEOUT 30)
+add_test(NAME mesh_capture_policy_refusal_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --capture-policy-refusal)
+set_tests_properties(mesh_capture_policy_refusal_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME mesh_capture_allocation_refusal_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --capture-allocation-refusal)
+set_tests_properties(mesh_capture_allocation_refusal_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME mesh_capture_worker_handoff_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --capture-worker-handoff)
+set_tests_properties(mesh_capture_worker_handoff_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME mesh_worker_allocation_refusal_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-worker-allocation)
+set_tests_properties(mesh_worker_allocation_refusal_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 90)
+add_test(NAME mesh_pre_credit_memory_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-pre-credit-memory)
+set_tests_properties(mesh_pre_credit_memory_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 30)
+add_test(NAME published_light_refusal_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --published-light-refusal)
+set_tests_properties(published_light_refusal_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME published_light_cancel_refusal_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --published-light-cancel-refusal)
+set_tests_properties(published_light_cancel_refusal_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME published_light_notification_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --published-light-notification)
+set_tests_properties(published_light_notification_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME mesh_publication_notice_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-publication-notice)
+set_tests_properties(mesh_publication_notice_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME mesh_boundary_repair_notice_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-boundary-and-repair)
+set_tests_properties(mesh_boundary_repair_notice_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 90)
+add_test(NAME mesh_orphan_first_repair_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --orphan-first-repair)
+set_tests_properties(mesh_orphan_first_repair_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME mesh_enter_rejected_cpu_repair_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --enter-cpu-repair)
+set_tests_properties(mesh_enter_rejected_cpu_repair_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME sync_mesh_dirty_progress_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --sync-mesh-dirty-progress)
+set_tests_properties(sync_mesh_dirty_progress_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME mesh_soft_defer_hold_admission_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --soft-defer-hold)
+set_tests_properties(mesh_soft_defer_hold_admission_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME mesh_cpu_lifecycle_handoff_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --cpu-mesh-handoff)
+set_tests_properties(mesh_cpu_lifecycle_handoff_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME stale_mesh_dirty_handoff_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --stale-mesh-dirty-handoff)
+set_tests_properties(stale_mesh_dirty_handoff_test PROPERTIES LABELS "integration;streaming;memory" TIMEOUT 30)
+add_test(NAME catalog_publication_roots_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --catalog-publication-roots
+        ${CMAKE_CURRENT_BINARY_DIR}/catalog-publication-roots-cpu.json)
+set_tests_properties(catalog_publication_roots_test PROPERTIES
+    LABELS "integration;catalog" TIMEOUT 120)
+add_test(NAME catalog_mesh_queue_owners_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --catalog-queue-owners
+        ${CMAKE_CURRENT_BINARY_DIR}/catalog-mesh-queue-owners.json)
+set_tests_properties(catalog_mesh_queue_owners_test PROPERTIES LABELS "integration;catalog" TIMEOUT 120)
+add_test(NAME catalog_running_mesh_owner_join_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --catalog-running-mesh-owner-join
+        ${CMAKE_CURRENT_BINARY_DIR}/s4-running-mesh-catalog-join/driver.json)
+set_tests_properties(catalog_running_mesh_owner_join_test PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    LABELS "integration;catalog;memory;ownership" TIMEOUT 120)
+if(NOT ANDROID AND NOT CUBATARIUM_GLES)
+  target_link_libraries(decor_mesh_integration_test glfw)
+  target_compile_definitions(decor_mesh_integration_test PRIVATE SECTION_LIGHT_BINDING_DRIVER=1 CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+  add_test(NAME catalog_publication_roots_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --catalog-publication-roots-driver
+        ${CMAKE_CURRENT_BINARY_DIR}/catalog-publication-roots-gl.json)
+  set_tests_properties(catalog_publication_roots_driver_test PROPERTIES
+    LABELS "gpu;integration;catalog" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_material_visibility_gles_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --face-visibility-gles-driver)
+  set_tests_properties(gpu_material_visibility_gles_driver_test PROPERTIES
+    LABELS "gpu;integration;gles" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_material_visibility_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --face-visibility-driver)
+  set_tests_properties(gpu_material_visibility_driver_test PROPERTIES
+    LABELS "gpu;integration" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_legacy_face_storage_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-legacy-face-storage-driver)
+  set_tests_properties(gpu_legacy_face_storage_driver_test PROPERTIES
+    LABELS "gpu;integration;memory" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_cache_fallback_delivery_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-cache-fallback-delivery-driver)
+  set_tests_properties(gpu_cache_fallback_delivery_driver_test PROPERTIES
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_packed_kick_storage_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-kick-storage-driver)
+  set_tests_properties(gpu_packed_kick_storage_driver_test PROPERTIES
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_packed_sync_finish_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-sync-finish-driver)
+  set_tests_properties(gpu_packed_sync_finish_driver_test PROPERTIES
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_packed_async_range_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-async-range-driver)
+  add_test(NAME gpu_packed_histogram_range_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-histogram-range-driver)
+  set_tests_properties(gpu_packed_histogram_range_driver_test PROPERTIES
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120
+    ENVIRONMENT "CUBATARIUM_GPU_OPAQUE_SORT=1")
+  add_test(NAME gpu_packed_mutable_read_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-mutable-read-driver)
+  add_test(NAME gpu_packed_host_phase_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-host-phase-driver
+      "${CMAKE_CURRENT_BINARY_DIR}/s4-packed-host-phase-join/ordinary-phases.jsonl")
+  add_test(NAME gpu_packed_host_phase_histogram_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-host-phase-histogram-driver
+      "${CMAKE_CURRENT_BINARY_DIR}/s4-packed-host-phase-join/histogram-phases.jsonl")
+  add_test(NAME gpu_packed_active_worker_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-active-worker-driver
+      "${CMAKE_CURRENT_BINARY_DIR}/s4-packed-active-worker/active-worker.jsonl")
+  set_tests_properties(gpu_packed_active_worker_driver_test PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_packed_active_cohort_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-active-cohort-driver
+      "${CMAKE_CURRENT_BINARY_DIR}/s4-packed-active-cohort/cohort.jsonl")
+  set_tests_properties(gpu_packed_active_cohort_driver_test PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_packed_stock_transient_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-stock-transient-driver
+      "${CMAKE_CURRENT_BINARY_DIR}/s4-stock-transient-join/transient.jsonl")
+  set_tests_properties(gpu_packed_stock_transient_driver_test PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  set_tests_properties(gpu_packed_host_phase_driver_test
+    gpu_packed_host_phase_histogram_driver_test PROPERTIES
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  set_tests_properties(gpu_packed_host_phase_histogram_driver_test PROPERTIES
+    ENVIRONMENT "CUBATARIUM_GPU_OPAQUE_SORT=1")
+  set_tests_properties(gpu_packed_mutable_read_driver_test PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    LABELS "gpu;integration;memory;streaming"
+    TIMEOUT 120 SKIP_RETURN_CODE 77)
+  set_tests_properties(gpu_packed_async_range_driver_test PROPERTIES
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME section_render_light_bindings_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --light-binding-driver)
+  set_tests_properties(section_render_light_bindings_driver_test PROPERTIES
+    LABELS "gpu;integration" SKIP_RETURN_CODE 77 TIMEOUT 60)
+  add_test(NAME gpu_geometry_light_lifecycle_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-geometry-light-lifecycle-driver)
+  set_tests_properties(gpu_geometry_light_lifecycle_driver_test PROPERTIES
+    LABELS "gpu;integration;streaming" SKIP_RETURN_CODE 77 TIMEOUT 90)
+  add_test(NAME gpu_packed_settings_handoff_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --packed-settings-handoff-driver)
+  set_tests_properties(gpu_packed_settings_handoff_driver_test PROPERTIES
+    LABELS "gpu;integration;streaming;memory" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_packed_publication_notice_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --packed-publication-notice-driver)
+  set_tests_properties(gpu_packed_publication_notice_driver_test PROPERTIES
+    LABELS "gpu;integration;streaming;memory" SKIP_RETURN_CODE 77 TIMEOUT 90)
+  add_test(NAME gpu_packed_boundary_notice_driver_test
+      COMMAND $<TARGET_FILE:decor_mesh_integration_test> --packed-boundary-notice-driver)
+  set_tests_properties(gpu_packed_boundary_notice_driver_test PROPERTIES
+      LABELS "gpu;integration;streaming;memory" SKIP_RETURN_CODE 77 TIMEOUT 90)
+  add_test(NAME gpu_packed_parked_repair_driver_test
+      COMMAND $<TARGET_FILE:decor_mesh_integration_test> --packed-parked-repair-driver)
+  set_tests_properties(gpu_packed_parked_repair_driver_test PROPERTIES
+      LABELS "gpu;integration;streaming;memory" SKIP_RETURN_CODE 77 TIMEOUT 90)
+  add_test(NAME gpu_packed_first_reject_driver_test
+      COMMAND $<TARGET_FILE:decor_mesh_integration_test> --packed-first-reject-driver)
+  set_tests_properties(gpu_packed_first_reject_driver_test PROPERTIES
+      LABELS "gpu;integration;streaming;memory" SKIP_RETURN_CODE 77 TIMEOUT 90)
+  add_test(NAME gpu_packed_stale_dark_reject_driver_test
+      COMMAND $<TARGET_FILE:decor_mesh_integration_test> --packed-stale-dark-driver)
+  set_tests_properties(gpu_packed_stale_dark_reject_driver_test PROPERTIES
+      LABELS "gpu;integration;streaming;memory" SKIP_RETURN_CODE 77 TIMEOUT 90)
+  add_test(NAME gpu_packed_expired_lit_reject_driver_test
+      COMMAND $<TARGET_FILE:decor_mesh_integration_test> --packed-expired-lit-driver)
+  set_tests_properties(gpu_packed_expired_lit_reject_driver_test PROPERTIES
+      LABELS "gpu;integration;streaming;memory" SKIP_RETURN_CODE 77 TIMEOUT 90)
+  add_test(NAME gpu_packed_live_lit_reject_driver_test
+      COMMAND $<TARGET_FILE:decor_mesh_integration_test> --packed-live-lit-driver)
+  set_tests_properties(gpu_packed_live_lit_reject_driver_test PROPERTIES
+      LABELS "gpu;integration;streaming;memory" SKIP_RETURN_CODE 77 TIMEOUT 90)
+  add_test(NAME cross_light_bindings_gles_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --cross-light-gles-driver)
+  set_tests_properties(cross_light_bindings_gles_driver_test PROPERTIES
+    LABELS "gpu;integration;gles" SKIP_RETURN_CODE 77 TIMEOUT 120)
 endif()
 
 cubatarium_add_test(NAME mesh_schedule_retry_test
@@ -2330,6 +2864,7 @@ cubatarium_add_test(NAME mesh_schedule_retry_test
         src/Render/Mesh/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Test/MeshScheduleRetryTest.cpp
+    DEFINITIONS CUBATARIUM_CAPTURE_WORKER_FIXTURE=1
     LIBRARIES glm::glm)
 
 cubatarium_add_test(NAME column_job_graph_stage_test
@@ -2484,6 +3019,14 @@ cubatarium_add_test(NAME noise_permutation_cache_test
     SOURCES
         src/WorldGen/Core/Noise.cpp
         src/Test/NoisePermutationCacheTest.cpp)
+if(CUBATARIUM_MSVC_DESKTOP)
+  cubatarium_add_test(NAME noise_storage_source_test
+      SOURCES src/WorldGen/Core/Noise.cpp src/Test/NoiseStorageSourceTest.cpp
+      LIBRARIES nlohmann_json::nlohmann_json)
+  add_test(NAME noise_storage_source_test COMMAND $<TARGET_FILE:noise_storage_source_test>
+      ${CMAKE_CURRENT_BINARY_DIR}/noise-storage-source.json)
+  set_tests_properties(noise_storage_source_test PROPERTIES LABELS "integration;memory;noise" TIMEOUT 120)
+endif()
 
 cubatarium_add_test(NAME chunk_buffer_capture_test
     SOURCES
@@ -2606,6 +3149,15 @@ cubatarium_add_test(NAME chunk_generation_registry_test
         src/Test/ChunkGenerationRegistryTest.cpp
     LIBRARIES glm::glm)
 
+cubatarium_add_test(NAME stbi_source_envelope_test
+    SOURCES src/Test/StbiSourceEnvelopeTest.cpp src/ThirdParty/stb_image.cpp src/ThirdParty/stb_image_write.cpp
+    DEFINITIONS CUBA_STBI_SOURCE_ENVELOPE_TEST
+    LIBRARIES nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME catalog_json_source_envelope_test
+    SOURCES src/Test/CatalogJsonSourceEnvelopeTest.cpp
+    LIBRARIES nlohmann_json::nlohmann_json)
+
 cubatarium_add_test(NAME worldgen_biome_features_test
     SOURCES
         src/WorldGen/Core/WorldGenRefs.cpp
@@ -2644,6 +3196,9 @@ cubatarium_add_test(NAME worldgen_scatter_test
 
 cubatarium_add_test(NAME worldgen_scatter_block_resolve_test
     SOURCES
+        src/App/Platform/Log.cpp
+        src/World/Objects/ObjectLibrary.cpp
+        src/Core/Jobs/PipelineAdmission.cpp
         src/Blocks/BlockRegistry.cpp
         src/Blocks/BlockDefinition.cpp
         src/Blocks/BlockDefinitionStorage.cpp
@@ -2658,6 +3213,7 @@ cubatarium_add_test(NAME worldgen_scatter_block_resolve_test
         src/ThirdParty/stb_image.cpp
         src/WorldGen/Core/WorldGenBlockResolver.cpp
         src/WorldGen/Core/WorldGenRefs.cpp
+        src/WorldGen/Core/WorldGenSets.cpp
         src/WorldGen/Core/WorldGenPack.cpp
         src/WorldGen/Core/WorldGenStageMask.cpp
         src/WorldGen/Sampling/BiomeRegistry.cpp
@@ -2666,7 +3222,31 @@ cubatarium_add_test(NAME worldgen_scatter_block_resolve_test
         src/WorldGen/Core/WorldGenContentPinTls.cpp
         src/WorldGen/Features/ObjectFeatureConfig.cpp
         src/Test/WorldGenScatterBlockResolveTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json OpenGL::GL GLEW::GLEW)
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json OpenGL::GL GLEW::GLEW glog::glog)
+if(CUBATARIUM_MSVC_DESKTOP)
+  target_compile_options(worldgen_scatter_block_resolve_test PRIVATE "$<$<CONFIG:Release>:/bigobj>")
+endif()
+add_test(NAME catalog_owner_composition_test
+    COMMAND $<TARGET_FILE:worldgen_scatter_block_resolve_test> --catalog-owner-composition
+        ${CMAKE_CURRENT_BINARY_DIR}/catalog-owner-composition.json)
+set_tests_properties(catalog_owner_composition_test PROPERTIES LABELS "integration;catalog" TIMEOUT 120)
+if(CUBATARIUM_MSVC_DESKTOP)
+  add_test(NAME pipeline_weak_shell_test
+      COMMAND $<TARGET_FILE:worldgen_scatter_block_resolve_test> --pipeline-weak-shells
+          ${CMAKE_CURRENT_BINARY_DIR}/pipeline-weak-shell.json)
+  set_tests_properties(pipeline_weak_shell_test PROPERTIES LABELS "integration;memory;catalog" TIMEOUT 120)
+endif()
+add_test(NAME catalog_settings_owner_binding_test
+    COMMAND $<TARGET_FILE:worldgen_scatter_block_resolve_test> --settings-owner-binding
+        ${CMAKE_CURRENT_BINARY_DIR}/catalog-settings-owner-binding.json)
+add_test(NAME catalog_cpu_texture_owner_binding_test
+    COMMAND $<TARGET_FILE:worldgen_scatter_block_resolve_test> --texture-owner-binding
+        ${CMAKE_CURRENT_BINARY_DIR}/catalog-cpu-texture-owner-binding.json)
+add_test(NAME catalog_prefab_owner_binding_test
+    COMMAND $<TARGET_FILE:worldgen_sets_source_envelope_test> --prefab-owner-binding
+        ${CMAKE_CURRENT_BINARY_DIR}/catalog-prefab-owner-binding.json)
+set_tests_properties(catalog_settings_owner_binding_test catalog_cpu_texture_owner_binding_test catalog_prefab_owner_binding_test
+    PROPERTIES LABELS "integration;catalog" TIMEOUT 120)
 
 cubatarium_add_test(NAME fluid_tuning_defaults_test
     SOURCES
@@ -2866,6 +3446,138 @@ if(WIN32)
   target_link_libraries(fluid_worldgen_chunk_test dbghelp)
 endif()
 
+if(CUBATARIUM_MSVC_DESKTOP)
+cubatarium_add_test(NAME pipeline_retained_storage_test
+    SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/PipelineRetainedStorageTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+    WIN32_LIBRARIES dbghelp)
+add_test(NAME pipeline_retained_storage_test COMMAND $<TARGET_FILE:pipeline_retained_storage_test>
+    ${CMAKE_CURRENT_BINARY_DIR}/pipeline-retained-storage.json)
+set_tests_properties(pipeline_retained_storage_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
+cubatarium_add_test(NAME runtime_name_storage_test
+    SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
+        src/ResourcePacks/BlockMergeRegistry.cpp
+        src/ResourcePacks/PlaceholderTextureCache.cpp
+        src/Test/RuntimeNameStorageTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+    WIN32_LIBRARIES dbghelp)
+add_test(NAME runtime_name_storage_test COMMAND $<TARGET_FILE:runtime_name_storage_test>
+    ${CMAKE_CURRENT_BINARY_DIR}/runtime-name-storage.json)
+set_tests_properties(runtime_name_storage_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
+if(CUBATARIUM_MSVC_DESKTOP)
+  cubatarium_add_test(NAME frame_watchdog_exit_test SOURCES src/Test/FrameWatchdogExitTest.cpp)
+  foreach(_interval IN ITEMS 0 10 60000)
+    set(_watchdog_case frame_watchdog_exit_${_interval})
+    if(_interval EQUAL 0)
+      set(_watchdog_case frame_watchdog_exit_test)
+    endif()
+    add_test(NAME ${_watchdog_case}
+        COMMAND frame_watchdog_exit_test ${_interval})
+    set_tests_properties(${_watchdog_case} PROPERTIES
+        ENVIRONMENT "CUBA_REGISTERED_STACK_CHECKPOINTS=1" TIMEOUT 8 LABELS "unit;ownership")
+  endforeach()
+endif()
+cubatarium_add_test(NAME engine_thread_storage_test
+    SOURCES src/Test/EngineThreadStorageTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME engine_thread_storage_test COMMAND $<TARGET_FILE:engine_thread_storage_test>
+    ${CMAKE_CURRENT_BINARY_DIR}/engine-thread-storage.json)
+set_tests_properties(engine_thread_storage_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
+if(TARGET CubatariumCompileConfig)
+  foreach(_storage_spec IN ITEMS "world_owned_storage_test|WorldOwnedStorageTest|world-owned-storage" "member_callback_storage_test|MemberCallbackStorageTest|member-callback-storage" "root_storage_source_test|RootStorageSourceTest|root-storage-source" "application_operation_storage_test|ApplicationOperationStorageTest|application-operation-storage" "async_io_storage_test|AsyncIoStorageTest|async-io-storage")
+    string(REPLACE "|" ";" _storage_fields "${_storage_spec}")
+    list(GET _storage_fields 0 _storage_target)
+    list(GET _storage_fields 1 _storage_source)
+    list(GET _storage_fields 2 _storage_report)
+    cubatarium_add_test(NAME ${_storage_target}
+      SOURCES src/Test/${_storage_source}.cpp
+      LIBRARIES CubatariumCompileConfig
+      WIN32_LIBRARIES dbghelp)
+  foreach(_world_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(_world_source_group STREQUAL "src")
+      if(NOT CUBATARIUM_OBJECT_SOURCES_src STREQUAL "src/main.cpp")
+        message(FATAL_ERROR "world_owned_storage_test requires explicit handling of new root sources")
+      endif()
+    else()
+      target_sources(${_storage_target} PRIVATE $<TARGET_OBJECTS:CubatariumObjects_${_world_source_group}>)
+    endif()
+  endforeach()
+    add_test(NAME ${_storage_target} COMMAND $<TARGET_FILE:${_storage_target}>
+      ${CMAKE_CURRENT_BINARY_DIR}/${_storage_report}.json)
+    set_tests_properties(${_storage_target} PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
+  endforeach()
+  if(MSVC)
+    # The source/ownership fixture instantiates enough test-only templates to
+    # exceed the standard COFF section count;engine compile options stay shared.
+    target_compile_options(world_owned_storage_test PRIVATE "$<$<CONFIG:Release>:/bigobj>")
+  endif()
+  add_test(NAME visual_admission_height_ranges_test
+    COMMAND $<TARGET_FILE:world_owned_storage_test> --visual-admission-height-ranges)
+  set_tests_properties(visual_admission_height_ranges_test PROPERTIES
+    LABELS "integration;streaming;regression" TIMEOUT 120)
+  set_tests_properties(application_operation_storage_test PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+  cubatarium_add_test(NAME legacy_fp_item_field_driver_test
+    SOURCES src/Test/LegacyFpItemFieldDriverTest.cpp
+    LIBRARIES CubatariumCompileConfig
+    WIN32_LIBRARIES dbghelp)
+  foreach(_legacy_fp_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(_legacy_fp_source_group STREQUAL "src")
+      if(NOT CUBATARIUM_OBJECT_SOURCES_src STREQUAL "src/main.cpp")
+        message(FATAL_ERROR "legacy_fp_item_field_driver_test requires explicit handling of new root sources")
+      endif()
+    else()
+      target_sources(legacy_fp_item_field_driver_test PRIVATE
+        $<TARGET_OBJECTS:CubatariumObjects_${_legacy_fp_source_group}>)
+    endif()
+  endforeach()
+  add_test(NAME legacy_fp_item_field_driver_test
+    COMMAND $<TARGET_FILE:legacy_fp_item_field_driver_test>
+      "${CMAKE_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/s5-legacy-loose/driver.json")
+  set_tests_properties(legacy_fp_item_field_driver_test PROPERTIES
+    LABELS "gpu;integration;rendering;lighting"
+    ENVIRONMENT "CUBA_VISUAL_BLACK_TRACE=1;CUBATARIUM_LOG_DIR=${CMAKE_CURRENT_BINARY_DIR}/s5-legacy-loose/driver-logs"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
+  add_test(NAME fp_dig_tool_event_lifecycle_driver_test
+    COMMAND $<TARGET_FILE:legacy_fp_item_field_driver_test> --fp-dig-tool-event-lifecycle-auto
+      "${CMAKE_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/s5-modern-fp-tool/fixture.json"
+      "${CMAKE_CURRENT_BINARY_DIR}/s5-fp-dig-tool-event-lifecycle/ctest-runs")
+  set_tests_properties(fp_dig_tool_event_lifecycle_driver_test PROPERTIES
+    LABELS "gpu;integration;rendering;regression"
+    ENVIRONMENT "CUBA_VISUAL_BLACK_TRACE=1;CUBATARIUM_LOG_DIR=${CMAKE_CURRENT_BINARY_DIR}/s5-fp-dig-tool-event-lifecycle/driver-logs"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
+  add_test(NAME legacy_physical_cargo_light_driver_test
+    COMMAND $<TARGET_FILE:legacy_fp_item_field_driver_test> --legacy-cargo-light-auto
+      "${CMAKE_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/s5-legacy-physical-cargo/ctest-runs")
+  set_tests_properties(legacy_physical_cargo_light_driver_test PROPERTIES
+    LABELS "gpu;integration;rendering;lighting;regression"
+    ENVIRONMENT "CUBA_VISUAL_BLACK_TRACE=1;CUBATARIUM_LOG_DIR=${CMAKE_CURRENT_BINARY_DIR}/s5-legacy-physical-cargo/driver-logs"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
+  add_test(NAME effect_billboard_field_driver_test
+    COMMAND $<TARGET_FILE:legacy_fp_item_field_driver_test> --effect-billboard-field-auto
+      "${CMAKE_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/s5-effect-billboard/ctest-runs")
+  set_tests_properties(effect_billboard_field_driver_test PROPERTIES
+    LABELS "gpu;integration;rendering;lighting;regression"
+    ENVIRONMENT "CUBATARIUM_LOG_DIR=${CMAKE_CURRENT_BINARY_DIR}/s5-effect-billboard/driver-logs"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
+  add_test(NAME column_light_reconciliation_test
+    COMMAND $<TARGET_FILE:world_owned_storage_test> --column-light-reconciliation)
+  set_tests_properties(column_light_reconciliation_test PROPERTIES
+    LABELS "integration;streaming;regression" TIMEOUT 120)
+  if(MSVC)
+    add_library(windows_module_tls_fixture SHARED src/Test/WindowsModuleTlsFixtureDll.cpp)
+    add_dependencies(async_io_storage_test windows_module_tls_fixture)
+  endif()
+endif()
+endif()
+
 cubatarium_add_test(NAME worldgen_populate_parity_probe
     SOURCES
         ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
@@ -2875,6 +3587,88 @@ cubatarium_add_test(NAME worldgen_populate_parity_probe
 if(WIN32)
   target_link_libraries(worldgen_populate_parity_probe dbghelp)
 endif()
+
+cubatarium_add_test(NAME worldgen_sets_source_envelope_test
+    SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/WorldGenSetsSourceEnvelopeTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+    WIN32_LIBRARIES dbghelp)
+
+if(CUBATARIUM_MSVC_DESKTOP)
+  cubatarium_add_test(NAME allocator_owner_source_test
+      SOURCES src/Test/AllocatorOwnerSourceTest.cpp
+      LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+  add_test(NAME allocator_owner_source_test COMMAND $<TARGET_FILE:allocator_owner_source_test>
+      ${CMAKE_CURRENT_BINARY_DIR}/allocator-owner-source.json)
+  set_tests_properties(allocator_owner_source_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
+  add_test(NAME allocator_owner_census_test COMMAND $<TARGET_FILE:allocator_owner_source_test>
+      --census ${CMAKE_CURRENT_BINARY_DIR}/allocator-owner-census.json)
+  set_tests_properties(allocator_owner_census_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
+  cubatarium_add_test(NAME runtime_inline_source_test
+      SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/RuntimeInlineSourceTest.cpp
+      DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+      LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+      WIN32_LIBRARIES dbghelp)
+  add_test(NAME runtime_inline_source_test COMMAND $<TARGET_FILE:runtime_inline_source_test>
+      ${CMAKE_CURRENT_BINARY_DIR}/runtime-inline-source.json)
+  set_tests_properties(runtime_inline_source_test PROPERTIES LABELS "integration;memory;runtime" TIMEOUT 120)
+endif()
+
+cubatarium_add_test(NAME catalog_worker_retirement_test
+    SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
+        src/ResourcePacks/BlockMergeRegistry.cpp
+        src/ResourcePacks/PlaceholderTextureCache.cpp
+        src/Core/Jobs/JobThreadPool.cpp
+        src/Core/Jobs/JobThreadBudget.cpp
+        src/Core/Jobs/PipelineAdmission.cpp
+        src/World/Chunks/ChunkLoadScheduler.cpp
+        src/Test/CatalogWorkerRetirementTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+    WIN32_LIBRARIES dbghelp)
+add_test(NAME catalog_runtime_domain_test
+    COMMAND $<TARGET_FILE:catalog_worker_retirement_test> --runtime-domain
+        ${CMAKE_CURRENT_BINARY_DIR}/catalog-runtime-domain-unit.json)
+set_tests_properties(catalog_runtime_domain_test PROPERTIES LABELS "integration;catalog" TIMEOUT 120)
+if(CUBATARIUM_MSVC_DESKTOP)
+add_test(NAME allocator_owner_graph_test COMMAND $<TARGET_FILE:catalog_worker_retirement_test>
+    --allocator-graph ${CMAKE_CURRENT_BINARY_DIR}/allocator-owner-graph.json)
+set_tests_properties(allocator_owner_graph_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
+add_test(NAME allocator_worker_threads_test COMMAND $<TARGET_FILE:catalog_worker_retirement_test>
+    --allocator-workers ${CMAKE_CURRENT_BINARY_DIR}/allocator-worker-threads.json)
+set_tests_properties(allocator_worker_threads_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
+add_test(NAME worker_storage_lifetime_test COMMAND $<TARGET_FILE:catalog_worker_retirement_test>
+    --worker-storage ${CMAKE_CURRENT_BINARY_DIR}/worker-storage-lifetime.json)
+set_tests_properties(worker_storage_lifetime_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 180)
+add_test(NAME allocator_returned_controls_test COMMAND $<TARGET_FILE:catalog_worker_retirement_test>
+    --returned-controls ${CMAKE_CURRENT_BINARY_DIR}/allocator-returned-controls.json)
+set_tests_properties(allocator_returned_controls_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
+add_test(NAME generation_producer_retirement_test COMMAND $<TARGET_FILE:catalog_worker_retirement_test>
+    --producer-retirement ${CMAKE_CURRENT_BINARY_DIR}/generation-producer-retirement.json)
+set_tests_properties(generation_producer_retirement_test PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
+endif()
+add_test(NAME scheduler_control_refusal_test
+    COMMAND $<TARGET_FILE:catalog_worker_retirement_test> --control-refusal
+        ${CMAKE_CURRENT_BINARY_DIR}/scheduler-control-refusal.json)
+set_tests_properties(scheduler_control_refusal_test PROPERTIES LABELS "integration;memory;streaming" TIMEOUT 120)
+add_test(NAME resident_generation_progress_test
+    COMMAND $<TARGET_FILE:catalog_worker_retirement_test> --resident-generation-progress
+        ${CMAKE_CURRENT_BINARY_DIR}/resident-generation-progress.json)
+set_tests_properties(resident_generation_progress_test PROPERTIES LABELS "integration;memory;streaming" TIMEOUT 120)
+add_test(NAME generation_buffer_ownership_test
+    COMMAND $<TARGET_FILE:catalog_worker_retirement_test> --generation-buffer-ownership
+        ${CMAKE_CURRENT_BINARY_DIR}/generation-buffer-ownership.json)
+set_tests_properties(generation_buffer_ownership_test PROPERTIES LABELS "integration;memory;streaming" TIMEOUT 40)
+add_test(NAME catalog_cooperative_owners_test
+    COMMAND $<TARGET_FILE:catalog_worker_retirement_test> --cooperative-owners
+        ${CMAKE_CURRENT_BINARY_DIR}/catalog-cooperative-owners.json)
+set_tests_properties(catalog_cooperative_owners_test PROPERTIES LABELS "integration;catalog" TIMEOUT 120)
+
+cubatarium_add_test(NAME generation_column_source_test
+    SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/GenerationColumnSourceTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+    WIN32_LIBRARIES dbghelp)
 
 cubatarium_add_test(NAME worldgen_vegetation_placement_integration_test
     SOURCES
@@ -2934,6 +3728,7 @@ set(PHYSICS_UWORLD_TEST_SOURCES
     src/World/Environment/WorldEnvironment.cpp
     src/World/Mesh/WorldMeshService.cpp
     src/World/Streaming/WorldStreaming.cpp
+    src/World/Streaming/DirectTerrainWorldSource.cpp
     src/World/Streaming/MemoryBudgetController.cpp
     src/World/Streaming/ChunkEmergeCoordinator.cpp
     src/World/Streaming/ColumnFlowScheduler.cpp
@@ -3035,6 +3830,9 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CUBATARIUM_GENERATED_DIR}
 )
 
+if(CUBATARIUM_MSVC_DESKTOP)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE CUBATARIUM_GLOG_RESOURCE_SOURCE=1)
+endif()
 target_link_libraries(${PROJECT_NAME} PRIVATE
     OpenGL::GL
     glfw
@@ -3052,7 +3850,7 @@ endif()
 
 if(WIN32)
     target_compile_definitions(${PROJECT_NAME} PRIVATE "WIN32" GLEW_STATIC)
-    target_link_libraries(${PROJECT_NAME} PRIVATE dbghelp)
+    target_link_libraries(${PROJECT_NAME} PRIVATE dbghelp ole32 uuid)
 endif()
 
 if(UNIX AND NOT ANDROID)
@@ -3219,6 +4017,12 @@ cubatarium_add_test(NAME chunk_input_stamp_test
         src/World/Math/FluidCellState.cpp
     LIBRARIES glm::glm)
 
+cubatarium_add_test(NAME light_sample_prediction_test
+    SOURCES
+        src/Test/LightSamplePredictionTest.cpp
+        src/World/Math/GridMath.cpp
+    LIBRARIES glm::glm)
+
 cubatarium_add_test(NAME inputs_still_valid_visual_test
     SOURCES
         ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
@@ -3226,7 +4030,79 @@ cubatarium_add_test(NAME inputs_still_valid_visual_test
         src/Test/InputsStillValidVisualTest.cpp
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 if(NOT ANDROID AND NOT CUBATARIUM_GLES)
+  add_executable(gpu_relight_snapshot_driver_test
+    ${PHYSICS_MATERIAL_UNIT_SOURCES}
+    src/Blocks/BlockDefinitionStorage.cpp
+    src/World/Lighting/LightUtil.cpp
+    src/World/Lighting/ChunkRelightSnapshot.cpp
+    src/World/Lighting/ChunkLighting.cpp
+    src/World/Lighting/FullLightingPipeline.cpp
+    src/World/Lighting/GpuLightTransport.cpp
+    src/Test/GpuRelightSnapshotDriverTest.cpp)
+  target_include_directories(gpu_relight_snapshot_driver_test PRIVATE ${CMAKE_SOURCE_DIR}/src)
+  target_compile_definitions(gpu_relight_snapshot_driver_test PRIVATE ${PHYSICS_LIGHT_REGISTRY_DEF})
+  target_link_libraries(gpu_relight_snapshot_driver_test PRIVATE
+    glm::glm nlohmann_json::nlohmann_json GLEW::GLEW OpenGL::GL glfw)
+  if(WIN32)
+    target_compile_definitions(gpu_relight_snapshot_driver_test PRIVATE GLEW_STATIC)
+  endif()
+  add_test(NAME gpu_relight_snapshot_driver_test COMMAND $<TARGET_FILE:gpu_relight_snapshot_driver_test>)
+  set_tests_properties(gpu_relight_snapshot_driver_test PROPERTIES
+    LABELS "gpu;integration;lighting;streaming" SKIP_RETURN_CODE 77 TIMEOUT 30)
+  add_test(NAME gpu_relight_snapshot_gl33_driver_test
+    COMMAND $<TARGET_FILE:gpu_relight_snapshot_driver_test> --gl33)
+  set_tests_properties(gpu_relight_snapshot_gl33_driver_test PROPERTIES
+    LABELS "gpu;integration;lighting;streaming" SKIP_RETURN_CODE 77 TIMEOUT 30)
+  add_executable(gpu_light_transport_driver_test
+    src/World/Lighting/GpuLightTransport.cpp
+    src/Test/GpuLightTransportDriverTest.cpp)
+  target_include_directories(gpu_light_transport_driver_test PRIVATE ${CMAKE_SOURCE_DIR}/src)
+  target_link_libraries(gpu_light_transport_driver_test PRIVATE GLEW::GLEW OpenGL::GL glfw)
+  if(WIN32)
+    target_compile_definitions(gpu_light_transport_driver_test PRIVATE GLEW_STATIC)
+  endif()
+  add_test(NAME gpu_light_transport_driver_test COMMAND $<TARGET_FILE:gpu_light_transport_driver_test>)
+  set_tests_properties(gpu_light_transport_driver_test PROPERTIES
+    LABELS "gpu;integration;lighting" SKIP_RETURN_CODE 77 TIMEOUT 30)
+  add_executable(section_light_atlas_driver_test
+    src/Render/Lighting/SectionLightAtlas.cpp
+    src/Render/Lighting/SectionLightBindingTable.cpp
+    src/Render/Pipeline/GlStateScope.cpp
+    src/Test/SectionLightAtlasDriverTest.cpp)
+  target_include_directories(section_light_atlas_driver_test PRIVATE ${CMAKE_SOURCE_DIR}/src)
+  target_link_libraries(section_light_atlas_driver_test PRIVATE
+    glm::glm GLEW::GLEW OpenGL::GL glfw nlohmann_json::nlohmann_json)
+  add_test(NAME section_light_atlas_driver_test
+    COMMAND $<TARGET_FILE:section_light_atlas_driver_test>)
+  set_tests_properties(section_light_atlas_driver_test PROPERTIES
+    LABELS "gpu;integration" SKIP_RETURN_CODE 77 TIMEOUT 30)
+  add_test(NAME section_light_atlas_gles_driver_test
+    COMMAND $<TARGET_FILE:section_light_atlas_driver_test> --gles)
+  set_tests_properties(section_light_atlas_gles_driver_test PROPERTIES
+    LABELS "gpu;integration;gles" SKIP_RETURN_CODE 77 TIMEOUT 30)
+  if(WIN32)
+    target_compile_definitions(section_light_atlas_driver_test PRIVATE GLEW_STATIC)
+  endif()
+  add_executable(bound_section_light_probe_driver_test
+    src/Render/Lighting/SectionLightAtlas.cpp
+    src/Render/Lighting/SectionLightBindingTable.cpp
+    src/Render/Lighting/SectionLightDrawTable.cpp
+    src/Test/BoundSectionLightProbeDriverTest.cpp)
+  target_include_directories(bound_section_light_probe_driver_test PRIVATE ${CMAKE_SOURCE_DIR}/src)
+  target_link_libraries(bound_section_light_probe_driver_test PRIVATE
+    glm::glm GLEW::GLEW OpenGL::GL glfw nlohmann_json::nlohmann_json)
+  if(WIN32)
+    target_compile_definitions(bound_section_light_probe_driver_test PRIVATE GLEW_STATIC)
+  endif()
+  add_test(NAME bound_section_light_probe_driver_test COMMAND $<TARGET_FILE:bound_section_light_probe_driver_test>)
+  set_tests_properties(bound_section_light_probe_driver_test PROPERTIES LABELS "gpu;integration" SKIP_RETURN_CODE 77 TIMEOUT 30)
+  add_test(NAME fp_tool_depth_readback_state_driver_test
+    COMMAND $<TARGET_FILE:bound_section_light_probe_driver_test> --fp-tool-depth-readback-state-auto
+      "${CMAKE_CURRENT_BINARY_DIR}/s5-fp-depth-readback-state/ctest-runs")
+  set_tests_properties(fp_tool_depth_readback_state_driver_test PROPERTIES
+    LABELS "gpu;integration;regression" SKIP_RETURN_CODE 77 TIMEOUT 30)
   add_executable(greedy_vertex_pool_production_test
+    src/Render/Lighting/SectionLightDrawTable.cpp
     src/Test/GreedyVertexPoolProductionTest.cpp
     src/Test/GreedyVertexPoolDriverTest.cpp
     src/Render/Engine/GreedyVertexPool.cpp
@@ -3247,6 +4123,7 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
   # Audit 2026-09-16 publication ownership counterexamples (R01–R04).
   # WILL_FAIL until S1 (R01) + S2 (empty/reorder) land; still executes as stop-criterion.
   add_executable(publication_audit
+    src/Render/Lighting/SectionLightDrawTable.cpp
     docs/streaming/audit_2026_09_16/PublicationRepro.cpp
     src/Render/Engine/GreedyVertexPool.cpp
     src/Render/Engine/GreedyGpuPublication.cpp
@@ -3286,6 +4163,7 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
     TIMEOUT 60)
 endif()
 set(CUBATARIUM_CTEST_UNIT_TARGETS
+  completed_job_queue_test
   view_ray_math_test
   environment_config_celestial_test
   weather_front_field_test
@@ -3297,6 +4175,7 @@ set(CUBATARIUM_CTEST_UNIT_TARGETS
   chunk_input_stamp_test
   inputs_still_valid_visual_test
   visible_black_attribution_test
+  nearest_visible_slice_test
   draw_oracle_gate_test
   block_catalog_queries_test
   mesh_inputs_catalog_test
@@ -3318,6 +4197,8 @@ set(CUBATARIUM_CTEST_UNIT_TARGETS
   cruise_sot_phase_test
   decor_mesh_integration_test
   relight_result_install_test
+  required_data_coverage_test
+  chunk_streamer_committed_column_test
   mesh_neighbor_policy_test
   mesh_light_stale_policy_test
   column_emerge_bump_test
@@ -3502,3 +4383,33 @@ foreach(_item_test inventory_transactions_test armor_equipment_test resource_eco
     endif()
     set_tests_properties(${_item_test} PROPERTIES LABELS "unit;items")
 endforeach()
+
+if(NOT ANDROID AND TARGET glfw AND TARGET GLEW::GLEW)
+  cubatarium_add_test(NAME texture_publication_driver_test
+    SOURCES
+      src/Render/Textures/TextureBase.cpp
+      src/Render/Textures/TextureCube.cpp
+      src/Blocks/BlockDefinition.cpp
+      src/Blocks/BlockDefinitionStorage.cpp
+      src/World/Physics/MaterialReactionRulesRegistry.cpp
+      src/ThirdParty/stb_image.cpp
+      src/Test/TexturePublicationDriverTest.cpp
+    DEFINITIONS CUBA_TEXTURE_PUBLICATION_TEST=1
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json GLEW::GLEW OpenGL::GL glfw)
+  if(WIN32)
+    target_compile_definitions(texture_publication_driver_test PRIVATE GLEW_STATIC)
+  endif()
+  add_test(NAME texture_publication_driver_test COMMAND $<TARGET_FILE:texture_publication_driver_test>)
+  if(MSVC)
+    add_test(NAME texture_publication_mixed_window_test
+        COMMAND $<TARGET_FILE:texture_publication_driver_test> --mixed-window
+            ${CMAKE_CURRENT_BINARY_DIR}/texture-publication-mixed-window.json
+        CONFIGURATIONS Release)
+    set_tests_properties(texture_publication_mixed_window_test PROPERTIES
+        LABELS "gpu;integration;texture;memory" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  endif()
+  add_test(NAME catalog_gpu_texture_owner_binding_test COMMAND $<TARGET_FILE:texture_publication_driver_test>
+      ${CMAKE_CURRENT_BINARY_DIR}/catalog-gpu-texture-owner-binding.json)
+  set_tests_properties(catalog_gpu_texture_owner_binding_test PROPERTIES LABELS "gpu;integration;catalog" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  set_tests_properties(texture_publication_driver_test PROPERTIES LABELS "gpu;integration;texture;memory" SKIP_RETURN_CODE 77 TIMEOUT 120)
+endif()

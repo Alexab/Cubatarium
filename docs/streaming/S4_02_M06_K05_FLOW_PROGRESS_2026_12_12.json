@@ -1,0 +1,93 @@
+{
+  "status": "PASS_K05_2_DIRECT_DRAIN_REPLAY_AND_TRUTH_SYNC",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_FLOW_2026_12_12.json",
+    "sha256": "afc1af032c78c401a2803ed02834ec04250a148ad8ca009c22b73521757c2fdd",
+    "bytes": 5843
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-flow-r1\\verification.json",
+    "sha256": "15e44b90cb62d69ced2146eaadcf944c19f27ed33246d1b2fffa97ebc3dcca05",
+    "bytes": 69951
+  },
+  "source_sha256": "2b8cbc5b2390355d1e71743a93e246255762813cddd9e1de0d761ad1526e616f",
+  "actual": {
+    "allocations": 0,
+    "corner": 4,
+    "passed": true,
+    "rows": [
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": -2147483648
+      },
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": -1
+      },
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": 0
+      },
+      {
+        "calls": 542,
+        "probes": 4,
+        "requested": 1
+      },
+      {
+        "calls": 552,
+        "probes": 8,
+        "requested": 2
+      },
+      {
+        "calls": 562,
+        "probes": 12,
+        "requested": 3
+      },
+      {
+        "calls": 572,
+        "probes": 16,
+        "requested": 4
+      },
+      {
+        "calls": 596,
+        "probes": 16,
+        "requested": 2147483647
+      }
+    ],
+    "sync_nodes": 3
+  },
+  "pressure": {
+    "all4_transferred": true,
+    "default_capacity": 1024,
+    "first_generation": 1026,
+    "partial_only_transferred_kinds_cleared": true,
+    "predecessor_nodes": 1026,
+    "remaining_generation": 1028,
+    "replay_upper": 256
+  },
+  "layout": {
+    "active_and_stale_query_requests": 0,
+    "empty_and_stale_query_requests": 0,
+    "fixed_store_source_bytes": 344,
+    "new_heap_owners": 0,
+    "new_per_record_fields": 0,
+    "prior_world_bytes": 19728,
+    "prior_world_coallocated_bytes": 19744,
+    "queries_per_state": 8,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "world_bytes": 20072,
+    "world_coallocated_bytes": 20088
+  },
+  "cutoffs": 121,
+  "validation": "23 world routes including all 19 flow cases and 8 world scenarios, 40 flow and 81 world isolated refusal indices, four lifecycle modes, scheduler and async lifecycle CTest and canonical desktop. Predecessor slots, capacity pressure, actual partial intent handoff and stage truth checked.",
+  "bounds": "64 replay keys with four intent slots, one promotion, two transfer calls per probe beyond enqueue transfer, one stage and work per dispatch. At most one new key per probe plus promotion and one per representable sync column, with duplicate stage projection coalesced. Clamp before multiplication. Direct flow domains only.",
+  "limits": "Refresh before each operation and after ingress. No coverage inferred for nested World writes, derived wave or external callbacks. No native run here. Final K05 dependency and native review pending.",
+  "K05_2_complete": false,
+  "K05_complete": false,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct Flow drain/replay and stage sync bounded. Next join TickDerived and external intent inputs, actual pending/sticky and repair collector limits, signed selection and partial delivery. World, plan, coordinator groups and K05.3 still open. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open."
+}

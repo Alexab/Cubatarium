@@ -1,10 +1,12 @@
 #include "Render/Mesh/GreedyMesher.h"
+#include "Render/Mesh/GeometryWorkObservation.h"
 
 #include "Blocks/BlockCatalogQueries.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 
 #include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "World/Mesh/Contracts/CubeFaceVisibility.h"
 #include "World/Mesh/Contracts/MeshNeighborPolicy.h"
 
 #include "World/Mesh/IUChunkMeshReader.h"
@@ -20,6 +22,8 @@
 #include "World/Physics/FluidBlockResolver.h"
 
 #include <algorithm>
+#include <array>
+#include <limits>
 #include <cstdlib>
 
 #include <cstring>
@@ -41,7 +45,8 @@ public:
 
                          const UChunk *chunk)
 
-      : World(world), ChunkCoordValue(chunk_coord), Chunk(chunk)
+      : World(world), ChunkCoordValue(chunk_coord), Chunk(chunk),
+        SamplingVolume(world.GetCurrentLightSamplingVolume(chunk_coord))
 
   {
   }
@@ -64,11 +69,19 @@ public:
 
   uint8_t GetLightPackedLocal(glm::ivec3 local) const override
   {
+    if (SamplingVolume)
+      return SamplingVolume
+          ->cells[SectionLightVolume::Index(local.x, local.y, local.z)];
     return Chunk ? Chunk->GetLightPackedLocal(local) : 0;
   }
 
   uint8_t GetLightPacked(glm::ivec3 world_pos) const override
   {
+    const auto local = world_pos - ChunkCoordValue * CHUNK_SIZE;
+    if (SamplingVolume && local.x >= -2 && local.y >= -2 && local.z >= -2 &&
+        local.x < 18 && local.y < 18 && local.z < 18)
+      return SamplingVolume
+          ->cells[SectionLightVolume::Index(local.x, local.y, local.z)];
     const glm::ivec3 chunk_coord = UChunkManager::WorldToChunk(world_pos);
     const UChunk *chunk = World.GetChunkManager().GetChunk(chunk_coord);
     if (!chunk)
@@ -124,6 +137,7 @@ private:
   glm::ivec3 ChunkCoordValue;
 
   const UChunk *Chunk;
+  std::shared_ptr<const SectionLightVolume> SamplingVolume;
 };
 
 class USnapshotChunkReader : public IUChunkMeshReader
@@ -139,6 +153,7 @@ public:
   }
 
   glm::ivec3 ChunkCoord() const override { return Snapshot.coord; }
+  MeshLightInputs LightInputsPolicy() const override { return Snapshot.lightInputs; }
 
   BlockId GetBlockLocal(glm::ivec3 local) const override
 
@@ -280,6 +295,15 @@ bool NeighborHidesFace(IUChunkMeshReader &reader, UBlockRegistry &registry,
   const BlockRenderStyle neighbor_style =
       catalog ? CatalogGetRenderStyle(catalog, neighbor)
               : registry.GetRenderStyle(neighbor);
+
+  if (face_style != BlockRenderStyle::Fluid &&
+      !MeshIsLiquid(registry, catalog, face_id))
+  {
+    const auto decision =
+        DecideCubeFace(CubeFaceMaterialWord(face_id, registry, catalog),
+                       CubeFaceMaterialWord(neighbor, registry, catalog));
+    return decision == CubeFaceDecision::Hidden;
+  }
 
   // Cross plants are separate card geometry. Their movement occupancy (which
   // may be explicitly solid for unusual content) must never hide the cube
@@ -469,6 +493,7 @@ bool WaterloggedNeighborHidesFace(IUChunkMeshReader &reader,
 uint8_t FaceLightPacked(IUChunkMeshReader &reader, glm::ivec3 block_pos,
                         glm::ivec3 neighbor_offset)
 {
+  if (reader.LightInputsPolicy() == MeshLightInputs::PhysicalField) return 0;
   const glm::ivec3 face_air = block_pos + neighbor_offset;
   const uint8_t face_light = reader.GetLightPacked(face_air);
   if (face_light != 0)
@@ -510,7 +535,40 @@ void AppendWaterloggedFluidQuads(IUChunkMeshReader &reader,
   }
 
   const glm::ivec3 chunk_coord = reader.ChunkCoord();
+  // The host block, fluid level and resolved material are identical for
+  // all six faces. Resolve each wet cell once for this mesh. Occlusion
+  // and lighting still use the actual neighbor of each emitted face.
+  const auto origin = chunk_coord * CHUNK_SIZE;
+  const auto cell_index = [](glm::ivec3 p)
+  { return p.x + CHUNK_SIZE * (p.y + CHUNK_SIZE * p.z); };
+  std::array<BlockId, CHUNK_VOLUME> fluid_ids{};
+  std::array<uint8_t, CHUNK_VOLUME> levels{};
+  bool has_fluid = false;
+  for (int z = 0; z < CHUNK_SIZE; ++z)
+    for (int y = 0; y < CHUNK_SIZE; ++y)
+      for (int x = 0; x < CHUNK_SIZE; ++x)
+      {
+        const glm::ivec3 local(x, y, z);
+        if (!MeshIsFluidPermeable(registry, catalog, reader.GetBlockLocal(local)))
+          continue;
+        const auto pos = origin + local;
+        const uint8_t packed = PackFluidCellState(reader.GetFluid(pos));
+        if (!FluidCellHasActiveFluid(packed))
+          continue;
+        const auto id = UFluidBlockResolver::ResolveFluidBlockIdForMesh(
+            reader, *definitions, pos);
+        if (id == BLOCK_AIR)
+          continue;
+        const auto index = cell_index(local);
+        fluid_ids[index] = id;
+        levels[index] = packed;
+        has_fluid = true;
+      }
+  if (!has_fluid)
+    return;
+
   BlockId mask[CHUNK_SIZE][CHUNK_SIZE];
+  const bool baked_light = reader.LightInputsPolicy() == MeshLightInputs::Baked;
   uint8_t fluid_mask[CHUNK_SIZE][CHUNK_SIZE];
   uint8_t light_mask[CHUNK_SIZE][CHUNK_SIZE];
 
@@ -540,29 +598,12 @@ void AppendWaterloggedFluidQuads(IUChunkMeshReader &reader,
             local[u_axis] = u;
             local[v_axis] = v;
 
-            const glm::ivec3 world_pos(chunk_coord.x * CHUNK_SIZE + local.x,
-                                       chunk_coord.y * CHUNK_SIZE + local.y,
-                                       chunk_coord.z * CHUNK_SIZE + local.z);
-            const BlockId id = reader.GetBlockLocal(local);
-            if (!MeshIsFluidPermeable(registry, catalog, id))
-            {
-              continue;
-            }
-            const uint8_t packed =
-                PackFluidCellState(reader.GetFluid(world_pos));
-            if (!FluidCellHasActiveFluid(packed))
-            {
-              continue;
-            }
-
-            const BlockId fluid_id =
-                UFluidBlockResolver::ResolveFluidBlockIdForMesh(
-                    reader, *definitions, world_pos);
+            const auto index = cell_index(local);
+            const auto fluid_id = fluid_ids[index];
             if (fluid_id == BLOCK_AIR)
-            {
               continue;
-            }
-
+            const auto packed = levels[index];
+            const auto world_pos = origin + local;
             glm::ivec3 neighbor_offset(0);
             neighbor_offset[axis] = sign;
             if (WaterloggedNeighborHidesFace(reader, registry, catalog,
@@ -592,7 +633,7 @@ void AppendWaterloggedFluidQuads(IUChunkMeshReader &reader,
             int width = 1;
             while (u + width < CHUNK_SIZE && mask[v][u + width] == id &&
                    fluid_mask[v][u + width] == fluid_mask[v][u] &&
-                   light_mask[v][u + width] == light_mask[v][u])
+                   (!baked_light || light_mask[v][u + width] == light_mask[v][u]))
             {
               ++width;
             }
@@ -605,7 +646,7 @@ void AppendWaterloggedFluidQuads(IUChunkMeshReader &reader,
               {
                 if (mask[v + height][u + k] != id ||
                     fluid_mask[v + height][u + k] != fluid_mask[v][u] ||
-                    light_mask[v + height][u + k] != light_mask[v][u])
+                    (baked_light && light_mask[v + height][u + k] != light_mask[v][u]))
                 {
                   done = true;
                   break;
@@ -698,7 +739,8 @@ BuildChunkMeshImpl(IUChunkMeshReader &reader, UBlockRegistry &registry,
                    const BlockDefinitionCatalog *catalog)
 
 {
-
+  GeometryWorkObservation::NoteCpuMeshBuild();
+  const bool baked_light = reader.LightInputsPolicy() == MeshLightInputs::Baked;
   std::vector<GreedyQuad> quads;
 
   quads.reserve(512);
@@ -845,7 +887,7 @@ BuildChunkMeshImpl(IUChunkMeshReader &reader, UBlockRegistry &registry,
             int width = 1;
 
             while (u + width < CHUNK_SIZE && mask[v][u + width] == id &&
-                   light_mask[v][u + width] == light_mask[v][u] &&
+                   (!baked_light || light_mask[v][u + width] == light_mask[v][u]) &&
 
                    fluid_mask[v][u + width] == fluid_mask[v][u] &&
                    fluid_surface_mask[v][u + width] == fluid_surface_mask[v][u])
@@ -868,7 +910,7 @@ BuildChunkMeshImpl(IUChunkMeshReader &reader, UBlockRegistry &registry,
               {
 
                 if (mask[v + height][u + k] != id ||
-                    light_mask[v + height][u + k] != light_mask[v][u] ||
+                    (baked_light && light_mask[v + height][u + k] != light_mask[v][u]) ||
 
                     fluid_mask[v + height][u + k] != fluid_mask[v][u] ||
                     fluid_surface_mask[v + height][u + k] !=
@@ -971,6 +1013,66 @@ UGreedyMesher::BuildChunkMesh(const ChunkMeshSnapshot &snapshot,
   USnapshotChunkReader reader(snapshot);
 
   return BuildChunkMeshImpl(reader, registry, catalog);
+}
+
+std::optional<SectionNoSurfaceProof> UGreedyMesher::CaptureNoSurface(
+    const UBlockWorld &world, glm::ivec3 coord, UBlockRegistry &registry,
+    std::shared_ptr<const BlockDefinitionCatalog> catalog)
+{
+  for (int axis = 0; axis < 3; ++axis)
+  {
+    const int64_t origin = int64_t(coord[axis]) * CHUNK_SIZE;
+    if (origin < int64_t(std::numeric_limits<int>::min()) + 1 ||
+        origin > int64_t(std::numeric_limits<int>::max()) - CHUNK_SIZE)
+      return std::nullopt;
+  }
+  const auto inputs = world.CaptureGeometryRenderInputs(coord, catalog);
+  if (!inputs.valid || !world.GetChunkManager().GetChunk(coord))
+    return std::nullopt;
+  const auto snapshot = ChunkMeshSnapshot::CaptureGeometry(world, coord);
+  if (!inputs.Matches(snapshot.GeometryRenderInputs(catalog)))
+    return std::nullopt;
+  // The interior is six-connected. A mix of air and cubes necessarily
+  // exposes a face at an air/cube transition. Otherwise it is either all
+  // air, or every cell must be an opaque solid cube. DecideCubeFace hides
+  // every interior face between such cubes, even with different block IDs.
+  BlockId last_opaque = BLOCK_AIR;
+  const auto opaque_cube = [&](BlockId id)
+  {
+    if (id == BLOCK_AIR)
+      return false;
+    if (id == last_opaque)
+      return true;
+    if (!FindCatalogDefinition(catalog.get(), id) ||
+        CatalogGetRenderStyle(catalog.get(), id) != BlockRenderStyle::UCube ||
+        CatalogIsTransparent(catalog.get(), id) ||
+        MeshIsLiquid(registry, catalog.get(), id) ||
+        !MeshBlocksMovement(registry, catalog.get(), id))
+      return false;
+    last_opaque = id;
+    return true;
+  };
+  const bool empty = snapshot.blocks.front() == BLOCK_AIR;
+  for (size_t i = 0; i < snapshot.blocks.size(); ++i)
+  {
+    const auto id = snapshot.blocks[i];
+    if (FluidCellHasActiveFluid(snapshot.fluid_packed[i]) ||
+        (empty ? id != BLOCK_AIR : !opaque_cube(id)))
+      return std::nullopt;
+  }
+  if (!empty)
+  {
+    // All six planes must close the section. GetBlock treats an overlaid
+    // missing face as air even if its raw shell still contains solid blocks.
+    if (snapshot.boundaryOverlay.active && snapshot.boundaryOverlay.missingNeighborFaces)
+      return std::nullopt;
+    for (const auto id : snapshot.shellBlocks)
+      if (!opaque_cube(id))
+        return std::nullopt;
+  }
+  if (!inputs.Matches(world.CaptureGeometryRenderInputs(coord, catalog)))
+    return std::nullopt;
+  return SectionNoSurfaceProof(inputs);
 }
 
 } // namespace cutum

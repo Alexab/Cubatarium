@@ -1,0 +1,21 @@
+{
+  "schema": "s4.02.packed-held-stock-cohort-slice.v1",
+  "date": "2026-11-30",
+  "requirement": "LIMIT-C1.Q03_Q05",
+  "prerequisite": {
+    "path": "docs/streaming/S4_02_Q03_Q05_PACKED_ACTIVE_WORKER_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 18578,
+    "sha256": "20c72978c06390827010e66758083a4d136e8d7c0da377fc3327e1583c2d5a6f"
+  },
+  "status": "PLANNED_UNTESTED",
+  "scope": "Controlled simultaneous held stock mesh cohort of two real jobs in one cache, plus a single existing ordinary Pass B Finish protocol. This extends the active worker coverage called out by the preregistration and uses the existing W07 owner-thread epoch method.",
+  "next_action": "Use two already available stock worker slots and two distinct actual job/capture/coordinate and owning-thread IDs. Establish both post-geometry pre-credit holds in one ordinary-new epoch, measure the two PMR task owners, observe one existing Finish refusal/retry across the open cohort, then retire both exact CPU results with one same-epoch end census.",
+  "acceptance": [
+    "Both owning-thread witnesses are live during the exact packed phases and have disjoint geometry IDs. Join their shared catalog/world roots once and each inline capture once inside its actual task.",
+    "Held ordinary live observations equal the sum of supported geometry children, plus independently named unrepresented terms if any. The existing worker baseline contains exactly the measured PMR task backing once. No production worker limit is changed.",
+    "Reject duplicate or missing worker/thread/job/epoch witnesses, expired holds, overlapping geometry IDs or duplicate root backing. Following exact CPU handoffs restore the original outstanding task/credit/result ownership."
+  ],
+  "still_not_covered_by_that_cohort": "An actual in-algorithm stock worker scratch sample before temporary retirement requires a separate named live-allocation stage. Other backends, detached/global/thread roots, arbitrary owner multiplicity, C06/E12 and full/performance/native matrices keep their original scope.",
+  "stop_condition": "Seal one cohort certificate or identify a concrete missing safe owner-thread seam. Keep this open if a live exact cohort cannot be established without changing gameplay admission.",
+  "full_S0_S6_complete": false
+}

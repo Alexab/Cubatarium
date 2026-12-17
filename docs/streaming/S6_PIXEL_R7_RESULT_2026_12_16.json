@@ -1,0 +1,666 @@
+{
+  "status": "INCOMPLETE_TAGGED_2631_CURRENT_CONFLICTS_37",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R7_2026_12_16.json",
+    "sha256": "99e0b3ad9b4964cf7052271e304ce4dcdb31b388e62ced5d7e02591325753f7e",
+    "bytes": 17765
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "5376e8324b2a5b095785e860d4b70aa747598b4f1505665c5a788ad38b8a98f0",
+      "bytes": 466968
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\ShaderManager.cpp",
+      "sha256": "64e383c921de73cb76ea363e7faf8d3307beaa870b4e0f73bc2a37c587bf045f",
+      "bytes": 17639
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\shaders\\fshader_greedy.glsl",
+      "sha256": "8962b0645b785c13325b406554776836f726b02e19f4a3f656590ee13ffbc22a",
+      "bytes": 49951
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_tag.py",
+      "sha256": "c7b441cc451dc21678d96d88ce0159359b4e740a289d957b37e76b8240a1be51",
+      "bytes": 4001
+    }
+  ],
+  "results": {
+    "stock": {
+      "candidates": [
+        [
+          "missing_capture",
+          false,
+          0,
+          118
+        ],
+        [
+          "current_draw",
+          false,
+          1,
+          1272
+        ],
+        [
+          "current_draw",
+          true,
+          1,
+          17
+        ],
+        [
+          "geometry_content",
+          false,
+          1,
+          1
+        ],
+        [
+          "missing_capture",
+          true,
+          0,
+          5
+        ],
+        [
+          "current_draw",
+          false,
+          0,
+          22
+        ]
+      ],
+      "counts": [
+        [
+          "missing_capture",
+          false,
+          "missing_cpu",
+          118
+        ],
+        [
+          "current_draw",
+          false,
+          "consistent",
+          1272
+        ],
+        [
+          "current_draw",
+          true,
+          "consistent",
+          16
+        ],
+        [
+          "geometry_content",
+          false,
+          "consistent",
+          1
+        ],
+        [
+          "missing_capture",
+          true,
+          "missing_cpu",
+          5
+        ],
+        [
+          "current_draw",
+          true,
+          "cpu_face,cpu_primitive,cpu_indices,cpu_points",
+          1
+        ],
+        [
+          "current_draw",
+          false,
+          "cpu_face,cpu_primitive,cpu_indices,cpu_points",
+          22
+        ]
+      ],
+      "controls": [
+        "face",
+        "indices",
+        "invalid_slot"
+      ],
+      "sidecar": "a6ec4487905e78b1c64caeea671674333a4afd4b1b4a9f29fc9736e514f853a8",
+      "order": [
+        [
+          513,
+          "equal",
+          true,
+          true,
+          1
+        ],
+        [
+          513,
+          "none",
+          false,
+          true,
+          18
+        ],
+        [
+          513,
+          "behind",
+          false,
+          true,
+          3
+        ],
+        [
+          513,
+          "behind",
+          true,
+          true,
+          1
+        ]
+      ],
+      "states": [
+        [
+          {
+            "active": [
+              34185,
+              35067,
+              1,
+              0
+            ],
+            "blend": true,
+            "depth": true,
+            "draw": 1029,
+            "equation": 32774,
+            "factors": [
+              770,
+              771,
+              770,
+              771
+            ],
+            "logic": false,
+            "mask": true,
+            "pack": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "read": 1029,
+            "readFbo": 0,
+            "rgbEquation": 32774,
+            "secondary": 1,
+            "stereo": false,
+            "write": true
+          },
+          1435
+        ]
+      ],
+      "conflicts": [
+        [
+          1,
+          3,
+          0,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          2
+        ],
+        [
+          5,
+          4,
+          1,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          6
+        ],
+        [
+          3,
+          1,
+          1,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          8
+        ],
+        [
+          2,
+          0,
+          0,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          1
+        ],
+        [
+          2,
+          0,
+          1,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          5
+        ],
+        [
+          3,
+          1,
+          0,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          1
+        ]
+      ],
+      "tag_controls": [
+        "blend",
+        "depth",
+        "opaque"
+      ],
+      "centers": 24,
+      "unmatched_current": {
+        "{'3': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 3,
+        "{'0': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 5,
+        "{'5': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 3,
+        "{'11': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'2': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 4,
+        "{'1': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 5,
+        "{'19': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1
+      },
+      "native": "UNTESTED",
+      "outcome": {
+        "command": [
+          "python",
+          "-B",
+          "tools/engine_smoke_run.py",
+          "--world",
+          "World_261",
+          "--artifacts",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\stock",
+          "--qhd-window",
+          "--normal-shutdown",
+          "--record-replay",
+          "--minimum-chunks",
+          "8",
+          "--yaw",
+          "180",
+          "--pitch",
+          "-25",
+          "--fly-seconds",
+          "300",
+          "--idle-seconds",
+          "5",
+          "--stop-seconds",
+          "20",
+          "--process-timeout",
+          "510",
+          "--observe-bound-light"
+        ],
+        "exit": 2,
+        "restored": true,
+        "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+      },
+      "fragment_sha256": "22405fbe9fae9422330e99629878e8dc01ad33fdf10f587bba2146b02dc43097"
+    },
+    "cpu": {
+      "candidates": [
+        [
+          "missing_capture",
+          false,
+          0,
+          155
+        ],
+        [
+          "current_draw",
+          false,
+          1,
+          1003
+        ],
+        [
+          "current_draw",
+          true,
+          1,
+          19
+        ],
+        [
+          "geometry_content",
+          false,
+          1,
+          3
+        ],
+        [
+          "missing_capture",
+          true,
+          0,
+          3
+        ],
+        [
+          "current_draw",
+          false,
+          0,
+          13
+        ]
+      ],
+      "counts": [
+        [
+          "missing_capture",
+          false,
+          "missing_cpu",
+          155
+        ],
+        [
+          "current_draw",
+          false,
+          "consistent",
+          1003
+        ],
+        [
+          "current_draw",
+          true,
+          "consistent",
+          18
+        ],
+        [
+          "geometry_content",
+          false,
+          "consistent",
+          3
+        ],
+        [
+          "missing_capture",
+          true,
+          "missing_cpu",
+          3
+        ],
+        [
+          "current_draw",
+          false,
+          "cpu_face,cpu_primitive,cpu_indices,cpu_points",
+          12
+        ],
+        [
+          "current_draw",
+          false,
+          "chunk,command,cpu_face,cpu_handle,cpu_primitive,cpu_indices,cpu_points",
+          1
+        ],
+        [
+          "current_draw",
+          true,
+          "cpu_face,cpu_primitive,cpu_indices,cpu_points",
+          1
+        ]
+      ],
+      "controls": [
+        "face",
+        "indices",
+        "invalid_slot"
+      ],
+      "sidecar": "a30670e49e8ab38c36aaed4f631fbeb770dca980229cadf0e87b4a1f3bb9bcb2",
+      "order": [
+        [
+          513,
+          "none",
+          false,
+          true,
+          10
+        ],
+        [
+          513,
+          "none",
+          true,
+          true,
+          2
+        ],
+        [
+          513,
+          "behind",
+          false,
+          true,
+          1
+        ],
+        [
+          513,
+          "equal",
+          true,
+          true,
+          1
+        ]
+      ],
+      "states": [
+        [
+          {
+            "active": [
+              34185,
+              35067,
+              1,
+              0
+            ],
+            "blend": true,
+            "depth": true,
+            "draw": 1029,
+            "equation": 32774,
+            "factors": [
+              770,
+              771,
+              770,
+              771
+            ],
+            "logic": false,
+            "mask": true,
+            "pack": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "read": 1029,
+            "readFbo": 0,
+            "rgbEquation": 32774,
+            "secondary": 1,
+            "stereo": false,
+            "write": true
+          },
+          1196
+        ]
+      ],
+      "conflicts": [
+        [
+          5,
+          4,
+          1,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          4
+        ],
+        [
+          0,
+          2,
+          1,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          1
+        ],
+        [
+          2,
+          0,
+          0,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          4
+        ],
+        [
+          1,
+          3,
+          0,
+          true,
+          [
+            "chunk",
+            "command",
+            "cpu_face",
+            "cpu_handle",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          1
+        ],
+        [
+          3,
+          1,
+          1,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          1
+        ],
+        [
+          1,
+          3,
+          1,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          1
+        ],
+        [
+          5,
+          4,
+          0,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          1
+        ],
+        [
+          2,
+          0,
+          1,
+          true,
+          [
+            "cpu_face",
+            "cpu_primitive",
+            "cpu_indices",
+            "cpu_points"
+          ],
+          1
+        ]
+      ],
+      "tag_controls": [
+        "blend",
+        "depth",
+        "opaque"
+      ],
+      "centers": 24,
+      "unmatched_current": {
+        "{'5': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'7': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 2,
+        "{'3': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 3,
+        "{'1': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 2,
+        "{'5': ['chunk', 'command', 'cpu_face', 'cpu_handle', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'0': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'15': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 1,
+        "{'9': ['cpu_face', 'cpu_primitive', 'cpu_indices', 'cpu_points']}": 2
+      },
+      "native": "UNTESTED",
+      "outcome": {
+        "command": [
+          "python",
+          "-B",
+          "tools/engine_smoke_run.py",
+          "--world",
+          "World_261",
+          "--artifacts",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\cpu",
+          "--qhd-window",
+          "--normal-shutdown",
+          "--record-replay",
+          "--minimum-chunks",
+          "8",
+          "--yaw",
+          "180",
+          "--pitch",
+          "-25",
+          "--fly-seconds",
+          "300",
+          "--idle-seconds",
+          "5",
+          "--stop-seconds",
+          "20",
+          "--process-timeout",
+          "510",
+          "--force-cpu-backends",
+          "--no-packed-meshing",
+          "--observe-bound-light"
+        ],
+        "exit": 2,
+        "restored": true,
+        "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+      },
+      "fragment_sha256": "d415236aac6c6597547c6babc9f9fef1a7fdf0a393920334fd5f118f21acc0fb"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\winner.json",
+      "sha256": "3f5c075bdb32d5c5df2830db781ccd52fed0e3d8e78228aa77c232c36869890a",
+      "bytes": 4023743
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\release-provenance.json",
+      "sha256": "8059228714401797fe05150949463bdec8c7f4d37680ad6870eba203811693c7",
+      "bytes": 364722
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\test.log",
+      "sha256": "58360885613a5e200f609047c4f86ed753bdd49caf1e9a1bc4a5a63dbec42c83",
+      "bytes": 499
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r7\\build.log",
+      "sha256": "506d903af2dc6ffb002b6df84ddf39c94cfd8ae4ed72b7609166fe364670cb00",
+      "bytes": 16105
+    }
+  ],
+  "scope": "Release built, 2/2 tests passed. 24 views each, replay PASS. Standard source alpha blend prevented R6 tagging. R7 secondary alpha preserves RGB weights, destination alpha diagnostic only. All 2631 valid surface probes tagged. Order columns depth function, CPU signature depth relation, winner primitive lower, same plane, count. Signature uses primitive/face/handle, absence is not proof of culling. No visual, performance or package acceptance.",
+  "next_action": "S6.05 V01 R8 World_261. Offline trace R7 37 coplanar conflicts against selected CPU triangle coverage, ray and bound sample. 30 absent candidate signatures, 5 behind, 2 equal. Preserve CPU chunk/command/handle mismatch, 281 missing, 4 geometry, prior R2/R5/R6, W58, W75-77 and motion failures. C_MATRIX candidate only, V12 C_PROVIDER approval before measurements. All exits open."
+}

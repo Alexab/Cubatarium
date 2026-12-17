@@ -1,0 +1,225 @@
+{
+  "status": "R26_RELEASE_CPU_REMOVAL_PILOT_DRAW_CAMERA_ROUTE_PASS_AGGREGATE_UNTESTED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R26_2026_12_16.json",
+    "sha256": "df6b0e4cbbed82a74ffad9256b5195361575021535c15b1ec0e5bb1016fda52d",
+    "bytes": 10061
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_column_refresh.py",
+      "sha256": "a52fe4e72a6d5e592ce8aa830b0c6051a8bc3115bf2c4cf1f3d1875303f460a8",
+      "bytes": 337
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "sha256": "d51c3ec40c966ba256181f1229594f1ca310fb46b526af5f38aef6c24b8b6401",
+      "bytes": 328000
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Chunks\\ChunkStreamer.h",
+      "sha256": "dab33d7b5a5cdb06b26840bfa52e19365f03c05f35eec4eaed74c0e1e78412af",
+      "bytes": 15884
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RelitIoLifecycleFixture.h",
+      "sha256": "c13269a59123ddf0284d6d5b3218701b055abb485ac90ff4042d04a2ddef2e30",
+      "bytes": 25006
+    }
+  ],
+  "tests": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\test0.log",
+      "sha256": "456459e827b099445868484ae1f59481662a7eb90320d285ccabee9e06148be6",
+      "bytes": 18188
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\test1.log",
+      "sha256": "99a7c5a14eff9cdd877129fc3a4c40c1913d20c748f065de650458ca8e6e7a09",
+      "bytes": 20717
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\test2.log",
+      "sha256": "7f46c70fb99b51a888fe30571e1c55797a3b0f2d4648f86efc19605dfbad3f22",
+      "bytes": 770
+    }
+  ],
+  "lifecycle": [
+    {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\optional-withdrawal-v2.json",
+        "sha256": "a5f2a024e5b7f8236035bcb08b02bc4313df77f89ddb4d9569b9fd628bca2b98",
+        "bytes": 20029
+      },
+      "status": "PASS_REAL_LIFECYCLE_REQUIRES_LOG_JOIN_DEPENDENCIES_AND_C04"
+    },
+    {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\ready32-fairness-v2.json",
+        "sha256": "5b48ef7917addaf3deeebebfa0e1f6d94b246367a70b3d45b45d8cfc108f9f04",
+        "bytes": 36021
+      },
+      "status": "PASS_REAL_LIFECYCLE_REQUIRES_LOG_JOIN_DEPENDENCIES_AND_C04"
+    },
+    {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\cancel-complete-v2.json",
+        "sha256": "b79d5decf5b4e7ed57cf6dd4407d5a2e7bb06fde2926598b5eef92e594b16c6b",
+        "bytes": 9019
+      },
+      "status": "PASS_REAL_LIFECYCLE_REQUIRES_LOG_JOIN_DEPENDENCIES_AND_C04"
+    },
+    {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\folder-switch-complete-v2.json",
+        "sha256": "ada483d27d94611499682f4ceb6471be69f1f4922bb8f171a2b0f0dfe08a0882",
+        "bytes": 3333
+      },
+      "status": "PASS_REAL_LIFECYCLE_REQUIRES_LOG_JOIN_DEPENDENCIES_AND_C04"
+    }
+  ],
+  "run": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\run.log",
+    "sha256": "8d27e7312c10398c07b3530480e267df7e925c45834bd1e812032492b67ac673",
+    "bytes": 4909
+  },
+  "smoke_exit": 2,
+  "analysis": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\analysis.json",
+    "sha256": "dbc7e7700ca6cb1f260a73ba59e5316d400fa8ec2743c631007b9597ff99f972",
+    "bytes": 16498
+  },
+  "timing": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\stages.json",
+    "sha256": "3aa738660cea9d5856655ccf407dd9eb2a5bf8d7c5515eba298dc17441c315bc",
+    "bytes": 2414
+  },
+  "results": {
+    "forward_count": 32,
+    "forward_dominant": {
+      "through_slices_ms": 1,
+      "restore_round_ms": 31,
+      "ready_wait_ms": 0
+    },
+    "forward_medians": {
+      "through_slices_ms": 545.53405,
+      "restore_round_ms": 38566.7868,
+      "ready_wait_ms": 0.00265
+    },
+    "total": 591,
+    "eight": 376,
+    "errors": [],
+    "medians": {
+      "through_slices_ms": 650.7452000000001,
+      "restore_round_ms": 6884.8572,
+      "ready_wait_ms": 0.002,
+      "elapsed_ms": 24187.85725
+    },
+    "follow": {
+      "479": {
+        "column": "(-4,3)",
+        "band": "-64:-49",
+        "rays": 3,
+        "epoch": "2026-12-16 03:28:49.731913",
+        "arrival": "2026-12-16 03:28:49.255120",
+        "actual_band": "-64:-49",
+        "submitted": "2026-12-16 03:28:49.742214",
+        "job": "482",
+        "done": "2026-12-16 03:28:49.749285",
+        "worker": {
+          "job": "482",
+          "compute_ms": "6.150100",
+          "full": "3",
+          "neighbor_light": "0",
+          "geometry_halo": "55",
+          "inputs_complete": "1",
+          "unknown_inputs": "0",
+          "sky_context": "9",
+          "sky_context_ms": "0.399500",
+          "chunks": "3",
+          "read_set": "216",
+          "frontier_unfinished": "0",
+          "sky_seed_candidates": "45271",
+          "sky_seeds": "15031",
+          "sky_neighbor_visits": "92022",
+          "sky_saturated_tiles": "8",
+          "block_seeds": "6",
+          "block_neighbor_visits": "34020"
+        }
+      },
+      "688": {
+        "column": "(-12,3)",
+        "band": "-64:-49",
+        "rays": 3,
+        "epoch": "2026-12-16 03:30:51.263466",
+        "arrival": "2026-12-16 03:30:50.534607",
+        "actual_band": "-64:95",
+        "submitted": "2026-12-16 03:30:51.273935",
+        "job": "700",
+        "done": "2026-12-16 03:30:51.278858",
+        "worker": {
+          "job": "700",
+          "compute_ms": "4.517200",
+          "full": "3",
+          "neighbor_light": "0",
+          "geometry_halo": "36",
+          "inputs_complete": "1",
+          "unknown_inputs": "0",
+          "sky_context": "0",
+          "sky_context_ms": "0.188700",
+          "chunks": "3",
+          "read_set": "216",
+          "frontier_unfinished": "0",
+          "sky_seed_candidates": "119808",
+          "sky_seeds": "11520",
+          "sky_neighbor_visits": "69120",
+          "sky_saturated_tiles": "27",
+          "block_seeds": "6",
+          "block_neighbor_visits": "34020"
+        }
+      }
+    }
+  },
+  "components": {
+    "runtime": "PASS",
+    "route": "PASS",
+    "startup": "PASS",
+    "visual": "UNTESTED",
+    "inspection": "PASS",
+    "route_path": "PASS",
+    "world_actions": "PASS",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS"
+  },
+  "camera": "PASS",
+  "draw": "PASS",
+  "counts": {
+    "before": {
+      "rows": 1620,
+      "field_checked": 918,
+      "field_faults": 0,
+      "field_unjoined": 0,
+      "missing_bound": 0,
+      "source_effect": 256,
+      "rgb_checked": 850,
+      "rgb_faults": 0,
+      "unwitnessed": 0,
+      "geometry_faults": 0
+    },
+    "after": {
+      "rows": 13160,
+      "field_checked": 4511,
+      "field_faults": 0,
+      "field_unjoined": 0,
+      "missing_bound": 0,
+      "source_effect": 173,
+      "rgb_checked": 3899,
+      "rgb_faults": 0,
+      "unwitnessed": 0,
+      "geometry_faults": 0
+    }
+  },
+  "source_unchanged": true,
+  "scope": "One CPU Full direct saved removal and return. R25 and R26 sample counts differ. Long restore round remains, no performance claim. Native lifecycle selectors passed locally, not full aggregate log joins. First fixture attempt failed before reload because direct removal retained derived evidence. Corrected setup preserves both negative and positive checks."
+}

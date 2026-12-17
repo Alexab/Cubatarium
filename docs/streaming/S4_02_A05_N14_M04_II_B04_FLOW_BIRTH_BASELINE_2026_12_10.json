@@ -1,0 +1,44 @@
+{
+  "cases": 4,
+  "actual_cold_node_requests": 4,
+  "original_request_sizes_per_case": [
+    304
+  ],
+  "data_and_exact_intent_preserved": true,
+  "common_source_before_node": true,
+  "semantic_sources_missing": 4,
+  "same_key_repeat_declares_zero": true,
+  "staging_world_never_retargets_consumer": true,
+  "production_changed": false,
+  "baseline_expected_failure_exit": 1,
+  "B04_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "schema": "s4.02.original-b04-flow-birth-baseline.v1",
+  "status": "RECORDED_ACTUAL_F04_MISSING_SOURCE4_DATA_PRESERVED_B04_OPEN",
+  "date": "2026-12-10",
+  "tested_head": "c8819ec2048e17b7b8818e2ddb772ac6a58a1f97",
+  "source_sha256": "36a65319781f1e7f916be2e858c533a7c669215d98d24ec321f8b8f105f60471",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-flow-writers-execution-r1\\baseline-independent-verification.json",
+    "sha256": "29bd3ddf8e1a17669a10ecafe5c05676ed900e2ab1df934d99b4616849a44921",
+    "bytes": 5306
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-flow-writers-execution-r1\\baseline-freeze.json",
+    "sha256": "4bc7b029f681021f61879eb642fcae6f65a1a8bed2238a95801276ff57082823",
+    "bytes": 339089
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_CONTRACT_2026_12_10.json",
+    "sha256": "4a98b002d1d6b9ef009d0716053b058234195e9eaf863eae051fc4d4e1fb26ae",
+    "bytes": 9940
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-flow-writers-execution-r1/checkpoint-baseline-r1/b04-baseline.json",
+  "verified_reference_count": 17,
+  "scope": "Only actual original F04 baseline before production changes. Expected missing semantic source is preserved as FAIL;data/intent/common allocation source pass. No B04 or parent acceptance,new package or card.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B04:Finite original B04 contract registered,all8 actual ColumnFlow rows and C01-C08 retained. Actual F04 EnqueueForWorld baseline before any production change recorded all4 real kinds:each exactly one304-byte request,common physical source before node,data/exact cy/priority/scan/epoch/intent preserved,inactive callback never retargets consumer,same-key repeat declares0;all4 semantic executor/input origins absent,actual expected exit1. Independent17-reference source/raw/build/process verification;test-only fixture committed,no engine behavior changed. NEXT implement typed before-insert origins for actual F01-F08:private executor-owned origin factory with actual world/input clock/frame/store revision,actual world epoch/flow generation and immutable borrowed input/protocol;fingerprint real item/truth/stage/work/focus. Preserve existing producer enum values,record payload/node304,no new heap owners or production census. Wire all8 rows,keep alias Absent retirement noncreating and stage/work/focus dominance honest. Reuse unchanged B01-B03/M01-M03 receipts;do not replay accepted native matrix for test-only baseline changes. Then full F01-F08 actual row effects and all4 kinds/default1024 pressure/partial acceptance/replay/rebind/retarget/lifecycle;freeze ordinary request arrays before all original refusal cutoffs,genuine F04 source omission/exact restore,original affected Release and native only for real dependencies,independent C01-C08/B04 receipt/index/ledger/plan/commit/witness. Baseline accepts no B04 or parent;M04 remains3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents/OS-disk enumeration,audit restart or threshold changes."
+}

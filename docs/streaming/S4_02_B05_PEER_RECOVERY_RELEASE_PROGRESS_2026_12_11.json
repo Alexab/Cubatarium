@@ -1,0 +1,141 @@
+{
+  "status": "PASS_TWO_CURRENT_PEER_RECOVERY_CASES_AND_UNKNOWN_INPUT_CONTROL_B05_OPEN",
+  "tested_head": "57f741ec831559c19ddf43d5eebed04d38f5edc9",
+  "summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-peer-light-recovery-r1\\summary.json",
+    "sha256": "5517af73cd03d9330529646de6f2fd9bc682d51711a3183584042ebd78c7e6c6",
+    "bytes": 3223
+  },
+  "build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-peer-light-recovery-r1\\build\\outcome.json",
+    "sha256": "2defc6752cffbda9342d492e37062872df57f97163bdc4d545fd2ac3ea02f638",
+    "bytes": 792
+  },
+  "executable": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-peer-light-recovery-r1\\tested-world-owned-storage.exe",
+    "sha256": "08be21e8765b2d1493f17c2ec7256cb8eb7d3b6bd3a6cc783864008d57061b36",
+    "bytes": 16421376
+  },
+  "rows": [
+    {
+      "case": "authority",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-peer-light-recovery-r1\\authority\\raw.json",
+        "sha256": "c144376317b30554c040ef86a8d3502cb56edc0e28b6537a0b228d40dcd99d79",
+        "bytes": 187111
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-peer-light-recovery-r1\\authority\\outcome.json",
+        "sha256": "044872cd4980c902655be55f3ad7a5016571ed1a3d0d0e6c33405c17701e8123",
+        "bytes": 917
+      },
+      "rounds": 5,
+      "seconds": 0.8143438000006427,
+      "current": true,
+      "desired_coverage": 1,
+      "published_coverage": 1,
+      "face_mask": 0,
+      "queued_debt": false,
+      "gates": {
+        "no_exception": true,
+        "original_callback": true,
+        "original_data": true,
+        "actual_gl": true,
+        "current_publication": true,
+        "current_inputs": true,
+        "drawable": true,
+        "settled": true,
+        "live_binding": true,
+        "peer_edits_preserved": true,
+        "coverage": true,
+        "face_debt_retired": true,
+        "both_light_domains": true,
+        "peer_owner_observations": true,
+        "minus_z_recalculated": true,
+        "recovery_handoff": true
+      }
+    },
+    {
+      "case": "cutover",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-peer-light-recovery-r1\\cutover\\raw.json",
+        "sha256": "637777bc296f6e4c4abb40e29c5e460a91504ebe869f801890d0cb0294587f56",
+        "bytes": 187111
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-peer-light-recovery-r1\\cutover\\outcome.json",
+        "sha256": "9ebb53b969d9e2ebbcbde184ca6666a309a1acf1924168cbe8bdbdafef65a706",
+        "bytes": 911
+      },
+      "rounds": 5,
+      "seconds": 0.4951301000000967,
+      "current": true,
+      "desired_coverage": 1,
+      "published_coverage": 1,
+      "face_mask": 0,
+      "queued_debt": false,
+      "gates": {
+        "no_exception": true,
+        "original_callback": true,
+        "original_data": true,
+        "actual_gl": true,
+        "current_publication": true,
+        "current_inputs": true,
+        "drawable": true,
+        "settled": true,
+        "live_binding": true,
+        "peer_edits_preserved": true,
+        "coverage": true,
+        "face_debt_retired": true,
+        "both_light_domains": true,
+        "peer_owner_observations": true,
+        "minus_z_recalculated": true,
+        "recovery_handoff": true
+      }
+    },
+    {
+      "case": "unknown",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-peer-light-recovery-r1\\unknown\\raw.json",
+        "sha256": "8fc7b078bf9af580bae9a08b03acce72c6b9b538c3081c4767532c4ced59a502",
+        "bytes": 945100
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-peer-light-recovery-r1\\unknown\\outcome.json",
+        "sha256": "56860a25b60f514edf3b09c6d670dc860033c5757271b75f6e7da3d8a9f029e9",
+        "bytes": 910
+      },
+      "rounds": 32,
+      "seconds": 0.22977020000143966,
+      "current": false,
+      "desired_coverage": 1,
+      "published_coverage": 0,
+      "face_mask": 63,
+      "queued_debt": true,
+      "gates": {
+        "no_exception": true,
+        "original_callback": true,
+        "original_data": true,
+        "actual_gl": true,
+        "unavailable_input": true,
+        "no_current_publication": true,
+        "no_false_completion": true
+      }
+    }
+  ],
+  "environment": "VS2026 installation complete before build; original Release tree restored",
+  "new_builds": 1,
+  "new_runtime_cases": 3,
+  "original_callback_positives_across_qualified_snapshots": 27,
+  "original_callback_total": 31,
+  "reuse_rule": "Prior25 positives and817 cutoff/15 native evidence require relevant dependency joins; this scoped result does not qualify all prior evidence on the changed production source.",
+  "remaining": [
+    "hold0/1/3/4",
+    "same-call/source/owner/context/hot/recovery joins",
+    "C06 omission/passive/restoration controls",
+    "C08 current aggregate"
+  ],
+  "packages_newly_closed": 0,
+  "B05_complete": false,
+  "full_S0_S6_complete": false
+}

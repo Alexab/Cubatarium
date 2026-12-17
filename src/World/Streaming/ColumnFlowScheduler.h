@@ -1,10 +1,11 @@
 #pragma once
 
 #include "World/Math/GridMath.h"
+#include "Core/Memory/AllocationCountingResource.h"
 
 #include <cstdint>
 #include <glm/glm.hpp>
-#include <queue>
+#include <set>
 #include <unordered_map>
 #include <vector>
 
@@ -34,8 +35,8 @@ struct ColumnWorkItem
   int priority{0};
   /// True: Admit scans full focus ring (only=nullptr). False: filter to column.
   bool scan_full_focus{false};
-  /// A concrete signed chunk Y prefers that slice. The sentinels request the
-  /// whole remesh band or the whole vertical column.
+  /// A concrete signed chunk Y requests that slice. The sentinels request the
+  /// whole remesh band or column; coalescing distinct scopes widens to column.
   int cy{kColumnWorkWholeRemeshBandCy};
   /// Monotonic ticket generation for this column occupancy (M02 / A05).
   uint64_t generation{0};
@@ -67,19 +68,57 @@ struct ColumnCoordHash
 };
 
 /// Single-owner focus column work queue (V4 / M02).
-/// Live map is authoritative; heap may contain stale generations (lazy delete).
+/// Live map and ordered index contain exactly one entry per accepted column.
 class UColumnFlowScheduler
 {
 public:
-  void Enqueue(glm::ivec2 column, ColumnWorkKind kind, int priority);
-  void Enqueue(const ColumnWorkItem &item);
+  UColumnFlowScheduler() : Heap(&Memory), Live(&Memory)
+  {
+    Live.reserve(kMaxLiveTickets);
+  }
+  // Diagnostic executor snapshots copy tickets into a distinct resource;
+  // never copy the resource identity or point containers at the source owner.
+  UColumnFlowScheduler(const UColumnFlowScheduler &other) : UColumnFlowScheduler()
+  {
+    *this = other;
+  }
+  UColumnFlowScheduler &operator=(const UColumnFlowScheduler &other)
+  {
+    if (this == &other) return *this;
+    Heap = other.Heap;
+    Live = other.Live;
+    next_generation_ = other.next_generation_;
+    next_sequence_ = other.next_sequence_;
+    denied_n_ = other.denied_n_;
+    upgrade_n_ = other.upgrade_n_;
+    superseded_n_ = other.superseded_n_;
+    capacity_refused_n_ = other.capacity_refused_n_;
+    return *this;
+  }
+  UAllocationCountingResource::Snapshot GetAllocationSnapshot() const
+  {
+    return Memory.GetSnapshot();
+  }
+  static constexpr size_t kMaxLiveTickets = 1024;
+  uint64_t CapacityRefusedCount() const { return capacity_refused_n_; }
+  /// True means this scope transferred to the live ticket; false leaves it
+  /// with the caller (for example a competing higher-rank ticket owns XZ).
+  bool Enqueue(glm::ivec2 column, ColumnWorkKind kind, int priority);
+  bool Enqueue(const ColumnWorkItem &item);
   /// Replace a live ticket of a specific kind with a dependent repair kind.
   bool ReplaceColumnTicket(const ColumnWorkItem &item,
                            ColumnWorkKind expected_kind);
+  /// Observe the real next ticket before preparing fallible consumer ownership.
+  bool PeekOne(ColumnWorkItem &out) const noexcept
+  {
+    if (Heap.empty()) return false;
+    out = Heap.begin()->item;
+    return true;
+  }
   bool DrainOne(ColumnWorkItem &out);
   void Clear();
   /// Forget queued work for a column that has left the streamer's keep set.
-  /// Heap entries become harmless tombstones and are discarded by DrainOne.
+  /// Removes its ordered entry immediately; no deferred tombstones.
   bool RemoveColumn(glm::ivec2 column);
 
   /// Live tickets only (excludes superseded heap entries).
@@ -132,6 +171,7 @@ private:
     bool scan_full_focus{false};
     int cy{kColumnWorkWholeRemeshBandCy};
     uint64_t generation{0};
+    uint64_t sequence{0};
   };
 
   struct HeapEntry
@@ -142,26 +182,31 @@ private:
 
   struct Compare
   {
-    bool operator()(const HeapEntry &a, const HeapEntry &b) const
+    bool operator()(const HeapEntry &a, const HeapEntry &b) const noexcept
     {
       if (a.item.priority != b.item.priority)
       {
-        return a.item.priority < b.item.priority;
+        return a.item.priority > b.item.priority;
       }
       // Stable tie-break: older sequence first when priorities equal.
-      return a.sequence > b.sequence;
+      return a.sequence < b.sequence;
     }
   };
 
   void PushLive(const ColumnWorkItem &item);
 
-  std::priority_queue<HeapEntry, std::vector<HeapEntry>, Compare> Heap;
-  std::unordered_map<ColumnCoord, LiveTicket, ColumnCoordHash> Live;
+  // Historical HeapCount accessor reports this exact removable priority index.
+  // Resource outlives both containers. Reserve once for the declared admission
+  // limit so bucket growth cannot add transient rehash allocations at capacity.
+  UAllocationCountingResource Memory;
+  std::pmr::set<HeapEntry, Compare> Heap;
+  std::pmr::unordered_map<ColumnCoord, LiveTicket, ColumnCoordHash> Live;
   uint64_t next_generation_{1};
   uint64_t next_sequence_{1};
   uint64_t denied_n_{0};
   uint64_t upgrade_n_{0};
   uint64_t superseded_n_{0};
+  uint64_t capacity_refused_n_{0};
 };
 
 } // namespace cutum

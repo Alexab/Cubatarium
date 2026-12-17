@@ -1,0 +1,41 @@
+{
+  "status": "PASS_SCOPED_M05_NUMERIC_INGRESS_AND_RELEASE9",
+  "path": "S4.02/A05/N14/M05/C02",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_NUMERIC_INGRESS_CONTRACT_2026_12_11.json",
+    "sha256": "75f35d371557c508598fcd99dede05462cf42500dd9f7fb2df8a517a154ed95c",
+    "bytes": 1650
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-numeric-ingress-r1\\independent-verification.json",
+    "sha256": "ec893e6743f98d9532cdf7a6eaf219564280e894acbb3d9b02ba674f058a8017",
+    "bytes": 95016
+  },
+  "source_sha256": "7df9806158e6e837c23a608d28e9e870425afd4da9664627693900cc17b3e8ff",
+  "implementation_commit": "864848f9fa087b02ac0bac3337fa365c2a0c5a0f",
+  "queue_cases": 78,
+  "camera_cases": 12,
+  "checked_hole_neighbor_sites": 2,
+  "current_Release_routes": 9,
+  "canonical_Release_compilation": true,
+  "negative_controls": 4,
+  "verified_reference_count": 347,
+  "remaining_source_closure": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_REMAINING_SOURCE_CLOSURE_2026_12_11.json",
+    "sha256": "a1519adfb58b0b79aa55535e8bf374b9ff2813ddcec8a618aa636c42ec09c0db",
+    "bytes": 7957
+  },
+  "remaining_numeric_work": [
+    "NG01 R02 dependency-drain ordering and enqueue-budget arithmetic",
+    "NG02 R05 focus-radius/diameter/square/coordinate/reserve source envelope",
+    "NG03 combined original R01-R07 C02 numeric and source-identity acceptance"
+  ],
+  "numeric_ingress_component_complete": true,
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-numeric-ingress-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. Numeric ingress component PASS:2 actual hole-neighbor offsets checked before admission;face-debt attempts clamp queue size before narrowing;camera Y finite/range checked before conversion,otherwise integer focus retained.78 queue/12 camera cases,all retained domains,9 current Release routes,canonical provenance and independent source/build reader PASS. C02 has3 pinned remaining groups in S4_02_M05_C02_REMAINING_SOURCE_CLOSURE_2026_12_11.json:NG01 R02 dependency ordering3 signed distances and budget multiplication;NG02 R05 joined focus-radius/diameter/square/coordinate/reserve envelope;NG03 combined original R01-R07 arithmetic/source-identity acceptance after NG01/NG02. Fix/prove these exact sites;no arbitrary radius cap or silent supported-zero,neither69-candidate navigation nor one benchmark closes scope. C03 full owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9/same-object clear queues,C06 controls,C07 affected native dependencies,C08 aggregate remain OPEN. M05 stays1/8,N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No audit restart,OS/disk enumeration,Debug,new agents or unsupported native PASS."
+}

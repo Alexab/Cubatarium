@@ -1,0 +1,71 @@
+{
+  "status": "REGISTERED_BEFORE_K03_5_MARKER_CERTIFICATE",
+  "path": "S4.02/A05/N14/M06/K03.5",
+  "head": "a05a8836c725965d64e974e6c9e7d40726172c08",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-registration-r1\\preimages\\src\\World\\Persistence\\DeferredColumnAdmissionSource.h",
+      "bytes": 1715,
+      "sha256": "55fe40e282df29ba0499357dce4e78689ea0f71914c02240a3f2f8d547dd30be"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-registration-r1\\preimages\\src\\World\\Persistence\\TerrainRelightMarkers.h",
+      "bytes": 5149,
+      "sha256": "e63ad04b0fe1008d8484566091411d148774f09cdb26a190f3ac8aedfe096848"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-registration-r1\\preimages\\src\\World\\Persistence\\WorldPersistence.h",
+      "bytes": 27263,
+      "sha256": "29f9b64c5b47b9232ee7262247578f62907fb965f25397a91271a55333a7d506"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-registration-r1\\preimages\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "bytes": 318826,
+      "sha256": "60698ccee00732caff273b61cc22c8fa0eef1c75270d756b9c09ecc66ccd7e00"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.h",
+      "bytes": 18302,
+      "sha256": "903b7907451c0aeca0a2f3a7eabecb7aef5fad59ea14f7d79c316ee77495c337"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "bytes": 404820,
+      "sha256": "496d763047f195bbae3eb0028968e15f2707e3549d2853f0a53630fc51466141"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-registration-r1\\preimages\\src\\Test\\CooperativeTerrainLifecycleSourceFixture.h",
+      "bytes": 20968,
+      "sha256": "3ce95b3f41b3cfecefe5d2eb726344399634e9d99f91b31ece9ee04bd9d055f0"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 55422,
+      "sha256": "fbd3d2de245505cd6da39adc588eee88d7e4d0ee219dda46cfbc400468a2d775"
+    }
+  ],
+  "cases": {
+    "M01": "Before/final MSVC Release layout:one additional16-byte fixed state inside marker owner,persistence1120->expected1136;no per-column node,payload,record or heap/queue/quota growth. Extract accepted16-byte prewrite state to generic class with exact body/semantics and retain Deferred alias/API/layout.",
+    "M02": "At sole actual marker GetOrCreate before try_emplace,publish checked qualified retained predecessor+one column input. All3 band kinds and boundary bit share one map shell. Checked marker entries<=4*column upper;no passive census/history/attempt totals. Real node refusal/retry/merge and8 readonly preallocation/passive queries;no accumulating refused attempts.",
+    "M03": "Actual Queued/DrawGate/FirstMesh/Boundary coexistence and independent erasure,last-owner node retirement,band updates,owner clear,FIFO/visible/deferred transfer/protection. Original M02 runtime reused;no synthetic relabeling of owners.",
+    "M04": "Actual zero/partial/throw vs successful limit_history marker sweep;prewrite upper remains available without completed post certificate. Post bound is min(cached admitted upper,pre-phase actual related_limit),4-entry product checked. Existing policy and sweep behavior unchanged.",
+    "M05": "Actual stale/frame/world/expired,missing owner/kind/revision/upper,checked marker product overflow,restored positives;unknown preserves real work.",
+    "M06": "Frozen affected Release marker/deferred/metadata IO queue/retention/five-source and IO routes,canonical Release/provenance,independent source projection,receipt/index/ledger/plan/commit/witness. K03.6 full phase union and .7/.8 remain open."
+  },
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "MSVC x64 /O2 /DNDEBUG /Zs baseline layout probe",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "registered affected Release routes",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "layout_probe": 120,
+    "unit_build": 1200,
+    "unit_route": 1200,
+    "canonical": 2400
+  },
+  "numeric_expression": "M_pre=qualified retained map predecessor+actual admitted one-key input,all4 kinds share shell;M_entries=checked4*M_pre. Conditional successful bounded-history M_post=min(M_pre at phase,pre-phase related_limit). Never multiply owner shells by marker kinds.",
+  "K03_complete": false,
+  "full_S0_S6_complete": false
+}

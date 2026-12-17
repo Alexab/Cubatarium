@@ -1,0 +1,553 @@
+{
+  "status": "PASS_SCOPED_MESH",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_WET_MESH_2026_12_16.json",
+    "sha256": "3f93d2178f8c23c82f3d823ac3558eef8e91c71d0be8605089e9a6478923c566",
+    "bytes": 4262
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Mesh\\WorldMeshService.cpp",
+      "sha256": "130022407a828f0fa8440dfee8a3838dc0fde796ec18131415fe7015fcfdd51a",
+      "bytes": 54997
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Mesh\\WorldMeshService.h",
+      "sha256": "30d2fb60d1b661e4cde71e3a048eba077da4dd7ca9f0d91c83907b6fd8233b96",
+      "bytes": 24282
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Mesh\\EditMeshRemeshPolicy.h",
+      "sha256": "1ca9d13ba160ba298f072e09c55853eee50ec30ed8623b545f9464faaca45d66",
+      "bytes": 3577
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Physics\\WorldBlockPhysicsService.cpp",
+      "sha256": "3f4ce42cd19dd111e613ebf24a69b3f6ef588a5cdf208651fd306565942d9fdd",
+      "bytes": 16733
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "sha256": "63d28e4a53c842fcd1ddc3c566407b56eaa22627a05fc2019016fa48ec130996",
+      "bytes": 65553
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RequiredFirstMeshFixture.h",
+      "sha256": "007c4edb09ac221228d47342307da3dcb8c36c840e2432a304cff0eae583e9a5",
+      "bytes": 11424
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "29d83d17a72b6722098026a02cd2a6173feeca5ca4de2f35c9be7c698cae1778",
+      "bytes": 680926
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.h",
+      "sha256": "d4ca87e1ed1c61c62ea4b07e1cbaf58386d33b6d7a9b475dbd05215623fc7060",
+      "bytes": 103511
+    }
+  ],
+  "cases": [
+    {
+      "mode": "baseline",
+      "repeat_publications": 16,
+      "status": "PASS"
+    },
+    {
+      "mode": "full",
+      "repeat_publications": 0,
+      "reused": 16,
+      "status": "PASS"
+    },
+    {
+      "mode": "flat",
+      "repeat_publications": 0,
+      "reused": 16,
+      "status": "PASS"
+    },
+    {
+      "cases": [
+        {
+          "actual": 1884,
+          "bound": 2100,
+          "coordinates": 1,
+          "direct": 1,
+          "hot": 0,
+          "keys": [
+            [
+              0,
+              -3,
+              0
+            ]
+          ],
+          "name": "center",
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "requests": 1,
+          "seams": 0,
+          "selected": 0,
+          "unit": 153
+        },
+        {
+          "actual": 2656,
+          "bound": 5640,
+          "coordinates": 8,
+          "direct": 8,
+          "hot": 0,
+          "keys": [
+            [
+              -1,
+              -2,
+              0
+            ],
+            [
+              -2,
+              -2,
+              0
+            ],
+            [
+              -1,
+              -3,
+              0
+            ],
+            [
+              -1,
+              -2,
+              1
+            ]
+          ],
+          "name": "corner",
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "requests": 4,
+          "seams": 0,
+          "selected": 0,
+          "unit": 153
+        },
+        {
+          "actual": 2160,
+          "bound": 3624,
+          "coordinates": 4,
+          "direct": 4,
+          "hot": 0,
+          "keys": [
+            [
+              0,
+              -3,
+              0
+            ],
+            [
+              1,
+              -3,
+              0
+            ]
+          ],
+          "name": "face",
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "requests": 2,
+          "seams": 0,
+          "selected": 0,
+          "unit": 153
+        },
+        {
+          "actual": 12960,
+          "bound": 64887,
+          "coordinates": 54,
+          "direct": 54,
+          "hot": 0,
+          "keys": [
+            [
+              -1,
+              -3,
+              0
+            ],
+            [
+              -1,
+              -3,
+              -1
+            ],
+            [
+              0,
+              -3,
+              0
+            ],
+            [
+              -1,
+              -4,
+              1
+            ],
+            [
+              -1,
+              -2,
+              0
+            ],
+            [
+              -2,
+              -4,
+              -1
+            ],
+            [
+              -2,
+              -2,
+              1
+            ],
+            [
+              -2,
+              -4,
+              0
+            ],
+            [
+              -2,
+              -4,
+              1
+            ],
+            [
+              -2,
+              -2,
+              0
+            ],
+            [
+              -2,
+              -3,
+              -1
+            ],
+            [
+              -2,
+              -3,
+              0
+            ],
+            [
+              -2,
+              -3,
+              1
+            ],
+            [
+              -2,
+              -2,
+              -1
+            ],
+            [
+              -1,
+              -4,
+              -1
+            ],
+            [
+              -1,
+              -4,
+              0
+            ],
+            [
+              -1,
+              -2,
+              1
+            ],
+            [
+              -1,
+              -3,
+              1
+            ],
+            [
+              -1,
+              -2,
+              -1
+            ],
+            [
+              0,
+              -4,
+              -1
+            ],
+            [
+              0,
+              -4,
+              0
+            ],
+            [
+              0,
+              -2,
+              1
+            ],
+            [
+              0,
+              -4,
+              1
+            ],
+            [
+              0,
+              -2,
+              0
+            ],
+            [
+              0,
+              -3,
+              -1
+            ],
+            [
+              0,
+              -3,
+              1
+            ],
+            [
+              0,
+              -2,
+              -1
+            ],
+            [
+              1,
+              -4,
+              -1
+            ],
+            [
+              1,
+              -4,
+              0
+            ],
+            [
+              1,
+              -2,
+              1
+            ],
+            [
+              1,
+              -4,
+              1
+            ],
+            [
+              1,
+              -2,
+              0
+            ],
+            [
+              1,
+              -3,
+              -1
+            ],
+            [
+              1,
+              -3,
+              0
+            ],
+            [
+              1,
+              -3,
+              1
+            ],
+            [
+              1,
+              -2,
+              -1
+            ]
+          ],
+          "name": "ring",
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "requests": 36,
+          "seams": 0,
+          "selected": 0,
+          "unit": 153
+        },
+        {
+          "actual": 3152,
+          "bound": 5124,
+          "coordinates": 7,
+          "direct": 7,
+          "hot": 0,
+          "keys": [
+            [
+              -134217728,
+              0,
+              0
+            ],
+            [
+              -134217728,
+              -1,
+              0
+            ],
+            [
+              -134217728,
+              0,
+              -1
+            ],
+            [
+              -134217727,
+              0,
+              0
+            ],
+            [
+              -134217728,
+              1,
+              0
+            ],
+            [
+              -134217728,
+              0,
+              1
+            ]
+          ],
+          "name": "edge",
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "requests": 6,
+          "seams": 0,
+          "selected": 0,
+          "unit": 153
+        },
+        {
+          "actual": 6292,
+          "bound": 232419,
+          "coordinates": 167,
+          "direct": 14,
+          "drain": {
+            "actual": 6084,
+            "bound": 231411,
+            "coordinates": 165,
+            "direct": 1,
+            "hot": 1,
+            "pre": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "requests": 0,
+            "unit": 153
+          },
+          "hot": 1,
+          "keys": [
+            [
+              0,
+              -3,
+              -1
+            ],
+            [
+              0,
+              -3,
+              0
+            ],
+            [
+              1,
+              -3,
+              0
+            ],
+            [
+              0,
+              -3,
+              1
+            ],
+            [
+              -1,
+              -3,
+              0
+            ],
+            [
+              2,
+              -3,
+              0
+            ],
+            [
+              0,
+              -4,
+              0
+            ],
+            [
+              0,
+              -2,
+              0
+            ],
+            [
+              1,
+              -4,
+              0
+            ],
+            [
+              1,
+              -3,
+              -1
+            ],
+            [
+              1,
+              -3,
+              1
+            ],
+            [
+              1,
+              -2,
+              0
+            ]
+          ],
+          "name": "burst",
+          "pre": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "requests": 12,
+          "seams": 1,
+          "selected": 2,
+          "unit": 153
+        }
+      ],
+      "status": "PASS_DIRTY_EDIT_AND_SEAM"
+    }
+  ],
+  "checks": "Test project C:/Projects/Cubatarium/build/desktop-msvc\n    Start 242: world_mesh_service_test\n1/2 Test #242: world_mesh_service_test ..........   Passed    0.11 sec\n    Start 293: edit_mesh_remesh_policy_test\n2/2 Test #293: edit_mesh_remesh_policy_test .....   Passed    0.01 sec\n\n100% tests passed, 0 tests failed out of 2\n\nLabel Time Summary:\nunit    =   0.12 sec*proc (2 tests)\n\nTotal Test time (real) =   0.14 sec\n",
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-wet-mesh\\before-build.log",
+      "sha256": "206070669d714b9005a9cb8c8da021b0767fc1b1e456b4c2129006c47e746ac6",
+      "bytes": 20393
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-wet-mesh\\baseline.log",
+      "sha256": "5ba8e1d7b0e943146f6af0a9a815326c6efc855ba510ad5e396f0aeec7c2318b",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-wet-mesh\\after-build.log",
+      "sha256": "121df757f005909a79568f8eff222da8e6432726450d20c51008969c53aff159",
+      "bytes": 26587
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-wet-mesh\\full.log",
+      "sha256": "d2051b7ed4b73bd1d3902faabe7faeede97f69744f9ccea55e0345d7930e060e",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-wet-mesh\\flat.log",
+      "sha256": "0f14e5a62914dc6d6699e04e4fdf0c1807c1d07d7317fabf755f84db68eddc38",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-wet-mesh\\ingress.log",
+      "sha256": "c7c2e7f41fde0d6742d3ca8eac2e8b45a5bee33b9418e8be19ba3c53d054bbe8",
+      "bytes": 268
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-wet-mesh\\ctest.log",
+      "sha256": "0de1b88948b40b00185eb89c3b9333ab6ff348141b49ff9057052e34993aaf69",
+      "bytes": 418
+    }
+  ],
+  "scope": "Real GL fixture with CPU pipeline. Missing neighbor retry observed in Flat, Full and Flat current-input, capacity, and new tick controls. No gameplay claims."
+}

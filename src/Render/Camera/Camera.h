@@ -15,6 +15,7 @@
 #include "Render/Camera/IsoViewPreset.h"
 #include "Render/Camera/ProjectionMode.h"
 #include "World/View/WorldViewSettings.h"
+#include "Render/Camera/PositionAssignmentAudit.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -24,6 +25,11 @@ namespace cutum
 
 class UViewEngine;
 class UWorld;
+
+struct CameraLensSnapshot
+{
+  float VerticalFovDegrees, AspectRatio, NearPlane, FarPlane;
+};
 
 const float YAW = -90.0f;
 const float PITCH = 0.0f;
@@ -57,7 +63,16 @@ public:
   bool ShouldHideLocalBody() const { return !IsIsometricProjection() && Perspective != CameraPerspective::FirstPerson && glm::distance(RenderPosition,Position)<.65f; }
   void ResolveRenderCamera(const UWorld &world, float dt);
   float GetCameraCollisionRadius() const;
-  void SetPosition(const glm::vec3 &value);
+  void SetPosition(const glm::vec3 &value,
+                   PositionAssignmentAudit::Origin origin = PositionAssignmentAudit::Origin::Other);
+  uint64_t GetExternalPositionAssignmentCount() const
+  {
+    return PositionAssignmentAudit_.Count();
+  }
+  uint64_t GetRiderCarryPositionAssignmentCount() const
+  {
+    return PositionAssignmentAudit_.RiderCarryCount();
+  }
   float GetYaw() const;
   float GetPitch() const;
   void SetOrientation(float yaw, float pitch);
@@ -71,6 +86,10 @@ public:
 
   glm::mat4 GetPose() const;
   glm::mat4 GetProjection() const;
+  CameraLensSnapshot GetPerspectiveLens() const
+  {
+    return {Fov, AspectRatio, NearPlane, FarPlane};
+  }
   glm::mat4 GetViewMatrix() const;
   glm::mat4 GetMvpMatrix() const;
 
@@ -182,6 +201,7 @@ public:
   bool ConsumeSpacePressedThisFrame();
 
 private:
+  PositionAssignmentAudit PositionAssignmentAudit_;
   glm::vec3 ComputeHorizontalShift(float deltaTime);
   void UpdateMoveIntentFromKeys();
   glm::vec3 GetMoveIntentDir() const;
@@ -274,7 +294,6 @@ private:
   float ThirdPersonDistance{4.0f};
   float ThirdPersonHeight{0.5f};
 
-  static constexpr float kMinReasonablePlayerY = -32.0f;
   static constexpr float kFixedPhysicsDt = 1.0f / 60.0f;
   static constexpr float kMaxFrameDelta = 0.25f;
   static constexpr int kMaxPhysicsSubsteps = 12;

@@ -1,0 +1,116 @@
+{
+  "status": "PASS_SELECTED_GENERATION_OVERLAP_AND_RIM_SCRATCH_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_OVERLAP_2026_12_13.json",
+    "sha256": "327059b5c318dc4cbcdac5b47c5e102c3c6c512439c804175be87c28a8ffb513",
+    "bytes": 1444
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-overlap\\first.json",
+      "sha256": "f715a13024834b1306eb8be46ef49fa836adfc81ec1aece3783b115fd9e2c5cc",
+      "bytes": 118925
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-overlap\\repeat.json",
+      "sha256": "72e50e932132ea6ba375c53167e278785150f580285340700a5f0eaded9e92cf",
+      "bytes": 118923
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-overlap\\rim.json",
+      "sha256": "79fb1e675dac67013908053e7f1d4217af64421af1f3e6ba4575c88276a1343f",
+      "bytes": 3246
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-overlap\\build.log",
+      "sha256": "0a7333a8adb8b86300ec45828e6051c1a7d054defc63c61b822ebe442b57cf87",
+      "bytes": 16348
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-overlap\\rim-build.log",
+      "sha256": "97e62da2d7b07cd8e7b6b3657c6955bd6402a9f8dbc635d78bb02116035ae8e7",
+      "bytes": 19821
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnMetadataOwnerSourceFixture.h",
+      "sha256": "fea1d09bc53782b3a91615600d46ff7160fc3da02d11c39bd9fbc83b2a84e88b",
+      "bytes": 23688
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\SharedVisualSourceStorageFixture.h",
+      "sha256": "59fec05bab1476dfda8dbb8e147112601ac07ef15288e3808ea5e49a0804d70e",
+      "bytes": 32227
+    }
+  ],
+  "visual": {
+    "alias_refusal_recovered": true,
+    "cold": {
+      "bones": {
+        "attempts": 353,
+        "peak": 14463,
+        "retained": 8992
+      },
+      "gltf": {
+        "attempts": 694,
+        "peak": 57169,
+        "retained": 10976
+      },
+      "item": {
+        "attempts": 800,
+        "peak": 75240,
+        "retained": 17799
+      }
+    },
+    "detached_item_retired": true,
+    "generation_overlap": [
+      {
+        "detached": 37159,
+        "old_first": true,
+        "peak": 112399,
+        "refusal_recovered": true,
+        "retained": 37767,
+        "window": 75240
+      },
+      {
+        "detached": 37159,
+        "old_first": false,
+        "peak": 112399,
+        "refusal_recovered": true,
+        "retained": 37767,
+        "window": 75240
+      }
+    ],
+    "gltf_expired_control_bytes": 216,
+    "gltf_payload_bytes": 10632,
+    "gpu_refusals_recovered": true,
+    "index_buffer_bytes": 24,
+    "item_control_bytes": 480,
+    "item_payload_bytes": 16983,
+    "skeleton_expired_control_bytes": 200,
+    "skeleton_payload_bytes": 8648,
+    "skin_upload": {
+      "invalid_unmap": true,
+      "map_refusal": true,
+      "verified_bytes": 120
+    },
+    "status": "PASS",
+    "vertex_buffer_bytes": 180
+  },
+  "rim": [
+    {
+      "bytes": 648,
+      "radius": 4,
+      "refusal_preserved": true
+    },
+    {
+      "bytes": 968,
+      "radius": 5,
+      "refusal_preserved": true
+    }
+  ],
+  "scope": "Two Release processes. Selected ordinary allocations only. 320 additional transient bytes at saturated candidate reserve on this ABI. No general asset ceiling, allocator or driver claim.",
+  "next_action": "S4.02 -> A09 W38-W50. Next reconcile original rows with retained and temporary owner receipts, including rigid and local status construction. Preserve 10/12s motion FAIL vs 4s and worker gaps before V11, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration.",
+  "A09_complete": false
+}

@@ -1,0 +1,159 @@
+{
+  "schema": "s4.02.q01.l3.packed-live-lit.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "source_base_sha": "03ddf795e",
+  "fixed_commit": "eda9029bfd503d72916383d323b43edbd9786530",
+  "source_sha256": "00964d148dafc313e1542a936e516d0222d231edc9e634c306fb908960f1758c",
+  "executable_sha256": "f67d25ad53d55087769730f843af8448692fff5c84dd0c3a6e0588da3ec607b1",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-mesh-packed-live-lit-fixed/provenance.json",
+    "sha256": "11eff255f76e486bf155b205154060bb59a339873e25891d390782d8abdb8783"
+  },
+  "negative_control": {
+    "status": "ORIGINAL_LIVE_LIT_HOLD_DROPS_STAGING_DURING_AGE_ADMISSION",
+    "command": [
+      "decor_mesh_integration_test.exe",
+      "--packed-live-lit-baseline"
+    ],
+    "artifact": {
+      "path": "build/desktop-msvc/s4-mesh-packed-live-lit-baseline/fixture.log",
+      "sha256": "ed4cf87275f3478eb78b078b24cd15b95a812b07f224ddc6e38d89ffcf94c333"
+    }
+  },
+  "fixed": {
+    "scope": "The active packed result is dark, while the drawable lit predecessor and its hold remain valid. A refusal preparing the hold entry preserves the exact staged result, both reservations, the drawable predecessor, and the unadvanced age.",
+    "observed_allocation_prefixes": 1,
+    "requested_heap_peak_bytes": 32,
+    "repeated_refusals": 1,
+    "recovery": "Normal drain advances the retained hold once and releases staging. Three ticks with the existing light gate closed schedule no duplicate work. An actual lighting change and the normal dirty mark publish one current lit successor.",
+    "eviction": "Removing the section after repeated refusal releases the original lit slot, staged slot and both reservations.",
+    "fixture": {
+      "path": "build/desktop-msvc/s4-mesh-packed-live-lit-fixed/fixture.log",
+      "sha256": "71c2c3cb833298cf4fa6e3a0276206de8d478f4bd5a224611c2583a3caad3edf"
+    }
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_worker_allocation_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_enter_rejected_cpu_repair_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test",
+      "gpu_packed_first_reject_driver_test",
+      "gpu_packed_stale_dark_reject_driver_test",
+      "gpu_packed_expired_lit_reject_driver_test",
+      "gpu_packed_live_lit_reject_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-mesh-packed-live-lit-fixed/cpu-ctest.log",
+      "sha256": "7116077a4e8f5e54b70339b2072fc6583100de1147891d8e50cd8a8828cd9756"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-mesh-packed-live-lit-fixed/gl-ctest.log",
+      "sha256": "d34d9db58a472df9f6cb7d9f29d0e01160ae5234af3938b8506e57ba4afa113f"
+    }
+  },
+  "native": {
+    "world_source": "World_261",
+    "scope": "Full frontier regression on the new executable.",
+    "components": {
+      "runtime": "PASS",
+      "build_provenance": "PASS",
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "route": "PASS",
+      "inspection": "PASS",
+      "route_path": "PASS"
+    },
+    "aggregate": "UNTESTED",
+    "runner_exit": 2,
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "position_assignments_after_start": 0,
+    "config_restored_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-live-lit-fixed/frontier/route.json",
+        "sha256": "dae357baf27b8195ad0b7b4126387f6518f736496babd2f75a866abed8bdc97d"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-live-lit-fixed/frontier/scoped-profile.json",
+        "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-live-lit-fixed/frontier/smoke-verdict.json",
+        "sha256": "e6465c47c742f03691eb0fad65905bdbd436bbea7629efcccd35924735de3b04"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-live-lit-fixed/frontier/desktop-normal-shutdown.json",
+        "sha256": "d09c3bb7aa8199cf5939442481bc9809b6b3afe48d26919b270f322c6c3337e7"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-live-lit-fixed/frontier/flight_sim_report.json",
+        "sha256": "806c35bec6b3d8738d6b9053f3dfacff71e47f08a48c4cb00f86f9d94658d4d1"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-live-lit-fixed/frontier/diagnostic_bot.jsonl",
+        "sha256": "1348eec22ead854363fd9664cee20e8e52e90db57f6e2abe71e8e717d143d4a0"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-live-lit-fixed/frontier/ordered-route-path-evidence.json",
+        "sha256": "d3fddffa078465cbeb038120bcff62503eed547ba634017ef849e8c967d45c25"
+      }
+    ]
+  },
+  "remaining": [
+    "Check the reachable SoftDeferHeld admission and notification through HoldSoftDeferFirstMesh and OnSoftDeferHeld.",
+    "Exercise optional capture-worker admission, delivery, cancellation and eviction in its Release fixture with the production default kept off.",
+    "Compose the E11 ownership and transient envelope and the full E12 process and driver envelope.",
+    "Full S4.02 and S0–S6 acceptance remain open."
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "status": "PASS_BOUNDED_AGE_PROMOTION_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_AGE_2026_12_16.json",
+    "sha256": "1dab6d5c9aaecfa3746b5f46f68682d1443abb8172a713f19374ba4ff7c61e8d",
+    "bytes": 9053
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V07_D04_RANKING_RESULT_2026_12_16.json",
+    "sha256": "3d4349b1bbf5cd30eff86170c0705c77fd29dca2aea4c961a099e92689864e25",
+    "bytes": 5153
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "2115294d5337d22232f80abe53d2a6b24a1fbe4c4a8ee8e06a7d051b62ec4802",
+      "bytes": 11796
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "77cddb8e3d5919b03d8fb16705cd205acebcf9f60a25e2b2f31bccde29f07f50",
+      "bytes": 44659
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldMeshServiceTest.cpp",
+      "sha256": "4d80733f2f0764b5929f138b00b0f98dea43a732d0f2ff37b692df50c45687b8",
+      "bytes": 19581
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-age\\backing.json",
+      "sha256": "cb849539274d69b33c33df1d9e8cfd13df157986f78c3c35e9a5c1148b3b713a",
+      "bytes": 690
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-age\\backing.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-age\\build.log",
+      "sha256": "5181a129db8ad6380bf759b00a711b5f63e8c78171fd21d0be57bd841623322e",
+      "bytes": 4033
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-age\\ctest.log",
+      "sha256": "2edf90dba7ffeb5131bf200750e7d8807fb0bc69a434673e17faaee342e64bc4",
+      "bytes": 902
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-age\\deferred.json",
+      "sha256": "ff68690a98d7dddb00f0a306212633fd60679bf9456d3de5d254162b47919f2a",
+      "bytes": 2289
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-age\\deferred.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-age\\final.json",
+      "sha256": "80d8366b7ca0da3017e469ae11e0cabced7429c737743cf78a1e510f4b03cfcc",
+      "bytes": 84970
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-age\\final.log",
+      "sha256": "cc4e9b95ab866274b49efa57797bfd8f178d8eb84539d875d2bd7f3ae14acfe5",
+      "bytes": 51
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-age\\isolated-build.log",
+      "sha256": "938dffd6bb0d93f69dd8828c49f12ff24683b39709a809d2ec16d7ce6bce7302",
+      "bytes": 218
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-age\\isolated-ctest.log",
+      "sha256": "894826226038a1ffcb7d558c5d53154ddbf7e5cf4cc353581aa3d2abcd146d55",
+      "bytes": 902
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v07-d04-age\\owners.log",
+      "sha256": "0749a6459c82406d1cf727b84b5ec46e3cfb3f1f5ae5390d93c443de071254da",
+      "bytes": 24799
+    }
+  ],
+  "checks": "Test project C:/Projects/Cubatarium/build/desktop-msvc\n    Start  87: mesh_ghost_prune_bound_test\n1/5 Test  #87: mesh_ghost_prune_bound_test .......   Passed    0.09 sec\n    Start  88: mesh_dirty_handoff_test\n2/5 Test  #88: mesh_dirty_handoff_test ...........   Passed    0.10 sec\n    Start 104: stale_mesh_dirty_handoff_test\n3/5 Test #104: stale_mesh_dirty_handoff_test .....   Passed    0.08 sec\n    Start 241: world_mesh_service_test\n4/5 Test #241: world_mesh_service_test ...........   Passed    0.07 sec\n    Start 242: chunk_dirty_storage_source_test\n5/5 Test #242: chunk_dirty_storage_source_test ...   Passed    0.02 sec\n\n100% tests passed, 0 tests failed out of 5\n\nLabel Time Summary:\nintegration    =   0.27 sec*proc (3 tests)\nmemory         =   0.27 sec*proc (3 tests)\nstreaming      =   0.27 sec*proc (3 tests)\nunit           =   0.09 sec*proc (2 tests)\n\nTotal Test time (real) =   0.39 sec\n",
+  "bound": "Lane above 256: 256 independent rotating probes and two endpoint probes, one candidate splice at most. No vector refresh or sort during that age pass. Smaller lanes retain full stable ordering. Each persistent key considered within ceil(N_lane/256) active age passes while large. Sole overdue in-focus ticket enters first usable slot after exact rays. Tests exclude selection by preceding distance ranking.",
+  "scope": "Consideration and sole eligible promotion, not dispatch proof with multiple eligible competitors. Thresholds 12/30 unchanged. Age links accounted via actual age node value type. No V07 acceptance.",
+  "next_action": "RC V07 D04 R5. Ensure exact relit priority beyond the 64-section probe range and evaluate actual dispatch delay under sustained arrivals. Keep legacy view cost, native Release regression, V01 R39, V12 and all exits."
+}

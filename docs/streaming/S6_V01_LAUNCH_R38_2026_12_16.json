@@ -1,0 +1,70 @@
+{
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "cards": {
+    "1": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R1_RESULT_2026_12_16.json",
+      "sha256": "434f1e206c76f2dab97e1ac3b66e5a8df8e175d26dbaea81551e690b37a43a9e",
+      "bytes": 1953
+    },
+    "2": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R2_RESULT_2026_12_16.json",
+      "sha256": "b68ee47bfc0472ae77509dd2400bdddd10214ad902d318676b655cfd3a639fe5",
+      "bytes": 41058
+    },
+    "3": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R3_RESULT_2026_12_16.json",
+      "sha256": "0358e6e7074b518d581621ab8bc6d97aa6752e1fbe2a114cfdbe8b5c08d8cd59",
+      "bytes": 1709
+    },
+    "9": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R9_RESULT_2026_12_16.json",
+      "sha256": "8ec7ac223daa5bae3a97f83612e878c88a900d4c0edab8a0f0797f547526c164",
+      "bytes": 37804
+    },
+    "10": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R10_RESULT_2026_12_16.json",
+      "sha256": "52e3e5b18b24d0462a2f0831b4679e202b129d452a21e8578af85a05a4a74f3a",
+      "bytes": 3758
+    },
+    "12": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R12_RESULT_2026_12_16.json",
+      "sha256": "b3b192388809fedc86c739776efaafeee18178f6e342033ebc8689d68a9ebaf0",
+      "bytes": 11689
+    },
+    "13": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R13_RESULT_2026_12_16.json",
+      "sha256": "703df7977f32f9250e26cf352d54d397e3d33e629b969b06b993d9cfd68f6e9a",
+      "bytes": 3480
+    },
+    "34": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R34_RESULT_2026_12_16.json",
+      "sha256": "bbec814085136a4eba6a9e99f208e7ed9c983c49d138b46339b51537a5e2cce0",
+      "bytes": 75302
+    },
+    "35": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R35_RESULT_2026_12_16.json",
+      "sha256": "ed8c5c9082fdb8d9cb7d32cfe03c21256975c887175f35fbdd618f48ce399249",
+      "bytes": 37426
+    },
+    "37": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R37_RESULT_2026_12_16.json",
+      "sha256": "3568fe025aa5a000d6b801c1928f5439d77f9696f6d5c71edd2e34235caac5aa",
+      "bytes": 20143
+    }
+  },
+  "command": [
+    "python",
+    "-B",
+    "docs\\streaming\\readers\\v01_phase_bindings.py"
+  ],
+  "timeout": 120,
+  "artifact": "phase_bindings",
+  "criteria": [
+    "Join exact coverage references to 50 distinct rows and 84 functional phase slots plus four V12 profile positions. Reject unknown IDs, missing phases, wrong handoffs and unverified evidence.",
+    "Separate scoped observations, command templates, input recipes, and remaining producer/reference work. No approval or native acceptance."
+  ]
+}

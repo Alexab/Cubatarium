@@ -2,12 +2,14 @@
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "World/Chunks/Chunk.h"
+#include "World/Chunks/ChunkMutationSnapshot.h"
+#include "World/Chunks/ChunkResidencyTrace.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Objects/ObjectUtil.h"
 #include "World/Physics/FluidSpreadSystem.h"
-#include "WorldGen/Core/Noise.h"
 #include "WorldGen/Core/ColumnHash.h"
+#include "WorldGen/Core/Noise.h"
 #include "WorldGen/Core/WorldGenBlockResolver.h"
 #include "WorldGen/Core/WorldGenPack.h"
 #include "WorldGen/Sampling/AquiferSampler.h"
@@ -100,10 +102,16 @@ bool TryGenerateGeode(WorldGenContext &ctx, int x, int z, uint32_t seed,
                       BlockId calcite, BlockId amethyst)
 {
   constexpr int kCellSize = 32;
+  constexpr int kAnchorOffset = 8;
+  constexpr int kMinRadius = 4;
+  constexpr int kMaxRadius = 6;
+  static_assert(kCellSize % CHUNK_SIZE == 0);
+  static_assert(kAnchorOffset % CHUNK_SIZE >= kMaxRadius);
+  static_assert(kAnchorOffset % CHUNK_SIZE + kMaxRadius < CHUNK_SIZE);
   const int cell_x = x >= 0 ? x / kCellSize : (x - kCellSize + 1) / kCellSize;
   const int cell_z = z >= 0 ? z / kCellSize : (z - kCellSize + 1) / kCellSize;
-  const int anchor_x = cell_x * kCellSize + 8;
-  const int anchor_z = cell_z * kCellSize + 8;
+  const int anchor_x = cell_x * kCellSize + kAnchorOffset;
+  const int anchor_z = cell_z * kCellSize + kAnchorOffset;
   if (x != anchor_x || z != anchor_z || smoothBasalt == ctx.Blocks.Stone ||
       calcite == ctx.Blocks.Stone || amethyst == ctx.Blocks.Stone)
   {
@@ -118,7 +126,7 @@ bool TryGenerateGeode(WorldGenContext &ctx, int x, int z, uint32_t seed,
   {
     return false;
   }
-  const int radius = 4 + static_cast<int>((hash >> 8U) % 3U);
+  const int radius = kMinRadius + static_cast<int>((hash >> 8U) % (kMaxRadius - kMinRadius + 1));
   const int highest_center = ctx.Settings.SeaLevel - radius - 2;
   const int lowest_center = radius + 2;
   if (highest_center < lowest_center)
@@ -512,6 +520,13 @@ bool SealShoreAirAdjacencyInChunk(WorldGenContext &ctx, int base_x, int base_z)
   // just the ocean band.
   const int seal_top =
       std::max(sea, HighestFluidTopInChunk(ctx, base_x, base_z));
+  // Committed maintenance may touch resident AIR, never invent geometry in
+  // an unloaded neighbor. Such a ghost slice can later classify a saved
+  // column as incomplete and purge its terrain and light receipts.
+  const auto ground = UChunkManager::WorldToChunk({base_x, 0, base_z});
+  const auto &chunks = ctx.World.GetChunkManager();
+  std::array<bool, 9> resident{};
+  std::optional<int> resident_cy;
   bool any = false;
   // 8 full-volume passes were 200–470ms on main (CB hole spikes). Two passes
   // close the common shore strip; remaining edges catch up on later frames.
@@ -520,10 +535,31 @@ bool SealShoreAirAdjacencyInChunk(WorldGenContext &ctx, int base_x, int base_z)
     bool changed = false;
     for (int y = ctx.Settings.MinHeight; y <= seal_top; ++y)
     {
+      const int cy = UChunkManager::WorldToChunk({base_x, y, base_z}).y;
+      if (resident_cy != cy)
+      {
+        for (int dx = -1; dx <= 1; ++dx)
+          for (int dz = -1; dz <= 1; ++dz)
+          {
+            const glm::ivec3 target(ground.x + dx, cy, ground.z + dz);
+            const bool present = chunks.HasChunk(target);
+            resident[(dx + 1) * 3 + dz + 1] = present;
+            if (!present)
+              TraceChunkResidency("shore_air_absent_band", target, ground, 0,
+                                  &chunks);
+          }
+        resident_cy = cy;
+      }
       for (int x = min_x; x <= max_x; ++x)
       {
+        const int x_slot =
+            x < base_x ? 0 : (x > base_x + CHUNK_SIZE - 1 ? 2 : 1);
         for (int z = min_z; z <= max_z; ++z)
         {
+          const int z_slot =
+              z < base_z ? 0 : (z > base_z + CHUNK_SIZE - 1 ? 2 : 1);
+          if (!resident[x_slot * 3 + z_slot])
+            continue;
           const glm::ivec3 pos(x, y, z);
           if (ctx.World.GetBlock(pos) != BLOCK_AIR)
           {
@@ -967,11 +1003,13 @@ bool RemoveSubmergedFloatingDecorInChunk(WorldGenContext &ctx, int base_x,
 
 } // namespace
 
-bool SealFluidShoreOnChunkCommitted(UBlockWorld &world, UBlockRegistry &registry,
+bool SealFluidShoreOnChunkCommitted(UBlockWorld &world,
+                                    UBlockRegistry &registry,
                                     const ProceduralSettings &settings,
                                     const std::string &worldgen_owner_pack_id,
                                     glm::ivec3 chunk_coord,
-                                    bool include_shore_air)
+                                    bool include_shore_air,
+                                    std::vector<glm::ivec3> *changed_chunks)
 {
   if (!settings.FillWater)
   {
@@ -986,6 +1024,16 @@ bool SealFluidShoreOnChunkCommitted(UBlockWorld &world, UBlockRegistry &registry
   }
   const int base_x = chunk_coord.x * CHUNK_SIZE;
   const int base_z = chunk_coord.z * CHUNK_SIZE;
+  std::optional<ChunkMutationSnapshot> mutations;
+  if (changed_chunks)
+    mutations.emplace(
+        world,
+        glm::ivec3(chunk_coord.x - 1,
+                   settings.GetVerticalProfile().MinChunkY(CHUNK_SIZE),
+                   chunk_coord.z - 1),
+        glm::ivec3(chunk_coord.x + 1,
+                   settings.GetVerticalProfile().MaxChunkY(CHUNK_SIZE),
+                   chunk_coord.z + 1));
   const bool sealed = SealFluidPocketsInChunk(ctx, base_x, base_z, nullptr, 8);
   const bool permeable = SealFluidPermeableDecorInChunk(ctx, base_x, base_z);
   const bool sealed_after_permeable =
@@ -997,15 +1045,19 @@ bool SealFluidShoreOnChunkCommitted(UBlockWorld &world, UBlockRegistry &registry
     shore_air = SealShoreAirAdjacencyInChunk(ctx, base_x, base_z);
   }
   const bool trimmed = TrimWaterSurfaceSpikesInChunk(ctx, base_x, base_z);
-  const bool pads_fixed = RemoveSubmergedFloatingDecorInChunk(ctx, base_x, base_z);
-  return sealed || permeable || sealed_after_permeable || shore_air || trimmed ||
-         pads_fixed;
+  const bool pads_fixed =
+      RemoveSubmergedFloatingDecorInChunk(ctx, base_x, base_z);
+  if (mutations)
+    mutations->AppendChanged(world, *changed_chunks);
+  return sealed || permeable || sealed_after_permeable || shore_air ||
+         trimmed || pads_fixed;
 }
 
 bool SealFluidShoreAirOnChunkCommitted(
     UBlockWorld &world, UBlockRegistry &registry,
-    const ProceduralSettings &settings, const std::string &worldgen_owner_pack_id,
-    glm::ivec3 chunk_coord)
+    const ProceduralSettings &settings,
+    const std::string &worldgen_owner_pack_id, glm::ivec3 chunk_coord,
+    std::vector<glm::ivec3> *changed_chunks)
 {
   if (!settings.FillWater)
   {
@@ -1020,7 +1072,20 @@ bool SealFluidShoreAirOnChunkCommitted(
   }
   const int base_x = chunk_coord.x * CHUNK_SIZE;
   const int base_z = chunk_coord.z * CHUNK_SIZE;
-  return SealShoreAirAdjacencyInChunk(ctx, base_x, base_z);
+  std::optional<ChunkMutationSnapshot> mutations;
+  if (changed_chunks)
+    mutations.emplace(
+        world,
+        glm::ivec3(chunk_coord.x - 1,
+                   settings.GetVerticalProfile().MinChunkY(CHUNK_SIZE),
+                   chunk_coord.z - 1),
+        glm::ivec3(chunk_coord.x + 1,
+                   settings.GetVerticalProfile().MaxChunkY(CHUNK_SIZE),
+                   chunk_coord.z + 1));
+  const bool changed = SealShoreAirAdjacencyInChunk(ctx, base_x, base_z);
+  if (mutations)
+    mutations->AppendChanged(world, *changed_chunks);
+  return changed;
 }
 
 int PruneFloatingVegetationInChunk(WorldGenContext &ctx, int base_x, int base_z)

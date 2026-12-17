@@ -1,0 +1,47 @@
+{
+  "schema": "s4.02.b03.c06.g03-allocation-diagnostic-contract.v1",
+  "status": "REGISTERED_BEFORE_DIAGNOSTIC_NOT_ACCEPTED",
+  "date": "2026-12-05",
+  "baseline_head": "57cf77bfc0ac3bb1f5dfb0c8a2bfeb5655ab1d2b",
+  "baseline_source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "parent_contract": "docs/streaming/S4_02_A05_N14_M04_B03_C06_CURRENT_DEPENDENCIES_CONTRACT_2026_12_05.json",
+  "trigger": "Current U03-g03-cold-flat positive preserves data, predecessor, same-input retry and current consumer, but actual ordinary allocation count is20 instead of original24. Original FAIL remains authoritative and preserved. Do not silently substitute20 for24.",
+  "localization_map": {
+    "producer": "Actual ConfigureEnclosure baked RebuildChunkImmediate publication source; registered sync revision correction changes published geometry from content/light hash to MeshRevisions.Current.",
+    "queue": "Actual AdmitUnfinishedVisualDemand ranks resident slices, binds identity, records published revisions and calls NoteDemand/EnsureVisualRepairDirtyPriority.",
+    "owner": "Real Dirty FirstMesh/Remesh and existing capture/mesh/GPU owners; no fixture-set owner flags.",
+    "install": "Shared::Consume rebuilds the actual three slices, preserving source and actual current-revision comparison.",
+    "consumer": "Actual UWorld::HasCurrentChunkSlicePublication for all3; original data and immutable predecessor proof unchanged.",
+    "unproven_hypothesis": "Correct baked revision may avoid a redundant Dirty admission for an already-current sibling. Identify the exact allocation call sites and per-slice owner/revision transitions before any disposition."
+  },
+  "finite_cases": [
+    {"id": "D1", "variant": "current-sync-producer", "case": "cold", "profile": "flat", "expected_requests": 20},
+    {"id": "D2", "variant": "current-sync-producer", "case": "cold", "profile": "full", "expected_requests": 32},
+    {"id": "D3", "variant": "old-sync-producer-only", "case": "cold", "profile": "flat", "expected_requests": 24},
+    {"id": "D4", "variant": "old-sync-producer-only", "case": "cold", "profile": "full", "expected_requests": 32}
+  ],
+  "diagnostic_only": "Temporarily extend the existing isolated test Watch at its existing BeforeAttempt callback. Fixed stack arrays capture actual Windows return addresses and read-only revision/Dirty observations; initialize Windows stack walking before observation, serialize JSON only after observation. Release linker MAP resolves addresses locally. No new application/global allocator hook, owner fields, dummy allocations, altered producer classifications or relaxed consumers. Production renderer differs only by the exact previously accepted sync fragment during old-control run. No native application runs while temporary source is present.",
+  "diagnostic_attempt_r2": {
+    "registered_before_mutation": true,
+    "root": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-diagnostic-r2",
+    "previous_attempt": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-diagnostic-r1/execution-outcome.json",
+    "observed_failure": "First diagnostic current/Flat exits3221225725 (0xC00000FD),without raw report. Exact original source bytes and canonical EXE were restored and ordinary Release unit rebuilt. Preserve this failure;it supplies no engine behavior proof.",
+    "bounded_correction": "Keep the same4 cases and expectations. BeforeAttempt now only stores stack addresses in fixed static fixture arrays,with a reentrancy counter. No mesh/registry/queue getter is called from that callback: real allocation may hold a registry mutex. Read real per-slice state only before/after the observed operation. Require reentrant_callbacks0 and exact uninstrumented arrays. No further diagnostic hypothesis without a localized callback/stack cause if this also fails."
+  },
+  "gates": [
+    "All4 actual cases retain original functional oracles; diagnostic callback preserves expected exact ordered arrays and count for each variant.",
+    "Compare actual stack/site signatures and original-to-current order mapping. Identify all4 original disappeared allocations by actual call site and slice state, or retain the mismatch OPEN without a new count substitution.",
+    "Only the exact synchronous publisher fragment differs between D1/D2 and D3/D4. All fixture and unrelated production source bytes remain identical.",
+    "Finally restore exact original FocusRepairLifecycleFixture.h and ChunkMeshCache.cpp bytes, remove only the temporary LINK option, rebuild Release world_owned_storage_test, and verify complete source snapshot equals original8eab3e46. Canonical application/config/75-file fixture untouched.",
+    "This diagnostic alone cannot accept C04/C06/B03, change original1150 obligations or close any parent card. Register any justified membership disposition separately before extending qualification."
+  ],
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8; diagnostic builds set LINK=/MAP:<own variant artifact>/world_owned_storage_test.map only",
+    "run": "build/desktop-msvc/Release/world_owned_storage_test.exe --focus-repair-lifecycle cold <flat|full> -1 <fresh raw.json>; CUBATARIUM_G03_ALLOCATION_DIAGNOSTIC=1 and CUBATARIUM_FORCE_CPU=1; preserve original environment handling",
+    "driver": "python -B build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-diagnostic-r1/run_diagnostic.py"
+  },
+  "timeout_seconds": {"build": 1200, "case": 1200, "whole_driver": 7200},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-diagnostic-r1: immutable originals and exact temporary variants, pre-run registration, Release build logs/EXEs/MAPs,4 raw reports, symbol/site and original-slot mapping, exact finally restoration and restored build, independent diagnostic outcome.",
+  "scope_preserved": "Full original S0-S6 retained;35/42 packages,23 cards,A05 13/32,B03 accepted4/6 unchanged. All original case IDs, original1150 refusal obligations and historical FAIL remain; no S0-S6 audit restart. Sequential root only,Release only,no OS/disk scans."
+}

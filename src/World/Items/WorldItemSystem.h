@@ -3,6 +3,8 @@
 #include "Game/Inventory/InventoryDomain.h"
 #include "Game/Inventory/InventoryTypes.h"
 #include "Game/Physics/ThrowMath.h"
+#include "World/Lighting/SceneLightSample.h"
+#include <functional>
 #include <glm/mat4x4.hpp>
 #include <nlohmann/json.hpp>
 #include <optional>
@@ -28,9 +30,16 @@ struct WorldItem
   InventoryDomain ActionDomain{InventoryDomain::Survival},
       CarrierDomain{InventoryDomain::Survival};
 };
+struct WorldItemDrawLight
+{
+  glm::ivec3 Cell{};
+  bool RoundedCellSolid{false};
+  SceneLightSample Sample;
+};
 class UWorldItemSystem
 {
 public:
+  static constexpr float Gravity = -20.0f;
   static UWorldItemSystem &Instance();
   int Spawn(const glm::vec3 &position, const std::string &itemId, int count,
             bool isBlock, InventoryDomain domain = InventoryDomain::Survival);
@@ -56,7 +65,11 @@ public:
                      const InventoryEntryRef &entry, std::string &reason);
   bool CanActivate() const { return Items.size() < 512; }
   void Tick(UWorld &world, float dt);
-  void Draw(UWorld &world, CreatureDrawQueue &queue, const glm::mat4 &viewProj);
+  static WorldItemDrawLight RequestDrawLight(UWorld &world, glm::vec3 position,
+                                             uint64_t instance = 0);
+  void Draw(UWorld &world, CreatureDrawQueue &queue, const glm::mat4 &viewProj,
+            bool frustum_culling, glm::vec3 camera, float max_distance,
+            bool local_light);
   void Clear();
   const std::string &GetFeedback() const { return Feedback; }
   size_t Count() const
@@ -64,6 +77,10 @@ public:
     return Items.size() + Pending.size() + Dormant.size();
   }
   const std::vector<WorldItem> &GetActiveItems() const { return Items; }
+  /// Potential loose-item draw consumers, including sleeping saved bodies.
+  /// Read-only: callers must not mutate item storage from this callback.
+  void ForEachRenderItemMotion(
+      const std::function<void(glm::vec3, glm::vec3, float)> &visit) const;
   std::vector<WorldItem> GetItems() const
   {
     auto rows = Items;

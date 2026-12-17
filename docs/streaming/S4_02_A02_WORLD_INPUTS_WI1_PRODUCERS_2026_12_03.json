@@ -1,0 +1,635 @@
+{
+  "schema": "s4.02.a02.world-inputs-wi1-producers.v1",
+  "status": "PASS_SCOPED_WI1_SETTINGS_PRODUCERS_WITH_ORIGINAL_REGRESSION",
+  "date": "2026-12-03",
+  "source_commit": "3024ae16197a4668c6164363fb63df814418f1cd",
+  "source_sha256": "24fc918d4cb332ccc562a988e8749044db586e0e895a07c008630066de6b7559",
+  "accepted_increment": "WI1 private settings owner and actual common parse/default/copy/move/upgrade producers only. WorldInputs family,real UWorld integration and resolved source remain incomplete.",
+  "A01": "COMPLETE_REUSED",
+  "A02": "IN_PROGRESS_5_OF_9_UNCHANGED",
+  "family_mask": 47,
+  "WorldInputs_family_qualified": false,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 24,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A02_WORLD_INPUTS_SOURCE_CONTRACT_2026_12_03.json",
+    "sha256": "ace3be86b052906d5bfb3ec384fb4e34b4d5ce8701bb9b1e2c09ab2240773200",
+    "bytes": 22998
+  },
+  "phase_steps_complete": 1,
+  "phase_steps_total": 4,
+  "cases": [
+    {
+      "id": "W01",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W02",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W03",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W04",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W05",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W06",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W07",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W08",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W09",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W10",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W11",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W12",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W13",
+      "status": "NOT_RUN_EXPECTED_PHASE_BOUNDARY"
+    },
+    {
+      "id": "W14",
+      "status": "NOT_RUN_EXPECTED_PHASE_BOUNDARY"
+    },
+    {
+      "id": "W15",
+      "status": "NOT_RUN_EXPECTED_PHASE_BOUNDARY"
+    },
+    {
+      "id": "W16",
+      "status": "NOT_RUN_EXPECTED_PHASE_BOUNDARY"
+    },
+    {
+      "id": "W17",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W18",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W19",
+      "status": "NOT_RUN_EXPECTED_PHASE_BOUNDARY"
+    },
+    {
+      "id": "W20",
+      "status": "NOT_RUN_EXPECTED_PHASE_BOUNDARY"
+    },
+    {
+      "id": "W21",
+      "status": "PARTIAL_WI1_4_OF_5_ROUTES_RESOLVER_PENDING"
+    },
+    {
+      "id": "W22",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W23",
+      "status": "NOT_RUN_EXPECTED_PHASE_BOUNDARY"
+    },
+    {
+      "id": "W24",
+      "status": "PASS_SCOPED_WI1"
+    },
+    {
+      "id": "W25",
+      "status": "NOT_RUN_EXPECTED_PHASE_BOUNDARY"
+    },
+    {
+      "id": "W26",
+      "status": "NOT_RUN_EXPECTED_PHASE_BOUNDARY"
+    },
+    {
+      "id": "W27",
+      "status": "NOT_RUN_EXPECTED_PHASE_BOUNDARY"
+    },
+    {
+      "id": "W28",
+      "status": "NOT_RUN_EXPECTED_PHASE_BOUNDARY"
+    }
+  ],
+  "scoped_WI1_predicates": 16,
+  "partial_case": "W21 4/5 actual refusal routes;resolver remains WI2",
+  "other_phase_cases_not_run": 11,
+  "acceptance": {
+    "actual_retained_request_equalities": [
+      {
+        "case": "empty",
+        "receipt": {
+          "attempts": 12,
+          "live": 1192,
+          "pass": true,
+          "retired": true,
+          "source": 1192,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "parse_schema1",
+        "receipt": {
+          "attempts": 198,
+          "live": 163435,
+          "pass": true,
+          "retired": true,
+          "source": 163435,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "parse_schema2",
+        "receipt": {
+          "attempts": 198,
+          "live": 163435,
+          "pass": true,
+          "retired": true,
+          "source": 163435,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "parse_schema3",
+        "receipt": {
+          "attempts": 198,
+          "live": 163435,
+          "pass": true,
+          "retired": true,
+          "source": 163435,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "wide257",
+        "receipt": {
+          "attempts": 2484,
+          "live": 2648584,
+          "pass": true,
+          "retired": true,
+          "source": 2648584,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "rehash257",
+        "receipt": {
+          "attempts": 4142,
+          "live": 1544628,
+          "pass": true,
+          "retired": true,
+          "source": 1544628,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "default_loaded",
+        "receipt": {
+          "attempts": 144,
+          "live": 152908,
+          "pass": true,
+          "retired": true,
+          "source": 152908,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "copy_spare",
+        "receipt": {
+          "attempts": 142,
+          "live": 179730,
+          "pass": true,
+          "retired": true,
+          "source": 179730,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "upgrade1_1",
+        "receipt": {
+          "attempts": 142,
+          "live": 179730,
+          "pass": true,
+          "retired": true,
+          "source": 179730,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "upgrade1_2",
+        "receipt": {
+          "attempts": 148,
+          "live": 232302,
+          "pass": true,
+          "retired": true,
+          "source": 232302,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "upgrade2_1",
+        "receipt": {
+          "attempts": 142,
+          "live": 179730,
+          "pass": true,
+          "retired": true,
+          "source": 179730,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "upgrade2_2",
+        "receipt": {
+          "attempts": 142,
+          "live": 179730,
+          "pass": true,
+          "retired": true,
+          "source": 179730,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "upgrade3_1",
+        "receipt": {
+          "attempts": 142,
+          "live": 179730,
+          "pass": true,
+          "retired": true,
+          "source": 179730,
+          "supported": true,
+          "values": true
+        }
+      },
+      {
+        "case": "upgrade3_2",
+        "receipt": {
+          "attempts": 142,
+          "live": 179730,
+          "pass": true,
+          "retired": true,
+          "source": 179730,
+          "supported": true,
+          "values": true
+        }
+      }
+    ],
+    "actual_final_request_refusals": [
+      {
+        "attempts": 186,
+        "caught": true,
+        "offset": 185,
+        "pass": true,
+        "retired": true,
+        "retry": true,
+        "route": 0,
+        "safe": true
+      },
+      {
+        "attempts": 132,
+        "caught": true,
+        "offset": 131,
+        "pass": true,
+        "retired": true,
+        "retry": true,
+        "route": 1,
+        "safe": true
+      },
+      {
+        "attempts": 1709,
+        "caught": true,
+        "offset": 1708,
+        "pass": true,
+        "retired": true,
+        "retry": true,
+        "route": 2,
+        "safe": true
+      },
+      {
+        "attempts": 6,
+        "caught": true,
+        "offset": 5,
+        "pass": true,
+        "retired": true,
+        "retry": true,
+        "route": 3,
+        "safe": true
+      }
+    ],
+    "original_full_regressions": {
+      "settings": 238,
+      "resolved": 27,
+      "binding": 328
+    },
+    "layout": {
+      "entry": 448,
+      "ledger": 64,
+      "resolved": 176,
+      "settings": 392,
+      "state": 648
+    },
+    "private_inline_delta": 80,
+    "metadata_allocation_directory": false,
+    "independent_refs_checked": 39
+  },
+  "implementation_rules": [
+    "WorldGenInputState privately owns the existing settings and resolved data types;only settings source is implemented in this phase. The type is not integrated into UWorld until WI2;no ordinary family/default-owner qualification is claimed.",
+    "Real ParseObjectPool feeds actual successful biome/sub-biome writes and retained entry insertions. Section backing and actual map key/backing are declared once after successful adoption. Actual FromFeatureRule/default bucket uses the same construction path.",
+    "Fresh actual copy producer preserves complete fields and hash load/bucket policy,feeds newly copied children and actual destination capacities. It does not adopt an unfed public scalar or borrow source spare capacities.",
+    "Private mutable-reference escape invalidates before returning and remains latched across replacement and upgrade at the same address. A distinct private destination can qualify through its actual copy;the escaped original remains unknown.",
+    "In-place parse/upgrade invalidates before fallible mutation;partial exceptions cannot leave supported stale source. Copy/default prepare independent candidates first;ordinary original return/exception semantics and promises are preserved.",
+    "Legacy upgrade subtracts actual fixed old profile strings and adds the actual assigned capacities. Snapshot reads six current hash shapes and private scalar child data only;no final child graph census,posthoc test reread,parser/candidate peak or historical maximum.",
+    "WorldGenSets392,entry448 and ObjectFeatureConfig176 layouts and original complete field oracles remain unchanged. Current private state648 adds80 inline bytes over the two existing data cells568:ledger64,revision8 and flags/padding8. No new auxiliary metadata map.",
+    "Measured settings payload equals isolated ordinary-new retained requests for14 declared observations:empty1192,full163435,wide257 entries2648584,rehash257 rows1544628,loaded defaults152908,spare-copy179730 and upgrade232302 where applicable. These are fixture observations,not quotas or a world/process bound.",
+    "Actual late request controls:parse186/request185,default132/request131,copy1709/request1708,upgrade6/request5. Each refuses,keeps prior promised output or marks actual partial state unknown,retires fully and identical retry succeeds. W21 resolver control remains pending.",
+    "Original semantic/source suites unchanged:parse/default/upgrade238 refusal+retry prefixes,resolver48 combinations and27 prefixes,settings/file owner binding8 phases and328 prefixes all PASS on frozen Release source.",
+    "Service reader r1 traversed beyond the finite new archive into historical dependencies and failed while encoding an external compiler-header path. This validator failure and logs were retained. Reader r2 changes only traversal boundary:hash-check direct contract and recurse only the new WI1 archive. No producer test or tracked source changed for that correction."
+  ],
+  "evidence": {
+    "freeze": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/source-freeze.json",
+      "size_bytes": 329456,
+      "sha256": "1fe6c224b4a3af50ee07e0a978cca85a4f3c38fb4f360489486537ac4705ce09"
+    },
+    "source_review": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/source-review.json",
+      "size_bytes": 2587,
+      "sha256": "c04427ba4a6eb3ac62ee9e8daa9f6c5d0f1051675c304998a5cad23b6f457b04"
+    },
+    "patch": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/source-change.patch",
+      "size_bytes": 41632,
+      "sha256": "1116d84e256e494d97e0ca592ea1930e4db357a73ed6b321c0dfe399031d4ddd"
+    },
+    "focused": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/focused-r1/outcome.json",
+      "size_bytes": 657303,
+      "sha256": "bec8dc1e6899929614e9d02cc8b9b6904455382ff1d57616e417464a0aa9efe2"
+    },
+    "regression": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/regression-outcome.json",
+      "size_bytes": 328243,
+      "sha256": "275a03f377d95deda6e5ae1a0bc9810b651cabdb449fb0c54f0eeee94ea7d2d8"
+    },
+    "independent": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/independent-verification.json",
+      "size_bytes": 11464,
+      "sha256": "5c0742cdef2f211fa877af7e2914a0889812e0f7ce26c408cd0acb257e6445e7"
+    },
+    "reader_process": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/independent-reader-r2/outcome.json",
+      "size_bytes": 1460,
+      "sha256": "91cd5d960a536dabbe0a5cdeddcc4b3ae4c165640f8b19addb9a30be774c656c"
+    },
+    "reader_failure": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/independent-reader-r1/outcome.json",
+      "size_bytes": 1448,
+      "sha256": "ac28fff1a5eaa0abb39e2a01a45ee11c4c86c8145a385301e0cfda8f93832083"
+    },
+    "reader_correction": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/reader-correction-preregistration.json",
+      "size_bytes": 635,
+      "sha256": "97503e236306160f4fc4c4434fd39d3198e5742eb30ff4c283e01544bc9207c3"
+    }
+  },
+  "protected_refs": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/postimages/src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "size_bytes": 36701,
+      "sha256": "b1584ca4af200399c91c4183709e66252fb3c291df95bf25a50f9353b8043244"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/postimages/src/Test/WorldInputsSourceFixture.h",
+      "size_bytes": 19739,
+      "sha256": "0c4796f133eebb213afe206746382e99de9795222dcf2a1f0e8fbe0508a916ee"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/postimages/src/WorldGen/Core/WorldGenInputState.h",
+      "size_bytes": 1587,
+      "sha256": "2ea2bfd710863b609150f780b3727ad37b961dbb85d0ff9d4a79f20a4fca0426"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/postimages/src/WorldGen/Core/WorldGenSets.cpp",
+      "size_bytes": 32146,
+      "sha256": "8618cb2f6f587a29cadfffbce0f506bb72d6a070eb23bc34d80066b1285a1463"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/postimages/src/WorldGen/Core/WorldGenSetsRetainedSource.h",
+      "size_bytes": 3518,
+      "sha256": "fd2cb2958353807f964eeaa30df8569561fde047f4cd469638794acb792ebc93"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/source-freeze.json",
+      "size_bytes": 329456,
+      "sha256": "1fe6c224b4a3af50ee07e0a978cca85a4f3c38fb4f360489486537ac4705ce09"
+    },
+    {
+      "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_CONTRACT_2026_12_03.json",
+      "size_bytes": 22998,
+      "sha256": "ace3be86b052906d5bfb3ec384fb4e34b4d5ce8701bb9b1e2c09ab2240773200"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/source-review.json",
+      "size_bytes": 2587,
+      "sha256": "c04427ba4a6eb3ac62ee9e8daa9f6c5d0f1051675c304998a5cad23b6f457b04"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/focused-r1/outcome.json",
+      "size_bytes": 657303,
+      "sha256": "bec8dc1e6899929614e9d02cc8b9b6904455382ff1d57616e417464a0aa9efe2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/build-r1/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 3004928,
+      "sha256": "5ed3df1ecaa98c9c296cbbaa1a530c35d0e38a5bcc7d735981788dd8083db5e4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/build-r1/outcome.json",
+      "size_bytes": 328342,
+      "sha256": "f8cdeb258319ada0449e50f5fb819bbf1f651b4ace95fe13820a6c72b2f858ed"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/build-r1/stdout.log",
+      "size_bytes": 6218,
+      "sha256": "d211add3e66317c579872ee8177eaeef1055624fc1f4458e82d7ae12802a0897"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/focused-r1/raw.json",
+      "size_bytes": 7072,
+      "sha256": "6d448865957f1e0752473d8a3947e9cdce35eb019a60386bf981a3aab7b3e804"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/focused-r1/stdout.log",
+      "size_bytes": 4352,
+      "sha256": "86e484bbc3281e73ed90846a9cf5ff473f76093d699f6df7249f4310a646e66d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/focused-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/regression-outcome.json",
+      "size_bytes": 328243,
+      "sha256": "275a03f377d95deda6e5ae1a0bc9810b651cabdb449fb0c54f0eeee94ea7d2d8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/settings-r1/outcome.json",
+      "size_bytes": 656274,
+      "sha256": "b84645347d3152779973786e4cab0517413b76cbfe30d92cc6abbb8fd6c5c69e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/producer-build-r1/worldgen_sets_source_envelope_test.exe",
+      "size_bytes": 1978368,
+      "sha256": "5e0d587eb5a7d6d8eda0527dabfe2ee75380808e6c26effef3042cce72249f18"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/producer-build-r1/outcome.json",
+      "size_bytes": 328365,
+      "sha256": "6fe77cddddb43ec47f4c39b1d38f43c9eb5fa779ff0383c883969ec6d505c91b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/producer-build-r1/stdout.log",
+      "size_bytes": 480,
+      "sha256": "d35bd0973cf885cc01c19dcdbd1ec9f2f886ff60644325b6843c3308c0851a03"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/producer-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/settings-r1/raw.json",
+      "size_bytes": 5624,
+      "sha256": "82339138fd35e9be502c28a64501c2b97617e414347078537362665e631eb26c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/settings-r1/stdout.log",
+      "size_bytes": 3736,
+      "sha256": "db36bf84c195d66caf88a9c308be7ad583df325873848827bd7a57923e5d3eef"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/settings-r1/stderr.log",
+      "size_bytes": 212,
+      "sha256": "a7cbde71648206da0a2de19bdc97ed71feae98351ae7e158c914269932e204e1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/resolved-r1/outcome.json",
+      "size_bytes": 656249,
+      "sha256": "cdd3abc07519071ae9d17d56ef4e5371fea2723fd82a220db91a46e6a15102ff"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/resolved-r1/raw.json",
+      "size_bytes": 12459,
+      "sha256": "bf2a125576a4664af82bdb5dba8a3c9f50d183e26020912935ca03ce348ea8a3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/resolved-r1/stdout.log",
+      "size_bytes": 7615,
+      "sha256": "03eeacbafeb75e0788bfcfc2693317f6297835a3fa60bcc418c07df43dbe0548"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/resolved-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/settings-binding-r1/outcome.json",
+      "size_bytes": 656297,
+      "sha256": "2ffc6bfb3ef9ce4afe0f49484d8388ad1dc601a98e43c875702eb26be9749773"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/settings-binding-r1/raw.json",
+      "size_bytes": 3875,
+      "sha256": "eec37dcf871473518b6973c8b1608c975611a4bf9a221c8f026da4a53b006005"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/settings-binding-r1/stdout.log",
+      "size_bytes": 173977,
+      "sha256": "fd2fbf0eb11c5431a6ad2dc4a3413ea3bba258f1da3549dd8c9a3e77870d6542"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/settings-binding-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/run_wi1.py",
+      "size_bytes": 4226,
+      "sha256": "ed42bc79086c8a4579bc50ca058f106e34deb770bcf0a4df412c0ea0ac5b744b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/independent_reader.py",
+      "size_bytes": 9069,
+      "sha256": "c2a292005ae1c85c1b342297b38767942177b149df6dae369322f100a0516c91"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/independent_reader_r2.py",
+      "size_bytes": 9198,
+      "sha256": "b8a7ac08cd097a47eb704098df393107feb9405ab5a95305e7cab52a3784e5a4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/source-change.patch",
+      "size_bytes": 41632,
+      "sha256": "1116d84e256e494d97e0ca592ea1930e4db357a73ed6b321c0dfe399031d4ddd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/reader-correction-preregistration.json",
+      "size_bytes": 635,
+      "sha256": "97503e236306160f4fc4c4434fd39d3198e5742eb30ff4c283e01544bc9207c3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi1-execution-r1/independent-reader-r1/outcome.json",
+      "size_bytes": 1448,
+      "sha256": "ac28fff1a5eaa0abb39e2a01a45ee11c4c86c8145a385301e0cfda8f93832083"
+    }
+  ],
+  "deferred_expected_boundaries": {
+    "WI2": "Actual resolved copies/replacements/diagnostics and UWorld default/load/set/edit/reset/persistence/primary pipeline wiring;W13-W16,W26-W27 plus resolver refusal part of W21.",
+    "WI3": "Typed actual WorldInputs reader/control/revisions/aliases,source profile136/frame1240 and actual six-family mask63 guard,genuine W28 control and exact restore,full28-case positive and accepted family routes.",
+    "WI4": "Canonical Release/provenance,world/palette/consumer checks,final independent reader and family acceptance. Current desktop bin not rebuilt for this source checkpoint;prior Release provenance is historical.",
+    "A03_A04_C05_C06_E12": "Still OPEN;all18 owners,default admission,whole source/process/native/memory/performance obligations unchanged."
+  },
+  "next_action": "WI2 actual resolved producers and UWorld integration;continue sequentially,no agents,no full audit restart."
+}

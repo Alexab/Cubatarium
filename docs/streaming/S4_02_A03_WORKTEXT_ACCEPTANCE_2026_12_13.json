@@ -1,0 +1,351 @@
+{
+  "status": "PASS_A03_WORKTEXT",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_WORKTEXT_2026_12_13.json",
+    "sha256": "31b48bf98e62da82a57dd2e882de974f504eaa2574f4cb10aa79b297b57535f6",
+    "bytes": 6398
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-worktext-r1\\verification.json",
+    "sha256": "ace66c2b7ead87429b4b9a5d6bb807688b7e56a4ca86280658875581301a8604",
+    "bytes": 18430
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_worktext.py",
+    "sha256": "a513f7caf871fe670f0222ed5171bdc94a5f05ce8bb2fc1bc36ad7938959089f",
+    "bytes": 20874
+  },
+  "result": {
+    "worker_text": 18811,
+    "checks": {
+      "text": [
+        "active settings text budget PASS",
+        "final_bytes=0"
+      ],
+      "cache": [
+        "weak_catalog_payloads_retired=1 constructor_refusal_retry=1 final_credits=0"
+      ],
+      "scratch": [
+        "refresh_name_refused=1 retained_text=0 credits=1",
+        "deep_terrain_quota_refused=1",
+        "population scratch success/quota/recovery/cancel PASS"
+      ],
+      "factory": [
+        "actual_population_no_publication=1 unpinned_load_fallback=1 final=0"
+      ],
+      "move": [
+        "factory context transfer PASS"
+      ]
+    },
+    "forced": [
+      [
+        1,
+        3464,
+        520,
+        1,
+        128,
+        96,
+        288,
+        2944,
+        3616,
+        0,
+        160,
+        0,
+        128,
+        96,
+        288,
+        3464,
+        4136,
+        0,
+        160,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        3974367,
+        520,
+        1,
+        512,
+        96,
+        288,
+        3973847,
+        3974967,
+        0,
+        192,
+        32,
+        512,
+        96,
+        288,
+        3974367,
+        3975487,
+        0,
+        192,
+        32,
+        0,
+        0,
+        1
+      ]
+    ],
+    "forced_status": "UNTESTED",
+    "forced_untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "world_allocations": [
+      10462,
+      5271,
+      5079,
+      112
+    ],
+    "pack_calls": [
+      [
+        1,
+        3464,
+        520,
+        1,
+        128,
+        96,
+        288,
+        2944,
+        3616,
+        0,
+        160,
+        0,
+        128,
+        96,
+        288,
+        3464,
+        4136,
+        0,
+        160,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "allocation_checks": [
+      31962,
+      37233,
+      43640
+    ],
+    "refresh": {
+      "menu": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 37,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 13,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 14,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 10803
+          }
+        ],
+        "stale": true
+      },
+      "in-game": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 43,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 19508
+          },
+          {
+            "build": 45,
+            "factory": 128,
+            "history": false,
+            "owners": 1,
+            "payload": 296,
+            "revision": 16,
+            "slots": 19508
+          },
+          {
+            "build": 45,
+            "factory": 0,
+            "history": false,
+            "owners": 0,
+            "payload": 0,
+            "revision": 17,
+            "slots": 19508
+          }
+        ],
+        "stale": true
+      }
+    },
+    "dialogs": {
+      "advanced": true,
+      "calls": 2,
+      "cancel": 2,
+      "cases": [
+        {
+          "captured": 128,
+          "create": false,
+          "delivered_once": true
+        },
+        {
+          "captured": 128,
+          "create": true,
+          "delivered_once": true
+        }
+      ],
+      "create_callbacks": 99,
+      "create_rejections": 4,
+      "load_callbacks": 3,
+      "passive": true,
+      "rejections": 5,
+      "selection": true,
+      "status": "PASS"
+    },
+    "menu": [
+      7,
+      8
+    ],
+    "progress": [
+      true,
+      true,
+      true
+    ],
+    "native": {
+      "menu": {
+        "attached": true,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 0,
+        "menu": 7,
+        "present": 1,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 0
+      },
+      "in-game": {
+        "attached": false,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 832,
+        "menu": 0,
+        "present": 124,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 21
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "ed563dfc36fa8ae6968e08f252846427202ca5511126c64fa76e3f5e4265ae56",
+      "bytes": 15472128
+    },
+    "times": {
+      "desktop": 30.368621599991457,
+      "units": 160.54319369999575,
+      "actions": 0.07756079999671783,
+      "repeat": 0.06726260000141338,
+      "members": 0.2656540999887511,
+      "operations": 0.7777302000031341,
+      "dialogs": 0.22439180000219494,
+      "again": 0.22563430000445805,
+      "text": 0.01930250000441447,
+      "cache": 0.14732659999572206,
+      "scratch": 0.1125573000026634,
+      "factory": 0.06992939999327064,
+      "move": 0.030476400002953596,
+      "lease": 67.33336960000452,
+      "reapply": 67.79986669999198
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "c209dfd82f6672a862833dcc5b00d644f1c9409d6f15645966de60b0f33ca618",
+      "bytes": 22435328
+    },
+    "source": "06c6c6998bb3f35e53ac59ab2a3a8bf6c335a05292149ddba663c7c9da8776a9",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-packworld-r1\\postcommit-witness.json",
+    "sha256": "8fac049c2f15f84f171051a05084cee7a03cd8dee4b923736acaa96fb0a60a37",
+    "bytes": 4302
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-worktext-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_WORKTEXT"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile external resource holders beyond distinct member publications and worker context storage beyond the checked settings copies, cache ownership and text retirement. World and forwarded pack storage verified at both manifest boundaries. Reconcile action aliases beyond PackRebuildCaller and keep unsupported GUI states explicit. Load and create attached callbacks and pending actions already checked. Connect WithCurrentSources to actual admission after remaining owner coverage, accounting separately for bootstrap and concurrent changes. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Fresh settings, selector and owner copies use the same pre-construction calculation as the scheduler. Each MSVC large string carries its own alignment overhead. Source spare capacity is separate. Original context replacement and refresh controls include corrected text costs before refusing downstream work.",
+    "Ordinary allocation comparison, exact quota, one-byte short, allocation unwind, retry, real population scratch and context tests. No complete source history or whole admission from these runs."
+  ],
+  "A03_complete": false
+}

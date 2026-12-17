@@ -1,0 +1,20 @@
+{
+  "status": "REGISTERED_BEFORE_CHECKED_FOOTPRINT_IMPLEMENTATION",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/future-write-footprint",
+  "baseline_head": "8eab65f733154cd68395c14e5cfc54e05f0eafd3",
+  "finding": "WorldGenWriteExtent::MaxSampleColumns and AlignedChunkColumns use signed hi-lo+15 and -lo+15 without checked arithmetic. These are the existing source footprint methods consumed by TerrainSaveFailureProbe. A closed terrain union must not introduce their arithmetic into its proof without checked results. Existing checked N12 rectangle/addressability source remains accepted.",
+  "cases": [
+    "W01 independent small signed block-coordinate enumeration across all16 alignment phases;361 axis extents and130321 2D extent pairs;both legacy APIs retain exact supported results",
+    "W02 INT64_MIN/MAX axis distances and magnitudes without signed overflow;exact UINT64_MAX product valid,product above MAX rejects;malformed origin-excluding extents reject",
+    "W03 checked optional APIs return unknown;legacy APIs throw for unsupported footprint instead of wrapping/saturating. Numeric cardinality never substitutes for actual int block-coordinate addressability;actual GenerationColumnWriteSource retains that independent rejection",
+    "W04 eight valid/overflow checked reads under allocation refusal allocate0;current original checked cooperative footprint route and canonical Release provenance PASS"
+  ],
+  "production_change": "Add checked optional footprint APIs using unsigned nonnegative distances/negative magnitudes and checked product;keep existing signatures as strict wrappers. No data fields,quotas,admission/eviction/recovery policy or record layout changes.",
+  "commands": ["LOCAL_ENV.ps1 then Release world_owned_storage_test build", "--worldgen-write-footprint-bound <report>", "--cooperative-terrain-bounds-source <report>", "python -B tools/release_build_with_provenance.py"],
+  "timeouts_seconds": {"build_or_route": 1200, "canonical": 2400},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-terrain-footprint-r1",
+  "scope": "Future producer footprint arithmetic prerequisite only;not fifth terrain component,closed caller profile,whole K02/M06 or global N. N09/N12/N13 and public admission receipts reused;full S0-S6 remains required.",
+  "numeric_components_complete": 4,
+  "K02_complete": false,
+  "M06_complete": false
+}

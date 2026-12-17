@@ -1,0 +1,311 @@
+{
+  "status": "PASS_A04_CALLER_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_CALLER_R2_2026_12_13.json",
+    "sha256": "44d5f714256c0bfceeb584f886e9a226d9aa814b71c14c314ae96850bfc2f539",
+    "bytes": 6086
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a04_caller.py",
+    "sha256": "fbca7ce33d5210c21a55bac1474fd111e31892e05b75839c40ee4b4fbb30e02e",
+    "bytes": 4672
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\verification.json",
+    "sha256": "0d0dd24c8bdab5f6311dacc311c4c986d919eb4e207b631a42663c03931038f2",
+    "bytes": 9620
+  },
+  "result": {
+    "checks": {
+      "lease": {
+        "caller": [
+          [
+            9808,
+            672,
+            672,
+            4800,
+            1832,
+            0,
+            416,
+            1296,
+            0,
+            792,
+            0,
+            1
+          ]
+        ],
+        "joined": [
+          [
+            1,
+            1,
+            255,
+            3040788458,
+            3040788458,
+            672,
+            416,
+            168,
+            1296,
+            1,
+            792,
+            0,
+            3040798266
+          ]
+        ],
+        "untested": [
+          "route",
+          "inspection",
+          "visual",
+          "fixture_opaque_depth",
+          "performance"
+        ]
+      },
+      "reapply": {
+        "caller": [
+          [
+            9888,
+            672,
+            672,
+            4800,
+            1832,
+            80,
+            416,
+            1296,
+            0,
+            792,
+            0,
+            1
+          ],
+          [
+            20271764,
+            1120,
+            1120,
+            129084,
+            364550,
+            0,
+            618010,
+            19157376,
+            0,
+            792,
+            832,
+            1
+          ]
+        ],
+        "joined": [
+          [
+            1,
+            1,
+            255,
+            3040788458,
+            3040788458,
+            672,
+            416,
+            168,
+            1296,
+            1,
+            792,
+            0,
+            3040798346
+          ],
+          [
+            1,
+            1,
+            255,
+            3041462054,
+            3041462054,
+            1120,
+            618010,
+            995256,
+            19157376,
+            1,
+            792,
+            832,
+            3061733818
+          ]
+        ],
+        "untested": [
+          "route",
+          "inspection",
+          "visual",
+          "fixture_opaque_depth",
+          "performance"
+        ]
+      }
+    },
+    "actions": [
+      45131,
+      45211,
+      7
+    ],
+    "aliases": [
+      7,
+      204609
+    ],
+    "outcomes": {
+      "desktop": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\desktop.outcome.json",
+        "sha256": "1ba655bd7d2ef925d57ce136a5e0510edfb570c6b4eeee79faa033ad5896c307",
+        "bytes": 362250
+      },
+      "units": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\units.outcome.json",
+        "sha256": "e1d49b54d530afc773911ead49e580367f6ffecbceab2bf91c3b0e19255f9135",
+        "bytes": 362355
+      },
+      "actions": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\actions.outcome.json",
+        "sha256": "b45f534ddaea3047b5dd312298a12b5361f5e1e61ef300d9047adb612bb89cdb",
+        "bytes": 362383
+      },
+      "repeat": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\repeat.outcome.json",
+        "sha256": "71ff13f65faf747c3ba0c9a57d7489e073886d298ef38189ce7216fa3c3b8f60",
+        "bytes": 362382
+      },
+      "operations": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\operations.outcome.json",
+        "sha256": "b7b991fce048771fea0f92b266fb2f51986a43480131f13b27aa904740e69b8b",
+        "bytes": 362359
+      },
+      "lease": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\lease.outcome.json",
+        "sha256": "d05511a40fd67a8fadd671c7dc56c4ac5ecf41029d69a774c0860cb919ad7e05",
+        "bytes": 362744
+      },
+      "reapply": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\reapply.outcome.json",
+        "sha256": "46adc0c32e26b0979945c184c0709ba5c23092ee2562790f6346bb5223b39ae0",
+        "bytes": 362746
+      }
+    },
+    "refs": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\registration.json",
+        "sha256": "d7e66fa0d1d9f7377a79013fe1851bc5bd2bf9e4c8183c18caf00b98f4dcd0a7",
+        "bytes": 362323
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\release-provenance.json",
+        "sha256": "5defa49c20821f1dec63bab3eefecb24eebc0a24f496dcea99bb5faa48729c22",
+        "bytes": 362212
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\actions.json",
+        "sha256": "a3c94b37873a287512d50ce901299aae0573b502fda054aa27d0230dc925854c",
+        "bytes": 1297
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\repeat.json",
+        "sha256": "a3c94b37873a287512d50ce901299aae0573b502fda054aa27d0230dc925854c",
+        "bytes": 1297
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\operations.json",
+        "sha256": "a45e1c25cb8b6c728b85d9e74f05411faab59c2438cbd2e92d7e5742a327cfd5",
+        "bytes": 117769
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\lease\\smoke-verdict.json",
+        "sha256": "f7574ac3e35500e0b979191f95c0c0d06404330446d8f4fa3c1edfd27c3aca6e",
+        "bytes": 3411
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\roots\\apply-entry.txt",
+        "sha256": "864b77538fff6d5a434aab82cf3220cf5a7eff4470d02939c8216d1216eab4e7",
+        "bytes": 313
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\roots\\pack-preflight.txt",
+        "sha256": "01ef5664f674ab0293608a7bbe1dec4bea9635be77b8076c008c92c2fac9ff3b",
+        "bytes": 45
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\roots\\pack-join.txt",
+        "sha256": "caee5fb8206dcd5e8332681c9e97db94ad7c8092d09b3cf9eba28ba1d21642c3",
+        "bytes": 67
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\roots\\apply-live.txt",
+        "sha256": "cbce74a274df1ef94ae6ca70bc2c2ca88c469e9aea449f66c042e0ab5ddb5571",
+        "bytes": 106
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\roots\\apply-wrappers.txt",
+        "sha256": "e2af32368b91c4a1d5941d84e4202feb6a49bd47ac96f8a0e285c1dffee0e71f",
+        "bytes": 76
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\roots\\pack-progress.txt",
+        "sha256": "e8dd923984c1ef2f7429605bd26b0d855898a8cc5c73c5dba4ab0b83acf45f47",
+        "bytes": 17
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\roots\\construction.txt",
+        "sha256": "3147e6b49a35da508c751deb7f6b8eaefa7465c3163bd562a7237f7d8cf493c4",
+        "bytes": 100
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\reapply\\smoke-verdict.json",
+        "sha256": "f7574ac3e35500e0b979191f95c0c0d06404330446d8f4fa3c1edfd27c3aca6e",
+        "bytes": 3411
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\forced\\apply-entry.txt",
+        "sha256": "c6ead84e21f668ee669463534451c8611b837289941751bffacee83b210d789b",
+        "bytes": 313
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\forced\\pack-preflight.txt",
+        "sha256": "0f5f126ec761e69af925c851fe11f7b000467b70452d26eb662fb0b4023a91da",
+        "bytes": 110
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\forced\\pack-join.txt",
+        "sha256": "f6efaaeecc2db8aa5e3fb07fc84f0bcffb821710afbe303777f6355bcb55f791",
+        "bytes": 147
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\forced\\apply-live.txt",
+        "sha256": "0a2c5d69c4ff9a77e696f10581a88bcdd076c7a643d674e21a629eac594cf4d6",
+        "bytes": 106
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\forced\\apply-wrappers.txt",
+        "sha256": "e2af32368b91c4a1d5941d84e4202feb6a49bd47ac96f8a0e285c1dffee0e71f",
+        "bytes": 76
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\forced\\pack-progress.txt",
+        "sha256": "f932a283bbf50de5514b2a83f2ae0d4c19c3441f36e499b0d5908fa96eb77054",
+        "bytes": 37
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\forced\\construction.txt",
+        "sha256": "8b25454029a82ace56c2f9846aa5bce528c00117e4aa5a046572c990edc36949",
+        "bytes": 101
+      }
+    ],
+    "source": "3108b0f8fc3c233c942e7b7039647b4aa471699206df5fee967095d6489687f5"
+  },
+  "cases": [
+    "Precompute distinct caller, live, wrapper, callback, progress, definition, prefab and shared/independent texture terms before both manifest phases. Require checked composition with operation at return.",
+    "Reject omitted family, insufficient callback ownership, illegal alias, overflow, action or publication revision drift and changed storage. Fresh retry succeeds. Seven aliases allocation free and original expected sums.",
+    "Release actions twice, operations, startup, warm reuse and forced rebuild. Require 1+2 matching preflight sums with 255 coverage, qualified joins, unchanged world/config, proven build, runtime, observation, startup and normal/generation shutdown. Only five unrequested smoke components excluded."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A04_CALLER"
+  },
+  "next_action": "S4.02 -> A04. Bind the nine live version envelopes and 18 validated owner rows to the same ordinary pre-Rebuild profile. Prove supplied runtime text, world and escaped/construction histories, reject stale or absent source evidence. Keep caller preflight and same-call A01. No whole admission until the complete join and refusal/retry controls pass. Preserve A09-A11, S6 and final exits.",
+  "scope": "Caller and retained publication contribution before ordinary Rebuild, same contribution required at return. Registry, placeholder cache and manifest copies remain in the single operation charge. A missing profile invalidates qualification only. No global memory quota or gameplay policy change.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mapping-r1\\postcommit-witness.json",
+    "sha256": "8ed71ea528f7bb783b75390ef6e0d1000862c0c8b97b6df814f545ceed9a9723",
+    "bytes": 2761
+  },
+  "failure": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-caller-r1\\units.outcome.json",
+    "sha256": "36dc54f9871d29625536327258964924326cfe34712a458d66b9d682fac61903",
+    "bytes": 362356
+  },
+  "A04_complete": false
+}

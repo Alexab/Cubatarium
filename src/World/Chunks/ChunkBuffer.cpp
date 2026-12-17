@@ -2,6 +2,7 @@
 #include "Blocks/BlockRegistry.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
+#include "World/Chunks/ChunkResidencyTrace.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Math/FluidCellState.h"
 #include <algorithm>
@@ -15,7 +16,7 @@ namespace
 {
 
 int TreeFeatureBlockRank(BlockId id,
-                         const std::unordered_map<BlockId, int> &treeBlockRanks)
+                         const std::pmr::unordered_map<BlockId, int> &treeBlockRanks)
 {
   if (id == BLOCK_AIR)
   {
@@ -27,7 +28,7 @@ int TreeFeatureBlockRank(BlockId id,
 
 bool ShouldApplyCrossChunkBlock(
     const UBlockWorld &world,
-    const std::unordered_map<BlockId, int> &treeBlockRanks, glm::ivec3 pos,
+    const std::pmr::unordered_map<BlockId, int> &treeBlockRanks, glm::ivec3 pos,
     BlockId incoming)
 {
   const BlockId current = world.GetBlock(pos);
@@ -58,6 +59,14 @@ bool ShouldApplyCrossChunkBlock(
 
 } // namespace
 
+TerrainSliceInstallDomain TerrainSliceInstallDomain::Read() noexcept
+{
+  TerrainSliceInstallDomain out;
+  out.decoded_columns=1;out.covered|=1; // Actual validated decoded-slice install source.
+  out.absent_columns=1;out.covered|=2;
+  return out;
+}
+
 UBlockWorldWriter::UBlockWorldWriter(UBlockWorld &world) : World(world) {}
 
 void UBlockWorldWriter::SetBlock(glm::ivec3 worldPos, BlockId id)
@@ -70,63 +79,159 @@ BlockId UBlockWorldWriter::GetBlock(glm::ivec3 worldPos) const
   return World.GetBlock(worldPos);
 }
 
+UChunkBuffer::StoragePtr UChunkBuffer::CreateStorage(const Storage *source)
+{
+  auto owner=ActiveBufferBudget;
+  if(!owner.budget && source) owner=source->Budget;
+  if(owner.budget) owner.budget->Reserve(*owner.job,sizeof(Storage));
+  static_assert(alignof(Storage) <= __STDCPP_DEFAULT_NEW_ALIGNMENT__);
+  void *allocation = nullptr;
+  Storage *raw;
+  try
+  {
+    allocation = ::operator new(sizeof(Storage));
+    if (owner.budget)
+      owner.budget->AddLiveRequest(sizeof(Storage));
+    raw = ::new (allocation) Storage(owner);
+  }
+  catch (...)
+  {
+    if (allocation)
+    {
+      ::operator delete(allocation);
+      if (owner.budget)
+        owner.budget->RemoveLiveRequest(sizeof(Storage));
+    }
+    if (owner.budget)
+      owner.budget->Release(*owner.job, sizeof(Storage));
+    throw;
+  }
+  StoragePtr storage(raw);
+  if(source) {
+    if(source->SourceObserver.lifetime){storage->SourceObserver=source->SourceObserver;storage->SourceObserver.cooperative_original=false;}
+    storage->State=source->State; storage->Blocks=source->Blocks;
+    storage->FluidPacked=source->FluidPacked; storage->LightPacked=source->LightPacked;
+    storage->WorldGenTreeBlockRanks=source->WorldGenTreeBlockRanks;
+  }
+  return storage;
+}
+
+void UChunkBuffer::StorageDelete::operator()(Storage *storage) const noexcept
+{
+  auto owner=storage->Budget;
+  std::destroy_at(storage);
+  ::operator delete(storage);
+  if (owner.budget)
+  {
+    owner.budget->RemoveLiveRequest(sizeof(Storage));
+    owner.budget->Release(*owner.job, sizeof(Storage));
+  }
+}
+
+UChunkBuffer::UChunkBuffer(const UChunkBuffer &other)
+    : Payload(other.Payload ? CreateStorage(other.Payload.get()) : StoragePtr{}),CooperativeLoan(other.CooperativeLoan) {}
+
+UChunkBuffer &UChunkBuffer::operator=(const UChunkBuffer &other)
+{
+  if(this!=&other) {
+    auto copy=other.Payload ? CreateStorage(other.Payload.get()) : StoragePtr{};
+    if(CooperativeLoan && CooperativeLoan!=other.CooperativeLoan)CooperativeLoan->Unknown();
+    Payload=std::move(copy);
+    CooperativeLoan=other.CooperativeLoan;
+  }
+  return *this;
+}
+
+UChunkBuffer &UChunkBuffer::operator=(UChunkBuffer &&other) noexcept
+{
+  if(this!=&other){if(CooperativeLoan && CooperativeLoan!=other.CooperativeLoan)CooperativeLoan->Unknown();
+    Payload=std::move(other.Payload);CooperativeLoan=std::move(other.CooperativeLoan);}
+  return *this;
+}
+
+UAllocationCountingResource::Snapshot UChunkBuffer::GetAllocationSnapshot() const
+{
+  return Payload ? Payload->Memory.GetSnapshot() : UAllocationCountingResource::Snapshot{};
+}
+
+size_t UChunkBuffer::GetOwnedAllocationBytes() const
+{
+  return Payload ? sizeof(Storage)+Payload->Memory.GetSnapshot().live_bytes : 0;
+}
+
+bool UChunkBuffer::OwnsStorageIn(const UBufferAllocationBudget &budget) const
+{
+  return Payload && Payload->Budget.budget.get() == &budget;
+}
+
 void UChunkBuffer::SetBlock(glm::ivec3 worldPos, BlockId id)
 {
+  EnsureStorage();
+  NoteGenerationColumnWrite(UChunkManager::WorldToChunk(worldPos));
+  Payload->State.DecodedFrameValid = false;
   if (id == BLOCK_AIR)
   {
-    Blocks.erase(worldPos);
-    FluidPacked.erase(worldPos);
-    LightPacked.erase(worldPos);
+    Payload->Blocks.erase(worldPos);
+    Payload->FluidPacked.erase(worldPos);
+    Payload->LightPacked.erase(worldPos);
     return;
   }
-  Blocks[worldPos] = id;
-  if (!HasBounds)
+  Payload->Blocks[worldPos] = id;
+  if (!Payload->State.HasBounds)
   {
-    HasBounds = true;
-    MinY = worldPos.y;
-    MaxY = worldPos.y;
+    Payload->State.HasBounds = true;
+    Payload->State.MinY = worldPos.y;
+    Payload->State.MaxY = worldPos.y;
     return;
   }
-  MinY = std::min(MinY, worldPos.y);
-  MaxY = std::max(MaxY, worldPos.y);
+  Payload->State.MinY = std::min(Payload->State.MinY, worldPos.y);
+  Payload->State.MaxY = std::max(Payload->State.MaxY, worldPos.y);
 }
 
 void UChunkBuffer::SetFluidPacked(glm::ivec3 worldPos, uint8_t packed)
 {
+  EnsureStorage();
+  NoteGenerationColumnWrite(UChunkManager::WorldToChunk(worldPos));
+  Payload->State.DecodedFrameValid = false;
   if (packed == 0)
   {
-    FluidPacked.erase(worldPos);
+    Payload->FluidPacked.erase(worldPos);
     return;
   }
-  FluidPacked[worldPos] = packed;
+  Payload->FluidPacked[worldPos] = packed;
 }
 
 void UChunkBuffer::SetLightPacked(glm::ivec3 worldPos, uint8_t packed)
 {
-  if (packed == 0)
-  {
-    LightPacked.erase(worldPos);
-    return;
-  }
-  LightPacked[worldPos] = packed;
+  EnsureStorage();
+  NoteGenerationColumnWrite(UChunkManager::WorldToChunk(worldPos));
+  Payload->State.DecodedFrameValid = false;
+  // Zero is an explicit light removal when applying over resident data.
+  Payload->LightPacked[worldPos] = packed;
 }
 
 void UChunkBuffer::SetChunkLightData(
     glm::ivec3 chunkCoord, const std::array<uint8_t, CHUNK_VOLUME> &light)
 {
-  HasChunkLight = true;
-  ChunkLightCoord = chunkCoord;
-  ChunkLight = light;
+  EnsureStorage();
+  Payload->State.DecodedFrameValid = false;
+  Payload->State.HasChunkLight = true;
+  NoteGenerationColumnWrite(chunkCoord);
+  Payload->State.ChunkLightCoord = chunkCoord;
+  Payload->State.ChunkLight = light;
 }
 
 void UChunkBuffer::SetChunkWeatherState(glm::ivec3 chunkCoord, float wetness,
                                         double last_update_sec)
 {
-  HasChunkWeather = true;
-  ChunkWeatherCoord = chunkCoord;
-  ChunkWetness =
+  EnsureStorage();
+  Payload->State.DecodedFrameValid = false;
+  Payload->State.HasChunkWeather = true;
+  NoteGenerationColumnWrite(chunkCoord);
+  Payload->State.ChunkWeatherCoord = chunkCoord;
+  Payload->State.ChunkWetness =
       std::clamp(std::isfinite(wetness) ? wetness : 0.0f, 0.0f, 1.0f);
-  ChunkWeatherLastUpdateSec =
+  Payload->State.ChunkWeatherLastUpdateSec =
       std::isfinite(last_update_sec) ? std::max(0.0, last_update_sec) : 0.0;
 }
 
@@ -134,9 +239,19 @@ void UChunkBuffer::SetWorldGenOwnerChunk(
     glm::ivec3 chunkCoord, const UBlockRegistry &registry,
     const std::vector<std::pair<BlockId, int>> &treeBlockRanks)
 {
-  WorldGenOwnerChunk = chunkCoord;
-  HasWorldGenOwnerChunk = true;
-  WorldGenTreeBlockRanks.clear();
+  SetWorldGenOwnerChunk(chunkCoord,registry,treeBlockRanks.data(),treeBlockRanks.size());
+}
+
+void UChunkBuffer::SetWorldGenOwnerChunk(glm::ivec3 chunkCoord,const UBlockRegistry &registry,
+    const std::pair<BlockId,int> *treeBlockRanks,size_t rankCount)
+{
+  EnsureStorage();
+  Payload->State.GenerationSource={};
+  Payload->SourceObserver.Unknown();
+  Payload->State.DecodedFrameValid = false;
+  Payload->State.WorldGenOwnerChunk = chunkCoord;
+  Payload->State.HasWorldGenOwnerChunk = true;
+  Payload->WorldGenTreeBlockRanks.clear();
   const std::array<std::pair<const char *, int>, 4> builtins = {
       {{"tree_log", 3},
        {"tree_bark", 3},
@@ -147,22 +262,24 @@ void UChunkBuffer::SetWorldGenOwnerChunk(
     const BlockId id = registry.GetIdByTypeName(name);
     if (id != BLOCK_AIR)
     {
-      WorldGenTreeBlockRanks[id] = rank;
+      Payload->WorldGenTreeBlockRanks[id] = rank;
     }
   }
-  for (const auto &[id, rank] : treeBlockRanks)
+  for (size_t index=0;index<rankCount;++index)
   {
+    const auto &[id,rank]=treeBlockRanks[index];
     if (id != BLOCK_AIR && rank > 0)
     {
-      WorldGenTreeBlockRanks[id] = std::max(WorldGenTreeBlockRanks[id], rank);
+      Payload->WorldGenTreeBlockRanks[id] = std::max(Payload->WorldGenTreeBlockRanks[id], rank);
     }
   }
 }
 
 BlockId UChunkBuffer::GetBlock(glm::ivec3 worldPos) const
 {
-  const auto it = Blocks.find(worldPos);
-  if (it == Blocks.end())
+  if(!Payload) return BLOCK_AIR;
+  const auto it = Payload->Blocks.find(worldPos);
+  if (it == Payload->Blocks.end())
   {
     return BLOCK_AIR;
   }
@@ -171,8 +288,9 @@ BlockId UChunkBuffer::GetBlock(glm::ivec3 worldPos) const
 
 uint8_t UChunkBuffer::GetFluidPacked(glm::ivec3 worldPos) const
 {
-  const auto it = FluidPacked.find(worldPos);
-  if (it == FluidPacked.end())
+  if(!Payload) return 0;
+  const auto it = Payload->FluidPacked.find(worldPos);
+  if (it == Payload->FluidPacked.end())
   {
     return 0;
   }
@@ -181,68 +299,104 @@ uint8_t UChunkBuffer::GetFluidPacked(glm::ivec3 worldPos) const
 
 uint8_t UChunkBuffer::GetLightPacked(glm::ivec3 worldPos) const
 {
-  if (HasChunkLight)
+  if(!Payload) return 0;
+  if (Payload->State.HasChunkLight)
   {
-    const glm::ivec3 local = worldPos - ChunkLightCoord * CHUNK_SIZE;
+    const glm::ivec3 local = worldPos - Payload->State.ChunkLightCoord * CHUNK_SIZE;
     if (local.x >= 0 && local.x < CHUNK_SIZE && local.y >= 0 &&
         local.y < CHUNK_SIZE && local.z >= 0 && local.z < CHUNK_SIZE)
     {
       const int index = local.x + CHUNK_SIZE * (local.y + CHUNK_SIZE * local.z);
-      return ChunkLight[static_cast<size_t>(index)];
+      return Payload->State.ChunkLight[static_cast<size_t>(index)];
     }
   }
-  const auto it = LightPacked.find(worldPos);
-  if (it == LightPacked.end())
+  const auto it = Payload->LightPacked.find(worldPos);
+  if (it == Payload->LightPacked.end())
   {
     return 0;
   }
   return it->second;
 }
 
+std::optional<glm::ivec3> UChunkBuffer::FindNewTerrainColumn(const UChunkManager &chunks) const
+{
+  if (!Payload)
+    return std::nullopt;
+  const auto new_column = [&](glm::ivec3 coord) -> std::optional<glm::ivec3> {
+    coord.y = 0;
+    return chunks.HasResidentTerrainColumn(coord) ? std::nullopt : std::optional{coord};
+  };
+  const auto new_column_for_writes = [&](const auto &writes) -> std::optional<glm::ivec3> {
+    for (const auto &entry : writes)
+      if (auto column = new_column(UChunkManager::WorldToChunk(entry.first)))
+        return column;
+    return std::nullopt;
+  };
+  const auto &state = Payload->State;
+  // A nonresident column reads as AIR, so its stored block writes also pass
+  // ApplyTo's cross-owner conflict rules. Fluid bytes apply via those blocks.
+  if (state.HasChunkLight)
+    if (auto column = new_column(state.ChunkLightCoord))
+      return column;
+  if (state.HasChunkWeather)
+    if (auto column = new_column(state.ChunkWeatherCoord))
+      return column;
+  if (auto column = new_column_for_writes(Payload->Blocks))
+    return column;
+  return new_column_for_writes(Payload->LightPacked);
+}
+
 void UChunkBuffer::ApplyTo(UBlockWorld &world) const
 {
-  for (const auto &entry : Blocks)
+  if(!Payload) return;
+  for (const auto &entry : Payload->Blocks)
   {
     const bool ownerChunk =
-        !HasWorldGenOwnerChunk ||
-        UChunkManager::WorldToChunk(entry.first) == WorldGenOwnerChunk;
+        !Payload->State.HasWorldGenOwnerChunk ||
+        UChunkManager::WorldToChunk(entry.first) == Payload->State.WorldGenOwnerChunk;
     const int incomingTreeRank =
-        TreeFeatureBlockRank(entry.second, WorldGenTreeBlockRanks);
+        TreeFeatureBlockRank(entry.second, Payload->WorldGenTreeBlockRanks);
     const int currentTreeRank = TreeFeatureBlockRank(
-        world.GetBlock(entry.first), WorldGenTreeBlockRanks);
-    if ((HasWorldGenOwnerChunk && !ownerChunk &&
-         !ShouldApplyCrossChunkBlock(world, WorldGenTreeBlockRanks, entry.first,
+        world.GetBlock(entry.first), Payload->WorldGenTreeBlockRanks);
+    if ((Payload->State.HasWorldGenOwnerChunk && !ownerChunk &&
+         !ShouldApplyCrossChunkBlock(world, Payload->WorldGenTreeBlockRanks, entry.first,
                                      entry.second)) ||
         (ownerChunk && incomingTreeRank > 0 && currentTreeRank > 0 &&
-         !ShouldApplyCrossChunkBlock(world, WorldGenTreeBlockRanks, entry.first,
+         !ShouldApplyCrossChunkBlock(world, Payload->WorldGenTreeBlockRanks, entry.first,
                                      entry.second)))
     {
       continue;
     }
+    const auto target = UChunkManager::WorldToChunk(entry.first);
+    if (TraceChunkResidencyEnabled(target) &&
+        !world.GetChunkManager().HasChunk(target))
+      TraceChunkResidency(
+          Payload->State.HasWorldGenOwnerChunk ? "worldgen_buffer_missing" : "buffer_missing",
+          target, Payload->State.WorldGenOwnerChunk, entry.second, &world.GetChunkManager());
     world.SetBlock(entry.first, entry.second);
-    const auto fluid_it = FluidPacked.find(entry.first);
-    if (fluid_it != FluidPacked.end() && fluid_it->second != 0)
+    const auto fluid_it = Payload->FluidPacked.find(entry.first);
+    if (fluid_it != Payload->FluidPacked.end() && fluid_it->second != 0)
     {
       world.SetFluidState(entry.first, UnpackFluidCellState(fluid_it->second));
     }
   }
-  if (HasChunkLight)
+  if (Payload->State.HasChunkLight)
   {
-    world.GetChunkManager().EnsureChunk(ChunkLightCoord);
-    if (UChunk *chunk = world.GetChunkManager().GetChunk(ChunkLightCoord))
+    world.GetChunkManager().EnsureChunk(Payload->State.ChunkLightCoord);
+    if (UChunk *chunk = world.GetChunkManager().GetChunk(Payload->State.ChunkLightCoord))
     {
-      chunk->GetLightDataMutable() = ChunkLight;
+      chunk->ReplaceLightData(Payload->State.ChunkLight);
     }
   }
-  if (HasChunkWeather)
+  if (Payload->State.HasChunkWeather)
   {
-    world.GetChunkManager().EnsureChunk(ChunkWeatherCoord);
-    if (UChunk *chunk = world.GetChunkManager().GetChunk(ChunkWeatherCoord))
+    world.GetChunkManager().EnsureChunk(Payload->State.ChunkWeatherCoord);
+    if (UChunk *chunk = world.GetChunkManager().GetChunk(Payload->State.ChunkWeatherCoord))
     {
-      chunk->SetWeatherState(ChunkWetness, ChunkWeatherLastUpdateSec);
+      chunk->SetWeatherState(Payload->State.ChunkWetness, Payload->State.ChunkWeatherLastUpdateSec);
     }
   }
-  for (const auto &entry : LightPacked)
+  for (const auto &entry : Payload->LightPacked)
   {
     const glm::ivec3 chunk_coord = UChunkManager::WorldToChunk(entry.first);
     world.GetChunkManager().EnsureChunk(chunk_coord);
@@ -252,8 +406,7 @@ void UChunkBuffer::ApplyTo(UBlockWorld &world) const
       continue;
     }
     const glm::ivec3 local = UChunkManager::WorldToLocal(entry.first);
-    chunk->GetLightDataMutable()[static_cast<size_t>(
-        UChunk::LocalIndex(local))] = entry.second;
+    chunk->SetLightLocal(local, entry.second & 0x0F, entry.second >> 4);
   }
 }
 
@@ -265,80 +418,97 @@ void UChunkBuffer::ApplyToChunk(UBlockWorld &world, glm::ivec3 chunkCoord) const
   }
 
   UChunkManager &chunks = world.GetChunkManager();
-  chunks.EnsureChunk(chunkCoord);
-  UChunk *chunk = chunks.GetChunk(chunkCoord);
-  if (!chunk)
+  // A geometry-free AIR owner is a complete empty base too. Existing geometry
+  // may contain an unvalidated partial generation or local edits, so applying
+  // a sparse decoded overlay there cannot mint new full-frame authority.
+  const bool fresh_target = !chunks.HasChunk(chunkCoord);
+  const bool decoded_input=Payload->State.DecodedFrameValid && Payload->State.DecodedCoord == chunkCoord && fresh_target &&
+      !Payload->State.HasWorldGenOwnerChunk && HasGeometryPayload();
+  const bool prepared=decoded_input&&chunks.PrepareDecodedTerrainSlice(chunkCoord);
+  try
   {
-    return;
-  }
-
-  for (const auto &entry : Blocks)
-  {
-    assert(UChunkManager::WorldToChunk(entry.first) == chunkCoord);
-    world.SetBlockInChunk(*chunk, entry.first, entry.second);
-    const auto fluid_it = FluidPacked.find(entry.first);
-    if (fluid_it != FluidPacked.end() && fluid_it->second != 0)
+    chunks.EnsureChunk(chunkCoord);
+    UChunk *chunk = chunks.GetChunk(chunkCoord);
+    if (!chunk)
     {
-      world.SetFluidStateInChunk(*chunk, entry.first,
-                                 UnpackFluidCellState(fluid_it->second));
+      if(prepared)chunks.CancelPreparedDecodedTerrainSlice(chunkCoord);
+      return;
     }
-  }
 
-  if (HasChunkLight)
-  {
-    assert(ChunkLightCoord == chunkCoord);
-    chunk->GetLightDataMutable() = ChunkLight;
-  }
-  if (HasChunkWeather)
-  {
-    assert(ChunkWeatherCoord == chunkCoord);
-    chunk->SetWeatherState(ChunkWetness, ChunkWeatherLastUpdateSec);
-  }
-
-  std::array<uint8_t, CHUNK_VOLUME> *light_data = nullptr;
-  for (const auto &entry : LightPacked)
-  {
-    const glm::ivec3 entry_chunk = UChunkManager::WorldToChunk(entry.first);
-    assert(entry_chunk == chunkCoord);
-    if (entry_chunk != chunkCoord)
+    for (const auto &entry : Payload->Blocks)
     {
-      const glm::ivec3 fallback_chunk_coord = entry_chunk;
-      chunks.EnsureChunk(fallback_chunk_coord);
-      UChunk *fallback_chunk = chunks.GetChunk(fallback_chunk_coord);
-      if (fallback_chunk)
+      assert(UChunkManager::WorldToChunk(entry.first) == chunkCoord);
+      world.SetBlockInChunk(*chunk, entry.first, entry.second);
+      const auto fluid_it = Payload->FluidPacked.find(entry.first);
+      if (fluid_it != Payload->FluidPacked.end() && fluid_it->second != 0)
       {
-        fallback_chunk->GetLightDataMutable()[static_cast<size_t>(
-            UChunk::LocalIndex(UChunkManager::WorldToLocal(entry.first)))] =
-            entry.second;
+        world.SetFluidStateInChunk(*chunk, entry.first,
+                                   UnpackFluidCellState(fluid_it->second));
       }
-      continue;
     }
-    if (!light_data)
+
+    if (Payload->State.HasChunkLight)
     {
-      light_data = &chunk->GetLightDataMutable();
+      assert(Payload->State.ChunkLightCoord == chunkCoord);
+      chunk->ReplaceLightData(Payload->State.ChunkLight);
     }
-    (*light_data)[static_cast<size_t>(UChunk::LocalIndex(
-        UChunkManager::WorldToLocal(entry.first)))] = entry.second;
+    if (Payload->State.HasChunkWeather)
+    {
+      assert(Payload->State.ChunkWeatherCoord == chunkCoord);
+      chunk->SetWeatherState(Payload->State.ChunkWetness, Payload->State.ChunkWeatherLastUpdateSec);
+    }
+
+    for (const auto &entry : Payload->LightPacked)
+    {
+      const glm::ivec3 entry_chunk = UChunkManager::WorldToChunk(entry.first);
+      assert(entry_chunk == chunkCoord);
+      if (entry_chunk != chunkCoord)
+      {
+        const glm::ivec3 fallback_chunk_coord = entry_chunk;
+        chunks.EnsureChunk(fallback_chunk_coord);
+        UChunk *fallback_chunk = chunks.GetChunk(fallback_chunk_coord);
+        if (fallback_chunk)
+        {
+          fallback_chunk->SetLightLocal(UChunkManager::WorldToLocal(entry.first),
+                                        entry.second & 0x0F, entry.second >> 4);
+        }
+        continue;
+      }
+      chunk->SetLightLocal(UChunkManager::WorldToLocal(entry.first),
+                           entry.second & 0x0F, entry.second >> 4);
+    }
+    if (decoded_input)
+      chunks.NoteDecodedTerrainSlice(chunkCoord);
   }
+  catch(...){if(prepared)chunks.CancelPreparedDecodedTerrainSlice(chunkCoord);throw;}
+}
+
+std::optional<LoadedAirSlice>
+UChunkBuffer::GetDecodedAirSlice(glm::ivec3 coord) const
+{
+  if(!Payload) return std::nullopt;
+  if (!Payload->State.DecodedFrameValid || Payload->State.DecodedCoord != coord || !Payload->Blocks.empty() ||
+      !Payload->FluidPacked.empty() || !Payload->LightPacked.empty() || Payload->State.HasWorldGenOwnerChunk ||
+      (Payload->State.HasChunkLight && Payload->State.ChunkLightCoord != coord) ||
+      (Payload->State.HasChunkWeather && Payload->State.ChunkWeatherCoord != coord))
+    return std::nullopt;
+  LoadedAirSlice result;
+  result.Coord = coord;
+  result.ExplicitDecode = true;
+  if (Payload->State.HasChunkLight)
+    result.LegacyLight =
+        std::make_shared<const std::array<uint8_t, CHUNK_VOLUME>>(Payload->State.ChunkLight);
+  result.HasWeather = Payload->State.HasChunkWeather;
+  result.Wetness = Payload->State.ChunkWetness;
+  result.WeatherLastUpdateSec = Payload->State.ChunkWeatherLastUpdateSec;
+  return result;
 }
 
 void UChunkBuffer::Clear()
 {
-  Blocks.clear();
-  FluidPacked.clear();
-  LightPacked.clear();
-  HasChunkLight = false;
-  ChunkLight.fill(0);
-  HasChunkWeather = false;
-  ChunkWeatherCoord = glm::ivec3(0);
-  ChunkWetness = 0.0f;
-  ChunkWeatherLastUpdateSec = 0.0;
-  HasBounds = false;
-  MinY = 0;
-  MaxY = -1;
-  WorldGenOwnerChunk = glm::ivec3(0);
-  HasWorldGenOwnerChunk = false;
-  WorldGenTreeBlockRanks.clear();
+  if(CooperativeLoan)CooperativeLoan->Unknown();
+  Payload.reset();
+  CooperativeLoan.reset();
 }
 
 } // namespace cutum

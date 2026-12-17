@@ -1,0 +1,156 @@
+{
+  "schema": "s4.02.q01.l3.enter-cpu-repair.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "source_base_sha": "a2f38f298",
+  "fixed_commit": "d816b00b023d04713cf3f22aeb670ffdee5888de",
+  "source_sha256": "ac08fa89cd764c9815301ff6d6b611c3c05bc36338712f88b869e6561054bed5",
+  "executable_sha256": "f6428a7f5c3350a0e4901ffe6285b842083f09a012ce62991081c5917a39cf53",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-mesh-enter-repair-fixed/provenance.json",
+    "sha256": "2ad9164be3cda7160d13f3410ea526e7c39034bd0afe9048e185f58c456e5ec0"
+  },
+  "negative_control": {
+    "status": "ORIGINAL_RETURNED_RESULT_AND_REPAIR_LOST",
+    "command": [
+      "decor_mesh_integration_test.exe",
+      "--enter-cpu-repair-baseline"
+    ],
+    "artifact": {
+      "path": "build/desktop-msvc/s4-mesh-enter-repair-baseline/fixture.log",
+      "sha256": "16efba592498988129e9d9c7480015ace062cde3c0f0dc94202290db88843c0b"
+    }
+  },
+  "fixed": {
+    "scope": "An actual empty CPU successor is rejected while its baked lighting gate is closed. The prior draw remains. The exact returned completion stays owned if parking is refused. After parking, normal ticks preserve the request while the gate is closed with scheduling capacity available. The gate reopening retries queue admission and normal scheduling publishes one current empty successor.",
+    "new_parked_repair_allocation_prefixes": 1,
+    "new_parked_repair_requested_heap_peak": 32,
+    "existing_parked_repair_allocation_prefixes": 0,
+    "closed_gate_ticks_with_schedule_budget": 3,
+    "reopening_allocation_refusal": "The original request stays parked. A later admission queues it exactly once.",
+    "eviction": "Checked both the refused returned completion and an already parked request.",
+    "fixture": {
+      "path": "build/desktop-msvc/s4-mesh-enter-repair-fixed/fixture.log",
+      "sha256": "170f8ff56a1f211f0b0938f680c7b070341d376f7dfa571e5498c3e36c0dd36c"
+    }
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_worker_allocation_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_enter_rejected_cpu_repair_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-mesh-enter-repair-fixed/cpu-ctest.log",
+      "sha256": "6d2cc3d199f4d4a76c2b48fdbbf1c22ed5757f470ae61c902e198417551e7a43"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-mesh-enter-repair-fixed/gl-ctest.log",
+      "sha256": "fe27b10a35fdcf3819330f87990315c0f8c414f7e8c0097d8e33ea405555ce3a"
+    }
+  },
+  "native": {
+    "world_source": "World_261",
+    "scope": "Full frontier regression on the new executable.",
+    "components": {
+      "runtime": "PASS",
+      "build_provenance": "PASS",
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "route": "PASS",
+      "inspection": "PASS",
+      "route_path": "PASS"
+    },
+    "aggregate": "UNTESTED",
+    "runner_exit": 2,
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "position_assignments_after_start": 0,
+    "config_restored_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-mesh-enter-repair-fixed/frontier/route.json",
+        "sha256": "e7b7687e4a891caa223bb791943851a32afc5b6750a9975c9d28940f7aeea702"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-enter-repair-fixed/frontier/scoped-profile.json",
+        "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-enter-repair-fixed/frontier/smoke-verdict.json",
+        "sha256": "d9fc9f248980b6f06d7c7dfe46be5ab80e2cd295058c16b09dbb98184c34f6ed"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-enter-repair-fixed/frontier/desktop-normal-shutdown.json",
+        "sha256": "610022c1a1de601bc0174d69e35cf2c39c575e10d74e0911ed8cb93e8b22d1b5"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-enter-repair-fixed/frontier/flight_sim_report.json",
+        "sha256": "f79c851e87861cc984182288edc84814faa334668daa3295c65ff2162b17052a"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-enter-repair-fixed/frontier/diagnostic_bot.jsonl",
+        "sha256": "cf57ea57b7061562a2a90a6846666581c85d8d31da9b6f9b18760efb862eaf5c"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-enter-repair-fixed/frontier/ordered-route-path-evidence.json",
+        "sha256": "94eca5b2fe0dbb34b1432b534ce69967c8b9a917e52d422b0e35956f03f01f3f"
+      }
+    ]
+  },
+  "remaining": [
+    "Verify direct packed rejection and the remaining light-deferred rejection and callback paths.",
+    "Exercise optional capture-worker admission, delivery, cancellation and eviction in its Release fixture with the production default kept off.",
+    "Compose the E11 ownership and transient envelope and the full E12 process and driver envelope.",
+    "Full S4.02 and S0–S6 acceptance remain open."
+  ]
+}

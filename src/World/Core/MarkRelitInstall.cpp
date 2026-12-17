@@ -1,4 +1,5 @@
 #include "World/Core/World.h"
+#include "World/Math/ChunkRepairEnvelope.h"
 
 #include "App/Platform/Log.h"
 #include "Core/Environment.h"
@@ -10,6 +11,8 @@
 #include "World/Streaming/ChunkRenderDemand.h"
 #include "World/Streaming/ColumnFlowExecutor.h"
 #include "World/Streaming/ColumnRecord.h"
+#include "World/Streaming/ColumnRecordProducerProtocol.h"
+#include "World/Streaming/ColumnRelitRecordDomain.h"
 #include "World/Streaming/ColumnVisualState.h"
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
 #include "World/Streaming/MeshLightStalePolicy.h"
@@ -24,6 +27,7 @@
 #include <chrono>
 #include <climits>
 #include <cstdlib>
+#include <exception>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -31,6 +35,32 @@ namespace cutum
 {
 namespace
 {
+
+// Attempt/deadline are a reservation, not an executable queue owner. Keep a
+// failed planning/admission call from parking the same input until its SLA.
+struct LightRepairAttemptRollback
+{
+  ColumnRecord *record{};
+  uint64_t previous_attempt{};
+  double previous_deadline{};
+  int uncaught{std::uncaught_exceptions()};
+  void Arm(ColumnRecord &value) noexcept
+  {
+    if (record)
+      return;
+    record = &value;
+    previous_attempt = value.visual_attempt_id;
+    previous_deadline = value.visual_deadline_ms;
+  }
+  ~LightRepairAttemptRollback()
+  {
+    if (record && std::uncaught_exceptions() > uncaught)
+    {
+      record->visual_attempt_id = previous_attempt;
+      record->visual_deadline_ms = previous_deadline;
+    }
+  }
+};
 
 struct YBand
 {
@@ -103,16 +133,30 @@ ColumnChunkSnapshot BuildLitApplyChunkSnapshot(
 } // namespace
 
 void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &column,
-                                 const glm::ivec3 &ground, bool finalize_gate)
+                                 const glm::ivec3 &ground, bool finalize_gate,
+                                 bool light_repair_reserved)
 {
   if (!MeshService)
   {
     return;
   }
+  // Unsupported block coordinates retain their existing pending owner.
+  if (!ColumnRelitRecordDomain::PlanSupported(plan, column, ground))
+    return;
   UWorldMeshService *const mesh = MeshService.get();
+  LightRepairAttemptRollback attempt_rollback;
   const bool audit_relight =
       IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
-  ColumnRecord &col_rec = GetColumnRecords().GetOrCreate(column);
+  const auto birth_protocol=ColumnRecordProducerProtocol::Plan(plan);
+  const auto plan_origin=[&](ColumnRecordProducerKind kind,glm::ivec3 position,int admitted=0)
+  {
+    auto protocol=birth_protocol;protocol.Position(ground);protocol.Add(finalize_gate);
+    if(light_repair_reserved)protocol.Add(light_repair_reserved);
+    protocol.Add(static_cast<uint32_t>(admitted));
+    return protocol.known?MakeColumnRecordBirthProducer(kind,&plan,position,protocol.value,protocol.items):ColumnRecordBirthProducer{};
+  };
+  const glm::ivec3 birth_position(column.x,ground.y,column.y);
+  ColumnRecord &col_rec = GetColumnRecords().GetOrCreate(column,plan_origin(ColumnRecordProducerKind::PlanEntry,birth_position));
   for (const glm::ivec3 &coord : plan.prefer_kick_gpu)
   {
     mesh->PreferKickPendingGpuQueued(coord);
@@ -122,7 +166,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
   // Publishing (v3 honesty / dd7871ab). Progress only after Dirty admit below.
   if (plan.note_prefer_kick_stall)
   {
-    GetColumnRecords().NotePreferKickStall(column);
+    GetColumnRecords().NotePreferKickStall(column,plan_origin(ColumnRecordProducerKind::PlanStall,birth_position));
   }
   for (const glm::ivec3 &coord : plan.request_raa)
   {
@@ -135,11 +179,21 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
     const glm::ivec3 focus_block = GetPreferredLoadFocusBlock();
     const glm::ivec3 focus_g = UChunkManager::WorldToChunk(focus_block);
     int dirty_admitted_n = 0;
-    auto admit_dirty = [&](const glm::ivec3 &coord, bool priority) {
+    auto admit_dirty = [&](const glm::ivec3 &coord, bool priority)
+    {
+      if (HasBlockRegistry() && mesh->GetCache().RequestPublishedLightRefresh(
+                                    BlockWorld, GetBlockRegistry(), coord))
+        return;
+      // A validated no-delta calculation is not new geometry. Re-admitting a
+      // current zero-quad publication as a missing image perpetually advances
+      // its mesh revision and prevents enter warmup from ever settling.
+      if (HasCurrentOccludedSlicePublication(coord))
+        return;
+
       bool recent_draw_gate_reject = false;
       bool visible_remesh_priority = false;
-      const int horiz = std::max(std::abs(coord.x - focus_g.x),
-                                 std::abs(coord.z - focus_g.z));
+      const int64_t horiz = ChunkRepairHorizontalDistance(
+          {coord.x,coord.z},{focus_g.x,focus_g.z});
       const double demand_now_ms = VisualObligationNowMs();
       // A21 P2.1/P2.2: shadow demand — skip MarkDirty when published meets desire.
       if (kChunkDemandShadow())
@@ -154,7 +208,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
           desired_light = ch->GetLightFieldRevision();
           incarnation = ch->GetIncarnation();
         }
-        UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+        UChunkRenderDemandStore &demand = GetRenderDemandStore();
         const uint64_t world_epoch =
             mesh->GetCache().GetCaptureStore().WorldEpoch();
         demand.BindIdentity(coord, world_epoch, incarnation);
@@ -220,7 +274,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
           mesh->GetCache().InvalidateMeshCapture(coord);
           if (open_sky)
           {
-            ColumnRecord &orec = GetColumnRecords().GetOrCreate(col_xz);
+            ColumnRecord &orec = GetColumnRecords().GetOrCreate(col_xz,plan_origin(ColumnRecordProducerKind::PlanDarkRepair,coord));
             orec.legal_dark_settled = false;
             orec.visual_obligation = VisualObligation::LightRepair;
             const bool live_pipeline = LightRepairHasLivePipeline(
@@ -228,16 +282,22 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
                 mesh->IsPendingGpuApply(coord),
                 mesh->HasInflightMeshBuild(coord));
             const double now_ms = VisualObligationNowMs();
-            if (ShouldRemintLightRepairDirty(
+            // Terminal already reserved this call's attempt before planning.
+            // Consume it without treating its fresh deadline as another owner.
+            // A real pipeline still owns its work and is never bypassed.
+            const bool consume_reserved_attempt =
+                light_repair_reserved && col_xz == column && !live_pipeline;
+            if (!consume_reserved_attempt && ShouldRemintLightRepairDirty(
                     /*obligation=*/true, live_pipeline, orec.visual_attempt_id,
                     orec.visual_deadline_ms, now_ms))
             {
               static uint64_t next_lr_attempt = 1;
+              attempt_rollback.Arm(orec);
               orec.visual_attempt_id = next_lr_attempt++;
               orec.visual_deadline_ms = StampLightRepairDeadlineMs(now_ms);
               // Fall through to MarkDirty below (do not return).
             }
-            else
+            else if (!consume_reserved_attempt)
             {
               ++PhysicsTelemetryData.MarkRelitScheduleN;
               return;
@@ -245,9 +305,12 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
           }
           else if (Persistence)
           {
+            const auto block_origin = RepairChunkBlockOrigin(coord);
+            if (!block_origin)
+              return;
             Persistence->EnqueueTerrainColumnRelight(
-                coord.x * CHUNK_SIZE, coord.z * CHUNK_SIZE, /*priority=*/true,
-                coord.y * CHUNK_SIZE, (coord.y + 1) * CHUNK_SIZE - 1,
+                block_origin->x, block_origin->z, /*priority=*/true,
+                block_origin->y, block_origin->y + CHUNK_SIZE - 1,
                 __FUNCTION__, this);
             ++PhysicsTelemetryData.MarkRelitScheduleN;
             return;
@@ -287,7 +350,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
         if (!had_stale_remesh_debt &&
             mesh->GetCache().HasPendingStaleLightRemesh(coord))
         {
-          UChunkRenderDemandStore::Get().NoteLifecycleEvent(
+          GetRenderDemandStore().NoteLifecycleEvent(
               coord, DemandTransitionKind::StaleLightRemeshQueued);
         }
       }
@@ -394,13 +457,12 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
       {
         visible_remesh_priority =
             mesh->GetCache().PrioritizeVisibleLightRepairRemesh(coord);
-        UChunkRenderDemandStore::Get().NoteLifecycleEvent(
+        GetRenderDemandStore().NoteLifecycleEvent(
             coord, DemandTransitionKind::StaleLightRemeshDirtyAdmitted);
       }
       ++PhysicsTelemetryData.MarkRelitScheduleN;
       ++dirty_admitted_n;
-      UChunkRenderDemandStore &repair_demand =
-          UChunkRenderDemandStore::Get();
+      UChunkRenderDemandStore &repair_demand = GetRenderDemandStore();
       if (audit_relight && repair_demand.HasOpenSkyRepairPending(
                                coord, field_light_rev))
       {
@@ -467,7 +529,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
         }
         // A25 R1 / A31: stamp demand-store desired/published + active attempt.
         {
-          UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+          UChunkRenderDemandStore &demand = GetRenderDemandStore();
           uint64_t attempt_id = 0;
           if (const ChunkRenderDemandRecord *drec = demand.Find(coord))
           {
@@ -506,7 +568,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
     // Progress honesty: only when ≥1 Dirty actually admitted.
     if (dirty_admitted_n > 0)
     {
-      GetColumnRecords().NotePublishProgress(column);
+      GetColumnRecords().NotePublishProgress(column,plan_origin(ColumnRecordProducerKind::PlanProgress,birth_position,dirty_admitted_n));
       if (col_rec.visual == ColumnVisualState::NeedRelight ||
           col_rec.visual == ColumnVisualState::NeedRemesh ||
           col_rec.visual == ColumnVisualState::Ready)
@@ -525,13 +587,13 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
   }
   if (plan.erase_inflight)
   {
-    AsyncRelightColumnsInFlight.erase(column);
+    ReleaseInactiveAsyncRelightColumn(column);
   }
   if (finalize_gate && plan.erase_pending_light)
   {
-    PendingLightBeforeMesh.erase(column);
+    ClearPendingLightBeforeMesh(column);
   }
-  if (finalize_gate)
+  if (finalize_gate && !IsPendingLightBeforeMesh(column))
   {
     SetColumnEmergeState(ground, plan.fsm_after);
     if (Persistence && plan.persistence_light_complete)
@@ -553,7 +615,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
                                       plan.first_mesh_column.y != 0
                                   ? plan.first_mesh_column
                                   : column;
-    GetColumnFlowExecutor().Enqueue(fm_col, ColumnWorkKind::FirstMesh,
+    GetColumnFlowExecutor().EnqueueForWorld(*this, fm_col, ColumnWorkKind::FirstMesh,
                                     /*priority=*/70);
     ++PhysicsTelemetryData.MarkRelitEnqueueFirstMeshN;
   }
@@ -566,6 +628,9 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
                                     bool primary_only,
                                     bool visible_draw_gate_repair)
 {
+  // A mixed supported/unsupported batch must not finalize only its valid band.
+  if (!ColumnRelitRecordDomain::Supported(relit_chunks, primary_grounds))
+    return;
   ++PhysicsTelemetryData.MarkRelitInvokedN;
   const auto total_t0 = Clock::now();
   for (const glm::ivec3 &coord : relit_chunks)
@@ -575,19 +640,14 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
   const bool enter_gate = EnterLitGateActive;
   static const bool audit_relight =
       IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
-  // FZ2.7-B1e: CountEnterFovLitDebt is O(R²)×stale-probe — only needed for
-  // enter quiesce latch. Cruise MarkRelit was paying ~17ms here every Apply.
-  int lit_remaining = 0;
+  // A newly installed field can make a previously drawable image stale.
+  // Only the complete current publication census may quiesce its successor.
   {
     const auto setup_t0 = Clock::now();
-    if (ShouldCountEnterFovLitDebtForMarkRelit(enter_gate))
-    {
-      lit_remaining = CountEnterFovLitDebt();
-    }
-    if (enter_gate && EnterLitQuiesceAllowed(enter_gate, lit_remaining))
-    {
-      EnterLitQuiesceLatched = true;
-    }
+    EnterLitQuiesceLatched = EnterPublicationQuiesceAllowed(
+        enter_gate, enter_gate && SampleRequiredPresentationCoverage(
+                                      RequiredPresentationProbeMode::StopOnDebt)
+                                      .Ready());
     PhysicsTelemetryData.MarkRelitSetupMs += ElapsedMs(setup_t0, Clock::now());
   }
   const bool enter_quiesce = enter_gate && EnterLitQuiesceLatched;
@@ -615,12 +675,15 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
       const auto empty_t0 = Clock::now();
       for (const glm::ivec2 &g : primary_grounds)
       {
-        AsyncRelightColumnsInFlight.erase(g);
+        ReleaseInactiveAsyncRelightColumn(g);
         if (!finalize_pending_gate)
         {
           continue;
         }
-        PendingLightBeforeMesh.erase(g);
+        if (!ClearPendingLightBeforeMesh(g) ||
+            !HasCurrentColumnLightCoverage(g, ProceduralTemplate.MinHeight,
+                                           ProceduralTemplate.MaxHeight))
+          continue;
         SetColumnEmergeState(glm::ivec3(g.x, 0, g.y), ColumnEmergeState::LitReady);
         if (MeshService && !enter_quiesce)
         {
@@ -628,8 +691,8 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
           const int sea = ProceduralTemplate.SeaLevel;
           const int max_y = ProceduralTemplate.MaxHeight;
           const int dirty_min =
-              std::max(ProceduralTemplate.MinHeight, sea - CHUNK_SIZE);
-          const int dirty_max = std::min(max_y, sea + CHUNK_SIZE * 2);
+              RepairBlockBandLower(sea, CHUNK_SIZE, ProceduralTemplate.MinHeight);
+          const int dirty_max = RepairBlockBandUpper(sea, CHUNK_SIZE * 2, max_y);
           MeshService->MarkTerrainChunkMeshDirtySeamedPriority(
               ground, dirty_min, dirty_max,
               /*include_horizontal_neighbors=*/false,
@@ -643,10 +706,13 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
     {
       for (const glm::ivec2 &g : primary_grounds)
       {
-        AsyncRelightColumnsInFlight.erase(g);
+        ReleaseInactiveAsyncRelightColumn(g);
         if (finalize_pending_gate)
         {
-          PendingLightBeforeMesh.erase(g);
+          if (!ClearPendingLightBeforeMesh(g) ||
+              !HasCurrentColumnLightCoverage(g, ProceduralTemplate.MinHeight,
+                                             ProceduralTemplate.MaxHeight))
+            continue;
           SetColumnEmergeState(glm::ivec3(g.x, 0, g.y),
                                ColumnEmergeState::LitReady);
         }
@@ -682,10 +748,13 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
       {
         continue;
       }
+      const auto block_origin = RepairChunkBlockOrigin(coord);
+      if (!block_origin)
+        continue; // Do not create a band or finalize an unsupported slice.
       YBand &band = bands[col];
-      const int chunk_base_y = coord.y * CHUNK_SIZE;
+      const int chunk_base_y = block_origin->y;
       band.min_y = std::min(band.min_y, chunk_base_y);
-      band.max_y = std::max(band.max_y, chunk_base_y + CHUNK_SIZE - 1);
+      band.max_y = std::max(band.max_y, ColumnRelitRecordDomain::LastBlock(chunk_base_y));
     }
     PhysicsTelemetryData.MarkRelitBandMs += ElapsedMs(band_t0, Clock::now());
     PhysicsTelemetryData.MarkRelitBandsN += static_cast<int>(bands.size());
@@ -699,20 +768,23 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
   for (auto &[key, band] : bands)
   {
     const glm::ivec3 ground(key.x, 0, key.y);
+    const auto column_origin = RepairChunkBlockOrigin(ground);
+    if (!column_origin)
+      continue;
     const bool is_primary = primary_set.count(key) != 0;
-    const int focus_horiz =
-        std::max(std::abs(key.x - focus_chunk.x),
-                 std::abs(key.y - focus_chunk.z));
+    const int64_t focus_horiz = std::max(ChunkRepairAxisDistance(key.x, focus_chunk.x),
+                 ChunkRepairAxisDistance(key.y, focus_chunk.z));
 
     if (is_primary)
     {
       if (!finalize_pending_gate && !visible_draw_gate_repair)
       {
-        AsyncRelightColumnsInFlight.erase(key);
+        ReleaseInactiveAsyncRelightColumn(key);
         continue;
       }
 
       const auto primary_t0 = Clock::now();
+      LightRepairAttemptRollback attempt_rollback;
       LitApplyColumnInput in{};
       in.column = key;
       in.is_primary = true;
@@ -730,9 +802,9 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
       in.lit_band.max_y = band.max_y;
       {
         const auto flow_t0 = Clock::now();
-        in.has_fm_ticket = GetColumnFlowExecutor().Scheduler().Contains(
-            key, ColumnWorkKind::FirstMesh);
-        in.has_repair_ticket = GetColumnFlowExecutor().HasRepairTicket(key);
+        in.has_fm_ticket = GetColumnFlowExecutor().HasTicketForWorld(
+            *this,key,ColumnWorkKind::FirstMesh);
+        in.has_repair_ticket = GetColumnFlowExecutor().HasRepairTicketForWorld(*this,key);
         PhysicsTelemetryData.MarkRelitFlowQueryMs +=
             ElapsedMs(flow_t0, Clock::now());
       }
@@ -756,7 +828,9 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
         }
         if (snap.fully_dark && snap.has_drawable)
         {
-          ColumnRecord &rec = GetColumnRecords().GetOrCreate(key);
+          ColumnRecordProducerProtocol protocol;protocol.Count(1);protocol.Snapshot(snap);
+          ColumnRecord &rec = GetColumnRecords().GetOrCreate(key,MakeColumnRecordBirthProducer(
+              ColumnRecordProducerKind::RelitSnapshot,&snap,snap.coord,protocol.value,protocol.items));
           if (rec.visual == ColumnVisualState::Ready ||
               rec.visual == ColumnVisualState::PublishedEmpty)
           {
@@ -836,11 +910,13 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
       // - still_stale → LightRepair (keep PL, Relight/Dirty via force_stale)
       // REPLACE cooldown equal-rev force_stale (A24) — LightRepair owns remesh.
       {
-        ColumnRecord &rec = GetColumnRecords().GetOrCreate(key);
+        const auto protocol=ColumnRecordProducerProtocol::Input(in);
+        ColumnRecord &rec = GetColumnRecords().GetOrCreate(key,protocol.known?MakeColumnRecordBirthProducer(
+            ColumnRecordProducerKind::RelitTerminal,&in,ground,protocol.value,protocol.items,in.lit_band.min_y,in.lit_band.max_y):ColumnRecordBirthProducer{});
         const bool open_sky = EnterVisualGateCtrl.WasOpenSkyApplied(key);
         const uint64_t open_sky_event =
             EnterVisualGateCtrl.OpenSkyEventId(key);
-        UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+        UChunkRenderDemandStore &demand = GetRenderDemandStore();
         const uint64_t world_epoch =
             MeshService->GetCache().GetCaptureStore().WorldEpoch();
         bool all_dark_slices_repaired = true;
@@ -932,6 +1008,7 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
               }
               in.light_repair_once = true;
               static uint64_t next_visual_attempt = 1;
+              attempt_rollback.Arm(rec);
               rec.visual_attempt_id = next_visual_attempt++;
               rec.visual_deadline_ms = StampLightRepairDeadlineMs(now_ms);
               ++PhysicsTelemetryData.MarkRelitScheduleN;
@@ -971,6 +1048,7 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
               }
               in.light_repair_once = true;
               static uint64_t next_stale_attempt = 1;
+              attempt_rollback.Arm(rec);
               rec.visual_attempt_id = next_stale_attempt++;
               rec.visual_deadline_ms = StampLightRepairDeadlineMs(now_ms);
               ++PhysicsTelemetryData.MarkRelitScheduleN;
@@ -1122,7 +1200,7 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
               AsyncRelightColumnsInFlight.count(key) == 0)
           {
             Persistence->EnqueueTerrainColumnRelight(
-                key.x * CHUNK_SIZE, key.y * CHUNK_SIZE, /*priority=*/true,
+                column_origin->x, column_origin->z, /*priority=*/true,
                 band.min_y, band.max_y, __FUNCTION__, this);
             ++PhysicsTelemetryData.MarkRelitScheduleN;
           }
@@ -1164,7 +1242,8 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
         }
       }
       const auto exec_t0 = Clock::now();
-      ExecuteLitApplyPlan(plan, key, ground, finalize_pending_gate);
+      ExecuteLitApplyPlan(plan, key, ground, finalize_pending_gate,
+                          in.light_repair_once);
       PhysicsTelemetryData.MarkRelitExecMs += ElapsedMs(exec_t0, Clock::now());
       PhysicsTelemetryData.MarkRelitPrimaryColumnMs +=
           ElapsedMs(primary_t0, Clock::now());
@@ -1188,8 +1267,8 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
       continue;
     }
     int dirty_min =
-        std::max(ProceduralTemplate.MinHeight, band.min_y - 1);
-    int dirty_max = std::min(column_max_y, band.max_y + 1);
+        RepairBlockBandLower(band.min_y, 1, ProceduralTemplate.MinHeight);
+    int dirty_max = RepairBlockBandUpper(band.max_y, 1, column_max_y);
     if (dirty_max < dirty_min)
     {
       continue;
@@ -1200,7 +1279,7 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
     if (!GetColumnFlowExecutor().Scheduler().Contains(key,
                                                      ColumnWorkKind::FirstMesh))
     {
-      GetColumnFlowExecutor().Enqueue(key, ColumnWorkKind::FirstMesh,
+      GetColumnFlowExecutor().EnqueueForWorld(*this, key, ColumnWorkKind::FirstMesh,
                                       /*priority=*/65);
     }
     if (UMeshCaptureWorker::kWorkerCaptureEnabled && MeshService)
@@ -1236,13 +1315,16 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
       {
         continue;
       }
-      AsyncRelightColumnsInFlight.erase(g);
-      PendingLightBeforeMesh.erase(g);
+      ReleaseInactiveAsyncRelightColumn(g);
+      if (!ClearPendingLightBeforeMesh(g) ||
+          !HasCurrentColumnLightCoverage(g, ProceduralTemplate.MinHeight,
+                                         ProceduralTemplate.MaxHeight))
+        continue;
       const glm::ivec3 ground(g.x, 0, g.y);
       SetColumnEmergeState(ground, ColumnEmergeState::LitReady);
       const int dirty_min =
-          std::max(ProceduralTemplate.MinHeight, sea - CHUNK_SIZE);
-      const int dirty_max = std::min(column_max_y, sea + CHUNK_SIZE * 2);
+          RepairBlockBandLower(sea, CHUNK_SIZE, ProceduralTemplate.MinHeight);
+      const int dirty_max = RepairBlockBandUpper(sea, CHUNK_SIZE * 2, column_max_y);
       if (priority_mesh)
       {
         MeshService->MarkTerrainChunkMeshDirtySeamedPriority(
@@ -1265,13 +1347,12 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
   PhysicsTelemetryData.MarkRelitTotalMs += ElapsedMs(total_t0, Clock::now());
   if (kChunkDemandShadow())
   {
-    const auto recon =
-        UChunkRenderDemandStore::Get().ReconcileMaintenance(
-            /*max_n=*/32, VisualObligationNowMs());
+    const auto recon = GetRenderDemandStore().ReconcileMaintenance(
+        /*max_n=*/32, VisualObligationNowMs());
     PhysicsTelemetryData.DemandReconcileMismatchN +=
         recon.mismatch_desired_vs_published;
     PhysicsTelemetryData.DemandShadowMismatchN =
-        UChunkRenderDemandStore::Get().ShadowMismatchN();
+        GetRenderDemandStore().ShadowMismatchN();
   }
 }
 

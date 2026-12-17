@@ -1,0 +1,444 @@
+{
+  "status": "PASS_GAMEPLAY_310_FRAMES_INCOMPLETE_STARTUP20",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N16_FRAME_2026_12_12.json",
+    "sha256": "59887048bad11959e2232ceae4e37da9f97bccd1dadf8523b0ebc421f91de417",
+    "bytes": 2991
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n16_frame.py",
+    "sha256": "83da42b2b503b9021a8cb2e1cd046b9ebffbdc6b31ba6736eda94b4c1b55b1bd",
+    "bytes": 7251
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-frame-r1\\verification.json",
+    "sha256": "35ec3d76c597dc3ccf79e3f5bc51f3ae85aeb7a1ec67261e3ccce33b4847f502",
+    "bytes": 31955
+  },
+  "source_sha256": "1875fed17d808419674ebbae3a175c6bd1da404d3977f78bb7e59d38c7ca9697",
+  "seconds": {
+    "build": 448.1804211999988,
+    "union": 1.0980554999987362,
+    "terrain": 1.024362399999518,
+    "lifecycle": 0.33310369998798706,
+    "protocol": 0.7610421999997925,
+    "five": 0.6782417999929748,
+    "desktop": 55.67642669999623
+  },
+  "frame_report": {
+    "observations": 3114,
+    "successful_by_stage": {
+      "relight": 659,
+      "face": 426,
+      "flow": 427,
+      "pre_gpu": 427,
+      "rebuild": 427,
+      "async": 424,
+      "recovery": 77,
+      "second_gpu": 115,
+      "extra_gpu": 112
+    },
+    "frames": 310,
+    "startup_incomplete": [
+      {
+        "index": 0,
+        "row": [
+          "0",
+          "8",
+          "48",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "index": 1,
+        "row": [
+          "0",
+          "8",
+          "48",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "index": 2,
+        "row": [
+          "0",
+          "8",
+          "48",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "index": 3,
+        "row": [
+          "0",
+          "8",
+          "48",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "index": 4,
+        "row": [
+          "0",
+          "8",
+          "48",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "index": 5,
+        "row": [
+          "0",
+          "8",
+          "48",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "index": 6,
+        "row": [
+          "0",
+          "8",
+          "48",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "index": 7,
+        "row": [
+          "0",
+          "8",
+          "48",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "index": 8,
+        "row": [
+          "0",
+          "8",
+          "48",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "index": 9,
+        "row": [
+          "0",
+          "8",
+          "48",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "index": 10,
+        "row": [
+          "0",
+          "8",
+          "48",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "index": 11,
+        "row": [
+          "0",
+          "8",
+          "48",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "index": 39,
+        "row": [
+          "0",
+          "8",
+          "12",
+          "0",
+          "59",
+          "4",
+          "owners",
+          "0",
+          "1",
+          "1",
+          "0",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      {
+        "index": 69,
+        "row": [
+          "0",
+          "0",
+          "8",
+          "0",
+          "101",
+          "4",
+          "owners",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      {
+        "index": 142,
+        "row": [
+          "0",
+          "6",
+          "24",
+          "0",
+          "145",
+          "4",
+          "owners",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      {
+        "index": 214,
+        "row": [
+          "0",
+          "6",
+          "24",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      {
+        "index": 436,
+        "row": [
+          "0",
+          "8",
+          "64",
+          "0",
+          "0",
+          "4",
+          "owners",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      {
+        "index": 547,
+        "row": [
+          "0",
+          "5",
+          "24",
+          "4",
+          "0",
+          "4",
+          "owners",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      {
+        "index": 716,
+        "row": [
+          "0",
+          "7",
+          "24",
+          "4",
+          "0",
+          "4",
+          "owners",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      {
+        "index": 978,
+        "row": [
+          "0",
+          "6",
+          "24",
+          "0",
+          "793",
+          "4",
+          "owners",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      }
+    ],
+    "components_passed": [
+      "runtime",
+      "startup",
+      "observation",
+      "normal_shutdown",
+      "generation_shutdown",
+      "build_provenance"
+    ],
+    "smoke": "UNTESTED"
+  },
+  "scope": "Default Full distance4 current Release startup-only. All nonzero epochs have face, flow, pre GPU, rebuild, async mesh and relight projections. Recovery and extra GPU conditional. Second GPU observed only during startup. No whole smoke, startup union, performance, or policy claim.",
+  "N16_complete": false,
+  "A05_cases": "15/32",
+  "P2_cases": "7/8",
+  "whole_N_qualified": false,
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-frame-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_N16_GAMEPLAY_ONLY"
+  },
+  "next_action": "S4.02 -> A05 -> P2 -> N16. Retain default gameplay frames 1..310 and 40 handoffs. Resolve 20 epoch-zero owner gaps: 12 early cooperative relight reads without complete handoff, one phase input unavailable, seven revalidation gaps. Separate unpublished admission from changed producer snapshots. Prove complete supported default with bounded fresh same-call reads before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open."
+}

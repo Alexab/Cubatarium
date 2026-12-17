@@ -1,4 +1,7 @@
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonCache.h"
+#include "Core/Memory/VisualAssetCensus.h"
+#include "Core/Memory/VisualCacheKeys.h"
+#include "Core/Memory/CreaturePoseStorage.h"
 
 #include "Creatures/Visual/BoneSkeleton/BoneSkeletonCubeMeshBuilder.h"
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonLoader.h"
@@ -31,6 +34,24 @@ void CreatureBoneSkeletonCache::Clear()
   revision.fetch_add(1,std::memory_order_release);
 }
 
+void MeasureVisualPayload(const CreatureBoneSkeletonMeshAsset &asset, StlSourceStorage &out) noexcept
+{
+  MeasureSkeletonGeometry(asset.geometry, out);
+  MeasureSkeletonMeshes(asset, out);
+}
+
+VisualAssetStorage CreatureBoneSkeletonCache::InspectOwnedStorage(VisualAssetCensus *census) const
+{
+  std::lock_guard<std::mutex> lock(mutex);
+  return InspectWeakVisualAssets<CreatureBoneSkeletonMeshAsset>(sizeof(*this), creaturesRoot, cache, failedKeys,
+      [census](const auto &owner, StlSourceStorage &payload)
+      {
+        if (census)
+          census->Add(owner, VisualAssetOwner::Cache);
+        MeasureVisualPayload(*owner, payload);
+      });
+}
+
 std::shared_ptr<const CreatureBoneSkeletonMeshAsset>
 CreatureBoneSkeletonCache::Load(const std::string &speciesId,
                               const std::string &geometryFile,
@@ -52,20 +73,20 @@ CreatureBoneSkeletonCache::Load(const std::string &speciesId,
     {
       return existing;
     }
-    // Evict the dead weak_ptr key so the map cannot grow without bound.
+    // Drop the expired control block before reloading this key.
     cache.erase(it);
   }
 
-  const auto geometry =
+  auto geometry =
       CreatureBoneSkeletonLoader::LoadFromFile(geoPath.string(), geometryId);
   if (!geometry)
   {
-    failedKeys.insert(cacheKey);
+    visual_cache::RememberFailure(failedKeys, cacheKey);
     return nullptr;
   }
-  auto asset = std::make_shared<CreatureBoneSkeletonMeshAsset>(
-      BoneSkeletonCubeMeshBuilder::BuildMeshAsset(*geometry));
-  cache[cacheKey] = asset;
+  auto asset = BoneSkeletonCubeMeshBuilder::BuildSharedMeshAsset(std::move(*geometry));
+  geometry.reset();
+  visual_cache::PublishWeak(cache, cacheKey, asset);
   return asset;
 }
 

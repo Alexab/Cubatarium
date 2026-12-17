@@ -1,3 +1,4 @@
+#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef WORLDMESHSERVICE_H
 #define WORLDMESHSERVICE_H
 
@@ -17,6 +18,8 @@
 
 namespace cutum
 {
+class PhysicsEditInvalidations;
+class PhysicsImmediateBatch;
 
 class UBlockRegistry;
 class UBlockWorld;
@@ -29,7 +32,10 @@ struct PhysicsTelemetry;
 /// Owns chunk mesh cache; bridge between World block data and Render meshing.
 class UWorldMeshService
 {
+  friend class UChunkEmergeCoordinator;
 public:
+  MemberCallbackStorageSnapshot InspectStoredDependencyCallback(bool known) const noexcept;
+
   UWorldMeshService();
 
   UChunkMeshCache &GetCache() { return Cache; }
@@ -189,8 +195,8 @@ public:
   /// Enqueue missing solid slices below placed block for post-place DigSeam.
   int EnqueueColumnMissingDigSeamBelow(const UBlockWorld &world,
                                        glm::ivec3 block_pos,
-                                       int max_enqueue = 4,
-                                       int min_world_y = 0);
+                                       int max_enqueue,
+                                       int min_world_y);
 
   void RebuildAll(UBlockWorld &world, UBlockRegistry &registry);
   void RebuildDirtyChunks(UBlockWorld &world, UBlockRegistry &registry,
@@ -202,13 +208,14 @@ public:
       bool skip_gpu_consume = false);
   int ConsumeGpuApplyBacklog(UBlockWorld &world, UBlockRegistry &registry,
                              int max_drain, int gpu_max, double gpu_budget_ms);
-  void DrainAsyncMeshResults(UBlockWorld &world, UBlockRegistry &registry,
-                             int max_per_frame);
+  UChunkMeshCache::AsyncDrainStats DrainAsyncMeshResults(UBlockWorld &world, UBlockRegistry &registry,
+                             int max_per_frame, bool idle_progress = false);
   void RebuildChunkImmediate(const UBlockWorld &world, UBlockRegistry &registry,
                              glm::ivec3 chunk_coord);
   /// Invalidate inflight/async apply for edit neighborhood (face neighbors).
   void InvalidateEditMeshNeighborhood(
-      const std::vector<glm::ivec3> &block_positions);
+      const std::vector<glm::ivec3> &block_positions,
+      PhysicsEditInvalidations *batch = nullptr);
   void ResetImmediateMeshStats();
   void BeginHoleQueryFrame(glm::ivec3 focus_ground_chunk);
   void SetPendingLightFocusPressure(int n);
@@ -438,13 +445,15 @@ public:
   void MarkBlockChunkDirtyFromEdit(
       UBlockWorld &block_world, UBlockRegistry *registry, glm::ivec3 block_pos,
       std::unordered_set<glm::ivec3, IVec3Hash> &modified_chunks,
-      bool sync_neighbor_chunks = false, bool sync_light_ring = false);
+      bool sync_neighbor_chunks = false, bool sync_light_ring = false,
+      PhysicsImmediateBatch *batch = nullptr);
   void MarkBlocksChunkDirtyBatchFromEdit(
       UBlockWorld &block_world, UBlockRegistry *registry,
       const std::vector<glm::ivec3> &block_positions,
       std::unordered_set<glm::ivec3, IVec3Hash> &modified_chunks,
       bool sync_neighbor_chunks = false, bool sync_light_ring = false,
-      bool collect_break_diag = false, PhysicsTelemetry *break_tele = nullptr);
+      bool collect_break_diag = false, PhysicsTelemetry *break_tele = nullptr,
+      PhysicsImmediateBatch *batch = nullptr);
   void MarkChunksContainingBlockIds(const UBlockWorld &block_world,
                                     const std::vector<BlockId> &block_ids);
 
@@ -465,6 +474,8 @@ public:
                                 size_t &maxSlots, uint64_t &stagingFailures);
 
 private:
+  auto MakeStoredUWorldMeshService0();
+
   void NotifyChunkBlocksChanged(glm::ivec3 chunk_coord);
   void NotifyChunkUnloaded(glm::ivec3 chunk_coord);
 

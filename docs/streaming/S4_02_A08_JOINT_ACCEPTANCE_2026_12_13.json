@@ -1,0 +1,160 @@
+{
+  "status": "PASS_A08_JOINT",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_JOINT_R2_2026_12_13.json",
+    "sha256": "bd3c388a78acb03dd08e8f64d6e89b71e26bcd3207829274e430655b9a33d367",
+    "bytes": 7163
+  },
+  "previous": {
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_JOINT_2026_12_13.json",
+      "sha256": "eb848f2c3b32fba36cd1448bd6f7b0bdaff2164d0606c0482135749db31e863a",
+      "bytes": 3906
+    },
+    "failure": "joint ready column. WaitForWorkersIdle calls Completed.DrainAll, consuming the ready output. Observe ready count with a ten-second deadline. Flat column needs y=0..3 and material aliases. Check actual stone in addition to the scheduler commit.",
+    "artifacts": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\probe.patch",
+        "sha256": "ffcad0fbb9da9d89cf8f047717dc230d50bc65e77b8679a36b9727147c478251",
+        "bytes": 6522
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\desktop.log",
+        "sha256": "e0721aa2407a487e7891e2427bc01c60cabed0bc41dab3df95ed0df1654dd72c",
+        "bytes": 17872
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\desktop.outcome.json",
+        "sha256": "58eb8ac8a01e9f9176a7b393ed15e793d5ce1dde0dd96ef4a14972928da4180b",
+        "bytes": 357796
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\lease.log",
+        "sha256": "eeb1e998aff7974a7e74462d2afd501e5f6b443941453e9f6c67e70a301014a3",
+        "bytes": 3251
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\lease.outcome.json",
+        "sha256": "3f199e0ecd212a673ab31594cbfede91e5f03cd78d8c0a7ea44ec3b6f7382a73",
+        "bytes": 358353
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\registration.json",
+        "sha256": "88103a968c90b93a852d8ef1b036c6d8cbabefbcb65fd35cbbcf01956e6d7fa9",
+        "bytes": 357865
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\release-provenance.json",
+        "sha256": "e2a758552313225ce300a26a23022cf7f77bd7b74a6ca2204b822ea867ce189f",
+        "bytes": 357758
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\lease\\smoke-verdict.json",
+        "sha256": "09da6f297977c578d11e25784b5661cadd89668e4856a004c00c7eeb1f65d7bb",
+        "bytes": 4107
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\lease\\terrain-save-probe\\report.json",
+        "sha256": "6cf031d76d07728438398aa15483673b75232bf554c4fb255f07d26ad35b2b48",
+        "bytes": 106655
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r1\\lease\\flight_sim_report.json",
+        "sha256": "68c8c0dc1d7b0923556de6a6567a660f160574b6e9335eb122ea3f4f55729d95",
+        "bytes": 2247
+      }
+    ]
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2\\verification.json",
+    "sha256": "00da03ff16b0e59dbf267c2ba79e161c142444e806f37db050d8c047ec22bd4a",
+    "bytes": 3917
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a08_joint.py",
+    "sha256": "06c2c9034329e3057f37aa6054ff3f7dd30d50fea82dbee464f583a5092ee225",
+    "bytes": 6044
+  },
+  "result": {
+    "times": {
+      "desktop": 61.93307119999372,
+      "lease": 49.41635089999181
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "d37ac2cce6ef7580d320c639006477549c85a0870fe52714242da7735c722fb1",
+      "bytes": 22230016
+    },
+    "source": "7b1dfee9aea9a4662dfeda0ac885a99bc6ef26d88e099b688d938c4131c2273e",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "drain_ticks": [
+      2,
+      2
+    ],
+    "face_successors": 3,
+    "seed": {
+      "actual_seed_completed": true,
+      "after_expected_duplicates": 12,
+      "after_upper_controls": 14,
+      "fluid_frontier_depth": 12,
+      "section_depths": [
+        6,
+        12
+      ],
+      "shore_coalesced": true,
+      "signed_sections": true
+    },
+    "pressure": {
+      "accepted": true,
+      "held_while_full": true,
+      "initial_drops": 0,
+      "no_new_columns": true,
+      "peak_depth": 3,
+      "queue_cap": 3,
+      "reached": 49,
+      "receivers": 49,
+      "save_owner": true,
+      "seed_frames": 115,
+      "seed_receipts": 1,
+      "seed_retired": true
+    },
+    "expected_fixed_order_control": false,
+    "joint": {
+      "active": 1024,
+      "face_after": 1,
+      "installed": true,
+      "paused": true,
+      "queued": 1023,
+      "queued_after": 1024,
+      "readmitted": true,
+      "ready": 1,
+      "refused": true,
+      "resumed": true,
+      "retired": true,
+      "seed_after": 3,
+      "shore_after": 3
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1\\postcommit-witness.json",
+    "sha256": "eba71ff54e9958462d8ebef453685a822dfc05a0557e20b3e290c4aab41c32ae",
+    "bytes": 2386
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-joint-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A08_JOINT"
+  },
+  "next_action": "S4.02 -> A08. Close remaining source bounds for generation, seed, shore and face FIFO history, admission and residency. Join accepted Q09 Q11 Q12 and joint native receipts, then A03. S4.02, S6 and stage exits remain open.",
+  "argument": [
+    "Release startup via engine_smoke_run and flight simulator on an isolated copy. Q11 and Q12 gates passed. Smoke remains UNTESTED for the five omitted groups recorded in result. The fixed-order comparison correctly misses simultaneous progress.",
+    "Joint generation saturation, retained seed and shore, actual install, refused coordinate readmission, face progress, old world retirement and fresh drain. Source bound remains open."
+  ],
+  "A08_complete": false
+}

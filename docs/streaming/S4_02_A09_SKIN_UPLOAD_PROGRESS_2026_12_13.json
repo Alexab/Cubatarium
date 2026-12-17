@@ -1,0 +1,134 @@
+{
+  "status": "PASS_SKINNED_VERTEX_PACKING_WINDOWS_GL_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_SKIN_UPLOAD_2026_12_13.json",
+    "sha256": "7908b88afb4e07a1289608197101cc79737b391455ae92a20692c98c6f6f808f",
+    "bytes": 1353
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-skin\\first.json",
+      "sha256": "b3c6b17ec863b3ab08e2b12db39afd587fd8cf4e11626d5871d5b866d79d027a",
+      "bytes": 117884
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-skin\\repeat.json",
+      "sha256": "720d23711766da80e3a9ec4ca4c07e26c9163bce74700d7add373255d5823a79",
+      "bytes": 117884
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-skin\\rat.json",
+      "sha256": "61795f13b7b19dd4f6a9f2c7a85f28eb2a965b4120a567e186f2ff455dcbed8a",
+      "bytes": 2449
+    }
+  ],
+  "build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-skin\\build-r2.log",
+    "sha256": "e418556483f79a69badf23702e302eaa566de35e51dc4e6a376fcabf15602628",
+    "bytes": 17787
+  },
+  "prior_attempt": "Initial build session ended without a final report. Rebuilt on same sources.",
+  "storage": {
+    "invalid_unmap": true,
+    "map_refusal": true,
+    "verified_bytes": 120
+  },
+  "rows": [
+    {
+      "actual_issues": 1,
+      "actual_post_bindings": [
+        8,
+        9
+      ],
+      "after_bindings": [
+        8,
+        9
+      ],
+      "after_calls": 1,
+      "before_bindings": [
+        8,
+        9
+      ],
+      "before_calls": 1,
+      "bound_program": 6,
+      "buffer_bytes": 6144,
+      "buffer_state_restored": true,
+      "cpu_hashes": [
+        6041193156926765157,
+        6925054759587160229,
+        12529726006467511941,
+        2231730959104792453
+      ],
+      "declared_bytes": 6144,
+      "expected_program": 6,
+      "gpu_hashes": [
+        6041193156926765157,
+        6925054759587160229,
+        12529726006467511941,
+        2231730959104792453
+      ],
+      "index_count": 720,
+      "indexed_size": 0,
+      "indexed_start": 0,
+      "indexed_ubo": 1,
+      "palette_cpu_count": 17,
+      "palette_matches": true,
+      "palette_read_count": 17,
+      "phase": "actual_readback",
+      "readback": true,
+      "sentinel_intact": true,
+      "vao": 4,
+      "vertex_count": 480,
+      "weights_enabled": true
+    },
+    {
+      "actual_issues": 1,
+      "actual_post_bindings": [
+        8,
+        9
+      ],
+      "after_bindings": [
+        0,
+        0
+      ],
+      "after_calls": 1,
+      "before_bindings": [
+        8,
+        9
+      ],
+      "before_calls": 1,
+      "bound_program": 6,
+      "buffer_bytes": 0,
+      "buffer_state_restored": false,
+      "cpu_hashes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "declared_bytes": 6144,
+      "expected_program": 6,
+      "gpu_hashes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index_count": 720,
+      "indexed_size": 0,
+      "indexed_start": 0,
+      "indexed_ubo": 1,
+      "palette_cpu_count": 17,
+      "palette_matches": false,
+      "palette_read_count": 0,
+      "phase": "disabled_weights",
+      "readback": false,
+      "sentinel_intact": true,
+      "vao": 4,
+      "vertex_count": 480,
+      "weights_enabled": false
+    }
+  ],
+  "scope": "One 40-byte engine packing record instead of vector per primitive. Driver mapping costs, GLES and performance remain separate.",
+  "next_action": "S4.02 -> A09 W38-W50. Next renderer occlusion scratch and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+}

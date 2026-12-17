@@ -1,0 +1,82 @@
+{
+  "status": "PASS_POOL_LOGICAL_OVERLAP_ONLY_P_GL_RESOURCE_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_POOL_GROWTH_2026_12_13.json",
+    "sha256": "cf9b104f374ce2ffcebbad5e59ad93dbea18a3fe912e4265e37c5c8c216c9b9f",
+    "bytes": 1081
+  },
+  "result": {
+    "release_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "production_mock_transitions": 256,
+    "driver_image_GL_failures": 0,
+    "example_bytes": {
+      "old": [
+        32,
+        48
+      ],
+      "requested": [
+        48,
+        48
+      ],
+      "final": 96,
+      "peak": 128
+    }
+  },
+  "bound": "With both initial and final sums <= C and unchanged positive cap, each replacement adds at most C to current stores before deletion, so logical peak <= 2C per pool. This excludes GL references after name deletion, pending driver retirement and physical memory. The driver test checks rendering separately. No bound from a disabled cap.",
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GreedyVertexPool.cpp",
+      "sha256": "76c3fbc73c6b74cd2d4b5cb88689c690131ddcf014cbcd9c2d2a6b9d549d5601",
+      "bytes": 18883
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GreedyVertexPool.h",
+      "sha256": "9c29dbf92185a4756092f67152eacbe529f144856523a5e8a57af6acd1c4cbac",
+      "bytes": 5539
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GreedyGpuBackend.cpp",
+      "sha256": "04e259a5677da7572ecf109da29be831c71c5e01fd31c4addd585172dfc78456",
+      "bytes": 11573
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GreedyVertexPoolProductionTest.cpp",
+      "sha256": "4b061ea878a79dc1a2d3d402dba554711459e460b3fa5e8fe447ddcb540eb908",
+      "bytes": 19128
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\GreedyVertexPoolDriverTest.cpp",
+      "sha256": "efb3a332de1a97199d5f188ef824a6d41a8c1487dfac5c86bb714ffc5059a097",
+      "bytes": 4786
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-pool-growth-r1\\build.log",
+      "sha256": "e7d4232a07614c78abd9ce5240958c2a98c4ae9178343d4c058358e1b5841ae5",
+      "bytes": 777
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-pool-growth-r1\\production.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-pool-growth-r1\\test.log",
+      "sha256": "e58cf483fc4b958d396d76812a02951074f29154174e04d6bffbcff170c8f849",
+      "bytes": 1492
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\greedy_vertex_pool_production_test.exe",
+      "sha256": "8fd83b3c646df0da94247b526a9c18278e03fd813fef6e690b4855c65d938dea",
+      "bytes": 3790336
+    }
+  ],
+  "next_action": "S4.02 A09/A10 W59: join pool growth bound to live pool counts and budget application at first publication and replacement, distinguish disabled caps. Reuse W60-W71 receipts for remaining owners. Keep W58 FAIL, W75-W77 unsupported, motion FAIL, V01 conflicts, V12 numbers and exits. No W81.",
+  "A09_complete": false,
+  "A10_complete": false
+}

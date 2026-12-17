@@ -57,7 +57,6 @@ struct PhysicsTelemetry
   double FastRelightMs{0.0};
   double FullRelightMs{0.0};
   double EditToFirstMeshMs{0.0};
-  uint64_t PendingPlayerRelights{0};
   uint64_t PendingBackgroundRelights{0};
   uint64_t AsyncRelightInflight{0};
   uint64_t RelightDiscardedLate{0};
@@ -217,6 +216,11 @@ struct PhysicsTelemetry
   /// Phase 5.3: empty-column backlog + abort/skip latches.
   int EmptyBacklogN{0};
   int PhaseAbortHeavy{0};
+  bool MeshAbortProgressGranted{false};
+  bool MeshLimitedFrame{false}, MeshPriorZero{false}, MeshAsyncDeferred{false};
+  bool MeshAsyncCritical{false}, MeshAsyncExceeded{false};
+  double MeshAsyncCriticalMs{0.0};
+  int MeshAsyncBudget{0}, MeshAsyncConsumed{0}, MeshAsyncCompleted{0};
   int SkipEmptyEmerge{0};
   int AbortScheduleFinal{0};
   int AbortDrainFinal{0};

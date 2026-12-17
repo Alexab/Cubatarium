@@ -46,6 +46,8 @@ public:
   bool OnKey(const GuiKeyEvent &event) override;
 
 private:
+  friend class UNewWorldScreen;
+  friend class ULoadWorldScreen;
   void LayoutScrollPages(const GuiRect &bodyArea);
   void RelayoutVisiblePageContents();
 

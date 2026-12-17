@@ -1,0 +1,103 @@
+{
+  "status": "REGISTERED_BEFORE_FINAL_C02_R2_JOIN",
+  "path": "S4.02/A05/N14/M05/C02/NG03",
+  "original_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_COMBINED_CLOSURE_CONTRACT_2026_12_11.json",
+    "sha256": "e162a898a38a3565c9cb425c3f1b9c7f6080fd87b18129f33c10dd0bdc82928a",
+    "bytes": 7497
+  },
+  "original_C02_gate": "Checked numeric envelope for all mapped neighbor offsets, horizontal distances, vertical profile slice/block bounds and source identities. Explicit int minimum/maximum, block-to-chunk representable edges, negative coordinates, all6 faces, diagonal halo and empty/clamped bands. No signed overflow or truncation-based identity; out-of-domain remains explicit unsupported or conservative pending, never supported zero.",
+  "baseline_head": "ac0f6e45cf76d151c1db107a1db582482b37f34f",
+  "source_sha256": "30d27b48bdfd6b9ee4c7a3e7d72139abf1a5b682c5f79128ca47c9e55510b01b",
+  "component_receipts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_EXACT_KEY_PROGRESS_2026_12_11.json",
+      "sha256": "adc98f5e2c78dd3db84e419927bf8ace1c357f5525927b78d03f1ed37899ac74",
+      "bytes": 2535
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_REPAIR_ARITHMETIC_PROGRESS_2026_12_11.json",
+      "sha256": "d2976de1ee1185b292bb70193c8762eb21c97402fe180b1df4e9007a2113769c",
+      "bytes": 2845
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_BLOCK_BANDS_PROGRESS_2026_12_11.json",
+      "sha256": "4c7f5d6fd944e81910f4bed5d9fc063db9f37aa0deb250a28875300c88dd7882",
+      "bytes": 2898
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_DIRECT_DISTANCE_PROGRESS_2026_12_11.json",
+      "sha256": "1acdf95e667f2f2620096d9d80d45592d14450ee3764adb35c6fd27130eddeda",
+      "bytes": 3015
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_POLICY_DISTANCE_PROGRESS_2026_12_11.json",
+      "sha256": "329cd779e2067ed9f1a1871c784a34e9cd4e4d56681261ed4b9853f4f23d50de",
+      "bytes": 4403
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_DISTANCE_SOURCE_PROTOCOL_PROGRESS_2026_12_11.json",
+      "sha256": "7ebf63c8a3ae6b525d3aeae12b2424390169bfeb3af278300d3d668e2f254b1b",
+      "bytes": 3392
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_NEIGHBOR_INGRESS_PROGRESS_2026_12_11.json",
+      "sha256": "fe91da6aceb1e64f6125370d0faf5a3c748d27e6e77bde32e3554d216bc21b33",
+      "bytes": 3483
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_SEA_PROFILE_PROGRESS_2026_12_11.json",
+      "sha256": "125449b176ba21da0ac343391004a7ee02020243080e71ff607ed8077c787d5e",
+      "bytes": 2495
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_BLOCK_ORIGIN_PROGRESS_2026_12_11.json",
+      "sha256": "48482c7a6a205f1b399f7f698acbc7596afb67ad945a2b4638e80fa7e039cafe",
+      "bytes": 3360
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_NUMERIC_INGRESS_PROGRESS_2026_12_11.json",
+      "sha256": "a3d5406d79f6ba4727778c5814de8e9635748fb434e19eb58097fdec84ba1918",
+      "bytes": 3093
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_DEPENDENCY_ORDER_PROGRESS_2026_12_11.json",
+      "sha256": "e19197738cd1cfb24132aa34f8bd5329c409c9b8be1257b639c17f01e16259fd",
+      "bytes": 2374
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_FOCUS_ENVELOPE_PROGRESS_2026_12_11.json",
+      "sha256": "2f3faa0daa27c66bf31b910a1967a1fcbaa403ff4d85c006ea235d2e2d05d222",
+      "bytes": 2659
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_CONSUMER_JOIN_PROGRESS_2026_12_11.json",
+      "sha256": "9e09ba93b3dc14055996faba0a6d139a8b906d9b825cb5aaf54afe9add57fb2b",
+      "bytes": 2394
+    }
+  ],
+  "latest_frozen_verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-consumer-join-r1\\independent-verification.json",
+    "sha256": "b70827ab504706a7d5362a7f530d609920141a1061ae45704a862b0207fc8aaf",
+    "bytes": 140928
+  },
+  "source_change_disposition": "Original frozen point retained;actual downstream dirty consumer numeric gap repaired under registered J01 contract. This changes execution source only;original C02 gate and7 families remain unchanged.",
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/n14_m05_c02_closure_verify.py"
+  ],
+  "timeout_seconds": 1200,
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c02-closure-r2",
+  "gates": [
+    "All7 original source families explicit numeric/source-identity proofs;no replacement by69 navigation count",
+    "Latest frozen9 routes/canonical provenance current;verify refs,archived source preimages and component receipt scope without rerunning accepted audit",
+    "Independent mathematical domains for residual FloorDiv16 cy bounds,face/halo indices and admitted focus scan expressions",
+    "Negative controls reject missing family,unresolved numeric gap,foreign source,missing retained domain and false lifecycle acceptance",
+    "Only C02 moves to accepted after reader PASS->receipt->index/ledger/plan->commit->committed witness. M05 becomes2/8;N14 remains4/8,A0513/32,35/42 packages;all C03-C08 and full S0-S6 remain OPEN"
+  ],
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

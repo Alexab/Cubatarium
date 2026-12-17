@@ -1,0 +1,118 @@
+{
+  "schema": "s6.matrix-contract-preparation-progress.v1",
+  "status": "PASS_OFFLINE_STRUCTURE_AND_CONTROLS_C_MATRIX_EXECUTION_OPEN",
+  "source_head": "43e6d401dcab68940e7bc6c5d4bc0423de9fd858",
+  "candidate": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-execution-contract-20261211-r2\\candidate.tested.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "tracked_candidate_path": "docs/streaming/S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+  "assessment": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-execution-contract-20261211-r2\\readiness.stdout",
+    "sha256": "9c4bc8aef8ca9ae927f34e3221b4add6fa271b1c7dc012115205395bf79c127e",
+    "bytes": 10901
+  },
+  "execution": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-execution-contract-20261211-r2\\result.json",
+    "sha256": "12143d2e7ab26cdfa9921e40f5e34ebd59d42499772adb3890d1415474c07855",
+    "bytes": 2907
+  },
+  "prior_verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-execution-contract-20261211-r1\\result.json",
+    "sha256": "119ab7231a29d86e0de501bcb3a20e1a0a44d6b65827d121de716590a4dab8d1",
+    "bytes": 2908
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_MATRIX_CONTRACT_IMPLEMENTATION_2026_12_11.json",
+    "sha256": "664503b9a0dc5007301f1d226c43bc7e45f49a877ed5da1f64fe39a57edd6735",
+    "bytes": 2284
+  },
+  "readme": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_MATRIX_EXECUTION_CONTRACT_2026_12_11.md",
+    "sha256": "0a758e377a936ab73e91daf0f0709b6ab211173af524b48507048075c17b019c",
+    "bytes": 5766
+  },
+  "case_count": 50,
+  "functional_phase_slots": 84,
+  "tests": {
+    "total": 12,
+    "positive": 1,
+    "rejected_mutations": 11,
+    "log": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-execution-contract-20261211-r2\\controls.stderr",
+      "sha256": "902abaf6b37b5d3cdae8f8aa212afa45a6e08a98e9a21e4ea638bdca663aa13e",
+      "bytes": 1582
+    }
+  },
+  "corrections": [
+    {
+      "row": "rgb-air-sync",
+      "change": "Preserved historical row/profile; removed unsupported classification as actual CPU parity. Explicit desktop-cpu-full-direct rows retain CPU coverage."
+    },
+    {
+      "row": "ecology-full-original",
+      "change": "CPU-only integration test retained under explicit CPU functional profile; removed unsupported GPU/MDI parity attribution. Existing accepted full-test receipt is still a reuse candidate, not re-executed."
+    }
+  ],
+  "dispositions": {
+    "removed_cases": 0,
+    "unproved_reuse_granted": 0,
+    "ecology": "INCOMPLETE_REUSE_DEPENDENCY_JOIN_PENDING",
+    "performance_baseline": {
+      "decision": "REVALIDATE_AFFECTED_PROFILE_BEFORE_MATCHED_COMPARISON",
+      "baseline_receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json",
+        "sha256": "291517a80d089ea054f17aa43dcbe2ba93f0f04078a940b172631a68c8d27071",
+        "bytes": 20963
+      },
+      "baseline_gl_version": "3.3.0 Core Profile Context 22.20.27.09.230330",
+      "observed_gl_version": "3.3.0 Core Profile Context 26.12.1.261116",
+      "verified_existing_runtime_log": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-mask18-r1\\14\\stderr.log",
+        "sha256": "bffcc550c28decf5229175420053ad550042a0b16a7e9a705de48906448f2538",
+        "bytes": 268
+      },
+      "historical_baseline_acceptance_preserved": true
+    }
+  },
+  "execution_readiness": {
+    "status": "INCOMPLETE",
+    "unready_cases": 50,
+    "membership_approval": false,
+    "distinct_binding_blockers": [
+      "ACTUAL_ROUTE_START_POSE_JOIN",
+      "ACTUAL_WINDOW_FRAMEBUFFER_VIEWPORT_DPI_POLICY",
+      "CANDIDATE_CURRENT_COMPONENT_CONTRACT",
+      "COLD_RELOAD_OWNED_WORLD_CHAIN_ADAPTER",
+      "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN",
+      "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+      "FINAL_BACKEND_SOURCE_CAPTURE",
+      "FINAL_PRODUCER_CONSUMER_FREEZE",
+      "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+      "FINAL_SAVE_CONFIG_HOST_CACHE_POWER_DIAGNOSTIC_JOIN",
+      "MATCHED_ECOLOGY_TEST_CONTENT_PRODUCER_DEPENDENCIES",
+      "REAL_GLES_ENVIRONMENT_AND_COMMAND",
+      "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+      "V12_DURATIONS_REPEATS_THRESHOLDS",
+      "WORLD164_EXACT_SNAPSHOT_FREEZE"
+    ],
+    "missing_decision_groups": [
+      "M_SAVE",
+      "M_BACKEND",
+      "M_OPTICS",
+      "M_CHAIN",
+      "M_CONTROLS",
+      "M_2K",
+      "M_PERF_HANDOFF"
+    ],
+    "exact_native_invocation_count": null
+  },
+  "native_runs": 0,
+  "desktop_builds": 0,
+  "agents": 0,
+  "packages_closed": 0,
+  "V01_complete": false,
+  "S0_S6_complete": false,
+  "next_action": "Prepare finite V12 numerical decision packet and A10 provider proof table, preserving unknown values until genuine approval; then resolve candidate M_* bindings and evidence reuse. Continue saved B05 six remaining callback dependencies after contract preparation. No full audit, invented PASS or threshold reduction."
+}

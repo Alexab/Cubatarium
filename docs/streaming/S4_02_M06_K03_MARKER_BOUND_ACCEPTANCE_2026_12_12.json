@@ -1,0 +1,176 @@
+{
+  "status": "PASS_K03_5_FOUR_MARKER_KINDS_SHARED_COLUMN_ADMISSION",
+  "path": "S4.02/A05/N14/M06/K03.5",
+  "source_sha256": "f379eb27ccfd5674819d88bda762da6c7affe9904ed225b886ed00b79e3a751e",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_MARKER_BOUND_CONTRACT_2026_12_12.json",
+    "bytes": 5047,
+    "sha256": "539b121aa81714908dae8224a18da753bef55adcf54fa895a39d7ea8a57b6811"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-r1\\verification.json",
+    "bytes": 22494,
+    "sha256": "6ced0abd4ee91b4dd19f38f606c40345345405de0e95c1a5228d9f09e6ee33c9"
+  },
+  "runtime_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-r1\\marker.json",
+    "bytes": 2049,
+    "sha256": "b08a49f190003cd4f47c8119f9efce42b4ff96fb203e388e03e48e7e86161d0c"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-r1\\unit-build.outcome.json",
+    "bytes": 24,
+    "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
+  },
+  "canonical_release": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-r1\\release-provenance.json",
+    "bytes": 349896,
+    "sha256": "8ff80932df09695265c906415241e683afbe865d39527e40c7dcf71e1aa91332"
+  },
+  "layout": {
+    "marker_owner_after": 112,
+    "marker_owner_before": 96,
+    "new_heap_owners": 0,
+    "new_persistent_bytes": 16,
+    "new_record_fields": 0,
+    "persistence_after": 1136,
+    "persistence_before": 1120,
+    "retirement_result_bytes": 144,
+    "source_bytes": 96,
+    "state_bytes": 16
+  },
+  "node_pricing": {
+    "actual_marker_mask": 15,
+    "actual_protecting_owner_bits": 48,
+    "actual_shared_map_columns": 96,
+    "individual_last_bit_retirement": true,
+    "marker_node_bytes": 96,
+    "marker_sentinel_bytes": 96,
+    "primitive_four_bits_one_node": true
+  },
+  "phase": {
+    "actual_clear_restores_empty": true,
+    "bounded_completed": true,
+    "bounded_policy_limit": 5,
+    "bounded_post_upper": 5,
+    "bounded_visited": 72,
+    "initial_columns": 80,
+    "partial_completed": false,
+    "partial_visited": 4,
+    "throw_allocations": 1,
+    "throw_retained_columns": 80,
+    "zero_completed": false
+  },
+  "cases": [
+    {
+      "detail": {
+        "four_kind_entry_upper": 4,
+        "merges": 16,
+        "refused_allocations": 8,
+        "refused_preallocation_queries": 64,
+        "retained_band": [
+          -90,
+          -30
+        ],
+        "shared_column_upper": 1,
+        "successful_preallocation_queries": 8
+      },
+      "id": "M02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_frame_foreign_expired_last_owner": true,
+        "packet_rejections": 10,
+        "queries": 8,
+        "query_allocations": 0,
+        "restored_positive": true
+      },
+      "id": "M05",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_marker_mask": 15,
+        "actual_protecting_owner_bits": 48,
+        "actual_shared_map_columns": 96,
+        "individual_last_bit_retirement": true,
+        "marker_node_bytes": 96,
+        "marker_sentinel_bytes": 96,
+        "primitive_four_bits_one_node": true
+      },
+      "id": "M03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_clear_restores_empty": true,
+        "bounded_completed": true,
+        "bounded_policy_limit": 5,
+        "bounded_post_upper": 5,
+        "bounded_visited": 72,
+        "initial_columns": 80,
+        "partial_completed": false,
+        "partial_visited": 4,
+        "throw_allocations": 1,
+        "throw_retained_columns": 80,
+        "zero_completed": false
+      },
+      "id": "M04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "marker_owner_after": 112,
+        "marker_owner_before": 96,
+        "new_heap_owners": 0,
+        "new_persistent_bytes": 16,
+        "new_record_fields": 0,
+        "persistence_after": 1136,
+        "persistence_before": 1120,
+        "retirement_result_bytes": 144,
+        "source_bytes": 96,
+        "state_bytes": 16
+      },
+      "id": "M01",
+      "passed": true
+    }
+  ],
+  "release_routes": [
+    "marker",
+    "deferred",
+    "join",
+    "queue",
+    "metadata",
+    "retention",
+    "five",
+    "indexed",
+    "relight",
+    "io",
+    "read",
+    "save"
+  ],
+  "independent_refs": 86,
+  "source_projections": "Accepted16-byte deferred admission primitive extracted to generic ColumnCountAdmissionState with exactly same class body;Deferred alias/source remain exact. Removing only marker bookkeeping/methods/state recovers complete old marker implementation,Entry fields and all original band/bit/retirement behavior. Persistence adds readonly query methods only. Streaming adds stack result capture/conditional publication only;old thresholds/loop/guards unchanged. Deferred fixture differs only by subsequent fixed shell repricing;old cases exact.",
+  "numeric_source": "At actual shared-map GetOrCreate before try_emplace,cache checked qualified retained predecessor plus actual new-key contribution1,or0 for an existing key. Repeated marker kinds/band merges share the same shell and keep one-column ceiling. Three band bits+boundary bit imply checked4*M marker entries. Getter reads cached owner revision/upper and actual world/service/clock/frame/folder/input context;no passive census/history/attempt totals.",
+  "phase_scope": "Actual nonzero-budget successful limit_history marker phase conditionally emits min(cached admitted column ceiling,actual related_limit fixed before marker phase). Zero/partial/throw does not claim completed post proof. Full metadata6/marker4 phase union remains K03.6.",
+  "memory_charge": "One additional16-byte fixed state inside UTerrainRelightMarkers:owner96->112,persistence1120->1136;combined deferred+marker cost32 per persistence instance since1104. Shared map Entry/node and sentinel remain96,record240/node304/world19752 unchanged. Borrowed marker source96;stack RecordRetirementResult104->144(+40). No new heap owner,queue,quota or per-column field. Carry cumulative+32 fixed cost into A09/E12.",
+  "history": [
+    {
+      "note": "Small Release allocator preflight r1 link failed because standalone target lacked actual GridMath.cpp/FloorDiv dependency;no runtime or production change. r2 links the real GridMath.cpp and passed8 refused allocations with0 columns and upper1;full actual world fixture independently repeats proof.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-marker-preflight-r1\\layout.stdout",
+        "bytes": 550,
+        "sha256": "626360b73b6d1291291bfde51fffd94371bcafa2a8c89b2f30a01ff531aede34"
+      }
+    }
+  ],
+  "completed_case": "K03.5",
+  "K03_cases_complete": 5,
+  "K03_cases_total": 8,
+  "K03_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false
+}

@@ -1,4 +1,6 @@
 #include "WorldGen/Features/ObjectFeaturePlacer.h"
+#include "Core/Memory/GenerationAllocator.h"
+#include "Core/Memory/RuntimeInlineSource.h"
 #include "Blocks/BlockRegistry.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include "World/Chunks/ChunkManager.h"
@@ -22,7 +24,10 @@
 #include <cstdint>
 #include <iostream>
 #include <map>
+#include <list>
 #include <mutex>
+#include <optional>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -32,46 +37,70 @@ namespace cutum
 namespace
 {
 
-thread_local std::unordered_map<uint64_t, int> ScatterChunkCounts;
+template<class V> using GenerationVoxelMap=std::unordered_map<uint64_t,V,
+    std::hash<uint64_t>,std::equal_to<uint64_t>,UGenerationAllocator<std::pair<const uint64_t,V>>>;
 
-std::mutex ObjectFeatureDiagnosticsMutex;
-std::map<std::string, ObjectFeatureRuleProfile> ObjectFeatureRuleTotals;
-thread_local std::map<std::string, ObjectFeatureRuleProfile>
-    ObjectFeatureChunkRules;
-thread_local std::unordered_map<std::string, std::string>
-    ObjectFeatureSelectedRules;
+// Construct lazily under this chunk's owner, never bind a TLS container once
+// to the first job. Reset destroys nodes, buckets, sentinels and allocator.
+thread_local std::optional<GenerationVoxelMap<int>> ScatterChunkCounts;
+
 thread_local bool ObjectFeatureDiagnosticsEnabled = false;
 
-std::string ObjectFeatureRuleKey(ObjectFeaturePool pool, size_t ruleIndex,
-                                 const std::string &featureKey)
+struct ChunkFeatureDiagnostics
 {
-  return std::to_string(static_cast<int>(pool)) + ":" +
-         std::to_string(ruleIndex) + ":" + featureKey;
-}
+  struct CatalogCells {
+    std::shared_ptr<ObjectFeatureDiagnosticCatalog> Catalog;
+    GenerationVector<ObjectFeatureRuleCounters> Cells;
+    explicit CatalogCells(std::shared_ptr<ObjectFeatureDiagnosticCatalog> catalog)
+        : Catalog(std::move(catalog)),Cells(Catalog->RuleCount()) {}
+  };
+  // Stable cells also support nested strategies using another catalog. Nodes,
+  // empty-list sentinel and numeric cells all retain this job's allocator.
+  std::optional<std::list<CatalogCells,UGenerationAllocator<CatalogCells>>> Catalogs;
+  ObjectFeatureRuleCounters *Selected{nullptr};
+  std::string_view SelectedName;
+  void Flush() noexcept {
+    if(Catalogs) for(const auto &frame:*Catalogs) frame.Catalog->Accumulate(frame.Cells.data(),frame.Cells.size());
+  }
+  ObjectFeatureRuleCounters *Bind(const std::shared_ptr<ObjectFeatureDiagnosticCatalog> &catalog,size_t index) {
+    if(!Catalogs) Catalogs.emplace();
+    for(auto &frame:*Catalogs) if(frame.Catalog==catalog) return &frame.Cells.at(index);
+    Catalogs->emplace_back(catalog);
+    return &Catalogs->back().Cells.at(index);
+  }
+};
+thread_local std::optional<ChunkFeatureDiagnostics> ObjectFeatureChunk;
 
-ObjectFeatureRuleProfile *
+ObjectFeatureRuleCounters *
 BeginObjectFeatureRuleEvaluation(ObjectFeaturePool pool, size_t ruleIndex,
-                                 const std::string &featureKey)
+                                 const std::shared_ptr<ObjectFeatureDiagnosticCatalog> &catalog)
 {
   if (!ObjectFeatureDiagnosticsEnabled || pool != ObjectFeaturePool::Decoration)
   {
     return nullptr;
   }
-  ObjectFeatureRuleProfile &profile =
-      ObjectFeatureChunkRules[ObjectFeatureRuleKey(pool, ruleIndex,
-                                                   featureKey)];
-  profile.pool = "decoration";
-  profile.ruleIndex = ruleIndex;
-  profile.featureKey = featureKey;
-  return &profile;
+  return ObjectFeatureChunk->Bind(catalog,ruleIndex);
 }
+
+// Placement checks run synchronously inside the selected strategy. Borrow its
+// immutable name only for that call and restore the parent selection on unwind.
+struct SelectedFeatureProfileScope
+{
+  ObjectFeatureRuleCounters *Previous;
+  std::string_view PreviousName;
+  SelectedFeatureProfileScope(ObjectFeatureRuleCounters *profile,const std::string &name)
+      : Previous(ObjectFeatureChunk->Selected),PreviousName(ObjectFeatureChunk->SelectedName)
+  {ObjectFeatureChunk->Selected=profile;ObjectFeatureChunk->SelectedName=name;}
+  ~SelectedFeatureProfileScope()
+  {ObjectFeatureChunk->Selected=Previous;ObjectFeatureChunk->SelectedName=PreviousName;}
+};
 
 struct ObjectFeatureEvaluationScope
 {
-  ObjectFeatureRuleProfile *Profile{nullptr};
+  ObjectFeatureRuleCounters *Profile{nullptr};
   std::chrono::steady_clock::time_point Start;
 
-  explicit ObjectFeatureEvaluationScope(ObjectFeatureRuleProfile *profile)
+  explicit ObjectFeatureEvaluationScope(ObjectFeatureRuleCounters *profile)
       : Profile(profile)
   {
     if (Profile)
@@ -106,7 +135,7 @@ uint32_t FeatureHash(int x, int z, uint32_t Seed)
 bool BiomeMatches(BiomeId biome, const ObjectFeatureRule &rule,
                   const BiomeKey &biomeKey)
 {
-  const std::string key = biomeKey.empty() ? BiomeIdToString(biome) : biomeKey;
+  const std::string_view key = biomeKey.empty() ? std::string_view(BiomeIdToString(biome)) : std::string_view(biomeKey);
   for (const BiomeKey &allowedKey : rule.BiomeKeys)
   {
     if (allowedKey == key)
@@ -358,8 +387,8 @@ bool TryPlaceProceduralTree(WorldGenContext &ctx, glm::ivec3 base,
           static_cast<float>((heightHash >> 17U) % 13U) / 100.0f - 0.06f,
       0.2f, 1.0f);
 
-  std::vector<std::pair<glm::ivec3, BlockId>> voxels;
-  std::unordered_map<uint64_t, size_t> voxelIndex;
+  GenerationVector<std::pair<glm::ivec3, BlockId>> voxels;
+  GenerationVoxelMap<size_t> voxelIndex;
   const auto addVoxel = [&](int x, int y, int z, BlockId block)
   {
     const uint64_t key = TreeVoxelKey(x, y, z);
@@ -802,7 +831,7 @@ bool TryPlaceProceduralTree(WorldGenContext &ctx, glm::ivec3 base,
 
   int minY = base.y;
   int maxY = base.y;
-  std::vector<std::pair<glm::ivec3, BlockId>> accepted;
+  GenerationVector<std::pair<glm::ivec3, BlockId>> accepted;
   accepted.reserve(voxels.size());
   for (const auto &[relative, block] : voxels)
   {
@@ -900,8 +929,8 @@ bool TryPlaceProceduralShrub(WorldGenContext &ctx, glm::ivec3 base,
           static_cast<float>((shapeHash >> 15U) % 11U) / 100.0f - 0.05f,
       0.2f, 1.0f);
 
-  std::vector<std::pair<glm::ivec3, BlockId>> voxels;
-  std::unordered_map<uint64_t, size_t> voxelIndex;
+  GenerationVector<std::pair<glm::ivec3, BlockId>> voxels;
+  GenerationVoxelMap<size_t> voxelIndex;
   const auto addVoxel = [&](int x, int y, int z, BlockId block)
   {
     if (block == BLOCK_AIR)
@@ -1027,7 +1056,7 @@ bool TryPlaceProceduralShrub(WorldGenContext &ctx, glm::ivec3 base,
 
   int minY = base.y;
   int maxY = base.y;
-  std::vector<std::pair<glm::ivec3, BlockId>> accepted;
+  GenerationVector<std::pair<glm::ivec3, BlockId>> accepted;
   accepted.reserve(voxels.size());
   for (const auto &[relative, block] : voxels)
   {
@@ -1202,7 +1231,8 @@ bool TryPlaceScatterBlocks(WorldGenContext &ctx, int x, int z, int surfaceY,
     const uint64_t chunk_key = ChunkXZKey(chunk_coord.x, chunk_coord.z);
     if (rule.Scatter.MaxPerChunk > 0)
     {
-      const int chunk_count = ScatterChunkCounts[chunk_key];
+      if(!ScatterChunkCounts) ScatterChunkCounts.emplace();
+      const int chunk_count = (*ScatterChunkCounts)[chunk_key];
       if (chunk_count >= rule.Scatter.MaxPerChunk)
       {
         continue;
@@ -1211,7 +1241,7 @@ bool TryPlaceScatterBlocks(WorldGenContext &ctx, int x, int z, int surfaceY,
     sink.WriteVoxel(pos, blockId);
     if (rule.Scatter.MaxPerChunk > 0)
     {
-      ++ScatterChunkCounts[chunk_key];
+      ++(*ScatterChunkCounts)[chunk_key];
     }
     ++placed;
     minY = std::min(minY, pos.y);
@@ -1230,6 +1260,20 @@ class UScatterBlocksPlacementStrategy final
     : public IObjectFeaturePlacementStrategy
 {
 public:
+  static std::optional<WorldGenWriteExtent> ReadInputExtent(const ObjectFeatureRule &rule)
+  {
+    WorldGenWriteExtent extent;
+    const int radius = std::max(0, rule.Scatter.Radius);
+    extent.IncludeRadius(radius, radius);
+    return extent;
+  }
+  std::optional<WorldGenWriteExtent>
+  WriteExtent(const WorldGenContext &, const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(rule);}
+  std::optional<WorldGenWriteExtent>
+  InputWriteExtent([[maybe_unused]] const WorldGenWriteInputView &input,const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(rule);}
+
   bool Place(WorldGenContext &ctx, int x, int z, int surfaceY,
              const ObjectFeatureRule &rule) const override
   {
@@ -1246,6 +1290,39 @@ class UProceduralTreePlacementStrategy final
     : public IObjectFeaturePlacementStrategy
 {
 public:
+  static std::optional<WorldGenWriteExtent> ReadInputExtent(const ProceduralSettings &settings,const ObjectFeatureRule &rule)
+  {
+    const auto max_radius = [](int radius) {
+      return std::clamp(static_cast<int64_t>(radius) + 1, int64_t{1}, int64_t{9});
+    };
+    const auto x = max_radius(rule.Tree.CrownRadiusX);
+    const auto z = max_radius(rule.Tree.CrownRadiusZ);
+    WorldGenWriteExtent extent;
+    if (settings.WorldGenProfileVersion >= 3)
+    {
+      const auto foliage = std::clamp(std::max(x, z) - 1, int64_t{2}, int64_t{4});
+      // Each umbrella arm shifts at most once per two trunk levels.
+      const int64_t height = rule.Tree.HeightMax;
+      const auto upper_arm = std::max(int64_t{0}, height - std::max(int64_t{2}, height * 3 / 5));
+      const auto bend = rule.Tree.CrownShape == TreeCrownShape::Umbrella ? (upper_arm + 1) / 2 : 0;
+      extent.IncludeRadius(foliage + bend, foliage + bend);
+    }
+    else
+    {
+      // Lobes shift and grow by at most one radius each. Branch foliage
+      // reaches one voxel past a branch of length at most max(2, x, z).
+      const auto branch = std::max({int64_t{2}, x, z}) + 1;
+      extent.IncludeRadius(std::max(2 * x, branch), std::max(2 * z, branch));
+    }
+    return extent;
+  }
+  std::optional<WorldGenWriteExtent>
+  WriteExtent(const WorldGenContext &ctx, const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(ctx.Settings,rule);}
+  std::optional<WorldGenWriteExtent>
+  InputWriteExtent([[maybe_unused]] const WorldGenWriteInputView &input,const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(input.Settings,rule);}
+
   bool Place(WorldGenContext &ctx, int x, int z, int surfaceY,
              const ObjectFeatureRule &rule) const override
   {
@@ -1264,6 +1341,24 @@ class UProceduralShrubPlacementStrategy final
     : public IObjectFeaturePlacementStrategy
 {
 public:
+  static std::optional<WorldGenWriteExtent> ReadInputExtent(const ObjectFeatureRule &rule)
+  {
+    const auto max_radius = [](int radius) {
+      return std::clamp(static_cast<int64_t>(radius) + 1, int64_t{1}, int64_t{7});
+    };
+    // The lobe shift and the lobe radius each fit inside the core radius.
+    WorldGenWriteExtent extent;
+    extent.IncludeRadius(2 * max_radius(rule.Shrub.RadiusX),
+                         2 * max_radius(rule.Shrub.RadiusZ));
+    return extent;
+  }
+  std::optional<WorldGenWriteExtent>
+  WriteExtent(const WorldGenContext &, const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(rule);}
+  std::optional<WorldGenWriteExtent>
+  InputWriteExtent([[maybe_unused]] const WorldGenWriteInputView &input,const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(rule);}
+
   bool Place(WorldGenContext &ctx, int x, int z, int surfaceY,
              const ObjectFeatureRule &rule) const override
   {
@@ -1282,6 +1377,19 @@ class UObjectPrefabPlacementStrategy final
     : public IObjectFeaturePlacementStrategy
 {
 public:
+  static std::optional<WorldGenWriteExtent> ReadInputExtent(const UObjectLibrary *objects,const ObjectFeatureRule &rule)
+  {
+    const int search = rule.Surface.Kind == SurfaceConstraintKind::WaterSurface
+                           ? rule.Surface.NearWaterRadius : 0;
+    return GetPrefabWriteExtent(objects, rule.ObjectName, search);
+  }
+  std::optional<WorldGenWriteExtent>
+  WriteExtent(const WorldGenContext &ctx, const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(ctx.Objects,rule);}
+  std::optional<WorldGenWriteExtent>
+  InputWriteExtent([[maybe_unused]] const WorldGenWriteInputView &input,const ObjectFeatureRule &rule) const override
+  {return ReadInputExtent(input.Objects,rule);}
+
   bool Place(WorldGenContext &ctx, int x, int z, int surfaceY,
              const ObjectFeatureRule &rule) const override
   {
@@ -1368,7 +1476,7 @@ float SubBiomePoolWeightMultiplier(SubBiomeId subBiome, BiomeId biome,
 }
 
 bool TryPlaceObjectPool(
-    WorldGenContext &ctx, int x, int z, int surfaceY, BiomeId biome,
+    WorldGenContext &ctx, const ObjectFeatureConfig &catalog, int x, int z, int surfaceY, BiomeId biome,
     const std::vector<ObjectFeatureRule> &rules, ObjectFeaturePool pool,
     uint32_t pickSeedOffset, bool useChanceOnly, bool requireTreesEnabled,
     float densityMultiplier, const BiomeKey &biomeKey,
@@ -1378,6 +1486,8 @@ bool TryPlaceObjectPool(
   {
     return false;
   }
+  const auto diagnosticCatalog=pool==ObjectFeaturePool::Decoration
+      ? catalog.Diagnostics.Get(catalog.Decoration) : nullptr;
 
   struct Candidate
   {
@@ -1385,7 +1495,7 @@ bool TryPlaceObjectPool(
     int Weight;
   };
 
-  std::vector<Candidate> candidates;
+  GenerationVector<Candidate> candidates;
   candidates.reserve(rules.size());
   const uint32_t seed = ctx.Settings.Seed;
   const SubBiomeId subBiome = SubBiomeFor(x, z, biome, seed);
@@ -1477,8 +1587,8 @@ bool TryPlaceObjectPool(
         rule.Mode == ObjectFeatureRuleMode::ScatterBlocks
             ? rule.Scatter.BlockName
             : rule.ObjectName;
-    ObjectFeatureRuleProfile *ruleProfile =
-        BeginObjectFeatureRuleEvaluation(pool, ruleIndex, ruleFeatureKey);
+    ObjectFeatureRuleCounters *ruleProfile =
+        BeginObjectFeatureRuleEvaluation(pool, ruleIndex, diagnosticCatalog);
     ObjectFeatureEvaluationScope evaluationScope(ruleProfile);
 
     // These gates depend only on the rule, column and immutable generation
@@ -1578,8 +1688,7 @@ bool TryPlaceObjectPool(
     {
       if (pool == ObjectFeaturePool::Decoration)
       {
-        static std::unordered_set<std::string> warnedMissingDecor;
-        if (warnedMissingDecor.insert(rule.ObjectName).second)
+        if (diagnosticCatalog->MarkMissing(ruleIndex))
         {
           std::cerr << "ObjectFeaturePlacer: missing decoration prefab '"
                     << rule.ObjectName << "'" << std::endl;
@@ -1625,8 +1734,9 @@ bool TryPlaceObjectPool(
         continue;
       }
     }
-    const float packMul = UWorldGenPack::FeatureWeightMultiplier(
-        biomeKey.empty() ? BiomeIdToString(biome) : biomeKey, ruleFeatureKey);
+    const std::string legacyBiomeKey=BiomeIdToString(biome);
+    const auto &lookupBiomeKey=biomeKey.empty() ? legacyBiomeKey : biomeKey;
+    const float packMul = UWorldGenPack::FeatureWeightMultiplier(lookupBiomeKey,ruleFeatureKey);
     if (packMul <= 0.0f)
     {
       continue;
@@ -1704,12 +1814,9 @@ bool TryPlaceObjectPool(
       chosen->Mode == ObjectFeatureRuleMode::ScatterBlocks
           ? chosen->Scatter.BlockName
           : chosen->ObjectName;
-  ObjectFeatureRuleProfile &profile =
-      ObjectFeatureChunkRules[ObjectFeatureRuleKey(pool, chosenIndex,
-                                                   chosenKey)];
+  auto &profile=*ObjectFeatureChunk->Bind(diagnosticCatalog,chosenIndex);
   ++profile.placementAttempts;
-  ObjectFeatureSelectedRules[chosenKey] =
-      ObjectFeatureRuleKey(pool, chosenIndex, chosenKey);
+  SelectedFeatureProfileScope selected(&profile,chosenKey);
   const auto placementStart = std::chrono::steady_clock::now();
   const bool placed =
       strategy && strategy->Place(ctx, x, z, strategySurfaceY, *chosen);
@@ -1746,51 +1853,116 @@ const ObjectFeatureConfig &GetObjectFeatures(const WorldGenContext &ctx)
 
 } // namespace
 
+WorldGenWriteExtent GetPrefabWriteExtent(const UObjectLibrary *objects,
+                                        const std::string &name,
+                                        int anchor_search_radius)
+{
+  WorldGenWriteExtent extent;
+  const auto prefab = objects ? objects->GetShared(name) : nullptr;
+  if (!prefab)
+    return extent;
+  const int64_t search = std::max(0, anchor_search_radius);
+  for (const auto &voxel : prefab->voxels)
+  {
+    // Placement uses voxel.offset minus the authored anchor. Surface
+    // following only changes Y after this translation.
+    const auto x = static_cast<int64_t>(voxel.offset.x) - prefab->anchor.x;
+    const auto z = static_cast<int64_t>(voxel.offset.z) - prefab->anchor.z;
+    extent.Include({x - search, x + search, z - search, z + search});
+  }
+  return extent;
+}
+
+WorldGenWriteExtent GetPrefabWriteExtent(const WorldGenContext &ctx,const std::string &name,int search)
+{return GetPrefabWriteExtent(ctx.Objects,name,search);}
+WorldGenWriteExtent GetPrefabWriteExtent(const WorldGenWriteInputView &input,const std::string &name,int search)
+{return GetPrefabWriteExtent(input.Objects,name,search);}
+
+static std::optional<WorldGenWriteExtent> ReadStrategyWriteExtent(const IObjectFeaturePlacementStrategy &strategy,const WorldGenContext &ctx,const ObjectFeatureRule &rule)
+{return strategy.WriteExtent(ctx,rule);}
+static std::optional<WorldGenWriteExtent> ReadStrategyWriteExtent(const IObjectFeaturePlacementStrategy &strategy,const WorldGenWriteInputView &input,const ObjectFeatureRule &rule)
+{return strategy.InputWriteExtent(input,rule);}
+template<class Input> static std::optional<WorldGenWriteExtent>
+ReadFeatureWriteExtent(const Input &ctx,const ObjectFeatureConfig &config,ObjectFeaturePool pool)
+{
+  const std::vector<ObjectFeatureRule> *rules = nullptr;
+  switch (pool)
+  {
+  case ObjectFeaturePool::Vegetation: rules = &config.Vegetation; break;
+  case ObjectFeaturePool::GroundCover: rules = &config.GroundCover; break;
+  case ObjectFeaturePool::Decoration: rules = &config.Decoration; break;
+  case ObjectFeaturePool::Structures: rules = &config.Structures; break;
+  }
+  if (!rules)
+    return std::nullopt;
+  WorldGenWriteExtent extent;
+  if (rules->empty())
+    return extent;
+  EnsureBuiltinFeaturePlacementStrategies();
+  for (const auto &rule : *rules)
+  {
+    const auto strategy = UObjectFeaturePlacementStrategyRegistry::Find(rule.Mode);
+    if (!strategy)
+      continue;
+    const auto contribution = ReadStrategyWriteExtent(*strategy,ctx,rule);
+    if (!contribution)
+      return std::nullopt;
+    extent.Include(*contribution);
+  }
+  return extent;
+}
+std::optional<WorldGenWriteExtent> GetObjectFeatureWriteExtent(const WorldGenContext &ctx,ObjectFeaturePool pool)
+{return ReadFeatureWriteExtent(ctx,GetObjectFeatures(ctx),pool);}
+std::optional<WorldGenWriteExtent> GetObjectFeatureWriteExtent(const WorldGenWriteInputView &input,ObjectFeaturePool pool)
+{return ReadFeatureWriteExtent(input,input.Features,pool);}
+
 ObjectFeatureChunkDiagnosticsScope::ObjectFeatureChunkDiagnosticsScope(
     bool enabled)
 {
+  ResetScatterChunkCounts();
+  ObjectFeatureChunk.reset();
   ObjectFeatureDiagnosticsEnabled = enabled;
-  ObjectFeatureChunkRules.clear();
-  ObjectFeatureSelectedRules.clear();
+  if(enabled) ObjectFeatureChunk.emplace();
 }
 
-ObjectFeatureChunkDiagnosticsScope::~ObjectFeatureChunkDiagnosticsScope()
+ObjectFeatureChunkDiagnosticsScope::~ObjectFeatureChunkDiagnosticsScope() noexcept
 {
-  if (ObjectFeatureDiagnosticsEnabled && !ObjectFeatureChunkRules.empty())
-  {
-    std::lock_guard<std::mutex> lock(ObjectFeatureDiagnosticsMutex);
-    for (const auto &entry : ObjectFeatureChunkRules)
-    {
-      ObjectFeatureRuleProfile &total = ObjectFeatureRuleTotals[entry.first];
-      const ObjectFeatureRuleProfile &chunk = entry.second;
-      total.pool = chunk.pool;
-      total.ruleIndex = chunk.ruleIndex;
-      total.featureKey = chunk.featureKey;
-      total.evaluated += chunk.evaluated;
-      total.candidates += chunk.candidates;
-      total.placementAttempts += chunk.placementAttempts;
-      total.placed += chunk.placed;
-      total.evaluationMs += chunk.evaluationMs;
-      total.placementMs += chunk.placementMs;
-      total.prefabVoxelVisits += chunk.prefabVoxelVisits;
-      total.prefabSurfaceScans += chunk.prefabSurfaceScans;
-    }
-  }
+  ResetScatterChunkCounts();
+  if(ObjectFeatureChunk) ObjectFeatureChunk->Flush();
   ObjectFeatureDiagnosticsEnabled = false;
-  ObjectFeatureChunkRules.clear();
-  ObjectFeatureSelectedRules.clear();
+  ObjectFeatureChunk.reset();
 }
 
 std::vector<ObjectFeatureRuleProfile> ObjectFeatureDiagnostics::GetSummary()
+{return GetSnapshot().profiles;}
+
+ObjectFeatureDiagnosticSnapshot ObjectFeatureDiagnostics::GetSnapshot(const ObjectFeatureConfig *catalog)
 {
-  std::lock_guard<std::mutex> lock(ObjectFeatureDiagnosticsMutex);
-  std::vector<ObjectFeatureRuleProfile> result;
-  result.reserve(ObjectFeatureRuleTotals.size());
-  for (const auto &entry : ObjectFeatureRuleTotals)
-  {
-    result.push_back(entry.second);
+  const auto current=catalog ? nullptr : UObjectFeatureConfigStorage::GetSnapshot();
+  if(!catalog) catalog=current.get();
+  ObjectFeatureDiagnosticSnapshot result;
+  if(!catalog) return result;
+  const auto state=catalog->Diagnostics.Get(catalog->Decoration);
+  result.catalogRevision=state->revision; result.catalogRuleCount=state->RuleCount();
+  result.catalogNumericCapacityBytes=state->CapacityBytes(); result.missingWarningCount=state->WarningCount();
+  const auto totals=state->CopyTotals();
+  for(size_t index=0;index<totals.size();++index) {
+    if(!totals[index].evaluated && !totals[index].placementAttempts) continue;
+    ObjectFeatureRuleProfile profile;
+    static_cast<ObjectFeatureRuleCounters &>(profile)=totals[index];
+    profile.pool="decoration"; profile.ruleIndex=index;
+    const auto &rule=catalog->Decoration[index];
+    profile.featureKey=rule.Mode==ObjectFeatureRuleMode::ScatterBlocks ? rule.Scatter.BlockName : rule.ObjectName;
+    result.profiles.push_back(std::move(profile));
   }
   return result;
+}
+size_t ObjectFeatureDiagnostics::GetThreadScratchBytes()
+{
+  size_t bytes=0;
+  if(ObjectFeatureChunk && ObjectFeatureChunk->Catalogs)
+    for(const auto &frame:*ObjectFeatureChunk->Catalogs) bytes+=frame.Cells.capacity()*sizeof(ObjectFeatureRuleCounters);
+  return bytes;
 }
 
 void RecordObjectFeaturePlacementCheck(const std::string &prefabName,
@@ -1801,17 +1973,13 @@ void RecordObjectFeaturePlacementCheck(const std::string &prefabName,
   {
     return;
   }
-  const auto selected = ObjectFeatureSelectedRules.find(prefabName);
-  if (selected == ObjectFeatureSelectedRules.end())
-  {
-    return;
+  if(ObjectFeatureChunk->Selected && ObjectFeatureChunk->SelectedName==prefabName) {
+    ObjectFeatureChunk->Selected->prefabVoxelVisits+=voxelVisits;
+    ObjectFeatureChunk->Selected->prefabSurfaceScans+=surfaceScans;
   }
-  ObjectFeatureRuleProfile &profile = ObjectFeatureChunkRules[selected->second];
-  profile.prefabVoxelVisits += voxelVisits;
-  profile.prefabSurfaceScans += surfaceScans;
 }
 
-void ResetScatterChunkCounts() { ScatterChunkCounts.clear(); }
+void ResetScatterChunkCounts() { ScatterChunkCounts.reset(); }
 
 void RegisterBuiltinObjectFeaturePlacementStrategies()
 {
@@ -1907,11 +2075,12 @@ bool TryPlaceVegetationFeatures(WorldGenContext &ctx, int x, int z,
       return false;
     }
   }
-  return TryPlaceObjectPool(ctx, x, z, surfaceY, biome,
-                            GetObjectFeatures(ctx).Vegetation,
+  const auto &cfg=GetObjectFeatures(ctx);
+  return TryPlaceObjectPool(ctx, cfg, x, z, surfaceY, biome,
+                            cfg.Vegetation,
                             ObjectFeaturePool::Vegetation, 5000, false, true,
                             ctx.Settings.Tuning.vegetationDensity, biomeKey,
-                            &GetObjectFeatures(ctx).VegetationDistribution);
+                            &cfg.VegetationDistribution);
 }
 
 bool TryPlaceGroundCoverFeatures(WorldGenContext &ctx, int x, int z,
@@ -1932,11 +2101,12 @@ bool TryPlaceGroundCoverFeatures(WorldGenContext &ctx, int x, int z,
   {
     return false;
   }
+  const auto &cfg=GetObjectFeatures(ctx);
   return TryPlaceObjectPool(
-      ctx, x, z, surfaceY, biome, GetObjectFeatures(ctx).GroundCover,
+      ctx, cfg, x, z, surfaceY, biome, cfg.GroundCover,
       ObjectFeaturePool::GroundCover, 5500, false, true,
       ctx.Settings.Tuning.vegetationDensity * 0.85f, biomeKey,
-      &GetObjectFeatures(ctx).GroundCoverDistribution);
+      &cfg.GroundCoverDistribution);
 }
 
 bool TryPlaceDecorationFeatures(WorldGenContext &ctx, int x, int z,
@@ -1948,8 +2118,9 @@ bool TryPlaceDecorationFeatures(WorldGenContext &ctx, int x, int z,
   {
     return false;
   }
-  return TryPlaceObjectPool(ctx, x, z, surfaceY, biome,
-                            GetObjectFeatures(ctx).Decoration,
+  const auto &cfg=GetObjectFeatures(ctx);
+  return TryPlaceObjectPool(ctx, cfg, x, z, surfaceY, biome,
+                            cfg.Decoration,
                             ObjectFeaturePool::Decoration, 6000, false, false,
                             ctx.Settings.Tuning.decorationDensity, biomeKey);
 }
@@ -1996,7 +2167,7 @@ bool TryPlaceStructureFeatures(WorldGenContext &ctx, int x, int z, int surfaceY,
     return false;
   }
 
-  return TryPlaceObjectPool(ctx, x, z, surfaceY, biome, cfg.Structures,
+  return TryPlaceObjectPool(ctx, cfg, x, z, surfaceY, biome, cfg.Structures,
                             ObjectFeaturePool::Structures, 7001, true, false,
                             ctx.Settings.Tuning.structureDensity, biomeKey);
 }
@@ -2008,6 +2179,8 @@ class UMossPatchCavePlacementStrategy final
     : public ICaveFeaturePlacementStrategy
 {
 public:
+  bool WritesWithinTerrainColumn() const override { return true; }
+
   bool Place(WorldGenContext &ctx, const CaveFeatureRule &rule,
              glm::ivec3 floorPosition, BlockId featureBlock, uint32_t,
              glm::ivec3 chunkCoordinate,
@@ -2048,6 +2221,8 @@ class UStalagmiteCavePlacementStrategy final
     : public ICaveFeaturePlacementStrategy
 {
 public:
+  bool WritesWithinTerrainColumn() const override { return true; }
+
   bool Place(WorldGenContext &ctx, const CaveFeatureRule &rule,
              glm::ivec3 floorPosition, BlockId featureBlock, uint32_t hash,
              glm::ivec3, const std::function<bool(BlockId)> &) const override
@@ -2083,6 +2258,8 @@ class UAmethystClusterCavePlacementStrategy final
     : public ICaveFeaturePlacementStrategy
 {
 public:
+  bool WritesWithinTerrainColumn() const override { return true; }
+
   bool Place(WorldGenContext &ctx, const CaveFeatureRule &rule,
              glm::ivec3 floorPosition, BlockId featureBlock, uint32_t hash,
              glm::ivec3 chunkCoordinate,
@@ -2132,10 +2309,30 @@ void EnsureBuiltinCaveFeatureStrategies()
 
 } // namespace
 
-bool TryPlaceCaveFeatures(
+static bool CaveRulesWriteWithinTerrainColumn(const ObjectFeatureConfig &features)
+{
+  const auto &rules = features.CaveFeatures;
+  if (rules.empty())
+    return true;
+  EnsureBuiltinCaveFeatureStrategies();
+  for (const auto &rule : rules)
+  {
+    const auto strategy = UCaveFeaturePlacementStrategyRegistry::Find(rule.Kind);
+    if (strategy && !strategy->WritesWithinTerrainColumn())
+      return false;
+  }
+  return true;
+}
+
+bool CaveFeaturesWriteWithinTerrainColumn(const WorldGenContext &ctx)
+{return CaveRulesWriteWithinTerrainColumn(GetObjectFeatures(ctx));}
+bool CaveFeaturesWriteWithinTerrainColumn(const WorldGenWriteInputView &input)
+{return CaveRulesWriteWithinTerrainColumn(input.Features);}
+
+template<class KeyFunction> static bool TryPlaceCaveFeaturesImpl(
     WorldGenContext &ctx, int x, int z, int surfaceY,
     const std::function<BiomeId(int, int, int, int)> &biome_at_3d,
-    const std::function<BiomeKey(int, int, int, int)> &biome_key_at_3d)
+    const KeyFunction &biome_key_at_3d)
 {
   if (!ctx.Settings.EnableCaves || !biome_at_3d ||
       surfaceY < ctx.Settings.MinHeight + 12)
@@ -2185,9 +2382,10 @@ bool TryPlaceCaveFeatures(
     }
 
     const BiomeId cave_biome = biome_at_3d(x, floor_y + 1, z, surfaceY);
-    const BiomeKey cave_key = biome_key_at_3d
-                                  ? biome_key_at_3d(x, floor_y + 1, z, surfaceY)
-                                  : BiomeIdToString(cave_biome);
+    std::optional<typename KeyFunction::result_type> sampled_key;
+    if(biome_key_at_3d) sampled_key.emplace(biome_key_at_3d(x,floor_y+1,z,surfaceY));
+    const auto fallback_key=BiomeKeyRefForId(cave_biome);
+    const BiomeKey &cave_key=sampled_key ? static_cast<const BiomeKey &>(*sampled_key) : fallback_key.Get();
     const bool is_builtin_cave = cave_biome == BiomeId::LushCaves ||
                                  cave_biome == BiomeId::DripstoneCaves ||
                                  cave_biome == BiomeId::DeepDark;
@@ -2253,6 +2451,16 @@ bool TryPlaceCaveFeatures(
   }
   return false;
 }
+
+bool TryPlaceCaveFeatures(WorldGenContext &ctx,int x,int z,int surfaceY,
+    const std::function<BiomeId(int,int,int,int)> &biome_at_3d,
+    const std::function<BiomeKey(int,int,int,int)> &biome_key_at_3d)
+{return TryPlaceCaveFeaturesImpl(ctx,x,z,surfaceY,biome_at_3d,biome_key_at_3d);}
+
+bool TryPlaceCaveFeaturesRef(WorldGenContext &ctx,int x,int z,int surfaceY,
+    const std::function<BiomeId(int,int,int,int)> &biome_at_3d,
+    const std::function<BiomeKeyRef(int,int,int,int)> &biome_key_at_3d)
+{return TryPlaceCaveFeaturesImpl(ctx,x,z,surfaceY,biome_at_3d,biome_key_at_3d);}
 
 bool TryPlaceLavaPool(WorldGenContext &ctx, int x, int z, int surfaceY,
                       BiomeId biome)
@@ -2340,5 +2548,8 @@ bool TryPlaceFirePatch(WorldGenContext &ctx, int x, int z, int surfaceY,
   ctx.AccumulateDirtyColumn(surfaceY, surfaceY + 2);
   return true;
 }
+
+size_t GetFeatureRuntimeInlineBytes() noexcept
+{return sizeof(ScatterChunkCounts)+sizeof(ObjectFeatureDiagnosticsEnabled)+sizeof(ObjectFeatureChunk);}
 
 } // namespace cutum

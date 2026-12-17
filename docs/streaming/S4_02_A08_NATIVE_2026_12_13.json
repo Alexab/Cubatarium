@@ -1,0 +1,73 @@
+{
+  "head": "7a31c790a1973d52834462000ef9e46a74dfdada",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r2\\postcommit-witness.json",
+    "sha256": "764b89080fafb652ffa8914d1a5cded2b9066fb29d63263ea61dd968d0c00f2e",
+    "bytes": 3302
+  },
+  "scope": "A08 actual Q11 and Q12 Release world transitions after shore admission changes. Single CPU flat startup via flight simulator. No aggregate S6 claim.",
+  "cases": [
+    "Synchronous and asynchronous duplicate share one entry. Fluid maps all three routes become current after invalidation.",
+    "Temporary quiesce retains both owners. World change retires both. Veto preserves old resident, unload retires, fresh reissue succeeds.",
+    "Streaming drain and replacement drain see seed, actual shore edit, light, save, invalidated and refreshed map, fresh incarnation, no old world, terminal, no pending seed or shore.",
+    "Face dedupe and missing peer retention, current successor, removal and fresh reissue, world epoch and replacement successor, actual overlay, dependency transfer, same-state refusal and current successor."
+  ],
+  "commands": {
+    "desktop": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "lease": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1\\lease",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480",
+      "--probe-terrain-save-failure",
+      "--flat-publication"
+    ]
+  },
+  "expected": "cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+  "timeout_seconds": {
+    "desktop": 1800,
+    "lease": 1200
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "release-provenance.json",
+    "lease/flight_sim_report.json",
+    "lease/smoke-verdict.json",
+    "lease/terrain-save-probe/report.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a08_native.py",
+  "reader_timeout": 120,
+  "acceptance": "Frozen sources, valid build and executable, config and input world restored. Require runtime startup observation normal_shutdown generation_shutdown build_provenance terrain_save_failure save_error_ui PASS. Scoped smoke UNTESTED only outside required checks, record omissions. No unexpected FAIL. Joint capacity remains open.",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e"
+}

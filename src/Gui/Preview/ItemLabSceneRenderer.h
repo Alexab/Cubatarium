@@ -29,6 +29,8 @@ struct ItemLabSceneParams
 class UItemLabSceneRenderer
 {
 public:
+  template<class Inspector> void InspectCatalogDomain(Inspector &out) const
+  {out.Viewmodel(Fp.get());}
   UItemLabSceneRenderer(
       std::shared_ptr<UItemDefinitionStorage> items,
       std::shared_ptr<UBlockDefinitionStorage> blocks,
@@ -39,6 +41,9 @@ public:
       std::shared_ptr<UShaderManager> shaders);
   ~UItemLabSceneRenderer();
   void Invalidate();
+  void InspectVisualAssets(VisualAssetCensus &census) const;
+  void InspectGpuBuffers(class TerrainGpuBufferCensus &out) const;
+  void InspectRenderImages(class RenderImageCensus &out) const;
   size_t DrawCount() const { return LastDrawCount; }
   bool SourceMatches() const { return LastSourceMatches; }
   bool BowSupportContact() const { return LastBowSupportContact; }

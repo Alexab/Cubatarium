@@ -1,0 +1,47 @@
+{
+  "stage": "RC1 R5 repeat only",
+  "purpose": "Confirm original result within noise band but monotonically increasing process memory. Repeat the same scripted warmup plus five cycles once. Preserve all original samples. Require identical predeclared ranges and no persistent growth in the repeat. A repeated monotonic increase or out-of-range value remains open.",
+  "source": "4889e2d41461ff3d08d7f2eb80f1185f0bc8421f",
+  "exe": {
+    "path": "build/desktop-msvc/early-rc1-17/Cubatarium.exe",
+    "sha256": "a435751de77cc8395b64dfdba6c28e4e41fff1e62bff2f290360b89d0e409e1f"
+  },
+  "previous": {
+    "path": "docs/streaming/EARLY_RC1_RESULT_2026_12_17.json",
+    "sha256": "ce860fb97c3b9cb424dc0b90aee5cd19a3db87436d417d8effef79da2bf8fbc9"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "criteria": "Single-process sequence requires warmup and five menu returns. No substitution by restarting game. Use 5 s quiet menu holds, compare after warmup and all five. Predeclare peak-to-peak of last four menu samples <= max(32 MiB,5% median) process private bytes, <= max(32 MiB,5% median) GPU usage per segment, no persistent positive trend or accumulation of live objects. Ambiguous results remain open. Load same isolated save after each return. One warmup plus five identical 48-block out and back routes. Two seconds in world, five seconds in menu. Keep initial load and normal shutdown. Check counts of resident chunks, light fields, selected GPU buffers and render images.",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\rc1-r5-confirm-17",
+  "check": {
+    "name": "cycles",
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\rc1-r5-confirm-17\\cycles",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "1000",
+      "--idle-seconds",
+      "1",
+      "--stop-seconds",
+      "2",
+      "--process-timeout",
+      "1230",
+      "--startup-only",
+      "--menu-cycles"
+    ],
+    "timeout_seconds": 1330,
+    "cwd": "."
+  }
+}

@@ -1,0 +1,552 @@
+{
+  "status": "INCOMPLETE_CALLBACK_CONTEXT9_WORKER_STILL_OWNS_RESULT",
+  "tested_head": "af5bd43d4b3bdfb481942f145889e697a3ea713d",
+  "measurement": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-context-r1\\measurement.json",
+    "sha256": "95a95b8bc6efdd010674c4528370af3ba312ba3bae4e74c5a9357d9771f61b88",
+    "bytes": 405416
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_CONTEXT9_CONTRACT_2026_12_11.json",
+    "sha256": "eb062d897a8466a54bf527f15c09e12d230de0cf21e583c4d516eb3a5c315d6a",
+    "bytes": 1622
+  },
+  "build": {
+    "configuration": "Release",
+    "exit_code": 0,
+    "session": 94514,
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "sha256": "f46cb52bd505c24c6ea4f5bc931e656f56c515868f751d68d5708967267d0dba",
+      "bytes": 16329216
+    }
+  },
+  "rows": [
+    {
+      "index": 9,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 0,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 0,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "last_owner": {
+        "async_light": true,
+        "boundary_dependency": false,
+        "capture": false,
+        "current_drawable": false,
+        "data_preserved": true,
+        "deferred_visible": false,
+        "dirty": false,
+        "flow_repair": false,
+        "held": false,
+        "light_max_y": -1,
+        "light_min_y": 0,
+        "light_queue_size": 0,
+        "pending_light": true,
+        "publication": 0,
+        "relight_in_deque": false,
+        "relight_keyed": false,
+        "round": 32
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-context-r1\\9\\outcome.json",
+        "sha256": "3b091502eb21ab25c8ab187edf5c58e654b09d4402421a9c4d2bc50f706648d9",
+        "bytes": 1274
+      }
+    },
+    {
+      "index": 10,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 0,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 0,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "last_owner": {
+        "async_light": true,
+        "boundary_dependency": false,
+        "capture": false,
+        "current_drawable": false,
+        "data_preserved": true,
+        "deferred_visible": false,
+        "dirty": false,
+        "flow_repair": false,
+        "held": false,
+        "light_max_y": -1,
+        "light_min_y": 0,
+        "light_queue_size": 0,
+        "pending_light": true,
+        "publication": 0,
+        "relight_in_deque": false,
+        "relight_keyed": false,
+        "round": 32
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-context-r1\\10\\outcome.json",
+        "sha256": "2af5d3eef34e300103981bb12d5c33a113b0d4dd5a1dba04fc96e521a6cc90f1",
+        "bytes": 1279
+      }
+    },
+    {
+      "index": 11,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 0,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 0,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "last_owner": {
+        "async_light": true,
+        "boundary_dependency": false,
+        "capture": false,
+        "current_drawable": false,
+        "data_preserved": true,
+        "deferred_visible": false,
+        "dirty": false,
+        "flow_repair": false,
+        "held": false,
+        "light_max_y": -1,
+        "light_min_y": 0,
+        "light_queue_size": 0,
+        "pending_light": true,
+        "publication": 0,
+        "relight_in_deque": false,
+        "relight_keyed": false,
+        "round": 32
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-context-r1\\11\\outcome.json",
+        "sha256": "c3c680303ff12403f1de902407de1eaf4fd01ca782197f62a891bd145b674e15",
+        "bytes": 1277
+      }
+    },
+    {
+      "index": 12,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 0,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 0,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "last_owner": {
+        "async_light": true,
+        "boundary_dependency": false,
+        "capture": false,
+        "current_drawable": false,
+        "data_preserved": true,
+        "deferred_visible": false,
+        "dirty": false,
+        "flow_repair": false,
+        "held": false,
+        "light_max_y": -1,
+        "light_min_y": 0,
+        "light_queue_size": 0,
+        "pending_light": true,
+        "publication": 0,
+        "relight_in_deque": false,
+        "relight_keyed": false,
+        "round": 32
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-context-r1\\12\\outcome.json",
+        "sha256": "1239a1cc1e168b12b6cca442f26525210748c168af2584069f6a23eb30b1f3bf",
+        "bytes": 1277
+      }
+    },
+    {
+      "index": 13,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 0,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 0,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "last_owner": {
+        "async_light": true,
+        "boundary_dependency": false,
+        "capture": false,
+        "current_drawable": false,
+        "data_preserved": true,
+        "deferred_visible": false,
+        "dirty": false,
+        "flow_repair": false,
+        "held": false,
+        "light_max_y": -1,
+        "light_min_y": 0,
+        "light_queue_size": 0,
+        "pending_light": true,
+        "publication": 0,
+        "relight_in_deque": false,
+        "relight_keyed": false,
+        "round": 32
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-context-r1\\13\\outcome.json",
+        "sha256": "f77461e61bd9908c699cbf233da73775f3ff8eb8ac1d986b4ed0f383ebddef72",
+        "bytes": 1277
+      }
+    },
+    {
+      "index": 20,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 0,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 0,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "last_owner": {
+        "async_light": true,
+        "boundary_dependency": false,
+        "capture": false,
+        "current_drawable": false,
+        "data_preserved": true,
+        "deferred_visible": false,
+        "dirty": false,
+        "flow_repair": false,
+        "held": false,
+        "light_max_y": -1,
+        "light_min_y": 0,
+        "light_queue_size": 0,
+        "pending_light": true,
+        "publication": 0,
+        "relight_in_deque": false,
+        "relight_keyed": false,
+        "round": 32
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-context-r1\\20\\outcome.json",
+        "sha256": "0702d57f0077ce52ebaeebc143d80ae582d8d33ce6e64e074987ec1a58418ded",
+        "bytes": 1278
+      }
+    },
+    {
+      "index": 21,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 0,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 0,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "last_owner": {
+        "async_light": true,
+        "boundary_dependency": false,
+        "capture": false,
+        "current_drawable": false,
+        "data_preserved": true,
+        "deferred_visible": false,
+        "dirty": false,
+        "flow_repair": false,
+        "held": false,
+        "light_max_y": -1,
+        "light_min_y": 0,
+        "light_queue_size": 0,
+        "pending_light": true,
+        "publication": 0,
+        "relight_in_deque": false,
+        "relight_keyed": false,
+        "round": 32
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-context-r1\\21\\outcome.json",
+        "sha256": "66664b92b203c989566a48be2dd292d79745842bebec186d54b379270d239a29",
+        "bytes": 1279
+      }
+    },
+    {
+      "index": 28,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 0,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 0,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "last_owner": {
+        "async_light": true,
+        "boundary_dependency": false,
+        "capture": false,
+        "current_drawable": false,
+        "data_preserved": true,
+        "deferred_visible": false,
+        "dirty": false,
+        "flow_repair": false,
+        "held": false,
+        "light_max_y": -1,
+        "light_min_y": 0,
+        "light_queue_size": 0,
+        "pending_light": true,
+        "publication": 0,
+        "relight_in_deque": false,
+        "relight_keyed": false,
+        "round": 32
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-context-r1\\28\\outcome.json",
+        "sha256": "eebd4be737b4aa28eba902b12fb6d4cec832f29cdfb31d26fdc1a20e5a82abb8",
+        "bytes": 1278
+      }
+    },
+    {
+      "index": 29,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 0,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 0,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "last_owner": {
+        "async_light": true,
+        "boundary_dependency": false,
+        "capture": false,
+        "current_drawable": false,
+        "data_preserved": true,
+        "deferred_visible": false,
+        "dirty": false,
+        "flow_repair": false,
+        "held": false,
+        "light_max_y": -1,
+        "light_min_y": 0,
+        "light_queue_size": 0,
+        "pending_light": true,
+        "publication": 0,
+        "relight_in_deque": false,
+        "relight_keyed": false,
+        "round": 32
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-context-r1\\29\\outcome.json",
+        "sha256": "6877cb00a7beaa98a7a3d18de9b0efd90c00213fc3a6a48ae1e89f6c92ef77cc",
+        "bytes": 1276
+      }
+    }
+  ],
+  "finding": "Real resident scene now has all six peers in all nine cases. However all 32 immediate consumer quanta finish while async_light remains true; field revision remains zero. A live worker owner is measured, not a lost result. Poll count is not actual worker completion. No current drawable acceptance.",
+  "next_action": "Same scene and consumers, separately registered worker-aware variant. After actual relight capture, invoke production WaitForPendingRelightJobsFor(50ms) then drain real results; record wait return, inflight and completed counts. Retain original 32 rounds/10-second total bound. Never restart jobs due to observation expiry. No source or queue replay, synchronous mock computation or fabricated light installs.",
+  "B05_complete": false,
+  "physical_publication_consumer_qualified": false
+}

@@ -1,0 +1,117 @@
+{
+  "schema": "engine-s5-02-atlas-binding-acceptance.v1",
+  "date": "2026-11-29",
+  "package": "S5.02",
+  "status": "OPEN",
+  "reviewed_commit": "d511c36eb2907d8da2f016d4077c1338466d9f10",
+  "scope": "Existing plan steps 22 and 23. Reviewed the GL 3.3 and GLES 3 section-light atlas, binding table and page lifecycle using existing Release evidence.",
+  "requirements": [
+    {
+      "id": "format-device-limits-and-logical-storage-cap",
+      "status": "PASS",
+      "production": "SectionLightAtlas::Initialize queries the 3D texture extent and combined texture units. SectionLightAtlas::Layout::Choose bounds the R8UI atlas by device extent, byte budget and page count. SectionLightBindingTable::Initialize queries the 2D extent and units, clamps the metadata layout to the device, and rejects a caller binding limit above 1,048,576. Two RGBA32UI texels per entry stay in the same row.",
+      "default_policy": {
+        "atlas_budget_bytes": 33554432,
+        "page_limit": 4096,
+        "page_edge_texels": 20,
+        "page_bytes": 8000,
+        "binding_limit": 4096,
+        "bindings_per_row_max": 128,
+        "metadata_texel_bytes": 16,
+        "metadata_texel_hard_limit": 2097152,
+        "reserved_ordered_pages": 1,
+        "reserved_ordered_bindings": 1
+      },
+      "full_native_observation": {
+        "atlas_format": "GL_R8UI",
+        "atlas_dimensions": [320, 320, 320],
+        "atlas_allocated_pages": 4096,
+        "atlas_logical_bytes": 32768000,
+        "metadata_format": "GL_RGBA32UI",
+        "metadata_dimensions": [256, 32],
+        "metadata_logical_bytes": 131072,
+        "total_logical_image_bytes": 32899072
+      },
+      "controls": "Release driver checks 256-device layout, impossible dimensions, insufficient bytes, zero pages, large limit arithmetic, invalid or aliased texture units, actual bounded allocations, capacity saturation and a reserved one-page/one-binding fallback."
+    },
+    {
+      "id": "generation-aba-fence-and-explicit-release-reuse",
+      "status": "PASS_SCOPED_DRIVER",
+      "production": "SectionLightBindingTable invalidates metadata before release and generation increment. The atlas keeps the last-reference page in Retired behind a GPU fence and keeps an unsuccessful fence or exhausted generation out of the free list. Atlas and binding table incarnations distinguish reset handles; the shader checks binding generation and both words of the table incarnation.",
+      "checks": "Actual GL3.3 and GLES3 driver probes inspect all 8,000 field cells. Under one-page pressure, a new binding fails while the predecessor page is live and after release until collection. A completion fence permits the same page and binding index with a new generation. The shader rejects the stale handle and reads the current bytes. Reset with identical slot and generation still rejects the previous incarnation. The ordered reserved page passes queued upload/draw tests without waiting or reading between draws.",
+      "negative_controls": "Archived driver controls detect recycling a retired atlas page before collection, ignoring generation and ignoring table incarnation. The actual final lease release also retries after a controlled caller GL error."
+    },
+    {
+      "id": "released-cache-publication-to-fenced-reuse",
+      "status": "UNTESTED",
+      "source_join": "UChunkMeshCache::RemoveChunk reaches EraseGreedyChunk. Published batches and draw metadata can still share their SectionRenderLightBinding. Its final Entry owner triggers SectionLightBindingTable::Release; the table drops the atlas reference and the final page release inserts a fence. The render thread later runs CollectRetired.",
+      "available_evidence": "The real catalog publication fixture erases the cache and checks retained draw metadata's owning references, then resets the light store. The physical publication fixture exercises the actual one-slot final-owner release/refusal/reuse with a directly prepared binding. The atlas fixture proves pending fence behavior and stale shader rejection by direct table release.",
+      "remaining_check": "Extend the existing section_render_light_bindings_driver_test with a one-page one-binding store. Publish mesh A with a current physical field and submit an integer probe draw while retaining its draw lease. Remove A with cache.RemoveChunk and verify the retained lease still holds capacity. Drop the last lease and verify B cannot acquire the page before fence collection. After collection publish B with distinct bytes and compare the reused index and incremented generation. Read the earlier draw as A, reject A's stale shader words and read B through the new handle. Confirm the same atlas and metadata extents throughout."
+    }
+  ],
+  "evidence": {
+    "native_and_common_driver_provenance": {
+      "git_sha_at_build": "cc5dd15d2ba60b559369f4ddb3234a7a8de7decf",
+      "source_snapshot_sha256": "14b81b0fd7518ea28d35cdd0ae744e803d6a9fc12b27ecb95de489ce6c66eb71",
+      "record": {
+        "path": "build/desktop-msvc/s4-render-images-provenance.json",
+        "sha256": "95342ea130ff6880706ee80c496df450ada57d796d6676968a51b56531d061c9"
+      },
+      "unchanged_production_files": {
+        "src/Render/Lighting/SectionLightAtlas.cpp": "e3669a7983f15a4f262126d98e2dcc90615a69b041d6a2f6c0de80e34803c7de",
+        "src/Render/Lighting/SectionLightAtlas.h": "f232750bf748e3571f67997a5e8ee55581783597318ffc5b3a09be8b72d816f4",
+        "src/Render/Lighting/SectionLightBindingTable.cpp": "863eefbe45e69703dc54f0ff495f2d527be05191eb976c3d9f46c3bcbda105bf",
+        "src/Render/Lighting/SectionLightBindingTable.h": "6a4de539fdca8787869169dca0956cd57e02252de3fe06964b1e086dbefb4918",
+        "src/Render/Lighting/SectionRenderLightBindings.cpp": "18fd8654702a9620cbbf214bdd0e54bd0bcb10619d9ca63e373398604a7a8213",
+        "src/World/Lighting/SectionLightVolume.h": "2f49aab59c6438aae8ec2ec0aed6b2aa2e5db3a41a09c7a96094cdf69426317a"
+      }
+    },
+    "native_full_level_zero_extents": {
+      "path": "build/desktop-msvc/s4-render-images-full-native/owner-domain/flight-in-game.json",
+      "sha256": "9a242a0150f977f551e9f6498b1d882fabb38d6795f153a6a11a3ed34bb8c698"
+    },
+    "retained_native_verdict": {
+      "path": "build/desktop-msvc/s4-render-images-full-native/smoke-verdict.json",
+      "sha256": "e0d3cd0803725776357d0f97b86a3232e29d87828828f007a8a89a41bd34fb75"
+    },
+    "real_gl_level_zero_and_fence_fixture": {
+      "path": "build/desktop-msvc/s4-render-images-final-fixture.json",
+      "sha256": "eaf0df6f05dce8d86108ce85062e29345496f451695f800ec2d3feb9f9740e02"
+    },
+    "desktop_gl3_3_atlas_driver": {
+      "path": "build/desktop-msvc/s4-render-images-light-atlas-desktop.log",
+      "sha256": "cc5bc51c47ab394b30d828dea0053ee5511fd12c950500736c6c489eda63feed"
+    },
+    "gles3_atlas_driver": {
+      "path": "build/desktop-msvc/s4-render-images-light-atlas-gles.log",
+      "sha256": "5587401f1ffc71d69383cbbd6cea95a4ecd9167a78ef983c0ff21454379ba8b0"
+    },
+    "evicted_source_retains_metadata_owners": {
+      "path": "build/desktop-msvc/s4-render-images-publication-gl.json",
+      "sha256": "7ba0826b82e4c2968613f6c6cb6abc4ab71d96206193ff52117056be967cdf13"
+    },
+    "physical_publication_and_final_lease": {
+      "source_commit": "b7e8e5fbd47400635fea5e69e040df7a6334818c",
+      "unchanged_TestFirstComputedLightPublication_body_sha256": "734c286b10a583290a0d65dcb836f18dd8ff37f378c10f3e76ea0aae8e973b17",
+      "driver_log": {
+        "path": "build/desktop-msvc/s4-mesh-completion-delivery-storage/gl-ctest.log",
+        "sha256": "3ae0e67c5084c7a259acc55f76e15e394bac3086ff1f6728405b96bb2cac50fa"
+      }
+    },
+    "negative_controls": {
+      "early_recycling": {
+        "path": "build/desktop-msvc/engine-section-light-atlas-retirement-red-test.log",
+        "sha256": "49671e34ac306b3ceba6cf0584ab5e8dad8d525037ee9b9c3db20a6936330569"
+      },
+      "ignored_generation": {
+        "path": "build/desktop-msvc/engine-section-light-binding-generation-red-test.log",
+        "sha256": "f6ab4a4c8424488724a4bb702dd47ee242c6c0cff4755f3c91213c67c1079667"
+      },
+      "ignored_incarnation": {
+        "path": "build/desktop-msvc/engine-section-light-binding-incarnation-red-test.log",
+        "sha256": "97cc449015ec2b9e5afdcc97416e7e78c927bc538a4a4689c4e06486cd3e348b"
+      }
+    }
+  },
+  "scope_limits": "Logical image allocation sizes cover the configured atlas and binding texture. Physical driver storage and process memory retain their separate E12 evidence. The saved Full startup aggregate is UNTESTED. No new builds or test runs were performed for this review."
+}

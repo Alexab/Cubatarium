@@ -1,0 +1,603 @@
+{
+  "schema": "s4.02.c06.rq02.running-mesh-catalog-join.acceptance.v1",
+  "date": "2026-11-30",
+  "requirement": "LIMIT-C1.Q03_Q05/C06.RQ02 supplied running owner edge",
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "preregistration": {
+    "path": "docs/streaming/S4_02_C06_RQ02_RUNNING_MESH_CATALOG_JOIN_SLICE_2026_11_30.json",
+    "size_bytes": 6290,
+    "sha256": "bbac9f863ebc9f57fb9717c87cd9e1cb41f0c694d363ba70d0703329299f1fab"
+  },
+  "prerequisites": [
+    {
+      "path": "docs/streaming/S4_02_C06_RQ01_QUEUE_OWNERS_CERTIFICATE_2026_11_26.json",
+      "size_bytes": 25252,
+      "sha256": "6dd23b2f11e6df78632811ecde0d7010124dcbb9bc1268776de605981681931c"
+    },
+    {
+      "path": "docs/streaming/S4_02_C06_GT01_SOURCE_PROFILES_2026_11_26.json",
+      "size_bytes": 8532,
+      "sha256": "e0bd3bf0aac0bcc9ee9c7f3221ad2e0caacceee36bca5c34bf91f436bba19a33"
+    },
+    {
+      "path": "docs/streaming/S4_02_C06_FINAL_PROFILE_BINDINGS_CERTIFICATE_2026_11_26.json",
+      "size_bytes": 62718,
+      "sha256": "1c6d521ee36c00a22049d5aa17c962f2bf24068ba62437999e29562c734c0d34"
+    }
+  ],
+  "identity": {
+    "baseline_source": "4169aef5a",
+    "fixture_source": "efaa992c4",
+    "independent_oracle_source": "020e62304",
+    "release_registration": "a14bb8704",
+    "profile": "Windows desktop x64 Release, pinned MSVC named catalog layout",
+    "target": "decor_mesh_integration_test",
+    "test": "catalog_running_mesh_owner_join_test",
+    "source_refs": [
+      {
+        "path": "src/Test/RunningMeshCatalogJoinFixture.h",
+        "size_bytes": 25142,
+        "sha256": "bd23cdd77f6aeca45b5414966c9803faafb1afb1f3383cd0c48f6261680baa76"
+      },
+      {
+        "path": "src/Test/CatalogQueueOwnersCommon.h",
+        "size_bytes": 4101,
+        "sha256": "5f502c189a38a3fd7bf85577c263d59253830b1aea0a2605d8276c893d2ddbf4"
+      },
+      {
+        "path": "src/Test/CatalogMeshQueueOwners.h",
+        "size_bytes": 4511,
+        "sha256": "5b67b39f642a90c4613fbda527c0a981de59da5c74765385bc102bfdbaa0d4b2"
+      },
+      {
+        "path": "src/WorldGen/Core/CatalogRuntimeDomain.h",
+        "size_bytes": 4862,
+        "sha256": "ae4b0790f2f20c6cf9edc64fa5cd4979d9ee8d9d5a95933dddb698b8b4523e75"
+      },
+      {
+        "path": "src/WorldGen/Core/CatalogPublicationRoots.h",
+        "size_bytes": 4227,
+        "sha256": "374b507d5de7e9227a2ee38a2894d6443ea23a4cc84ee431987286c946fdc6b6"
+      },
+      {
+        "path": "src/WorldGen/Core/CatalogStorageCensus.h",
+        "size_bytes": 16271,
+        "sha256": "e0b01939b6758d9ae26b3192831e3384b6e90c95ba2db1e50a851baec99e5e39"
+      },
+      {
+        "path": "src/WorldGen/Core/CatalogConstructionComposition.h",
+        "size_bytes": 8417,
+        "sha256": "4c8db9b7c93b23ede922430fbbdcd649ad54854220c1a6c6b46756b86ef7eb0c"
+      },
+      {
+        "path": "src/WorldGen/Core/MergeSourceEnvelope.h",
+        "size_bytes": 6650,
+        "sha256": "f0b93d1d5eb13c12c66bf68644e63442a636141843c262295a999338f40d92ae"
+      },
+      {
+        "path": "src/Blocks/BlockDefinitionStorage.h",
+        "size_bytes": 2872,
+        "sha256": "5d2bb66f4debf7d7dd0e82b3bdb5a365939714ae01696a8f7c6c9db9ca0f4172"
+      },
+      {
+        "path": "src/Render/Mesh/AsyncMeshBuilder.cpp",
+        "size_bytes": 41646,
+        "sha256": "8c4419e96f8a5725a6d4d95aff7571194563d49a61f84a05efef33c8dcfd03d2"
+      },
+      {
+        "path": "tools/engine_running_mesh_catalog_join.py",
+        "size_bytes": 15125,
+        "sha256": "3ad63ade04bd42f327225e8df285d2def017e62efd56740454089f180ef776c7"
+      },
+      {
+        "path": "tools/test_engine_running_mesh_catalog_join.py",
+        "size_bytes": 14125,
+        "sha256": "7a1586f7cc1ae3a349da1f51e0e4995193e4486e2b73d7adbfaf5a9010cfb5d6"
+      }
+    ],
+    "prior_oracles_immutable": [
+      {
+        "path": "tools/engine_packed_host_phases.py",
+        "size_bytes": 29313,
+        "sha256": "64721ee41fe85b4077fdcfa642887e076cba17846871470189cf42f6ef8103b5",
+        "unchanged_from": "4169aef5a"
+      },
+      {
+        "path": "tools/engine_packed_active_worker.py",
+        "size_bytes": 20171,
+        "sha256": "de0d4fcd346d7a2480b4cb3a1fddf46e51463458b29fb6246fa6b843a5b41505",
+        "unchanged_from": "4169aef5a"
+      },
+      {
+        "path": "tools/engine_packed_active_cohort.py",
+        "size_bytes": 22334,
+        "sha256": "80d4f75010a7c42ca3c27d60f0779d1db2cabd7c3218db0445feab8397c5b1a4",
+        "unchanged_from": "4169aef5a"
+      },
+      {
+        "path": "tools/engine_stock_transient_join.py",
+        "size_bytes": 19204,
+        "sha256": "bb7fea8136daf1f238eb4ed68ab0761471e8f1e198d928c7da46340ff431e0ae",
+        "unchanged_from": "4169aef5a"
+      }
+    ]
+  },
+  "verification": {
+    "first_release_build": "PASS per retained root log",
+    "actual_ctests": "PASS_5_OF_5",
+    "focused_python_units_passed": 18,
+    "first_actual_strict_replay": "PASS_SCOPED_RUNNING_MESH_A_CURRENT_B_CATALOG_JOIN",
+    "actual_copy_negatives_passed": 46,
+    "original_input_bytes_unchanged": true,
+    "working_bytes_exactly_restored": true,
+    "full_checker_receipt_exactly_restored": true,
+    "no_failed_oracle_or_control_runs_in_this_slice": true,
+    "no_production_or_existing_tool_changes_by_oracle_agent": true,
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-running-mesh-catalog-join/coordinated-prereg-r1.json",
+        "size_bytes": 2795,
+        "sha256": "1be5e07955efc90ceadabc095f7aef8d4bb2d54d63fd83f27fe0d5745b63f4f5"
+      },
+      {
+        "path": "build/desktop-msvc/s4-running-mesh-catalog-join/driver-r1.json",
+        "size_bytes": 8774,
+        "sha256": "ca8cecc725c496be2dac239b33f9d3b8bfbe13de2a05d8282eccdbb8366b63ec"
+      },
+      {
+        "path": "build/desktop-msvc/s4-running-mesh-catalog-join/decor-r1.exe",
+        "size_bytes": 9470464,
+        "sha256": "fee81420a9bb494b6cb6f8573a193bfcc87c63aaa322212d94ecf68183c4e0d1"
+      },
+      {
+        "path": "build/desktop-msvc/s4-running-mesh-catalog-join/release-build-r1.log",
+        "size_bytes": 5819,
+        "sha256": "9f248e323c27a909578f0cf13fbd1a37d92f96b5ad51b698f387abb77c6386e9"
+      },
+      {
+        "path": "build/desktop-msvc/s4-running-mesh-catalog-join/ctest-r1.log",
+        "size_bytes": 1013,
+        "sha256": "7e615f800f4560ff51769ecce3a1c63e889ff3447e0124506ff268f87b096cc1"
+      },
+      {
+        "path": "build/desktop-msvc/s4-running-mesh-catalog-join/LastTest-r1.log",
+        "size_bytes": 12292,
+        "sha256": "e2e09ea26faaee2591f3cc4e59bc0375dc26f0a36571f4c2a0b09f5fd7d1cfc1"
+      },
+      {
+        "path": "build/desktop-msvc/s4-running-mesh-catalog-join/validator-unit-r1.log",
+        "size_bytes": 3266,
+        "sha256": "59398753f0c7b2e9104e7a7bc2aa821a0ad27be490c29613f92bc173ef6cc938"
+      },
+      {
+        "path": "build/desktop-msvc/s4-running-mesh-catalog-join/validator-replay-r1.json",
+        "size_bytes": 1799,
+        "sha256": "a22873b052ba0fcdd04e4407854f4d93905d887ae9e1af22cd79756620378358"
+      },
+      {
+        "path": "build/desktop-msvc/s4-running-mesh-catalog-join/validator-replay-r1.log",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "build/desktop-msvc/s4-running-mesh-catalog-join/running-catalog-actual-controls.py",
+        "size_bytes": 10550,
+        "sha256": "9391a1957209e7a2f942d265804b22469ee320169db77c3f0fbc6e4af4bc1f86"
+      },
+      {
+        "path": "build/desktop-msvc/s4-running-mesh-catalog-join/actual-data-controls-r1.log",
+        "size_bytes": 184,
+        "sha256": "207059de2f20fa50063bb3d743a3c2fddedb005f68659514bbd03c0f7e3f03f5"
+      },
+      {
+        "path": "build/desktop-msvc/s4-running-mesh-catalog-join/actual-data-controls-r1/actual-data-controls.json",
+        "size_bytes": 26050,
+        "sha256": "f956517235f8e77fc4323afd05ba62991439647d5757033b101f6c02f6f03560"
+      }
+    ]
+  },
+  "actual_typed_owner": {
+    "builder": 468542424512,
+    "cancel_ns": 1613089702333900,
+    "coord": [
+      0,
+      0,
+      0
+    ],
+    "current_catalog": 1581592255456,
+    "definitions": 1581591986384,
+    "geometry_catalog": 1581592086464,
+    "hold_ns": 1613089702290000,
+    "idle_ns": 1613089702349800,
+    "inspect_ns": 1613089702328400,
+    "job": 1,
+    "previous_catalog": 1581592086464,
+    "publish_ns": 1613089702305200,
+    "publisher_thread": 4004,
+    "release_ns": 1613089702334100,
+    "render_light_present": false,
+    "result_catalog": 1581592086464,
+    "result_credit_present": false,
+    "same_shared_owner": true,
+    "snapshot_id": 1581592191272,
+    "source_revision": 71,
+    "submit_epoch": 1,
+    "worker_thread": 22676,
+    "world_geometry": 1581592066208
+  },
+  "actual_primitive_layout": {
+    "bucket_entry_bytes": 16,
+    "by_id_node_bytes": 320,
+    "by_id_value_bytes": 304,
+    "catalog_bytes": 128,
+    "current": {
+      "block_id": 8,
+      "by_id": {
+        "buckets": 8,
+        "entries": 1
+      },
+      "catalog": 1581592255456,
+      "definition_name": {
+        "capacity": 15,
+        "external": false,
+        "size": 5
+      },
+      "definition_name_value": "stone",
+      "dig_groups": {
+        "buckets": 8,
+        "entries": 0
+      },
+      "display_fill_byte": 118,
+      "display_name": {
+        "capacity": 4111,
+        "external": true,
+        "size": 4096
+      },
+      "display_uniform": true,
+      "name_key": {
+        "capacity": 15,
+        "external": false,
+        "size": 5
+      },
+      "name_key_value": "stone",
+      "name_to_id": {
+        "buckets": 8,
+        "entries": 1
+      },
+      "types_capacity": 0,
+      "types_size": 0
+    },
+    "dig_node_bytes": 56,
+    "dig_value_bytes": 40,
+    "name_node_bytes": 56,
+    "name_value_bytes": 40,
+    "previous": {
+      "block_id": 8,
+      "by_id": {
+        "buckets": 8,
+        "entries": 1
+      },
+      "catalog": 1581592086464,
+      "definition_name": {
+        "capacity": 15,
+        "external": false,
+        "size": 5
+      },
+      "definition_name_value": "stone",
+      "dig_groups": {
+        "buckets": 8,
+        "entries": 0
+      },
+      "display_fill_byte": 117,
+      "display_name": {
+        "capacity": 4111,
+        "external": true,
+        "size": 4096
+      },
+      "display_uniform": true,
+      "name_key": {
+        "capacity": 15,
+        "external": false,
+        "size": 5
+      },
+      "name_key_value": "stone",
+      "name_to_id": {
+        "buckets": 8,
+        "entries": 1
+      },
+      "types_capacity": 0,
+      "types_size": 0
+    },
+    "storage_bytes": 24,
+    "text_element_bytes": 1,
+    "types_element_bytes": 32
+  },
+  "actual_rows": {
+    "aliases": {
+      "alignment_upper_bytes": 468,
+      "catalog_handles": 3,
+      "catalogs": 2,
+      "control_upper_bytes": 192,
+      "diagnostic_bytes": 0,
+      "known_bytes": 9192,
+      "lists": 0,
+      "map_value_bytes": 688,
+      "named_payload_backing_bytes": 10888,
+      "object_bytes": 280,
+      "overflow": false,
+      "requested_source_upper_bytes": 11548,
+      "shared_owners": 3,
+      "source_upper_overflow": false,
+      "source_upper_supported": true,
+      "storage_wrappers": 1,
+      "strings": 6,
+      "tables": 6,
+      "text_bytes": 8224,
+      "tree_tables": 0,
+      "unordered_extra_bytes": 1696,
+      "unordered_model_supported": true,
+      "vector_allocations": 0,
+      "vector_bytes": 0
+    },
+    "current_only": {
+      "alignment_upper_bytes": 234,
+      "catalog_handles": 0,
+      "catalogs": 1,
+      "control_upper_bytes": 128,
+      "diagnostic_bytes": 0,
+      "known_bytes": 4608,
+      "lists": 0,
+      "map_value_bytes": 344,
+      "named_payload_backing_bytes": 5456,
+      "object_bytes": 152,
+      "overflow": false,
+      "requested_source_upper_bytes": 5818,
+      "shared_owners": 2,
+      "source_upper_overflow": false,
+      "source_upper_supported": true,
+      "storage_wrappers": 1,
+      "strings": 3,
+      "tables": 3,
+      "text_bytes": 4112,
+      "tree_tables": 0,
+      "unordered_extra_bytes": 848,
+      "unordered_model_supported": true,
+      "vector_allocations": 0,
+      "vector_bytes": 0
+    },
+    "final_current": {
+      "alignment_upper_bytes": 234,
+      "catalog_handles": 0,
+      "catalogs": 1,
+      "control_upper_bytes": 128,
+      "diagnostic_bytes": 0,
+      "known_bytes": 4608,
+      "lists": 0,
+      "map_value_bytes": 344,
+      "named_payload_backing_bytes": 5456,
+      "object_bytes": 152,
+      "overflow": false,
+      "requested_source_upper_bytes": 5818,
+      "shared_owners": 2,
+      "source_upper_overflow": false,
+      "source_upper_supported": true,
+      "storage_wrappers": 1,
+      "strings": 3,
+      "tables": 3,
+      "text_bytes": 4112,
+      "tree_tables": 0,
+      "unordered_extra_bytes": 848,
+      "unordered_model_supported": true,
+      "vector_allocations": 0,
+      "vector_bytes": 0
+    },
+    "omitted": {
+      "alignment_upper_bytes": 234,
+      "catalog_handles": 0,
+      "catalogs": 1,
+      "control_upper_bytes": 128,
+      "diagnostic_bytes": 0,
+      "known_bytes": 4608,
+      "lists": 0,
+      "map_value_bytes": 344,
+      "named_payload_backing_bytes": 5456,
+      "object_bytes": 152,
+      "overflow": false,
+      "requested_source_upper_bytes": 5818,
+      "shared_owners": 2,
+      "source_upper_overflow": false,
+      "source_upper_supported": true,
+      "storage_wrappers": 1,
+      "strings": 3,
+      "tables": 3,
+      "text_bytes": 4112,
+      "tree_tables": 0,
+      "unordered_extra_bytes": 848,
+      "unordered_model_supported": true,
+      "vector_allocations": 0,
+      "vector_bytes": 0
+    },
+    "previous_only": {
+      "alignment_upper_bytes": 234,
+      "catalog_handles": 1,
+      "catalogs": 1,
+      "control_upper_bytes": 64,
+      "diagnostic_bytes": 0,
+      "known_bytes": 4584,
+      "lists": 0,
+      "map_value_bytes": 344,
+      "named_payload_backing_bytes": 5432,
+      "object_bytes": 128,
+      "overflow": false,
+      "requested_source_upper_bytes": 5730,
+      "shared_owners": 1,
+      "source_upper_overflow": false,
+      "source_upper_supported": true,
+      "storage_wrappers": 0,
+      "strings": 3,
+      "tables": 3,
+      "text_bytes": 4112,
+      "tree_tables": 0,
+      "unordered_extra_bytes": 848,
+      "unordered_model_supported": true,
+      "vector_allocations": 0,
+      "vector_bytes": 0
+    },
+    "union": {
+      "alignment_upper_bytes": 468,
+      "catalog_handles": 2,
+      "catalogs": 2,
+      "control_upper_bytes": 192,
+      "diagnostic_bytes": 0,
+      "known_bytes": 9192,
+      "lists": 0,
+      "map_value_bytes": 688,
+      "named_payload_backing_bytes": 10888,
+      "object_bytes": 280,
+      "overflow": false,
+      "requested_source_upper_bytes": 11548,
+      "shared_owners": 3,
+      "source_upper_overflow": false,
+      "source_upper_supported": true,
+      "storage_wrappers": 1,
+      "strings": 6,
+      "tables": 6,
+      "text_bytes": 8224,
+      "tree_tables": 0,
+      "unordered_extra_bytes": 1696,
+      "unordered_model_supported": true,
+      "vector_allocations": 0,
+      "vector_bytes": 0
+    }
+  },
+  "actual_reservations": {
+    "after": {
+      "completed": 0,
+      "gpu_bytes": 0,
+      "result_bytes": 0,
+      "snapshot_bytes": 0,
+      "task_allocations": 0,
+      "task_bytes": 0,
+      "tracked_jobs": 0,
+      "work_slots": 0
+    },
+    "before": {
+      "completed": 0,
+      "gpu_bytes": 0,
+      "result_bytes": 0,
+      "snapshot_bytes": 0,
+      "task_allocations": 0,
+      "task_bytes": 0,
+      "tracked_jobs": 0,
+      "work_slots": 0
+    },
+    "cancelled_while_held": {
+      "completed": 0,
+      "gpu_bytes": 0,
+      "result_bytes": 0,
+      "snapshot_bytes": 38400,
+      "task_allocations": 1,
+      "task_bytes": 38680,
+      "tracked_jobs": 0,
+      "work_slots": 1
+    },
+    "held": {
+      "completed": 0,
+      "gpu_bytes": 0,
+      "result_bytes": 0,
+      "snapshot_bytes": 38400,
+      "task_allocations": 1,
+      "task_bytes": 38680,
+      "tracked_jobs": 1,
+      "work_slots": 1
+    }
+  },
+  "actual_retirement": {
+    "current_alive": true,
+    "late_completed": 0,
+    "late_discard_delta": 1,
+    "late_epoch_discard_delta": 1,
+    "old_expired_after_idle": true,
+    "old_live_after_cancel": true,
+    "old_live_while_held": true,
+    "retry_debt": 0,
+    "weak_visitor_alive": true
+  },
+  "independent_derivation": {
+    "authored_shape": "Publish20/21, one stone block8/name5, DisplayName length4096 filled u/v respectively, empty Types/DigGroups. Actual external DisplayName capacity4111 in each publication, distinct from synthetic unit capacity4096; bytes derive from observed primitive capacity and source layout, never from reported aggregate totals.",
+    "pinned_abi": "Catalog shell128, storage shell24, ById value304/node320, NameToId value40/node56, DigGroups value40/node56, bucket entry16, string32/char1.",
+    "per_catalog_known": "128 object +304 ById value +40 name value +4112 external text =4584 known bytes. Types backing0, diagnostic0.",
+    "per_catalog_unordered_extra": "ById links16+sentinel320+buckets128 =464; NameToId links16+sentinel56+buckets128 =200; empty DigGroups sentinel56+buckets128 =184; sum848.",
+    "per_catalog_named_payload": "4584+848=5432. This is the existing typed named payload source contribution, not measured ordinary-new heap.",
+    "storage_wrapper_once": "Current-only known object shell adds24 once: named5456. Union A+B plus one wrapper=10888; aliases have three visits but identical backing. Omitted A reproduces current-only5456 exactly and cannot satisfy the expected two-catalog binding.",
+    "requested_source_upper": "For each catalog39*(3strings+0vectorallocs+3tables)=234 source alignment allowance;64 per shared owner is separate conservative coallocation allowance. A5432+234+64=5730; B+wrapper5456+234+128=5818; union10888+468+192=11548.",
+    "row_upper_scope": "Existing BoundRetainedCatalogRequests supplied-root source upper. It neither observes actual allocation requests nor enumerates process/shared-control/weak-shell memory."
+  },
+  "lifetime_semantics": {
+    "owning_worker": 22676,
+    "publisher_thread": 4004,
+    "same_job": "Actual forced-stock job1, captured revision71. Borrowed result InputCatalog/GeometryInputs/catalogKeep alias A; same storage now Active B.",
+    "protocol": "Worker holds after geometry/pre-credit. Main publishes B, worker samples stable supplied typed graph, main cancels while worker remains held, releases gate, waits for task idle, then samples current-only B.",
+    "cancelled_while_held": "Tracked jobs become0 but same38680-byte one-task owner, one work slot and38400snapshot reservation remain; old A stays live.",
+    "after_idle": "A weak pointer expires, B remains current and retained weak visitor is still alive. No late result/retry debt, exactly one late submission-epoch discard. All task/admission state restores original zero census.",
+    "weak_coallocation_limit": "Old weak expiry proves A pointee destruction and retirement of its dynamic catalog containers/text. It does NOT prove that all5432 named bytes or its entire make_shared allocation were freed. The inline128-byte catalog shell now dead storage and control/coallocation can remain alive under weak visitors. E12 expired weak/coallocation source terms remain separate and unmeasured here.",
+    "final_current_limit": "The final_current5456-byte named typed census is not all remaining live heap and does not subtract or erase the old weak-held coallocation.",
+    "full_old_named_bytes_claimed_heap_freed": false,
+    "expired_weak_coallocation_freed_claimed": false,
+    "foreign_worker_or_TLS_traversal": false,
+    "strong_catalog_mirror": false
+  },
+  "negative_control_scope": {
+    "mode": "Offline strict verifier-input copies only, not engine fault injection.46/46 expected strict rejections on the actual immutable data, exact pristine working bytes and full checker receipt restored.",
+    "families": [
+      "wrong ABI/unsupported/overflow",
+      "authored version/name/table/bucket/text omissions",
+      "running A omission and alias/wrapper/control/alignment double or missing charges",
+      "payload versus requested source upper confusion",
+      "same pointer without shared ownership and wrong result/geometry/current roots",
+      "foreign/stale or expired owner phase",
+      "missing inline capture/task/admission owner or premature release",
+      "strong mirror/weak-expiry/current lifetime",
+      "late result/retry/epoch retirement and exact restore"
+    ]
+  },
+  "remaining_open": [
+    "Other queued/running/caller-owned/escaped roots and actual simultaneous cross-world topology",
+    "Mixed old-field plus material running catalog roots; existing queued dual-catalog proof remains separate",
+    "C06/E11 final actual shared-pointee union across full supplied application domain",
+    "E12 expired weak/control/coallocation, driver/backend/process memory",
+    "Original native/visual/performance/backend/full S0-S6 matrices and S4.02 package"
+  ],
+  "status": "SCOPED_RUNNING_MESH_A_CURRENT_B_RELEASE_PASS_C06_OPEN",
+  "root_accepted": true,
+  "retained_proposal": {
+    "path": "build/desktop-msvc/s4-running-mesh-catalog-join/acceptance-proposal.json",
+    "size_bytes": 22304,
+    "sha256": "69cde1fd65431ed85a22ecb107a92ef7c75c3edd6693f16d456c1d0f1ff89d2a"
+  },
+  "canonical_desktop_compile": {
+    "status": "PASS_COMPILE_AND_SOURCE_EXE_IDENTITY",
+    "record": {
+      "path": "build/desktop-msvc/s4-running-mesh-catalog-join/desktop-release-provenance-r1.json",
+      "size_bytes": 314778,
+      "sha256": "9975f60bbf6b6f1cad3155b3d998ecd454cb6e173bf2d2094e29d2d2c1516de1"
+    },
+    "retained_executable": {
+      "path": "build/desktop-msvc/s4-running-mesh-catalog-join/verified-Cubatarium-r1.exe",
+      "size_bytes": 20189696,
+      "sha256": "7cbd47a6da259b95f89d0febfa21f264926be055fedc06109b3f69d068277dea"
+    },
+    "build_log": {
+      "path": "build/desktop-msvc/s4-running-mesh-catalog-join/desktop-release-build-r1.log",
+      "size_bytes": 16062,
+      "sha256": "a908d3aac25fa9202d14ee5c8b68c039c067afdbec84bce389a55e2abea22c1c"
+    },
+    "preservation": {
+      "path": "build/desktop-msvc/s4-running-mesh-catalog-join/runtime-preservation-final-r1.json",
+      "size_bytes": 925,
+      "sha256": "c8e963ef0c1b91dd7d9adf9907b770730500e06a05ac43432b7af1e0a247090f"
+    },
+    "new_full_application_scene_run_this_slice": false
+  }
+}

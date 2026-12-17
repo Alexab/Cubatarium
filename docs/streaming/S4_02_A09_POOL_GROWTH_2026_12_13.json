@@ -1,0 +1,20 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GL_ROLES_PROGRESS_2026_12_13.json",
+    "sha256": "ed6b0e218ba62f47911015f9a1f6d58cc8b652d0d2d90847cd2950dda841bf26",
+    "bytes": 12067
+  },
+  "cases": "0..3 units each old V/I and requested V/I, cap 6 units, exact cap and one byte over, oversized requests with cap disabled",
+  "gate": "Exact logical peak max(old V + old I + new V if V grows, new V + old I + new I if I grows, final), no allocation on rejection. Production and driver both pass, no skip. No driver memory claim.",
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target greedy_vertex_pool_production_test --parallel 8",
+    "build/desktop-msvc/Release/greedy_vertex_pool_production_test.exe",
+    "ctest --test-dir build/desktop-msvc -C Release -R \"^greedy_vertex_pool_(production|driver)_test$\" -V --timeout 60"
+  ],
+  "timeout_seconds": [
+    300,
+    60,
+    120
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-pool-growth-r1/{build,production,test}.log"
+}

@@ -88,7 +88,8 @@ inline void RecordCreatureQaWorldMotion(const UCreature &creature, bool bodyBloc
   const auto &progress = CreatureQaWorldMotionProgressById()[creature.GetId()];
   const auto &facts = creature.GetLocomotionFacts();
   const auto position = creature.GetBodyOrigin();
-  static std::ofstream file("qa_world_motion.jsonl", std::ios::trunc);
+  const char *trace = std::getenv("CUBA_FLIGHT_QA_WORLD_MOTION_LOG");
+  static std::ofstream file(trace && *trace ? trace : "qa_world_motion.jsonl", std::ios::trunc);
   nlohmann::json record = {{"schema", "creature-qa-world-motion.v1"}, {"id", creature.GetId()},
     {"species", creature.GetTypeId()}, {"elapsed", progress.elapsed}, {"requested_move", progress.move},
     {"requested_direction", progress.direction}, {"requested_speed", progress.move ? CreatureQaWorldMoveSpeed() : 0.f},

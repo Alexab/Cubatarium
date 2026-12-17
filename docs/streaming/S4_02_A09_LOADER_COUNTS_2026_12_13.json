@@ -1,0 +1,37 @@
+{
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-loader-counts-r1/trial1.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-loader-counts-r1/trial2.json",
+    "python -B tools/release_build_with_provenance.py",
+    "python -B tools/engine_smoke_run.py --world World_261 --artifacts build/desktop-msvc/a09-loader-counts-r1/native --startup-only --normal-shutdown --process-timeout 300"
+  ],
+  "timeout_seconds": [
+    900,
+    120,
+    120,
+    1800,
+    420
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-loader-counts-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_GLTF_WINDOW_PROGRESS_2026_12_13.json",
+    "sha256": "ab42590f8c917974f9b63cb2aa1573e536a79b63f282257a47bdaec8ea7169ca",
+    "bytes": 4301
+  },
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "cases": [
+    "same-kind glTF and item overlap",
+    "actual bucket decode during suspended glTF load",
+    "World_261 normal startup without Item Lab QA"
+  ],
+  "gates": [
+    "Under loader mutex count active vector on each entry, including failures. Simultaneous high water is max of per-entry totals, never sum of kind peaks. Capture crossing starts by kind.",
+    "Two fixtures require same-kind and mixed overlap, no outstanding loaders.",
+    "Release desktop provenance, runtime, startup, normal shutdown, restored config. Report active kinds, attempts, completions, actual joint peak. Preserve smoke UNTESTED and do not infer capacity from samples."
+  ]
+}

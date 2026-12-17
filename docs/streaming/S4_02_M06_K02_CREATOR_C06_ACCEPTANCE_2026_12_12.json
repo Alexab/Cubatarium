@@ -1,0 +1,194 @@
+{
+  "status": "PASS_C06_ALL_EIGHT_ORIGINAL_COOPERATIVE_CONTEXT_GATES",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C06",
+  "baseline_head": "6698213145ca7e634ff9dda4ab65d4d03c7dda9b",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_EXECUTION_CONTRACT_2026_12_12.json",
+    "bytes": 5144,
+    "sha256": "d579530c17344d26da4854b134532fd995750aa7e7d8662cb01c762963092bb3"
+  },
+  "join_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J08_JOIN_CONTRACT_2026_12_12.json",
+    "bytes": 5253,
+    "sha256": "d746646cb97c13b0370a6c09f993a9282a6f44aeca58312f976fede4b71dcba0"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-join-r1\\verification.json",
+    "bytes": 35210,
+    "sha256": "ef5ccaedc4725db9e079e937edfc700ac86a5d025bf886316b013423b6b85d00"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c06_join_verify.py",
+    "bytes": 6517,
+    "sha256": "3aec4ceb5e092c62fbc0f960384ee0f5239cb057d5bda9c1a6078d1cde010f17"
+  },
+  "source_sha256": "0c98fccfc48dd9b6edaa841798b980f761cdcedf3aef57d527bf65a33d4777e9",
+  "verified_references": 103,
+  "reader_mutations_rejected": 8,
+  "original_cases": [
+    {
+      "id": "J01",
+      "gate": "Actual two worker results,first/second install allocation refusal:current and suffix outputs/leases/InFlight conserved;existing preallocated ring recovery allocates0;ordinary retry exact data. Preserve pre-fix observation."
+    },
+    {
+      "id": "J02",
+      "gate": "Actual direct generation uses checked current input/direct source and same world/generator/registry context;custom/foreign remain Unsupported with data preserved."
+    },
+    {
+      "id": "J03",
+      "gate": "Actual worker apply Cooperative context only with same operation/world/clock,owned physical lease,private buffer observer/source/current token;copied/mutated/foreign/missing source conservative."
+    },
+    {
+      "id": "J04",
+      "gate": "Actual legacy single-slice,spatial synchronous and unresolved-save recovery disk installs use real operation input/storage/profile bindings;generic direct storage remains Unsupported. Async C05 reuse."
+    },
+    {
+      "id": "J05",
+      "gate": "Real Begin/clear/PrepareEnter/retarget predecessor capture and accepted physical outputs preserved. Passive getter never rewrites predecessor or clears unknown cold history."
+    },
+    {
+      "id": "J06",
+      "gate": "Affected stale/cancel/foreign/raw/copy and exception/nesting controls;no new quota or discarded accepted work."
+    },
+    {
+      "id": "J07",
+      "gate": "Measured current fixed session/source/manager/world/record and borrowed locals;all added fields priced;affected original N12 and C05 Release routes/provenance."
+    },
+    {
+      "id": "J08",
+      "gate": "Independent all8 mapping/controls,receipt/index/ledger/plan/commit/witness;C06 only,not numeric terrain or parent acceptance."
+    }
+  ],
+  "mapping": [
+    {
+      "id": "J01",
+      "status": "PASS_C06_J01_COOPERATIVE_SELECTED_RESULT_RECOVERY_ONLY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J01_ACCEPTANCE_2026_12_12.json",
+        "bytes": 6139,
+        "sha256": "2e6d80825da28688236b7e01ed929271be3f507f13bcb9cdc2a9746dc4c13a3c"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-recovery-r1\\verification.json",
+        "bytes": 14472,
+        "sha256": "b27f32c2adc8a0eb8999bd89753efe54e7d76239686927ddfaa06063c8374924"
+      },
+      "original_gate": "Actual two worker results,first/second install allocation refusal:current and suffix outputs/leases/InFlight conserved;existing preallocated ring recovery allocates0;ordinary retry exact data. Preserve pre-fix observation."
+    },
+    {
+      "id": "J02",
+      "status": "PASS_C06_J02_ACTUAL_DIRECT_CREATOR_CONTEXT_ONLY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J02_ACCEPTANCE_2026_12_12.json",
+        "bytes": 8416,
+        "sha256": "bb8fc42170f49923566ebdf5107b60ee97e1405e5ea69a07cd5da76d9d975f2a"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j02-fixed-r1\\verification.json",
+        "bytes": 16086,
+        "sha256": "88f8af7804c7634d8b8e2f775e9b3e2c792cc4a6475f189017a5f7269e698f2c"
+      },
+      "original_gate": "Actual direct generation uses checked current input/direct source and same world/generator/registry context;custom/foreign remain Unsupported with data preserved."
+    },
+    {
+      "id": "J03",
+      "status": "PASS_C06_J03_ACTUAL_WORKER_CREATOR_CONTEXT_ONLY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J03_ACCEPTANCE_2026_12_12.json",
+        "bytes": 9020,
+        "sha256": "d3b7db72bfb54840c710fc88c693c2731523b151c0a446d9b259e59122570e4a"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-r2\\verification.json",
+        "bytes": 17225,
+        "sha256": "98df3c7dd8bc751db5e05b0e20f8ebd0ac7f041d786a0be57181b0936e817953"
+      },
+      "original_gate": "Actual worker apply Cooperative context only with same operation/world/clock,owned physical lease,private buffer observer/source/current token;copied/mutated/foreign/missing source conservative."
+    },
+    {
+      "id": "J04",
+      "status": "PASS_C06_J04_ALL_EIGHT_COOPERATIVE_DISK_GATES",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J04_ACCEPTANCE_2026_12_12.json",
+        "bytes": 12093,
+        "sha256": "e8d7a353732fc96ee88ac58016e20e6f1dabeb69b502c5a10669dbcd7de59927"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-context-r1\\verification.json",
+        "bytes": 19447,
+        "sha256": "c0a7adb14cf636698ffd93f0285494a4d886fda9fc26c0c011bb8dad1bd32411"
+      },
+      "original_gate": "Actual legacy single-slice,spatial synchronous and unresolved-save recovery disk installs use real operation input/storage/profile bindings;generic direct storage remains Unsupported. Async C05 reuse."
+    },
+    {
+      "id": "J05",
+      "status": "PASS_PREDECESSOR_TRANSITIONS_AND_PASSIVE_HISTORY",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J05_ACCEPTANCE_2026_12_12.json",
+        "bytes": 7358,
+        "sha256": "87f5259d477f00265f6d721efd69510473a2440b17c407ba41cdd7c292c3eab4"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-finish-r1\\verification.json",
+        "bytes": 23927,
+        "sha256": "3762d3bbf42bd6d0d30ebdbb95d1a41811f12a726ed54bd5f458834755d70995"
+      },
+      "original_gate": "Real Begin/clear/PrepareEnter/retarget predecessor capture and accepted physical outputs preserved. Passive getter never rewrites predecessor or clears unknown cold history."
+    },
+    {
+      "id": "J06",
+      "status": "PASS_CURRENT_COOPERATIVE_CONTROLS_AND_NESTING",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J06_ACCEPTANCE_2026_12_12.json",
+        "bytes": 7250,
+        "sha256": "21c0f34cde9a5a7a254d78642907b6652240caf431c7bec506dbdd1931d63d44"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-finish-r1\\verification.json",
+        "bytes": 23927,
+        "sha256": "3762d3bbf42bd6d0d30ebdbb95d1a41811f12a726ed54bd5f458834755d70995"
+      },
+      "original_gate": "Affected stale/cancel/foreign/raw/copy and exception/nesting controls;no new quota or discarded accepted work."
+    },
+    {
+      "id": "J07",
+      "status": "PASS_CURRENT_COOPERATIVE_PRICING_AND_AFFECTED_RELEASE",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J07_ACCEPTANCE_2026_12_12.json",
+        "bytes": 7480,
+        "sha256": "0b39dec490b5fcac8cd07b3912310f09a3bf21998478df7c0be6caac8f6b866f"
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-finish-r1\\verification.json",
+        "bytes": 23927,
+        "sha256": "3762d3bbf42bd6d0d30ebdbb95d1a41811f12a726ed54bd5f458834755d70995"
+      },
+      "original_gate": "Measured current fixed session/source/manager/world/record and borrowed locals;all added fields priced;affected original N12 and C05 Release routes/provenance."
+    },
+    {
+      "id": "J08",
+      "status": "PASS_ORIGINAL_C06_JOIN_PENDING_COMMIT_WITNESS",
+      "original_gate": "Independent all8 mapping/controls,receipt/index/ledger/plan/commit/witness;C06 only,not numeric terrain or parent acceptance."
+    }
+  ],
+  "compile_inputs_unchanged": true,
+  "current_canonical_Release_provenance": true,
+  "new_builds": 0,
+  "new_native_runs": 0,
+  "C06_cases_complete": 8,
+  "C06_cases_total": 8,
+  "C06_complete": true,
+  "context_phases_complete": 6,
+  "context_phases_total": 8,
+  "K02_numeric_components_complete": 4,
+  "K02_numeric_components_total": 5,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "packages_complete": 35,
+  "packages_total": 42,
+  "execution_cards_remaining": 23,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C07: register finite actual loaded-only/vertical physics closure and explicit raw/custom target omission controls with source/pricing/affected Release gates before edits. C06 all8 cooperative input/direct/worker/disk/predecessor/controls/pricing/join accepted;do not re-debug. Then C08 closed numeric terrain predecessor+admitted union and full5-source binding only after all missing/unknown/overflow/stale cases are proven. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+}

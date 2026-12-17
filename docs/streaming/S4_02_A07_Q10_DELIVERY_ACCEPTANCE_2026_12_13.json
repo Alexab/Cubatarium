@@ -1,0 +1,655 @@
+{
+  "status": "PASS_A07_Q10_DELIVERY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_DELIVERY_R2_2026_12_13.json",
+    "sha256": "e83950b37fca965556751ed6b11d0cadd2c1cfadfdc53c4030c8e4d392ef498a",
+    "bytes": 4945
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\verification.json",
+    "sha256": "d5f13ade1f9e324111d73a89586d5858284f9261770a27d0db0be5c18b3dbef4",
+    "bytes": 19155
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a07_q10_delivery.py",
+    "sha256": "79cb10b2e08cf84fb33656677768987f42e577902256b20e95d2b5f0774427f8",
+    "bytes": 4682
+  },
+  "result": {
+    "delivery": {
+      "cancel": {
+        "cancelled_before_publish": true,
+        "decoded_backing": 201856,
+        "json_encoded": 127652,
+        "json_input": 0,
+        "json_read_scratch": 0,
+        "json_write_file_bytes": 127613,
+        "json_write_reloaded_fluid": 27,
+        "json_write_scratch": 0,
+        "json_write_shared_bytes": 17608,
+        "json_write_stack_buffer": 64,
+        "json_write_voxels": 4096,
+        "receipt_checksum_scratch": 488,
+        "receipt_checksum_stack": 12656,
+        "receipt_prefix_output": 40,
+        "receipt_read_output": 8664,
+        "receipt_read_scratch": 0,
+        "receipt_read_stack_buffer": 12368,
+        "receipt_restore_handoff": true,
+        "receipt_restore_payload": 8847,
+        "receipt_validation_scratch": 488
+      },
+      "completed": {
+        "active": 0,
+        "callable": 0,
+        "completed": [
+          2,
+          5,
+          1
+        ],
+        "completed_backing": 11424,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_backing": 0,
+        "retained_supported": true,
+        "shared_aliases": 9,
+        "shared_blocks": 13,
+        "shared_bytes": 504,
+        "supported": true,
+        "unknown_jobs": 0,
+        "warmup_keys": 0,
+        "warmup_requested": 0
+      },
+      "drained": {
+        "active": 0,
+        "callable": 0,
+        "completed": [
+          0,
+          0,
+          0
+        ],
+        "completed_backing": 0,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "queued_backing": 0,
+        "retained_supported": true,
+        "shared_aliases": 0,
+        "shared_blocks": 4,
+        "shared_bytes": 96,
+        "supported": true,
+        "unknown_jobs": 0,
+        "warmup_keys": 0,
+        "warmup_requested": 0
+      },
+      "index": {
+        "after_removal": 25675,
+        "bucket_slots": 528,
+        "cold": 328,
+        "columns": 320,
+        "sampled_traversal": 686,
+        "slice_requested": 1280,
+        "slice_slots": 320,
+        "tables": 3,
+        "warmed": 25727,
+        "warmup_additional_peak": 26213
+      },
+      "index_commit": {
+        "grow_existing_refusals": 15,
+        "new_column_refusals": 16,
+        "physical_recovery": true,
+        "signed_duplicate_refresh": true
+      },
+      "joined": {
+        "admitted_slots": [
+          7,
+          2,
+          1,
+          1
+        ],
+        "background_participated": true,
+        "callable_bytes": 1672,
+        "captured_backing": 864,
+        "combined_upper": 179469,
+        "completion_slots": 110782,
+        "disk_index_requested": 1072,
+        "foreign_root_controls": true,
+        "idle_delivery_slots": 544,
+        "io_requested": 176782,
+        "local_backing": 55296,
+        "missing_and_foreign_delivery_rejected": true,
+        "negative_controls": true,
+        "participants": 6,
+        "queue_slots": 528,
+        "registry_merge_roots": 0,
+        "registry_placeholder_roots": 0,
+        "registry_references": 5,
+        "registry_upper": 2687,
+        "returned_backing": 5488,
+        "returned_slots": 432,
+        "shared_aliases": 10,
+        "shared_bytes": 648,
+        "storage_references": 2
+      },
+      "normal": {
+        "admitted_slots": [
+          4,
+          4,
+          1,
+          0
+        ],
+        "codec_input_bytes": 33152,
+        "codec_output_bytes": 29664,
+        "codec_scratch_bytes": 0,
+        "codec_stack_bytes": 40996,
+        "completion_slots_bytes": 110782,
+        "dedicated_writer": true,
+        "delivery": {
+          "held": {
+            "backing": 136630,
+            "credit_aliases": 3,
+            "credits": [
+              4,
+              4,
+              1,
+              0
+            ],
+            "held": [
+              4,
+              4,
+              1
+            ],
+            "index": 1096,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "returned_payload": 22064,
+            "returned_slots": 2728,
+            "total": 137726
+          },
+          "overlap": {
+            "backing": 142214,
+            "credit_aliases": 3,
+            "credits": [
+              5,
+              5,
+              1,
+              0
+            ],
+            "held": [
+              4,
+              4,
+              1
+            ],
+            "index": 1096,
+            "ready": [
+              1,
+              1,
+              0
+            ],
+            "returned_payload": 22064,
+            "returned_slots": 2728,
+            "total": 143310
+          },
+          "partial": {
+            "backing": 142422,
+            "credit_aliases": 1,
+            "credits": [
+              5,
+              5,
+              1,
+              0
+            ],
+            "held": [
+              5,
+              3,
+              1
+            ],
+            "index": 1096,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "returned_payload": 27328,
+            "returned_slots": 3160,
+            "total": 143518
+          },
+          "resumed": {
+            "backing": 120566,
+            "credit_aliases": 0,
+            "credits": [
+              1,
+              1,
+              1,
+              0
+            ],
+            "held": [
+              1,
+              1,
+              1
+            ],
+            "index": 1096,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "returned_payload": 5600,
+            "returned_slots": 3272,
+            "total": 121662
+          },
+          "retired": {
+            "backing": 114822,
+            "credit_aliases": 0,
+            "credits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "held": [
+              0,
+              0,
+              0
+            ],
+            "index": 1096,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "returned_payload": 0,
+            "returned_slots": 3272,
+            "total": 115918
+          },
+          "successor": {
+            "backing": 120294,
+            "credit_aliases": 0,
+            "credits": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "held": [
+              1,
+              1,
+              0
+            ],
+            "index": 1096,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "returned_payload": 5488,
+            "returned_slots": 3160,
+            "total": 121390
+          }
+        },
+        "disk_index_bytes": 1072,
+        "flag_workers": 1,
+        "joined_local_bytes": 63536,
+        "joined_requested_bytes": 196590,
+        "participants": 6,
+        "pool_slots_bytes": 672,
+        "queue_and_delivery_shared_aliases": 3,
+        "queued_or_active_callable_bytes": 1480,
+        "queued_or_active_capture_bytes": 632,
+        "read_workers": 4,
+        "repeated_delivery_refused": true,
+        "returned_backing": 224,
+        "returned_slots": 272,
+        "shared_aliases": 7,
+        "shared_backing_bytes": 17920,
+        "shared_credit_visible_in_partial": true,
+        "single_returned_backing": 112,
+        "single_returned_slots": 136,
+        "write_workers": 1
+      },
+      "queued": {
+        "active": 6,
+        "callable": 1448,
+        "completed": [
+          0,
+          0,
+          0
+        ],
+        "completed_backing": 0,
+        "queued": [
+          2,
+          1,
+          2,
+          1,
+          1,
+          2
+        ],
+        "queued_backing": 5879,
+        "retained_supported": true,
+        "shared_aliases": 11,
+        "shared_blocks": 18,
+        "shared_bytes": 34606,
+        "supported": false,
+        "unknown_jobs": 0,
+        "warmup_keys": 0,
+        "warmup_requested": 0
+      },
+      "registry": {
+        "cache_pixel_requests": 7168,
+        "cache_rows": 7,
+        "cache_structure_upper": 396399,
+        "exact": {
+          "attempts": 0,
+          "peak": 0
+        },
+        "legacy_name_bytes": 65536,
+        "local_fallback": {
+          "attempts": 1,
+          "peak": 4151
+        },
+        "long_absent": {
+          "attempts": 0,
+          "peak": 0
+        },
+        "publish_attempts": 122,
+        "publish_peak": 730181,
+        "publish_retained": 729997,
+        "qualified_preferred": {
+          "attempts": 1,
+          "peak": 4215
+        },
+        "registry_upper": 330443,
+        "retired": true
+      },
+      "shared": {
+        "admitted_slots": [
+          3,
+          4,
+          1,
+          0
+        ],
+        "codec_input_bytes": 24864,
+        "codec_output_bytes": 24320,
+        "codec_scratch_bytes": 0,
+        "codec_stack_bytes": 36900,
+        "completion_slots_bytes": 110782,
+        "dedicated_writer": false,
+        "delivery": {
+          "held": {
+            "backing": 130758,
+            "credit_aliases": 3,
+            "credits": [
+              3,
+              4,
+              1,
+              0
+            ],
+            "held": [
+              3,
+              4,
+              1
+            ],
+            "index": 1096,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "returned_payload": 16688,
+            "returned_slots": 2432,
+            "total": 131854
+          },
+          "overlap": {
+            "backing": 136342,
+            "credit_aliases": 3,
+            "credits": [
+              4,
+              5,
+              1,
+              0
+            ],
+            "held": [
+              3,
+              4,
+              1
+            ],
+            "index": 1096,
+            "ready": [
+              1,
+              1,
+              0
+            ],
+            "returned_payload": 16688,
+            "returned_slots": 2432,
+            "total": 137438
+          },
+          "partial": {
+            "backing": 136550,
+            "credit_aliases": 1,
+            "credits": [
+              4,
+              5,
+              1,
+              0
+            ],
+            "held": [
+              4,
+              3,
+              1
+            ],
+            "index": 1096,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "returned_payload": 21952,
+            "returned_slots": 2864,
+            "total": 137646
+          },
+          "resumed": {
+            "backing": 120118,
+            "credit_aliases": 0,
+            "credits": [
+              1,
+              1,
+              1,
+              0
+            ],
+            "held": [
+              1,
+              1,
+              1
+            ],
+            "index": 1096,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "returned_payload": 5600,
+            "returned_slots": 2976,
+            "total": 121214
+          },
+          "retired": {
+            "backing": 114374,
+            "credit_aliases": 0,
+            "credits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "held": [
+              0,
+              0,
+              0
+            ],
+            "index": 1096,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "returned_payload": 0,
+            "returned_slots": 2976,
+            "total": 115470
+          },
+          "successor": {
+            "backing": 119846,
+            "credit_aliases": 0,
+            "credits": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "held": [
+              1,
+              1,
+              0
+            ],
+            "index": 1096,
+            "ready": [
+              0,
+              0,
+              0
+            ],
+            "returned_payload": 5488,
+            "returned_slots": 2864,
+            "total": 120942
+          }
+        },
+        "disk_index_bytes": 1096,
+        "flag_workers": 1,
+        "joined_local_bytes": 49904,
+        "joined_requested_bytes": 182398,
+        "participants": 5,
+        "pool_slots_bytes": 520,
+        "queue_and_delivery_shared_aliases": 3,
+        "queued_or_active_callable_bytes": 1224,
+        "queued_or_active_capture_bytes": 504,
+        "read_workers": 3,
+        "repeated_delivery_refused": true,
+        "returned_backing": 224,
+        "returned_slots": 272,
+        "shared_aliases": 6,
+        "shared_backing_bytes": 17872,
+        "shared_credit_visible_in_partial": true,
+        "single_returned_backing": 112,
+        "single_returned_slots": 136,
+        "write_workers": 1
+      },
+      "status": "PASS_Q10_DELIVERY_OVERLAP",
+      "worker_stages": {
+        "binary_encoded": 32850,
+        "binary_read_inline_light": 4096,
+        "binary_read_scratch": 0,
+        "binary_write_file_bytes": 32811,
+        "binary_write_scratch": 0,
+        "binary_write_shared_bytes": 17608,
+        "binary_write_stack_buffer": 24580,
+        "binary_write_voxels": 4096,
+        "decoded_backing": 5376,
+        "directory_inline": 48,
+        "directory_sampled": 646,
+        "disk_index_requested": 1072,
+        "disk_index_slices": 2,
+        "entered": [
+          2,
+          1,
+          2,
+          1,
+          1,
+          2
+        ],
+        "flags_dom": 0,
+        "flags_encoded": 0,
+        "flags_row_buffer": 32,
+        "flags_signature_heap": 32,
+        "flags_snapshot_retired_before_replace": true,
+        "read_input": 8288,
+        "receipt_encode_buffer": 288,
+        "receipt_write_dom": 0,
+        "receipt_write_output": 16461,
+        "samples": 35
+      }
+    },
+    "limits": [
+      256,
+      256,
+      1,
+      1
+    ],
+    "previous": {
+      "status": "FAIL_MISSING_RECEIPT_SETUP",
+      "contract": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_DELIVERY_2026_12_13.json",
+        "sha256": "4fd65b560c0ed406a8a0d632e4197cd1039e9c3b791827661523e8959530d94f",
+        "bytes": 2820
+      },
+      "files": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\registration.json",
+          "sha256": "8d5dc613b240513d8283a2201c4b96089c1a59983c52b367dc4e5fca65ae51a9",
+          "bytes": 357998
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\build.outcome.json",
+          "sha256": "6afe05d25a4d3fcf4fe1a87cca9e4b9d02434bc74a78cdd02287d33c544ac097",
+          "bytes": 242
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\delivery.log",
+          "sha256": "b44cd4b0f65a98cb78640db0a6f7d0ba88ed7902f03c57f32725b1a85743c597",
+          "bytes": 73
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\delivery.outcome.json",
+          "sha256": "f5758d43911d56b533848f21f2525f4946bab31095c03dae55aadbb2b575c1f3",
+          "bytes": 277
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\admission.outcome.json",
+          "sha256": "67bbff2eda066baa36cc8006fcda548b0c0ba6d46e6a235eda36d60ee3d7bc90",
+          "bytes": 277
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r1\\admission.json",
+          "sha256": "30c1358bde5965644bb15dee02d1d73397564b78b98226dcfdbaadc0c3fab746",
+          "bytes": 5591
+        }
+      ],
+      "cause": "Dedicated delivery route branched before real RequestSaveColumnLight on (0,0,0). CheckJsonAndCancellation requires the earlier physical receipt. Run after original baseline worker writes, drain and queued cancellation controls. No gate change."
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\postcommit-witness.json",
+    "sha256": "3c121135ee0d59256b9ea2de5a0f68d0ee21948773284a77fe5e31f0f639470e",
+    "bytes": 2902
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A07_Q10_DELIVERY"
+  },
+  "next_action": "S4.02 -> A07. Join Q10 pending load/save maps, retry cooldown, dirty-save revision and terminal retirement with A05. Then compose Q08 and Q10 with shared credits and separate scratch. S4.02 and S6 remain open.",
+  "argument": [
+    "Real active and idle owner snapshots across load, terrain save and flags. One credit for four terrain operations with split delivery. Actual read and cleanup successors join their predecessors. Source counters match delivered and completed credits, including flag refusal and resume. Cleared deliveries retain only their vector capacity.",
+    "Codec worker buffers and current chunk index join once. Registry and index allocation controls run separately and are not additive peaks. Pending maps, cooldown, dirty-save ownership, global source admission and retirement remain open."
+  ],
+  "A07_complete": false
+}

@@ -9,6 +9,7 @@
 #include <iostream>
 #include <memory>
 #include <unordered_map>
+#include <utility>
 
 static void Expect(bool cond, const char *message)
 {
@@ -53,10 +54,57 @@ static std::shared_ptr<cutum::UBlockDefinitionStorage> MakeDefinitions()
   return definitions;
 }
 
-static bool CameraInsideFluidRule(const cutum::FluidColumnSurface &column,
-                                  float eyeY)
+static void TestProfileLocalIntervals(cutum::UBlockRegistry &registry,
+                                      const cutum::UBlockDefinitionStorage *definitions)
 {
-  return column.valid && eyeY < column.surfaceY;
+  using namespace cutum;
+  for (const auto bounds : {std::pair<int, int>{-127, -17}, {32, 79}, {-48, 255}})
+    for (const glm::ivec3 horizontal : {glm::ivec3(-17, 0, 16), glm::ivec3(15, 0, -16)})
+    {
+      UBlockWorld world;
+      world.SetFluidDefinitions(definitions);
+      auto profile = world.GetVerticalProfile();
+      profile.MinY = bounds.first;
+      profile.MaxY = bounds.second;
+      world.SetVerticalProfile(profile);
+      const int floor = bounds.first;
+      const auto pos = [&](int y) { return glm::ivec3(horizontal.x, y, horizontal.z); };
+      for (int y = floor; y <= floor + 3; ++y) world.SetBlock(pos(y), 9);
+      for (int y = floor + 6; y <= floor + 8; ++y) world.SetBlock(pos(y), 9);
+      world.SetBlock(pos(floor + 9), 8); // separates the local cave from a distant ocean
+      world.SetBlock(pos(bounds.second), 9);
+      const size_t resident = world.GetChunkManager().GetResidentChunkCount();
+      const auto at = [&](float y)
+      {
+        return FindFluidColumnSurfaceForEye(world, registry,
+                    glm::vec3(horizontal.x, y, horizontal.z));
+      };
+      const auto lower = at(static_cast<float>(floor + 1));
+      Expect(lower.valid && lower.bottomBlockY == floor &&
+                 lower.surfaceBlockY == floor + 3,
+             "custom profile retains exact lower connected water interval");
+      const auto upper = at(static_cast<float>(floor + 7));
+      Expect(upper.valid && upper.bottomBlockY == floor + 6 &&
+                 upper.surfaceBlockY == floor + 8,
+             "air gap separates two local intervals even under distant water");
+      Expect(!at(static_cast<float>(floor + 4)).valid &&
+                 !at(static_cast<float>(floor + 5)).valid,
+             "custom-profile air pocket never borrows water above or below");
+      const float top = BlockTopY(floor + 3);
+      Expect(ContainsFluidAtHeight(at(top - 0.001f), top - 0.001f) &&
+                 !ContainsFluidAtHeight(at(top), top),
+             "water top is half-open at an exact block boundary");
+      Expect(at(top + 0.249f).valid && !at(top + 0.251f).valid,
+             "just-emerged transition is bounded to a quarter block");
+      const float bottom = static_cast<float>(floor) - 0.5f;
+      Expect(ContainsFluidAtHeight(at(bottom), bottom) && !at(bottom - 0.001f).valid,
+             "profile-floor water includes its bottom face but not outside data");
+      Expect(!ContainsFluidAtHeight(at(BlockTopY(bounds.second)), BlockTopY(bounds.second)) &&
+                 !at(static_cast<float>(bounds.second + 1)).valid,
+             "ceiling surface and above-profile eye are not submerged");
+      Expect(world.GetChunkManager().GetResidentChunkCount() == resident,
+             "eye queries do not materialize missing sections");
+    }
 }
 
 int main()
@@ -70,6 +118,7 @@ int main()
   constexpr cutum::BlockId kLava = 11;
   constexpr cutum::BlockId kStone = 8;
   constexpr int kSeaY = 63;
+  TestProfileLocalIntervals(registry, definitions.get());
   const int bx = 4;
   const int bz = 7;
 
@@ -80,7 +129,8 @@ int main()
   Expect(ocean.valid, "water column has surface");
   Expect(ocean.fluidId == kWater, "top liquid is water");
   Expect(ocean.surfaceBlockY == kSeaY, "surface block y matches sea level");
-  Expect(ocean.bottomBlockY == kSeaY, "single-block water bottom matches surface");
+  Expect(ocean.bottomBlockY == kSeaY,
+         "single-block water bottom matches surface");
   Expect(std::abs(ocean.surfaceY - cutum::BlockTopY(kSeaY)) < 1e-4f,
          "surfaceY is BlockTopY");
 
@@ -94,20 +144,17 @@ int main()
   Expect(stacked.valid && stacked.fluidId == kWater,
          "water above lava wins for column surface");
 
-  Expect(CameraInsideFluidRule(ocean, cutum::BlockTopY(kSeaY) - 0.1f),
+  Expect(cutum::ContainsFluidAtHeight(ocean, cutum::BlockTopY(kSeaY) - 0.1f),
          "eye below surface is inside fluid");
-  Expect(!CameraInsideFluidRule(ocean, cutum::BlockTopY(kSeaY)),
+  Expect(!cutum::ContainsFluidAtHeight(ocean, cutum::BlockTopY(kSeaY)),
          "eye at surface top is not inside fluid");
-  Expect(!CameraInsideFluidRule(ocean, cutum::BlockTopY(kSeaY) + 0.5f),
+  Expect(!cutum::ContainsFluidAtHeight(ocean, cutum::BlockTopY(kSeaY) + 0.5f),
          "eye above surface is not inside fluid");
-  Expect(!CameraInsideFluidRule(empty, 32.0f),
+  Expect(!cutum::ContainsFluidAtHeight(empty, 32.0f),
          "empty column never counts as inside fluid");
 
-  // Deep underwater cave: the ocean FLOOR is 40 blocks above the cave eyes —
-  // beyond the default slice-builder window (ScanUp=32), so no water is
-  // visible in it at all. The EYE query uses the deep window and must still
-  // classify the camera as submerged (underwater caves otherwise lose all
-  // fog: water audit follow-up).
+  // Dry cave under an ocean: water above the rock ceiling must not classify
+  // the eye as submerged, regardless of the surface-map scan window.
   constexpr int kCaveEyeY = 20;
   constexpr int kOceanFloorY = 60;
   for (int y = 22; y <= kOceanFloorY; ++y) // cave ceiling + floor mass
@@ -124,15 +171,42 @@ int main()
   Expect(!cave_default.valid,
          "default (slice-builder) window misses water 40 blocks up");
 
-  const cutum::FluidColumnSurface cave_eye = cutum::FindFluidColumnSurfaceAt(
-      world, registry, bx, bz, kCaveEyeY,
-      cutum::FluidSurfaceScanTuning::EyeScanUp,
-      cutum::FluidSurfaceScanTuning::EyeScanDown);
-  Expect(cave_eye.valid, "eye deep scan finds the ocean surface above cave");
-  Expect(cave_eye.fluidId == kWater && cave_eye.surfaceBlockY == kSeaY,
-         "eye deep scan returns the ocean water surface");
-  Expect(CameraInsideFluidRule(cave_eye, kCaveEyeY + 0.5f),
-         "camera in a deep underwater cave is submerged");
+  const auto at = [&](float y)
+  {
+    return cutum::FindFluidColumnSurfaceForEye(world, registry,
+                                               glm::vec3(bx, y, bz));
+  };
+  Expect(!at(kCaveEyeY).valid, "dry cave ignores ocean behind stone ceiling");
+  Expect(!cutum::ContainsFluidAtHeight(ocean, kCaveEyeY),
+         "even a distant surface sample excludes eyes below its bottom");
+
+  for (int y = -48; y <= 21; ++y)
+    world.SetBlock(glm::ivec3(bx, y, bz), kWater);
+  const auto flooded = at(-40.0f);
+  Expect(flooded.valid && flooded.fluidId == kWater &&
+             flooded.bottomBlockY == -48 && flooded.surfaceBlockY == 21 &&
+             cutum::ContainsFluidAtHeight(flooded, -40.0f),
+         "negative-height flooded cave uses its own interval below rock");
+
+  world.SetBlock(glm::ivec3(bx, -40, bz), cutum::BLOCK_AIR);
+  world.SetBlock(glm::ivec3(bx, -39, bz), cutum::BLOCK_AIR);
+  Expect(!at(-40.0f).valid, "air pocket inside flooded cave stays dry");
+  const auto lower = at(-42.0f);
+  Expect(lower.valid && lower.surfaceBlockY == -41,
+         "air pocket separates liquid intervals");
+  world.SetBlock(glm::ivec3(bx, -43, bz), kLava);
+  const auto lava_eye = at(-43.0f);
+  Expect(lava_eye.fluidId == kLava && lava_eye.surfaceBlockY == -43 &&
+             lava_eye.bottomBlockY == -43,
+         "adjacent liquid types retain their own fog material");
+  const float top = cutum::BlockTopY(kSeaY);
+  Expect(at(top + 0.1f).valid &&
+             !cutum::ContainsFluidAtHeight(at(top + 0.1f), top + 0.1f),
+         "just-emerged eye retains surface transition without submersion");
+  Expect(!at(top + 0.3f).valid,
+         "surface transition cannot reach through a distant air gap");
+  Expect(cutum::ContainsFluidAtHeight(at(-48.5f), -48.5f) && !at(-48.51f).valid,
+         "negative-coordinate bottom boundary matches block geometry");
 
   std::cout << "underwater_fog_column_test: ok" << std::endl;
   return 0;

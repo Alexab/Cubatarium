@@ -1,0 +1,71 @@
+{
+  "schema": "s4.06.queued-fatal-autosave-native.v1",
+  "date": "2026-11-29",
+  "status": "SCOPED_NATIVE_PASS",
+  "package_status": "OPEN",
+  "source_commit": "894dfeedca87d3436e5263f9a04eaf5fc86a4e13",
+  "scope": "A queued request runs through WindowManager::TickBudgetedAutosave. A typed no_space_on_device is raised at terrain light capture before the terrain write. The application enters MainMenu with the same live world and folder.",
+  "input_hashes_before_and_after": {
+    "world_fingerprint": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "config_sha256": "b9f4c267f2eae95b2cff3b1459408c92a4b9e1756040a4b9a3183e634132dba1",
+    "exe_sha256": "1cf6e222cc9831ac11ab345e49a34a14bd339102483493396ba48c870a14adef"
+  },
+  "fatal_autosave": {
+    "committed_predecessor_retained": true,
+    "dirty_edit_retained": true,
+    "fault_count": 1
+  },
+  "checks": [
+    "queued autosave starts and consumes request",
+    "exact typed error delivered once",
+    "MainMenu keeps the live world and unsaved block",
+    "cold disk read returns committed AIR predecessor",
+    "both recovery actions are visible and enabled"
+  ],
+  "limits": "The fixture supplies an already queued request and injects before writing terrain. OS write or flush failure, timer expiry and transactional relocation need separate evidence.",
+  "broader_probe": {
+    "status": "FAIL",
+    "reason": "vector too long",
+    "smoke_status": "UNTESTED",
+    "terrain_save_failure_component": "UNTESTED",
+    "save_error_ui_component": "UNTESTED"
+  },
+  "artifacts": {
+    "provenance": {
+      "path": "build/desktop-msvc/release-provenance.json",
+      "sha256": "ff864946ce51ea2909ea760f6774db60927a199d6e2008edbc4d27dc17d965d0"
+    },
+    "smoke": {
+      "path": "build/desktop-msvc/s4-06-queued-disk-full-894dfeedc/smoke-verdict.json",
+      "sha256": "00f86eb8bc74926c749a087430725a4f523381fa7f76a7e73465a31a6f672eb2"
+    },
+    "ui": {
+      "path": "build/desktop-msvc/s4-06-queued-disk-full-894dfeedc/terrain-save-probe/save-error-ui/report.json",
+      "sha256": "155b92139d8260d75ffa5f2d68bcf3c1424587f69a2c34c855e0a0566dba6bac"
+    },
+    "terrain": {
+      "path": "build/desktop-msvc/s4-06-queued-disk-full-894dfeedc/terrain-save-probe/report.json",
+      "sha256": "4780ef382f7450376ec467dadea823ece17a2a33e8cfffd6098da824cfddfa58"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s4-06-queued-disk-full-894dfeedc/flight_sim_report.json",
+      "sha256": "5a75bed19fdae26c70847c9397546cc8907052d2e29cc5988b9a50b31c1a41bb"
+    },
+    "inputs_before": {
+      "path": "build/s4-06-native-preflight/inputs-before.json",
+      "sha256": "36f7a809f0cc9b7d55ccb83a4211a6ea9cda56d10c431f839f860e8970a2740e"
+    },
+    "build": {
+      "path": "build/s4-06-native-preflight/release-build.log",
+      "sha256": "3179c9784c0895f793a899f8b86b05dca61178d8463b51fdab921cadf9de5c2b"
+    },
+    "screenshot_large": {
+      "path": "build/desktop-msvc/s4-06-queued-disk-full-894dfeedc/terrain-save-probe/save-error-ui/disk-full-menu-1280.png",
+      "sha256": "5d7e8c81c8090caea06f8b3eef12346db82c932a89e87285ce7f4531e9acb725"
+    },
+    "screenshot_small": {
+      "path": "build/desktop-msvc/s4-06-queued-disk-full-894dfeedc/terrain-save-probe/save-error-ui/disk-full-menu-640.png",
+      "sha256": "18b835e1c62c8142f73ed7668454a44bf53926c1d0ed3bbb9f096495491371ff"
+    }
+  }
+}

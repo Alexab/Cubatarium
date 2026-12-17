@@ -1,6 +1,20 @@
 #version 330 core
 
-in vec3 vWorldPos;
+#ifdef CUBA_WEST_WET_PACKET
+layout(std430, binding = 0) buffer WestWetPacketWords { uint westWords[128]; };
+uniform int uWestPacketArm;
+uniform ivec2 uWestPacketPixel;
+uniform int uWestPacketPrimitive;
+uniform ivec3 uWestPacketVertices;
+void westFloat(uint at, float x) { westWords[at] = floatBitsToUint(x); }
+#endif
+
+
+in highp vec3 vWorldPos;
+#ifdef CUBA_WEST_WET_PROJECTION_WITNESS
+smooth in highp vec3 vWestRelativePosition;
+smooth in highp vec3 vWestSourceWeights;
+#endif
 flat in vec3 vInstanceCell;
 in vec2 vUV;
 flat in int vFaceIndex;
@@ -9,7 +23,18 @@ in float vBlockLight;
 in float vWetness;
 flat in float vLightPreview;
 
+#ifdef CUBA_QHD_OWNER
+layout(location=0,index=0) out vec4 FragColor;
+layout(location=0,index=1) out vec4 probeSource;
+#else
 out vec4 FragColor;
+#endif
+
+/* CUBATARIUM_SECTION_LIGHT_INTERFACE */
+uniform bool uUseSurfaceSectionLight;
+uniform bool uUseSurfaceSectionLightDrawTable;
+flat in highp uvec4 vSurfaceRenderLightHandle;
+uniform highp uvec4 uSurfaceSectionLightHandle;
 
 uniform sampler2D texture0;
 uniform int uAnimFrame;
@@ -192,6 +217,120 @@ float computeDistanceFogFactor(float dist, float fogStart, float fogEnd,
 // Underwater absorption must not depend on weather: the air fog multiplier
 // thins rain fog on purpose, but water depth physics does not change with
 // weather. Raw linear factor with the same min-blend floor.
+// Production near-medium pages are indexed in the order used by
+// FluidMediumDomain. A zero page entry or cell code is unavailable, not dry.
+uniform int uFluidMediumPathMode;
+uniform highp usampler3D uFluidMediumPages;
+uniform highp ivec3 uFluidMediumOrigin;
+uniform highp ivec3 uFluidMediumSections;
+uniform highp usampler3D uFluidMediumPageTags;
+uniform highp uint uFluidMediumTag;
+
+bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
+                      out highp float wet, out highp float dry, out highp float full,
+                      out highp uint kind, out bool startsWet,
+                      out highp uint visits, out highp uint signature, out bool pagePending)
+{
+    wet = 0.0; dry = 0.0; full = 0.0; kind = 0u; startsWet = false;
+    visits = 0u; signature = 0u;
+    pagePending = uFluidMediumTag == 0u || any(lessThanEqual(uFluidMediumSections, ivec3(0)));
+    if (pagePending)
+        return false;
+    highp ivec3 extent = 16 * uFluidMediumSections;
+    highp vec3 start = startWorld - vec3(uFluidMediumOrigin);
+    highp vec3 end = endWorld - vec3(uFluidMediumOrigin);
+    highp vec3 lo = vec3(-0.5);
+    highp vec3 hi = vec3(extent) - vec3(0.5);
+    if (any(lessThan(start, lo)) || any(greaterThan(start, hi)) ||
+        any(lessThan(end, lo)) || any(greaterThan(end, hi)) ||
+        any(isnan(start)) || any(isnan(end)))
+        return false;
+    highp vec3 delta = end - start;
+    highp float len = length(delta);
+    if (len == 0.0)
+        return true;
+    highp ivec3 cell = ivec3(floor(start + vec3(0.5)));
+    highp ivec3 stepAxis = ivec3(sign(delta));
+    // A ray ending exactly on a face never enters the cell behind it.
+    // Reciprocal multiplication can round an equal numerator and denominator
+    // below one, inventing a short interval in the solid floor.
+    highp vec3 next = vec3(2.0);
+    for (int axis = 0; axis < 3; ++axis) {
+        if (stepAxis[axis] == 0)
+            continue;
+        if (stepAxis[axis] < 0 && start[axis] + 0.5 == float(cell[axis]))
+            --cell[axis];
+        highp float face = float(cell[axis]) + (stepAxis[axis] > 0 ? 0.5 : -0.5);
+        next[axis] = face == end[axis] ? 1.0 : (face - start[axis]) / delta[axis];
+    }
+    highp float t = 0.0;
+    highp float wetPath = 0.0, dryPath = 0.0;
+    highp uint mediumKind = 0u;
+    bool firstWet = false;
+    highp uint count = 0u, pathHash = 2166136261u;
+    // Number of positive cell intervals in a finite axis-aligned domain.
+    int bound = extent.x + extent.y + extent.z - 2;
+    for (int n = 0; n < bound; ++n) {
+        if (any(lessThan(cell, ivec3(0))) || any(greaterThanEqual(cell, extent)))
+            return false;
+        highp float finish = min(1.0, min(next.x, min(next.y, next.z)));
+        if (finish > t) {
+            highp ivec3 page = cell / 16;
+            if (texelFetch(uFluidMediumPageTags, page, 0).r != uFluidMediumTag) {
+                // A moving volume changes its tag at a chunk boundary.
+                // Keep dry gaps and blocked intervals authoritative.
+                pagePending = dryPath == 0.0;
+                return false;
+            }
+            highp uint code = texelFetch(uFluidMediumPages, cell, 0).r;
+            if (code == 0u || code == 2u)
+                return false;
+            uint linear = uint(cell.x) + uint(extent.x) *
+                          (uint(cell.y) + uint(extent.y) * uint(cell.z));
+            pathHash = (pathHash ^ linear) * 16777619u;
+            pathHash = (pathHash ^ code) * 16777619u;
+            ++count;
+            highp float wetFraction = 0.0;
+            if (code != 1u) {
+                highp uint cellKind = code >> 8u;
+                highp uint height = code & 255u;
+                if ((cellKind != 1u && cellKind != 2u) || height == 0u || height > 128u)
+                    return false;
+                highp float ceiling = float(cell.y) - 0.5 + float(height) / 128.0;
+                if (t == 0.0)
+                    firstWet = start.y < ceiling;
+                if (delta.y == 0.0)
+                    wetFraction = start.y < ceiling ? finish - t : 0.0;
+                else {
+                    highp float cut = clamp((ceiling - start.y) / delta.y, t, finish);
+                    wetFraction = delta.y > 0.0 ? cut - t : finish - cut;
+                }
+                if (wetFraction > 0.0) {
+                    if (mediumKind != 0u && mediumKind != cellKind)
+                        return false;
+                    mediumKind = cellKind;
+                }
+            }
+            wetPath += wetFraction * len;
+            dryPath += (finish - t - wetFraction) * len;
+        }
+        if (finish == 1.0) {
+            wet = wetPath; dry = dryPath; full = wetPath + dryPath; kind = mediumKind;
+            startsWet = firstWet;
+            visits = count; signature = pathHash;
+            return true;
+        }
+        for (int axis = 0; axis < 3; ++axis) {
+            if (next[axis] == finish) {
+                cell[axis] += stepAxis[axis];
+                highp float face = float(cell[axis]) + (stepAxis[axis] > 0 ? 0.5 : -0.5);
+                next[axis] = face == end[axis] ? 1.0 : (face - start[axis]) / delta[axis];
+            }
+        }
+        t = finish;
+    }
+    return false;
+}
 float computeUnderwaterFogFactor(float dist, float fogStart, float fogEnd,
                                  float minBlend) {
     float fogRange = max(fogEnd - fogStart, 0.001);
@@ -474,19 +613,148 @@ float waterSurfaceLight(vec2 planePosition)
                  + crest * 0.12 + grainCrest * 0.06, 0.68, 1.32);
 }
 
+#ifdef CUBA_GREEDY_SURFACE_POINT
+flat in highp vec2 vGreedySourcePlane;
+uniform int uSurfacePointMode;
+uniform highp mat4 mvp_matrix;
+uniform highp mat4 uSurfaceInverseMvp;
+uniform highp vec4 uSurfaceViewport;
+uniform highp vec2 uSurfaceDepthRange;
+
+bool finiteSurfacePoint(highp vec3 p) {
+    return !any(isnan(p)) && !any(isinf(p));
+}
+
+bool resolveSourcePlane(highp vec2 xy, int axis, highp float plane,
+                        out highp vec3 point) {
+    // At the actual pixel x/y, each required clip coordinate is ndc * W.
+    // Substitute the exact world-space face coordinate into those two planes.
+    highp vec4 rowW = vec4(mvp_matrix[0].w, mvp_matrix[1].w,
+                          mvp_matrix[2].w, mvp_matrix[3].w);
+    highp vec4 eqX = vec4(mvp_matrix[0].x, mvp_matrix[1].x,
+                         mvp_matrix[2].x, mvp_matrix[3].x) - xy.x * rowW;
+    highp vec4 eqY = vec4(mvp_matrix[0].y, mvp_matrix[1].y,
+                         mvp_matrix[2].y, mvp_matrix[3].y) - xy.y * rowW;
+    int a = (axis + 1) % 3, b = (axis + 2) % 3;
+    highp float det = eqX[a] * eqY[b] - eqX[b] * eqY[a];
+    if (det == 0.0 || isnan(det) || isinf(det))
+        return false;
+    highp float rX = -(eqX.w + eqX[axis] * plane);
+    highp float rY = -(eqY.w + eqY[axis] * plane);
+    point[axis] = plane;
+    point[a] = (rX * eqY[b] - eqX[b] * rY) / det;
+    point[b] = (eqX[a] * rY - rX * eqY[a]) / det;
+    if (!finiteSurfacePoint(point))
+        return false;
+    highp vec4 clip = mvp_matrix * vec4(point, 1.0);
+    return clip.w > 0.0 && !isinf(clip.w) && abs(clip.z) <= clip.w;
+}
+
+highp vec3 resolveGreedySurfacePoint(out uint path) {
+    path = 0u; // Disabled or unenrolled.
+    if (uSurfacePointMode == 0)
+        return vWorldPos;
+    path = 3u; // An unsupported or non-projective sample uses the prior point.
+    if (uSurfacePointMode != 1)
+        return vWorldPos;
+    highp vec2 xy = ((gl_FragCoord.xy - uSurfaceViewport.xy) /
+                    uSurfaceViewport.zw) * 2.0 - 1.0;
+    int axis = int(vGreedySourcePlane.x);
+    highp vec3 point;
+    if (axis >= 0 && axis < 3 &&
+        resolveSourcePlane(xy, axis, vGreedySourcePlane.y, point)) {
+        path = 1u;
+        return point;
+    }
+    // A non-cardinal surface or a ray parallel to its source plane has no
+    // usable axis-plane solve. Unproject this fragment's own depth.
+    highp float z = 2.0 * (gl_FragCoord.z - uSurfaceDepthRange.x) /
+                    (uSurfaceDepthRange.y - uSurfaceDepthRange.x) - 1.0;
+    highp vec4 homogeneous = uSurfaceInverseMvp * vec4(xy, z, 1.0);
+    if (!(homogeneous.w > 0.0) || isinf(homogeneous.w))
+        return vWorldPos;
+    point = homogeneous.xyz / homogeneous.w;
+    if (!finiteSurfacePoint(point))
+        return vWorldPos;
+    path = 2u;
+    return point;
+}
+#endif
+
+
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+layout(std430,binding=1) buffer WestTransparentWords { uint wtWords[2052]; };
+uniform int uWestTransparentArm;
+uniform ivec2 uWestTransparentPixel;
+const uint wtInvalid=0xffffffffu;
+uint wtBegin(vec3 consumed,vec2 uv,vec4 unlit) {
+  if(uWestTransparentArm==0||ivec2(gl_FragCoord.xy)!=uWestTransparentPixel)return wtInvalid;
+  uint slot=atomicAdd(wtWords[0],1u);if(slot>=64u){atomicOr(wtWords[1],1u);return wtInvalid;}
+  uint b=4u+32u*slot;wtWords[b]=uint(gl_PrimitiveID);wtWords[b+1u]=0u;wtWords[b+2u]=uint(vFaceIndex);wtWords[b+3u]=uint(gl_FrontFacing);
+  wtWords[b+4u]=floatBitsToUint(gl_FragCoord.x);wtWords[b+5u]=floatBitsToUint(gl_FragCoord.y);wtWords[b+6u]=floatBitsToUint(gl_FragCoord.z);wtWords[b+7u]=floatBitsToUint(gl_FragCoord.w);
+  for(uint i=0u;i<3u;++i){wtWords[b+8u+i]=floatBitsToUint(consumed[i]);wtWords[b+11u+i]=floatBitsToUint(vWorldPos[i]);}
+  wtWords[b+14u]=floatBitsToUint(uv.x);wtWords[b+15u]=floatBitsToUint(uv.y);
+  wtWords[b+16u]=floatBitsToUint(vSkyLight);wtWords[b+17u]=floatBitsToUint(vBlockLight);wtWords[b+18u]=floatBitsToUint(vWetness);wtWords[b+19u]=floatBitsToUint(vLightPreview);
+  for(uint i=0u;i<4u;++i)wtWords[b+20u+i]=floatBitsToUint(unlit[i]);return slot;
+}
+void wtEnd(uint slot,uint stage,vec4 color){if(slot==wtInvalid)return;uint b=4u+32u*slot;wtWords[b+1u]=stage;for(uint i=0u;i<4u;++i)wtWords[b+24u+i]=floatBitsToUint(color[i]);}
+#endif
+
+#ifdef CUBA_QHD_FRAGMENT
+flat in uint vProbeVertex;
+uniform int uProbeRows;
+uniform uint uProbeBatch;
+uniform int uProbeOwner;
+layout(std430, binding=7) buffer ProbeFragments { uint pf[184488]; };
+void recordProbeFragment(vec3 surface, uint lightCode) {
+    ivec2 pixel = ivec2(gl_FragCoord.xy);
+    bool center = uProbeRows == 1;
+    if (center ? pixel.x != 1280 : ((pixel.x & 127) != 64 || pixel.x >= 2560)) return;
+    for (int row = 0; row < uProbeRows; ++row) {
+        if (uint(pixel.y) != pf[row]) continue;
+        uint sampleIndex = center ? 0u : uint(row*20 + pixel.x/128);
+        uint slot = atomicAdd(pf[8u+sampleIndex], 1u);
+        if (slot >= 64u) return;
+        uint b = 168u + (sampleIndex*64u+slot)*18u;
+        pf[b] = floatBitsToUint(gl_FragCoord.z);
+        pf[b+1u] = uint(gl_PrimitiveID);
+        pf[b+2u] = vProbeVertex;
+        pf[b+3u] = uint(vFaceIndex);
+        uvec4 h = uUseSurfaceSectionLightDrawTable ? vSurfaceRenderLightHandle : uSurfaceSectionLightHandle;
+        for (uint i=0u;i<4u;++i) pf[b+4u+i] = h[i];
+        for (uint i=0u;i<3u;++i) pf[b+8u+i] = floatBitsToUint(surface[i]);
+        pf[b+11u] = floatBitsToUint(vGreedySourcePlane.y);
+        pf[b+12u] = uint(uUseSurfaceSectionLight) | (lightCode << 1u);
+        pf[b+13u] = uint(uUseSurfaceSectionLightDrawTable);
+        pf[b+14u] = uint(pixel.x);
+        pf[b+15u] = uint(pixel.y);
+        pf[b+16u] = uint(gl_FrontFacing);
+        pf[b+17u] = uProbeBatch;
+        if (uProbeOwner != 0) FragColor.a = float(64u + slot) / 255.0;
+        return;
+    }
+}
+#endif
+
 void main()
 {
+#ifdef CUBA_GREEDY_SURFACE_POINT
+    uint surfacePointPath;
+    highp vec3 fragmentWorldPos = resolveGreedySurfacePoint(surfacePointPath);
+#else
+    highp vec3 fragmentWorldPos = vWorldPos;
+#endif
     vec2 uv;
     vec2 materialPlane = vec2(0.0);
     vec4 materialFields = vec4(0.5);
     if (vFaceIndex != kCrossFaceIndex && uTextureVariation > 0.001) {
-        materialPlane = materialPlanePosition(vFaceIndex, vWorldPos);
+        materialPlane = materialPlanePosition(vFaceIndex, fragmentWorldPos);
         materialFields = materialVariation(materialPlane);
     }
     if (vFaceIndex == kCrossFaceIndex) {
         uv = crossAtlasUV(vUV);
     } else {
-        uv = atlasUVFromWorldPos(vFaceIndex, vWorldPos);
+        uv = atlasUVFromWorldPos(vFaceIndex, fragmentWorldPos);
     }
     if (uAnimFrameCount > 1) {
         float frameH = 1.0 / float(uAnimFrameCount);
@@ -528,8 +796,30 @@ void main()
                              + (fineGrain - 0.5) * grainAmplitude;
         }
     }
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+    uint wtSlot=wtBegin(fragmentWorldPos,uv,FragColor);
+#endif
     float sky01 = clamp(vSkyLight, 0.0, 1.0);
     float block01 = clamp(vBlockLight, 0.0, 1.0);
+#ifdef CUBA_QHD_FRAGMENT
+    uint probeLightCode = 0u;
+#endif
+    if (uUseSurfaceSectionLight) {
+        highp uint physicalLight;
+        if (!sectionLightSurfaceFetch(
+                uUseSurfaceSectionLightDrawTable ? vSurfaceRenderLightHandle : uSurfaceSectionLightHandle, fragmentWorldPos,
+                                      vFaceIndex, physicalLight)) {
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+            wtEnd(wtSlot,1u,FragColor);
+#endif
+            discard;
+        }
+#ifdef CUBA_QHD_FRAGMENT
+        probeLightCode = physicalLight + 1u;
+#endif
+        sky01 = float(physicalLight & 15u) / 15.0;
+        block01 = float((physicalLight >> 4u) & 15u) / 15.0;
+    }
     float daySky = clamp(uEnvDayFactor * uEnvSkyLightScale, 0.0, 1.0);
     float nightSky = clamp(uEnvNightFactor * (1.0 - daySky), 0.0, 1.0);
     float dayAmbient = uEnvMinAmbient * (0.42 + 0.38 * daySky);
@@ -550,10 +840,10 @@ void main()
     float previewFloor = (vFaceIndex == 4)
         ? mix(0.42, 0.80, daySky)
         : 0.42;
-    if ((vLightPreview > 0.5 || uLightPreviewOverride > 0.5) &&
+    if (!uUseSurfaceSectionLight && (vLightPreview > 0.5 || uLightPreviewOverride > 0.5) &&
         uEnvLightDebugMode <= 0.5) {
         lit = max(lit, previewFloor);
-    } else if (uLightPreviewFade > 0.001 && uEnvLightDebugMode <= 0.5) {
+    } else if (!uUseSurfaceSectionLight && uLightPreviewFade > 0.001 && uEnvLightDebugMode <= 0.5) {
         // The chunk just left the ambient preview: ease from the preview level
         // to the real light instead of snapping (visible light blink).
         // Ease only the dark-floor part: bright meshes were never raised by the
@@ -606,6 +896,12 @@ void main()
         } else {
             FragColor = vec4(1.0, 0.0, 1.0, 1.0); // magenta: reaches color pass
         }
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+        wtEnd(wtSlot,6u,FragColor);
+#endif
+#ifdef CUBA_QHD_OWNER
+        probeSource = FragColor;
+#endif
         return;
     }
     // Water surfaces render through the transparent pass with a tuned
@@ -613,12 +909,21 @@ void main()
     // and level-step planes into solid navy walls.
     FragColor.a *= uFluidAlpha;
     if (uAlphaCutout != 0 && FragColor.a < 0.1) {
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+            wtEnd(wtSlot,2u,FragColor);
+#endif
         discard;
     }
     if (uGreedyShaderMode == kGreedyModeShellDepth && FragColor.a < uShellAlphaThreshold) {
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+            wtEnd(wtSlot,3u,FragColor);
+#endif
         discard;
     }
     if (uGreedyShaderMode == kGreedyModeFuzzyOnly && FragColor.a >= uShellAlphaThreshold) {
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+            wtEnd(wtSlot,4u,FragColor);
+#endif
         discard;
     }
     if (uOpaqueDepthGuard > 0.5 && uGreedyShaderMode != kGreedyModeShellDepth &&
@@ -626,32 +931,86 @@ void main()
         vec2 depthUv = gl_FragCoord.xy / uOpaqueDepthScreenSize;
         float opaqueDepth = texture(uOpaqueDepthMap, depthUv).r;
         if (gl_FragCoord.z > opaqueDepth + uOpaqueDepthBias) {
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+            wtEnd(wtSlot,5u,FragColor);
+#endif
             discard;
         }
     }
     if (uDebugTransparentFragmentMarker > 0.5) {
         FragColor = vec4(1.0, 0.0, 1.0, 1.0);
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+        wtEnd(wtSlot,7u,FragColor);
+#endif
+#ifdef CUBA_QHD_OWNER
+        probeSource = FragColor;
+#endif
         return;
     }
+#ifdef CUBA_WEST_WET_PACKET
+    vec4 westBeforeWater = FragColor;
+    float westDist=0.0, westMin=0.0, westRamp=0.0, westEffective=0.0, westSky=0.0;
+    float westSurface=0.0, westBottom=0.0; uint westIndex=0u;
+    bool westEntered=false, westInSpan=false, westUnderSurface=false;
+    int westBlock=0, westSurfaceBlock=0, westBottomBlock=0;
+#endif
     bool frag_underwater = false;
     float underwater_sky_fog = 0.0;
     vec3 underwater_fog_color = uFogColor;
 
-    if (uUnderwaterFogEnabled > 0.5 && uFluidSurfaceInvSize.x > 0.0 &&
+    highp float mediumWet = 0.0, mediumDry = 0.0, mediumFull = 0.0;
+    highp uint mediumKind = 0u, mediumVisits = 0u, mediumSignature = 0u;
+    bool mediumStartsWet = false;
+    bool mediumComplete = false;
+    bool mediumPagePending = false;
+    if (uFluidMediumPathMode != 0) {
+        mediumComplete = traceFluidMedium(uCameraPos, fragmentWorldPos, mediumWet, mediumDry,
+                                          mediumFull, mediumKind, mediumStartsWet,
+                                          mediumVisits, mediumSignature, mediumPagePending);
+        if (mediumComplete && mediumWet > 0.0 &&
+            (vFaceIndex != kCrossFaceIndex || mediumStartsWet)) {
+            frag_underwater = true;
+            underwater_fog_color = uUnderwaterFogColors[int(mediumKind)];
+            float min_blend = mediumStartsWet ? uUnderwaterFogMinBlend : 0.0;
+            float fog_factor = computeUnderwaterFogFactor(
+                mediumWet, uUnderwaterFogStart, uUnderwaterFogEnd, min_blend);
+            float real_sky_fog = computeDistanceFogFactor(
+                mediumFull, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
+#ifdef CUBA_WEST_WET_PACKET
+            westEntered = true; westDist = mediumWet; westMin = min_blend;
+            westIndex = mediumKind; westRamp = fog_factor; westSky = real_sky_fog;
+#endif
+            fog_factor *= 1.0 - real_sky_fog;
+#ifdef CUBA_WEST_WET_PACKET
+            westEffective = fog_factor;
+#endif
+            underwater_sky_fog = real_sky_fog;
+            FragColor.rgb = mix(FragColor.rgb, underwater_fog_color, fog_factor);
+        }
+    }
+    // During page replacement a submerged camera can still use the same
+    // validated per-column water surface as the packed rendering path.
+    // A finished volume trace (even a dry path) always wins.
+    if ((uFluidMediumPathMode == 0 || (mediumPagePending && uUnderwaterFogSubmerged > 0.5)) &&
+        uUnderwaterFogEnabled > 0.5 && uFluidSurfaceInvSize.x > 0.0 &&
         (vFaceIndex != kCrossFaceIndex || uUnderwaterFogSubmerged > 0.5)) {
         float sy;
         float bottom_block_y;
         uint fi;
-        fluidSurfaceContextAt(vWorldPos.xz, sy, fi, bottom_block_y);
-        int block_index_y = blockIndexYFromFace(vWorldPos.y, vFaceIndex);
+        fluidSurfaceContextAt(fragmentWorldPos.xz, sy, fi, bottom_block_y);
+        int block_index_y = blockIndexYFromFace(fragmentWorldPos.y, vFaceIndex);
         int surface_block_y = int(round(sy - 0.5));
         int bottom_block_index_y = int(round(bottom_block_y));
+#ifdef CUBA_WEST_WET_PACKET
+        westSurface=sy; westBottom=bottom_block_y; westIndex=fi;
+        westBlock=block_index_y; westSurfaceBlock=surface_block_y; westBottomBlock=bottom_block_index_y;
+#endif
         bool in_fluid_span = false;
         if (uUnderwaterFogSubmerged > 0.5) {
             // Camera submerged: the tint still must not reach fragments above
             // their local water surface (the far shore rises out of the water
             // and was fogged like the underwater middle ground).
-            in_fluid_span = vWorldPos.y <= sy + 1.01;
+            in_fluid_span = fragmentWorldPos.y <= sy + 1.01;
         } else if (bottom_block_index_y < 500 &&
                    block_index_y <= surface_block_y) {
             if (block_index_y + 1 >= bottom_block_index_y) {
@@ -664,12 +1023,15 @@ void main()
         // and need the same tolerance as the in-span check, otherwise the
         // water plane itself stays unfogged while the floor below is fogged.
         bool under_local_surface =
-            vWorldPos.y < sy ||
-            (uUnderwaterFogSubmerged > 0.5 && vWorldPos.y <= sy + 0.01);
+            fragmentWorldPos.y < sy ||
+            (uUnderwaterFogSubmerged > 0.5 && fragmentWorldPos.y <= sy + 0.01);
+#ifdef CUBA_WEST_WET_PACKET
+        westInSpan=in_fluid_span; westUnderSurface=under_local_surface;
+#endif
         if (in_fluid_span && fi > 0u && sy < 1e8 && under_local_surface) {
             frag_underwater = true;
             underwater_fog_color = uUnderwaterFogColors[int(fi)];
-            float dist = length(vWorldPos - uCameraPos);
+            float dist = length(fragmentWorldPos - uCameraPos);
             float min_blend = uUnderwaterFogMinBlend;
             if (uUnderwaterFogSubmerged < 0.5) {
                 // Camera above the surface: the tint comes from the water
@@ -680,10 +1042,13 @@ void main()
                 // distance, then weakened — non-monotonic). Keep only the
                 // divide-by-zero guard: a horizontal underwater ray has a
                 // effectively infinite water path and fogs fully.
-                vec3 view_dir = (vWorldPos - uCameraPos) / max(dist, 0.001);
-                dist = (sy - vWorldPos.y) / max(abs(view_dir.y), 0.001);
+                vec3 view_dir = (fragmentWorldPos - uCameraPos) / max(dist, 0.001);
+                dist = (sy - fragmentWorldPos.y) / max(abs(view_dir.y), 0.001);
                 min_blend = 0.0;
             }
+#ifdef CUBA_WEST_WET_PACKET
+            westEntered=true; westDist=dist; westMin=min_blend;
+#endif
             float fog_factor = computeUnderwaterFogFactor(
                 dist, uUnderwaterFogStart, uUnderwaterFogEnd, min_blend);
             // Grazing view rays (distant water) inflate the computed
@@ -692,26 +1057,35 @@ void main()
             // distance: near water keeps its depth color, distant water is
             // washed by the normal distance fog like every other surface.
             float real_sky_fog = computeDistanceFogFactor(
-                length(vWorldPos - uCameraPos), uFogStart, uFogEnd,
+                length(fragmentWorldPos - uCameraPos), uFogStart, uFogEnd,
                 uFogMinBlend, uFogDensity);
+#ifdef CUBA_WEST_WET_PACKET
+            westRamp=fog_factor; westSky=real_sky_fog;
+#endif
             fog_factor *= 1.0 - real_sky_fog;
+#ifdef CUBA_WEST_WET_PACKET
+            westEffective=fog_factor;
+#endif
             underwater_sky_fog = real_sky_fog;
             FragColor.rgb = mix(FragColor.rgb, underwater_fog_color, fog_factor);
         }
     }
 
+#ifdef CUBA_WEST_WET_PACKET
+    vec4 westAfterWater=FragColor;
+#endif
     if (uFogEnabled > 0.5) {
-        float dist = length(vWorldPos - uCameraPos);
+        float dist = length(fragmentWorldPos - uCameraPos);
         float fog_factor = computeDistanceFogFactor(
             dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
         FragColor.rgb = mix(FragColor.rgb, uFogColor, fog_factor);
     } else if (uAirFogEnabled > 0.5) {
         float dist;
         if (uFogHorizontal > 0.5) {
-            vec2 delta_xz = vWorldPos.xz - uCameraPos.xz;
+            vec2 delta_xz = fragmentWorldPos.xz - uCameraPos.xz;
             dist = length(delta_xz);
         } else {
-            dist = length(vWorldPos - uCameraPos);
+            dist = length(fragmentWorldPos - uCameraPos);
         }
         // Underwater fragments already yielded to the air fog by the
         // (1 - real_sky_fog) multiplier above; the air fog then washes them
@@ -724,5 +1098,60 @@ void main()
                   dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
         FragColor.rgb = mix(FragColor.rgb, uFogColor, fog_factor);
     }
+#ifdef CUBA_WEST_WET_PACKET
+    if (uWestPacketArm != 0 && ivec2(gl_FragCoord.xy) == uWestPacketPixel &&
+        gl_PrimitiveID == uWestPacketPrimitive) {
+        uint invocation=atomicAdd(westWords[0],1u);
+        if (invocation==0u) {
+            westWords[1]=0x57535431u; westWords[2]=uint(gl_PrimitiveID);
+            westFloat(3u,gl_FragCoord.x); westFloat(4u,gl_FragCoord.y);
+            westFloat(5u,gl_FragCoord.z); westFloat(6u,gl_FragCoord.w);
+            westFloat(7u,vWorldPos.x); westFloat(8u,vWorldPos.y); westFloat(9u,vWorldPos.z);
+            westFloat(10u,length(vWorldPos-uCameraPos)); westFloat(11u,westDist);
+            westFloat(12u,westMin); westFloat(13u,westRamp); westFloat(14u,westEffective); westFloat(15u,westSky);
+            westWords[16]=westIndex; westFloat(17u,westSurface); westFloat(18u,westBottom);
+            westFloat(19u,uUnderwaterFogSubmerged); westWords[20]=uint(westEntered);
+            for (uint i=0u;i<4u;++i) {
+                westFloat(24u+i,westBeforeWater[i]); westFloat(28u+i,westAfterWater[i]); westFloat(32u+i,FragColor[i]);
+            }
+            westFloat(36u,underwater_fog_color.r); westFloat(37u,underwater_fog_color.g); westFloat(38u,underwater_fog_color.b);
+            westWords[39]=uint(frag_underwater);
+            westWords[64]=uint(westBlock); westWords[65]=uint(westSurfaceBlock); westWords[66]=uint(westBottomBlock);
+            westWords[67]=uint(westInSpan); westWords[68]=uint(westUnderSurface);
+            westFloat(69u,vUV.x); westFloat(70u,vUV.y); westWords[71]=uint(vFaceIndex);
+            westWords[72] = uFluidMediumPathMode == 0 ? 0u : (mediumComplete ? 2u : 1u);
+            westFloat(73u,mediumWet); westFloat(74u,mediumDry); westFloat(75u,mediumFull);
+            westWords[76] = mediumKind; westWords[77] = mediumStartsWet ? 1u : 0u;
+            westWords[78] = mediumVisits; westWords[79] = mediumSignature;
+            westWords[80] = mediumComplete ? uFluidMediumTag : 0u;
+#ifdef CUBA_GREEDY_SURFACE_POINT
+            westWords[91] = 0x53504631u;
+            westWords[92] = surfacePointPath;
+            westFloat(93u, fragmentWorldPos.x);
+            westFloat(94u, fragmentWorldPos.y);
+            westFloat(95u, fragmentWorldPos.z);
+            westWords[96] = uint(int(vGreedySourcePlane.x));
+            westFloat(97u, vGreedySourcePlane.y);
+#endif
+#ifdef CUBA_WEST_WET_PROJECTION_WITNESS
+            westWords[81] = 0x50524A31u;
+            highp vec3 relativeWorld = uCameraPos + vWestRelativePosition;
+            for (int axis = 0; axis < 3; ++axis) {
+                westFloat(uint(82 + axis), vWestRelativePosition[axis]);
+                westFloat(uint(85 + axis), vWestSourceWeights[axis]);
+                westFloat(uint(88 + axis), relativeWorld[axis]);
+            }
+#endif
+        }
+    }
+#endif
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+    wtEnd(wtSlot,8u,FragColor);
+#endif
+#ifdef CUBA_QHD_FRAGMENT
+#ifdef CUBA_QHD_OWNER
+    probeSource = FragColor;
+#endif
+    if (uProbeRows > 0) recordProbeFragment(fragmentWorldPos, probeLightCode);
+#endif
 }
-

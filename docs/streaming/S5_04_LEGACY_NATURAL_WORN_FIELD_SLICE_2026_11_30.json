@@ -1,0 +1,62 @@
+{
+  "schema": "s5.04.legacy-natural-worn-next-slice.v1",
+  "status": "SOURCE_FEASIBLE_NATIVE_UNTESTED",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "previous_accepted_profile": {
+    "path": "docs/streaming/S5_04_NATURAL_WORN_BODY_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 31085,
+    "sha256": "c8faf76ea9bccd8d0ebba14dcedae7d8b13490073654d0a484e154ce2d569f3f"
+  },
+  "proposal": {
+    "path": "build/desktop-msvc/s5-legacy-natural-worn-preflight/next-slice-proposal.json",
+    "size_bytes": 23785,
+    "sha256": "53e810f8e9f1d8ed404ae1ee277762a4b362365bdf0e8327adbb66ae1f43cc66"
+  },
+  "source_preflight": {
+    "path": "build/desktop-msvc/s5-legacy-natural-worn-preflight/source-preflight-r1.json",
+    "size_bytes": 10239,
+    "sha256": "d2a4019e27e806500b3f2e2a8f768f169dd71e17cbdb90aa26c2849d608f1322"
+  },
+  "exact_candidate": {
+    "qa_item_id": "qa_legacy_leather_head",
+    "source": "models/items/leather_head/_itemgen_reference/model.gltf",
+    "indexed_primitives": 4,
+    "indices_each": 36,
+    "atlas": [
+      64,
+      64
+    ],
+    "normal_slot": 0,
+    "normal_fit": "DefaultWear uniform .55/maxExtent and AABB centering; genuine archive wear.json is pinned but not consumed for this QA ID.",
+    "sampler": "GL_LINEAR, normalized non-mip RGBA; source reference must bilinearly interpolate encoded RGBA before existing creatureLit, not use nearest or item-surface sRGB mip math."
+  },
+  "finite_next_steps": [
+    "Stage one normal isolated head-armor definition with the fixed QA ID pointing to the unedited genuine archive. Use ordinary public EquipArmor slot0. No ItemInspectionSource bypass and no stock same-ID installed wear.json ambiguity.",
+    "Extend existing native audit only for four actual legacy indexed issues/range, actual fit and source identity, same carrier query/easing and inherited stamp, actual GL_LINEAR source UV/texture/program, current field, same outline/depth machinery.",
+    "Add one focused independent source level0 bilinear encoded-RGBA verifier and typed negatives/restoration; pin all source geometry before any capture.",
+    "After source feasibility and required fields are complete, one unchanged existing room/front Release scenario, serialized with other native work; retain first result and exact missing facts."
+  ],
+  "source_only_feasibility": {
+    "opaque_candidates": 143,
+    "selected": [
+      [
+        808,
+        424
+      ],
+      [
+        778,
+        400
+      ],
+      [
+        820,
+        402
+      ]
+    ],
+    "minimum_separation_px": 25.05,
+    "distinct_body_foreground": true,
+    "no_native_PNG_or_depth_read": true
+  },
+  "limits": "This next row is one genuine legacy asset/default wear route. Direct RGB of unobserved primitives2/3 is not inferred from indexed issue/binder witnesses. Full S5.04 and every original S0-S6 condition remain OPEN.",
+  "full_S0_S6_complete": false
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "s4.02.b05-c07-pipeline-wrapper-source-phase.v1",
+  "status": "REGISTERED_BEFORE_IMPLEMENTATION_NOT_NATIVE_ACCEPTANCE",
+  "baseline_head": "1f9afc00083b67bf6f0f4ed6d480f11e3056f01c",
+  "phase": "Strict O37 Full GPU and O38 Flat CPU native selectors/evaluator first;coverage13 native validation remains required next,not dropped.",
+  "gates": [
+    "Exact native schema/status/selected case/profile and application requested/active profile",
+    "Actual nonempty queried GL strings/probed/no GL query error;Full compute/SSBO limits and non-forced CPU;Flat actual forced CPU",
+    "Actual ready GPU queue or worker-completed CPU input,retained predecessor/data/identity before operation",
+    "Original real kick/progress and GPU consumer/token or no-GPU CPU commit;actual current publication/inputs/data and released executable owners",
+    "Strict types for booleans/integers,finite physical0..10seconds;B05 remains explicitly false;exceptions reject",
+    "Wrong/missing input,wrong selector/profile,unit schema,spoofed success/status,stale consumer or token mismatch rejected"
+  ],
+  "validation": "Python source-only mutation tests based on archived actual unit report operands with synthetic native envelopes clearly labelled;never native PASS evidence. CLI choice/help and invalid profile controls without launching app. Existing selected B03 paths preserved. No fake GL/native runtime.",
+  "native_execution": "Requires canonical current Release provenance,real GL and qualified isolated world later. Current65542 prevents physical execution.",
+  "remaining_original_positions": 245,
+  "B05_complete": false,
+  "full_S0_S6_scope_preserved": true
+}

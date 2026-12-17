@@ -1,0 +1,316 @@
+{
+  "schema": "s4.02.current-catalog-abi136-clone-acceptance.v1",
+  "status": "PASS_SCOPED_CURRENT_ABI_AND_TYPED_CLONE",
+  "package": "S4.02",
+  "package_status": "OPEN",
+  "source_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+  "source_checkpoint": [
+    {
+      "repository_path": "src/App/Core.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "44f943dfeae0f4b38bee262f12251a366f75ff30b45ab8b44b086daa086dd7ac",
+      "raw_sha_during_build": "31de59886c3cdc1596a1d03fb9a77844133afc0fdbf830486d32dad736a1ef26"
+    },
+    {
+      "repository_path": "src/App/Core.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "11dd3e06596497856102c05b5d124d31b07d94debc52c37844200efd7756c072",
+      "raw_sha_during_build": "2d14c1364dfe75bd02405773ae12796e140eea8a6f99a0e128548d0ea10b1991"
+    },
+    {
+      "repository_path": "src/App/ResourcePackBootstrap.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "312937a11572cb2e47b42e37777ad239529c0652e6e41873d5f61d2089f6194b",
+      "raw_sha_during_build": "52d04ed59682238f126d2ddb061f54cf3a29614d353a59888aca2f37c8ec4908"
+    },
+    {
+      "repository_path": "src/App/ResourcePackBootstrap.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "ff4f58a265e80ed5ff3046fa5b424b3e863ae07b8e6553209605a9447b3850d7",
+      "raw_sha_during_build": "82f7a321591f0a7a3f254e66777f60aafd722af31c987c094cfa1d49aac68f16"
+    },
+    {
+      "repository_path": "src/Blocks/BlockDefinitionStorage.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "5b43e92ce5c62605fefefa555fcd76a829e643a057a415c0136721170631cb2c",
+      "raw_sha_during_build": "d56803ec81f0417e7924372f760d4b160171ceae6c60d7669876b0bc3981e019"
+    },
+    {
+      "repository_path": "src/Blocks/BlockDefinitionStorage.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "24cdf60a9e1855ea17deadbb0f6638fb8c125a33205a9d77c13b88d6b956e0e7",
+      "raw_sha_during_build": "0f9c7db92e07024cab71b6d6e3376a582f50e1d331515bb3cf17fe4676246a7a"
+    },
+    {
+      "repository_path": "src/Render/Engine/GreedyVertexPool.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "bebaecfdd136ea8f4ab132614204795eb5351b9d93223c6aefa014e05cc3e4ef",
+      "raw_sha_during_build": "f27a55d9c17f93b8fce828d1a10f907ba3b3f854d6002f6a3c01f26da7c364ee"
+    },
+    {
+      "repository_path": "src/Render/Lighting/SectionRenderLightBinding.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "16b194ed4d18d76df3f7da6189099c578c68a51cb0bec10afe0f7fba8e240bdd",
+      "raw_sha_during_build": "ac6a2ee8ef5bd323f6d7b2bfed1045e3a73fcb64eba0f0a47949c33a0fd0e345"
+    },
+    {
+      "repository_path": "src/Render/Lighting/SectionRenderLightBindings.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "31071ced94647b129c777db18ee986305e42b4dfd00be4b19332ed997cbbdf5a",
+      "raw_sha_during_build": "96c2f8e6d488d9e5a16da334c6ffe0597dcd49f694b65776b615f40a0e97817b"
+    },
+    {
+      "repository_path": "src/Render/Mesh/AsyncMeshBuilder.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "533c7ce0d5365a3116a1ce88e683d687e9142181af68625e7c11f93a5f8ecdf8",
+      "raw_sha_during_build": "b1a9ddb291a9019bb0c0ef39f7565d696c4ab1c310d11cdede1803c4b676a03f"
+    },
+    {
+      "repository_path": "src/Render/Mesh/ChunkMeshCache.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "902a849c72f2cdc945cca93d15bbb6367eeab0188a9577251a8f188bb014c753",
+      "raw_sha_during_build": "724ab9cc58fe0f7e775026070ca8533c1d43e912c0107740ec53a8b8b87098d2"
+    },
+    {
+      "repository_path": "src/Render/Mesh/GeometryWorkObservation.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "90ca00a034613472c992e952f963d81912502fc9df1737616df9d3a04b182769",
+      "raw_sha_during_build": "90ca00a034613472c992e952f963d81912502fc9df1737616df9d3a04b182769"
+    },
+    {
+      "repository_path": "src/Render/Mesh/GpuGreedyFaceExtract.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "1286c0f47e9f4218f2ebe2d9d5dbd800cceb486f2e85d879bd16e252308ac139",
+      "raw_sha_during_build": "4b9735d7094cde42205b03d86508433d6bbc9554e4142f1b5251527276699ed3"
+    },
+    {
+      "repository_path": "src/Render/Mesh/GpuGreedyOpaqueEmit.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "8fc07a27e1ed5f56e0c086def29f27de1bd1c8639d8eee6b4b9ce036d8fa8195",
+      "raw_sha_during_build": "777483c5e3a5442120e4b25e073190bfa913f25c9605728bda21550f302acec3"
+    },
+    {
+      "repository_path": "src/Render/Mesh/GpuMeshPipeline.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "5216d93e7f85ad029ca7de1a82153ca22cec7cc093b06620c162845f728916ee",
+      "raw_sha_during_build": "7f7f7dab5570136baf6e740b3de4adc453675944c834f5f3e3d3e9173337a4a2"
+    },
+    {
+      "repository_path": "src/Render/Mesh/GreedyMesher.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "b702ede6fb415e736dabfe813243c1dddaaccdd9c9a1d84173c949fcae933b61",
+      "raw_sha_during_build": "b5d6caf4392feaf1a10a7c50e6efb3c4409ee8362465a53badbda30d18501f99"
+    },
+    {
+      "repository_path": "src/Render/Mesh/MeshCaptureStore.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "0deebdeb96cbe66e65e6e73e6f96f9b74c424c701f6c762b02498c3586cfa426",
+      "raw_sha_during_build": "992ba09ccc67d1b9114905a6bc4cc8be4c3a27a3d4977e99b5c04d26d1e82b88"
+    },
+    {
+      "repository_path": "src/ResourcePacks/BlockMergeRegistry.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "8da656cd76acf6344b495cfaa88bdbed70d796acfa4d78297487c3a9fb900a65",
+      "raw_sha_during_build": "12e2a78536562040a919fd621a5f353dbc1838f0e7b01420b710f175b1f9f5ba"
+    },
+    {
+      "repository_path": "src/ResourcePacks/BlockMergeRegistry.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "31e3fcb1d118cc8de1a99e1184f78f3c14ba8311523eb31d6fa410ef9f80618b",
+      "raw_sha_during_build": "779cd84e60008131de833015f516f6b81bd123c82442cdfaa0523aa868f3394f"
+    },
+    {
+      "repository_path": "src/Test/BlockEmissionPublicationFixture.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "0c023e464973442ffec179c16105d1eba42f125aab053c2f472580952146ef62",
+      "raw_sha_during_build": "5c0557a054fd1323cd1e915e6ca619703fc997ec5a95657c4ed2ce9e8fec0613"
+    },
+    {
+      "repository_path": "src/Test/BlockEmissionWorldRetryFixture.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "848c56ed3b951322959c86e20774749ef148b1854899d71d797032cdd403b3e9",
+      "raw_sha_during_build": "848c56ed3b951322959c86e20774749ef148b1854899d71d797032cdd403b3e9"
+    },
+    {
+      "repository_path": "src/Test/DecorMeshIntegrationTest.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "db429226c8c7c142fbaaaaf093db7a9d24bc0e7a573715b01844bea72d6ae4bf",
+      "raw_sha_during_build": "ebc538f2bbc5eeb6c959fad00a9738d8eb531d6b78f4d98ce3a9c30b463ad8e5"
+    },
+    {
+      "repository_path": "src/Test/LegacyFpItemFieldDriverTest.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "8bbe6cb534a83f9544826d259a7473d7fc6e795dcaa41159a78e279e7a51545a",
+      "raw_sha_during_build": "8bbe6cb534a83f9544826d259a7473d7fc6e795dcaa41159a78e279e7a51545a"
+    },
+    {
+      "repository_path": "src/Test/LightOnlyCatalogCutoverFixture.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "7d17829fff19f194dffc404842cc1f731177dbde1ded1f7ae38e1cfbd488d32f",
+      "raw_sha_during_build": "7d17829fff19f194dffc404842cc1f731177dbde1ded1f7ae38e1cfbd488d32f"
+    },
+    {
+      "repository_path": "src/Test/LightSampleAdmissionFixture.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "61eb39abd5ed5f79e76a4ad49a493f6674b326a3b2e1866c844fdfc13aa1b080",
+      "raw_sha_during_build": "61eb39abd5ed5f79e76a4ad49a493f6674b326a3b2e1866c844fdfc13aa1b080"
+    },
+    {
+      "repository_path": "src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "d77ac453213954e27380908a90ecb67a48760791bfa103074eba327edfc2c468",
+      "raw_sha_during_build": "e60d42de09d0b869d1331a20d9d691697276a2306cf30690ee348970ccbfdd7b"
+    },
+    {
+      "repository_path": "src/World/Chunks/ChunkManager.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "4ffb09a6f161200b6b6807d1753ee94c713112f76dc42ddf338b4e26f9534407",
+      "raw_sha_during_build": "7332e1b7633bbd67399227f10097ff437a6c62bad09aa92a096d0ef639e5eed3"
+    },
+    {
+      "repository_path": "src/World/Chunks/ChunkManager.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "bb46656b70f7d6690f6878437a471358fc8eed67ed28d3fe33d9c06ecb06a09e",
+      "raw_sha_during_build": "280a601d0d6ba5435bd1a621bb8692dc0cd61a909b8b83bb0109009a528e56e7"
+    },
+    {
+      "repository_path": "src/World/Core/BlockWorld.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "bd34e84b84ea4cb901cde54f03470d89486fef6f0c2f5746506459f2697b4bb3",
+      "raw_sha_during_build": "4be0c1e201d5babf22df381ed42f3b6d9d2c137cc1a73c0497e95a8717291f68"
+    },
+    {
+      "repository_path": "src/World/Core/BlockWorld.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "1ab17a684f812bdfdacc187920c3bbe4508cdf5de109d4836895e33bf4f86458",
+      "raw_sha_during_build": "85c8816ce04a5c85094846c8f3baba4b7d07f0bf5863c39b5fb22469966361ef"
+    },
+    {
+      "repository_path": "src/World/Core/World.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "ca6ccdb79dca340e370978a0a147db4e21af8628763cf893c5913f346724be7f",
+      "raw_sha_during_build": "cdf32206704dfc0f6e8c47a7494f9d2140771f0803e9951f6734d4b9e6f245ea"
+    },
+    {
+      "repository_path": "src/World/Core/World.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "bdb05adb92b09a393ad0b2670e5c64e723514d2f589bdc697c3bb857e3f4c65a",
+      "raw_sha_during_build": "827c09f56cbca79afb0b0c490289e665429c5c0f47286e8d8ce3145064505a9e"
+    },
+    {
+      "repository_path": "src/World/Lighting/SceneLightRefresh.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "d7f41d64cb9a7aa3a15bfc93bd43a86117197496708d6024782b94614917f41d",
+      "raw_sha_during_build": "49aa21749691070a9530a5cd867459fd8b6febe1958744c10a73f55f413856c4"
+    },
+    {
+      "repository_path": "src/World/Lighting/SectionRenderLightSnapshot.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "540d6b20976a134db96b3f3268423c3d92cdcb4de8d75fc5cd34b0d55bcf2dfa",
+      "raw_sha_during_build": "983205ed1c24b48b320609effde7d342ff71f62f8a094d0fb0886b1bf7f5a57a"
+    },
+    {
+      "repository_path": "src/World/Mesh/IUChunkMeshReader.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "8041df6fad02f66ef1d427d17486e739136f4f79d21c0ffd407914faa8f05888",
+      "raw_sha_during_build": "f756709db1419d33a5da8dcada255c639c93803981328dc4db9d7a8ea1016dfb"
+    },
+    {
+      "repository_path": "src/World/Streaming/ChunkRenderDemand.cpp",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "711a188bed9e2f0067dbdbadc8485a277b507ff01cc22ad9726e79dca509eab2",
+      "raw_sha_during_build": "48b632234df769c155ae96554e2fe333bc424287c05d3b5e35f37af9bc8c1d68"
+    },
+    {
+      "repository_path": "src/World/Streaming/ChunkRenderDemand.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "646ddc9e1944b53c305ad418f1c099eb361680226b9b719ce3cee04a5845ec71",
+      "raw_sha_during_build": "cf4ea8b1022631a9bcb8b2019c20883930b1f9b0ba09a780313c927ad61470e0"
+    },
+    {
+      "repository_path": "src/World/Streaming/DependencyStampBuilder.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "277192a24ce5642abc07ee248f9acd74b9b1cb64d5b13e0feb2af955831e626d",
+      "raw_sha_during_build": "69b4919ef5c854761d10317c898495afc3674470bca8afa3b374004d4d5ef314"
+    },
+    {
+      "repository_path": "src/World/Streaming/WorkToken.h",
+      "git_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+      "git_blob_sha256": "5b0a296ba36800fe2a87d3834c381b5d711b5f553a5384ec15713baf2a30c5a5",
+      "raw_sha_during_build": "bc9bf6c6b550614bc671f7e3a6f961557d5bbc09f518a02e032d4e5d1458c4a2"
+    }
+  ],
+  "current_RQ02": {
+    "verification": {
+      "path": "build/desktop-msvc/s5-light-only-cutover/execution-r1/current-c06-verification-r1.json",
+      "size_bytes": 27166,
+      "sha256": "ee49abb5e9741499db327c32ebe216fa6cbd34ce68033a3358e831377401aa0b"
+    },
+    "actual_two_catalogs_plus_storage": {
+      "named_bytes": 10904,
+      "requested_source_upper_bytes": 11564
+    },
+    "actual_three_Baked_catalogs_plus_storage": {
+      "named_bytes": 16344,
+      "requested_source_upper_bytes": 17302
+    },
+    "copy_negative_controls": 73,
+    "historical_abi128_reports_tools_and_replay": "EXACT_PRESERVED"
+  },
+  "typed_same_lineage_clone": {
+    "verification": {
+      "path": "build/desktop-msvc/s5-light-only-cutover/execution-r1/current-c06-typed-clone-verification-r1.json",
+      "size_bytes": 11783,
+      "sha256": "56b52e544904506ee5aa90ae14e3504cb9a82a8166f7380eecddc96ef3d97d56"
+    },
+    "actual_report": {
+      "path": "build/desktop-msvc/s5-light-only-cutover/execution-r1/clone-report-r1.json",
+      "size_bytes": 7366,
+      "sha256": "067b7dc8bb95dbfec4d94c38e6b9a967f5662275ee6b9c52ed23c2180ecbd421"
+    },
+    "catalog_inline_bytes": 136,
+    "storage_inline_bytes": 24,
+    "actual_make_shared_coallocation_bytes": 152,
+    "actual_old_live_bytes": 1456,
+    "actual_candidate_live_bytes": 1456,
+    "same_epoch_peak_bytes": 2912,
+    "source_old_upper_bytes": 1738,
+    "source_additional_construction_upper_bytes": 32088,
+    "source_overlap_upper_bytes": 33826,
+    "source_charge": "Existing broader BoundDefinitionPublication fixed from committed inputs before the measured call; conservative construction superclass, not a new tight cap or measurement-derived threshold.",
+    "distinct_physical_catalogs": 2,
+    "distinct_shared_controls": 2,
+    "same_geometry_lineage": true,
+    "actual_allocation_refusal_prefixes": 12,
+    "copy_negative_controls": 12,
+    "retirement": "Receipt then TLS releases old pointee; actual weak-only152-byte coallocation remains until last weak leaves. Current storage/receipt followed by last weak likewise retire to zero live bytes and blocks."
+  },
+  "world_inline": {
+    "actual_report": {
+      "path": "build/desktop-msvc/s5-light-only-cutover/execution-r1/world-owned-report-r1.json",
+      "size_bytes": 15602,
+      "sha256": "d18a65429da62794c5029260773ce48727790ad7f1a3edb0f7d3df3547063cec"
+    },
+    "parent_inline_bytes": [
+      19248,
+      1568,
+      64
+    ],
+    "added_owner": "Four bool flags, alignment padding, uint64 geometry revision, optional ivec3 resident cursor. No persistent catalog, emitter vector or result owner.",
+    "ABI_deduced_delta_bytes": 32,
+    "ABI_deduced_previous_world_bytes": 19216,
+    "matched_pre_cutover_measurement_available": false,
+    "claim": "Current19248 is measured; delta32/previous19216 are source ABI deductions, not an old-build measurement."
+  },
+  "still_open": [
+    "Other owner multiplicities and provider scratch at W81.",
+    "Whole C05/C06 composition and E12 allocator/CRT/stacks/GPU/process limits.",
+    "Full original S0-S6 final-source matrix and reconciliation."
+  ],
+  "prior_evidence_protection": {
+    "path": "build/desktop-msvc/s5-light-only-cutover/execution-r1/post-execution-preservation-r1.json",
+    "size_bytes": 234,
+    "sha256": "e1f00e6ff0e69e1e4635e4a2066c23d56eff437b4045ca9efede36fe010992b3"
+  },
+  "full_S0_S6_complete": false
+}

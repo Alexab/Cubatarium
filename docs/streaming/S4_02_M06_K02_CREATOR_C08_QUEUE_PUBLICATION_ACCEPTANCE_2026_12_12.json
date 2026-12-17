@@ -1,0 +1,277 @@
+{
+  "status": "PASS_C08_REAL_PHYSICAL_QUEUE_PUBLICATION_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/queued-input/publication",
+  "source_sha256": "35bea318ba3db14500ab7edfe21b1fe2c72d9a2c2e6e2c3f65c98dea0c5df09c",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_QUEUE_PUBLICATION_CONTRACT_2026_12_12.json",
+    "bytes": 8278,
+    "sha256": "c1204d767c6c3a8e86a09d363c7e80c82df5a8da1682e6232087ad9309297625"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-r2\\verification.json",
+    "bytes": 20424,
+    "sha256": "4c16db832ed9cb2a8b197947d67ec3a270c1e8ee87dffbfde078b285353cb151"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-r2\\unit-build.outcome.json",
+    "bytes": 198,
+    "sha256": "a81cd065c691527c2f6bfc03d2b9c4b6108931748e50418fbce6312f5313d723"
+  },
+  "review_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_QUEUE_PUBLICATION_REVIEW_ADDENDUM_2026_12_12.json",
+    "bytes": 638,
+    "sha256": "25e3c415c8bc211a8d7d3f9543dff170703f78be30244650b852a5c90adea185"
+  },
+  "cases": [
+    {
+      "detail": {
+        "actual_known": 6,
+        "actual_preparing": 2,
+        "admitted_columns": 12,
+        "finalized": 2,
+        "leased": 8,
+        "old_current_output_columns": 6,
+        "planned": 6
+      },
+      "id": "P01",
+      "passed": true
+    },
+    {
+      "detail": {
+        "owners_and_world_preserved": true,
+        "queries": 8,
+        "query_allocations": 0
+      },
+      "id": "P02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "captured_content_replacement_supported": true,
+        "library_version_change_rejected": true,
+        "physical_jobs_retained": 8
+      },
+      "id": "P03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "finished_actual_columns": 8,
+        "last_owner_released": true,
+        "old_grid_output_preserved": true,
+        "planned_after_finish": 0,
+        "same_captured_seed": 41,
+        "weak_input_keys_retired": true
+      },
+      "id": "P04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_install_and_retirement": true,
+        "actual_scheduler_ready_columns": 1
+      },
+      "id": "P05",
+      "passed": true
+    },
+    {
+      "detail": {
+        "foreign_pin_rejected": true,
+        "library_constructor_refusal_caught": true,
+        "library_constructor_requests": 1,
+        "metadata_refusal_attempts": 1,
+        "missing_and_unknown_producer_rejected": true,
+        "original_request_preserved": true
+      },
+      "id": "P06",
+      "passed": true
+    },
+    {
+      "detail": {
+        "explicit_empty_and_last_owner": true,
+        "wrong_ticket_missing_exhausted_forged_stale_rejected": true
+      },
+      "id": "P07",
+      "passed": true
+    },
+    {
+      "detail": {
+        "fixed_bank_added_bytes": 576,
+        "new_heap_control_blocks": 0,
+        "physical_capacity": 8,
+        "weak_keys_bounded_and_clear_at_finalization": true
+      },
+      "id": "P08",
+      "passed": true
+    },
+    {
+      "id": "P09",
+      "passed": true,
+      "detail": "Eight frozen Release routes and canonical Release/provenance PASS. Diagnostic r1 retained;final r2 preserves throwing library constructor and verifies actual refusal."
+    },
+    {
+      "id": "P10",
+      "passed": true,
+      "detail": "Independent74-reference source/runtime verification;source/index/ledger/plan/commit witness required. Full unscheduled grid/terrain/five-source union not accepted here."
+    }
+  ],
+  "implementation": {
+    "publication_points": [
+      "scheduler actual request observer/ticket before worker closure/enqueue",
+      "cooperative actual request observer/ticket before pool.Enqueue"
+    ],
+    "input": "Same actual cave gate and pack defaults,shared factory config/stage mask and input extent;captured request settings/content used. No preview world/pipeline.",
+    "environment": "Conservative monotonic mutable input stamp on prefab lifetime/committed mutations and successful object/cave provider registration,plus registry lifetime and immutable definition-catalog weak identities. Unrelated prefab changes can conservatively reject active proof;this retains actual jobs.",
+    "lifetime": "Finished/empty/released actual slots remove plan weak keys;actual independent output footprint survives. Existing Summary/Read/IsPublished and actual Populate/dispatch consumer remain unchanged by exact projections.",
+    "source_formula": "Nonfinal slot:checked plan+actual declaration;final slot:actual only. Unknown or absent/stale/missing environment rejects;no current-census or historical peak replacement.",
+    "metadata_refusal": "Returns unknown without altering actual input/admission. Original library member-allocation bad_alloc still propagates and is caught by actual regression check."
+  },
+  "memory_pricing": {
+    "measured": {
+      "admitted_snapshot_bytes": 96,
+      "bank_added_bytes": 576,
+      "bank_bytes": 864,
+      "bank_weak_control_upper_bytes": 1472,
+      "buffer_bytes": 32,
+      "definition_weak_control_bytes": 160,
+      "environment_bytes": 40,
+      "lease_bytes": 152,
+      "legacy_bank_bytes": 288,
+      "max_planned_weak_keys": 16,
+      "mutable_revision_static_bytes": 8,
+      "planned_source_bytes": 72,
+      "registry_weak_control_bytes": 24,
+      "request_bytes": 632,
+      "result_bytes": 96,
+      "root_bytes": 872,
+      "slot_bytes": 96,
+      "temporary_settings_text_bytes": 8208,
+      "temporary_settings_value_bytes": 392
+    },
+    "fixed_bank_delta_per_physical_bank": 576,
+    "static_mutable_input_stamp_bytes": 8,
+    "weak_key_scope": "At most2 weak keys per nonfinal physical slot (16 per8-slot bank),cleared at finalization/release. Additional borrowed snapshot carries its own2 weak keys;no global snapshot-count claim.",
+    "weak_only_control_upper_per_bank": 1472,
+    "weak_control_factories": "Pinned MSVC std::make_shared<const unsigned char> registry identity24 bytes and std::make_shared<BlockDefinitionCatalog>160 bytes;8*(24+160),even if every key references a distinct retired root. Existing strong payload allocations not double-counted.",
+    "temporary_copy": "One fresh ProceduralSettings copy during actual admission;USettingsTextBudget guard precedes copy. In refusal fixture:392-byte value and8208 text capacity bytes. Dynamic text bound comes from actual admitted input. Borrowed source72/environment40/snapshot96 are value extents,not measured optimized stack peak.",
+    "unchanged": "No request/result/buffer/lease/record fields or new queues/control blocks;physical capacity8. Root bank allocation grows in its existing factory. Full E12/global totals remain A09/A10 obligations."
+  },
+  "release_routes": {
+    "publication": {
+      "status": "PASS_REAL_QUEUED_INPUT_PUBLICATION_UNSCHEDULED_GRID_AND_JOIN_OPEN",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-queued-input-publication",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-r2\\publication.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.3184030000047642
+      }
+    },
+    "input": {
+      "status": "PASS_BORROWED_WRITE_INPUT_ONLY_QUEUE_PUBLICATION_OPEN",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-queued-write-input",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-r2\\input.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.09195419999741716
+      }
+    },
+    "generation": {
+      "status": "PASS_C04_ACTUAL_GENERATION_CREATOR_CONTEXTS",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-creator-generation-context",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-r2\\generation.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.4068360000019311
+      }
+    },
+    "coop-direct": {
+      "status": "PASS_COOPERATIVE_DIRECT_CREATOR_CONTEXT_ONLY",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-creator-cooperative-direct",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-r2\\coop-direct.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.3164623000047868
+      }
+    },
+    "coop-worker": {
+      "status": "PASS_COOPERATIVE_WORKER_CREATOR_CONTEXT_ONLY",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-creator-cooperative-worker",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-r2\\coop-worker.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.22126429999480024
+      }
+    },
+    "worker": {
+      "status": "PASS_SCOPED_N12_II_K04_WORKER_OUTPUT_SOURCE",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--cooperative-terrain-worker-source",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-r2\\worker.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.3192198999968241
+      }
+    },
+    "handoff": {
+      "status": "PASS_FOCUSED_K05_REQUIRES_AFFECTED_CONSUMERS_AND_COMMITTED_WITNESS",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--cooperative-terrain-handoff-source",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-r2\\handoff.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.12695890000031795
+      }
+    },
+    "core": {
+      "status": "PASS_PREWRITE_NUMERIC_CORE_REAL_PRODUCER_BINDINGS_OPEN",
+      "execution": {
+        "command": [
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "--terrain-creator-admitted-bound",
+          "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-publication-r2\\core.json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.06390280000050552
+      }
+    }
+  },
+  "canonical_release": {
+    "command": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "exit_code": 0,
+    "seconds": 12.99297949999891
+  },
+  "physical_queue_publication_complete": true,
+  "unscheduled_grid_complete": false,
+  "queued_plan_complete": false,
+  "T02_complete": false,
+  "C08_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08: actual scheduler+cooperative physical queue publication is Release-accepted with separate planned/actual roles,current input revision+registry/catalog identities,finalization/last-owner retirement and priced576-byte bank delta. Next close unscheduled grid suffix:source actual remaining GenColumn/GenChunk plan before admission,bind supported current configuration/content/input revision and retained predecessors without pretending all future calls already use current config. Reuse shared config/input arithmetic and admitted physical source;no preview pipeline or passive producer rebuild. Then complete full terrain numeric predecessor+admitted union,T04-T06 full lifecycle/negative gates,T07 same-world/frame/clock/context five-source join,T08 C08 acceptance. All accepted twelve entries/core/config and C01-C07/K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/S0-S6 exits remain;no full audit restart."
+}

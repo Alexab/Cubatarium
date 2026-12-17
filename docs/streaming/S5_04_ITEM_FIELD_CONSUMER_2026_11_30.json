@@ -1,0 +1,430 @@
+{
+  "schema": "engine-s5-04-item-field-consumer.v1",
+  "date": "2026-11-30",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "scope_status": "PASS_SCOPED_MODERN_ITEMS_LEGACY_PENDING_OPEN",
+  "full_S0_S6_complete": false,
+  "source": {
+    "commit": "f225c4d33ae6451486033ed814a317f61533a217",
+    "fp_projection_fix_commit": "e442f101dcb21ba0a8bdcc40ebe537ac41172511",
+    "catalog_fix_commit": "7709064ce489b768c3c15057ce772e7b190885af",
+    "initial_header_commit": "1d49b856df170f712964418fc2d6f3b165af20c0",
+    "initial_header_sha256": "8128e99e1bc58a6f6c16bd9ae1a89f4395c0739a9795d4e968ab51e18c11b38c",
+    "header": "src/Test/Native/ItemFieldConsumerQa.h",
+    "header_sha256": "4b22be14f3ab6f9ef508ac1d494353d1ba0621ed65ab14d8fd89022c2ba15460",
+    "friend_header": "src/Render/Engine/CreatureDrawPass.h",
+    "friend_header_sha256": "908b4ffca4a5f00d971b703bfc623cc50606d824ad91b72c77fb3c8654a8c3c7",
+    "friend_change": "Exactly one friend struct ItemFieldConsumerQaProbe declaration; no layout, hotpath, visibility or rendering policy change",
+    "application_hook": "Root installed the guarded opt-in CUBA_ITEM_FIELD_CONSUMER_QA once hook after the App owner checkpoint. It supplies actual world, definitions, preview/shader/FP owners and the real Application.cpp::FpItemLight callback. This agent did not edit Application.cpp.",
+    "other_production_changes": "None; no shader, drawer CPP, verifier, visibility gate, content or CMake change"
+  },
+  "lifetime_contract": {
+    "source_basis": "UCreatureDrawPass declares InitBuffers and DestroyBuffers but no destructor. Its implicit member destructor does not invoke DestroyBuffers.",
+    "avoided_side_effect": "Actual InitBuffers calls DestroyBuffers; DestroyBuffers calls DestroyCreatureBonePaletteGpu. A second ordinary InitBuffers/DestroyBuffers instance would affect the live global bone UBO.",
+    "fixture_owner": "The approved friend probe initializes only the local ItemRenderer. The local pass's ordinary member destruction releases that item's own geometry. No creature shader/buffer or global BonePalette API is invoked.",
+    "first_person_owner": "A separate production UFpViewmodelRenderer handles the authored modern inspection asset; the live viewmodel is not cleared, updated or used to advance motion/held state.",
+    "shader_owners": "Distinct empty local UShaderManager owners for the world fixture and isolated FP renderer. Their named program maps never replace the live game's entries. Fetch the actual FP item_surface program after FP Initialize; record program IDs and linked status before querying uniforms.",
+    "restoration": "Keep live item_surface/fp_viewmodel program object identities unchanged and verify the named map before/after. Restore caller framebuffer/viewport/program/VAO/depth/blend/cull/color mask, dither/sRGB/scissor, clear color/depth, alignment, active/unit0 texture, array/renderbuffer and pack/unpack bindings. Restore WornEquipmentDrawer definitions and ItemInspectionScope. Do not mutate world camera, inventory, voxels, time, weather or lighting settings; record input equality."
+  },
+  "authored_reference": {
+    "required_snapshot": "Prepared Full open-sky-plane world, not the unrelated A terrain scene",
+    "environment": {"day": 1, "weather_sky_attenuation": 1, "precipitation": 0, "min_ambient": 0.12},
+    "first_receipt": "Before material tests, record actual FP eye cell, loose-body sample cell, carrier body-center cell and their canonical identity/revision/state; the separate historical cell is never silently treated as ready",
+    "direct_sky_reference": {"sky": 15, "block": 0, "intensity": 1, "basis": "Independent authored open plane with no occluder/emitter above its floor"},
+    "nontrivial_carrier_reference": {
+      "owner": "Separate real UBlockWorld fixture; actual production relight snapshot/compute/install/record and SampleSceneLight",
+      "sample": [4,4,4],
+      "roof": {"x_inclusive": [-16,31], "z_inclusive": [-16,31], "y": 15, "material": "existing nonemissive stone"},
+      "sky": 0,
+      "block": 0,
+      "computed_ready_required": true,
+      "expected_intensity_formula": "pow(0.12*(0.42+0.38),2.2) = pow(0.096,2.2)",
+      "oracle_basis": "Every path around the roof exceeds the maximum15-cell indirect reach; no emitter exists. Expected0 is checked before any uniform or framebuffer is observed.",
+      "scope_limit": "Certified carrier input through actual queue/inherited consumer, not live actor sampling/easing or a native cave-world pose"
+    },
+    "material": {
+      "rgba": [192,128,64,255],
+      "image": "Fresh constant2x2 PNG via existing GetLinearAlbedo sRGB path",
+      "color": [1,1,1,1],
+      "normal": [0,0,1],
+      "metallic": 0,
+      "roughness": 1,
+      "emissive": [0,0,0],
+      "normal_mode": 0,
+      "ambient": 0.65,
+      "light_direction": [-0.4,0.8,0.6],
+      "fog": 0,
+      "rgb_formula": "sRGB decode; albedo*(ambient+(1-ambient)*max(dot(n,l),0))+0.035*pow(max(dot(n,h),0),8)*0.35; multiply independently authored intensity; sRGB encode; round to UNORM8",
+      "rgb_tolerance_UNORM": 2,
+      "tolerance_basis": "Predetermined sRGB decode/encode, floating arithmetic and UNORM rounding allowance on the existing native color-QA scale; never widened from observed pixels",
+      "alpha": 255
+    },
+    "geometry_join": {
+      "asset": "Authored single plane x,y=-0.5..0.5,z0, one node and one primitive, through existing ItemInspectionScope",
+      "local_probe_points": [[0.2,0,0],[0.3,0.1,0],[0.35,0.2,0]],
+      "world_target": [512,512],
+      "fp_target": [1280,720],
+      "fp_projection": "FOV72,aspect16/9,near0.05,far10,eye0,target(0.05,-0.15,-1)",
+      "fp_pose": "Isolated modern-item fixture explicitly uses Definition=nullptr so the source compatibility palm is deterministic. Full authored model: T(+-0.52,-0.86,-0.30)*Rx88*Ry+-6*leftMirror*T(+-0.04,-0.62,-0.14)*Rx(-87)*S(0.95*0.85*0.95). raw_meat scale/euler/offset inputs are checked against that contract before draw.",
+      "reference_inputs": "World CPU request model/VP or the independent authored fixed FP model and declared FP projection determine fixed probes and analytic local-plane intersections. Actual FP ModelWorld audit must match the authored model, not select the expected model. Read GPU uniform/pixel values never select expected intensity/profile/RGB.",
+      "scope_limit": "The fixed fixture pose is checked. Actual content-derived human palms, animation, occlusion and silhouettes remain separate FP/S6 coverage. Depth is a covered-pixel witness here, not full independent depth acceptance."
+    }
+  },
+  "finite_cases": [
+    {"route": "loose/direct_sky", "sample_contract": "Own actual canonical world cell; independent sky15/block0", "phases": ["baseline","remove_own_binding_and_force_inherited_zero","restore_own_binding"]},
+    {"route": "carrier_held/direct_sky", "sample_contract": "Actual carrier sample stamped through real queue; no own item-cell request", "phases": ["baseline","wrong_carrier_zero","restore_carrier"]},
+    {"route": "worn/direct_sky", "sample_contract": "Actual carrier sample stamped through real queue; no own item-cell request", "phases": ["baseline","wrong_carrier_zero","restore_carrier"]},
+    {"route": "carrier_held/certified_dark_carrier", "sample_contract": "Separate independently certified0/0 carrier input; expected intensity pow(0.096,2.2)", "phases": ["baseline","wrong_carrier_sky15","restore_certified_zero"]},
+    {"route": "worn/certified_dark_carrier", "sample_contract": "Separate independently certified0/0 carrier input; expected intensity pow(0.096,2.2)", "phases": ["baseline","wrong_carrier_sky15","restore_certified_zero"]},
+    {"route": "fp_right", "sample_contract": "Real Application FpItemLight callback and actual modern FP draw; independent eye sample15/0", "phases": ["baseline","wrong_intensity_zero","restore_original_intensity"]},
+    {"route": "fp_left", "sample_contract": "Real Application FpItemLight callback and actual modern FP draw; independent eye sample15/0", "phases": ["baseline","wrong_intensity_zero","restore_original_intensity"]}
+  ],
+  "controls": {
+    "uniforms": "Compare actual uLightIntensity, ambient/fog/material/profile, uModel and uMvp with the independent source inputs. Never use the read values to calculate expected RGB.",
+    "negative_controls": "The unchanged positive matcher must fail both uniform and normal RGB for the declared wrong binding/carrier/intensity. Then require the exact original reference to pass again.",
+    "counts": "Seven logical cases, each baseline/negative/restored; three predetermined interior RGB probes per issued primitive. Actual issued request and primitive counts are recorded, not inferred from a telemetry marker.",
+    "no_world_mutation": "Negative controls affect only local fixture queue requests or FP params. No world field, camera, inventory, asset definition, gameplay visibility or verifier is changed."
+  },
+  "historical_pending": {
+    "original_source": "996a3e223ce960d025f2f7b45dca2810f9808f60",
+    "reference": "build/desktop-msvc/engine-motion-light-visible-items-gltf-native/fixture-world-item-reference.json",
+    "reference_sha256": "352bc7d0275d165309a346f9b49a3693b65602dcf6c1008d8a4ea5b4bf01da51",
+    "log": "build/desktop-msvc/engine-motion-light-visible-items-gltf-native/logs/Cubatarium.exe.TIMLENOVO.Bakhshiev.log.INFO.20261118-003500.42240",
+    "log_sha256": "6ea7e7d086e7b03615d5ed813d68e481c8ba7e995967b7a632e0116f57108c70",
+    "original_status": "FAIL",
+    "faults": 9,
+    "world_epoch": 4,
+    "frames_inclusive": [1177,1185],
+    "item_instance": 117625122491269154,
+    "cell": [-326,-60,51],
+    "frame1177_camera": [-302,-39,51],
+    "state": "Transient,ready0,incarnation15276,revision0,drawn_primitives3 each frame",
+    "source_behavior": "Both archived and current loose requests can retain default carrier/request sky1/block0 when their own sample is pending. Logged0/0 uses packed.value_or(0), not a captured actual uniform.",
+    "missing": "Actual uniform and joined material framebuffer for those nine draws; current ordinary same-camera/input pending reachability",
+    "status": "OPEN",
+    "policy": "Do not hide the item or weaken the verifier to obtain PASS. No blanket authorization for this fallback is inferred. The original plan says not to declare provisional fallback final Ready (ENGINE_REMEDIATION_PLAN_2026-09-22.md:238). Pending is not current physical-field acceptance."
+  },
+  "actual_execution": {
+    "status": "SCOPED_SEVEN_CASES_PASS_THREE_PRIOR_FAILS_PRESERVED",
+    "builds_by_this_agent": 0,
+    "GL_or_native_runs_by_this_agent": 0,
+    "program_identity_fixed_native": {
+      "root_run_handle": 57625,
+      "configuration": "Release",
+      "item_status": "PASS_SCOPED_MODERN_ITEMS_LEGACY_PENDING_OPEN",
+      "passed": true,
+      "source_commit": "f225c4d33ae6451486033ed814a317f61533a217",
+      "release_source_snapshot_sha256": "c8fcab37b49b57b5ad6a89ace662d9db75ebcd484b42767d860b826ad05dd328",
+      "release_provenance_git_sha": "39e51db8471b2124500c8335ac604c1487094cc4",
+      "native_manifest_git_sha": "39e51db8471b2124500c8335ac604c1487094cc4",
+      "artifacts": {
+        "release_build": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/program-identity-release-build.log",
+          "sha256": "3bcc83b28eb052b8cafd3b66fb9ec53a0958bb59087ff63e21d1d49d7116edb4"
+        },
+        "release_provenance": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/program-identity-release-provenance.json",
+          "sha256": "d2eb89c1536aef93f3ea5b379714f6adc834274fc8e85ae2950f52ddd2b2dd7b"
+        },
+        "preserved_release_executable": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/program-identity-Cubatarium.exe",
+          "sha256": "725cc321bbf56bf8194ae297c06941cb1771e04cbb61139a7316253361e047bc"
+        },
+        "runner_log": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity-run.log",
+          "sha256": "3b62a648e250e6d7e19c9d07c1b5d3d75ee90957747bba0e3e2b523f596a1e96"
+        },
+        "own_report": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/item-field-consumer.json",
+          "sha256": "b51fec5babf81d92f5e03883ca027a31ea72777823442e4ff0b561ca453c0ff9"
+        },
+        "flight_receipt": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/flight_sim_report.json",
+          "sha256": "7d7e88b3776c3d64a726e091bedb59d9dec293dc7ac33f450866601d354cd42e"
+        },
+        "shutdown_receipt": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/desktop-normal-shutdown.json",
+          "sha256": "3a0ac025b33a08c3d8483c510dc276df3d512dc9c2edc343cf353a0aff01db5c"
+        },
+        "aggregate_smoke_receipt": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/smoke-verdict.json",
+          "sha256": "b4b59644e4e44bedc41970e0722177bb0edf112bc4c7278c17de2d0d44189b5d"
+        },
+        "authored_world_fixture": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/fixture.json",
+          "sha256": "3ca0c1e651fe151cc85eb24727228e0d937e6204595547b33c347623233a150b"
+        }
+      },
+      "build_and_executable_provenance": "PASS: declared source inputs and executable match; no dependency/compiler parity inferred",
+      "app_exit": 0,
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "aggregate_smoke": "UNTESTED",
+      "aggregate_smoke_runner_exit": 1,
+      "aggregate_limit": "The runner leaves the unrequested route, inspection, visual and performance matrix UNTESTED. Its aggregate is not promoted to PASS by this separate item report.",
+      "logical_cases": 7,
+      "baseline_fault_restore_checks": 21,
+      "checks_passed": 21,
+      "checks_failed": 0,
+      "positive_and_restored_pixels": 42,
+      "expected_negative_pixels": 21,
+      "actual_issued_primitives_per_row": 1,
+      "independent_current_pose_samples": {
+        "carrier_cell": [
+          22,
+          -60,
+          51
+        ],
+        "carrier_sample": {
+          "field_incarnation": 1,
+          "field_revision": 1,
+          "packed": 15,
+          "ready": true,
+          "state": 2
+        },
+        "fp_cell": [
+          22,
+          -59,
+          51
+        ],
+        "fp_sample": {
+          "field_incarnation": 1,
+          "field_revision": 1,
+          "packed": 15,
+          "ready": true,
+          "state": 2
+        },
+        "loose_cell": [
+          22,
+          -60,
+          51
+        ],
+        "loose_position": [
+          22.0,
+          -60.25,
+          51.0
+        ],
+        "loose_sample": {
+          "field_incarnation": 1,
+          "field_revision": 1,
+          "packed": 15,
+          "ready": true,
+          "state": 2
+        }
+      },
+      "nontrivial_carrier_reference": {
+        "cell": [
+          4,
+          4,
+          4
+        ],
+        "computed_packed": 0,
+        "expected_intensity": 0.005767620634287596,
+        "expected_packed": 0,
+        "formula": "pow(0.12*(0.42+0.38),2.2)",
+        "roof": "x,z=-16..31 inclusive;y15;no emitter;every indirect route exceeds15 cells",
+        "same_solver_sampling_catalog": true,
+        "sample": {
+          "field_incarnation": 2054,
+          "field_revision": 1,
+          "packed": 0,
+          "ready": true,
+          "state": 2
+        },
+        "scope": "Actual separate authored field supplied to the carrier queue contract; not live actor sample selection or a native cave-world pose"
+      },
+      "actual_and_expected_fp_intensity": {
+        "actual_intensity": 1.0,
+        "expected_intensity": 1
+      },
+      "fixture_program_identity": {
+        "fp_item_program": 115,
+        "fp_program_selected_after_initialize": true,
+        "separate_local_managers": true,
+        "world_item_program": 109
+      },
+      "live_shader_map_before": {
+        "fp_viewmodel": 91,
+        "item_surface": 94
+      },
+      "live_shader_map_after": {
+        "fp_viewmodel": 91,
+        "item_surface": 94
+      },
+      "live_shader_map_unchanged": true,
+      "program_query_result": "All15 world rows query linked109; all6 FP rows query linked115, selected after isolated FP Initialize. Each post-draw CURRENT is0, consistent with production binding restoration and not used as the queried identity.",
+      "normal_rgb_result": "Independent direct-sky RGB178/118/59 and dark-carrier RGB8/3/1 match exactly at every positive/restored probe. Wrong world bindings swap these values; wrong FP intensity0 gives black. The original positive RGB/uniform matcher rejects every negative control.",
+      "alpha_and_depth_result": "All63 observations retain alpha255 and non-clear covered depth. Baseline/restored full per-probe receipts, including exact depth, are identical for all7 cases. Depth is a coverage/restoration witness, not independent full-depth acceptance.",
+      "fp_pose_result": "Both predetermined hands pass authored projection and submitted-model checks; maximum model error1.461169517824601e-6 is below the unchanged1e-5 threshold.",
+      "world_inputs_unchanged": true,
+      "input_objects_before_and_after_equal": true,
+      "baseline_restore_comparisons": [
+        {"route":"loose/direct_sky","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true},
+        {"route":"carrier_held/direct_sky","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true},
+        {"route":"carrier_held/certified_dark_carrier","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true},
+        {"route":"worn/direct_sky","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true},
+        {"route":"worn/certified_dark_carrier","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true},
+        {"route":"fp_right","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true},
+        {"route":"fp_left","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true}
+      ],
+      "row_receipts": [
+        {"route":"loose/direct_sky","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"loose/direct_sky","phase":"wrong_binding","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":0.005767619237303734,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"loose/direct_sky","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"carrier_held/direct_sky","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"carrier_held/direct_sky","phase":"wrong_binding","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":0.005767619237303734,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"carrier_held/direct_sky","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"carrier_held/certified_dark_carrier","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":0.005767620634287596,"actual_intensity":0.005767619237303734,"expected_rgb":[8,3,1],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"carrier_held/certified_dark_carrier","phase":"wrong_binding","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":0.005767620634287596,"actual_intensity":1.0,"expected_rgb":[8,3,1],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"carrier_held/certified_dark_carrier","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":0.005767620634287596,"actual_intensity":0.005767619237303734,"expected_rgb":[8,3,1],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"worn/direct_sky","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[284,256],[298,270],[305,284]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"worn/direct_sky","phase":"wrong_binding","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":0.005767619237303734,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[284,256],[298,270],[305,284]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"worn/direct_sky","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[284,256],[298,270],[305,284]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"worn/certified_dark_carrier","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":0.005767620634287596,"actual_intensity":0.005767619237303734,"expected_rgb":[8,3,1],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[284,256],[298,270],[305,284]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"worn/certified_dark_carrier","phase":"wrong_binding","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":0.005767620634287596,"actual_intensity":1.0,"expected_rgb":[8,3,1],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[284,256],[298,270],[305,284]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"worn/certified_dark_carrier","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":0.005767620634287596,"actual_intensity":0.005767619237303734,"expected_rgb":[8,3,1],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[284,256],[298,270],[305,284]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"fp_right","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":115,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[945,91],[980,128],[999,163]],"depth_at_three_probes":[0.9574040174484253,0.9569395780563354,0.9564130306243896],"model_uniform_max_error":1.461169517824601e-06,"mvp_uniform_max_error":1.1920928955078125e-07},
+        {"route":"fp_right","phase":"wrong_intensity","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":115,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":0.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[0,0,0,255],"pixel_coordinates":[[945,91],[980,128],[999,163]],"depth_at_three_probes":[0.9574040174484253,0.9569395780563354,0.9564130306243896],"model_uniform_max_error":1.461169517824601e-06,"mvp_uniform_max_error":1.1920928955078125e-07},
+        {"route":"fp_right","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":115,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[945,91],[980,128],[999,163]],"depth_at_three_probes":[0.9574040174484253,0.9569395780563354,0.9564130306243896],"model_uniform_max_error":1.461169517824601e-06,"mvp_uniform_max_error":1.1920928955078125e-07},
+        {"route":"fp_left","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":115,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[308,64],[267,101],[246,138]],"depth_at_three_probes":[0.9543403387069702,0.9534557461738586,0.9526703953742981],"model_uniform_max_error":1.4563835293301963e-06,"mvp_uniform_max_error":2.384185791015625e-07},
+        {"route":"fp_left","phase":"wrong_intensity","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":115,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":0.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[0,0,0,255],"pixel_coordinates":[[308,64],[267,101],[246,138]],"depth_at_three_probes":[0.9543403387069702,0.9534557461738586,0.9526703953742981],"model_uniform_max_error":1.4563835293301963e-06,"mvp_uniform_max_error":2.384185791015625e-07},
+        {"route":"fp_left","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":115,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[308,64],[267,101],[246,138]],"depth_at_three_probes":[0.9543403387069702,0.9534557461738586,0.9526703953742981],"model_uniform_max_error":1.4563835293301963e-06,"mvp_uniform_max_error":2.384185791015625e-07}
+      ],
+      "scope_limit": "Desktop modern authored plane through actual loose/held/worn and both FP item_surface consumers, normal fragment and field/reference/negative controls. No completion of the entire items family, S5.04, real human-arm pose, historical pending, cave endpoints, other backend or full S6 matrix."
+    },
+    "initial_native": {
+      "root_run_handle": 90556,
+      "configuration": "Release",
+      "directory": "build/desktop-msvc/s5-item-field-consumer/native-current",
+      "own_report": "build/desktop-msvc/s5-item-field-consumer/native-current/item-field-consumer.json",
+      "own_report_sha256": "a27c3f456e87fc8bb45a7fdcaab1bd8ba986ac0c9e5b02b74b88a0bb1fb8f1c7",
+      "preserved_before_copy": "build/desktop-msvc/s5-item-field-consumer/before-roof-catalog-fix.json",
+      "preserved_before_copy_sha256": "a27c3f456e87fc8bb45a7fdcaab1bd8ba986ac0c9e5b02b74b88a0bb1fb8f1c7",
+      "flight_receipt": "build/desktop-msvc/s5-item-field-consumer/native-current/flight_sim_report.json",
+      "flight_receipt_sha256": "d7a3596ae04110a6cc8e32a4e8d00583f98940c355e7086c99aaabfd0187e2aa",
+      "shutdown_receipt": "build/desktop-msvc/s5-item-field-consumer/native-current/desktop-normal-shutdown.json",
+      "shutdown_receipt_sha256": "fa316e1b41a37535964d1ca9ab7eaa7ff5ce40f1f81c2f5785eff8729dfd92a1",
+      "app_exit": 0,
+      "startup_and_normal_shutdown": "PASS",
+      "aggregate_smoke": "UNTESTED",
+      "item_status": "FAIL",
+      "error": "authored roof independently requires computed sky0/block0 before drawing",
+      "material_rows_reached": 0,
+      "main_world_fields": "FP cell22,-59,51; loose/carrier cell22,-60,51; all Computed sky15/block0, incarnation1/revision1",
+      "actual_and_expected_fp_intensity": 1,
+      "world_inputs_unchanged": true,
+      "scope": "The failure occurred in local carrier-fixture sampling before any material draw or framebuffer assertion. It does not establish a renderer or RGB fault."
+    },
+    "catalog_fixed_native": {
+      "root_run_handle": 6295,
+      "configuration": "Release",
+      "own_report": "build/desktop-msvc/s5-item-field-consumer/native-roof-catalog/item-field-consumer.json",
+      "own_report_sha256": "3a3c5b44271e40be7582aa757c6e7e70849733fc92d6cc0e73553d8138d14f89",
+      "preserved_before_copy": "build/desktop-msvc/s5-item-field-consumer/before-fp-projection-fix.json",
+      "preserved_before_copy_sha256": "3a3c5b44271e40be7582aa757c6e7e70849733fc92d6cc0e73553d8138d14f89",
+      "flight_receipt": "build/desktop-msvc/s5-item-field-consumer/native-roof-catalog/flight_sim_report.json",
+      "flight_receipt_sha256": "a332e8f2837a661ebe9da4bd361de3380255ac596159067f2c043aa8b93a6759",
+      "shutdown_receipt": "build/desktop-msvc/s5-item-field-consumer/native-roof-catalog/desktop-normal-shutdown.json",
+      "shutdown_receipt_sha256": "ce938e10afd52d75d206515100025322afa6e47456139b19700e5796fee13e71",
+      "native_manifest_git_sha": "2fde5703dd86e2ea554e6c66a598e65d36771efd",
+      "app_exit": 0,
+      "startup_and_normal_shutdown": "PASS",
+      "item_status": "FAIL",
+      "error": "authored item probe lies inside its declared target",
+      "world_inputs_unchanged": true,
+      "dark_fixture": "Raw computed_packed0 and typed Computed packed0, incarnation2490/revision1, same solver/sampling catalog; independent intensity0.005767620634287596",
+      "scoped_world_consumer_status": "PASS",
+      "logical_world_cases": ["loose/direct_sky", "carrier_held/direct_sky", "carrier_held/certified_dark_carrier", "worn/direct_sky", "worn/certified_dark_carrier"],
+      "baseline_fault_restore_checks": 15,
+      "positive_and_restored_pixels": 30,
+      "expected_negative_pixels": 15,
+      "direct_sky_reference_and_actual_rgb": [178,118,59],
+      "dark_reference_and_actual_rgb": [8,3,1],
+      "controls": "All five wrong-binding/carrier cases failed both the unchanged uniform and RGB matcher; all five exact restores passed",
+      "fp_status": "FAILED_GEOMETRY_PRECONDITION_BEFORE_FIRST_FP_ROW_COMPLETED; no FP RGB acceptance claimed"
+    },
+    "fp_projection_fixed_native": {
+      "root_run_handle": 90655,
+      "configuration": "Release",
+      "native_manifest_git_sha": "9a99f140328be0b7adb3b4e6c35774015ae27826",
+      "own_report": "build/desktop-msvc/s5-item-field-consumer/native-fp-projection/item-field-consumer.json",
+      "own_report_sha256": "2429ed2b7b128ef629d03ba262428bf2110d15465bc7f17f3af70a0690a14af5",
+      "preserved_before_copy": "build/desktop-msvc/s5-item-field-consumer/before-program-selection-fix.json",
+      "preserved_before_copy_sha256": "2429ed2b7b128ef629d03ba262428bf2110d15465bc7f17f3af70a0690a14af5",
+      "flight_receipt": "build/desktop-msvc/s5-item-field-consumer/native-fp-projection/flight_sim_report.json",
+      "flight_receipt_sha256": "e3badef9bfd0803e8b3a0598dee9b1da2e465e21225d2a66c398c27ab7e7fc1f",
+      "shutdown_receipt": "build/desktop-msvc/s5-item-field-consumer/native-fp-projection/desktop-normal-shutdown.json",
+      "shutdown_receipt_sha256": "ad3f21f1cd0bfd4ac69fb47a486922ebab0226dcfc60d86a92f7f1a805b53361",
+      "app_exit": 0,
+      "startup_and_normal_shutdown": "PASS",
+      "item_status": "FAIL",
+      "material_rows": 21,
+      "positive_and_restored_pixels": 42,
+      "expected_negative_pixels": 21,
+      "pixel_result": "All63 control pixel observations agree with their declared positive or expected-negative role; FP baseline/restored178/118/59 and wrong-intensity black",
+      "checks": {"passed": 17, "failed": 4},
+      "failed_checks": ["fp_right baseline", "fp_right restored", "fp_left baseline", "fp_left restored"],
+      "actual_failure": "FP Capture queried the retained preceding world program: camera0/0/3 and intensity0.005767619237303734 instead of FP camera0/0/0 and expected intensity1, plus the preceding world model. FP uniform acceptance is not established by this attempt.",
+      "world_inputs_unchanged": true,
+      "program_ids": "Not captured in this attempt; no IDs are reconstructed from stale values",
+      "scope": "Pixel and analytic-pose observations are preserved; the complete uniform-to-framebuffer row remains FAIL until the actual FP-owned program is queried"
+    }
+  },
+  "fixture_correction": {
+    "root_cause": "The standalone dark_world never received SetFluidDefinitions. Despite the name, this pointer supplies the current full block catalog used to validate physical sampling. Successful Compute/Install/Record does not bypass that consumer authority check.",
+    "source_proof": "src/World/Core/BlockWorld.cpp:486 GetCurrentLightSamplingVolume returns nullptr whenever FluidDefinitions is null. SampleSceneLight then returns Transient/nullopt for an installed field. src/Blocks/BlockRegistry.cpp:103 GetDefinitionsCatalogSnapshot returns its Definitions storage catalog.",
+    "fix": "Pin the registry's existing shared definition storage, assert its catalog matches the solver, and bind it to the standalone world before capture. Mirror the declared Full lighting-configuration identity. Record raw computed packed value and sampling state before the original assertion.",
+    "unchanged": "Roof geometry, no-emitter contract, independent expected sky0/block0, pow(0.096,2.2), all material RGB/gamma references, field/control/restore cases, historical nine FAIL and open endpoint rows",
+    "diagnostic_limit": "The first receipt omitted the local sample details. The null-catalog readiness failure follows directly from the source guard; no old raw field or framebuffer value is invented. The next receipt separately records computed_packed and the typed sample before checking the unchanged oracle.",
+    "validation": "Catalog-fixed native6295 confirms computed and sampled0/0; all five non-FP baseline/fault/restore chains pass. The second independent FP geometry precondition failure remains preserved."
+  },
+  "fp_projection_correction": {
+    "source_commit": "e442f101dcb21ba0a8bdcc40ebe537ac41172511",
+    "root_cause": "The prior square target and content-derived human arm palm did not provide an authored guarantee that the fixed local probes project inside the screen. The previous fixture checked the bounds before retaining the projection diagnostic, so the exact rejected old coordinates are not reconstructed.",
+    "fix": "Select the explicit compatibility palm only for the isolated modern-item fixture and use1280x720. Build its complete fixed source transform independently, preflight and record all six projected probes before any bounds assertion or FP draw, and compare actual submitted ModelWorld with the authored model. Retain partial row diagnostics if a later assertion fails.",
+    "unchanged": "All seven item logical cases, both FP hands, own-sample/carrier contracts, certified fields, texture/profile/intensity/gamma formula, RGB tolerance2, negative controls and exact restores. No renderer, shader, visibility, App hook, main world or verifier changed.",
+    "analytic_method": "Independent double-precision matrix arithmetic from declared idle/root/socket/scale constants and the72-degree16:9 view. No native draw, read uniform or pixel was used to choose these numbers. The header separately checks production submission against the same authored contract.",
+    "right_model_rows": [[0.762922609,-0.080076505,0.004196632,0.545146891],[0.080137550,0.762814088,-0.013168375,-0.738310848],[-0.002798465,0.013534638,0.767000487,-0.924627396],[0,0,0,1]],
+    "left_model_rows": [[-0.762922609,0.080076505,-0.004196632,-0.465585139],[0.080137550,0.762814088,-0.013168375,-0.746668031],[-0.002798465,0.013534638,0.767000487,-0.924335557],[0,0,0,1]],
+    "right_probes": [
+      {"local": [0.2,0,0], "w": 1.055306263, "ndc": [0.477349611,-0.746350302,0.914814853], "pixel": [945,91]},
+      {"local": [0.3,0.1,0], "w": 1.045129032, "ndc": [0.532558683,-0.643374702,0.913887472], "pixel": [980,128]},
+      {"local": [0.35,0.2,0], "w": 1.033523348, "ndc": [0.561132950,-0.544798622,0.912807637], "pixel": [999,163]}
+    ],
+    "left_probes": [
+      {"local": [0.2,0,0], "w": 0.991268479, "ndc": [-0.518283104,-0.819620294,0.908662469], "pixel": [308,64]},
+      {"local": [0.3,0.1,0], "w": 0.974346575, "ndc": [-0.581432940,-0.717030224,0.906901623], "pixel": [267,101]},
+      {"local": [0.35,0.2,0], "w": 0.959764024, "ndc": [-0.614499821,-0.614632633,0.905334394], "pixel": [246,138]}
+    ],
+    "preflight": "All six w values exceed0.95 and all pixels lie inside1280x720 with at least64 pixels to the nearest viewport edge",
+    "limits": "Modern FP material/field proof uses the deterministic fixture palm. The real content-derived human arm/palm, animated pose, occlusion and full visual acceptance remain OPEN.",
+    "validation": "Third native90655 passes all six fixed FP projection/submission gates and all FP positive/restored and expected-negative pixel checks. Its remaining uniform verdict failure is traced separately to the queried program object."
+  },
+  "program_selection_correction": {
+    "source_commit": "f225c4d33ae6451486033ed814a317f61533a217",
+    "root_cause": "UShaderManager::CreateShader always creates a new linked object and replaces shaders[Name]. FP Initialize creates a new item_surface program, but the fixture retained and queried the preceding world program shared_ptr. Its old camera, dark-carrier intensity and model are not the FP draw uniforms.",
+    "source_proof": "src/Render/Engine/ShaderManager.cpp:380-390; src/Items/ItemSurfaceRenderer.cpp::Initialize; src/Items/FpViewmodelRenderer.cpp::Initialize",
+    "fix": "Use one empty local ShaderManager for the world fixture and another for isolated FP. Fetch the actual FP item_surface object only after FP Initialize and pass that object to FP Capture. Record distinct owned program IDs, linked status and each queried ID. Verify the live game's named program object identities remain unchanged.",
+    "restoration_correction": "The earlier uniform-value restore could not restore named map entries replaced by CreateShader. It is removed; new program ownership is entirely local, leaving the live map and its program values untouched. The new native run must verify the unchanged live map.",
+    "query_binding_contract": "glGetUniform uses the actual linked program ID. GL_CURRENT_PROGRAM after draw is recorded but need not equal that ID because production RAII restores the prior binding. No post-draw-current equality is asserted.",
+    "queried_uniform_source_map": [
+      {"uniform": "uLightIntensity", "world_source": "DrawItemSurface profile from independent own sample or stamped carrier through ItemWorldLightIntensity", "fp_source": "FP DrawingItemLight copied from supplied real App callback or the explicit wrong-intensity control", "expected": "1 or pow(0.096,2.2); negative controls retain the original positive reference"},
+      {"uniform": "uCamera", "world_source": "Fresh local ItemFrameProfile default", "fp_source": "Inverse fixed FP view camera", "world_expected": [0,0,3], "fp_expected": [0,0,0]},
+      {"uniforms": ["uAmbient","uLightDirection"], "source": "Authored ItemPresentationProfile/FP params defaults", "expected_ambient": 0.65, "expected_direction": [-0.4,0.8,0.6]},
+      {"uniforms": ["uFog","uInspectionMode"], "source": "Fixture disables fog and requests normal mode", "expected": 0},
+      {"uniforms": ["uRoughness","uMetallic","uEmissive"], "source": "Authored single material", "expected": [1,0,[0,0,0]]},
+      {"uniforms": ["uModel","uMvp"], "source": "Source CPU world request or authored fixed FP matrix, identity item node; supplied VP times that model", "expected": "Declared matrices; no read uniform selects the expected matrix"}
+    ],
+    "unchanged": "All authored texture/material/environment/field/intensity/gamma values, both FP poses, all probes, seven logical cases, RGB tolerance2, negative controls and exact restores. No production shader or renderer behavior change.",
+    "validation": "Fourth root-coordinated Release native57625 passes21/21 checks with actual linked world109 and FP115 programs, both separate local owners and unchanged live91/94 shader map. All63 control pixels remain correct. The three prior FAIL reports/copies remain intact. No oracle, tolerance, geometry or renderer behavior changed."
+  },
+  "remaining_scope": [
+    "FP and loose own-sample nontrivial actual authored cave-world endpoint proofs",
+    "Original nine pending draws under exact current controlled pose/inputs and explicit fallback/readiness contract",
+    "FP legacy unlit fallback and loose legacy own-field gaps, with separate safe production plan after evidence; common UI/static unlit shader is unchanged",
+    "Content-derived human arm/palm, animated FP pose, occlusion and full visual acceptance; the current material fixture uses a declared deterministic compatibility palm",
+    "Creature, transparent and explicit UI/static consumer proofs from the original S5.04 ledger",
+    "Full S5.05 backend and S6 native/visual/performance coverage; no completion inferred from this scoped desktop modern-item fixture"
+  ]
+}

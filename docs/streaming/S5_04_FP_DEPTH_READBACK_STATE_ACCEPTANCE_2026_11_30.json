@@ -1,0 +1,478 @@
+{
+  "schema": "s5.04.fp-tool-depth-readback-state-acceptance.v1",
+  "status": "PASS_SCOPED_SHARED_DESKTOP_GL_HELPER",
+  "compiled_source_git_sha": "53597ec7fe427164f0b2133e68bd4aaba1381305",
+  "owned_implementation_commits": [
+    "6824fff0878a1410d51105eba1f9e8eeb42bd26f",
+    "44ce61c8564596a9a784695268a5b4176cdcaba3"
+  ],
+  "selected_source_files": [
+    {
+      "path": "src/Test/Native/FpToolDepthReadback.h",
+      "sha256": "9f474384bf460b5b71d4242b159bbfcdd96b618fb3f6e1b70c82f25e214549ed",
+      "bytes": 6405
+    },
+    {
+      "path": "src/Test/Native/ItemWorldVisualQa.h",
+      "sha256": "4b6d7a5da5f3288a244ee619b43219f723ad418972ada5753f999328e017213e",
+      "bytes": 79370
+    },
+    {
+      "path": "src/Test/FpToolDepthReadbackStateFixture.h",
+      "sha256": "33a5d9bf4b1ec20cb27cfa39064857842b7f6b6653d6050aafccc3efb1bff849",
+      "bytes": 8453
+    },
+    {
+      "path": "src/Test/BoundSectionLightProbeDriverTest.cpp",
+      "sha256": "ca35d573d83a580552d00591091f0072d45e2d0311db7b954e04ca7a80b671df",
+      "bytes": 11815
+    },
+    {
+      "path": "tools/engine_fp_tool_depth_readback_state.py",
+      "sha256": "8125a5a9d1dbbbb54ea8d52062864ee93148dee2f88543ef15ee5d3bcc75e3ac",
+      "bytes": 7569
+    },
+    {
+      "path": "tools/test_engine_fp_tool_depth_readback_state.py",
+      "sha256": "6dfada1cecdec3d0cab189500a279ba6c5cb559218acd7bd8a772f24d5aab257",
+      "bytes": 6076
+    },
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "36872a26b13228084c0a28f769421d132a8e68a1fa9cabd1eb4f1ef78ae88d66",
+      "bytes": 193121
+    }
+  ],
+  "driver_build": {
+    "configuration": "Release",
+    "target": "bound_section_light_probe_driver_test",
+    "retained_executable": {
+      "path": "build/desktop-msvc/s5-fp-depth-readback-state/bound-driver-r1.exe",
+      "sha256": "e52295d8d9f2faf4bee120f1c7a391f6f4a7d3f5a6af814404c3d769d91988ad",
+      "bytes": 854016
+    },
+    "release_build_log": {
+      "path": "build/desktop-msvc/s5-fp-depth-readback-state/release-build-r1.log",
+      "sha256": "55551f4e64d5fd17c5acb4667d1f5e241b47bda432d064b114880d96df47009d",
+      "bytes": 2944
+    }
+  },
+  "manual_actual": {
+    "launcher_log": {
+      "path": "build/desktop-msvc/s5-fp-depth-readback-state/driver-r1.log",
+      "sha256": "57f79318d4b084364be3c6a87d48cd89c1e7b5e13ac8b27c6a7b624b5b6d1248",
+      "bytes": 156
+    },
+    "driver": {
+      "path": "build/desktop-msvc/s5-fp-depth-readback-state/driver.json",
+      "sha256": "e3859f2f1b655921c3df6f0646f247509b5b36194901c19a9f36b101fa017081",
+      "bytes": 8908
+    },
+    "independent_reference": {
+      "path": "build/desktop-msvc/s5-fp-depth-readback-state/reference.json",
+      "sha256": "f8fc0a531fae2d160648c6c51128134121bfb79b50c6217fef7228fe2664c1a1",
+      "bytes": 1347
+    },
+    "status": "PASS"
+  },
+  "ctest": {
+    "initial": {
+      "passed": 2,
+      "skipped": 0,
+      "log": {
+        "path": "build/desktop-msvc/s5-fp-depth-readback-state/ctest-r1.log",
+        "sha256": "5802e9cc0f3d8771b2339ebd5c11b47e2247f81c4f673340abd8e9d31cf41418",
+        "bytes": 570
+      },
+      "last_test": {
+        "path": "build/desktop-msvc/s5-fp-depth-readback-state/LastTest-r1.log",
+        "sha256": "795fbe5b605b7b906210fc6091012e57757d65822ffa4a5d69a4ccb6e4480e61",
+        "bytes": 2058
+      }
+    },
+    "automatic_repeat": {
+      "passed": 1,
+      "skipped": 0,
+      "log": {
+        "path": "build/desktop-msvc/s5-fp-depth-readback-state/ctest-repeat-r1.log",
+        "sha256": "ee1e352b8803cff34514e807ae3c689ef3fc2e1bc51941accbf792addb77c533",
+        "bytes": 432
+      },
+      "last_test": {
+        "path": "build/desktop-msvc/s5-fp-depth-readback-state/LastTest-repeat-r1.log",
+        "sha256": "74071883f6bc62bad63390b28909b3742c3e8f0a8d2e0e2af39be0aa91124f9b",
+        "bytes": 1289
+      }
+    },
+    "distinct_independently_verified_auto_runs": [
+      {
+        "driver": {
+          "path": "build/desktop-msvc/s5-fp-depth-readback-state/ctest-runs/run-17960141572097978-0/driver.json",
+          "sha256": "e3859f2f1b655921c3df6f0646f247509b5b36194901c19a9f36b101fa017081",
+          "bytes": 8908
+        },
+        "independent_reference": {
+          "path": "build/desktop-msvc/s5-fp-depth-readback-state/actual-copy-controls/reference-ctest-auto-1.json",
+          "sha256": "f8fc0a531fae2d160648c6c51128134121bfb79b50c6217fef7228fe2664c1a1",
+          "bytes": 1347
+        }
+      },
+      {
+        "driver": {
+          "path": "build/desktop-msvc/s5-fp-depth-readback-state/ctest-runs/run-17960141752991286-0/driver.json",
+          "sha256": "e3859f2f1b655921c3df6f0646f247509b5b36194901c19a9f36b101fa017081",
+          "bytes": 8908
+        },
+        "independent_reference": {
+          "path": "build/desktop-msvc/s5-fp-depth-readback-state/actual-copy-controls/reference-ctest-auto-2.json",
+          "sha256": "f8fc0a531fae2d160648c6c51128134121bfb79b50c6217fef7228fe2664c1a1",
+          "bytes": 1347
+        }
+      }
+    ],
+    "manual_preserved": true,
+    "original_no_argument_bound_section_case": "PASS"
+  },
+  "desktop_observation": {
+    "gl_context": {
+      "component_type": 35863,
+      "context_mask": 1,
+      "depth_bits": 24,
+      "draw_framebuffer": 0,
+      "query_errors": {
+        "codes": [],
+        "truncated": false
+      },
+      "read_framebuffer": 0,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "sample_buffers": 0,
+      "samples": 0,
+      "version": "3.3.0 Core Profile Context 22.20.27.09.230330",
+      "viewport": [
+        0,
+        0,
+        148,
+        32
+      ]
+    },
+    "seeding_scissor": {
+      "after": {
+        "box": [
+          0,
+          0,
+          148,
+          32
+        ],
+        "enabled": false
+      },
+      "before": {
+        "box": [
+          0,
+          0,
+          148,
+          32
+        ],
+        "enabled": false
+      }
+    },
+    "loader_errors": {
+      "codes": [],
+      "truncated": false
+    },
+    "fixture_setup_errors": {
+      "codes": [],
+      "truncated": false
+    },
+    "initial_sentinel_bytes": 128,
+    "seeded_state": {
+      "pack_alignment": 8,
+      "pack_row_length": 13,
+      "pack_skip_pixels": 3,
+      "pack_skip_rows": 2,
+      "pack_swap_bytes": 1,
+      "pixel_pack_buffer": 1,
+      "read_framebuffer": 0
+    },
+    "terminal": "live desktop GL context, no skip"
+  },
+  "actual_read_types": {
+    "default_d24": {
+      "source_framebuffer": 0,
+      "receipt_state": {
+        "accepted": true,
+        "after": {
+          "pack_alignment": 8,
+          "pack_row_length": 13,
+          "pack_skip_pixels": 3,
+          "pack_skip_rows": 2,
+          "pack_swap_bytes": 1,
+          "pixel_pack_buffer": 1,
+          "read_framebuffer": 0
+        },
+        "after_observed": true,
+        "before": {
+          "pack_alignment": 8,
+          "pack_row_length": 13,
+          "pack_skip_pixels": 3,
+          "pack_skip_rows": 2,
+          "pack_swap_bytes": 1,
+          "pixel_pack_buffer": 1,
+          "read_framebuffer": 0
+        },
+        "before_observed": true,
+        "errors": {
+          "post_snapshot": {
+            "codes": [],
+            "truncated": false
+          },
+          "prior": {
+            "codes": [],
+            "truncated": false
+          },
+          "read": {
+            "codes": [],
+            "truncated": false
+          },
+          "restore": {
+            "codes": [],
+            "truncated": false
+          },
+          "setup": {
+            "codes": [],
+            "truncated": false
+          },
+          "snapshot": {
+            "codes": [],
+            "truncated": false
+          }
+        },
+        "read_attempted": true,
+        "receipt_inline_bytes": 544,
+        "restore_attempted": true,
+        "setup_attempted": true,
+        "state_restored": true
+      },
+      "float_values": [
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.75,
+        0.75,
+        0.75,
+        0.75,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.75,
+        0.75,
+        0.75,
+        0.75,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.75,
+        0.75,
+        0.75,
+        0.75,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.75,
+        0.75,
+        0.75,
+        0.75
+      ],
+      "actual_max_depth_residual": 0.0,
+      "allocated_client_count": 32,
+      "depth_tolerance": 2.3841859331241806e-07,
+      "unchanged_pbo_bytes": 128
+    },
+    "private_incomplete_fbo": {
+      "actual_framebuffer": 1,
+      "status": 36055,
+      "receipt_state": {
+        "accepted": false,
+        "after": {
+          "pack_alignment": 8,
+          "pack_row_length": 13,
+          "pack_skip_pixels": 3,
+          "pack_skip_rows": 2,
+          "pack_swap_bytes": 1,
+          "pixel_pack_buffer": 1,
+          "read_framebuffer": 0
+        },
+        "after_observed": true,
+        "before": {
+          "pack_alignment": 8,
+          "pack_row_length": 13,
+          "pack_skip_pixels": 3,
+          "pack_skip_rows": 2,
+          "pack_swap_bytes": 1,
+          "pixel_pack_buffer": 1,
+          "read_framebuffer": 0
+        },
+        "before_observed": true,
+        "errors": {
+          "post_snapshot": {
+            "codes": [],
+            "truncated": false
+          },
+          "prior": {
+            "codes": [],
+            "truncated": false
+          },
+          "read": {
+            "codes": [
+              1286
+            ],
+            "truncated": false
+          },
+          "restore": {
+            "codes": [],
+            "truncated": false
+          },
+          "setup": {
+            "codes": [],
+            "truncated": false
+          },
+          "snapshot": {
+            "codes": [],
+            "truncated": false
+          }
+        },
+        "read_attempted": true,
+        "receipt_inline_bytes": 544,
+        "restore_attempted": true,
+        "setup_attempted": true,
+        "state_restored": true
+      },
+      "actual_read_error": 1286,
+      "successful_payload": false,
+      "unmodified_client_sentinel": [
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0,
+        -17.0
+      ],
+      "unchanged_pbo_bytes": 128
+    }
+  },
+  "offline": {
+    "unit_count": 16,
+    "unit_log": {
+      "path": "build/desktop-msvc/s5-fp-depth-readback-state/offline-reference-tests-r2.log",
+      "sha256": "c8473846f9a0cf0591b8022685b650e5563a03b6db9920ce1b823d758b3e3d1a",
+      "bytes": 3008
+    },
+    "expected_profile_and_control_predeclaration": {
+      "path": "build/desktop-msvc/s5-fp-depth-readback-state/expected-driver-receipt.json",
+      "sha256": "b2893e7970355cfb9e8e7d5d4274dcf432e27cce1cdc05d3f8e9aeda93684fd3",
+      "bytes": 3556
+    },
+    "actual_copy_controls_rejected": 8,
+    "actual_copy_controls": {
+      "path": "build/desktop-msvc/s5-fp-depth-readback-state/actual-copy-controls/controls-summary.json",
+      "sha256": "41d86458ab875da81c81452194e40052f8e25131616f9b97cde3a93643c0a862",
+      "bytes": 6567
+    },
+    "all_copy_source_bytes_restored_exactly": true,
+    "restored_reference": {
+      "path": "build/desktop-msvc/s5-fp-depth-readback-state/actual-copy-controls/reference-restored.json",
+      "sha256": "f8fc0a531fae2d160648c6c51128134121bfb79b50c6217fef7228fe2664c1a1",
+      "bytes": 1347
+    },
+    "restored_reference_byte_identical": true
+  },
+  "observed_storage_scope": {
+    "shared_readback_result_inline_bytes": 544,
+    "fixture_client_depth_values": 32,
+    "scope": "Helper result is a stack record. Existing opted-in client storage remains caller-owned. Native QA JSON/IO, GL allocation, gameplay heap and full-process composition are excluded."
+  },
+  "retained_prior_scopes": {
+    "two_room_755_pose_depth_rgb": {
+      "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/two-room-occlusion-proof.json",
+      "sha256": "9cc6ce2a2b3138e7def3e2aa06bc6ca6d5ecad5bcfe3026d3182fdb432f40f44",
+      "bytes": 30625
+    },
+    "both_original_profile_guard_refusals": {
+      "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-profile-failure-summary.json",
+      "sha256": "a562c68bad6b2e83d445ed412214be595b52ffc895ed2579ace130cf8b5ca94f",
+      "bytes": 5273
+    },
+    "original_tool_only_dark_third_probe_fail": {
+      "path": "build/desktop-msvc/s5-modern-fp-tool/native-dark/reference-r2.json",
+      "sha256": "84ad2c4a679725d615338ee37bfb05fffd9c374f9b9d5241251fa79ef4944c58",
+      "bytes": 180
+    }
+  },
+  "scope": "Shared production-connected opt-in depth readback helper on the pinned default desktop Core D24 profile, plus deliberate standalone private incomplete-FBO real read failure. Exact seven-term post-state equality, scissor fixture restoration and PBO/client storage checks passed.",
+  "open": [
+    "Fresh full application run of the updated observer and unsupported/open alternative GL setup failure modes.",
+    "Whole application/context teardown, other GL state terms, additional backends and memory composition.",
+    "Arm shading, motion history, other independent poses, additional consumers and complete S5.04."
+  ],
+  "root_accepted": true,
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "retained_proposal": {
+    "path": "build/desktop-msvc/s5-fp-depth-readback-state/acceptance-proposal.json",
+    "size_bytes": 13939,
+    "sha256": "15b638dbcfefbd8aa965d709034b826efa37cdba829174736e02534c748e318f"
+  },
+  "canonical_desktop_compile": {
+    "status": "PASS_COMPILE_AND_SOURCE_EXE_IDENTITY",
+    "application_scene_run_performed_this_slice": false,
+    "record": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/desktop-release-provenance-r1.json",
+      "size_bytes": 314045,
+      "sha256": "a360bcf7d9896102f30f2c20b4498a07ff6c3d7dda66d2b3edf9ca4460363363"
+    },
+    "retained_executable": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/verified-Cubatarium-r1.exe",
+      "size_bytes": 20189696,
+      "sha256": "0211d0ca3c8d0adf4051cfcd15f360dc11b6db9ff4b2002abee740e244be7dc1"
+    },
+    "build_log": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/desktop-release-build-r1.log",
+      "size_bytes": 20959,
+      "sha256": "3e505f44ad87c194493b34a461c0650e8f6b3893952e81ae7dbd432c423f2784"
+    },
+    "preservation": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/runtime-preservation-final-r1.json",
+      "size_bytes": 8170,
+      "sha256": "7a7c4e0f22b73fbcba35cfc578c253273923264598ef276547e6f91e62ef337f"
+    }
+  }
+}

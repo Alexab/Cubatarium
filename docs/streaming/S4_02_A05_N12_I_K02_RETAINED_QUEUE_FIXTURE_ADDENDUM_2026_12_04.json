@@ -1,0 +1,10 @@
+{
+  "schema":"s4.02.a05.n12-i.k02.retained-queue-fixture-addendum.v1",
+  "status":"REGISTERED_BEFORE_FIXTURE_CORRECTION_VERIFICATION",
+  "historical_attempt":"build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r1/positive-focused-r1/outcome.json",
+  "historical_raw":"build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r1/positive-focused-r1/raw.json",
+  "historical_result":"FAIL: invalid spatial plan rejects before queue allocation/arithmetic",
+  "cause":"The existing session reset uses copy assignment from a default temporary;empty vector assignment can retain the previous spatial queue capacity. The fixture incorrectly assumed capacity0 after Begin. This is separate from rejecting a new invalid plan before filling/growing its queue.",
+  "correction":"Capture actual retained capacity immediately before invalid-plan handling. Require length_error,empty queue,unchanged capacity and unknown source for all four invalid plans. Production checks and all registered B1-B8 gates unchanged;no new tolerance or producer limit.",
+  "execution":"Append-only r2 with fresh frozen source,actual omission/exact restore,eight Release positive routes,independent reader,scoped receipt/index/ledger/commit witness. Preserve r1 FAIL. No full N12/global N acceptance;A05 remains11/32 until original full case gates."
+}

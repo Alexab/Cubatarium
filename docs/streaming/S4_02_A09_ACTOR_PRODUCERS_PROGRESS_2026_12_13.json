@@ -1,0 +1,120 @@
+{
+  "status": "PASS_SCOPED_SEVEN_QUEUE_SOURCES_THREE_WORLD_FOUR_GL_FIXTURE_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_PRODUCERS_2026_12_13.json",
+    "sha256": "d8d8cbfa3f92b2019fd77245961da7c3c0350b2781f9c5219d38d99d20883c6d",
+    "bytes": 1242
+  },
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-producers-r1\\0.log",
+      "sha256": "bbac84f3c094c622f0dce09a8d8e07bd08107309a3861ce851e87999674b5d93",
+      "bytes": 16348
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-producers-r1\\1.log",
+      "sha256": "cf90303c9171be46f6c04e8208aaa90c205afefead0a7801bcf4315aab4565b5",
+      "bytes": 86307
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-producers-r1\\2.log",
+      "sha256": "f03b1f43f9d2bd1dd0092d3aa4086b3cc1ccffaf6135d298f2c5bb5fc3cf7301",
+      "bytes": 86316
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-producers-r1\\first.json",
+      "sha256": "ece9effbc291d453a3083a77f5e818ee21f6bfc9cfdd2981863cbefec1494978",
+      "bytes": 125569
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-producers-r1\\repeat.json",
+      "sha256": "71c79289839264ced0c9338960993020b249c81dee8678003e59a1b64d00df58",
+      "bytes": 125569
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ActorGpuStorageFixture.h",
+      "sha256": "b354e7d60af03e7118f8ab12aac1d0fe9ac2b82f13009ea9d5bb859d82097219",
+      "bytes": 21294
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureVisualRigid.cpp",
+      "sha256": "4554071b1a907d9b24b338d20a4b39baa1e828784550d2d6e88c6b0ed3faa0a0",
+      "bytes": 12565
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\CreatureVisualSprite.cpp",
+      "sha256": "cdaf343be4bd3eff1d98e4c8fad7e54aefd22f88a52425c65535464b89c5a194",
+      "bytes": 2794
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Creatures\\Visual\\WornEquipmentDrawer.cpp",
+      "sha256": "696748cd7b7cd5ff2edb55d9abcf9bc10a0f937e1cf65d3bf01569a06a0ab887",
+      "bytes": 48964
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\VisualAssetCensus.h",
+      "sha256": "d866659838115cf299b3eea0e7eea26dd18dacd577ef74bb4af597a4a31bde9c",
+      "bytes": 9985
+    }
+  ],
+  "world_sources": [
+    "gltf",
+    "bone",
+    "world_item"
+  ],
+  "fixture_sources": [
+    "rigid",
+    "sprite",
+    "worn",
+    "held"
+  ],
+  "trials": [
+    {
+      "draw_states": 2,
+      "frame": {
+        "bone": 0,
+        "capacity_upper": 13,
+        "flush_upper_bytes": 2808,
+        "gltf": 0,
+        "held": 3,
+        "initial_capacity": 0,
+        "push_upper_bytes": 4752,
+        "request_upper": 10,
+        "rigid": 4,
+        "sprite": 1,
+        "submitted": 10,
+        "world_item": 0,
+        "worn": 2
+      },
+      "item_owners": 1,
+      "mesh_owners": 2,
+      "queue_bytes": 2808
+    },
+    {
+      "draw_states": 2,
+      "frame": {
+        "bone": 0,
+        "capacity_upper": 13,
+        "flush_upper_bytes": 2808,
+        "gltf": 0,
+        "held": 3,
+        "initial_capacity": 0,
+        "push_upper_bytes": 4752,
+        "request_upper": 10,
+        "rigid": 4,
+        "sprite": 1,
+        "submitted": 10,
+        "world_item": 0,
+        "worn": 2
+      },
+      "item_owners": 1,
+      "mesh_owners": 2,
+      "queue_bytes": 2808
+    }
+  ],
+  "scope": "Two independent Release GL test processes. Real producer methods with controlled equipment, texture and poses. Prior World_261 evidence separate. No combined frame, global peak, native appearance or visual acceptance claim. Retained queue capacity and distinct detached assets measured separately.",
+  "next_action": "S4.02 A09: bound glTF palette replacement when queued primitives retain preceding pose. Verify retained predecessor, single shared palette per pose, clear/reuse and failure in Release. Keep global maxima, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

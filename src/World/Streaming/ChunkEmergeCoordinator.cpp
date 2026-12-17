@@ -1,4 +1,13 @@
 #include "World/Streaming/ChunkEmergeCoordinator.h"
+#include "World/Streaming/LeadingLightColumn.h"
+#include "World/Streaming/ColumnDirectFlow.h"
+#include "World/Streaming/DirtyStreamingReserve.h"
+#include "World/Streaming/DirtyTickDomain.h"
+#include "World/Streaming/MeshDeliveryBudget.h"
+#include "World/Streaming/ColumnGpuRecordDomain.h"
+#include "World/Streaming/WorldStreaming.h"
+#include "App/Platform/Log.h"
+#include "Core/Environment.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/FrameDeadline.h"
 #include "Core/FrameStageWatchdog.h"
@@ -15,6 +24,7 @@
 #include "World/Math/BlockTypes.h"
 #include "World/Math/ChunkMeshFace.h"
 #include "World/Math/GridMath.h"
+#include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Mesh/Contracts/MeshApplyPolicy.h"
 #include "World/Mesh/Contracts/MeshNeighborPolicy.h"
 #include "World/Mesh/Contracts/SeamCoverageManifest.h"
@@ -24,6 +34,7 @@
 #include "World/Streaming/ColumnFlowExecutor.h"
 #include "World/Streaming/ColumnFlowMeshOwnership.h"
 #include "World/Streaming/ColumnFlowScheduler.h"
+#include "World/Streaming/ColumnRecordProducerProtocol.h"
 #include "World/Streaming/ColumnJobGraph.h"
 #include "World/Streaming/ColumnRenderablePolicy.h"
 #include "World/Streaming/CyOrderPolicy.h"
@@ -56,8 +67,281 @@
 #include <unordered_set>
 #include <vector>
 
+#include "World/Streaming/ColumnFrameObservation.h"
+#include "World/Streaming/ColumnLiveDomain.h"
+#include <fstream>
+
 namespace cutum
 {
+void ColumnFrameObservation::Read(UWorld &world, Stage stage, int budget, int schedule,
+                                  uint64_t retry) noexcept
+{
+  static thread_local unsigned rows{};
+  if (!Path() || rows >= 32768) return;
+  ++rows;
+  try
+  {
+    const auto *stream = world.GetStreamingService();
+    const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+    const auto region = TryRepairFocusEnvelope(world.GetEffectiveRenderDistance(), focus);
+    std::ofstream out(Path(), std::ios::app);
+    out << world.GetStreamingFrameEpoch() << ',' << int(stage) << ',' << budget << ','
+        << schedule << ',' << retry << ',' << world.GetEffectiveRenderDistance();
+    if (!stream || !region) { out << ",owner\n"; return; }
+    const glm::ivec3 center(focus.x, 0, focus.z);
+    const int radius = region->radius;
+    // Worker completion may invalidate the borrowed input between reads.
+    // Reacquire every operand together, without dispatching or waiting.
+    constexpr unsigned max_reads = 4;
+    unsigned owner_retries = 0;
+    for (unsigned attempt = 1; attempt <= max_reads; ++attempt)
+    {
+      const auto source = stream->ReadColumnRetryProducerBound(world, retry, center, radius);
+      const auto &store = world.GetColumnRecords();
+      const auto pre = store.ReadBirthSource();
+      const auto boundary = BoundaryProjection::Read(world, center, 1, center, stage == Face ? budget : 0);
+      if (!boundary) { out << ",boundary\n"; return; }
+      auto parts = ColumnLiveDomain::Handoff(world, source, pre, boundary->stamp, stage == Face ? budget : 0);
+      const auto previous = pre.TypedNodesUpper();
+      if (!parts || !previous)
+      {
+        if (attempt < max_reads) { ++owner_retries; continue; }
+        const auto &h = source.context.coarse.terrain.handoff;
+        out << ",owners," << source.bound << ',' << bool(source.context.coarse.terrain.Components())
+            << ',' << bool(source.context.coarse.Components()) << ',' << bool(source.PhaseUpper())
+            << ',' << bool(previous) << ',' << source.context.coarse.terrain.handoff.Complete()
+            << ',' << source.context.coarse.terrain.retained.creation.ProducerContextComplete()
+            << ',' << h.callbacks_known << ',' << h.ingress.Complete() << ',' << h.admission.supported
+            << ',' << h.blocks_streaming << ',' << h.generation_enabled << ',' << h.io.Complete()
+            << ',' << h.input.Complete() << ',' << h.direct.Complete() << ',' << h.worker.Complete()
+            << ',' << bool(h.streamer) << ',' << h.owned_service << ',' << h.input.phase << '\n';
+        return;
+      }
+      const auto &mesh = world.GetMeshService();
+      const auto &cache = mesh.GetCache();
+      const auto &admission = mesh.GetMeshWorkAdmission();
+      const auto dirty = cache.GetDirtyCount();
+      const auto resident = world.GetBlockWorld().GetChunkManager().GetResidentChunkCount();
+      const auto &render = cache.GetRenderSettings();
+      const bool async = render.AsyncMeshing && render.GreedyMeshing;
+      std::optional<uint64_t> delta;
+      const auto include = [&](const auto &limits) {
+        if (limits && limits->nodes >= *previous) delta = limits->nodes - *previous;
+      };
+      if (stage == Face)
+        include(ColumnDirectFlow::Read(world, pre, focus));
+      else if (stage == Relight)
+        include(ColumnRelightInstallDomain::Read(world).Upper(world, budget));
+      else if (stage == Recovery || stage == Flow)
+      {
+        const auto &executor = GetColumnFlowExecutor();
+        const auto flow = executor.ReadRecordDomain(world, budget, center, radius);
+        if (executor.IsRecordDomainCurrent(world, budget, center, radius, flow))
+        {
+          if (stage == Flow) include(flow.Upper());
+          else include(world.ReadWorldRecordDomain(budget).WithDerived(flow));
+        }
+      }
+      else
+      {
+        const auto gpu = stream->GetEmergeCoordinator().ReadGpuRecordDomain(world);
+        const auto delivery = stage == Rebuild
+            ? MeshDeliveryBudget::Rebuild(budget, schedule, admission, true, false)
+            : stage == Async ? MeshDeliveryBudget::Async(budget)
+                             : MeshDeliveryBudget::Consume(budget, admission);
+        const auto work = stage == Rebuild
+            ? MeshScheduleBudget::Rebuild(dirty, resident, budget, schedule, 0, async)
+            : MeshScheduleBudget{};
+        const auto bound = gpu.Upper(delivery, work);
+        if (bound && gpu.delivery.source.predecessor.Same(pre)) delta = bound->records.keys;
+      }
+      if (!delta || !store.IsBirthSourceCurrent(pre))
+      {
+        if (attempt < max_reads) continue;
+        out << ",producer\n";
+        return;
+      }
+      auto &records = (*parts)[ColumnLiveDomain::Records];
+      if (!ColumnLiveDomain::Math::Add(records, *delta, records) || !ColumnLiveDomain::Sum(*parts))
+      { out << ",overflow\n"; return; }
+      out << ",ok," << radius << ',' << *previous << ',' << *delta << ',' << dirty
+          << ',' << resident << ',' << async << ',' << admission.max_drain;
+      for (auto part : *parts) out << ',' << part;
+      out << ',' << *ColumnLiveDomain::Sum(*parts) << ',' << attempt << ',' << owner_retries
+          << ',' << source.context.coarse.terrain.handoff.blocks_streaming
+          << ',' << source.context.coarse.terrain.handoff.generation_enabled << '\n';
+      return;
+    }
+  }
+  catch (...)
+  {
+    try { std::ofstream(Path(), std::ios::app) << ",exception\n"; }
+    catch (...) {} // Leave gameplay unchanged if the trace cannot be written.
+  }
+}
+
+ColumnGpuRecordDomain UChunkEmergeCoordinator::ReadGpuRecordDomain(const UWorld &world) const noexcept
+{
+  ColumnGpuRecordDomain result;
+  result.delivery.source = ReadRecordDomain(world);
+  if (!result.delivery.source.installed) return {};
+  const auto &mesh = world.GetMeshService();
+  result.delivery.admission = mesh.GetMeshWorkAdmission();
+  const auto &cache = mesh.GetCache();
+  using Packet = UChunkMeshCache::PendingGpuApply;
+  const auto credits = UPipelineAdmission::Get().ReadReservations();
+  result.cap = credits.gpu_pending_limit;
+  result.reserved = credits.gpu_pending_bytes;
+  result.minimum = MeshGpuPacketBudget::Minimum(sizeof(Packet));
+  result.revision = cache.PendingGpuMutationEpoch;
+  if (cache.GpuDelivery_)
+  {
+    if (cache.GpuDelivery_->applying) return {};
+    result.waiting = cache.GpuDelivery_->waiting;
+    result.handoff = cache.GpuDelivery_->kick_handoff;
+    if (result.waiting || result.handoff)
+    {
+      const auto &held = cache.GpuDelivery_->pending.gpuCredit;
+      if (!held || !held->Held()) return {};
+    }
+  }
+  for (const auto &packet : cache.PendingGpuApplies)
+  {
+    if (!packet.gpuCredit || !packet.gpuCredit->Held()) return {};
+    switch (packet.phase)
+    {
+      case Packet::Phase::Queued: ++result.queued; break;
+      case Packet::Phase::Dispatched: ++result.dispatched; break;
+      case Packet::Phase::Kicked: ++result.kicked; break;
+      default: return {};
+    }
+  }
+  result.valid = true;
+  return result;
+}
+
+ColumnDeliveryRecordDomain ColumnDeliveryRecordDomain::Read(const UWorld &world) noexcept
+{
+  const auto *streaming = world.GetStreamingService();
+  if (!streaming) return {};
+  return {streaming->GetEmergeCoordinator().ReadRecordDomain(world),
+          world.GetMeshService().GetMeshWorkAdmission()};
+}
+
+ColumnCoordinatorRecordDomain UChunkEmergeCoordinator::ReadRecordDomain(
+    const UWorld &world) const noexcept
+{
+  using Domain = ColumnCoordinatorRecordDomain;
+  if (!SoftDeferCallbacksInstalled || SoftDeferPolicy.world != &world ||
+      !world.GetStreamingService() ||
+      &world.GetStreamingService()->GetEmergeCoordinator() != this)
+    return {};
+  const auto &mesh = world.GetMeshService();
+  const auto callbacks = InspectStoredCallbacks(mesh, world, true);
+  if (!callbacks.Supported(Domain::Slots)) return {};
+  for (size_t i = Domain::First; i < Domain::End; ++i)
+  {
+    const auto &row = callbacks.rows[i];
+    if (!row.present || !row.cell || row.owner != reinterpret_cast<uintptr_t>(this))
+      return {};
+  }
+  const auto source = world.GetColumnRecords().ReadBirthSource();
+  if (source.world != &world || source.manager != &world.GetBlockWorld().GetChunkManager() ||
+      source.input_revision == UINT64_MAX || !source.TypedNodesUpper())
+    return {};
+  return {source, this, &mesh, mesh.GetCache().GetCaptureStore().WorldEpoch(), true};
+}
+
+ColumnRecordBirthProducer UChunkEmergeCoordinator::MakeRecordBirthProducer(
+    UWorld &world,ColumnRecordProducerKind kind,const glm::ivec3 &input,
+    glm::ivec3 position,uint64_t detail,uint64_t dependency,uint64_t required) const noexcept
+{
+  const auto &store=world.GetColumnRecords();
+  const auto &birth=store.Birth;
+  const auto clock=birth.clock.lock();
+  if(SoftDeferPolicy.world!=&world||!clock||birth.world!=&world||
+     birth.manager!=&world.GetBlockWorld().GetChunkManager()||!birth.frame||
+     *birth.frame==UINT64_MAX||birth.overflow||
+     !birth.revision||birth.revision==UINT64_MAX||*clock==UINT64_MAX||
+     kind<ColumnRecordProducerKind::CoordinatorSoftHeld||
+     kind>ColumnRecordProducerKind::CoordinatorNeighborDebt)return {};
+  ColumnRecordProducerProtocol protocol;
+  protocol.Position(input);protocol.Position(position);protocol.Count(1);
+  protocol.Add(detail);protocol.Add(dependency);protocol.Add(required);
+  protocol.Position(SoftDeferPolicy.focus_ground);
+  protocol.Add(static_cast<uint32_t>(SoftDeferPolicy.focus_radius));
+  const auto &cache=world.GetMeshService().GetCache();
+  const auto epoch=cache.GetCaptureStore().WorldEpoch();protocol.Add(epoch);
+  for(const auto coord:{input,position})
+  {
+    const auto *chunk=world.GetBlockWorld().GetChunkManager().GetChunk(coord);
+    protocol.Add(chunk?chunk->GetIncarnation():0);
+    protocol.Add(chunk?chunk->GetContentRevision():0);
+    protocol.Add(chunk?chunk->GetLightFieldRevision():0);
+    const auto published=cache.GetMeshPublishRevs(coord);
+    protocol.Add(published.geom_rev);protocol.Add(published.light_rev);
+    protocol.Add(cache.GetPublishCount(coord));
+  }
+  const auto *target=world.GetBlockWorld().GetChunkManager().GetChunk(position);
+  ColumnRecordProducerData data;
+  data.kind=kind;data.world=&world;data.owner=this;data.input=&input;data.position=position;
+  data.clock=birth.clock;data.frame=*birth.frame;data.input_revision=*clock;
+  data.source_revision=birth.revision;data.epoch=epoch;
+  data.incarnation=target?target->GetIncarnation():0;
+  data.light_revision=target?target->GetLightFieldRevision():0;
+  data.protocol=protocol.value;data.items=protocol.items;
+  data.min_y=position.y;data.max_y=position.y;
+  return ColumnRecordBirthProducer(std::move(data));
+}
+
+bool UChunkEmergeCoordinator::TryPromoteLitColumn(
+    UWorld &world, glm::ivec2 col, UColumnFlowExecutor &executor)
+{
+  if (!world.IsPendingLightBeforeMesh(col))
+  {
+    const glm::ivec3 ground(col.x, 0, col.y);
+    // A22 S2 / A23 D2 / A40: sole RenderReady promotion site. One Y-slice
+    // lit commit must not Ready the column while another loaded slice is
+    // still FullyDark *without* LegalDarkSettled (multi-Y aggregate).
+    // GpuPipeline progress (~620) only flips visual→Publishing — never
+    // Ready.
+    bool sibling_fully_dark = false;
+    {
+      UWorldMeshService &mesh = world.GetMeshService();
+      const ColumnRecord *settled_rec =
+          world.GetColumnRecords().Find(col);
+      const bool col_legal =
+          settled_rec && (settled_rec->legal_dark_settled ||
+                          settled_rec->visual_obligation ==
+                              VisualObligation::LegalDark ||
+                          settled_rec->visual_obligation ==
+                              VisualObligation::LitDrawable);
+      const auto &settings = world.GetProceduralSettings();
+      const int min_cy = FloorDiv(settings.MinHeight, CHUNK_SIZE);
+      const int cy1 = FloorDiv(settings.MaxHeight, CHUNK_SIZE);
+      for (int cy = min_cy; cy <= cy1; ++cy)
+      {
+        const glm::ivec3 sib(col.x, cy, col.y);
+        if (mesh.HasGreedyMesh(sib) &&
+            mesh.GetCache().ChunkHasFullyDarkFace(sib) && !col_legal)
+        {
+          sibling_fully_dark = true;
+          break;
+        }
+      }
+    }
+    // A slice notification cannot certify its siblings. Coarse scheduling
+    // labels must not bypass the current section publication/input aggregate.
+    if (!sibling_fully_dark && world.IsColumnRenderReady(ground))
+    {
+      world.SetColumnEmergeState(ground, ColumnEmergeState::RenderReady);
+      executor.SetColumnJobStage(world, col, ColumnJobStage::RenderReady);
+      return true;
+    }
+  }
+  return false;
+}
+
 bool UChunkEmergeCoordinator::HasResidentChunk(glm::ivec3 chunk_coord)
 {
 
@@ -79,8 +363,8 @@ void UChunkEmergeCoordinator::OnSoftDeferHeld(glm::ivec3 chunk_coord)
   }
   UWorld &world_ref = *world_ptr;
   const SoftDeferFramePolicy &pol = SoftDeferPolicy;
-  const int horiz = std::max(std::abs(chunk_coord.x - pol.focus_ground.x),
-                             std::abs(chunk_coord.z - pol.focus_ground.z));
+  const int64_t horiz = std::max(ChunkRepairAxisDistance(chunk_coord.x, pol.focus_ground.x),
+                             ChunkRepairAxisDistance(chunk_coord.z, pol.focus_ground.z));
   if (ShouldSkipSpawnMeshWhileRelightDeferred(
           world_ref.IsLightingRelightDeferred(), horiz))
   {
@@ -90,7 +374,23 @@ void UChunkEmergeCoordinator::OnSoftDeferHeld(glm::ivec3 chunk_coord)
   // A42b: never demote live LightRepair — that breaks remesh Capture
   // reserve / SoftDefer schedule fallthrough predicates.
   ColumnRecord &orec = world_ref.GetColumnRecords().GetOrCreate(
-      glm::ivec2(chunk_coord.x, chunk_coord.z));
+      glm::ivec2(chunk_coord.x, chunk_coord.z),
+      MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorSoftHeld,
+          chunk_coord,chunk_coord));
+  ColumnWorkItem item{};
+  item.column = glm::ivec2(chunk_coord.x, chunk_coord.z);
+  item.kind = ColumnWorkKind::FirstMesh;
+  item.priority = 100;
+  item.cy = chunk_coord.y;
+  try
+  {
+    GetColumnFlowExecutor().EnqueueForWorld(world_ref, item);
+  }
+  catch (const std::bad_alloc &)
+  {
+    // The record already exists. EnqueueForWorld records its intent before
+    // trying the active scheduler, so the normal replay can resume admission.
+  }
   if (orec.visual_obligation != VisualObligation::LightRepair)
   {
     orec.visual_obligation = VisualObligation::SoftDeferOwned;
@@ -102,12 +402,6 @@ void UChunkEmergeCoordinator::OnSoftDeferHeld(glm::ivec3 chunk_coord)
           StampLightRepairDeadlineMs(VisualObligationNowMs());
     }
   }
-  ColumnWorkItem item{};
-  item.column = glm::ivec2(chunk_coord.x, chunk_coord.z);
-  item.kind = ColumnWorkKind::FirstMesh;
-  item.priority = 100;
-  item.cy = chunk_coord.y;
-  GetColumnFlowExecutor().Enqueue(item);
 }
 
 void UChunkEmergeCoordinator::ResetFaceDebtEpoch(UWorld &world)
@@ -170,13 +464,13 @@ UChunkEmergeCoordinator::FrameBudget UChunkEmergeCoordinator::ComputeBudget(
   }
   else if (last_frame_ms > 20.0 && boost)
   {
-    budget.MaxChunkCommits = std::max(1, budget.MaxChunkCommits - 1);
-    budget.MaxLoadOps = std::max(1, budget.MaxLoadOps - 1);
+    budget.MaxChunkCommits = std::max(2, budget.MaxChunkCommits) - 1;
+    budget.MaxLoadOps = std::max(2, budget.MaxLoadOps) - 1;
   }
   if (boost && last_frame_ms <= 20.0)
   {
     budget.MaxMeshDrain =
-        std::max(budget.MaxMeshDrain, budget.MaxChunkCommits * 2);
+        std::max(budget.MaxMeshDrain, MeshDeliveryBudget::Scale(budget.MaxChunkCommits, 2, 0));
     budget.MaxMeshSchedule = budget.MaxMeshDrain;
   }
   return budget;
@@ -198,7 +492,7 @@ UChunkEmergeCoordinator::CooperativeWarmupBudget(int coop_budget)
 {
   // Era20: shrink vs Era19×8/128 (enter app_update≈2s), but keep enough to
   // seed r≤2 before InGame so land miss doesn't stick from empty spawn ring.
-  const int mesh = std::min(64, std::max(coop_budget * 4, 16));
+  const int mesh = MeshDeliveryBudget::Warmup(false, coop_budget);
   FrameBudget budget;
   budget.MaxMeshDrain = mesh;
   budget.MaxMeshSchedule = mesh;
@@ -208,11 +502,9 @@ UChunkEmergeCoordinator::CooperativeWarmupBudget(int coop_budget)
 UChunkEmergeCoordinator::FrameBudget
 UChunkEmergeCoordinator::CreateMeshWarmupBudget(int coop_budget)
 {
-  const int threads =
-      std::max(2, static_cast<int>(std::thread::hardware_concurrency() > 0
-                                       ? std::thread::hardware_concurrency()
-                                       : 4));
-  const int mesh = std::min(512, std::max(coop_budget * 24, threads * 32));
+  const auto hardware = std::thread::hardware_concurrency();
+  const int threads = int(std::clamp(hardware ? hardware : 4u, 2u, 16u));
+  const int mesh = MeshDeliveryBudget::Scale(coop_budget, 24, threads * 32, 512);
   FrameBudget budget;
   budget.MaxMeshDrain = mesh;
   budget.MaxMeshSchedule = mesh;
@@ -224,6 +516,7 @@ void UChunkEmergeCoordinator::BeginFrame(const ProceduralSettings &procedural,
                                          int default_load_ops,
                                          double last_frame_ms)
 {
+  LimitedFramePending = false;
   LastBudget = ComputeBudget(procedural, movement_speed, default_load_ops,
                              last_frame_ms);
   GetColumnFlowExecutor().BeginFrame();
@@ -233,9 +526,20 @@ void UChunkEmergeCoordinator::BeginFrame(const ProceduralSettings &procedural,
 
 void UChunkEmergeCoordinator::EnqueueFaceDebtRepair(glm::ivec3 coord)
 {
-  if (PendingFaceDebtRepairSet_.insert(coord).second)
+  const auto [entry, inserted] = PendingFaceDebtRepairSet_.insert(coord);
+  if (inserted)
   {
-    PendingFaceDebtRepairs_.push_back(coord);
+    try
+    {
+      PendingFaceDebtRepairs_.push_back(coord);
+    }
+    catch (...)
+    {
+      // The durable debt remains at its producer. A membership marker may
+      // suppress retry only after the actual queue has accepted this input.
+      PendingFaceDebtRepairSet_.erase(entry);
+      throw;
+    }
   }
 }
 
@@ -248,141 +552,211 @@ void UChunkEmergeCoordinator::DrainFaceDebtRepairs(UWorld &world, int budget)
 
   UWorldMeshService &mesh = world.GetMeshService();
   UChunkMeshCache &cache = mesh.GetCache();
-  UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+  UChunkRenderDemandStore &demand = world.GetRenderDemandStore();
   UChunkManager &chunks = world.GetBlockWorld().GetChunkManager();
-  const int attempts = std::min<int>(budget, PendingFaceDebtRepairs_.size());
+  const int attempts = RepairQueueAttemptCount(PendingFaceDebtRepairs_.size(), budget);
   for (int i = 0; i < attempts; ++i)
   {
     const glm::ivec3 coord = PendingFaceDebtRepairs_.front();
-    PendingFaceDebtRepairs_.pop_front();
-
-    const ChunkRenderDemandRecord *record = demand.Find(coord);
-    if (!record || record->face_debt_mask == 0 || !chunks.HasChunk(coord))
+    // The front remains the executable owner until processing/requeue commits.
+    try
     {
-      PendingFaceDebtRepairSet_.erase(coord);
-      continue;
-    }
-
-    const UChunk *target_chunk = chunks.GetChunk(coord);
-    const uint64_t target_light_rev =
-        target_chunk ? target_chunk->GetLightFieldRevision() : 0;
-    const bool target_has_mesh = cache.HasGreedyMesh(coord);
-    if (target_has_mesh)
-    {
-      uint8_t published_overlay_mask = 0;
-      for (int face = 0; face < 6; ++face)
+      const ChunkRenderDemandRecord *record = demand.Find(coord);
+      if (!record || record->face_debt_mask == 0 || !chunks.HasChunk(coord))
       {
-        if (cache.HasActiveBoundaryOverlayFace(coord, face))
-        {
-          published_overlay_mask = static_cast<uint8_t>(
-              published_overlay_mask | static_cast<uint8_t>(1u << face));
-        }
-      }
-      if (target_chunk && target_chunk->GetNonAirCount() == 0)
-      {
-        published_overlay_mask = 0;
-      }
-      demand.NoteBoundaryOverlayPublished(coord, published_overlay_mask);
-      record = demand.Find(coord);
-    }
-
-    uint8_t satisfied_peer_mask = 0;
-    uint64_t satisfied_peer_gen[6]{};
-    for (int face = 0; face < 6; ++face)
-    {
-      const uint8_t bit = static_cast<uint8_t>(1u << face);
-      if ((record->face_debt_mask & bit) == 0)
-      {
+        PendingFaceDebtRepairs_.pop_front();
+        PendingFaceDebtRepairSet_.erase(coord);
         continue;
       }
 
-      const glm::ivec3 peer = coord + ChunkMeshFaceNeighborDelta(face);
-      if ((record->overlay_face_debt_mask & bit) != 0)
-      {
-        // A missing-neighbor overlay is a target-local capture obligation. A
-        // loaded peer means the target snapshot may be stale. Refresh at most
-        // once for this peer incarnation/coverage generation; if the target
-        // republishes the same overlay, do not mint another geom revision
-        // until the peer state changes.
-        const UChunk *peer_chunk = chunks.GetChunk(peer);
-        if (peer_chunk && target_has_mesh)
-        {
-          const ChunkRenderDemandRecord *peer_record = demand.Find(peer);
-          const uint64_t peer_coverage_gen =
-              peer_record ? peer_record->published_coverage_gen : 0;
-          if (demand.TryBeginBoundaryOverlayRepair(
-                  coord, face, peer_chunk->GetIncarnation(), peer_coverage_gen,
-                  target_light_rev))
-          {
-            mesh.QueueMeshDependencyInvalidation(coord);
-          }
-        }
-        continue;
-      }
-
-      if (!target_has_mesh || !chunks.HasChunk(peer))
-      {
-        continue;
-      }
-      const bool stable_published_peer = world.HasStablePublishedFaceDebt(peer);
-      if (!mesh.HasMeshSatisfyingColumnReady(peer) && !stable_published_peer)
-      {
-        continue;
-      }
-
-      const ChunkRenderDemandRecord *peer_record = demand.Find(peer);
-      uint64_t peer_coverage_gen =
-          peer_record ? peer_record->published_coverage_gen : 0;
-      const uint64_t waiting = record->waiting_peer_gen[face];
-      // Two fully published, intentionally occluded meshes can both have zero
-      // coverage solely because each waits for the other's coverage. Their
-      // geometry/light revisions are already current and no local overlay is
-      // outstanding, so requiring HasMeshSatisfyingColumnReady above creates a
-      // cycle with no executable owner. Publish one side of this stable pair;
-      // its non-zero coverage then lets the peer clear normally.
-      if (peer_coverage_gen == 0 && peer_record &&
-          (peer_record->overlay_face_debt_mask &
-           static_cast<uint8_t>(1u << (face ^ 1))) == 0 &&
-          world.HasStablePublishedFaceDebt(coord) && stable_published_peer)
-      {
-        peer_coverage_gen = std::max<uint64_t>(
-            {1ull, waiting, peer_record->desired_coverage_gen});
-      }
-      if (peer_coverage_gen == 0 ||
-          (waiting != 0 && peer_coverage_gen < waiting))
-      {
-        continue;
-      }
-      satisfied_peer_mask = static_cast<uint8_t>(satisfied_peer_mask | bit);
-      satisfied_peer_gen[face] = peer_coverage_gen;
-    }
-
-    if (satisfied_peer_mask != 0)
-    {
+      const UChunk *target_chunk = chunks.GetChunk(coord);
+      const uint64_t target_light_rev =
+          target_chunk ? target_chunk->GetLightFieldRevision() : 0;
+      const bool target_has_mesh = cache.HasGreedyMesh(coord);
       if (target_has_mesh)
       {
-        // Queue invalidation before closing the obligation. The dependency
-        // queue holds it while a mesh/GPU owner is live.
-        mesh.QueueMeshDependencyInvalidation(coord);
+        uint8_t published_overlay_mask = 0;
+        for (int face = 0; face < 6; ++face)
+        {
+          if (cache.HasActiveBoundaryOverlayFace(coord, face))
+          {
+            published_overlay_mask = static_cast<uint8_t>(
+                published_overlay_mask | static_cast<uint8_t>(1u << face));
+          }
+        }
+        if (target_chunk && target_chunk->GetNonAirCount() == 0)
+        {
+          published_overlay_mask = 0;
+        }
+        demand.NoteBoundaryOverlayPublished(coord, published_overlay_mask);
+        record = demand.Find(coord);
       }
+
+      uint8_t satisfied_peer_mask = 0;
+      uint64_t satisfied_peer_gen[6]{};
       for (int face = 0; face < 6; ++face)
       {
         const uint8_t bit = static_cast<uint8_t>(1u << face);
-        if ((satisfied_peer_mask & bit) != 0)
+        if ((record->face_debt_mask & bit) == 0)
         {
-          demand.NoteFaceDebtSatisfied(coord, bit, satisfied_peer_gen[face]);
+          continue;
+        }
+
+        const auto checked_face_peer = OffsetChunkForRepair(coord, ChunkMeshFaceNeighborDelta(face));
+        if (!checked_face_peer)
+          continue; // Unknown peer leaves this face debt at its actual producer.
+        const glm::ivec3 peer = *checked_face_peer;
+        if ((record->overlay_face_debt_mask & bit) != 0)
+        {
+          // A missing-neighbor overlay is a target-local capture obligation. A
+          // loaded peer means the target snapshot may be stale. Refresh at most
+          // once for this peer incarnation/coverage generation; if the target
+          // republishes the same overlay, do not mint another geom revision
+          // until the peer state changes.
+          const UChunk *peer_chunk = chunks.GetChunk(peer);
+          if (peer_chunk && target_has_mesh)
+          {
+            const ChunkRenderDemandRecord *peer_record = demand.Find(peer);
+            const uint64_t peer_coverage_gen =
+                peer_record ? peer_record->published_coverage_gen : 0;
+            if (demand.TryBeginBoundaryOverlayRepair(
+                    coord, face, peer_chunk->GetIncarnation(), peer_coverage_gen,
+                    target_light_rev))
+            {
+              mesh.QueueMeshDependencyInvalidation(coord);
+            }
+          }
+          continue;
+        }
+
+        if (!target_has_mesh || !chunks.HasChunk(peer))
+        {
+          continue;
+        }
+        const bool stable_published_peer = world.HasStablePublishedFaceDebt(peer);
+        if (!mesh.HasMeshSatisfyingColumnReady(peer) && !stable_published_peer)
+        {
+          continue;
+        }
+
+        // A later edit can invalidate a published peer's light read-set
+        // without changing its local light revision. Retain the face debt
+        // while the existing bounded pending-light consumer recalculates that
+        // exact slice. A drawable or a remembered settlement revision alone
+        // is not a current physical-light proof.
+        if (world.RequiresLightingLitGate() &&
+            mesh.HasDrawableGreedyMesh(peer) &&
+            !world.HasCurrentChunkSliceLightSettlement(peer) &&
+            (world.GetBlockWorld().GetRecordedLightInputContext(peer, LightDomain::Sky) ||
+             world.GetBlockWorld().GetRecordedLightInputContext(peer, LightDomain::Block)))
+        {
+          const auto band = world.GetBlockWorld().GetVerticalProfile().SliceBounds(
+              peer.y, CHUNK_SIZE);
+          if (band)
+          {
+            world.TryNotePendingLightBeforeMesh(
+                glm::ivec3(peer.x, 0, peer.z), band->first, band->second,
+                "ChunkEmergeCoordinator.FaceDebtPeerLight");
+          }
+        }
+
+        const ChunkRenderDemandRecord *peer_record = demand.Find(peer);
+        uint64_t peer_coverage_gen =
+            peer_record ? peer_record->published_coverage_gen : 0;
+        const uint64_t waiting = record->waiting_peer_gen[face];
+        // A drawable peer can publish before any coverage was requested. Its
+        // subscriber is a real coverage obligation, but there is no peer debt
+        // for the normal stable-pair consumer to complete yet. Admit that work
+        // through the existing producer only after the actual publication and
+        // all six loaded peer inputs qualify; an empty bootstrap publication
+        // must retain its unknown generation.
+        if (peer_coverage_gen == 0 && peer_record &&
+            peer_record->desired_coverage_gen == 0 &&
+            peer_record->face_debt_mask == 0 &&
+            mesh.HasDrawableGreedyMesh(peer) &&
+            peer_record->world_epoch == cache.GetCaptureStore().WorldEpoch() &&
+            peer_record->incarnation == chunks.GetChunk(peer)->GetIncarnation() &&
+            // A completed publication can retain Admitted metadata from a
+            // light-only attempt. The exact publication gate below excludes
+            // real dirty/in-flight work and checks revisions and light inputs;
+            // that proof, rather than the advisory attempt stage, admits the
+            // subscriber's new coverage obligation through NoteFaceDebt.
+            world.HasCurrentChunkSlicePublication(peer))
+        {
+          bool all_face_peers_loaded = true;
+          for (int neighbor_face = 0; neighbor_face < 6; ++neighbor_face)
+          {
+            const auto checked_halo_peer = OffsetChunkForRepair(peer, ChunkMeshFaceNeighborDelta(neighbor_face));
+            if (!checked_halo_peer || !chunks.HasChunk(*checked_halo_peer))
+            {
+              all_face_peers_loaded = false;
+              break;
+            }
+          }
+          if (all_face_peers_loaded)
+          {
+            cache.NoteFaceDebt(peer);
+            peer_record = demand.Find(peer);
+            peer_coverage_gen = peer_record ? peer_record->published_coverage_gen : 0;
+          }
+        }
+        // Two fully published, intentionally occluded meshes can both have zero
+        // coverage solely because each waits for the other's coverage. Their
+        // geometry/light revisions are already current and no local overlay is
+        // outstanding, so requiring HasMeshSatisfyingColumnReady above creates a
+        // cycle with no executable owner. Publish one side of this stable pair;
+        // its non-zero coverage then lets the peer clear normally.
+        if (peer_coverage_gen == 0 && peer_record &&
+            (peer_record->overlay_face_debt_mask &
+             static_cast<uint8_t>(1u << (face ^ 1))) == 0 &&
+            world.HasStablePublishedFaceDebt(coord) && stable_published_peer)
+        {
+          peer_coverage_gen = std::max<uint64_t>(
+              {1ull, waiting, peer_record->desired_coverage_gen});
+        }
+        if (peer_coverage_gen == 0 ||
+            (waiting != 0 && peer_coverage_gen < waiting))
+        {
+          continue;
+        }
+        satisfied_peer_mask = static_cast<uint8_t>(satisfied_peer_mask | bit);
+        satisfied_peer_gen[face] = peer_coverage_gen;
+      }
+
+      if (satisfied_peer_mask != 0)
+      {
+        if (target_has_mesh)
+        {
+          // Queue invalidation before closing the obligation. The dependency
+          // queue holds it while a mesh/GPU owner is live.
+          mesh.QueueMeshDependencyInvalidation(coord);
+        }
+        for (int face = 0; face < 6; ++face)
+        {
+          const uint8_t bit = static_cast<uint8_t>(1u << face);
+          if ((satisfied_peer_mask & bit) != 0)
+          {
+            demand.NoteFaceDebtSatisfied(coord, bit, satisfied_peer_gen[face]);
+          }
         }
       }
-    }
 
-    const ChunkRenderDemandRecord *updated = demand.Find(coord);
-    if (updated && updated->face_debt_mask != 0)
-    {
-      PendingFaceDebtRepairs_.push_back(coord);
+      const ChunkRenderDemandRecord *updated = demand.Find(coord);
+      if (updated && updated->face_debt_mask != 0)
+      {
+        PendingFaceDebtRepairs_.push_back(coord);
+      }
+      else
+      {
+        PendingFaceDebtRepairSet_.erase(coord);
+      }
+      PendingFaceDebtRepairs_.pop_front();
     }
-    else
+    catch (const std::bad_alloc &)
     {
-      PendingFaceDebtRepairSet_.erase(coord);
+      // Both the original front and its membership survive a refused
+      // admission, dependency notification, or continuation allocation.
+      return;
     }
   }
 }
@@ -459,7 +833,15 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   const glm::ivec3 focus_block = world.GetPreferredLoadFocusBlock();
   const glm::ivec3 focus_ground = UChunkManager::WorldToChunk(focus_block);
   const glm::ivec3 focus_ground_horiz(focus_ground.x, 0, focus_ground.z);
-  const int focus_radius = world.GetStreamingFocusRadius();
+  const auto repair_focus = TryRepairFocusEnvelope(
+      world.GetEffectiveRenderDistance(), focus_ground);
+  if (!repair_focus)
+    return; // Unsupported numeric envelope retains pending repair owners.
+  const int focus_radius = repair_focus->radius;
+  using Direct = ColumnDirectFlow;
+  Direct::Begin(world, focus_ground);
+  mesh_service.GetCache().SetLeadingMeshMotion(
+      moving && !world.IsEnterSessionActive() && !world.IsEnterLitGateActive());
   mesh_service.SetMeshRebuildFocus(focus_ground, focus_radius,
                                    world.GetStreamingFrameEpoch());
   // Soft-defer / V2a: no first-mesh while PendingLight except underfeet; remesh
@@ -551,7 +933,11 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   // IsCreateSpawnWarmupSettled can O(FOV) scan until latched (was ~33–55ms
   // mislabeled as softdefer_setup).
   const auto warmup_t0 = std::chrono::high_resolution_clock::now();
-  const bool enter_warmup_active = !world.IsCreateSpawnWarmupSettled();
+  // A latched create/preload result cannot switch an active enter session to
+  // cruise abort budgets: ready CPU results still need their consumers.
+  const bool enter_warmup_active = world.IsEnterSessionActive() ||
+                                   world.IsEnterLitGateActive() ||
+                                   !world.IsCreateSpawnWarmupSettled();
   prep_warmup_ms = MeshPrepElapsedMs(warmup_t0);
   prep_t = std::chrono::high_resolution_clock::now();
   // Phase5 S3: coalesce DrainIdle / DropRemesh to one call per frame.
@@ -620,6 +1006,11 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   {
     InstallSoftDeferCallbacks(mesh_service);
   }
+  std::optional<DirtyTickDomain::Frame> dirty_frame;
+  if (auto *report=DirtyTickDomain::observer)
+    dirty_frame.emplace(*report,world,BoundaryOwnerDomain::DirtyOwner(mesh_service.GetCache()));
+  if (ColumnFrameObservation::Path())
+    ColumnFrameObservation::Read(world, ColumnFrameObservation::Face, std::clamp(LastBudget.MaxMeshSchedule, 1, 8), 0, world.DeferredRelightRetries.FrontJobId());
   DrainFaceDebtRepairs(world, std::clamp(LastBudget.MaxMeshSchedule, 1, 8));
   prep_softdefer_setup_ms = MeshPrepElapsedMs(prep_t);
   prep_t = std::chrono::high_resolution_clock::now();
@@ -714,8 +1105,10 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           !idle_remesh_debt && !idle_focus_dirty_debt &&
           pending_focus_count > 0)
       {
+        if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Cancel);
         mesh_service.CancelAsyncInFlightKeepDirty(focus_ground_horiz,
                                                   /*keep_horiz_lease=*/1);
+        if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
       }
       {
         auto &exec = GetColumnFlowExecutor();
@@ -769,7 +1162,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         // Scheduler dedupes same column+kind, so one FirstMesh carries admit_n.
         const int admit_n = std::min(2, visual_drain.budget);
         auto &exec = GetColumnFlowExecutor();
-        exec.Enqueue(glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
+        Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                      ColumnWorkKind::FirstMesh, 40 + admit_n);
         note_column_flow_drain(4, admit_n);
       }
@@ -865,12 +1258,11 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   const bool near_focus_holes = visual_holes || pending_near_light;
   const bool missing_underfeet =
       have_nearest_missing &&
-      std::max(std::abs(nearest_missing_hole.x - focus_ground_horiz.x),
-               std::abs(nearest_missing_hole.z - focus_ground_horiz.z)) <= 1;
-  const int nearest_miss_h =
-      have_nearest_missing
-          ? std::max(std::abs(nearest_missing_hole.x - focus_ground_horiz.x),
-                     std::abs(nearest_missing_hole.z - focus_ground_horiz.z))
+      std::max(ChunkRepairAxisDistance(nearest_missing_hole.x, focus_ground_horiz.x),
+               ChunkRepairAxisDistance(nearest_missing_hole.z, focus_ground_horiz.z)) <= 1;
+  const int64_t nearest_miss_h = have_nearest_missing
+          ? std::max(ChunkRepairAxisDistance(nearest_missing_hole.x, focus_ground_horiz.x),
+                     ChunkRepairAxisDistance(nearest_missing_hole.z, focus_ground_horiz.z))
           : 99;
   const bool near_miss_urgent = missing_underfeet || nearest_miss_h <= 2;
   const bool underfeet_has_mesh =
@@ -931,14 +1323,15 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   if (const auto camera = world.GetCurrentUserCamera())
   {
     const glm::vec3 eye = camera->GetPosition();
-    preferred_cy = FloorDiv(static_cast<int>(std::floor(eye.y)), CHUNK_SIZE);
+    if (const auto camera_cy = RepairChunkAxisFromPosition(eye.y))
+      preferred_cy = *camera_cy; // Otherwise retain the integer block focus.
     const FluidColumnSurface column = world.FindFluidColumnSurface(eye);
-    if (column.valid && eye.y < column.surfaceY)
+    if (ContainsFluidAtHeight(column, eye.y))
     {
       preferred_cy = FloorDiv(column.surfaceBlockY, CHUNK_SIZE);
       prefer_lower_cy = true;
     }
-    else if (procedural.FillWater && std::abs(preferred_cy - sea_cy) <= 3)
+    else if (procedural.FillWater && ChunkRepairAxisDistance(preferred_cy, sea_cy) <= 3)
     {
       // Near sea only — do not force sea_cy when flying with holes
       // (that starved player-altitude approach meshes).
@@ -992,9 +1385,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     {
       const int sea = procedural.SeaLevel;
       const int sea_cy0 = FloorDiv(
-          std::max(procedural.MinHeight, sea - CHUNK_SIZE), CHUNK_SIZE);
+          RepairBlockBandLower(sea, CHUNK_SIZE, procedural.MinHeight), CHUNK_SIZE);
       const int sea_cy1 = FloorDiv(
-          std::min(procedural.MaxHeight, sea + CHUNK_SIZE), CHUNK_SIZE);
+          RepairBlockBandUpper(sea, CHUNK_SIZE, procedural.MaxHeight), CHUNK_SIZE);
       cy0 = std::min(cy0, sea_cy0);
       cy1 = std::max(cy1, std::min(max_cy, sea_cy1));
     }
@@ -1040,8 +1433,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     std::unordered_set<glm::ivec3, IVec3Hash> seen_empty;
     auto &exec = GetColumnFlowExecutor();
     const int heal_r = std::max(1, focus_radius);
-    const int diam = 2 * heal_r + 1;
-    const int cells = std::max(1, diam * diam);
+    const int diam = repair_focus->diameter;
+    const int cells = repair_focus->cells;
     int empty_near_n = 0;
     static int SoftDeferRimScanCd = 0;
     // ColdWall S1: skip disk scan when Owned is empty OR every Owned already
@@ -1239,7 +1632,10 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           {
             break;
           }
-          const glm::ivec3 nb = hidden + d;
+          const auto checked_hidden_neighbor = OffsetChunkForRepair(hidden, d);
+          if (!checked_hidden_neighbor)
+            continue;
+          const glm::ivec3 nb = *checked_hidden_neighbor;
           const bool has_draw = mesh_service.HasDrawableGreedyMesh(nb);
           if (!ShouldRemeshDrawableForHiddenNeighborSeam(has_draw, now_hidden,
                                                          prev_hidden))
@@ -1296,7 +1692,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
       const glm::ivec3 focus_g = focus_ground_horiz;
       const int scan_r = std::min(focus_radius, 4);
-      UChunkRenderDemandStore &overlay_demand = UChunkRenderDemandStore::Get();
+      UChunkRenderDemandStore &overlay_demand = world.GetRenderDemandStore();
       UChunkManager &chunk_manager = world.GetBlockWorld().GetChunkManager();
       for (int dz = -scan_r; dz <= scan_r && healed < heal_cap; ++dz)
       {
@@ -1325,22 +1721,27 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             uint64_t overlay_repair_target_light_rev = 0;
             for (const glm::ivec3 &d : kFaceHeal)
             {
-              const int face = SeaSeamPeerFaceTowardPublisher(d.x, d.z);
+              // d points from this target to its neighbor, so inspect the
+              // target's face in d rather than the neighbor's opposite face.
+              const int face = ChunkMeshFaceIndexForDelta(d);
               if (!mesh_service.HasActiveBoundaryOverlayFace(peer, face))
               {
                 continue;
               }
-              if (mesh_service.HasDrawableGreedyMesh(peer + d))
+              const auto checked_overlay_neighbor = OffsetChunkForRepair(peer, d);
+              if (!checked_overlay_neighbor)
+                continue;
+              if (mesh_service.HasDrawableGreedyMesh(*checked_overlay_neighbor))
               {
                 face_toward_with_drawable_nb = true;
                 const UChunk *target_chunk = chunk_manager.GetChunk(peer);
-                const UChunk *face_peer = chunk_manager.GetChunk(peer + d);
+                const UChunk *face_peer = chunk_manager.GetChunk(*checked_overlay_neighbor);
                 if (!target_chunk || !face_peer)
                 {
                   continue;
                 }
                 const ChunkRenderDemandRecord *face_peer_demand =
-                    overlay_demand.Find(peer + d);
+                    overlay_demand.Find(*checked_overlay_neighbor);
                 const uint64_t peer_coverage_gen =
                     face_peer_demand ? face_peer_demand->published_coverage_gen
                                      : 0;
@@ -1389,12 +1790,10 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               // to advance instead of dirtying the terrain column each tick.
               continue;
             }
-            const uint64_t col_key =
-                (static_cast<uint64_t>(static_cast<uint32_t>(peer.x)) << 42) |
-                (static_cast<uint64_t>(static_cast<uint32_t>(peer.z)) << 10) |
-                (static_cast<uint64_t>(static_cast<uint16_t>(peer.y + 512)) &
-                 0x3FFull);
-            if (!SeaSeamRemeshCoalesceCols.insert(col_key).second)
+            const auto peer_block_origin = RepairChunkBlockOrigin(peer);
+            if (!peer_block_origin)
+              continue; // Preserve overlay debt before admission/coalescing.
+            if (!TryCoalesceSeaSeamRemesh(peer))
             {
               continue;
             }
@@ -1419,7 +1818,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             {
               continue;
             }
-            const int ymin = peer.y * CHUNK_SIZE;
+            const int ymin = peer_block_origin->y;
             const int ymax = ymin + CHUNK_SIZE - 1;
             mesh_service.MarkTerrainChunkMeshDirtySeamed(
                 glm::ivec3(peer.x, 0, peer.z), ymin, ymax, false,
@@ -1527,7 +1926,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           item.priority = ColumnFlowFirstMeshPriority(105, horiz, heal_r);
           item.scan_full_focus = missing_visible_mesh;
           item.cy = coord.y;
-          exec.Enqueue(item);
+          Direct::Submit(Direct::Ownership, exec, world, item);
         }
         if (allow_own && !stable_face_debt)
         {
@@ -1580,12 +1979,13 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
                   95, horiz, heal_r, missing_visible_mesh);
               relight.scan_full_focus = missing_visible_mesh;
               relight.cy = coord.y;
-              exec.Enqueue(relight);
+              Direct::Submit(Direct::Ownership, exec, world, relight);
             }
             if (phys_telem.DarkFaceVoidNearN > 200 &&
                 ShouldSoftDeferEmptyAllowParallelRelight(horiz, fifo_n,
                                                          owned_no_gpu_or_stuck))
             {
+              Direct::Note(Direct::VoidNote);
               world.EnqueueVoidDarkColumnRelightNote(col);
             }
           }
@@ -1613,7 +2013,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             item.priority = 110;
             item.scan_full_focus = missing_visible_mesh;
             item.cy = coord.y;
-            exec.Enqueue(item);
+            Direct::Submit(Direct::Ownership, exec, world, item);
             if (!age_drain_done)
             {
               note_column_flow_drain(1, 1);
@@ -1656,8 +2056,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           continue;
         }
         const glm::ivec3 &coord = it->first;
-        const int dx = std::abs(coord.x - focus_ground_horiz.x);
-        const int dz = std::abs(coord.z - focus_ground_horiz.z);
+        const int64_t dx = ChunkRepairAxisDistance(coord.x, focus_ground_horiz.x);
+        const int64_t dz = ChunkRepairAxisDistance(coord.z, focus_ground_horiz.z);
         const bool in_rim =
             std::max(dx, dz) <= heal_r && coord.y >= cy0 && coord.y <= cy1;
         const bool has_drawable = mesh_service.HasDrawableGreedyMesh(coord);
@@ -1724,8 +2124,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         {
           ++phys_telem.SoftDeferOwnedNoGpuN;
         }
-        const int uf_horiz = std::max(std::abs(owned.x - focus_ground.x),
-                                      std::abs(owned.z - focus_ground.z));
+        const int64_t uf_horiz = std::max(ChunkRepairAxisDistance(owned.x, focus_ground.x),
+                                      ChunkRepairAxisDistance(owned.z, focus_ground.z));
         const bool pl_owned =
             world.IsPendingLightBeforeMesh(glm::ivec2(owned.x, owned.z));
         const bool carve = ShouldCarveFocusLitCompletion(
@@ -1771,9 +2171,12 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         // The ownership ticket may have temporarily yielded Dirty while its
         // revision is still being captured. Requeue that target instead of
         // invalidating it again on every underfeet cooldown.
+        const auto owned_block_origin = RepairChunkBlockOrigin(owned);
+        if (!owned_block_origin)
+          continue;
         mesh_service.MarkMissingSlicesDirtyPriority(
-            world.GetBlockWorld(), owned, owned.y * CHUNK_SIZE,
-            owned.y * CHUNK_SIZE + CHUNK_SIZE - 1);
+            world.GetBlockWorld(), owned, owned_block_origin->y,
+            owned_block_origin->y + CHUNK_SIZE - 1);
         SoftDeferUnderfeetMarkEpoch[owned] = epoch;
         ColumnWorkItem pin{};
         pin.column = uf_col;
@@ -1781,7 +2184,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         pin.priority = 114;
         pin.scan_full_focus = false;
         pin.cy = owned.y;
-        exec_uf.Enqueue(pin);
+        Direct::Submit(Direct::Single, exec_uf, world, pin);
         note_column_flow_drain(2, 1);
       }
     }
@@ -1853,7 +2256,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         pin.priority = priority;
         pin.scan_full_focus = missing_visible_mesh;
         pin.cy = stuck.y;
-        exec.Enqueue(pin);
+        Direct::Submit(Direct::Escape, exec, world, pin);
         SoftDeferEmptyOwned.insert(stuck);
         SoftDeferEmptyAgeFrames[stuck] = 0;
       }
@@ -1873,7 +2276,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     pin.priority = priority;
     pin.scan_full_focus = false;
     pin.cy = stuck.y;
-    exec.Enqueue(pin);
+    Direct::Submit(Direct::Escape, exec, world, pin);
     SoftDeferEmptyOwned.insert(stuck);
     note_column_flow_drain(2, 2);
     --stuck_escape_fm_budget;
@@ -1897,7 +2300,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     if (world.GetPhysicsTelemetry().SoftDeferEmptyOwnedN >= 16 ||
         soft_stuck_n >= 32)
     {
-      stuck_escape_fm_budget = std::max(stuck_escape_fm_budget, 16);
+      stuck_escape_fm_budget = std::max(stuck_escape_fm_budget, Direct::EscapeCap);
     }
     // A29 U1: underfeet/near miss — pin focus column even if SoftDefer owned.
     if (nearest_miss_h <= 1 && stuck_escape_fm_budget > 0)
@@ -1954,8 +2357,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       {
         break;
       }
-      const int dx = std::abs(coord.x - focus_ground_horiz.x);
-      const int dz = std::abs(coord.z - focus_ground_horiz.z);
+      const int64_t dx = ChunkRepairAxisDistance(coord.x, focus_ground_horiz.x);
+      const int64_t dz = ChunkRepairAxisDistance(coord.z, focus_ground_horiz.z);
       if (std::max(dx, dz) > 2)
       {
         continue;
@@ -1999,7 +2402,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   if (underfeet_undrawn)
   {
     auto &exec = GetColumnFlowExecutor();
-    exec.Enqueue(glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
+    Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                  ColumnWorkKind::FirstMesh, 110);
   }
   UFrameStageWatchdog::MarkCurrentStage("mesh_emerge.underfeet_gap_recovery");
@@ -2030,20 +2433,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       {
         continue;
       }
-      bool solid = false;
-      for (int z = 0; z < CHUNK_SIZE && !solid; z += 4)
-      {
-        for (int x = 0; x < CHUNK_SIZE && !solid; x += 4)
-        {
-          for (int y = 0; y < CHUNK_SIZE && !solid; y += 4)
-          {
-            if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-            {
-              solid = true;
-            }
-          }
-        }
-      }
+      const bool solid = !chunk->IsAirOnly();
       if (!ShouldForceUnderfeetSolidFirstMeshDirty(
               /*has_drawable=*/false, solid,
               mesh_service.IsChunkMeshDirty(coord),
@@ -2062,7 +2452,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
     if (forced)
     {
-      GetColumnFlowExecutor().Enqueue(uf, ColumnWorkKind::FirstMesh, 120);
+      Direct::Submit(Direct::Single, GetColumnFlowExecutor(), world, uf, ColumnWorkKind::FirstMesh, 120);
     }
   }
 
@@ -2110,6 +2500,22 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   }
   int mesh_drain = LastBudget.MaxMeshDrain;
   int mesh_schedule = LastBudget.MaxMeshSchedule;
+  // LastBudget may still contain the previous frame's final zero clamp.
+  const auto &authorization = LimitedFramePending ? LimitedFrameBudget : LastBudget;
+  const int approach_floor = cutum::ApproachMeshFloor(
+      moving, world.IsEnterSessionActive() || world.IsEnterLitGateActive(),
+      visual_holes || missing_underfeet || world.GetPhysicsTelemetry().FocusMissingMesh > 0 ||
+          world.GetPhysicsTelemetry().VisibleBlackFocusN > 0 ||
+          world.GetPhysicsTelemetry().PostLoadRingNotReady > 0,
+      mesh_service.GetLastDirtyFmN(), authorization.MaxMeshSchedule);
+  const int initial_mesh_schedule = authorization.MaxMeshSchedule;
+  const int initial_mesh_drain = authorization.MaxMeshDrain;
+  auto &progress_stats = world.GetPhysicsTelemetryMutable();
+  progress_stats.MeshLimitedFrame = LimitedFramePending;
+  progress_stats.MeshPriorZero = mesh_schedule == 0 && mesh_drain == 0;
+  LimitedFramePending = false;
+  bool idle_abort = false;
+  world.GetPhysicsTelemetryMutable().MeshAbortProgressGranted = false;
   if (world.GetPhysicsTelemetry().PostRelightApplyMeshDrainFloor > 0)
   {
     mesh_drain = std::max(
@@ -2133,22 +2539,14 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     const auto &mtune = URuntimeTuning::Get();
     auto &phys = world.GetPhysicsTelemetryMutable();
     const int pressure = phys.StreamPressure;
-    int dirty_cap = mtune.DirtySoftCap;
-    const bool thrash_async = mtune.DirtyThrashAsyncMin > 0 &&
-                              pending_async >= mtune.DirtyThrashAsyncMin;
-    if (mtune.DirtyThrashSoftCap > 0 && (pressure >= 1 || thrash_async))
-    {
-      dirty_cap = std::min(dirty_cap, mtune.DirtyThrashSoftCap);
-    }
-    if (dirty_cap > 0)
-    {
-      mesh_service.ReserveDirtyCapacity(static_cast<size_t>(dirty_cap));
-    }
-    if (dirty_cap > 0 && pending_dirty > static_cast<size_t>(dirty_cap) &&
-        (pressure >= 1 || thrash_async))
+    const auto reserve = DirtyStreamingReserve::Select(mtune, pressure, pending_async);
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Reserve,0,0,reserve.requested);
+    reserve.Apply(mesh_service);
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
+    if (reserve.requested && pending_dirty > reserve.requested && reserve.under_pressure)
     {
       const int dropped = mesh_service.MaybeDropFarthestDirty(
-          focus_ground_horiz, static_cast<size_t>(dirty_cap), 1);
+          focus_ground_horiz, reserve.requested, 1);
       phys.DirtyDropped += static_cast<uint64_t>(std::max(0, dropped));
     }
     const bool skip_thrash_second = note_prep_deadline_skip();
@@ -2167,10 +2565,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             visual_holes, world.GetPhysicsTelemetry().UnfinishedVisual,
             pending_focus_count))
     {
-      const int dropped = world.TrimPendingLightBeforeMesh(
-          focus_ground_horiz, mtune.PendingLightSoftCap);
-      phys.PendingLightDropped += static_cast<uint64_t>(std::max(0, dropped));
-      phys.PendingLightTrimEmergeN += std::max(0, dropped);
+      phys.PendingLightTrimEmergeN +=
+          world.ReconcilePendingLightUnderPressure(mtune.PendingLightSoftCap);
     }
     if (!world.IsEnterFovLitPassActive() && mtune.RelightFifoSoftCap > 0)
     {
@@ -2383,7 +2779,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       // Phase 5.7R7: cadence O(N) DropRemesh while moving + schedule_ok>0.
       // KEEP full schedule_policy under FocusMissing — never shed here.
       ++HeavyCadenceFrame;
-      const int miss_h_heavy = have_nearest_missing
+      const int64_t miss_h_heavy = have_nearest_missing
                                    ? nearest_miss_h
                                    : (missing_visible_mesh ? telem_miss_h : 99);
       const bool focus_xz_changed =
@@ -2504,7 +2900,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         else if (!flushed_for_holes && pending_async >= 20)
         {
           const auto cancel_t0 = std::chrono::high_resolution_clock::now();
+          if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Cancel);
           mesh_service.CancelAsyncInFlightKeepDirty();
+          if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
           prep_cancel_async_ms += MeshPrepElapsedMs(cancel_t0);
           ++prep_cancel_async_n;
           flushed_for_holes = true;
@@ -2569,6 +2967,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       {
         outside_focus_mesh = std::max(outside_focus_mesh, 1);
       }
+      if (!idle_recovery && !idle_remesh_debt && !underfeet_undrawn)
+        outside_focus_mesh = std::max(outside_focus_mesh, approach_floor);
       mesh_service.SetMaxOutsideFocusMeshPerFrame(outside_focus_mesh);
       // Schedule ring: pending_underfeet alone must NOT clamp to r=1 — that
       // latched MaxHorizontalDist during flight while PendingLight stayed high
@@ -3057,8 +3457,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     if (have_nearest_missing)
     {
       ain.nearest_miss_horiz =
-          std::max(std::abs(nearest_missing_hole.x - focus_ground_horiz.x),
-                   std::abs(nearest_missing_hole.z - focus_ground_horiz.z));
+          std::max(ChunkRepairAxisDistance(nearest_missing_hole.x, focus_ground_horiz.x),
+                   ChunkRepairAxisDistance(nearest_missing_hole.z, focus_ground_horiz.z));
       ain.nearest_miss_cy = nearest_missing_hole.y;
     }
     {
@@ -3231,7 +3631,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     // Hide⇒Ticket drain: sticky/stale-dark unfinished needs SyncIdle, not only
     // Dirty schedule (async can sit on remesh while draw_ok stays false).
     auto &exec = GetColumnFlowExecutor();
-    exec.Enqueue(glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
+    Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                  ColumnWorkKind::FirstMesh, 80);
     // Audit16 R1: also ticket SoftDefer empty-stuck witness so rim holes get
     // a FirstMesh column job when focus xz already has mesh.
@@ -3240,7 +3640,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         (pt_cu.SoftDeferEmptyStuckCx != focus_ground_horiz.x ||
          pt_cu.SoftDeferEmptyStuckCz != focus_ground_horiz.z))
     {
-      exec.Enqueue(
+      Direct::Submit(Direct::Single, exec, world,
           glm::ivec2(pt_cu.SoftDeferEmptyStuckCx, pt_cu.SoftDeferEmptyStuckCz),
           ColumnWorkKind::FirstMesh, 85);
     }
@@ -3489,6 +3889,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         admit_n = std::min(admit_n, 1);
         recover_n = 0;
       }
+      if (ColumnFrameObservation::Path())
+        ColumnFrameObservation::Read(world, ColumnFrameObservation::Recovery, recover_n, admit_n, world.DeferredRelightRetries.FrontJobId());
       exec.TickDerived(world, focus_ground_horiz, focus_radius, moving,
                        missing_visible_mesh, visual_holes, idle_remesh_debt,
                        idle_focus_dirty_debt, pending_focus_n, recover_n,
@@ -3514,7 +3916,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           // admit (land-cruise miss_stuck 6–12s).
           const int relight_prio =
               missing_visible_mesh ? 55 : (recover_n + 100);
-          exec.Enqueue(focus_xz, ColumnWorkKind::RelightThenMesh, relight_prio);
+          Direct::Submit(Direct::Single, exec, world, focus_xz, ColumnWorkKind::RelightThenMesh, relight_prio);
         }
       }
       // Era19: hitch drain via FrameStreamingBudget — FirstMesh/no_ticket only
@@ -3588,7 +3990,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z), 40);
       if (cold.first_mesh_admit > 0)
       {
-        exec.Enqueue(glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
+        Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                      ColumnWorkKind::FirstMesh, 80);
       }
     }
@@ -3598,7 +4000,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       auto &exec = GetColumnFlowExecutor();
       exec.RequestPromoteRelight(
           glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z), 40);
-      exec.Enqueue(glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
+      Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                    ColumnWorkKind::FirstMesh, 60);
     }
     else if (!moving && (missing_visible_mesh || focus_not_render_ready > 0) &&
@@ -3614,7 +4016,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       {
         const int sticky_sync =
             std::clamp(4 + (focus_not_render_ready > 16 ? 4 : 0), 4, 12);
-        exec.Enqueue(glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
+        Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                      ColumnWorkKind::FirstMesh, 40);
         note_column_flow_drain(sticky_sync, 1);
       }
@@ -3634,9 +4036,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     bool have_hole = false;
     if (have_nearest_missing)
     {
-      const int nh =
-          std::max(std::abs(nearest_missing_hole.x - focus_ground_horiz.x),
-                   std::abs(nearest_missing_hole.z - focus_ground_horiz.z));
+      const int64_t nh = std::max(ChunkRepairAxisDistance(nearest_missing_hole.x, focus_ground_horiz.x),
+                   ChunkRepairAxisDistance(nearest_missing_hole.z, focus_ground_horiz.z));
       if (nh <= mark_r)
       {
         hole = nearest_missing_hole;
@@ -3661,8 +4062,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
     if (have_hole)
     {
-      const int hole_horiz = std::max(std::abs(hole.x - focus_ground_horiz.x),
-                                      std::abs(hole.z - focus_ground_horiz.z));
+      const int64_t hole_horiz = std::max(ChunkRepairAxisDistance(hole.x, focus_ground_horiz.x),
+                                      ChunkRepairAxisDistance(hole.z, focus_ground_horiz.z));
       (void)hole_horiz;
       // A29 U1: always PreferKick / DirtyPriority the nearest miss column —
       // schedule_ok≫0 with sticky miss (AF warm4) meant miss was off Dirty/GPU.
@@ -3678,26 +4079,28 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       {
         // A repeated missing-mesh census must preserve its outstanding
         // revision; otherwise every retry invalidates the next publication.
-        mesh_service.MarkMissingSlicesDirtyPriority(
-            world.GetBlockWorld(), hole, hole.y * CHUNK_SIZE,
-            hole.y * CHUNK_SIZE + CHUNK_SIZE - 1);
-        GetColumnFlowExecutor().Enqueue(glm::ivec2(hole.x, hole.z),
-                                        ColumnWorkKind::FirstMesh, 110);
+        if (const auto hole_block_origin = RepairChunkBlockOrigin(hole))
+        {
+          mesh_service.MarkMissingSlicesDirtyPriority(
+              world.GetBlockWorld(), hole, hole_block_origin->y,
+              hole_block_origin->y + CHUNK_SIZE - 1);
+          Direct::Submit(Direct::Single, GetColumnFlowExecutor(), world, glm::ivec2(hole.x, hole.z),
+                                          ColumnWorkKind::FirstMesh, 110);
+        }
       }
     }
   }
   else if (underfeet_need || idle_focus_sync)
   {
     const int max_y = procedural.MaxHeight;
-    int band_min_y = std::max(procedural.MinHeight, focus_block.y - CHUNK_SIZE);
-    int band_max_y = std::min(max_y, focus_block.y + CHUNK_SIZE * 2);
+    int band_min_y = RepairBlockBandLower(focus_block.y, CHUNK_SIZE, procedural.MinHeight);
+    int band_max_y = RepairBlockBandUpper(focus_block.y, CHUNK_SIZE * 2, max_y);
     if (procedural.FillWater)
     {
       band_min_y =
-          std::min(band_min_y, std::max(procedural.MinHeight,
-                                        procedural.SeaLevel - CHUNK_SIZE));
+          std::min(band_min_y, RepairBlockBandLower(procedural.SeaLevel, CHUNK_SIZE, procedural.MinHeight));
       band_max_y = std::max(
-          band_max_y, std::min(max_y, procedural.SeaLevel + CHUNK_SIZE * 2));
+          band_max_y, RepairBlockBandUpper(procedural.SeaLevel, CHUNK_SIZE * 2, max_y));
     }
     const int cy0 = FloorDiv(band_min_y, CHUNK_SIZE);
     const int cy1 = FloorDiv(band_max_y, CHUNK_SIZE);
@@ -3705,7 +4108,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     // Era33 P1: land — ground/underfeet before canopy (miss_cy≈2–3 / tree tops
     // in void). Ocean — KEEP sea_cy early, then ± expand.
     int prefer_cy = focus_ground.y;
-    if (procedural.FillWater && std::abs(focus_ground.y - sea_cy) <= 3)
+    if (procedural.FillWater && ChunkRepairAxisDistance(focus_ground.y, sea_cy) <= 3)
     {
       prefer_cy = sea_cy;
     }
@@ -3722,20 +4125,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         {
           continue;
         }
-        bool solid = false;
-        for (int z = 0; z < CHUNK_SIZE && !solid; z += 4)
-        {
-          for (int x = 0; x < CHUNK_SIZE && !solid; x += 4)
-          {
-            for (int y = 0; y < CHUNK_SIZE && !solid; y += 4)
-            {
-              if (probe_chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-              {
-                solid = true;
-              }
-            }
-          }
-        }
+        const bool solid = !probe_chunk->IsAirOnly();
         if (solid)
         {
           prefer_cy = cy;
@@ -3753,7 +4143,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
                             : focus_radius;
     const int kMaxImmediate = underfeet_need && !visual_holes
                                   ? kMaxUnderfeetImmediate
-                                  : (last_frame_ms > 16.0 ? 2 : 4);
+                                  : (last_frame_ms > 16.0 ? 2 : Direct::ImmediateCap);
     for (int r = 0; r <= horiz_r && immediate < kMaxImmediate; ++r)
     {
       for (int dz = -r; dz <= r && immediate < kMaxImmediate; ++dz)
@@ -3798,20 +4188,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             {
               continue;
             }
-            bool any_solid = false;
-            for (int z = 0; z < CHUNK_SIZE && !any_solid; z += 4)
-            {
-              for (int x = 0; x < CHUNK_SIZE && !any_solid; x += 4)
-              {
-                for (int y = 0; y < CHUNK_SIZE && !any_solid; y += 4)
-                {
-                  if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-                  {
-                    any_solid = true;
-                  }
-                }
-              }
-            }
+            const bool any_solid = !chunk->IsAirOnly();
             if (!any_solid)
             {
               continue;
@@ -3820,20 +4197,23 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             {
               continue;
             }
+            const auto coord_block_origin = RepairChunkBlockOrigin(coord);
+            if (!coord_block_origin)
+              continue;
             // UnlitFirstMesh SoT: PendingLight must not block Immediate on a
             // missing slice — only remesh stays SoftDefer-gated.
             if (world.IsPendingLightBeforeMesh(glm::ivec2(coord.x, coord.z)))
             {
-              GetColumnFlowExecutor().Enqueue(glm::ivec2(coord.x, coord.z),
+              Direct::Submit(Direct::Immediate, GetColumnFlowExecutor(), world, glm::ivec2(coord.x, coord.z),
                                               ColumnWorkKind::PromoteRelight,
                                               100);
             }
             // ColPipe P4: no underfeet Immediate — DirtyPriority + FirstMesh.
-            GetColumnFlowExecutor().Enqueue(glm::ivec2(coord.x, coord.z),
+            Direct::Submit(Direct::Immediate, GetColumnFlowExecutor(), world, glm::ivec2(coord.x, coord.z),
                                             ColumnWorkKind::FirstMesh, 110);
             mesh_service.MarkMissingSlicesDirtyPriority(
-                world.GetBlockWorld(), coord, coord.y * CHUNK_SIZE,
-                coord.y * CHUNK_SIZE + CHUNK_SIZE - 1);
+                world.GetBlockWorld(), coord, coord_block_origin->y,
+                coord_block_origin->y + CHUNK_SIZE - 1);
             ++immediate;
             continue;
           }
@@ -4026,7 +4406,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         exec.RequestPromoteRelight(glm::ivec2(hole.x, hole.z), 90);
         if (moving && ingress.first_mesh_admit > 0)
         {
-          exec.Enqueue(glm::ivec2(hole.x, hole.z), ColumnWorkKind::FirstMesh,
+          Direct::Submit(Direct::Single, exec, world, glm::ivec2(hole.x, hole.z), ColumnWorkKind::FirstMesh,
                        70 + ingress.first_mesh_admit * 10);
         }
         // Orphan Active (HasInflight) without builder flight — ColumnFlow only.
@@ -4037,16 +4417,15 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               !exec.Scheduler().Contains(hole_xz,
                                          ColumnWorkKind::RelightThenMesh))
           {
-            exec.Enqueue(hole_xz, ColumnWorkKind::FirstMesh, 85);
+            Direct::Submit(Direct::Single, exec, world, hole_xz, ColumnWorkKind::FirstMesh, 85);
           }
         }
         else
         {
           const bool hole_pending =
               world.IsPendingLightBeforeMesh(glm::ivec2(hole.x, hole.z));
-          const int hole_horiz =
-              std::max(std::abs(hole.x - focus_ground_horiz.x),
-                       std::abs(hole.z - focus_ground_horiz.z));
+          const int64_t hole_horiz = std::max(ChunkRepairAxisDistance(hole.x, focus_ground_horiz.x),
+                       ChunkRepairAxisDistance(hole.z, focus_ground_horiz.z));
           const bool hole_underfeet = hole_horiz <= 1;
           const bool is_nearest_hole = have_nearest_missing &&
                                        hole.x == nearest_missing_hole.x &&
@@ -4073,7 +4452,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             if (!mesh_service.IsChunkMeshDirty(hole) &&
                 !mesh_service.HasInflightMeshBuild(hole))
             {
-              exec.Enqueue(glm::ivec2(hole.x, hole.z),
+              Direct::Submit(Direct::Single, exec, world, glm::ivec2(hole.x, hole.z),
                            ColumnWorkKind::FirstMesh, 75);
             }
             // Nudge only *missing* underfeet-ring slices via ColumnFlow
@@ -4089,12 +4468,15 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
                   {
                     continue;
                   }
-                  const glm::ivec3 neighbor(hole.x + dx, hole.y, hole.z + dz);
+                  const auto checked_hole_neighbor = OffsetChunkForRepair(hole, {dx,0,dz});
+                  if (!checked_hole_neighbor)
+                    continue;
+                  const glm::ivec3 neighbor = *checked_hole_neighbor;
                   if (!mesh_service.HasDrawableGreedyMesh(neighbor) &&
                       !mesh_service.IsPendingGpuApply(neighbor) &&
                       mesh_service.TryConsumeDirtyAdmit())
                   {
-                    exec.Enqueue(glm::ivec2(neighbor.x, neighbor.z),
+                    Direct::Submit(Direct::Neighbor, exec, world, glm::ivec2(neighbor.x, neighbor.z),
                                  ColumnWorkKind::FirstMesh, 65);
                   }
                 }
@@ -4121,7 +4503,10 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
                   {
                     continue;
                   }
-                  const glm::ivec3 neighbor(hole.x + dx, hole.y, hole.z + dz);
+                  const auto checked_hole_neighbor = OffsetChunkForRepair(hole, {dx,0,dz});
+                  if (!checked_hole_neighbor)
+                    continue;
+                  const glm::ivec3 neighbor = *checked_hole_neighbor;
                   if (mesh_service.HasDrawableGreedyMesh(neighbor) &&
                       mesh_service.TryConsumeDirtyAdmit())
                   {
@@ -4325,10 +4710,13 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       {
         return false;
       }
+      const auto hole_block_origin = RepairChunkBlockOrigin(hole);
+      if (!hole_block_origin)
+        return false;
       mesh_service.MarkMissingSlicesDirtyPriority(
-          world.GetBlockWorld(), hole, hole.y * CHUNK_SIZE,
-          hole.y * CHUNK_SIZE + CHUNK_SIZE - 1);
-      GetColumnFlowExecutor().Enqueue(glm::ivec2(hole.x, hole.z),
+          world.GetBlockWorld(), hole, hole_block_origin->y,
+          hole_block_origin->y + CHUNK_SIZE - 1);
+      Direct::Submit(Direct::Carve, GetColumnFlowExecutor(), world, glm::ivec2(hole.x, hole.z),
                                       ColumnWorkKind::FirstMesh, 100);
       note_column_flow_drain(1, 1);
       s_last_carve_hole = hole;
@@ -4383,28 +4771,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               {
                 continue;
               }
-              if (!world.GetBlockWorld().GetChunkManager().GetChunk(cand))
-              {
-                continue;
-              }
-              // Cheap solid check — match nearest miss intent (any non-air).
               const UChunk *chunk =
                   world.GetBlockWorld().GetChunkManager().GetChunk(cand);
-              bool any_solid = false;
-              for (int z = 0; z < CHUNK_SIZE && !any_solid; z += 4)
-              {
-                for (int x = 0; x < CHUNK_SIZE && !any_solid; x += 4)
-                {
-                  for (int y = 0; y < CHUNK_SIZE && !any_solid; y += 4)
-                  {
-                    if (chunk->GetBlockLocal(glm::ivec3(x, y, z)) != BLOCK_AIR)
-                    {
-                      any_solid = true;
-                    }
-                  }
-                }
-              }
-              if (!any_solid)
+              if (!chunk || chunk->IsAirOnly())
               {
                 continue;
               }
@@ -4625,7 +4994,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         adm.mode == MeshWorkAdmission::Mode::DeepBacklog;
     const bool backlog_hole_drain =
         hole_backlog_mode && (pending_async >= 12 || pending_gpu_n >= 12);
-    int nearest_miss_nh = -1;
+    int64_t nearest_miss_nh = -1;
     if (StandWitnessColumnDirtyCd > 0)
     {
       --StandWitnessColumnDirtyCd;
@@ -4636,8 +5005,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     if (found_nearest_missing)
     {
       nearest_miss_nh =
-          std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                   std::abs(isolated_hole.z - focus_ground_horiz.z));
+          std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                   ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z));
       const glm::ivec2 hole_col(isolated_hole.x, isolated_hole.z);
       // Stand: Dirty full witness column cy0..band so low-cy rim slices heal
       // alongside exact FirstMesh (manual 131827 miss cy0–2). Cruise: exact cy.
@@ -4666,7 +5035,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           escalate.priority = 108;
           escalate.scan_full_focus = false;
           escalate.cy = isolated_hole.y;
-          exec.Enqueue(escalate);
+          Direct::Submit(Direct::Single, exec, world, escalate);
           ++world.GetPhysicsTelemetryMutable().MissSlaKickN;
         }
         if (hole_stage != ColumnJobStage::RenderReady &&
@@ -4679,7 +5048,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           hole_work.priority = stop_tail_ownership_mode ? 118 : 100;
           hole_work.scan_full_focus = false;
           hole_work.cy = stop_tail_ownership_mode ? -2 : isolated_hole.y;
-          exec.Enqueue(hole_work);
+          Direct::Submit(Direct::Single, exec, world, hole_work);
         }
         exec.RequestPromoteRelight(hole_col, /*priority=*/55);
       }
@@ -4691,7 +5060,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         hole.priority = stop_tail_ownership_mode ? 118 : 100;
         hole.scan_full_focus = false;
         hole.cy = stop_tail_ownership_mode ? -2 : isolated_hole.y;
-        exec.Enqueue(hole);
+        Direct::Submit(Direct::Single, exec, world, hole);
       }
     }
     // N0b: never cut Drain when known far miss (nh≥4); async≥12 alone still
@@ -4742,7 +5111,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       tail_scan.priority = 104;
       tail_scan.scan_full_focus = true;
       tail_scan.cy = kColumnWorkWholeColumnCy;
-      exec.Enqueue(tail_scan);
+      Direct::Submit(Direct::Single, exec, world, tail_scan);
       note_column_flow_drain(5, 4);
     }
     else if (full_scan)
@@ -4754,7 +5123,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       focus_scan.priority = 95;
       focus_scan.scan_full_focus = true;
       focus_scan.cy = kColumnWorkWholeRemeshBandCy;
-      exec.Enqueue(focus_scan);
+      Direct::Submit(Direct::Single, exec, world, focus_scan);
       FocusScanCd =
           (far_rim_force_scan || adm.mode == MeshWorkAdmission::Mode::Normal)
               ? 0
@@ -4817,7 +5186,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             xfer.kind = ColumnWorkKind::FirstMesh;
             xfer.priority = first_mesh_prio;
             xfer.cy = isolated_hole.y;
-            exec.Enqueue(xfer);
+            Direct::Submit(Direct::Isolated, exec, world, xfer);
           }
           return;
         }
@@ -4825,16 +5194,15 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         // ticket — FirstMesh xz enqueue missed cy-specific SoftDefer orphan.
         if (world.IsEnterLitGateActive())
         {
-          const int horiz =
-              std::max(std::abs(isolated_hole.x - focus_ground.x),
-                       std::abs(isolated_hole.z - focus_ground.z));
+          const int64_t horiz = std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground.x),
+                       ChunkRepairAxisDistance(isolated_hole.z, focus_ground.z));
           const bool pending = world.IsPendingLightBeforeMesh(miss_xz);
           if (horiz <= kEnterSpawnMeshRingHoriz && pending)
           {
             if (!exec.Scheduler().Contains(miss_xz,
                                            ColumnWorkKind::RelightThenMesh))
             {
-              exec.Enqueue(miss_xz, ColumnWorkKind::RelightThenMesh,
+              Direct::Submit(Direct::Isolated, exec, world, miss_xz, ColumnWorkKind::RelightThenMesh,
                            first_mesh_prio);
             }
             return;
@@ -4852,7 +5220,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               xfer.kind = ColumnWorkKind::FirstMesh;
               xfer.priority = first_mesh_prio;
               xfer.cy = isolated_hole.y;
-              exec.Enqueue(xfer);
+              Direct::Submit(Direct::Isolated, exec, world, xfer);
             }
             return;
           }
@@ -4861,7 +5229,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         // KEEP).
         if (!fm_ticket)
         {
-          exec.Enqueue(miss_xz, ColumnWorkKind::FirstMesh, first_mesh_prio);
+          Direct::Submit(Direct::Isolated, exec, world, miss_xz, ColumnWorkKind::FirstMesh, first_mesh_prio);
         }
         return;
       }
@@ -4878,7 +5246,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             xfer.kind = ColumnWorkKind::FirstMesh;
             xfer.priority = first_mesh_prio;
             xfer.cy = isolated_hole.y;
-            exec.Enqueue(xfer);
+            Direct::Submit(Direct::Isolated, exec, world, xfer);
           }
         }
         return;
@@ -4892,7 +5260,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         xfer.kind = ColumnWorkKind::FirstMesh;
         xfer.priority = first_mesh_prio;
         xfer.cy = isolated_hole.y;
-        exec.Enqueue(xfer);
+        Direct::Submit(Direct::Isolated, exec, world, xfer);
       }
       // Ticket-only without Dirty is incomplete ownership — transfer to Dirty.
       if (!ShouldPinIsolatedMissMarkDirty(
@@ -4909,7 +5277,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         xfer.kind = ColumnWorkKind::FirstMesh;
         xfer.priority = first_mesh_prio;
         xfer.cy = isolated_hole.y;
-        exec.Enqueue(xfer);
+        Direct::Submit(Direct::Isolated, exec, world, xfer);
       }
     };
     if (world.IsEnterLitGateActive() && found_nearest_missing)
@@ -4919,9 +5287,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     // FZ2.7-P16 U1: nh≤1 underfeet pin in cruise (was idle-only !moving).
     if (found_nearest_missing)
     {
-      const int nh_underfeet =
-          std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                   std::abs(isolated_hole.z - focus_ground_horiz.z));
+      const int64_t nh_underfeet = std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                   ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z));
       if (ShouldPinIsolatedMissUnderfeet(found_nearest_missing, nh_underfeet))
       {
         pin_isolated_miss(110);
@@ -4951,8 +5318,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       const bool sticky_alive = no_drawable && no_inflight &&
                                 (pipeline_idle || queued_stuck || kicked_stuck);
       mesh_service.UpdateStickyNearestHole(isolated_hole, sticky_alive);
-      const int nh = std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                              std::abs(isolated_hole.z - focus_ground_horiz.z));
+      const int64_t nh = std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                              ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z));
       const int sticky_frames = mesh_service.GetStickyNearestHoleFrames();
       const bool tops_hp =
           missing_visible_mesh && isolated_hole.y <= 3 && no_drawable;
@@ -5008,7 +5375,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             owned.priority = 110;
             owned.scan_full_focus = false;
             owned.cy = isolated_hole.y;
-            exec.Enqueue(owned);
+            Direct::Submit(Direct::Single, exec, world, owned);
           }
         }
         // I10-C2: nh==0 moving undrawn miss — pin every frame.
@@ -5040,7 +5407,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           renew.priority = 118;
           renew.scan_full_focus = false;
           renew.cy = isolated_hole.y;
-          exec.Enqueue(renew);
+          Direct::Submit(Direct::Single, exec, world, renew);
         }
         // I9-D1: nh≤1 stuck miss — pin when age>60 frames without owner.
         if (moving && missing_visible_mesh && nh <= 1 && no_drawable &&
@@ -5084,7 +5451,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           // the slice-pin first (scheduler is single-ticket-per-column).
           if (!force_full_column_pin)
           {
-            exec.Enqueue(pin);
+            Direct::Submit(Direct::Single, exec, world, pin);
           }
           if (queued_stuck || kicked_stuck)
           {
@@ -5108,7 +5475,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             owned.priority = 116;
             owned.scan_full_focus = false;
             owned.cy = isolated_hole.y;
-            exec.Enqueue(owned);
+            Direct::Submit(Direct::Single, exec, world, owned);
           }
         }
         if (ShouldGuaranteeResidentWitnessFirstMesh(miss_resident, no_drawable,
@@ -5165,7 +5532,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
                 fm.priority = 118;
                 fm.scan_full_focus = false;
                 fm.cy = isolated_hole.y;
-                exec.Enqueue(fm);
+                Direct::Submit(Direct::Single, exec, world, fm);
               }
             }
             if (ShouldPreferKickMissWitnessGpu(
@@ -5211,7 +5578,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               fm.priority = 114;
               fm.scan_full_focus = false;
               fm.cy = isolated_hole.y;
-              exec.Enqueue(fm);
+              Direct::Submit(Direct::Single, exec, world, fm);
               note_column_flow_drain(2, 1);
             }
           }
@@ -5231,7 +5598,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               fm.priority = 112;
               fm.scan_full_focus = false;
               fm.cy = isolated_hole.y;
-              exec.Enqueue(fm);
+              Direct::Submit(Direct::Single, exec, world, fm);
               note_column_flow_drain(2, 1);
               mesh_service.SetFmDirtyEnqueueReserve(1);
             }
@@ -5296,7 +5663,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               rim_pin.priority = 112;
               rim_pin.scan_full_focus = false;
               rim_pin.cy = isolated_hole.y;
-              exec.Enqueue(rim_pin);
+              Direct::Submit(Direct::Single, exec, world, rim_pin);
               note_column_flow_drain(2, 1);
             }
           }
@@ -5389,7 +5756,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           // remesh-band. This targets stuck unfinished_visual that can span
           // above remesh_max.
           heal_scan.cy = kColumnWorkWholeColumnCy;
-          exec.Enqueue(heal_scan);
+          Direct::Submit(Direct::Single, exec, world, heal_scan);
           note_column_flow_drain(3, 3);
         }
 
@@ -5407,7 +5774,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           // Full column pin: prevent "single-slice" rebuild that doesn't
           // eliminate focus_missing_mesh for stuck holes.
           pin.cy = kColumnWorkWholeColumnCy;
-          exec.Enqueue(pin);
+          Direct::Submit(Direct::Single, exec, world, pin);
           if (stop_tail_ownership_mode)
           {
             note_column_flow_drain(4, 4);
@@ -5486,7 +5853,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     focus_scan.priority = 90;
     focus_scan.scan_full_focus = true;
     focus_scan.cy = kColumnWorkWholeRemeshBandCy;
-    exec.Enqueue(focus_scan);
+    Direct::Submit(Direct::Single, exec, world, focus_scan);
     note_column_flow_drain(moving ? 2 : 3, moving ? 2 : 3);
   }
   UFrameStageWatchdog::MarkCurrentStage("mesh_emerge.cruise_budget_clamp");
@@ -5523,9 +5890,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         const bool hole_mode =
             adm_now.mode == MeshWorkAdmission::Mode::HoleDrain ||
             adm_now.mode == MeshWorkAdmission::Mode::DeepBacklog;
-        const int nh =
-            std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                     std::abs(isolated_hole.z - focus_ground_horiz.z));
+        const int64_t nh = std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                     ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z));
         if (hole_mode && nh <= 1)
         {
           const glm::vec2 vel = world.GetLastMovementDirXz();
@@ -5583,7 +5949,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       mesh_service.GetLastMeshDirtyScheduleOkN() < 4)
   {
     note_column_flow_drain(std::max(column_flow_drain_n, 2), 2);
-    GetColumnFlowExecutor().Enqueue(
+    Direct::Submit(Direct::Single, GetColumnFlowExecutor(), world,
         glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
         ColumnWorkKind::FirstMesh, 105);
   }
@@ -5623,6 +5989,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     const int drain_n = (phase_abort_heavy && !abort_needs_drip)
                             ? (presentable_carve ? column_flow_drain_n : 0)
                             : std::max(1, column_flow_drain_n);
+    if (ColumnFrameObservation::Path())
+      ColumnFrameObservation::Read(world, ColumnFrameObservation::Flow, drain_n, column_flow_admit_batch, world.DeferredRelightRetries.FrontJobId());
     world.GetPhysicsTelemetryMutable().ColumnFlowDrainedN =
         exec.DrainBudget(world, drain_n, focus_ground_horiz, focus_radius,
                          column_flow_admit_batch);
@@ -5649,6 +6017,15 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     mesh_service.GetCache().ResetGpuConsumeTelemForFrame();
     const MeshWorkAdmission &early_adm = mesh_service.GetMeshWorkAdmission();
     const int consume_drain = FinalizeDrain(mesh_drain, early_adm);
+    if ((world.IsEnterLitGateActive() || world.IsEnterSessionActive()) &&
+        mesh_service.GetMeshCompletedSize() > 0 && consume_drain <= 0 &&
+        IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
+      CubatariumLogInfo(
+          "EnterMeshConsumerWitness",
+          "completed_queue_without_drain count=" +
+              std::to_string(mesh_service.GetMeshCompletedSize()) +
+              " warmup=" + std::to_string(enter_warmup_active) +
+              " phase_abort=" + std::to_string(phase_abort_heavy));
     const int relight_fifo_n = world.GetPhysicsTelemetry().RelightFifoN;
     const int consume_gpu_base =
         std::max(early_adm.gpu_apply_max,
@@ -5715,9 +6092,13 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         --stuck_escape_fm_budget;
       }
     }
+    if (ColumnFrameObservation::Path())
+      ColumnFrameObservation::Read(world, ColumnFrameObservation::PreGpu, consume_drain, consume_gpu, world.DeferredRelightRetries.FrontJobId());
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::PreGpu,consume_drain);
     gpu_consume_done = mesh_service.ConsumeGpuApplyBacklog(
         world.GetBlockWorld(), registry, consume_drain, consume_gpu,
         consume_budget);
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
   }
   UFrameStageWatchdog::MarkCurrentStage("mesh_emerge.admission_finalize");
   // E1/F0: Finalize on post-drain pending; floors above only propose.
@@ -5741,8 +6122,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     if (found_nearest_missing)
     {
       ain.nearest_miss_horiz =
-          std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                   std::abs(isolated_hole.z - focus_ground_horiz.z));
+          std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                   ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z));
       ain.nearest_miss_cy = isolated_hole.y;
     }
     else
@@ -5820,10 +6201,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     // Era22 I-M8: FocusIngress admit bump after Finalize (age SLA).
     {
       const int miss_age_periods = MissWitnessAgeFrames / 120;
-      const int nh_kick =
-          have_nearest_missing
-              ? std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                         std::abs(isolated_hole.z - focus_ground_horiz.z))
+      const int64_t nh_kick = have_nearest_missing
+              ? std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                         ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z))
               : 99;
       if (ShouldMissTimeSlaKick(missing_visible_mesh, miss_age_periods, 2,
                                 nh_kick, moving))
@@ -5888,10 +6268,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       const bool rim_mesh_debt = pt_rim.ColumnLoadedNoMeshN > 0 ||
                                  pt_rim.PostLoadRingNotReady > 0 ||
                                  pt_rim.SoftDeferEmptyOwnedN > 0;
-      const int miss_h_rim =
-          found_nearest_missing
-              ? std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                         std::abs(isolated_hole.z - focus_ground_horiz.z))
+      const int64_t miss_h_rim = found_nearest_missing
+              ? std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                         ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z))
               : pt_rim.MissHoriz;
       const int stream_or_prefetch =
           pt_rim.PrefetchVisualOps + pt_rim.StreamLoads;
@@ -6028,6 +6407,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     {
       mesh_schedule = 0;
       mesh_drain = 0;
+      idle_abort = true;
     }
     LastBudget.MaxMeshSchedule = mesh_schedule;
     LastBudget.MaxMeshDrain = mesh_drain;
@@ -6057,8 +6437,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   mesh_service.SetEnterFovLitPressure(world.IsEnterFovLitPassActive());
   mesh_service.SetColumnLoadedNoMeshPressure(
       world.GetPhysicsTelemetry().ColumnLoadedNoMeshN);
-  mesh_service.SetEnterUnderfeetExitBlocked(
-      world.IsEnterLitGateActive() && !world.IsEnterUnderfeetPresentReady());
+  SoftDeferPolicy.underfeet_exit_blocked =
+      world.IsEnterLitGateActive() && !world.IsEnterUnderfeetPresentReady();
+  mesh_service.SetEnterUnderfeetExitBlocked(SoftDeferPolicy.underfeet_exit_blocked);
   {
     const int dirty_fm_pre_rebuild = mesh_service.GetLastDirtyFmN();
     int fm_reserve =
@@ -6123,12 +6504,31 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         pipeline_outstanding >= output_slot_limit
             ? 0
             : static_cast<int>(output_slot_limit - pipeline_outstanding);
-    const size_t requested_schedule =
-        static_cast<size_t>(std::max(0, mesh_schedule));
     const size_t backpressure_threshold =
         output_slot_limit > static_cast<size_t>(kBackpressuredScheduleCap)
             ? output_slot_limit - static_cast<size_t>(kBackpressuredScheduleCap)
             : 0;
+    if (idle_abort && mesh_schedule == 0 && mesh_drain == 0)
+    {
+      const auto progress = MeshProgressOnIdleAbort(
+          mesh_service.GetMeshWorkAdmission(), world.GetStreamingFrameEpoch(),
+          initial_mesh_schedule, initial_mesh_drain, mesh_service.GetDirtyCount() != 0,
+          completed_waiting != 0 || queued_gpu != 0, pipeline_outstanding >= backpressure_threshold);
+      mesh_schedule = LastBudget.MaxMeshSchedule = progress.schedule;
+      mesh_drain = LastBudget.MaxMeshDrain = progress.drain;
+      world.GetPhysicsTelemetryMutable().MeshAbortProgressGranted =
+          mesh_schedule != 0 || mesh_drain != 0;
+    }
+    // Leave room for first meshes on approach before the pipeline clamp.
+    // The usual output, admission, horizontal and capture limits still apply.
+    if (approach_floor > mesh_schedule && pipeline_outstanding < backpressure_threshold)
+    {
+      mesh_schedule = LastBudget.MaxMeshSchedule = approach_floor;
+      if (idle_abort)
+        world.GetPhysicsTelemetryMutable().MeshAbortProgressGranted = true;
+    }
+    const size_t requested_schedule =
+        static_cast<size_t>(std::max(0, mesh_schedule));
     const bool output_backpressure_active =
         pipeline_outstanding >= backpressure_threshold ||
         pipeline_outstanding + requested_schedule > output_slot_limit;
@@ -6248,10 +6648,14 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   {
     const MeshWorkAdmission &adm = mesh_service.GetMeshWorkAdmission();
     const int post_drain = std::max(mesh_drain, adm.max_drain);
+    if (ColumnFrameObservation::Path())
+      ColumnFrameObservation::Read(world, ColumnFrameObservation::Rebuild, mesh_drain, mesh_schedule, world.DeferredRelightRetries.FrontJobId());
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Rebuild,mesh_drain,mesh_schedule);
     tick_stats = mesh_service.RebuildDirtyChunksWithStats(
         world.GetBlockWorld(), registry, mesh_drain, mesh_schedule,
         /*force_sync=*/false, /*max_sync_rebuild=*/0, sync_budget_ms,
         /*skip_gpu_consume=*/true);
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
     tick_stats.Completed += gpu_consume_done;
     // R4.5.2 / R4.6.2: same-frame second Consume for watches noted during
     // Rebuild.
@@ -6265,13 +6669,29 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         const MeshWorkAdmission &adm2 = mesh_service.GetMeshWorkAdmission();
         const int second_drain = FinalizeDrain(mesh_drain, adm2);
         const int second_n = std::min(4, watches);
+        if (ColumnFrameObservation::Path())
+          ColumnFrameObservation::Read(world, ColumnFrameObservation::SecondGpu, second_drain, second_n, world.DeferredRelightRetries.FrontJobId());
+        if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::SecondGpu,second_drain);
         tick_stats.Completed += mesh_service.ConsumeGpuApplyBacklog(
             world.GetBlockWorld(), registry, second_drain, second_n,
             mesh_service.GetMeshEmergeTotalBudgetMs() * 0.15);
+        if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
       }
     }
-    mesh_service.DrainAsyncMeshResults(world.GetBlockWorld(), registry,
-                                       post_drain);
+    if (ColumnFrameObservation::Path())
+      ColumnFrameObservation::Read(world, ColumnFrameObservation::Async, post_drain, 0, world.DeferredRelightRetries.FrontJobId());
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Async,post_drain);
+    const auto delivery = mesh_service.DrainAsyncMeshResults(
+        world.GetBlockWorld(), registry, post_drain,
+        progress_stats.MeshAbortProgressGranted && mesh_drain == 1);
+    progress_stats.MeshAsyncCritical = delivery.critical;
+    progress_stats.MeshAsyncCriticalMs = delivery.critical_ms;
+    progress_stats.MeshAsyncExceeded = delivery.exceeded;
+    progress_stats.MeshAsyncBudget = post_drain;
+    progress_stats.MeshAsyncConsumed = delivery.consumed;
+    progress_stats.MeshAsyncCompleted = delivery.completed;
+    progress_stats.MeshAsyncDeferred = delivery.deferred;
+    if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
     {
       const auto &pt = world.GetPhysicsTelemetry();
       const int queued_after_drain =
@@ -6289,9 +6709,13 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         const int extra_gpu = std::max(2, std::min(4, queued_after_drain));
         const double extra_budget =
             mesh_service.GetMeshEmergeTotalBudgetMs() * 0.12;
+        if (ColumnFrameObservation::Path())
+          ColumnFrameObservation::Read(world, ColumnFrameObservation::ExtraGpu, extra_drain, extra_gpu, world.DeferredRelightRetries.FrontJobId());
+        if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::ExtraGpu,extra_drain);
         const int post_done = mesh_service.ConsumeGpuApplyBacklog(
             world.GetBlockWorld(), registry, extra_drain, extra_gpu,
             extra_budget);
+        if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
         tick_stats.Completed += post_done;
         if (post_done > 0)
         {
@@ -6341,7 +6765,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         bump.kind = ColumnWorkKind::FirstMesh;
         bump.priority = 110;
         bump.scan_full_focus = true;
-        exec.Enqueue(bump);
+        Direct::Submit(Direct::First, exec, world, bump);
       }
       else if (!exec.Scheduler().ContainsColumn(col_xz))
       {
@@ -6350,7 +6774,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         fm.kind = ColumnWorkKind::FirstMesh;
         fm.priority = 110;
         fm.scan_full_focus = true;
-        exec.Enqueue(fm);
+        Direct::Submit(Direct::First, exec, world, fm);
       }
     };
 
@@ -6376,8 +6800,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   {
     static std::unordered_set<uint64_t> prev_focus_ring;
     std::unordered_set<uint64_t> cur_focus_ring;
-    cur_focus_ring.reserve(
-        static_cast<size_t>((focus_radius + 1) * (focus_radius + 1)));
+    cur_focus_ring.reserve(repair_focus->prefetch_columns);
     auto pack_xz = [](int x, int z) -> uint64_t
     {
       return (static_cast<uint64_t>(static_cast<uint32_t>(x)) << 32) |
@@ -6495,7 +6918,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             fm.priority = 113;
             fm.scan_full_focus = false;
             fm.cy = isolated_hole.y;
-            exec_stuck.Enqueue(fm);
+            Direct::Submit(Direct::Single, exec_stuck, world, fm);
           }
         }
       }
@@ -6698,11 +7121,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   }
 }
 
-void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
-    UWorldMeshService &mesh_service)
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks0()
 {
-  mesh_service.SetDeferMeshUntilLitFn(
-      [this](glm::ivec3 chunk_coord)
+  return [this](glm::ivec3 chunk_coord)
       {
         UWorld *world_ptr = SoftDeferPolicy.world;
         if (!world_ptr)
@@ -6712,9 +7133,8 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         UWorld &world_ref = *world_ptr;
         UWorldMeshService &mesh_svc = world_ref.GetMeshService();
         const SoftDeferFramePolicy &pol = SoftDeferPolicy;
-        const int horiz =
-            std::max(std::abs(chunk_coord.x - pol.focus_ground.x),
-                     std::abs(chunk_coord.z - pol.focus_ground.z));
+        const int64_t horiz = std::max(ChunkRepairAxisDistance(chunk_coord.x, pol.focus_ground.x),
+                     ChunkRepairAxisDistance(chunk_coord.z, pol.focus_ground.z));
         // SoftDefer ON while RelightDeferred / PendingLight. Lift SoftDefer
         // spawn r≤2 only when !pending — else empty remesh + MarkEnter Dirty
         // storm (110413 hang) or SoftDefer-empty sticky (102235).
@@ -6729,8 +7149,7 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         if (EnterLitQuiesceMayLiftSpawnSoftDefer(
                 world_ref.IsEnterLitQuiesceLatched(), horiz, pending,
                 /*spawn_radius=*/2,
-                world_ref.IsEnterLitGateActive() &&
-                    !world_ref.IsEnterUnderfeetPresentReady()))
+                pol.underfeet_exit_blocked))
         {
           return false;
         }
@@ -6765,12 +7184,12 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         return SoftDeferMeshUntilLitPolicy(
             underfeet, has_mesh, world_ref.RequiresLightingLitGate() && pending,
             in_focus, may_mesh, allow_unlit, allow_unlit_hole);
-      });
-  // A42: SoftDefer must not RemoveAt LightRepair drawable remesh Dirty.
-  // A42b: PendingLight ⊆ LightRepair — treat PL as LightRepair for Capture/
-  // SoftDefer schedule even if stamp lag behind NotePending.
-  mesh_service.SetIsLightRepairRemeshFn(
-      [this](glm::ivec3 chunk_coord) -> bool
+      };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks1()
+{
+  return [this](glm::ivec3 chunk_coord) -> bool
       {
         UWorld *world_ptr = SoftDeferPolicy.world;
         if (!world_ptr)
@@ -6788,9 +7207,12 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         }
         const ColumnRecord *rec = world_ptr->GetColumnRecords().Find(xz);
         return rec && rec->visual_obligation == VisualObligation::LightRepair;
-      });
-  mesh_service.SetOnLitPendingNeededFn(
-      [this](glm::ivec3 chunk_coord)
+      };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks2()
+{
+  return [this](glm::ivec3 chunk_coord)
       {
         UWorld *world_ptr = SoftDeferPolicy.world;
         if (!world_ptr)
@@ -6816,14 +7238,14 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         {
           return;
         }
-        const int light_band_min = std::max(0, chunk_coord.y * CHUNK_SIZE);
-        const int light_band_max =
-            std::min(world_ref.GetProceduralSettings().MaxHeight,
-                     (chunk_coord.y + 1) * CHUNK_SIZE - 1);
-        if (light_band_max < light_band_min)
+        const auto light_band =
+            world_ref.GetBlockWorld().GetVerticalProfile().SliceBounds(
+                chunk_coord.y, CHUNK_SIZE);
+        if (!light_band)
         {
           return;
         }
+        const auto [light_band_min, light_band_max] = *light_band;
         if (!world_ref.IsPendingLightBeforeMesh(key))
         {
           // The callback names the exact chunk whose dark first-mesh was
@@ -6848,18 +7270,25 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         {
           return;
         }
-        GetColumnFlowExecutor().Enqueue(key, ColumnWorkKind::RelightThenMesh,
+        GetColumnFlowExecutor().EnqueueForWorld(world_ref, key, ColumnWorkKind::RelightThenMesh,
                                         /*priority=*/70);
         if (GetColumnFlowExecutor().HasRepairTicket(key))
         {
           world_ref.NoteVisibleFirstMeshRelightBand(key, light_band_min,
                                                     light_band_max);
         }
-      });
-  mesh_service.SetOnSoftDeferHeldFn([this](glm::ivec3 chunk_coord)
-                                    { OnSoftDeferHeld(chunk_coord); });
-  mesh_service.SetOnLitDrawableCommittedFn(
-      [this](glm::ivec3 chunk_coord)
+      };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks3()
+{
+  return [this](glm::ivec3 chunk_coord)
+                                    { OnSoftDeferHeld(chunk_coord); };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks4()
+{
+  return [this](glm::ivec3 chunk_coord)
       {
         UWorld *world_ptr = SoftDeferPolicy.world;
         if (!world_ptr)
@@ -6871,7 +7300,9 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         world_ref.ClearStickyRemeshAfterLightColumn(col);
         // A41: LitDrawable publish clears LightRepair attempt.
         {
-          ColumnRecord &orec = world_ref.GetColumnRecords().GetOrCreate(col);
+          ColumnRecord &orec = world_ref.GetColumnRecords().GetOrCreate(col,
+              MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorLitCommitted,
+                  chunk_coord,chunk_coord));
           orec.visual_obligation = VisualObligation::LitDrawable;
           orec.visual_attempt_id = 0;
           orec.visual_deadline_ms = 0;
@@ -6881,13 +7312,15 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         // Cutover ON → no column ClearFaceDebt (dual-path ban / rollback OFF).
         if (ChunkDemandAllowsColumnFaceDebtClear())
         {
-          world_ref.GetColumnRecords().ClearFaceDebt(col);
+          world_ref.GetColumnRecords().ClearFaceDebt(col,-1,
+              MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorCommittedClear,
+                  chunk_coord,chunk_coord,static_cast<uint32_t>(-1)));
         }
         if (kChunkDemandShadow() || ChunkDemandCutoverEnabled())
         {
           // A27/A32: publisher lit ⇒ per-face clear only when peer-ready;
           // also satisfy subscriber neighbors facing this publisher.
-          UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+          UChunkRenderDemandStore &demand = world_ptr->GetRenderDemandStore();
           // Coverage generations are typed independently from geometry revs.
           const uint64_t pub_gen =
               PublishedCoverageGeneration(demand, chunk_coord);
@@ -6922,7 +7355,10 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
                 {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
             for (const glm::ivec3 &d : kFaceNb)
             {
-              const glm::ivec3 n = chunk_coord + d;
+              const auto checked_peer_coord = OffsetChunkForRepair(chunk_coord, d);
+              if (!checked_peer_coord)
+                continue;
+              const glm::ivec3 n = *checked_peer_coord;
               const int face_toward = SeaSeamPeerFaceTowardPublisher(d.x, d.z);
               if (face_toward < 0 || face_toward > 5)
               {
@@ -6942,54 +7378,13 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
             }
           }
         }
-        if (!world_ref.IsPendingLightBeforeMesh(col))
-        {
-          const glm::ivec3 ground(col.x, 0, col.y);
-          // A22 S2 / A23 D2 / A40: sole RenderReady promotion site. One Y-slice
-          // lit commit must not Ready the column while another loaded slice is
-          // still FullyDark *without* LegalDarkSettled (multi-Y aggregate).
-          // GpuPipeline progress (~620) only flips visual→Publishing — never
-          // Ready.
-          bool sibling_fully_dark = false;
-          {
-            UWorldMeshService &mesh = world_ref.GetMeshService();
-            const ColumnRecord *settled_rec =
-                world_ref.GetColumnRecords().Find(col);
-            const bool col_legal =
-                settled_rec && (settled_rec->legal_dark_settled ||
-                                settled_rec->visual_obligation ==
-                                    VisualObligation::LegalDark ||
-                                settled_rec->visual_obligation ==
-                                    VisualObligation::LitDrawable);
-            const auto &settings = world_ref.GetProceduralSettings();
-            const int min_cy = FloorDiv(settings.MinHeight, CHUNK_SIZE);
-            const int cy1 = FloorDiv(settings.MaxHeight, CHUNK_SIZE);
-            for (int cy = min_cy; cy <= cy1; ++cy)
-            {
-              const glm::ivec3 sib(col.x, cy, col.y);
-              if (mesh.HasGreedyMesh(sib) &&
-                  mesh.GetCache().ChunkHasFullyDarkFace(sib) && !col_legal)
-              {
-                sibling_fully_dark = true;
-                break;
-              }
-            }
-          }
-          if (!sibling_fully_dark && (world_ref.IsColumnLitReady(ground) ||
-                                      world_ref.GetColumnEmergeState(ground) ==
-                                          ColumnEmergeState::Meshing ||
-                                      world_ref.GetColumnEmergeState(ground) ==
-                                          ColumnEmergeState::LitReady))
-          {
-            world_ref.SetColumnEmergeState(ground,
-                                           ColumnEmergeState::RenderReady);
-            GetColumnFlowExecutor().SetColumnJobStage(
-                col, ColumnJobStage::RenderReady);
-          }
-        }
-      });
-  mesh_service.SetOnFaceDebtFn(
-      [this](glm::ivec3 chunk_coord)
+        (void)TryPromoteLitColumn(world_ref, col, GetColumnFlowExecutor());
+      };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks5()
+{
+  return [this](glm::ivec3 chunk_coord)
       {
         UWorld *world_ptr = SoftDeferPolicy.world;
         if (!world_ptr)
@@ -7000,14 +7395,16 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         const glm::ivec2 col(chunk_coord.x, chunk_coord.z);
         // FaceDebt census only — Dirty admission stays at mismatch writers
         // (material / PublishedEmpty), not light-accepted Retain.
-        world_ref.GetColumnRecords().NoteFaceDebt(col);
+        world_ref.GetColumnRecords().NoteFaceDebt(col,-1,
+            MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorFaceDebt,
+                chunk_coord,chunk_coord,static_cast<uint32_t>(-1)));
         EnqueueFaceDebtRepair(chunk_coord);
         // A37 H2: single authority gate (cutover ⇒ authority).
         if (ChunkDemandAuthorityEnabled())
         {
           // Face wait stamps are coverage generations; geometry revisions
           // are a separate domain and cannot be used as a fallback.
-          UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+          UChunkRenderDemandStore &demand = world_ptr->GetRenderDemandStore();
           const uint64_t world_epoch = world_ref.GetMeshService()
                                            .GetCache()
                                            .GetCaptureStore()
@@ -7021,17 +7418,19 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
             }
           };
           bind_current_identity(chunk_coord);
-          auto peer_cov_gen = [&](glm::ivec3 peer) -> uint64_t
+          auto peer_cov_gen = [&](const std::optional<glm::ivec3> &peer) -> uint64_t
           {
-            bind_current_identity(peer);
-            return PublishedCoverageGeneration(demand, peer);
+            if (!peer)
+              return 0; // Unknown generation; the face debt is not satisfied.
+            bind_current_identity(*peer);
+            return PublishedCoverageGeneration(demand, *peer);
           };
           for (int f = 0; f < 6; ++f)
           {
             const uint8_t bit = static_cast<uint8_t>(1u << f);
             // A39 P3: UnknownPeer keeps waiting=0 (never fabricate need=1).
             const uint64_t need =
-                peer_cov_gen(chunk_coord + ChunkMeshFaceNeighborDelta(f));
+                peer_cov_gen(OffsetChunkForRepair(chunk_coord, ChunkMeshFaceNeighborDelta(f)));
             demand.NoteFaceDebt(chunk_coord, bit, need);
           }
           // Coverage desire with face debt; geometry uses the mesh-revision
@@ -7081,8 +7480,8 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
             bool all_face_peers_loaded = true;
             for (int f = 0; f < 6; ++f)
             {
-              if (!world_ref.GetBlockWorld().GetChunkManager().GetChunk(
-                      chunk_coord + ChunkMeshFaceNeighborDelta(f)))
+              const auto checked_coverage_peer = OffsetChunkForRepair(chunk_coord, ChunkMeshFaceNeighborDelta(f));
+              if (!checked_coverage_peer || !world_ref.GetBlockWorld().GetChunkManager().GetChunk(*checked_coverage_peer))
               {
                 all_face_peers_loaded = false;
                 break;
@@ -7095,9 +7494,12 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
           }
         }
         world_ref.NoteUnfinishedColumnDirty(col);
-      });
-  mesh_service.SetOnFaceDebtDirtyFn(
-      [this](glm::ivec3 chunk_coord)
+      };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks6()
+{
+  return [this](glm::ivec3 chunk_coord)
       {
         UWorld *world_ptr = SoftDeferPolicy.world;
         if (!world_ptr)
@@ -7111,8 +7513,7 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         // otherwise create the first dirty target with a normal revision bump.
         if (ChunkDemandAuthorityEnabled())
         {
-          const UChunkRenderDemandStore &demand =
-              UChunkRenderDemandStore::Get();
+          const UChunkRenderDemandStore &demand = world_ptr->GetRenderDemandStore();
           const ChunkRenderDemandRecord *record = demand.Find(chunk_coord);
           const uint64_t current_geom_rev =
               mesh_service.GetChunkMeshRevision(chunk_coord);
@@ -7127,9 +7528,12 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         }
         mesh_service.MarkDirty(chunk_coord,
                                MeshRevisionBumpReason::FaceDebtMaterialRetry);
-      });
-  mesh_service.SetOnFaceDebtMaskFn(
-      [this](glm::ivec3 chunk_coord, uint8_t mask)
+      };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks7()
+{
+  return [this](glm::ivec3 chunk_coord, uint8_t mask)
       {
         UWorld *world_ptr = SoftDeferPolicy.world;
         if (!world_ptr || mask == 0)
@@ -7140,7 +7544,7 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         const glm::ivec2 col(chunk_coord.x, chunk_coord.z);
         if (ChunkDemandAuthorityEnabled())
         {
-          UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+          UChunkRenderDemandStore &demand = world_ptr->GetRenderDemandStore();
           const uint64_t world_epoch = world_ref.GetMeshService()
                                            .GetCache()
                                            .GetCaptureStore()
@@ -7199,8 +7603,8 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
               {
                 continue;
               }
-              if (!world_ref.GetBlockWorld().GetChunkManager().GetChunk(
-                      chunk_coord + ChunkMeshFaceNeighborDelta(f)))
+              const auto checked_coverage_peer = OffsetChunkForRepair(chunk_coord, ChunkMeshFaceNeighborDelta(f));
+              if (!checked_coverage_peer || !world_ref.GetBlockWorld().GetChunkManager().GetChunk(*checked_coverage_peer))
               {
                 all_mask_peers_loaded = false;
                 break;
@@ -7214,13 +7618,18 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         }
         else
         {
-          world_ref.GetColumnRecords().ApplyFaceDebtMask(col, mask);
+          world_ref.GetColumnRecords().ApplyFaceDebtMask(col, mask,
+              MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorFaceMask,
+                  chunk_coord,chunk_coord,mask));
           EnqueueFaceDebtRepair(chunk_coord);
         }
         world_ref.NoteUnfinishedColumnDirty(col);
-      });
-  mesh_service.SetOnBoundaryOverlayPublishedFn(
-      [this](glm::ivec3 chunk_coord, uint8_t missing_face_mask)
+      };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks8()
+{
+  return [this](glm::ivec3 chunk_coord, uint8_t missing_face_mask)
       {
         UWorld *world_ptr = SoftDeferPolicy.world;
         if (!world_ptr)
@@ -7236,7 +7645,7 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
                 world_ref.GetBlockWorld().GetChunkManager().GetChunk(
                     chunk_coord))
         {
-          UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+          UChunkRenderDemandStore &demand = world_ptr->GetRenderDemandStore();
           demand.BindIdentity(chunk_coord, world_epoch,
                               chunk->GetIncarnation());
           if (chunk->GetNonAirCount() == 0)
@@ -7251,9 +7660,12 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         }
         world_ref.NoteUnfinishedColumnDirty(
             glm::ivec2(chunk_coord.x, chunk_coord.z));
-      });
-  mesh_service.SetOnGpuPipelineProgressFn(
-      [this](glm::ivec3 chunk_coord)
+      };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks9()
+{
+  return [this](glm::ivec3 chunk_coord)
       {
         UWorld *world_ptr = SoftDeferPolicy.world;
         if (!world_ptr)
@@ -7262,23 +7674,24 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         }
         UWorld &world_ref = *world_ptr;
         const glm::ivec2 col(chunk_coord.x, chunk_coord.z);
-        world_ref.GetColumnRecords().NotePublishProgress(col);
-        ColumnRecord &rec = world_ref.GetColumnRecords().GetOrCreate(col);
+        world_ref.GetColumnRecords().NotePublishProgress(col,
+            MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorPublishProgress,
+                chunk_coord,chunk_coord));
+        ColumnRecord &rec = world_ref.GetColumnRecords().GetOrCreate(col,
+            MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorPublishFollowup,
+                chunk_coord,chunk_coord));
         if (rec.visual == ColumnVisualState::NeedRelight ||
             rec.visual == ColumnVisualState::NeedRemesh ||
             rec.visual == ColumnVisualState::Ready)
         {
           rec.visual = ColumnVisualState::Publishing;
         }
-      });
-  // R06: when coverage publishes, remesh face-neighbors in sea band that
-  // still carry sticky BoundaryOverlay toward the publisher (R2 overlay-only;
-  // no 3x3; underwater Y = publisher_cy; coalesce one dirty/col/frame).
-  // Regression 185830 H1/W1: do NOT broaden to any-active-overlay outside
-  // sea-band — remesh flood → FullyDark/blacks + flicker (R1 class).
-  // Sysreset v4: FaceDebt|overlay remesh in focus ring (cap 4).
-  mesh_service.SetOnFirstDrawableCoverageFn(
-      [this](glm::ivec3 chunk_coord)
+      };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
+{
+  return [this](glm::ivec3 chunk_coord)
       {
         UWorld *world_ptr = SoftDeferPolicy.world;
         if (!world_ptr)
@@ -7291,12 +7704,14 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         if (ChunkDemandAllowsColumnFaceDebtClear())
         {
           world_ref.GetColumnRecords().ClearFaceDebt(
-              glm::ivec2(chunk_coord.x, chunk_coord.z));
+              glm::ivec2(chunk_coord.x, chunk_coord.z),-1,
+              MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorFirstCoverage,
+                  chunk_coord,chunk_coord,static_cast<uint32_t>(-1)));
         }
         if (kChunkDemandShadow() || ChunkDemandCutoverEnabled())
         {
           // A27/A32: first coverage — per-face clear + subscriber satisfy.
-          UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+          UChunkRenderDemandStore &demand = world_ptr->GetRenderDemandStore();
           const uint64_t pub_gen =
               PublishedCoverageGeneration(demand, chunk_coord);
           bool any_face_ready = false;
@@ -7347,7 +7762,10 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
                 {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
             for (const glm::ivec3 &d : kSatNb)
             {
-              const glm::ivec3 n = chunk_coord + d;
+              const auto checked_peer_coord = OffsetChunkForRepair(chunk_coord, d);
+              if (!checked_peer_coord)
+                continue;
+              const glm::ivec3 n = *checked_peer_coord;
               const int face_toward = SeaSeamPeerFaceTowardPublisher(d.x, d.z);
               if (face_toward < 0 || face_toward > 5)
               {
@@ -7378,19 +7796,21 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
             static_cast<float>(settings.SeaLevel),
             world_ref.HasNearbyFluidSurface(focus_block, 24));
         UWorldMeshService &mesh = world_ref.GetMeshService();
-        static const glm::ivec3 kFaceNb[4] = {
-            {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
+        constexpr auto &kFaceNb = ColumnCoordinatorRecordDomain::Horizontal;
         int face_debt_remesh_n = 0;
-        constexpr int kFaceDebtRemeshCap = 4;
+        constexpr int kFaceDebtRemeshCap = int(kFaceNb.size());
         for (const glm::ivec3 &d : kFaceNb)
         {
           if (face_debt_remesh_n >= kFaceDebtRemeshCap)
           {
             break;
           }
-          const glm::ivec3 n = chunk_coord + d;
-          const int horiz =
-              std::max(std::abs(n.x - focus_g.x), std::abs(n.z - focus_g.z));
+          const auto checked_peer_coord = OffsetChunkForRepair(chunk_coord, d);
+          if (!checked_peer_coord)
+            continue;
+          const glm::ivec3 n = *checked_peer_coord;
+          const int64_t horiz = ChunkRepairHorizontalDistance(
+              {n.x,n.z},{focus_g.x,focus_g.z});
           if (horiz > 4)
           {
             continue;
@@ -7402,7 +7822,7 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
               glm::ivec2(n.x, n.z), face_toward);
           // SeamCoverageManifest carries coverage generations, never mesh
           // geometry revisions. Unknown coverage remains unresolved.
-          UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+          UChunkRenderDemandStore &demand = world_ptr->GetRenderDemandStore();
           const uint64_t peer_pub =
               PublishedCoverageGeneration(demand, chunk_coord);
           uint64_t required = 1;
@@ -7434,8 +7854,9 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
             // that face's neighbor publish rev (0 = unused / satisfied).
             for (int f = 0; f < 6; ++f)
             {
-              const glm::ivec3 peer = n + ChunkMeshFaceNeighborDelta(f);
-              published_peer_gen[f] = PublishedCoverageGeneration(demand, peer);
+              const auto checked_manifest_peer = OffsetChunkForRepair(n, ChunkMeshFaceNeighborDelta(f));
+              published_peer_gen[f] = checked_manifest_peer
+                  ? PublishedCoverageGeneration(demand, *checked_manifest_peer) : 0;
             }
             if (face_toward >= 0 && face_toward <= 5)
             {
@@ -7455,17 +7876,15 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
           {
             continue;
           }
-          const uint64_t col_key =
-              (static_cast<uint64_t>(static_cast<uint32_t>(n.x)) << 42) |
-              (static_cast<uint64_t>(static_cast<uint32_t>(n.z)) << 10) |
-              (static_cast<uint64_t>(static_cast<uint16_t>(n.y + 512)) &
-               0x3FFull);
-          if (!SeaSeamRemeshCoalesceCols.insert(col_key).second)
+          if (!TryCoalesceSeaSeamRemesh(n))
           {
             continue;
           }
           world_ref.GetColumnRecords().NoteFaceDebt(glm::ivec2(n.x, n.z),
-                                                    face_toward);
+                                                    face_toward,
+              MakeRecordBirthProducer(world_ref,
+                  ColumnRecordProducerKind::CoordinatorNeighborDebt,chunk_coord,n,
+                  static_cast<uint32_t>(face_toward),peer_pub,required));
           if (face_toward >= 0 && face_toward <= 5)
           {
             demand.NoteFaceDebt(n, static_cast<uint8_t>(1u << face_toward),
@@ -7480,7 +7899,7 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         // durably requeue an already-published vertical peer that captured
         // this boundary as missing/unlit.
         {
-          UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+          UChunkRenderDemandStore &demand = world_ptr->GetRenderDemandStore();
           const UChunk *publisher_chunk =
               world_ref.GetBlockWorld().GetChunkManager().GetChunk(chunk_coord);
           const uint64_t publisher_gen =
@@ -7489,7 +7908,10 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
           {
             for (int dy : {-1, 1})
             {
-              const glm::ivec3 target = chunk_coord + glm::ivec3(0, dy, 0);
+              const auto checked_vertical_target = OffsetChunkForRepair(chunk_coord, {0,dy,0});
+              if (!checked_vertical_target)
+                continue;
+              const glm::ivec3 target = *checked_vertical_target;
               if (!mesh.HasDrawableGreedyMesh(target))
               {
                 continue;
@@ -7555,12 +7977,17 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         }
         int remesh_min_y = 0;
         int remesh_max_y = 0;
-        SeaSeamRemeshYRangeForPublisher(
-            settings.SeaLevel, CHUNK_SIZE, settings.MaxHeight, chunk_coord.y,
-            seam_eye, remesh_min_y, remesh_max_y, settings.MinHeight);
+        if (!TrySeaSeamRemeshYRangeForPublisher(
+                settings.SeaLevel, CHUNK_SIZE, settings.MaxHeight, chunk_coord.y,
+                seam_eye, remesh_min_y, remesh_max_y, settings.MinHeight) ||
+            remesh_min_y > remesh_max_y)
+          return; // No coalescing/admission for an unsupported or empty band.
         for (const glm::ivec3 &d : kFaceNb)
         {
-          const glm::ivec3 n = chunk_coord + d;
+          const auto checked_peer_coord = OffsetChunkForRepair(chunk_coord, d);
+          if (!checked_peer_coord)
+            continue;
+          const glm::ivec3 n = *checked_peer_coord;
           if (!mesh.HasDrawableGreedyMesh(n))
           {
             continue;
@@ -7587,12 +8014,7 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
           {
             continue;
           }
-          const uint64_t col_key =
-              (static_cast<uint64_t>(static_cast<uint32_t>(n.x)) << 42) |
-              (static_cast<uint64_t>(static_cast<uint32_t>(n.z)) << 10) |
-              (static_cast<uint64_t>(static_cast<uint16_t>(n.y + 512)) &
-               0x3FFull);
-          if (!SeaSeamRemeshCoalesceCols.insert(col_key).second)
+          if (!TryCoalesceSeaSeamRemesh(n))
           {
             continue;
           }
@@ -7600,9 +8022,12 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
               glm::ivec3(n.x, 0, n.z), remesh_min_y, remesh_max_y, false,
               MeshRevisionBumpReason::FirstDrawableSeaSeam);
         }
-      });
-  mesh_service.SetOnMeshColumnDirtyFn(
-      [this](glm::ivec3 chunk_coord)
+      };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks11()
+{
+  return [this](glm::ivec3 chunk_coord)
       {
         UWorld *world_ptr = SoftDeferPolicy.world;
         if (!world_ptr)
@@ -7611,13 +8036,80 @@ void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
         }
         world_ptr->NoteUnfinishedColumnDirty(
             glm::ivec2(chunk_coord.x, chunk_coord.z));
-      });
+      };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks12()
+{
+  return [this](glm::ivec2 col)
+      { return GetColumnFlowExecutor().HasRepairTicket(col); };
+}
+
+auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks13()
+{
+  return [this](glm::ivec3 chunk_coord)
+                                  { return HasResidentChunk(chunk_coord); };
+}
+
+void UChunkEmergeCoordinator::InstallSoftDeferCallbacks(
+    UWorldMeshService &mesh_service)
+{
+  mesh_service.SetDeferMeshUntilLitFn(
+      MakeStoredInstallSoftDeferCallbacks0());
+  // A42: SoftDefer must not RemoveAt LightRepair drawable remesh Dirty.
+  // A42b: PendingLight ⊆ LightRepair — treat PL as LightRepair for Capture/
+  // SoftDefer schedule even if stamp lag behind NotePending.
+  mesh_service.SetIsLightRepairRemeshFn(
+      MakeStoredInstallSoftDeferCallbacks1());
+  mesh_service.SetOnLitPendingNeededFn(
+      MakeStoredInstallSoftDeferCallbacks2());
+  mesh_service.SetOnSoftDeferHeldFn(MakeStoredInstallSoftDeferCallbacks3());
+  mesh_service.SetOnLitDrawableCommittedFn(
+      MakeStoredInstallSoftDeferCallbacks4());
+  mesh_service.SetOnFaceDebtFn(
+      MakeStoredInstallSoftDeferCallbacks5());
+  mesh_service.SetOnFaceDebtDirtyFn(
+      MakeStoredInstallSoftDeferCallbacks6());
+  mesh_service.SetOnFaceDebtMaskFn(
+      MakeStoredInstallSoftDeferCallbacks7());
+  mesh_service.SetOnBoundaryOverlayPublishedFn(
+      MakeStoredInstallSoftDeferCallbacks8());
+  mesh_service.SetOnGpuPipelineProgressFn(
+      MakeStoredInstallSoftDeferCallbacks9());
+  // R06: when coverage publishes, remesh face-neighbors in sea band that
+  // still carry sticky BoundaryOverlay toward the publisher (R2 overlay-only;
+  // no 3x3; underwater Y = publisher_cy; coalesce one dirty/col/frame).
+  // Regression 185830 H1/W1: do NOT broaden to any-active-overlay outside
+  // sea-band — remesh flood → FullyDark/blacks + flicker (R1 class).
+  // Sysreset v4: FaceDebt|overlay remesh in focus ring (cap 4).
+  mesh_service.SetOnFirstDrawableCoverageFn(
+      MakeStoredInstallSoftDeferCallbacks10());
+  mesh_service.SetOnMeshColumnDirtyFn(
+      MakeStoredInstallSoftDeferCallbacks11());
   mesh_service.SetColumnFlowContainsFn(
-      [this](glm::ivec2 col)
-      { return GetColumnFlowExecutor().HasRepairTicket(col); });
-  mesh_service.SetChunkResidentFn([this](glm::ivec3 chunk_coord)
-                                  { return HasResidentChunk(chunk_coord); });
+      MakeStoredInstallSoftDeferCallbacks12());
+  mesh_service.SetChunkResidentFn(MakeStoredInstallSoftDeferCallbacks13());
   SoftDeferCallbacksInstalled = true;
+}
+
+MemberCallbackStorageSnapshot UChunkEmergeCoordinator::InspectStoredCallbacks(const UWorldMeshService &mesh,const UWorld &world,bool known)const noexcept {
+  MemberCallbackStorageSnapshot out;auto &self=*const_cast<UChunkEmergeCoordinator*>(this);const auto &cache=mesh.GetCache();
+  known=known && (!SoftDeferPolicy.world || SoftDeferPolicy.world==&world);
+  SetReferenceMemberCallback(out,MemberCallbackCell::DeferMesh,&cache.DeferMeshUntilLit,self.MakeStoredInstallSoftDeferCallbacks0(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::LightRepair,&cache.IsLightRepairRemesh,self.MakeStoredInstallSoftDeferCallbacks1(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::LitPending,&cache.OnLitPendingNeeded,self.MakeStoredInstallSoftDeferCallbacks2(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::SoftHeld,&cache.OnSoftDeferHeld,self.MakeStoredInstallSoftDeferCallbacks3(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::LitCommitted,&cache.OnLitDrawableCommitted,self.MakeStoredInstallSoftDeferCallbacks4(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::FaceDebt,&cache.OnFaceDebt,self.MakeStoredInstallSoftDeferCallbacks5(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::FaceDirty,&cache.OnFaceDebtDirty,self.MakeStoredInstallSoftDeferCallbacks6(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::FaceMask,&cache.OnFaceDebtMask,self.MakeStoredInstallSoftDeferCallbacks7(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::Boundary,&cache.OnBoundaryOverlayPublished,self.MakeStoredInstallSoftDeferCallbacks8(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::GpuProgress,&cache.OnGpuPipelineProgress,self.MakeStoredInstallSoftDeferCallbacks9(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::FirstCoverage,&cache.OnFirstDrawableCoverage,self.MakeStoredInstallSoftDeferCallbacks10(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::MeshColumnDirty,&mesh.OnMeshColumnDirtyFn,self.MakeStoredInstallSoftDeferCallbacks11(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::FlowContains,&mesh.ColumnFlowContainsFn,self.MakeStoredInstallSoftDeferCallbacks12(),1,reinterpret_cast<uintptr_t>(this),known);
+  SetReferenceMemberCallback(out,MemberCallbackCell::Resident,&cache.ChunkResidentFn,self.MakeStoredInstallSoftDeferCallbacks13(),1,reinterpret_cast<uintptr_t>(this),known);
+  return out;
 }
 
 } // namespace cutum

@@ -1,0 +1,31 @@
+{
+  "base": "5bd109731",
+  "build": "Reuse 5bd109731 desktop Release. Fixture only.",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+  "test": "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-overlap/{case}.json",
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120
+  ],
+  "gates": [
+    "In one ordinary allocation epoch load item, glTF and skeleton. Reconcile combined cache delta, keep all three detached across Clear, reject replacement item alias then retry.",
+    "Match observed peak to maximum of isolated cold windows plus concurrent retained bytes. Check distinct generations and both retirement orders. Two fresh processes and no selected final allocations.",
+    "No global or provider claim. Reconcile rim candidate capacity separately."
+  ],
+  "rim": {
+    "test_build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "timeout_seconds": [
+      1800,
+      120
+    ],
+    "command": "build/desktop-msvc/Release/world_owned_storage_test.exe --column-metadata-owner-source build/desktop-msvc/a09-overlap/rim.json",
+    "gates": [
+      "122 deferred outside. Actual 81 and 121 candidate reserves, one allocation fully released. Refusal preserves owners. No admission."
+    ]
+  }
+}

@@ -1,15 +1,37 @@
+#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef WORLDPERSISTENCE_H
 #define WORLDPERSISTENCE_H
 
+#include "Core/Memory/NameStorageSource.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/IO/AsyncChunkIO.h"
 #include "World/IO/ChunkStorageService.h"
 #include "World/IO/ChunkStorageTypes.h"
+#include "World/IO/DiskAirCancellationProbe.h"
+#include "World/IO/DiskReadFailureProbe.h"
+#include "World/IO/TerrainSliceLoad.h"
+#include "World/IO/ColumnSaveReceipt.h"
+#include "World/Lighting/SectionLightRestoreQueue.h"
+#include "World/Persistence/TerrainRelightMarkers.h"
+#include "World/Persistence/TerrainReadAdmissionSource.h"
+#include "World/Persistence/TerrainSaveAdmissionSource.h"
+#include "World/Persistence/TerrainIoInstallSource.h"
+#include "World/Persistence/ColumnMetadataOwnerSource.h"
+#include "World/Persistence/ColumnMetadataQueueBound.h"
+#include "World/Persistence/ColumnMetadataIoQueueBound.h"
+#include "World/Persistence/DeferredColumnAdmissionSource.h"
+#include "World/Persistence/MarkerColumnAdmissionSource.h"
+#include "World/Persistence/ColumnMetadataProducerBound.h"
+#include "World/Streaming/ColumnRetirementOrder.h"
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <deque>
 #include <glm/glm.hpp>
+#include <map>
 #include <memory>
+#include <optional>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -22,14 +44,30 @@ struct IVec2Hash
 {
   std::size_t operator()(const glm::ivec2 &v) const noexcept
   {
-    return std::hash<int64_t>{}((static_cast<int64_t>(v.x) << 32) ^
-                                static_cast<uint32_t>(v.y));
+    return std::hash<uint64_t>{}((uint64_t{static_cast<uint32_t>(v.x)} << 32) |
+                                 static_cast<uint32_t>(v.y));
   }
 };
 
+class UCore;
 class UBlockRegistry;
 class UBlockWorld;
 class UWorld;
+struct BlockDefinitionCatalog;
+struct RequiredDataLease;
+
+enum class ChunkIoDrainIntent { Ordinary, SessionSave };
+
+struct TerrainRelightQueueSizes
+{
+  size_t fifo_entries{0};
+  size_t fifo_keys{0};
+  size_t deferred_columns{0};
+  size_t visible_reservations{0};
+  size_t marker_entries{0};
+  size_t marker_columns{0};
+  size_t marker_requested_bytes{0};
+};
 
 struct AsyncChunkIoTickMetrics
 {
@@ -87,6 +125,28 @@ struct AsyncChunkIoTickMetrics
 class UWorldPersistence
 {
 public:
+  TerrainReadAdmissionSource ReadTerrainReadAdmissionSource(const UWorld &world) const;
+  bool IsTerrainReadAdmissionSourceBound(const UWorld &world,
+                                         const TerrainReadAdmissionSource &source) const;
+  TerrainSaveAdmissionSource ReadTerrainSaveAdmissionSource(const UWorld &world) const;
+  bool IsTerrainSaveAdmissionSourceBound(const UWorld &world,
+                                         const TerrainSaveAdmissionSource &source) const;
+  TerrainIoInstallSource ReadTerrainIoInstallSource(const UWorld &world) const;
+  bool IsTerrainIoInstallSourceCurrent(const UWorld &world,const TerrainIoInstallSource &source) const;
+  bool IsTerrainIoRootBindingCurrent(const UWorld &world,const TerrainIoInstallSource &source,
+      const AllocatorSourcePhase &phase,const AsyncIoRootBinding &binding) const;
+  MemberCallbackStorageSnapshot InspectStoredLightObserver(bool known) const noexcept;
+  std::optional<UAsyncChunkIO::DispatchStorage> InspectIoDispatch(const UBlockRegistry &registry) const
+  {
+    if (!AsyncChunkIo) return UAsyncChunkIO::DispatchStorage{};
+    if (!ChunkStorage) return std::nullopt;
+    return AsyncChunkIo->InspectDispatchStorage(*ChunkStorage, registry);
+  }
+
+  template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
+    out.Io(AsyncChunkIo.get());out.BlockCatalog(LightSignatureCatalog);
+    for(const auto &entry:UnloadSaveReceipts)out.BlockCatalog(entry.second.catalog);
+  }
   struct TerrainColumnRelightQueueInfo
   {
     bool keyed{false};
@@ -102,7 +162,7 @@ public:
     int max_world_y{-1};
   };
 
-  UWorldPersistence();
+  explicit UWorldPersistence(UWorld *world_context = nullptr);
 
   static bool HasPersistedTerrainOnDisk(const std::string &world_folder_path);
 
@@ -120,19 +180,27 @@ public:
   void SaveUsers(UWorld &world, const std::string &file_name);
   void LoadWorldData(UWorld &world, const std::string &file_name);
   void SaveWorldData(UWorld &world, const std::string &file_name);
+  void RequestWorldMetadataSave() noexcept;
+  std::error_code TickWorldMetadataSave(UWorld &world, std::chrono::steady_clock::time_point now);
+  void SuspendWorldMetadataSave() noexcept;
 
   AsyncChunkIoTickMetrics TickAsyncChunkIo(UWorld &world,
                                            std::size_t max_slice_applies = 0,
-                                           double max_apply_ms = 0.0);
+                                           double max_apply_ms = 0.0,
+                                           std::optional<std::size_t> terrain_limit = std::nullopt,
+                                           const RequiredDataLease *entry_reserve = nullptr,
+                                           ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary);
   void FlushAsyncChunkIo(UWorld &world);
-  bool TickDrainAsyncChunkIo(UWorld &world, int max_iterations);
-  bool IsAsyncChunkIoQuiescent() const;
+  bool TickDrainAsyncChunkIo(UWorld &world, int max_iterations,
+                             ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary);
+  bool IsAsyncChunkIoQuiescent(ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary) const;
   void TraceAsyncChunkIoShutdownState() const;
-  void AbortAsyncChunkIo();
-  bool AbortAsyncChunkIoFor(std::chrono::milliseconds timeout);
+  void AbortAsyncChunkIo(UWorld &world);
+  bool AbortAsyncChunkIoFor(UWorld &world, std::chrono::milliseconds timeout,
+                           ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary);
   void EnqueueTerrainColumnRelight(int world_x, int world_z,
-                                   bool priority = false, int min_y = 0,
-                                   int max_y = -1,
+                                   bool priority, int min_y,
+                                   int max_y,
                                    const char *producer = nullptr,
                                    UWorld *world_context = nullptr);
   /// Queue a relight because an installed horizontal boundary light changed.
@@ -160,14 +228,20 @@ public:
       const char *producer = nullptr);
   /// F3b: enqueue only when column surface still needs relight.
   bool TryEnqueueTerrainColumnRelight(UWorld &world, int world_x, int world_z,
-                                      bool priority = false, int min_y = 0,
-                                      int max_y = -1);
+                                      bool priority, int min_y,
+                                      int max_y);
   void DeferFarRelightColumn(glm::ivec2 ground_xz, int min_y, int max_y,
                              bool priority, const char *reason = nullptr);
   void ClearDeferredFarRelightColumn(glm::ivec2 ground_xz,
                                      const char *reason = nullptr);
   int AdmitDeferredFarRelightColumns(UWorld &world, glm::ivec3 focus_ground,
                                      int pin_horiz);
+  void CollectDeferredFarRelightKeys(size_t budget, std::vector<glm::ivec2> &keys);
+  /// Streaming calls this after the column leaves interest and its data and workers retire.
+  bool TryRetireDeferredFarRelightColumn(glm::ivec2 ground_xz);
+  void CollectTerrainRelightMarkerKeys(size_t budget, std::vector<glm::ivec2> &keys);
+  /// Remove bookkeeping for an out-of-interest column with no remaining work owner.
+  void RetireTerrainRelightMarkers(glm::ivec2 ground_xz);
   /// Move an already-queued world-block-key column from far to priority FIFO.
   void PromoteTerrainColumnRelight(glm::ivec2 world_block_key);
   /// Move one queued near-focus column to the priority head, preserving the
@@ -177,11 +251,39 @@ public:
   /// Promote all pending far-FIFO columns within focus radius (block keys).
   int PromoteNearTerrainColumnRelights(glm::ivec3 focus_ground,
                                        int radius_chunks);
-  void EnqueuePlayerRelight(const std::vector<glm::ivec3> &block_positions);
-  void DrainRelightQueues(UWorld &world, int max_player_jobs,
-                          int max_bg_columns);
   void DrainTerrainColumnRelights(UWorld &world, int max_columns);
   int GetPendingTerrainColumnRelightCount() const;
+  DeferredColumnAdmissionSource ReadDeferredColumnAdmissionSource(const UWorld &world) const noexcept;
+  MarkerColumnAdmissionSource ReadMarkerColumnAdmissionSource(const UWorld &world) const noexcept;
+  ColumnMetadataProducerBound ReadColumnMetadataProducerBound(const UWorld &world,glm::ivec3 ground,glm::ivec3 focus,int radius) const noexcept;
+  bool IsColumnMetadataProducerBoundCurrent(const UWorld &world,glm::ivec3 ground,glm::ivec3 focus,int radius,
+      const ColumnMetadataProducerBound &source) const noexcept;
+  bool IsMarkerColumnAdmissionSourceCurrent(const UWorld &world,const MarkerColumnAdmissionSource &source) const noexcept;
+  bool IsDeferredColumnAdmissionSourceCurrent(const UWorld &world,const DeferredColumnAdmissionSource &source) const noexcept;
+
+  // Retained allocator requests only. Container shells belong to the world layout.
+  struct RelightQueueStorage {
+    size_t fifo{}, keys{}, visible{}, deferred{}, markers{}, retained_upper{};
+    size_t deferred_node{}, marker_node{}, key_buckets{}, visible_buckets{};
+  };
+  std::optional<RelightQueueStorage> ReadRelightQueueStorage(
+      const UWorld &world, const ColumnMetadataQueueBound &queue,
+      const DeferredColumnAdmissionSource &deferred,
+      const MarkerColumnAdmissionSource &markers) const noexcept;
+  TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
+  const ColumnHistoryWindow &GetDeferredHistoryWindow() const
+  {
+    return DeferredFarRelightRetirement.GetHistoryWindow();
+  }
+  const ColumnHistoryWindow &GetMarkerHistoryWindow() const
+  {
+    return RelightMarkers.GetHistoryWindow();
+  }
+  void ResetTerrainHistoryWindows()
+  {
+    DeferredFarRelightRetirement.ResetHistoryWindow(DeferredFarRelightColumns.size());
+    RelightMarkers.ResetHistoryWindow();
+  }
   bool IsTerrainColumnRelightQueued(glm::ivec2 world_block_key) const;
   /// Drop queued/deferred visual relight debt for a column being evicted.
   /// Callers must invalidate its disk-light-complete flag when this abandons
@@ -189,7 +291,6 @@ public:
   int CancelTerrainColumnRelight(glm::ivec2 world_block_key);
   TerrainColumnRelightQueueInfo
   GetTerrainColumnRelightQueueInfo(glm::ivec2 world_block_key) const;
-  int GetPendingPlayerRelightCount() const;
   /// Drop farthest far-FIFO columns until size <= soft_cap (priority
   /// untouched).
   int TrimFarRelightFifoFarthest(glm::ivec3 focus_ground, int soft_cap,
@@ -201,29 +302,62 @@ public:
   int TakeRelightFifoPriorityInsert();
   int TakeRelightFifoProtectBlock();
   void ClearPendingRelights(const char *reason = nullptr);
-  void RequestAsyncTerrainColumnLoad(UWorld &world, glm::ivec3 ground_coord,
-                                     uint64_t demand_id = 0);
-  void RequestAsyncTerrainColumnSave(UWorld &world, glm::ivec3 ground_coord);
-  void CancelAsyncTerrainColumnLoad(glm::ivec3 ground_coord);
+  static constexpr size_t kMaxPendingTerrainColumnLoads = 32;
+  TerrainColumnRead RequestAsyncTerrainColumnLoad(UWorld &world, glm::ivec3 ground_coord,
+                                                 uint64_t demand_id = 0);
+  bool RequestAsyncTerrainColumnSave(UWorld &world, glm::ivec3 ground_coord);
+  bool TrySaveTerrainColumnForUnload(UWorld &world, glm::ivec3 ground_coord);
+  // Unload cancels workers before serializing the still-resident column.
+  // Retain its data until that save/eviction has completed.
+  void CancelAsyncTerrainColumnLoad(UWorld &world, glm::ivec3 ground_coord,
+                                    bool retain_for_column_save = false);
   int CancelAsyncTerrainColumnLoadsOutsideRadius(UWorld &world,
                                                  glm::ivec3 center,
                                                  int radius_chunks);
   bool IsTerrainColumnDiskLoadPending(glm::ivec3 ground_coord) const;
+  bool HasTerrainColumnIoOwner(glm::ivec3 ground_coord) const;
+  size_t GetTerrainColumnIoOwnerCountUpperBound() const;
+  struct IoAdmissionSnapshot
+  {
+    size_t loads, writes, light_flags;
+    size_t load_limit, write_limit, light_flag_limit;
+  };
+  IoAdmissionSnapshot ReadIoAdmission() const;
+  struct TerrainIoMemorySnapshot
+  {
+    AsyncIoStorage queues;
+    IoDiskIndexStorage index;
+    NameStorageEnvelope flag_columns;
+    size_t pending_reads{}, pending_saves{}, save_receipts{}, resident_save_holds{};
+    size_t restore_sections{}, restore_payload_bytes{};
+  };
+  TerrainIoMemorySnapshot InspectTerrainIoMemory(const UChunkManager &chunks,
+      AsyncIoStorageIdentity *scratch, size_t scratch_count) const;
+  /// Indexed owner checks only; no FIFO position scans.
+  bool HasTerrainColumnMetadataOwner(glm::ivec3 ground_coord) const;
+  ColumnMetadataOwnerSource ReadColumnMetadataOwnerSource(const UWorld &world,glm::ivec3 ground) const noexcept;
+  ColumnMetadataQueueBound ReadColumnMetadataQueueBound(const UWorld &world,glm::ivec3 ground) const noexcept;
+  ColumnMetadataIoQueueBound ReadColumnMetadataIoQueueBound(const UWorld &world,glm::ivec3 ground) const noexcept;
+  bool IsColumnMetadataIoQueueBoundCurrent(const UWorld &world,glm::ivec3 ground,
+      const ColumnMetadataIoQueueBound &source) const noexcept;
+  bool IsColumnMetadataQueueBoundCurrent(const UWorld &world,glm::ivec3 ground,
+      const ColumnMetadataQueueBound &source) const noexcept;
+  bool IsColumnMetadataOwnerSourceCurrent(const UWorld &world,glm::ivec3 ground,
+      const ColumnMetadataOwnerSource &source) const noexcept;
 
   int LoadTerrainColumn(glm::ivec3 coord, UBlockWorld &block_world,
                         UBlockRegistry &registry, int max_height,
-                        int min_height = 0);
-  void SaveTerrainColumn(glm::ivec3 ground_coord, UBlockWorld &block_world,
+                        int min_height);
+  bool SaveTerrainColumn(glm::ivec3 ground_coord, UBlockWorld &block_world,
                          UBlockRegistry &registry, int max_height,
-                         int min_height = 0);
+                         int min_height);
   /// Remove all disk slices for a ground column (used when incomplete in RAM
   /// must not leave a stale complete ocean/land file behind).
   void RemoveTerrainColumnFromDisk(glm::ivec3 ground_coord, int max_height,
-                                   int min_height = 0);
-  /// Clear in-memory column and delete its disk slices (load repair).
-  void PurgeIncompleteTerrainColumn(UBlockWorld &block_world,
-                                    glm::ivec3 ground_coord, int max_height,
-                                    int min_height = 0);
+                                   int min_height);
+  /// Preserve an incompletely read saved column until its data can be read.
+  void PreserveIncompleteTerrainColumn(UBlockWorld &block_world,
+                                       glm::ivec3 ground_coord);
   void LoadInitialTerrainColumns(UWorld &world, glm::vec3 spawn_point,
                                  int render_distance_chunks);
 
@@ -240,16 +374,56 @@ public:
                                    uint64_t *saved_revision = nullptr);
 
 private:
+  friend class UWorldStreaming;
+  void PublishDeferredHistoryCeiling(uint64_t ceiling) noexcept;
+  void PublishMarkerHistoryCeiling(uint64_t ceiling) noexcept;
+  std::optional<bool> QueryColumnMetadataOwnerCell(ColumnMetadataOwnerCell cell,glm::ivec3 ground) const noexcept;
+  std::optional<bool> QueryQueuedMetadataOwnerCell(ColumnMetadataOwnerCell cell,glm::ivec2 world_key) const noexcept;
+  friend class UWorldCooperativeSession;
+  uint64_t WriteSessionLightFlags(const std::string &folder);
+  bool SessionLightFlagsCurrent(uint64_t revision) const noexcept;
+  void AcknowledgeSessionLightFlags(uint64_t revision) noexcept;
+  void ActivateRelocatedFolder(std::string folder) noexcept;
+  std::chrono::steady_clock::time_point WorldMetadataRetryAt{};
+
+  auto MakeStoredUWorldPersistence0();
+
+  friend void RunTerrainSaveFailureProbe(UCore &core);
+  friend struct TerrainReadAdmissionSourceProbe;
+  friend struct TerrainSaveAdmissionSourceProbe;
+  friend struct TerrainIoInstallSourceProbe;
+  void NoteTerrainIoWorld(const UWorld &world) noexcept
+  { TerrainIoSourcesWorldKnown=TerrainIoSourcesWorldKnown && WorldContext==&world; }
+  bool TerrainIoSourcesWorldKnown{true};
+  DiskAirCancellationProbe AirCancellationProbe;
+  DiskReadFailureProbe ReadFailureProbe;
+  std::optional<glm::ivec3> ReadFailureEditCell;
+  std::optional<uint64_t> ReadFailureRecoverySaveDemand;
+  bool ReadFailureRecoverySaveRequested{false};
+  void ObserveReadFailureSaveProbe(UWorld &world, glm::ivec3 ground,
+                                   uint64_t demand_id);
   void TraceDeniedRelightAdmission(glm::ivec2 ground_xz, int min_y, int max_y,
                                    UWorld *world_context, const char *producer,
                                    int fifo_n, int horiz, glm::ivec2 key,
                                    bool priority);
+  struct TerrainReadOrder
+  {
+    int focus{0}, min_cy{0}, max_cy{-1}, below{-1}, above{0};
+    std::optional<int> sea;
+    bool focus_pending{false}, sea_pending{false};
+    std::optional<int> TakeNext();
+  };
   struct PendingAsyncColumnLoadState
   {
     uint64_t demand_id{0};
     int remaining_results{0};
     int highest_cy_on_disk{kNoChunkSliceOnDisk};
+    TerrainReadOrder read_order;
+    ChunkGenerationToken token;
+    bool include_light_receipts{false};
     std::shared_ptr<std::atomic<bool>> cancellation;
+    TerrainSliceLoadOwnership installed_terrain;
+    std::unordered_set<glm::ivec3, IVec3Hash> consumed_slices;
     std::chrono::steady_clock::time_point requested_at{};
     double disk_discovery_ms{0.0};
     int timing_slice_count{0};
@@ -272,13 +446,29 @@ private:
     bool had_disk_read_failure{false};
     bool had_invalid_token{false};
     bool had_disk_light{false};
+    bool has_persisted_light{false};
+    // At most one existing restore-queue round before ordinary recovery.
+    uint16_t restore_visits_remaining{0};
+    // Trace boundaries only. Neither timestamp controls admission.
+    std::chrono::steady_clock::time_point slices_completed_at{};
+    std::chrono::steady_clock::time_point restore_round_completed_at{};
     int retry_generation{0};
   };
 
   static constexpr int kMaxAsyncColumnLoadRetries = 4;
 
+  void BeginTerrainColumnRead(UWorld &world, glm::ivec3 ground,
+                              PendingAsyncColumnLoadState &state, bool include_light);
+  void SubmitTerrainColumnReads(UWorld &world, glm::ivec3 ground,
+                                PendingAsyncColumnLoadState &state);
+  void PumpTerrainColumnReads(UWorld &world);
+
+  std::size_t RetireCancelledAirLoad(UWorld &world, glm::ivec3 ground_coord,
+                                     PendingAsyncColumnLoadState &state);
+
   void FinalizeAsyncTerrainColumnLoad(UWorld &world, glm::ivec3 ground_coord,
-                                      PendingAsyncColumnLoadState state);
+                                      PendingAsyncColumnLoadState &state);
+  std::size_t DrainPendingSectionLightRestores(UWorld &world);
   void EnqueueTerrainColumnRelightImpl(int world_x, int world_z, bool priority,
                                        int min_y, int max_y,
                                        bool visible_admission,
@@ -287,9 +477,13 @@ private:
   void PreserveRelightFifoVictimAsDeferred(glm::ivec2 world_block_key,
                                            bool priority,
                                            const char *reason = nullptr);
+  int EvictFarthestTerrainRelight(
+      glm::ivec3 focus_ground, int farther_than,
+      const std::vector<glm::ivec2> &protected_columns, const char *reason);
   bool PrioritizeNearestTerrainColumnRelight(UWorld &world,
                                              glm::ivec3 focus_ground,
-                                             int radius_chunks, int scan_cap);
+                                             int radius_chunks, int scan_cap,
+                                             bool async_capture);
   void ProcessColumnLightFlagSaveResults(
       double *queue_mutex_wait_ms = nullptr,
       double *queue_mutex_held_ms = nullptr,
@@ -301,55 +495,71 @@ private:
   // reference until the pool joins during destruction.
   std::unique_ptr<UChunkStorageService> ChunkStorage;
   std::unique_ptr<UAsyncChunkIO> AsyncChunkIo;
+  bool DiskIndexWarmupPending{false};
   std::unordered_map<glm::ivec3, PendingAsyncColumnLoadState, IVec3Hash>
       PendingAsyncColumnLoadSlices;
-  std::unordered_map<glm::ivec3, int, IVec3Hash> PendingAsyncColumnSaveSlices;
-  struct PlayerRelightRequest
+  static constexpr size_t kMaxTerrainReadOwners = 256;
+  std::unordered_map<glm::ivec3, std::chrono::steady_clock::time_point,
+                     IVec3Hash>
+      FailedColumnRetryAfter;
+  void ExpireTerrainReadCooldowns(std::chrono::steady_clock::time_point now);
+  bool PreferFieldInputLoadNext_{true};
+  std::unordered_map<glm::ivec3, ColumnSaveCompletion, IVec3Hash> PendingAsyncColumnSaveSlices;
+  struct UnloadSaveReceipt
   {
-    std::vector<glm::ivec3> block_positions;
-    int min_world_y{0};
+    TerrainColumnSaveStamp stamp;
+    std::shared_ptr<const BlockDefinitionCatalog> catalog;
+    std::string folder;
+    int minY{0}, maxY{0};
+    uint64_t batch{0};
+    bool complete{false}, success{false};
+    std::chrono::steady_clock::time_point retryAfter{};
   };
-  std::deque<PlayerRelightRequest> PendingPlayerRelights;
+  std::unordered_map<glm::ivec3, UnloadSaveReceipt, IVec3Hash> UnloadSaveReceipts;
   std::deque<glm::ivec2> PendingTerrainColumnRelights;
   std::deque<glm::ivec2> PendingTerrainColumnRelightsPriority;
   std::unordered_set<glm::ivec2, IVec2Hash> PendingTerrainColumnRelightKeys;
-  /// Optional Y band per pending column (min,max); missing => full
-  /// 0..MaxHeight.
-  std::unordered_map<glm::ivec2, glm::ivec2, IVec2Hash>
-      PendingTerrainColumnRelightYBands;
-  /// Exact renderer-rejected Y band, kept separately from a coalesced column
-  /// relight band so surface clamping cannot silently skip a visible slice.
-  std::unordered_map<glm::ivec2, glm::ivec2, IVec2Hash>
-      PendingVisibleDrawGateRelightYBands;
-  /// Exact visible FirstMesh debt; these bands must not be moved to the
-  /// surface slice while the corresponding missing-mesh demand is pending.
-  std::unordered_map<glm::ivec2, glm::ivec2, IVec2Hash>
-      PendingVisibleFirstMeshRelightYBands;
+  UTerrainRelightMarkers RelightMarkers;
   /// Bounded exact draw-gate targets kept outside the shared FIFO until the
   /// capture dequeue can promote one directly to the head.
   std::unordered_map<glm::ivec2, glm::ivec2, IVec2Hash>
       DeferredVisibleDrawGateRelightYBands;
-  /// A queued boundary dependency must survive no-op admission checks and the
-  /// surface-band clamp until its exact Y band has been captured.
-  std::unordered_set<glm::ivec2, IVec2Hash>
-      PendingBoundaryDependencyRelightKeys;
-  /// FZ2.3-O2: last StreamingFrameEpoch when finalize_gate Capture submitted.
-  std::unordered_map<glm::ivec2, uint64_t, IVec2Hash> RelightLastFinalizeEpoch_;
+  bool HasQueuedTerrainRelightOwner(glm::ivec2 world_key) const;
+  int EraseTerrainRelightMarkers(glm::ivec2 world_key);
+  int RetireTerrainRelightColumnState(glm::ivec2 world_block_key, const char *reason);
+  bool HasTerrainRelightCaptureInput(const UWorld &world, glm::ivec2 column, bool async_capture) const;
   struct DeferredFarRelightEntry
   {
     glm::ivec2 y_band;
     bool priority{false};
     std::chrono::steady_clock::time_point first_deferred_at{};
   };
-  std::unordered_map<glm::ivec2, DeferredFarRelightEntry, IVec2Hash>
+  struct StoredDeferredFarRelight : DeferredFarRelightEntry
+  {
+    UColumnRetirementOrder::Link retirement;
+  };
+  std::map<glm::ivec2, StoredDeferredFarRelight, RelightColumnLess>
       DeferredFarRelightColumns;
+  UColumnRetirementOrder DeferredFarRelightRetirement;
+  DeferredColumnAdmissionState DeferredColumnAdmissions;
   std::chrono::steady_clock::time_point LastDeferredFarAgeServiceAttemptAt{};
   glm::ivec2 LastDeferredFarAgeServiceWorldKey{};
   bool LastDeferredFarAgeServiceWorldKeyValid{false};
   /// Columns whose disk lightmap is trusted (lighting_complete).
+  void ResetLightCompleteColumns();
   std::unordered_set<glm::ivec2, IVec2Hash> LightCompleteColumns;
+  SectionLightRestoreQueue PendingSectionLightRestores;
   bool LightCompleteDirty{false};
   bool LightCompleteLoaded{false};
+  UWorld *WorldContext{nullptr};
+  const std::string &CurrentLightCacheSignature() const;
+  bool EnsureLightCacheSignatureCurrent();
+  std::string LightCompleteSignature;
+  mutable std::shared_ptr<const BlockDefinitionCatalog> LightSignatureCatalog;
+  mutable int LightSignatureMinY{0};
+  mutable int LightSignatureMaxY{-1};
+  mutable int LightSignatureMode{-1};
+  mutable std::string CachedExpectedLightSignature;
   uint64_t LightCompleteRevision{0};
   bool LightCompleteSaveInFlight{false};
   std::string LightCompleteSaveWorldFolder;

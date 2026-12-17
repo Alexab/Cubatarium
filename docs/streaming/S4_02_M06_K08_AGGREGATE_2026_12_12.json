@@ -1,0 +1,196 @@
+{
+  "parent": "S4.02/A05/P2/N14.II/M06/K08",
+  "head": "d2908438f767b919445f90403e269e25db3788db",
+  "source_sha256": "de6b43c389378524940fa53c8b3a329711580c579949a94c8ffe1b2a47a7f96b",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1",
+  "original": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnSweepDomain.h",
+    "sha256": "bbf9004e11879bc3625b4cbc25052c3a3de49170f5dd43ce0c18339ec0a3389a",
+    "bytes": 7705
+  },
+  "control_change": "!Math::Add(keys, out.direct, keys) ||",
+  "commands": {
+    "control_build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "control": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--column-metadata-producer-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\omitted.json"
+    ],
+    "restore_build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "async_relight_lifecycle_test",
+      "--parallel",
+      "8"
+    ],
+    "positive": {
+      "birth": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-record-birth-source",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\birth.json"
+      ],
+      "writers": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-record-world-writers",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\writers.json"
+      ],
+      "provenance": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-record-writer-provenance",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\provenance.json"
+      ],
+      "flow": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-flow-record-writers",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\flow.json"
+      ],
+      "context": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-flow-source-contexts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\context.json"
+      ],
+      "records": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-record-source-lifecycle",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\records.json"
+      ],
+      "admission": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--relight-request-admission",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\admission.json"
+      ],
+      "capture": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--relight-capture-input-domain",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\capture.json"
+      ],
+      "retry": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-retry-sample-source",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\retry.json"
+      ],
+      "ids": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-relight-id-boundary",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\ids.json"
+      ],
+      "handoff": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-relight-retry-handoff",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\handoff.json"
+      ],
+      "relight": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-relight-producer-bound",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\relight.json"
+      ],
+      "five": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-five-source-bound",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\five.json"
+      ],
+      "union": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-metadata-producer-bound",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\union.json"
+      ],
+      "marker": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-marker-admission-bound",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\marker.json"
+      ],
+      "deferred": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-deferred-admission-bound",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\deferred.json"
+      ],
+      "queue": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-metadata-queue-bound",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\queue.json"
+      ],
+      "join": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--column-metadata-io-queue-bound",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\join.json"
+      ],
+      "creator": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--terrain-creator-context",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\creator.json"
+      ],
+      "generation": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--terrain-creator-generation-context",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\generation.json"
+      ],
+      "sync": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--terrain-creator-io-sync",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\sync.json"
+      ],
+      "async": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--terrain-creator-io-async",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\async.json"
+      ],
+      "protocol": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--terrain-union-protocol",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\protocol.json"
+      ],
+      "raw": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+        "--boundary-spatial-domain",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\raw.json"
+      ],
+      "lifecycle": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\async_relight_lifecycle_test.exe"
+      ],
+      "pressure": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\async_relight_lifecycle_test.exe",
+        "--retry-pressure"
+      ],
+      "retirement": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\async_relight_lifecycle_test.exe",
+        "--retry-retirement"
+      ],
+      "domain": [
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\async_relight_lifecycle_test.exe",
+        "--capture-domain"
+      ]
+    },
+    "desktop": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ]
+  },
+  "timeouts_seconds": {
+    "build": 1800,
+    "route": 1200,
+    "lifecycle": 30,
+    "desktop": 2400
+  },
+  "gates": [
+    "Map all original K01-K07 receipts and committed source to M06 contract. Reuse earlier accepted unmodified evidence with current route coverage.",
+    "Temporary omission of direct ingress in actual ColumnSweepDomain, Release capture. Independent reader must fail exactly the missing direct increment on joined ingress and total, all other counters preserved.",
+    "Restore exact bytes and source snapshot, rebuild, compare original K07 union, run 24 affected routes and 4 lifecycle modes, verify desktop provenance. No native M07 or N14 acceptance.",
+    "Record receipt and committed witness before advancing to M07."
+  ]
+}

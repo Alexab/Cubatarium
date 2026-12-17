@@ -1,0 +1,71 @@
+{
+  "scope": "RC2 preflight, performance and release decisions reserved for full sweep.",
+  "contract": {
+    "path": "docs/streaming/R1_DRAIN_RC2_2026_12_17.json",
+    "sha256": "426899eaf36d780b2545d8cfdbf16b8cb55c4906c64907f3c8b6556979e9cc93"
+  },
+  "code": {
+    "path": "src/World/Chunks/ChunkLoadScheduler.cpp",
+    "sha256": "a399841fb579d7cb27a597719a355bafb4bbcc7f6e9d78b1dd23218e63aa5498"
+  },
+  "target_resolution": {
+    "reason": "CTest labels can differ from CMake targets. Use the actual registered executable for each of the same four checks.",
+    "commands": [
+      [
+        "cmake",
+        "--build",
+        "build/desktop-msvc",
+        "--config",
+        "Release",
+        "--target",
+        "chunk_load_priority_test",
+        "catalog_worker_retirement_test",
+        "frame_streaming_budget_test",
+        "chunk_streamer_committed_column_test",
+        "--parallel",
+        "8"
+      ],
+      [
+        "ctest",
+        "--test-dir",
+        "build/desktop-msvc",
+        "-C",
+        "Release",
+        "-R",
+        "^(chunk_load_priority_test|resident_generation_progress_test|frame_streaming_budget_test|chunk_streamer_committed_column_test)$",
+        "--output-on-failure",
+        "--timeout",
+        "180",
+        "--no-tests=error"
+      ]
+    ],
+    "timeout": 600
+  },
+  "results": [
+    {
+      "exit": 0,
+      "seconds": 10.17316619999474,
+      "log": {
+        "path": "build/desktop-msvc/r1-drain-rc2-17/build-registered.log",
+        "sha256": "4237ed0bd3172e34b414d3d973632dfd400a5a762a86bf49c93f509699213308"
+      }
+    },
+    {
+      "exit": 1,
+      "seconds": 1.4004817999666557,
+      "log": {
+        "path": "build/desktop-msvc/r1-drain-rc2-17/build.log",
+        "sha256": "8d47853b064deeea37d0669fdc797f10ad84e7b572bede5881235a975bc59d05"
+      }
+    },
+    {
+      "exit": 0,
+      "seconds": 0.09031559998402372,
+      "log": {
+        "path": "build/desktop-msvc/r1-drain-rc2-17/checks.log",
+        "sha256": "8b08ee5d07c7c0875ee285b51d57d780023f4b9c8289430a59fb9a8bf01b08b1"
+      }
+    }
+  ],
+  "tests": "Test project C:/Projects/Cubatarium/build/desktop-msvc\n    Start 169: resident_generation_progress_test\n1/4 Test #169: resident_generation_progress_test ......   Passed    0.01 sec\n    Start 222: chunk_streamer_committed_column_test\n2/4 Test #222: chunk_streamer_committed_column_test ...   Passed    0.01 sec\n    Start 226: frame_streaming_budget_test\n3/4 Test #226: frame_streaming_budget_test ............   Passed    0.01 sec\n    Start 233: chunk_load_priority_test\n4/4 Test #233: chunk_load_priority_test ...............   Passed    0.01 sec\n\n100% tests passed, 0 tests failed out of 4\n\nLabel Time Summary:\nintegration    =   0.01 sec*proc (1 test)\nmemory         =   0.01 sec*proc (1 test)\nstreaming      =   0.03 sec*proc (3 tests)\nunit           =   0.03 sec*proc (3 tests)\n\nTotal Test time (real) =   0.06 sec\n"
+}

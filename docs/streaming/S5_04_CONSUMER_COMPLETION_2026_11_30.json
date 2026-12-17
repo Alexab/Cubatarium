@@ -1,0 +1,122 @@
+{
+  "schema": "s5.04.original-consumer-completion.v1",
+  "date": "2026-11-30",
+  "status": "PASS",
+  "package": "S5.04",
+  "package_status": "COMPLETE",
+  "authority": {
+    "execution_contract": {
+      "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "size_bytes": 52951,
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7"
+    },
+    "steps": [
+      26,
+      27
+    ],
+    "scope": "Each original consumer family has distinct source, binding, framebuffer and negative evidence. UI/static policy is declared and separately verified.",
+    "original_row_reconciliation": {
+      "path": "docs/streaming/S5_04_ORIGINAL_ROW_RECONCILIATION_2026_11_30.json",
+      "size_bytes": 50891,
+      "sha256": "dc74b37c2e20bd949e57f215f70c2e6e0422995c4b19b9a8080d6275cc5229e2"
+    },
+    "pointer_validation": {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/original-row-pointer-validation.json",
+      "size_bytes": 32674,
+      "sha256": "e80602cade1048f7f0e2cea62d9f6c6e450a8f19ae324e1de3b3f9f2cedc584b"
+    },
+    "pending_causal_material_slice": {
+      "path": "docs/streaming/S5_04_MODERN_PENDING_CAUSAL_RECOVERY_SLICE_2026_11_30.json",
+      "size_bytes": 8416,
+      "sha256": "4720c283799ee4ef676faa26d17a19f9cfa6085887a0e8b16c2a5f6d2eddd7b1"
+    }
+  },
+  "original_contract_steps": [
+    26,
+    27
+  ],
+  "original_criterion": "Original cross/decor, items, creatures and transparent consumers each have their own physical field source/binding/independent framebuffer/negative evidence. UI/static draws retain a separately declared and verified policy.",
+  "independent_closure_verification": {
+    "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/original-s5-04-closure-verification-r2.json",
+    "size_bytes": 20115,
+    "sha256": "a8148cb812464bca24cbf801b8be22d0c5a03de3ef9b8ba192312b74cdd0eb70"
+  },
+  "family_count": 5,
+  "endpoint_leaves": 20,
+  "scope_pointers_verified": 118,
+  "original_row_reconciliation": {
+    "path": "docs/streaming/S5_04_ORIGINAL_ROW_RECONCILIATION_2026_11_30.json",
+    "size_bytes": 50891,
+    "sha256": "dc74b37c2e20bd949e57f215f70c2e6e0422995c4b19b9a8080d6275cc5229e2"
+  },
+  "selected_source_disposition": {
+    "path": "docs/streaming/S5_04_SELECTED_SOURCE_DISPOSITION_2026_11_30.json",
+    "size_bytes": 8182,
+    "sha256": "67e8f15245001929d0507b96268010e6ef8ccc1576a2bab2cbc176d002fcefb2"
+  },
+  "named_source_function_review": {
+    "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/source-disposition-r1.json",
+    "size_bytes": 98376,
+    "sha256": "7c5e5a4b357ce4170e13b9fd5b177dd4fa7f6cd61db27a00f62f7bc0daebfb58"
+  },
+  "last_original_pending_material_gate": {
+    "path": "docs/streaming/S5_04_MODERN_PENDING_SOURCE_GATED_MATERIAL_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 11237,
+    "sha256": "9280cdd5501e207b1fd0985d6df8bfe15bc3854b26308a7244f1770be6620949"
+  },
+  "separate_backend_gate": {
+    "path": "docs/streaming/S5_05_THREE_BACKEND_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 12476,
+    "sha256": "ee9cd3a3720dccb435a9c56542ef257a90f36bff53d427b4bea8760f625892b7"
+  },
+  "source_delta_after_review": "329292535 adds opt-in raw environment/profile observation before the selected-item phase, a pure source-only gate and tests. Normal draw matrices/material/light/fog selection remain unchanged. Current affected native R2 plus actual transport and source admission regressions pass at that exact source/executable.",
+  "historical_and_provenance_limits": [
+    "Exact original9frame/27issue uniforms and pixels were not recorded and remain unrecovered FAIL. Controlled R2 provides the required causal consumer mechanism on the original prepared UID/cell/model/route at later authored inspection27, not an unforced reproduction of the historical timing.",
+    "Both R1 optical failures and old CURRENT_ONLY evidence retain their exact verdicts. No source threshold, pose, model, viewport, route or fallback policy was changed from the frozen criteria based on measured pixels.",
+    "Two archived per-file compiled raw pins remain unavailable; those leaves retain their declared Git/actual-output scopes. All54 named changed pairs and five mixed-EOL joins have the bounded independent source disposition.",
+    "Scene and executable/source limits in each original certificate remain. This package completion does not declare all consumers at every model/pose/backend or full stage/global acceptance."
+  ],
+  "native_terminal_and_preservation": {
+    "process_exit": 0,
+    "normal_shutdown": true,
+    "strict_no_relocation": true,
+    "inspections": 30,
+    "relocations_after_start": 0,
+    "rider_assignments_after_start": 0,
+    "legacy_wrapper_exit": 1,
+    "legacy_aggregate_pass": false,
+    "final": {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/final-preservation-r2.json",
+      "size_bytes": 289864,
+      "sha256": "bf78bec4f1a914cb364fccf190151128ac00ad8e27d4d217c0b21657c3445c99"
+    },
+    "native_report": {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/native-r2/runtime/flight_sim_report.json",
+      "size_bytes": 2275,
+      "sha256": "1ebce9fb0ae3ae8ae5a13cc5c811671be02ce45e805195756a84ecd8b811a2f1"
+    },
+    "legacy_metrics": {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/native-r2/legacy-gates.json",
+      "size_bytes": 41409,
+      "sha256": "665a0bcb58587491e5d29f1b08a2df8421a3c23c18525014696fdc130e4b2092"
+    },
+    "original_worlds_config_resources_exact": true,
+    "owned_QA_world_archived_exactly": true,
+    "lease_absent": true
+  },
+  "unmet_original_S5_04_criteria": [],
+  "next_original_package": "S5.06 light-only geometry dependency cutover; S5.04 and S5.05 prerequisites are now complete.",
+  "still_open": [
+    "S4.02 E11/C06/E12 and W81 provider/whole-runtime composition",
+    "S5.06",
+    "S5.07",
+    "S6.01..S6.07",
+    "Full original startup/motion/outer-ring/cave/wet/transparency/backend/native/performance/memory and final-source acceptance, requested2k/actual1924x1055, ecology fixture discrepancy and final stage reconciliation"
+  ],
+  "package_progress": {
+    "completed": 32,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

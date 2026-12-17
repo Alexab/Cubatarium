@@ -1,0 +1,45 @@
+{
+  "schema": "s4.02.limit.q03-q05.mesh-completion-resize-storage.v1",
+  "date": "2026-11-29",
+  "status": "SCOPED_RELEASE_PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "source_base_commit": "df2d7c2210fb7087f6c15f3f0ad76e73f1bcfe3c",
+  "source_commit": "a5d0ebb7e2edfa0b64613e19547691c70b14f4df",
+  "scope": "Windows Release mesh completion capacity reduction. Replacement slots and ordered terminal spans are allocated before the first owner transition. The existing worker ring owns every victim until it retires. Terminal events are emitted outside the owner and queue locks.",
+  "envelope": {
+    "unit": "ordinary allocation request bytes",
+    "additional_owners": "Replacement slot array with alignment, default backing per constructed replacement slot, and terminal-span array with alignment for the exact FIFO victims.",
+    "fixture": "Two completed results at distinct coordinates. Shrink from two slots to one. Exercise a same-coordinate replacement separately.",
+    "baseline_peak": 12558,
+    "baseline_attempts": 6,
+    "replacement_slot_request": 6103,
+    "replacement_default_hash_requests": 176,
+    "retirement_span_request": 176,
+    "updated_upper": 6455,
+    "updated_peak": 6455,
+    "updated_attempts": 4
+  },
+  "controls": {
+    "refused_preparation": "All four persistent refusal prefixes keep the original capacity, both completed owners and credits, and empty overflow debt.",
+    "exact_retirement": "The oldest distinct victim makes one retry available and loses only its own result credit. The newer result keeps its owner and delivers the original revision. An ordinary worker completes the evicted coordinate's new request exactly once.",
+    "same_coordinate": "Shrinking an old revision preserves the current owner and creates no duplicate retry."
+  },
+  "release_checks_passed": 17,
+  "artifacts": {
+    "baseline": {
+      "path": "build/desktop-msvc/s4-mesh-completion-resize-storage/baseline-decor-ctest.log",
+      "sha256": "f38404bbce3cdb5e0ce973fc7624698d795ebd7f7b572eff0c5cde5656ce4107"
+    },
+    "build": {
+      "path": "build/desktop-msvc/s4-mesh-completion-resize-storage/verified-target-build.log",
+      "sha256": "37d619526bdea7eee9b3455d2139e830a179256b83059bfe6e05ae79b9df9014"
+    },
+    "ctest": {
+      "path": "build/desktop-msvc/s4-mesh-completion-resize-storage/targeted-ctest.log",
+      "sha256": "843444bf539d80788efab06794103145a75fad072fe1ffb8da0a6932af0a5684"
+    }
+  },
+  "remaining": "Compose resize scratch with ready and inactive ring backing and other owners. Bound full and radius-limited cancellation, preparation of normal completion delivery, other concurrent owners, and E11/E12. The Release driver fixtures cover the targeted regressions. The native world and full acceptance matrix remain open."
+}

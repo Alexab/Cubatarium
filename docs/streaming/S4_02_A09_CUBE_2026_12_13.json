@@ -1,0 +1,20 @@
+{
+  "base": "b41404d42",
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target legacy_fp_item_field_driver_test --parallel 8",
+  "test": "build/desktop-msvc/Release/legacy_fp_item_field_driver_test.exe . build/desktop-msvc/a09-cube/{case}/report.json",
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120
+  ],
+  "gates": [
+    "Cold inspection no fallback mesh. Loose and carried missing assets use one owner and two queue aliases.",
+    "24 vertices, 36 indices, original UV layout and one allocation set for both requests. Queue clear drops both references, retains one static owner with identical storage.",
+    "Supported visual census, no unmeasured or nonowning meshes. Preserve equipment, fallback and world GL controls twice."
+  ]
+}

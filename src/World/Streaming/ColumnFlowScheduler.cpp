@@ -2,11 +2,27 @@
 #include "World/Streaming/ColumnEmergeBump.h"
 
 #include <algorithm>
+#include <utility>
 
 namespace cutum
 {
+namespace
+{
+ColumnWorkItem MergeTicketScope(const ColumnWorkItem &item, int old_cy,
+                               int old_priority, bool old_full_focus)
+{
+  ColumnWorkItem merged = item;
+  // One cy cannot encode two distinct slice/range obligations. The full
+  // column is the conservative union, independent of the current world band.
+  if (old_cy != item.cy)
+    merged.cy = kColumnWorkWholeColumnCy;
+  merged.priority = std::max(old_priority, item.priority);
+  merged.scan_full_focus = old_full_focus || item.scan_full_focus;
+  return merged;
+}
+} // namespace
 
-void UColumnFlowScheduler::Enqueue(glm::ivec2 column, ColumnWorkKind kind,
+bool UColumnFlowScheduler::Enqueue(glm::ivec2 column, ColumnWorkKind kind,
                                    int priority)
 {
   ColumnWorkItem item{};
@@ -15,71 +31,89 @@ void UColumnFlowScheduler::Enqueue(glm::ivec2 column, ColumnWorkKind kind,
   item.priority = priority;
   item.scan_full_focus = false;
   item.cy = kColumnWorkWholeRemeshBandCy;
-  Enqueue(item);
+  return Enqueue(item);
 }
 
 void UColumnFlowScheduler::PushLive(const ColumnWorkItem &item)
 {
   ColumnWorkItem stamped = item;
-  stamped.generation = next_generation_++;
+  stamped.generation = next_generation_;
   LiveTicket ticket{};
   ticket.kind = stamped.kind;
   ticket.priority = stamped.priority;
   ticket.scan_full_focus = stamped.scan_full_focus;
   ticket.cy = stamped.cy;
   ticket.generation = stamped.generation;
-  Live[ColumnCoord(stamped.column)] = ticket;
-  HeapEntry entry{};
-  entry.item = stamped;
-  entry.sequence = next_sequence_++;
-  Heap.push(entry);
+  ticket.sequence = next_sequence_;
+  const HeapEntry entry{stamped, ticket.sequence};
+  const auto [live, inserted] = Live.try_emplace(ColumnCoord(item.column));
+  if (inserted)
+  {
+    try
+    {
+      Heap.insert(entry);
+    }
+    catch (...)
+    {
+      Live.erase(live);
+      throw;
+    }
+  }
+  else
+  {
+    HeapEntry previous{};
+    previous.item.priority = live->second.priority;
+    previous.sequence = live->second.sequence;
+    auto node = Heap.extract(previous);
+    node.value() = entry;
+    Heap.insert(std::move(node));
+  }
+  live->second = ticket;
+  ++next_generation_;
+  ++next_sequence_;
 }
 
-void UColumnFlowScheduler::Enqueue(const ColumnWorkItem &item)
+bool UColumnFlowScheduler::Enqueue(const ColumnWorkItem &item)
 {
   const ColumnCoord coord(item.column);
   const auto it = Live.find(coord);
   if (it == Live.end())
   {
+    if (Live.size() >= kMaxLiveTickets)
+    {
+      ++capacity_refused_n_;
+      return false;
+    }
     PushLive(item);
-    return;
+    return true;
   }
 
   const LiveTicket &old = it->second;
   if (old.kind == item.kind)
   {
-    // Same kind: refresh urgency / preferred slice with a new generation.
-    // Keep the higher priority; prefer a concrete cy (>=0) over whole-band.
-    ColumnWorkItem refreshed = item;
-    refreshed.priority = std::max(old.priority, item.priority);
-    if ((IsConcreteColumnWorkCy(old.cy) && !IsConcreteColumnWorkCy(item.cy)) ||
-        (old.cy == kColumnWorkWholeColumnCy &&
-         item.cy == kColumnWorkWholeRemeshBandCy))
-    {
-      refreshed.cy = old.cy;
-    }
-    // Prefer full-focus scan if either request asked for it.
-    refreshed.scan_full_focus = old.scan_full_focus || item.scan_full_focus;
+    const auto refreshed =
+        MergeTicketScope(item, old.cy, old.priority, old.scan_full_focus);
     if (refreshed.priority == old.priority && refreshed.cy == old.cy &&
         refreshed.scan_full_focus == old.scan_full_focus)
     {
-      return; // Identical demand must not produce unbounded heap tombstones.
+      return true; // Existing live ticket already owns this identical scope.
     }
-    ++superseded_n_;
     PushLive(refreshed);
-    return;
+    ++superseded_n_;
+    return true;
   }
 
   if (ColumnWorkKindExclusiveRank(item.kind) >
       ColumnWorkKindExclusiveRank(old.kind))
   {
+    PushLive(MergeTicketScope(item, old.cy, old.priority, old.scan_full_focus));
     ++upgrade_n_;
     ++superseded_n_;
-    PushLive(item);
-    return;
+    return true;
   }
 
   ++denied_n_;
+  return false;
 }
 
 bool UColumnFlowScheduler::ReplaceColumnTicket(const ColumnWorkItem &item,
@@ -91,44 +125,41 @@ bool UColumnFlowScheduler::ReplaceColumnTicket(const ColumnWorkItem &item,
   {
     return false;
   }
+  const auto &old = it->second;
+  PushLive(MergeTicketScope(item, old.cy, old.priority, old.scan_full_focus));
   ++superseded_n_;
   ++upgrade_n_;
-  PushLive(item);
   return true;
 }
 
 bool UColumnFlowScheduler::DrainOne(ColumnWorkItem &out)
 {
-  while (!Heap.empty())
-  {
-    HeapEntry entry = Heap.top();
-    Heap.pop();
-    const ColumnCoord coord(entry.item.column);
-    const auto it = Live.find(coord);
-    if (it == Live.end() || it->second.generation != entry.item.generation)
-    {
-      // Stale / superseded heap residue.
-      continue;
-    }
-    out = entry.item;
-    Live.erase(it);
-    return true;
-  }
-  return false;
+  if (Heap.empty())
+    return false;
+  const auto first = Heap.begin();
+  out = first->item;
+  Heap.erase(first);
+  Live.erase(ColumnCoord(out.column));
+  return true;
 }
 
 void UColumnFlowScheduler::Clear()
 {
-  while (!Heap.empty())
-  {
-    Heap.pop();
-  }
+  Heap.clear();
   Live.clear();
 }
 
 bool UColumnFlowScheduler::RemoveColumn(glm::ivec2 column)
 {
-  return Live.erase(ColumnCoord(column)) != 0;
+  const auto it = Live.find(ColumnCoord(column));
+  if (it == Live.end())
+    return false;
+  HeapEntry entry{};
+  entry.item.priority = it->second.priority;
+  entry.sequence = it->second.sequence;
+  Heap.erase(entry);
+  Live.erase(it);
+  return true;
 }
 
 bool UColumnFlowScheduler::Contains(glm::ivec2 column,

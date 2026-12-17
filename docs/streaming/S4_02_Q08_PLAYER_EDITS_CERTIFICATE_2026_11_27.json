@@ -1,0 +1,143 @@
+{
+  "schema": "cubatarium.s4.02.q08.player_edits.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q08_PLAYER_EDIT_QUEUE_STORAGE_ZERO_Q08_LIMITS_OPEN",
+  "scope": "Gameplay place, replace and break use the inline remove-and-flood lighting path. The direct placement and break control performs 32 edits across a signed horizontal column boundary at Y=-40 and Y=24. The source and neighbor reach levels 14 and 13 on placement, and the neighboring block-light sample returns to 0 after removal. The sampled levels and zero background relight or asynchronous-job admissions in this isolated fixture match the baseline. The explicit visual QA relight still installs both signed bands.",
+  "allocation": "Removing the unused player FIFO, its request vector and scheduling gates makes retained player-FIFO entries and coordinates exactly zero. The existing FramePerf and movement diagnostic field names still encode zero. Synchronous edit scratch and actual shared relight work remain separate storage terms.",
+  "legacy_control": {
+    "base_release_exe_sha256": "b252e0100db6c64acbf82e759db9a84060f4e7789d95d5d3e7c9abfdd1f815fc",
+    "live_edits": {
+      "edits": 32,
+      "immediate_cross_column_levels": true,
+      "lower_y": -40,
+      "no_queued_work": true,
+      "upper_y": 24
+    },
+    "dormant_queue": {
+      "requests": 96,
+      "retained_positions": 3072
+    },
+    "ingress_files": [
+      "e6f25ee4390f1950eb171bd4525762351e0ffb71:src/App/Platform/TerrainSaveFailureProbe.h",
+      "e6f25ee4390f1950eb171bd4525762351e0ffb71:src/World/Persistence/WorldPersistence.cpp",
+      "e6f25ee4390f1950eb171bd4525762351e0ffb71:src/World/Persistence/WorldPersistence.h"
+    ],
+    "scope": "The old declaration and definition have only diagnostic terrain-probe callers. Explicitly invoking the dormant ingress holds 96 vector copies and 3072 coordinates while relight is deferred. This is a storage-owner control."
+  },
+  "remaining": "Establish caps for active priority and ordinary terrain FIFO, pending ranges, and geometry-free column records. Compose synchronous edit scratch, motion, visual, performance and memory workload, Full warmup, physics, disk index and registry. The 23-of-42 package checkpoint stays open.",
+  "release_tests": [
+    "relight_install_planner_test",
+    "async_relight_lifecycle_test",
+    "catalog_relight_queue_owners_test",
+    "relight_result_install_test",
+    "pending_light_coverage_test",
+    "light_calculation_certificate_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "demanded_air_lifetime_test",
+    "section_skylight_frontier_test",
+    "decor_mesh_integration_test",
+    "negative_height_storage_test",
+    "section_light_field_ownership_test",
+    "miss_first_mesh_class_test",
+    "chunk_streamer_committed_column_test",
+    "column_flow_scheduler_test",
+    "chunk_render_demand_test",
+    "nearest_visible_slice_test",
+    "required_data_coverage_test",
+    "chunk_lighting_propagation_test",
+    "mark_relit_integration_test"
+  ],
+  "profiles": {
+    "flat": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "legacy_schema_zero_samples": {
+        "movement": 892,
+        "frame_perf": 30
+      },
+      "relight_live_player_edits": {
+        "edits": 32,
+        "immediate_cross_column_levels": true,
+        "lower_y": -40,
+        "no_queued_work": true,
+        "upper_y": 24
+      },
+      "relight_player_diagnostic": {
+        "both_signed_slices_installed": true
+      }
+    },
+    "full": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "legacy_schema_zero_samples": {
+        "movement": 592,
+        "frame_perf": 25
+      }
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "44f7aa9267fe9e95ab2627b80c8df0b6c76b49fb644ba400c4c1cea840eeb9af",
+  "build": {
+    "config": "Release",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "git_sha": "e6f25ee4390f1950eb171bd4525762351e0ffb71",
+    "exe_sha256": "893b291cf9dde0484fb64be72f36367f098e9280692864182f71e0c033d96562"
+  },
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-player-edits-before-provenance.json": "33bd6fa1a816fc5611d077aee40dfe4fb20d8463c2b8a4fb9ed0b9e170005e1a",
+    "build/desktop-msvc/s4-q08-player-edits-before-flat/route.json": "a58092a3eee0745e88782c890e1bfbd134fe4cca0971ce11b512d0a33edc292e",
+    "build/desktop-msvc/s4-q08-player-edits-before-flat/terrain-save-probe/report.json": "63fd8b09f428da1f38732d09e67ccf7a8107edee891c7190f7befbc77e0d7550",
+    "build/desktop-msvc/s4-q08-player-edits-before-build.log": "a926f5de908f70f651155b78d6f00cc68836972c90ffa5f0b4c8b197c29e8b17",
+    "build/desktop-msvc/s4-q08-player-edits-before-flat.log": "31cd075c56cc6b51ed5f122e9ecb703d652c5f0b416d8e93e0e5a34f8a48129f",
+    "build/desktop-msvc/s4-q08-player-edits-provenance.json": "ef1610e647598303347d8556a4c7c2e053801d4adee5e0c23d5fe31a90d10e8e",
+    "build/desktop-msvc/s4-q08-player-edits-release.log": "4c8c1b90d645d5f6326ed408cae42b100bebb72ea93ba27da343ec89eb779277",
+    "build/desktop-msvc/s4-q08-player-edits-test-build.log": "6d3e41f51b2d8b092877a3f9691b3aa8c645513b64e5c32be0e5219214d20645",
+    "build/desktop-msvc/s4-q08-player-edits-ctest.log": "d211dc79e19309aad7f30b8dd663f9b62f31a784fd1748940c25f5d2eef6d85b",
+    "build/desktop-msvc/s4-q08-player-edits-before-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-player-edits-flat/route.json": "215c1039a327410004cd1c34832afd0a81aa35551ddb56afb32793cda6b02f60",
+    "build/desktop-msvc/s4-q08-player-edits-flat/smoke-verdict.json": "4b93333e85ae45d6a7bd612c9546fce07d6d1175c2742f1e82f4b6e69cc54c04",
+    "build/desktop-msvc/s4-q08-player-edits-flat/flight_sim_report.json": "b5bce33415af5f919f74cf0147109bca348b8568f41ba48f9e45bdf26b42b1e6",
+    "build/desktop-msvc/s4-q08-player-edits-flat/desktop-normal-shutdown.json": "03d4ba3c4ec8c526363e6023775723eeea9d72eb0197425189385e071b7a0d9b",
+    "build/desktop-msvc/s4-q08-player-edits-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-player-edits-flat/legacy-gates.json": "88cbf800fa43feb0ec675936b0564f5e6b52c60c5762691a20f2a4c8aa0983eb",
+    "build/desktop-msvc/s4-q08-player-edits-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-player-edits-flat.log": "215633642b6c543f5987c165d03e48c179efd280e789aa81f76b4dd95ce5353d",
+    "build/desktop-msvc/s4-q08-player-edits-flat/movement_diagnostics.json": "2a7567a99243cfa4329d3db70b145d4dd4799da477a9df0e85b630e69ceee667",
+    "build/desktop-msvc/s4-q08-player-edits-flat/logs/perf_20261127-211217_16140.jsonl": "1c139743ab3105778c6c1721fc82f8d56190099e71b8b4cc60358ab85c0a71dc",
+    "build/desktop-msvc/s4-q08-player-edits-flat/terrain-save-probe/report.json": "f89b61c6171f0fede209a3789cfe1c9fcee2a4d9ba7e2ceb12c53b4f4afcb454",
+    "build/desktop-msvc/s4-q08-player-edits-full/route.json": "962ea940d0b7bd7fc0ad6b2e78ff14143fc41b5d08ce2dc7356970ace4dfafe4",
+    "build/desktop-msvc/s4-q08-player-edits-full/smoke-verdict.json": "27e9302660d8c9f87cb6ae15b74e240ab4d28489b42f4ea3cc0c43215ad9c46a",
+    "build/desktop-msvc/s4-q08-player-edits-full/flight_sim_report.json": "b2ab5bdfffc8c57f5351dd9121cf913e86eceae0eff20df9eb30d90c081d8c63",
+    "build/desktop-msvc/s4-q08-player-edits-full/desktop-normal-shutdown.json": "3a3910f28662936cbf83e673f4d1d5fb54ab3e0dfb6e2eb0d2bc0a54ab1f6198",
+    "build/desktop-msvc/s4-q08-player-edits-full/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-player-edits-full/legacy-gates.json": "c37ca0f2fd61845a6d0b441550807422f6a3299d9ecb0f64ff024cb4e1e3b1dc",
+    "build/desktop-msvc/s4-q08-player-edits-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-player-edits-full.log": "9cda9a7294e8ec3e796ff445bb85e8568dc7a459107de2c71818162d46ba64b2",
+    "build/desktop-msvc/s4-q08-player-edits-full/movement_diagnostics.json": "9f7b7fc38229d6834e827d30bf87e51ff89de140b1f342c35b4d10d5024b1bdf",
+    "build/desktop-msvc/s4-q08-player-edits-full/logs/perf_20261127-211318_13836.jsonl": "2cbc9ede99c46fcf13b5679f02cd20883ce5af10410af973cc8f5f90866dcf9b"
+  }
+}

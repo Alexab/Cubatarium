@@ -3,6 +3,7 @@
 
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Creatures/Visual/Gltf/CreatureGltfTypes.h"
+#include "Render/Camera/DrawDistance.h"
 #include <glm/glm.hpp>
 #include <memory>
 #include <vector>
@@ -28,10 +29,14 @@ struct CreatureDrawRequest
 {
   CreatureDrawKind Kind{CreatureDrawKind::TexturedPart};
   glm::mat4 Mvp{1.f};
+  /// Exact static loose-item envelope, computed before projection. Animated
+  /// creatures keep their separate conservative pose/hierarchy admission.
+  std::optional<DrawWorldBounds> WorldBounds;
   GLuint Texture{0};
   CreaturePartMesh PartMesh{CreaturePartMesh::Box};
-  const BoneSkeletonCubeMeshCpu *SkeletalMesh{nullptr};
-  const GltfPrimitiveCpu *SkinnedPrimitive{nullptr};
+  // Aliasing owners keep the parent CPU mesh and its buffers alive through flush.
+  std::shared_ptr<const BoneSkeletonCubeMeshCpu> SkeletalMesh;
+  std::shared_ptr<const GltfPrimitiveCpu> SkinnedPrimitive;
   /// Shared per-creature palette: primitives of one creature reference the
   /// same immutable vector instead of copying it per primitive (audit V7).
   std::shared_ptr<const std::vector<glm::mat4>> BoneMatrices;

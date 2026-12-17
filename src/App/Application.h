@@ -1,3 +1,4 @@
+#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
@@ -8,6 +9,7 @@
 #include "App/Settings/AppState.h"
 #include "App/Settings/UiSettings.h"
 #include "App/WorldOperationRunner.h"
+#include "App/ApplicationOperationStorage.h"
 #include "Core/Progress/IUProgressSink.h"
 #include "Game/GameSession.h"
 #include "Game/Inventory/SlotInteraction.h"
@@ -23,7 +25,6 @@
 #include "Gui/Screens/DeathScreen.h"
 #include "Gui/Screens/InGameHudScreen.h"
 #include "Gui/Screens/PlayerWindowScreen.h"
-#include "Gui/Screens/SurvivalInventoryScreen.h"
 #include "Gui/Screens/WorldGenPaletteScreen.h"
 #include "Gui/Screens/WorldProgressScreen.h"
 #include "Gui/Widgets/GuiPopupMenu.h"
@@ -33,6 +34,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -45,6 +47,7 @@ class UTouchInputBridge;
 
 class UCore;
 class UWorld;
+class UDesktopPlatformWindow;
 class UGeometryEngine;
 class UViewEngine;
 class UTextRenderer;
@@ -54,11 +57,17 @@ class UGuiWidget;
 class UGameSession;
 class UBlockDefinitionStorage;
 class UGuiIconSource;
+struct ObjectIconStorage;
+struct InventoryIconStorage;
+struct CreatureItemIconStorage;
 class UContentPreviewRenderer;
+class VisualAssetCensus;
+struct ContentPreviewRendererStorage;
 class UCreaturePreviewRenderer;
 class UFpViewmodelRenderer;
 enum class FpSwingKind : uint8_t;
 class UMainMenuScreen;
+struct MainMenuStorage;
 class UItemLabScreen;
 class UWorldResourcePacksScreen;
 
@@ -73,8 +82,29 @@ enum class MenuSubview
 
 class UApplication : public IUGuiMenuHost
 {
+  friend struct ApplicationBlockCatalogCallback;
+  friend struct ApplicationCreatureCatalogCallback;
+  friend struct ApplicationShowMenuAction;
+  friend struct ApplicationScheduleRetrySaveAction;
+  friend struct ApplicationScheduleShowMenuAction;
+  friend struct ApplicationChooseSaveFolderAction;
+  friend struct ApplicationScheduleChooseSaveFolderAction;
+  friend struct ApplicationShutdownCompleteAction;
+  friend struct ApplicationOperationSourceProbe;
+  friend class UDeathScreen;
   friend class UScreenNavigator;
   friend class UInputRouter;
+public:
+  MemberCallbackStorageSnapshot InspectStoredActionCallbacks(bool known) const noexcept;
+  ApplicationOperationStorage InspectOperationStorage(const AllocatorSourcePhase &phase,bool known) const noexcept;
+  ApplicationWidgetCallbacks InspectWidgetCallbacks(const AllocatorSourcePhase &phase) const noexcept;
+
+  template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
+    out.BlockStorage(BlockDefinitions,"application");out.Core(Core.get());out.World(World.get());out.Geometry(Geometry.get());
+    out.GuiIcon(IconSource.get());out.Preview(ContentPreviewRenderer.get());out.Viewmodel(FpViewmodelRenderer.get());out.ItemLab(ItemLabScreen);
+  }
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
 
 public:
   UApplication(std::shared_ptr<UCore> core, std::shared_ptr<UWorld> world,
@@ -84,6 +114,8 @@ public:
                std::shared_ptr<UShaderManager> shader_manager,
                std::shared_ptr<UBlockDefinitionStorage> block_definitions);
   ~UApplication();
+  const std::shared_ptr<UWorld> &GetWorldRootForStorage() const noexcept {return World;}
+  const std::shared_ptr<UGeometryEngine> &GetGeometryRootForStorage() const noexcept {return Geometry;}
 
   void Startup(const std::string &configPath);
   bool StartupSucceeded() const { return StartupOk; }
@@ -106,6 +138,7 @@ public:
   void SetTouchInputBridge(UTouchInputBridge *bridge) { TouchBridge = bridge; }
   UTouchInputBridge *GetTouchInputBridge() const { return TouchBridge; }
   bool IsQuitRequested() const { return QuitRequested; }
+  void ShowFatalSaveFailure(const std::string &message);
   void HandleWindowFocus(bool focused);
 
   void Update(double dt);
@@ -153,6 +186,24 @@ public:
   AppState GetState() const { return State; }
   bool HasWorldSession() const { return WorldSessionActive; }
   UGuiContext &GetGui() { return *GuiContext; }
+  const UGuiContext &GetGui() const { return *GuiContext; }
+  MainMenuStorage InspectMainMenuStorage() const noexcept;
+  InGameHudStorage InspectHudStorage() const noexcept;
+  ConsoleStorage InspectConsoleStorage() const noexcept;
+  DeathScreenStorage InspectDeathScreenStorage() const noexcept;
+  PlayerWindowStorage InspectPlayerWindowStorage() const noexcept;
+  PaletteGridStorage InspectPaletteGridStorage() const noexcept;
+  WorldGenPaletteStorage InspectWorldGenPaletteStorage() const noexcept;
+  ContentPreviewRendererStorage InspectContentPreviewStorage() const noexcept;
+  ObjectIconStorage InspectObjectIconStorage() const noexcept;
+  InventoryIconStorage InspectInventoryIconStorage() const noexcept;
+  CreatureItemIconStorage InspectCreatureItemIconStorage() const noexcept;
+  void InspectVisualAssets(VisualAssetCensus &census) const;
+  void InspectRenderImages(class RenderImageCensus &out) const;
+  void InspectGuiGpuBuffers(class TerrainGpuBufferCensus &out) const;
+  void InspectPreviewGpuBuffers(class TerrainGpuBufferCensus &out) const;
+  void InspectIconReadbackGpuBuffers(class TerrainGpuBufferCensus &out) const;
+  void InspectActorGpuBuffers(class TerrainGpuBufferCensus &out) const;
   UGameSession &GetGameSession() { return *GameSession; }
   bool WantsCaptureMouse() const;
   bool WantsCaptureKeyboard() const;
@@ -218,13 +269,27 @@ public:
 
 private:
   void ShowWorldProgressScreen();
+  void InstallSaveRecoveryActions();
+  void ChooseSaveFolder();
+  void TickWorldMetadataSave(std::chrono::steady_clock::time_point now);
   void ShowMainMenu();
   void SaveActiveWorldIfNeeded();
   void ScheduleDeferredMenuAction(std::function<void()> Action);
+  void RunPendingMenuAction();
   void EnterGameAfterWorldChange();
   void RefreshBlockCatalog();
   void RefreshCreatureCatalog();
   void ShowInGameHud();
+  void BuildDeathOverlay();
+  void BuildWorldGenOverlay();
+  void CloseCraftingScreen();
+  void CloseAnvilScreen();
+  void CloseWorldGenScreen();
+  void UpdateDeathOverlay();
+  void SetDeathOverlayVisible(bool visible);
+  void RespawnPlayerFromDeathScreen();
+  void SpectateFromDeathScreen();
+  void ScheduleReturnFromDeathScreen();
   void SyncCursorVisibility();
   void SyncGameplayLookCapture();
   /// After projection change: visible cursor for iso, refresh aim ray.
@@ -246,6 +311,7 @@ private:
   void NotifyAllScreensMetricsChanged(const GuiMetrics &metrics);
 
   UScreenNavigator ScreenNav;
+  const std::optional<std::filesystem::path> *SaveFolderProbeChoice{nullptr};
   UInputRouter InputRouter;
 
   std::shared_ptr<UCore> Core;
@@ -268,11 +334,10 @@ private:
   bool PaletteOpen{false};
   bool WorldGenOpen{false};
   bool CharacterSheetOpen{false};
-  bool SurvivalInventoryOpen{false};
   bool CraftingOpen{false};
   bool AnvilOpen{false};
   bool DeathScreenOpen{false};
-  bool HardcoreSpectating{false};
+  bool DeathSpectating{false};
   bool FreeCursor{false};
   /// Подавить следующий glfw char после открытия консоли (символ
   /// клавиши-тоггла).
@@ -285,11 +350,11 @@ private:
     Hud,
     WorldGen,
     CharacterSheet,
-    SurvivalInventory,
     Crafting,
     Anvil,
     Death
   };
+  void CancelOverlayCapture(OverlayPointerCapture capture);
   static constexpr int kMaxOverlayPointers = 10;
   std::array<OverlayPointerCapture, kMaxOverlayPointers> OverlayCaptures{};
   /// Leaf widget that received overlay mouse-down (slot owner for teardown).
@@ -309,6 +374,9 @@ private:
   bool QuitRequested{false};
 
   UWorldProgressScreen *ProgressScreen{nullptr};
+  bool PendingFirstWorldPaint{false};
+  double FirstWorldPaintWaitMs{0.0};
+  unsigned FirstWorldPaintRepairFrames{0};
   std::unique_ptr<UWorldOperationRunner> WorldOpRunner;
   ULatestProgressSink ProgressSink;
 
@@ -319,7 +387,6 @@ private:
   std::unique_ptr<UInGameHudScreen> HudScreen;
   std::unique_ptr<UConsoleScreen> ConsoleScreen;
   std::unique_ptr<UCreativePaletteScreen> PaletteScreen;
-  std::unique_ptr<USurvivalInventoryScreen> SurvivalInventoryScreen;
   std::unique_ptr<UCraftingScreen> CraftingScreen;
   std::unique_ptr<UAnvilScreen> AnvilScreen;
   std::unique_ptr<UDeathScreen> DeathScreen;

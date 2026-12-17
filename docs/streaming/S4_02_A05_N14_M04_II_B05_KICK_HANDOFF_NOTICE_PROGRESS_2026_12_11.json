@@ -1,0 +1,68 @@
+{
+  "status": "PASS_ORIGINAL_GPU16_19_CPU0_2_DURABLE_HANDOFF_NEXT_CPU3_OPEN",
+  "head": "ab27dd5f5b95093db3bc72a6b068c472d96d3b4f",
+  "source_sha256": "b7edd7234896198f251dfc33f8a793315bf019654d4341df7dc27e2f61ef823c",
+  "actual_original_positive_cases": 1,
+  "original_positive_array_size": 20,
+  "actual_original_refusals_passed": 7,
+  "GPU16_19_complete": true,
+  "CPU0_2_complete": true,
+  "compiled_packet_delivery_footprint_unchanged": true,
+  "real_handoff_ticket_credits_and_notice_retained": true,
+  "exactly_one_kick_and_finish_progress": true,
+  "actual_failure": {
+    "id": "O38",
+    "prefix": 3,
+    "denied_bytes": 16,
+    "original_prefix_exact": true,
+    "raw": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-kick-notice-retry-r2\\refusals\\O38\\3\\raw.json",
+      "sha256": "26cc65655a601247199143567025c876d7b3920e595c3cf12615fc8ce3f9a488",
+      "bytes": 5193
+    },
+    "executable_owner_lost": true
+  },
+  "prior_unique_original_positions_with_pass_evidence": 221,
+  "unique_original_positions_with_pass_evidence": 228,
+  "remaining_original_physical_cutoffs": 589,
+  "full_pipeline31_complete": false,
+  "full817_complete": false,
+  "native_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "verified_reference_count": 60,
+  "schema": "s4.02.b05-kick-handoff-notice-progress.v1",
+  "date": "2026-12-11",
+  "tested_head": "ab27dd5f5b95093db3bc72a6b068c472d96d3b4f",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-kick-notice-retry-r2\\independent-verification.json",
+    "sha256": "2ae55313b65ef36352e3853d71582c4471b13273d6befcafaca43d76eb98c250",
+    "bytes": 17186
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-kick-notice-retry-r2\\source-freeze.json",
+    "sha256": "baaf8328954321fc24703e7f3c9057b355d09c1730549c1977c83becb50ef105",
+    "bytes": 342668
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json",
+    "sha256": "42b398081051c7f31baa1b4bb5dbb6e6a5d747706a3671eb171a56b27a4a667d",
+    "bytes": 44235
+  },
+  "pipeline_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PIPELINE31_REFUSALS_2026_12_11.json",
+    "sha256": "eeab1e3697a8468385cb6cdacbf8a542b65cc1313b8d7d26552820678debd1d4",
+    "bytes": 4490
+  },
+  "repair_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_O37_16_RESERVED_HANDOFF_2026_12_11.json",
+    "sha256": "76e63802103c5b06d35cad5f8e359b1bd55def8654b7f18335d04a8d226e88b4",
+    "bytes": 3310
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-kick-notice-retry-r2/checkpoint-handoff-r1/b05-kick-handoff-notice.json",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 original O37/16..19 all4 and O38/0..2 all3 refusals PASS,current original GPU positive20 unchanged. GPU packet38872 and reserved delivery38952 compiled footprints unchanged;no new dynamic owner. First notice-only repair actual16 FAIL retained:deque move construction itself allocates48/128 before queue ownership. Empty destination construction now precedes noexcept assignment;on refusal kicked packet/ticket/credits/capture persist in existing preallocated GpuDelivery kick_handoff role,normal quantum transfers it back before validated notice/counter/finish. None/Stage/Extract/Progress field fits padding;step advances after successful original metadata,storage refusal returns quietly with real kick/timing counters preserved;never redispatch compute to retry notices. Owner queries/counts/radius/catalog roots/requested storage/cancellation/settings retirement/drop recognize handoff;no publish call on handoff. Original16/17 real handoff stepStage/ticket,18 queuedExtract,19 queuedProgress;normal real current GPU publication and exactly kick+finish progress2. CPU0..2 real fallback sourceLitCommitted21,current CPU publication/no GPU token/progress. Independent60 references,exact original prefixes/real refusals/retained prior/data/identity and normal bounded recovery. Actual next O38/3 FAIL retained:Flat cpu_greedy ready result consumed from worker ring,16-byte refusal before publication loses local completed batch with Active2 only;old CPU pub1/data intact,no returned/result/dirty/delivery owner. NEXT map ApplyMeshResult/DrainMeshCompletions ordinary failure boundary;retain decoded Flat completion batch/credit across pre-commit allocation refusal and use existing ReturnedMeshResults normal retry,extend applicable Flat validated publication ownership without weakening actual input/capture/cancel gates or adding allocation requests. Then original CPU3..10 (8),then coverage581. Prior221 not replayed;now228 unique original positions have individual PASS evidence across qualified historical/current sources,589 remain. Full current aggregate/native/source/recovery qualification still OPEN. Need same-call recovery-source/ownership joins,callback-only31 physical consumers,unknown+insufficient normal recovery,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. Keep remaining targeted owner-query joins (including LitApplyMeshProbe actual handoff state) before final current qualification. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+}

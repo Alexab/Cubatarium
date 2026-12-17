@@ -1,0 +1,98 @@
+{
+  "status": "PASS_EXACT_O47_DIRTY_EMPTY_PEER_OPERAND_MAP_RECOVERY_OPEN",
+  "head": "e6990649aed6e85bf77c9f09ee92864a799b623e",
+  "source_sha256": "f20537d2442c649e54d95e7ad8b635825ddbec7062c6dff850052af54a87f1e5",
+  "O46_normal_recovery_complete": true,
+  "O47_recovery_complete": false,
+  "original_stage_outcomes_unchanged": true,
+  "blocked_peer": {
+    "active_attempt": true,
+    "capture": false,
+    "chunk_present": true,
+    "coord": [
+      -2,
+      0,
+      0
+    ],
+    "current_light": 1,
+    "demand_epoch": 1,
+    "demand_incarnation": 186,
+    "demand_present": true,
+    "demand_published_geometry": 1,
+    "demand_published_light": 1,
+    "desired_coverage": 0,
+    "desired_geometry": 2,
+    "desired_light": 1,
+    "dirty": true,
+    "drawable": false,
+    "epoch": 1,
+    "face_mask": 1,
+    "geometry": 2,
+    "gpu_apply": false,
+    "gpu_extract": false,
+    "greedy": true,
+    "incarnation": 186,
+    "inflight": false,
+    "inputs_current": false,
+    "mesh_satisfying_ready": false,
+    "overlay_mask": 0,
+    "peer_mask": 1,
+    "published_coverage": 0,
+    "published_geometry": 1,
+    "published_light": 1,
+    "raa": false,
+    "retained_successor": false,
+    "soft_held": false,
+    "stable_face_debt": false,
+    "waiting": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "prior_unique_original_positions_with_pass_evidence": 512,
+  "unique_original_positions_with_pass_evidence": 512,
+  "remaining_original_physical_cutoffs": 305,
+  "full817_complete": false,
+  "native_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "verified_reference_count": 15,
+  "schema": "s4.02.b05-o47-peer-operands-progress.v1",
+  "date": "2026-12-11",
+  "tested_head": "e6990649aed6e85bf77c9f09ee92864a799b623e",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-o47-peer-operands-r1\\independent-verification.json",
+    "sha256": "5d2bb23f657790c0da8725f3c2ac3ae0172014e4e283ef14ece4c360b59a324a",
+    "bytes": 5554
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-o47-peer-operands-r1\\source-freeze.json",
+    "sha256": "0ec482a5b49b6d502724d2bfa9a7f75a08c9c5078ba23a053fcfa553791dfcf6",
+    "bytes": 366341
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json",
+    "sha256": "42b398081051c7f31baa1b4bb5dbb6e6a5d747706a3671eb171a56b27a4a667d",
+    "bytes": 44235
+  },
+  "pipeline_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PIPELINE31_REFUSALS_2026_12_11.json",
+    "sha256": "eeab1e3697a8468385cb6cdacbf8a542b65cc1313b8d7d26552820678debd1d4",
+    "bytes": 4490
+  },
+  "repair_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_UNKNOWN_DRAWABLE_COVERAGE_ADMISSION_2026_12_11.json",
+    "sha256": "f084e2584b469bab91bb665b78a49ecac8f4391cfdefc2484be00c5c84946265",
+    "bytes": 2808
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o47-peer-operands-r1/checkpoint-peer-r1/b05-o47-peer-operands.json",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 O47 exact six-peer operand map PASS15 refs,Release build PASS. Read-only peer instrumentation retains identical actual physical stage outcomes versus prior admission control. O46 recovery remains PASS2 quanta;O47 remains actual FAIL8 quanta. Its publisher still waits on -X peer(-2,0,0):actual empty mesh,published physical/demand geometry1,current/desired geometry2,Dirty true,active attempt true,inputs stale,mesh-ready/stable-face-debt false,no inflight/capture/GPU apply owner. This is executable uncompleted Dirty geometry,NOT a completed publication with older desire. Do not relax readiness,acknowledge unpublished geometry,clear unknown coverage or alter original rejection gates. NEXT map actual Dirty queue/lane/focus/defer/selection/attempt/result for(-2,0,0) across the same bounded consumer ticks;determine why force-sync scheduling8 does not finish this empty predecessor successor. Then targeted production repair if supported by that actual scheduler evidence. Original O46/O47 cutoffs60 and affected coverage13 positive arrays581 rerun remain pending until normal O47 recovery prerequisite PASS. Original512 physical positions/remaining305 unchanged;pair159/vertical86 and all source/native joins still required. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+}

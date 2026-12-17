@@ -1,0 +1,185 @@
+{
+  "build": {
+    "path": "build/desktop-msvc/s4-published-light-notice-fixed/provenance.json",
+    "sha256": "f087f9e00ff2585e3270d63c8cc26464047e31dd346c35b7960de9c2a30cd66a"
+  },
+  "completed_packages": 23,
+  "date": "2026-11-29",
+  "executable_sha256": "5fc344d04b99054a7fb97caf2dfdcde15db32e7a4b1c0740967bcf7d03740f11",
+  "fixed": {
+    "allocation_boundary": "The fixture refuses an ordinary allocation of 67 bytes inside the notification. No additional retry node is created.",
+    "controls": [
+      {
+        "backend_light_refreshes": 1,
+        "callback_refusals": 4,
+        "control": "retry_exact_notification",
+        "geometry_builds": 1,
+        "successful_notifications": 1
+      },
+      {
+        "backend_light_refreshes": 1,
+        "callback_refusals": 4,
+        "control": "retire_on_section_eviction",
+        "geometry_builds": 1,
+        "successful_notifications": 0
+      },
+      {
+        "backend_light_refreshes": 2,
+        "callback_refusals": 4,
+        "control": "supersede_with_new_light_field",
+        "geometry_builds": 1,
+        "successful_notifications": 1
+      }
+    ],
+    "fixture": {
+      "path": "build/desktop-msvc/s4-published-light-notice-fixed/fixture.log",
+      "sha256": "248fab2dc8439d689ce25724d09f9a667a4d3ac5d30e5d924cf07488960bd82f"
+    },
+    "scope": "Field-only publication with an actual retained CPU drawable and refreshable physical binding. A refused callback retains its phase in the existing FIFO ticket. The predecessor notification is retired on eviction or when the installed field is superseded.",
+    "total_callback_refusals": 12
+  },
+  "fixed_commit": "0641d4c3a7390922de77d15e25ee8638e73922b1",
+  "native": {
+    "aggregate": "UNTESTED",
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-published-light-notice-fixed/frontier/route.json",
+        "sha256": "9baa9b21ff1571ce5ed96c11ca7aeda937e3dac68f73569edb912ecd0a30444f"
+      },
+      {
+        "path": "build/desktop-msvc/s4-published-light-notice-fixed/frontier/scoped-profile.json",
+        "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-published-light-notice-fixed/frontier/smoke-verdict.json",
+        "sha256": "63a237745e8c6883ba098acbcd761f5a6eb1677a9cbc532bc21e69f30ad03f0d"
+      },
+      {
+        "path": "build/desktop-msvc/s4-published-light-notice-fixed/frontier/desktop-normal-shutdown.json",
+        "sha256": "dc96dd8a76864aa6f5f80080463e468171048c785fd894029821828b1707f2ff"
+      },
+      {
+        "path": "build/desktop-msvc/s4-published-light-notice-fixed/frontier/flight_sim_report.json",
+        "sha256": "8f09b4b9a840dcb66f1822b736938693ca5ba0237c6cdd7f4ea4203fca5221e5"
+      },
+      {
+        "path": "build/desktop-msvc/s4-published-light-notice-fixed/frontier/diagnostic_bot.jsonl",
+        "sha256": "c9d50d54ae60989c562524b6030d3b266bb4d5b161cad83881eb2324e405eb51"
+      },
+      {
+        "path": "build/desktop-msvc/s4-published-light-notice-fixed/frontier/ordered-route-path-evidence.json",
+        "sha256": "9ca62f1a11513bbe50a43d2befbee0dc143f98d04c7e86421e0b650f17eeb426"
+      }
+    ],
+    "components": {
+      "build_provenance": "PASS",
+      "inspection": "PASS",
+      "normal_shutdown": "PASS",
+      "route": "PASS",
+      "route_path": "PASS",
+      "runtime": "PASS",
+      "startup": "PASS"
+    },
+    "config_restored_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "displacement_chunks": 19,
+    "position_assignments_after_start": 0,
+    "runner_exit": 2,
+    "scope": "Full frontier regression on the new executable.",
+    "verified_captures": 24,
+    "world_source": "World_261"
+  },
+  "negative_control": {
+    "artifact": {
+      "path": "build/desktop-msvc/s4-published-light-notice-baseline/fixture.log",
+      "sha256": "fa4a2aaf9eec6281383ac466ce706145d3a41aa6347fddbb7c9760b8e5d2a036"
+    },
+    "command": [
+      "decor_mesh_integration_test.exe",
+      "--published-light-notification-baseline"
+    ],
+    "status": "ORIGINAL_NOTIFICATION_LOST"
+  },
+  "package_status": "OPEN",
+  "parallel_checkpoint": {
+    "branch": "codex/s6-independent-reference",
+    "commit": "ddc6e5f4401fadfe84cda6f0290588c8ce0d69b2",
+    "native_artifact": {
+      "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261128-r10-cpu-map/scoped-opaque-optics-r10-01433a096.json",
+      "sha256": "4b0ad6d3154ce0aa65d2e08d9d44bbb545d1649d2bed5fb2b1eaf1aa7b7b7d28"
+    },
+    "next_rgb_offline": {
+      "commit": "7194eccbe96b5df339172a1fb31035e68d6ab71f",
+      "native_rgba8": "UNTESTED",
+      "record": {
+        "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_OPAQUE_RGB_PREFLIGHT_2026_11_29.json",
+        "sha256": "f385bfc957165a3cad806c26c971a348c65c7a71c1a2f6cb549419ce6daf504f"
+      },
+      "tests_passed": 41
+    },
+    "record": {
+      "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_CPU_MAP_R10_2026_11_28.json",
+      "sha256": "cf5ef89922a18996724b8aba6eb18eb855bf48478121be7f81e3cbca3263451a"
+    },
+    "scope": "R10 native wet-map recovery and matching optical inputs. Independent RGBA8 framebuffer output remains open."
+  },
+  "remaining": [
+    "Verify notification delivery after initial asynchronous CPU and packed GPU publication, active capture admission and cache retirement.",
+    "Compose the production owner census, overlapping allocation transients and process/driver envelopes E11 and E12.",
+    "Complete the original native, backend, performance and visual acceptance matrix."
+  ],
+  "schema": "s4.02.q01.l3.light-notification.v1",
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-published-light-notice-fixed/cpu-ctest.log",
+      "sha256": "04411d44cd3d79b7a91b69eaa110e878d42d129b3145f12d9fb4df697976348e"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-published-light-notice-fixed/gl-ctest.log",
+      "sha256": "2e69a69ea6bb4716454aa7d1f5da812a9ab7e54234bc781700b221ac45185802"
+    }
+  },
+  "source_base_sha": "2ec63983d",
+  "source_sha256": "1d84ebff28adbf89d05fee67d5bbb7936aae6a5f47f4caf58af9477210f22e23",
+  "status": "PASS",
+  "total_packages": 42,
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+}

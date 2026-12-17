@@ -35,6 +35,8 @@ namespace cutum
 std::filesystem::path GetExecutableDirectory();
 
 class UWorld;
+class UApplication;
+class UDesktopPlatformWindow;
 class UTextureBaseStorage;
 class UTextureCubeStorage;
 class UCreatureTextureStorage;
@@ -50,7 +52,12 @@ class UAudioDirector;
 
 class UCore : public IUGameContent
 {
+  friend struct CoreAfterWorldLoadedCallback;
+  friend struct LightOnlyCatalogCutoverFixtureAccess;
   friend class UWorldLifecycleFacade;
+  friend void RunTerrainSaveFailureProbe(UCore &core);
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
   friend class UResourcePackBootstrap;
 
 public:
@@ -63,6 +70,8 @@ public:
         std::shared_ptr<UViewEngine> views);
 
   ~UCore();
+  const std::shared_ptr<UWorld> &GetWorldRootForStorage() const noexcept {return WorldInstance;}
+  const std::shared_ptr<UGeometryEngine> &GetGeometryRootForStorage() const noexcept {return GeometryEngineInstance;}
 
 public:
   void LoadConfig(const std::string &config_file_name);
@@ -119,6 +128,12 @@ public:
   {
     return ObjectLibraryInstance;
   }
+  template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
+    out.BlockStorage(BlockDefinitionsInstance,"core");out.Merge(BlockMergeRegistryInstance);
+    out.Placeholder(PlaceholderCacheInstance);out.TextureBases(TextureBaseStorageInstance);
+    out.TextureCubes(TextureCubeStorageInstance);out.Library(ObjectLibraryInstance);
+    out.World(WorldInstance.get());out.Geometry(GeometryEngineInstance.get());
+  }
   std::shared_ptr<UItemDefinitionStorage> GetItemDefinitionStorage() const
   {
     return ItemDefinitionsInstance;
@@ -139,6 +154,7 @@ public:
   }
   bool RegisterRuntimeBlock(const BlockDefinition &def,
                             const std::array<std::string, 6> &textureStems);
+  BlockEmissionPublication SetRuntimeBlockEmission(BlockId id, int emission);
   void BeginRuntimeBlockBatch();
   void EndRuntimeBlockBatch();
   std::shared_ptr<UTextureCubeStorage> GetTextureCubeStorage() const
@@ -203,6 +219,10 @@ public:
   {
     return ActiveWorldFolder;
   }
+  bool IsWorldFolderAvailable(const std::string &world_name) const;
+  void WriteRelocatedWorldLocation(const std::filesystem::path &source,
+                                   const std::filesystem::path &destination) const;
+  void ActivateRelocatedWorldFolder(std::filesystem::path folder) noexcept;
   void RefreshWorldListAfterSave();
 
 private:

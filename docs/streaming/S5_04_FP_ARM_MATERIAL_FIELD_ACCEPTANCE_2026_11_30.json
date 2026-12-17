@@ -1,0 +1,556 @@
+{
+  "schema": "s5.04.fp-arm-material-field-acceptance.v1",
+  "status": "PASS_SCOPED_GAMEPLAY_FP_ARM_NATIVE_MATERIAL_PARENT_OPEN",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "scope": "One existing idle right-hand wood_pickaxe/interior-lit Windows Release1600x900 native frame. Gameplay arms now use physical eye-field intensity; default studio presentation remains unlit.",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_FULL_TRANSPARENT_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 32783,
+    "sha256": "b86fe99740c8d0360b1ec87cec0ef8ac1f7e096ecae7d1d2b4671c4174993071"
+  },
+  "policy": {
+    "path": "docs/streaming/S5_04_FP_ARM_LIGHTING_POLICY_2026_11_30.json",
+    "size_bytes": 2999,
+    "sha256": "9efc4e4ded1af578007887f84d200ffc2d15d475ba35bdfc5d934a7b6a0c7342"
+  },
+  "implementation": {
+    "source_commit": "af757c4d7baf209481a7eb931fce1fd14342fa1a",
+    "source_sha256": "a826fc0303d4cf624431733debae898103654c095c4ddc3640819548065eb1bf",
+    "exe_sha256": "4a3c70f0359938139635b484500a2df03b12b390a795d011148372b5d8c09f0b",
+    "application": "DrawPlayerFpViewmodel explicitly LightWorldArms=true. Authored and fallback arm paths select the existing lazy world-item program and reuse FpItemLight; defaultfalse/studio keeps original texture shader.",
+    "color": "Piecewise sRGB decode(source normalized RGBA8 RGB), multiply independent physical intensity, piecewise encode; alpha unchanged.",
+    "ownership": "No new program owner or scene-light request. Fixed three-right-issue material observer1800B; transfer receipt568B. Existing5.76MB float D24 scratch sequentially reused for preGUI RGBA and atlas; no second full-size vector. This is a local observer delta, not a whole-process memory certificate.",
+    "state_review": "Both arm draws restore generic Shader before DrawHeld; null world program returns before switching. Left path rebinds generic after typed right item. Legacy item restoration remains separately controlled by LightLegacyWorldItem."
+  },
+  "native": {
+    "pid": 9496,
+    "app_exit": 0,
+    "wrapper_exit": 0,
+    "frames": 501,
+    "wall_elapsed_sec": 82.3157,
+    "requested_seconds": 45,
+    "resolution": [
+      1600,
+      900
+    ],
+    "diagnostic_relocations_after_start": 0,
+    "teleport_cruise": false,
+    "metrics_enabled": false,
+    "native_runs": 1,
+    "first_native_reference": "PASS_WITHOUT_SCENE_POSE_TOLERANCE_OR_VERIFIER_RETUNE",
+    "identity": {
+      "capture_sequence": 501,
+      "streaming_frame_epoch": 501,
+      "world_epoch": 4,
+      "actor_id": 1,
+      "item_instance": 117704803454943233
+    }
+  },
+  "independent_reference": {
+    "schema": "fp-arm-material-reference.v1",
+    "passed": true,
+    "identity": {
+      "capture_sequence": 501,
+      "streaming_frame_epoch": 501,
+      "world_epoch": 4,
+      "actor_id": 1,
+      "item_instance": 117704803454943233
+    },
+    "profile": "world-lit ordinary right FP arm in the fixed interior-lit idle wood_pickaxe frame",
+    "field": {
+      "eye_cell": [
+        0,
+        5,
+        0
+      ],
+      "packed": 192,
+      "field_incarnation": 84,
+      "field_revision": 4,
+      "independent_intensity": 0.0673211744448954
+    },
+    "actual_arm_pose_binding": {
+      "issues": 6,
+      "program": 114,
+      "skin_texture": 170
+    },
+    "actual_right_arm_issues": [
+      {
+        "arm_issue_index": 0,
+        "bone": "rightArm",
+        "cube": 0,
+        "mesh_hash": 16991133057693695677,
+        "program": 114,
+        "texture": 170,
+        "light_intensity": 0.06732118874788284,
+        "vao": 22,
+        "vbo": 68,
+        "ebo": 69
+      },
+      {
+        "arm_issue_index": 1,
+        "bone": "rightForearm",
+        "cube": 0,
+        "mesh_hash": 5245186601463521017,
+        "program": 114,
+        "texture": 170,
+        "light_intensity": 0.06732118874788284,
+        "vao": 26,
+        "vbo": 76,
+        "ebo": 77
+      },
+      {
+        "arm_issue_index": 2,
+        "bone": "rightForearm",
+        "cube": 1,
+        "mesh_hash": 5171214681722743377,
+        "program": 114,
+        "texture": 170,
+        "light_intensity": 0.06732118874788284,
+        "vao": 27,
+        "vbo": 78,
+        "ebo": 79
+      }
+    ],
+    "source_candidate_counts": {
+      "right_arm_raster": 7315,
+      "visible_opaque_candidates": 1435,
+      "foreground_arm_candidates": 167
+    },
+    "probes": [
+      {
+        "pixel_gl": [
+          1124,
+          100
+        ],
+        "bone": "rightForearm",
+        "cube": 0,
+        "margin": 0.3321343940208573,
+        "texel_xy_from_top": [
+          75,
+          72
+        ],
+        "authored_rgba": [
+          190,
+          141,
+          106,
+          255
+        ],
+        "expected_rgba": [
+          52,
+          36,
+          25,
+          255
+        ],
+        "observed_rgba": [
+          52,
+          36,
+          25,
+          255
+        ],
+        "staged_depth": {
+          "expected": [
+            0.9500820903790401,
+            0.9500820903790401
+          ],
+          "actual": [
+            0.950082004070282,
+            0.950082004070282
+          ]
+        }
+      },
+      {
+        "pixel_gl": [
+          1262,
+          0
+        ],
+        "bone": "rightArm",
+        "cube": 0,
+        "margin": 0.16975999474216005,
+        "texel_xy_from_top": [
+          8,
+          74
+        ],
+        "authored_rgba": [
+          204,
+          187,
+          149,
+          255
+        ],
+        "expected_rgba": [
+          57,
+          51,
+          39,
+          255
+        ],
+        "observed_rgba": [
+          57,
+          51,
+          39,
+          255
+        ],
+        "staged_depth": {
+          "expected": [
+            0.9363210648333797,
+            0.9363210648333797
+          ],
+          "actual": [
+            0.9363210201263428,
+            0.9363210201263428
+          ]
+        }
+      },
+      {
+        "pixel_gl": [
+          1018,
+          6
+        ],
+        "bone": "rightForearm",
+        "cube": 0,
+        "margin": 0.1673139168812009,
+        "texel_xy_from_top": [
+          71,
+          73
+        ],
+        "authored_rgba": [
+          187,
+          138,
+          103,
+          255
+        ],
+        "expected_rgba": [
+          51,
+          35,
+          24,
+          255
+        ],
+        "observed_rgba": [
+          51,
+          35,
+          24,
+          255
+        ],
+        "staged_depth": {
+          "expected": [
+            0.9541519232725469,
+            0.9541519232725469
+          ],
+          "actual": [
+            0.9541522264480591,
+            0.9541522264480591
+          ]
+        }
+      }
+    ],
+    "foreground_arm_control": {
+      "pixel_gl": [
+        1060,
+        94
+      ],
+      "tool_depth": 0.9529038931088375,
+      "staged_depth": {
+        "expected": [
+          0.9501875094596752,
+          0.9501875094596752
+        ],
+        "actual": [
+          0.9501873850822449,
+          0.9501873850822449
+        ]
+      }
+    },
+    "maximum_pose_matrix_error": 2.1669723082595738e-06,
+    "thresholds": {
+      "rgb": 2,
+      "depth": 1.5497207655812417e-05,
+      "matrix": 1.52587890625e-05,
+      "margin": 0.12,
+      "separation_pixels": 24
+    },
+    "inputs": {
+      "report_sha256": "029808c03da7a44bd08738b02d8e5999e1e4319f86e86ba16963e125b9080181",
+      "fixture_sha256": "54b9f6a1c58ac52d57944afcaa9a1255089242703781955b92f3d43e061b5b8f",
+      "pre_gui_rgba_sha256": "708a2b4addd2ceac231199c16fe7dc46a0ac75f9853410d96ae0e1ee47ac468b",
+      "level0_skin_rgba_sha256": "ec5faec8e3faec374a5d6e87c9f078c9c0174c4d0d8cf8abcb563c6a038cac57",
+      "depth_sha256": [
+        "f357ad962bb030e1cc943393c3fec06b4eddd69c7eec59cc665ffdac853948f8",
+        "a0fbd82a1c131c017fd21692315e03a98c8a5a2d0f24e4c514329d0626c14752"
+      ],
+      "arm_source_sha256": "a9941d73ce3f369721db98697f5009526e4cf5a7b9c03b623968bdcab299ff96",
+      "skin_source_sha256": "f9a5f5ac913848f162c6b28386b5ccb4bd9ebfc9b15ce18fa55fab256d5b0f9d",
+      "shader_sha256": {
+        "vshader.glsl": "13a3bf316f000e0f3fb863656f08dd88ac4e96b7e8ddb95d5ffceeab37401dd9",
+        "fshader_fp_legacy_item.glsl": "0b10ae37bda5439d7e69c7a61c102e5137f09454939648162a3ece72489b9733"
+      }
+    },
+    "scope": "direct right-arm RGBA with both arm/tool depth stages; studio and fallback are separate cases"
+  },
+  "readback": {
+    "preGUI": "Full1600x900 bottom-up RGBA8 before GUI, not postGUI PNG",
+    "atlas": "Actual bound256x256 level0 RGBA bytes all262144 equal decoded pinned source PNG; native production upload preserves PNG row0 as texture row0.",
+    "receipt": "Accepted exact PBO/PACK5/readFBO/readBuffer/activeTexture/unit0binding restoration and empty GL error groups for each native transfer.",
+    "driver_controls": "Actual nondefault readbuffer GL_NONE/PBO/PACK/activeunit3/unit0binding restored. PBO sentinel and destination guards unchanged; wrong atlas extent and short destination refused."
+  },
+  "actual_GL_driver": {
+    "status": "PASS",
+    "driver": "AMD Radeon (TM) Graphics",
+    "version": "3.3.0 Core Profile Context 22.20.27.09.230330",
+    "phases": [
+      "world_zero",
+      "world_quarter",
+      "world_one",
+      "studio_after_world"
+    ],
+    "scope": "Actual authored6arm draws and three right-owned color/depth probes per phase on isolated constant atlas. world gain0/.25/1, defaultstudio at .25 remains unlit. Separate from source-native skin/field proof.",
+    "existing_legacy_driver": "PASS9 rows and actual loose/provider controls with required CUBA_VISUAL_BLACK_TRACE=1"
+  },
+  "retained_setup_failures": {
+    "first_CXX17_compile": "MSVC C3493 width/height lambda capture. Narrow callback-context fixaf757c4d7; first log retained, corrected buildPASS.",
+    "first_old_driver_invocation": "Missing required CUBA_VISUAL_BLACK_TRACE=1 produced setup failure after9 rows; original JSON/log retained. Corrected required environment PASS; no product semantics changed."
+  },
+  "negative_controls": {
+    "passed": 5,
+    "names": [
+      "wrong-right-arm-uniform-gain",
+      "wrong-left-arm-program",
+      "wrong-rgba-readback-restoration",
+      "black-fixed-pre-gui-rgb",
+      "wrong-observed-skin-level0-texel"
+    ],
+    "pristine_restored_full_reference_byte_equal": true,
+    "reference_sha256": "17fcdca4ae8e533648f904f62de26a25c30c38c1dcd6ecb1cf2f962f5f399402",
+    "originals_unchanged": true
+  },
+  "artifacts": {
+    "native/staging-manifest.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/staging-manifest.json",
+      "size_bytes": 10605,
+      "sha256": "c568b24d717915c9c9097ad436785f3799b7a6fb97737bcdeeb96650b4283bac"
+    },
+    "native/staging-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/staging-prereg-r1.json",
+      "size_bytes": 2488,
+      "sha256": "cbcd99de39dca18bab2810d579255e4ad0ff34090305e49dc415d39099e1e77d"
+    },
+    "native/implementation-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/implementation-prereg-r1.json",
+      "size_bytes": 2329,
+      "sha256": "5c25bd3e393c45adc8eb6488920fd9ff11b2ad7ff5df0f319d21bec61b143703"
+    },
+    "native/request.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/request.json",
+      "size_bytes": 387,
+      "sha256": "47b80a028ef426d27548a483b84b87dc08d688f1a26b4a78c077f4687a4593ac"
+    },
+    "native/fixture.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/fixture.json",
+      "size_bytes": 1298,
+      "sha256": "54b9f6a1c58ac52d57944afcaa9a1255089242703781955b92f3d43e061b5b8f"
+    },
+    "native/release-provenance.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/release-provenance.json",
+      "size_bytes": 318826,
+      "sha256": "70a7d9eb3bc0633cbc0af8afa99f1239a2d16de3ea89caf33822cbf06ded1f4c"
+    },
+    "native/verified-Cubatarium.exe": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/verified-Cubatarium.exe",
+      "size_bytes": 20492288,
+      "sha256": "4a3c70f0359938139635b484500a2df03b12b390a795d011148372b5d8c09f0b"
+    },
+    "native/runtime-invocation.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/runtime-invocation.json",
+      "size_bytes": 1115,
+      "sha256": "5253eb07c5c948f0be6e50c82d667de9f12cb3ebb9b08001a5f9334d20c0b881"
+    },
+    "native/flight.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/flight.json",
+      "size_bytes": 6039,
+      "sha256": "80475af10ec1997c262d8a9c2f0a53829eb9b4379ff121c0cf9695d7e10d2392"
+    },
+    "native/runtime/flight_sim_report.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/runtime/flight_sim_report.json",
+      "size_bytes": 2059,
+      "sha256": "21b04149e2219425330074a72059c85e92e5ccb36fb58cfb89c6e68b46148801"
+    },
+    "native/runtime-restoration.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/runtime-restoration.json",
+      "size_bytes": 346,
+      "sha256": "ca5f3f0a03086afd3fd8ac925ad29cd643d98de5b10190c8b5af4e94c3a08ca2"
+    },
+    "native/runtime-archive.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/runtime-archive.json",
+      "size_bytes": 796,
+      "sha256": "0061d553ac99e6473fe1043c5e0b19221cec92b93cef2b1b156632a20de38346"
+    },
+    "native/native.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/native.json",
+      "size_bytes": 55870,
+      "sha256": "029808c03da7a44bd08738b02d8e5999e1e4319f86e86ba16963e125b9080181"
+    },
+    "native/arm-material-reference-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/arm-material-reference-r1.json",
+      "size_bytes": 5231,
+      "sha256": "17fcdca4ae8e533648f904f62de26a25c30c38c1dcd6ecb1cf2f962f5f399402"
+    },
+    "native/provider-join-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/provider-join-r1.json",
+      "size_bytes": 2213,
+      "sha256": "3b523e0ddb9783c3ee51380627f057ef58ecd4467d0c1c77a0e5986f14e1da16"
+    },
+    "native/actual-copy-controls-r1/controls-summary.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/actual-copy-controls-r1/controls-summary.json",
+      "size_bytes": 10281,
+      "sha256": "d87573a23c3b246ba9559642178d14c4f7558314523e66a2b5d2776e0c212bc1"
+    },
+    "native/fp-arm.pre-gui.rgba8": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/fp-arm.pre-gui.rgba8",
+      "size_bytes": 5760000,
+      "sha256": "708a2b4addd2ceac231199c16fe7dc46a0ac75f9853410d96ae0e1ee47ac468b"
+    },
+    "native/fp-arm.skin-level0.rgba8": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/fp-arm.skin-level0.rgba8",
+      "size_bytes": 262144,
+      "sha256": "ec5faec8e3faec374a5d6e87c9f078c9c0174c4d0d8cf8abcb563c6a038cac57"
+    },
+    "native/fp-right-arm.depth-f32": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/fp-right-arm.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "f357ad962bb030e1cc943393c3fec06b4eddd69c7eec59cc665ffdac853948f8"
+    },
+    "native/fp-full.depth-f32": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/fp-full.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "a0fbd82a1c131c017fd21692315e03a98c8a5a2d0f24e4c514329d0626c14752"
+    },
+    "native/wood_pickaxe.png": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/wood_pickaxe.png",
+      "size_bytes": 827522,
+      "sha256": "318dfa857021e2ef28ebd6c73bc23a6583cbad216037da9f1ca3ae747ed582eb"
+    },
+    "driver-material-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/driver-material-r1.json",
+      "size_bytes": 18616,
+      "sha256": "fcd7b48870cfede83782f41b667e964347c8058dd3b45c2dec607093c2de5dcc"
+    },
+    "driver-material-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/driver-material-r1.log",
+      "size_bytes": 143,
+      "sha256": "5cab7ef9e4a9ec3b6b0581554586c8e571f0e758404316990325edec26e5f1e1"
+    },
+    "driver-regression-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/driver-regression-r1.json",
+      "size_bytes": 19148,
+      "sha256": "0e9fc499e26a1e5076ab21cf0877bf93b603aeb6e5338937d5deff9552ce1fe9"
+    },
+    "driver-regression-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/driver-regression-r1.log",
+      "size_bytes": 264,
+      "sha256": "a1b785b611da0ee83f91b13c1e2231e9949a02a72508bae8fb6b7bf762b34958"
+    },
+    "driver-regression-r1-trace.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/driver-regression-r1-trace.json",
+      "size_bytes": 19939,
+      "sha256": "723b0bb94ce6db10474e7c0bc19861a3018dc2cd7d196e91ecd8a4b5f1517a26"
+    },
+    "driver-regression-r1-trace.log": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/driver-regression-r1-trace.log",
+      "size_bytes": 496,
+      "sha256": "4d4cd60e5bed46ea08ce7bcb799bc7ce4371415012c7988b5f6655ecfc4c01f8"
+    },
+    "driver-release-build-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/driver-release-build-r1.log",
+      "size_bytes": 18765,
+      "sha256": "d3752895f345d11cade4b7cf12f045ad080845aef90bc02e41012dffa5c94354"
+    },
+    "driver-release-build-r1-cxx17.log": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/driver-release-build-r1-cxx17.log",
+      "size_bytes": 14475,
+      "sha256": "c2abd0fc2258852ad8db3a461bfe57486fbeff457a08c37b77584d73b7d1c4e2"
+    },
+    "desktop-release-build-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/desktop-release-build-r1.log",
+      "size_bytes": 15977,
+      "sha256": "c524d247cda9789784a1ea88f54c06f5a3e6ef4c3628133c0221561ca3a3fc4e"
+    },
+    "actual-copy-controls-r1.py": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/actual-copy-controls-r1.py",
+      "size_bytes": 9675,
+      "sha256": "3da084c7cd6238a682b580fbd3b683a40fc5ebeb1f89e41d3efa4ac7d4da1ea8"
+    },
+    "stage-fixture-r1.py": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/stage-fixture-r1.py",
+      "size_bytes": 10696,
+      "sha256": "2b7c7a25797b0ab8edc3de83847b4645dec1c4eb02670b743f8d9036a7d5c188"
+    },
+    "run-native-r1.py": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/run-native-r1.py",
+      "size_bytes": 4190,
+      "sha256": "9e20c4e97996e104545e48a109c6e01bbf0c26a119d57a49548988c70e282748"
+    },
+    "protected-before-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/protected-before-r1.json",
+      "size_bytes": 10594,
+      "sha256": "32fc15e15101028618eb94af79670088a1421c3dc8d661605845d4263a3702d3"
+    },
+    "runtime-preservation-r1-final.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/runtime-preservation-r1-final.json",
+      "size_bytes": 3586,
+      "sha256": "3620bf83ad13bd8eb9bbdfa07c846387a8e152ac6e98ca3d7d5a48de581b04f5"
+    },
+    "staging-r1/policy-decision.json": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/staging-r1/policy-decision.json",
+      "size_bytes": 1313,
+      "sha256": "bd982fb99e5ca99e9a9090f0505466841db4fa8c931d614758ab812b11e4da80"
+    },
+    "native/raw_log_0": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/native-r1/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-125924.9496",
+      "size_bytes": 12021094,
+      "sha256": "3987177bf7a9c5e44f19068258e9454c19829acb13b9d9d863905462b4ae4091"
+    }
+  },
+  "baseline_masters": [
+    {
+      "path": "build/desktop-msvc/s5-fp-arm-material/baseline-masters-5d2b360d8/ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json",
+      "size_bytes": 174703,
+      "sha256": "06ff4c00f23b4938f4cb9793bf5f925e19bbdb0107eafc1b5a65757f82ae39c0"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-arm-material/baseline-masters-5d2b360d8/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 175940,
+      "sha256": "fd961cf5022a4dbab136fbe8177475f4d456671bb7fe54c03f781f275f35507b"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-arm-material/baseline-masters-5d2b360d8/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 115324,
+      "sha256": "cd7f3270a46226dc733223dbc94125c9d489c6ebea2a4d74a17ea7ca1a1ea5bd"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-arm-material/baseline-masters-5d2b360d8/ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+      "size_bytes": 1016193,
+      "sha256": "0a0020f5c925260456923adb0ef3553c083154ee8f0e59ccfdee07b7dd4ad3a9"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-arm-material/baseline-masters-5d2b360d8/S4_02_QUEUE_LIFECYCLE_CARD_2026_11_20.md",
+      "size_bytes": 1218317,
+      "sha256": "fff38b8000713f04186aa4545dd97149dfa8a288291e061cab09314843aecfc4"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-arm-material/baseline-masters-5d2b360d8/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "size_bytes": 186518,
+      "sha256": "118d86a93ce71bf659c4b0a731f04ba32aa7c7924f111950d794e7a07f6f2046"
+    }
+  ],
+  "limitations": [
+    "All6actual pose/MVP/FNV/program/skin bindings verified; detailed material/UV/uniform state is right3issues only.",
+    "Direct native RGB probes cover rightArm0 and rightForearm0. Left/rightForearm1 direct RGB, other skins/poses/motions/rooms, fallback-arm native and other backends remain OPEN.",
+    "Held block and procedural item fallback physical migration remain OPEN; arm shader selection does not close them.",
+    "No native performance/memory verdict from this no-metrics material run. Full native CPU/GPU/backend/performance/memory matrix requires final frozen source refresh.",
+    "S4.02 E11/C06/E12 W81 provider/whole-runtime boundary and all remaining original S0-S6 gates, historical9pending and requested2k/actual1924x1055 profile distinction remain OPEN."
+  ],
+  "package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

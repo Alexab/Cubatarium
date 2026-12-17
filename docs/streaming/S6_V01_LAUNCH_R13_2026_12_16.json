@@ -1,0 +1,40 @@
+{
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "r12": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R12_RESULT_2026_12_16.json",
+    "sha256": "b3b192388809fedc86c739776efaafeee18178f6e342033ebc8689d68a9ebaf0",
+    "bytes": 11689
+  },
+  "pack": "EngineSmoke_rgb_653fd326296d470292b820582e3b44f9",
+  "pack_hash": "eb41690eb30c8849dcb2cbc00c93badcb780797a08463e47ac219a3a7cb3480f",
+  "world": "beb8e9d6d3fc086fe64f74b474d17c63cf39da3af2afee5488c37d5d302650af",
+  "tests": [
+    [
+      "python",
+      "-B",
+      "tools/test_engine_source_chain.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "docs/streaming/readers/v01_cave.py"
+    ]
+  ],
+  "timeout_seconds": 240,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r13",
+  "criteria": [
+    "Verify archived W261 cave identity, pose, seed, catalog and stone cell plus external RGB overlay. Reject changed world hash, pack and pose.",
+    "Drive source-edit-return CLI on real copy through flight_sim_run child boundary, check strict route and clone identity, config restore, no game launch or acceptance."
+  ],
+  "build": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "build_timeout_seconds": 1200
+}

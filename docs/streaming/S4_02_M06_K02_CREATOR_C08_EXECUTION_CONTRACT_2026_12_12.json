@@ -1,0 +1,138 @@
+{
+  "status": "REGISTERED_C08_BEFORE_NUMERIC_PRODUCTION_IMPLEMENTATION",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08",
+  "baseline_head": "e9afa5ad24cdec511031eee43d487f19b2bc1415",
+  "scope": "Numeric terrain predecessor plus actual admitted future input; then same-world/frame/clock/context five-source join. C01-C07 stay accepted. No global N, M06, N14 or A05 acceptance implied.",
+  "source_gap_evidence": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-input-map-r3\\source-map.json",
+    "bytes": 4015,
+    "sha256": "086cfa10afda8966c95edb12c3360e9630f016e17e1b092e6d8cf0a943d56250"
+  },
+  "source_preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-input-map-r3\\preimages\\src\\World\\Chunks\\TerrainCreationSource.h",
+      "bytes": 5662,
+      "sha256": "854ec621ebaace218c25423742b64feedae7728435025df118735d5e50317690"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-input-map-r3\\preimages\\src\\World\\Chunks\\ChunkManager.h",
+      "bytes": 16513,
+      "sha256": "78e140ab4b3a17631c002154cfea5027badc61d7d05d5fe1bd5d64dce1994b11"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-input-map-r3\\preimages\\src\\World\\Core\\CooperativeTerrainInputSource.h",
+      "bytes": 1737,
+      "sha256": "0f7573a5938cf937291b5fabe5ae858226c12bac80edf1b90ce0e371f223d7a9"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-input-map-r3\\preimages\\src\\World\\Core\\CooperativeTerrainDirectSource.h",
+      "bytes": 1039,
+      "sha256": "53c7059830644ffe0b19b45ee50dcf8d1a818107f7e44df90ff2248c3bb07454"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-input-map-r3\\preimages\\src\\World\\Core\\WorldCooperativeOps.cpp",
+      "bytes": 156520,
+      "sha256": "320dab15acd3161079235e605682e001d29fb7b341b80e7a0fdc8ef9b04717cc"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-input-map-r3\\preimages\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "bytes": 401272,
+      "sha256": "c9ed2211e3b887649827aaf446f9719d2872203424c7b9aacad6dd8fb677ceab"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-input-map-r3\\preimages\\src\\World\\Streaming\\CooperativeTerrainHandoffSource.h",
+      "bytes": 4107,
+      "sha256": "25faffc81e7a477e02b930c6cf9f3310216e7baa53a6340246fe2e41b0d2417d"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-input-map-r3\\preimages\\src\\World\\Core\\World.cpp",
+      "bytes": 674772,
+      "sha256": "75a0b24f84dea1aa4769449ad924d8230414fbaa7eb5c584344a25e1d8905d51"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-input-map-r3\\preimages\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "bytes": 316007,
+      "sha256": "feaec84c3fa8d498a2fce7000ae4236c9130e92ac4ed40b43b6960d7724dc323"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-input-map-r3\\preimages\\src\\World\\Chunks\\ChunkLoadScheduler.cpp",
+      "bytes": 53314,
+      "sha256": "d0b01a31cb6b317a903a0895bd3bb198dfe8e342c2d3dd774fe7226a00d0870d"
+    }
+  ],
+  "findings": [
+    "Exactly twelve production BeginTerrainProducerInput call sites qualify caller context; current state explicitly supplies no future numeric ceiling.",
+    "GetTerrainColumnBounds has one occurrence in production cpp: its definition, no production caller. Its actual queued generation patch therefore is not currently joined by ReadCooperativeTerrainHandoffSource.",
+    "Direct publishes the whole current patch before the actual GenerateColumn call; retain this ordering. It preserves prior declarations and retained generator extent, not an unconditional bound for a newly configured unsampled plan.",
+    "Do not replace missing admitted-input evidence by installed declarations, live census, cumulative attempts, historical peaks, worker depth or fixed sample list."
+  ],
+  "cases": [
+    {
+      "id": "T01",
+      "status": "SOURCE_GAP_VERIFIED",
+      "gate": "Pin actual context-entry sites, real queued plan accessor, current handoff joins and exact source preimages. Source review only."
+    },
+    {
+      "id": "T02",
+      "status": "OPEN",
+      "gate": "Establish checked closed cardinality expression from retained predecessor and real admitted inputs. Account public-edit preflight; streamer ordinary threshold plus required entry bypass footprint; synchronous ingress; async IO admitted result; cooperative legacy/spatial/direct/worker inputs; generation queued/preparing/published outputs; loaded-only and same-XZ vertical writers. Distinguish future input from retained installed contributions. Missing/preparing unknown cannot become zero. Evaluate candidate on actual producer inputs before selecting production state changes."
+    },
+    {
+      "id": "T03",
+      "status": "OPEN",
+      "gate": "Bind any new numeric descriptor to actual producer admission before its first possible cold write. Old/current settings, generator identities, physical output leases and retained predecessors survive retarget/config changes; no new quota, job loss or passive source allocation. If extra fixed fields are required, price them and revalidate only affected accepted layout dependencies."
+    },
+    {
+      "id": "T04",
+      "status": "OPEN",
+      "gate": "Real multi-call positive terrain cases: ordinary/entry/direct placement, synchronous generation, scheduler/IO delivery, cooperative direct/worker/legacy/spatial, vertical/loaded-only and inactive empty. Actual store cardinality used only as consistency check against independent admitted-input expression."
+    },
+    {
+      "id": "T05",
+      "status": "OPEN",
+      "gate": "Actual lifecycle/refusal/cancel/clear/replacement/same-world/clock/revision cases. Capture before producer mutation; reject stale snapshots, preserve prior work through admission refusal, and keep retained old output counted until last actual owner release."
+    },
+    {
+      "id": "T06",
+      "status": "OPEN",
+      "gate": "Finite expected rejection controls: missing domain, unsupported producer, unbound generator/config, unknown or preparing output, signed coordinate/product/sum overflow, expired clock, foreign world, stale frame/revision/context. Restore exact original inputs for positives. Eight passive queries allocate zero and retain owners."
+    },
+    {
+      "id": "T07",
+      "status": "OPEN",
+      "gate": "Join actual Interest, Terrain, Generation, Relight and IO contributions with checked sum and same world/frame/clock/context association. Four accepted numeric sources reused by exact dependency; all five actual guard families must be covered, not isolated scalar tests."
+    },
+    {
+      "id": "T08",
+      "status": "OPEN",
+      "gate": "Changed-source Release regression routes, canonical Release/provenance, independent original-scope receipt/index/ledger/plan/commit/witness. C08 complete only after T01-T08; K02 acceptance still requires its full five-source proof. K03-K08/M07-M08/N15-N16/P3-P4 and A/V remain mandatory."
+    }
+  ],
+  "commands": {
+    "source_map": "python -B docs/streaming/readers/n14_m06_k02_creator_c08_input_map.py --output <fresh-artifact-directory>/source-map.json",
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "unit_build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "planned_numeric_route": "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-creator-numeric-union <fresh-report-path> (route not implemented or executed; register fixture cases before code)",
+    "desktop": "python -B tools/release_build_with_provenance.py",
+    "desktop_underlying": "cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8"
+  },
+  "timeouts_seconds": {
+    "source_reader": 1200,
+    "unit_build_or_process": 1200,
+    "canonical_build": 2400
+  },
+  "artifact_policy": "Fresh append-only n14-m06-k02-creator-c08-* directories; preserve all failures and preimages. Native only if a changed dependency needs it, via flight_sim_run.py/engine_smoke_run.py and Release executable.",
+  "not_executed": [
+    "numeric terrain production patch",
+    "new runtime numeric fixture",
+    "Release rebuild for C08",
+    "full five-source qualification"
+  ],
+  "T01_complete": true,
+  "C08_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false
+}

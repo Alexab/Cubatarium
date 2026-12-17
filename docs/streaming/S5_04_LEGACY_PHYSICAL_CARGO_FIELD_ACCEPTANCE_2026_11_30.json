@@ -1,0 +1,726 @@
+{
+  "schema": "s5.04.legacy-physical-cargo-field-acceptance.v1",
+  "status": "PASS_SCOPED_NATIVE_AND_RED_GREEN_PARENT_OPEN",
+  "scope": "One ordinary native Windows Release raw_meat physical legacy glTF cargo after real V grab, unpinned stock first-person indoor lit profile. The selected body's own scene-light request, independent current sample, actual GL issues, depth and strict RGB are joined in one frame.",
+  "master_package": "S5.04 OPEN",
+  "full_S0_S6_complete": false,
+  "fixed_native_profile": {
+    "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/staging-prereg-r1.json",
+    "size_bytes": 2860,
+    "sha256": "10049d81fb2217d0a5b7f5e1f3c93f207040bcc8b61336166c121bdcb0ec72a5"
+  },
+  "source_preflight": {
+    "path": "build/desktop-msvc/s5-legacy-physical-cargo/grabbed-profile-source-preflight.json",
+    "size_bytes": 5417,
+    "sha256": "6267b110a584809e1a2e93258d8882e87a6d710d55766f251b3dcaac122b4ae2"
+  },
+  "source": {
+    "core_fix_commit": "ee7e39677a3f7e81528c4a2c316fcf1f2bcbc62e",
+    "native_observer_commit": "a5631e857",
+    "independent_verifier_commit": "e19cc42a3",
+    "actual_release_git_sha": "ee7e39677a3f7e81528c4a2c316fcf1f2bcbc62e",
+    "actual_release_source_sha256": "1f8f25827974f94a62665160c5ea5439932a88495a3652cf404c8e5410d0d97c",
+    "release_provenance": {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/release-provenance.json",
+      "size_bytes": 316255,
+      "sha256": "24700ae82d099f082b46180386db946329b6b79050d303f67e31ea34585dd037"
+    },
+    "verified_executable": {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/verified-Cubatarium.exe",
+      "size_bytes": 20295168,
+      "sha256": "520b0d51668592e52158cb4a8e644fdfef2d05577f20e37e44132ccbd39fac30"
+    }
+  },
+  "red_green": {
+    "actual_before": {
+      "functional_fail": true,
+      "own_field_ready": [
+        0,
+        0
+      ],
+      "same_id_provider_requests": 0,
+      "bound_and_queue_light": [
+        1,
+        0
+      ],
+      "actual_gl_issues": 3,
+      "evidence": {
+        "path": "build/desktop-msvc/s5-legacy-physical-cargo/red-reproduction.json",
+        "size_bytes": 212446,
+        "sha256": "4bf52a5ed92f65017966ba777576e2ee882c0728b8e7124540701129bfb42b21"
+      }
+    },
+    "actual_after": {
+      "status": "PASS",
+      "own_field_ready": [
+        0,
+        0
+      ],
+      "same_id_provider_requests": 1,
+      "bound_and_queue_light": [
+        0,
+        0
+      ],
+      "actual_gl_issues": 3,
+      "evidence": {
+        "path": "build/desktop-msvc/s5-legacy-physical-cargo/green-regression.json",
+        "size_bytes": 1687,
+        "sha256": "10d26215e8391aed38667eb140d05cc48bf4f65e11b6d219927b35be0e38f6b0"
+      }
+    },
+    "unchanged_4_zero_demand_controls": [
+      {
+        "demand": false,
+        "name": "empty_zero_admission",
+        "passed": true,
+        "provider_requests": 0,
+        "queue_requests": 0
+      },
+      {
+        "demand": false,
+        "name": "missing_model_keeps_nonlegacy_cube_without_demand",
+        "passed": true,
+        "provider_requests": 0,
+        "queue_requests": 1
+      },
+      {
+        "demand": false,
+        "name": "distance_culled",
+        "passed": true,
+        "provider_requests": 0,
+        "queue_requests": 0
+      },
+      {
+        "demand": false,
+        "name": "clip_culled",
+        "passed": true,
+        "provider_requests": 0,
+        "queue_requests": 0
+      }
+    ],
+    "previous_FP_icon_held_worn_loose_regression": {
+      "status": "PASS",
+      "retained_driver_rows": 9,
+      "evidence": {
+        "path": "build/desktop-msvc/s5-legacy-physical-cargo/driver-regression.json",
+        "size_bytes": 19936,
+        "sha256": "000384b0d11bd2f7cf69cceeb4650b32df3c8d6e321c87f25a0c51a5df307ad1"
+      }
+    },
+    "source_limits": "Legacy carried glTF needs own-field sampling after the existing admission gate. Modern carried ItemSurface behavior stays on its existing own-sample path; current native proof has legacy cargo scope. No claim for unrelated fallback bodies or the full consumer family."
+  },
+  "grab_identity": {
+    "actual_route": {
+      "after_carrier_id": 1,
+      "before_carrier_id": 0,
+      "body_id": 1,
+      "body_position": [
+        -4.2978104630719827e-08,
+        3.552500009536743,
+        0.9832243919372559
+      ],
+      "item_instance": 117704021483454465,
+      "routed_key": "V"
+    },
+    "capture_identity": {
+      "world_epoch": 4,
+      "streaming_frame_epoch": 395,
+      "actor_id": 1,
+      "item_instance": 117704021483454465,
+      "capture_sequence": 395,
+      "body_id": 1
+    },
+    "creature_generation": 2,
+    "actual_body_position": [
+      -2.3404943760851893e-08,
+      3.792306900024414,
+      0.5354427099227905
+    ],
+    "actual_physical_size": [
+      0.23999999463558197,
+      0.10000000149011612,
+      0.1599999964237213
+    ],
+    "actual_world_arms": "world_skeleton",
+    "actual_inventory_carry_hands": 1
+  },
+  "one_admitted_own_authority": {
+    "reported_actual_request_and_admission": [
+      1,
+      1
+    ],
+    "ordinary_field": {
+      "cell": [
+        0,
+        4,
+        1
+      ],
+      "field_incarnation": 84,
+      "field_revision": 4,
+      "packed": 192,
+      "physical": true,
+      "ready": true,
+      "state": 2
+    },
+    "separate_const_capture_field": {
+      "body_position": [
+        -2.3404943760851893e-08,
+        3.792306900024414,
+        0.5354427099227905
+      ],
+      "cell": [
+        0,
+        4,
+        1
+      ],
+      "field_incarnation": 84,
+      "field_revision": 4,
+      "packed": 192,
+      "physical": true,
+      "ready": true,
+      "rounded_cell_solid": false,
+      "state": 2
+    },
+    "independently_computed_cell": [
+      0,
+      4,
+      1
+    ],
+    "independent_field_channels": [
+      0,
+      12
+    ],
+    "encoded_legacy_gain": 0.2933199987411499,
+    "same_frame_native_provider_trace": {
+      "log": {
+        "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-094032.18220",
+        "size_bytes": 9512594,
+        "sha256": "60109b2c4d999a700909c509a294a2735f7ee45d0d47a926e2d3fab2e1fc953f"
+      },
+      "cargo_admitted_one_item_request": {
+        "line": 43649,
+        "text": "[SceneLightSample] world_epoch=4 frame_epoch=395 consumer=item consumer_identity=117704021483454465 velocity=(0.000000,0.000000,0.000000) cell=(0,4,1) coord=(0,0,0) physical=1 resident=1 state=2 ready=1 sky=0 block_light=12 field_incarnation=84 field_revision=4"
+      },
+      "different_carrier_body_request": {
+        "line": 43648,
+        "text": "[SceneLightSample] world_epoch=4 frame_epoch=395 consumer=creature consumer_identity=1 velocity=(0.000000,0.000000,0.000000) cell=(0,4,0) coord=(0,0,0) physical=1 resident=1 state=2 ready=1 sky=0 block_light=11 field_incarnation=84 field_revision=4"
+      },
+      "cargo_light": [
+        0,
+        12
+      ],
+      "own_cell": [
+        0,
+        4,
+        1
+      ],
+      "carrier_body_light": [
+        0,
+        11
+      ],
+      "carrier_body_cell": [
+        0,
+        4,
+        0
+      ]
+    }
+  },
+  "actual_GL": {
+    "actor_range": [
+      0,
+      6
+    ],
+    "appended_cargo_range": [
+      6,
+      9
+    ],
+    "actual_world_skeletal_arm_draws": 6,
+    "actual_legacy_cargo_draws": 3,
+    "actual_arm_source_vertices": 144,
+    "actual_arm_source_indices": 216,
+    "cargo_issue_rows": [
+      {
+        "queue_index": 6,
+        "mesh_hash": 4618448647543012608,
+        "index_count": 36,
+        "issues": 1,
+        "program": 55,
+        "texture": 307,
+        "stamped_sky_block": [
+          0.0,
+          0.800000011920929
+        ],
+        "uniform_sky_block": [
+          0.0,
+          0.800000011920929
+        ],
+        "uniform_lit_enabled": 1.0,
+        "uniform_tint": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "uniform_fog_factor": 0.0,
+        "uniform_fog_enabled": 0.0
+      },
+      {
+        "queue_index": 7,
+        "mesh_hash": 16234585054856158208,
+        "index_count": 36,
+        "issues": 1,
+        "program": 55,
+        "texture": 307,
+        "stamped_sky_block": [
+          0.0,
+          0.800000011920929
+        ],
+        "uniform_sky_block": [
+          0.0,
+          0.800000011920929
+        ],
+        "uniform_lit_enabled": 1.0,
+        "uniform_tint": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "uniform_fog_factor": 0.0,
+        "uniform_fog_enabled": 0.0
+      },
+      {
+        "queue_index": 8,
+        "mesh_hash": 7878815335846496960,
+        "index_count": 36,
+        "issues": 1,
+        "program": 55,
+        "texture": 307,
+        "stamped_sky_block": [
+          0.0,
+          0.800000011920929
+        ],
+        "uniform_sky_block": [
+          0.0,
+          0.800000011920929
+        ],
+        "uniform_lit_enabled": 1.0,
+        "uniform_tint": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "uniform_fog_factor": 0.0,
+        "uniform_fog_enabled": 0.0
+      }
+    ],
+    "max_abs_independent_cargo_source_mvp_error": 8.606617951656403e-08
+  },
+  "source_geometry_depth_RGB": {
+    "choice": "Fixed probes chosen using original legacy mesh projected from the independently reconstructed carried-body transform and conservative actually issued world-arm source geometry. Measured depth and colors checked after selection.",
+    "source_candidate_counts": {
+      "visible": 377,
+      "overlapping_source_centers": 87,
+      "strict_foreground": 13
+    },
+    "thresholds": {
+      "margin": 0.12,
+      "separation": 24,
+      "matrix": 1.52587890625e-05,
+      "depth": 1.5497207655812417e-05,
+      "rgb": 2
+    },
+    "expected_RGBA": [
+      56,
+      38,
+      19,
+      255
+    ],
+    "actual_three_RGB_and_depth": [
+      {
+        "pixel_gl": [
+          787,
+          383
+        ],
+        "queue_index": 6,
+        "margin": 0.32403854210920097,
+        "expected_depth": 0.9277331682498746,
+        "observed_depth": 0.9277331233024597,
+        "pixel_png": [
+          787,
+          516
+        ],
+        "actual_rgba": [
+          56,
+          38,
+          19,
+          255
+        ],
+        "match": true
+      },
+      {
+        "pixel_gl": [
+          805,
+          341
+        ],
+        "queue_index": 6,
+        "margin": 0.18886363325375954,
+        "expected_depth": 0.9283569990136828,
+        "observed_depth": 0.9283568263053894,
+        "pixel_png": [
+          805,
+          558
+        ],
+        "actual_rgba": [
+          56,
+          38,
+          19,
+          255
+        ],
+        "match": true
+      },
+      {
+        "pixel_gl": [
+          829,
+          377
+        ],
+        "queue_index": 6,
+        "margin": 0.12166460058611922,
+        "expected_depth": 0.9271785468909933,
+        "observed_depth": 0.9271786212921143,
+        "pixel_png": [
+          829,
+          522
+        ],
+        "actual_rgba": [
+          56,
+          38,
+          19,
+          255
+        ],
+        "match": true
+      }
+    ],
+    "distinct_earlier_arm_foreground_control": {
+      "pixel_gl": [
+        827,
+        345
+      ],
+      "queue_index": 2,
+      "margin": 0.15635372434025263,
+      "expected_depth": 0.9160730111287435,
+      "observed_depth": 0.9160729050636292,
+      "predicted_cargo_depth": 0.9267033150491035
+    },
+    "max_abs_world_depth_delta": 1.727082934444013e-07,
+    "depth_profile": {
+      "stage": "post-world-pre-gui",
+      "viewport": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "framebuffer": 0,
+      "read_framebuffer": 0,
+      "clear_depth": 1.0,
+      "depth_bits": 24,
+      "component_type": 35863,
+      "samples": 0,
+      "sample_buffers": 0,
+      "depth_range": [
+        0.0,
+        1.0
+      ],
+      "context_profile_mask": 1,
+      "gl_errors": {
+        "prior": {
+          "codes": [],
+          "truncated": false
+        },
+        "profile": {
+          "codes": [],
+          "truncated": false
+        }
+      },
+      "readback": {
+        "accepted": true,
+        "after": {
+          "pack_alignment": 4,
+          "pack_row_length": 0,
+          "pack_skip_pixels": 0,
+          "pack_skip_rows": 0,
+          "pack_swap_bytes": 0,
+          "pixel_pack_buffer": 0,
+          "read_framebuffer": 0
+        },
+        "after_observed": true,
+        "before": {
+          "pack_alignment": 4,
+          "pack_row_length": 0,
+          "pack_skip_pixels": 0,
+          "pack_skip_rows": 0,
+          "pack_swap_bytes": 0,
+          "pixel_pack_buffer": 0,
+          "read_framebuffer": 0
+        },
+        "before_observed": true,
+        "errors": {
+          "post_snapshot": {
+            "codes": [],
+            "truncated": false
+          },
+          "prior": {
+            "codes": [],
+            "truncated": false
+          },
+          "read": {
+            "codes": [],
+            "truncated": false
+          },
+          "restore": {
+            "codes": [],
+            "truncated": false
+          },
+          "setup": {
+            "codes": [],
+            "truncated": false
+          },
+          "snapshot": {
+            "codes": [],
+            "truncated": false
+          }
+        },
+        "read_attempted": true,
+        "receipt_inline_bytes": 544,
+        "restore_attempted": true,
+        "setup_attempted": true,
+        "state_restored": true
+      }
+    },
+    "retained_depth": {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/legacy-physical-cargo.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "c1e34b07bb4e059bca2000f630b147f7b623c55b41a3adb1e2ce7281fc473e23"
+    }
+  },
+  "runtime": {
+    "wrapper_exit": 0,
+    "app_exit": 0,
+    "normal_shutdown": "PASS",
+    "strict_no_relocation": true,
+    "diagnostic_relocations": 0,
+    "no_teleport": true,
+    "native_frames": 395,
+    "requested_seconds": 45,
+    "metrics_requested": false,
+    "permanent_performance_qualification": "UNTESTED",
+    "config_exactly_restored": true,
+    "original_source_world_unchanged": true,
+    "archive": {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/runtime-archive.json",
+      "size_bytes": 765,
+      "sha256": "dd4a27e2d75c086eabcc6ebc8235a4e37433e9afb55648cc7ba56a95680a55fe"
+    }
+  },
+  "QA_memory": {
+    "outer_observer_inline_bytes": 992,
+    "depth_readback_receipt_stack_bytes": 544,
+    "logical_depth_float_payload_bytes": 5760000,
+    "scope": "One opt-in selected frame, extra body issue vector and serialized output. Borrowed source meshes; actual heap rounding and whole-runtime memory are outside this receipt."
+  },
+  "actual_copied_controls": {
+    "count": 13,
+    "original_inputs_unchanged": true,
+    "full_pristine_reference_byte_equal": true,
+    "runner": {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/actual-copy-controls.py",
+      "size_bytes": 9923,
+      "sha256": "309b7b74dfa0a6eff1af1a3cdd58f613728930782b50e3a041cb35404f4ba4f5"
+    },
+    "receipt": {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/actual-copy-controls-r1/controls-summary.json",
+      "size_bytes": 19224,
+      "sha256": "05a4cc935b6ce77af92a8b85f4154d6aa6f2ff448e7e686bbfcaca62559c9829"
+    }
+  },
+  "offline_tests": {
+    "total_passing": 43,
+    "new_passing": 8,
+    "log": {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/offline-reference-tests.log",
+      "size_bytes": 8063,
+      "sha256": "ed34f4384ee0d3987c55bf028cd9684c04dca23fb8e1d9742cd05eb3dfddb139"
+    }
+  },
+  "retained_artifacts": [
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/build-red.log",
+      "size_bytes": 17035,
+      "sha256": "a245aa6763ba2fcba26feb3d3adc817bdde07c201d1b92455c83ba504d8cb9a4"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/driver-red.log",
+      "size_bytes": 262,
+      "sha256": "7a445a32b1fb0919b2ef27c95ecfa7fc64ff8f2f35299574de97dde37da434fb"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/driver-red.json",
+      "size_bytes": 4761,
+      "sha256": "8a9db4f412edf2d74d20127d907214cdc29a8d212ae1668f927b7e5ddfe502fe"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/verified-driver-red.exe",
+      "size_bytes": 11037184,
+      "sha256": "54322d70d36a400f51937b3fe474381df6edf3544323e9ee4883e3ab15095680"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/build-green.log",
+      "size_bytes": 16574,
+      "sha256": "e26291752079e612ce9bc05f82c80499342ccf4613e26055e849bf63ed4e7121"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/driver-green.log",
+      "size_bytes": 266,
+      "sha256": "3c9aa6562e99f3d975bf846b50184f1a6f2630cf682c27c829d439c606fc9b58"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/driver-green.json",
+      "size_bytes": 4825,
+      "sha256": "53032014a460e1d3c1a95bc0663fb41af2599b9d1fd55ce051cf14e04a48f596"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/verified-driver-green.exe",
+      "size_bytes": 11037696,
+      "sha256": "009b06cce2657daa9a60af91baea6f089fbccc32596b7276df813814f25c47ca"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/driver-regression.log",
+      "size_bytes": 487,
+      "sha256": "2abbf71c2d0a56debf18a3ed2aa6608f88be73bac5edf1c95ab8236726db30da"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/desktop-release-build.log",
+      "size_bytes": 15977,
+      "sha256": "b61ed7c2980a40a2f91893d717f4fd9cbfe40144bd7a75db7ac11ea128010c2a"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/protected-before-native.json",
+      "size_bytes": 3078,
+      "sha256": "1ef77d87297f3c65deccec026d7d92cfc1ea7839646f6ad21dc7c09b64417508"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/request.json",
+      "size_bytes": 321,
+      "sha256": "00701ff105251a2660ca863843d871fb45dc57dfca9e74d0f4fa1328ce8b9b8b"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/fixture.json",
+      "size_bytes": 911,
+      "sha256": "35d5fd12c5111d1e8917494a6b6e6a80a3f62cbc8370668f28fa3179bf1258c1"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/config.original.json",
+      "size_bytes": 9774,
+      "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/config.requested.json",
+      "size_bytes": 8299,
+      "sha256": "e76a6c877bfd917c17f86940f3277559c9492bbb086a188f2296f9913ce46888"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/runtime-invocation.json",
+      "size_bytes": 1127,
+      "sha256": "59bca98c5385387c0b3354282e6dfab544975fd153f78e9cfa2f464539b200b1"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/runtime-restoration.json",
+      "size_bytes": 336,
+      "sha256": "46195d431c7bd9dc8626c32c8c780ab1273cbf6d0af411cd3fe28576db6b0595"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/native.json",
+      "size_bytes": 53772,
+      "sha256": "7a1f9e677521112df0f34f53c0a9643362f0b5500cf9fa691ee6ae0035c396b4"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/reference-r1.json",
+      "size_bytes": 3425,
+      "sha256": "ba02f5e28bcbe1081d68c3c38aa6a4c93b091b2d28994b4e7fbb41fccafc24a2"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/raw_meat-grabbed.png",
+      "size_bytes": 614752,
+      "sha256": "1d0a1ec33692a53943e9a8ae64d710244f4464d48f2fb0b49786993bb1646469"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/launcher.log",
+      "size_bytes": 825,
+      "sha256": "955c0df1fe5a9b766a62f4f5ab4ebc785f9216c5adf67d9cf8ffb4bc1a280dd8"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/flight.json",
+      "size_bytes": 6018,
+      "sha256": "ce0baab0ec91bbb31d5fc3b564795657a473a45a7e91ee9777bdbd6bf3757195"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/runtime/flight_sim_report.json",
+      "size_bytes": 2045,
+      "sha256": "11573a34e2c109bc910168e50add503c2158cd6940c30c17860c4103ab44f4ce"
+    },
+    {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/native-r1/runtime/desktop-normal-shutdown.json",
+      "size_bytes": 1716818,
+      "sha256": "07431a63abee6f7648d8bad40ca67817824d729952e5b0bdc50f520dd95d0888"
+    }
+  ],
+  "previous_held_evidence_preserved": [
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1/reference-r1.json",
+      "size_bytes": 2636,
+      "sha256": "c6639cbe1317e0944fa4d15fceeca34856106ac69ce33620c362b8d2bd5c999f"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/reference-r2.json",
+      "size_bytes": 3653,
+      "sha256": "a125ffa30370a9e74f94ffaa25e786fe547573d0c51e9881e5646dfd4becd106"
+    }
+  ],
+  "open": [
+    "Other legacy and modern cargo variants, worn/skinned RGB and any broader creature/item/transparent/wet/UI consumer rows.",
+    "First-person gameplay arm-lighting policy, remaining historical pending and render profile scopes.",
+    "Full S5.04, original S0-S6 native/performance/backend/memory matrices."
+  ],
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "final_stage_reconciliation": "OPEN",
+  "work_package_progress": {
+    "completed": 30,
+    "total": 42,
+    "full_S0_S6_complete": false
+  },
+  "retained_proposal": {
+    "path": "build/desktop-msvc/s5-legacy-physical-cargo/acceptance-proposal.json",
+    "size_bytes": 22158,
+    "sha256": "e036ea9b49dec423a183184a0aa66c8e149e24571d0afa822c4866a136f42b7c"
+  },
+  "final_runtime_preservation": {
+    "path": "build/desktop-msvc/s5-legacy-physical-cargo/runtime-preservation-final.json",
+    "size_bytes": 975,
+    "sha256": "63947a02387d453f2f918cececaaef5e9c203f9f817150c40eca7b0d366e7c9d"
+  },
+  "regression_registration": {
+    "name": "legacy_physical_cargo_light_driver_test",
+    "discovery": "CTest -N verified one registration",
+    "execution": "same Release driver executed directly with explicit fresh green report; existing regression produced nine rows",
+    "future_CTest_output": "fresh per-run directory and exclusive receipt"
+  },
+  "acceptance_limits": [
+    "One fixed first native grabbed profile only; no scene retuning or second run.",
+    "The earlier inventory-held R1 RGB FAIL and all historical raw FAIL/UNTESTED records remain unchanged.",
+    "Metrics disabled; native manifest git unknown and config empty are retained. Canonical external provenance binds source/EXE but does not qualify full manifest or performance gates.",
+    "No closure of S4.02, S5.04 or any final stage; all original S0-S6 requirements retained."
+  ]
+}

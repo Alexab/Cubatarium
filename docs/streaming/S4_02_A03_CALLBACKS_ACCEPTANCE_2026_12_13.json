@@ -1,0 +1,3430 @@
+{
+  "status": "PASS_A03_CALLBACKS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CALLBACKS_2026_12_13.json",
+    "sha256": "a147c1ebefd6985a723aa47abb444d1b27c9a01d48d91e6708118bb175d32fd6",
+    "bytes": 9927
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-callbacks-r1\\verification.json",
+    "sha256": "1ab191f3cba9e9314559f16b10492726db0d3aecb0e3e222ed0b85e01a234d5f",
+    "bytes": 107344
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_callbacks.py",
+    "sha256": "15342460c94c592e5dbb3454442e515ef780f62385d978c9a18e115725f77b7f",
+    "bytes": 38158
+  },
+  "result": {
+    "callback_rows": {
+      "roots": [
+        [
+          7,
+          1,
+          45,
+          0,
+          0,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          39,
+          1,
+          45,
+          0,
+          0,
+          0,
+          127,
+          0,
+          0,
+          0,
+          832,
+          0,
+          832,
+          832
+        ]
+      ],
+      "forced": [
+        [
+          7,
+          1,
+          45,
+          0,
+          0,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          39,
+          1,
+          45,
+          0,
+          0,
+          0,
+          127,
+          0,
+          0,
+          0,
+          832,
+          0,
+          832,
+          832
+        ]
+      ]
+    },
+    "worldowned": {
+      "cases": [
+        {
+          "active": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "callback_capture_inline": [
+            8,
+            0,
+            8,
+            8,
+            8,
+            8,
+            0,
+            8,
+            8,
+            8
+          ],
+          "callback_requests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cold": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "descriptor": 0,
+          "image_mode": 0,
+          "lighting_kind": 3,
+          "lighting_requests": 16,
+          "spawn": [
+            6128,
+            0,
+            10816,
+            0,
+            14344,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            78
+          ],
+          "transition_upper": 207159
+        },
+        {
+          "active": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "callback_capture_inline": [
+            8,
+            0,
+            8,
+            8,
+            8,
+            8,
+            0,
+            8,
+            8,
+            8
+          ],
+          "callback_requests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cold": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "descriptor": 1,
+          "image_mode": 0,
+          "lighting_kind": 3,
+          "lighting_requests": 16,
+          "spawn": [
+            6128,
+            0,
+            10816,
+            0,
+            14344,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            78
+          ],
+          "transition_upper": 207159
+        },
+        {
+          "active": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "callback_capture_inline": [
+            8,
+            0,
+            8,
+            8,
+            8,
+            8,
+            0,
+            8,
+            8,
+            8
+          ],
+          "callback_requests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cold": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "descriptor": 2,
+          "image_mode": 0,
+          "lighting_kind": 3,
+          "lighting_requests": 16,
+          "spawn": [
+            6128,
+            0,
+            10816,
+            0,
+            14344,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            78
+          ],
+          "transition_upper": 207159
+        },
+        {
+          "active": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "callback_capture_inline": [
+            8,
+            0,
+            8,
+            8,
+            8,
+            8,
+            0,
+            8,
+            8,
+            8
+          ],
+          "callback_requests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cold": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "descriptor": 3,
+          "image_mode": 0,
+          "lighting_kind": 3,
+          "lighting_requests": 16,
+          "spawn": [
+            6128,
+            0,
+            10816,
+            0,
+            14344,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            78
+          ],
+          "transition_upper": 207159
+        },
+        {
+          "active": [
+            6128,
+            16,
+            10816,
+            0,
+            0,
+            80,
+            81920,
+            20480,
+            0,
+            0,
+            0,
+            156
+          ],
+          "callback_capture_inline": [
+            8,
+            0,
+            8,
+            8,
+            8,
+            8,
+            0,
+            8,
+            8,
+            8
+          ],
+          "callback_requests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cold": [
+            6128,
+            16,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "descriptor": 4,
+          "image_mode": 0,
+          "lighting_kind": 3,
+          "lighting_requests": 16,
+          "spawn": [
+            6128,
+            16,
+            10816,
+            0,
+            14344,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            78
+          ],
+          "transition_upper": 207175
+        },
+        {
+          "active": [
+            6128,
+            16,
+            10816,
+            0,
+            0,
+            80,
+            0,
+            20480,
+            0,
+            0,
+            0,
+            117
+          ],
+          "callback_capture_inline": [
+            8,
+            0,
+            8,
+            8,
+            8,
+            8,
+            0,
+            8,
+            8,
+            8
+          ],
+          "callback_requests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cold": [
+            6128,
+            16,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "descriptor": 5,
+          "image_mode": 0,
+          "lighting_kind": 3,
+          "lighting_requests": 16,
+          "spawn": [
+            6128,
+            16,
+            10816,
+            0,
+            14344,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            78
+          ],
+          "transition_upper": 207175
+        },
+        {
+          "active": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "callback_capture_inline": [
+            8,
+            0,
+            8,
+            8,
+            8,
+            8,
+            0,
+            8,
+            8,
+            8
+          ],
+          "callback_requests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cold": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "descriptor": 0,
+          "image_mode": 1,
+          "lighting_kind": 3,
+          "lighting_requests": 16,
+          "spawn": [
+            6128,
+            0,
+            10816,
+            0,
+            14344,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            78
+          ],
+          "transition_upper": 207159
+        },
+        {
+          "active": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "callback_capture_inline": [
+            8,
+            0,
+            8,
+            8,
+            8,
+            8,
+            0,
+            8,
+            8,
+            8
+          ],
+          "callback_requests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cold": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "descriptor": 1,
+          "image_mode": 1,
+          "lighting_kind": 3,
+          "lighting_requests": 16,
+          "spawn": [
+            6128,
+            0,
+            10816,
+            0,
+            14344,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            78
+          ],
+          "transition_upper": 207159
+        },
+        {
+          "active": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "callback_capture_inline": [
+            8,
+            0,
+            8,
+            8,
+            8,
+            8,
+            0,
+            8,
+            8,
+            8
+          ],
+          "callback_requests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cold": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "descriptor": 2,
+          "image_mode": 1,
+          "lighting_kind": 3,
+          "lighting_requests": 16,
+          "spawn": [
+            6128,
+            0,
+            10816,
+            0,
+            14344,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            78
+          ],
+          "transition_upper": 207159
+        },
+        {
+          "active": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "callback_capture_inline": [
+            8,
+            0,
+            8,
+            8,
+            8,
+            8,
+            0,
+            8,
+            8,
+            8
+          ],
+          "callback_requests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cold": [
+            6128,
+            0,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "descriptor": 3,
+          "image_mode": 1,
+          "lighting_kind": 3,
+          "lighting_requests": 16,
+          "spawn": [
+            6128,
+            0,
+            10816,
+            0,
+            14344,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            78
+          ],
+          "transition_upper": 207159
+        },
+        {
+          "active": [
+            6128,
+            16,
+            10816,
+            0,
+            0,
+            80,
+            81920,
+            20480,
+            0,
+            0,
+            0,
+            156
+          ],
+          "callback_capture_inline": [
+            8,
+            0,
+            8,
+            8,
+            8,
+            8,
+            0,
+            8,
+            8,
+            8
+          ],
+          "callback_requests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cold": [
+            6128,
+            16,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "descriptor": 4,
+          "image_mode": 1,
+          "lighting_kind": 3,
+          "lighting_requests": 16,
+          "spawn": [
+            6128,
+            16,
+            10816,
+            0,
+            14344,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            78
+          ],
+          "transition_upper": 207175
+        },
+        {
+          "active": [
+            6128,
+            16,
+            10816,
+            0,
+            0,
+            80,
+            0,
+            20480,
+            0,
+            0,
+            0,
+            117
+          ],
+          "callback_capture_inline": [
+            8,
+            0,
+            8,
+            8,
+            8,
+            8,
+            0,
+            8,
+            8,
+            8
+          ],
+          "callback_requests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cold": [
+            6128,
+            16,
+            10816,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          "descriptor": 5,
+          "image_mode": 1,
+          "lighting_kind": 3,
+          "lighting_requests": 16,
+          "spawn": [
+            6128,
+            16,
+            10816,
+            0,
+            14344,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            78
+          ],
+          "transition_upper": 207175
+        }
+      ],
+      "context_and_unknown_callback_controls": true,
+      "fresh_query_no_generator": true,
+      "generation_layout": [
+        6128,
+        16,
+        16,
+        0,
+        0,
+        80,
+        8,
+        4096,
+        1240,
+        192,
+        88,
+        264
+      ],
+      "identity_domain_coverage_controls": true,
+      "lighting_layout": [
+        8,
+        8,
+        16,
+        8
+      ],
+      "ordinary_equality_checks": 48,
+      "ordinary_lighting_requests": [
+        8,
+        8,
+        16
+      ],
+      "ordinary_observations": [
+        {
+          "active": 16999,
+          "cold": 16999,
+          "construction_attempts": 27,
+          "descriptor": 0,
+          "image_mode": 0,
+          "peak": 61421,
+          "spawn": 31382
+        },
+        {
+          "active": 16999,
+          "cold": 16999,
+          "construction_attempts": 27,
+          "descriptor": 1,
+          "image_mode": 0,
+          "peak": 61421,
+          "spawn": 31382
+        },
+        {
+          "active": 16999,
+          "cold": 16999,
+          "construction_attempts": 30,
+          "descriptor": 2,
+          "image_mode": 0,
+          "peak": 61421,
+          "spawn": 31382
+        },
+        {
+          "active": 16999,
+          "cold": 16999,
+          "construction_attempts": 30,
+          "descriptor": 3,
+          "image_mode": 0,
+          "peak": 61421,
+          "spawn": 31382
+        },
+        {
+          "active": 119612,
+          "cold": 17015,
+          "construction_attempts": 31,
+          "descriptor": 4,
+          "image_mode": 0,
+          "peak": 119612,
+          "spawn": 31398
+        },
+        {
+          "active": 37653,
+          "cold": 17015,
+          "construction_attempts": 31,
+          "descriptor": 5,
+          "image_mode": 0,
+          "peak": 61437,
+          "spawn": 31398
+        },
+        {
+          "active": 16999,
+          "cold": 16999,
+          "construction_attempts": 27,
+          "descriptor": 0,
+          "image_mode": 1,
+          "peak": 61421,
+          "spawn": 31382
+        },
+        {
+          "active": 16999,
+          "cold": 16999,
+          "construction_attempts": 27,
+          "descriptor": 1,
+          "image_mode": 1,
+          "peak": 61421,
+          "spawn": 31382
+        },
+        {
+          "active": 16999,
+          "cold": 16999,
+          "construction_attempts": 30,
+          "descriptor": 2,
+          "image_mode": 1,
+          "peak": 61421,
+          "spawn": 31382
+        },
+        {
+          "active": 16999,
+          "cold": 16999,
+          "construction_attempts": 30,
+          "descriptor": 3,
+          "image_mode": 1,
+          "peak": 61421,
+          "spawn": 31382
+        },
+        {
+          "active": 119612,
+          "cold": 17015,
+          "construction_attempts": 31,
+          "descriptor": 4,
+          "image_mode": 1,
+          "peak": 119612,
+          "spawn": 31398
+        },
+        {
+          "active": 37653,
+          "cold": 17015,
+          "construction_attempts": 31,
+          "descriptor": 5,
+          "image_mode": 1,
+          "peak": 61437,
+          "spawn": 31398
+        }
+      ],
+      "ordinary_query_allocate0": true,
+      "ordinary_refusal_prefixes": 352,
+      "parent_inline": [
+        20072,
+        1616,
+        64
+      ],
+      "raw_owner_callbacks_only": true,
+      "schema": "world-owned-storage.v1",
+      "scope": "Actual private world generation/lighting factories and ten stored callbacks. Whole generator and GPU lighting parent once;parent world/BlockWorld/function shells,borrowed resources,other callbacks/threads/CRT/GPU/process remain separately supplied source terms.",
+      "selected_final_live": 0,
+      "status": "PASS"
+    },
+    "callback_controls": {
+      "menu": [
+        45,
+        45,
+        7,
+        8,
+        true
+      ],
+      "in-game": [
+        45,
+        45,
+        7,
+        8,
+        true
+      ]
+    },
+    "producer": {
+      "domain": {
+        "actual_pools": 2,
+        "actual_workers": 4,
+        "alias64_deduplicated": true,
+        "builtin_owner_checked": true,
+        "calling_and_pool_thread_upper": 5,
+        "detached_key_rejected": true,
+        "detached_pool_rejected": true,
+        "distinct_catalogs": 2,
+        "distinct_storages": 2,
+        "escaped_registry_known_bytes": 65728,
+        "key_inline_bytes": 16,
+        "old_pack_expired_registry_retained": true,
+        "overflow_rejected": true,
+        "registry_final_payloads": 0,
+        "resource_union_known_bytes": 13344,
+        "schema": "catalog-runtime-domain-unit.v1",
+        "status": "PASS",
+        "unknown_owner_rejected": true,
+        "unrecognized_unowned_key_rejected": true
+      },
+      "cooperative": {
+        "cancel_text": 33208,
+        "cancelled_payloads": 0,
+        "completed_catalog_payloads": 0,
+        "completed_results": 8,
+        "content_roots_per_request": 4,
+        "final_text": 0,
+        "queued_requests": 8,
+        "queued_text": 33208,
+        "schema": "catalog-cooperative-dispatch-owners.v1",
+        "scope": "Production dispatch callable and pool,deterministic populator using actual TLS pin;not full procedural pipeline or cooperative scheduling acceptance",
+        "status": "PASS",
+        "unrelated_global_slots_held": 8,
+        "workers": 4
+      },
+      "retirement": {
+        "busy_retries": 512,
+        "cohort_debt0": true,
+        "constructor_exact_retry": true,
+        "constructor_refusal_prefixes": 7,
+        "cycles": [
+          {
+            "all_payloads_retired": true,
+            "busy_poll_ms": 0.0266,
+            "busy_retries": 64,
+            "cancellation_callback_valid": true,
+            "cycle": 0,
+            "pair_destroyed": 1
+          },
+          {
+            "all_payloads_retired": true,
+            "busy_poll_ms": 0.0209,
+            "busy_retries": 64,
+            "cancellation_callback_valid": true,
+            "cycle": 1,
+            "pair_destroyed": 1
+          },
+          {
+            "all_payloads_retired": true,
+            "busy_poll_ms": 0.0171,
+            "busy_retries": 64,
+            "cancellation_callback_valid": true,
+            "cycle": 2,
+            "pair_destroyed": 1
+          },
+          {
+            "all_payloads_retired": true,
+            "busy_poll_ms": 0.0242,
+            "busy_retries": 64,
+            "cancellation_callback_valid": true,
+            "cycle": 3,
+            "pair_destroyed": 1
+          },
+          {
+            "all_payloads_retired": true,
+            "busy_poll_ms": 0.0153,
+            "busy_retries": 64,
+            "cancellation_callback_valid": true,
+            "cycle": 4,
+            "pair_destroyed": 1
+          },
+          {
+            "all_payloads_retired": true,
+            "busy_poll_ms": 0.0192,
+            "busy_retries": 64,
+            "cancellation_callback_valid": true,
+            "cycle": 5,
+            "pair_destroyed": 1
+          },
+          {
+            "all_payloads_retired": true,
+            "busy_poll_ms": 0.016,
+            "busy_retries": 64,
+            "cancellation_callback_valid": true,
+            "cycle": 6,
+            "pair_destroyed": 1
+          },
+          {
+            "all_payloads_retired": true,
+            "busy_poll_ms": 0.0205,
+            "busy_retries": 64,
+            "cancellation_callback_valid": true,
+            "cycle": 7,
+            "pair_destroyed": 1
+          }
+        ],
+        "exact_successor_committed": true,
+        "max_visible_pairs": 1,
+        "scheduler_before_populator": true,
+        "schema": "generation-producer-retirement.v1",
+        "scope": "Actual production retirement helper and generation jobs. Caller retains same source graph until pool idle including closure retirement;not all runtime pools/process-exit/CRT/GPU/process acceptance.",
+        "status": "PASS",
+        "worst_busy_poll_ms": 0.0266
+      }
+    },
+    "producer_rows": {
+      "roots": [
+        [
+          7,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1336,
+          1,
+          26,
+          8,
+          0,
+          0,
+          0,
+          256,
+          0,
+          10608
+        ],
+        [
+          39,
+          1,
+          0,
+          8,
+          1,
+          0,
+          6,
+          0,
+          15,
+          0,
+          1,
+          21376,
+          16,
+          116,
+          8,
+          0,
+          48,
+          0,
+          256,
+          1,
+          10870
+        ]
+      ],
+      "forced": [
+        [
+          7,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1336,
+          1,
+          26,
+          8,
+          0,
+          0,
+          0,
+          256,
+          0,
+          10608
+        ],
+        [
+          39,
+          1,
+          0,
+          8,
+          1,
+          0,
+          6,
+          0,
+          15,
+          0,
+          1,
+          21376,
+          16,
+          116,
+          8,
+          0,
+          48,
+          0,
+          256,
+          1,
+          10870
+        ]
+      ]
+    },
+    "row_controls": {
+      "menu": [
+        18,
+        18,
+        true
+      ],
+      "in-game": [
+        18,
+        18,
+        true
+      ]
+    },
+    "external": {
+      "roots": [
+        [
+          7,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4800
+        ],
+        [
+          39,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          129084
+        ]
+      ],
+      "forced": [
+        [
+          7,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4800
+        ],
+        [
+          39,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          129084
+        ]
+      ]
+    },
+    "construction": {
+      "roots": [
+        [
+          7,
+          1,
+          4,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          3,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          24,
+          2,
+          9
+        ],
+        [
+          39,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ]
+      ],
+      "forced": [
+        [
+          7,
+          1,
+          4,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          3,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          24,
+          2,
+          9
+        ],
+        [
+          39,
+          1,
+          4,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          0,
+          3,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          22,
+          0,
+          0
+        ]
+      ]
+    },
+    "prior_sources": {
+      "history": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_HISTORY_ACCEPTANCE_2026_12_13.json",
+          "sha256": "5199ae538aea311479dea22efbae252dbec8ff5c42cff87b880f5888b04b968f",
+          "bytes": 4379
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\postcommit-witness.json",
+          "sha256": "42402991f81ac02bced1ad6de7dc3f2d13d8cad57f127f8ae302323050d69a35",
+          "bytes": 3147
+        },
+        "head": "15bd3bfe16468906605d617437f848873de8ed17"
+      },
+      "handoff": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_HANDOFF_ACCEPTANCE_2026_12_13.json",
+          "sha256": "2adf521f55d1d26958190944f1a842680f005c9b4042c75b188188ffbb0d93e2",
+          "bytes": 3871
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-handoff-r1\\postcommit-witness.json",
+          "sha256": "fbd12f9cf2a9a38e88c64fbea471463f9e113c1bd215f5368043ab8192d5952d",
+          "bytes": 3378
+        },
+        "head": "dc7b9590b9e9d8763388ddd702d457d45b06a290"
+      },
+      "version": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_VERSIONS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "09e5878dbb80f0e6183e8096215fe670fb3f4010ad6f19a6e7fe8128ade7e075",
+          "bytes": 10589
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-versions-r1\\postcommit-witness.json",
+          "sha256": "c636f86f1578dbab807355671fa78b4235288f3766449a01e6dc71ae40da7a33",
+          "bytes": 4398
+        },
+        "head": "5d1b0dd7e858c29e7590d319e9fd65890573e5ee"
+      },
+      "queued": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_QUEUED_ACCEPTANCE_2026_12_13.json",
+          "sha256": "dc7458e92e499f14213eee3d0644939052532085569de8bc70a0203e9dd338bf",
+          "bytes": 5439
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\postcommit-witness.json",
+          "sha256": "0f08ea27b083163c61f80fca8e387e0a97c60c0e3717e042d3c0a5a05dd6d336",
+          "bytes": 3936
+        },
+        "head": "21ffd2680687a305a2126c0f055732600963d226"
+      },
+      "child": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CHILDREN_ACCEPTANCE_2026_12_13.json",
+          "sha256": "34ee8ab686755d4ba53ce3bff6b153f279ffaf7a69744dae1d244f05ea276417",
+          "bytes": 6793
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2\\postcommit-witness.json",
+          "sha256": "f8bb71216161c8dca103d81d1a163c27a0be1c703a7a21571353ea1602331e8c",
+          "bytes": 3967
+        },
+        "head": "fa61dc13a071d2d74919889549e75e3a3ebf3721"
+      },
+      "liveversions": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_LIVEVERSIONS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "8e0c44c3c389b1c7c5d3994f71807d4e275d71ca47cbbc6d193880b73ff6916d",
+          "bytes": 18629
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-liveversions-r1\\postcommit-witness.json",
+          "sha256": "2ac21e9bb737601e2829055e6d52f368f5d2c09994ec33fb876edfb9f4acfc10",
+          "bytes": 5189
+        },
+        "head": "f49301ff2663e01010af7d6defc81411c215c686"
+      },
+      "registryowners": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_REGISTRYOWNERS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "22f1a9bbc69f7053750db6bf13b655ba59365780aab7ed93abdd233d7a401985",
+          "bytes": 52854
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-registryowners-r1\\postcommit-witness.json",
+          "sha256": "6b83e410fce33f6a4d9a066253d9f0a16aea549defd5e800c3bd24685ef4ed6c",
+          "bytes": 5187
+        },
+        "head": "32ec9b486da3a1ff4b0d33505e2b065cc122ddd5"
+      },
+      "root": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ROOTS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "13722552f8c33247a29df851c4ab1dfd53d97c2acd2ab21ddadf71f88c94fa72",
+          "bytes": 4008
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-roots-r1\\postcommit-witness.json",
+          "sha256": "9e38c02e5d17b6a03112bc1ae0e5b684a4a003c60b2b6cf59609b57be06e3bb3",
+          "bytes": 3488
+        },
+        "head": "31f8f26e1a92654d91dc2628315751e206121480"
+      },
+      "resource": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_RESOURCES_ACCEPTANCE_2026_12_13.json",
+          "sha256": "42ad8b32eb6538c3d1033c696c255926ba08d223587fbda54adaec9eb46c1b9c",
+          "bytes": 18697
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-resources-r1\\postcommit-witness.json",
+          "sha256": "a072bcd85cac4ece5933f39a1c4476264c2dba8994e335b024c067e47b61a166",
+          "bytes": 4611
+        },
+        "head": "621ebec0bc0465d16297c105350a063374699b9b"
+      },
+      "publication": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_RESOURCES_ALL_ACCEPTANCE_2026_12_13.json",
+          "sha256": "7cc928ad7f024cbb9738ef678319d95afac2dc36ba66b1cf0a3067ff8605cfde",
+          "bytes": 4923
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-resources-all-r2\\postcommit-witness.json",
+          "sha256": "8ae912c02021dc658fce396f9c2104c58d4e1e2de50a9d76aace2ea46eb7d14d",
+          "bytes": 3883
+        },
+        "head": "743f587f2bef648632a035fe1b0264eb186ab59d"
+      },
+      "definition": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_DEFINITIONS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "8368ec20c93c8abc820775845d1dae2a7ece4f5aa09d3a08e5f32597b8eece70",
+          "bytes": 4411
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-definitions-r1\\postcommit-witness.json",
+          "sha256": "6c3cff6c58f1061d2d4e90b5c1e94138bcea7ec1a91cd5d4037da3178e7e8113",
+          "bytes": 4124
+        },
+        "head": "a1e48198d0ba04e7eaedd154ea3c8df6d2c53f8d"
+      },
+      "prefab": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_PREFABS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "6dc269d4c09c0e56dd10e6f48e248842382e0046502f3f12a371b41275389ef0",
+          "bytes": 4268
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-prefabs-r1\\postcommit-witness.json",
+          "sha256": "665f682db0f739959f911079e7a1f6e3868c885e0420ea2e807be448e1b833ce",
+          "bytes": 4055
+        },
+        "head": "1d1a8dcc93c1fc8468fa332c1bc43a01016e38f5"
+      },
+      "bootentry": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_BOOTENTRY_ACCEPTANCE_2026_12_13.json",
+          "sha256": "82683f5be4ef85cc99abeafd385092c0c4a4c08d63938e1b81f48d27c13bf4d9",
+          "bytes": 12547
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-bootentry-r1\\postcommit-witness.json",
+          "sha256": "80e1a9b2b067ec17c88f869cc2fc47c7246b3a8e77df4c04a7cca36681fd093e",
+          "bytes": 4062
+        },
+        "head": "c377ad56da9edd1a228ee40632cc24e34b2e554c"
+      },
+      "input": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_INPUTS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "27f12413ae8d30bc716b7348896a30431d1b701fa81b8b52106767611d6ac707",
+          "bytes": 20683
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-inputs-r1\\postcommit-witness.json",
+          "sha256": "8d0cb04e1bdf8424a5d6664c3fbec96cdda4bb9d37e981fc9bc1a1b3cf42851e",
+          "bytes": 3575
+        },
+        "head": "2e767cd1e54795599fcf8d698fcbeba5b69a2017"
+      },
+      "jobtext": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_JOBTEXT_ACCEPTANCE_2026_12_13.json",
+          "sha256": "db94e26ce3cdfbf5d76e1f9abfcd30d94d91c836df1f358574a4010f0e2f3d17",
+          "bytes": 14707
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-jobtext-r2\\postcommit-witness.json",
+          "sha256": "f659760ae4469d7186cba3566493b522648504294e29fe7a8f860dacebd4cf30",
+          "bytes": 4956
+        },
+        "head": "5db89d64c534e48d940f19bf1cf9eea3387b1d95"
+      },
+      "escaped": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ESCAPED_ACCEPTANCE_2026_12_13.json",
+          "sha256": "9de23a5be41ba119829832a60581f3a1062473afce5c8a20db06f2a5c561791e",
+          "bytes": 56315
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-escaped-r1\\postcommit-witness.json",
+          "sha256": "ffc7bb1038a91b78c9c9ee21d4c6f4614fa6279ac759946541c12eeb1d955852",
+          "bytes": 4034
+        },
+        "head": "722e1a5326600043bbb913076c3d89176e902634"
+      },
+      "biome": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_BIOMES_ACCEPTANCE_2026_12_13.json",
+          "sha256": "be4fe703e4c0b8955633c9d569b1f9db668e8e35ad30ad7e04d00470efab7865",
+          "bytes": 6862
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-biomes-r1\\postcommit-witness.json",
+          "sha256": "4fe148f6224179dc265c3aaeb4d3f8322bbc59e11c21fc4cd7cb9b62b1cbef02",
+          "bytes": 4380
+        },
+        "head": "50a51edf9cee20a72bc479211731476173695110"
+      },
+      "worker": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_WORKERS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "041aaf3badb78d30acf0c3f3c629134d217b8bb6f437c34141cb41a371cb0d49",
+          "bytes": 6580
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r2\\postcommit-witness.json",
+          "sha256": "fe5a57d13468471df5c8ce14444f6ecbba077b76ced82e1155abfcadae57f8a3",
+          "bytes": 3565
+        },
+        "head": "0f89c2a85712a0b22e2f368534bf733512524390"
+      },
+      "generation_dispatch": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_GENDISPATCH_ACCEPTANCE_2026_12_13.json",
+          "sha256": "56ea325aec9cb4741bdd31279c6a952d238b22de73a3ed4c1b8938e6d0db22a5",
+          "bytes": 4599
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-gendispatch-r1\\postcommit-witness.json",
+          "sha256": "87753e12a5e450b94f95433dc8d02e7313dfb79766fb50cc1c5f78a7cbe9f580",
+          "bytes": 5015
+        },
+        "head": "319ac44f62bbc3ac86ac7e5c5d382eb2c8909df8"
+      },
+      "mesh_dispatch": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MESHDISPATCH_ACCEPTANCE_2026_12_13.json",
+          "sha256": "a8be4cfb928a714ae44f52f0a304d3107aacd765aafc4d3454f6f09324292d7d",
+          "bytes": 4346
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-meshdispatch-r1\\postcommit-witness.json",
+          "sha256": "4b4715a415c6cbfa012991adc8de5ca5f5ddf0e955ff9b0c72b1e8f53f3ee590",
+          "bytes": 3951
+        },
+        "head": "610eb331f34f55ea126d0eea6d2e0082ef892a7d"
+      },
+      "relight_dispatch": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_RELIGHTDISPATCH_ACCEPTANCE_2026_12_13.json",
+          "sha256": "aeac457c58d3fa7a5c15e81bdb8e7b4036bb1a525fa247a9a0a38af647872430",
+          "bytes": 4073
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-relightdispatch-r1\\postcommit-witness.json",
+          "sha256": "625b40b40fab96c6f78d76dff309db682cfb3f84c00084fa7b69a53953df33c5",
+          "bytes": 3993
+        },
+        "head": "904a9aab56f7776291002b89b9fe9167664c472c"
+      },
+      "thread": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_THREADS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "80f35f5bc95b3835eb08698003a82d39ecf555a313cc7599245a2a427542f1eb",
+          "bytes": 5786
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-threads-r1\\postcommit-witness.json",
+          "sha256": "eb9abfa1cdf7bdd8fd39135e9d7aa5875eacdfa2710f5304e63f673e629b8eff",
+          "bytes": 3678
+        },
+        "head": "ce170b86e078f463267e92c5e58b216f6cb38b3c"
+      },
+      "name": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_NAMES_ACCEPTANCE_2026_12_13.json",
+          "sha256": "1bba6d9623b8c7afd6360e72659bb466bbffb6e28c80d2c8cb79b33305ff58eb",
+          "bytes": 23564
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-names-r4\\postcommit-witness.json",
+          "sha256": "297ecf15b9cca739e2a04ac9c301d292de00c763c6738a4cfb58388117b9f915",
+          "bytes": 4827
+        },
+        "head": "cbc604b2960c0c19766a2b8ffcd2cf5915323fd6"
+      },
+      "credit": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CREDIT_ACCEPTANCE_2026_12_13.json",
+          "sha256": "cbafc082c1a589f2d5db27979c99cfc13ae9b7ed5872bd914e20fb84141e1813",
+          "bytes": 4490
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-credit-r1\\postcommit-witness.json",
+          "sha256": "725f838f97b7aace0ef5e929a43d92ecc99f70617b3016bc56a9f8aacba6adbd",
+          "bytes": 3220
+        },
+        "head": "e8cb447e2f82a2714cac9accda5e637ef929c639"
+      },
+      "worktext": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_WORKTEXT_ACCEPTANCE_2026_12_13.json",
+          "sha256": "2c54f177f6fb7c956ffcb6ec83a0f0baaf195de9cc6b1dabee4c9694d5183192",
+          "bytes": 9174
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-worktext-r1\\postcommit-witness.json",
+          "sha256": "2ba2f718530dd9ffc9752383820a5983945496930f225aa65a5966ceddb26a63",
+          "bytes": 4213
+        },
+        "head": "5a215ae1cfe70f4876088aa989c2eeaf9ce4ed4d"
+      },
+      "coop": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_COOP_ACCEPTANCE_2026_12_13.json",
+          "sha256": "0c225f11f24a6cbfd33a30ded371df19f563684e197e942be760c43edf83ad51",
+          "bytes": 5380
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-coop-r2\\postcommit-witness.json",
+          "sha256": "78030261510a5fd272b30f5d7d1c2e0a0efca51d65f33ecf0abfad86c5ceaefc",
+          "bytes": 4246
+        },
+        "head": "fdd40325b177e90145f7faf0857feebf5e822086"
+      },
+      "mesh": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_MESH_ACCEPTANCE_2026_12_13.json",
+          "sha256": "f35bc19863566fb2b7ce6f18c891bbeb2769551f7589dc1d50cad6c70ad36f70",
+          "bytes": 8516
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-mesh-r1\\postcommit-witness.json",
+          "sha256": "553408d4f5b1acdecb4a12510a31fa001044d4dd99226243e2c0db8f8ca5776d",
+          "bytes": 3878
+        },
+        "head": "4b66285d453f71f4a06e8fb07630cdc7159dfc2f"
+      },
+      "field": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_FIELDS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "d202a678d16c5f54a7a2a871434e4828f927ab9609f7893d1f74f817715fb0c4",
+          "bytes": 7896
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\postcommit-witness.json",
+          "sha256": "a124d43f6bfbdaf3c6e4037e165ce63d75eaf16e76ac1f04764a17495ac5bcc8",
+          "bytes": 6205
+        },
+        "head": "aa089892ecbff6b45ca3a2fa24e90cbae2883545"
+      },
+      "capture": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CAPTURE_ACCEPTANCE_2026_12_13.json",
+          "sha256": "c05ae9ee2d95279d691c7477a8a4d5b6199410143bafa0a7c222efb309370050",
+          "bytes": 3914
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-capture-r1\\postcommit-witness.json",
+          "sha256": "59cbbd202b71b8d19873759df4070627cc2d9ab223ebd15f9448e2776b5a8e66",
+          "bytes": 3907
+        },
+        "head": "43790f89a1a0db06d59602ae00a62b6660f6d7e8"
+      },
+      "proof": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_PROOFS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "4cbd44626e6f1bc38ea2735160dd2bd5248b55e1acdcef325334bb3c9f8c026a",
+          "bytes": 9342
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-proofs-r1\\postcommit-witness.json",
+          "sha256": "5d6cbe7323f9e5bd56a77a91a4ea77d793d1688a19a910cde26666dcbf483a93",
+          "bytes": 3307
+        },
+        "head": "0b2c5e94cab55a7c61ba443b427042c613d2a1ce"
+      },
+      "save": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_SAVES_ACCEPTANCE_2026_12_13.json",
+          "sha256": "30326c150834662d58e7226839736477a03fdd6eda5d97cc5633bb0bba0f7f0c",
+          "bytes": 8855
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-saves-r1\\postcommit-witness.json",
+          "sha256": "d80c15c282fc939130c3b7f99eb7d9729feca1d5a887ba01c0e36bdc937b709d",
+          "bytes": 3320
+        },
+        "head": "41b8a265b55e061bf59a77d4ec471a3805ab0c37"
+      },
+      "io_dispatch": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_IODISPATCH_ACCEPTANCE_2026_12_13.json",
+          "sha256": "7caba59a23c15be43767a539b1d1e07c8207240a06c85f2dc219363e21c55c94",
+          "bytes": 4629
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-iodispatch-r2\\postcommit-witness.json",
+          "sha256": "217386de5be5f63636a94d2c671f533870f3b69aa06fca57d0d6be5bb35598d0",
+          "bytes": 4510
+        },
+        "head": "671e404ee77b4374f7862d2052a3632cca108b94"
+      },
+      "rowdomain": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ROWDOMAIN_ACCEPTANCE_2026_12_13.json",
+          "sha256": "dee8b3e4f0540eae0c88dfd389d1d40ad355d12a1f6a6c263bf37d21d8e540f5",
+          "bytes": 62778
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-rowdomain-r1\\postcommit-witness.json",
+          "sha256": "45086549489b88cc9f1d3ec91cbf6942346e105cc6c4e997bb4f2fbada5bdf44",
+          "bytes": 3783
+        },
+        "head": "f36ad7dba19941161315f22001eeaa2cd89bb14e"
+      },
+      "construct": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CONSTRUCT_ACCEPTANCE_2026_12_13.json",
+          "sha256": "9e7a71f91705f8102284b3d6bf25b09e839ee09e986c2e795eb6a3c32cb93567",
+          "bytes": 55718
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-construct-r3\\postcommit-witness.json",
+          "sha256": "bc458a34ad0410f4ee2fac781dbdd80e2e6601f366d8fc7cd54396a2cefb3d41",
+          "bytes": 4475
+        },
+        "head": "6cf4e6eaa08ca1ddfafedac074b24209ac26fa72"
+      },
+      "joint": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_JOINT_ACCEPTANCE_2026_12_13.json",
+          "sha256": "3143644d304fa8a21f00d44630bc68bc96712cda6441582860a2e5af8fce709e",
+          "bytes": 14059
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-joint-r1\\postcommit-witness.json",
+          "sha256": "b335fa2f6ca478b49cb8c4181757d6748c81ad3cf6b7f5f6de51e6002d2a99e7",
+          "bytes": 4152
+        },
+        "head": "da52af3963c36788be21f370c7f7825800e37ea7"
+      },
+      "action": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ACTIONS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "0efe6da3aca05fa42253c54180b1e956c7391b82c19df919ca4d73daed791911",
+          "bytes": 4095
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actions-r1\\postcommit-witness.json",
+          "sha256": "d6b8fe3a336cc95163d4f54a18fd679bd03db9cba70c1faf4f1c86387a254431",
+          "bytes": 3886
+        },
+        "head": "c5dc9f0fbcbc5d23b40d8e10bf28c67bec6c3084"
+      },
+      "widget": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_WIDGETS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "d2ae56c598de01aace5d35010dc764850effa52335420acec98fa32087c39894",
+          "bytes": 4255
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-widgets-r1\\postcommit-witness.json",
+          "sha256": "b296c5837bbccbb0c160b40f8d23a16535a6414eeda14a00e2a8826e5a1f47f2",
+          "bytes": 4103
+        },
+        "head": "176f3adccd5f6de86f9485501449c252a1c0ffb6"
+      },
+      "dialog": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_DIALOGS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "4bf362e64c0e26d0aabc767896c9185de3f3a8ab39f283a53962b7746cebfa43",
+          "bytes": 4626
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-dialogs-r1\\postcommit-witness.json",
+          "sha256": "96d7ed3eee3bfb39054378b90dc05734d34abe1299c551a93db6b01f48ff2321",
+          "bytes": 4947
+        },
+        "head": "97468543e8116ef655fce302e5682df7a23759c1"
+      },
+      "refresh": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_REFRESH_ACCEPTANCE_2026_12_13.json",
+          "sha256": "72e5933a5b972ef4214445bc5c24f62e0fb483628a60c4c32817892867c3e11b",
+          "bytes": 6978
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-refresh-r1\\postcommit-witness.json",
+          "sha256": "83981cd0410cf0e8d34b4d319aeea1354f957df312340d1663d92c14a9101752",
+          "bytes": 3218
+        },
+        "head": "9d119937caf28afdadca0ac9487ad25f30d83d4e"
+      },
+      "loadui": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_LOADUI_ACCEPTANCE_2026_12_13.json",
+          "sha256": "168dcb18cadff8a049f0d97cdc75e7fb78c72dc016f78340da6d24d8f3ae24d9",
+          "bytes": 6746
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-loadui-r1\\postcommit-witness.json",
+          "sha256": "5005d1d362f331df2012bf3585066f4d5914c4508b128e0822b492282d19526d",
+          "bytes": 4229
+        },
+        "head": "516cbdb61c83ef344ac70f89d3ce60394d585641"
+      },
+      "createui": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_CREATEUI_ACCEPTANCE_2026_12_13.json",
+          "sha256": "474d6cd37a895973bfc32e30006bf84c04356b0a085b3e4ef0f46e9bf87aa5c1",
+          "bytes": 6990
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-createui-r1\\postcommit-witness.json",
+          "sha256": "cc6de4aea33bf855ee511483ecd93c0324e459e3d9472428a2546922a257d7a3",
+          "bytes": 7291
+        },
+        "head": "9ac7f295bb3704a307f8ecb38fde411aa79bc879"
+      },
+      "packcall": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_PACKCALL_ACCEPTANCE_2026_12_13.json",
+          "sha256": "1f5111f9b798473a564e0c172868a2564e29ecb5758ee0f55df6c850232c65df",
+          "bytes": 7304
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-packcall-r1\\postcommit-witness.json",
+          "sha256": "a8ccca82ad6106a4472b18114869a9b8f975c24b7c96b726ab101e4f3dab57a1",
+          "bytes": 3549
+        },
+        "head": "10b92020d8cecc4c6051bfe991169e61ef61a40c"
+      },
+      "packworld": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_PACKWORLD_ACCEPTANCE_2026_12_13.json",
+          "sha256": "9795c0ce744c849e1529c10c19a50968086ce8869b218f54eab2202cc2e18282",
+          "bytes": 8411
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-packworld-r1\\postcommit-witness.json",
+          "sha256": "8fac049c2f15f84f171051a05084cee7a03cd8dee4b923736acaa96fb0a60a37",
+          "bytes": 4302
+        },
+        "head": "f9f30c7ec8439ef15aa828704b18f87ee064c66c"
+      },
+      "applyentry": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_APPLYENTRY_ACCEPTANCE_2026_12_13.json",
+          "sha256": "4b2a85a61de24548bb4f23d4af7726af21857c5a4715ca15e3ce3c93be95474a",
+          "bytes": 11584
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-applyentry-r1\\postcommit-witness.json",
+          "sha256": "5ee999c3b54da4e6114e8459030301ca9b2d983e65c9497646ecdb5f92630e9c",
+          "bytes": 3829
+        },
+        "head": "e0ea00ba6d039aff3c2af0064fe4cd6abe0fe424"
+      },
+      "rebuildjoin": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_REBUILDJOIN_ACCEPTANCE_2026_12_13.json",
+          "sha256": "542b72db084698f90f5687889eb28610dc8a281ae2a4f97b7fc21e656d2a27a4",
+          "bytes": 12917
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-rebuildjoin-r1\\postcommit-witness.json",
+          "sha256": "aea4c4d36a802b5970c1510b6b68204fb7b97a88849dcae36742d635cfa697a6",
+          "bytes": 4097
+        },
+        "head": "ee6dde54b1da7f9761a55132c8cbfa2224e3283a"
+      },
+      "startupdraw": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_STARTUPDRAW_ACCEPTANCE_2026_12_13.json",
+          "sha256": "294bb452547974ac2f3d8c95036e5a21b3ef307804b503cb4b111ed2035880e4",
+          "bytes": 13859
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-startupdraw-r1\\postcommit-witness.json",
+          "sha256": "97e735a8df2525c242be7324f494993e90329982349672d647f174de3bf24e50",
+          "bytes": 3992
+        },
+        "head": "008da1204eba0a8b8dbe0499a2cf7c9090a49c20"
+      },
+      "actionpacks": {
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ACTIONPACKS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "60afc1537e99219ce130403a4628863059382f7cb670c4b051c64128786e4ce1",
+          "bytes": 14779
+        },
+        "proof": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-actionpacks-r1\\postcommit-witness.json",
+          "sha256": "f76573359d958c512614e7db118d7ef8d8ab3162d1043bda946a787c88027d17",
+          "bytes": 4668
+        },
+        "head": "70cab2a2125cbe554f3f89b980d5c4f9d489d988"
+      }
+    },
+    "row_inputs": {
+      "G01": {
+        "prior": [
+          "history",
+          "handoff",
+          "version",
+          "queued",
+          "child",
+          "liveversions"
+        ],
+        "slots": {
+          "roots": [
+            3,
+            3
+          ],
+          "forced": [
+            3,
+            3
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "G02": {
+        "prior": [
+          "registryowners",
+          "root",
+          "resource",
+          "publication",
+          "definition",
+          "prefab",
+          "liveversions",
+          "bootentry"
+        ],
+        "slots": {
+          "roots": [
+            10,
+            10
+          ],
+          "forced": [
+            10,
+            10
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "G03": {
+        "prior": [
+          "root",
+          "input",
+          "jobtext"
+        ],
+        "slots": {
+          "roots": [
+            2,
+            2
+          ],
+          "forced": [
+            2,
+            2
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "G04": {
+        "prior": [
+          "escaped",
+          "root",
+          "biome",
+          "handoff",
+          "liveversions"
+        ],
+        "slots": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "T01": {
+        "prior": [
+          "worker",
+          "generation_dispatch",
+          "mesh_dispatch",
+          "relight_dispatch",
+          "jobtext"
+        ],
+        "slots": {
+          "roots": [
+            32,
+            32
+          ],
+          "forced": [
+            32,
+            32
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "T02": {
+        "prior": [
+          "thread",
+          "name",
+          "queued",
+          "definition",
+          "prefab"
+        ],
+        "slots": {
+          "roots": [
+            11,
+            176
+          ],
+          "forced": [
+            11,
+            176
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "T03": {
+        "prior": [
+          "thread",
+          "credit",
+          "worktext",
+          "jobtext"
+        ],
+        "slots": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "T04": {
+        "prior": [
+          "thread",
+          "worker"
+        ],
+        "slots": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "RQ01": {
+        "prior": [
+          "worker",
+          "coop",
+          "queued",
+          "jobtext"
+        ],
+        "slots": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "RQ02": {
+        "prior": [
+          "worker",
+          "mesh_dispatch",
+          "mesh"
+        ],
+        "slots": {
+          "roots": [
+            0,
+            96
+          ],
+          "forced": [
+            0,
+            96
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "RQ03": {
+        "prior": [
+          "worker",
+          "relight_dispatch",
+          "field"
+        ],
+        "slots": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "R01": {
+        "prior": [
+          "field",
+          "definition"
+        ],
+        "slots": {
+          "roots": [
+            1,
+            1
+          ],
+          "forced": [
+            1,
+            1
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "R02": {
+        "prior": [
+          "mesh",
+          "definition"
+        ],
+        "slots": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "R03": {
+        "prior": [
+          "mesh",
+          "capture",
+          "mesh_dispatch"
+        ],
+        "slots": {
+          "roots": [
+            10292,
+            10292
+          ],
+          "forced": [
+            10292,
+            10292
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "R04": {
+        "prior": [
+          "mesh",
+          "publication"
+        ],
+        "slots": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "R05": {
+        "prior": [
+          "proof",
+          "mesh"
+        ],
+        "slots": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "R06": {
+        "prior": [
+          "save",
+          "io_dispatch"
+        ],
+        "slots": {
+          "roots": [
+            257,
+            258
+          ],
+          "forced": [
+            257,
+            258
+          ]
+        },
+        "current_scope": "member terms only"
+      },
+      "P01": {
+        "prior": [
+          "rowdomain",
+          "construct",
+          "joint",
+          "action",
+          "widget",
+          "dialog",
+          "refresh",
+          "loadui",
+          "createui",
+          "packcall",
+          "packworld",
+          "applyentry",
+          "bootentry",
+          "rebuildjoin",
+          "startupdraw",
+          "actionpacks",
+          "liveversions"
+        ],
+        "slots": {
+          "roots": [
+            0,
+            0
+          ],
+          "forced": [
+            0,
+            0
+          ]
+        },
+        "current_scope": "idle member value only, external and construction reconciliation pending"
+      }
+    },
+    "wrappers": {
+      "roots": [
+        [
+          5,
+          696,
+          2,
+          2,
+          1,
+          720,
+          128,
+          248,
+          40,
+          0,
+          1832
+        ],
+        [
+          11,
+          363414,
+          2,
+          2,
+          1,
+          720,
+          128,
+          248,
+          40,
+          0,
+          364550
+        ]
+      ],
+      "forced": [
+        [
+          5,
+          696,
+          2,
+          2,
+          1,
+          720,
+          128,
+          248,
+          40,
+          0,
+          1832
+        ],
+        [
+          11,
+          363414,
+          2,
+          2,
+          1,
+          720,
+          128,
+          248,
+          40,
+          0,
+          364550
+        ]
+      ]
+    },
+    "registry_maps": [
+      304,
+      52358,
+      63333,
+      24,
+      116019,
+      16902
+    ],
+    "charges": {
+      "roots": [
+        [
+          0,
+          3128,
+          0,
+          232,
+          1152,
+          0,
+          0,
+          0,
+          0,
+          0,
+          224,
+          0,
+          0,
+          0,
+          288,
+          4800
+        ],
+        [
+          1,
+          25788,
+          66640,
+          5920,
+          1328,
+          0,
+          0,
+          0,
+          130,
+          0,
+          224,
+          0,
+          0,
+          0,
+          288,
+          129084
+        ]
+      ],
+      "forced": [
+        [
+          0,
+          3128,
+          0,
+          232,
+          1152,
+          0,
+          0,
+          0,
+          0,
+          0,
+          224,
+          0,
+          0,
+          0,
+          288,
+          4800
+        ],
+        [
+          0,
+          25788,
+          66640,
+          5920,
+          1328,
+          0,
+          0,
+          0,
+          130,
+          0,
+          224,
+          0,
+          0,
+          0,
+          288,
+          129084
+        ]
+      ]
+    },
+    "queued": {
+      "active_upper": 664,
+      "after_pack": 3128,
+      "after_pair": 940,
+      "cancel_delta": [
+        3128,
+        540,
+        400,
+        1328
+      ],
+      "cancel_retired": true,
+      "completed": 4,
+      "components": [
+        368,
+        16807,
+        400,
+        1328
+      ],
+      "endpoint_controls": true,
+      "expected": 25562,
+      "features": 3,
+      "initial_pair": 9123,
+      "pack": 7279,
+      "packs": 2,
+      "pair": 25562,
+      "pending_bytes": 2656,
+      "refs": 3,
+      "second_pair": 17315,
+      "status": "PASS",
+      "totals": [
+        10407,
+        9803,
+        17575,
+        3104
+      ],
+      "whole": false,
+      "wrapper": 664
+    },
+    "prefabs": {
+      "after": 1505,
+      "before": 1121,
+      "combined": 768,
+      "end": 0,
+      "escaped": 768,
+      "factory": 224,
+      "library_factory": 288,
+      "overflow_rejected": true,
+      "query_attempts": 0,
+      "rebind": 384,
+      "reload": 384,
+      "status": "PASS"
+    },
+    "versions": {
+      "biomes_retired": true,
+      "build_bytes": 248,
+      "build_guard": true,
+      "capacity": 8,
+      "child_bytes": 322,
+      "child_overflow": true,
+      "factory_delta": 920,
+      "image_bytes": 84,
+      "independent_retirement": true,
+      "inline_bytes": 2176,
+      "joint_delta": 6052,
+      "live_pack_bytes": 12616,
+      "observer_bytes": 16,
+      "overflow_refused": true,
+      "pack_factories": 920,
+      "pairs": 2,
+      "registry_aliases": [
+        1,
+        1,
+        8
+      ],
+      "registry_bytes": 2984,
+      "registry_source_static": 16,
+      "remaining_pack_bytes": 6308,
+      "retired_bytes": 0,
+      "two_children": 644,
+      "weak_reserve": 10944
+    },
+    "pack_aliases": [
+      7,
+      204609
+    ],
+    "pack_sources": {
+      "menu": {
+        "callbacks": 0,
+        "covered": true,
+        "executing": 0,
+        "requests": [
+          0,
+          0,
+          0
+        ],
+        "revision": 1,
+        "runner": false
+      },
+      "in-game": {
+        "callbacks": 832,
+        "covered": true,
+        "executing": 0,
+        "requests": [
+          0,
+          0,
+          832
+        ],
+        "revision": 1,
+        "runner": true
+      }
+    },
+    "scheduler": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-callbacks-r1\\scheduler.json",
+      "sha256": "4032f6dd4b5e6c19e31bee3635235c71ba59ca5a66224649a1f410b7e228e1ea",
+      "bytes": 23892
+    },
+    "scheduler_text": [
+      0,
+      8302,
+      8302,
+      0,
+      8302
+    ],
+    "parallel_text": [
+      2,
+      7,
+      416
+    ],
+    "progress_draws": {
+      "roots": [
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "forced": [
+        [
+          2,
+          2,
+          80,
+          80,
+          1,
+          32,
+          1,
+          5
+        ],
+        [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "whole_test": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-callbacks-r1\\whole.json",
+      "sha256": "05099fb91dfad217f0d3e6358cfa7b9a817426dce7dfe850ab1970ab9a8bc567",
+      "bytes": 51185
+    },
+    "joins": {
+      "roots": [
+        [
+          1,
+          1,
+          255,
+          3040788458,
+          3040788458,
+          672,
+          416,
+          168,
+          1296,
+          1,
+          792,
+          0,
+          3040798266
+        ]
+      ],
+      "forced": [
+        [
+          1,
+          1,
+          255,
+          3040788458,
+          3040788458,
+          672,
+          416,
+          168,
+          1296,
+          1,
+          792,
+          0,
+          3040798346
+        ],
+        [
+          1,
+          1,
+          255,
+          3041462054,
+          3041462054,
+          1120,
+          618010,
+          995256,
+          19157376,
+          1,
+          1584,
+          832,
+          3061734610
+        ]
+      ]
+    },
+    "entries": {
+      "roots": [
+        [
+          1,
+          0,
+          1,
+          7,
+          1,
+          1,
+          10608,
+          0,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          11,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          257,
+          0,
+          3128,
+          232,
+          1256,
+          416,
+          1192,
+          0,
+          168,
+          1296,
+          32,
+          8,
+          1,
+          1,
+          2,
+          792,
+          792,
+          7,
+          1,
+          1,
+          2,
+          3,
+          0,
+          1,
+          1
+        ],
+        [
+          3,
+          1,
+          1,
+          39,
+          10,
+          1,
+          10870,
+          832,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          176,
+          0,
+          0,
+          0,
+          96,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          258,
+          0,
+          25788,
+          72560,
+          3973327,
+          618010,
+          114552,
+          0,
+          995256,
+          19157376,
+          32,
+          8,
+          1,
+          0,
+          3,
+          16740616,
+          1584,
+          15,
+          1,
+          1,
+          2,
+          12,
+          0,
+          3,
+          3
+        ]
+      ],
+      "forced": [
+        [
+          1,
+          0,
+          1,
+          7,
+          1,
+          1,
+          10608,
+          0,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          11,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          257,
+          0,
+          3128,
+          232,
+          1256,
+          416,
+          1192,
+          0,
+          168,
+          1296,
+          32,
+          8,
+          1,
+          1,
+          2,
+          792,
+          792,
+          7,
+          1,
+          1,
+          2,
+          3,
+          0,
+          1,
+          1
+        ],
+        [
+          3,
+          0,
+          1,
+          39,
+          10,
+          1,
+          10870,
+          832,
+          511,
+          0,
+          3,
+          10,
+          2,
+          0,
+          32,
+          176,
+          0,
+          0,
+          0,
+          96,
+          0,
+          1,
+          0,
+          10292,
+          0,
+          0,
+          258,
+          0,
+          25788,
+          72560,
+          3973327,
+          618010,
+          114552,
+          0,
+          995256,
+          19157376,
+          32,
+          8,
+          1,
+          0,
+          3,
+          16740616,
+          1584,
+          15,
+          1,
+          1,
+          2,
+          12,
+          0,
+          3,
+          3
+        ]
+      ]
+    },
+    "worker_text": 18653,
+    "checks": {
+      "text": [
+        "active settings text budget PASS",
+        "final_bytes=0"
+      ],
+      "cache": [
+        "weak_catalog_payloads_retired=1 constructor_refusal_retry=1 final_credits=0"
+      ],
+      "scratch": [
+        "refresh_name_refused=1 retained_text=0 credits=1",
+        "deep_terrain_quota_refused=1",
+        "population scratch success/quota/recovery/cancel PASS"
+      ],
+      "factory": [
+        "actual_population_no_publication=1 unpinned_load_fallback=1 final=0"
+      ],
+      "move": [
+        "factory context transfer PASS"
+      ]
+    },
+    "forced": [
+      [
+        1,
+        3464,
+        520,
+        1,
+        128,
+        96,
+        288,
+        2944,
+        3616,
+        0,
+        160,
+        0,
+        128,
+        96,
+        288,
+        3464,
+        4136,
+        0,
+        160,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        3974367,
+        520,
+        1,
+        512,
+        96,
+        288,
+        3973847,
+        3974967,
+        0,
+        192,
+        32,
+        512,
+        96,
+        288,
+        3974367,
+        3975487,
+        0,
+        192,
+        32,
+        0,
+        0,
+        1
+      ]
+    ],
+    "forced_status": "UNTESTED",
+    "forced_untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "world_allocations": [
+      10462,
+      5271,
+      5079,
+      112
+    ],
+    "pack_calls": [
+      [
+        1,
+        3464,
+        520,
+        1,
+        128,
+        96,
+        288,
+        2944,
+        3616,
+        0,
+        160,
+        0,
+        128,
+        96,
+        288,
+        3464,
+        4136,
+        0,
+        160,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "allocation_checks": [
+      31962,
+      37233,
+      43640
+    ],
+    "refresh": {
+      "menu": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 37,
+            "factory": 0,
+            "history": false,
+            "live": 129084,
+            "owners": 0,
+            "payload": 0,
+            "revision": 13,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 128,
+            "history": false,
+            "live": 129508,
+            "owners": 1,
+            "payload": 296,
+            "revision": 14,
+            "slots": 10803
+          },
+          {
+            "build": 39,
+            "factory": 0,
+            "history": false,
+            "live": 129084,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 10803
+          }
+        ],
+        "stale": true
+      },
+      "in-game": {
+        "added": true,
+        "before": true,
+        "busy": true,
+        "calls": 1,
+        "invalid": true,
+        "payload": 296,
+        "refused": true,
+        "retired": true,
+        "samples": [
+          {
+            "build": 43,
+            "factory": 0,
+            "history": false,
+            "live": 129084,
+            "owners": 0,
+            "payload": 0,
+            "revision": 15,
+            "slots": 19350
+          },
+          {
+            "build": 45,
+            "factory": 128,
+            "history": false,
+            "live": 129508,
+            "owners": 1,
+            "payload": 296,
+            "revision": 16,
+            "slots": 19350
+          },
+          {
+            "build": 45,
+            "factory": 0,
+            "history": false,
+            "live": 129084,
+            "owners": 0,
+            "payload": 0,
+            "revision": 17,
+            "slots": 19350
+          }
+        ],
+        "stale": true
+      }
+    },
+    "dialogs": {
+      "advanced": true,
+      "calls": 2,
+      "cancel": 2,
+      "cases": [
+        {
+          "captured": 128,
+          "create": false,
+          "delivered_once": true
+        },
+        {
+          "captured": 128,
+          "create": true,
+          "delivered_once": true
+        }
+      ],
+      "create_callbacks": 99,
+      "create_rejections": 4,
+      "load_callbacks": 3,
+      "passive": true,
+      "rejections": 5,
+      "selection": true,
+      "status": "PASS"
+    },
+    "menu": [
+      7,
+      8
+    ],
+    "progress": [
+      true,
+      true,
+      true
+    ],
+    "native": {
+      "menu": {
+        "attached": true,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 0,
+        "menu": 7,
+        "present": 1,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 0
+      },
+      "in-game": {
+        "attached": false,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "checked": 127,
+        "context": true,
+        "hud": 0,
+        "joined": 832,
+        "menu": 0,
+        "present": 124,
+        "progress": 0,
+        "supported": true,
+        "total": 0,
+        "window": 21
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\application_operation_storage_test.exe",
+      "sha256": "7c04dde78da8b8085e9943a456e66d61b715fd71f804eeaee116b7b5ba651d4d",
+      "bytes": 15518208
+    },
+    "times": {
+      "desktop": 63.94565690000309,
+      "units": 102.82636219999404,
+      "actions": 0.08521719998680055,
+      "repeat": 0.07503680000081658,
+      "members": 0.2490749999997206,
+      "operations": 0.7611375999986194,
+      "dialogs": 0.21234279999043792,
+      "again": 0.23282110001309775,
+      "text": 0.013792100013233721,
+      "cache": 0.1381769000145141,
+      "scratch": 0.11450329999206588,
+      "factory": 0.06540880000102334,
+      "move": 0.029335400002310053,
+      "whole": 0.11430939999991097,
+      "scheduler": 0.26947040000231937,
+      "queued": 0.012323000002652407,
+      "queued2": 0.013558599981479347,
+      "families": 0.06081399999675341,
+      "families2": 0.07444979998399504,
+      "prefabs": 0.011204700014786795,
+      "prefabs2": 0.019285000016679987,
+      "domain": 0.01185589999658987,
+      "cooperative": 0.008535200002370402,
+      "retirement": 0.01058910001302138,
+      "worldowned": 0.142303600005107,
+      "lease": 67.2261175000167,
+      "reapply": 64.41351429998758
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "84a94246e53c6ac97df104f56ac12f73c80c8f2b3e666bfe694f847b1af49bb8",
+      "bytes": 22504960
+    },
+    "source": "f0df8d19dab0afc1a54134be935362ad8be7ae2dbe77d25e32ca49757fbf569a",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-rowdomain-r1\\postcommit-witness.json",
+    "sha256": "45086549489b88cc9f1d3ec91cbf6942346e105cc6c4e997bb4f2fbada5bdf44",
+    "bytes": 3783
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-callbacks-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_CALLBACKS"
+  },
+  "next_action": "S4.02 -> A03. Reconcile P01 transient constructor and caller limits at actual producer ingress, including callers outside the launcher apply phase. Use the checked launcher domain, callback and 47 prior groups in the final row decision. No A04 admission or history from observations. Preserve A04, A09-A11, S6 and final exits.",
+  "argument": [
+    "All 35 member and ten world callback cells are checked by address, capture shape, owner and requested bytes. The column callback is part of the generator, action wrappers are in the member rows. The remaining captures, active frames, runner and seven widget groups join once.",
+    "Recheck at Apply and the synchronous Rebuild boundaries. Reject changed owner, cell, group, screen and frame terms. No inference about future operations, unrelated external constructions or whole history."
+  ],
+  "A03_complete": false
+}

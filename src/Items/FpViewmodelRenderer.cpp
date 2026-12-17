@@ -19,9 +19,12 @@
 #include "Items/ItemGltfTextureCache.h"
 #include "Items/ItemInspectionSource.h"
 #include "Items/ItemPresentationMath.h"
+#include "Items/ItemSurfaceFieldObservation.h"
 #include "Items/ItemSurfaceRenderer.h"
 #include "Items/ItemVisualDefaults.h"
+#include "Items/LegacyVisualAssetCache.h"
 #include "Render/Engine/ShaderManager.h"
+#include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/GlIncludes.h"
 #include "Render/Pipeline/GlStateMask.h"
 #include "Render/Pipeline/GlStateScope.h"
@@ -47,6 +50,15 @@ namespace cutum
 
 namespace
 {
+
+LegacyVisualAssetCache<CreatureGltfMeshAsset> &ViewmodelGltfAssets()
+{
+  static LegacyVisualAssetCache<CreatureGltfMeshAsset> cache;
+  return cache;
+}
+
+void ObserveFpHeldCubeIssue(FpHeldBlockAudit &audit);
+
 constexpr float kFovDeg = 72.0f;
 constexpr float kNear = 0.05f;
 constexpr float kFar = 10.0f;
@@ -216,6 +228,41 @@ UFpViewmodelRenderer::UFpViewmodelRenderer(
 {
 }
 
+void UFpViewmodelRenderer::InspectVisualAssets(VisualAssetCensus &census) const
+{
+  census.Add(ArmSource, VisualAssetOwner::Viewmodel);
+  if (SurfaceRenderer)
+    SurfaceRenderer->InspectVisualAssets(census, VisualAssetOwner::Viewmodel);
+}
+
+void UFpViewmodelRenderer::InspectPreviewGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  out.Add(TerrainGpuBufferRole::PreviewViewmodelVertices, CubeVbo);
+  out.Add(TerrainGpuBufferRole::PreviewViewmodelIndices, CubeEbo);
+  out.Add(TerrainGpuBufferRole::PreviewViewmodelVertices, ArmSkinVbo);
+  out.Add(TerrainGpuBufferRole::PreviewViewmodelIndices, ArmSkinEbo);
+  HeldScratch.InspectGpuBuffers(out, TerrainGpuBufferRole::PreviewViewmodelVertices, TerrainGpuBufferRole::PreviewViewmodelIndices);
+  if (SurfaceRenderer)
+    SurfaceRenderer->InspectGpuBuffers(out);
+}
+
+void UFpViewmodelRenderer::InspectActorGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  using Role = TerrainGpuBufferRole;
+  out.Add(Role::ActorViewmodelVertices, CubeVbo);
+  out.Add(Role::ActorViewmodelIndices, CubeEbo);
+  out.Add(Role::ActorViewmodelVertices, ArmSkinVbo);
+  out.Add(Role::ActorViewmodelIndices, ArmSkinEbo);
+  HeldScratch.InspectGpuBuffers(out, Role::ViewmodelScratchVertices, Role::ViewmodelScratchIndices);
+  if (SurfaceRenderer)
+    SurfaceRenderer->InspectGpuBuffers(out, Role::ViewmodelSurfaceVertices, Role::ViewmodelSurfaceIndices);
+}
+
+void UFpViewmodelRenderer::InspectLegacyVisualAssets(VisualAssetCensus &census)
+{
+  ViewmodelGltfAssets().Inspect(census, VisualAssetOwner::Viewmodel);
+}
+
 UFpViewmodelRenderer::~UFpViewmodelRenderer() { Shutdown(); }
 
 bool UFpViewmodelRenderer::Initialize()
@@ -248,6 +295,7 @@ bool UFpViewmodelRenderer::Initialize()
 
 void UFpViewmodelRenderer::Shutdown()
 {
+  HeldScratch.Reset();
   SurfaceRenderer.reset();
   auto delTex = [](GLuint &t)
   {
@@ -290,147 +338,151 @@ void UFpViewmodelRenderer::Shutdown()
   ArmRequestSeen = false;
 }
 
+namespace
+{
+  constexpr float cubeShift = 1.0f / 6.0f;
+  constexpr float kFpCubeVertices[] = {
+      -0.5f,
+      -0.5f,
+      0.5f,
+      0.0f,
+      1.0f,
+      0.5f,
+      -0.5f,
+      0.5f,
+      cubeShift,
+      1.0f,
+      -0.5f,
+      0.5f,
+      0.5f,
+      0.0f,
+      0.0f,
+      0.5f,
+      0.5f,
+      0.5f,
+      cubeShift,
+      0.0f,
+      0.5f,
+      -0.5f,
+      0.5f,
+      cubeShift,
+      1.0f,
+      0.5f,
+      -0.5f,
+      -0.5f,
+      cubeShift * 2.0f,
+      1.0f,
+      0.5f,
+      0.5f,
+      0.5f,
+      cubeShift,
+      0.0f,
+      0.5f,
+      0.5f,
+      -0.5f,
+      cubeShift * 2.0f,
+      0.0f,
+      0.5f,
+      -0.5f,
+      -0.5f,
+      cubeShift * 2.0f,
+      1.0f,
+      -0.5f,
+      -0.5f,
+      -0.5f,
+      cubeShift * 3.0f,
+      1.0f,
+      0.5f,
+      0.5f,
+      -0.5f,
+      cubeShift * 2.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      -0.5f,
+      cubeShift * 3.0f,
+      0.0f,
+      -0.5f,
+      -0.5f,
+      -0.5f,
+      cubeShift * 3.0f,
+      1.0f,
+      -0.5f,
+      -0.5f,
+      0.5f,
+      cubeShift * 4.0f,
+      1.0f,
+      -0.5f,
+      0.5f,
+      -0.5f,
+      cubeShift * 3.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      0.5f,
+      cubeShift * 4.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      0.5f,
+      cubeShift * 4.0f,
+      0.0f,
+      0.5f,
+      0.5f,
+      0.5f,
+      cubeShift * 5.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      -0.5f,
+      cubeShift * 4.0f,
+      1.0f,
+      0.5f,
+      0.5f,
+      -0.5f,
+      cubeShift * 5.0f,
+      1.0f,
+      -0.5f,
+      -0.5f,
+      -0.5f,
+      cubeShift * 5.0f,
+      0.0f,
+      0.5f,
+      -0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      -0.5f,
+      -0.5f,
+      0.5f,
+      cubeShift * 5.0f,
+      1.0f,
+      0.5f,
+      -0.5f,
+      0.5f,
+      1.0f,
+      1.0f,
+  };
+  constexpr unsigned int kFpCubeIndices[] = {
+      0,  1,  2,  2,  1,  3,  4,  5,  6,  6,  5,  7,  8,  9,  10, 10, 9,  11,
+      12, 13, 14, 14, 13, 15, 16, 17, 18, 18, 17, 19, 20, 21, 22, 22, 21, 23,
+  };
+} // namespace
+
 bool UFpViewmodelRenderer::InitCubeMesh()
 {
   if (CubeVao != 0)
   {
     return true;
   }
-  const float cubeShift = 1.0f / 6.0f;
-  const float vertices[] = {
-      -0.5f,
-      -0.5f,
-      0.5f,
-      0.0f,
-      1.0f,
-      0.5f,
-      -0.5f,
-      0.5f,
-      cubeShift,
-      1.0f,
-      -0.5f,
-      0.5f,
-      0.5f,
-      0.0f,
-      0.0f,
-      0.5f,
-      0.5f,
-      0.5f,
-      cubeShift,
-      0.0f,
-      0.5f,
-      -0.5f,
-      0.5f,
-      cubeShift,
-      1.0f,
-      0.5f,
-      -0.5f,
-      -0.5f,
-      cubeShift * 2.0f,
-      1.0f,
-      0.5f,
-      0.5f,
-      0.5f,
-      cubeShift,
-      0.0f,
-      0.5f,
-      0.5f,
-      -0.5f,
-      cubeShift * 2.0f,
-      0.0f,
-      0.5f,
-      -0.5f,
-      -0.5f,
-      cubeShift * 2.0f,
-      1.0f,
-      -0.5f,
-      -0.5f,
-      -0.5f,
-      cubeShift * 3.0f,
-      1.0f,
-      0.5f,
-      0.5f,
-      -0.5f,
-      cubeShift * 2.0f,
-      0.0f,
-      -0.5f,
-      0.5f,
-      -0.5f,
-      cubeShift * 3.0f,
-      0.0f,
-      -0.5f,
-      -0.5f,
-      -0.5f,
-      cubeShift * 3.0f,
-      1.0f,
-      -0.5f,
-      -0.5f,
-      0.5f,
-      cubeShift * 4.0f,
-      1.0f,
-      -0.5f,
-      0.5f,
-      -0.5f,
-      cubeShift * 3.0f,
-      0.0f,
-      -0.5f,
-      0.5f,
-      0.5f,
-      cubeShift * 4.0f,
-      0.0f,
-      -0.5f,
-      0.5f,
-      0.5f,
-      cubeShift * 4.0f,
-      0.0f,
-      0.5f,
-      0.5f,
-      0.5f,
-      cubeShift * 5.0f,
-      0.0f,
-      -0.5f,
-      0.5f,
-      -0.5f,
-      cubeShift * 4.0f,
-      1.0f,
-      0.5f,
-      0.5f,
-      -0.5f,
-      cubeShift * 5.0f,
-      1.0f,
-      -0.5f,
-      -0.5f,
-      -0.5f,
-      cubeShift * 5.0f,
-      0.0f,
-      0.5f,
-      -0.5f,
-      -0.5f,
-      1.0f,
-      0.0f,
-      -0.5f,
-      -0.5f,
-      0.5f,
-      cubeShift * 5.0f,
-      1.0f,
-      0.5f,
-      -0.5f,
-      0.5f,
-      1.0f,
-      1.0f,
-  };
-  const unsigned int indices[] = {
-      0,  1,  2,  2,  1,  3,  4,  5,  6,  6,  5,  7,  8,  9,  10, 10, 9,  11,
-      12, 13, 14, 14, 13, 15, 16, 17, 18, 18, 17, 19, 20, 21, 22, 22, 21, 23,
-  };
   glGenVertexArrays(1, &CubeVao);
   glGenBuffers(1, &CubeVbo);
   glGenBuffers(1, &CubeEbo);
   glBindVertexArray(CubeVao);
   glBindBuffer(GL_ARRAY_BUFFER, CubeVbo);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+  glBufferData(GL_ARRAY_BUFFER, sizeof(kFpCubeVertices), kFpCubeVertices, GL_STATIC_DRAW);
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, CubeEbo);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(kFpCubeIndices), kFpCubeIndices,
                GL_STATIC_DRAW);
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), nullptr);
   glEnableVertexAttribArray(0);
@@ -744,6 +796,27 @@ void UFpViewmodelRenderer::SetActiveItemHint(const std::string &itemId)
   Motion.ActiveItemHint = itemId;
 }
 
+FpToolMotionAudit UFpViewmodelRenderer::InspectToolMotionForQa() const noexcept
+{
+  FpToolMotionAudit audit;
+  audit.ActiveItem = Motion.ActiveItemHint;
+  audit.PresetId = Motion.Anim.PresetId;
+  audit.Snapshot = Motion.Anim.HaveSnapshot ? &Motion.Anim.Snapshot : nullptr;
+  audit.WieldOffset = {Motion.WieldOffsetX, Motion.WieldOffsetY};
+  audit.Bob = {BobX, BobY};
+  audit.LastAngles = {Motion.LastYaw, Motion.LastPitch};
+  audit.BobPhase = Motion.BobPhase;
+  audit.Animation = Motion.Anim.T;
+  audit.Duration = Motion.Anim.Duration;
+  audit.Dig = Motion.DigAnim;
+  audit.FrameDt = FrameDt;
+  audit.DigButton = Motion.DigButton;
+  audit.HaveLastAngles = Motion.HaveLastAngles;
+  audit.HoldAtEnd = Motion.Anim.HoldAtEnd;
+  audit.Holding = Motion.Anim.Holding;
+  return audit;
+}
+
 float UFpViewmodelRenderer::SampleEasing(float t, ItemVisualEasing easing) const
 {
   t = std::clamp(t, 0.f, 1.f);
@@ -863,8 +936,10 @@ glm::mat4 UFpViewmodelRenderer::BuildRootMatrix(bool mirrorX) const
   return root;
 }
 
-void UFpViewmodelRenderer::DrawParts(const std::vector<Part> &parts,
-                                     const glm::mat4 &mvpBase, GLuint skinAtlas)
+void UFpViewmodelRenderer::DrawParts(UShaderProgram &program,
+                                     const std::vector<Part> &parts,
+                                     const glm::mat4 &mvpBase, GLuint skinAtlas,
+                                     FpProceduralHeldAudit *audit)
 {
   GLint skinW = 0;
   GLint skinH = 0;
@@ -882,22 +957,27 @@ void UFpViewmodelRenderer::DrawParts(const std::vector<Part> &parts,
     const bool skinPart = p.useSkinAtlas && haveSkin && ArmSkinVao != 0;
     GLuint tex = MetalTex;
     GLuint vao = CubeVao;
+    const char *textureRole = "metal_solid";
     if (skinPart)
     {
       tex = skinAtlas;
       vao = ArmSkinVao;
+      textureRole = "skin_atlas";
     }
     else if (p.g > 140 && p.b < 140)
     {
       tex = SkinTex;
+      textureRole = "skin_solid";
     }
     else if (p.b > 90 && p.r < 90)
     {
       tex = SleeveTex;
+      textureRole = "sleeve_solid";
     }
     else if (p.r > 140 && p.g < 120)
     {
       tex = WoodTex;
+      textureRole = "wood_solid";
     }
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tex != 0 ? tex : MetalTex);
@@ -905,8 +985,27 @@ void UFpViewmodelRenderer::DrawParts(const std::vector<Part> &parts,
     const glm::mat4 model =
         glm::translate(glm::mat4(1.f), glm::vec3(p.ox, p.oy, p.oz)) *
         glm::scale(glm::mat4(1.f), glm::vec3(p.sx, p.sy, p.sz));
-    Shader->SetMat4("mvp_matrix", mvpBase * model);
+    program.SetMat4("mvp_matrix", mvpBase * model);
     glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, nullptr);
+    if (audit)
+    {
+      if (++audit->IssuedParts == 1)
+      {
+        audit->PartOffset = {p.ox, p.oy, p.oz};
+        audit->PartSize = {p.sx, p.sy, p.sz};
+        audit->SelectorRgb = {p.r, p.g, p.b};
+        audit->TextureRole = tex ? textureRole : "metal_solid";
+        auto &draw = audit->Draw;
+        draw.CatalogAtlas = tex ? tex : MetalTex;
+        ObserveFpHeldCubeIssue(draw);
+        draw.Unsupported |= !vao || vao != CubeVao || !draw.CatalogAtlas;
+      }
+      else
+      {
+        // Continue issuing all normal parts. Only the evidence row is bounded.
+        audit->Draw.Overflow = true;
+      }
+    }
     if (ActiveAudit && p.useSkinAtlas)
       ActiveAudit->Arms.push_back(
           {DrawingLeftArm, "legacy_right_arm_atlas", tex, mvpBase * model, 0});
@@ -916,7 +1015,8 @@ void UFpViewmodelRenderer::DrawParts(const std::vector<Part> &parts,
 
 std::vector<UFpViewmodelRenderer::Part>
 UFpViewmodelRenderer::ToolParts(const std::string &itemId,
-                                const glm::vec3 &socket) const
+                                const glm::vec3 &socket,
+                                FpProceduralHeldAudit *audit) const
 {
   std::vector<Part> parts;
   if (!Items || itemId.empty())
@@ -928,7 +1028,13 @@ UFpViewmodelRenderer::ToolParts(const std::string &itemId,
   {
     IUPlatformPaths *paths = IUPlatformPaths::TryGet();
     std::string jsonText;
-    if (paths && paths->ReadAssetText(def->ModelPath, jsonText))
+    const bool sourceRead = paths && paths->ReadAssetText(def->ModelPath, jsonText);
+    if (audit)
+    {
+      audit->ModelPath = def->ModelPath;
+      audit->SourceRead = sourceRead;
+    }
+    if (sourceRead)
     {
       try
       {
@@ -976,6 +1082,8 @@ UFpViewmodelRenderer::ToolParts(const std::string &itemId,
       }
     }
   }
+  if (audit)
+    audit->ParsedPartCount = parts.size();
   if (parts.empty())
   {
     // Fallback rod: long axis along arm -Z (up from palm), not along the arm.
@@ -987,13 +1095,15 @@ UFpViewmodelRenderer::ToolParts(const std::string &itemId,
                          socket.z + armOff.z, std::max(0.04f, armSz.x),
                          std::max(0.04f, armSz.y), std::max(0.04f, armSz.z),
                          185, 190, 200});
+    if (audit)
+      audit->FallbackRod = true;
   }
   return parts;
 }
 
 void UFpViewmodelRenderer::DrawHeld(const InventoryEntryRef *entry,
                                     const glm::vec3 &socket,
-                                    const glm::mat4 &mvpBase)
+                                    const glm::mat4 &mvpBase, bool light_world_item)
 {
   if (!entry || entry->empty || entry->Id.empty())
   {
@@ -1001,15 +1111,48 @@ void UFpViewmodelRenderer::DrawHeld(const InventoryEntryRef *entry,
   }
   if (entry->kind == InventoryEntryKind::Item && !entry->broken)
   {
-    if (!TryDrawGltfHeld(*entry, socket, mvpBase))
+    if (TryDrawGltfHeld(*entry, socket, mvpBase, light_world_item))
+      return;
+    auto *audit = ActiveAudit && !DrawingLeftArm ? ActiveAudit->Procedural : nullptr;
+    if (audit && audit->Draw.Requested)
     {
-      DrawParts(ToolParts(entry->Id, socket), mvpBase, 0);
+      audit->Draw.Overflow = true;
+      audit = nullptr;
     }
+    const auto parts = ToolParts(entry->Id, socket, audit);
+    const auto program = light_world_item ? GetWorldItemProgram() : Shader;
+    if (audit)
+    {
+      audit->PartCount = parts.size();
+      auto &draw = audit->Draw;
+      draw.Requested = true;
+      draw.Id = entry->Id;
+      draw.Left = DrawingLeftArm;
+      draw.WorldRequested = light_world_item;
+      draw.WorldProgramReady = light_world_item && bool(program);
+      draw.RequestedIntensity = DrawingItemLight;
+      draw.ExpectedProgram = program ? program->GetProgramID() : 0;
+      draw.UnlitProgram = Shader->GetProgramID();
+      draw.RootMvp = mvpBase;
+      draw.Socket = socket;
+      draw.Unsupported = !program || parts.empty();
+    }
+    if (!program)
+      return;
+    if (light_world_item)
+    {
+      program->Use();
+      program->SetInt("texture0", 0);
+      program->SetFloat("uLightIntensity", DrawingItemLight);
+    }
+    DrawParts(*program, parts, mvpBase, 0, audit);
+    if (light_world_item)
+      Shader->Use();
     return;
   }
   if (entry->kind == InventoryEntryKind::Block)
   {
-    DrawBlockCube(entry->Id, socket, mvpBase);
+    DrawBlockCube(entry->Id, socket, mvpBase, light_world_item);
   }
 }
 
@@ -1042,7 +1185,7 @@ glm::mat4 UFpViewmodelRenderer::PoseBowModel(const ItemRenderAsset &asset,
 
 bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
                                            const glm::vec3 &socket,
-                                           const glm::mat4 &mvpBase)
+                                           const glm::mat4 &mvpBase, bool light_world_item)
 {
   const auto &itemId = entry.Id;
   if (!Items || !Shader || itemId.empty())
@@ -1087,30 +1230,12 @@ bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
                  : FindItemSurfaceAsset(
                        absGltf, UItemDefinitionStorage::ContentRevision());
 
-  static std::mutex cacheMu;
-  static std::unordered_map<std::string, std::shared_ptr<CreatureGltfMeshAsset>>
-      cache;
-  static uint64_t cacheRevision = 0;
   std::shared_ptr<CreatureGltfMeshAsset> asset;
   if (!surface)
-  {
-    std::lock_guard<std::mutex> lock(cacheMu);
-    SyncItemModelCache(cache, cacheRevision);
-    const auto it = cache.find(itemId);
-    if (it != cache.end())
+    asset = ViewmodelGltfAssets().Get(itemId, [&]()
     {
-      asset = it->second;
-    }
-    else
-    {
-      const auto abs = absGltf.string();
-      asset = CreatureGltfLoader::LoadFromFile(abs);
-      if (asset)
-      {
-        cache[itemId] = asset;
-      }
-    }
-  }
+      return CreatureGltfLoader::LoadFromFile(absGltf.string());
+    });
   if (!surface && (!asset || asset->primitives.empty()))
   {
     return false;
@@ -1246,8 +1371,17 @@ bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
                      glm::inverse(DrawingViewProjection) * mvpBase, socket,
                      gripCenter, fitScale * kToolWieldScale * wieldScale);
     mvp = DrawingViewProjection * modelWorld;
+    auto *field = ActiveAudit && !DrawingLeftArm && !inspection
+                      ? ActiveAudit->MainHandField
+                      : nullptr;
+    if (field)
+    {
+      ++field->MatchingRequests;
+      field->ModelPath = absGltf;
+      ActiveAudit->MainHandInstance = entry.instanceId;
+    }
     SurfaceRenderer->Draw(surface, absGltf, DrawingViewProjection, modelWorld,
-                          visualState, profile);
+                          visualState, profile, nullptr, field);
     if (ActiveAudit)
     {
       FpItemDrawAudit record;
@@ -1282,19 +1416,24 @@ bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
     return true;
   }
 
-  static GLuint vao = 0, vbo = 0, ebo = 0;
-  if (vao == 0)
-  {
-    glGenVertexArrays(1, &vao);
-    glGenBuffers(1, &vbo);
-    glGenBuffers(1, &ebo);
-  }
-
   GLuint fallbackTex = MetalTex;
   if (itemId.find("wood") != std::string::npos)
   {
     fallbackTex = WoodTex != 0 ? WoodTex : MetalTex;
   }
+
+  auto program = Shader;
+  if (light_world_item)
+  {
+    program = GetWorldItemProgram();
+    if (!program)
+      return false;
+  }
+  struct RestoreArmProgram
+  {
+    UShaderProgram *Previous;
+    ~RestoreArmProgram() { if (Previous) Previous->Use(); }
+  } restore_program{light_world_item ? Shader.get() : nullptr};
 
   bool drew = false;
   for (const GltfPrimitiveCpu &prim : asset->primitives)
@@ -1312,62 +1451,59 @@ bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
     }
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tex != 0 ? tex : fallbackTex);
-    Shader->Use();
-    Shader->SetInt("texture0", 0);
-    Shader->SetInt("uAnimFrame", 0);
-    Shader->SetInt("uAnimFrameCount", 1);
-    Shader->SetMat4("mvp_matrix", mvp);
-    glBindVertexArray(vao);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(
-        GL_ARRAY_BUFFER,
-        static_cast<GLsizeiptr>(mesh.interleavedPosUv.size() * sizeof(float)),
-        mesh.interleavedPosUv.data(), GL_STREAM_DRAW);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-    glBufferData(
-        GL_ELEMENT_ARRAY_BUFFER,
-        static_cast<GLsizeiptr>(mesh.indices.size() * sizeof(unsigned)),
-        mesh.indices.data(), GL_STREAM_DRAW);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), nullptr);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
-                          reinterpret_cast<void *>(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
-    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(mesh.indices.size()),
-                   GL_UNSIGNED_INT, nullptr);
+    program->Use();
+    program->SetInt("texture0", 0);
+    if (light_world_item)
+      program->SetFloat("uLightIntensity", DrawingItemLight);
+    else
+    {
+      program->SetInt("uAnimFrame", 0);
+      program->SetInt("uAnimFrameCount", 1);
+    }
+    program->SetMat4("mvp_matrix", mvp);
+    if (!HeldScratch.Draw(mesh))
+      continue;
     drew = true;
+    if (ActiveAudit)
+    {
+      GLint active_program = 0, active_texture = 0;
+      glGetIntegerv(GL_CURRENT_PROGRAM, &active_program);
+      glGetIntegerv(GL_TEXTURE_BINDING_2D, &active_texture);
+      ActiveAudit->LegacyItems.push_back({itemId, mvp, prim.GpuHash, mesh.indices.size(),
+          static_cast<GLuint>(active_program), static_cast<GLuint>(active_texture),
+          DrawingLeftArm, light_world_item});
+    }
   }
-  glBindVertexArray(0);
   return drew;
 }
 
-GLuint
+const UTextureCube *
 UFpViewmodelRenderer::ResolveBlockAtlas(const std::string &typeName) const
 {
   if (!Blocks || !Textures || typeName.empty())
   {
-    return 0;
+    return nullptr;
   }
   const BlockDefinition *def = Blocks->GetByName(typeName);
   if (!def)
   {
-    return 0;
+    return nullptr;
   }
   const size_t typeId = Textures->GetTypeIdByName(def->Name);
   const auto &texMap = Textures->GetTextures();
   const auto it = texMap.find(typeId);
   if (it != texMap.end())
   {
-    return it->second.GetTexture();
+    return &it->second;
   }
   for (const auto &kv : texMap)
   {
     if (kv.second.GetName() == def->Name)
     {
-      return kv.second.GetTexture();
+      return &kv.second;
     }
   }
-  return 0;
+  return nullptr;
 }
 
 GLuint UFpViewmodelRenderer::ResolvePlayerSkin(
@@ -1382,13 +1518,223 @@ GLuint UFpViewmodelRenderer::ResolvePlayerSkin(
                                        "body", appearance);
 }
 
-bool UFpViewmodelRenderer::TryDrawLegacyAtlasArms(const glm::mat4 &mvpBase,
-                                                  bool leftHand,
-                                                  GLuint skinAtlas)
+namespace
 {
-  // Compatibility fallback for definitions without authored arm geometry.
-  DrawParts(leftHand ? ArmPartsLeft() : ArmPartsRight(), mvpBase, skinAtlas);
-  return true;
+void ObserveFpArmSkin(FpArmMaterialAudit &audit,
+                      const UCreatureTextureStorage &textures,
+                      const std::string &species,
+                      const ResolvedCreatureAppearance *appearance)
+{
+  if (!audit.SkinTexture)
+    return;
+  if (appearance)
+  {
+    const auto mapped = appearance->skinTextureOverrides.find("diffuse");
+    if (mapped != appearance->skinTextureOverrides.end() &&
+        textures.GetTexture(mapped->second) == audit.SkinTexture)
+      audit.SkinKey = mapped->second;
+  }
+  if (audit.SkinKey.empty())
+  {
+    for (const auto &key : {species + "/diffuse", species + "/body"})
+    {
+      if (textures.GetTexture(key) == audit.SkinTexture)
+      {
+        audit.SkinKey = key;
+        break;
+      }
+    }
+  }
+  // Catalog names can be supplied by overlays. This path is the shipped
+  // source candidate for the observed key, not a claim about uploaded bytes.
+  const auto *paths = IUPlatformPaths::TryGet();
+  if (paths && !audit.SkinKey.empty())
+  {
+    const bool is_skin = audit.SkinKey.compare(0, 5, "skin/") == 0;
+    const std::filesystem::path key(is_skin ? audit.SkinKey.substr(5) : audit.SkinKey);
+    audit.SkinSourceCandidatePath =
+        (paths->AssetRoot() / (is_skin ? "models/skins" : "models/creatures") /
+         key.parent_path() / "textures" / (key.filename().string() + ".png")).string();
+  }
+}
+
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+void ObserveFpMaterialBinder(FpArmMaterialIssue &row, GLuint program, GLuint texture)
+{
+  row.PrimitiveMode = GL_TRIANGLES;
+  row.IndexType = GL_UNSIGNED_INT;
+  row.Program = program;
+  row.Texture = texture;
+  const auto getName = [](GLenum parameter) {
+    GLint value = 0;
+    glGetIntegerv(parameter, &value);
+    return static_cast<GLuint>(value);
+  };
+  row.Vao = getName(GL_VERTEX_ARRAY_BINDING);
+  row.ElementBuffer = getName(GL_ELEMENT_ARRAY_BUFFER_BINDING);
+  const auto getAttribute = [](GLuint attribute, GLuint &buffer, int &type,
+                               int &size, int &stride, uintptr_t &offset,
+                               bool &enabled, bool &normalized, bool &integer) {
+    GLint name = 0, flag = 0;
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &name);
+    buffer = static_cast<GLuint>(name);
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_TYPE, &type);
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_SIZE, &size);
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_STRIDE, &stride);
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &flag);
+    enabled = flag == GL_TRUE;
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_NORMALIZED, &flag);
+    normalized = flag == GL_TRUE;
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_INTEGER, &flag);
+    integer = flag == GL_TRUE;
+    void *pointer = nullptr;
+    glGetVertexAttribPointerv(attribute, GL_VERTEX_ATTRIB_ARRAY_POINTER, &pointer);
+    offset = reinterpret_cast<uintptr_t>(pointer);
+  };
+  getAttribute(0, row.PositionBuffer, row.PositionType, row.PositionSize,
+               row.PositionStride, row.PositionOffset, row.PositionEnabled,
+               row.PositionNormalized, row.PositionInteger);
+  getAttribute(1, row.UvBuffer, row.UvType, row.UvSize, row.UvStride,
+               row.UvOffset, row.UvEnabled, row.UvNormalized, row.UvInteger);
+
+  if (row.Program)
+  {
+    GLint linked = 0;
+    glGetProgramiv(row.Program, GL_LINK_STATUS, &linked);
+    row.Linked = linked == GL_TRUE;
+    if (row.Linked)
+    {
+      row.SamplerLocation = glGetUniformLocation(row.Program, "texture0");
+      row.LightLocation = glGetUniformLocation(row.Program, "uLightIntensity");
+      row.AnimFrameLocation = glGetUniformLocation(row.Program, "uAnimFrame");
+      row.AnimFrameCountLocation = glGetUniformLocation(row.Program, "uAnimFrameCount");
+      if (row.SamplerLocation >= 0)
+        glGetUniformiv(row.Program, row.SamplerLocation, &row.SamplerValue);
+      if (row.LightLocation >= 0)
+        glGetUniformfv(row.Program, row.LightLocation, &row.LightIntensity);
+      if (row.AnimFrameLocation >= 0)
+        glGetUniformiv(row.Program, row.AnimFrameLocation, &row.AnimFrameValue);
+      if (row.AnimFrameCountLocation >= 0)
+        glGetUniformiv(row.Program, row.AnimFrameCountLocation, &row.AnimFrameCountValue);
+    }
+  }
+  glGetIntegerv(GL_ACTIVE_TEXTURE, &row.ActiveTexture);
+  glGetIntegerv(GL_SAMPLER_BINDING, &row.SamplerBinding);
+  if (row.Texture)
+  {
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &row.TextureWidth);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &row.TextureHeight);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &row.InternalFormat);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_RED_TYPE, &row.RedType);
+    constexpr GLenum sizes[] = {GL_TEXTURE_RED_SIZE, GL_TEXTURE_GREEN_SIZE,
+                                GL_TEXTURE_BLUE_SIZE, GL_TEXTURE_ALPHA_SIZE};
+    for (size_t i = 0; i < row.ColorBits.size(); ++i)
+      glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, sizes[i], &row.ColorBits[i]);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, &row.MinFilter);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, &row.MagFilter);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, &row.WrapS);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, &row.WrapT);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, &row.BaseLevel);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, &row.MaxLevel);
+  }
+  row.DepthTest = glIsEnabled(GL_DEPTH_TEST) == GL_TRUE;
+  row.Cull = glIsEnabled(GL_CULL_FACE) == GL_TRUE;
+  row.Blend = glIsEnabled(GL_BLEND) == GL_TRUE;
+  row.FramebufferSrgb = glIsEnabled(GL_FRAMEBUFFER_SRGB) == GL_TRUE;
+  GLboolean depthWrite = GL_FALSE, colorWrite[4]{};
+  glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
+  glGetBooleanv(GL_COLOR_WRITEMASK, colorWrite);
+  row.DepthWrite = depthWrite == GL_TRUE;
+  for (size_t i = 0; i < row.ColorWrite.size(); ++i)
+    row.ColorWrite[i] = colorWrite[i] == GL_TRUE;
+  glGetIntegerv(GL_DEPTH_FUNC, &row.DepthFunc);
+  glGetIntegerv(GL_BLEND_SRC_RGB, &row.BlendSrcRgb);
+  glGetIntegerv(GL_BLEND_DST_RGB, &row.BlendDstRgb);
+  glGetIntegerv(GL_BLEND_SRC_ALPHA, &row.BlendSrcAlpha);
+  glGetIntegerv(GL_BLEND_DST_ALPHA, &row.BlendDstAlpha);
+  glGetIntegerv(GL_BLEND_EQUATION_RGB, &row.BlendEquationRgb);
+  glGetIntegerv(GL_BLEND_EQUATION_ALPHA, &row.BlendEquationAlpha);
+}
+#endif
+
+void ObserveFpArmMaterialIssue(FpArmMaterialAudit &audit, size_t issueIndex,
+                               const BoneSkeletonCubeMeshCpu &cube,
+                               const FpToolArmIssue &arm)
+{
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  if (audit.IssueCount == audit.Issues.size())
+  {
+    audit.Overflow = true;
+    return;
+  }
+  auto &row = audit.Issues[audit.IssueCount++];
+  row.ArmIssueIndex = issueIndex;
+  if (cube.interleavedPosUv.size() != (row.SourceUv.size() / 2) * 5 ||
+      cube.indices.size() != row.SourceIndices.size())
+  {
+    audit.Unsupported = true;
+    return;
+  }
+  for (size_t vertex = 0; vertex < row.SourceUv.size() / 2; ++vertex)
+  {
+    row.SourceUv[2 * vertex] = cube.interleavedPosUv[5 * vertex + 3];
+    row.SourceUv[2 * vertex + 1] = cube.interleavedPosUv[5 * vertex + 4];
+  }
+  std::copy(cube.indices.begin(), cube.indices.end(), row.SourceIndices.begin());
+  ObserveFpMaterialBinder(row, arm.Program, arm.Texture);
+#else
+  (void)issueIndex;
+  (void)cube;
+  (void)arm;
+  audit.Unsupported = true;
+#endif
+}
+
+void ObserveFpHeldCubeIssue(FpHeldBlockAudit &audit)
+{
+  audit.Issued = true;
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  static_assert(sizeof(float) == 4 && sizeof(unsigned int) == 4);
+  static_assert(sizeof(kFpCubeVertices) / sizeof(float) == 24 * 5);
+  static_assert(sizeof(kFpCubeIndices) / sizeof(unsigned int) == 36);
+  for (size_t vertex = 0; vertex < 24; ++vertex)
+  {
+    std::copy_n(kFpCubeVertices + vertex * 5, 3, audit.SourcePositions.begin() + vertex * 3);
+    std::copy_n(kFpCubeVertices + vertex * 5 + 3, 2, audit.Binder.SourceUv.begin() + vertex * 2);
+  }
+  std::copy_n(kFpCubeIndices, audit.Binder.SourceIndices.size(), audit.Binder.SourceIndices.begin());
+  audit.SourceMeshHash = 14695981039346656037ull;
+  const auto hashBytes = [&audit](const void *source, size_t bytes) {
+    const auto *data = static_cast<const unsigned char *>(source);
+    for (size_t i = 0; i < bytes; ++i)
+    {
+      audit.SourceMeshHash ^= data[i];
+      audit.SourceMeshHash *= 1099511628211ull;
+    }
+  };
+  hashBytes(kFpCubeVertices, sizeof(kFpCubeVertices));
+  hashBytes(kFpCubeIndices, sizeof(kFpCubeIndices));
+  GLint program = 0, texture = 0;
+  glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+  glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
+  ObserveFpMaterialBinder(audit.Binder, static_cast<GLuint>(program), static_cast<GLuint>(texture));
+  if (audit.Binder.Linked)
+    audit.MvpLocation = glGetUniformLocation(audit.Binder.Program, "mvp_matrix");
+  if (audit.MvpLocation >= 0)
+    glGetUniformfv(audit.Binder.Program, audit.MvpLocation, &audit.BoundMvp[0][0]);
+#else
+  audit.Unsupported = true;
+#endif
+}
+} // namespace
+
+std::shared_ptr<UShaderProgram> UFpViewmodelRenderer::GetWorldItemProgram() const
+{
+  auto program = ShaderManager->GetShader("fp_legacy_item");
+  if (!program)
+    program = ShaderManager->CreateShader("fp_legacy_item", "shaders/vshader.glsl",
+                                          "shaders/fshader_fp_legacy_item.glsl");
+  return program && program->IsValid() ? program : nullptr;
 }
 
 void UFpViewmodelRenderer::PrepareArmSource(
@@ -1509,7 +1855,8 @@ glm::vec3 UFpViewmodelRenderer::HandSocket(bool left) const
                           : (left ? kHandSocketL : kHandSocketR);
 }
 
-bool UFpViewmodelRenderer::TryDrawAuthoredArm(const glm::mat4 &mvpBase,
+bool UFpViewmodelRenderer::TryDrawAuthoredArm(UShaderProgram &armProgram,
+                                              const glm::mat4 &mvpBase,
                                               bool leftHand, GLuint skinAtlas)
 {
   const int side = leftHand ? 1 : 0;
@@ -1524,8 +1871,11 @@ bool UFpViewmodelRenderer::TryDrawAuthoredArm(const glm::mat4 &mvpBase,
                : mvpBase;
   bool drew = false;
   for (const auto &[segment, transform] : ArmSegments[side])
-    for (const auto &cube : ArmSource->boneMeshes[segment].cubes)
+  {
+    const auto &bone = ArmSource->boneMeshes[segment];
+    for (size_t cubeIndex = 0; cubeIndex < bone.cubes.size(); ++cubeIndex)
     {
+      const auto &cube = bone.cubes[cubeIndex];
       if (cube.interleavedPosUv.empty() || cube.indices.empty())
         continue;
       const GLuint vao =
@@ -1537,7 +1887,7 @@ bool UFpViewmodelRenderer::TryDrawAuthoredArm(const glm::mat4 &mvpBase,
       glBindVertexArray(vao);
       const glm::mat4 mvp =
           root * ArmFits[side] * transform * cube.restLocalMatrix;
-      Shader->SetMat4("mvp_matrix", mvp);
+      armProgram.SetMat4("mvp_matrix", mvp);
       glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(cube.indices.size()),
                      GL_UNSIGNED_INT, nullptr);
       if (ActiveAudit)
@@ -1554,7 +1904,7 @@ bool UFpViewmodelRenderer::TryDrawAuthoredArm(const glm::mat4 &mvpBase,
         GLint buffer = 0;
         glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &buffer);
         FpArmDrawAudit record{leftHand,
-                              "bone/" + ArmSource->boneMeshes[segment].boneName,
+                              "bone/" + bone.boneName,
                               skinAtlas, mvp, hash};
         record.VertexBuffer = static_cast<GLuint>(buffer);
         record.VertexFloatCount = cube.interleavedPosUv.size();
@@ -1565,21 +1915,86 @@ bool UFpViewmodelRenderer::TryDrawAuthoredArm(const glm::mat4 &mvpBase,
         record.ProgramActive = program != 0;
         record.PalmLocal = HandSocket(leftHand);
         ActiveAudit->Arms.push_back(std::move(record));
+        if (auto *occlusion = ActiveAudit->ToolOcclusion)
+        {
+          auto &issue = occlusion->Arms.emplace_back();
+          issue.Bone = bone.boneName;
+          issue.Cube = cubeIndex;
+          issue.Indices = cube.indices.size();
+          issue.MeshHash = hash;
+          issue.Program = static_cast<GLuint>(program);
+          GLint texture = 0;
+          glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
+          issue.Texture = static_cast<GLuint>(texture);
+          issue.Left = leftHand;
+          if (issue.Program)
+            issue.MvpLocation = glGetUniformLocation(issue.Program, "mvp_matrix");
+          if (issue.MvpLocation >= 0)
+            glGetUniformfv(issue.Program, issue.MvpLocation, &issue.BoundMvp[0][0]);
+          if (!leftHand && occlusion->ArmMaterial)
+            ObserveFpArmMaterialIssue(*occlusion->ArmMaterial,
+                                     occlusion->Arms.size() - 1, cube, issue);
+        }
       }
       drew = true;
     }
+  }
   glBindVertexArray(0);
   return drew;
 }
 
 void UFpViewmodelRenderer::DrawBlockCube(const std::string &typeName,
                                          const glm::vec3 &socket,
-                                         const glm::mat4 &mvpBase)
+                                         const glm::mat4 &mvpBase,
+                                         bool light_world_item)
 {
-  const GLuint atlas = ResolveBlockAtlas(typeName);
-  if (atlas == 0 || CubeVao == 0 || !Shader)
+  auto *audit = ActiveAudit && !DrawingLeftArm ? ActiveAudit->HeldBlock : nullptr;
+  if (audit)
   {
+    if (audit->Requested)
+    {
+      audit->Overflow = true;
+      audit = nullptr;
+    }
+    else
+    {
+      audit->Requested = true;
+      audit->Id = typeName;
+      audit->Left = DrawingLeftArm;
+      audit->WorldRequested = light_world_item;
+      audit->RequestedIntensity = DrawingItemLight;
+      audit->UnlitProgram = Shader ? Shader->GetProgramID() : 0;
+      audit->RootMvp = mvpBase;
+      audit->Socket = socket;
+    }
+  }
+  const auto *cube = ResolveBlockAtlas(typeName);
+  const GLuint atlas = cube ? cube->GetTexture() : 0;
+  if (!atlas || !CubeVao || !Shader)
+  {
+    if (audit)
+      audit->Unsupported = true;
     return;
+  }
+  const auto program = light_world_item ? GetWorldItemProgram() : Shader;
+  if (audit)
+  {
+    audit->AtlasName = cube->GetName();
+    audit->CatalogAtlas = atlas;
+    audit->WorldProgramReady = light_world_item && bool(program);
+    audit->ExpectedProgram = program ? program->GetProgramID() : 0;
+  }
+  if (!program)
+  {
+    if (audit)
+      audit->Unsupported = true;
+    return;
+  }
+  if (light_world_item)
+  {
+    program->Use();
+    program->SetInt("texture0", 0);
+    program->SetFloat("uLightIntensity", DrawingItemLight);
   }
   glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, atlas);
@@ -1591,9 +2006,14 @@ void UFpViewmodelRenderer::DrawBlockCube(const std::string &typeName,
       glm::rotate(glm::mat4(1.f), glm::radians(28.f), glm::vec3(0.f, 1.f, 0.f));
   const glm::mat4 model = glm::translate(glm::mat4(1.f), socket) * tilt *
                           glm::scale(glm::mat4(1.f), glm::vec3(s, s, s));
-  Shader->SetMat4("mvp_matrix", mvpBase * model);
-  glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, nullptr);
+  program->SetMat4("mvp_matrix", mvpBase * model);
+  glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(sizeof(kFpCubeIndices) / sizeof(unsigned int)),
+                 GL_UNSIGNED_INT, nullptr);
+  if (audit)
+    ObserveFpHeldCubeIssue(*audit);
   glBindVertexArray(0);
+  if (light_world_item)
+    Shader->Use();
 }
 
 // Keep the authored arm length/scale while placing its grip at the payload's
@@ -1701,7 +2121,21 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   DrawingItemLightDirection = params.ItemLightDirection;
   ActiveAudit = params.Audit;
   if (ActiveAudit)
+  {
+    auto *mainHandField = ActiveAudit->MainHandField;
+    auto *toolOcclusion = ActiveAudit->ToolOcclusion;
+    auto *heldBlock = ActiveAudit->HeldBlock;
+    auto *procedural = ActiveAudit->Procedural;
     *ActiveAudit = {};
+    ActiveAudit->MainHandField = mainHandField;
+    ActiveAudit->ToolOcclusion = toolOcclusion;
+    ActiveAudit->HeldBlock = heldBlock;
+    ActiveAudit->Procedural = procedural;
+    if (heldBlock)
+      *heldBlock = {};
+    if (procedural)
+      *procedural = {};
+  }
   glBindFramebuffer(GL_FRAMEBUFFER, params.TargetFramebuffer);
   glViewport(0, 0, params.FramebufferW, params.FramebufferH);
   glClear(GL_DEPTH_BUFFER_BIT);
@@ -1729,11 +2163,66 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
     ActiveAudit->SkinTexture = skinAtlas;
   PrepareArmSource(params.Definition, params.Appearance.get());
   const auto socketR = HandSocket(false), socketL = HandSocket(true);
+  auto *toolOcclusion = ActiveAudit ? ActiveAudit->ToolOcclusion : nullptr;
+  const auto armProgram = params.LightWorldArms ? GetWorldItemProgram() : Shader;
+  if (toolOcclusion)
+  {
+    auto &witness = *toolOcclusion;
+    witness.Species = ArmSpecies;
+    witness.ArmDirectory = ArmDirectory;
+    witness.ArmFile = ArmFile;
+    witness.Geometry = ArmSource ? ArmSource->geometry.identifier : std::string{};
+    witness.Appearance = params.Appearance ? params.Appearance->appearanceKey : std::string{};
+    witness.Backend = params.Definition ? params.Definition->visual.backend : std::string{};
+    witness.WieldOffset = {Motion.WieldOffsetX, Motion.WieldOffsetY};
+    witness.Bob = {BobX, BobY};
+    witness.BobPhase = Motion.BobPhase;
+    witness.Animation = Motion.Anim.T;
+    witness.Dig = Motion.DigAnim;
+    witness.UsePhase = DrawingUsePhase;
+    witness.BowCharge = DrawingBowCharge;
+    witness.BowWeight = BowPoseWeight;
+    witness.ThrowCharge = params.ThrowCharge;
+    witness.CarryHands = params.CarryHands;
+    witness.HasAnimation = Motion.Anim.HaveSnapshot;
+    witness.UseHeld = DrawingUseHeld;
+    witness.OffhandActive = params.Offhand && !params.Offhand->empty;
+    witness.AuthoredBow = DrawingAuthoredBow;
+    witness.HasArmSource = ArmSource != nullptr;
+    if (auto *material = witness.ArmMaterial)
+    {
+      *material = {};
+      material->WorldRequested = params.LightWorldArms;
+      material->WorldProgramReady = params.LightWorldArms && bool(armProgram);
+      material->ExpectedProgram = armProgram ? armProgram->GetProgramID() : 0;
+      material->UnlitProgram = Shader->GetProgramID();
+      material->SkinTexture = skinAtlas;
+      material->RequestedIntensity = params.ItemLightIntensity;
+      if (CreatureTextures)
+        ObserveFpArmSkin(*material, *CreatureTextures, params.SpeciesId,
+                         params.Appearance.get());
+    }
+  }
 
   Shader->Use();
   Shader->SetInt("texture0", 0);
   Shader->SetInt("uAnimFrame", 0);
   Shader->SetInt("uAnimFrameCount", 1);
+  const auto drawArm = [&](const glm::mat4 &mvp, bool left) {
+    // If preparing the gameplay program failed, only the arm is deferred.
+    // The ordinary held-item path can still run and the next frame can retry.
+    if (!armProgram)
+      return;
+    armProgram->Use();
+    if (params.LightWorldArms)
+    {
+      armProgram->SetInt("texture0", 0);
+      armProgram->SetFloat("uLightIntensity", params.ItemLightIntensity);
+    }
+    if (!TryDrawAuthoredArm(*armProgram, mvp, left, skinAtlas))
+      DrawParts(*armProgram, left ? ArmPartsLeft() : ArmPartsRight(), mvp, skinAtlas);
+    Shader->Use();
+  };
 
   glm::mat4 rootR = BuildRootMatrix(false);
   auto handProfile = [&](const glm::mat4 &root, const glm::vec3 &socket,
@@ -1781,12 +2270,10 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   if (params.CarryHands > 0 && params.HasCarryContacts)
     rootR = AlignCarryPalm(rootR, pv, socketR, params.CarryRightNdc);
   DrawingLeftArm = false;
-  if (!TryDrawAuthoredArm(pv * rootR, false, skinAtlas) &&
-      !TryDrawLegacyAtlasArms(pv * rootR, false, skinAtlas))
-  {
-    DrawParts(ArmPartsRight(), pv * rootR, skinAtlas);
-  }
-  DrawHeld(params.Active, socketR, pv * rootR);
+  drawArm(pv * rootR, false);
+  if (toolOcclusion && toolOcclusion->RecordDepth)
+    toolOcclusion->RecordDepth(toolOcclusion->DepthOwner, FpToolDepthStage::RightArm);
+  DrawHeld(params.Active, socketR, pv * rootR, params.LightLegacyWorldItem);
   if (DrawingBowSupport)
   {
     BowSupportPoint = DrawingBowSupportPoint;
@@ -1825,17 +2312,14 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   if (params.CarryHands == 2 && params.HasCarryContacts)
     rootL = AlignCarryPalm(rootL, pv, socketL, params.CarryLeftNdc);
   DrawingLeftArm = true;
-  // Drawing the typed right-hand item uses another program and unbinds it.
-  // Bind the skin program again before submitting the left arm's vertices.
+  // A typed right-hand item can unbind its program before the left arm.
   Shader->Use();
-  if (!TryDrawAuthoredArm(pv * rootL, true, skinAtlas) &&
-      !TryDrawLegacyAtlasArms(pv * rootL, true, skinAtlas))
-  {
-    DrawParts(ArmPartsLeft(), pv * rootL, skinAtlas);
-  }
+  drawArm(pv * rootL, true);
   if (BowPoseWeight <= .001f)
-    DrawHeld(params.Offhand, socketL, pv * rootL);
+    DrawHeld(params.Offhand, socketL, pv * rootL, params.LightLegacyWorldItem);
 
+  if (toolOcclusion && toolOcclusion->RecordDepth)
+    toolOcclusion->RecordDepth(toolOcclusion->DepthOwner, FpToolDepthStage::FullViewmodel);
   Shader->Unuse();
 }
 

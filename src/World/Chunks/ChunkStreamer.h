@@ -4,8 +4,13 @@
 #include "Creatures/Player/PlayerCapsule.h"
 #include "World/Chunks/ChunkLoadPriority.h"
 #include "World/Chunks/ChunkManager.h"
+#include "World/Chunks/TerrainIngressSource.h"
+#include "World/IO/ChunkStorageTypes.h"
 #include "World/Math/BlockTypes.h"
+#include "World/Streaming/RequiredWorldDomain.h"
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <cstdint>
 #include <deque>
 #include <functional>
@@ -20,6 +25,7 @@ namespace cutum
 
 class UBlockRegistry;
 class UBlockWorld;
+class UCore;
 
 /// H1 SoT 185830: EnsureChunkLoaded never advances a full 256-subcol column in
 /// one Sync Update slice — budget matches collision sync.
@@ -93,16 +99,22 @@ struct StreamingFrameStats
 
 class UChunkStreamer
 {
+  friend struct CooperativeTerrainHandoffSourceProbe;
+  friend struct TerrainCreatorGenerationContextProbe;
+  friend class UWorldStreaming;
 public:
-  using LoadChunkFn = std::function<bool(glm::ivec3, uint64_t demand_id)>;
+  UChunkStreamer(const UChunkStreamer &) = delete;
+  UChunkStreamer &operator=(const UChunkStreamer &) = delete;
+  using LoadChunkFn = std::function<TerrainColumnRead(glm::ivec3, uint64_t demand_id)>;
   using SaveChunkFn = std::function<void(glm::ivec3)>;
   using MarkDirtyFn = std::function<void(glm::ivec3)>;
   using UnloadChunkFn = std::function<void(glm::ivec3)>;
   /// Return false to refuse unload this frame (chunks stay loaded).
   using UnloadColumnFn = std::function<bool(glm::ivec3 ground, int max_cy)>;
-  using GenerateColumnFn = std::function<void(int x, int z)>;
+  /// False defers this sample without advancing its generation cursor.
+  using GenerateColumnFn = std::function<bool(int x, int z, bool terrainAtCapacity)>;
   using RequestAsyncChunkFn =
-      std::function<void(glm::ivec3, int priority, uint64_t demand_id)>;
+      std::function<bool(glm::ivec3, int priority, uint64_t demand_id)>;
   using IsChunkCommittedFn = std::function<bool(glm::ivec3)>;
   using IsColumnPendingFn = std::function<bool(glm::ivec3)>;
   /// True while column awaits first light before mesh (visual hole).
@@ -114,10 +126,10 @@ public:
   void SetWorldFolder(const std::string &path);
   void SetCallbacks(LoadChunkFn loadFn, SaveChunkFn saveFn,
                     MarkDirtyFn markDirtyFn, GenerateColumnFn generateColumnFn,
-                    UnloadChunkFn unloadFn = nullptr);
+                    UnloadChunkFn unloadFn = nullptr,bool known_ingress_source = false);
   void SetAsyncGeneration(bool enabled) { AsyncGeneration = enabled; }
   void SetAsyncCallbacks(RequestAsyncChunkFn requestFn,
-                         IsChunkCommittedFn isCommittedFn);
+                         IsChunkCommittedFn isCommittedFn,bool known_ingress_source = false);
   void SetColumnPendingCallback(IsColumnPendingFn fn);
   void SetColumnPendingLightCallback(IsColumnPendingLightFn fn);
   void SetGenerationLightingHooks(std::function<void(bool)> defer_relight,
@@ -129,6 +141,14 @@ public:
     NearLoadRadius = radius_chunks;
   }
   void NotifyChunkCommitted(glm::ivec3 chunkCoord);
+  // Invalidate only the derived answer. Generation, seam notifications and
+  // light publication still belong to their normal commit paths.
+  void InvalidateTerrainSliceEvidence(glm::ivec3 ground) const
+  {
+    ground.y = 0;
+    ++TerrainEvidenceRevision;
+    TerrainCompleteCache.erase(ground);
+  }
   void MarkPersistedColumnsFromWorld();
   void SetRenderDistance(int chunks)
   {
@@ -152,13 +172,29 @@ public:
   }
   int GetVisualRenderDistance() const { return VisualRenderDistance; }
   int GetKeepRenderDistance() const { return KeepRenderDistance; }
-  int GetAsyncRequestRetentionRadius() const
+  size_t GetTerrainColumnAdmissionLimit() const;
+  TerrainColumnAdmissionSource GetTerrainColumnAdmissionSourceSnapshot() const noexcept;
+  bool IsTerrainColumnAdmissionSourceCurrent(const TerrainColumnAdmissionSource &source) const noexcept
+  {return source.supported&&source.Same(GetTerrainColumnAdmissionSourceSnapshot());}
+  bool IsTerrainColumnAdmissionFull() const;
+  void SetRequiredDataDomain(glm::ivec3 center, int radius, bool entry_reserve = false);
+  TerrainIngressSource GetTerrainIngressSource() const noexcept;
+  bool IsTerrainIngressSourceCurrent(const TerrainIngressSource &source) const noexcept;
+  TerrainIngressState *PrepareTerrainIngress() noexcept;
+  void RecordTerrainIngress(const std::optional<TerrainColumnRectangle> &source) noexcept;
+  const RequiredDataLease *GetEntryTerrainReserve() const
+  { return RequiredDataForEntry ? &RequiredData : nullptr; }
+  void ClearEntryTerrainReserve() { SetRequiredDataDomain(RequiredData.center,RequiredData.radius,false); }
+  int GetAsyncRequestRetentionRadius(glm::ivec3 origin) const
   {
-    return std::max(VisualRenderDistance, KeepRenderDistance + UnloadMargin);
+    return RequiredData.RetentionRadiusAround(
+        origin,
+        std::max(VisualRenderDistance, KeepRenderDistance + UnloadMargin));
   }
   void SetMaxTerrainHeight(int height) { MaxHeight = height; }
   void SetMinTerrainHeight(int height) { MinHeight = height; }
   void SetEnabled(bool enabled) { Enabled = enabled; }
+  bool IsEnabled() const { return Enabled; }
   void SetMaxLoadOpsPerFrame(int value) { MaxLoadOpsPerFrame = value; }
   void SetMaxKeepPrefetchOpsPerFrame(int value)
   {
@@ -173,6 +209,9 @@ public:
   {
     OnUnloadColumn = std::move(fn);
   }
+  // A hint only: the unload callback still owns snapshot validation.
+  void NoteUnloadSaveCompleted(glm::ivec3 ground);
+  void NoteColumnSaveQueued() { ++LastFrameStats.savesThisFrame; }
   void NoteUnloadActiveWorkInvalidated()
   {
     ++LastFrameStats.unloadActiveWorkInvalidatedThisFrame;
@@ -197,6 +236,9 @@ public:
 
   /// Load chunks around feet for collision — no save/unload.
   void EnsureCollisionChunks(glm::ivec3 feetBlockPos);
+  /// Bounded data-only requests for light/mesh consumer halos during loading.
+  /// Reuses normal asynchronous load/generation ownership; never unloads.
+  int EnsureDataColumns(const std::vector<glm::ivec3> &columns, int budget);
   bool IsCollisionReady(glm::ivec3 feetBlockPos, int radiusChunks) const;
 
   /// Full streaming pass after Movement: load (unload is separate pass).
@@ -230,10 +272,20 @@ public:
   /// Cached terrain-column complete (invalidated on commit). R4.5.1 public for
   /// Refresh / UpdateStreaming camera-complete reuse. Const: fills mutable cache.
   bool IsTerrainChunkCompleteCached(glm::ivec3 groundCoord) const;
+  uint64_t GetTerrainEvidenceRevision() const
+  {
+    return TerrainEvidenceRevision;
+  }
+  uint64_t GetTerrainEvidenceIdentity() const
+  {
+    return TerrainEvidenceIdentity;
+  }
 
 private:
+  friend void RunTerrainSaveFailureProbe(UCore &core);
   bool EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync = false,
                          bool *out_async_queued = nullptr);
+  bool CanAdmitTerrainColumn(glm::ivec3 ground) const;
   bool AdvanceTerrainColumnGeneration(glm::ivec3 chunkCoord, int max_sub_columns,
                                       bool only_empty_columns);
   void InvalidateTerrainCompleteCache(glm::ivec3 groundCoord);
@@ -252,10 +304,14 @@ private:
 
   UBlockWorld &World;
   UBlockRegistry &Registry;
+  std::weak_ptr<const void> RegistryIdentity;
   uint32_t Seed;
   int BaseY;
   int MinHeight;
   int MaxHeight;
+  RequiredDataLease RequiredData;
+  bool RequiredDataForEntry{false};
+  TerrainIngressState TerrainIngress;
   int VisualRenderDistance{4};
   int KeepRenderDistance{6};
   int KeepPrefetchMargin{2};
@@ -300,12 +356,19 @@ private:
     bool onlyEmptyColumns{false};
   };
   std::unordered_map<glm::ivec3, ColumnGenState, IVec3Hash> ColumnGenStates;
+  inline static std::atomic<uint64_t> NextTerrainEvidenceIdentity{1};
+  uint64_t TerrainEvidenceIdentity{NextTerrainEvidenceIdentity.fetch_add(1)};
+  mutable uint64_t TerrainEvidenceRevision{0};
   mutable std::unordered_map<glm::ivec3, bool, IVec3Hash> TerrainCompleteCache;
   glm::ivec3 LoadPriorityCenter{0};
   StreamingFrameStats LastFrameStats;
   /// Amortized unload scan cursor into last columns snapshot.
   std::vector<glm::ivec3> UnloadColumnSnapshot;
   size_t UnloadScanCursor{0};
+  // Fixed storage. Overflow leaves the receipt for the ordinary scan.
+  std::array<glm::ivec3, 256> CompletedUnloadColumns{};
+  size_t CompletedUnloadHead{0}, CompletedUnloadCount{0};
+  bool PreferOrdinaryUnload{false};
   /// Amortized keep-shell annulus cursor (packed cx,cz relative scan index).
   int KeepShellScanIndex{0};
   /// U-D: save+unload deferred when Exhausted mid-pass.

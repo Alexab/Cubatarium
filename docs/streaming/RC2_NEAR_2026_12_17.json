@@ -1,0 +1,53 @@
+{
+  "stage": "RC2 additional diagnostic at normal speed",
+  "source": "4c3149d469439ee8612947c7de28c439558352d6",
+  "exe": {
+    "path": "build/desktop-msvc/early-rc2-17/Cubatarium.exe",
+    "sha256": "3590e605d8f737eca5d8175b1ec51c726fd5c828b46fba5913d590baf159b1af"
+  },
+  "previous": {
+    "path": "docs/streaming/EARLY_RC2_RESULT_2026_12_17.json",
+    "sha256": "098fd7c49ead85e44d9f70363f7aca38cfc9169cc77f883dc75fb1199f21c613"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\rc2-near-17",
+  "commands": [
+    [],
+    [],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\rc2-near-17\\play1",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "720",
+      "--route-frames"
+    ]
+  ],
+  "timeout_seconds": [
+    0,
+    0,
+    810
+  ],
+  "criteria": "Normal-speed outward fly path, same 19 chunks, extra measurements with route images, lighting, per-frame terrain availability and CPU performance. Review same-frame holes and previous/next captures, support, blocked movement and long frame intervals. Keep original R1 timings separate. Per owner, long frames may be deferred only if no associated visible holes. Check complete route and normal shutdown. Preserve original setup.",
+  "sampler": {
+    "path": "build/desktop-msvc/rc2-near-17/sampler.py",
+    "sha256": "585ce4e8e2dfbaa49a86c4aa6af08d46a4a737b3098430b91e9e9c4d35c474bc"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.c04-current-renderer-fault-progress.v1",
+  "status": "PASS_CURRENT_ORIGINAL371_FULL_FINALIZATION_OWNERSHIP_NATIVE_C04_OPEN",
+  "date": "2026-12-05",
+  "source_commit": "b6888e9a425f0c2d6443c7a1f045853871523c6e",
+  "source_sha256": "78a29dc18e16173d11ee4d5776e176f2e9104e8f1826244ad864788d608c2fd3",
+  "verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r3/original371-independent-verification.json",
+    "sha256": "2ce921f460ed428d82f564249198669f0df187a16edf2e55645bf82c14b292b6",
+    "size_bytes": 541559
+  },
+  "source_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r3/source-freeze.json",
+    "sha256": "f5d68606c4d416eba7c70a36b3d76ad1d89b95389b375abe7c8b783afc5a8ef1",
+    "size_bytes": 348821
+  },
+  "current_positive_membership": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r3/baseline-outcome.json",
+    "sha256": "cd32e0c6be3c2058e5a2cc1534d136783fd51bd2ff810b4eaf347bc5e5bf9e8b",
+    "size_bytes": 8621
+  },
+  "notification_faults": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r3/notification-faults-outcome.json",
+    "sha256": "1e16245fa1c86a2e4abfce02670566139e9499185823743213bf5e2bc756e5c3",
+    "size_bytes": 34446
+  },
+  "finalization_faults": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r3/finalization-faults-outcome.json",
+    "sha256": "9b55bf843ad3fdc669b23c1c0f27226029566c87a2ac1de03040aa28eed2fb12",
+    "size_bytes": 90990
+  },
+  "scope_contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B05_SYNC_REVISION_DOMAIN_CONTRACT_2026_12_05.json",
+    "sha256": "5f09e563beb10ba08ab5b34a7dcb289cba105dc25f38970779dbf3c08a476c36",
+    "size_bytes": 6917
+  },
+  "original_finalization_contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_FINALIZATION_OWNERSHIP_CONTRACT_2026_12_05.json",
+    "sha256": "d2203ab0e1b2e15399c15ea04b70a60c3617813cd5eab332a33eb019a8bca08c",
+    "size_bytes": 8084
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r3/checkpoint-current-renderer-faults-r1/current-renderer-faults-acceptance.json",
+  "current_original_notification_positions_pass": 98,
+  "current_original_finalization_positions_pass": 273,
+  "total_current_original_positions_pass": 371,
+  "current_positive_cases_pass": 7,
+  "scoped_lifecycle_cases_complete": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+  ],
+  "full_finalization_ownership_gate_complete": true,
+  "exact_unchanged_source_dependency_reuse": {
+    "witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-sync-revision-domain-execution-r2\\checkpoint-sync-lifecycle-r1\\sync-revision-lifecycle-acceptance.json",
+      "sha256": "054ca0c116b9b7c42fa1818521ddf51f23ec5b2eceaffd5f1d51d96c11d65c38",
+      "bytes": 1137
+    },
+    "focused2": true,
+    "lifecycle4": true,
+    "routes9_C02_83": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-sync-revision-domain-execution-r2\\regressions-outcome.json",
+      "sha256": "3f64fe36423d79d23425c0eeb6d9e80d5c64626f79b94b6bf0e12c3610f21dba",
+      "bytes": 34760
+    },
+    "invalid3": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-sync-revision-domain-execution-r2\\invalid-restore-outcome.json",
+      "sha256": "d48240388927ffb44b37c443ad2b5a4dec53e2110262693fc9a0cb6348dcc85c",
+      "bytes": 1687
+    }
+  },
+  "native_C04_cases_executed": 0,
+  "strict_native_reader_controls_executed": 0,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B05_complete": false,
+  "B03_contract_cases": "4/6",
+  "new_builds": 0,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "next_action": "A05.N14.M04.II.B03.C04:current renderer-dependent original notification98 and finalization273 refusal positions ALL371 PASS on source78a29dc18e16173d11ee4d5776e176f2e9104e8f1826244ad864788d608c2fd3. Current actual7 positives preserve every original ordered byte array40/12/36/10 and72/164/37;finalization uses actual original-length118 report/world root. Every original refusal reaches the actual ordinary-new denial,retains data/predecessor/sole pending or executable successor,identical retry and actual current3 publications or repaired4 terrain slices. F1/F2/F3 and all L1-L6 completed-owner finalization gate now independently verified;current L1 real restore2+1/L3 complete replay join each F1 process,prior L2/L4/L5/L6 exactly same whole source/EXE accepted atb6888e9a4. Exact dependency reuse also retains current2 sync Full/Flat,9 routes/all83 C02,N11four+field and invalid3;no new build or repeated audit. Next:canonical native4 trusted-sticky-standard/consume xFull/Flat via shared actual save/load setup/operation/consumer;register finite adapter/launcher/strict reader controls before code. Preserve actual profile,world/input/epoch/incarnation/field/current-publication joins,all6 required native components,strict-no-relocation,normal shutdown and exact75-file/config restoration. Strict controls must reject missing trusted admission,wrong world/input,wrong profile,missing retained owner/premature erase,stale field/publication and consumer absence;unsupported/unreached remains incomplete. Then independent original C04 and final C06/fullB03 receipt/index/ledger/commit/witness;reuse unchanged actual unit dependencies,do not automatically rerun371 after app-only adapters. Before fullB03,D04 must explicitly resolve actual physical-versus-baked producer/consumer dependencies of accepted G01-G05:ConfigureEnclosure uses the changed baked synchronous bootstrap,so physical-branch equivalence alone cannot authorize blanket reuse. Requalify only genuinely affected rows or provide their exact dependency proof;do not restart the accepted whole audit. C01/C02/C03/C05 accepted4/6,C04/C06/B03/G06/fullB05 OPEN;M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6,actual unknown B04/default. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no audit restart/agents/W81 OS scans/new tolerances."
+}

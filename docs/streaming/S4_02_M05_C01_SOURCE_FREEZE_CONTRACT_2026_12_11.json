@@ -1,0 +1,15 @@
+{
+  "status":"REGISTERED_BEFORE_SOURCE_MAP_READER",
+  "path":"S4.02/A05/N14/M05/C01",
+  "parent":"S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json C01",
+  "source_sha256":"028dec7c06f4ada4c36624bbfa51569c3f2ed288a8cbed18ca1a14e5d1e90e92",
+  "finite_rows":["R01 MarkRelit input/accepted projection","R02 mesh dependency queue and consumer","R03 normal/priority seamed and fluid traversal","R04 durable face-debt queue and drain","R05 approach/first-drawable callbacks","R06 demand identity/generations/overlay attempt","R07 world-owned lifetime/remove/clear/replacement/retarget"],
+  "reuse":"Accepted M04 B01-B08 maps and B05 original42 physical rows/30 runtime/12 gated classifications remain accepted. Pin their immutable receipts and map; source-qualified current arithmetic/exact key changes are explicit. Do not rerun accepted runtime/refusal/native inventories.",
+  "gate":"Every row has actual source anchors with exact file bytes/hash and line spans, producer input, owned queue/state, consumer, coordinate transformations and world/epoch/incarnation context. Prove unique world ownership from actual declarations/construction, identify same-object world-clear transitions and actual cancellation/retirement entry points. Enumerate unresolved arithmetic and lifecycle joins as remaining C02-C07 work; no source map substituted for physical/source upper bound or runtime PASS.",
+  "negative_controls":["missing required row","missing real producer input","missing actual executable consumer","missing world identity context","foreign source hash"],
+  "command":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1; python -B docs/streaming/readers/n14_m05_source_map.py",
+  "timeout_seconds":1200,
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/n14-m05-source-map-r1",
+  "acceptance":"C01 source-freeze only after source review, independent structure/hash/anchor reader and receipt/index/ledger/plan/commit witness. M05 remains OPEN,C02-C08 remain OPEN,N14 stays4/8,A05 13/32,35/42 packages.",
+  "C01_complete":false,"M05_complete":false,"N14_complete":false,"full_S0_S6_complete":false
+}

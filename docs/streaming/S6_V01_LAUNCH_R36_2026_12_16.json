@@ -1,0 +1,163 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R35_RESULT_2026_12_16.json",
+    "sha256": "ed8c5c9082fdb8d9cb7d32cfe03c21256975c887175f35fbdd618f48ce399249",
+    "bytes": 37426
+  },
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "runs": {
+    "source-edit-return": {
+      "bot-route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-return\\bot-route.json",
+        "sha256": "a69653df045494562259500ae763be53bf237760e7501b0f8930f72ebddd050f",
+        "bytes": 843
+      },
+      "route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-return\\route.json",
+        "sha256": "7c9fe73f47757686e46d3c1c42b902c5d7467f8728aed3b6e8d03a42ae167a92",
+        "bytes": 384843
+      },
+      "flight_sim_report.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-return\\flight_sim_report.json",
+        "sha256": "8c644de55c8590ebda02783fbc73cfe9699815db8cadb44ffe59e717d29e40c8",
+        "bytes": 2338
+      },
+      "world-actions.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-return\\world-actions.json",
+        "sha256": "694d34cc429bfdf24cc5d48825963a4b9c7a51695dccb0976e79e0caf6ef17ee",
+        "bytes": 1474
+      },
+      "smoke-verdict.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-return\\smoke-verdict.json",
+        "sha256": "29cb95a31f50aadee52c318efd82c65769fcc988b287fafcae66e9a63db819a9",
+        "bytes": 7328
+      },
+      "world-actions-evidence.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-return\\world-actions-evidence.json",
+        "sha256": "7fb7381336be392c8a21235aae59c81436502e1f28a521dc404dd9b8812c1c96",
+        "bytes": 874
+      }
+    },
+    "source-edit-cold-reload": {
+      "bot-route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-cold-reload\\bot-route.json",
+        "sha256": "cc7cf749765f2bc94204d5bf86c15609be7bda18514d91db54d4cdaedeece9c5",
+        "bytes": 478
+      },
+      "route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-cold-reload\\route.json",
+        "sha256": "31825200e758567478977eb6bf08a9c40d000ac538490cee245d3e869acdee96",
+        "bytes": 384607
+      },
+      "flight_sim_report.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-cold-reload\\flight_sim_report.json",
+        "sha256": "8be671172742a01709d2a0426ff62233cc6bfeeac8518dc8a1ea7aa91dc0bfb6",
+        "bytes": 2333
+      },
+      "world-actions.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-cold-reload\\world-actions.json",
+        "sha256": "36f314138334a9bb904b4d4eccf6a206a33a60803efb33f8dd7e0215ba8ed336",
+        "bytes": 1473
+      },
+      "smoke-verdict.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-cold-reload\\smoke-verdict.json",
+        "sha256": "ea711a109e1d345f82419f568485bb0ed6c3fc8544540f1161b161f34d739127",
+        "bytes": 4312
+      },
+      "world-actions-evidence.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-edit-cold-reload\\world-actions-evidence.json",
+        "sha256": "d49b09cbc461913fe5e572b1bfad18bf356dce79118a5cc98c8c9f0f091c0ffc",
+        "bytes": 863
+      }
+    },
+    "source-removal-return": {
+      "bot-route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-return\\bot-route.json",
+        "sha256": "e22fe4098258759f8bc4ab9533583f1c66fa1742d675a96d0100d38781c38dbb",
+        "bytes": 841
+      },
+      "route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-return\\route.json",
+        "sha256": "373be3a1cdc00205566369d06d096ef41a56d0f2ed0a457177f5d800431566d4",
+        "bytes": 384858
+      },
+      "flight_sim_report.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-return\\flight_sim_report.json",
+        "sha256": "c2c9957a5f11fbd2aa39c9de48b73f1cd04968bab7966efcf037a8d8d6d2b77a",
+        "bytes": 2342
+      },
+      "world-actions.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-return\\world-actions.json",
+        "sha256": "13085cffe7f0afef032d878b2b8e9c7d189686953d1b247b2b33949dbdcb0913",
+        "bytes": 1465
+      },
+      "smoke-verdict.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-return\\smoke-verdict.json",
+        "sha256": "9ddb15bdc5286a866b443a73450cf44e28f912f88dc1fb7158471f128757c225",
+        "bytes": 7480
+      },
+      "world-actions-evidence.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-return\\world-actions-evidence.json",
+        "sha256": "f2990e1deee960af0c6cbf4ef641e12ecfd6e2ec10794c18cc64226cf47a2720",
+        "bytes": 870
+      }
+    },
+    "source-removal-cold-reload": {
+      "bot-route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-cold-reload\\bot-route.json",
+        "sha256": "8c17b07a797ea749d5bb59f72c33c2ccee2d7644d477fdc4fbb3c1832578c802",
+        "bytes": 472
+      },
+      "route.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-cold-reload\\route.json",
+        "sha256": "ae3c79dba1615a74ea0b66ce73f829474822b59483a947d1a9e6196784ec093b",
+        "bytes": 384619
+      },
+      "flight_sim_report.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-cold-reload\\flight_sim_report.json",
+        "sha256": "2ce62fdd0b5d26156d6dd2520e6733d4be7f25e13380fa63feb7ce32061cabb4",
+        "bytes": 2334
+      },
+      "world-actions.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-cold-reload\\world-actions.json",
+        "sha256": "565c7910cbd55997d619c3e736ba5acd11a2626582f630adf985f046f066c58b",
+        "bytes": 1457
+      },
+      "smoke-verdict.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-cold-reload\\smoke-verdict.json",
+        "sha256": "b7897807cf236f136345729f3ee6e3cae96ba74b59842f9c67b085f1192cdf32",
+        "bytes": 4306
+      },
+      "world-actions-evidence.json": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r35\\source-removal-cold-reload\\world-actions-evidence.json",
+        "sha256": "14f4463cbd409079ad70eb5a796329eed7c6a228e663f0ee2f3adf0c9d4d280f",
+        "bytes": 857
+      }
+    }
+  },
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\engine-positive-air-border-depth-owner-20261120-native\\fixture.json",
+    "sha256": "d280fd20dba375780a8904813878bfc03bd8ca65b08ae9459dcbaedd30e5a25f",
+    "bytes": 6120
+  },
+  "comparison": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r26\\healthy\\bot-route.json",
+    "sha256": "7f4d71d0c1ef76f8f0e5fe8c30a9041aa474673e728aa80de270678f99580dca",
+    "bytes": 3074
+  },
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_chain_visibility.py"
+  ],
+  "timeout_seconds": 180,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r36\\visibility.json",
+  "criteria": [
+    "Verify four R35 handoffs, source/target digests and matrix poses, timings and route. Rehash captured inputs. Reconstruct removal rays, count geometry, binding, readiness, preview and observed hole faces. Match all 59 unjoined exactly. Distinguish sampled coverage from visibility.",
+    "Compare R26 supplemental observations, preserve both UNTESTED draw verdicts. Do not equate preview policy with actual shader state. No native run."
+  ]
+}

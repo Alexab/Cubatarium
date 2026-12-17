@@ -1,0 +1,59 @@
+{
+  "schema": "s4.02.limit.q03-q05.mesh-completion-cancellation-storage.v1",
+  "date": "2026-11-29",
+  "status": "SCOPED_RELEASE_PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "source_base_commit": "c266ca103",
+  "source_commit": "48555b44aca11eeb4758eb796a8898604042f6e3",
+  "scope": "Full and radius-limited cancellation of completed CPU meshes in a wrapped five-slot ring. The exact victim count determines the retirement array and default cross-table backing. The prepared array receives each payload without reallocating or duplicating it. Retained values preserve FIFO. Payloads retire outside the locks before their result reservations are refunded.",
+  "additional_ordinary_request_bytes": {
+    "retirement_record_width": 1368,
+    "empty_cross_table_backing_per_victim": 176,
+    "full": {
+      "victims": 4,
+      "refusal_prefixes": 9,
+      "retirement_array_request": 5511,
+      "refreshed_ring_backing": 704,
+      "observed_peak": 6215,
+      "previous_destination_shape_peak": 24999
+    },
+    "radius_limited": {
+      "victims": 2,
+      "kept": 2,
+      "refusal_prefixes": 9,
+      "retirement_array_request": 2736,
+      "refreshed_ring_backing": 352,
+      "protected_id_set_observed_bytes": 200,
+      "observed_peak": 3288,
+      "previous_destination_shape_peak": 12519
+    }
+  },
+  "controls": {
+    "previous_destination": "The fixture constructs the previous destination vector shape in the same Release binary. This reference covers the vector and default maps. For radius-limited cancellation it excludes the protected ID set.",
+    "refused_preparation": "All prefixes preserve the four complete results, their owners and result credits, capacity and retirement counters. Refused preparation leaves no new live allocation.",
+    "exact_retirement": "The inactive slots have no prior geometry, cross instances, catalog, pending or light ownership or credit. A successful cancellation retains only freshly empty map backing in the same allocated ring. The radius-limited case delivers revisions 932 and 934 in order. A new demand returns revision 935. No withdrawn job recreates a retry.",
+    "fixture_correction": "The first CTest run expected the refreshed empty maps to retire immediately. It failed on retained bytes in the bounded ring. The corrected fixture checks exactly the backing and allocation count of the fresh maps and requires all other requests to retire."
+  },
+  "release_checks_passed": 17,
+  "artifacts": {
+    "first_build": {
+      "path": "build/desktop-msvc/s4-mesh-completion-cancellation-storage/target-build.log",
+      "sha256": "9743ddc4ac73616c3196da28b699bd953a2653068120f55a7ee2fc7b72d2a584"
+    },
+    "first_ctest": {
+      "path": "build/desktop-msvc/s4-mesh-completion-cancellation-storage/targeted-ctest.log",
+      "sha256": "12858add4b2c7388f1ec00b5945d64f757076af3005a15eab4a039abe65a7af3"
+    },
+    "checked_build": {
+      "path": "build/desktop-msvc/s4-mesh-completion-cancellation-storage/fixture-corrected-build.log",
+      "sha256": "7945d06d52edf7bc995a5cd0fe42f77561a5e28d97443fa61c27d69d4f2ce6bb"
+    },
+    "checked_ctest": {
+      "path": "build/desktop-msvc/s4-mesh-completion-cancellation-storage/fixture-corrected-ctest.log",
+      "sha256": "c08af3c83546983a047eaee52aaf4bdfb60d398b46539972b95d29cd14c26099"
+    }
+  },
+  "remaining": "Compose cancellation and ordinary delivery preparation with the existing retained mesh envelope. Bound the radius protected ID set for actual supported tuning and include platform, shared and concurrent owners. The scoped worker and Release driver checks leave the broader E11/E12 and native matrix open."
+}

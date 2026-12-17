@@ -1,0 +1,177 @@
+{
+  "status": "PASS_SCOPED_COORDINATOR_CONTEXTS_AND_PASSIVE_QUERIES_C06_JOIN_OPEN",
+  "tested_head": "fa32b802025637d54500ac3613ec9da5c1b467fa",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C06_COORDINATOR_CONTEXT_CONTRACT_2026_12_11.json",
+    "sha256": "a89665a695533676d1dad0aaede033a352b68968cb6523bdb09244a620a2b21c",
+    "bytes": 1659
+  },
+  "raw": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-coordinator-context-r1\\raw.json",
+    "sha256": "ed5fb10117dd2cd0e06f0d1c91ad292cf9c0661d78a994b92d5f222ea7ca16ed",
+    "bytes": 3111
+  },
+  "outcome": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-coordinator-context-r1\\outcome.json",
+    "sha256": "264566141f9b1361c0d815b1b5272a3a5e24f332a26fd7f317c9e49372764d28",
+    "bytes": 1353
+  },
+  "binary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-coordinator-context-r1\\tested-world-owned-storage.exe",
+    "sha256": "338ea72e3235b35dcd4eaad026ca45aca535ead25f5e23bec11007bf9dd70078",
+    "bytes": 16493056
+  },
+  "build": {
+    "session": 60156,
+    "exit_code": 0,
+    "configuration": "Release"
+  },
+  "cases": [
+    {
+      "detail": {
+        "actual_callback": true,
+        "passive_requests": 0,
+        "queries_per_state": 8
+      },
+      "id": "K01",
+      "passed": true
+    },
+    {
+      "detail": {
+        "accepted_source_unchanged": true,
+        "rejected": [
+          "store",
+          "world",
+          "manager",
+          "clock",
+          "frame",
+          "input_revision",
+          "epoch",
+          "revision",
+          "missing_cell",
+          "bound",
+          "overflow",
+          "missing_producer",
+          "foreign_actual_owner",
+          "producer_count",
+          "last_valid",
+          "column",
+          "input_value",
+          "secondary",
+          "priority",
+          "scan_scope",
+          "work_epoch",
+          "live_nodes",
+          "declaration_count"
+        ]
+      },
+      "id": "K02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_frame_input_invalidation": true
+      },
+      "id": "K03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "foreign_requests": 0,
+        "missing_requests": 0
+      },
+      "id": "K04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "factory_states": [
+          {
+            "mode": 0,
+            "query_requests": 0,
+            "rejected": true
+          },
+          {
+            "mode": 1,
+            "query_requests": 0,
+            "rejected": true
+          },
+          {
+            "mode": 2,
+            "query_requests": 0,
+            "rejected": true
+          },
+          {
+            "mode": 3,
+            "query_requests": 0,
+            "rejected": true
+          },
+          {
+            "mode": 4,
+            "query_requests": 0,
+            "rejected": true
+          },
+          {
+            "mode": 5,
+            "query_requests": 0,
+            "rejected": true
+          },
+          {
+            "mode": 6,
+            "query_requests": 0,
+            "rejected": true
+          },
+          {
+            "mode": 7,
+            "query_requests": 0,
+            "rejected": true
+          },
+          {
+            "mode": 8,
+            "query_requests": 0,
+            "rejected": true
+          },
+          {
+            "mode": 9,
+            "query_requests": 0,
+            "rejected": true
+          },
+          {
+            "mode": 10,
+            "query_requests": 0,
+            "rejected": true
+          },
+          {
+            "mode": 11,
+            "query_requests": 0,
+            "rejected": true
+          }
+        ],
+        "queries_per_state": 8
+      },
+      "id": "K05",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_destruction_and_replacement": true,
+        "expired_query_requests": 0
+      },
+      "id": "K06",
+      "passed": true
+    }
+  ],
+  "new_builds": 1,
+  "new_process_checks": 1,
+  "production_behavior_changed": false,
+  "C06_complete": false,
+  "C08_complete": false,
+  "B05_complete": false,
+  "full_S0_S6_complete": false,
+  "remaining_controls": [
+    "Expose exact retained FirstMesh intent fields in existing original callback operation report; current genuine E01 omission raw explicitly covers data/Held/common/request array but not independent intent values. Recheck genuine omission/restoration with that final operand; do not infer intent PASS from aggregate semantic FAIL.",
+    "Independent C06 reader joins exact hashes/source dependency/layout/passive/context/omission/restoration receipts.",
+    "B05 reuse/affected-execution table and independent C08 inventory/physical-consumer aggregate."
+  ],
+  "next_action": "Finish C06 E01 intent operand and genuine omission/restoration control in one frozen batch, retaining all prior FAIL evidence and new context PASS. Then independent C06 join and C08 dependency/receipt reader. Preserve all31 individual callback,817 cutoff/15 native evidence under dependency review, OPT01-04 and full S0-S6; no full accepted audit restart."
+}

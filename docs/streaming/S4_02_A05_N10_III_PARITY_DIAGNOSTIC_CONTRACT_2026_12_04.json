@@ -1,0 +1,16 @@
+{
+  "schema":"s4.02.a05.n10-iii.parity-diagnostic-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head":"16fef7e529f35c9d149de04ca618885c247711eb",
+  "scope":"P01 diagnostic output for original T18 failure;not a parity fix or N10 acceptance. All original9 cases/10 compared fields/exact baseline remain mandatory. A05 9/32,N10 6/8 and S0-S6 unchanged.",
+  "cases":[
+    {"id":"D1","gate":"Move existing --report write before original fatal baseline comparison;actual9 rows become available even on FAIL. Preserve original CheckParity body byte-for-byte,original return/exit behavior and immutable baseline."},
+    {"id":"D2","gate":"Fresh Release build of worldgen_populate_parity_probe only;frozen source/HEAD,archive and live launch hash identity,LOCAL_ENV first;no native/GL or parallel agents."},
+    {"id":"D3","gate":"Run original --report <fresh-artifact>;capture exact outcome/stdout/stderr/raw9;independently compare all90 original fields to immutable expected rows. Retain unexpected FAIL,never --write-baseline/new tolerance."},
+    {"id":"D4","gate":"Choose at most2 concrete causal hypotheses from actual differences and current sources;before a third attempt map actual input->generator->buffer->hash->baseline. Any correction needs original strict9-case parity and final full registered G07/G08 before N10 closure."}
+  ],
+  "commands":[". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","cmake --build build/desktop-msvc --config Release --target worldgen_populate_parity_probe --parallel 8","build/desktop-msvc/Release/worldgen_populate_parity_probe.exe --report <fresh-artifact>/actual.json"],
+  "timeout_seconds":{"build":1200,"test":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-parity-diagnostic-execution-r1;append-only follow-ups. Source/body/baseline pins,build archive,launched/process/raw90-field diff. Preserve existing R1-R4 attempts and committed incomplete checkpoint.",
+  "limits":"No gameplay/source-owner code change in P01;all accepted work retained. Exact canonical Release/provenance remains required before later native/final acceptance. No W81/OS scan/full audit restart. Sequential root,no agents."
+}

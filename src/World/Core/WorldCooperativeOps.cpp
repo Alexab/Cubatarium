@@ -1,15 +1,21 @@
 #include "World/Core/WorldCooperativeOps.h"
+#include "World/Streaming/ColumnStreamingDriver.h"
+#include "World/Streaming/MeshDeliveryBudget.h"
+#include "World/Streaming/CooperativeDirtyPatch.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/JobThreadBudget.h"
 #include "Core/Jobs/JobThreadPool.h"
+#include "Core/Memory/RootStorageSource.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkGenerationToken.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/TerrainColumnUtil.h"
+#include "World/Core/SessionTerrainColumn.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
+#include "World/Core/CooperativeParallelGenState.h"
 #include "World/Core/WorldLoadDiagnostics.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
 #include "World/Fluids/FluidColumnSummary.h"
@@ -23,6 +29,7 @@
 #include "World/Objects/ObjectLibrary.h"
 #include "World/Persistence/OwnershipSnapshot.h"
 #include "World/Persistence/WorldPersistence.h"
+#include "World/Persistence/WorldSaveRelocation.h"
 #include "World/Streaming/ChunkEmergeCoordinator.h"
 #include "World/Streaming/ChunkRenderDemand.h"
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
@@ -30,7 +37,11 @@
 #include "WorldGen/Core/IUChunkPopulator.h"
 #include "WorldGen/Core/IUWorldGenPipeline.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
+#include "WorldGen/Core/SettingsTextBudget.h"
+#include "WorldGen/Core/RuntimeTextInputSource.h"
+#include "WorldGen/Core/CooperativePopulateDispatch.h"
 #include "WorldGen/Core/WorldGenSets.h"
+#include "WorldGen/Pipelines/WorldGenStageRunner.h"
 #include "WorldGen/Stages/WorldGenStages.h"
 #include "glog/logging.h"
 #include <algorithm>
@@ -40,6 +51,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
+#include <fstream>
+#include <nlohmann/json.hpp>
 #include <string>
 #include <thread>
 #include <unordered_set>
@@ -77,20 +90,31 @@ void ParkSpawnRingMeshWhileRelightDeferred(UWorld &world)
 
 } // namespace
 
-struct CooperativeParallelGenState
+UWorldCooperativeSession::GenerationPoolDomain UWorldCooperativeSession::GetGenerationPoolDomain() const
 {
-  CooperativeParallelGenState()
-      : Pool(ComputeWorkerThreadCount(JobPoolKind::CoopGeneration),
-             "CoopGeneration")
-  {
-  }
+  if(!ParallelGen)return {};
+  const auto jobs=InspectCooperativeDispatch(ParallelGen->Pool,ParallelGen->Populator.get(),
+                                             &ParallelGen->Completed);
+  if(jobs)return {&ParallelGen->Pool,jobs->pool.workers,jobs->pool.pending,jobs->pool.active,
+                  jobs->requestBytes,jobs->pendingBytes,jobs->activeUpper,true};
+  const auto state=ParallelGen->Pool.GetSnapshot();
+  return {&ParallelGen->Pool,state.workers,state.pending,state.active};
+}
 
-  std::unique_ptr<UPipelineChunkPopulator> Populator;
-  UObjectLibrary *PopulatorObjectLibrary{nullptr};
-  UJobThreadPool Pool;
-  UCompletedJobQueue<ChunkPopulateResult> Completed;
-  size_t InFlight{0};
-};
+std::optional<uint64_t> CooperativeTerrainBounds::CombinedUpper(bool parallel_generation) const noexcept
+{
+  static_assert(sizeof(size_t)<=sizeof(uint64_t));
+  const auto &generation=parallel_generation?worker:synchronous;
+  if(!spatial_known || !generation)return std::nullopt;
+  const auto disk=spatial_disk.CheckedCount(); // Actual cooperative spatial-disk cardinality source.
+  const auto generated=generation->CheckedCount(),overlap=generation->Intersect(spatial_disk).CheckedCount();
+  if(!disk || !generated || !overlap || *overlap>*generated || *overlap>*disk)return std::nullopt;
+  const auto novel=*generated-*overlap;
+  if(novel>UINT64_MAX-*disk)return std::nullopt;
+  const auto combined=*disk+novel,legacy=static_cast<uint64_t>(legacy_file_candidates);
+  if(legacy>UINT64_MAX-combined)return std::nullopt;
+  return legacy+combined;
+}
 
 namespace
 {
@@ -124,6 +148,12 @@ constexpr int kMeshWarmupMaxWallMs = 75000;
 /// Hidden-window flight-sim: RelightColumns can stall >2min on World_164.
 constexpr int kRelightColumnsMaxWallMs = 60000;
 constexpr int kStreamUnloadMarginChunks = 1;
+
+int CooperativeGenerationSampleBudget(int budget)
+{
+  if(budget<0 || budget>INT_MAX/CHUNK_SIZE)throw std::length_error("Cooperative generation budget overflow");
+  return budget*CHUNK_SIZE;
+}
 
 glm::ivec3 ResolveSpatialLoadCenter(const UWorld &world)
 {
@@ -477,6 +507,10 @@ void UWorldCooperativeSession::BeginColumnRelightQueue(UWorld &world)
     return;
   }
 
+  // Lighting can drain before the first normal streaming tick. Publish
+  // its actual predecessor without changing the requested terrain lease.
+  if (Kind == WorldCoopKind::Load && world.Streaming && world.Streaming->GetStreamer())
+    world.Streaming->GetStreamer()->PrepareTerrainIngress();
   Relight.RelightColumnsStartedAt = std::chrono::steady_clock::now();
   CurrentPhase = Phase::RelightColumns;
 }
@@ -610,22 +644,10 @@ void UWorldCooperativeSession::BeginMeshWarmupInner(UWorld &world)
                                                         false);
     if (Kind == WorldCoopKind::Create)
     {
-      const ProceduralSettings &settings = world.GetProceduralSettings();
-      const int remesh_min_y =
-          std::max(settings.MinHeight, settings.SeaLevel - CHUNK_SIZE);
-      const int remesh_max_y = settings.SeaLevel + CHUNK_SIZE * 2;
-      const int min_cx = FloorDiv(Gen.GenPatchMinX, CHUNK_SIZE);
-      const int max_cx = FloorDiv(Gen.GenPatchMaxX, CHUNK_SIZE);
-      const int min_cz = FloorDiv(Gen.GenPatchMinZ, CHUNK_SIZE);
-      const int max_cz = FloorDiv(Gen.GenPatchMaxZ, CHUNK_SIZE);
-      for (int cx = min_cx; cx <= max_cx; ++cx)
-      {
-        for (int cz = min_cz; cz <= max_cz; ++cz)
-        {
-          world.MarkTerrainChunkMeshDirty(glm::ivec3(cx, 0, cz), remesh_min_y,
-                                          remesh_max_y);
-        }
-      }
+      const auto &settings = world.GetProceduralSettings();
+      CooperativeDirtyPatch(Gen.GenPatchMinX, Gen.GenPatchMaxX, Gen.GenPatchMinZ,
+                            Gen.GenPatchMaxZ, settings.MinHeight, settings.SeaLevel)
+          .Apply(*world.MeshService);
     }
   }
   if (Kind == WorldCoopKind::Load)
@@ -719,6 +741,8 @@ const char *UWorldCooperativeSession::PhaseId() const
     return "scan_save_chunks";
   case Phase::DrainAsyncIo:
     return "drain_async_io";
+  case Phase::CopySaveSource:
+    return "copy_save_source";
   case Phase::SaveChunks:
     return "save_chunks";
   case Phase::SaveMetadataMarker:
@@ -781,16 +805,14 @@ void UWorldCooperativeSession::RecordPhaseTiming(const UWorld &world)
                  ? ComputeWorkerThreadCount(JobPoolKind::CoopGeneration)
                  : 1)
           : 0;
-  const int spatial_total =
-      Spatial.SpatialRadius > 0
-          ? (2 * Spatial.SpatialRadius + 1) * (2 * Spatial.SpatialRadius + 1)
-          : 0;
+  const auto spatial_rectangle=SpatialInputRectangle(Spatial.SpatialCenter,Spatial.SpatialRadius);
+  const int spatial_total=Spatial.SpatialRadius>0 && spatial_rectangle ? int(*spatial_rectangle->CheckedCount()) : 0;
 
   std::string line =
       std::string("kind=") + kind + " phase=" + TimedPhaseId +
       " phase_ms=" + std::to_string(phase_ms) +
       " operation_ms=" + std::to_string(operation_ms) +
-      " chunk_files_seen=" + std::to_string(ChunkFiles.size()) +
+      " chunk_files_seen=" + std::to_string(std::max(ChunkFiles.size(), CompletedChunkFileCount)) +
       " chunk_files_read=" + std::to_string(ChunkFilesRead) +
       " voxels_from_files=" + std::to_string(VoxelsFromChunkFiles) +
       " spatial_columns=" + std::to_string(Spatial.SpatialColumnsVisited) +
@@ -855,15 +877,23 @@ bool UWorldCooperativeSession::ForceCapEnterGameVisual(UWorld &world,
 
 void UWorldCooperativeSession::Cancel()
 {
+  CompletedChunkFileCount=std::max(CompletedChunkFileCount,ChunkFiles.size());
+  Input.LegacyKnown=true;
+  if(!Input.SpatialKnown){Input.SpatialRectangle={};Input.SpatialKnown=true;}
   Active = false;
   CurrentPhase = Phase::Done;
+  ChunkScanCursor = {};
+  decltype(ChunkFiles){}.swap(ChunkFiles);
+  ChunkFileIndex = 0;
   CancelBackgroundWorkers();
 }
 
 void UWorldCooperativeSession::CancelBackgroundWorkers()
 {
+  AdvanceTerrainLifecycle();
   if (ParallelGen)
   {
+    ParallelGen->Cancelled.store(true,std::memory_order_release);
     ParallelGen->Pool.CancelPendingJobs();
     (void)ParallelGen->Completed.DrainAll();
     ParallelGen->InFlight = 0;
@@ -903,6 +933,27 @@ bool UWorldCooperativeSession::IsEnterVisualWarmupActive() const
          CurrentPhase <= Phase::PrepareView;
 }
 
+void UWorldCooperativeSession::AdvanceTerrainLifecycle() noexcept
+{
+  if(TerrainLifecycleRevision==UINT64_MAX)Input.WorldBound=false;
+  else ++TerrainLifecycleRevision;
+}
+
+void UWorldCooperativeSession::ResetForOperation()
+{
+  // Keep the SAME physical bank through operation resets. Escaped results
+  // and buffer copies may still own its credits after the old pool joins.
+  const auto retained=WorkerSources;
+  const auto *retained_world=WorkerWorld;
+  const auto retained_clock=WorkerClock;
+  delete ParallelGen;ParallelGen=nullptr;
+  InvalidateGenerationPlanSource();
+  for(auto &key:Gen.PlanTextKeys)std::string{}.swap(key);
+  try {*this=UWorldCooperativeSession{};}
+  catch(...) {WorkerSources=retained;WorkerWorld=retained_world;WorkerClock=retained_clock;throw;}
+  WorkerSources=retained;WorkerWorld=retained_world;WorkerClock=retained_clock;
+}
+
 void UWorldCooperativeSession::BeginLoad(UWorld &world,
                                          const std::string &world_folder_path)
 {
@@ -912,11 +963,10 @@ void UWorldCooperativeSession::BeginLoad(UWorld &world,
   const bool runtime_async_chunk_io = runtime_settings.AsyncChunkIo;
   const int runtime_max_chunk_commits_per_frame =
       runtime_settings.MaxChunkCommitsPerFrame;
-  delete ParallelGen;
-  *this = UWorldCooperativeSession{};
-  ParallelGen = nullptr;
+  ResetForOperation();
   Kind = WorldCoopKind::Load;
   Active = true;
+  BeginInputSource(world);
   RuntimeAsyncChunkGeneration = runtime_async_chunk_generation;
   RuntimeAsyncChunkIo = runtime_async_chunk_io;
   RuntimeMaxChunkCommitsPerFrame = runtime_max_chunk_commits_per_frame;
@@ -932,11 +982,10 @@ void UWorldCooperativeSession::BeginSave(UWorld &world,
                                          const std::string &world_folder_path,
                                          bool resume_streaming_after_save)
 {
-  delete ParallelGen;
-  *this = UWorldCooperativeSession{};
-  ParallelGen = nullptr;
+  ResetForOperation();
   Kind = WorldCoopKind::Save;
   Active = true;
+  BeginInputSource(world);
   ResumeStreamingAfterSave = resume_streaming_after_save;
   FolderPath = world_folder_path;
   CurrentPhase = Phase::Init;
@@ -946,15 +995,66 @@ void UWorldCooperativeSession::BeginSave(UWorld &world,
   (void)world;
 }
 
+void UWorldCooperativeSession::BeginStagedSave(UWorld &world,
+                                              const std::string &staging_folder)
+{
+  auto source = world.GetWorldFolderPath();
+  BeginSave(world, staging_folder, false);
+  StagedSaveSource = std::move(source);
+}
+
+bool UWorldCooperativeSession::CanCommitStagedSave(const UWorld &world) const
+{
+  if (StagedSaveSource.empty() || Active || Failed || CurrentPhase != Phase::Done ||
+      world.GetWorldFolderPath() != StagedSaveSource ||
+      world.ProceduralTemplate.MinHeight != Save.MinY ||
+      world.ProceduralTemplate.MaxHeight != Save.MaxY || !world.Persistence ||
+      !world.Persistence->IsAsyncChunkIoQuiescent(ChunkIoDrainIntent::SessionSave) ||
+      !world.Persistence->SessionLightFlagsCurrent(Save.LightFlagsRevision) ||
+      !world.BlockRegistry || world.BlockRegistry->GetDefinitionsCatalogSnapshot() != Save.Catalog)
+    return false;
+
+  const auto &manager = world.BlockWorld.GetChunkManager();
+  if (manager.GetUnresolvedTerrainColumnRead())
+    return false;
+  for (const auto &[ground, stamp] : Save.WrittenColumns)
+    if (!stamp.Covers(ground, Save.MinY, Save.MaxY) || !stamp.Matches(manager))
+      return false;
+  const int min_cy = FloorDiv(Save.MinY, CHUNK_SIZE);
+  const int max_cy = FloorDiv(Save.MaxY, CHUNK_SIZE);
+  for (const auto &modified : world.ModifiedChunks)
+    if (modified.y < min_cy || modified.y > max_cy ||
+        !Save.WrittenColumns.count({modified.x, 0, modified.z}))
+      return false;
+  bool all_current_columns_written = true;
+  manager.ForEachTerrainDataColumn([&](glm::ivec3 ground) {
+    if (!Save.WrittenColumns.count(ground) &&
+        IsSessionTerrainColumnSaveCandidate(world, ground, Save.MaxY, Save.MinY))
+      all_current_columns_written = false;
+  });
+  return all_current_columns_written;
+}
+
+void UWorldCooperativeSession::CommitStagedSave(UWorld &world,
+                                                std::string destination) noexcept
+{
+  auto &manager = world.BlockWorld.GetChunkManager();
+  for (const auto &[ground, stamp] : Save.WrittenColumns)
+    AcknowledgeTerrainColumnEdits(manager, world.ModifiedChunks, ground, stamp,
+                                  Save.MinY, Save.MaxY);
+  world.Persistence->AcknowledgeSessionLightFlags(Save.LightFlagsRevision);
+  world.Persistence->ActivateRelocatedFolder(std::move(destination));
+  std::string{}.swap(StagedSaveSource);
+}
+
 void UWorldCooperativeSession::BeginCreate(UWorld &world,
                                            const std::string &world_name,
                                            const bool prepare_visuals)
 {
-  delete ParallelGen;
-  *this = UWorldCooperativeSession{};
-  ParallelGen = nullptr;
+  ResetForOperation();
   Kind = WorldCoopKind::Create;
   Active = true;
+  BeginInputSource(world);
   PrepareCreateVisuals = prepare_visuals;
   TargetWorldName = world_name;
   CurrentPhase = Phase::Init;
@@ -964,92 +1064,150 @@ void UWorldCooperativeSession::BeginCreate(UWorld &world,
   (void)world;
 }
 
-bool UWorldCooperativeSession::ScanChunkFilesBatch(UWorld &world,
-                                                   double maxWallMs)
+bool UWorldCooperativeSession::ScanChunkFilesBatch(double maxWallMs)
 {
-  (void)world;
-  if (!ScanChunksActive)
-  {
-    return true;
-  }
   const auto batch_start = std::chrono::steady_clock::now();
-  for (const auto &entry : std::filesystem::directory_iterator(ScanChunksDir))
+  const std::filesystem::directory_iterator end;
+  while (ChunkScanCursor != end)
   {
-    const auto ext = entry.path().extension();
-    if (ext != ".json" && ext != ".cchunk")
-    {
-      continue;
-    }
-    ScanChunksBatch.push_back(entry.path());
+    const auto &path = ChunkScanCursor->path();
+    const auto ext = path.extension();
+    if (ext == ".json" || ext == ".cchunk")
+      ChunkFiles.push_back(path);
+    ++ChunkScanCursor;
     const double elapsed_ms =
         std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - batch_start)
             .count();
     if (elapsed_ms >= maxWallMs)
-    {
-      return false; // more batches remain
-    }
+      break;
   }
-  return true; // directory exhausted
+  const bool complete=ChunkScanCursor==end;
+  if(complete){CompletedChunkFileCount=ChunkFiles.size();Input.LegacyKnown=true;}
+  return complete;
 }
 
-void UWorldCooperativeSession::ScanChunkFiles(UWorld &world)
+void UWorldCooperativeSession::BeginInputSource(const UWorld &world) noexcept
 {
-  ChunkFiles.clear();
-  ChunkFileIndex = 0;
-  const std::string chunks_dir = FolderPath + "/chunks";
-  if (!Spatial.SpatialStreamingLoad && std::filesystem::exists(chunks_dir))
+  const auto &manager=world.BlockWorld.GetChunkManager();
+  Input.World=&world;Input.Clock=manager.GetInputRevisionIdentity();
+  Input.Epoch=NewRootStorageEpoch();Input.Kind=Kind;Input.WorldBound=true;
+  Input.PredecessorRevision=manager.GetInputRevision();
+  Input.PredecessorColumns=manager.GetResidentTerrainColumnCount();
+  Input.LegacyKnown=Input.SpatialKnown=Kind!=WorldCoopKind::Load;
+}
+
+void UWorldCooperativeSession::NoteInputWorld(const UWorld &world) noexcept
+{
+  const auto clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();
+  if(Input.World!=&world || Input.Clock.expired() || Input.Clock.owner_before(clock) || clock.owner_before(Input.Clock))
+    Input.WorldBound=false;
+}
+
+std::optional<TerrainColumnRectangle> UWorldCooperativeSession::SpatialInputRectangle(glm::ivec3 center,int radius) noexcept
+{
+  if(radius<0)return std::nullopt;
+  const int64_t x=center.x,z=center.z,r=radius;
+  const TerrainColumnRectangle rectangle{x-r,x+r,z-r,z+r};
+  const auto count=rectangle.CheckedCount();
+  // Both the actual queue coordinates and its int progress total must fit.
+  if(rectangle.min_x<INT_MIN || rectangle.max_x>INT_MAX || rectangle.min_z<INT_MIN || rectangle.max_z>INT_MAX ||
+     !count || *count>INT_MAX)return std::nullopt;
+  return rectangle;
+}
+
+void UWorldCooperativeSession::SealSpatialInput()
+{
+  Input.SpatialKnown=false;
+  const auto rectangle=SpatialInputRectangle(Spatial.SpatialCenter,Spatial.SpatialRadius);
+  if(!rectangle)throw std::length_error("Cooperative spatial input exceeds coordinate or progress domain");
+  Input.SpatialRectangle=*rectangle;Input.SpatialPlan=true;Input.SpatialKnown=true;
+}
+
+CooperativeTerrainInputSource UWorldCooperativeSession::ReadTerrainInputSource(const UWorld &world) const noexcept
+{
+  CooperativeTerrainInputSource out;out.owner=this;out.world=&world;
+  const auto clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();out.clock=clock;
+  out.initialized=Input.World!=nullptr;out.active=Active;out.kind=int(Kind);out.phase=int(CurrentPhase);
+  out.epoch=Input.Epoch;out.predecessor_revision=Input.PredecessorRevision;
+  out.predecessor_columns=Input.PredecessorColumns;out.covered|=1; // Actual cooperative predecessor input source.
+  out.legacy_candidates=CompletedChunkFileCount;out.candidate_paths=ChunkFiles.size();out.candidate_index=ChunkFileIndex;out.covered|=2;
+  out.spatial=Input.SpatialRectangle;out.spatial_plan=Input.SpatialPlan;
+  out.spatial_rows=Spatial.SpatialColumnQueue.size();out.spatial_index=Spatial.SpatialColumnQueueIndex;
+  out.spatial_async_rows=Spatial.SpatialAsyncColumns.size();out.spatial_visited=Spatial.SpatialColumnsVisited;out.covered|=4;
+  out.world_bound=!out.initialized?!Active:Input.WorldBound && Input.World==&world && Input.Kind==Kind &&
+    !Input.Clock.expired() && !Input.Clock.owner_before(clock) && !clock.owner_before(Input.Clock);
+  out.legacy_known=!out.initialized || Input.LegacyKnown;out.spatial_known=!out.initialized || Input.SpatialKnown;
+  if(Input.SpatialPlan){const auto current=SpatialInputRectangle(Spatial.SpatialCenter,Spatial.SpatialRadius);
+    out.spatial_known&=current && current->min_x==out.spatial.min_x && current->max_x==out.spatial.max_x &&
+      current->min_z==out.spatial.min_z && current->max_z==out.spatial.max_z;}
+  return out;
+}
+
+bool UWorldCooperativeSession::IsTerrainInputSourceCurrent(const UWorld &world,const CooperativeTerrainInputSource &s) const noexcept
+{
+  if(!s.Complete())return false;
+  const auto c=ReadTerrainInputSource(world);
+  return c.Complete() && s.owner==c.owner && s.world==c.world && !s.clock.owner_before(c.clock) && !c.clock.owner_before(s.clock) &&
+    s.epoch==c.epoch && s.predecessor_revision==c.predecessor_revision && s.predecessor_columns==c.predecessor_columns &&
+    s.legacy_candidates==c.legacy_candidates && s.candidate_paths==c.candidate_paths && s.candidate_index==c.candidate_index &&
+    s.spatial.min_x==c.spatial.min_x && s.spatial.max_x==c.spatial.max_x && s.spatial.min_z==c.spatial.min_z && s.spatial.max_z==c.spatial.max_z &&
+    s.spatial_rows==c.spatial_rows && s.spatial_index==c.spatial_index && s.spatial_async_rows==c.spatial_async_rows && s.spatial_visited==c.spatial_visited &&
+    s.covered==c.covered && s.kind==c.kind && s.phase==c.phase && s.initialized==c.initialized && s.active==c.active &&
+    s.world_bound==c.world_bound && s.legacy_known==c.legacy_known && s.spatial_known==c.spatial_known && s.spatial_plan==c.spatial_plan;
+}
+
+CooperativeTerrainBounds UWorldCooperativeSession::GetTerrainColumnBounds(
+    const std::optional<WorldGenWriteExtents> &extents) const
+{
+  CooperativeTerrainBounds bounds;
+  bounds.legacy_file_candidates = std::max(ChunkFiles.size(), CompletedChunkFileCount);
+  if (!Spatial.SpatialColumnQueue.empty())
   {
-    // S8: drain the directory in wall-budgeted batches; a huge worlds dir
-    // no longer sweeps in one tick (typical cost tens of ms per 10k files).
-    ScanChunksDir = chunks_dir;
-    ScanChunksBatch.clear();
-    ScanChunksActive = true;
-    bool done = false;
-    while (!done)
-    {
-      done = ScanChunkFilesBatch(world, 16.0);
-    }
-    ScanChunksActive = false;
-    ChunkFiles = std::move(ScanChunksBatch);
-    ScanChunksBatch.clear();
-    std::sort(ChunkFiles.begin(), ChunkFiles.end());
+    const int64_t x = Spatial.SpatialCenter.x;
+    const int64_t z = Spatial.SpatialCenter.z;
+    const int64_t radius = Spatial.SpatialRadius;
+    bounds.spatial_known=radius>=0;
+    bounds.spatial_disk = {x - radius, x + radius, z - radius, z + radius};
   }
-  (void)world;
+  if (Gen.GenColumnQueue.empty() && Gen.GenChunkQueue.empty())
+  {
+    bounds.synchronous = bounds.worker = TerrainColumnRectangle{};
+    return bounds;
+  }
+  if (!extents)
+    return bounds;
+
+  const int64_t x0 = Gen.GenPatchMinX, x1 = Gen.GenPatchMaxX;
+  const int64_t z0 = Gen.GenPatchMinZ, z1 = Gen.GenPatchMaxZ;
+  bounds.synchronous=TerrainColumnRectangle::ExpandedBlocks(x0,x1,z0,z1,extents->synchronous_sample,false);
+  bounds.worker=TerrainColumnRectangle::ExpandedBlocks(x0,x1,z0,z1,extents->worker_sample,true);
+  return bounds;
 }
 
 void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
 {
   Save.SaveChunkCoords.clear();
+  Save.WrittenColumns.clear();
+  Save.MinY = world.ProceduralTemplate.MinHeight;
+  Save.MaxY = world.ProceduralTemplate.MaxHeight;
+  Save.Catalog = world.BlockRegistry
+                     ? world.BlockRegistry->GetDefinitionsCatalogSnapshot()
+                     : nullptr;
   Save.SaveChunkIndex = 0;
   Save.SaveUsesTerrainColumns = true;
   std::unordered_set<glm::ivec3, IVec3Hash> grounds;
-  const bool incremental_save =
-      world.IsStreamingEnabled() && world.HasPersistedSave;
-  if (incremental_save || !world.ModifiedChunks.empty())
+  world.BlockWorld.GetChunkManager().ForEachTerrainDataColumn(
+      [&](glm::ivec3 column)
+      {
+        if (IsSessionTerrainColumnSaveCandidate(world, column,
+                                         world.ProceduralTemplate.MaxHeight,
+                                         world.ProceduralTemplate.MinHeight))
+          grounds.insert(column);
+      });
+  for (const glm::ivec3 &modified : world.ModifiedChunks)
   {
-    if (incremental_save)
-    {
-      world.BlockWorld.GetChunkManager().ForEachChunk(
-          [&](const UChunk &chunk)
-          {
-            const glm::ivec3 coord = chunk.GetCoord();
-            grounds.insert(glm::ivec3(coord.x, 0, coord.z));
-          });
-    }
-    for (const glm::ivec3 &modified : world.ModifiedChunks)
-    {
-      grounds.insert(glm::ivec3(modified.x, 0, modified.z));
-    }
-  }
-  else
-  {
-    world.BlockWorld.GetChunkManager().ForEachChunk(
-        [&](const UChunk &chunk)
-        {
-          const glm::ivec3 coord = chunk.GetCoord();
-          grounds.insert(glm::ivec3(coord.x, 0, coord.z));
-        });
+    grounds.insert(glm::ivec3(modified.x, 0, modified.z));
   }
   Save.SaveChunkCoords.reserve(grounds.size());
   for (const glm::ivec3 &ground : grounds)
@@ -1058,9 +1216,191 @@ void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
   }
 }
 
+namespace
+{
+bool SameGenerationPlanRect(const TerrainColumnRectangle &a,const TerrainColumnRectangle &b) noexcept
+{return a.min_x==b.min_x&&a.max_x==b.max_x&&a.min_z==b.min_z&&a.max_z==b.max_z;}
+std::array<uint32_t,4> GenerationPlanConfiguration(const UComposableWorldGenerator &actual) noexcept
+{
+  const auto &config=actual.GetConfig();
+  static_assert(sizeof(config.TerrainMode)==sizeof(uint32_t)&&sizeof(config.HeightPreset)==sizeof(uint32_t));
+  const std::array<bool,16> fields{config.UseBiomeSurface,config.Fluids,config.Ravines,config.Valleys,
+      config.Lakes,config.Caves,config.Ores,config.Vegetation,config.GroundCover,config.Decoration,
+      config.Structures,config.LavaPools,config.FirePatch,config.Geology,config.Aquifers,config.CaveFeatures};
+  uint32_t flags=0;for(size_t i=0;i<fields.size();++i)flags|=uint32_t(fields[i])<<i;
+  return {static_cast<uint32_t>(config.TerrainMode),static_cast<uint32_t>(config.HeightPreset),flags,actual.GetStageMask().Bits};
+}
+template<class A,class B> bool SameGenerationPlanOwner(const A &a,const B &b) noexcept
+{return !a.owner_before(b)&&!b.owner_before(a);}
+GenerationInputEnvironment GenerationPlanEnvironment(const UBlockRegistry &registry)
+{
+  GenerationInputEnvironment out;out.mutable_revision=ReadWorldGenMutableInputRevision();
+  out.registry=registry.GetLifetimeIdentity();out.definitions=registry.GetDefinitionsCatalogSnapshot();
+  if(out.mutable_revision!=ReadWorldGenMutableInputRevision())out.mutable_revision=0;
+  return out;
+}
+WorldGenContentSnapshot CurrentGenerationPlanContent()
+{return GetPinnedWorldGenContent()?*GetPinnedWorldGenContent():CaptureWorldGenContentSnapshot();}
+bool SameGenerationPlanContent(const CooperativeTerrainGenerationPlanCapture &a,const WorldGenContentSnapshot &b) noexcept
+{return SameGenerationPlanOwner(a.pack,b.Pack)&&SameGenerationPlanOwner(a.biomes,b.Biomes)&&
+    SameGenerationPlanOwner(a.features,b.Features)&&SameGenerationPlanOwner(a.refs,b.Refs);}
+bool SameGenerationPlanText(const std::array<std::string,4> &keys,const ProceduralSettings &settings,const std::string &label) noexcept
+{return keys[0]==settings.SeedText&&keys[1]==settings.WorldGenPackId&&keys[2]==settings.WorldGenPresetId&&keys[3]==label;}
+void PublishGenerationPlanText(std::array<std::string,4> &keys,const ProceduralSettings &settings,const std::string &label)
+{
+  if(SameGenerationPlanText(keys,settings,label))return;
+  // Transactional metadata copy. A refusal leaves the old keys measurable;
+  // the caller invalidates numeric qualification before entering this path.
+  std::array<std::string,4> next{settings.SeedText,settings.WorldGenPackId,settings.WorldGenPresetId,label};
+  keys.swap(next);
+}
+}
+
+RuntimeTextInputSourceSnapshot UWorldCooperativeSession::ReadGenerationPlanTextStorage() const noexcept
+{
+  std::array<size_t,4> requests{};bool known=true,overflow=false;
+  for(size_t i=0;i<requests.size();++i){StlSourceStorage s;s.Text(Gen.PlanTextKeys[i]);requests[i]=s.bytes.requested;known&=s.bytes.supported;overflow|=s.bytes.overflow;}
+  return ComposeRuntimeTextInputRequests(requests,known,overflow);
+}
+
+void UWorldCooperativeSession::InvalidateGenerationPlanSource() noexcept
+{
+  const auto previous=Gen.PlanSource.revision;
+  if(previous==UINT64_MAX){Gen.PlanSource.known=false;return;}
+  Gen.PlanSource={};Gen.PlanSource.revision=previous+1;
+}
+
+void UWorldCooperativeSession::PublishGenerationPlanSource(UWorld &world,const ProceduralSettings *worker_settings) noexcept
+{
+  InvalidateGenerationPlanSource();auto &capture=Gen.PlanSource;
+  if(capture.revision==UINT64_MAX||!Gen.GridReady||!world.BlockRegistry)return;
+  try
+  {
+    const auto input=ReadTerrainInputSource(world);
+    if(!input.initialized||!input.world_bound||!input.epoch)return;
+    capture.patch={Gen.GenPatchMinX,Gen.GenPatchMaxX,Gen.GenPatchMinZ,Gen.GenPatchMaxZ};
+    capture.worker=worker_settings!=nullptr;
+    capture.objects=world.ObjectLibrary;
+    const auto content=CurrentGenerationPlanContent();if(!content.Pack||!content.Features)return;
+    std::optional<UWorldGenContentPinScope> pin;if(!GetPinnedWorldGenContent())pin.emplace(content);
+    std::optional<TerrainColumnRectangle> envelope;
+    if(worker_settings)
+    {
+      if(!ParallelGen||!ParallelGen->Populator)return;
+      const auto *actual=dynamic_cast<const UPipelineChunkPopulator*>(ParallelGen->Populator.get());
+      if(!actual||typeid(*actual)!=typeid(UPipelineChunkPopulator))return;
+      PublishGenerationPlanText(Gen.PlanTextKeys,*worker_settings,actual->GetQueuedInputOwnerLabel());
+      capture.producer=ParallelGen->Populator.get();capture.settings=MakePipelineSettingsKey(*worker_settings);
+      USettingsTextBudget settings_budget(*worker_settings);ChunkPopulateRequest request;
+      request.chunkCoord={0,0,0};request.settings=*worker_settings;request.content=content;request.objects=world.ObjectLibrary;
+      const auto source=ParallelGen->Populator->ReadUnscheduledGridInputSource(request);
+      if(!source.Complete())return;capture.environment=source.environment;
+      // Outward rounding of the representative full-chunk envelope is a
+      // conservative relative extent for every actual worker grid address.
+      const WorldGenWriteExtent extent{int64_t(source.write.min_x)*CHUNK_SIZE,int64_t(source.write.max_x)*CHUNK_SIZE,
+          int64_t(source.write.min_z)*CHUNK_SIZE,int64_t(source.write.max_z)*CHUNK_SIZE};
+      envelope=TerrainColumnRectangle::ExpandedBlocks(capture.patch.min_x,capture.patch.max_x,capture.patch.min_z,capture.patch.max_z,extent,true);
+    }
+    else
+    {
+      const auto *actual=dynamic_cast<const UComposableWorldGenerator*>(world.WorldGen.get());
+      if(!actual||typeid(*actual)!=typeid(UComposableWorldGenerator)||
+         &actual->GetContext().World!=&world.BlockWorld||&actual->GetContext().Registry!=world.BlockRegistry.get()||
+         !actual->InspectRetainedStorageForWorld(true,&world).supported)return;
+      const auto &ctx=actual->GetContext();const ObjectFeatureConfig *features=content.Features.get();
+      capture.objects=ctx.Objects;
+      PublishGenerationPlanText(Gen.PlanTextKeys,ctx.Settings,ctx.WorldgenOwnerPackId);
+      if(ctx.ObjectFeatures&&(!ctx.ObjectFeatures->Vegetation.empty()||!ctx.ObjectFeatures->GroundCover.empty()||
+          !ctx.ObjectFeatures->Decoration.empty()||!ctx.ObjectFeatures->Structures.empty()||!ctx.ObjectFeatures->CaveFeatures.empty()))
+      {
+        if(ctx.ObjectFeatures!=&world.GetResolvedObjectFeatures())return;
+        features=ctx.ObjectFeatures;capture.resolved_revision=world.GetWorldGenInputState().SettingsRevision();
+        if(!capture.resolved_revision||capture.resolved_revision==UINT64_MAX)return;
+      }
+      capture.producer=actual;capture.settings=MakePipelineSettingsKey(ctx.Settings);
+      capture.configuration=GenerationPlanConfiguration(*actual);
+      const WorldGenWriteInputView view{ctx.Settings,ctx.Registry,ctx.Objects,*features,ctx.WorldgenOwnerPackId};
+      for(int attempt=0;attempt<2;++attempt)
+      {
+        const auto environment=GenerationPlanEnvironment(*world.BlockRegistry);
+        const auto extents=GetWorldGenWriteExtents(view,actual->GetConfig(),actual->GetStageMask());
+        if(!environment.Complete()||!environment.Same(GenerationPlanEnvironment(*world.BlockRegistry)))continue;
+        if(!extents)return;capture.environment=environment;
+        envelope=TerrainColumnRectangle::ExpandedBlocks(capture.patch.min_x,capture.patch.max_x,capture.patch.min_z,capture.patch.max_z,extents->synchronous_sample,false);break;
+      }
+    }
+    if(!envelope||!envelope->CheckedCount()||!*envelope->CheckedCount())return;
+    capture.envelope=*envelope;capture.pack=content.Pack;capture.biomes=content.Biomes;capture.features=content.Features;capture.refs=content.Refs;
+    capture.known=capture.environment.Complete()&&capture.environment.mutable_revision==ReadWorldGenMutableInputRevision();
+  }
+  catch(...){capture.known=false;}
+}
+
+CooperativeTerrainGenerationPlanSource UWorldCooperativeSession::ReadTerrainGenerationPlanSource(const UWorld &world) const noexcept
+{
+  CooperativeTerrainGenerationPlanSource out;out.owner=this;out.world=&world;
+  out.clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();out.manager_revision=world.BlockWorld.GetChunkManager().GetInputRevision();
+  const auto input=ReadTerrainInputSource(world);out.epoch=input.epoch;out.frame=world.GetStreamingFrameEpoch();out.capture=Gen.PlanSource;
+  out.patch={Gen.GenPatchMinX,Gen.GenPatchMaxX,Gen.GenPatchMinZ,Gen.GenPatchMaxZ};out.grid_ready=Gen.GridReady;
+  out.direct_rows=Gen.GenColumnQueue.size();out.direct_index=Gen.GenColumnIndex;out.worker_rows=Gen.GenChunkQueue.size();out.worker_index=Gen.GenChunkScheduleIndex;
+  out.worker=world.GetProceduralSettings().AsyncChunkGeneration;
+  out.known=!out.clock.expired()&&((!input.initialized&&!Active&&!out.direct_rows&&!out.worker_rows)||(input.initialized&&input.world_bound&&input.epoch));
+  out.known=out.known&&out.frame!=UINT64_MAX&&out.manager_revision!=UINT64_MAX&&out.direct_index<=out.direct_rows&&out.worker_index<=out.worker_rows&&out.capture.revision!=UINT64_MAX;
+  if(!out.known||!out.Remaining())return out;
+  out.known=false;
+  try
+  {
+    if(!out.grid_ready||!out.capture.known||out.capture.worker!=out.worker||!world.BlockRegistry||
+       !SameGenerationPlanRect(out.patch,out.capture.patch)||!out.capture.environment.Same(GenerationPlanEnvironment(*world.BlockRegistry))||
+       !out.capture.environment.Complete()||!SameGenerationPlanContent(out.capture,CurrentGenerationPlanContent()))return out;
+    if(out.worker)
+    {
+      if(!ParallelGen||!ParallelGen->Populator||out.capture.objects!=world.ObjectLibrary||out.capture.producer!=ParallelGen->Populator.get()||
+         out.capture.settings!=MakePipelineSettingsKey(world.GetProceduralSettings()))return out;
+      const auto *actual=dynamic_cast<const UPipelineChunkPopulator*>(ParallelGen->Populator.get());
+      if(!actual||!SameGenerationPlanText(Gen.PlanTextKeys,world.GetProceduralSettings(),actual->GetQueuedInputOwnerLabel()))return out;
+    }
+    else
+    {
+      const auto *actual=dynamic_cast<const UComposableWorldGenerator*>(world.WorldGen.get());
+      if(!actual||out.capture.producer!=actual||actual->GetContext().Objects!=out.capture.objects||
+         &actual->GetContext().World!=&world.BlockWorld||&actual->GetContext().Registry!=world.BlockRegistry.get()||
+         out.capture.configuration!=GenerationPlanConfiguration(*actual)||
+         !actual->InspectRetainedStorageForWorld(true,&world).supported||out.capture.settings!=MakePipelineSettingsKey(actual->GetContext().Settings))return out;
+      if(!SameGenerationPlanText(Gen.PlanTextKeys,actual->GetContext().Settings,actual->GetContext().WorldgenOwnerPackId))return out;
+      if(out.capture.resolved_revision&&(actual->GetContext().ObjectFeatures!=&world.GetResolvedObjectFeatures()||out.capture.resolved_revision!=world.GetWorldGenInputState().SettingsRevision()))return out;
+      if(!out.capture.resolved_revision&&actual->GetContext().ObjectFeatures&&
+          (!actual->GetContext().ObjectFeatures->Vegetation.empty()||!actual->GetContext().ObjectFeatures->GroundCover.empty()||
+           !actual->GetContext().ObjectFeatures->Decoration.empty()||!actual->GetContext().ObjectFeatures->Structures.empty()||!actual->GetContext().ObjectFeatures->CaveFeatures.empty()))return out;
+    }
+    out.known=true;
+  }
+  catch(...){out.known=false;}
+  return out;
+}
+
+bool UWorldCooperativeSession::IsTerrainGenerationPlanSourceCurrent(const UWorld &world,const CooperativeTerrainGenerationPlanSource &s) const noexcept
+{
+  if(!s.InputColumnsUpper())return false;const auto c=ReadTerrainGenerationPlanSource(world);
+  const auto &a=s.capture;const auto &b=c.capture;
+  return c.InputColumnsUpper()&&s.owner==c.owner&&s.world==c.world&&SameGenerationPlanOwner(s.clock,c.clock)&&
+      s.epoch==c.epoch&&s.frame==c.frame&&s.manager_revision==c.manager_revision&&s.direct_rows==c.direct_rows&&s.direct_index==c.direct_index&&
+      s.worker_rows==c.worker_rows&&s.worker_index==c.worker_index&&s.worker==c.worker&&s.grid_ready==c.grid_ready&&s.known==c.known&&
+      SameGenerationPlanRect(s.patch,c.patch)&&a.revision==b.revision&&a.producer==b.producer&&a.objects==b.objects&&a.resolved_revision==b.resolved_revision&&
+      a.worker==b.worker&&a.known==b.known&&a.settings==b.settings&&a.configuration==b.configuration&&a.environment.Same(b.environment)&&
+      SameGenerationPlanRect(a.patch,b.patch)&&SameGenerationPlanRect(a.envelope,b.envelope)&&
+      SameGenerationPlanOwner(a.pack,b.pack)&&SameGenerationPlanOwner(a.biomes,b.biomes)&&SameGenerationPlanOwner(a.features,b.features)&&SameGenerationPlanOwner(a.refs,b.refs);
+}
+
 void UWorldCooperativeSession::InitGenerationGrid(
     UWorld &world, const bool center_on_load_focus)
 {
+  InvalidateGenerationPlanSource();
+  Gen.GridReady=false;
+  const auto focus=center_on_load_focus?world.GetPreferredLoadFocusBlock():glm::ivec3(0);
+  const int collision=world.PhysicsFlags.EnableCollisionReadinessGate?world.PhysicsBudgetConfig.CollisionSafetyRadiusChunks:1;
+  const auto plan=CooperativeGenerationGrid::From(focus.x,focus.z,world.RenderDistanceChunks,collision,kStreamUnloadMarginChunks);
+  if(!plan)throw std::length_error("Cooperative generation grid exceeds coordinate or progress domain");
   if (!world.WorldGen)
   {
     world.RebuildWorldGenPipeline();
@@ -1069,52 +1409,27 @@ void UWorldCooperativeSession::InitGenerationGrid(
   {
     world.ObjectLibrary->RebindBlockIds(*world.BlockRegistry);
   }
-  if (center_on_load_focus)
-  {
-    const glm::ivec3 focus_block = world.GetPreferredLoadFocusBlock();
-    Gen.GenCenterX = focus_block.x;
-    Gen.GenCenterZ = focus_block.z;
-  }
-  else
-  {
-    Gen.GenCenterX = 0;
-    Gen.GenCenterZ = 0;
-  }
-  const int collision_shell_chunks =
-      world.PhysicsFlags.EnableCollisionReadinessGate
-          ? std::max(1, world.PhysicsBudgetConfig.CollisionSafetyRadiusChunks)
-          : 1;
-  const int patch_radius_chunks = std::max(1, world.RenderDistanceChunks) +
-                                  collision_shell_chunks +
-                                  kStreamUnloadMarginChunks;
-  const int patch_radius_blocks = patch_radius_chunks * CHUNK_SIZE;
-  const int half = patch_radius_blocks;
-  const int min_x = Gen.GenCenterX - half;
-  const int max_x = Gen.GenCenterX + half;
-  const int min_z = Gen.GenCenterZ - half;
-  const int max_z = Gen.GenCenterZ + half;
+  Gen.GenCenterX=focus.x;Gen.GenCenterZ=focus.z;
+  const int min_x=int(plan->blocks.min_x),max_x=int(plan->blocks.max_x),min_z=int(plan->blocks.min_z),max_z=int(plan->blocks.max_z);
   Gen.GenPatchMinX = min_x;
   Gen.GenPatchMaxX = max_x;
   Gen.GenPatchMinZ = min_z;
   Gen.GenPatchMaxZ = max_z;
 
   Gen.GenColumnQueue.clear();
-  Gen.GenColumnQueue.reserve(
-      static_cast<size_t>((max_x - min_x + 1) * (max_z - min_z + 1)));
-  for (int x = min_x; x <= max_x; ++x)
+  Gen.GenColumnQueue.reserve(static_cast<size_t>(plan->samples));
+  for (int64_t x = min_x; x <= max_x; ++x)
   {
-    for (int z = min_z; z <= max_z; ++z)
+    for (int64_t z = min_z; z <= max_z; ++z)
     {
-      Gen.GenColumnQueue.push_back({x, z});
+      Gen.GenColumnQueue.push_back({int(x), int(z)});
     }
   }
   std::sort(Gen.GenColumnQueue.begin(), Gen.GenColumnQueue.end(),
             [this](const GenColumnEntry &a, const GenColumnEntry &b)
             {
-              const int da = (a.X - Gen.GenCenterX) * (a.X - Gen.GenCenterX) +
-                             (a.Z - Gen.GenCenterZ) * (a.Z - Gen.GenCenterZ);
-              const int db = (b.X - Gen.GenCenterX) * (b.X - Gen.GenCenterX) +
-                             (b.Z - Gen.GenCenterZ) * (b.Z - Gen.GenCenterZ);
+              const int64_t ax=int64_t(a.X)-Gen.GenCenterX,az=int64_t(a.Z)-Gen.GenCenterZ,bx=int64_t(b.X)-Gen.GenCenterX,bz=int64_t(b.Z)-Gen.GenCenterZ;
+              const int64_t da=ax*ax+az*az,db=bx*bx+bz*bz;
               return da < db;
             });
 
@@ -1126,12 +1441,12 @@ void UWorldCooperativeSession::InitGenerationGrid(
   Gen.GenChunkScheduleIndex = 0;
   delete ParallelGen;
   ParallelGen = nullptr;
-  const int min_cx = FloorDiv(min_x, CHUNK_SIZE);
-  const int max_cx = FloorDiv(max_x, CHUNK_SIZE);
-  const int min_cz = FloorDiv(min_z, CHUNK_SIZE);
-  const int max_cz = FloorDiv(max_z, CHUNK_SIZE);
-  Gen.GenChunkQueue.reserve(
-      static_cast<size_t>((max_cx - min_cx + 1) * (max_cz - min_cz + 1)));
+  const auto chunk_bounds = TerrainColumnRectangle::FromBlocks(min_x, max_x, min_z, max_z);
+  const int min_cx = static_cast<int>(chunk_bounds.min_x);
+  const int max_cx = static_cast<int>(chunk_bounds.max_x);
+  const int min_cz = static_cast<int>(chunk_bounds.min_z);
+  const int max_cz = static_cast<int>(chunk_bounds.max_z);
+  Gen.GenChunkQueue.reserve(static_cast<size_t>(*plan->columns.CheckedCount()));
   for (int cx = min_cx; cx <= max_cx; ++cx)
   {
     for (int cz = min_cz; cz <= max_cz; ++cz)
@@ -1142,13 +1457,13 @@ void UWorldCooperativeSession::InitGenerationGrid(
   std::sort(Gen.GenChunkQueue.begin(), Gen.GenChunkQueue.end(),
             [this](const GenChunkEntry &a, const GenChunkEntry &b)
             {
-              const int ax = a.Cx * CHUNK_SIZE + CHUNK_SIZE / 2;
-              const int az = a.Cz * CHUNK_SIZE + CHUNK_SIZE / 2;
-              const int bx = b.Cx * CHUNK_SIZE + CHUNK_SIZE / 2;
-              const int bz = b.Cz * CHUNK_SIZE + CHUNK_SIZE / 2;
-              const int da = (ax - Gen.GenCenterX) * (ax - Gen.GenCenterX) +
+              const int64_t ax = int64_t(a.Cx) * CHUNK_SIZE + CHUNK_SIZE / 2;
+              const int64_t az = int64_t(a.Cz) * CHUNK_SIZE + CHUNK_SIZE / 2;
+              const int64_t bx = int64_t(b.Cx) * CHUNK_SIZE + CHUNK_SIZE / 2;
+              const int64_t bz = int64_t(b.Cz) * CHUNK_SIZE + CHUNK_SIZE / 2;
+              const int64_t da = (ax - Gen.GenCenterX) * (ax - Gen.GenCenterX) +
                              (az - Gen.GenCenterZ) * (az - Gen.GenCenterZ);
-              const int db = (bx - Gen.GenCenterX) * (bx - Gen.GenCenterX) +
+              const int64_t db = (bx - Gen.GenCenterX) * (bx - Gen.GenCenterX) +
                              (bz - Gen.GenCenterZ) * (bz - Gen.GenCenterZ);
               return da < db;
             });
@@ -1157,109 +1472,152 @@ void UWorldCooperativeSession::InitGenerationGrid(
     // Parallel generation commits complete chunks, so its progress numerator
     // advances by CHUNK_SIZE squared per result rather than one column entry.
     Gen.GenTotalColumns =
-        static_cast<int>(Gen.GenChunkQueue.size() * CHUNK_SIZE * CHUNK_SIZE);
+        static_cast<int>(plan->worker_samples);
   }
+  Gen.GridReady=true;
+  if(!world.GetProceduralSettings().AsyncChunkGeneration)PublishGenerationPlanSource(world);
 }
 
-void UWorldCooperativeSession::EnsureParallelGenerationInfrastructure(
+bool UWorldCooperativeSession::EnsureParallelGenerationInfrastructure(
     UWorld &world)
 {
+  const auto clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();
+  if(WorkerSources&&(WorkerWorld!=&world||WorkerClock.expired()||WorkerClock.owner_before(clock)||clock.owner_before(WorkerClock)))
+  {
+    if(WorkerSources->bank.Read().leased)return false;
+    WorkerSources.reset();WorkerWorld=nullptr;WorkerClock.reset();
+  }
+  if(!WorkerSources){WorkerSources=std::make_shared<GenerationResultSourceOwner>();WorkerWorld=&world;WorkerClock=clock;}
   if (!ParallelGen)
   {
     ParallelGen = new CooperativeParallelGenState();
   }
   if (!ParallelGen->Populator ||
-      ParallelGen->PopulatorObjectLibrary != world.ObjectLibrary)
+      ParallelGen->PopulatorObjectLibrary != world.ObjectLibrary || ParallelGen->PopulatorRegistry!=world.BlockRegistry.get())
   {
+    const auto work=ParallelGen->Pool.GetSnapshot();
+    if(work.pending || work.active)return false;
     ParallelGen->Populator = std::make_unique<UPipelineChunkPopulator>(
         *world.BlockRegistry, world.ObjectLibrary, world.WorldgenOwnerPackId);
     ParallelGen->PopulatorObjectLibrary = world.ObjectLibrary;
+    ParallelGen->PopulatorRegistry=world.BlockRegistry.get();
   }
+  return !ParallelGen->Cancelled.load(std::memory_order_acquire);
 }
 
 bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
                                                          int budget)
 {
-  EnsureParallelGenerationInfrastructure(world);
+  NoteInputWorld(world);
+  if(!Input.WorldBound || Input.World!=&world)return false;
+  if(!EnsureParallelGenerationInfrastructure(world))return false;
   if (!ParallelGen || !ParallelGen->Populator)
   {
     return AdvanceGeneration(world, budget);
   }
 
   world.SetCooperativeBulkGenerating(true);
+  CooperativeSettingsStorage::Scheduling scheduling;
   const ProceduralSettings settings = world.GetProceduralSettings();
-  const std::size_t max_inflight =
-      ComputeWorkerThreadCount(JobPoolKind::CoopGeneration) * 2;
+  PublishGenerationPlanSource(world,&settings);
+  const std::size_t max_inflight = ParallelGen->Pool.GetWorkerCount()*2;
   UChunkGenerationRegistry *tokens =
       world.Streaming ? &world.Streaming->GetChunkGenTokens() : nullptr;
 
-  for (ChunkPopulateResult &result :
-       ParallelGen->Completed.DrainUpTo(static_cast<std::size_t>(budget) * 2))
+  auto ready = ParallelGen->Completed.DrainUpTo(static_cast<std::size_t>(budget) * 2);
+  size_t acknowledged = 0;
+  try
   {
-    if (result.discarded)
+    for (ChunkPopulateResult &result : ready)
     {
-      if (ParallelGen->InFlight > 0)
-      {
-        --ParallelGen->InFlight;
-      }
-      continue;
-    }
-    if (tokens)
-    {
-      const uint64_t current = tokens->Current(result.coord).sequence;
-      if (!result.token.IsValidFor(result.coord, current))
+      if (result.discarded)
       {
         if (ParallelGen->InFlight > 0)
         {
           --ParallelGen->InFlight;
         }
+        ++acknowledged;
         continue;
       }
+      if (tokens)
+      {
+        const uint64_t current = tokens->Current(result.coord).sequence;
+        if (!result.token.IsValidFor(result.coord, current))
+        {
+          if (ParallelGen->InFlight > 0)
+          {
+            --ParallelGen->InFlight;
+          }
+          ++acknowledged;
+          continue;
+        }
+      }
+      if(Gen.GenDoneColumns>INT_MAX-CHUNK_SIZE*CHUNK_SIZE)throw std::length_error("Cooperative worker progress overflow");
+      RecordWorkerInstallSource(result); // Actual cooperative worker preinstall source.
+      {
+        const auto input=ReadTerrainInputSource(world);
+        const auto worker=ReadTerrainWorkerSource(world);
+        const auto &lease=result.cooperativeSourceLease;
+        const bool known=input.initialized&&input.active&&input.InputColumnsUpper()&&IsTerrainInputSourceCurrent(world,input)&&
+            worker.operation_initialized&&worker.active_operation&&worker.world_bound&&worker.epoch==input.epoch&&
+            !worker.clock.owner_before(input.clock)&&!input.clock.owner_before(worker.clock)&&
+            lease&&WorkerSources&&lease->owner==WorkerSources&&result.buffer.IsCooperativeGenerationSourceBoundTo(lease,result.coord);
+        const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+            known?TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported,
+            known?std::optional<uint64_t>{result.buffer.GetGenerationColumnWriteSource().columns_upper}:std::nullopt);
+        result.buffer.ApplyTo(world.BlockWorld);
+      }
+      Gen.GenDoneColumns += CHUNK_SIZE * CHUNK_SIZE;
+      if (ParallelGen->InFlight > 0)
+      {
+        --ParallelGen->InFlight;
+      }
+      ++acknowledged;
     }
-    result.buffer.ApplyTo(world.BlockWorld);
-    Gen.GenDoneColumns += CHUNK_SIZE * CHUNK_SIZE;
-    if (ParallelGen->InFlight > 0)
-    {
-      --ParallelGen->InFlight;
-    }
+  }
+  catch (...)
+  {
+    // Every selected value retains its original bounded physical lease.
+    // The preallocated ring also covers concurrent worker completions.
+    ParallelGen->Completed.PushRange(ready.data() + acknowledged, ready.size() - acknowledged);
+    throw;
   }
 
   int scheduled = 0;
   while (Gen.GenChunkScheduleIndex < Gen.GenChunkQueue.size() &&
-         ParallelGen->InFlight < max_inflight && scheduled < budget * 2)
+         ParallelGen->InFlight < max_inflight && scheduled < int64_t(budget) * 2)
   {
-    const GenChunkEntry &entry = Gen.GenChunkQueue[Gen.GenChunkScheduleIndex++];
+    auto lease=GenerationColumnSourceLease::TryCreate(WorkerSources,typeid(*ParallelGen->Populator)==typeid(UPipelineChunkPopulator));
+    if(!lease)break;
+    const GenChunkEntry &entry = Gen.GenChunkQueue[Gen.GenChunkScheduleIndex];
     ChunkPopulateRequest request;
     request.chunkCoord = glm::ivec3(entry.Cx, 0, entry.Cz);
     request.settings = settings;
+    const auto *cancelled=&ParallelGen->Cancelled;
     if (tokens)
     {
       request.token = tokens->Current(request.chunkCoord);
       const uint64_t start_sequence = request.token.sequence;
       const glm::ivec3 coord = request.chunkCoord;
-      request.shouldCancel = [tokens, coord, start_sequence]()
-      { return tokens->Current(coord).sequence != start_sequence; };
+      request.shouldCancel = [tokens, coord, start_sequence,cancelled]()
+      { return cancelled->load(std::memory_order_acquire) || tokens->Current(coord).sequence != start_sequence; };
     }
     else
     {
       request.token.coord = request.chunkCoord;
       request.token.sequence = 1;
+      request.shouldCancel=[cancelled]{return cancelled->load(std::memory_order_acquire);};
     }
     request.columnOrigin = glm::ivec2(Gen.GenCenterX, Gen.GenCenterZ);
     request.hasColumnOrigin = true;
     request.objects = world.ObjectLibrary;
     request.content = CaptureWorldGenContentSnapshot();
-    ++ParallelGen->InFlight;
-    ++scheduled;
+    request.outputSource=GenerationColumnSourceObserver(lease);
     UPipelineChunkPopulator *populator = ParallelGen->Populator.get();
     UCompletedJobQueue<ChunkPopulateResult> *completed =
         &ParallelGen->Completed;
-    ParallelGen->Pool.Enqueue(
-        [populator, request, completed]()
-        {
-          ChunkPopulateResult result = populator->Populate(request);
-          completed->Push(std::move(result));
-        });
+    EnqueueCooperativePopulate(ParallelGen->Pool,populator,request,completed);
+    ++ParallelGen->InFlight;++scheduled;++Gen.GenChunkScheduleIndex;
   }
 
   const bool queue_empty =
@@ -1290,9 +1648,101 @@ bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
   return false;
 }
 
+void UWorldCooperativeSession::RecordWorkerInstallSource(const ChunkPopulateResult &result)
+{
+  if(WorkerInstallRevision==UINT64_MAX)WorkerInstalledKnown=false;else ++WorkerInstallRevision;
+  const auto &lease=result.cooperativeSourceLease;
+  if(!lease || !WorkerSources || lease->owner.owner_before(WorkerSources) || WorkerSources.owner_before(lease->owner) || lease->Invalidated())
+  {WorkerInstalledKnown=false;return;}
+  if(!result.buffer.Payload)return;
+  if(result.buffer.Payload->SourceObserver.lifetime!=lease){WorkerInstalledKnown=false;return;}
+  const auto s=result.buffer.GetGenerationColumnWriteSource();
+  if(!s.Supported()){WorkerInstalledKnown=false;return;}
+  const TerrainColumnRectangle rectangle{s.min_x,s.max_x,s.min_z,s.max_z};
+  if(!WorkerInstalled.CheckedCount() || !*WorkerInstalled.CheckedCount())WorkerInstalled=rectangle;
+  else {WorkerInstalled.min_x=std::min(WorkerInstalled.min_x,rectangle.min_x);WorkerInstalled.max_x=std::max(WorkerInstalled.max_x,rectangle.max_x);
+    WorkerInstalled.min_z=std::min(WorkerInstalled.min_z,rectangle.min_z);WorkerInstalled.max_z=std::max(WorkerInstalled.max_z,rectangle.max_z);}
+}
+
+CooperativeTerrainWorkerSource UWorldCooperativeSession::ReadTerrainWorkerSource(const UWorld &world) const noexcept
+{
+  const auto input=ReadTerrainInputSource(world);CooperativeTerrainWorkerSource out;
+  out.owner=this;out.world=&world;out.clock=input.clock;out.epoch=input.epoch;out.operation_initialized=input.initialized;
+  out.active_operation=Active;out.kind=int(Kind);out.phase=int(CurrentPhase);out.world_bound=input.world_bound&&
+    (!WorkerSources||(WorkerWorld==&world&&!WorkerClock.expired()&&!WorkerClock.owner_before(input.clock)&&!input.clock.owner_before(WorkerClock)));out.covered|=1;
+  out.physical_limit=GenerationColumnSourceBank::Capacity;out.covered|=2;
+  out.initialized=bool(WorkerSources);out.root=WorkerSources;
+  if(WorkerSources)out.outputs=WorkerSources->bank.Read();out.covered|=4; // Actual cooperative retained output source.
+  out.installed=WorkerInstalled;out.installed_known=WorkerInstalledKnown;out.install_revision=WorkerInstallRevision;out.covered|=8;
+  out.queue_rows=Gen.GenChunkQueue.size();out.queue_index=Gen.GenChunkScheduleIndex;
+  if(ParallelGen){const auto pool=ParallelGen->Pool.GetSnapshot();out.pool_initialized=true;out.workers=pool.workers;out.pending=pool.pending;out.active=pool.active;
+    out.ready=ParallelGen->Completed.Size();out.inflight=ParallelGen->InFlight;}
+  return out;
+}
+
+GenerationColumnSourceBank::AdmittedSummary UWorldCooperativeSession::ReadTerrainWorkerAdmittedSource(const UWorld &world) const noexcept
+{
+  try
+  {
+    const auto worker=ReadTerrainWorkerSource(world);
+    if(!worker.Complete()||!WorkerSources||!world.BlockRegistry)return {};
+    const auto env=GenerationPlanEnvironment(*world.BlockRegistry);
+    auto out=WorkerSources->bank.ReadAdmitted(env);
+    out.known=out.known&&out.revision==worker.outputs.revision&&out.leased==worker.outputs.leased&&
+        env.Same(GenerationPlanEnvironment(*world.BlockRegistry));
+    return out;
+  }
+  catch(...){return {};}
+}
+
+bool UWorldCooperativeSession::IsTerrainWorkerAdmittedSourceCurrent(const UWorld &world,const GenerationColumnSourceBank::AdmittedSummary &source) const noexcept
+{return ReadTerrainWorkerSource(world).Complete()&&source.Same(ReadTerrainWorkerAdmittedSource(world));}
+
+bool UWorldCooperativeSession::IsTerrainWorkerSourceCurrent(const UWorld &world,const CooperativeTerrainWorkerSource &s) const noexcept
+{
+  if(!s.Complete())return false;const auto c=ReadTerrainWorkerSource(world);
+  return c.Complete() && s.owner==c.owner && s.world==c.world && !s.clock.owner_before(c.clock) && !c.clock.owner_before(s.clock) &&
+    !s.root.owner_before(c.root) && !c.root.owner_before(s.root) && s.epoch==c.epoch && s.install_revision==c.install_revision &&
+    s.outputs.revision==c.outputs.revision && s.outputs.leased==c.outputs.leased && s.outputs.known==c.outputs.known &&
+    s.outputs.preparing==c.outputs.preparing && s.outputs.unknown==c.outputs.unknown && s.outputs.empty==c.outputs.empty &&
+    s.outputs.columns_sum==c.outputs.columns_sum && s.outputs.columns_max==c.outputs.columns_max && s.outputs.overflow==c.outputs.overflow &&
+    s.installed.min_x==c.installed.min_x && s.installed.max_x==c.installed.max_x && s.installed.min_z==c.installed.min_z && s.installed.max_z==c.installed.max_z &&
+    s.physical_limit==c.physical_limit && s.workers==c.workers && s.pending==c.pending && s.active==c.active && s.ready==c.ready && s.inflight==c.inflight &&
+    s.queue_rows==c.queue_rows && s.queue_index==c.queue_index && s.covered==c.covered && s.kind==c.kind && s.phase==c.phase &&
+    s.initialized==c.initialized && s.operation_initialized==c.operation_initialized && s.active_operation==c.active_operation &&
+    s.world_bound==c.world_bound && s.installed_known==c.installed_known && s.pool_initialized==c.pool_initialized;
+}
+
+bool UWorldCooperativeSession::IsCooperativeDiskInputCurrent(const UWorld &world,glm::ivec3 coord,
+    const std::string &folder,bool declared,bool column) const
+{
+  const auto input=ReadTerrainInputSource(world);
+  if(!world.Persistence||!world.BlockRegistry||!input.initialized||!input.active||!input.InputColumnsUpper()||
+     !IsTerrainInputSourceCurrent(world,input)||folder!=world.GetWorldFolderPath())return false;
+  const auto read=world.Persistence->ReadTerrainReadAdmissionSource(world);
+  if(!world.Persistence->IsTerrainReadAdmissionSourceBound(world,read))return false;
+  if(column)
+  {
+    const auto &settings=world.GetProceduralSettings();
+    if(coord.y!=0||settings.MinHeight>settings.MaxHeight||
+       !TerrainSliceInstallDomain::Addressable({coord.x,FloorDiv(settings.MinHeight,CHUNK_SIZE),coord.z},CHUNK_SIZE)||
+       !TerrainSliceInstallDomain::Addressable({coord.x,FloorDiv(settings.MaxHeight,CHUNK_SIZE),coord.z},CHUNK_SIZE))return false;
+  }
+  else if(!TerrainSliceInstallDomain::Addressable(coord,CHUNK_SIZE))return false;
+  if(Kind==WorldCoopKind::Save)
+  {
+    const auto *streamer=world.Streaming?world.Streaming->GetStreamer():nullptr;
+    const auto ingress=streamer?streamer->GetTerrainIngressSource():TerrainIngressSource{};
+    return column&&world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(coord)&&streamer&&
+      ingress.Complete()&&ingress.owner==streamer&&ingress.manager==&world.BlockWorld.GetChunkManager();
+  }
+  return Kind==WorldCoopKind::Load&&declared;
+}
+
 bool UWorldCooperativeSession::LoadOneChunkFile(
     UWorld &world, const std::filesystem::path &path)
 {
+  NoteInputWorld(world);
   const std::string stem = path.stem().string();
   const size_t u1 = stem.find('_');
   const size_t u2 = stem.find('_', u1 + 1);
@@ -1309,15 +1759,24 @@ bool UWorldCooperativeSession::LoadOneChunkFile(
     {
       return false;
     }
-    const int placed = world.GetChunkStorage().LoadChunk(
-        glm::ivec3(cx, cy, cz), world.BlockWorld, FolderPath,
-        *world.BlockRegistry);
+    const int placed = [&]
+    {
+      const bool declared=Input.LegacyKnown&&ChunkFileIndex<ChunkFiles.size()&&ChunkFiles[ChunkFileIndex]==path;
+      const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+          IsCooperativeDiskInputCurrent(world,{cx,cy,cz},FolderPath,declared,false)?
+            TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported,uint64_t{1});
+      return world.GetChunkStorage().LoadChunk(glm::ivec3(cx,cy,cz),world.BlockWorld,FolderPath,*world.BlockRegistry);
+    }();
     if (placed >= 0)
     {
       ++ChunkFilesRead;
       VoxelsFromChunkFiles += static_cast<size_t>(placed);
       return true;
     }
+  }
+  catch (const std::bad_alloc &)
+  {
+    throw;
   }
   catch (const std::exception &e)
   {
@@ -1329,6 +1788,8 @@ bool UWorldCooperativeSession::LoadOneChunkFile(
 
 bool UWorldCooperativeSession::AdvanceGeneration(UWorld &world, int budget)
 {
+  NoteInputWorld(world);
+  PublishGenerationPlanSource(world);
   if (!world.WorldGen)
   {
     return true;
@@ -1337,11 +1798,31 @@ bool UWorldCooperativeSession::AdvanceGeneration(UWorld &world, int budget)
   // a heavy column (caves, water) made a single frame unbounded. Wall cap.
   const auto tick_start = std::chrono::steady_clock::now();
   constexpr double kMaxWallMs = 40.0;
+  std::optional<UWorldGenContentPinScope> pin;
+  if(budget>0 && Gen.GenColumnIndex<Gen.GenColumnQueue.size())
+  {
+    if(!GetPinnedWorldGenContent())pin.emplace(CaptureWorldGenContentSnapshot());
+    if(Direct.Attempts==UINT64_MAX || Direct.Revision==UINT64_MAX)Direct.Unknown=true;
+    else {++Direct.Attempts;++Direct.Revision;}
+    PublishDirectWriteSource(world); // Actual cooperative direct prewrite source.
+  }
   int processed = 0;
   while (processed < budget && Gen.GenColumnIndex < Gen.GenColumnQueue.size())
   {
-    const GenColumnEntry &entry = Gen.GenColumnQueue[Gen.GenColumnIndex++];
-    world.WorldGen->GenerateColumn(entry.X, entry.Z);
+    if(Gen.GenDoneColumns==INT_MAX)throw std::length_error("Cooperative direct progress overflow");
+    const GenColumnEntry &entry = Gen.GenColumnQueue[Gen.GenColumnIndex];
+    {
+      const auto input=ReadTerrainInputSource(world);
+      const auto direct=ReadTerrainDirectSource(world);
+      const bool known=input.initialized&&input.active&&input.InputColumnsUpper()&&
+          IsTerrainInputSourceCurrent(world,input)&&direct.active&&direct.ColumnsUpper()&&
+          IsTerrainDirectSourceCurrent(world,direct)&&direct.last_producer==reinterpret_cast<uintptr_t>(world.WorldGen.get())&&
+          (Kind==WorldCoopKind::Load||Kind==WorldCoopKind::Create);
+      const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+          known?TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported,direct.ColumnsUpper());
+      world.WorldGen->GenerateColumn(entry.X, entry.Z);
+    }
+    ++Gen.GenColumnIndex;
     ++Gen.GenDoneColumns;
     ++processed;
     const double wall_ms = std::chrono::duration<double, std::milli>(
@@ -1353,6 +1834,44 @@ bool UWorldCooperativeSession::AdvanceGeneration(UWorld &world, int budget)
     }
   }
   return Gen.GenColumnIndex >= Gen.GenColumnQueue.size();
+}
+
+void UWorldCooperativeSession::PublishDirectWriteSource(UWorld &world)
+{
+  if(Direct.Published==UINT64_MAX){Direct.Unknown=true;return;}
+  ++Direct.Published;Direct.LastProducer=reinterpret_cast<uintptr_t>(world.WorldGen.get());
+  const auto *actual=dynamic_cast<const UComposableWorldGenerator*>(world.WorldGen.get());
+  if(!Gen.GridReady || !actual || typeid(*actual)!=typeid(UComposableWorldGenerator) ||
+     &actual->GetContext().World!=&world.BlockWorld || &actual->GetContext().Registry!=world.BlockRegistry.get() ||
+     !actual->InspectRetainedStorageForWorld(true,&world).supported){Direct.Unknown=true;return;}
+  std::optional<WorldGenWriteExtents> extents;
+  try {extents=GetWorldGenWriteExtents(*actual);}catch(...){Direct.Unknown=true;return;}
+  if(!extents){Direct.Unknown=true;return;}
+  Direct.LastExtent=extents->synchronous_sample;
+  const auto rectangle=TerrainColumnRectangle::ExpandedBlocks(Gen.GenPatchMinX,Gen.GenPatchMaxX,Gen.GenPatchMinZ,Gen.GenPatchMaxZ,Direct.LastExtent,false);
+  if(!rectangle){Direct.Unknown=true;throw std::length_error("Cooperative direct write domain is unaddressable");}
+  if(Direct.Published==1)Direct.Envelope=*rectangle;
+  else {Direct.Envelope.min_x=std::min(Direct.Envelope.min_x,rectangle->min_x);Direct.Envelope.max_x=std::max(Direct.Envelope.max_x,rectangle->max_x);
+    Direct.Envelope.min_z=std::min(Direct.Envelope.min_z,rectangle->min_z);Direct.Envelope.max_z=std::max(Direct.Envelope.max_z,rectangle->max_z);}
+}
+
+CooperativeTerrainDirectSource UWorldCooperativeSession::ReadTerrainDirectSource(const UWorld &world) const noexcept
+{
+  const auto input=ReadTerrainInputSource(world);CooperativeTerrainDirectSource out;
+  out.owner=this;out.world=&world;out.clock=input.clock;out.epoch=input.epoch;out.initialized=input.initialized;
+  out.active=Active;out.kind=int(Kind);out.phase=int(CurrentPhase);out.world_bound=input.world_bound;
+  out.envelope=Direct.Envelope;out.last_extent=Direct.LastExtent;out.last_producer=Direct.LastProducer;
+  out.revision=Direct.Revision;out.attempts=Direct.Attempts;out.published=Direct.Published;out.unknown=Direct.Unknown;return out;
+}
+
+bool UWorldCooperativeSession::IsTerrainDirectSourceCurrent(const UWorld &world,const CooperativeTerrainDirectSource &s) const noexcept
+{
+  if(!s.Complete())return false;const auto c=ReadTerrainDirectSource(world);
+  return c.Complete() && s.owner==c.owner && s.world==c.world && !s.clock.owner_before(c.clock) && !c.clock.owner_before(s.clock) &&
+    s.epoch==c.epoch && s.revision==c.revision && s.attempts==c.attempts && s.published==c.published && s.last_producer==c.last_producer &&
+    s.envelope.min_x==c.envelope.min_x && s.envelope.max_x==c.envelope.max_x && s.envelope.min_z==c.envelope.min_z && s.envelope.max_z==c.envelope.max_z &&
+    s.last_extent.min_x==c.last_extent.min_x && s.last_extent.max_x==c.last_extent.max_x && s.last_extent.min_z==c.last_extent.min_z && s.last_extent.max_z==c.last_extent.max_z &&
+    s.initialized==c.initialized && s.active==c.active && s.world_bound==c.world_bound && s.unknown==c.unknown && s.kind==c.kind && s.phase==c.phase;
 }
 
 bool UWorldCooperativeSession::SealFluidInGenerationPatchRow(UWorld &world)
@@ -1396,14 +1915,31 @@ void UWorldCooperativeSession::SealFluidInGenerationPatch(UWorld &world)
 }
 
 bool UWorldCooperativeSession::Tick(UWorld &world, IUProgressSink &sink,
-                                    int chunkBudget)
+                                     int chunkBudget, WorldSaveRelocation *relocation)
+try
 {
+  NoteInputWorld(world);
   if (!Active || Failed)
   {
     return true;
   }
 
   const int budget = std::max(1, chunkBudget);
+
+  if (Kind == WorldCoopKind::Save && CurrentPhase >= Phase::SaveChunks &&
+      CurrentPhase <= Phase::SaveMetadataDiag &&
+      (world.GetWorldFolderPath() != (StagedSaveSource.empty() ? FolderPath : StagedSaveSource) ||
+       world.ProceduralTemplate.MinHeight != Save.MinY ||
+       world.ProceduralTemplate.MaxHeight != Save.MaxY ||
+       (world.BlockRegistry
+            ? world.BlockRegistry->GetDefinitionsCatalogSnapshot()
+            : nullptr) != Save.Catalog))
+  {
+    FailSave(world, sink,
+             "World save context changed. Local edits remain in memory; retry "
+             "saving.");
+    return true;
+  }
 
   switch (CurrentPhase)
   {
@@ -1440,7 +1976,9 @@ bool UWorldCooperativeSession::Tick(UWorld &world, IUProgressSink &sink,
     world.GetChunkStorage().ApplyStorageMarkerFromDisk(FolderPath);
     Spatial.SpatialStreamingLoad =
         world.IsStreamingEnabled() && world.HasPersistedSave;
-    Spatial.SpatialRadius = world.RenderDistanceChunks + 1;
+    const int64_t spatial_radius=int64_t(world.RenderDistanceChunks)+1;
+    if(spatial_radius<0 || spatial_radius>INT_MAX)throw std::length_error("Cooperative spatial radius overflow");
+    Spatial.SpatialRadius = int(spatial_radius);
     Spatial.SpatialCenter = ResolveSpatialLoadCenter(world);
     CurrentPhase = Phase::ScanChunks;
     Report(sink, "entities", -1.f, "Loading entities...");
@@ -1450,29 +1988,14 @@ bool UWorldCooperativeSession::Tick(UWorld &world, IUProgressSink &sink,
   {
     // UX U2/S8: one directory batch per tick under a wall budget; a large
     // worlds dir no longer sweeps in a single tick.
-    if (!ScanChunksActive)
+    if (!Spatial.SpatialStreamingLoad && ChunkScanCursor == std::filesystem::directory_iterator{})
     {
-      ChunkFiles.clear();
-      ChunkFileIndex = 0;
-      ScanChunksBatch.clear();
-      const std::string chunks_dir = FolderPath + "/chunks";
-      if (!Spatial.SpatialStreamingLoad && std::filesystem::exists(chunks_dir))
-      {
-        ScanChunksDir = chunks_dir;
-        ScanChunksActive = true;
-      }
-      else
-      {
-        CurrentPhase = Phase::LoadChunks;
-        Report(sink, "scan", -1.f, "Scanning chunk files...");
-        break;
-      }
+      const auto chunks_dir = std::filesystem::path(FolderPath) / "chunks";
+      if (std::filesystem::exists(chunks_dir))
+        ChunkScanCursor = std::filesystem::directory_iterator(chunks_dir);
     }
-    if (ScanChunkFilesBatch(world, 8.0))
+    if (ScanChunkFilesBatch(8.0))
     {
-      ScanChunksActive = false;
-      ChunkFiles = std::move(ScanChunksBatch);
-      ScanChunksBatch.clear();
       std::sort(ChunkFiles.begin(), ChunkFiles.end());
       CurrentPhase = Phase::LoadChunks;
     }
@@ -1581,6 +2104,22 @@ bool UWorldCooperativeSession::Tick(UWorld &world, IUProgressSink &sink,
     HandlePhaseDrainAsyncIo(world, sink, budget);
     break;
   }
+  case Phase::CopySaveSource:
+  {
+    if (!relocation || world.GetWorldFolderPath() != StagedSaveSource)
+    {
+      FailSave(world, sink, "The current save location changed while preparing the move.");
+      break;
+    }
+    Report(sink, "copy_save_source", -1.f, "Copying world files...");
+    if (relocation->TickCopy(budget))
+    {
+      std::filesystem::create_directories(std::filesystem::path(FolderPath) / "chunks");
+      ScanSaveChunkCoords(world);
+      CurrentPhase = Phase::SaveChunks;
+    }
+    break;
+  }
   case Phase::ScanSaveChunks:
   {
     CubatariumLogInfo("Save", "scan_save_chunks begin");
@@ -1602,7 +2141,13 @@ bool UWorldCooperativeSession::Tick(UWorld &world, IUProgressSink &sink,
     // go (10-100s ms+ with inventories) - one file per tick now, each with
     // an indeterminate marquee report.
     CubatariumLogInfo("Save", "save_metadata begin");
-    world.GetChunkStorage().WriteStorageMarker(FolderPath);
+    if (!world.GetChunkStorage().WriteStorageMarker(FolderPath,
+                                                   &SaveFailureCode))
+    {
+      FailSave(world, sink,
+               "Cannot save world metadata. Local changes remain in memory.");
+      break;
+    }
     CurrentPhase = Phase::SaveMetadataUsers;
     Report(sink, "save_metadata", -1.f, "Saving world metadata...");
     break;
@@ -1631,8 +2176,50 @@ bool UWorldCooperativeSession::Tick(UWorld &world, IUProgressSink &sink,
   }
   case Phase::SaveMetadataDiag:
   {
+    if (world.Persistence)
+      Save.LightFlagsRevision = world.Persistence->WriteSessionLightFlags(FolderPath);
+    if (!StagedSaveSource.empty())
+    {
+      const auto folder = std::filesystem::path(FolderPath);
+      if (!ValidOwnershipBundle(ReadOwnershipJson(folder / "ownership_snapshot.json")) ||
+          ReadOwnershipJson(folder / "world_data.json").at("world_name") != world.GetWorldName())
+      {
+        FailSave(world, sink, "The relocated world metadata could not be verified.");
+        break;
+      }
+      CurrentPhase = Phase::Done;
+      Active = false;
+      Report(sink, "save_staged", -1.f, "Checking the relocated world...");
+      break;
+    }
     world.SaveMovementDiagnostics(FolderPath + "/movement_diagnostics.json");
-    world.ModifiedChunks.clear();
+    if (world.Persistence)
+      world.Persistence->AcknowledgeSessionLightFlags(Save.LightFlagsRevision);
+    auto &manager = world.BlockWorld.GetChunkManager();
+    for (const auto &[ground, stamp] : Save.WrittenColumns)
+    {
+      if (stamp.Matches(manager))
+        AcknowledgeTerrainColumnEdits(manager, world.ModifiedChunks, ground,
+                                      stamp, Save.MinY, Save.MaxY);
+      else
+        world.ModifiedChunks.insert(
+            {ground.x, FloorDiv(Save.MinY, CHUNK_SIZE), ground.z});
+    }
+    manager.ForEachTerrainDataColumn(
+        [&](glm::ivec3 ground)
+        {
+          if (!Save.WrittenColumns.count(ground) &&
+              IsSessionTerrainColumnSaveCandidate(world, ground, Save.MaxY,
+                                           Save.MinY))
+            world.ModifiedChunks.insert(
+                {ground.x, FloorDiv(Save.MinY, CHUNK_SIZE), ground.z});
+        });
+    if (!ResumeStreamingAfterSave && !world.ModifiedChunks.empty())
+    {
+      FailSave(world, sink,
+               "New changes arrived while saving. Save again before leaving.");
+      break;
+    }
     if (ResumeStreamingAfterSave)
     {
       CubatariumLogInfo("Save", "save_metadata resume_streaming");
@@ -1641,7 +2228,10 @@ bool UWorldCooperativeSession::Tick(UWorld &world, IUProgressSink &sink,
     CurrentPhase = Phase::Done;
     Active = false;
     CubatariumLogInfo("Save", "save_metadata end");
-    Report(sink, "done", 1.f, "World saved.");
+    Report(sink, "done", 1.f,
+           world.ModifiedChunks.empty()
+               ? "World saved."
+               : "Save finished. New changes remain to be saved.");
     break;
   }
   case Phase::GenerateColumns:
@@ -1669,6 +2259,33 @@ bool UWorldCooperativeSession::Tick(UWorld &world, IUProgressSink &sink,
 
   return CurrentPhase == Phase::Done;
 }
+catch (const std::system_error &error)
+{
+  if (Kind != WorldCoopKind::Save)
+    throw;
+  SaveFailureCode = error.code();
+  FailSave(world, sink, error.what());
+  return true;
+}
+catch (const std::bad_alloc &error)
+{
+  // An unresolved read still owns this Save Init retry. Keep it silent even
+  // if the enclosing tick's timing/progress diagnostics also cannot allocate.
+  if(Kind==WorldCoopKind::Save&&CurrentPhase==Phase::Init&&world.BlockWorld.GetChunkManager().GetUnresolvedTerrainColumnRead())
+    return false;
+  if(Kind!=WorldCoopKind::Save)throw;
+  SaveFailureCode = std::make_error_code(std::errc::io_error);
+  FailSave(world, sink, error.what());
+  return true;
+}
+catch (const std::exception &error)
+{
+  if (Kind != WorldCoopKind::Save)
+    throw;
+  SaveFailureCode = std::make_error_code(std::errc::io_error);
+  FailSave(world, sink, error.what());
+  return true;
+}
 
 void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
                                                IUProgressSink &sink, int budget)
@@ -1684,10 +2301,12 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
     world.MeshService->CancelAsyncMeshWork();
     world.BlockWorld.Clear();
     world.MeshService->GetCache().MarkAllDirty();
-    UChunkRenderDemandStore::Get().Clear();
+    world.GetRenderDemandStore().Clear();
     ResetFluidSurfacePackReuseCache();
     world.ResetPhysicsRuntimeState();
     world.CancelAsyncRelightWork();
+    world.DeferredRelightRetries.Clear();
+    world.DeferredRelightRetries.Resume();
     world.ModifiedChunks.clear();
     world.MovementDiagHistory.clear();
     ChunksFileName = FolderPath + "/chunks.json";
@@ -1698,6 +2317,43 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
   }
   else if (Kind == WorldCoopKind::Save)
   {
+    if (const auto blocked =
+            world.BlockWorld.GetChunkManager().GetUnresolvedTerrainColumnRead())
+    {
+      if (!StagedSaveSource.empty())
+      {
+        FailSave(world, sink, "Some terrain in the current save could not be read.");
+        return;
+      }
+      // Keep the original world/folder and local edits alive while retrying.
+      // Never finish a save or clear ModifiedChunks after skipping terrain.
+      if (!world.ProceduralTemplate.AsyncChunkIo && world.BlockRegistry)
+      {
+        // A runtime switch to synchronous reads must still consume older
+        // async write ACKs, otherwise their pending-save flag blocks recovery.
+        if (world.Persistence)
+          world.Persistence->TickAsyncChunkIo(world, 10, 6.0);
+        if(world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(
+            TerrainColumnRectangle{blocked->x,blocked->x,blocked->z,blocked->z});
+        try
+        {
+          const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+              IsCooperativeDiskInputCurrent(world,*blocked,world.GetWorldFolderPath(),false,true)?
+                TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported,uint64_t{1});
+          world.GetChunkStorage().LoadTerrainColumn(*blocked,world.BlockWorld,world.GetWorldFolderPath(),
+              *world.BlockRegistry,world.ProceduralTemplate.MaxHeight,world.ProceduralTemplate.MinHeight);
+        }
+        catch(const std::bad_alloc &){return;}
+      }
+      else if (world.Persistence)
+      {
+        world.Persistence->RequestAsyncTerrainColumnLoad(world, *blocked);
+        world.Persistence->TickAsyncChunkIo(world, 10, 6.0);
+      }
+      Report(sink, "save_waiting_for_terrain", -1.f,
+             "Saving world...");
+      return;
+    }
     // Never QuiesceBackgroundWork here: it latches BackgroundQuiesceFinished
     // and disables the streamer mid-autosave. Quit already budget-quiesced.
     if (world.Streaming)
@@ -1706,9 +2362,22 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
     }
     if (world.Persistence)
     {
-      // Cancel pending IO only — do not WaitIdle (can stick on late disk IO).
-      (void)world.Persistence->AbortAsyncChunkIoFor(
-          std::chrono::milliseconds(0));
+      // Poll cancellation of reads, but preserve and finish older writes
+      // before changing the folder/catalog or issuing newer synchronous ones.
+      if (!world.Persistence->AbortAsyncChunkIoFor(
+              world, std::chrono::milliseconds(0), ChunkIoDrainIntent::SessionSave))
+      {
+        ReportSaveIoWait(world, sink);
+        return;
+      }
+      Save.IoWaitStartedAt = {};
+    }
+    if (!StagedSaveSource.empty())
+    {
+      if (world.Streaming && world.Streaming->HasStreamer())
+        world.Streaming->GetStreamer()->SetEnabled(false);
+      CurrentPhase = Phase::CopySaveSource;
+      return;
     }
     // Quit-save: skip catalog reload (unchanged after quiesce).
     if (ResumeStreamingAfterSave)
@@ -1719,21 +2388,12 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
     world.SetWorldFolderPath(FolderPath);
     std::filesystem::create_directories(FolderPath + "/chunks");
     Save.SaveDrainIoFrames = 0;
-    // Quit path: skip DrainAsyncIo and run scan inline so we never hang
-    // between "skip → scan" and the next Tick (log stopped after skip).
     if (!ResumeStreamingAfterSave)
     {
-      CubatariumLogInfo("Save", "quit-save: inline scan after quiesce");
-      // Cancel + abandon workers before WaitIdle — populate/seal must not
-      // block Save Init (hang after "World saved.").
-      if (world.Streaming)
-      {
-        world.Streaming->CancelChunkGeneration();
-        CubatariumLogInfo("Save", "quit-save: abandon");
-        world.Streaming->AbandonWorkersForProcessExit(
-            std::chrono::milliseconds(150));
-      }
-      CubatariumLogInfo("Save", "quit-save: scanning chunks");
+      // The I/O fence is clear and generation was cancelled above. Keep the
+      // producer owned while scanning: a save can fail, or precede replacement.
+      if (world.Streaming && world.Streaming->HasStreamer())
+        world.Streaming->GetStreamer()->SetEnabled(false);
       ScanSaveChunkCoords(world);
       CurrentPhase = Phase::SaveChunks;
       Report(sink, "scan", 0.02f, "Collecting chunks...");
@@ -1760,11 +2420,13 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
     {
       world.ObjectLibrary->RebindBlockIds(*world.BlockRegistry);
     }
-    world.WorldGenSetsData = BuildDefaultWorldGenSets();
+    world.WorldGenInputs.AssignDefaults();
     world.RebuildResolvedObjectFeatures();
     world.RebuildWorldGenPipeline();
     world.BlockWorld.Clear();
     world.CancelAsyncRelightWork();
+    world.DeferredRelightRetries.Clear();
+    world.DeferredRelightRetries.Resume();
     world.ModifiedChunks.clear();
     FolderPath = world.GetWorldFolderPath();
     if (!FolderPath.empty())
@@ -1784,10 +2446,22 @@ void UWorldCooperativeSession::HandlePhaseLoadChunks(UWorld &world,
                                                      IUProgressSink &sink,
                                                      int budget)
 {
+  NoteInputWorld(world);
+  if(!Spatial.SpatialStreamingLoad){Input.SpatialRectangle={};Input.SpatialKnown=true;}
   int loaded = 0;
   while (ChunkFileIndex < ChunkFiles.size() && loaded < budget)
   {
-    LoadOneChunkFile(world, ChunkFiles[ChunkFileIndex++]);
+    try
+    {
+      LoadOneChunkFile(world, ChunkFiles[ChunkFileIndex]);
+    }
+    catch (const std::bad_alloc &)
+    {
+      // Keep this exact input for the next cooperative tick without
+      // allocating a progress message while the allocation is refused.
+      return;
+    }
+    ++ChunkFileIndex;
     ++loaded;
   }
   {
@@ -1806,6 +2480,9 @@ void UWorldCooperativeSession::HandlePhaseLoadChunks(UWorld &world,
   }
   if (ChunkFileIndex >= ChunkFiles.size())
   {
+    CompletedChunkFileCount = ChunkFiles.size();
+    decltype(ChunkFiles){}.swap(ChunkFiles);
+    ChunkFileIndex = 0;
     // UX U2/S6: early-out existence check instead of a full-world scan
     // in one tick (the codebase itself warned these "look like a hang").
     const bool blocksInWorld = world.BlockWorld.HasAnyNonAir();
@@ -1814,6 +2491,7 @@ void UWorldCooperativeSession::HandlePhaseLoadChunks(UWorld &world,
     world.AllowProceduralFill = world.IsStreamingEnabled();
     if (Spatial.SpatialStreamingLoad && world.LoadedFromChunkSave)
     {
+      SealSpatialInput();
       Spatial.SpatialColumnQueue.clear();
       Spatial.SpatialAsyncColumns.clear();
       Spatial.SpatialColumnQueueIndex = 0;
@@ -1840,6 +2518,7 @@ void UWorldCooperativeSession::HandlePhaseLoadChunks(UWorld &world,
     }
     else
     {
+      Input.SpatialRectangle={};Input.SpatialKnown=true;
       BeginMeshWarmup(world);
     }
   }
@@ -1850,20 +2529,24 @@ void UWorldCooperativeSession::HandlePhaseSpatialChunks(UWorld &world,
                                                         IUProgressSink &sink,
                                                         int budget)
 {
-  const int total =
-      (2 * Spatial.SpatialRadius + 1) * (2 * Spatial.SpatialRadius + 1);
+  NoteInputWorld(world);
+  const auto rectangle=SpatialInputRectangle(Spatial.SpatialCenter,Spatial.SpatialRadius);
+  if(!rectangle)throw std::length_error("Cooperative spatial progress overflow");
+  const int total=int(*rectangle->CheckedCount());
   int queued = 0;
   while (Spatial.SpatialColumnQueueIndex < Spatial.SpatialColumnQueue.size() &&
          queued < budget)
   {
     const glm::ivec3 ground =
-        Spatial.SpatialColumnQueue[Spatial.SpatialColumnQueueIndex++];
+        Spatial.SpatialColumnQueue[Spatial.SpatialColumnQueueIndex];
     const bool async_spatial_load =
         world.Persistence && world.ProceduralTemplate.AsyncChunkIo;
     if (async_spatial_load)
     {
-      world.Persistence->RequestAsyncTerrainColumnLoad(world, ground);
-      if (world.Persistence->IsTerrainColumnDiskLoadPending(ground))
+      const auto disk = world.Persistence->RequestAsyncTerrainColumnLoad(world, ground);
+      if (disk == TerrainColumnRead::Deferred)
+        break;
+      if (disk == TerrainColumnRead::Pending)
       {
         Spatial.SpatialAsyncColumns.push_back(ground);
       }
@@ -1871,11 +2554,18 @@ void UWorldCooperativeSession::HandlePhaseSpatialChunks(UWorld &world,
     else if (world.BlockRegistry)
     {
       const auto column_load_started = std::chrono::steady_clock::now();
-      const int loaded_slices = world.GetChunkStorage().LoadTerrainColumn(
-          ground, world.BlockWorld, FolderPath, *world.BlockRegistry,
-          world.ProceduralTemplate.MaxHeight,
-          world.ProceduralTemplate.MinHeight);
-      bool purged_incomplete_column = false;
+      int loaded_slices;
+      try
+      {
+        const bool declared=Input.SpatialPlan&&Input.SpatialRectangle.Contains(ground.x,ground.z);
+        const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+            IsCooperativeDiskInputCurrent(world,ground,FolderPath,declared,true)?
+              TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported,uint64_t{1});
+        loaded_slices=world.GetChunkStorage().LoadTerrainColumn(ground,world.BlockWorld,FolderPath,*world.BlockRegistry,
+            world.ProceduralTemplate.MaxHeight,world.ProceduralTemplate.MinHeight);
+      }
+      catch(const std::bad_alloc &){return;}
+      bool preserved_incomplete_column = false;
       // LoadTerrainColumn returns -1 when a save still owns this column.
       // That is a deferred read, not an absent or torn disk column. Keep the
       // in-memory/save owner intact instead of clearing its chunks and files.
@@ -1884,14 +2574,12 @@ void UWorldCooperativeSession::HandlePhaseSpatialChunks(UWorld &world,
               world.BlockWorld, ground, world.ProceduralTemplate.MaxHeight,
               kNoTerrainChunkSlice, world.ProceduralTemplate.MinHeight))
       {
-        // Stale/torn column: drop disk + RAM so streaming regenerates.
-        ClearTerrainColumnChunks(world.BlockWorld, ground,
-                                 world.ProceduralTemplate.MaxHeight,
-                                 world.ProceduralTemplate.MinHeight);
-        world.GetChunkStorage().RemoveTerrainColumnFromDisk(
-            FolderPath, ground, world.ProceduralTemplate.MaxHeight, nullptr,
-            world.ProceduralTemplate.MinHeight);
-        purged_incomplete_column = loaded_slices > 0;
+        if (loaded_slices > 0)
+        {
+          world.BlockWorld.GetChunkManager().MarkTerrainColumnReadUnresolved(
+              ground);
+          preserved_incomplete_column = true;
+        }
       }
       if (IsWorldColumnSourceTraceEnabled())
       {
@@ -1909,9 +2597,9 @@ void UWorldCooperativeSession::HandlePhaseSpatialChunks(UWorld &world,
         {
           outcome = "absent";
         }
-        else if (purged_incomplete_column)
+        else if (preserved_incomplete_column)
         {
-          outcome = "purged_incomplete";
+          outcome = "incomplete_preserved";
         }
         const std::string message =
             "source=" + source + " outcome=" + outcome + " coord=(" +
@@ -1921,6 +2609,7 @@ void UWorldCooperativeSession::HandlePhaseSpatialChunks(UWorld &world,
         CubatariumLogInfo("WorldColumnSource", message);
       }
     }
+    ++Spatial.SpatialColumnQueueIndex;
     ++Spatial.SpatialColumnsVisited;
     ++queued;
   }
@@ -1969,7 +2658,7 @@ void UWorldCooperativeSession::HandlePhaseRelightChunks(UWorld &world,
 {
   if (world.BlockRegistry)
   {
-    const int relight_budget = std::max(budget * 4, 16);
+    const int relight_budget = MeshDeliveryBudget::Scale(budget, 4, 16);
     int relit = 0;
     while (Relight.RelightQueueIndex < Relight.RelightQueue.size() &&
            relit < relight_budget)
@@ -2007,7 +2696,7 @@ void UWorldCooperativeSession::HandlePhaseRelightBulkChunks(
   const auto tick_t0 = std::chrono::steady_clock::now();
   if (world.BlockRegistry)
   {
-    const int chunk_budget = std::clamp(budget * 4, 16, 64);
+    const int chunk_budget = MeshDeliveryBudget::Warmup(false, budget);
     int relit = 0;
     while (Relight.BulkRelightChunkScheduledIndex <
                Relight.BulkRelightChunkQueue.size() &&
@@ -2078,7 +2767,7 @@ void UWorldCooperativeSession::HandlePhaseRelightColumns(UWorld &world,
   {
     // Era26 I-L1: scoped async RelightColumns (snapshot JobPool). Drain
     // without frontier re-queue / priority mesh — streaming is blocked.
-    world.DrainAsyncRelightResults(/*max_per_frame=*/48,
+    world.DrainAsyncRelightResults(ColumnStreamingDriver::CooperativeApply,
                                    /*priority_mesh=*/false,
                                    /*enqueue_background_frontier=*/false);
     world.ReconcileAsyncRelightColumnInFlight();
@@ -2093,12 +2782,14 @@ void UWorldCooperativeSession::HandlePhaseRelightColumns(UWorld &world,
            world.GetAsyncRelightInFlightCount() < max_inflight)
     {
       const glm::ivec2 &col =
-          Relight.ColumnRelightQueue[Relight.ColumnRelightScheduledIndex++];
-      world.EnqueueAsyncTerrainColumnRelight(
+          Relight.ColumnRelightQueue[Relight.ColumnRelightScheduledIndex];
+      if (!world.EnqueueAsyncTerrainColumnRelight(
           col.x * CHUNK_SIZE, col.y * CHUNK_SIZE, min_y, max_y,
           /*include_skylight=*/true, /*include_block_light=*/false,
           /*finalize_pending_gate=*/false,
-          /*visible_draw_gate_repair=*/false, "world_load");
+          /*visible_draw_gate_repair=*/false, "world_load"))
+        break;
+      ++Relight.ColumnRelightScheduledIndex;
       --schedule_batch;
     }
     Relight.ColumnRelightIndex = Relight.ColumnRelightScheduledIndex;
@@ -2245,7 +2936,7 @@ void UWorldCooperativeSession::HandlePhaseRelightEmissiveBlockLight(
   }
   if (world.BlockRegistry)
   {
-    const int relight_budget = std::max(budget * 4, 16);
+    const int relight_budget = MeshDeliveryBudget::Scale(budget, 4, 16);
     int relit = 0;
     while (Relight.EmissiveChunkRelightIndex <
                Relight.EmissiveChunkRelightQueue.size() &&
@@ -2292,9 +2983,9 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
       create_mesh_warmup
           ? UChunkEmergeCoordinator::CreateMeshWarmupBudget(budget)
           : UChunkEmergeCoordinator::CooperativeWarmupBudget(budget);
-  const int pass_limit = create_mesh_warmup ? 8 : 1;
+  const int pass_limit = MeshDeliveryBudget::Passes(create_mesh_warmup);
   const int sync_mesh_budget =
-      force_sync_mesh ? std::max(8, budget * 4) : mesh_budget.MaxMeshDrain;
+      force_sync_mesh ? MeshDeliveryBudget::Warmup(true, budget) : mesh_budget.MaxMeshDrain;
   if (Kind == WorldCoopKind::Load)
   {
     ParkSpawnRingMeshWhileRelightDeferred(world);
@@ -2330,9 +3021,9 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
         world.MeshService->RebuildDirtyChunksWithStats(
             world.BlockWorld, *world.BlockRegistry, drain_budget,
             schedule_budget, force_sync_mesh);
-    tick_stats.Completed += pass_stats.Completed;
-    tick_stats.Scheduled += pass_stats.Scheduled;
-    tick_stats.SyncRebuilt += pass_stats.SyncRebuilt;
+    tick_stats.Completed = MeshDeliveryBudget::Sum(tick_stats.Completed, pass_stats.Completed);
+    tick_stats.Scheduled = MeshDeliveryBudget::Sum(tick_stats.Scheduled, pass_stats.Scheduled);
+    tick_stats.SyncRebuilt = MeshDeliveryBudget::Sum(tick_stats.SyncRebuilt, pass_stats.SyncRebuilt);
     if (!force_sync_mesh)
     {
       world.MeshService->DrainAsyncMeshResults(
@@ -2363,22 +3054,10 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
                                          Gen.GenPatchMaxX, Gen.GenPatchMinZ,
                                          Gen.GenPatchMaxZ))
   {
-    const ProceduralSettings &settings = world.GetProceduralSettings();
-    const int remesh_min_y =
-        std::max(settings.MinHeight, settings.SeaLevel - CHUNK_SIZE);
-    const int remesh_max_y = settings.SeaLevel + CHUNK_SIZE * 2;
-    const int min_cx = FloorDiv(Gen.GenPatchMinX, CHUNK_SIZE);
-    const int max_cx = FloorDiv(Gen.GenPatchMaxX, CHUNK_SIZE);
-    const int min_cz = FloorDiv(Gen.GenPatchMinZ, CHUNK_SIZE);
-    const int max_cz = FloorDiv(Gen.GenPatchMaxZ, CHUNK_SIZE);
-    for (int cx = min_cx; cx <= max_cx; ++cx)
-    {
-      for (int cz = min_cz; cz <= max_cz; ++cz)
-      {
-        world.MarkTerrainChunkMeshDirty(glm::ivec3(cx, 0, cz), remesh_min_y,
-                                        remesh_max_y);
-      }
-    }
+    const auto &settings = world.GetProceduralSettings();
+    CooperativeDirtyPatch(Gen.GenPatchMinX, Gen.GenPatchMaxX, Gen.GenPatchMinZ,
+                          Gen.GenPatchMaxZ, settings.MinHeight, settings.SeaLevel)
+        .Apply(*world.MeshService);
     mesh_done = false;
   }
   const size_t pending_now =
@@ -2534,9 +3213,10 @@ void UWorldCooperativeSession::HandlePhaseProceduralFill(UWorld &world,
                                                          int budget)
 {
   const bool use_parallel = UseParallelChunkGeneration(world);
+  const int sample_budget=CooperativeGenerationSampleBudget(budget);
   const bool generation_done =
-      use_parallel ? AdvanceParallelGeneration(world, budget * CHUNK_SIZE)
-                   : AdvanceGeneration(world, budget * CHUNK_SIZE);
+      use_parallel ? AdvanceParallelGeneration(world, sample_budget)
+                   : AdvanceGeneration(world, sample_budget);
   if (generation_done)
   {
     if (!ProceduralFillLoadPath || world.Users.empty())
@@ -2888,7 +3568,7 @@ void UWorldCooperativeSession::HandlePrepareViewLoad(UWorld &world,
     UEnterLitDiagnostics::Sample(world, elapsed_ms, lit_sample);
     UEnterLitDiagnostics::MaybeLog(lit_sample,
                                    StreamingWarmup.StreamingWarmupTicks);
-    UEnterLitDiagnostics::MaybeLogHeartbeat(lit_sample, 2000.0);
+    UEnterLitDiagnostics::MaybeLogHeartbeat(lit_sample, 2000.0, &world);
     const auto &phys_after = world.GetPhysicsTelemetry();
     step_sample.relight_drain_ms = phys_after.RelightDrainMs;
     step_sample.mesh_emerge_ms = phys_after.MeshEmergeMs;
@@ -3127,46 +3807,50 @@ void UWorldCooperativeSession::HandlePhaseDrainAsyncIo(UWorld &world,
                                                        IUProgressSink &sink,
                                                        int budget)
 {
-  // First frame: hard-cancel leftover gen + stale pending IO maps so drain
-  // cannot wait forever on cancelled jobs.
   if (Save.SaveDrainIoFrames == 0)
   {
     if (world.Streaming)
-    {
       world.Streaming->CancelChunkGeneration();
-    }
-    if (world.Persistence)
-    {
-      (void)world.Persistence->AbortAsyncChunkIoFor(
-          std::chrono::milliseconds(0));
-    }
     CubatariumLogInfo("Save", "drain_async_io begin");
   }
-  bool drained = true;
-  if (world.Persistence)
-  {
-    drained = world.Persistence->TickDrainAsyncChunkIo(world,
-                                                       std::max(budget * 2, 8));
-  }
+  const bool drained = !world.Persistence || world.Persistence->TickDrainAsyncChunkIo(
+      world, std::max(budget * 2, 8), ChunkIoDrainIntent::SessionSave);
   ++Save.SaveDrainIoFrames;
-  const int max_drain_frames = world.BackgroundQuiesceFinished ? 4 : 24;
-  const float frac =
-      std::min(0.04f, 0.04f * static_cast<float>(Save.SaveDrainIoFrames) /
-                          static_cast<float>(std::max(1, max_drain_frames)));
-  Report(sink, "init", frac, "Flushing pending terrain IO...");
-  if (drained || Save.SaveDrainIoFrames >= max_drain_frames)
+  if (!drained)
   {
-    if (!drained && world.Persistence)
-    {
-      (void)world.Persistence->AbortAsyncChunkIoFor(
-          std::chrono::milliseconds(0));
-    }
-    CubatariumLogInfo("Save", std::string("drain_async_io end frames=") +
-                                  std::to_string(Save.SaveDrainIoFrames) +
-                                  " drained=" + (drained ? "1" : "0"));
-    CurrentPhase = Phase::ScanSaveChunks;
+    ReportSaveIoWait(world, sink);
+    return; // A frame count cannot authorize writes over an active worker.
   }
-  return;
+  Save.IoWaitStartedAt = {};
+  CubatariumLogInfo("Save", "drain_async_io end drained=1 frames=" +
+                                  std::to_string(Save.SaveDrainIoFrames));
+  CurrentPhase = Phase::ScanSaveChunks;
+}
+
+void UWorldCooperativeSession::FailSave(UWorld &world, IUProgressSink &sink,
+                                      const std::string &message)
+{
+  Failed = true;
+  Active = false;
+  CurrentPhase = Phase::Done;
+  ErrorMessage = message;
+  if (ResumeStreamingAfterSave)
+    world.EnsureStreamingActiveAfterBackgroundQuiesce();
+  Report(sink, "save_failed", -1.f, ErrorMessage);
+}
+
+void UWorldCooperativeSession::ReportSaveIoWait(UWorld &world, IUProgressSink &sink)
+{
+  const auto now = std::chrono::steady_clock::now();
+  if (Save.IoWaitStartedAt == std::chrono::steady_clock::time_point{})
+    Save.IoWaitStartedAt = now;
+  if (now - Save.IoWaitStartedAt >= std::chrono::seconds(10))
+  {
+    FailSave(world, sink,
+             "World files are still busy. Local edits remain in memory; retry saving before leaving.");
+    return;
+  }
+  Report(sink, "save_waiting_for_io", -1.f, "Finishing pending world writes...");
 }
 
 void UWorldCooperativeSession::HandlePhaseSaveChunks(UWorld &world,
@@ -3183,31 +3867,91 @@ void UWorldCooperativeSession::HandlePhaseSaveChunks(UWorld &world,
   while (Save.SaveChunkIndex < Save.SaveChunkCoords.size() && saved < budget)
   {
     const glm::ivec3 coord = Save.SaveChunkCoords[Save.SaveChunkIndex++];
+    if (world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(
+            coord))
+    {
+      if (!StagedSaveSource.empty())
+      {
+        FailSave(world, sink, "Some terrain in the current save could not be read.");
+        return;
+      }
+      --Save.SaveChunkIndex;
+      CurrentPhase = Phase::Init;
+      Report(sink, "save_waiting_for_terrain", -1.f,
+             "Saving world...");
+      return;
+    }
     if (save_by_ground_column)
     {
-      if (IsTerrainChunkComplete(
-              world.BlockWorld, coord, world.ProceduralTemplate.MaxHeight,
-              kNoTerrainChunkSlice, world.ProceduralTemplate.MinHeight))
+      TerrainColumnSaveStamp stamp(world.BlockWorld.GetChunkManager(), coord,
+                                   Save.MinY, Save.MaxY);
+      const bool complete = IsTerrainChunkComplete(
+          world.BlockWorld, coord, world.ProceduralTemplate.MaxHeight,
+          kNoTerrainChunkSlice, world.ProceduralTemplate.MinHeight);
+      const bool written = complete && world.GetChunkStorage().SaveTerrainColumn(
+          coord, world.BlockWorld, FolderPath, *world.BlockRegistry,
+          world.ProceduralTemplate.MaxHeight, world.ProceduralTemplate.MinHeight,
+          &SaveFailureCode, !StagedSaveSource.empty());
+      if (!written)
       {
-        world.GetChunkStorage().SaveTerrainColumn(
-            coord, world.BlockWorld, FolderPath, *world.BlockRegistry,
-            world.ProceduralTemplate.MaxHeight,
-            world.ProceduralTemplate.MinHeight);
+        --Save.SaveChunkIndex;
+        if (!complete && (std::getenv("CUBA_FLIGHT_QA_PROGRESS") ||
+                          std::getenv("CUBA_FLIGHT_QA_MENU_CYCLES")))
+        {
+          const auto &blocks = world.BlockWorld;
+          const auto &manager = blocks.GetChunkManager();
+          auto failed = nlohmann::json::array();
+          for (const auto &g : Save.SaveChunkCoords)
+          {
+            if (IsTerrainChunkComplete(blocks, g, Save.MaxY, kNoTerrainChunkSlice, Save.MinY))
+              continue;
+            auto slices = nlohmann::json::array();
+            for (int cy = FloorDiv(Save.MinY,CHUNK_SIZE); cy <= FloorDiv(Save.MaxY,CHUNK_SIZE); ++cy)
+            {
+              const glm::ivec3 key(g.x,cy,g.z);
+              const auto *c = manager.GetChunk(key);
+              const bool edited = world.ModifiedChunks.count(key) != 0;
+              if (edited || c || manager.HasLoadedTerrainSlice(key))
+                slices.push_back({{"y",cy},{"decoded",manager.HasDecodedTerrainSlice(key)},
+                    {"edited",edited},{"non_air",c ? static_cast<int>(c->GetNonAirCount()) : -1}});
+            }
+            int gaps = 0;
+            for (int x = 0; x < CHUNK_SIZE; ++x)
+              for (int z = 0; z < CHUNK_SIZE; ++z)
+                gaps += TerrainColumnNeedsFill(blocks, g.x*CHUNK_SIZE+x, g.z*CHUNK_SIZE+z,
+                                               Save.MaxY, Save.MinY);
+            failed.push_back({{"xz",{g.x,g.z}},{"gaps",gaps},
+                {"emerge",static_cast<int>(world.GetColumnEmergeState(g))},
+                {"disk_top",world.GetChunkStorage().GetHighestChunkSliceOnDisk(world.GetWorldFolderPath(),g)},
+                {"automatic",IsSessionTerrainColumnSaveCandidate(world,g,Save.MaxY,Save.MinY)},
+                {"unresolved",manager.HasUnresolvedTerrainColumnRead(g)},{"slices",std::move(slices)}});
+          }
+          if (const char *output = std::getenv("CUBA_FLIGHT_QA_PROGRESS"))
+            std::ofstream(std::filesystem::path(output) / "incomplete.json") << failed.dump(2);
+          else if (const char *trace = std::getenv("CUBA_FLIGHT_QA_MENU_CYCLES"))
+            std::ofstream(std::string(trace) + ".terrain",std::ios::app) << failed.dump() << '\n';
+        }
+        FailSave(world, sink, complete
+            ? "Terrain save failed. Local edits remain in memory; retry saving before leaving."
+            : "Terrain is incomplete. Local edits and saved terrain were preserved; retry saving before leaving.");
+        return;
       }
-      else
-      {
-        world.GetChunkStorage().RemoveTerrainColumnFromDisk(
-            FolderPath, coord, world.ProceduralTemplate.MaxHeight, nullptr,
-            world.ProceduralTemplate.MinHeight);
-      }
+      Save.WrittenColumns.insert_or_assign(coord, std::move(stamp));
     }
     else
     {
       const UChunk *chunk = world.BlockWorld.GetChunkManager().GetChunk(coord);
       if (chunk)
       {
-        world.GetChunkStorage().SaveChunk(coord, *chunk, FolderPath,
-                                          *world.BlockRegistry);
+        if (!world.GetChunkStorage().SaveChunk(coord, *chunk, FolderPath,
+                                               *world.BlockRegistry,
+                                               &SaveFailureCode, !StagedSaveSource.empty()))
+        {
+          --Save.SaveChunkIndex;
+          FailSave(world, sink,
+                   "Terrain save failed. Local edits remain in memory.");
+          return;
+        }
       }
     }
     ++saved;
@@ -3234,9 +3978,10 @@ void UWorldCooperativeSession::HandlePhaseGenerateColumns(UWorld &world,
                                                           int budget)
 {
   const bool use_parallel = UseParallelChunkGeneration(world);
+  const int sample_budget=CooperativeGenerationSampleBudget(budget);
   const bool generation_done =
-      use_parallel ? AdvanceParallelGeneration(world, budget * CHUNK_SIZE)
-                   : AdvanceGeneration(world, budget * CHUNK_SIZE);
+      use_parallel ? AdvanceParallelGeneration(world, sample_budget)
+                   : AdvanceGeneration(world, sample_budget);
   if (generation_done)
   {
     // UX U2/S1: spawn resolution moved to the ResolveSpawn phase.
@@ -3293,7 +4038,7 @@ void UWorldCooperativeSession::HandlePhasePostCreate(UWorld &world,
     return;
   }
   world.WorldName = TargetWorldName;
-  world.WorldGenSetsData = BuildDefaultWorldGenSets();
+  world.WorldGenInputs.AssignDefaults();
   world.RebuildResolvedObjectFeatures();
   world.RebuildWorldGenPipeline();
   world.AllowProceduralFill = world.IsStreamingEnabled();

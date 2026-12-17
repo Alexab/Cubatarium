@@ -1,0 +1,111 @@
+{
+  "schema": "s4.02.a05.n11-i.io-admission-source.v1",
+  "status": "PASS_SCOPED_N11_I_ACTUAL_IO_CREDIT_SOURCE",
+  "date": "2026-12-04",
+  "source_commit": "dedf25b8824d602bb32f258cedf56474f94165e6",
+  "source_sha256": "fcc18114297a8e289cffb6f09e2930b6c7268cb8666041de069764f78c883128",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_CONTRACT_2026_12_04.json",
+    "size_bytes": 5215,
+    "sha256": "5d54dd3ee0bc84c61259e49af9ad851114a47102b86585c99c03d174c79ec68a"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-i-io-admission-source-execution-r1/checkpoint-r1/n11-i-acceptance.json",
+    "schema": "a05-n11-i-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N11_I_IO_ADMISSION_SOURCE"
+  },
+  "acceptance_precondition": "This scoped phaseI receipt/counts require committed witness linking source/build/actual counter transitions,original full IO consumer,receipt/plan/index/ledger. N11 remains OPEN3/8;A05 remains10/32.",
+  "accepted_increment": "Fixed four-family source reads existing actual shared admission counters and completed queue metadata;producer constants256/256/1/1 from actual reservation paths. Weak existing counter identities bind the live submitting owner without retaining its payloads;missing/zero/overflow/below-live/foreign/expired sources reject. No new IO instance fields,counters,TLS,or payload owners. Returned/requeued/cancelled/aliased results keep the same physical credit through the final release. Warmup cap named and used by actual reservation. Getter has fixed work,no payload census and8 queries allocate0 under persistent ordinary-new refusal with no strong reference changes.",
+  "accepted_N11_cases": [
+    "I01",
+    "I02",
+    "I03"
+  ],
+  "N11_cases_complete": 3,
+  "N11_cases_total": 8,
+  "N11_phases_complete": 1,
+  "N11_phases_total": 3,
+  "N11_complete": false,
+  "remaining_N11_cases": [
+    "I04",
+    "I05",
+    "I06",
+    "I07",
+    "I08"
+  ],
+  "A05_cases_complete": 10,
+  "A05_cases_total": 32,
+  "A05_new_original_cases_closed": 0,
+  "case_map": [
+    {
+      "id": "I01",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "I02",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "I03",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    }
+  ],
+  "acceptance": {
+    "actual_credit_limits": [
+      256,
+      256,
+      1,
+      1
+    ],
+    "credit_slot_upper": 514,
+    "slot_upper_is_not_column_or_global_N": true,
+    "query_count": 8,
+    "query_requests": 0,
+    "query_adds_strong_owners": false,
+    "IO_instance_fields_added": 0,
+    "new_source_counters": 0,
+    "load256_ready255_then_returned256_requeue_cancel_escaped1_last0": true,
+    "detached_writes256_returned_ACKs_last0_and_physical_bytes": "PASS",
+    "flags1_aliases_last0": "PASS",
+    "warmup1_cancel_same_retry_last0": "PASS",
+    "genuine_actual_load_cap_source_omission": "EXPECTED_FAIL_BOUNDARY_TRUE_TRUE_FALSE_WITH_DATA_PRESERVED",
+    "exact_restore": true,
+    "original_full_async_io_consumer": "PASS"
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-i-io-admission-source-execution-r1/independent-verification.json",
+    "size_bytes": 9542,
+    "sha256": "0e5b9e94e7f568ced7cf6419c7df0cc40476b5ff93da12d33526c81c7c9c0982"
+  },
+  "protected_refs_count": 30,
+  "metrics": {
+    "scope": "Measured first N11 source phase only;not forecast",
+    "coding_active_seconds": null,
+    "N11_cases_expected_this_phase": 3,
+    "N11_cases_pass_this_phase": 3,
+    "N11_cases_untested_this_phase": 0,
+    "genuine_expected_fail_controls": 1,
+    "original_full_consumer": "PASS",
+    "build_seconds": 182.2619082001038,
+    "verification_seconds": 6.783208699896932,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "Physical IO credit limits are not the complete column N. Persistence plans32,combined active/cooldown256,save/ACK/receipt/pending-mark producer binding,validated slice footprint and resident/partial/AIR/world overlap still required in phaseII. Public uncredited manual pending-save marks cannot be certified from observed counts. Full I07/I08,N12-N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain required. Accepted N10/P1/N09/A01/A02 retained. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81/OS scan/full audit restart. Canonical exact Windows Release/provenance before later native/final acceptance.",
+  "next_action": "N11_II I04 actual plan32/combined cooldown256/resident lane;I05 actual save/ACK/receipt/pending-marker producer binding and resident overlap;I06 validated install footprint/partial/AIR/cancel/world replacement. Public uncredited markers cannot qualify from current count. Full I07/I08 and S0-S6 retained.",
+  "agent_policy": "Sequential root,no agents without acute necessity"
+}

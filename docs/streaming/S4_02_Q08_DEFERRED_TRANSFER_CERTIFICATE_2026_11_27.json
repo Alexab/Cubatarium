@@ -1,0 +1,144 @@
+{
+  "schema": "cubatarium.s4.02.q08.deferred_transfer.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q08_DEFERRED_TRANSFER_AND_LOCAL_SERVICE_PASS_Q08_LIMITS_OPEN",
+  "scope": "The native Full CPU fixture under Flat startup holds a signed boundary band under pressure and merges it into an existing narrower FIFO request before retiring the deferred record. The retained interval is [-48,31], and the actual consumer certifies coverage. At FIFO cap one, two candidates each keep exact ownership when one evicts the other in the same pass. The local service window preserves older eligible priority with 96 out-of-range peers. Terrain save veto retains the deferred owner until actual unload, and world replacement clears the old backlog.",
+  "allocation": "Candidate collection selects the smaller of the live backlog and the focus square area. Production radius 4 bounds scratch to 81 keys and discovery to 81 coordinate lookups or map entries. Transfer rechecks each selected key and may insert into the deferred map without advancing an invalidated traversal iterator. Exact transfer retires the previous record immediately, preserving any later same-pass deferral. The deferred domain remains dependent on live terrain and metadata owners.",
+  "negative_control": {
+    "base_release_exe_sha256": "737372e7d64caec13cf9df2900d8c25b0f07005367e060d3ab7e1d766abc8b2b",
+    "transfer": {
+      "had_narrow_successor": true,
+      "held_under_pressure": true,
+      "installed_whole_band": true,
+      "queued_max_y": 31,
+      "queued_min_y": 16,
+      "transferred_exact": false
+    },
+    "replacement": {
+      "both_bands_retained": false,
+      "first_deferred": false,
+      "first_queued": false,
+      "second_deferred": false,
+      "second_queued": true
+    },
+    "unload": {
+      "deferred_before_unload": true,
+      "held_at_save_veto": true,
+      "retired_at_unload": true
+    },
+    "scope": "The old FIFO kept [16,31] after the lower deferred interval was retired. Subsequent light calculation still covers the fixture. The second case loses one queue/deferred owner at FIFO cap one. The dense local-window and aged-service control additionally runs on the corrected executable."
+  },
+  "remaining": "Join deferred, FIFO, boundary-marker and record-only cardinalities with pending range section backing, Full warmup, physics, disk index and registry. Preserve distinct pending coverage and deferred work when an independent calculation completes. Run the original movement, visual, performance and memory workload matrix. Full scope remains open at 23 of 42 packages.",
+  "release_tests": [
+    "relight_install_planner_test",
+    "async_relight_lifecycle_test",
+    "catalog_relight_queue_owners_test",
+    "relight_result_install_test",
+    "pending_light_coverage_test",
+    "light_calculation_certificate_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "demanded_air_lifetime_test",
+    "section_skylight_frontier_test",
+    "decor_mesh_integration_test",
+    "negative_height_storage_test",
+    "section_light_field_ownership_test",
+    "miss_first_mesh_class_test"
+  ],
+  "profiles": {
+    "flat": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "relight_deferred_transfer": {
+        "had_narrow_successor": true,
+        "held_under_pressure": true,
+        "installed_whole_band": true,
+        "queued_max_y": 31,
+        "queued_min_y": -48,
+        "transferred_exact": true
+      },
+      "relight_deferred_replacement": {
+        "both_bands_retained": true,
+        "first_deferred": true,
+        "first_queued": false,
+        "second_deferred": false,
+        "second_queued": true
+      },
+      "relight_deferred_service_window": {
+        "age_admissions": 1,
+        "cleared_at_world_replacement": true,
+        "oldest_local_band_served": true,
+        "outside_window_retained": true
+      },
+      "relight_deferred_unload": {
+        "deferred_before_unload": true,
+        "held_at_save_veto": true,
+        "retired_at_unload": true
+      }
+    },
+    "full": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED"
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "f4c27872b8640a6ab12d2addfe4fe843fc249e766115f5e76303ba22b9e9ade6",
+  "build": {
+    "config": "Release",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "git_sha": "fa992a03b0a4ed9d1c66427a63db7808ce4f406e",
+    "exe_sha256": "46b9c8700b4e6eaa4e1826f40a29a88712e9f65a8efabde6a15794820cb555cf"
+  },
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-deferred-transfer-before-provenance.json": "b80be6fb59036318f581b79b207fbe31cad214af6d3820c10fdf045c6c5e709e",
+    "build/desktop-msvc/s4-q08-deferred-transfer-before-flat/route.json": "870d8c7696643fa5e8ef15dc40b56085c1eda909f5747959f438aef85dac679d",
+    "build/desktop-msvc/s4-q08-deferred-transfer-before-flat/terrain-save-probe/report.json": "24c55136d18a00d4e05e9069d76e8a3dac845df5ea9541813c326665e04a4052",
+    "build/desktop-msvc/s4-q08-deferred-transfer-before-build.log": "ba167abe914d42d28e459e07d9323cd7d2ab7bc137166d30a294a0a18b3f1585",
+    "build/desktop-msvc/s4-q08-deferred-transfer-before-flat.log": "0a62ca428e2ab2ec6034b247dfb114b4727df6c55c0ca4227a0990f99ac0af22",
+    "build/desktop-msvc/s4-q08-deferred-transfer-provenance.json": "5eacab2742bdd077af520c933f6abee3ab6c77cb671a2fbba322495c6f879490",
+    "build/desktop-msvc/s4-q08-deferred-transfer-release.log": "3bb5e00e7fb03b69abf07c35c7d42e17c9119287d88bc8401bac6a46c2a57f0b",
+    "build/desktop-msvc/s4-q08-deferred-transfer-test-build.log": "212ed53bae4e291874ffc6616fb1e20367c4bfc95f39cc934b31f30e618c4af0",
+    "build/desktop-msvc/s4-q08-deferred-transfer-ctest.log": "af72a3f8f11f868e7d32373e5791d6f6fa08e777e702a4cda323a6bb31a35b5d",
+    "build/desktop-msvc/s4-q08-deferred-transfer-before-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-deferred-transfer-flat/route.json": "1afc2f0510b84fd18688d11b2a060626fee30e71bb25e493e02ae6a39d7e7138",
+    "build/desktop-msvc/s4-q08-deferred-transfer-flat/smoke-verdict.json": "1bbafa180938dc561a931023ce8b67b550878c7237ff95b67450963742bdb7df",
+    "build/desktop-msvc/s4-q08-deferred-transfer-flat/flight_sim_report.json": "a1bb7e6f93e4818e559f2b879a62616b3fa25cbc6ef4e965be6c6abb3646513d",
+    "build/desktop-msvc/s4-q08-deferred-transfer-flat/desktop-normal-shutdown.json": "c3c9b79df822839b77f4ffb3d7cbb6148bd2aec33b035f21c5411d6fe4c09bc7",
+    "build/desktop-msvc/s4-q08-deferred-transfer-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-deferred-transfer-flat/legacy-gates.json": "bb86eb8b668d1d8e1c21d09aae8ee0e8aa85b2719cb85a8e2be4375cb3d459d5",
+    "build/desktop-msvc/s4-q08-deferred-transfer-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-deferred-transfer-flat.log": "4aaf41fc314fff8cc5dfc04218ba65dd1df0d78e934f0daf557f088f68583fb2",
+    "build/desktop-msvc/s4-q08-deferred-transfer-flat/terrain-save-probe/report.json": "697ca351a53861e1dc4498142ff666a33a359451fe0b6e20ff754ecf596fdc85",
+    "build/desktop-msvc/s4-q08-deferred-transfer-full/route.json": "8d7a0006ddb9f11e763c9a70c1b41dc6fba8af8a4800d47007bec44a5b975562",
+    "build/desktop-msvc/s4-q08-deferred-transfer-full/smoke-verdict.json": "b71e978ae85ddb4546c431af6255a85d87ab3264e4103969924640eb1d1c1a26",
+    "build/desktop-msvc/s4-q08-deferred-transfer-full/flight_sim_report.json": "4eeffb84c77e6dbbd7f88606772968ffe7768664efce3487f17192889b88a82e",
+    "build/desktop-msvc/s4-q08-deferred-transfer-full/desktop-normal-shutdown.json": "7a046713d820da9b70e2aa8795f4ae7a168e1dd3b71d8a31a8fb3949899bd824",
+    "build/desktop-msvc/s4-q08-deferred-transfer-full/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-deferred-transfer-full/legacy-gates.json": "f29e8060b7f84726e8369c0c1ceff8350c27ce0339a842d6bb7f4e8b9326466d",
+    "build/desktop-msvc/s4-q08-deferred-transfer-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-deferred-transfer-full.log": "58344f19b9866d34bcf091201f16e6ea249a28cd6e98cc8b3fa01126a22b989e"
+  }
+}

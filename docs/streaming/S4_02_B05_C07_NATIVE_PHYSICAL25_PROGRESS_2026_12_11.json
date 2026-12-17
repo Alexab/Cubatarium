@@ -1,0 +1,42 @@
+{
+  "status": "PASS_CURRENT_NATIVE_PHYSICAL25_GPU32_AND_CALLBACK120_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_NATIVE57_AFFECTED_CONTRACT_2026_12_11.json",
+    "sha256": "d90b32ef2077a478448a2c35e208337680fb113962473d6b216f5d20602dc09c",
+    "bytes": 3635
+  },
+  "summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+    "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+    "bytes": 107719
+  },
+  "independent_verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-independent-verification.json",
+    "sha256": "a32abe615a26a3bfca973dad5775edce52c6f6e4a682cecd9454ab694bf7cca1",
+    "bytes": 1616
+  },
+  "native57_ledger": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\native57-after-physical25.json",
+    "sha256": "eaf194256290860a95b193eba5c51e6fea3c11f1ad4922128a9074c8cdcb2ddd",
+    "bytes": 109405
+  },
+  "executable": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\tested-Cubatarium.exe",
+    "sha256": "46ad650899e66c82bac0c5f3036b28b713f2a1fd670c85409082d1af9bec970f",
+    "bytes": 21846528
+  },
+  "provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\release-provenance.json",
+    "sha256": "6ca85aa8b228d7b5b3b1cf85747f2107fe6b060fc8b86fb48f85e6cda2b44d09",
+    "bytes": 343129
+  },
+  "current_native_cases": 25,
+  "remaining_native_cases": 32,
+  "source_world_and_config_restored": true,
+  "new_builds": 0,
+  "C07_complete": false,
+  "C08_complete": false,
+  "B05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "Run callback120 (original108 plus12 current additional positions) only after terminal physical25; then gpu32 with existing frozen canonical source and original gates. Complete C07 source/raw/ownership/control dependencies and C08 independent requirement aggregate/receipt/index/ledger/plan/commit/witness before M04 5/8; full S0-S6 retained."
+}

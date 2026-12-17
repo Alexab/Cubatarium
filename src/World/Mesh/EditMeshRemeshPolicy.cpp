@@ -1,10 +1,30 @@
 #include "World/Mesh/EditMeshRemeshPolicy.h"
+#include "World/Math/ChunkRepairEnvelope.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
 namespace cutum
 {
+
+namespace
+{
+// Offset the section, never the signed block at the edge of the world.
+// A face crosses a section only at local coordinate 0 or CHUNK_SIZE-1.
+template<class Visit>
+void VisitEditFaces(glm::ivec3 block, Visit visit)
+{
+  const auto center = detail::EditWorldToChunk(block);
+  const auto local = block - center * CHUNK_SIZE;
+  for (int axis = 0; axis < 3; ++axis)
+  {
+    if (local[axis] != 0 && local[axis] != CHUNK_SIZE - 1) continue;
+    auto peer = center;
+    peer[axis] += local[axis] == 0 ? -1 : 1;
+    if (RepairChunkBlockOrigin(peer[axis])) visit(peer);
+  }
+}
+}
 
 std::unordered_set<glm::ivec3, detail::EditIVec3Hash>
 CollectEditRemeshChunkCoords(const std::vector<glm::ivec3> &block_positions,
@@ -16,13 +36,7 @@ CollectEditRemeshChunkCoords(const std::vector<glm::ivec3> &block_positions,
     const glm::ivec3 center = detail::EditWorldToChunk(block_pos);
     chunk_coords.insert(center);
     if (sync_neighbor_chunks || sync_light_ring)
-    {
-      for (const glm::ivec3 &offset : NEIGHBOR_OFFSETS)
-      {
-        chunk_coords.insert(
-            detail::EditWorldToChunk(block_pos + offset));
-      }
-    }
+      VisitEditFaces(block_pos, [&](glm::ivec3 peer) { chunk_coords.insert(peer); });
     if (sync_light_ring)
     {
       for (int dx = -1; dx <= 1; ++dx)
@@ -31,7 +45,8 @@ CollectEditRemeshChunkCoords(const std::vector<glm::ivec3> &block_positions,
         {
           for (int dz = -1; dz <= 1; ++dz)
           {
-            chunk_coords.insert(center + glm::ivec3(dx, dy, dz));
+            const auto peer = center + glm::ivec3(dx, dy, dz);
+            if (RepairChunkBlockOrigin(peer)) chunk_coords.insert(peer);
           }
         }
       }
@@ -47,23 +62,7 @@ CollectEditBoundaryNeighborChunks(
   std::unordered_set<glm::ivec3, detail::EditIVec3Hash> out;
   for (const glm::ivec3 &block_pos : block_positions)
   {
-    const glm::ivec3 center = detail::EditWorldToChunk(block_pos);
-    const glm::ivec3 local = block_pos - center * CHUNK_SIZE;
-    for (int axis = 0; axis < 3; ++axis)
-    {
-      if (local[axis] == 0)
-      {
-        glm::ivec3 offset(0);
-        offset[axis] = -1;
-        out.insert(center + offset);
-      }
-      else if (local[axis] == CHUNK_SIZE - 1)
-      {
-        glm::ivec3 offset(0);
-        offset[axis] = 1;
-        out.insert(center + offset);
-      }
-    }
+    VisitEditFaces(block_pos, [&](glm::ivec3 peer) { out.insert(peer); });
   }
   return out;
 }
@@ -97,7 +96,7 @@ EvaluateEditMeshRemesh(const EditMeshRemeshInput &input)
     {
       for (const glm::ivec3 &o : kFaceChunkOffsets)
       {
-        chunk_coords.insert(c + o);
+        if (RepairChunkBlockOrigin(c + o)) chunk_coords.insert(c + o);
       }
     }
   }

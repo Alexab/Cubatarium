@@ -22,11 +22,13 @@ public:
   void Update(UWorld &world, const RenderSettings &render,
               UFluidSurfaceMap &surface_map, const glm::vec3 &base_sky_color,
               const glm::mat3 &inv_view_rot = glm::mat3(1.0f),
-              const WeatherSample *weather = nullptr);
+              const WeatherSample *weather = nullptr,
+              bool physicalMedium = false);
   void ApplyUniforms(const std::shared_ptr<UShaderProgram> &shader,
                      const glm::vec3 &camera_pos,
                      const UFluidSurfaceMap &surface_map,
-                     bool apply_underwater_fog = true) const;
+                     bool apply_underwater_fog = true,
+                     const UWorld *mediumWorld = nullptr) const;
   void ResetSkyTint(const glm::vec3 &base_sky_color);
   void ResetAtmosphericColors(const glm::vec3 &sky_tint,
                               const glm::vec3 &fog_color);

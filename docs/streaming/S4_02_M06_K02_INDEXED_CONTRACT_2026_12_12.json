@@ -1,0 +1,14 @@
+{
+  "status":"REGISTERED_BEFORE_INDEXED_CONTRIBUTION_IMPLEMENTATION",
+  "path":"S4.02/A05/N14/M06/K02/Generation+IO",
+  "baseline_head":"89d65d5aa",
+  "scope":"Two actual coarse guard producer contributions only. Interest accepted;terrain,relight and complete five-source binding remain OPEN. No global N or whole K02 claim.",
+  "generation":"IsPending is a subset of States;use actual configured state_capacity from GenerationOwnerSource when CountsComplete. Do not equate active request1024 with metadata capacity2048. Cap decrease below retained states must reject source qualification without deleting accepted requests.",
+  "io":"Actual coarse IO guard tests read plans,save batches and storage save-veto markers. Checked sum of reads.plan_limit+saves.batch_limit+saves.marker_limit bounds their distinct key union;receipts/physical read results are separate owners and are not omitted from global N11 scope. Existing Complete/world/storage/clock/provenance checks retained;actual disabled empty IO may yield0.",
+  "cases":["Real world-owned scheduler default2048 bound with empty state,configured2 actual requests+third refusal,cap-below-retained rejection,restore and cancellation","Eight actual snapshot/source/guard reads under allocation refusal allocate0 and preserve accepted pending work","Real configured owned IO source upper544 even when idle,actual parked cold plan protects a key,source currentness invalidates prior counts on admission,exact cancel ACK removes guard","Missing source coverage and checked sum overflow reject upper-bound qualification;actual frame/storage/source binding remains required","Existing M01 original retention route,current canonical Release/source provenance and exact method-only production source projection"],
+  "command":"LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m06_k02_indexed_run.py",
+  "routes":["--column-indexed-coarse-bounds <report>","--column-retention-owner-source <report>"],
+  "timeouts_seconds":{"build_or_process":1200,"canonical":2400,"parked_worker":5},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-indexed-r1",
+  "K02_complete":false,"M06_complete":false,"full_S0_S6_complete":false
+}

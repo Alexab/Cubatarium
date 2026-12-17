@@ -1,0 +1,112 @@
+{
+  "status": "REGISTERED_BEFORE_T02B_CORE_IMPLEMENTATION",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/T02/b",
+  "head": "3f6c9c34a7629310a226ed01b4ee0cc3324be445",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-registration-r1\\preimages\\src\\World\\Chunks\\TerrainCreationSource.h",
+      "bytes": 5662,
+      "sha256": "854ec621ebaace218c25423742b64feedae7728435025df118735d5e50317690"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-registration-r1\\preimages\\src\\World\\Chunks\\ChunkManager.h",
+      "bytes": 16513,
+      "sha256": "78e140ab4b3a17631c002154cfea5027badc61d7d05d5fe1bd5d64dce1994b11"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-registration-r1\\preimages\\src\\World\\Chunks\\ChunkManager.cpp",
+      "bytes": 21612,
+      "sha256": "d59d5889f4256f3e3de2aa2914ce331250e574165e446bbb63ca826873d9a790"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 50309,
+      "sha256": "65a63b8e40c357ee526b7f9c0358a0b495068ceeb6e7cc12fe5606a516a3f445"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-registration-r1\\preimages\\src\\Test\\TerrainCreatorContextFixture.h",
+      "bytes": 13068,
+      "sha256": "f57f1506a07065edc67e59610689c8d0c07a977ec6417332287ad0eb62e29f7c"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-registration-r1\\preimages\\src\\Test\\TerrainCreatorGenerationContextFixture.h",
+      "bytes": 21388,
+      "sha256": "1017ae5a5a8c5b760efa524db210eb3a485ec8545a71260615c322383069f050"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-registration-r1\\preimages\\src\\Test\\TerrainCreatorIoContextFixture.h",
+      "bytes": 23516,
+      "sha256": "e11c32ec4f41bbec9703fcfbf12257e4be6f0480fd3f9b636eaef90022cd7ceb"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-registration-r1\\preimages\\src\\Test\\TerrainCreatorIoAsyncFixture.h",
+      "bytes": 12019,
+      "sha256": "20b60525ffda253a5d257328a7023620a89d2e8cbd3e73a896d229332a0c4318"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-t02b-registration-r1\\preimages\\src\\Test\\TerrainCreatorSourceLayoutFixture.h",
+      "bytes": 782,
+      "sha256": "70a2412f722744412d38ea80d968cc10b853d50d58259197589410cdf609f098"
+    }
+  ],
+  "model": {
+    "top_level": "Before actual producer call capture P=actual resident XZ count and A=checked complete admitted input XZ footprint. B=P+A,checked and below UINT64_MAX rejection sentinel. P may replace last supported B only at actual producer admission,never passive source read. Unscoped/missing cold input is sticky unknown until actual world clear.",
+    "nested": "Keep outer outstanding footprint: B_new=B_parent+A_child. Do not replace parent by current census+child because parent may still write after child exits.",
+    "refusal": "B is installed before fallible creation and remains after refusal;next top-level supported input recaptures actual P+A,so repeated refused attempts do not accumulate bound history.",
+    "unknown": "Unquantified active scope makes numeric source unavailable. If it creates no new XZ,exit restores prior qualification. If it performs a cold creation,or actual precreation count reaches promised ceiling,mark numeric source unknown without blocking or losing valid data.",
+    "lifecycle": "Clear retires old scopes by existing epoch,sets numeric0;exhaustion cannot wrap or conceal unknown. Existing legacy declarations and qualitative semantics preserved.",
+    "future_scope": "This core only bounds already admitted producer intervals and their retained installed predecessor. Twelve real producer input bindings,queued/unscheduled plans,full terrain/five-source union remain T02/T03/T07 obligations."
+  },
+  "layout": "Add uint64 numeric ceiling and uint32 depth to existing TerrainCreationState,using existing trailing padding for depth/flags:expected40->48. Reuse existing epoch/revision and RAII scope padding;scope24 and old source72 unchanged. New separate borrowed numeric snapshot80. Expected manager1056->1064,BlockWorld1608->1616,World19744->19752;measure and reprice fixed owned cost only. Record240,streamer1632 unchanged. No per-record,queue,quota or new heap allocations. If actual alignment differs preserve first measurement and reconcile fixed model before acceptance.",
+  "cases": [
+    {
+      "id": "B01",
+      "gate": "Actual manager factory preallocation sees P+A from immutable two-XZ input;8 passive queries allocate0;real installed data count <= independent input-set ceiling."
+    },
+    {
+      "id": "B02",
+      "gate": "Eight actual chunk-allocation refusals from same input,scope retires each time,original data retained;bound rebases to same P+A despite growing legacy attempts;normal retry exact input."
+    },
+    {
+      "id": "B03",
+      "gate": "Nested child writes disjoint3 XZ before parent pending2 XZ:retain full parent+child ceiling;parent later writes succeed with no unknown or lost input."
+    },
+    {
+      "id": "B04",
+      "gate": "Unquantified active scope rejects numeric source;loaded-only/vertical write adds no XZ and retains prior supported bound on exit. Unquantified actual cold write preserves data but is sticky unknown."
+    },
+    {
+      "id": "B05",
+      "gate": "Underdeclared input rejects numeric qualification before the extra cold allocation;does not introduce admission quota or discard valid data."
+    },
+    {
+      "id": "B06",
+      "gate": "Actual manager clear while old scope alive;new epoch accepts own input,old destructor cannot overwrite numeric depth/context. Revision/epoch/depth exhaustion remain unknown and never wrap."
+    },
+    {
+      "id": "B07",
+      "gate": "Root/nested checked sum and missing-input controls,UINT64_MAX sentinel unsupported;real clear is required to restore sticky unknown. Numeric snapshot source currentness includes captured bound and actual existing identity/revision."
+    },
+    {
+      "id": "B08",
+      "gate": "Measure actual fixed layout change;original creator core/public,generation,syncIO,asyncIO,physics closure routes PASS at new fixed model;canonical Release provenance;receipt/index/ledger/plan/commit witness. This does not close T02 or C08."
+    }
+  ],
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-creator-admitted-bound <fresh>/numeric.json",
+    "existing routes --terrain-creator-context,--terrain-creator-generation-context,--terrain-creator-io-sync,--terrain-creator-io-async,--terrain-creator-physics-closure",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_unit": 1200,
+    "desktop": 2400
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-c08-t02b-r1",
+  "T02_complete": false,
+  "C08_complete": false,
+  "K02_complete": false,
+  "full_S0_S6_complete": false
+}

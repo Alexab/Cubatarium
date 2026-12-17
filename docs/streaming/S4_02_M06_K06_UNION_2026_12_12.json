@@ -1,0 +1,35 @@
+{
+  "head": "54b928bda041167db2f258c52ef3ab690cb5068b",
+  "scope": "K06 R01 through R07 checked union. Spatial contribution per operation and retained generations only. K07 sweep policy and N15 global union separate.",
+  "cases": [
+    "Plan and overlapping four lanes, geometry and light input batches, direct dependency, normal/priority/fluid bands",
+    "pre-drain face and approach, publisher pair, peer-light, retained protection, second halo",
+    "identity with coverage, incarnation, light revision, checked old/current overlap, missing and overflow controls",
+    "real peer-remove and world-replace both Flat CPU and Full default, before/absent/recreated, both queues and independent consumer where applicable",
+    "previous physical controls and exact spatial regression"
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --column-flow-source-contexts context.json",
+    "world_owned_storage_test.exe --boundary-spatial-domain raw.json",
+    "world_owned_storage_test.exe --boundary-repair-physical-ingress {approach,approach-missing,sea,sea-outside,approach-default} -1 <output>",
+    "world_owned_storage_test.exe --boundary-repair-lifecycle world-replace {full,flat} <output>",
+    "world_owned_storage_test.exe --boundary-repair-surviving-lifecycle peer-remove {full,flat} <output>",
+    "python -B tools/release_build_with_provenance.py",
+    "python -B docs/streaming/readers/n14_m06_k06_union.py"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "unit": 300,
+    "physical": 120,
+    "reader": 120
+  },
+  "gate": "Independent arithmetic, lifecycle and currentness plus prior spatial and owner checks. Required physical consumer within existing 10s; no stale input, discount or overflow.",
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k06-union-r1",
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K06_OWNERS_PROGRESS_2026_12_12.json",
+    "sha256": "b342e6d4346020a9f3bc2d1ef40fb2eee5bd0a062b397fe1d74d87ed407f77da",
+    "bytes": 1889
+  }
+}

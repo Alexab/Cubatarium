@@ -2,7 +2,9 @@
 #define CONTENT_PREVIEW_RENDERER_H
 
 #include "Gui/Interfaces/IUContentCatalog.h"
+#include "Gui/Preview/PreviewRenderResources.h"
 #include "World/Math/BlockTypes.h"
+#include <cstddef>
 #include <glm/mat4x4.hpp>
 #include <memory>
 #include <string>
@@ -17,7 +19,16 @@ class UObjectLibrary;
 class UShaderManager;
 class UTextureCubeStorage;
 class UCreaturePreviewRenderer;
+class VisualAssetCensus;
 class UItemPreviewRenderer;
+
+struct ContentPreviewRendererStorage
+{
+  std::size_t rendererBytes{}, vertexBytes{}, indexBytes{}, colorTexels{}, depthSamples{};
+  int targetSize{};
+  GLuint vertexArray{}, vertexBuffer{}, indexBuffer{}, framebuffer{}, colorTexture{}, depthBuffer{};
+  bool present{}, bindingsMatch{}, supported{}, shaderPresent{}, creatureSourcePresent{}, itemSourcePresent{};
+};
 
 class UContentPreviewRenderer
 {
@@ -31,21 +42,35 @@ public:
                           std::shared_ptr<UItemPreviewRenderer> itemPreview =
                               nullptr);
   ~UContentPreviewRenderer();
+  UContentPreviewRenderer(const UContentPreviewRenderer &) = delete;
+  UContentPreviewRenderer &operator=(const UContentPreviewRenderer &) = delete;
 
   bool Initialize();
   void Shutdown();
+  void InspectRenderImages(class RenderImageCensus &out) const;
+  void InspectGpuBuffers(TerrainGpuBufferCensus &out) const;
+  void InspectVisualAssets(VisualAssetCensus &census,
+      const UCreaturePreviewRenderer *alreadyInspected) const;
+  ContentPreviewRendererStorage InspectOwnedStorage(
+      const UObjectLibrary *objects, const UTextureCubeStorage *textures,
+      const UBlockDefinitionStorage *blocks, const UShaderManager *shaders,
+      const UCreaturePreviewRenderer *creatures) const noexcept;
 
   bool SupportsKind(ContentKind kind) const;
+  // Block and object outputs borrow the current target until resize or shutdown.
   GLuint Render(ContentKind kind, const std::string &id, int size,
                 float yawDeg, float pitchDeg);
-  /// Stable texture for dock preview (not shared with icon-warmup FBO).
+  /// A successful call transfers the output texture to its caller.
   GLuint RenderUnique(ContentKind kind, const std::string &id, int size,
                       float yawDeg, float pitchDeg, float animTimeSec = 0.f,
                       bool animateWalk = false);
 
+public:
+  template<class Inspector> void InspectCatalogDomain(Inspector &out) const
+  {out.Library(Objects);out.TextureCubes(Textures);out.BlockStorage(BlockDefs,"content-preview");}
 private:
+  friend class UGuiIconSource;
   bool EnsureFboSize(int size);
-  bool InitCubeMesh();
   GLuint GetBlockTexture(BlockId blockId) const;
   GLuint RenderObject(const std::string &objectName, int size, float yawDeg,
                       float pitchDeg);
@@ -61,12 +86,8 @@ private:
   std::shared_ptr<UItemPreviewRenderer> ItemPreview;
   std::shared_ptr<class UShaderProgram> Shader;
 
-  GLuint CubeVao{0};
-  GLuint CubeVbo{0};
-  GLuint CubeEbo{0};
-  GLuint Fbo{0};
-  GLuint ColorTex{0};
-  GLuint DepthRbo{0};
+  PreviewCubeMesh Cube;
+  PreviewRenderTarget Target;
   int FboSize{0};
 };
 

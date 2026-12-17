@@ -1,16 +1,17 @@
 #pragma once
 
+#include "Core/Memory/NameStorageSource.h"
 #include "Render/Mesh/ChunkMeshSnapshot.h"
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
 #include "Render/Mesh/GpuMeshSlotAllocator.h"
 #include "Render/Mesh/GpuPackedMeshTypes.h"
+#include "Render/Mesh/GpuPackedHostPhase.h"
 #include "Render/Mesh/PackedQuad.h"
 #include "Render/GlIncludes.h"
 #include "Blocks/BlockRegistry.h"
 #include <array>
 #include <glm/glm.hpp>
 #include <memory>
-#include <queue>
 #include <vector>
 
 namespace cutum
@@ -24,15 +25,19 @@ struct BlockDefinitionCatalog;
 class UGpuMeshPipeline
 {
 public:
+  UGpuMeshPipeline() = default;
+  ~UGpuMeshPipeline();
+  UGpuMeshPipeline(const UGpuMeshPipeline &) = delete;
+  UGpuMeshPipeline &operator=(const UGpuMeshPipeline &) = delete;
+
   static constexpr uint32_t kDefaultMaxSlots = 2048;
   static constexpr int kReadbackRing = 8;
 
   bool Init(uint32_t max_slots = kDefaultMaxSlots);
+  // Release storage on the owning render context. Windows rejects a request
+  // from a different current context, where numeric GL names can collide.
   void Shutdown();
   bool IsReady() const { return Ready; }
-
-  /// Queue a snapshot for GPU meshing on the next frame.
-  void EnqueueSnapshot(ChunkMeshSnapshot snapshot, uint64_t source_revision);
 
   /// Process one snapshot synchronously (main thread, GL context required).
   bool ProcessSnapshot(const ChunkMeshSnapshot &snapshot,
@@ -42,14 +47,28 @@ public:
   /// Kick upload+compute into ring PBO; counters polled async (Dispatched).
   /// Rects live in per-slot RectsHoldSsbo so up to kReadbackRing Dispatched
   /// can coexist without serializing Kick on shared EmitState.RectsSsbo.
+  class ReadbackSlotKey
+  {
+  public:
+    int Index() const { return Index_; }
+    uint64_t Generation() const { return Generation_; }
+
+  private:
+    friend class UGpuMeshPipeline;
+    int Index_{-1};
+    uint64_t Generation_{0};
+    std::shared_ptr<const uint8_t> Storage_;
+  };
   struct GpuApplyTicket
   {
     int slotIndex{-1};
+    GpuStagingSlotKey slotKey;
     glm::ivec3 coord{0};
     uint32_t quadCount{0};
     uint32_t slotOffsetQuads{0};
     GLsync fence{nullptr};
     int pboIndex{-1};
+    ReadbackSlotKey readbackKey;
     bool valid{false};
     /// True after greedy dispatch until counters mapped + packed emit done.
     bool awaitingCounters{false};
@@ -79,13 +98,30 @@ public:
                          UBlockRegistry &registry, glm::ivec3 coord,
                          int slot_idx, GpuApplyTicket &out_ticket,
                          const BlockDefinitionCatalog *catalog = nullptr,
-                         ComputeKickProfile *profile = nullptr);
+                         ComputeKickProfile *profile = nullptr,
+                         bool *allocation_refused = nullptr);
   enum class GpuFinishStatus : uint8_t
   {
     Ready = 0,
     NotReady = 1,
     Failed = 2,
+    // Draw-range construction ran out of host storage. The staging
+    // key and PBO lease remain, and the candidate can be polled again.
+    AllocationDeferred = 3,
   };
+  struct OrdinaryRangeStorage
+  {
+    NameStorageEnvelope reallocation_peak;
+    NameStorageEnvelope retained_capacity;
+  };
+  // Fresh cache output on the pinned MSVC profile. Caller-supplied retained
+  // output capacity and the optional histogram path have separate bounds.
+  static OrdinaryRangeStorage OrdinaryRangeStorageUpper(size_t quad_count) noexcept;
+  // Fresh cache output on the same profile. Valid occupied histogram bins
+  // exclude the AIR palette index.
+  static OrdinaryRangeStorage HistogramRangeStorageUpper(size_t nonair_bins) noexcept;
+  packed_host_phase::Pipeline InspectPackedHostPipeline() const noexcept;
+  static packed_host_phase::Palette InspectPackedHostPalette(const GpuApplyTicket &ticket) noexcept;
   struct CounterEmitProfile
   {
     double fence_wait_ms{0.0};
@@ -98,11 +134,12 @@ public:
                                             UBlockRegistry &registry,
                                             uint64_t timeout_ns,
                                             CounterEmitProfile *profile = nullptr);
-  /// Poll fence (timeout_ns=0 non-blocking), map PBO, build RLE ranges.
+  /// Finish optional GPU histogram sort or poll/map the PBO for RLE ranges.
   GpuFinishStatus TryFinishComputePasses(
       GpuApplyTicket &ticket, UBlockRegistry &registry, uint32_t &out_quad_count,
       std::vector<GpuBlockDrawRange> *out_ranges, bool *out_has_dark_face,
-      bool *out_has_lit_drawable_face, uint64_t timeout_ns);
+      bool *out_has_lit_drawable_face, uint64_t timeout_ns,
+      packed_host_phase::RangeKind *observed_range_kind = nullptr);
   /// Blocking Finish (up to 100ms) for sync ProcessSnapshot path.
   bool FinishComputePasses(GpuApplyTicket &ticket, UBlockRegistry &registry,
                            uint32_t &out_quad_count,
@@ -112,10 +149,9 @@ public:
 
   /// Free ring PBO held by ticket (CancelOutside / fail paths).
   void ReleaseReadbackSlot(GpuApplyTicket &ticket);
+  bool MatchesReadbackStorage(const GpuApplyTicket &ticket) const;
+  bool OwnsReadbackSlot(const GpuApplyTicket &ticket) const;
   bool HasFreeReadbackSlot() const;
-
-  /// Process queued snapshots: upload → compute → write to SSBO slots.
-  int ProcessQueue(UBlockRegistry &registry, int budget);
 
   void FreeChunk(glm::ivec3 chunk_coord);
 
@@ -123,16 +159,14 @@ public:
 
   UGpuMeshSlotAllocator &GetAllocator() { return Allocator; }
   const UGpuMeshSlotAllocator &GetAllocator() const { return Allocator; }
-
-  int GetPendingCount() const { return static_cast<int>(PendingQueue.size()); }
+  void InspectGpuBuffers(class TerrainGpuBufferCensus &out) const;
 
 private:
-  struct PendingChunk
-  {
-    ChunkMeshSnapshot Snapshot;
-    uint64_t SourceRevision;
-  };
-
+  bool PrepareKickInputs(const ChunkMeshSnapshot &snapshot,
+                         UBlockRegistry &registry,
+                         const BlockDefinitionCatalog *catalog,
+                         std::vector<BlockId> &block_palette,
+                         ComputeKickProfile *profile);
   bool RunComputePasses(const ChunkMeshSnapshot &snapshot,
                         UBlockRegistry &registry, glm::ivec3 coord,
                         int slot_idx, uint32_t &out_quad_count,
@@ -151,7 +185,10 @@ private:
   void ShutdownGpuSort();
   void EnsureReadbackPbo();
   void DestroyReadbackPbo();
-  int AcquireReadbackSlot();
+  int AcquireReadbackSlot(GpuApplyTicket &ticket);
+  friend struct GpuMeshPipelineReadbackTestAccess;
+  friend struct GpuPackedKickStorageTestAccess;
+  friend struct GpuPackedMutableReadTestAccess;
   bool ReadCountersViaPbo(int pbo_index, std::array<uint32_t, 4> &out_counters);
   bool CopyQuadsToPbo(int pbo_index, uint32_t slot_offset, uint32_t quad_count,
                       GLsync *out_fence);
@@ -160,9 +197,11 @@ private:
                                   GLsync *inout_fence, uint64_t timeout_ns);
 
   bool Ready{false};
+#if defined(_WIN32) && !defined(CUBATARIUM_GLES)
+  const void *OwningContext{};
+#endif
   GpuGreedyEmitState EmitState;
   UGpuMeshSlotAllocator Allocator;
-  std::queue<PendingChunk> PendingQueue;
 
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
   GLuint SortHistProgram{0};
@@ -176,6 +215,8 @@ private:
   /// safe to read. Null entries use the map/unmap fallback.
   void *ReadbackMapped[kReadbackRing]{};
   bool ReadbackInUse[kReadbackRing]{};
+  std::array<uint64_t, kReadbackRing> ReadbackGenerations_{};
+  std::shared_ptr<const uint8_t> ReadbackStorageIdentity_;
   /// Per-slot greedy rect hold — frees EmitState.RectsSsbo for next Kick.
   GLuint RectsHoldSsbo[kReadbackRing]{};
   static constexpr GLintptr kReadbackCountersBytes = 16;

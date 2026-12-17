@@ -1,0 +1,74 @@
+{
+  "status": "PASS_FORENSIC_JOIN_ONLY_R21_R22_DRAW_FAIL_RETAINED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R23_2026_12_16.json",
+    "sha256": "cecfe26ba3efa1f6a5de6b45198a5d21542ede9a4c6bfa25dc3afc242192e299",
+    "bytes": 3464
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_floor_lag.py",
+      "sha256": "0b3b0a471791da47d9861082dc4d5e8ef98fbbdd5f9b722348ce7e144ef03d77",
+      "bytes": 7251
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "sha256": "0cdc91f66ff58ad088b8ea68c9ba8c31a5e5e3c6e83cba6be1be228e73d03dfb",
+      "bytes": 326532
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\AsyncRelightBuilder.cpp",
+      "sha256": "0b7be71fe3947a219b47eeb4c6c07a927d46e70c062f5c7ead1a7b8ed96dcf85",
+      "bytes": 36296
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+      "sha256": "97dd6c743ed3e2a0505c6c7e10968a6fc63b205a3f090d353f0bf265e8acaf04",
+      "bytes": 32933
+    }
+  ],
+  "replay": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r23\\lag.json",
+    "sha256": "21a9fe0431e138606929d7adacc268208f433cf0a6dd1fda877aca505044e9b1",
+    "bytes": 118292
+  },
+  "results": {
+    "r21": {
+      "sources": {
+        "streaming_fifo": 30
+      },
+      "total": 104,
+      "frames": 24,
+      "owners": {
+        "awaiting_light": 94,
+        "dirty": 10
+      },
+      "radii": {
+        "1": 24,
+        "2": 80
+      },
+      "later": 104,
+      "prior_unknown": 89
+    },
+    "r22": {
+      "sources": {
+        "streaming_fifo": 15,
+        "boundary_dependency": 1
+      },
+      "total": 38,
+      "frames": 18,
+      "owners": {
+        "dirty": 8,
+        "awaiting_light": 28,
+        "building": 2
+      },
+      "radii": {
+        "2": 32,
+        "1": 6
+      },
+      "later": 38,
+      "prior_unknown": 38
+    }
+  },
+  "scope": "All 142 expected voxels resident, geometry unpublished, no source indices, light pending. Later matching depth in each section, not necessarily same incarnation. Prior section handoff by log time only, not a causal proof. Of 46 prior jobs 45 streaming FIFO, one boundary. First eight logged unknowns per job are neighboring x-1 slices cy 4..11. Fifteen R21 misses lack a prior handoff. No native rerun or image acceptance."
+}

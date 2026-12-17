@@ -1,0 +1,202 @@
+{
+  "schema": "cubatarium.s4.02.q08.fifo_terrain.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q08_FIFO_TERRAIN_LIFETIME_PASS_MOTION_ROUTE_OPEN",
+  "scope": "Executable relight selection checks its current inputs. Missing columns with live interest or an asynchronous disk save hold keep their exact queue entry. A ready peer completes while they wait. When the missing terrain arrives, the original signed request completes without re-enqueue. Out-of-interest unowned keys retire before any calculation or pending-range allocation. An actual asynchronous calculation still installs a demanded geometry-free AIR field without resident terrain.",
+  "allocation": "The existing capture scan inspects at most 64 candidates per lane per selection. It rotates waiting entries and consumes stale fronts without a second FIFO traversal or an extra queue index. Early retirement reuses explicit cancellation metadata cleanup. The motion profile reports actual simultaneous storage counts plus resident terrain counts in periodic and spike samples. Sample maxima are finite observations of the selected run.",
+  "negative_control": {
+    "base_release_exe_sha256": "c997a0a1eb12af84cbf3f46277f37564f4dfc518180b6f86862670bbf120ebc0",
+    "fifo": {
+      "exact_arrival_completed": false,
+      "preserved_near_missing": false,
+      "preserved_save_hold": false,
+      "ready_completed": true,
+      "retired_after_save_hold": false,
+      "retired_unowned_outside": false
+    },
+    "scope": "The old scan consumes the near and save-held requests before their data arrives and creates pending state for unowned empty entries. The ready peer does complete. The corrected Release adds a separate demanded AIR control and the bounded disposition regression."
+  },
+  "remaining": "Prove analytic live caps for active FIFO, player edits, pending range backing and record-only domains. Measure the agreed movement, visual, performance and memory workload matrix, including full post-stop readiness. Account for Full startup, physics, disk index and registry. The 23-of-42 package checkpoint stays open.",
+  "motion_scope": "The Full bot reaches one waypoint before its in-game route budget ends. The process reports the unfinished route with exit 1, so the smoke runtime and normal-shutdown gates fail. The native desktop teardown artifact is PASS. The separate Full startup-only run passes the process, startup, generation shutdown and normal shutdown gates. Movement counts are observations from the incomplete route.",
+  "release_tests": [
+    "relight_install_planner_test",
+    "async_relight_lifecycle_test",
+    "catalog_relight_queue_owners_test",
+    "relight_result_install_test",
+    "pending_light_coverage_test",
+    "light_calculation_certificate_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "demanded_air_lifetime_test",
+    "section_skylight_frontier_test",
+    "decor_mesh_integration_test",
+    "negative_height_storage_test",
+    "section_light_field_ownership_test",
+    "miss_first_mesh_class_test",
+    "chunk_streamer_committed_column_test",
+    "column_flow_scheduler_test",
+    "chunk_render_demand_test",
+    "nearest_visible_slice_test",
+    "required_data_coverage_test"
+  ],
+  "profiles": {
+    "flat": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "build_provenance": "PASS",
+        "generation_shutdown": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "relight_fifo_terrain_owners": {
+        "exact_arrival_completed": true,
+        "preserved_near_missing": true,
+        "preserved_save_hold": true,
+        "ready_completed": true,
+        "retired_after_save_hold": true,
+        "retired_unowned_outside": true
+      },
+      "relight_fifo_demanded_air": {
+        "finished_and_retired": true,
+        "known_air_without_terrain": true
+      }
+    },
+    "full": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "build_provenance": "PASS",
+        "generation_shutdown": "PASS"
+      },
+      "aggregate_status": "UNTESTED"
+    },
+    "motion": {
+      "component_status": {
+        "runtime": "FAIL",
+        "startup": "PASS",
+        "normal_shutdown": "FAIL",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "FAIL",
+      "motion_observation": {
+        "scope": "Periodic and spike samples with movement speed above 0.1. Entries across backing stores are counted separately. These samples are observed simultaneous counts.",
+        "moving_samples": 108,
+        "sampled_focus_columns": 4,
+        "focus_columns": [
+          [
+            -2,
+            3
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "route_status": "FAIL",
+        "route_reason": "bot_route_incomplete",
+        "waypoints_visited": 1,
+        "ingame_frames": 558,
+        "process_exit_code": 1,
+        "desktop_shutdown_artifact_status": "PASS",
+        "sampled_per_field_maxima": {
+          "resident_terrain_columns": 278,
+          "resident_geometry_columns": 278,
+          "column_records": 242,
+          "pending_light_ranges": 100,
+          "fifo_entries": 24,
+          "fifo_keys": 24,
+          "deferred_columns": 150,
+          "visible_reservations": 6,
+          "marker_entries": 191,
+          "player_requests": 0
+        },
+        "max_combined_relight_and_record_entries": 718,
+        "peak_frame_epoch": 549,
+        "peak_focus_column": [
+          -2,
+          3
+        ],
+        "peak_simultaneous_counts": {
+          "resident_terrain_columns": 278,
+          "resident_geometry_columns": 278,
+          "column_records": 242,
+          "pending_light_ranges": 91,
+          "fifo_entries": 23,
+          "fifo_keys": 23,
+          "deferred_columns": 149,
+          "visible_reservations": 3,
+          "marker_entries": 187,
+          "player_requests": 0
+        },
+        "fifo_mismatched_samples": 0
+      }
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "8cda8e0756354c8132d51ecc0c3053bc9d9d48478e8b579ad6397279dcf0c82c",
+  "build": {
+    "config": "Release",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "git_sha": "a1466d3f573874738b1a11e3c067d1668d59350b",
+    "exe_sha256": "c6d656c7212a111ebd4eec240c31e87cec925c5dad64abd87a023fe99d2beadf"
+  },
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-fifo-terrain-before-provenance.json": "a4356b3d69298d8acc2d9cee9ae965e4e81b5a55a73fb5ad6afd876c3734ccfc",
+    "build/desktop-msvc/s4-q08-fifo-terrain-before-flat/route.json": "a605eb0e8bb53fa450a1476e511113a81eb4ab1b5a1628dc5e3778b2d11e93b1",
+    "build/desktop-msvc/s4-q08-fifo-terrain-before-flat/terrain-save-probe/report.json": "939799c09d00b78eae3c8ead323859abf1af44b4f639e286a02e4f17e803baeb",
+    "build/desktop-msvc/s4-q08-fifo-terrain-before-build.log": "7bd8e34cf2d557b507d897ba660878104d7934b584dbb67f6e9e0e84977e84a2",
+    "build/desktop-msvc/s4-q08-fifo-terrain-before-flat.log": "c34ca93fbf013bbf14a6b484d812637a0309a77daedaf8bc41ffbbf47ba7d13a",
+    "build/desktop-msvc/s4-q08-fifo-terrain-provenance.json": "7f9cf970f85cded2e9c6bf51cc4e37467e78a646be2dac511a8f47627375ddc4",
+    "build/desktop-msvc/s4-q08-fifo-terrain-release.log": "4bd267cc2df892ca6f50bb3b3593fdd97485b44d9ff2b8520e79f8cd110f25ca",
+    "build/desktop-msvc/s4-q08-fifo-terrain-test-build.log": "5ab7f4bb851d6752ee2d96da10e59a52cf4f08885e9fa9c1b2fce3d1c211a737",
+    "build/desktop-msvc/s4-q08-fifo-terrain-ctest.log": "5ea2d90bf255e9b695d58502ecf9104bfb60344dd2d1a67d8dbb5ed3930bab0d",
+    "build/desktop-msvc/s4-q08-fifo-terrain-before-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-fifo-terrain-flat/route.json": "df3dc8e5b9066b75f1dda6a5c0d6b0446f2ebdf6f4f27bda7e0b3ccd570aadd6",
+    "build/desktop-msvc/s4-q08-fifo-terrain-flat/smoke-verdict.json": "92828ec4970ee5523f5368b4783847c65ace7dab0769b2de0e61a50f386ebf52",
+    "build/desktop-msvc/s4-q08-fifo-terrain-flat/flight_sim_report.json": "2064759434fe4453aae5cdc6ceea2ec615dca6e5905015b3305c6d92fc744867",
+    "build/desktop-msvc/s4-q08-fifo-terrain-flat/desktop-normal-shutdown.json": "34b844b84279c0d59a94de37d1493d108e0f01abcd45996fb85f84ccf5cb4a24",
+    "build/desktop-msvc/s4-q08-fifo-terrain-flat/legacy-gates.json": "dabff09c48d6a659a6cab97f2a8f5bcafb6855715d095c540d45a4d96fb1a6dd",
+    "build/desktop-msvc/s4-q08-fifo-terrain-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-fifo-terrain-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-fifo-terrain-flat.log": "2e1c25130c39f2f2001f17817414fafc35d85f99aed530323ae371db532f9da9",
+    "build/desktop-msvc/s4-q08-fifo-terrain-flat/terrain-save-probe/report.json": "a40c3c444b091cd8bbb9b946bb2f5ba8668421c34e8f873710ec541172978392",
+    "build/desktop-msvc/s4-q08-fifo-terrain-full/route.json": "b91159a46bc53680ae0ce397f3f5f27f0e2da7dbc026de8af75bea7ab556cb71",
+    "build/desktop-msvc/s4-q08-fifo-terrain-full/smoke-verdict.json": "1a3357b56e98b95f8eee741d4e033894f533a0a95e5bb93cfe415706bb3f4d6f",
+    "build/desktop-msvc/s4-q08-fifo-terrain-full/flight_sim_report.json": "d48f6326f1d5df4d9c25947c30f9c71b5bc4d1a24200f7cfe310b8aba8c962cb",
+    "build/desktop-msvc/s4-q08-fifo-terrain-full/desktop-normal-shutdown.json": "38709e4f7b7f12785e90c4c1114717e80266c3e009435287a7bc310b53149c16",
+    "build/desktop-msvc/s4-q08-fifo-terrain-full/legacy-gates.json": "8a877e685a1eb315eeda14524d70ddab2b6090645b35dc4705f81c1c03b2f5d8",
+    "build/desktop-msvc/s4-q08-fifo-terrain-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-fifo-terrain-full/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-fifo-terrain-full.log": "b60a53333339b1ea2cea691c4193534f75802085122d0ca35e3fedaef3f10b55",
+    "build/desktop-msvc/s4-q08-fifo-terrain-motion/route.json": "4b6048d86c5988ea3d456ea62c67ae7278df1ba2960f62733d0995b451eef402",
+    "build/desktop-msvc/s4-q08-fifo-terrain-motion/smoke-verdict.json": "2ee045313dd2531ca5652fc862679e547f18a8ee7e5c7608674a7f0737462200",
+    "build/desktop-msvc/s4-q08-fifo-terrain-motion/flight_sim_report.json": "e71cd5a1787839f169007a2917671a5bb396e2a59dbce6418a6bd2a7c3e1e04b",
+    "build/desktop-msvc/s4-q08-fifo-terrain-motion/desktop-normal-shutdown.json": "55b31641502e6d598b412b3ac7d794aaa268f6b34eaefa0d27351618c7b1c878",
+    "build/desktop-msvc/s4-q08-fifo-terrain-motion/legacy-gates.json": "847039540d80db0e2f02ea10845d9d43947a40f15cfcd7b06d83565e0fb05bf0",
+    "build/desktop-msvc/s4-q08-fifo-terrain-motion-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-fifo-terrain-motion.log": "6e88f14a2875d031b1f2ad50171b0228ef81cda438e02ab9a6f62ae8f4752c34",
+    "build/desktop-msvc/s4-q08-fifo-terrain-motion/logs/perf_20261127-205533_24336.jsonl": "44dad571fd07b4cef8fba1105e6c348772dc7404e17893ad0e00b2bea3f4b5a9",
+    "build/desktop-msvc/s4-q08-fifo-terrain-motion/ordered-route-path-evidence.json": "8bf075e1d374e7498011f876bf5ce14f1a15fa9117b5b691fbcefde0fb00ab15"
+  }
+}

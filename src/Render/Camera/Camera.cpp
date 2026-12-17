@@ -1,3 +1,4 @@
+#include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Camera/WorldCameraSweep.h"
 #include "Render/Camera/CameraBasisLogic.h"
@@ -133,8 +134,9 @@ glm::mat4 UCamera::GetMvpMatrix() const { return MvpMatrix; }
 
 glm::vec3 UCamera::GetPosition() const { return Position; }
 
-void UCamera::SetPosition(const glm::vec3 &value)
+void UCamera::SetPosition(const glm::vec3 &value, PositionAssignmentAudit::Origin origin)
 {
+  PositionAssignmentAudit_.NoteAssignment(Position, value, origin);
   if(glm::distance(Position,value)>.5f)CameraSafe=false;
   Position = value;
   UpdatePose();
@@ -1042,8 +1044,10 @@ void UCamera::UpdateMouseScroll(double Xoffset, double Yoffset)
 void UCamera::UpdateFrameTime()
 {
   auto current_frame = std::chrono::steady_clock::now();
-  DeltaTime = static_cast<float>(
-      std::chrono::duration<double>(current_frame - LastFrame).count());
+  DeltaTime = DiagnosticCameraStepActive && PlanarFreeMoveForward
+                  ? kFixedPhysicsDt
+                  : static_cast<float>(
+                        std::chrono::duration<double>(current_frame - LastFrame).count());
   LastFrame = current_frame;
 }
 
@@ -1215,7 +1219,8 @@ bool UCamera::DoMovement(const UWorld *world)
             std::chrono::high_resolution_clock::now() - th0).count();
       }
 
-      if (Position.y < kMinReasonablePlayerY)
+      if (Position.y <
+          world->GetBlockWorld().GetVerticalProfile().MinimumEyeY())
       {
         break;
       }

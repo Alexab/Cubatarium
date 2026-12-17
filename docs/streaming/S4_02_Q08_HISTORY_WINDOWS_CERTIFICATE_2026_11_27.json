@@ -1,0 +1,486 @@
+{
+  "schema": "cubatarium.s4.02.q08.history_windows.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q08_ADMISSIONS_AND_TIMING_FULL_WORKLOAD_OPEN",
+  "scope": "Count exact peaks and gross distinct-key admissions from world reset to streaming handoff and between normal retirement passes. Four storage lanes have independent peaks. Retirement time includes the complete production sweep, including extra batches where applicable, and excludes trace formatting/output. Reported times are observed elapsed durations under instrumentation and the named profiles.",
+  "count_relation": "A lane starts at the preceding pass's retained live count and its peak is at most that count plus gross successful insertions, including insertions reversed before a sample. The first post-handoff pass includes any unretired startup window. Subsequent summaries and movement-only summaries exclude that first pass.",
+  "layout": {
+    "world_record_store_inline_bytes": 96,
+    "world_record_node_requested_bytes": 304,
+    "marker_store_inline_bytes": 96,
+    "marker_node_requested_bytes": 96,
+    "deferred_history_counter_inline_bytes": 24,
+    "pending_history_counter_inline_bytes": 24
+  },
+  "remaining": "Derive production admission ceilings outside these runs, bound synchronous edit scratch, and compose live I/O, physics, disk-index/registry and process memory with the original workload. General frame deadlines and the complete native, visual and performance matrix remain open. S4.02 remains open at 23 of 42 packages.",
+  "release_ctest_pass": [
+    "async_relight_lifecycle_test",
+    "catalog_relight_queue_owners_test",
+    "chunk_lighting_propagation_test",
+    "chunk_render_demand_test",
+    "chunk_streamer_committed_column_test",
+    "column_flow_scheduler_test",
+    "cruise_sot_phase_test",
+    "decor_mesh_integration_test",
+    "demanded_air_lifetime_test",
+    "light_calculation_certificate_test",
+    "mark_relit_integration_test",
+    "miss_first_mesh_class_test",
+    "nearest_visible_slice_test",
+    "negative_height_storage_test",
+    "pending_light_coverage_test",
+    "relight_install_planner_test",
+    "relight_result_install_test",
+    "required_data_coverage_test",
+    "section_light_field_ownership_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "section_skylight_frontier_test",
+    "world_vertical_profile_test"
+  ],
+  "profiles": {
+    "flat": {
+      "aggregate_status": "UNTESTED",
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "terrain_save_failure": "UNTESTED",
+        "save_error_ui": "UNTESTED"
+      },
+      "native_process_rc": 0,
+      "native_hang_killed": false,
+      "bot": {
+        "enabled": true,
+        "startup_observation": true,
+        "state": "complete",
+        "waypoints_visited": 0,
+        "plan_attempts": 0,
+        "plan_expansions": 0,
+        "inspection_capture_requested_n": 0,
+        "inspection_capture_queued_n": 0,
+        "reason": ""
+      },
+      "windows": {
+        "handoff": {
+          "frame_epoch": 0,
+          "records_start": 0,
+          "records_peak": 109,
+          "records_admissions": 109,
+          "records_live": 109,
+          "pending_start": 0,
+          "pending_peak": 0,
+          "pending_admissions": 0,
+          "pending_live": 0,
+          "deferred_start": 0,
+          "deferred_peak": 0,
+          "deferred_admissions": 0,
+          "deferred_live": 0,
+          "markers_start": 0,
+          "markers_peak": 0,
+          "markers_admissions": 0,
+          "markers_live": 0
+        },
+        "through_handoff": {
+          "samples": 1,
+          "first_frame_epoch": 0,
+          "last_frame_epoch": 0,
+          "peak_by_lane": {
+            "records": 109,
+            "pending": 0,
+            "deferred": 0,
+            "markers": 0
+          },
+          "admissions_by_lane": {
+            "records": 109,
+            "pending": 0,
+            "deferred": 0,
+            "markers": 0
+          },
+          "live_by_lane": {
+            "records": 109,
+            "pending": 0,
+            "deferred": 0,
+            "markers": 0
+          }
+        },
+        "retirement_before_handoff": {
+          "samples": 0
+        },
+        "first_retirement": {
+          "frame_epoch": 1,
+          "enter_active": 0,
+          "movement_speed": 287.233,
+          "focus_x": 1,
+          "focus_z": 3,
+          "records_before": 109,
+          "pending_before": 0,
+          "deferred_before": 0,
+          "markers_before": 0,
+          "deferred_limit": 376,
+          "related_limit": 376,
+          "records_visited": 32,
+          "deferred_visited": 0,
+          "markers_visited": 0,
+          "retirement_ms": 0.0077,
+          "records_start": 0,
+          "records_peak": 109,
+          "records_admissions": 109,
+          "records_live": 109,
+          "pending_start": 0,
+          "pending_peak": 0,
+          "pending_admissions": 0,
+          "pending_live": 0,
+          "deferred_start": 0,
+          "deferred_peak": 0,
+          "deferred_admissions": 0,
+          "deferred_live": 0,
+          "markers_start": 0,
+          "markers_peak": 0,
+          "markers_admissions": 0,
+          "markers_live": 0
+        },
+        "retirement_after_first": {
+          "samples": 950,
+          "first_frame_epoch": 2,
+          "last_frame_epoch": 951,
+          "peak_by_lane": {
+            "records": 148,
+            "pending": 0,
+            "deferred": 0,
+            "markers": 4
+          },
+          "admissions_by_lane": {
+            "records": 2,
+            "pending": 0,
+            "deferred": 0,
+            "markers": 2
+          },
+          "live_by_lane": {
+            "records": 148,
+            "pending": 0,
+            "deferred": 0,
+            "markers": 4
+          },
+          "before_by_lane": {
+            "records": 148,
+            "pending": 0,
+            "deferred": 0,
+            "markers": 4
+          },
+          "frame_epoch_count": 950,
+          "max_checks_by_lane": {
+            "records": 32,
+            "deferred": 0,
+            "markers": 4
+          },
+          "max_total_checks": 36,
+          "passes_with_more_than_32_checks_in_a_lane": 0,
+          "retirement_ms": {
+            "p50": 0.0037,
+            "p95": 0.0065,
+            "p99": 0.0091,
+            "max": 0.0147
+          },
+          "focus_span_columns": 0.0
+        },
+        "retirement_with_movement": {
+          "samples": 0
+        }
+      },
+      "isolated_control": {
+        "deferred_limit_peak": 117,
+        "deferred_peak": 117,
+        "first_deferred": 104,
+        "first_markers": 200,
+        "first_records": 200,
+        "first_retirement_ms": 2.3103,
+        "fully_retired": true,
+        "holds_preserved": true,
+        "latest_preserved": true,
+        "marker_peak": 212,
+        "marker_store_inline_bytes": 96,
+        "max_visited": 448,
+        "max_visited_after_first": 64,
+        "peak_retirement_ms_after_first": 0.4985,
+        "per_step": 32,
+        "record_peak": 212,
+        "record_store_inline_bytes": 96,
+        "related_limit_peak": 234,
+        "steps": 128,
+        "transient_distinct_key_per_lane": true,
+        "window_admission_peaks_after_first": [
+          32,
+          32,
+          32,
+          32
+        ],
+        "window_lanes": [
+          "deferred",
+          "pending",
+          "markers",
+          "records"
+        ],
+        "window_peaks": [
+          548,
+          548,
+          548,
+          548
+        ],
+        "window_peaks_after_first": [
+          149,
+          244,
+          244,
+          244
+        ],
+        "within_envelope": true
+      }
+    },
+    "motion": {
+      "aggregate_status": "FAIL",
+      "component_status": {
+        "runtime": "PASS",
+        "route": "FAIL",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "native_process_rc": 0,
+      "native_hang_killed": false,
+      "bot": {
+        "enabled": true,
+        "startup_observation": false,
+        "state": "complete",
+        "waypoints_visited": 2,
+        "plan_attempts": 0,
+        "plan_expansions": 0,
+        "inspection_capture_requested_n": 24,
+        "inspection_capture_queued_n": 24,
+        "reason": ""
+      },
+      "windows": {
+        "handoff": {
+          "frame_epoch": 0,
+          "records_start": 0,
+          "records_peak": 269,
+          "records_admissions": 269,
+          "records_live": 269,
+          "pending_start": 0,
+          "pending_peak": 216,
+          "pending_admissions": 451,
+          "pending_live": 170,
+          "deferred_start": 0,
+          "deferred_peak": 78,
+          "deferred_admissions": 287,
+          "deferred_live": 66,
+          "markers_start": 0,
+          "markers_peak": 96,
+          "markers_admissions": 843,
+          "markers_live": 63
+        },
+        "through_handoff": {
+          "samples": 1,
+          "first_frame_epoch": 0,
+          "last_frame_epoch": 0,
+          "peak_by_lane": {
+            "records": 269,
+            "pending": 216,
+            "deferred": 78,
+            "markers": 96
+          },
+          "admissions_by_lane": {
+            "records": 269,
+            "pending": 451,
+            "deferred": 287,
+            "markers": 843
+          },
+          "live_by_lane": {
+            "records": 269,
+            "pending": 170,
+            "deferred": 66,
+            "markers": 63
+          }
+        },
+        "retirement_before_handoff": {
+          "samples": 0
+        },
+        "first_retirement": {
+          "frame_epoch": 1,
+          "enter_active": 0,
+          "movement_speed": 467.516,
+          "focus_x": 1,
+          "focus_z": 3,
+          "records_before": 269,
+          "pending_before": 171,
+          "deferred_before": 66,
+          "markers_before": 63,
+          "deferred_limit": 529,
+          "related_limit": 595,
+          "records_visited": 32,
+          "deferred_visited": 32,
+          "markers_visited": 32,
+          "retirement_ms": 0.0593,
+          "records_start": 0,
+          "records_peak": 269,
+          "records_admissions": 269,
+          "records_live": 237,
+          "pending_start": 0,
+          "pending_peak": 216,
+          "pending_admissions": 452,
+          "pending_live": 139,
+          "deferred_start": 0,
+          "deferred_peak": 78,
+          "deferred_admissions": 287,
+          "deferred_live": 66,
+          "markers_start": 0,
+          "markers_peak": 96,
+          "markers_admissions": 843,
+          "markers_live": 63
+        },
+        "retirement_after_first": {
+          "samples": 747,
+          "first_frame_epoch": 2,
+          "last_frame_epoch": 748,
+          "peak_by_lane": {
+            "records": 246,
+            "pending": 139,
+            "deferred": 151,
+            "markers": 162
+          },
+          "admissions_by_lane": {
+            "records": 6,
+            "pending": 6,
+            "deferred": 7,
+            "markers": 11
+          },
+          "live_by_lane": {
+            "records": 245,
+            "pending": 108,
+            "deferred": 151,
+            "markers": 161
+          },
+          "before_by_lane": {
+            "records": 245,
+            "pending": 139,
+            "deferred": 151,
+            "markers": 161
+          },
+          "frame_epoch_count": 747,
+          "max_checks_by_lane": {
+            "records": 32,
+            "deferred": 32,
+            "markers": 32
+          },
+          "max_total_checks": 96,
+          "passes_with_more_than_32_checks_in_a_lane": 0,
+          "retirement_ms": {
+            "p50": 0.0152,
+            "p95": 0.0215,
+            "p99": 0.0311,
+            "max": 0.0805
+          },
+          "focus_span_columns": 5.0
+        },
+        "retirement_with_movement": {
+          "samples": 224,
+          "first_frame_epoch": 329,
+          "last_frame_epoch": 552,
+          "peak_by_lane": {
+            "records": 246,
+            "pending": 93,
+            "deferred": 140,
+            "markers": 145
+          },
+          "admissions_by_lane": {
+            "records": 6,
+            "pending": 6,
+            "deferred": 6,
+            "markers": 9
+          },
+          "live_by_lane": {
+            "records": 245,
+            "pending": 93,
+            "deferred": 140,
+            "markers": 145
+          },
+          "before_by_lane": {
+            "records": 245,
+            "pending": 93,
+            "deferred": 140,
+            "markers": 145
+          },
+          "frame_epoch_count": 224,
+          "max_checks_by_lane": {
+            "records": 32,
+            "deferred": 32,
+            "markers": 32
+          },
+          "max_total_checks": 96,
+          "passes_with_more_than_32_checks_in_a_lane": 0,
+          "retirement_ms": {
+            "p50": 0.015,
+            "p95": 0.0238,
+            "p99": 0.0308,
+            "max": 0.063
+          },
+          "focus_span_columns": 5.0
+        }
+      },
+      "route_component": {
+        "status": "FAIL",
+        "reason": "initial_footprint_not_crossed",
+        "displacement_chunks": 5,
+        "outside_initial_resident_samples": 0
+      }
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "658cafb4405150e18d8d1333d9787013b96ec32b93c5a6f9276377c088941f38",
+  "exe_sha256": "a2b9cc9aa127974567ca24141c852713cc03c10b6013d0e675ee6872a6731001",
+  "build_input_base_commit": "0785413948c085d6915f4aad92b5daeb87e88020",
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-history-windows-provenance.json": "91ac6ecad56d09bec211ffbd1db815cd5260692b2240ff61a59c7928c958553c",
+    "build/desktop-msvc/s4-q08-history-windows-ctest.log": "d50adfa28d0967eeb879800c9c9fa2453dc57d60c8cfd7d7868cb1053d4f81d6",
+    "build/desktop-msvc/s4-q08-history-windows-release.log": "0e2847f9b76b14609a66c2e4bab0d59432f19b0f47ec5aa5281a2932a5987075",
+    "build/desktop-msvc/s4-q08-history-windows-test-build.log": "28a36d5f17dd0d2f9265d023d8d67153bee0f25812a80d44f9311ebd449ac9f7",
+    "build/desktop-msvc/s4-q08-history-windows-column-flow-layout.log": "e2505605b9c8bc2a042a825b1f0bf73fbc23f781b9665572f4100df5612d9158",
+    "build/desktop-msvc/s4-q08-history-windows-flat/route.json": "019994bac73edbf445296931ab2090f508bc925aeadb5c2761e7ff71e356c8d3",
+    "build/desktop-msvc/s4-q08-history-windows-flat/smoke-verdict.json": "b170773bd8a97dcfaa26434f245faeb8b7abe7020c418ebf067490c9dba1454e",
+    "build/desktop-msvc/s4-q08-history-windows-flat/flight_sim_report.json": "b8fe3bc31518d6f0ad7714ce7b36d6b7c237654cc58374a5425b268f1eb269cb",
+    "build/desktop-msvc/s4-q08-history-windows-flat/legacy-gates.json": "e37c6b2fd3c14a3641eee96332503bbad279ff6f91e22b5109b6c2f90aacde81",
+    "build/desktop-msvc/s4-q08-history-windows-flat/bot-route.json": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+    "build/desktop-msvc/s4-q08-history-windows-flat/diagnostic_bot.jsonl": "46e8268b8b1228815a54d4f91c71ce12e7c16d4b64fc415fa27beb74af7f2090",
+    "build/desktop-msvc/s4-q08-history-windows-flat.log": "3fcbc715898d8221489baa91e5670db8e160229a9d2ebb166153974365c0407c",
+    "build/desktop-msvc/s4-q08-history-windows-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-history-windows-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-225050.8692": "46f42817f9cf03e85d99f805958064c225e4bf8f2c1f5fa24b05f5a45eca47f2",
+    "build/desktop-msvc/s4-q08-history-windows-flat/desktop-normal-shutdown.json": "a24aa891d81ad2957d23cfcdd0f5c89afb4fd6f2fe6a45843231b87ad70bafc9",
+    "build/desktop-msvc/s4-q08-history-windows-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-history-windows-flat/terrain-save-probe/report.json": "dc9cb6063cff86bf214546a0d1f38c3cf5888c96f02affe3a36acb09d6f57e3d",
+    "build/desktop-msvc/s4-q08-history-windows-motion/route.json": "3b47fe201cfb246c26a20969043b2f7e57400823eaad2d66e058327216366ea9",
+    "build/desktop-msvc/s4-q08-history-windows-motion/smoke-verdict.json": "cdc48d2352753badb71990fe2c85e60feefe50ec647f8d18652c11d914938b28",
+    "build/desktop-msvc/s4-q08-history-windows-motion/flight_sim_report.json": "a7fe348587111e9b1614104d0230b7898e5fa7682ed2abdd7ada43b404b5cfb5",
+    "build/desktop-msvc/s4-q08-history-windows-motion/legacy-gates.json": "3d434797207c7a8ae8d0974f67f2397883335f8c295ee88f810ae6d7433e0b33",
+    "build/desktop-msvc/s4-q08-history-windows-motion/bot-route.json": "5d501e36b02302f482d29e212a827823eae8024ffcb1f84bee65cbeda25ff8c5",
+    "build/desktop-msvc/s4-q08-history-windows-motion/diagnostic_bot.jsonl": "ac76aad020c9f199655ffcf6d28c0652b3c847a096828344bf456925c64f3b0a",
+    "build/desktop-msvc/s4-q08-history-windows-motion.log": "f19e6cc9b901b3e37eee6469b65578e7a36734e86fc9e5c5d64c1565279e7e50",
+    "build/desktop-msvc/s4-q08-history-windows-motion-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-history-windows-motion/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-225229.14128": "f59d1293b0fd6a8bdbdb7e47c7ad4aa4eb2fbf2d9675ca7638faf735ac579564",
+    "build/desktop-msvc/s4-q08-history-windows-motion/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-225414.14128": "2802a44216c2a789a317a007a9cb7cc25106ea761f185dd2a27d52c82d8313c5",
+    "build/desktop-msvc/s4-q08-history-windows-motion/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-225430.14128": "405cb73ca741318f58b7d422f8459a786c2d10183ae17970020101f24ecd2390",
+    "build/desktop-msvc/s4-q08-history-windows-motion/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-225551.14128": "4a03057dfa03c347aac0b4fe44706d6e2d4db41c4525f7ed43c75ba9667584d6",
+    "build/desktop-msvc/s4-q08-history-windows-motion/desktop-normal-shutdown.json": "0275412449ed9a6a2bcab34e7f76dd3605e21178dde3af5f2a1a656dd74da5ac"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema":"s4.02.b03.g04.actual-planner-input-observation.v1",
+  "status":"REGISTERED_BEFORE_DIAGNOSTIC_CODE",
+  "source_head":"f6ad41862",
+  "last_proven":"D3/D4 actual unit initial inputs/publications match native;forceCPU and matching diagnostic environment alone do not reproduce native Dirty. Unit demand stays untouched,so the first unexplained difference precedes ExecuteLitApplyPlan dirty admission. Same production object files are linked in both targets;no test stubs replace the planner.",
+  "producer_queue_owner_install_consumer":"Actual section light calculation/certificates -> BuildLitApplyChunkSnapshot -> terminal legal-dark/repair classification -> PlanColumnInstall -> ExecuteLitApplyPlan -> real Dirty/progress -> current publication consumer. Observe actual terminal classification and selected plan at the same call,not reconstructed later.",
+  "changes_allowed":"Expand existing RELIGHT_AUDIT logging to equal-revision enclosed dark terminal decisions,and log actual input/plan scalar fields after PlanColumnInstall. Include this-world address to join only the actual shared fixture from passive report metadata. No state setters,no changed planner conditions,no fabricated inputs,no new fields or observers,no borrowed pointer dereference after a call. Guard allocation/logging behind an explicit diagnostic environment switch;original audit output remains unchanged unless selected.",
+  "finite_cases":["one actual unit current/full without allocation observer,forceCPU absent","one canonical native planner-current/full using original75-file source and original route/limits"],
+  "gates":["same frozen source/head/executable provenance","initial actual current publication preserved","actual terminal input from same-call world joined to metadata","actual plan priority/ordinary Dirty counts and path","terminal process and exact config/source restoration","G04/C04/B03 remain OPEN regardless of diagnostic outcome"],
+  "commands":[". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","python -B tools/release_build_with_provenance.py;exact cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8","cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","python -B <fresh-driver> prepare/build/unit/native/inspect"],
+  "timeouts_seconds":{"build_each":1200,"unit":1200,"native_application":220,"native_wrapper":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-actual-planner-input-diagnostic-r1",
+  "stop_rule":"After these actual inputs are captured,choose the correction only from the first observed divergence;no further environment guesses or unit250/native10 repetition before a demonstrated changed dependency. Preserve all earlier FAIL and accepted G03/C03 evidence. Do not repair a fixture by rebuilding away its asserted unchanged-current condition.",
+  "acceptance":false,
+  "G04_complete":false,
+  "C04_complete":false,
+  "B03_complete":false
+}

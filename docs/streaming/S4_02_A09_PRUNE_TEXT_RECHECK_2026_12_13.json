@@ -1,0 +1,37 @@
+{
+  "reason": "All ten current-adapter test processes returned 0. Historical reader rejects the intentional Log.cpp identity change. Bind only the changed adapter and source snapshot to the new desktop Release proof. Preserve historical reader, prior rejection and every result condition.",
+  "old": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TEXT_2026_12_13.json",
+    "sha256": "2ac6b0ee53c39365af39aca63b3d41577f5e875e5d67d51265684ffc7f6431a2",
+    "bytes": 4157
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_text.py",
+    "sha256": "7f93e101bf7c87efb25d417dec66654e0e11aebc2f85fabb105930fd05823893",
+    "bytes": 6292
+  },
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_text.cpp",
+    "sha256": "3e4e9a1e455e410953b84b160b56f8144ee2bb190302d2f365cda80dfb0f916f",
+    "bytes": 8474
+  },
+  "adapter": {
+    "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\Log.cpp",
+    "sha256": "23d7b3df7d04041e3f6e115cba755732f241c90e1b08ab2d96da655d791138cf",
+    "bytes": 17219
+  },
+  "source": "ea96aace38488c4548c051e60e9a0c90af7ad95af0ae030605fbaf0a97d09de3",
+  "provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1\\release-provenance.json",
+    "sha256": "86032aec96e4d30aeda64f7315c7b16df421d431421f2a989017faaf7cf299f5",
+    "bytes": 362545
+  },
+  "failed": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-prune-r1\\text.outcome.json",
+    "sha256": "3017fccd7e9644efee954fa722bc2b446b68c3f6fb66f40c92f7f6f5f629e137",
+    "bytes": 456
+  },
+  "folder": "C:\\Projects\\Cubatarium\\build\\a09-vamv9_si",
+  "command": "python -B docs/streaming/readers/a09_prune.py --verify",
+  "timeout": 120
+}

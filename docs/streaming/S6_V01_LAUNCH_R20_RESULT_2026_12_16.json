@@ -1,0 +1,366 @@
+{
+  "status": "WIP_FAIL_600S_TIMEOUT_THEN_EVICTION_89064_MS_AFTER_FAR",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R20_2026_12_16.json",
+    "sha256": "2eadb61dfeaed22c18bb7a49ee63fd1beccc2a3c41b2452a69afc3a0c0a27c9f",
+    "bytes": 5613
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_unload_revisit.py",
+      "sha256": "37c938bb4b35becf1bbb8737ce74a758dd7b802fc6186c0081e0f5a4a871ad9c",
+      "bytes": 194
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_unload.py",
+      "sha256": "d7e668eaa4170e8d14a52f284f0f25f8ad23eb3949ad2f4fdcbdb2edefdff526",
+      "bytes": 2176
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "sha256": "87b83b9db17e27b5ed08b8c51d328324c9a636880bf7519df7b4c2e3c349f27a",
+      "bytes": 325760
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Chunks\\ChunkStreamer.cpp",
+      "sha256": "8487ea07bb50ca816d50d8e200d950cbd4aaeaa064526a93dc540d0c292b2f90",
+      "bytes": 55267
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Chunks\\ChunkStreamer.h",
+      "sha256": "df7ed7e6780a600cc92a18e3a8553a12be967d8a3dea12f16097d24dba161080",
+      "bytes": 15574
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ChunkStreamerCommittedColumnTest.cpp",
+      "sha256": "878a72e1fd78236d965692d3fd56c2c7ae09680e476d71bc523a8ac939aecac9",
+      "bytes": 31491
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R20_REPEAT_2026_12_16.json",
+      "sha256": "8844096d9111be507b9c5f2ee0bf0542861771d0cd71bab11bfe2fe99727411a",
+      "bytes": 6885
+    }
+  ],
+  "tests": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r20\\test0.log",
+      "sha256": "d4b4afb7d29c00afbfc265a8d40d12b14393e8e03f9ab8b68b95b463af7249c3",
+      "bytes": 18273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r20\\test1.log",
+      "sha256": "fc5c45aa4e6a54c5972e78e228f130cb89cdf1f2761d4f4dcdb0dc0fd0e48439",
+      "bytes": 499
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r20\\test2.log",
+      "sha256": "72801f39956c3a5dff00a5ec13dd713585c60dfa5fbd6674812da5090d26c46a",
+      "bytes": 488
+    }
+  ],
+  "runs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r20\\run.log",
+      "sha256": "f5e4f0588babcac21cc41f8734c193ffda75470e618fdc3028e1ecf4781f69f1",
+      "bytes": 3251
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r20\\repeat.log",
+      "sha256": "c2197980763722a62453c93c0a692381d4f6527bcd58cf65935d734595da1a52",
+      "bytes": 3837
+    }
+  ],
+  "replay": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r20\\analysis.json",
+    "sha256": "e5b9bc9ef3dc71200f63b10085d90090e77e2d0fa12a67215bfb74322e8613ad",
+    "bytes": 8668
+  },
+  "results": {
+    "status": "FAIL",
+    "components": {
+      "runtime": "PASS",
+      "route": "FAIL",
+      "startup": "PASS",
+      "visual": "UNTESTED",
+      "inspection": "PASS",
+      "route_path": "PASS",
+      "world_actions": "UNTESTED",
+      "build_provenance": "PASS",
+      "performance": "UNTESTED",
+      "normal_shutdown": "PASS"
+    },
+    "lifecycle": {
+      "schema": "engine-round-trip-evidence.v1",
+      "status": "FAIL",
+      "reason": "initial_cohort_not_evicted",
+      "scope": "observed motor excursion, return and initial resident-section retirement/fresh disk reload; no pixel/light/performance acceptance",
+      "coord": [
+        1,
+        -4,
+        3
+      ]
+    },
+    "incarnations": [
+      2,
+      4201
+    ],
+    "batches": [
+      "15436",
+      "15885",
+      "16249",
+      "16309",
+      "17031",
+      "17173",
+      "17857",
+      "18484",
+      "18961",
+      "20329",
+      "20510",
+      "22217",
+      "24899",
+      "25905"
+    ],
+    "trace_summary": "[ChunkResidencySummary] buffered=1 reserved=108 published=108 dropped=0 unpublished=0 complete=1",
+    "original": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_155577fd9b054afb933ea18c186ba61f\\chunks\\1_-4_3.cchunk",
+      "sha256": "6f482521c359fc6015fe908c4dc7dcde32a40992ade3cd7c0a5f4f314a8547d4",
+      "section": [
+        1,
+        -4,
+        3
+      ],
+      "local": [
+        6,
+        15,
+        3
+      ],
+      "id": 376
+    },
+    "final": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\worlds\\EngineSmoke_c8e34db0d4ce4cea8a48e0d30f4c4157\\chunks\\1_-4_3.cchunk",
+      "sha256": "a8e3505be70348a9109c1d214a7440eae94d1fc608fd9722f7e459e0e859efb7",
+      "section": [
+        1,
+        -4,
+        3
+      ],
+      "local": [
+        6,
+        15,
+        3
+      ],
+      "id": 0
+    },
+    "camera": {
+      "schema": "engine-source-camera-reference.v1",
+      "status": "UNTESTED",
+      "reason": "missing_verified_material_action",
+      "scope": "Declared roofed AIR, sky0 and15-Manhattan canonical CPU values before/after one verified source edit; no GPU/shader, lifetime or publication-latency acceptance"
+    },
+    "draw": {
+      "schema": "engine-source-draw-reference.v1",
+      "status": "UNTESTED",
+      "reason": "missing_verified_source_camera_contract",
+      "camera": {
+        "schema": "engine-source-camera-reference.v1",
+        "status": "UNTESTED",
+        "reason": "missing_verified_material_action",
+        "scope": "Declared roofed AIR, sky0 and15-Manhattan canonical CPU values before/after one verified source edit; no GPU/shader, lifetime or publication-latency acceptance"
+      }
+    },
+    "diagnostic_only": {
+      "counts": {
+        "before": 921,
+        "before_changed_region": 921,
+        "unordered": 1,
+        "after": 2395,
+        "after_changed_region": 614
+      },
+      "examples": [],
+      "frame_range": [
+        0,
+        3316
+      ],
+      "frames": 3317,
+      "reported": 3317,
+      "world_epochs": [
+        4
+      ]
+    },
+    "hashes": {
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-025906.20432": "b117936b75c4a2dfd18bedcbc5b419e2c43f3dec2f169b30600d87b73c772598",
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-030434.20432": "b79a685be5e7f553c712eb1ab10dddb4d3450869af08e39a1ba0774f02efc08d",
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-030828.20432": "8bcbd0b60fa60d8a4925dc27846f5efb8661ec2eab763530e2cb883c6abbc363",
+      "bot-route.json": "8b1901c4c3a744f2237ee8b7960f1505124a4288ce9ccdaa5eedf37f00c3d395",
+      "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+      "config.unpacked-meshing.json": "f97076f2078d1f94756c4c60bf2b5d8839253b533ac0bfff67964579e46cecde",
+      "desktop-normal-shutdown.json": "d9f41bc38791fdce789b3121f721a2711ebea33c614395b2d861e3beb02743b4",
+      "evidence-report.json": "de2c37d1677ca122b1415de4d9c4aa16178cc6597579a293fbb430e84eb70720",
+      "flight_sim_report.json": "ba65b277c7bb0c64fbd85d43b93ed710b9923a510d6d8168d34e0d0ddf5bf932",
+      "legacy-gates.json": "647f8a0b029c568195d146408803dd280e5b7c55a5f037f779838b67512c0fd0",
+      "mesh-publication-diagnostics.json": "2dfa428aa229e4ec2ffc961ae23f52e3c1fbfbcc668ec65b953175491b8de19a",
+      "movement_diagnostics.json": "408f543087d85aefeda4f2b3ced7369880d47c781e0df4af575a1b6abd901f90",
+      "ordered-route-path-evidence.json": "f76228de3ec121f0ec00f8b1e530c75ef767b5090606914a98d2a512ade9cbb9",
+      "round-trip-evidence.json": "e30ab430ceccf976ddba51f7a840e05904d6b77623e4f0c74a7dd57da2bb5b14",
+      "route.json": "28dcf70363f07b5f07586a9af68441d543d7b0e4b404fa749220a7db93497cb0",
+      "smoke-verdict.json": "fb937d3c2c0756b849fc11b43a69182405be884ac9103e511ee1d3ca3bffa26c",
+      "source-observation-scene.json": "d280fd20dba375780a8904813878bfc03bd8ca65b08ae9459dcbaedd30e5a25f",
+      "world-actions-evidence.json": "2fa52fa8a3c4fb12bcf5155302103e2bab662eee7b07036bacedfee1b6319fab",
+      "world-actions.json": "9f659ac9eddcc55c18c8370cef305e7e988f6617cbf449ba39f1ddf0382d64a9",
+      "round-trip-residency.log": "df13ed3396a516c8ddb15482159050e3770c46283d5b5fd39eb899fb930c27a9"
+    },
+    "far_tick": 373557108,
+    "jobs": {
+      "15436": {
+        "start": 373407168,
+        "ack": 373407369,
+        "ok": true,
+        "write_ms": 201,
+        "decision": "unload_stamp_changed",
+        "tick": 373416412,
+        "wait_ms": 9043
+      },
+      "15885": {
+        "start": 373416413,
+        "ack": 373416629,
+        "ok": true,
+        "write_ms": 216,
+        "decision": "unload_stamp_changed",
+        "tick": 373424536,
+        "wait_ms": 7907
+      },
+      "16249": {
+        "start": 373424537,
+        "ack": 373424802,
+        "ok": true,
+        "write_ms": 265,
+        "decision": "unload_stamp_changed",
+        "tick": 373426245,
+        "wait_ms": 1443
+      },
+      "16309": {
+        "start": 373426246,
+        "ack": 373426558,
+        "ok": true,
+        "write_ms": 312,
+        "decision": "unload_stamp_changed",
+        "tick": 373442460,
+        "wait_ms": 15902
+      },
+      "17031": {
+        "start": 373442462,
+        "ack": 373442761,
+        "ok": true,
+        "write_ms": 299,
+        "decision": "unload_stamp_changed",
+        "tick": 373445240,
+        "wait_ms": 2479
+      },
+      "17173": {
+        "start": 373445241,
+        "ack": 373445565,
+        "ok": true,
+        "write_ms": 324,
+        "decision": "unload_stamp_changed",
+        "tick": 373464260,
+        "wait_ms": 18695
+      },
+      "17857": {
+        "start": 373464261,
+        "ack": 373464434,
+        "ok": true,
+        "write_ms": 173,
+        "decision": "unload_stamp_changed",
+        "tick": 373478428,
+        "wait_ms": 13994
+      },
+      "18484": {
+        "start": 373478429,
+        "ack": 373478770,
+        "ok": true,
+        "write_ms": 341,
+        "decision": "unload_stamp_changed",
+        "tick": 373484773,
+        "wait_ms": 6003
+      },
+      "18961": {
+        "start": 373484774,
+        "ack": 373485141,
+        "ok": true,
+        "write_ms": 367,
+        "decision": "unload_stamp_changed",
+        "tick": 373508162,
+        "wait_ms": 23021
+      },
+      "20329": {
+        "start": 373508164,
+        "ack": 373508241,
+        "ok": true,
+        "write_ms": 77,
+        "decision": "unload_stamp_changed",
+        "tick": 373513382,
+        "wait_ms": 5141
+      },
+      "20510": {
+        "start": 373513384,
+        "ack": 373513684,
+        "ok": true,
+        "write_ms": 300,
+        "decision": "unload_stamp_changed",
+        "tick": 373542792,
+        "wait_ms": 29108
+      },
+      "22217": {
+        "start": 373542794,
+        "ack": 373543082,
+        "ok": true,
+        "write_ms": 288,
+        "decision": "unload_stamp_changed",
+        "tick": 373597803,
+        "wait_ms": 54721
+      },
+      "24899": {
+        "start": 373597804,
+        "ack": 373598115,
+        "ok": true,
+        "write_ms": 311,
+        "decision": "unload_stamp_changed",
+        "tick": 373626653,
+        "wait_ms": 28538
+      },
+      "25905": {
+        "start": 373626654,
+        "ack": 373626831,
+        "ok": true,
+        "write_ms": 177,
+        "decision": "disk_save_committed",
+        "tick": 373646172,
+        "wait_ms": 19341
+      }
+    },
+    "events": [
+      {
+        "name": "remove",
+        "tick": 373646172,
+        "relative_to_far_ms": 89064,
+        "value": "2"
+      },
+      {
+        "name": "disk_column_queued",
+        "tick": 373711347,
+        "relative_to_far_ms": 154239,
+        "value": "30019"
+      },
+      {
+        "name": "disk_column_complete",
+        "tick": 373733019,
+        "relative_to_far_ms": 175911,
+        "value": "30019"
+      }
+    ],
+    "trace": "df13ed3396a516c8ddb15482159050e3770c46283d5b5fd39eb899fb930c27a9",
+    "poses": "a14301dc8fe700508f429d473b063fa561e31b9f8922628b2fcb9c5dd37feba6"
+  },
+  "scope": "WIP only. Fixed queue passed deterministic checks, native timeout then normal shutdown with 13 superseded writes of 14. Initial incarnation 2, final 4201 after deadline. No performance or acceptance claim. R19 and R20 offline replay unchanged."
+}

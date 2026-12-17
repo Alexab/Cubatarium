@@ -1,0 +1,47 @@
+{
+  "status": "PASS_COMMITTED_C07_COORDINATOR15_LOGICAL_BRANCH_DISPOSITIONS",
+  "path": "S4.02/A05/N14/M05/C07",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C07_COORDINATOR15_REUSE_CONTRACT_2026_12_12.json",
+    "sha256": "c9a09011c421e0cf3b02badb53bfdabe86d9ad244b0b129676099f4ce85b5a16",
+    "bytes": 3050
+  },
+  "context_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C07_O37_CONTEXT_ADDENDUM_2026_12_12.json",
+    "sha256": "1d6052cdc93ef27af918c160f3e31a5c5280dd45fe132b8803b4dc0103496c57",
+    "bytes": 1153
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c07-coordinator15-r1\\verification.json",
+    "sha256": "c598a35b7815aed082d275ceb46968397e056f172c4728a86a1b622b7bb8f492",
+    "bytes": 176473
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m05_c07_coordinator15_verify.py",
+    "sha256": "c47915ad645292e289ee802fe76be47b759640e2c4ca43375d9683b728edb7e5",
+    "bytes": 13686
+  },
+  "disposition_table": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C07_COORDINATOR15_DISPOSITIONS_2026_12_12.json",
+    "sha256": "62f73092883048ebc104daa2ddd4b4e06ea8ff23b8430b2f0e0875b99f4c09d0",
+    "bytes": 172284
+  },
+  "source_sha256": "0a423a80f561bd6188aeedc9c06355c95168d4712dd5f43ae4c38a123f7ce91b",
+  "coordinator_rows_qualified": 15,
+  "current_desktop_total": 3,
+  "reused_logical_rows": 14,
+  "native_pending_dependency_rows": 55,
+  "current_rejected_recovery_cases": 2,
+  "verified_reference_count": 547,
+  "negative_reader_controls": 6,
+  "reader_overconstraint_FAIL_preserved": true,
+  "source_world_and_config_restored": true,
+  "C07_complete": false,
+  "M05_cases": "6/8",
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c07-coordinator15-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C07 remaining55 native source dependency dispositions. Coordinator15 now qualified:current desktop O37 actual GL4.3/compute+SSBO positive limits/GPU progress/current mesh/native mandatory components PASS;other14 logical native branches reused by exact current C04 shared Configure/Operation/Finish and selected/profile/regime/GL proofs. Two current actual rejected-recovery controls pass normal source/data/record/current successor and real peer generation joins. Coverage observational packed-key read adapted to exact target0 only;native operation/recovery and WindowManager/app dispatch exact inverse or unchanged. C05 source proof joins sole post-C04 production reset-queue clear;selected shared fixture closure excludes reset. Current C07 total3 desktop executions+14 property-specific logical REUSE,55 other original rows PENDING in6 families:g02(1),g03(4),g04(10),g05(other30),legacy-enclosure6,trusted4. Table COORDINATOR15_DISPOSITIONS supersedes pending15 of original table;old artifacts unchanged. Next register finite55-family producer/queue/consumer source map and bounded fixture input enclosure against accepted C02 arithmetic/D01 and C03 key identities;common exact shared native/unit functions and no-reset/no-changed-Tick closure must be proved per family. Reuse accepted component/source/GL evidence only at exact dependencies;execute unresolved affected rows only. Do not blanket rerun55 or infer global N/full S6. Then C07 acceptance and C08 complete M05 aggregate/commit witness. M05 remains6/8(C01-C06),C07/C08 OPEN;N14 4/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all M06/M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and stage exits. Full N14 final Release matrix remains M07;C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast. No audit restart,OS/disk enumeration,Debug,agents or unsupported GPU-parity/performance/native-matrix PASS."
+}

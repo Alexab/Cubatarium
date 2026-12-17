@@ -1,5 +1,6 @@
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Core/Json/JsonVec.h"
+#include "Core/Memory/VisualAssetCensus.h"
 #include "Core/Sort/CatalogSortUtil.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
@@ -38,6 +39,13 @@ CreatureAnimationClipDef ReadClipDef(const nlohmann::json &clipJson)
 }
 
 } // namespace
+
+void UCreatureDefinitionStorage::InspectVisualAssets(VisualAssetCensus &census, VisualAssetOwner owner) const
+{
+  const std::shared_lock lock(DefinitionsMutex);
+  for (const auto &entry : Definitions)
+    census.Add(entry.second.visual.RigidParts, owner);
+}
 
 void UCreatureDefinitionStorage::Load(const std::string &folder)
 {
@@ -262,12 +270,10 @@ void ParseVisualSpec(const nlohmann::json &vis, CreatureDefinition &def,
   {
     const std::string speciesDir =
         std::filesystem::path(path).parent_path().string();
-    std::vector<CreatureVisualPartDef> rigidParts;
-    if (CreatureRigidModelCache::Instance().LoadParts(
-            speciesDir, def.visual.rigidModelPath, rigidParts))
-    {
-      def.visual.Parts = std::move(rigidParts);
-    }
+    def.visual.RigidParts = CreatureRigidModelCache::Instance().LoadParts(
+        speciesDir, def.visual.rigidModelPath);
+    if (def.visual.RigidParts)
+      CreatureRigidModelParts{}.swap(def.visual.Parts);
   }
   if (vis.contains("geometry") || vis.contains("geometry_file") ||
       vis.contains("animation_profile"))

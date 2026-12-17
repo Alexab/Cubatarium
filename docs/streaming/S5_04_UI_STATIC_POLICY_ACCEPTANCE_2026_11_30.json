@@ -1,0 +1,348 @@
+{
+  "schema": "s5.04.ui-static-policy-acceptance.v1",
+  "status": "PASS_ORIGINAL_SEPARATE_UI_STATIC_SEMANTICS_WITH_SCOPED_FRAMEBUFFER_ISOLATION_PARENT_OPEN",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "scope": "Original S5.04 explicit UI/static semantics recorded for five named caller families, with linked historical GUI/studio/effect receipts and new controlled ordinary rat creature-preview framebuffer isolation. Generic static world geometry remains a world-field consumer.",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_SKINNED_RAT_BODY_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 24995,
+    "sha256": "6a201d0fda8d90d72718735620ae9101cbb1806b950bfc109cb653412b70bc3c"
+  },
+  "authority": [
+    {
+      "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "size_bytes": 52951,
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7"
+    },
+    {
+      "path": "build/desktop-msvc/s5-ui-static-policy/baseline-masters-298a776ff/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 182384,
+      "sha256": "5806b9eb9ccaa56834aa778f1d52353672a756b9d15672ee0900475fa3ba16f2"
+    }
+  ],
+  "source_policy": {
+    "path": "build/desktop-msvc/s5-ui-static-policy/source-policy-r1.json",
+    "size_bytes": 34576,
+    "sha256": "5400b3dd1a6bdfa565763a5b80784e6c4a380b14c23dee22409fb267d5543566"
+  },
+  "classifications": [
+    {
+      "id": "ui_icon_prefab_texture",
+      "classification": "INTENDED_UNLIT_PRESENTATION"
+    },
+    {
+      "id": "ui_modern_item_presentation",
+      "classification": "INTENDED_PRESENTATION_PROFILE_INDEPENDENT_OF_WORLD_FIELD"
+    },
+    {
+      "id": "fp_studio_default_options",
+      "classification": "INTENDED_STUDIO_PRESENTATION_WITH_DEFAULT_WORLD_OPT_INS_DISABLED"
+    },
+    {
+      "id": "creature_preview",
+      "classification": "INTENDED_UNLIT_PREVIEW_DEDICATED_PROGRAMS"
+    },
+    {
+      "id": "emissive_effect_billboard",
+      "classification": "INTENDED_EMISSIVE_UNLIT_WORLD_EFFECT"
+    }
+  ],
+  "source_policy_resolution": "Pre-GL inventory pending status is preserved as immutable lineage. This receipt supplies the stated missing default creature-preview case. Source policy applies to named callsites, not every renderer sharing a fragment file. Modern item/studio local presentation lighting remains a presentation profile, not a claim all previews have flat unlit material.",
+  "reused_scoped_proofs": [
+    {
+      "path": "docs/streaming/S5_04_LEGACY_FP_FIELD_GL_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 6555,
+      "sha256": "7ca8dc46943c2bd7f9498a1701114a1fa7c3777e1e42f2d46a2405593c9cef30"
+    },
+    {
+      "path": "docs/streaming/S5_04_EFFECT_BILLBOARD_FIELD_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 2749,
+      "sha256": "2bde829e23d78d853ecd35795837c7acc5ec7dde3b2f588430b227f12027298d"
+    }
+  ],
+  "reused_proof_scope": "Existing actual legacy GUI icon/studio after world gain.25, and explicit emissive effect billboard Lit0/followingworld restore1 retain their original source/asset scopes. Seven linked prior artifact hashes revalidated. No repeat native scene or broad new per-asset matrix.",
+  "implementation": {
+    "observer_commit": "27e7e9d68",
+    "driver_final_commit": "592219a8df16cb48d95014fd2a0bf3d486c8bab8",
+    "source_sha256": "6dd30585e2040813a76c300cc688a2dcc2b5da84f7a98b5a62b097d4836a4429",
+    "exe_sha256": "b4f1bf36f2159cfac6bd717c44f1c88022a07e856f62af268aa8a156a159ecec",
+    "behavior": "Optional lifetime-scoped TLS observation after the actual preview skinned DrawElements. No new persistent renderer fields, normal path GL queries, field requests or shader/material writes. Ordinary RenderToUniqueTexture exact icon defaults64x64/yaw45/pitch32, no QAframing/pose or asset replacement.",
+    "source_program_policy": "World named creature/creature_skinned programs are separate from creature_preview/creature_preview_skinned; defaults Lit0/Fog0 and white tint for creature preview. Local preview inputs/queue/FBO do not request world-field samples.",
+    "world_predecessor_control": "Same real rat source geometry, actual MVP and equal17matrix contents retained under two distinct shared_ptr identities so each controlled predecessor uploads its own palette after UI reuse. Explicit world-program lit1/sky0 orsky1, not a native physical-field claim."
+  },
+  "actual_GL": {
+    "status": "PASS",
+    "driver": "AMD Radeon (TM) Graphics",
+    "version": "3.3.0 Core Profile Context 22.20.27.09.230330",
+    "world_covered_pixels": 152,
+    "world_changed_rgb_pixels": 152,
+    "preview_covered_pixels": 389,
+    "preview_rgba_bytes": 16384,
+    "preview_rgba_equal": true,
+    "samples_passed_per_preview": 714,
+    "preview_background_rgba": [
+      25,
+      23,
+      21,
+      255
+    ],
+    "programs": {
+      "world": 6,
+      "preview": 15
+    },
+    "body_texture": 1,
+    "framebuffers": {
+      "world": 2,
+      "preview": 1
+    },
+    "palette_buffer": 1,
+    "ordinary_draw": "480vertices/720indices/17bones, actual source body texture/unit0, dedicated programLit0/Fog0/white tint. Returned texture matches actual FBO color attachment each phase; names may be recycled after previous texture destruction.",
+    "readback": "All four16,384B RGBA8 transfers restore exact prior GL state with all error groups empty. Whole preview identical, world covered alpha mask unchanged but all152 covered RGB differ.",
+    "palette_evidence_limit": "Actual driver reads and compares all17 predecessor GPU matrices to identical input contents. Raw JSON retains scalar handles/counts/geometry hashes and both bound MVPs, not matrix arrays; offline verifier does not claim independently reconstructing that palette from this receipt."
+  },
+  "independent_reference": {
+    "schema": "s5.04.creature-preview-light-isolation-reference.v1",
+    "passed": true,
+    "driver_sha256": "429eb1c6ba7ebb443dc91fc7efd3eef758498707554d6c9c060162c60fd667a5",
+    "rgba_sha256": {
+      "driver-preview-isolation-r1-world-sky0.rgba8": "962a27114c3666c0f7f42b819c007382720afc21e574678f78603a5f3dfd4525",
+      "driver-preview-isolation-r1-preview-sky0.rgba8": "8365b159fb0ecc9c19be61c293bde058fc7cf657880f9334d23524f0ee263310",
+      "driver-preview-isolation-r1-world-sky1.rgba8": "018e27b0d8faf8389a210104328bad8b07060c2216f69759d19243ecb6824877",
+      "driver-preview-isolation-r1-preview-sky1.rgba8": "8365b159fb0ecc9c19be61c293bde058fc7cf657880f9334d23524f0ee263310"
+    },
+    "source_sha256": {
+      "C:\\Projects\\Cubatarium\\models\\creatures\\rat\\creature.json": "ddf2026fcdfa5e77ff0b51e2ad7af70262d11743a72a87e01469f9828492d9f1",
+      "C:\\Projects\\Cubatarium\\models\\creatures\\rat\\model.gltf": "e7000906c235448f2d543e6d29d982af1da4fa614109dd49fa870817a65f73b7",
+      "C:\\Projects\\Cubatarium\\models\\creatures\\rat\\model.bin": "4f03c30ad696771fdd643a6acb8dc13fa83629a2cbbdde265cff4a4149a6295c",
+      "C:\\Projects\\Cubatarium\\models\\creatures\\rat\\textures\\body.png": "e53f7470d8c4663e2937cd4582caefd5e6159db8000892e04f1af7a575c047f6",
+      "C:\\Projects\\Cubatarium\\bin\\models\\creatures\\rat\\creature.json": "ddf2026fcdfa5e77ff0b51e2ad7af70262d11743a72a87e01469f9828492d9f1",
+      "C:\\Projects\\Cubatarium\\bin\\models\\creatures\\rat\\model.gltf": "e7000906c235448f2d543e6d29d982af1da4fa614109dd49fa870817a65f73b7",
+      "C:\\Projects\\Cubatarium\\bin\\models\\creatures\\rat\\model.bin": "4f03c30ad696771fdd643a6acb8dc13fa83629a2cbbdde265cff4a4149a6295c",
+      "C:\\Projects\\Cubatarium\\bin\\models\\creatures\\rat\\textures\\body.png": "e53f7470d8c4663e2937cd4582caefd5e6159db8000892e04f1af7a575c047f6",
+      "C:\\Projects\\Cubatarium\\shaders\\vshader_creature_skinned.glsl": "db13e1cc1302ebdf9409bbe6a8e2d4e9dcd28c9f11586a51283d912361ecb0c4",
+      "C:\\Projects\\Cubatarium\\bin\\shaders\\vshader_creature_skinned.glsl": "db13e1cc1302ebdf9409bbe6a8e2d4e9dcd28c9f11586a51283d912361ecb0c4",
+      "C:\\Projects\\Cubatarium\\shaders\\fshader_creature_skinned.glsl": "7ce84ae039cbf2a6089ffaacd28506199432f72ef4e7b8bb5f888e0c71d9930e",
+      "C:\\Projects\\Cubatarium\\bin\\shaders\\fshader_creature_skinned.glsl": "7ce84ae039cbf2a6089ffaacd28506199432f72ef4e7b8bb5f888e0c71d9930e"
+    },
+    "phases": [
+      "world_sky_zero",
+      "world_sky_one"
+    ],
+    "programs": {
+      "world": 6,
+      "preview": 15
+    },
+    "body_texture": 1,
+    "framebuffers": {
+      "world": 2,
+      "preview": 1
+    },
+    "palette_buffer": 1,
+    "source_geometry_hashes": [
+      6041193156926765157,
+      6925054759587160229,
+      12529726006467511941,
+      2231730959104792453
+    ],
+    "bound_preview_mvp": [
+      -1.345593810081482,
+      0.7130559086799622,
+      0.3622029721736908,
+      0.35979631543159485,
+      0.0,
+      1.613798975944519,
+      -0.3200783431529999,
+      -0.3179515600204468,
+      1.3455935716629028,
+      0.7130560278892517,
+      0.36220303177833557,
+      0.3597963750362396,
+      -0.16819922626018524,
+      -0.41693493723869324,
+      1.7317808866500854,
+      1.9196096658706665
+    ],
+    "world_covered_pixels": 152,
+    "world_changed_rgb_pixels": 152,
+    "preview_covered_pixels": 389,
+    "preview_rgba_bytes": 16384,
+    "preview_rgba_equal": true,
+    "scope": "same-context ordinary 64x64 real rat RGBA preview after two controlled lit world field pairs"
+  },
+  "negative_controls": {
+    "passed": 4,
+    "names": [
+      "world-program-in-preview",
+      "lit-preview-issue",
+      "changed-preview-body-rgb",
+      "no-world-optical-contrast"
+    ],
+    "pristine_restored_full_reference_byte_equal": true,
+    "reference_sha256": "2838575051e724355488357e72d00221a628c99e1582ae5e23557b73a16bb4df",
+    "original_inputs_unchanged": true,
+    "scope": "Wrong dedicated-program and Lit0 each alter one JSON leaf; changed preview body byte and removed world contrast coherently update only their raw FNV receipt, so semantic independence/contrast gates reject them rather than incidental hash mismatch."
+  },
+  "artifacts": {
+    "implementation-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/implementation-prereg-r1.json",
+      "size_bytes": 2635,
+      "sha256": "463ba155f017c31263e14b3e525c336f9eab5423d8f6e952496a6b775a4466b6"
+    },
+    "source-policy-r1.json": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/source-policy-r1.json",
+      "size_bytes": 34576,
+      "sha256": "5400b3dd1a6bdfa565763a5b80784e6c4a380b14c23dee22409fb267d5543566"
+    },
+    "source-policy-r1.pre-observer.json": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/source-policy-r1.pre-observer.json",
+      "size_bytes": 32328,
+      "sha256": "71bc8dc38a5055794ee8fc3c6c589f589b6136bd05161a68940d02c76a11c372"
+    },
+    "source-policy-r1.frozen-11-pins.json": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/source-policy-r1.frozen-11-pins.json",
+      "size_bytes": 33051,
+      "sha256": "1a05836a96c3a8f555e584f39440c46ed262cea58eafd0cad45e4ced8a844bfc"
+    },
+    "write-source-policy-r1.py": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/write-source-policy-r1.py",
+      "size_bytes": 13582,
+      "sha256": "b4894fc1e1a81e707d36b046b1e15bdb30e986f230ea052f2afec569d372aa58"
+    },
+    "driver-preview-isolation-r1.json": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/driver-preview-isolation-r1.json",
+      "size_bytes": 13324,
+      "sha256": "429eb1c6ba7ebb443dc91fc7efd3eef758498707554d6c9c060162c60fd667a5"
+    },
+    "driver-preview-isolation-r1.log": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/driver-preview-isolation-r1.log",
+      "size_bytes": 153,
+      "sha256": "eccafe588ac2a1e63b226b5872f5d4a014e80ae37879ad5d108e8db49830978f"
+    },
+    "preview-reference-r1.json": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/preview-reference-r1.json",
+      "size_bytes": 3430,
+      "sha256": "2838575051e724355488357e72d00221a628c99e1582ae5e23557b73a16bb4df"
+    },
+    "preview-reference-r1.log": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/preview-reference-r1.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "actual-copy-controls-r1/controls-summary.json": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/actual-copy-controls-r1/controls-summary.json",
+      "size_bytes": 8183,
+      "sha256": "004357758fbe8942f3f221a81887299ad10d18b23d1b500255375c7a94110692"
+    },
+    "actual-copy-controls-r1.py": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/actual-copy-controls-r1.py",
+      "size_bytes": 7196,
+      "sha256": "c0083594c4c7388cd87538c089340f56f780e47226eac0c0d203aa40dde16603"
+    },
+    "actual-copy-controls-r1.log": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/actual-copy-controls-r1.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verify-preview-isolation.py": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/verify-preview-isolation.py",
+      "size_bytes": 11078,
+      "sha256": "deda05f6974334a8ca7bad30e8bb16b2bd29f714cd23f9b2b878fe3c02395876"
+    },
+    "driver-release-build-r1.log": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/driver-release-build-r1.log",
+      "size_bytes": 16466,
+      "sha256": "6b28a4236933f07cf6ce0f4c682a2bfbf7988138273de08c2c80416a7d527fc1"
+    },
+    "desktop-release-build-r1.log": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/desktop-release-build-r1.log",
+      "size_bytes": 15977,
+      "sha256": "a0af773d5733d2ae7de218f56da0ecdc918f29799983efe4fc09d0618ebb6cf8"
+    },
+    "current-release-provenance.json": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/current-release-provenance.json",
+      "size_bytes": 320284,
+      "sha256": "3c1b3eed21df2e6b2b36dd3dd71696d692d7abf7d43574fd21ba8a081add13fc"
+    },
+    "protected-before-r1.json": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/protected-before-r1.json",
+      "size_bytes": 51110,
+      "sha256": "637f35463d5a5a6c9d4d66106eeaf3ce9291fc6076263ebb6aecd7fbab77491d"
+    },
+    "runtime-preservation-r1-final.json": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/runtime-preservation-r1-final.json",
+      "size_bytes": 3330,
+      "sha256": "a5d56fdb202324b5d906772e203c602ffd248a5b9bf56260c4e10b6c488a5537"
+    },
+    "driver-preview-isolation-r1-world-sky0.rgba8": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/driver-preview-isolation-r1-world-sky0.rgba8",
+      "size_bytes": 16384,
+      "sha256": "962a27114c3666c0f7f42b819c007382720afc21e574678f78603a5f3dfd4525"
+    },
+    "driver-preview-isolation-r1-preview-sky0.rgba8": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/driver-preview-isolation-r1-preview-sky0.rgba8",
+      "size_bytes": 16384,
+      "sha256": "8365b159fb0ecc9c19be61c293bde058fc7cf657880f9334d23524f0ee263310"
+    },
+    "driver-preview-isolation-r1-world-sky1.rgba8": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/driver-preview-isolation-r1-world-sky1.rgba8",
+      "size_bytes": 16384,
+      "sha256": "018e27b0d8faf8389a210104328bad8b07060c2216f69759d19243ecb6824877"
+    },
+    "driver-preview-isolation-r1-preview-sky1.rgba8": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/driver-preview-isolation-r1-preview-sky1.rgba8",
+      "size_bytes": 16384,
+      "sha256": "8365b159fb0ecc9c19be61c293bde058fc7cf657880f9334d23524f0ee263310"
+    }
+  },
+  "baseline_masters": [
+    {
+      "path": "build/desktop-msvc/s5-ui-static-policy/baseline-masters-298a776ff/ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json",
+      "size_bytes": 181147,
+      "sha256": "9435a22e83aecfdfa65dbac6b307999ebb339b666e9c85ca0c77ab8845c9aef9"
+    },
+    {
+      "path": "build/desktop-msvc/s5-ui-static-policy/baseline-masters-298a776ff/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 182384,
+      "sha256": "5806b9eb9ccaa56834aa778f1d52353672a756b9d15672ee0900475fa3ba16f2"
+    },
+    {
+      "path": "build/desktop-msvc/s5-ui-static-policy/baseline-masters-298a776ff/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 121768,
+      "sha256": "e518714ed4321a8483102cb5bb7e75e474dc6f11ba2f03e11a7330d1409e4c24"
+    },
+    {
+      "path": "build/desktop-msvc/s5-ui-static-policy/baseline-masters-298a776ff/ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+      "size_bytes": 1025082,
+      "sha256": "13e0abed1c5209dc6d403f932a708617eb1cdc54eb4e83697e6e861170a0bef7"
+    },
+    {
+      "path": "build/desktop-msvc/s5-ui-static-policy/baseline-masters-298a776ff/S4_02_QUEUE_LIFECYCLE_CARD_2026_11_20.md",
+      "size_bytes": 1224005,
+      "sha256": "ba0e2cde588ad1894d190a31a171c3451cd9c40abd926a58b45bc45c4b77db86"
+    },
+    {
+      "path": "build/desktop-msvc/s5-ui-static-policy/baseline-masters-298a776ff/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "size_bytes": 192962,
+      "sha256": "95e8d1df940fd5cd873a64e3ab63c499bef8c29afc82fb1056026a3951ac6c5e"
+    }
+  ],
+  "preservation": {
+    "path": "build/desktop-msvc/s5-ui-static-policy/runtime-preservation-r1-final.json",
+    "size_bytes": 3330,
+    "sha256": "a5d56fdb202324b5d906772e203c602ffd248a5b9bf56260c4e10b6c488a5537"
+  },
+  "no_native_runs": true,
+  "limitations": [
+    "Source classification covers five named caller families. New actual framebuffer proof is one ordinary default rat skinned icon under controlled desktop GL predecessors; it is not universal UI pixel/color/backend acceptance.",
+    "UI/static presentation exception does not exempt placed prefabs, terrain or textured/rigid world parts from physical scene-light authority.",
+    "Original rigid-world row, S5.05 CPU/GPU/backend construction and S6 scenarios/performance/memory remain separate required gates. Unproven additional asset/clip variants do not automatically create new mandatory full combinatorial matrices.",
+    "S4.02 E11/C06/E12 W81 provider/whole-runtime boundary and full original S0-S6/historical9pending/requested2k versus actual1924x1055 scope remain OPEN."
+  ],
+  "package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

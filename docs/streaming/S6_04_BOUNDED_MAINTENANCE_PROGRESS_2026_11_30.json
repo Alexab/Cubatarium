@@ -1,0 +1,742 @@
+{
+  "schema": "s6.04.bounded-maintenance-progress.v1",
+  "status": "PASS_TWO_SCOPED_PATHS_WHOLE_S6_04_OPEN",
+  "package": "S6.04",
+  "package_status": "OPEN",
+  "contract_steps": [
+    40,
+    41
+  ],
+  "source_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+  "source_checkpoint": [
+    {
+      "path": "src/App/Platform/CatalogRuntimeDomainProbe.h",
+      "sha256": "9a30820f839690d575ffa333f553d99ae96620001cbe1d891226f6a27ca6bfc7",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "d2686e8c2510118199e2b6aaee9b37cf21d76db73126477bcb17250192f19fbe",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Mesh/ChunkMeshCache.cpp",
+      "sha256": "1c6986c9de589119b5a4455a86493d42d27537d846b89530f94838cc5b734756",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "83f8962d43235efc1f33078c45e33e33326808062e88a61fb951da23f5b88f61",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Mesh/ChunkMeshCache.h",
+      "sha256": "15cbaa4f3597e0d536578dbeb99409895f707faf7aa00422c02dcad617f2df01",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "999e42bbc4f2ad533326806f2fa0c24fe6210c4387813e12c5b7676a74d697b0",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Mesh/MeshReconcileSnapshot.h",
+      "sha256": "7c97821b638b93ae4e8a37561b4b52ceeeec167166a5be98c34c0a9370701e4d",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "f57d6118d2c43b7ef38558d3ff25a42c3ade314648444c4b4ae396f022654402",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/ChunkRenderDemandTest.cpp",
+      "sha256": "e859fe8d4f13a51b06f7b0f2f110e125cf62b55426bb5ded1dc8f4a384860bf4",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "cd8079951ea3e2230894fe04fdeb739ab2ca6abd599c36457ddd92f41bec57e3",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/FieldLifecycleRegressionFixture.h",
+      "sha256": "374bd8fda3cf7d7713a1f9e2a9639464daf56b43eea9708b0ef5eba93fdd593e",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "0763837b4f3cbbcb25088aa2993d745cd62dede9cc0bc8854de8947e56c1a49c",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/LegacyFpItemFieldDriverTest.cpp",
+      "sha256": "7328c0c14e5a89d859012875f70fdfcd918e7df0f3d0806b9be1c274c831df81",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "cd0378263b5f9fff897dcac71ffde3077be1dba2ea194aa04f3477292102575a",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/MeshReconcileSnapshotTest.cpp",
+      "sha256": "5790f5de4069f7a94600269f013a8c238bf27df8e528ee5656661f2892043e53",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "93731158c1e809f14d4d41d65314a2c81f5db9bf0505d8bf0536489f54187087",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/TwoWorldCatalogOwnerJoinFixture.h",
+      "sha256": "be2b05b1707ae1ee77dd165d99d6d619c0898750e20ba966468eb23b5215948e",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "a2c5371f48b17ef785427e05b5fa89e0d9b0be60f3b3b964fd4e5f8667fc4907",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/WorldOwnedStorageTest.cpp",
+      "sha256": "29bcd2880969ed8635c613a869d4d6a2e3ee11244e028047783c636b2fbf3481",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "c2e176a28c1a59dde592ffb28137efe5ae336d66a29843c1d702e9e840a99f3b",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/World/Streaming/ChunkRenderDemand.cpp",
+      "sha256": "b78b7309de1784e0992a3924844f2ab3ef0d677025b6d03395c1732df066916b",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "a2a27211ceee2a6a021eeeed6b660b3f5214dd9ca7fc91ad8ae5c4796801d81c",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/World/Streaming/ChunkRenderDemand.h",
+      "sha256": "2aa0226219fbc684aeb9a04debba237c049326b642e59da87be43de775853cf7",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "5af68221db5db570beaa18fd11e12124ceb30651defb8c32a1f1952cd2991421",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "tools/flight_sim_run.py",
+      "sha256": "650e311a633e3fc14bd7da305c6671b2c0429aebbf5172bb6c67d2bc979a4c80",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "f8fbd2c200efcd9372c3468d25e7022dfcb155cadb0df0a896220280146d09f7",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "f8b14ae248850b0d1ee8972709b87e4b9c188869f7ed0a2c5cd0824f04efdb11",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "72952d01e39fb45a5db6d4f0d12912cf3eec7b050e0e30354659183e5ae5a7f1",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "tools/engine_full_transparent_field_reference.py",
+      "sha256": "ad82cc512b9824ee39e5cf742451980ca5f8dc0ba72b7fe5de89f79fcf2d6e56",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "ad82cc512b9824ee39e5cf742451980ca5f8dc0ba72b7fe5de89f79fcf2d6e56",
+      "raw_join": [
+        "GitBlob",
+        "LF"
+      ]
+    },
+    {
+      "path": "src/Render/Engine/GeometryEngine.cpp",
+      "sha256": "b2b0ec6f0bc5837603f1f440a3a0139b8aed5b5c28cd636b4959bb2002918a31",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "ed090effbf1ecf22306955bb6489a0907734b8957dfd30baa93c2d80bde6da19",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Lighting/BoundSectionLightProbe.h",
+      "sha256": "bd81608728553aa807497a35814454eafd810fe7e41b2dea294bf9e1f609e1ff",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "e05f25ac07b2aa14aeaab263b6c7fac82094c46e357a8b5262f4016c1efe9945",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "shaders/vshader_greedy.glsl",
+      "sha256": "b6ee4e665ca6bff85a19ae7b2c4c402b38b034d16e12428c9b9d4e428064bea4",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "80e63cd1e2252189fd3960f731500c845c11a358b420579a54f8390a220460b2",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "shaders/fshader_greedy.glsl",
+      "sha256": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "979141b04fa91078d636f8c0e4a6197252cd363d3c662a1abe4a941b9882cb51",
+      "raw_join": [
+        "CRLF"
+      ]
+    }
+  ],
+  "current_desktop_release": {
+    "status": "PASS",
+    "source_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+    "source_sha256": "dd5f9dcbac5c71c38d11b94935217a4350fe393ed24254a7a88d4406e0991ae8",
+    "exe_sha256": "f43292c378ec06b0720b865a5b8db7ae666dbeec459857cac5a5d023808f4cbe",
+    "provenance": {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/release-provenance-r2.json",
+      "size_bytes": 323461,
+      "sha256": "bbf6458a65871f7935ebe1ef1ebf111f9fbe42ce854a8878b5c94ea9e17e0556"
+    },
+    "executable": {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/verified-Cubatarium-r2.exe",
+      "size_bytes": 20827648,
+      "sha256": "f43292c378ec06b0720b865a5b8db7ae666dbeec459857cac5a5d023808f4cbe"
+    },
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "build_log": {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/desktop-release-build-r2.log",
+      "size_bytes": 15977,
+      "sha256": "68695be6c09c0eb4f082b90415e5c454077cb321026db2586aff9bca4c4c0762"
+    }
+  },
+  "independent_scope_verification": {
+    "path": "build/desktop-msvc/s6-maintenance-continuation/boundary-snapshot/independent-scope-verification-r1.json",
+    "size_bytes": 30725,
+    "sha256": "c1fbeda0020b84722a95d615f0f91bbdc67ad822b09df23437218e3889c58f62"
+  },
+  "demand_verification": {
+    "path": "build/desktop-msvc/s6-maintenance-continuation/execution-r1/current-maintenance-verification.json",
+    "size_bytes": 12211,
+    "sha256": "04a46765eaf4dc7a3abef590fce3ab0c358cd81be01ace335e9fa4feccc74d67"
+  },
+  "finite_original_path_inventory": [
+    {
+      "id": "D01_DEMAND_MAINTENANCE",
+      "status": "SCOPED_ACCEPTED",
+      "authority": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_PLAN_2026-10-03.md",
+          "sha256": "f9c2780aa941414059a8d9fd4679a27b2598ccd139d83a9d72c62ec27409ea61",
+          "bytes": 1026639,
+          "lines": [
+            56,
+            65
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_PLAN_2026-10-03.md",
+          "sha256": "f9c2780aa941414059a8d9fd4679a27b2598ccd139d83a9d72c62ec27409ea61",
+          "bytes": 1026639,
+          "lines": [
+            99,
+            128
+          ]
+        }
+      ],
+      "current": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkRenderDemand.cpp",
+          "sha256": "b78b7309de1784e0992a3924844f2ab3ef0d677025b6d03395c1732df066916b",
+          "bytes": 56708,
+          "lines": [
+            173,
+            275
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkRenderDemand.cpp",
+          "sha256": "b78b7309de1784e0992a3924844f2ab3ef0d677025b6d03395c1732df066916b",
+          "bytes": 56708,
+          "lines": [
+            1180,
+            1286
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+          "sha256": "cdf32206704dfc0f6e8c47a7494f9d2140771f0803e9951f6734d4b9e6f245ea",
+          "bytes": 668792,
+          "lines": [
+            3250,
+            3352
+          ]
+        }
+      ],
+      "disposition": "No secondary production orphan full scan; no advance(begin,cursor); current coordinate ring gives visited128/reclaim16, static257/3calls and churn fairness actual controls. Source backing24*(N+1), no processcap claim."
+    },
+    {
+      "id": "D02_PUBLISHED_MESH_BOUNDARY_SNAPSHOT",
+      "status": "SCOPED_ACCEPTED_CURRENT_RELEASE_INTEGRATION_PASS",
+      "authority": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+          "sha256": "088a6e800c3a2329b690c865ec02ba0aa9b206964946a860fd5a5030c3c900a9",
+          "bytes": 195700,
+          "lines": [
+            1606,
+            1611
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+          "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7",
+          "bytes": 52951,
+          "lines": [
+            199,
+            200
+          ]
+        }
+      ],
+      "current": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\MeshReconcileSnapshot.h",
+          "sha256": "7c97821b638b93ae4e8a37561b4b52ceeeec167166a5be98c34c0a9370701e4d",
+          "bytes": 5341,
+          "lines": [
+            15,
+            164
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+          "sha256": "1c6986c9de589119b5a4455a86493d42d27537d846b89530f94838cc5b734756",
+          "bytes": 658181,
+          "lines": [
+            4239,
+            4320
+          ]
+        }
+      ],
+      "disposition": "Production full GreedyCache boundary copy removed. Fixed16 examinations, strict pass fence, epochs/remaining, immediate mutation seams, original stable-tail assertions unchanged, actual original helper257-copy negative and exact positive restored."
+    },
+    {
+      "id": "D03_DIRTY_MAINTENANCE_PREFIX",
+      "status": "OPEN_CONCRETE_NEXT_EDGE",
+      "authority": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_PLAN_2026-10-03.md",
+          "sha256": "f9c2780aa941414059a8d9fd4679a27b2598ccd139d83a9d72c62ec27409ea61",
+          "bytes": 1026639,
+          "lines": [
+            215,
+            218
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_PLAN_2026-10-03.md",
+          "sha256": "f9c2780aa941414059a8d9fd4679a27b2598ccd139d83a9d72c62ec27409ea61",
+          "bytes": 1026639,
+          "lines": [
+            280,
+            294
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_PLAN_2026-10-03.md",
+          "sha256": "f9c2780aa941414059a8d9fd4679a27b2598ccd139d83a9d72c62ec27409ea61",
+          "bytes": 1026639,
+          "lines": [
+            319,
+            324
+          ]
+        }
+      ],
+      "current": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+          "sha256": "1c6986c9de589119b5a4455a86493d42d27537d846b89530f94838cc5b734756",
+          "bytes": 658181,
+          "lines": [
+            3211,
+            3245
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+          "sha256": "1c6986c9de589119b5a4455a86493d42d27537d846b89530f94838cc5b734756",
+          "bytes": 658181,
+          "lines": [
+            12065,
+            12073
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+          "sha256": "2f2189059e2dc85b9d522e6a5e24d147037d2a5537757ba0f9b845e85201ad39",
+          "bytes": 8226,
+          "lines": [
+            65,
+            86
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+          "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+          "bytes": 31043,
+          "lines": [
+            176,
+            186
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\SoftDeferEmptyPolicy.h",
+          "sha256": "f2d76ff905948573f02a2f81a94d826f3822f021e89fa462e070f6f21b63e8a5",
+          "bytes": 27468,
+          "lines": [
+            278,
+            290
+          ]
+        }
+      ],
+      "remaining": "PruneGhostDirty cap24/64 counts removals, not examined records; all-liveN scans full Dirty+RemeshAfterApply withzero removals. Dirty.begin first builds whole unified vector when invalidated. No numerical visited/copy bound or stable fair traversal fixture.",
+      "existing_test": {
+        "path": "C:\\Projects\\Cubatarium\\src\\Test\\MissFirstMeshClassTest.cpp",
+        "sha256": "c0018a38c96ea33f4833c8a23ffcc8711c86868ded6845a6909a6861a48b6660",
+        "bytes": 251428,
+        "lines": [
+          2944,
+          2954
+        ]
+      },
+      "test_scope": "Only predicates and constants24/64; not N-record iteration/copy/refusal/fairness."
+    },
+    {
+      "id": "D04_DIRTY_ORDERING",
+      "status": "OPEN_KNOWN_ORIGINAL_OBLIGATION_NOT_THIS_PATCH",
+      "authority": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_RENDERING_REFACTOR_AUDIT_2026-09-24.md",
+          "sha256": "6298bccde91a82f12ee8469043bb5dc56bba553aa77a031f6a87d3e2143ab419",
+          "bytes": 1344101,
+          "lines": [
+            530,
+            536
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_PLAN_2026-10-03.md",
+          "sha256": "f9c2780aa941414059a8d9fd4679a27b2598ccd139d83a9d72c62ec27409ea61",
+          "bytes": 1026639,
+          "lines": [
+            75,
+            76
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_PLAN_2026-10-03.md",
+          "sha256": "f9c2780aa941414059a8d9fd4679a27b2598ccd139d83a9d72c62ec27409ea61",
+          "bytes": 1026639,
+          "lines": [
+            280,
+            324
+          ]
+        }
+      ],
+      "current": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+          "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+          "bytes": 31043,
+          "lines": [
+            106,
+            186
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+          "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+          "bytes": 31043,
+          "lines": [
+            521,
+            558
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+          "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+          "bytes": 31043,
+          "lines": [
+            678,
+            706
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+          "sha256": "21f4f725bff846d5dc8902c63e22b9cc206ccc08f824650492e16d5af0275891",
+          "bytes": 31043,
+          "lines": [
+            716,
+            762
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+          "sha256": "1c6986c9de589119b5a4455a86493d42d27537d846b89530f94838cc5b734756",
+          "bytes": 658181,
+          "lines": [
+            12530,
+            12578
+          ]
+        }
+      ],
+      "remaining": "Full stable_sort and stable_partition retain whole-container work; partial_sort limits selected prefix, still examines full range. Threshold96 is selection policy, not fixed visitation cap. Existing WorldMeshServiceTest verifies ordering/urgency retention, not worst-case cost and continuous-arrival service bound.",
+      "existing_test": {
+        "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldMeshServiceTest.cpp",
+        "sha256": "d78e88ac96e0aba0c68a9faeeac45f1cee955edc513a068cea21d68de3c00d6f",
+        "bytes": 5578
+      }
+    },
+    {
+      "id": "D05_SYNCHRONOUS_CAPTURE_ATOMIC_COST",
+      "status": "OPEN_RECONCILIATION_OF_EXISTING_COST_EVIDENCE_NOT_NEW_RENDERER_AUDIT",
+      "authority": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_PLAN_2026-10-03.md",
+          "sha256": "f9c2780aa941414059a8d9fd4679a27b2598ccd139d83a9d72c62ec27409ea61",
+          "bytes": 1026639,
+          "lines": [
+            8351,
+            8373
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_RENDERING_REFACTOR_AUDIT_2026-09-24.md",
+          "sha256": "6298bccde91a82f12ee8469043bb5dc56bba553aa77a031f6a87d3e2143ab419",
+          "bytes": 1344101,
+          "lines": [
+            303,
+            307
+          ]
+        }
+      ],
+      "current": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+          "sha256": "1c6986c9de589119b5a4455a86493d42d27537d846b89530f94838cc5b734756",
+          "bytes": 658181,
+          "lines": [
+            6623,
+            6678
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+          "sha256": "1c6986c9de589119b5a4455a86493d42d27537d846b89530f94838cc5b734756",
+          "bytes": 658181,
+          "lines": [
+            13074,
+            13086
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshSnapshot.cpp",
+          "sha256": "bd8846e91d7a91faec3bdad861ce747425ac59823ac629fb80d54e6f08383774",
+          "bytes": 29605,
+          "lines": [
+            800,
+            820
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshSnapshot.h",
+          "sha256": "3a5887071a1b0e6e00147d704b93e4c16eefb7eac8791a168b288b4a3c9f917d",
+          "bytes": 7641,
+          "lines": [
+            36,
+            87
+          ]
+        }
+      ],
+      "remaining": "Saved M540 explicitly notes budget checked between atomic captures, unable to interrupt one ReadChunkBandForCapture. Current snapshot arrays have fixed CHUNK_VOLUME/shell/padded domains; that is not a proof of wall-budget completion. Existing source/capture receipts must be reconciled at fixed input grain, and original workload/time criterion retained; this report neither requires a worker rewrite nor excludes the item as future."
+    },
+    {
+      "id": "D06_LIGHT_FLAGS_FULLSET_SNAPSHOT_CONDITIONAL",
+      "status": "OPEN_CONDITIONAL_ORIGINAL_THRESHOLD_NOT_DISCHARGED_BY_TWO_RINGS",
+      "authority": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_PLAN_2026-10-03.md",
+          "sha256": "f9c2780aa941414059a8d9fd4679a27b2598ccd139d83a9d72c62ec27409ea61",
+          "bytes": 1026639,
+          "lines": [
+            3930,
+            3935
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_PLAN_2026-10-03.md",
+          "sha256": "f9c2780aa941414059a8d9fd4679a27b2598ccd139d83a9d72c62ec27409ea61",
+          "bytes": 1026639,
+          "lines": [
+            3958,
+            3960
+          ]
+        }
+      ],
+      "current": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.cpp",
+          "sha256": "5acbc425c83169484ba1f20345e6ab33e0308f74954f5411439aab7f4111b5b0",
+          "bytes": 297753,
+          "lines": [
+            614,
+            658
+          ]
+        }
+      ],
+      "remaining": "Original condition says if column_light snapshot again exceeds10ms replace full-set copy with bounded versioned snapshot. Current reserve/full loop over LightCompleteColumns remains; save credit bounds owner count, not one copy iteration. Need explicit existing/current workload evidence against original10ms condition or bounded implementation. No arbitrary requirement to rewrite persistence inferred."
+    },
+    {
+      "id": "D07_DIAGNOSTIC_CENSUS_EXISTING_DISPOSITION",
+      "status": "RETAINED_RATE_LIMITED_COST_NOT_CLOSED_BY_TWO_RING_RECEIPTS",
+      "authority": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_RENDERING_REFACTOR_AUDIT_2026-09-24.md",
+          "sha256": "6298bccde91a82f12ee8469043bb5dc56bba553aa77a031f6a87d3e2143ab419",
+          "bytes": 1344101,
+          "lines": [
+            5286,
+            5308
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_RENDERING_REFACTOR_AUDIT_2026-09-24.md",
+          "sha256": "6298bccde91a82f12ee8469043bb5dc56bba553aa77a031f6a87d3e2143ab419",
+          "bytes": 1344101,
+          "lines": [
+            5347,
+            5357
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_PLAN_2026-10-03.md",
+          "sha256": "f9c2780aa941414059a8d9fd4679a27b2598ccd139d83a9d72c62ec27409ea61",
+          "bytes": 1026639,
+          "lines": [
+            4072,
+            4099
+          ]
+        }
+      ],
+      "current": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+          "sha256": "cdf32206704dfc0f6e8c47a7494f9d2140771f0803e9951f6734d4b9e6f245ea",
+          "bytes": 668792,
+          "lines": [
+            3355,
+            3369
+          ]
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+          "sha256": "cdf32206704dfc0f6e8c47a7494f9d2140771f0803e9951f6734d4b9e6f245ea",
+          "bytes": 668792,
+          "lines": [
+            3415,
+            3442
+          ]
+        }
+      ],
+      "disposition": "Original audit separates stateless telemetry from stateful maintenance; sampled250ms and cached breakdown reduce frequency/duplicate work. StopConverged remains full-record census. Keep explicit diagnostic cost/cadence in final inventory and equal-load S6.06 comparison; do not claim sampled means bounded-per-call or silently drop it."
+    }
+  ],
+  "source_backing_delta": {
+    "demand_record_bytes": 24,
+    "demand_named_source_formula": "24*(N+1), including MSVC map sentinel; no extra heap owner",
+    "resident_mesh_links_bytes": 32,
+    "resident_named_source_formula": "32*(N+1) minus only actually removed vector capacity*12; resident-order32 replaces vector24+cursor8",
+    "qualification": "Standalone links/order sizeof measured32/32. Private greedy mesh append delta is source ABI deduction; no old/new private-layout matched measurement or whole-process cap claimed."
+  },
+  "integration_outcomes": [
+    {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/field-lifecycle-second-r2-outcome.json",
+      "size_bytes": 1273,
+      "sha256": "dcc628b39f5634460ec7d888e60e35bab19ab98da69968b5858e53dcbcdaa32d"
+    },
+    {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/cutover-current-r4-outcome.json",
+      "size_bytes": 1262,
+      "sha256": "461df12f95368dc9116d0ffb74b29b4b83d9612e2f4e44513f16139eac348e04"
+    },
+    {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/page-reuse-current-r2-outcome.json",
+      "size_bytes": 1158,
+      "sha256": "c1e169af617bee3ca1e035be5092fc754c929d6ca21d4bb61a26cd1d137b7ffd"
+    },
+    {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/geometry-field-current-r2-outcome.json",
+      "size_bytes": 1177,
+      "sha256": "19cc26af1fa8b52cd4d5fe44aa9bae0f5d4c11fa3e1f088e865d9f40b3186319"
+    },
+    {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/decor-cpu-current-r2-outcome.json",
+      "size_bytes": 1111,
+      "sha256": "181eea86a7999dd7620e290f157917ce80e2c380ab3b4d319570b1663ed79ae0"
+    },
+    {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/boundary-repair-current-r2-outcome.json",
+      "size_bytes": 1165,
+      "sha256": "4a6bcee0bdb28a5099505cf1a1410ca66dd40706f1e2ffdb348130fa64eed284"
+    },
+    {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/publication-current-r2-outcome.json",
+      "size_bytes": 1152,
+      "sha256": "79cce7c7860959035b0104ccb5664d68f0c1dd1da1d0ffdb61ab8107c14e5f49"
+    },
+    {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-fourth-r4-outcome.json",
+      "size_bytes": 1223,
+      "sha256": "512aeaf672653e5d444279677e9a94562564023eb16ac8501be7d3db8389cf7f"
+    }
+  ],
+  "first_outcome_policy": "Original demand source control actual fairness FAIL and first incremental restore FAIL retained; rebuild after mtime correction restored byteexact source/output. Boundary original helper actual257 copies/iterator steps versus16 fails; identical same-binary positive before/after. No historical raw regenerated.",
+  "next_edge": "D03 dirty prefix requires coordinated UChunkDirtySet and RemeshAfterApply ownership/admission/mutation design under S4.02 before code. Cursor-only change would still hide vector shifts/full unified copies and is not accepted. D04-D07 remain explicit original obligations.",
+  "scope_limits": [
+    "No whole S6.04 closure from two rings.",
+    "S4.02 W81/provider/C05/C06/E12 still OPEN.",
+    "All original final native/backend/performance/memory/optical/ecology matrix and stage reconciliation remain OPEN."
+  ],
+  "completed_work_packages": 35,
+  "total_work_packages": 42,
+  "full_S0_S6_complete": false,
+  "dependent_D03_owner_admission_and_mutation_design": {
+    "path": "build/desktop-msvc/s6-maintenance-continuation/ghost-prune/owner-mutation-prereg-r1.json",
+    "size_bytes": 28237,
+    "sha256": "1d11baabf1f4ae056f5887a19d12d17a594e091b5d1c2864b67e4f9b8527377b"
+  },
+  "historical_authority_identity": "The independent scope report recorded the six live master bytes at ca29f6eff before this additive checkpoint; those document hashes remain historical Git/source-at-commit observations, not claims that mutable masters keep their old hashes."
+}

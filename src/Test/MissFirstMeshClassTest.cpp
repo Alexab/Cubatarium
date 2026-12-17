@@ -1,3 +1,4 @@
+#include "World/Streaming/MissProbeHold.h"
 #include "Render/Camera/GpuPassRefreshPolicy.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
@@ -57,6 +58,22 @@ int main()
   using cutum::IsNearFocusMissUrgent;
   using cutum::IsSoftDeferEmptyPlaceholder;
   using cutum::MeshWorkAdmission;
+  for (unsigned flags = 0; flags < 256; ++flags)
+  {
+    MeshWorkAdmission admission{};
+    admission.mode = static_cast<MeshWorkAdmission::Mode>(flags & 3);
+    admission.enforce_schedule_lanes = (flags & 4) != 0;
+    for (uint64_t epoch = 0; epoch <= 8; ++epoch)
+    {
+      const auto grant = cutum::MeshProgressOnIdleAbort(
+          admission, epoch, flags & 8, flags & 16, flags & 32, flags & 64, flags & 128);
+      const bool eligible = !(flags & 7) && (epoch == 4 || epoch == 8);
+      Expect(grant.schedule == int(eligible && (flags & 168) == 40),
+             "idle abort schedule respects original cap, queue and pressure");
+      Expect(grant.drain == int(eligible && (flags & 80) == 80),
+             "idle abort drains completed work even under output pressure");
+    }
+  }
   using cutum::MeshWorkAdmissionInput;
   using cutum::ShouldColdAsyncImmEscape;
   using cutum::ShouldEnqueueSoftDeferEmptyFirstMesh;
@@ -360,7 +377,7 @@ int main()
   {
     int bmin = 40;
     int bmax = 50;
-    cutum::FillWaterLateralRemeshBand(true, 3, 64, 256, bmin, bmax, 16);
+    cutum::FillWaterLateralRemeshBand(true, 3, 64, 256, bmin, bmax, 16, 0);
     Expect(bmin <= 48 && bmax >= 80,
            "Era26 I-O5: FillWater lateral widens sea±CHUNK");
     int signed_min = 0;
@@ -376,7 +393,7 @@ int main()
         "relight surface band clamps a bottom-world surface to signed bounds");
     int keep_min = 40;
     int keep_max = 50;
-    cutum::FillWaterLateralRemeshBand(true, 1, 64, 256, keep_min, keep_max, 16);
+    cutum::FillWaterLateralRemeshBand(true, 1, 64, 256, keep_min, keep_max, 16, 0);
     Expect(keep_min == 40 && keep_max == 50,
            "Era26 I-O5: horiz≤1 leaves band to underfeet path");
   }
@@ -1032,16 +1049,21 @@ int main()
     Expect(IsEnterGpuWarmupReady(true, 0, true, true, true),
            "SOTA: enter ready is ring+lit+mesh+vis (no cruise extra gate)");
     using cutum::ShouldDrainPreparedEnterWarmup;
+    Expect(ShouldDrainPreparedEnterWarmup(true, false, true, true, false),
+           "prepared/coarse-ready enter still drains an unready exact section");
+    Expect(ShouldDrainPreparedEnterWarmup(true, true, true, true, false),
+           "a completed CPU result must be consumed before strict readiness");
+
     using cutum::ShouldResetRenderStateForGpuWarmup;
-    Expect(!ShouldDrainPreparedEnterWarmup(true, false, true, true),
+    Expect(!ShouldDrainPreparedEnterWarmup(true, false, true, true, true),
            "prepared and currently ready skips redundant CPU drain");
-    Expect(ShouldDrainPreparedEnterWarmup(true, true, true, true),
+    Expect(ShouldDrainPreparedEnterWarmup(true, true, true, true, true),
            "prepared must consume outstanding async completions");
-    Expect(ShouldDrainPreparedEnterWarmup(true, false, false, true),
+    Expect(ShouldDrainPreparedEnterWarmup(true, false, false, true, true),
            "prepared cannot suppress visibility debt recovery");
-    Expect(ShouldDrainPreparedEnterWarmup(true, false, true, false),
+    Expect(ShouldDrainPreparedEnterWarmup(true, false, true, false, true),
            "prepared cannot suppress missing underfeet recovery");
-    Expect(ShouldDrainPreparedEnterWarmup(false, false, true, true),
+    Expect(ShouldDrainPreparedEnterWarmup(false, false, true, true, true),
            "unprepared world still runs normal warmup");
     using cutum::ShouldWarmupGreedyGpuDuringEnter;
     Expect(!ShouldResetRenderStateForGpuWarmup(true),
@@ -1131,9 +1153,9 @@ int main()
     using cutum::EffectiveRelightCaptureBandCy;
     Expect(ClampCaptureMovingBgCapWithHoles(8, true, true, 2) == 2,
            "cruise B: holes clamp bg to dynamic");
-    Expect(EffectiveRelightCaptureBandCy(4, true, true) == 3,
+    Expect(EffectiveRelightCaptureBandCy(4, true, true, 0) == 3,
            "cruise B: moving holes narrow band");
-    Expect(EffectiveRelightCaptureBandCy(1, true, true) == 1,
+    Expect(EffectiveRelightCaptureBandCy(1, true, true, 0) == 1,
            "cruise B: band floor 1");
     using cutum::ShouldSkipRelightOnTrustedDiskLight;
     using cutum::ShouldTrustDiskLightmap;
@@ -1441,7 +1463,7 @@ int main()
     using cutum::ClassifyEnterVisualItemState;
     using cutum::ClassifyEnterVoidEdgeAction;
     using cutum::EnterGpuQuiesceDrainAllowed;
-    using cutum::EnterLitQuiesceAllowed;
+    using cutum::EnterPublicationQuiesceAllowed;
     using cutum::EnterVisibilityUnfinishedVoid;
     using cutum::EnterVisualItemState;
     using cutum::EnterVisualVoidEdgeAcceptsSoftDefer;
@@ -1466,12 +1488,14 @@ int main()
            "new gate capture receives a new OpenSky event id");
     Expect(EnterGpuQuiesceDrainAllowed(true),
            "Era50: GpuQuiesceDrain on for whole gate");
-    Expect(!EnterLitQuiesceAllowed(true, 5),
-           "Era50: LitQuiesce off while remaining>0");
-    Expect(EnterLitQuiesceAllowed(true, 0),
-           "Era50: LitQuiesce only when remaining==0");
-    Expect(!EnterLitQuiesceAllowed(false, 0),
-           "Era50: LitQuiesce off without gate");
+    Expect(!EnterPublicationQuiesceAllowed(true, false),
+           "a light-only Done worklist cannot quiesce an unpublished section");
+    Expect(EnterPublicationQuiesceAllowed(true, true),
+           "current required publication coverage permits quiesce");
+    Expect(!EnterPublicationQuiesceAllowed(false, true),
+           "publication quiesce is scoped to the active enter gate");
+    Expect(!EnterPublicationQuiesceAllowed(true, false),
+           "new stale section input reopens consumers after earlier readiness");
     Expect(EnterVisibilityUnfinishedVoid(985, 800) == 185,
            "Era50: unfinished void excludes SoftDefer placeholders");
     Expect(EnterVisibilityUnfinishedVoid(100, 200) == 0,
@@ -1706,7 +1730,7 @@ int main()
     using cutum::EnterSpawnRingIgnoresHinterlandMeshDebt;
     int cy0 = 0;
     int cy1 = 0;
-    EnterSpawnPresentableCyRange(/*player*/ 6, /*sea*/ 4, true, 16, cy0, cy1);
+    EnterSpawnPresentableCyRange(/*player*/ 6, /*sea*/ 4, true, 16, cy0, cy1, 0);
     Expect(cy0 <= 6 && cy1 >= 6, "presentable band covers player cy");
     Expect(cy0 < 6 || cy0 == 5, "band includes below player");
     Expect(EnterSpawnRingIgnoresHinterlandMeshDebt(true, 0, true),
@@ -1960,11 +1984,11 @@ int main()
            "Era36 B1: surface_y=16 clamps to 0");
     Expect(RelightSurfaceBandMinY(64, 16, 60) == 60,
            "Era36 B1: original min_y=60 > surface_min=48, keeps 60");
-    Expect(RelightSurfaceBandMaxY(64, 16, 255, 255) == 127,
+    Expect(RelightSurfaceBandMaxY(64, 16, 255, 255, 0) == 127,
            "Era36 B1: surface_y=64 caps max_y at cy7 top (127)");
-    Expect(RelightSurfaceBandMaxY(64, 16, 255, 100) == 100,
+    Expect(RelightSurfaceBandMaxY(64, 16, 255, 100, 0) == 100,
            "Era36 B1: original max below band top keeps original");
-    const auto band = RelightSurfaceBandCy(64, 16, 15);
+    const auto band = RelightSurfaceBandCy(64, 16, 15, 0);
     Expect(band.first == 3 && band.second == 7,
            "Era36 B1: surface cy=4 -> band 3..7");
   }
@@ -2136,7 +2160,7 @@ int main()
            "Era37 P5: column top overrides focus");
     Expect(RelightColumnSurfaceBlockY(64, -1) == 64,
            "Era37 P5: fallback to focus when no column top");
-    const auto hill = RelightSurfaceBandForColumn(64, 96, 16, 255, 0, 255);
+    const auto hill = RelightSurfaceBandForColumn(64, 96, 16, 255, 0, 255, 0);
     Expect(hill.first == 80 && hill.second == 159,
            "Era37 P5: hill column band uses column surface");
   }
@@ -2256,6 +2280,11 @@ int main()
     using cutum::ShouldPreferMissFinalizeBand;
     Expect(RelightMissPinMaxHoriz() == 4,
            "Era40: miss pin max horiz = LitDrawable ring");
+    Expect(cutum::DeferredRelightServiceRadius(2) == 4 &&
+           cutum::DeferredRelightServiceRadius(4) == 4 &&
+           cutum::DeferredRelightServiceRadius(5) == 5 &&
+           cutum::DeferredRelightServiceRadius(64) == 5,
+           "Deferred light retry adds at most one streaming rim");
     Expect(ShouldForceMissColumnFifoEnqueue(true, true, false),
            "Era40: force enqueue miss+pending even if not in FIFO");
     Expect(ShouldForceMissColumnFifoEnqueue(false, false, false, 12),
@@ -2965,6 +2994,27 @@ int main()
            "I11-A1: completion drain when schedule_ok !drawable");
     Expect(!ShouldEscalateMissWitnessCompletionDrain(true, 3, 0, true, 90),
            "I11-A1: no completion drain without schedule_ok");
+    {
+      using cutum::AdvanceMissProbeHold;
+      int remaining = 0;
+      Expect(!AdvanceMissProbeHold(false, true, remaining), "skipped cold query has no witness");
+      for (int i = 0; i < 16; ++i)
+        Expect(AdvanceMissProbeHold(true, true, remaining) && remaining == 8,
+               "new misses keep real debt visible");
+      for (int i = 1; i <= 18; ++i)
+      {
+        const bool ran = (i - 1) % 9 == 0;
+        Expect(AdvanceMissProbeHold(ran, false, remaining) == (i < 8),
+               "negative rim query and throttled frames expire without relatching");
+      }
+      AdvanceMissProbeHold(true, true, remaining);
+      for (int i = 0; i < 7; ++i)
+        Expect(AdvanceMissProbeHold(true, false, remaining), "preserve short negative grace");
+      Expect(AdvanceMissProbeHold(true, true, remaining) && remaining == 8,
+             "genuine new miss renews the hold");
+      remaining = 0;
+      Expect(!AdvanceMissProbeHold(false, false, remaining), "retired witness stays retired");
+    }
     using cutum::ShouldRetireStaleRimMissWitness;
     Expect(ShouldRetireStaleRimMissWitness(3, 0, false, 350, 0),
            "I13-B1: retire stale rim witness at 300f+");
@@ -3179,11 +3229,18 @@ int main()
            "P0.2: cruise Inflight RemoveAt KEEP");
     // Keep-Dirty means wait on Inflight — never schedule-tick Invalidate.
     using cutum::ShouldPruneEnterPhantomDirtyCoord;
-    Expect(ShouldPruneEnterPhantomDirtyCoord(true, true),
+    Expect(!ShouldPruneEnterPhantomDirtyCoord(true, true, false, false),
+           "a terminal column with stale section inputs cannot erase real "
+           "remesh debt");
+    Expect(!ShouldPruneEnterPhantomDirtyCoord(true, true, true, true),
+           "a priority required-publication repair survives terminal "
+           "housekeeping");
+
+    Expect(ShouldPruneEnterPhantomDirtyCoord(true, true, true, false),
            "P0.2: terminal Held is phantom");
-    Expect(ShouldPruneEnterPhantomDirtyCoord(false, false),
+    Expect(ShouldPruneEnterPhantomDirtyCoord(false, false, false, false),
            "P0.2: unloaded chunk is phantom");
-    Expect(!ShouldPruneEnterPhantomDirtyCoord(false, true),
+    Expect(!ShouldPruneEnterPhantomDirtyCoord(false, true, false, false),
            "P0.2: resident FirstMesh hole Dirty KEEP");
   }
 
@@ -3634,6 +3691,18 @@ int main()
     using cutum::ApplyBinding;
     using cutum::ClassifyApplyBinding;
     using cutum::EarnedRelightApplyCap;
+    using cutum::PendingBoundaryCaptureTop;
+    const auto covered_top = [](int lo, int hi)
+    { return lo == 32 && hi == 95; };
+    Expect(PendingBoundaryCaptureTop(-64, 95, 64, covered_top) == 31,
+           "resume below certified sky without skipping unresolved terrain");
+    Expect(PendingBoundaryCaptureTop(-64, 94, 64, covered_top) == 94,
+           "unproven boundary keeps original top");
+    const auto complete = [](int, int) { return true; };
+    Expect(PendingBoundaryCaptureTop(-64, 95, 64, complete) == -33,
+           "retain negative final slice");
+    Expect(PendingBoundaryCaptureTop(-256, 95, 64, complete) == -33,
+           "limit coverage probes on tall columns");
     using cutum::RelightConsumeSliceMs;
     using cutum::ShouldPrioritizeMeshDrainForTicketedConsume;
     using cutum::ShouldPrioritizeMeshScheduleForTicketedConsume;

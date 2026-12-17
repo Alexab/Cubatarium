@@ -1,0 +1,17 @@
+{
+  "schema":"s4.02.original-b05-o06-control-source-map.v1",
+  "status":"MAP_AFTER_TWO_ACTUAL_CONTROL_PRECONDITION_FAILURES_BEFORE_NEXT_CHANGE",
+  "actual_attempts":["build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o06-authority-repair-r1/controls/outcome.json","build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o06-authority-repair-r2/controls/outcome.json"],
+  "actual_common_state":"Both notifications were sent without any new geometry input. Actual geometry remains current/published1,dirty false,certified light1. Both preserve a legitimately current section and publish equivalent demand metadata1;expected not-current had no real unpublished geometry precondition.",
+  "producer_queue_owner_install_consumer":{
+    "producer":"MarkDirtyPriority and MarkTerrainChunkMeshDirtySeamed->MarkDirty both receive only an untyped input-change hint when world geometry has not changed.",
+    "queue":"Both MarkDirty and MarkDirtyPriorityImpl call QueuePublishedLightHint before reason-specific revision/Dirty admission.",
+    "owner":"QueuePublishedLightHint calls QueuePublishedLightRefresh on the actual existing physical-field publication;CanRefreshPublishedLight requires compatible current actual geometry/bindings.",
+    "install":"If actual source light/geometry/certificate/bindings already match,QueuePublishedLightRefresh records equivalent actual publication,erases redundant Dirty/RemeshAfterApply hints,and returns true. No new geometry work/revision is supposed to be created.",
+    "consumer":"Full current publication is correctly true for these unchanged inputs. A real not-current geometry case requires an actual input change before notification. The accepted baked revision fixture is a different capture policy and cannot establish this physical-field precondition."
+  },
+  "next_exact_control":"Before the existing terrain geometry notification,set real previously empty target cell(10,-40,8) to registered stone8 and compute/settle the actual Full calculation. Then invoke unchanged real MarkTerrainChunkMeshDirtySeamed({0,0,0},-48,-33,false,PersistenceTerrainLoad). CanRefreshPublishedLight must reject old geometry;actual Dirty/current work revision must exist and current=false. Rebuild must restore current. Preserve all remaining original controls,including second independent voxel edit at(9,-40,8),calculation-only,actual rebuild and actual neighbor certificate invalidation. Do not edit engine or bypass the equivalence optimization.",
+  "verification":"Exact control-only source inverse against original5 accepted execution;actual producer data change/actual calculation/actual geometry notification and actual dirty/work operand checks. No injected counters/readiness/demand. Keep both FAIL attempts and original5/205 arrays without replay. Same registered seven expected booleans and timeouts120s/physical10s. No control removed or reclassified as PASS.",
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o06-authority-repair-r3",
+  "scope_preserved":"No new case/package/card acceptance. All S0-S6 retained;root sequential,Release only,no agents,no OS/disk enumeration."
+}

@@ -1,5 +1,6 @@
 #include "Render/Mesh/MeshCaptureStore.h"
 #include "Core/Jobs/PipelineAdmission.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "Render/Mesh/BoundaryOverlay.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
@@ -9,9 +10,52 @@
 namespace cutum
 {
 
+namespace
+{
+bool CompletedLightRequiresRecapture(const UBlockWorld &world,
+                                     const ChunkMeshSnapshot &snapshot)
+{
+  // Calculation completion can establish proof without changing field bytes.
+  // Raw input stamps cannot detect this transition. Recapture through normal
+  // admission instead of attaching a new proof to an older immutable capture.
+  // Stock PhysicalField captures carry neither baked flag and obtain current
+  // field authority independently at apply; keep that policy boundary explicit.
+  return snapshot.lightInputs == MeshLightInputs::Baked && !snapshot.renderLight &&
+         (snapshot.provisionalLightPreview || snapshot.certifiedPaddedLight) &&
+         world.CaptureRenderLightSnapshot(snapshot.coord).has_value();
+}
+} // namespace
+
+UMeshCaptureStore::StorageSnapshot UMeshCaptureStore::InspectStorage() const
+{
+  StlSourceStorage storage;
+  storage.Hash(Store_);
+  size_t credits = 0;
+  for (const auto &[coord, entry] : Store_)
+  {
+    if (entry.credit)
+    {
+      storage.Add(sizeof(UPipelineCreditGuard));
+      credits += entry.credit->Held();
+    }
+  }
+  return {storage.bytes, Store_.size(), credits};
+}
+
 void UMeshCaptureStore::Invalidate(glm::ivec3 coord) { Store_.erase(coord); }
 
 void UMeshCaptureStore::InvalidateAll() { Store_.clear(); }
+
+bool UMeshCaptureStore::SetLightInputsPolicy(MeshLightInputs policy)
+{
+  if (LightInputsPolicy_ == policy)
+    return false;
+  LightInputsPolicy_ = policy;
+  if (++CapturePolicyGeneration_ == 0)
+    CapturePolicyGeneration_ = 1;
+  Store_.clear();
+  return true;
+}
 
 void UMeshCaptureStore::BumpWorldEpoch()
 {
@@ -32,7 +76,9 @@ UMeshCaptureStore::TryGet(const UBlockWorld &world, glm::ivec3 coord,
   {
     return std::nullopt;
   }
-  if (it->second.worldEpoch != WorldEpoch_)
+  if (it->second.worldEpoch != WorldEpoch_ ||
+      it->second.data.lightInputs != LightInputsPolicy_ ||
+      it->second.data.sourceCaptureGeneration != CapturePolicyGeneration_)
   {
     Store_.erase(it);
     ++StaleEntryEvictions_;
@@ -45,7 +91,8 @@ UMeshCaptureStore::TryGet(const UBlockWorld &world, glm::ivec3 coord,
     return std::nullopt;
   }
   if (!it->second.data.InputsStillValid(world, NeighborDrawableFn_,
-                                        NeighborDrawableCtx_))
+                                        NeighborDrawableCtx_) ||
+      CompletedLightRequiresRecapture(world, it->second.data))
   {
     Store_.erase(it);
     ++StaleEntryEvictions_;
@@ -62,15 +109,18 @@ bool UMeshCaptureStore::TryAcquireSnapshotCredit()
   {
     return true;
   }
-  if (!EvictLeastRecentlyUsed(/*require_credit=*/true))
+  const auto oldest = FindLeastRecentlyUsed(/*require_credit=*/true);
+  if (oldest == Store_.end())
   {
     return false;
   }
+  Store_.erase(oldest);
   ++PressureEvictions_;
   return admission.TryAcquireSnapshotBytes(kEstimatedChunkSnapshotBytes);
 }
 
-bool UMeshCaptureStore::EvictLeastRecentlyUsed(const bool require_credit)
+UMeshCaptureStore::Entries::iterator
+UMeshCaptureStore::FindLeastRecentlyUsed(const bool require_credit)
 {
   auto oldest = Store_.end();
   for (auto it = Store_.begin(); it != Store_.end(); ++it)
@@ -85,12 +135,7 @@ bool UMeshCaptureStore::EvictLeastRecentlyUsed(const bool require_credit)
       oldest = it;
     }
   }
-  if (oldest == Store_.end())
-  {
-    return false;
-  }
-  Store_.erase(oldest);
-  return true;
+  return oldest;
 }
 
 bool UMeshCaptureStore::TryCommit(glm::ivec3 coord, uint64_t source_revision,
@@ -99,30 +144,55 @@ bool UMeshCaptureStore::TryCommit(glm::ivec3 coord, uint64_t source_revision,
                                   const DependencyStamp *captured_deps,
                                   std::unique_ptr<UPipelineCreditGuard> credit)
 {
-  if (world_epoch == 0 || world_epoch != WorldEpoch_)
+  return TryCommitRetaining(coord, source_revision, world_epoch, snapshot,
+                            captured_deps, credit);
+}
+
+bool UMeshCaptureStore::TryCommitRetaining(
+    glm::ivec3 coord, uint64_t source_revision, uint64_t world_epoch,
+    ChunkMeshSnapshot &snapshot, const DependencyStamp *captured_deps,
+    std::unique_ptr<UPipelineCreditGuard> &credit)
+{
+  if (world_epoch == 0 || world_epoch != WorldEpoch_ ||
+      ((snapshot.sourceWorldEpoch == 0) !=
+       (snapshot.sourceCaptureGeneration == 0)) ||
+      (snapshot.sourceWorldEpoch != 0 &&
+       snapshot.sourceWorldEpoch != world_epoch) ||
+      snapshot.lightInputs != LightInputsPolicy_ ||
+      (snapshot.sourceCaptureGeneration != CapturePolicyGeneration_ &&
+       !(snapshot.sourceWorldEpoch == 0 &&
+         snapshot.sourceCaptureGeneration == 0)) ||
+      (captured_deps != nullptr &&
+       (captured_deps->mesh_light_inputs != LightInputsPolicy_ ||
+        captured_deps->capture_policy_generation != CapturePolicyGeneration_)))
   {
     return false;
   }
-  if (Store_.find(coord) == Store_.end() &&
-      Store_.size() >= kMaxRetainedEntries)
+  auto found = Store_.find(coord);
+  if (found == Store_.end())
   {
-    if (!EvictLeastRecentlyUsed(/*require_credit=*/false))
+    if (Store_.size() < kMaxRetainedEntries)
+      found = Store_.try_emplace(coord).first;
+    else
     {
-      return false;
+      // A replacement reuses the oldest node at the same bucket load.
+      auto node = Store_.extract(FindLeastRecentlyUsed(/*require_credit=*/false));
+      node.key() = coord;
+      found = Store_.insert(std::move(node)).position;
+      ++CapacityEvictions_;
     }
-    ++CapacityEvictions_;
   }
-  Entry entry;
+  static_assert(std::is_nothrow_move_assignable_v<ChunkMeshSnapshot>);
+  static_assert(std::is_nothrow_copy_assignable_v<DependencyStamp>);
+  Entry &entry = found->second;
+  snapshot.sourceWorldEpoch = world_epoch;
+  snapshot.sourceCaptureGeneration = CapturePolicyGeneration_;
   entry.worldEpoch = world_epoch;
   entry.sourceRevision = source_revision;
-  if (captured_deps != nullptr)
-  {
-    entry.deps = *captured_deps;
-  }
+  entry.deps = captured_deps ? *captured_deps : DependencyStamp{};
   entry.data = std::move(snapshot);
   entry.credit = std::move(credit);
   entry.last_access_sequence = NextAccessSequence_++;
-  Store_[coord] = std::move(entry);
   return true;
 }
 
@@ -137,6 +207,7 @@ void UMeshCaptureStore::Commit(glm::ivec3 coord, uint64_t source_revision,
 std::optional<ChunkMeshSnapshot>
 UMeshCaptureStore::CaptureAndStore(const UBlockWorld &world, glm::ivec3 coord,
                                    uint64_t source_revision)
+try
 {
   // Q7/R2: reserve snapshot credit before Capture; fail ⇒ nullopt (not empty).
   // Audit R12: credit lives with Store_ entry until Invalidate/BumpWorldEpoch.
@@ -144,13 +215,24 @@ UMeshCaptureStore::CaptureAndStore(const UBlockWorld &world, glm::ivec3 coord,
   {
     return std::nullopt;
   }
-  auto credit = std::make_unique<UPipelineCreditGuard>(
-      PipelineCreditKind::Snapshot, kEstimatedChunkSnapshotBytes, true);
+  UPipelineCreditGuard credit(PipelineCreditKind::Snapshot,
+                              kEstimatedChunkSnapshotBytes, true);
+  const uint64_t capture_epoch = WorldEpoch_;
+  const uint64_t capture_generation = CapturePolicyGeneration_;
   ChunkMeshSnapshot snap = ChunkMeshSnapshot::Capture(
-      world, coord, source_revision, NeighborDrawableFn_, NeighborDrawableCtx_);
-  Commit(coord, source_revision, WorldEpoch_, std::move(snap),
-         std::move(credit));
-  return Store_[coord].data;
+      world, coord, source_revision, NeighborDrawableFn_, NeighborDrawableCtx_,
+      LightInputsPolicy_);
+  snap.sourceWorldEpoch = capture_epoch;
+  snap.sourceCaptureGeneration = capture_generation;
+  auto owned = std::make_unique<UPipelineCreditGuard>(std::move(credit));
+  if (!TryCommit(coord, source_revision, capture_epoch, std::move(snap),
+                 nullptr, std::move(owned)))
+    return std::nullopt;
+  return Store_.at(coord).data;
+}
+catch (const std::bad_alloc &)
+{
+  return std::nullopt;
 }
 
 std::optional<ChunkMeshSnapshot>
@@ -179,8 +261,11 @@ std::optional<ChunkMeshSnapshot> UMeshCaptureStore::RefreshIncrementalShell(
   if (it != Store_.end() &&
       (it->second.sourceRevision != source_revision ||
        it->second.worldEpoch != WorldEpoch_ ||
+       it->second.data.lightInputs != LightInputsPolicy_ ||
+       it->second.data.sourceCaptureGeneration != CapturePolicyGeneration_ ||
        !it->second.data.InputsStillValid(world, NeighborDrawableFn_,
-                                         NeighborDrawableCtx_)))
+                                         NeighborDrawableCtx_) ||
+       CompletedLightRequiresRecapture(world, it->second.data)))
   {
     Store_.erase(it);
     ++StaleEntryEvictions_;
@@ -192,6 +277,14 @@ std::optional<ChunkMeshSnapshot> UMeshCaptureStore::RefreshIncrementalShell(
     return TakeOrRefresh(world, coord, source_revision, budget);
   }
   it->second.last_access_sequence = NextAccessSequence_++;
+  // Physical captures already validate all seven whole-content stamps and
+  // absence evidence. A changed face required the full capture above; an
+  // unchanged one must not acquire drawable state or legacy light counters.
+  if (LightInputsPolicy_ == MeshLightInputs::PhysicalField)
+  {
+    ++LastStoreHitN_;
+    return it->second.data;
+  }
   ChunkMeshSnapshot snap = it->second.data;
   const glm::ivec3 origin = snap.ChunkOrigin();
   uint8_t missing_faces = snap.boundaryOverlay.missingNeighborFaces;
@@ -271,7 +364,9 @@ std::optional<ChunkMeshSnapshot> UMeshCaptureStore::RefreshIncrementalShell(
   {
     credit = std::move(store_it->second.credit);
   }
-  Commit(coord, source_revision, WorldEpoch_, snap, std::move(credit));
+  if (!TryCommit(coord, source_revision, snap.sourceWorldEpoch, snap, nullptr,
+                 std::move(credit)))
+    return std::nullopt;
   ++LastStoreHitN_;
   return snap;
 }

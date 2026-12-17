@@ -76,6 +76,7 @@ void UCreatureVisualSprite::SubmitDraw(const CreatureDrawContext &ctx,
   req.Mvp = viewProj * model;
   req.Texture = tex;
   req.Tint = EmissiveTint;
+  CreatureDrawQueue::SourceRange sprite(ctx.Queue, DrawSource::Sprite, 1);
   ctx.Queue->Push(std::move(req));
 }
 

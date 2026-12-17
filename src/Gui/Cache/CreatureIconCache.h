@@ -1,7 +1,9 @@
 #ifndef CREATURE_ICON_CACHE_H
 #define CREATURE_ICON_CACHE_H
 
+#include "Gui/Cache/IconCacheStorage.h"
 #include "Gui/Cache/IconWarmupQueue.h"
+#include "Render/Textures/GlTextureOwner.h"
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -32,8 +34,10 @@ public:
   void WarmupNext(size_t count);
   /// Shared warmup-list rebuild (Initialize / Invalidate used to duplicate it).
   void RebuildWarmupList();
+  CreatureIconCacheStorage InspectOwnedStorage() const noexcept;
 
 private:
+  friend class UGuiIconSource;
   GLuint GetOrCreateSpeciesIcon(const std::string &speciesId);
   GLuint GetOrCreateSkinIcon(const std::string &skinId);
   std::string BuildSpeciesFingerprint(const std::string &speciesId) const;
@@ -42,8 +46,8 @@ private:
   std::shared_ptr<UCreaturePreviewRenderer> Preview;
   std::shared_ptr<UInventoryIconService> IconService;
 
-  std::unordered_map<std::string, GLuint> SpeciesCache;
-  std::unordered_map<std::string, GLuint> SkinCache;
+  std::unordered_map<std::string, UGlTextureOwner> SpeciesCache;
+  std::unordered_map<std::string, UGlTextureOwner> SkinCache;
   UGuiIconWarmupQueue Warmup;
 
   static constexpr int kIconSize = 64;

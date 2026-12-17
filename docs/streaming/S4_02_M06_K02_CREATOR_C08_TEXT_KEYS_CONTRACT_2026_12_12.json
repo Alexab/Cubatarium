@@ -1,0 +1,67 @@
+{
+  "status": "REGISTERED_BEFORE_TEXT_KEY_DIAGNOSTIC_AND_FIX",
+  "head": "e0c45ae6a1270f852f136d80bb2f4aed413d61c8",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.h",
+      "bytes": 16100,
+      "sha256": "ab5975287d7a440bcd1c8089541d69d1a2c7db5ed3d028cb1a57aa3441f8c7e6"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.cpp",
+      "bytes": 163312,
+      "sha256": "f3bb93ccf6f3de7eee1d26797b223b62df4af7534dc05a2f2d42fa48b69c7501"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-registration-r1\\preimages\\src\\World\\Core\\CooperativeTerrainGenerationPlanSource.h",
+      "bytes": 1829,
+      "sha256": "4a65d4810ceadaf84da4d79b4eb3fe3b883993421e187256ba82b94eb64ec2fd"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-registration-r1\\preimages\\src\\WorldGen\\Core\\IUChunkPopulator.h",
+      "bytes": 6908,
+      "sha256": "1fbe4f52060082f11ae52e64d200de43d7f4e4c4481215e44b51f52d1cdd0209"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-registration-r1\\preimages\\src\\Test\\CooperativeTerrainInputSourceFixture.h",
+      "bytes": 14791,
+      "sha256": "a021cd254ff235b41ba32f12b9a2e7bd54ec7cc11edc33894dd7bdc145632525"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 51906,
+      "sha256": "0567ef54e9f736d872a7b4b12b7f2cf81d9da7b2f0da70f19da45fda8f316162"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-registration-r1\\preimages\\src\\Test\\TerrainUnscheduledGridFixture.h",
+      "bytes": 12474,
+      "sha256": "5fab40a877cc5562c0a8f8d6b1720d72c5cee0fa7a7bae5214f81b4e86152f97"
+    }
+  ],
+  "cases": {
+    "X01": "Real input-aware feature derives extent from full settings text and owner label;before-fix same-scalar changed text exposes stale cached bound. Preserve diagnostic.",
+    "X02": "Exact SeedText/WorldGenPackId/WorldGenPresetId/direct owner and actual worker owner keys. Changed text rejects until actual preparation,then correctly expands footprint.",
+    "X03": "Eight passive source/currentness queries allocate0 even long heap text;no extent provider invocation and no owner mutation.",
+    "X04": "Actual metadata allocation refusal rejects qualification only;old terrain and physical outputs retained;next actual preparation recovers. No partial key accepted.",
+    "X05": "Fixed private text storage and exact retained capacities exposed by O1 source,SSO/long/spare/retarget/reset prices;borrowed snapshot stays fixed and allocates0.",
+    "X06": "Original grid and affected12 Release routes,canonical Release,source review,receipt,four authority docs,commit,witness. Full Terrain/five-source and C08 remain OPEN."
+  },
+  "design": [
+    "Private array of four exact owned strings in existing Gen state. Snapshot retains only existing capture revision;passive getter compares actual source values to private keys without copying text.",
+    "Transactional temporary key copy before move-publication;failed metadata copy leaves known false and preserves actual work. Price temporary and retained capacities separately;do not claim strings allocate0 during preparation.",
+    "Existing no-new-heap-cache design is superseded because fixed scalar key cannot represent arbitrary exact text. Record actual metadata allocations/capacities,no new work queue or quota.",
+    "Expose actual key retained storage,include it in cooperative catalog/runtime domain accounting;do not treat bytes as a finite future cap until parent union acceptance."
+  ],
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --terrain-grid-text-keys-baseline <fresh>/baseline.json",
+    "world_owned_storage_test.exe --terrain-grid-text-keys <fresh>/text.json",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "unit_process": 1200,
+    "desktop": 2400
+  }
+}

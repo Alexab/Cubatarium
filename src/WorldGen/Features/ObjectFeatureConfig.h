@@ -1,4 +1,7 @@
 #pragma once
+#include "WorldGen/Features/ObjectFeatureDiagnosticState.h"
+#include "WorldGen/Core/WorldGenWriteExtent.h"
+#include "WorldGen/Core/ImmutableCatalogInputSource.h"
 
 #include "WorldGen/Sampling/BiomeRegistry.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
@@ -8,12 +11,14 @@
 #include <limits>
 #include <memory>
 #include <optional>
+#include <nlohmann/json_fwd.hpp>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
 namespace cutum
 {
+struct WorldGenWriteInputView;
 
 enum class ObjectFeaturePool
 {
@@ -149,6 +154,7 @@ class ICaveFeaturePlacementStrategy
 {
 public:
   virtual ~ICaveFeaturePlacementStrategy() = default;
+  virtual bool WritesWithinTerrainColumn() const { return false; }
   virtual bool Place(WorldGenContext &ctx, const CaveFeatureRule &rule,
                      glm::ivec3 floorPosition, BlockId featureBlock,
                      uint32_t featureHash, glm::ivec3 chunkCoordinate,
@@ -205,6 +211,17 @@ class IObjectFeaturePlacementStrategy
 {
 public:
   virtual ~IObjectFeaturePlacementStrategy() = default;
+  virtual std::optional<WorldGenWriteExtent>
+  WriteExtent(const WorldGenContext &, const ObjectFeatureRule &) const
+  {
+    return std::nullopt;
+  }
+  // A queued-input bound requires a domain independent of mutable World
+  // state. Legacy providers keep working and remain explicitly unqualified
+  // for this separate proof until they implement the input-only contract.
+  virtual std::optional<WorldGenWriteExtent>
+  InputWriteExtent(const WorldGenWriteInputView &,const ObjectFeatureRule &) const
+  {return std::nullopt;}
   virtual bool Place(WorldGenContext &ctx, int x, int z, int surfaceY,
                      const ObjectFeatureRule &rule) const = 0;
 };
@@ -224,6 +241,7 @@ public:
 
 struct ObjectFeatureConfig
 {
+  ObjectFeatureDiagnosticStorage Diagnostics;
   std::vector<ObjectFeatureRule> Vegetation;
   std::vector<ObjectFeatureRule> GroundCover;
   std::vector<ObjectFeatureRule> Decoration;
@@ -236,16 +254,29 @@ struct ObjectFeatureConfig
   int structureMinSpacing{128};
 };
 
+// Pure DOM-to-candidate stage. Publication/file ownership stays with caller.
+std::shared_ptr<const ObjectFeatureConfig> CompileObjectFeatureCatalog(const nlohmann::json &root,ImmutableCatalogInputSource *completedSource=nullptr);
+
 class UObjectFeatureConfigStorage
 {
 public:
   static bool LoadFromFile(const std::filesystem::path &path);
   static const ObjectFeatureConfig &Get();
   static std::shared_ptr<const ObjectFeatureConfig> GetSnapshot();
+  static CatalogInputSourcePublication<ObjectFeatureConfig> GetInputSourceSnapshot();
+  static size_t InputSourcePublicationInlineBytes() noexcept;
+  static std::shared_ptr<const ObjectFeatureConfig> GetThreadReadSnapshot();
+  static void ReleaseThreadRead() noexcept;
   static bool IsLoaded();
 
 private:
+  friend std::shared_ptr<const ObjectFeatureConfig> CompileObjectFeatureCatalog(const nlohmann::json &,ImmutableCatalogInputSource *);
+  static void CaptureInputSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const ObjectFeatureConfig> &root,const NameStorageEnvelope &body) noexcept;
+  static std::shared_ptr<const ObjectFeatureConfig> &ThreadReadKeep();
   static std::shared_ptr<const ObjectFeatureConfig> Active;
+  friend class WorldGenPublicationHistory;
+  static ImmutableCatalogInputSource ActiveSource;
+  static std::mutex ActiveSourceMutex;
 };
 
 SubBiomeId SubBiomeIdFromString(const std::string &name);

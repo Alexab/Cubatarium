@@ -1,0 +1,178 @@
+{
+  "schema": "cubatarium.s4.02.q08.pending_coverage.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q08_VERTICAL_PENDING_STORAGE_BOUND_HORIZONTAL_COUNTS_OPEN",
+  "scope": "Loaded and new procedural worlds normalize their block heights within -64 through 319. The exact pending section coverage stores up to 24 signed sections in one mask. The scheduling endpoints and mask require 12 value bytes and zero additional ordinary new requests in the isolated Release allocation control. Existing map nodes, buckets, repair nodes and column records are outside that allocation measurement.",
+  "scope_failure_control": "In the previous source, a failed coverage predicate after one successful check mutates the exact section set while keeping the previous endpoints. The corrected request and reconciliation retain the entire prior state on interruption and the exact retry updates the intended sections. The baseline is a Release CTest on the previous production code with the new failure control.",
+  "allocations": {
+    "before": [
+      {
+        "ranges": 1,
+        "value_bytes": 24,
+        "sections": 24,
+        "remaining": 2,
+        "empty_live_bytes": 32,
+        "requested_live_bytes": 800,
+        "requested_peak_bytes": 912,
+        "requested_allocations": 34,
+        "reconciled_live_bytes": 96,
+        "destroyed_live_bytes": 0
+      },
+      {
+        "ranges": 64,
+        "value_bytes": 24,
+        "sections": 1536,
+        "remaining": 128,
+        "empty_live_bytes": 2048,
+        "requested_live_bytes": 51200,
+        "requested_peak_bytes": 51312,
+        "requested_allocations": 2176,
+        "reconciled_live_bytes": 6144,
+        "destroyed_live_bytes": 0
+      }
+    ],
+    "after": [
+      {
+        "ranges": 1,
+        "value_bytes": 12,
+        "sections": 24,
+        "remaining": 2,
+        "empty_live_bytes": 0,
+        "requested_live_bytes": 0,
+        "requested_peak_bytes": 0,
+        "requested_allocations": 0,
+        "reconciled_live_bytes": 0,
+        "destroyed_live_bytes": 0
+      },
+      {
+        "ranges": 64,
+        "value_bytes": 12,
+        "sections": 1536,
+        "remaining": 128,
+        "empty_live_bytes": 0,
+        "requested_live_bytes": 0,
+        "requested_peak_bytes": 0,
+        "requested_allocations": 0,
+        "reconciled_live_bytes": 0,
+        "destroyed_live_bytes": 0
+      }
+    ]
+  },
+  "remaining": "Derive horizontal counts for pending ranges, deferred keys and geometry-free records. Under pressure the existing pending trim examines every range and asks for LitReady, whose first check rejects columns with any pending light. Use current section proof and bounded reconciliation, retaining live obligations. Then include edit scratch, the joined memory terms and the original native, visual and performance matrix. The 23-of-42 checkpoint remains open.",
+  "release_tests": [
+    "relight_install_planner_test",
+    "async_relight_lifecycle_test",
+    "catalog_relight_queue_owners_test",
+    "relight_result_install_test",
+    "pending_light_coverage_test",
+    "light_calculation_certificate_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "demanded_air_lifetime_test",
+    "section_skylight_frontier_test",
+    "decor_mesh_integration_test",
+    "negative_height_storage_test",
+    "section_light_field_ownership_test",
+    "miss_first_mesh_class_test",
+    "chunk_streamer_committed_column_test",
+    "column_flow_scheduler_test",
+    "chunk_render_demand_test",
+    "nearest_visible_slice_test",
+    "required_data_coverage_test",
+    "chunk_lighting_propagation_test",
+    "mark_relit_integration_test",
+    "world_vertical_profile_test"
+  ],
+  "profiles": {
+    "flat": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "sample_count": 29,
+      "observed_pending_ranges": 0,
+      "isolated_full_cpu_control": {
+        "coverage_value_bytes": 12,
+        "exact_extents": true,
+        "maximum_record_visits": 32,
+        "pending_sections": 1536,
+        "range_value_bytes": 40,
+        "ranges": 64,
+        "records": 64,
+        "released_save_hold_retired": true,
+        "resident_and_save_hold_preserved": true,
+        "scan_entries": 64,
+        "terrain_columns": 1,
+        "world_replacement_retires_all": true
+      }
+    },
+    "full": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "sample_count": 25,
+      "observed_pending_ranges": 175
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "a8ac9df9a560e45df7e9df6a67410086a17b8ebef58832450515d31701c1370b",
+  "build": {
+    "config": "Release",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "git_sha": "89694909665292481c8e3e250414bce6bba93384",
+    "exe_sha256": "3b808d37b5d774ba7a81e7da7c8f252d22951e1a1af57b7ebfeb58d0729783c0"
+  },
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-pending-coverage-provenance.json": "0f30109f0a3d4da907efa457457e0ae7cff3708b6a632d43497b5d59787c9213",
+    "build/desktop-msvc/s4-q08-pending-coverage-before-build.log": "da5c37c26c0a638aa11216a0582e6bd127d37646240d3589451919251440e0a5",
+    "build/desktop-msvc/s4-q08-pending-coverage-release.log": "c0968989ded4d753c10ec1e82bf6051c1062a0c5c5418c3dc85eea834dc154a0",
+    "build/desktop-msvc/s4-q08-pending-coverage-test-build.log": "38955a28e831f12ce7750dbf2b47387567ea0c5c9ebeb2bb047fdcb1f099a7fe",
+    "build/desktop-msvc/s4-q08-pending-coverage-allocation-build.log": "9226aedc3366c02deb4c89bf05afc1968ca60ee99c414259ec67aeb39ef0bd21",
+    "build/desktop-msvc/pending_range_allocation_probe.cpp": "2080e3cd74e4070136a41eff177a6487f8b91a14ffdfb76d5b38b72ff681cb3b",
+    "build/desktop-msvc/run_pending_range_allocations.cmd": "00ddf2979eff34631026c65e0aafb223854fc48ebdd78f61a524aaf6c4292bf6",
+    "build/desktop-msvc/pending_range_baseline.h": "07b66495821caa423b9ddeb1c03066cf3ef086f71db62be95edbbc25bc989800",
+    "build/desktop-msvc/s4-q08-pending-coverage-before-ctest.log": "bf4728bc0c73e78469aa8fde94a09afe5fc7f4eada85f408ce5a8b6e1e583f5f",
+    "build/desktop-msvc/s4-q08-pending-coverage-before-allocations.json": "d55e06bb3ba672df735c82fdb9369400f4378eb5f3f685893b442acd1421264f",
+    "build/desktop-msvc/s4-q08-pending-coverage-allocations.json": "3192050a0023d165f08bf59cf4fbe319ca07570164f5961a742ffafbc6834629",
+    "build/desktop-msvc/s4-q08-pending-coverage-ctest.log": "b90a7734db4115343ce3097e49229ff075831109b6ef1d6040682d882e010436",
+    "build/desktop-msvc/s4-q08-pending-coverage-flat/route.json": "3651d6ec702722e1b023043e302b2e4b48b94d0ad8bea0412d5ca79027dfb5a2",
+    "build/desktop-msvc/s4-q08-pending-coverage-flat/smoke-verdict.json": "b47db52a7fd7f4cf3be15a03dfba5509d39ae3eff6297f23767855c6082a563e",
+    "build/desktop-msvc/s4-q08-pending-coverage-flat/flight_sim_report.json": "0b95d7c2fe2210fc2b31513934113b53d8ea1208f260bdd9839dfb5679d096d9",
+    "build/desktop-msvc/s4-q08-pending-coverage-flat/desktop-normal-shutdown.json": "d9fc97f3c829449afa98bc42d4bef363ad22c2aa13a26909694c9519fbca34f4",
+    "build/desktop-msvc/s4-q08-pending-coverage-flat/generation-shutdown.json": "4f07ea290b16e0cf3d2928ad9e5d5db1245535331db8439a56f1df544ebd2f60",
+    "build/desktop-msvc/s4-q08-pending-coverage-flat/legacy-gates.json": "53451b4cd4d7bfeaa8f11fb458afd0832181f4f8ba36f8c440ce213666cb24f9",
+    "build/desktop-msvc/s4-q08-pending-coverage-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-pending-coverage-flat.log": "e6ea47e2fda4ac7a1c68e3bce73d498121fb96bc503cef94ccb1dab2935ed80f",
+    "build/desktop-msvc/s4-q08-pending-coverage-flat/logs/perf_20261127-214009_24168.jsonl": "29595a1682499e3c02c283eec98b4325f3c86a5f97753aa9df2b33365ecd2be3",
+    "build/desktop-msvc/s4-q08-pending-coverage-flat/terrain-save-probe/report.json": "e9d03503b8c54fbabb43cb64685906d4bd18560e8d96a93f057ad220a653af4a",
+    "build/desktop-msvc/s4-q08-pending-coverage-full/route.json": "a5c1226973a2c8747689aa3eb67b8257d4ad921ba0a5206d9b3b4911ac3b08d1",
+    "build/desktop-msvc/s4-q08-pending-coverage-full/smoke-verdict.json": "ec2dd03c5c6fcf956947e11530dfd1c746d93356f97f544529e74c2aba30ab4e",
+    "build/desktop-msvc/s4-q08-pending-coverage-full/flight_sim_report.json": "0a33d5968d4caf5083c17ec056d99c889f54d4d72333ae0030ece2f61215a931",
+    "build/desktop-msvc/s4-q08-pending-coverage-full/desktop-normal-shutdown.json": "85af07e1c931cd33a32585b9b83aae56fd0cfcca8633913ed2629648882497eb",
+    "build/desktop-msvc/s4-q08-pending-coverage-full/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-pending-coverage-full/legacy-gates.json": "2f2b83b7855bc5a2dab9db7e5a01d1b116a3dc48fcac86a4d9858c1484b5542a",
+    "build/desktop-msvc/s4-q08-pending-coverage-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-pending-coverage-full.log": "20f288780d80896a2f5af25c8910afd9570ea5fef20f65a2bdb46a863175c0fa",
+    "build/desktop-msvc/s4-q08-pending-coverage-full/logs/perf_20261127-214116_1876.jsonl": "c43bf3cff9b2edf5f2ea782e35a9bdc361666c6939ce9dc52399bb46dbc899cc"
+  }
+}

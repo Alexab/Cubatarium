@@ -1,0 +1,97 @@
+{
+  "schema": "s5.04.legacy-physical-cargo-next-slice-proposal.v1",
+  "status": "PLANNED_UNTESTED",
+  "ledger": {
+    "path": "docs/streaming/S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
+    "size_bytes": 16130,
+    "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146",
+    "source_locator": "full_s5_04_ledger: world item consumers require their own source, actual binder and framebuffer evidence."
+  },
+  "previous_classification": {
+    "path": "docs/streaming/S5_04_LEGACY_LOOSE_FIELD_SLICE_2026_11_30.json",
+    "size_bytes": 8580,
+    "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0",
+    "source_locator": "current_path.other_owners lists physical cargo apart from admitted carrier equipment."
+  },
+  "accepted_natural_held_profile": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/acceptance-proposal-r2.json",
+    "size_bytes": 17398,
+    "sha256": "4d6d2af700052d496e4f82124421f8fef4df362429b148fc0c216ece17074161"
+  },
+  "reuse": {
+    "natural_equipment_authority": "The ordinary creature submission admits body and its wear/held attachments into the same actor range. SampleCreatureLight chooses the body-center cell, records the generation-specific target and presentation easing; StampLight applies the pair to every admitted member. R2 observes that authority from controlled carrier through its actual held legacy subrange.",
+    "common_sink": "The standalone GL controls exercise three actual held and three worn legacy issues with the same explicit stamp and skeletal binder. This composes the shared range and binder source evidence parametrically for admitted actor equipment. The observed native RGBA remains specific to its actual held raw_meat draws.",
+    "separate_acceptance": "Native worn identity, shader and RGBA, skinned/glTF creature-body material RGBA, and physical cargo still have open evidence. WorldItemSystem physical cargo is appended after the natural actor ranges and has a different sample source.",
+    "actual_equipment_fixture": {
+      "path": "docs/streaming/S5_04_LEGACY_LOOSE_QUEUE_GL_2026_11_30.json",
+      "size_bytes": 10886,
+      "sha256": "fe236b7eb0adc07efe9d19f11cf1c13910d5e119a2b02d0359eee36dbdec5df7",
+      "source_locator": "carrier range intentionally stamped by the fixture; six actual GL draws."
+    }
+  },
+  "next_required_consumer": "One ordinary world physical-cargo body with carrierId and genuine legacy raw_meat glTF fallback. Use the existing grabbed route and asset, with one natural item-instance/light-source/binder/framebuffer proof.",
+  "source_gap": [
+    {
+      "path": "src/Creatures/Visual/CreatureVisualBoneSkeleton.cpp",
+      "size_bytes": 15832,
+      "sha256": "6e24ea955dfcb5af42cbbcd53f3f63751b7c031f516439e9e541c2b109ad66e4",
+      "source_locator": "SubmitDraw queues worn and held in the same ordinary actor range."
+    },
+    {
+      "path": "src/Render/Engine/CreatureDrawPass.cpp",
+      "size_bytes": 59755,
+      "sha256": "c4cd270b9a74b7cf87671ece1c9617a77b9422b8a5cf470884c08d3e81d719b2",
+      "source_locator": "Ordinary actor SampleCreatureLight and StampLight run before FlushDrawQueue appends WorldItemSystem bodies."
+    },
+    {
+      "path": "src/World/Items/WorldItemSystem.cpp",
+      "size_bytes": 55902,
+      "sha256": "354f75675ea9da76affd42b0c2404f5b6d4418ac0c974b13b2c262293a56a46d",
+      "source_locator": "Draw's carrier branch calls SubmitCarried and returns false. The admitted-draw continuation returns early for item.carrierId; the legacy RequestDrawLight + range stamp cannot be reached from this branch."
+    },
+    {
+      "path": "src/Creatures/Visual/WornEquipmentDrawer.cpp",
+      "size_bytes": 43608,
+      "sha256": "ca97040949c74c742e7b76e11db68761431cbcaa9b9f052fd63cefbd696ba93a",
+      "source_locator": "SubmitCarried gives modern ItemSurface its own presentation SamplePosition and instance. The legacy fallback calls SubmitLoose, which returns true when it emitted actual legacy glTF indexed requests; that outcome is discarded by SubmitCarried."
+    },
+    {
+      "path": "src/Creatures/Visual/CreatureDrawRequest.h",
+      "size_bytes": 1722,
+      "sha256": "366f64fd595e260201136c2107b4e861d887c94ba1dfe9b4cc0d732e576006be",
+      "source_locator": "A fresh request starts from Light [1,0]."
+    },
+    {
+      "path": "src/Creatures/Visual/CreatureDrawQueue.cpp",
+      "size_bytes": 1335,
+      "sha256": "01b0e7647f0419f37cf4a61c2adc946881cfa3af8433cd89599146af6b6dadb7",
+      "source_locator": "Flush uses each request's Light; physical cargo arrives after actor-range stamping."
+    }
+  ],
+  "bounded_next_change_and_join": [
+    "At one already admitted physical-cargo legacy glTF range, preserve the existing distance/clip gate, draw and transforms, forward the actual legacy branch outcome and use the existing RequestDrawLight(Item) own-position rule. Keep existing modern carrier request, block fallback, equipped/worn admission and viewmodel paths. Confirm the physical body center used for this legacy branch before enabling the fixture.",
+    "Reuse the genuine constant-atlas legacy profile and existing gameplay Grab path. Select the first allowed grabbed-stage frame of the existing ItemWorldVisualQa action runner, with real runtime carrier ID, body ID, stack instance, local-light Full profile and no diagnostic relocation. Only the grabbed-stage source/binder/framebuffer join is this row's target.",
+    "Require the matching admitted legacy range, exactly one own-cell query with physical Computed/Ready and incarnation/revision, certified current cell reconstructed independently from the body's position and solid correction, and all actual issued source/material/light uniforms bound for the same instance, frame and world. Use existing canonical ambient fallback policy if an observation is pending and keep pending readiness separate.",
+    "Reuse earlier legacy source UV/constant-color formula, existing strict eligible geometry and depth/foreground controls when the held body overlaps the actor. Select probes from source before color/readback and keep the existing three/.12/24/+/-2 gates. An otherwise identical default [1,0], wrong owner/cell or pending proof must reject a copied receipt. Retain the first result and pristine restore. If the grabbed frame cannot support independent foreground/depth and three visible probes, record the exact missing condition."
+  ],
+  "first_preflight": "Source-only check that the existing fixed grabbed-stage raw_meat profile can produce a real carried body with one legacy range, camera view/source depth, and positive certified physical field. Use the existing archived staged model/atlas; no item or pose sweep or additional room ladder.",
+  "stop": "One legacy physical cargo branch from actual natural admission through its physical field and framebuffer, or a documented exact blocker. Source, builds and native runs are outside this lookup. Worn, modern cargo, creature-material and remaining original S5.04 rows and full S0-S6 stay open.",
+  "registered_QA_stage": {
+    "path": "src/Test/Native/ItemWorldVisualQa.h",
+    "size_bytes": 99071,
+    "sha256": "1207f1e3ac149c89d370f1496bf2c9c711b5aec33c128f8669f69cd4ad4d02a4",
+    "source_locator": "StageName has grabbed; AdvanceInteraction routes ordinary V on an actual placed body. Source preflight confirms applicability before any new run."
+  },
+  "accepted_held_certificate": {
+    "path": "docs/streaming/S5_04_TP_HELD_LEGACY_CARRIER_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 17905,
+    "sha256": "d5c279c346fdf7e03b4be393b6e1d823d5baa172261514c5d997bef91858fcc1"
+  },
+  "retained_proposal": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/next-legacy-physical-cargo-slice-proposal.json",
+    "size_bytes": 7473,
+    "sha256": "194d906e9aeaca3b30d21b30c5cc733b9a91d3322c7b055c8fc5347230a0b163"
+  },
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false
+}

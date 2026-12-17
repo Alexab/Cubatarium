@@ -31,6 +31,7 @@ namespace
 json PopulateMetricToJson(const ChunkPopulateMetric &metric)
 {
   return json{{"count", metric.count},
+              {"sample_count", metric.sampleCount},
               {"total_ms", metric.totalMs},
               {"median_ms", metric.medianMs},
               {"p95_ms", metric.p95Ms},
@@ -49,7 +50,11 @@ const char *PopulateStageName(size_t index)
 
 json PopulateSummaryToJson(const ChunkPopulateSummary &summary)
 {
-  json root{{"schema", "chunk_populate_summary.v1"},
+  json root{{"schema", "chunk_populate_summary.v2"},
+            {"distribution_scope", "last_accepted_samples_per_metric"},
+            {"distribution_window_capacity", summary.distributionWindowCapacity},
+            {"sample_storage_bytes", summary.sampleStorageBytes},
+            {"aggregate_scope", "lifetime_accepted_samples"},
             {"completed_count", summary.completedCount},
             {"discarded_count", summary.discardedCount},
             {"detail_count", summary.detailCount},
@@ -89,10 +94,17 @@ json PopulateSummaryToJson(const ChunkPopulateSummary &summary)
 
 json ObjectFeatureSummaryToJson()
 {
-  json root{{"schema", "object_feature_rules.v1"},
+  const auto snapshot=ObjectFeatureDiagnostics::GetSnapshot();
+  json root{{"schema", "object_feature_rules.v2"},
+            {"scope", "current_feature_catalog_lifetime"},
+            {"catalog_revision", snapshot.catalogRevision},
+            {"catalog_rule_count", snapshot.catalogRuleCount},
+            {"catalog_numeric_capacity_bytes", snapshot.catalogNumericCapacityBytes},
+            {"missing_warning_count", snapshot.missingWarningCount},
+            {"warning_scope", "once_per_missing_prefab_per_catalog"},
             {"rules", json::array()}};
   for (const ObjectFeatureRuleProfile &profile :
-       ObjectFeatureDiagnostics::GetSummary())
+       snapshot.profiles)
   {
     root["rules"].push_back(
         {{"pool", profile.pool},
@@ -231,7 +243,7 @@ void UMovementDiagnosticsRecorder::SaveToFile(const UWorld &world,
         {"physics_visual_remesh_backlog", sample.physicsVisualRemeshBacklog},
         {"physics_collision_rebuild_backlog",
          sample.physicsCollisionRebuildBacklog},
-        {"pending_player_relights", sample.pendingPlayerRelights},
+        {"pending_player_relights", 0}, // Existing diagnostics schema.
         {"pending_bg_relights", sample.pendingBgRelights},
         {"async_relight_inflight", sample.asyncRelightInflight},
         {"relight_discarded_late", sample.relightDiscardedLate},
@@ -351,8 +363,6 @@ void UMovementDiagnosticsRecorder::Update(
       physicsTelemetry.VisualRemeshBacklog;
   world.MovementDiag.physicsCollisionRebuildBacklog =
       physicsTelemetry.CollisionRebuildBacklog;
-  world.MovementDiag.pendingPlayerRelights =
-      static_cast<int>(physicsTelemetry.PendingPlayerRelights);
   world.MovementDiag.pendingBgRelights =
       static_cast<int>(physicsTelemetry.PendingBackgroundRelights);
   world.MovementDiag.asyncRelightInflight =

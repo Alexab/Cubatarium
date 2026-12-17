@@ -1,0 +1,414 @@
+{
+  "status": "PASS_A09_INDEX_AND_SCOPED_RUNS_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_OWNERS_2026_12_13.json",
+    "sha256": "d86c659fffd2076ef8a4e10db00acad0ac921ffde8ed8909e0a764b839d185e6",
+    "bytes": 32571
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_owners.py",
+    "sha256": "de406f6d72872d02383b351cbf8123609dfcce7683e2fd6d594728f1aa0d1500",
+    "bytes": 8531
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\verification.json",
+    "sha256": "378dee26e58961fd130313df4a6779a1e256394f3fe0096aa937590060eebd85",
+    "bytes": 1156145
+  },
+  "result": {
+    "source": "6934c1b8f967fa88727cdab668b18ea67ce223e67fb9cc2faa6751445a1b6e8c",
+    "summary": {
+      "source_sha256_raw": {
+        "changed": 142,
+        "exact": 324
+      },
+      "dependency_sha256": {
+        "exact": 43,
+        "changed": 16
+      },
+      "evidence_sha256": {
+        "exact": 76
+      }
+    },
+    "compiler": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe",
+    "groups": [
+      [
+        "W01-W03",
+        "weak-shell actual-tls noise-storage runtime-inline glog-source",
+        "A03 thread factors and A04 preflight. Reconcile current inline diagnostics and peak lifetime separately."
+      ],
+      [
+        "W04",
+        "logger glog-resources glog-source",
+        "Reproduce cold adapter failure and retry. Resolve cold and retained setup, cleaner, site and utility lifetimes and historical main 30344 against actual usage. CRT internals P_ALLOCATOR."
+      ],
+      [
+        "W05-W09",
+        "allocator-owner control-refusal owner-census owner-graph worker-threads returned-controls producer-retirement",
+        "Join returned control owners and worker allocations with actual admission and drain. Keep mirrors out of ordinary requested bytes."
+      ],
+      [
+        "W10-W12",
+        "pipeline-storage name-storage engine-tls",
+        "Join current worker text, names and TLS lifetime including launch, worker replacement and release. A10 owns provider slot and stack backing."
+      ],
+      [
+        "W13-W15",
+        "worldowned member-callbacks root-storage actions operations whole",
+        "Map live world and callback aliases to A04 and application operations. Keep escaped and transient candidates separately visible."
+      ],
+      [
+        "W16-W20",
+        "io-owners",
+        "Confirm save, IO thread, codec scratch, old/current and drain lifetimes against A07. Platform runtime allocation remains in A10."
+      ],
+      [
+        "W21-W37",
+        "operations",
+        "Reconcile shared GUI context, overlays, icons and callbacks. Keep transient frame and upload ownership in W59-W71."
+      ],
+      [
+        "W38-W50",
+        "operations",
+        "Include cold visual cache and status catalog construction, renderer scratch, actor appearance/pose, fallback graphics, warmed equipment/viewmodel and enabled foot diagnostics. Require real native route evidence."
+      ],
+      [
+        "W51-W57",
+        "",
+        "Separate executable owner declarations and registered thread start/retirement from allocator, CRT, thread and platform internals. No file enumeration."
+      ],
+      [
+        "W58",
+        "",
+        "A10 P_DRIVER and P_MATCHED_TOTALS. Provider budget is not an engine allocation."
+      ],
+      [
+        "W59-W71",
+        "operations",
+        "Map every required actual transient GL/GUI/upload/readback owner, borrowed identities, old/current framebuffer and retirement. Keep logical descriptions distinct from physical driver retention."
+      ],
+      [
+        "W72-W81",
+        "",
+        "A10 retains provider, thread and phase attribution. A09 tracks engine bindings, encoding scratch and indirect slot owners. W81 finite stop."
+      ],
+      [
+        "W82-W83",
+        "normal-shutdown",
+        "Use current normal exit and accepted fast-exit evidence within scope. Reconcile retained scheduler and generation pairs to retirement, distinguish process exit."
+      ]
+    ],
+    "outcomes": {
+      "units": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\units.outcome.json",
+        "sha256": "c3d56d1e2b33b9f6b24391b2e1460f3d861bb1f745347b9f22b08106261372ef",
+        "bytes": 997
+      },
+      "weak-shell": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\weak-shell.outcome.json",
+        "sha256": "3c8d2933118c4ea4560b71d2a2f95433d33a5716349320bbeadbbe6eaf5d3737",
+        "bytes": 1031
+      },
+      "actual-tls": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\actual-tls.outcome.json",
+        "sha256": "a3d53a6f1b049b148717d623986d96f151efadc65923c7cce467dae55bc1c1b0",
+        "bytes": 729
+      },
+      "logger": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\logger.outcome.json",
+        "sha256": "fbf34ddad348f29a412a9048fe18c96739dcaf1bef79c80aadb362d116aee5ca",
+        "bytes": 976
+      },
+      "glog-source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\glog-source.outcome.json",
+        "sha256": "0a1e85f2425c07f5921f1fa5912c123d912380ed9b051046844ff13bb098341b",
+        "bytes": 1014
+      },
+      "glog-resources": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\glog-resources.outcome.json",
+        "sha256": "2e0a567d7ca064e9b94928f1aa0aa3798d6769182000ec1e36cd886f80941399",
+        "bytes": 1018
+      },
+      "noise-storage": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\noise-storage.outcome.json",
+        "sha256": "d9c65d308b67faf225edaf2bb9ab40ce62d8a23300b8feb79ddcdef3d096abe1",
+        "bytes": 986
+      },
+      "runtime-inline": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\runtime-inline.outcome.json",
+        "sha256": "67c1e1dcc352ab9f5ffe66be88f794df578ce03ab0690511350da3aa7079af8a",
+        "bytes": 992
+      },
+      "allocator-owner": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\allocator-owner.outcome.json",
+        "sha256": "ac88bd42fdaab734ecde8ac3adee413d8ed92c31c77734a89a8b4defd66569c6",
+        "bytes": 998
+      },
+      "control-refusal": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\control-refusal.outcome.json",
+        "sha256": "934cdf13f7d8bb7b6a63a3fcae9d65f07fa5f66c176796837a5c83186f9388ee",
+        "bytes": 1029
+      },
+      "owner-census": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\owner-census.outcome.json",
+        "sha256": "27c9bdf3304bf54d53b028828983231c896ce3cab6b01542706b801f26ec0b3a",
+        "bytes": 1005
+      },
+      "owner-graph": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\owner-graph.outcome.json",
+        "sha256": "21354df8cbeb8a0051f1080e82c5653f9f27b7c29230ce7f1b20137876186163",
+        "bytes": 1018
+      },
+      "worker-threads": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\worker-threads.outcome.json",
+        "sha256": "1458b10b523a2b1ca53a3090b5de3a22b8740f6b6382db868a118d817c5bda01",
+        "bytes": 1028
+      },
+      "returned-controls": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\returned-controls.outcome.json",
+        "sha256": "87047133a6710ac37de68433a468203269edc65efd45e792880dcc390733aeb2",
+        "bytes": 1039
+      },
+      "producer-retirement": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\producer-retirement.outcome.json",
+        "sha256": "b70f5fb09e33408b6ae4416836692e858debe9841c5405272ceda6d531447fb8",
+        "bytes": 1046
+      },
+      "pipeline-storage": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\pipeline-storage.outcome.json",
+        "sha256": "bc7ca6d6b033c6ac81410cad8952067ba09b546fd591ffaddbacdbb4f9997683",
+        "bytes": 1008
+      },
+      "name-storage": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\name-storage.outcome.json",
+        "sha256": "ebd290ed5c3d7ae378ec753d0d9adaa7eb13de1a797faafbc265d00a273d946b",
+        "bytes": 985
+      },
+      "engine-tls": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\engine-tls.outcome.json",
+        "sha256": "92d3bb3bddbc2d0b1680e880019397f7f9d176a3461b9eb3106464851ac9f548",
+        "bytes": 979
+      },
+      "member-callbacks": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\member-callbacks.outcome.json",
+        "sha256": "dfa577d5b224760635221f0dc515a818b883ed1e8a6630364c66bd5398c1300d",
+        "bytes": 1003
+      },
+      "root-storage": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\root-storage.outcome.json",
+        "sha256": "9c02526c5fd0964b8a1f3ecbdd3a0627a7078259309de41e77d9ef9515904d55",
+        "bytes": 983
+      },
+      "io-owners": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\io-owners.outcome.json",
+        "sha256": "fd0683ff7ab41966d6e66aa9b977ab2811681dd241db642ac66cc6e29a02ef47",
+        "bytes": 967
+      },
+      "normal-shutdown": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\normal-shutdown.outcome.json",
+        "sha256": "7f5a4fc68592111a57b7c8e3b11f4467a7d5ff1992a6e0e22de759379441b68d",
+        "bytes": 643
+      }
+    },
+    "reused": {
+      "operations": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\operations.json",
+        "sha256": "e0aa5e8a7b738512336323632aa4ebb0b93630e43f2121a6e27afcb036f8ab79",
+        "bytes": 117769
+      },
+      "worldowned": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\worldowned.json",
+        "sha256": "436ce97c5c2508af588ae396bc699b8e90339a9343b6747398b288c68c89a313",
+        "bytes": 15602
+      },
+      "actions": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\actions.json",
+        "sha256": "38acac398e85681e9c1bc1d82559b7b72ea0fff35cbd32a94890fa8686426504",
+        "bytes": 1437
+      },
+      "whole": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\whole.json",
+        "sha256": "55905e8e5a14afceb079b980bd3fc31146017611de3205625b831889db63d2a7",
+        "bytes": 51186
+      }
+    },
+    "history": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W83_FAST_GENERATION_EXIT_ACCEPTANCE_2026_11_30.json",
+      "sha256": "2bc30ff695b53dd16a107f1f3f24b13e1d09c6e16ac84a5fa55ee653b68841ce",
+      "bytes": 18406
+    },
+    "W46_warmed": false,
+    "measurement_map": [
+      {
+        "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/0",
+        "original_text": "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_GL_RESOURCE",
+          "P_DRIVER"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/1",
+        "original_text": "Transient item or GUI upload and framebuffer candidates and peak overlap",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_GL_RESOURCE",
+          "P_ALLOCATOR"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/2",
+        "original_text": "TLS gaps and complete native, process, performance and memory matrix",
+        "proof_domains": [
+          "P_THREAD",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/3",
+        "original_text": "Transient filesystem internals, logging and format conversion scratch, kernel file object backing and remaining encoding thread runtime allocations",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_ALLOCATOR",
+          "P_KERNEL",
+          "P_THREAD"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/0",
+        "original_text": "Static vectors replaced between checkpoints and FLS global callback backing",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_ALLOCATOR",
+          "P_THREAD"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/1",
+        "original_text": "Resources reachable indirectly from slots, index liveness, allocations outside the default heap and independent ownership attribution",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_ALLOCATOR",
+          "P_GL_RESOURCE"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/2",
+        "original_text": "Escaped asset owners, render resources beyond the selected graph, and actual driver retention",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_GL_RESOURCE",
+          "P_DRIVER"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/3",
+        "original_text": "Transient item or GUI upload and framebuffer candidates and peak overlap",
+        "proof_domains": [
+          "P_ENGINE",
+          "P_GL_RESOURCE",
+          "P_ALLOCATOR"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/4",
+        "original_text": "Transient filesystem internals, logging and format conversion scratch, kernel file object backing and remaining encoding thread runtime allocations",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_ALLOCATOR",
+          "P_KERNEL",
+          "P_THREAD"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/5",
+        "original_text": "Matched full process, memory, performance and native acceptance matrix",
+        "proof_domains": [
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/6",
+        "original_text": "Application versus platform retention, file and search backing, kernel object allocation sizes, and attribution of retained driver resources below WDDM totals",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_KERNEL",
+          "P_DRIVER",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/7",
+        "original_text": "Individual allocations represented by retained WDDM usage and physical reclamation after process exit",
+        "proof_domains": [
+          "P_DRIVER",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/8",
+        "original_text": "Native resource owners without a linked static-UCRT descriptor, transient search and internal filesystem scratch, extra CRT instances and aggregate process bounds",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_ALLOCATOR",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      },
+      {
+        "source": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+        "pointer": "/remaining_measurements/9",
+        "original_text": "Individual providers for generic device objects, transient filesystem scratch, kernel resource byte sizes and the aggregate process bounds",
+        "proof_domains": [
+          "P_PLATFORM_IO",
+          "P_KERNEL",
+          "P_MATCHED_TOTALS"
+        ],
+        "disposition": "Reuse latest sufficient accepted evidence by scope/dependencies; aggregate proof remains open until all required joins are adequate."
+      }
+    ]
+  },
+  "criteria": [
+    "Зафиксирован конечный перечень residual owners из существующих W01–W83: logger, launch/stack/TLS/FLS, allocator shells, renderer scratch, temporary GL/GUI/upload и old/current candidates.",
+    "У каждой обязательной строки есть принятый certificate/source proof или исполненный принятый owner/lifetime receipt. Перечень недостающих тестов является только подготовкой; запланированный, но не выполненный тест оставляет A09 OPEN.",
+    "Новые W84/W85 не добавляются по одному обнаруженному имени объекта; новые блокирующие находки привязываются к исходному требованию с явной причиной."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_OWNERS"
+  },
+  "next_action": "S4.02 -> A09 W04. Test cold logger rollback before glog startup and at the first banner. Preserve 13 groups W01-W83, keep engine and provider attribution separate. No W81 enumeration. A10, A11, V01-V14 and all stage exits remain.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\postcommit-witness.json",
+    "sha256": "f37cdfadf831647f3952f6747b1c0d17b93e8c52146df1c48c2f3a1a8c1351b6",
+    "bytes": 4575
+  },
+  "A09_complete": false,
+  "scope": "Finite case index and targeted Release runs. Historical certificate status is scoped only. Dependency summary uses latest recorded reference for each resolved path. File changes are not regression verdicts. The 14 measurement obligations and remaining lifetime joins stay open."
+}

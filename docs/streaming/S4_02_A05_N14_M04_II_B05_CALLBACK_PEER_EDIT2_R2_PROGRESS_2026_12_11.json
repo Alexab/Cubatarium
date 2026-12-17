@@ -1,0 +1,740 @@
+{
+  "status": "INCOMPLETE_PEER_EDIT2_LIGHT_SETTLED_MESH_OWNER_MAP_REQUIRED",
+  "tested_head": "4e0a9aec837820eb67660ca8b1a83320a0a01ab7",
+  "measurement": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-peer-edit2-r2\\measurement.json",
+    "sha256": "a664144173ddd9d794c4891bfc06ae3dd20de9e82ed79b3f18cae06c3d618844",
+    "bytes": 605095
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_PEER_EDIT2_R2_CONTRACT_2026_12_11.json",
+    "sha256": "ebc83416e2320eb2f3024267167e02bbe5352f92d31aa910599bc44a216980e4",
+    "bytes": 1451
+  },
+  "build": {
+    "exit_code": 0,
+    "session": 73488,
+    "configuration": "Release",
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-peer-edit2-r2\\tested-world-owned-storage.exe",
+      "sha256": "9d70a66e8732c980583163d7ccd807888dfa203615a9f3d2b8eb85fc7ba7f0ef",
+      "bytes": 16342528
+    }
+  },
+  "rows": [
+    {
+      "index": 10,
+      "peer_edits": [
+        {
+          "accepted": true,
+          "block": [
+            -328,
+            -24,
+            488
+          ],
+          "face": 0
+        },
+        {
+          "accepted": true,
+          "block": [
+            -296,
+            -24,
+            488
+          ],
+          "face": 1
+        },
+        {
+          "accepted": true,
+          "block": [
+            -312,
+            -40,
+            488
+          ],
+          "face": 2
+        },
+        {
+          "accepted": true,
+          "block": [
+            -312,
+            -8,
+            488
+          ],
+          "face": 3
+        },
+        {
+          "accepted": true,
+          "block": [
+            -312,
+            -24,
+            472
+          ],
+          "face": 4
+        },
+        {
+          "accepted": true,
+          "block": [
+            -312,
+            -24,
+            504
+          ],
+          "face": 5
+        }
+      ],
+      "peer_edits_preserved": true,
+      "after": {
+        "binding_calls": 2,
+        "binding_installed": true,
+        "binding_results": 2,
+        "current_geometry": 1,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 2,
+        "greedy": false,
+        "live_binding": false,
+        "peer_demands": [
+          {
+            "active_attempt": true,
+            "air": false,
+            "chunk_present": true,
+            "coord": [
+              -21,
+              -2,
+              30
+            ],
+            "desired_coverage": 0,
+            "desired_geometry": 2,
+            "desired_light": 1,
+            "face_mask": 0,
+            "greedy": false,
+            "identity_current": true,
+            "mesh_satisfying_ready": false,
+            "overlay_mask": 0,
+            "peer_mask": 0,
+            "present": true,
+            "publication": 0,
+            "published_coverage": 0,
+            "published_geometry": 0,
+            "published_light": 0,
+            "queued_debt": false,
+            "stable_debt": false,
+            "waiting": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "active_attempt": true,
+            "air": false,
+            "chunk_present": true,
+            "coord": [
+              -19,
+              -2,
+              30
+            ],
+            "desired_coverage": 0,
+            "desired_geometry": 2,
+            "desired_light": 1,
+            "face_mask": 0,
+            "greedy": false,
+            "identity_current": true,
+            "mesh_satisfying_ready": false,
+            "overlay_mask": 0,
+            "peer_mask": 0,
+            "present": true,
+            "publication": 0,
+            "published_coverage": 0,
+            "published_geometry": 0,
+            "published_light": 0,
+            "queued_debt": false,
+            "stable_debt": false,
+            "waiting": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "active_attempt": true,
+            "air": false,
+            "chunk_present": true,
+            "coord": [
+              -20,
+              -3,
+              30
+            ],
+            "desired_coverage": 0,
+            "desired_geometry": 3,
+            "desired_light": 3,
+            "face_mask": 0,
+            "greedy": true,
+            "identity_current": true,
+            "mesh_satisfying_ready": true,
+            "overlay_mask": 0,
+            "peer_mask": 0,
+            "present": true,
+            "publication": 1,
+            "published_coverage": 0,
+            "published_geometry": 3,
+            "published_light": 3,
+            "queued_debt": false,
+            "stable_debt": false,
+            "waiting": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "active_attempt": false,
+            "air": false,
+            "chunk_present": true,
+            "coord": [
+              -20,
+              -1,
+              30
+            ],
+            "desired_coverage": 0,
+            "desired_geometry": 3,
+            "desired_light": 2,
+            "face_mask": 0,
+            "greedy": true,
+            "identity_current": true,
+            "mesh_satisfying_ready": true,
+            "overlay_mask": 0,
+            "peer_mask": 0,
+            "present": true,
+            "publication": 1,
+            "published_coverage": 0,
+            "published_geometry": 3,
+            "published_light": 2,
+            "queued_debt": false,
+            "stable_debt": false,
+            "waiting": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "active_attempt": true,
+            "air": false,
+            "chunk_present": true,
+            "coord": [
+              -20,
+              -2,
+              29
+            ],
+            "desired_coverage": 0,
+            "desired_geometry": 3,
+            "desired_light": 2,
+            "face_mask": 0,
+            "greedy": false,
+            "identity_current": true,
+            "mesh_satisfying_ready": false,
+            "overlay_mask": 0,
+            "peer_mask": 0,
+            "present": true,
+            "publication": 0,
+            "published_coverage": 0,
+            "published_geometry": 0,
+            "published_light": 0,
+            "queued_debt": false,
+            "stable_debt": false,
+            "waiting": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "active_attempt": true,
+            "air": false,
+            "chunk_present": true,
+            "coord": [
+              -20,
+              -2,
+              31
+            ],
+            "desired_coverage": 0,
+            "desired_geometry": 3,
+            "desired_light": 2,
+            "face_mask": 0,
+            "greedy": false,
+            "identity_current": true,
+            "mesh_satisfying_ready": false,
+            "overlay_mask": 0,
+            "peer_mask": 0,
+            "present": true,
+            "publication": 0,
+            "published_coverage": 0,
+            "published_geometry": 0,
+            "published_light": 0,
+            "queued_debt": false,
+            "stable_debt": false,
+            "waiting": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "peers_loaded": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": true,
+        "snapshot": true,
+        "target_demand": {
+          "active_attempt": true,
+          "air": false,
+          "chunk_present": true,
+          "coord": [
+            -20,
+            -2,
+            30
+          ],
+          "desired_coverage": 1,
+          "desired_geometry": 1,
+          "desired_light": 2,
+          "face_mask": 63,
+          "greedy": false,
+          "identity_current": true,
+          "mesh_satisfying_ready": false,
+          "overlay_mask": 0,
+          "peer_mask": 63,
+          "present": true,
+          "publication": 0,
+          "published_coverage": 0,
+          "published_geometry": 0,
+          "published_light": 0,
+          "queued_debt": true,
+          "stable_debt": false,
+          "waiting": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "volume": true
+      },
+      "last_owner": {
+        "async_light": false,
+        "boundary_dependency": false,
+        "capture": false,
+        "completed_after": 0,
+        "completed_before": 0,
+        "current_drawable": false,
+        "data_preserved": true,
+        "deferred_visible": false,
+        "dirty": false,
+        "flow_repair": false,
+        "held": false,
+        "inflight_after": 0,
+        "inflight_before": 0,
+        "light_max_y": -1,
+        "light_min_y": 0,
+        "light_queue_size": 0,
+        "pending_light": false,
+        "publication": 0,
+        "relight_in_deque": false,
+        "relight_keyed": false,
+        "round": 32,
+        "worker_idle": true,
+        "worker_wait_enabled": true
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-peer-edit2-r2\\10\\outcome.json",
+        "sha256": "d1f3122066edee25af8b9cb07bc6785467e426456c49e1ccfe41f69f9746c293",
+        "bytes": 1292
+      }
+    },
+    {
+      "index": 11,
+      "peer_edits": [
+        {
+          "accepted": true,
+          "block": [
+            -328,
+            -24,
+            488
+          ],
+          "face": 0
+        },
+        {
+          "accepted": true,
+          "block": [
+            -296,
+            -24,
+            488
+          ],
+          "face": 1
+        },
+        {
+          "accepted": true,
+          "block": [
+            -312,
+            -40,
+            488
+          ],
+          "face": 2
+        },
+        {
+          "accepted": true,
+          "block": [
+            -312,
+            -8,
+            488
+          ],
+          "face": 3
+        },
+        {
+          "accepted": true,
+          "block": [
+            -312,
+            -24,
+            472
+          ],
+          "face": 4
+        },
+        {
+          "accepted": true,
+          "block": [
+            -312,
+            -24,
+            504
+          ],
+          "face": 5
+        }
+      ],
+      "peer_edits_preserved": true,
+      "after": {
+        "binding_calls": 2,
+        "binding_installed": true,
+        "binding_results": 2,
+        "current_geometry": 1,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 2,
+        "greedy": false,
+        "live_binding": false,
+        "peer_demands": [
+          {
+            "active_attempt": true,
+            "air": false,
+            "chunk_present": true,
+            "coord": [
+              -21,
+              -2,
+              30
+            ],
+            "desired_coverage": 0,
+            "desired_geometry": 2,
+            "desired_light": 1,
+            "face_mask": 0,
+            "greedy": false,
+            "identity_current": true,
+            "mesh_satisfying_ready": false,
+            "overlay_mask": 0,
+            "peer_mask": 0,
+            "present": true,
+            "publication": 0,
+            "published_coverage": 0,
+            "published_geometry": 0,
+            "published_light": 0,
+            "queued_debt": false,
+            "stable_debt": false,
+            "waiting": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "active_attempt": true,
+            "air": false,
+            "chunk_present": true,
+            "coord": [
+              -19,
+              -2,
+              30
+            ],
+            "desired_coverage": 0,
+            "desired_geometry": 2,
+            "desired_light": 1,
+            "face_mask": 0,
+            "greedy": false,
+            "identity_current": true,
+            "mesh_satisfying_ready": false,
+            "overlay_mask": 0,
+            "peer_mask": 0,
+            "present": true,
+            "publication": 0,
+            "published_coverage": 0,
+            "published_geometry": 0,
+            "published_light": 0,
+            "queued_debt": false,
+            "stable_debt": false,
+            "waiting": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "active_attempt": true,
+            "air": false,
+            "chunk_present": true,
+            "coord": [
+              -20,
+              -3,
+              30
+            ],
+            "desired_coverage": 0,
+            "desired_geometry": 3,
+            "desired_light": 3,
+            "face_mask": 0,
+            "greedy": true,
+            "identity_current": true,
+            "mesh_satisfying_ready": true,
+            "overlay_mask": 0,
+            "peer_mask": 0,
+            "present": true,
+            "publication": 1,
+            "published_coverage": 0,
+            "published_geometry": 3,
+            "published_light": 3,
+            "queued_debt": false,
+            "stable_debt": false,
+            "waiting": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "active_attempt": false,
+            "air": false,
+            "chunk_present": true,
+            "coord": [
+              -20,
+              -1,
+              30
+            ],
+            "desired_coverage": 0,
+            "desired_geometry": 3,
+            "desired_light": 2,
+            "face_mask": 0,
+            "greedy": true,
+            "identity_current": true,
+            "mesh_satisfying_ready": true,
+            "overlay_mask": 0,
+            "peer_mask": 0,
+            "present": true,
+            "publication": 1,
+            "published_coverage": 0,
+            "published_geometry": 3,
+            "published_light": 2,
+            "queued_debt": false,
+            "stable_debt": false,
+            "waiting": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "active_attempt": true,
+            "air": false,
+            "chunk_present": true,
+            "coord": [
+              -20,
+              -2,
+              29
+            ],
+            "desired_coverage": 0,
+            "desired_geometry": 3,
+            "desired_light": 2,
+            "face_mask": 0,
+            "greedy": false,
+            "identity_current": true,
+            "mesh_satisfying_ready": false,
+            "overlay_mask": 0,
+            "peer_mask": 0,
+            "present": true,
+            "publication": 0,
+            "published_coverage": 0,
+            "published_geometry": 0,
+            "published_light": 0,
+            "queued_debt": false,
+            "stable_debt": false,
+            "waiting": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "active_attempt": true,
+            "air": false,
+            "chunk_present": true,
+            "coord": [
+              -20,
+              -2,
+              31
+            ],
+            "desired_coverage": 0,
+            "desired_geometry": 3,
+            "desired_light": 2,
+            "face_mask": 0,
+            "greedy": false,
+            "identity_current": true,
+            "mesh_satisfying_ready": false,
+            "overlay_mask": 0,
+            "peer_mask": 0,
+            "present": true,
+            "publication": 0,
+            "published_coverage": 0,
+            "published_geometry": 0,
+            "published_light": 0,
+            "queued_debt": false,
+            "stable_debt": false,
+            "waiting": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "peers_loaded": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": true,
+        "snapshot": true,
+        "target_demand": {
+          "active_attempt": true,
+          "air": false,
+          "chunk_present": true,
+          "coord": [
+            -20,
+            -2,
+            30
+          ],
+          "desired_coverage": 1,
+          "desired_geometry": 1,
+          "desired_light": 2,
+          "face_mask": 63,
+          "greedy": false,
+          "identity_current": true,
+          "mesh_satisfying_ready": false,
+          "overlay_mask": 0,
+          "peer_mask": 63,
+          "present": true,
+          "publication": 0,
+          "published_coverage": 0,
+          "published_geometry": 0,
+          "published_light": 0,
+          "queued_debt": true,
+          "stable_debt": false,
+          "waiting": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "volume": true
+      },
+      "last_owner": {
+        "async_light": false,
+        "boundary_dependency": false,
+        "capture": false,
+        "completed_after": 0,
+        "completed_before": 0,
+        "current_drawable": false,
+        "data_preserved": true,
+        "deferred_visible": false,
+        "dirty": false,
+        "flow_repair": false,
+        "held": false,
+        "inflight_after": 0,
+        "inflight_before": 0,
+        "light_max_y": -1,
+        "light_min_y": 0,
+        "light_queue_size": 0,
+        "pending_light": false,
+        "publication": 0,
+        "relight_in_deque": false,
+        "relight_keyed": false,
+        "round": 32,
+        "worker_idle": true,
+        "worker_wait_enabled": true
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-peer-edit2-r2\\11\\outcome.json",
+        "sha256": "f35d9da3003c5998247d86f6f5161abd9911f722c55b062ef6d0e19267084399",
+        "bytes": 1293
+      }
+    }
+  ],
+  "finding": "Both recovery variants now run without exception in supported profile, six real edits and original target/unrelated data preserved. Target exact physical light snapshot/settlement exists, but no target drawable or publication after32 bounded quanta. Two vertical peer meshes publish; four horizontal peer meshes remain unpublished. Target PendingLight/dirty/capture/held/async flags are false at final boundary, but this is not a full owner census: returned results, deferred synchronous delivery, pending publication notices, active source and geometry-awaiting-light must be inspected before diagnosing loss.",
+  "next_action": "After failed R1 fixture and incomplete R2, do not add another production hypothesis. Complete producer->queue->owner->install->consumer map for cases10/11: reuse existing CoordinatorPhysicalWriterProbe::DeliveryOwners to read actual target/six peer return/deferred/followup/notice/awaiting/CPU/GPU owners, plus real mesh tick counters and focus policy. Compare missing fixture mesh focus/frame initialization against normal TickMeshEmerge SetMeshRebuildFocus/BeginFrame source. Read-only focused run first; then preregister justified continuation or production correction. Preserve original unknown-peer coverage zero guard. Seven accepted target positives and original817/native15 evidence remain, full source/context aggregation open.",
+  "B05_complete": false,
+  "physical_publication_consumer_qualified": false
+}

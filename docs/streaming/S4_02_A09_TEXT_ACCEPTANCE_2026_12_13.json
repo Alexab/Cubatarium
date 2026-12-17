@@ -1,0 +1,377 @@
+{
+  "status": "PASS_A09_TEXT_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TEXT_2026_12_13.json",
+    "sha256": "2ac6b0ee53c39365af39aca63b3d41577f5e875e5d67d51265684ffc7f6431a2",
+    "bytes": 4157
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_text.py",
+    "sha256": "7f93e101bf7c87efb25d417dec66654e0e11aebc2f85fabb105930fd05823893",
+    "bytes": 6292
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\verification.json",
+    "sha256": "6632a44550054ac6f4c823cd8e9e27752f8770ac15e6177a84008ddff4616694",
+    "bytes": 9825
+  },
+  "result": {
+    "rows": [
+      {
+        "mode": "null",
+        "destinations": [
+          96,
+          64,
+          80
+        ],
+        "entry": 0,
+        "first_length": 37,
+        "old_request": 0,
+        "other_flags": 0,
+        "phases": [
+          {
+            "active": 496,
+            "directory": 48,
+            "name_request": 0,
+            "old": 0,
+            "serial_upper": 3704,
+            "shutdown": 48,
+            "user_once": 0
+          },
+          {
+            "active": 368,
+            "directory": 0,
+            "name_request": 0,
+            "old": 48,
+            "serial_upper": 3752,
+            "shutdown": 0,
+            "user_once": 0
+          },
+          {
+            "active": 448,
+            "directory": 32,
+            "name_request": 0,
+            "old": 0,
+            "serial_upper": 3704,
+            "shutdown": 32,
+            "user_once": 0
+          }
+        ],
+        "selected_serial_upper": 3704,
+        "string_upper": 96,
+        "user_request": 0,
+        "user_size": 12
+      },
+      {
+        "mode": "short",
+        "destinations": [
+          96,
+          64,
+          64
+        ],
+        "entry": 0,
+        "first_length": 37,
+        "old_request": 0,
+        "other_flags": 0,
+        "phases": [
+          {
+            "active": 496,
+            "directory": 48,
+            "name_request": 0,
+            "old": 0,
+            "serial_upper": 3704,
+            "shutdown": 48,
+            "user_once": 0
+          },
+          {
+            "active": 368,
+            "directory": 0,
+            "name_request": 0,
+            "old": 48,
+            "serial_upper": 3752,
+            "shutdown": 0,
+            "user_once": 0
+          },
+          {
+            "active": 432,
+            "directory": 32,
+            "name_request": 0,
+            "old": 0,
+            "serial_upper": 3704,
+            "shutdown": 32,
+            "user_once": 0
+          }
+        ],
+        "selected_serial_upper": 3704,
+        "string_upper": 96,
+        "user_request": 0,
+        "user_size": 15
+      },
+      {
+        "mode": "argv",
+        "destinations": [
+          96,
+          64,
+          80
+        ],
+        "entry": 32,
+        "first_length": 37,
+        "old_request": 32,
+        "other_flags": 0,
+        "phases": [
+          {
+            "active": 496,
+            "directory": 48,
+            "name_request": 0,
+            "old": 32,
+            "serial_upper": 3768,
+            "shutdown": 48,
+            "user_once": 32
+          },
+          {
+            "active": 368,
+            "directory": 0,
+            "name_request": 0,
+            "old": 48,
+            "serial_upper": 3784,
+            "shutdown": 0,
+            "user_once": 32
+          },
+          {
+            "active": 448,
+            "directory": 32,
+            "name_request": 0,
+            "old": 0,
+            "serial_upper": 3736,
+            "shutdown": 32,
+            "user_once": 32
+          }
+        ],
+        "selected_serial_upper": 3768,
+        "string_upper": 96,
+        "user_request": 32,
+        "user_size": 16
+      },
+      {
+        "mode": "long",
+        "destinations": [
+          192,
+          160,
+          176
+        ],
+        "entry": 64,
+        "first_length": 37,
+        "old_request": 64,
+        "other_flags": 0,
+        "phases": [
+          {
+            "active": 592,
+            "directory": 48,
+            "name_request": 32,
+            "old": 64,
+            "serial_upper": 5368,
+            "shutdown": 48,
+            "user_once": 64
+          },
+          {
+            "active": 464,
+            "directory": 0,
+            "name_request": 32,
+            "old": 48,
+            "serial_upper": 5352,
+            "shutdown": 0,
+            "user_once": 64
+          },
+          {
+            "active": 544,
+            "directory": 32,
+            "name_request": 32,
+            "old": 0,
+            "serial_upper": 5304,
+            "shutdown": 32,
+            "user_once": 64
+          }
+        ],
+        "restored": true,
+        "selected_serial_upper": 5368,
+        "string_upper": 160,
+        "user_request": 64,
+        "user_size": 63
+      },
+      {
+        "mode": "default",
+        "destinations": [
+          96,
+          64,
+          64
+        ],
+        "entry": 32,
+        "first_length": 46,
+        "old_request": 32,
+        "other_flags": 0,
+        "phases": [
+          {
+            "active": 496,
+            "directory": 48,
+            "name_request": 0,
+            "old": 32,
+            "serial_upper": 4152,
+            "shutdown": 48,
+            "user_once": 32
+          },
+          {
+            "active": 368,
+            "directory": 0,
+            "name_request": 0,
+            "old": 48,
+            "serial_upper": 4168,
+            "shutdown": 0,
+            "user_once": 32
+          },
+          {
+            "active": 432,
+            "directory": 32,
+            "name_request": 0,
+            "old": 0,
+            "serial_upper": 4120,
+            "shutdown": 32,
+            "user_once": 32
+          }
+        ],
+        "selected_serial_upper": 4152,
+        "string_upper": 112,
+        "user_request": 32,
+        "user_size": 16
+      },
+      {
+        "mode": "width",
+        "entry": 24480,
+        "old_request": 4080,
+        "other_flags": 20400,
+        "phases": [],
+        "user_request": 4080,
+        "user_size": 4079
+      },
+      {
+        "mode": "width",
+        "entry": 24810,
+        "old_request": 4135,
+        "other_flags": 20675,
+        "phases": [],
+        "user_request": 4135,
+        "user_size": 4080
+      },
+      {
+        "mode": "width",
+        "entry": 24810,
+        "old_request": 4135,
+        "other_flags": 20675,
+        "phases": [],
+        "user_request": 4135,
+        "user_size": 4094
+      },
+      {
+        "mode": "width",
+        "entry": 24810,
+        "old_request": 4135,
+        "other_flags": 20675,
+        "phases": [],
+        "user_request": 4135,
+        "user_size": 4095
+      },
+      {
+        "mode": "width",
+        "entry": 24906,
+        "old_request": 4151,
+        "other_flags": 20755,
+        "phases": [],
+        "user_request": 4151,
+        "user_size": 4096
+      }
+    ],
+    "launches": 15,
+    "widths": 5,
+    "exact_restore": true
+  },
+  "criteria": [
+    "missing and 15/16/63 user lengths, initial logdir GLOG/GOOGLE/TEST/empty precedence, short and long app names, null fallback, actual argv0, repeated init and exact shutdown",
+    "4094/4095/4096 string alignment, six flag slots, cold cache and shutdown ownership",
+    "throw in prefix while old flag backing held and new flag installed, exact pointer restoration and success retry, long to short reinit, directory delimiter, unchanged username after shutdown",
+    "source upper before init, old flag charged during swap, username once, invalid unknown, undercoverage and overflow rejected"
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A09_TEXT"
+  },
+  "next_action": "S4.02 -> A09 W04. Resolve engine startup scratch for LogsDirectory and PruneOldLogs from source, including vector growth before the 50-file policy and temporary path/name strings. Use only isolated synthetic fixtures, no W81 or OS inventory. Join retained strings once, keep platform internals in A10. Preserve W01-W83, remaining A09 groups, A10, A11, V01-V14 and all stage exits.",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-sites-r1\\postcommit-witness.json",
+    "sha256": "e6de94c151cc27b28f910428c90c5e8c877c59188cf7f98a09edc3921d794aea",
+    "bytes": 2626
+  },
+  "A09_complete": false,
+  "scope": "Desktop MSVC Release, named retained strings and serial flag replacement in standard logger. Isolated synthetic environment. Excludes startup filesystem scratch, stream internals, external callbacks and process totals.",
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_text.cpp",
+    "sha256": "3e4e9a1e455e410953b84b160b56f8144ee2bb190302d2f365cda80dfb0f916f",
+    "bytes": 8474
+  },
+  "attempts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\test-cgbx1v_z\\build.log",
+      "sha256": "c68a5392474481fb40c9d1937e038e811d12c1de9b9c7d3e7b111d158c05c0c6",
+      "bytes": 2073
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\test-41nl07go\\build.log",
+      "sha256": "d8ef7fdedc47091750ebd7114cc66c235fc89931260518de8a9bb15eae7ed549",
+      "bytes": 1713
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\test-41nl07go\\0\\run.log",
+      "sha256": "e2f40dee77ec239d2a205ccb1383c6858dac67d55f08836314dd6ffec5c5e621",
+      "bytes": 78
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\test-41nl07go\\1\\run.log",
+      "sha256": "e2f40dee77ec239d2a205ccb1383c6858dac67d55f08836314dd6ffec5c5e621",
+      "bytes": 78
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\test-41nl07go\\2\\run.log",
+      "sha256": "e2f40dee77ec239d2a205ccb1383c6858dac67d55f08836314dd6ffec5c5e621",
+      "bytes": 78
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\test-41nl07go\\3\\run.log",
+      "sha256": "81d573747a154f195db71bfffdc2cb5c14784a426e99312f2aca192b92f1d08d",
+      "bytes": 187
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\test-41nl07go\\4\\run.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\test-41nl07go\\5\\run.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-text-r1\\test-41nl07go\\6\\run.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\a09-121845va\\build.log",
+      "sha256": "d8ef7fdedc47091750ebd7114cc66c235fc89931260518de8a9bb15eae7ed549",
+      "bytes": 1713
+    }
+  ],
+  "corrections": [
+    "Include Windows io declarations for internal utilities header",
+    "Count compound basename, not just symlink basename. Shorten fixture root for long synthetic file names. Preserve input lengths.",
+    "Extend profile with unmodified adapter default directory and alignment crossover 4079/4080."
+  ],
+  "limits": "Pre-launch bound for selected retained resources and serial config, with initial process census and exact synthetic launch input. MSVC Release. Dynamic username added once. Borrowed program basename verified while caller lives. No startup scratch, ordinary message transient, filesystem or process total claim."
+}

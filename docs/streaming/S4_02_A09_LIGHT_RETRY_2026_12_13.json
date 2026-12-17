@@ -1,0 +1,84 @@
+{
+  "base": "a24710b37",
+  "build": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "test_build": "cmake --build build/desktop-msvc --config Release --target decor_mesh_integration_test miss_first_mesh_class_test diagnostic_flight_replay --parallel 8",
+  "test": [
+    "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+    "build/desktop-msvc/Release/miss_first_mesh_class_test.exe"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    300,
+    120,
+    600,
+    600
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-light-r1",
+  "gates": [
+    "32 retained results, one current in-focus lease coalesces, expires after eight frames, no lease outside focus. No early publish without field proof. Existing fair drain, refusal, cancellation and miss hold tests.",
+    "Stock and CPU original 304-block motor profile, replay and normal shutdown. Preserve failed gates. Check final 5 periods against exact frame rows and final raw probe sequence. Require missing flag clears, no visible holes in tail.",
+    "Compare actual geometry waiting for light against 30s remint on stock and CPU, preserve all route verdicts and backend checks."
+  ],
+  "stock": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-light-r1\\stock",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ],
+    "env": {
+      "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-light-r1\\stock-domain",
+      "CUBA_CATALOG_VISUAL_PHASES": "1",
+      "CUBA_MISS_FRAME_TRACE": "1"
+    }
+  },
+  "cpu": {
+    "command": [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-light-r1\\cpu",
+      "--normal-shutdown",
+      "--record-replay",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480",
+      "--force-cpu-backends"
+    ],
+    "env": {
+      "CUBA_CATALOG_RUNTIME_DOMAIN": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-light-r1\\cpu-domain",
+      "CUBA_CATALOG_VISUAL_PHASES": "1",
+      "CUBA_MISS_FRAME_TRACE": "1"
+    }
+  }
+}

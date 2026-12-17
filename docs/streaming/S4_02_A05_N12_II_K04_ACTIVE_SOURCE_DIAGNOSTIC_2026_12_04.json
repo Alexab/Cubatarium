@@ -1,0 +1,13 @@
+{
+  "schema": "s4.02.a05.n12-ii.k04.active-source-diagnostic.v1",
+  "status": "REGISTERED_BEFORE_DIAGNOSTIC_NOT_ACCEPTED",
+  "baseline_head": "89c7f7aed",
+  "historical_fail": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r4/positive-k04-r1/outcome.json",
+  "observed": "r4 Release and all four genuine controls passed. The corrected file adopted one rule and all actual workers entered FeatureGate. The unchanged predicate actual active prewrite-known and queued preparing0 source failed. The existing generic exception omits the actual bank and source operands; no production correction or different bound is justified before those operands are recorded.",
+  "map": "Authored rule -> ParseRuleArray adoption -> captured request -> actual8-slot admission -> EnqueueCooperativePopulate -> real UPipelineChunkPopulator prewrite declaration -> FeatureGate active checkpoint -> actual source bank getter -> completion -> preinstall source -> ApplyTo -> last result/buffer owner. r4 reached the active checkpoint; inspect source completeness, physical known/preparing/unknown counts, columns, workers and queue metadata before changing any producer or expected value.",
+  "finite_step": "Only enrich the existing failure at that exact checkpoint with all operands of its unchanged predicate. Keep the same real worker gate, expected active upper=workers and 15-second deadline. One focused diagnostic build/run; all existing failures and controls immutable. If a correction is justified, preregister it before code and perform the full original K04 acceptance at a new frozen source.",
+  "commands": ["LOCAL_ENV.ps1 first", "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8", "Release/world_owned_storage_test.exe --cooperative-terrain-worker-source <fresh-report>"],
+  "timeout_seconds": 1200,
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-active-source-diagnostic-r1; frozen source, archive, actual process outcome and checkpoint operands",
+  "preserved": "K04 OPEN,N12 3/8,A05 11/32. All P1-P8,prior accepted scopes and full S0-S6 remain. No tolerance changes, no agents."
+}

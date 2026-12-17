@@ -6,6 +6,7 @@
 #include "Gui/Core/GuiTheme.h"
 #include "Gui/Preview/ItemLabSceneRenderer.h"
 #include "Gui/Preview/ItemPreviewRenderer.h"
+#include "Render/Engine/RenderImageStorage.h"
 #include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiListView.h"
@@ -17,6 +18,7 @@
 #include "Items/ItemLabAssets.h"
 #include "Items/ItemRenderAsset.h"
 #include "Render/GlIncludes.h"
+#include "Render/Textures/GlTextureOwner.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "ThirdParty/stb_image.h"
 #include "ThirdParty/stb_image_write.h"
@@ -60,6 +62,31 @@ UItemLabScreen::UItemLabScreen(std::shared_ptr<UItemDefinitionStorage> items,
   if (!Preview->Initialize())
     throw std::runtime_error("Cannot initialize Item Lab renderer");
 }
+void UItemLabScreen::InspectRenderImages(RenderImageCensus &out) const
+{
+  if (Preview)
+    Preview->InspectRenderImages(out);
+  if (ScenesRenderer)
+    ScenesRenderer->InspectRenderImages(out);
+  for (const auto name : Textures)
+    out.Add(RenderImageRole::ItemLabColor, GL_TEXTURE_2D, name);
+}
+
+void UItemLabScreen::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  Preview->InspectGpuBuffers(out);
+  if (ScenesRenderer)
+    ScenesRenderer->InspectGpuBuffers(out);
+}
+
+void UItemLabScreen::InspectVisualAssets(VisualAssetCensus &census) const
+{
+  if (Preview)
+    Preview->InspectVisualAssets(census);
+  if (ScenesRenderer)
+    ScenesRenderer->InspectVisualAssets(census);
+}
+
 UItemLabScreen::~UItemLabScreen()
 {
   for (auto &texture : Textures)
@@ -420,6 +447,10 @@ void UItemLabScreen::Layout()
 }
 void UItemLabScreen::Update(double dt)
 {
+  UpdateObserved(dt, nullptr);
+}
+void UItemLabScreen::UpdateObserved(double dt, RefreshObserver *observer)
+{
   if (Motion == 2)
   {
     AnimationTime += float(dt);
@@ -433,10 +464,10 @@ void UItemLabScreen::Update(double dt)
   if (Dirty && Root)
   {
     Dirty = false;
-    Refresh();
+    Refresh(observer);
   }
 }
-void UItemLabScreen::Refresh()
+void UItemLabScreen::Refresh(RefreshObserver *observer)
 {
   auto *platform = IUPlatformPaths::TryGet();
   if (!platform)
@@ -446,6 +477,16 @@ void UItemLabScreen::Refresh()
     return;
   const auto assets = ResolveItemLabAssets(platform->AssetRoot(),
                                            definition->ModelPath, Selected);
+  // Keep the inspection models and their uploads for the displayed pair
+  // across camera edits. Retire the previous pair before loading either side.
+  if (Paths[0] != assets.Reference || Paths[1] != assets.Candidate)
+  {
+    Preview->Invalidate();
+    ScenesRenderer->Invalidate();
+    MetricsCache.clear();
+    if (observer)
+      observer->Invalidated();
+  }
   PublishedPath = assets.Published;
   Paths[0] = assets.Reference;
   Paths[1] = assets.Candidate;
@@ -466,7 +507,7 @@ void UItemLabScreen::Refresh()
   {
     try
     {
-      unsigned next = 0;
+      UGlTextureOwner next;
       SceneDraws[i] = 0;
       SceneSources[i] = false;
       SceneBowContacts[i] = false;
@@ -532,8 +573,9 @@ void UItemLabScreen::Refresh()
                              binding.Maximum *
                              (StateAnimation == 3 ? animated : FillFraction))));
         params.Inputs.HasWater = params.Inputs.ContentsUnits > 0;
-        next =
-            ScenesRenderer->Render(*Preview, Selected, Paths[i], asset, params);
+        next = UGlTextureOwner(ScenesRenderer->Render(*Preview, Selected, Paths[i], asset, params));
+        if (observer)
+          observer->Candidate(i, next.Get(), asset);
         PanelInputs[i] = params.Inputs;
         SceneDraws[i] = ScenesRenderer->DrawCount();
         SceneSources[i] = ScenesRenderer->SourceMatches();
@@ -556,11 +598,13 @@ void UItemLabScreen::Refresh()
                                 : "Missing staged candidate");
       if (Textures[i])
         glDeleteTextures(1, &Textures[i]);
-      Textures[i] = next;
-      Views[i]->SetPreviewTexture(next);
+      Textures[i] = next.Release();
+      Views[i]->SetPreviewTexture(Textures[i]);
     }
     catch (const std::exception &e)
     {
+      if (observer)
+        observer->Rejected(i);
       if (Textures[i])
         glDeleteTextures(1, &Textures[i]);
       Textures[i] = 0;

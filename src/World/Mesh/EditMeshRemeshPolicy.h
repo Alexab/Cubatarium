@@ -2,12 +2,65 @@
 
 #include "World/Chunks/Chunk.h"
 #include "World/Math/GridMath.h"
+#include <array>
 #include <glm/glm.hpp>
 #include <unordered_set>
 #include <vector>
 
 namespace cutum
 {
+
+// Only shared across the column solves of one completed physics mutation
+// batch. No mesh can be submitted between those synchronous light solves.
+class PhysicsEditInvalidations
+{
+public:
+  bool NeedsInvalidation(glm::ivec3 section)
+  {
+    for (size_t i = 0; i < count; ++i)
+      if (seen[i] == section) return false;
+    // At capacity, allow redundant work rather than dropping a new owner.
+    if (count < seen.size()) seen[count++] = section;
+    return true;
+  }
+
+private:
+  std::array<glm::ivec3, 128> seen;
+  size_t count{0};
+};
+
+// Lives only across the visual commit of one physics tick. Never record
+// a request or a deferred delivery as a successful publication.
+class PhysicsImmediateBatch
+{
+public:
+  bool Matches(glm::ivec3 coord, uint64_t revision, uint32_t publication) const
+  {
+    for (size_t i = 0; i < count; ++i)
+      if (entries[i].coord == coord)
+        return entries[i].revision == revision && entries[i].publication == publication;
+    return false;
+  }
+
+  void Record(glm::ivec3 coord, uint64_t revision, uint32_t publication)
+  {
+    size_t i = 0;
+    while (i < count && entries[i].coord != coord)
+      ++i;
+    if (i == entries.size())
+      return; // More sections keep the ordinary rebuild path.
+    entries[i] = {coord, revision, publication};
+    if (i == count)
+      ++count;
+  }
+
+  size_t reused{0};
+
+private:
+  struct Entry { glm::ivec3 coord; uint64_t revision; uint32_t publication; };
+  std::array<Entry, 32> entries;
+  size_t count{0};
+};
 
 struct EditMeshRemeshDecision
 {

@@ -8,6 +8,7 @@
 
 namespace cutum
 {
+struct ComposableWorldGenConfig;
 
 enum WorldGenFeatureFlags : uint32_t
 {
@@ -38,6 +39,11 @@ public:
   static size_t Count();
   static const WorldGeneratorDescriptor &Get(size_t index);
   static const WorldGeneratorDescriptor *Find(ProceduralGenerator id);
+  // Reads the same configuration builder as the selected real factory.
+  // Settings are already resolved by the caller's actual input path; no
+  // defaults,content,pipeline,world or owned payload is created here.
+  static bool ReadComposableConfiguration(const ProceduralSettings &settings,
+      ComposableWorldGenConfig &out) noexcept;
   static int IndexOf(ProceduralGenerator id);
   static std::unique_ptr<IUWorldGenPipeline> Create(WorldGenContext ctx);
 };

@@ -1,4 +1,5 @@
 #include "Render/Backend/RenderBackendCaps.h"
+#include "Render/Backend/ForceCpuBackends.h"
 
 namespace cutum
 {
@@ -13,7 +14,7 @@ bool gActiveInitialized = false;
 RenderBackendCaps DetectRenderBackendCaps()
 {
   RenderBackendCaps caps;
-  caps.ForceCpuBackends = false;
+  caps.ForceCpuBackends = ForceCpuBackendsRequested();
   caps.AllowAndroidGpu = false;
   caps.ProbeCompleted = false;
   caps.AndroidGpuDenyReason = "n/a";

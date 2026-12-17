@@ -3,6 +3,7 @@
 
 #include "Items/ItemVisualInputs.h"
 #include <array>
+#include <cstdint>
 #include <functional>
 #include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>
@@ -15,6 +16,7 @@ class CreatureDrawQueue;
 class UCreature;
 class UItemDefinitionStorage;
 class UShaderProgram;
+class VisualAssetCensus;
 struct InventoryEntryRef;
 
 /// Lookup bone model-space matrix by name (already without bodyMat).
@@ -36,20 +38,25 @@ class WornEquipmentDrawer
 public:
   /// When true, skip TP wield on possessed creatures (FP viewmodel owns it).
   static void SetHidePossessedWield(bool hide);
-  static void SubmitLoose(CreatureDrawQueue &queue, const std::string &id,
+  static void InspectVisualAssets(VisualAssetCensus &census);
+  /// Returns true when the old indexed glTF route supplied the loose mesh.
+  static bool SubmitLoose(CreatureDrawQueue &queue, const std::string &id,
                           const glm::mat4 &viewProj, const glm::mat4 &model,
                           glm::vec3 size, unsigned int blockTexture = 0,
                           bool onSupport = true,
-                          const ItemVisualInputs &inputs = {});
+                          const ItemVisualInputs &inputs = {},
+                          uint64_t light_sample_instance = 0);
   /// Authored right-hand contact in the same centred local frame used by
   /// a held loose model; caller applies its world transform and ground scale.
   static bool LooseRightGrip(const std::string &id, glm::vec3 size,
                              glm::vec3 &contact);
-  static void SubmitCarried(CreatureDrawQueue &queue, const std::string &id,
+  /// Same legacy indexed glTF outcome as SubmitLoose for the carried fallback.
+  static bool SubmitCarried(CreatureDrawQueue &queue, const std::string &id,
                             const glm::mat4 &viewProj, const glm::mat4 &model,
                             glm::vec3 size, glm::vec3 carrierRight,
                             unsigned int blockTexture = 0,
-                            const ItemVisualInputs &inputs = {});
+                            const ItemVisualInputs &inputs = {},
+                            uint64_t light_sample_instance = 0);
   static bool CarriedContacts(const std::string &id, glm::vec3 carrierRight,
                               float scale, int hands, glm::vec3 &right,
                               glm::vec3 &left);

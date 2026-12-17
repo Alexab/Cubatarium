@@ -1,0 +1,21 @@
+{
+  "status": "PASS_COMMITTED_ORIGINAL_M06_K01_K08",
+  "path": "S4.02/A05/N14/M06",
+  "result": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K08_AGGREGATE_RESULT_2026_12_12.json",
+    "sha256": "2c19fdf53e4536bfee7cf169ca500b993aa2b2da6e168e5a89b38ccb04bec1b1",
+    "bytes": 9776
+  },
+  "committed_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k08-aggregate-r1\\postcommit-witness.json",
+    "sha256": "0e91ba983d4839cc6c33c9a40288d809712311cc77190a8a32a309f2b56ab0ba",
+    "bytes": 147
+  },
+  "source_sha256": "de6b43c389378524940fa53c8b3a329711580c579949a94c8ffe1b2a47a7f96b",
+  "K08_complete": true,
+  "M06_cases_complete": 8,
+  "M06_complete": true,
+  "N14_cases_complete": 6,
+  "N14_complete": false,
+  "next_action": "S4.02 -> A05 -> P2 -> N14.III -> M07. Map affected original Release controls and native dependencies against frozen M06 source, preserve exact seeds/layout/lifecycle/admission and current canonical requirements. Then M08 before N14 acceptance. N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open."
+}

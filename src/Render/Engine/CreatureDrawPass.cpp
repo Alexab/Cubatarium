@@ -1,4 +1,8 @@
 #include "Render/Engine/CreatureDrawPass.h"
+#include "Render/Engine/CarrierBodyCapture.h"
+#include "Render/Engine/TerrainGpuBuffers.h"
+#include "Core/Memory/VisualAssetCensus.h"
+#include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/StallTimer.h"
 #include "Creatures/Core/Creature.h"
@@ -12,11 +16,20 @@
 #include "Creatures/Visual/CreatureBonePaletteGpu.h"
 #include "Creatures/Visual/CreatureDrawContext.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
+#include "Creatures/Visual/CreatureMeshGpuHash.h"
 #include "Creatures/Visual/CreatureVisibility.h"
 #include "Creatures/Visual/CreatureVisual.h"
+#include "Creatures/Visual/RigidCreatureFieldAudit.h"
+#include "Creatures/Visual/SkinnedCreatureFieldAudit.h"
 #include "Items/ItemDefinitionStorage.h"
+#include "Items/EffectBillboardFieldAudit.h"
 #include "Items/ItemDrawRequest.h"
 #include "Items/ItemPresentationMath.h"
+#include "Items/ItemSurfaceFieldObservation.h"
+#include "Items/LegacyLooseItemDrawAudit.h"
+#include "Items/LegacyHeldCarrierDrawAudit.h"
+#include "Items/LegacyPhysicalCargoDrawAudit.h"
+#include "Items/NaturalWornBodyFieldAudit.h"
 #include "Pose/CreaturePoseParams.h"
 #include "Pose/IUCreaturePosePresenter.h"
 #include "Render/Camera/Camera.h"
@@ -26,12 +39,16 @@
 #include "Render/Engine/GeometryEngine.h"
 #include "Render/Engine/TextRenderer.h"
 #include "Render/GlIncludes.h"
+#include "Render/Mesh/ChunkMeshCache.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/World.h"
+#include "World/Diagnostics/JobStageTrace.h"
 #include "World/Items/WorldItemSystem.h"
+#include "World/Lighting/IULightingPipeline.h"
 #include "World/Lighting/LightUtil.h"
+#include "World/Mesh/WorldMeshService.h"
 #include "World/Raycast/BlockRaycast.h"
 #include "World/View/DistanceFog.h"
 #include <algorithm>
@@ -39,12 +56,594 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <iterator>
+#include <glm/gtc/type_ptr.hpp>
 
 namespace cutum
 {
 
+void UCreatureDrawPass::InspectVisualAssets(VisualAssetCensus &census) const
+{
+  census.AddQueue(Queue);
+  if (ItemRenderer)
+    ItemRenderer->InspectVisualAssets(census, VisualAssetOwner::World);
+}
+
+
 namespace
 {
+void CheckCarrierBodyKeys(LegacyHeldCarrierOcclusionAudit &occlusion,
+                          const std::vector<CreatureDrawRequest> &requests)
+{
+  if (occlusion.Refusal)
+    return;
+  for (const auto &draw : occlusion.Body)
+  {
+    const auto issues = std::count_if(requests.begin(), requests.end(), [&](const auto &request)
+    {
+      if (request.Texture != draw.SubmittedTexture || request.Mvp != draw.SubmittedMvp)
+        return false;
+      return draw.Mesh ? request.Kind == CreatureDrawKind::SkeletalMesh && request.SkeletalMesh.get() == draw.Mesh
+                       : request.Kind == CreatureDrawKind::TexturedPart && request.PartMesh == draw.Part;
+    });
+    if (issues != 1)
+    {
+      occlusion.Refusal = "target actor draw key is ambiguous in the actual render queue";
+      return;
+    }
+  }
+}
+
+void RecordCarrierBodyIssue(LegacyHeldCarrierOcclusionAudit &occlusion,
+                            const glm::mat4 &mvp, GLuint texture,
+                            const BoneSkeletonCubeMeshCpu *mesh, CreaturePartMesh part)
+{
+  if (occlusion.Refusal)
+    return;
+  for (auto &draw : occlusion.Body)
+  {
+    if (draw.Mesh != mesh || (!mesh && draw.Part != part) ||
+        draw.SubmittedMvp != mvp || draw.SubmittedTexture != texture)
+      continue;
+    ++draw.Issues;
+    GLint program = 0, boundTexture = 0, samplerUnit = -1, activeTexture = 0;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+    draw.Program = static_cast<GLuint>(program);
+    const GLint mvpLocation = program > 0 ? glGetUniformLocation(draw.Program, "mvp_matrix") : -1;
+    const GLint samplerLocation = program > 0 ? glGetUniformLocation(draw.Program, "texture0") : -1;
+    if (mvpLocation >= 0)
+      glGetUniformfv(draw.Program, mvpLocation, glm::value_ptr(draw.BoundMvp));
+    if (samplerLocation >= 0)
+      glGetUniformiv(draw.Program, samplerLocation, &samplerUnit);
+    glGetIntegerv(GL_ACTIVE_TEXTURE, &activeTexture);
+    draw.UniformsPresent = mvpLocation >= 0 && samplerUnit == 0 && activeTexture == GL_TEXTURE0;
+    if (draw.UniformsPresent)
+      glGetIntegerv(GL_TEXTURE_BINDING_2D, &boundTexture);
+    draw.Texture = static_cast<GLuint>(boundTexture);
+    GLboolean depthWrite = GL_FALSE;
+    glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
+    draw.DepthWrite = depthWrite == GL_TRUE;
+    draw.DepthTest = glIsEnabled(GL_DEPTH_TEST) == GL_TRUE;
+    draw.FaceCull = glIsEnabled(GL_CULL_FACE) == GL_TRUE;
+    glGetIntegerv(GL_DEPTH_FUNC, &draw.DepthFunc);
+    glGetIntegerv(GL_CULL_FACE_MODE, &draw.CullFaceMode);
+    glGetIntegerv(GL_FRONT_FACE, &draw.FrontFace);
+  }
+}
+
+void RecordCreatureDrawUniforms(LegacyLoosePrimitiveDrawAudit &draw, int *samplerUnit = nullptr)
+{
+  GLint program = 0, boundTexture = 0;
+  glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+  draw.Program = static_cast<GLuint>(program);
+  const GLint samplerLocation =
+      program != 0 ? glGetUniformLocation(draw.Program, "texture0") : -1;
+  bool uniformsPresent = samplerLocation >= 0;
+  if (uniformsPresent)
+  {
+    GLint unit = 0, previous = GL_TEXTURE0;
+    glGetUniformiv(draw.Program, samplerLocation, &unit);
+    if (samplerUnit)
+      *samplerUnit = unit;
+    glGetIntegerv(GL_ACTIVE_TEXTURE, &previous);
+    glActiveTexture(GL_TEXTURE0 + unit);
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &boundTexture);
+    glActiveTexture(static_cast<GLenum>(previous));
+  }
+  draw.Texture = static_cast<GLuint>(boundTexture);
+  const auto read = [&](const char *name, float *value)
+  {
+    const GLint location = program != 0 ? glGetUniformLocation(draw.Program, name) : -1;
+    if (location < 0)
+      uniformsPresent = false;
+    else
+      glGetUniformfv(draw.Program, location, value);
+  };
+  read("mvp_matrix", glm::value_ptr(draw.Mvp));
+  read("uCreatureLight", glm::value_ptr(draw.Light));
+  read("uCreatureLitEnabled", &draw.LitEnabled);
+  read("uTint", glm::value_ptr(draw.Tint));
+  read("uCreatureFogFactor", &draw.FogFactor);
+  read("uFogEnabled", &draw.FogEnabled);
+  read("uFogColor", glm::value_ptr(draw.FogColor));
+  read("uEnvMinAmbient", &draw.EnvMinAmbient);
+  read("uEnvDayFactor", &draw.EnvDayFactor);
+  read("uEnvNightFactor", &draw.EnvNightFactor);
+  read("uEnvSkyLightScale", &draw.EnvSkyLightScale);
+  draw.UniformsPresent = uniformsPresent;
+}
+
+void RecordLegacyDrawMaterial(LegacyLoosePrimitiveDrawAudit &draw,
+                              const BoneSkeletonCubeMeshCpu &mesh)
+{
+  ++draw.Issues;
+  draw.MeshHash = mesh.GpuHash ? mesh.GpuHash : SkeletalMeshGpuHash(mesh);
+  draw.IndexCount = mesh.indices.size();
+  RecordCreatureDrawUniforms(draw);
+}
+
+template <typename Audit>
+void RecordLegacyPrimitive(Audit &audit, const glm::mat4 &mvp,
+                           GLuint texture, const BoneSkeletonCubeMeshCpu &mesh)
+{
+  for (auto &draw : audit.Primitives)
+  {
+    // The keys identify an admitted request before the queue reorders it.
+    if (draw.Mesh != &mesh || draw.SubmittedTexture != texture || draw.SubmittedMvp != mvp)
+      continue;
+    RecordLegacyDrawMaterial(draw, mesh);
+#ifdef GL_FRAMEBUFFER_SRGB
+    audit.FramebufferSrgb = glIsEnabled(GL_FRAMEBUFFER_SRGB) == GL_TRUE;
+#endif
+  }
+}
+
+NaturalActorTextureAudit ObserveActorTexture(GLuint expected, GLuint creatureProgram = 0)
+{
+  NaturalActorTextureAudit texture;
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES) && defined(GL_FRAMEBUFFER_SRGB)
+  GLint unit = 0, bound = 0;
+  glGetIntegerv(GL_ACTIVE_TEXTURE, &unit);
+  glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+  texture.ActiveUnit = unit - GL_TEXTURE0;
+  if (!expected || static_cast<GLuint>(bound) != expected || texture.ActiveUnit != 0)
+    return texture;
+  if (creatureProgram)
+  {
+    const GLint sampler = glGetUniformLocation(creatureProgram, "texture0");
+    GLint samplerUnit = -1;
+    if (sampler >= 0)
+      glGetUniformiv(creatureProgram, sampler, &samplerUnit);
+    if (samplerUnit != 0)
+      return texture;
+  }
+  glGetIntegerv(GL_SAMPLER_BINDING, &texture.SamplerBinding);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &texture.Width);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &texture.Height);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &texture.InternalFormat);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_RED_SIZE, &texture.RedBits);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_GREEN_SIZE, &texture.GreenBits);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_BLUE_SIZE, &texture.BlueBits);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_ALPHA_SIZE, &texture.AlphaBits);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_RED_TYPE, &texture.RedType);
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, &texture.MinFilter);
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, &texture.MagFilter);
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, &texture.WrapS);
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, &texture.WrapT);
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, &texture.BaseLevel);
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, &texture.MaxLevel);
+  texture.FramebufferSrgb = glIsEnabled(GL_FRAMEBUFFER_SRGB) == GL_TRUE;
+  texture.Observed = true;
+#else
+  (void)expected;
+  (void)creatureProgram;
+#endif
+  return texture;
+}
+
+bool MatchesSkinnedRequest(const SkinnedCreatureFieldAudit &audit,
+                           const CreatureDrawRequest &request)
+{
+  return request.Kind == CreatureDrawKind::SkinnedMesh && audit.Primitive &&
+         request.SkinnedPrimitive.get() == audit.Primitive &&
+         request.BoneMatrices.get() == audit.Palette &&
+         request.Texture == audit.Issue.SubmittedTexture &&
+         request.Mvp == audit.Issue.SubmittedMvp;
+}
+
+bool MatchesRigidPart(const RigidCreatureFieldAudit::PartWitness &part,
+                      const glm::mat4 &mvp, GLuint texture, CreaturePartMesh mesh)
+{
+  return part.MeshKind == mesh && part.Issue.SubmittedTexture == texture &&
+         part.Issue.SubmittedMvp == mvp;
+}
+
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+SkinnedCreatureFieldAudit::GlErrors ObserveSkinnedGlErrors()
+{
+  SkinnedCreatureFieldAudit::GlErrors errors;
+  for (auto &code : errors.Codes)
+  {
+    const auto value = glGetError();
+    if (value == GL_NO_ERROR)
+      return errors;
+    code = value;
+    ++errors.Count;
+  }
+  errors.Truncated = true;
+  return errors;
+}
+
+SkinnedCreatureFieldAudit::VertexAttribute ObserveSkinnedAttribute(GLuint index)
+{
+  SkinnedCreatureFieldAudit::VertexAttribute row;
+  GLint name = 0, flag = 0;
+  glGetVertexAttribiv(index, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &name);
+  row.Buffer = static_cast<GLuint>(name);
+  glGetVertexAttribiv(index, GL_VERTEX_ATTRIB_ARRAY_SIZE, &row.Size);
+  glGetVertexAttribiv(index, GL_VERTEX_ATTRIB_ARRAY_TYPE, &row.Type);
+  glGetVertexAttribiv(index, GL_VERTEX_ATTRIB_ARRAY_STRIDE, &row.Stride);
+  glGetVertexAttribiv(index, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &flag);
+  row.Enabled = flag == GL_TRUE;
+  glGetVertexAttribiv(index, GL_VERTEX_ATTRIB_ARRAY_NORMALIZED, &flag);
+  row.Normalized = flag == GL_TRUE;
+  glGetVertexAttribiv(index, GL_VERTEX_ATTRIB_ARRAY_INTEGER, &flag);
+  row.Integer = flag == GL_TRUE;
+  void *pointer = nullptr;
+  glGetVertexAttribPointerv(index, GL_VERTEX_ATTRIB_ARRAY_POINTER, &pointer);
+  row.Offset = reinterpret_cast<uintptr_t>(pointer);
+  return row;
+}
+
+void HashSkinnedBytes(uint64_t &hash, const void *source, size_t byteCount)
+{
+  const auto *bytes = static_cast<const unsigned char *>(source);
+  for (size_t i = 0; i < byteCount; ++i)
+  {
+    hash ^= bytes[i];
+    hash *= 1099511628211ull;
+  }
+}
+
+void ObserveRigidPartBuffers(RigidCreatureFieldAudit::PartWitness &part)
+{
+  constexpr size_t stride = 5 * sizeof(float);
+  constexpr size_t vertexBytes = RigidCreatureFieldAudit::kVertices * stride;
+  constexpr size_t indexBytes = sizeof(kCreaturePartIndices);
+  static_assert(sizeof(float) == 4 && sizeof(unsigned int) == 4 && vertexBytes >= indexBytes);
+  auto &gpu = part.Gpu;
+  if (!gpu.PriorErrors.Clear() || !gpu.SnapshotErrors.Clear() || !gpu.VertexArray ||
+      !gpu.ElementBuffer || !part.Issue.UniformsPresent || part.Issue.Program != gpu.ExpectedProgram ||
+      !gpu.Attributes[0].Buffer ||
+      (part.MeshKind != CreaturePartMesh::Box && part.MeshKind != CreaturePartMesh::RigidHead))
+    return;
+  for (size_t i = 0; i < gpu.Attributes.size(); ++i)
+  {
+    const auto &attr = gpu.Attributes[i];
+    if (attr.Buffer != gpu.Attributes[0].Buffer || !attr.Enabled || attr.Normalized || attr.Integer ||
+        attr.Size != (i == 0 ? 3 : 2) || attr.Offset != (i == 0 ? 0 : 3 * sizeof(float)) ||
+        attr.Stride != static_cast<int>(stride) || attr.Type != GL_FLOAT)
+      return;
+  }
+  std::array<float, RigidCreatureFieldAudit::kVertices * 2> uv{};
+  if (part.MeshKind == CreaturePartMesh::RigidHead)
+    BuildCreatureRigidHeadTexCoords(uv.data());
+  else
+    BuildCreatureBoxTexCoords(uv.data());
+  gpu.CpuHashes.fill(14695981039346656037ull);
+  for (size_t vertex = 0; vertex < RigidCreatureFieldAudit::kVertices; ++vertex)
+  {
+    HashSkinnedBytes(gpu.CpuHashes[0], kCreaturePartPositions + vertex * 3, 3 * sizeof(float));
+    HashSkinnedBytes(gpu.CpuHashes[0], uv.data() + vertex * 2, 2 * sizeof(float));
+  }
+  HashSkinnedBytes(gpu.CpuHashes[1], kCreaturePartIndices, indexBytes);
+
+  bool transferred = false;
+  {
+    struct RestoreArrayBuffer
+    {
+      GLint Name;
+      ~RestoreArrayBuffer() { glBindBuffer(GL_ARRAY_BUFFER, static_cast<GLuint>(Name)); }
+    } restore{gpu.BeforeArrayBuffer};
+    glBindBuffer(GL_ARRAY_BUFFER, gpu.Attributes[0].Buffer);
+    glGetBufferParameteri64v(GL_ARRAY_BUFFER, GL_BUFFER_SIZE, &gpu.VertexBufferBytes);
+    glGetBufferParameteri64v(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &gpu.IndexBufferBytes);
+    if (gpu.VertexBufferBytes == static_cast<int64_t>(vertexBytes) &&
+        gpu.IndexBufferBytes == static_cast<int64_t>(indexBytes))
+    {
+      std::array<unsigned char, vertexBytes> scratch{};
+      gpu.GpuHashes.fill(14695981039346656037ull);
+      glGetBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(vertexBytes), scratch.data());
+      HashSkinnedBytes(gpu.GpuHashes[0], scratch.data(), vertexBytes);
+      glGetBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(indexBytes), scratch.data());
+      HashSkinnedBytes(gpu.GpuHashes[1], scratch.data(), indexBytes);
+      transferred = true;
+    }
+    gpu.TransferErrors = ObserveSkinnedGlErrors();
+  }
+  glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &gpu.AfterArrayBuffer);
+  GLint vao = 0, element = 0;
+  glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
+  glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &element);
+  gpu.RestoreErrors = ObserveSkinnedGlErrors();
+  gpu.BufferStateRestored = gpu.BeforeArrayBuffer == gpu.AfterArrayBuffer &&
+                            gpu.VertexArray == static_cast<GLuint>(vao) &&
+                            gpu.ElementBuffer == static_cast<GLuint>(element) && gpu.RestoreErrors.Clear();
+  gpu.Readback = transferred && gpu.TransferErrors.Clear() && gpu.BufferStateRestored;
+}
+
+void ObserveSkinnedBuffers(SkinnedCreatureFieldAudit &audit, const GltfPrimitiveCpu &primitive)
+{
+  auto &gpu = audit.Gpu;
+  auto &palette = audit.PaletteGpu;
+  const auto &mesh = primitive.mesh;
+  constexpr size_t stride = 40;
+  constexpr auto vertexBytes = SkinnedCreatureFieldAudit::kVertices * stride;
+  constexpr auto indexBytes = SkinnedCreatureFieldAudit::kIndices * sizeof(uint32_t);
+  constexpr auto paletteBytes = kCreatureBonePaletteMaxBones * sizeof(glm::mat4);
+  static_assert(sizeof(float) == 4 && sizeof(unsigned int) == 4 && sizeof(glm::mat4) == 64);
+  static_assert(SkinnedCreatureFieldAudit::kReadbackChunkBytes % stride == 0 &&
+                SkinnedCreatureFieldAudit::kReadbackChunkBytes >= indexBytes);
+  if (!gpu.PriorErrors.Clear() || !gpu.SnapshotErrors.Clear() || !gpu.VertexArray ||
+      !gpu.ElementBuffer || !gpu.Attributes[0].Buffer || !palette.Buffer ||
+      audit.Issue.Program != gpu.ExpectedProgram || !audit.Issue.UniformsPresent ||
+      gpu.IndexCount != SkinnedCreatureFieldAudit::kIndices ||
+      gpu.VertexCount != SkinnedCreatureFieldAudit::kVertices ||
+      mesh.interleavedPosUv.size() != gpu.VertexCount * 5 ||
+      primitive.jointIndices.size() != gpu.VertexCount * 4 ||
+      primitive.jointWeights.size() != gpu.VertexCount * 4 ||
+      mesh.indices.size() != gpu.IndexCount || palette.CpuCount != SkinnedCreatureFieldAudit::kBones ||
+      palette.BindingPoint != static_cast<int>(kCreatureBonePaletteBindingPoint) ||
+      palette.DeclaredBytes != static_cast<int>(paletteBytes) || palette.IndexedStart != 0 ||
+      (palette.IndexedBytes != 0 && palette.IndexedBytes != static_cast<int64_t>(paletteBytes)))
+    return;
+  constexpr std::array<int, 4> sizes{3, 2, 4, 4};
+  constexpr std::array<uintptr_t, 4> offsets{0, 12, 20, 24};
+  for (size_t i = 0; i < gpu.Attributes.size(); ++i)
+  {
+    const auto &attr = gpu.Attributes[i];
+    if (attr.Buffer != gpu.Attributes[0].Buffer || !attr.Enabled || attr.Normalized ||
+        attr.Size != sizes[i] || attr.Offset != offsets[i] || attr.Stride != static_cast<int>(stride) ||
+        attr.Integer != (i == 2) || attr.Type != (i == 2 ? GL_UNSIGNED_BYTE : GL_FLOAT))
+      return;
+  }
+
+  gpu.CpuHashes.fill(14695981039346656037ull);
+  HashSkinnedBytes(gpu.CpuHashes[0], mesh.interleavedPosUv.data(), mesh.interleavedPosUv.size() * sizeof(float));
+  HashSkinnedBytes(gpu.CpuHashes[1], primitive.jointIndices.data(), primitive.jointIndices.size());
+  HashSkinnedBytes(gpu.CpuHashes[2], primitive.jointWeights.data(), primitive.jointWeights.size() * sizeof(float));
+  HashSkinnedBytes(gpu.CpuHashes[3], mesh.indices.data(), indexBytes);
+  bool transferred = false;
+  {
+    struct RestoreBindings
+    {
+      const std::array<int, 2> &Names;
+      ~RestoreBindings()
+      {
+        glBindBuffer(GL_ARRAY_BUFFER, static_cast<GLuint>(Names[0]));
+        glBindBuffer(GL_UNIFORM_BUFFER, static_cast<GLuint>(Names[1]));
+      }
+    } restore{gpu.BeforeBindings};
+    glBindBuffer(GL_ARRAY_BUFFER, gpu.Attributes[0].Buffer);
+    glBindBuffer(GL_UNIFORM_BUFFER, palette.Buffer);
+    glGetBufferParameteri64v(GL_ARRAY_BUFFER, GL_BUFFER_SIZE, &gpu.VertexBufferBytes);
+    glGetBufferParameteri64v(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &gpu.IndexBufferBytes);
+    glGetBufferParameteri64v(GL_UNIFORM_BUFFER, GL_BUFFER_SIZE, &palette.BufferBytes);
+    if (gpu.VertexBufferBytes == static_cast<int64_t>(vertexBytes) &&
+        gpu.IndexBufferBytes == static_cast<int64_t>(indexBytes) &&
+        palette.BufferBytes == static_cast<int64_t>(paletteBytes))
+    {
+      std::array<unsigned char, SkinnedCreatureFieldAudit::kReadbackChunkBytes> scratch{};
+      gpu.GpuHashes.fill(14695981039346656037ull);
+      for (size_t offset = 0; offset < vertexBytes; offset += scratch.size())
+      {
+        const auto bytes = std::min(scratch.size(), vertexBytes - offset);
+        glGetBufferSubData(GL_ARRAY_BUFFER, static_cast<GLintptr>(offset),
+                           static_cast<GLsizeiptr>(bytes), scratch.data());
+        for (size_t vertex = 0; vertex < bytes; vertex += stride)
+        {
+          HashSkinnedBytes(gpu.GpuHashes[0], scratch.data() + vertex, 20);
+          HashSkinnedBytes(gpu.GpuHashes[1], scratch.data() + vertex + 20, 4);
+          HashSkinnedBytes(gpu.GpuHashes[2], scratch.data() + vertex + 24, 16);
+        }
+      }
+      glGetBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(indexBytes), scratch.data());
+      HashSkinnedBytes(gpu.GpuHashes[3], scratch.data(), indexBytes);
+      glGetBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(palette.Matrices), palette.Matrices.data());
+      transferred = true;
+    }
+    gpu.TransferErrors = ObserveSkinnedGlErrors();
+  }
+  glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &gpu.AfterBindings[0]);
+  glGetIntegerv(GL_UNIFORM_BUFFER_BINDING, &gpu.AfterBindings[1]);
+  gpu.RestoreErrors = ObserveSkinnedGlErrors();
+  gpu.BufferStateRestored = gpu.BeforeBindings == gpu.AfterBindings && gpu.RestoreErrors.Clear();
+  gpu.Readback = transferred && gpu.TransferErrors.Clear() && gpu.BufferStateRestored;
+  if (gpu.Readback)
+    palette.ReadCount = palette.Matrices.size();
+}
+#endif
+
+void RecordRigidPartIssue(RigidCreatureFieldAudit::PartWitness &part, GLuint expectedProgram,
+                          float appliedHitFlash)
+{
+  ++part.Issue.Issues;
+  part.Issue.IndexCount = RigidCreatureFieldAudit::kIndices;
+  part.AppliedHitFlash = appliedHitFlash;
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  auto &gpu = part.Gpu;
+  gpu.Supported = true;
+  gpu.PriorErrors = ObserveSkinnedGlErrors();
+  RecordCreatureDrawUniforms(part.Issue, &gpu.SamplerUnit);
+  part.Texture = ObserveActorTexture(part.Issue.Texture, part.Issue.Program);
+  gpu.ExpectedProgram = expectedProgram;
+  gpu.Mode = GL_TRIANGLES;
+  gpu.IndexType = GL_UNSIGNED_INT;
+  glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &gpu.BeforeArrayBuffer);
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &gpu.DrawFramebuffer);
+  glGetIntegerv(GL_VIEWPORT, gpu.Viewport.data());
+  GLint vao = 0, element = 0;
+  glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
+  glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &element);
+  gpu.VertexArray = static_cast<GLuint>(vao);
+  gpu.ElementBuffer = static_cast<GLuint>(element);
+  for (GLuint i = 0; i < gpu.Attributes.size(); ++i)
+    gpu.Attributes[i] = ObserveSkinnedAttribute(i);
+  gpu.DepthTest = glIsEnabled(GL_DEPTH_TEST) == GL_TRUE;
+  gpu.Cull = glIsEnabled(GL_CULL_FACE) == GL_TRUE;
+  gpu.Blend = glIsEnabled(GL_BLEND) == GL_TRUE;
+  glGetIntegerv(GL_DEPTH_FUNC, &gpu.DepthFunc);
+  glGetIntegerv(GL_CULL_FACE_MODE, &gpu.CullFaceMode);
+  glGetIntegerv(GL_FRONT_FACE, &gpu.FrontFace);
+  glGetIntegerv(GL_BLEND_SRC_RGB, &gpu.BlendSrcRgb);
+  glGetIntegerv(GL_BLEND_DST_RGB, &gpu.BlendDstRgb);
+  glGetIntegerv(GL_BLEND_SRC_ALPHA, &gpu.BlendSrcAlpha);
+  glGetIntegerv(GL_BLEND_DST_ALPHA, &gpu.BlendDstAlpha);
+  glGetIntegerv(GL_BLEND_EQUATION_RGB, &gpu.BlendEquationRgb);
+  glGetIntegerv(GL_BLEND_EQUATION_ALPHA, &gpu.BlendEquationAlpha);
+  GLboolean depthWrite = GL_FALSE, colorWrite[4]{};
+  glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
+  glGetBooleanv(GL_COLOR_WRITEMASK, colorWrite);
+  gpu.DepthWrite = depthWrite == GL_TRUE;
+  for (size_t i = 0; i < gpu.ColorWrite.size(); ++i)
+    gpu.ColorWrite[i] = colorWrite[i] == GL_TRUE;
+  gpu.SnapshotErrors = ObserveSkinnedGlErrors();
+  ObserveRigidPartBuffers(part);
+#else
+  (void)expectedProgram;
+#endif
+}
+
+void RecordSkinnedIssue(SkinnedCreatureFieldAudit &audit, const GltfPrimitiveCpu &primitive,
+                        GLuint expectedProgram, size_t indexCount)
+{
+  ++audit.Issues;
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  auto &gpu = audit.Gpu;
+  auto &palette = audit.PaletteGpu;
+  gpu.Supported = true;
+  gpu.PriorErrors = ObserveSkinnedGlErrors();
+  RecordLegacyDrawMaterial(audit.Issue, primitive.mesh);
+  audit.Texture = ObserveActorTexture(audit.Issue.Texture, audit.Issue.Program);
+  gpu.ExpectedProgram = expectedProgram;
+  gpu.VertexCount = primitive.mesh.interleavedPosUv.size() / 5;
+  gpu.IndexCount = indexCount;
+  gpu.Mode = GL_TRIANGLES;
+  gpu.IndexType = GL_UNSIGNED_INT;
+  glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &gpu.BeforeBindings[0]);
+  glGetIntegerv(GL_UNIFORM_BUFFER_BINDING, &gpu.BeforeBindings[1]);
+  GLint vao = 0, element = 0;
+  glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
+  glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &element);
+  gpu.VertexArray = static_cast<GLuint>(vao);
+  gpu.ElementBuffer = static_cast<GLuint>(element);
+  for (GLuint i = 0; i < gpu.Attributes.size(); ++i)
+    gpu.Attributes[i] = ObserveSkinnedAttribute(i);
+  gpu.DepthTest = glIsEnabled(GL_DEPTH_TEST) == GL_TRUE;
+  gpu.Cull = glIsEnabled(GL_CULL_FACE) == GL_TRUE;
+  gpu.Blend = glIsEnabled(GL_BLEND) == GL_TRUE;
+  glGetIntegerv(GL_DEPTH_FUNC, &gpu.DepthFunc);
+  glGetIntegerv(GL_BLEND_SRC_RGB, &gpu.BlendSrcRgb);
+  glGetIntegerv(GL_BLEND_DST_RGB, &gpu.BlendDstRgb);
+  glGetIntegerv(GL_BLEND_SRC_ALPHA, &gpu.BlendSrcAlpha);
+  glGetIntegerv(GL_BLEND_DST_ALPHA, &gpu.BlendDstAlpha);
+  glGetIntegerv(GL_BLEND_EQUATION_RGB, &gpu.BlendEquationRgb);
+  glGetIntegerv(GL_BLEND_EQUATION_ALPHA, &gpu.BlendEquationAlpha);
+  GLboolean depthWrite = GL_FALSE, colorWrite[4]{};
+  glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
+  glGetBooleanv(GL_COLOR_WRITEMASK, colorWrite);
+  gpu.DepthWrite = depthWrite == GL_TRUE;
+  for (size_t i = 0; i < gpu.ColorWrite.size(); ++i)
+    gpu.ColorWrite[i] = colorWrite[i] == GL_TRUE;
+  if (audit.Issue.Program)
+  {
+    const auto sampler = glGetUniformLocation(audit.Issue.Program, "texture0");
+    if (sampler >= 0)
+      glGetUniformiv(audit.Issue.Program, sampler, &gpu.SamplerUnit);
+    palette.BlockIndex = glGetUniformBlockIndex(audit.Issue.Program, "BonePalette");
+    if (palette.BlockIndex != GL_INVALID_INDEX)
+    {
+      glGetActiveUniformBlockiv(audit.Issue.Program, palette.BlockIndex, GL_UNIFORM_BLOCK_BINDING,
+                                &palette.BindingPoint);
+      glGetActiveUniformBlockiv(audit.Issue.Program, palette.BlockIndex, GL_UNIFORM_BLOCK_DATA_SIZE,
+                                &palette.DeclaredBytes);
+      if (palette.BindingPoint == static_cast<int>(kCreatureBonePaletteBindingPoint))
+      {
+        GLint name = 0;
+        glGetIntegeri_v(GL_UNIFORM_BUFFER_BINDING, kCreatureBonePaletteBindingPoint, &name);
+        palette.Buffer = static_cast<GLuint>(name);
+        glGetInteger64i_v(GL_UNIFORM_BUFFER_START, kCreatureBonePaletteBindingPoint, &palette.IndexedStart);
+        glGetInteger64i_v(GL_UNIFORM_BUFFER_SIZE, kCreatureBonePaletteBindingPoint, &palette.IndexedBytes);
+      }
+    }
+  }
+  palette.CpuCount = audit.Palette ? audit.Palette->size() : 0;
+  gpu.SnapshotErrors = ObserveSkinnedGlErrors();
+  ObserveSkinnedBuffers(audit, primitive);
+#else
+  (void)primitive;
+  (void)expectedProgram;
+  (void)indexCount;
+#endif
+}
+
+bool MatchesLegacyWornRequest(const LegacyLoosePrimitiveDrawAudit &issue,
+                              const CreatureDrawRequest &request)
+{
+  return request.Kind == CreatureDrawKind::SkeletalMesh &&
+         issue.Mesh == request.SkeletalMesh.get() && issue.SubmittedMvp == request.Mvp &&
+         issue.SubmittedTexture == request.Texture;
+}
+
+void CheckLegacyWornQueueKeys(NaturalWornBodyFieldAudit::LegacyWornWitness &legacy,
+                              const std::vector<CreatureDrawRequest> &requests)
+{
+  if (legacy.Stamps != legacy.Primitives.size())
+    return;
+  for (const auto &primitive : legacy.Primitives)
+  {
+    const auto &issue = primitive.Issue;
+    const auto sameAdmittedKey = [&](const auto &other)
+    {
+      return other.Issue.Mesh == issue.Mesh && other.Issue.SubmittedMvp == issue.SubmittedMvp &&
+             other.Issue.SubmittedTexture == issue.SubmittedTexture;
+    };
+    const auto expected = std::count_if(legacy.Primitives.begin(), legacy.Primitives.end(), sameAdmittedKey);
+    const auto actual = std::count_if(requests.begin(), requests.end(), [&](const auto &request)
+    {
+      return MatchesLegacyWornRequest(issue, request);
+    });
+    if (expected != actual)
+      return;
+  }
+  legacy.QueueKeysQualified = true;
+}
+
+void RecordLegacyWornIssue(NaturalWornBodyFieldAudit::LegacyWornWitness &legacy,
+                           const glm::mat4 &mvp, GLuint texture, const BoneSkeletonCubeMeshCpu &mesh)
+{
+  if (!legacy.QueueKeysQualified)
+    return;
+  for (auto &primitive : legacy.Primitives)
+  {
+    auto &issue = primitive.Issue;
+    // Identical hat/head keys keep admission order through the stable queue sort.
+    if (issue.Issues != 0 || issue.Mesh != &mesh || issue.SubmittedMvp != mvp ||
+        issue.SubmittedTexture != texture)
+      continue;
+    RecordLegacyDrawMaterial(issue, mesh);
+    primitive.Texture = ObserveActorTexture(issue.Texture, issue.Program);
+    GLboolean depthWrite = GL_FALSE;
+    glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
+    glGetIntegerv(GL_DEPTH_FUNC, &primitive.DepthFunc);
+    primitive.DepthTest = glIsEnabled(GL_DEPTH_TEST) == GL_TRUE;
+    primitive.DepthWrite = depthWrite == GL_TRUE;
+    primitive.FaceCull = glIsEnabled(GL_CULL_FACE) == GL_TRUE;
+    ++legacy.DrawCount;
+    return;
+  }
+}
+
 
 bool UploadCreaturePartMesh(GLuint &vao, GLuint &vbo, GLuint &ebo,
                             const float *texCoords)
@@ -82,6 +681,62 @@ bool UploadCreaturePartMesh(GLuint &vao, GLuint &vbo, GLuint &ebo,
 
 } // namespace
 
+void VerifyRigidCreatureQueue(RigidCreatureFieldAudit &audit, const CreatureDrawQueue &queue)
+{
+  if (audit.Refusal)
+    return;
+  const auto &requests = queue.InspectRequests();
+  if (audit.PoseUpdates != 1 || audit.Admissions != audit.Parts.size() ||
+      audit.ActorRangeFirst > audit.ActorRangeEnd || audit.ActorRangeEnd > requests.size() ||
+      audit.ActorRangeEnd - audit.ActorRangeFirst != audit.Parts.size())
+  {
+    audit.Refusal = "selected rigid actor did not admit its complete textured range";
+    return;
+  }
+  size_t first = requests.size(), last = 0;
+  for (size_t i = 0; i < audit.Parts.size(); ++i)
+  {
+    auto &part = audit.Parts[i];
+    const auto matches = [&](const CreatureDrawRequest &request)
+    {
+      return request.Kind == CreatureDrawKind::TexturedPart &&
+             MatchesRigidPart(part, request.Mvp, request.Texture, request.PartMesh);
+    };
+    if (part.QueueIndex != audit.ActorRangeFirst + i || !matches(requests[part.QueueIndex]))
+    {
+      audit.Refusal = "selected rigid actor queue range does not match its source part admissions";
+      return;
+    }
+    const auto &request = requests[part.QueueIndex];
+    part.StampedLight = request.Light;
+    part.StampedFog = request.Fog;
+    ++audit.Stamps;
+    size_t keyMatches = 0, rank = 0;
+    for (size_t j = 0; j < requests.size(); ++j)
+    {
+      const auto &other = requests[j];
+      keyMatches += static_cast<size_t>(matches(other));
+      rank += static_cast<size_t>(CreatureDrawRequestLess(other, request) ||
+                                  (j < part.QueueIndex && !CreatureDrawRequestLess(request, other)));
+    }
+    if (keyMatches != 1)
+    {
+      audit.Refusal = "selected rigid part draw key is ambiguous in the actual render queue";
+      return;
+    }
+    part.FlushIndex = rank;
+    first = std::min(first, rank);
+    last = std::max(last, rank);
+  }
+  if (last - first + 1 != audit.Parts.size())
+  {
+    audit.Refusal = "another draw interleaves the selected rigid actor flush range";
+    return;
+  }
+  audit.FlushFirst = first;
+  audit.QueueKeysQualified = true;
+}
+
 bool UCreatureDrawPass::InitBuffers(UShaderManager &shader_manager)
 {
   creatureShader = shader_manager.CreateShader(
@@ -113,6 +768,8 @@ bool UCreatureDrawPass::InitBuffers(UShaderManager &shader_manager)
 void UCreatureDrawPass::DestroyBuffers()
 {
   ItemRenderer.reset();
+  ItemRevision = 0;
+  FrameBonePalette.reset();
   TimingProbe.Shutdown();
   if (creatureRigidHeadPartEBO)
   {
@@ -325,7 +982,37 @@ void UCreatureDrawPass::DrawTexturedPart(const glm::mat4 &mvp, GLuint texture,
   creatureShader->SetFloat("uCreatureFogFactor", ActiveFog);
 
   glBindVertexArray(vao);
+  auto *rigid = URigidCreatureFieldAuditScope::Current;
+  RigidCreatureFieldAudit::PartWitness *rigidPart = nullptr;
+  if (rigid && rigid->QueueKeysQualified && !rigid->Refusal)
+  {
+    const auto part = std::find_if(rigid->Parts.begin(), rigid->Parts.end(), [&](const auto &row) {
+      return MatchesRigidPart(row, mvp, texture, mesh);
+    });
+    if (part != rigid->Parts.end())
+    {
+      if (part->Issue.Issues || part->FlushIndex != rigid->FlushFirst + rigid->Issues)
+        rigid->Refusal = "selected rigid part issued out of the qualified queue order";
+      else
+        rigidPart = &*part;
+    }
+  }
+  if (rigidPart && !rigid->Issues && rigid->RecordStage)
+    rigid->RecordStage(rigid->RecordOwner, RigidCreatureDrawStage::Before);
   glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+  if (rigidPart)
+  {
+    RecordRigidPartIssue(*rigidPart, creatureShader->GetProgramID(), ActiveHitFlash01);
+    rigidPart->IssueOrder = rigid->Issues++;
+    if (rigid->Issues == rigid->Parts.size() && rigid->RecordStage)
+      rigid->RecordStage(rigid->RecordOwner, RigidCreatureDrawStage::After);
+  }
+  if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current; audit && audit->Occlusion)
+    RecordCarrierBodyIssue(*audit->Occlusion, mvp, texture, nullptr, mesh);
+  if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
+    RecordCarrierBodyIssue(audit->Occlusion, mvp, texture, nullptr, mesh);
+  if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
+    RecordCarrierBodyIssue(audit->BodyPrefix, mvp, texture, nullptr, mesh);
   glBindVertexArray(0);
 
   creatureShader->Unuse();
@@ -367,6 +1054,7 @@ void UCreatureDrawPass::DrawBillboard(const glm::mat4 &mvp, GLuint texture,
   creatureShader->SetFloat("uCreatureLitEnabled", 0.0f);
   glBindVertexArray(creatureBillboardVAO);
   glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+  RecordEffectBillboardFieldIssue();
   glBindVertexArray(0);
   creatureShader->SetFloat("uCreatureLitEnabled", LightingActive ? 1.0f : 0.0f);
   creatureShader->Unuse();
@@ -413,6 +1101,32 @@ void UCreatureDrawPass::DrawBoneSkeletonMesh(
   glBindVertexArray(vao);
   glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(mesh.indices.size()),
                  GL_UNSIGNED_INT, 0);
+  if (const auto *audit = UItemSurfaceDrawAuditScope::Current;
+      audit && audit->LegacyLoose)
+    RecordLegacyPrimitive(*audit->LegacyLoose, mvp, texture, mesh);
+  if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current)
+  {
+    RecordLegacyPrimitive(*audit, mvp, texture, mesh);
+    if (audit->Occlusion)
+      RecordCarrierBodyIssue(*audit->Occlusion, mvp, texture, &mesh, CreaturePartMesh::Box);
+  }
+  if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
+  {
+    RecordLegacyPrimitive(*audit, mvp, texture, mesh);
+    RecordCarrierBodyIssue(audit->Occlusion, mvp, texture, &mesh, CreaturePartMesh::Box);
+  }
+  if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
+  {
+    RecordCarrierBodyIssue(audit->BodyPrefix, mvp, texture, &mesh, CreaturePartMesh::Box);
+    if (audit->LegacyProfile)
+      RecordLegacyWornIssue(audit->LegacyWorn, mvp, texture, mesh);
+    auto &torso = audit->Torso;
+    if (torso.Mesh == &mesh && torso.Issue.SubmittedMvp == mvp && torso.Issue.SubmittedTexture == texture)
+    {
+      RecordLegacyDrawMaterial(torso.Issue, mesh);
+      torso.Texture = ObserveActorTexture(torso.Issue.Texture, torso.Issue.Program);
+    }
+  }
   glBindVertexArray(0);
 
   creatureShader->Unuse();
@@ -431,20 +1145,21 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
     ItemRevision = UItemDefinitionStorage::ContentRevision();
   }
   auto light = ActiveLight;
+  std::optional<SceneLightSample> own_sample;
+  glm::ivec3 sample_cell(0);
+  bool rounded_cell_solid = false;
   if (request.LightSamplePosition && ItemLocalLight)
   {
-    const auto cell = CreatureLightSampleCell(
-        *request.LightSamplePosition,
-        [&](glm::ivec3 c)
-        {
-          return world.GetBlockRegistry().BlocksMovement(
-              world.GetBlockWorld().GetBlock(c));
-        });
-    const auto coord = UChunkManager::WorldToChunk(cell);
-    if (const auto *chunk =
-            world.GetBlockWorld().GetChunkManager().GetChunk(coord))
+    const auto own_light = UWorldItemSystem::RequestDrawLight(
+        world, *request.LightSamplePosition);
+    sample_cell = own_light.Cell;
+    rounded_cell_solid = own_light.RoundedCellSolid;
+    own_sample = own_light.Sample;
+    const auto &sample = *own_sample;
+    // A previous creature/body light is a presentation fallback only.
+    if (sample.IsReady())
     {
-      const auto packed = chunk->GetLightPackedLocal(cell - coord * CHUNK_SIZE);
+      const auto packed = *sample.packed;
       light = glm::vec2(UnpackSky(packed), UnpackBlock(packed)) /
               float(kMaxLightLevel);
     }
@@ -473,9 +1188,146 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
   }
   glEnable(GL_DEPTH_TEST);
   glDisable(GL_CULL_FACE);
-  ItemRenderer->Draw(request.Asset, request.Path, request.ViewProjection,
-                     request.Model, request.State, profile);
-  Stats.CreatureDrawCalls += request.Asset->Primitives.size();
+  ItemSurfaceFieldFrame *fieldFrame = nullptr;
+  auto *natural = UNaturalWornBodyFieldAuditScope::Current;
+  if (natural && natural->Worn.Request != &request)
+    natural = nullptr;
+  if (const auto *scope = UItemSurfaceDrawAuditScope::Current;
+      scope && scope->Field && scope->Field->Optical &&
+      scope->Field->ItemInstance == request.LightSampleInstance &&
+      request.LightSamplePosition && own_sample)
+  {
+    // The opt-in source selector needs raw environment/profile inputs before
+    // admitting a phase. No shader state, draw matrix or readback selects it.
+    auto &frame = scope->Field->Frame;
+    frame.DayFactor = env.DayNightFactor;
+    frame.MoonFactor = env.MoonNightFactor;
+    frame.SkyAttenuation = env.WeatherSkyAttenuation;
+    frame.Precipitation = env.PrecipitationIntensity;
+    frame.MinAmbient = world.GetLightingSettings().MinAmbient;
+    frame.ProfileCamera = profile.CameraPosition;
+    frame.ProfileLightDirection = profile.LightDirection;
+    frame.ProfileFogColor = profile.FogColor;
+    frame.ProfileAmbient = profile.Ambient;
+    frame.FogEnabled = ItemFogEnabled;
+    frame.FogHorizontal = ItemFogHorizontal;
+    frame.FogStart = ItemFogStart;
+    frame.FogEnd = ItemFogEnd;
+    frame.FogDensity = ItemFogDensity;
+  }
+  if (const auto *scope = UItemSurfaceDrawAuditScope::Current;
+      scope && scope->Field && scope->Field->ItemInstance == request.LightSampleInstance &&
+      request.LightSamplePosition && own_sample &&
+      scope->Field->Phase(*own_sample, sample_cell))
+  {
+    auto &frame = scope->Field->Frame;
+    ++frame.MatchingRequests;
+    if (frame.Admissions == 1 && frame.MatchingRequests == 1)
+    {
+      fieldFrame = &frame;
+      frame.WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+      frame.StreamingFrameEpoch = world.GetStreamingFrameEpoch();
+      frame.SamplePosition = *request.LightSamplePosition;
+      frame.SampleCell = sample_cell;
+      frame.RoundedCellSolid = rounded_cell_solid;
+      frame.OwnSample = *own_sample;
+      frame.Physical = true; // Phase admits only Computed or Transient physical samples.
+      frame.OwnSampleUsed = own_sample->IsReady();
+      frame.PresentationPair = light;
+      frame.ModelPath = request.Path;
+      frame.CpuGain = profile.LightIntensity;
+      frame.DayFactor = env.DayNightFactor;
+      frame.MoonFactor = env.MoonNightFactor;
+      frame.SkyAttenuation = env.WeatherSkyAttenuation;
+      frame.Precipitation = env.PrecipitationIntensity;
+      frame.MinAmbient = world.GetLightingSettings().MinAmbient;
+      frame.ProfileCamera = profile.CameraPosition;
+      frame.ProfileLightDirection = profile.LightDirection;
+      frame.ProfileFogColor = profile.FogColor;
+      frame.ProfileAmbient = profile.Ambient;
+      frame.FogEnabled = ItemFogEnabled;
+      frame.FogHorizontal = ItemFogHorizontal;
+      frame.FogStart = ItemFogStart;
+      frame.FogEnd = ItemFogEnd;
+      frame.FogDensity = ItemFogDensity;
+    }
+  }
+  if (natural)
+  {
+    auto &worn = natural->Worn;
+    ++worn.Flushes;
+    worn.OwnSamplePositionPresent = request.LightSamplePosition.has_value();
+    auto &frame = worn.Issues;
+    frame.WorldEpoch = natural->WorldEpoch;
+    frame.StreamingFrameEpoch = natural->FrameEpoch;
+    frame.PresentationPair = light;
+    frame.ModelPath = request.Path;
+    frame.CpuGain = profile.LightIntensity;
+    frame.DayFactor = env.DayNightFactor;
+    frame.MoonFactor = env.MoonNightFactor;
+    frame.SkyAttenuation = env.WeatherSkyAttenuation;
+    frame.Precipitation = env.PrecipitationIntensity;
+    frame.MinAmbient = world.GetLightingSettings().MinAmbient;
+    frame.ProfileCamera = profile.CameraPosition;
+    frame.ProfileLightDirection = profile.LightDirection;
+    frame.ProfileFogColor = profile.FogColor;
+    frame.ProfileAmbient = profile.Ambient;
+    frame.FogEnabled = ItemFogEnabled;
+    fieldFrame = &frame;
+  }
+  const auto drawn =
+      ItemRenderer->Draw(request.Asset, request.Path, request.ViewProjection,
+                         request.Model, request.State, profile, nullptr, fieldFrame);
+  if (natural)
+  {
+    auto &worn = natural->Worn;
+    worn.DrawCount = drawn;
+    const auto &issues = worn.Issues.Draws;
+    if (!issues.empty() && std::all_of(issues.begin(), issues.end(), [&](const auto &issue)
+        { return issue.Texture == issues.front().Texture && issue.ActiveTextureUnit == 0 && issue.AlbedoUnit == 0; }))
+      worn.Texture = ObserveActorTexture(issues.front().Texture);
+  }
+  if (own_sample && UJobStageTrace::VisualBlackTraceEnabled())
+  {
+    const auto packed = own_sample->packed.value_or(0);
+    CubatariumLogInfo(
+        "WorldItemLightDraw",
+        "world_epoch=" +
+            std::to_string(world.GetMeshService()
+                               .GetCache()
+                               .GetCaptureStore()
+                               .WorldEpoch()) +
+            " frame_epoch=" + std::to_string(world.GetStreamingFrameEpoch()) +
+            " item=" + request.Path.parent_path().filename().string() +
+            " instance=" + std::to_string(request.LightSampleInstance) +
+            " physical=" +
+            std::to_string(
+                own_sample->state == SceneLightState::FlatConstant ? 0 : 1) +
+            " cell=(" + std::to_string(sample_cell.x) + "," +
+            std::to_string(sample_cell.y) + "," +
+            std::to_string(sample_cell.z) + ")" +
+            " ready=" + std::to_string(own_sample->IsReady() ? 1 : 0) +
+            " state=" + std::to_string(static_cast<int>(own_sample->state)) +
+            " sky=" + std::to_string(UnpackSky(packed)) + " block_light=" +
+            std::to_string(UnpackBlock(packed)) + " field_incarnation=" +
+            std::to_string(own_sample->field_incarnation) +
+            " field_revision=" + std::to_string(own_sample->field_revision) +
+            " drawn_primitives=" + std::to_string(drawn));
+  }
+  Stats.CreatureDrawCalls += drawn;
+}
+
+void UCreatureDrawPass::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  using Role = TerrainGpuBufferRole;
+  for (const auto name : {creaturePartVBO, creatureHeadPartVBO, creatureBodyPartVBO,
+                         creatureRigidHeadPartVBO, creatureBillboardVBO})
+    out.Add(Role::CreaturePartVertices, name);
+  for (const auto name : {creaturePartEBO, creatureHeadPartEBO, creatureBodyPartEBO,
+                         creatureRigidHeadPartEBO, creatureBillboardEBO})
+    out.Add(Role::CreaturePartIndices, name);
+  if (ItemRenderer)
+    ItemRenderer->InspectGpuBuffers(out, Role::WorldHeldSurfaceVertices, Role::WorldHeldSurfaceIndices);
 }
 
 void UCreatureDrawPass::DrawSkinnedMesh(
@@ -526,8 +1378,21 @@ void UCreatureDrawPass::DrawSkinnedMesh(
   }
 
   glBindVertexArray(vao);
+  auto *audit = USkinnedCreatureFieldAuditScope::Current;
+  if (audit && (!audit->QueueKeyQualified || audit->QueuedMatches != 1 || audit->Issues != 0 ||
+                audit->Primitive != &mesh || audit->Palette != boneMatrices.get() ||
+                audit->Issue.SubmittedMvp != mvp || audit->Issue.SubmittedTexture != texture))
+    audit = nullptr;
+  if (audit && audit->RecordStage)
+    audit->RecordStage(audit->RecordOwner, SkinnedCreatureDrawStage::Before);
   glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indexCount),
                  GL_UNSIGNED_INT, 0);
+  if (audit)
+  {
+    RecordSkinnedIssue(*audit, mesh, creatureSkinnedShader->GetProgramID(), indexCount);
+    if (audit->RecordStage)
+      audit->RecordStage(audit->RecordOwner, SkinnedCreatureDrawStage::After);
+  }
   glBindVertexArray(0);
 
   creatureSkinnedShader->Unuse();
@@ -644,6 +1509,7 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
   const bool localLight =
       envLocal ? std::atoi(envLocal) != 0 : render.CreatureLocalLight;
   ItemFrameProfile.CameraPosition = cameraPos;
+  ItemDrawDistance = maxDistBlocks;
   ItemFrameProfile.FogColor = engine.GetUnderwaterFogPass().GetFogColor();
   ItemLocalLight = localLight;
   ItemFogEnabled = creatureFogEnabled;
@@ -654,6 +1520,93 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
       .1f,
       creatureFog.Density *
           std::max(.05f, world.GetEnvironmentState().WeatherFogMultiplier));
+  if (const auto *scope = UItemSurfaceDrawAuditScope::Current;
+      scope && scope->LegacyLoose)
+  {
+    auto &audit = *scope->LegacyLoose;
+    const auto &env = world.GetEnvironmentState();
+    audit.WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit.FrameEpoch = world.GetStreamingFrameEpoch();
+    audit.DistanceFog = render.DistanceFog;
+    audit.FogColor = render.DistanceFog ? ItemFrameProfile.FogColor
+                                       : glm::vec3(.7f, .8f, 1.f);
+    audit.DayNightFactor = env.DayNightFactor;
+    audit.MoonNightFactor = env.MoonNightFactor;
+    audit.WeatherSkyAttenuation = env.WeatherSkyAttenuation;
+    audit.PrecipitationIntensity = env.PrecipitationIntensity;
+    audit.MinAmbient = world.GetLightingSettings().MinAmbient;
+  }
+  if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current)
+  {
+    const auto &env = world.GetEnvironmentState();
+    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->FrameEpoch = world.GetStreamingFrameEpoch();
+    audit->DistanceFog = render.DistanceFog;
+    audit->FogColor = ItemFrameProfile.FogColor;
+    audit->DayNightFactor = env.DayNightFactor;
+    audit->MoonNightFactor = env.MoonNightFactor;
+    audit->WeatherSkyAttenuation = env.WeatherSkyAttenuation;
+    audit->PrecipitationIntensity = env.PrecipitationIntensity;
+    audit->MinAmbient = world.GetLightingSettings().MinAmbient;
+  }
+  if (auto *audit = USkinnedCreatureFieldAuditScope::Current)
+  {
+    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->FrameEpoch = world.GetStreamingFrameEpoch();
+    audit->CreatureGeneration = world.GetCreatureGeneration();
+    audit->LocalLight = localLight;
+    auto &light = audit->Light;
+    const auto &env = world.GetEnvironmentState();
+    light.DistanceFog = render.DistanceFog;
+    light.FogColor = ItemFrameProfile.FogColor;
+    light.DayNightFactor = env.DayNightFactor;
+    light.MoonNightFactor = env.MoonNightFactor;
+    light.WeatherSkyAttenuation = env.WeatherSkyAttenuation;
+    light.PrecipitationIntensity = env.PrecipitationIntensity;
+    light.MinAmbient = world.GetLightingSettings().MinAmbient;
+  }
+  if (auto *audit = URigidCreatureFieldAuditScope::Current)
+  {
+    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->FrameEpoch = world.GetStreamingFrameEpoch();
+    audit->CreatureGeneration = world.GetCreatureGeneration();
+    audit->LocalLight = localLight;
+    auto &light = audit->Light;
+    const auto &env = world.GetEnvironmentState();
+    light.DistanceFog = render.DistanceFog;
+    light.FogColor = ItemFrameProfile.FogColor;
+    light.DayNightFactor = env.DayNightFactor;
+    light.MoonNightFactor = env.MoonNightFactor;
+    light.WeatherSkyAttenuation = env.WeatherSkyAttenuation;
+    light.PrecipitationIntensity = env.PrecipitationIntensity;
+    light.MinAmbient = world.GetLightingSettings().MinAmbient;
+  }
+  if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
+  {
+    const auto &env = world.GetEnvironmentState();
+    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->FrameEpoch = world.GetStreamingFrameEpoch();
+    audit->Carrier.DistanceFog = render.DistanceFog;
+    audit->Carrier.FogColor = ItemFrameProfile.FogColor;
+    audit->Carrier.DayNightFactor = env.DayNightFactor;
+    audit->Carrier.MoonNightFactor = env.MoonNightFactor;
+    audit->Carrier.WeatherSkyAttenuation = env.WeatherSkyAttenuation;
+    audit->Carrier.PrecipitationIntensity = env.PrecipitationIntensity;
+    audit->Carrier.MinAmbient = world.GetLightingSettings().MinAmbient;
+  }
+  if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
+  {
+    const auto &env = world.GetEnvironmentState();
+    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->FrameEpoch = world.GetStreamingFrameEpoch();
+    audit->CreatureGeneration = world.GetCreatureGeneration();
+    audit->DistanceFog = render.DistanceFog;
+    audit->DayNightFactor = env.DayNightFactor;
+    audit->MoonNightFactor = env.MoonNightFactor;
+    audit->WeatherSkyAttenuation = env.WeatherSkyAttenuation;
+    audit->PrecipitationIntensity = env.PrecipitationIntensity;
+    audit->MinAmbient = world.GetLightingSettings().MinAmbient;
+  }
   const bool debugLabels = envLabels || render.CreatureDebugLabels;
   const bool nameLabels = render.CreatureNameLabels;
   const bool labels = debugLabels || nameLabels;
@@ -697,6 +1650,13 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
             {
               Queue.StampLight(
                   first, SampleCreatureLight(world, creature, dt, localLight));
+              if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current;
+                  audit && audit->Actor == creature.GetId())
+              {
+                audit->ActorRangeFirst = first;
+                audit->ActorRangeEnd = Queue.Size();
+                CaptureCarrierBodyKeys(audit->Occlusion, Queue.InspectRequests(), first, Queue.Size());
+              }
               ++Stats.CreaturesDrawn;
               return;
             }
@@ -797,6 +1757,88 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
               std::max(creatureFog.Density * std::max(envMul, 0.05f), 0.1f));
           Queue.StampFog(firstRequest, fogFactor);
         }
+        if (auto *audit = USkinnedCreatureFieldAuditScope::Current;
+            audit && audit->Actor == creature.GetId())
+        {
+          audit->HitFlash = creature.GetHitFlash01();
+          audit->ActorRangeFirst = firstRequest;
+          audit->ActorRangeEnd = Queue.Size();
+          const auto &requests = Queue.InspectRequests();
+          if (audit->PoseUpdates == 1 && audit->Admissions == 1 &&
+              firstRequest <= audit->QueueIndex && audit->QueueIndex < requests.size() &&
+              MatchesSkinnedRequest(*audit, requests[audit->QueueIndex]))
+          {
+            audit->StampedLight = requests[audit->QueueIndex].Light;
+            audit->StampedFog = requests[audit->QueueIndex].Fog;
+            ++audit->Stamps;
+          }
+        }
+        if (auto *audit = URigidCreatureFieldAuditScope::Current;
+            audit && audit->Actor == creature.GetId())
+        {
+          audit->HitFlash = creature.GetHitFlash01();
+          audit->ActorRangeFirst = firstRequest;
+          audit->ActorRangeEnd = Queue.Size();
+        }
+        if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current;
+            audit && audit->Actor == creature.GetId() && audit->Submissions == 1 &&
+            audit->HeldRangeFirst >= firstRequest && audit->HeldRangeEnd <= Queue.Size() &&
+            audit->HeldRangeEnd - audit->HeldRangeFirst == audit->Primitives.size())
+        {
+          audit->ActorRangeFirst = firstRequest;
+          audit->ActorRangeEnd = Queue.Size();
+          if (audit->Occlusion)
+            CaptureCarrierBodyKeys(*audit->Occlusion, Queue.InspectRequests(), firstRequest, audit->HeldRangeFirst);
+          for (size_t i = 0; i < audit->Primitives.size(); ++i)
+          {
+            const auto &request = Queue.InspectRequests()[audit->HeldRangeFirst + i];
+            if (audit->Primitives[i].Mesh != request.SkeletalMesh.get())
+              continue;
+            audit->StampedLights[i] = request.Light;
+            audit->StampedFog[i] = request.Fog;
+            ++audit->Stamps;
+          }
+        }
+        if (auto *audit = UNaturalWornBodyFieldAuditScope::Current;
+            audit && audit->Actor == creature.GetId())
+        {
+          audit->ActorRangeFirst = firstRequest;
+          audit->ActorRangeEnd = Queue.Size();
+          const auto &requests = Queue.InspectRequests();
+          const bool torsoBeforeWorn = audit->Torso.Admissions == 1 && firstRequest <= audit->Torso.QueueIndex &&
+                                       audit->Torso.QueueIndex < audit->WornRangeFirst &&
+                                       audit->WornRangeFirst < audit->WornRangeEnd && audit->WornRangeEnd == Queue.Size();
+          if (torsoBeforeWorn && audit->LegacyProfile)
+          {
+            auto &legacy = audit->LegacyWorn;
+            if (legacy.Admissions == 1 && legacy.AttachmentCount == legacy.Attachments.size() &&
+                audit->WornRangeEnd - audit->WornRangeFirst == legacy.Primitives.size())
+            {
+              for (size_t i = 0; i < legacy.Primitives.size(); ++i)
+              {
+                auto &primitive = legacy.Primitives[i];
+                const size_t index = audit->WornRangeFirst + i;
+                const auto &request = requests[index];
+                if (primitive.QueueIndex != index || !MatchesLegacyWornRequest(primitive.Issue, request))
+                  continue;
+                primitive.StampedLight = request.Light;
+                primitive.StampedFog = request.Fog;
+                ++legacy.Stamps;
+              }
+              if (legacy.Stamps == legacy.Primitives.size())
+                CaptureCarrierBodyKeys(audit->BodyPrefix, requests, firstRequest, audit->WornRangeFirst);
+            }
+          }
+          if (torsoBeforeWorn && !audit->LegacyProfile && audit->Worn.Admissions == 1 &&
+              audit->WornRangeEnd - audit->WornRangeFirst == 1 &&
+              requests[audit->WornRangeFirst].ItemSurface.get() == audit->Worn.Request)
+          {
+            const auto &worn = requests[audit->WornRangeFirst];
+            audit->Worn.StampedLight = worn.Light;
+            audit->Worn.StampedFog = worn.Fog;
+            CaptureCarrierBodyKeys(audit->BodyPrefix, requests, firstRequest, audit->WornRangeFirst);
+          }
+        }
 
         if (labels && !creature.IsPlayerCharacter() &&
             (debugLabels || glm::distance(creature.GetBodyOrigin(),
@@ -866,6 +1908,14 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
 void UCreatureDrawPass::FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
                                        const glm::mat4 &viewProj)
 {
+  if (auto *audit = USkinnedCreatureFieldAuditScope::Current;
+      audit && audit->Stamps == 1)
+  {
+    const auto &requests = Queue.InspectRequests();
+    audit->QueuedMatches = std::count_if(requests.begin(), requests.end(),
+        [audit](const auto &request) { return MatchesSkinnedRequest(*audit, request); });
+    audit->QueueKeyQualified = audit->QueuedMatches == 1;
+  }
   struct LitSink final : ICreatureDrawSink
   {
     LitSink(UCreatureDrawPass &pass, UGeometryEngine &engine, UWorld &world)
@@ -915,8 +1965,22 @@ void UCreatureDrawPass::FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
     UWorld &World;
   } sink(*this, engine, world);
   TimingProbe.BeginGpuDraw();
-  UWorldItemSystem::Instance().Draw(world, engine.GetCreatureDrawQueue(),
-                                    viewProj);
+  UWorldItemSystem::Instance().Draw(
+      world, engine.GetCreatureDrawQueue(), viewProj,
+      engine.GetRenderSettings().FrustumCulling,
+      ItemFrameProfile.CameraPosition, ItemDrawDistance, ItemLocalLight);
+  if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current; audit && audit->Occlusion)
+    CheckCarrierBodyKeys(*audit->Occlusion, Queue.InspectRequests());
+  if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
+    CheckCarrierBodyKeys(audit->Occlusion, Queue.InspectRequests());
+  if (auto *audit = URigidCreatureFieldAuditScope::Current)
+    VerifyRigidCreatureQueue(*audit, Queue);
+  if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
+  {
+    CheckCarrierBodyKeys(audit->BodyPrefix, Queue.InspectRequests());
+    if (audit->LegacyProfile)
+      CheckLegacyWornQueueKeys(audit->LegacyWorn, Queue.InspectRequests());
+  }
   if (ItemRenderer)
   {
     UItemSurfaceBatchScope batch(*ItemRenderer);
@@ -977,8 +2041,49 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
   {
     return glm::vec2(1.0f, 0.0f);
   }
+  const auto generation = world.GetCreatureGeneration();
   UCreatureLightCache::State &state = LightStates.Acquire(
-      creature.GetId(), world.GetCreatureGeneration(), FrameCounter);
+      creature.GetId(), generation, FrameCounter);
+  auto *heldAudit = UHeldLegacyCarrierDrawAuditScope::Current;
+  if (heldAudit && heldAudit->Actor != creature.GetId())
+    heldAudit = nullptr;
+  if (heldAudit)
+  {
+    heldAudit->CreatureGeneration = generation;
+    heldAudit->CacheFrame = state.LastSeenFrame;
+    heldAudit->Before = state.Current;
+    heldAudit->SeededBefore = state.Seeded;
+    heldAudit->Dt = dt;
+  }
+  auto *natural = UNaturalWornBodyFieldAuditScope::Current;
+  if (natural && natural->Actor != creature.GetId())
+    natural = nullptr;
+  if (natural)
+  {
+    natural->CreatureGeneration = generation;
+    natural->Carrier.Before = state.Current;
+    natural->Carrier.SeededBefore = state.Seeded;
+    natural->Carrier.Dt = dt;
+  }
+  auto *skinned = USkinnedCreatureFieldAuditScope::Current;
+  if (skinned && skinned->Actor != creature.GetId())
+    skinned = nullptr;
+  if (skinned)
+  {
+    skinned->Light.Before = state.Current;
+    skinned->Light.SeededBefore = state.Seeded;
+    skinned->Light.Dt = dt;
+  }
+  auto *rigid = URigidCreatureFieldAuditScope::Current;
+  if (rigid && rigid->Actor != creature.GetId())
+    rigid = nullptr;
+  if (rigid)
+  {
+    rigid->CacheFrame = state.LastSeenFrame;
+    rigid->Light.Before = state.Current;
+    rigid->Light.SeededBefore = state.Seeded;
+    rigid->Light.Dt = dt;
+  }
   const glm::vec3 size = creature.GetBounds().currentSizeBlocks;
   const glm::vec3 center =
       creature.GetBodyOrigin() + glm::vec3(0.0f, size.y * 0.5f, 0.0f);
@@ -986,26 +2091,85 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
   const UBlockRegistry &registry = world.GetBlockRegistry();
   const glm::ivec3 cell = CreatureLightSampleCell(
       center, [&](const glm::ivec3 &c)
-      { return registry.BlocksMovement(blocks.GetBlock(c)); });
-  state.SecondsToResample -= dt;
-  if (cell != state.Cell || state.SecondsToResample <= 0.0f)
+      {
+        const bool solid = registry.BlocksMovement(blocks.GetBlock(c));
+        if (heldAudit)
+          heldAudit->RoundedCellSolid = solid;
+        if (natural)
+          natural->Carrier.RoundedCellSolid = solid;
+        if (skinned)
+          skinned->Light.RoundedCellSolid = solid;
+        if (rigid)
+          rigid->Light.RoundedCellSolid = solid;
+        return solid;
+      });
+  // Renew every drawn frame, including while a physical field is pending.
+  // Certification is memoized against exact world inputs by UBlockWorld.
+  const auto sample = world.RequestSceneLightSample(
+      cell, SceneLightConsumer::Creature, creature.GetId());
+  state.Cell = cell;
+  if (sample.IsReady())
   {
-    state.Cell = cell;
-    state.SecondsToResample = 0.25f;
-    const glm::ivec3 chunkCoord = UChunkManager::WorldToChunk(cell);
-    if (const UChunk *chunk =
-            world.GetBlockWorld().GetChunkManager().GetChunk(chunkCoord))
-    {
-      const glm::ivec3 local = cell - chunkCoord * CHUNK_SIZE;
-      const uint8_t packed = chunk->GetLightPackedLocal(local);
-      UCreatureLightCache::SetTarget(
-          state,
-          glm::vec2(static_cast<float>(UnpackSky(packed)) / kMaxLightLevel,
-                    static_cast<float>(UnpackBlock(packed)) / kMaxLightLevel));
-    }
-    // Not loaded or not lit yet: keep the previous target.
+    const uint8_t packed = *sample.packed;
+    UCreatureLightCache::SetTarget(
+        state,
+        glm::vec2(static_cast<float>(UnpackSky(packed)) / kMaxLightLevel,
+                  static_cast<float>(UnpackBlock(packed)) / kMaxLightLevel));
   }
+  // Pending samples retain the previous presentation target without seeding
+  // physical readiness. Before the first sample the fallback is ambient-only.
   const glm::vec2 light = UCreatureLightCache::Ease(state, dt);
+  if (heldAudit)
+  {
+    ++heldAudit->SampleRequests;
+    heldAudit->BodyOrigin = creature.GetBodyOrigin();
+    heldAudit->BodySize = size;
+    heldAudit->BodyCenter = center;
+    heldAudit->Cell = cell;
+    heldAudit->Sample = sample;
+    heldAudit->Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+    heldAudit->Target = state.Target;
+    heldAudit->Eased = light;
+  }
+  if (natural)
+  {
+    auto &carrier = natural->Carrier;
+    ++carrier.Requests;
+    carrier.BodyOrigin = creature.GetBodyOrigin();
+    carrier.BodySize = size;
+    carrier.BodyCenter = center;
+    carrier.Cell = cell;
+    carrier.Sample = sample;
+    carrier.Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+    carrier.Target = state.Target;
+    carrier.Eased = light;
+  }
+  if (skinned)
+  {
+    auto &witness = skinned->Light;
+    ++witness.Requests;
+    witness.BodyOrigin = creature.GetBodyOrigin();
+    witness.BodySize = size;
+    witness.BodyCenter = center;
+    witness.Cell = cell;
+    witness.Sample = sample;
+    witness.Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+    witness.Target = state.Target;
+    witness.Eased = light;
+  }
+  if (rigid)
+  {
+    auto &witness = rigid->Light;
+    ++witness.Requests;
+    witness.BodyOrigin = creature.GetBodyOrigin();
+    witness.BodySize = size;
+    witness.BodyCenter = center;
+    witness.Cell = cell;
+    witness.Sample = sample;
+    witness.Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+    witness.Target = state.Target;
+    witness.Eased = light;
+  }
 
   // Drop state of creatures not drawn for a while (cheap, amortized).
   if ((FrameCounter & 255u) == 0)
@@ -1075,10 +2239,15 @@ void UCreatureDrawPass::SubmitCreatureVisual(UWorld &world, UCreature &creature,
   if (ParseCreatureVisualBackend(def.visual.backend) ==
       CreatureVisualBackend::RigidVoxels)
   {
+    auto *audit = URigidCreatureFieldAuditScope::Current;
+    if (audit && audit->Actor == creature.GetId())
+      audit->Pose.PoseArchetype = poseArchetype;
     if (IUCreaturePosePresenter *presenter =
             world.GetPosePresenterRegistry().Get(poseArchetype))
     {
       pose = presenter->Compute(facts, def, dt);
+      if (audit && audit->Actor == creature.GetId())
+        audit->Pose.PresenterRan = true;
     }
   }
   if (creature.CarryHandCount > 0 &&

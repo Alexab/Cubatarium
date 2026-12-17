@@ -1,0 +1,13 @@
+{
+  "status": "REGISTERED_FIXTURE_CORRECTION_AFTER_FIRST_RUN",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C06/J03/W05",
+  "failed_raw": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-r1\\worker\\raw.json",
+    "bytes": 117,
+    "sha256": "5352119bd18af21a3f3ec10e010b8977f493c98ef1bbe9bb45a19fe1b04211c3"
+  },
+  "reason": "InitGenerationGrid intentionally deletes old ParallelGen and ready queue. Accepted N12 transition guarantees cover physical results escaped to real caller ownership before reset,not discarded internal queue values.",
+  "correction": "Drain actual ready values into real owned vector before actual InitGenerationGrid;retain original physical leases/buffers,create real new infrastructure bound to same retained root,return old values to actual completed queue and consume. Do not assign new tokens,counters,signatures or source flags.",
+  "production_change": false,
+  "scope": "Correct W05 to actual accepted predecessor/retained-output semantics;all original controls remain mandatory. Preserve r1 FAIL."
+}

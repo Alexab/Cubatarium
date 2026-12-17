@@ -1,0 +1,305 @@
+{
+  "build": {
+    "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/provenance.json",
+    "sha256": "a880a6a616503b9aa2ea5e90b0285dba17d034b91e079d4cbedf93feaef9a4c4"
+  },
+  "completed_packages": 23,
+  "date": "2026-11-28",
+  "executable_sha256": "76f222e70978d881de53e9611b1b268830cc906987bbfed70e59278b5a5777a2",
+  "fixed": {
+    "allocation_scope": "Additional ordinary requests during each controlled ownership transfer.",
+    "callback_retains_head_and_unconsumed_suffix": true,
+    "capture_control_scope": "The fixture supplies pending and ready receipts around actual immutable captures. The optional worker capture hop stays disabled in the current Release; its execution and process-wide bounds remain open.",
+    "controlled_operations": [
+      {
+        "additional_requested_peak": 1912,
+        "operation": "settings_held",
+        "refusal_points": 34
+      },
+      {
+        "additional_requested_peak": 1912,
+        "operation": "cancel_all_held",
+        "refusal_points": 34
+      },
+      {
+        "additional_requested_peak": 1948,
+        "operation": "cancel_outside_held",
+        "refusal_points": 32
+      },
+      {
+        "additional_requested_peak": 1912,
+        "operation": "settings_from_callback",
+        "refusal_points": 34
+      },
+      {
+        "additional_requested_peak": 1912,
+        "operation": "cancel_from_callback",
+        "refusal_points": 34
+      },
+      {
+        "additional_requested_peak": 8251,
+        "operation": "cancel_outside_builder_completed",
+        "refusal_points": 36
+      }
+    ],
+    "eviction_retired_cpu_and_ready_capture": true,
+    "fixture": {
+      "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/fixture.log",
+      "sha256": "201b737130e82c03fb1f29ff1efe0439c7f86c12603294851a1cb4ef6879880f"
+    },
+    "lease_keeps_original_result_publishable": true,
+    "recovery": "The real CPU results and immutable snapshots remain owned until staging can complete. A capped selective drain prepares storage before extracting the outside results and preserves the leased completion. Cache eviction retires the exact result and ready capture receipt.",
+    "refusal_points": 204,
+    "status": "PASS"
+  },
+  "fixed_commit": "cf6611383",
+  "native": {
+    "flat": {
+      "artifacts": [
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/flat/smoke-verdict.json",
+          "sha256": "6816dbe865bb7a14388cd074c82f1edba64ea91bff8197a83431078d4d621481"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/flat/scoped-profile.json",
+          "sha256": "a5e51d57697f839c35ec74b3aa76adf5bf25875970bcfd2199f8800033c6eb2f"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/flat/desktop-normal-shutdown.json",
+          "sha256": "328d01ebaa0b5c94d57e572a2181be9efef401aa4c4b23224a84883cd38070e7"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/flat/flight_sim_report.json",
+          "sha256": "7e356ba021d6f3b3edd226088ee3bf388c4754a4837cf0338ec4f59403180104"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/flat/terrain-save-probe/report.json",
+          "sha256": "dd1cd05bea689cc41dc6d5f6d65ed975ee16b7f6beef19840d09df16245b4eaf"
+        }
+      ],
+      "components": {
+        "build_provenance": "PASS",
+        "generation_shutdown": "PASS",
+        "normal_shutdown": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS"
+      },
+      "other_required_components": {
+        "inspection": "UNTESTED",
+        "performance": "UNTESTED",
+        "route": "UNTESTED",
+        "save_error_ui": "UNTESTED",
+        "terrain_save_failure": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "runtime_observations": {
+        "relocations_after_start": 0
+      },
+      "summary": {
+        "aggregate": "UNTESTED",
+        "checked": [
+          "runtime",
+          "build_provenance",
+          "startup",
+          "normal_shutdown",
+          "generation_shutdown"
+        ],
+        "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "runner_exit": 2
+      }
+    },
+    "frontier": {
+      "artifacts": [
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/frontier/smoke-verdict.json",
+          "sha256": "80ae8d25c033829348fe68b4870080d81095af195101b8f5f8cb55ad3e9d6615"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/frontier/scoped-profile.json",
+          "sha256": "58cf44f6e0fda8987c9d7bdd8a489ea97719114cac58fe77abac1eea8ae161ca"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/frontier/desktop-normal-shutdown.json",
+          "sha256": "9877dcd9997fd2669308dc2ef9aa61771a31f50cdb3ba903a112906a3869f613"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/frontier/flight_sim_report.json",
+          "sha256": "0f48e735c95e61385764f9eabe615218e90fa9ab3de5c7eefa7996162a453646"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/frontier/diagnostic_bot.jsonl",
+          "sha256": "db84c259fdb8702530d67c198eff55fe22d636172f59d8bff2f1b1deda88b60d"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/frontier/ordered-route-path-evidence.json",
+          "sha256": "fa39fe289cf3cb77e42ce45cbd6e7e4457ad53e103ade5955e433b357070b126"
+        }
+      ],
+      "components": {
+        "build_provenance": "PASS",
+        "inspection": "PASS",
+        "normal_shutdown": "PASS",
+        "route": "PASS",
+        "route_path": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS"
+      },
+      "other_required_components": {
+        "performance": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "runtime_observations": {
+        "external_position_assignments_after_start": 0,
+        "relocations_after_start": 0,
+        "rider_carry_position_assignments_after_start": 0,
+        "route_trace_samples": 392
+      },
+      "summary": {
+        "aggregate": "UNTESTED",
+        "captures": 24,
+        "checked": [
+          "runtime",
+          "build_provenance",
+          "startup",
+          "normal_shutdown",
+          "route",
+          "inspection",
+          "route_path"
+        ],
+        "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "route": 19,
+        "runner_exit": 2
+      }
+    },
+    "synchronous": {
+      "artifacts": [
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/synchronous/smoke-verdict.json",
+          "sha256": "61144d95be3f2ef51d6aba26b9fd6b9192ebdaf6a8600801770bb459aa5ab161"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/synchronous/scoped-profile.json",
+          "sha256": "382f4015b927ad07b09cf530d90234b99452981b7074872e5b1c5b44d5cd0922"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/synchronous/desktop-normal-shutdown.json",
+          "sha256": "bbf45b9b8048d6482c85867b9b857ec125cce066c468deec6347dd36d9f0dcf1"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/synchronous/flight_sim_report.json",
+          "sha256": "ddc950061d0de3ae4f05607225bc462f4c8662f8a4af09f6296596aa9cd968e2"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/synchronous/movement_diagnostics.json",
+          "sha256": "d6ebd2823a95e59cac9d41ef188f47a34bd37211aa1e1c1a0971567670fcd80d"
+        }
+      ],
+      "components": {
+        "build_provenance": "PASS",
+        "normal_shutdown": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "synchronous_meshing": "PASS"
+      },
+      "other_required_components": {
+        "inspection": "UNTESTED",
+        "performance": "UNTESTED",
+        "route": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "runtime_observations": {
+        "async_samples": 0,
+        "relocations_after_start": 0,
+        "synchronous_samples": 641
+      },
+      "summary": {
+        "aggregate": "UNTESTED",
+        "checked": [
+          "runtime",
+          "build_provenance",
+          "startup",
+          "normal_shutdown",
+          "synchronous_meshing"
+        ],
+        "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "runner_exit": 2
+      }
+    }
+  },
+  "negative_control": {
+    "artifact": {
+      "path": "build/desktop-msvc/s4-cpu-mesh-handoff-baseline/fixture.log",
+      "sha256": "2076d0e166c354397654dfe530c058284058215540e741e81205832102f1f610"
+    },
+    "command": [
+      "decor_mesh_integration_test.exe",
+      "--cpu-mesh-handoff-baseline"
+    ],
+    "source": "f4bb795c9 engine with controlled CPU fixture",
+    "status": "ORIGINAL_REFUSAL_AND_CALLBACK_PUBLICATION_REPRODUCED"
+  },
+  "package_status": "OPEN",
+  "release_test_executable": {
+    "path": "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+    "sha256": "42c8e379e8ba6767535e3c101f0337428a234ae13d9d166fee9c231423fb411e"
+  },
+  "remaining": [
+    "Verify remaining capture admission, publication notification retry and cache retirement transitions.",
+    "Compose all production owner counts, transient overlap and process/driver memory under E11 and E12.",
+    "Complete the original backend, visual, performance and native matrix."
+  ],
+  "schema": "s4.02.q01.l3.cpu-mesh-handoff.v1",
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/cpu-ctest.log",
+      "sha256": "86f3651085107e7ca7789ab32d59a3f91e6a46b3969a1468878f57a5a0769023"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-cpu-mesh-handoff-verified/gl-ctest.log",
+      "sha256": "647e0ef9b95acfc5eb4071878bc256c952bde90e32a29a3753c1c56989eb73ff"
+    }
+  },
+  "source_base_sha": "f4bb795c902b0732eee375faa565016e7005a76b",
+  "source_sha256": "8cfd241235fbf9963ffe3f686985adfd5f131dd678921510cc40f7dff933c67a",
+  "status": "PASS",
+  "total_packages": 42,
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+}

@@ -30,6 +30,12 @@ public:
   }
   void SetLabel(const std::string &label) { Label = label; }
   const std::string &GetLabel() const { return Label; }
+  void ClearPressState()
+  {
+    PressedInside = false;
+    Dragged = false;
+    State = GuiButtonState::Normal;
+  }
 
   bool CanFocus() const override;
   bool Activate() override;
@@ -42,6 +48,15 @@ public:
   int GetPreferredHeight() const override;
 
 private:
+  friend class UNewWorldScreen;
+  friend class UCraftingScreen;
+  friend class UWorldProgressScreen;
+  friend class UMainMenuScreen;
+  friend class ULoadWorldScreen;
+  friend class UDeathScreen;
+  friend class UAnvilScreen;
+  friend class UWorldGenPaletteScreen;
+  friend class UContentPreviewDock;
   glm::vec4 StateColor() const;
 
   const GuiTheme *Theme;

@@ -1,0 +1,110 @@
+{
+  "schema": "s4.02.a02.gpu-publication-gp1-implementation.v1",
+  "status": "PASS_SCOPED_GP1_PRODUCTION_IMPLEMENTATION_COMPATIBILITY_ONLY",
+  "source_commit": "fd79dd725da19e3bcbd2e57c66c1d31b6717c685",
+  "source_sha256": "6da8b986f422deca0ce6ffd6c21d200db9c613b0cac9750f50bf2adde5b9f5b3",
+  "contract": {
+    "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_SOURCE_CONTRACT_2026_12_03.json",
+    "size_bytes": 12589,
+    "sha256": "4b7b493244bb25e344a2f5cb5811f6b74bb910192b7ced729c8d1fce215782b2"
+  },
+  "scope": "WIP actual production metadata source implementation and compatibility only. G22 original fullGL proved. GP1 own-source correctness/version/late-refusal/unknown/control cases remain untested;GP2/GP3 pending. No GpuPublication family acceptance.",
+  "newly_complete_original_cases": [
+    "G22"
+  ],
+  "original_cases_total": 36,
+  "original_cases_complete": 1,
+  "phase_steps_complete": 0,
+  "phase_steps_total": 3,
+  "GP1_complete": false,
+  "GpuPublication_family_qualified": false,
+  "A02": "IN_PROGRESS_7_OF_9_UNCHANGED",
+  "family_mask": 127,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 24,
+  "new_packages_closed": 0,
+  "full_S0_S6_complete": false,
+  "implementation": {
+    "cube": "Actual constructor/copy appended strings feed private child source;fixed name/vector and child count snapshot. Copy assignment prepares fresh destination before swap;existing copy-only rvalue/borrowed GL name semantics retained.",
+    "prepared_root": "Actual cloned/inserted/replaced/removed row/name writes update scalar aggregate and completeness counts. Commit swaps maps and metadata nonthrowingly;root clock advances at actual installation.",
+    "current_root": "Current two-tree shapes and private scalar aggregate in O(1),checked row/alias counts/revision overflow. Copy declares destination writes,move transfers provenance,clear retires payload while preserving actual sentinels.",
+    "source_data_adoption": "No source from diagnostic census,posthoc graph scan,caller scalar or historical peak.",
+    "inline_metadata_delta": "Cube+24/root+48/prepared stage+32 expected from added fields. Stage296 observed in affected CPU owned source report,previous264. Exact cube/root/default-factory measurements remain required GP1/GP2.",
+    "typed_transitive_source": "PENDING_GP2;actual base/immutable definition dependencies and weak typed/control/8-family missing1 guard not yet implemented."
+  },
+  "validation": {
+    "complete_original_GL": "PASS",
+    "original_GL_prefixes": 627,
+    "original_GL_original_oracles_unchanged": true,
+    "CPU_dependency": "PASS_actual_CPU29_and4_pipeline_cases_same_source",
+    "focused_own_source_correctness": "NOT_RUN_PENDING_GP1_FIXTURE",
+    "genuine_prepared_row_omission_control": "NOT_RUN_PENDING_GP1_FIXTURE",
+    "canonical": "Historical after production source change;mandatory GP3 canonical Release and2consumers pending."
+  },
+  "artifacts": {
+    "preregistration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/preregistration.json",
+      "size_bytes": 12322,
+      "sha256": "d982d100ccb9cd99460ec73f9dddd7b3ee71fa4495e8f3a2734efdb51805a7cd"
+    },
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/source-freeze.json",
+      "size_bytes": 329658,
+      "sha256": "abdbd5a05b00bb14d6967a561eaec5037dd62417e13ee6a009a8fb119fe1927e"
+    },
+    "source-change.patch": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/source-change.patch",
+      "size_bytes": 14802,
+      "sha256": "f702b09cc3a73c55cca8430a49d15a10895d16910bb76750db42e5819194f60c"
+    },
+    "run_initial_regressions.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/run_initial_regressions.py",
+      "size_bytes": 4111,
+      "sha256": "56af2b0e67a916054dd8683f7b07680b9d4dc53bd42756f49803965a9dc1b722"
+    },
+    "compatibility-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/compatibility-outcome.json",
+      "size_bytes": 329235,
+      "sha256": "2dc19274c701c880838a37bec08a2b1b7e6c0ba52e54f3966f28f3388cc8287f"
+    },
+    "implementation-review.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/implementation-review.json",
+      "size_bytes": 4324,
+      "sha256": "77a8c594f37e21822b377da61bfa22ac8b84271d5559244ae8fd9c6087bc4ba5"
+    },
+    "original-gl-build-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/original-gl-build-r1/outcome.json",
+      "size_bytes": 329151,
+      "sha256": "95babed04a4216ff64fc53c1d5858eb62a5f8dcbf0c1a68a3976b508f79f5abc"
+    },
+    "original-gl-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/original-gl-r1/outcome.json",
+      "size_bytes": 657982,
+      "sha256": "97b4a27b9815db4f44ca724a68d1c3f0d97b6511c513d4911810789194a1d688"
+    },
+    "original-gl-r1/raw.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/original-gl-r1/raw.json",
+      "size_bytes": 5475,
+      "sha256": "1200ca6d46b992b61bd241b177293b989039ae3c7285a51dbee60a5ca1ea252a"
+    },
+    "cpu-dependency-build-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/cpu-dependency-build-r1/outcome.json",
+      "size_bytes": 329168,
+      "sha256": "b3d654d5c6a1d48c42e28d63fbf4b9ca79db1acff54240ed45e136c7323295d8"
+    },
+    "cpu-dependency-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/cpu-dependency-r1/outcome.json",
+      "size_bytes": 658097,
+      "sha256": "b439688b2dfddff95af17182d06c92047bcdd12351c0c977d331e2bef80b2c7b"
+    },
+    "cpu-dependency-r1/raw.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/cpu-dependency-r1/raw.json",
+      "size_bytes": 3982,
+      "sha256": "7447fac83503639cf20f293f5612af741c3d120937a5a5e0e905d6e6ae91b65e"
+    }
+  },
+  "next_action": "Implement preregistered GpuPublicationSourceFixture actual own-source G01-G21/G23-G24 and genuine prepared-row emission control;complete all24 GP1 gates before GP2 typed/transitive and GP3 full36 acceptance.",
+  "scope_preserved": "All36 source contract cases and original A02 nine families/A03-A04 full18owners/default admission/C05/C06/E12/LIMIT-C1 and entire S0-S6 retained;all final stage exits open.",
+  "agent_policy": "Sequential root,no agents launched."
+}

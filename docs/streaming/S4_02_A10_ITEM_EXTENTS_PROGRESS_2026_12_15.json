@@ -1,0 +1,237 @@
+{
+  "status": "PASS_A10_ITEM_EXTENTS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_ITEM_EXTENTS_2026_12_15.json",
+    "sha256": "870b262f7c3ef7bcd21177d16857bb545f2a50aaab0c10feed9bd4e0d96f43be",
+    "bytes": 2038
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Items\\ItemRenderAsset.cpp",
+      "sha256": "76f7a2da20526765d1704eae6c74d563766a23b45aeb012c37bb4fd4c04eb276",
+      "bytes": 34809
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ItemRenderAssetTest.cpp",
+      "sha256": "0a4db3d41307f27fa0a67486fd626cec6990051622485f7ef18941ccdf3d0a53",
+      "bytes": 34858
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-item-extents-r1\\0.log",
+      "sha256": "71cb6ff89eadbfcd644c58f286562eaa03ff997f51043f74a4320d9743b6bf71",
+      "bytes": 14776
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-item-extents-r1\\1.log",
+      "sha256": "18f85c52bf32e8cb8d5688cb180ef8f0a59ad36cd78ebadc98e6b731fe4fa1bb",
+      "bytes": 93764
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-item-extents-r1\\2.log",
+      "sha256": "23ccf4f955dece28873ddd98c4708611279d4d325ba3eb8cbac2d732056b3413",
+      "bytes": 93765
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-item-extents-r1\\3.log",
+      "sha256": "c2532316a6415e28626117b06e22c96f15cf20043e8adfe83bf9dee6aa2294d6",
+      "bytes": 336
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-item-extents-r1\\trial1.json",
+      "sha256": "e08130549824d856640949da5dbf94ec62942ca60fc5c461bfead7fe5cb351f1",
+      "bytes": 136048
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-item-extents-r1\\trial2.json",
+      "sha256": "d4fbd4a59340a6bcd82d17ee034a8c72a1496d9ec3e2d7c47ebb776745b07c8e",
+      "bytes": 136046
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-item-extents-r1\\desktop.log",
+      "sha256": "02797e0109c0193a04ec6b9aec3b476bd923314096ac4e2824d6a54564ebd4cb",
+      "bytes": 15977
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-item-extents-r1\\release-provenance.json",
+      "sha256": "1d7d8052ddef9d473fd1875bd48bbcda4574661ba35593ad27fc0eb9ee356d24",
+      "bytes": 364722
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-item-extents-r1\\native.log",
+      "sha256": "f70d5280460e7a57e2628f86c88f42fcaec7bd32fccec8918d5e5e75f8f9503e",
+      "bytes": 2673
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-item-extents-r1\\outcome.json",
+      "sha256": "f8ffe684176aff3fb16cabb507b9788b4bc5c6611aace6b375285733250f2e08",
+      "bytes": 227
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-item-extents-r1\\native\\smoke-verdict.json",
+      "sha256": "5162f5c04e1d0610a10b3b6528af0e6416cb214c9249e0c08e0ff797f555929c",
+      "bytes": 3411
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a10-item-extents-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "a46700a6113fdb4742af14cba955839e9427c51eb25b005f1c06e81fec40a553",
+      "bytes": 1595433
+    }
+  ],
+  "controls": {
+    "after_sweep": 2,
+    "alias_limit": 8192,
+    "negative_limit": 1024,
+    "retired": true,
+    "strong_bytes": 67108864,
+    "strong_limit": 4096,
+    "weak_limit": 4096
+  },
+  "generations": {
+    "chunk_bytes": 1048576,
+    "explicit_clear": 2,
+    "last_holder_retired": true,
+    "lru": true,
+    "owners": 2,
+    "retries": 4,
+    "revision_change": 2,
+    "upload_limit": 256
+  },
+  "small_staging": {
+    "index_request": 2352,
+    "indices": 2352,
+    "offsets": 32,
+    "order_verified": true,
+    "refusal_retries": 3,
+    "verified_peak": 11079,
+    "vertex_request": 11047,
+    "vertices": 11008
+  },
+  "publication": [
+    {
+      "mode": "late_success",
+      "peak": 2108218,
+      "returned": 1648
+    },
+    {
+      "mode": "late_failure",
+      "peak": 2108482,
+      "returned": 1648
+    },
+    {
+      "mode": "both_valid",
+      "peak": 2108482,
+      "returned": 1648
+    },
+    {
+      "mode": "clear",
+      "peak": 2108218,
+      "returned": 896
+    }
+  ],
+  "native": {
+    "loaders": {
+      "gltf": {
+        "active": 0,
+        "attempts": 3,
+        "completed": 3,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "item": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "rigid": {
+        "active": 0,
+        "attempts": 6,
+        "completed": 6,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "skeleton": {
+        "active": 0,
+        "attempts": 2,
+        "completed": 2,
+        "overlapping_starts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_active": 1,
+        "peak_at_entry": 1,
+        "peak_vector": [
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "order": [
+      "gltf",
+      "skeleton",
+      "rigid",
+      "item"
+    ],
+    "peak": 1
+  },
+  "components": {
+    "runtime": "PASS",
+    "startup": "PASS",
+    "observation": "PASS",
+    "route": "UNTESTED",
+    "inspection": "UNTESTED",
+    "visual": "UNTESTED",
+    "fixture_opaque_depth": "UNTESTED",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS",
+    "generation_shutdown": "PASS"
+  },
+  "aggregate": "UNTESTED",
+  "scope": "Item buffer and view lengths, stride, offsets and count require nonnegative integers. Per accessor up to 1000000 entries subject to actual backing extent. Legacy preview uses existing eight-float vertex output for normal sums and preserves winding and unit checks. No extra normal array. Distinct from aggregate scene size and process memory.",
+  "next_action": "S4.02 A10 next join the 13 queue sources, loader and cache bounds, output and temporary extents to the acceptance criteria. Preserve A11 joint Release and V01-V14 including motion and W58 failures.",
+  "A10_complete": false
+}

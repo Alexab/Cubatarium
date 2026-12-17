@@ -1,0 +1,259 @@
+{
+  "status": "PASS_SCOPED_LAB_OUTPUT_OVERLAP_AND_ROLLBACK_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_LAB_OUTPUT_2026_12_13.json",
+    "sha256": "6e0edf1e206968eeddaf41af67581836a8392c51a2c8e231801bf2a560b4d75d",
+    "bytes": 2410
+  },
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-output-r1\\0.log",
+      "sha256": "4f3619f533dc1cfb0361b200f6d69291250c25c805668ef9e4122cfc3e5d7041",
+      "bytes": 17912
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-output-r1\\1.log",
+      "sha256": "6f9656fac47cdfe9864443c97aa1374d917fcca0e261116f1981d07e91b4a50f",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-output-r1\\lab.json",
+      "sha256": "c4feb5d01129ceea979d34b4c7b71cb379cfd128703fed511920cbd1d389e3c0",
+      "bytes": 17185
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-output-r1\\release-provenance.json",
+      "sha256": "fa85cd75841774c5a5d2881acad1eba1a3defaeadb544791372f9aeb5c829d36",
+      "bytes": 364265
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-output-r1\\native\\smoke-verdict.json",
+      "sha256": "4f177806ec4bf983a9aa000bd152a83a9f64b79191f846f008e876301d896af3",
+      "bytes": 3273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-lab-output-r1\\native\\route.json",
+      "sha256": "b065572180353fd7fa27a9f28d5d236e64424637c19eb1f04013ec5c6ddb1227",
+      "bytes": 383396
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Screens\\ItemLabScreen.cpp",
+      "sha256": "f1ac1eef428c46f226cf60e101887112211651da82875525c2af8b74231770f0",
+      "bytes": 29539
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Screens\\ItemLabScreen.h",
+      "sha256": "e036e62facca717e9b7e37d9f486d7a960718cdd9b23a82d00595f46ab33513a",
+      "bytes": 5581
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\PreviewGpuQa.h",
+      "sha256": "bd0088b0daf0e089d1e7175734186832294077673f5c64ab39b442ee5168a6a3",
+      "bytes": 12898
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ItemPreviewRenderer.cpp",
+      "sha256": "86489c028abaed01d1888f04b49e59da7b06f13e2c1c3b54827fe69b2b53da97",
+      "bytes": 31675
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Gui\\Preview\\ItemLabSceneRenderer.cpp",
+      "sha256": "a975bb57f150744a86b297d11fdb70ebc668bb8b9382d7928db8c5a07cfe1f6a",
+      "bytes": 13971
+    }
+  ],
+  "outputs": {
+    "invalidations": 4,
+    "passed": true,
+    "refused_panel_empty": true,
+    "rejections": 1,
+    "retired_pairs": 3,
+    "rows": [
+      {
+        "buffer_bytes": 7392,
+        "detached_payload": 6920,
+        "id": "bucket",
+        "models": 1,
+        "output_bytes": 1048576,
+        "outputs": 1,
+        "panel": 0
+      },
+      {
+        "buffer_bytes": 20752,
+        "detached_payload": 23903,
+        "id": "bucket",
+        "models": 2,
+        "output_bytes": 2097152,
+        "outputs": 2,
+        "panel": 1
+      },
+      {
+        "buffer_bytes": 20752,
+        "detached_payload": 23903,
+        "id": "bucket",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 0
+      },
+      {
+        "buffer_bytes": 20752,
+        "detached_payload": 23903,
+        "id": "bucket",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 1
+      },
+      {
+        "buffer_bytes": 9216,
+        "detached_payload": 9552,
+        "id": "iron_pickaxe",
+        "models": 1,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 0
+      },
+      {
+        "buffer_bytes": 29904,
+        "detached_payload": 34398,
+        "id": "iron_pickaxe",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 1
+      },
+      {
+        "buffer_bytes": 29904,
+        "detached_payload": 34398,
+        "id": "iron_pickaxe",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 0
+      },
+      {
+        "buffer_bytes": 29904,
+        "detached_payload": 34398,
+        "id": "iron_pickaxe",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 1
+      },
+      {
+        "buffer_bytes": 7392,
+        "detached_payload": 6920,
+        "id": "waterskin",
+        "models": 1,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 0
+      },
+      {
+        "buffer_bytes": 26080,
+        "detached_payload": 29446,
+        "id": "waterskin",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 1
+      },
+      {
+        "buffer_bytes": 26080,
+        "detached_payload": 29446,
+        "id": "waterskin",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 0
+      },
+      {
+        "buffer_bytes": 26080,
+        "detached_payload": 29446,
+        "id": "waterskin",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 1
+      },
+      {
+        "buffer_bytes": 7392,
+        "detached_payload": 6920,
+        "id": "bucket",
+        "models": 1,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 0
+      },
+      {
+        "buffer_bytes": 20752,
+        "detached_payload": 23903,
+        "id": "bucket",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 1
+      },
+      {
+        "buffer_bytes": 20752,
+        "detached_payload": 23903,
+        "id": "bucket",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 0
+      },
+      {
+        "buffer_bytes": 20752,
+        "detached_payload": 23903,
+        "id": "bucket",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 1
+      },
+      {
+        "buffer_bytes": 20752,
+        "detached_payload": 23903,
+        "id": "bucket",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 0
+      },
+      {
+        "buffer_bytes": 20752,
+        "detached_payload": 23903,
+        "id": "bucket",
+        "models": 2,
+        "output_bytes": 2097152,
+        "outputs": 2,
+        "panel": 1
+      },
+      {
+        "buffer_bytes": 20752,
+        "detached_payload": 23903,
+        "id": "bucket",
+        "models": 2,
+        "output_bytes": 2097152,
+        "outputs": 2,
+        "panel": 0
+      },
+      {
+        "buffer_bytes": 20752,
+        "detached_payload": 23903,
+        "id": "bucket",
+        "models": 2,
+        "output_bytes": 3145728,
+        "outputs": 3,
+        "panel": 1
+      }
+    ]
+  },
+  "scope": "Release W261 native Item Lab QA. Previous CPU model weak references expired on three path changes before new load. At publication two displayed outputs plus one candidate at most. Measured stores and detached payload after upload only. No sums with staging or driver. Exception injected after render before UI updates, pending name retired before reuse, existing panel error handling followed by explicit QA retry. Aggregate startup-only smoke UNTESTED, runtime and normal exit PASS. No global maximum or visual parity claim.",
+  "next_action": "S4.02 A09 W59-W71 reconcile measured Lab output lifetimes with source item staging and GUI upload phases in one finite ledger. No more panel variants absent discrepancy. Preserve global maximum obligations, A10 method, W58 FAIL, W75-77 gaps, A11, S6.05 V01 R5 attribution, V01-V14, motion and R2 failures and stage exits. No W81 or teardown repeats.",
+  "A09_complete": false
+}

@@ -1,0 +1,150 @@
+{
+  "status": "R1_GPU_EDGE_FLAGS_REJECTED",
+  "contract": {
+    "path": "docs/streaming/R1_LIGHT_EDGES_2026_12_17.json",
+    "sha256": "f50e8814068b5d4987f2e0f6f50bc364eaa565bd6719a49d797af5aa2575e04e"
+  },
+  "before": {
+    "177": {
+      "dense": [
+        9.1133,
+        8.6731,
+        8.3312,
+        8.5967,
+        8.8496,
+        8.3668,
+        8.8373,
+        8.9465,
+        8.3395
+      ],
+      "full": [
+        9.9621,
+        10.3119,
+        9.9581
+      ],
+      "median_dense_ms": 8.6731,
+      "mean_full_ms": 10.077366666666666
+    },
+    "178": {
+      "dense": [
+        8.9262,
+        8.8147,
+        8.3429,
+        8.3406,
+        8.2667,
+        8.5972,
+        9.44,
+        8.22,
+        8.0568
+      ],
+      "full": [
+        9.5452,
+        9.9615,
+        9.6721
+      ],
+      "median_dense_ms": 8.3429,
+      "mean_full_ms": 9.726266666666666
+    }
+  },
+  "after": {
+    "177": {
+      "dense": [
+        8.7896,
+        8.3295,
+        8.2837,
+        8.6913,
+        7.9506,
+        8.5215,
+        8.6977,
+        8.3572,
+        8.1679
+      ],
+      "full": [
+        10.3534,
+        9.3746,
+        9.682
+      ],
+      "median_dense_ms": 8.3572,
+      "mean_full_ms": 9.803333333333333
+    },
+    "178": {
+      "dense": [
+        8.9468,
+        9.4708,
+        8.3147,
+        8.2408,
+        8.5308,
+        8.4812,
+        8.4398,
+        8.2535,
+        8.3405
+      ],
+      "full": [
+        9.9308,
+        9.1819,
+        9.0494
+      ],
+      "median_dense_ms": 8.4398,
+      "mean_full_ms": 9.387366666666667
+    }
+  },
+  "inputs": [
+    {
+      "path": "src/World/Lighting/GpuLightTransport.cpp",
+      "sha256": "db0a644544c08ecba3bfc5dca9038c62814476fe037072c8354a21daee185a70"
+    }
+  ],
+  "conclusion": "Parity held but paired median criterion failed. GL4.3 8.6731 to 8.3572 ms and GL3.3 8.3429 to 8.4398 ms. No desktop build or flights for this change. Return to the accepted preparation code. No additional shader variants based on timing alone.",
+  "rejected_patch": {
+    "path": "build/desktop-msvc/r1-light-edges-17/trial.patch",
+    "sha256": "0131d0540316bcd184b2aef21af36f9c06a28dae49f3a5c37c7942599c32a33e"
+  },
+  "source_restored": true,
+  "binary": {
+    "path": "bin/Cubatarium.exe",
+    "sha256": "4988bf79dd823e89aa58dbcd041f69f0075074163e17ce30423d4e38b3e932a1"
+  },
+  "logs": [
+    {
+      "path": "build/desktop-msvc/r1-light-edges-17/afterproof0-0.log",
+      "sha256": "ad0e72173a1c4cd481fd6d9ea974eedfebad5daad37f37e10c98f56859d07b31"
+    },
+    {
+      "path": "build/desktop-msvc/r1-light-edges-17/afterproof1-0.log",
+      "sha256": "df2648d2aa6c8c67ebe7a3aa7070266cc3975e718584d1f6834afb40d53bd220"
+    },
+    {
+      "path": "build/desktop-msvc/r1-light-edges-17/afterproof1-1.log",
+      "sha256": "f83700db37a5f4666eb4cc3e6a385acd5ee8d780547ce57b4637a7f0d9056e54"
+    },
+    {
+      "path": "build/desktop-msvc/r1-light-edges-17/afterproof1-2.log",
+      "sha256": "6ebf46e5bc0eb9e8893a12577cfd51d9b34176c536b6299be3cca2039358024e"
+    },
+    {
+      "path": "build/desktop-msvc/r1-light-edges-17/beforeproof0-0.log",
+      "sha256": "831122cd6ca9b3b5805b0c3be3395f1e1787bf95732067de34880c0b7bc822bb"
+    },
+    {
+      "path": "build/desktop-msvc/r1-light-edges-17/beforeproof1-0.log",
+      "sha256": "abe31d0ccca427ec452779f510558f21ffcb2fff9cf449840d397dd0a1153710"
+    },
+    {
+      "path": "build/desktop-msvc/r1-light-edges-17/beforeproof1-1.log",
+      "sha256": "88b4138ee1160d799b6c10a95cfaa02fd3e6cd2b9e8162c3d527381463a48f05"
+    },
+    {
+      "path": "build/desktop-msvc/r1-light-edges-17/beforeproof1-2.log",
+      "sha256": "d07a31aa0b1f147b5dd5b379bca8cb3528507d8c0e25fe2a06e1f80f01bd2706"
+    },
+    {
+      "path": "build/desktop-msvc/r1-light-edges-17/restored0.log",
+      "sha256": "ad0e72173a1c4cd481fd6d9ea974eedfebad5daad37f37e10c98f56859d07b31"
+    },
+    {
+      "path": "build/desktop-msvc/r1-light-edges-17/restored1.log",
+      "sha256": "419511a7c83b880a57e43d802894e50cb82595984b3d471d3476a034d5e77613"
+    }
+  ],
+  "restored_driver_tests": 2
+}

@@ -65,6 +65,7 @@ bool PassMeshMatchesDemand(const UChunkRenderDemandStore &demand,
 } // namespace
 void UGreedyGpuBackend::DestroyBatchBuffers(GreedyGpuBatch &batch)
 {
+  batch.renderLightBinding.reset();
   if (batch.pooled)
   {
     // vbo/ebo are aliases of the shared pool buffers, not per-batch objects.
@@ -145,6 +146,7 @@ void UGreedyGpuBackend::UploadBatch(GreedyGpuBatch &gpu,
 
   gpu.blockId = batch.blockId;
   gpu.AlphaCutout = batch.AlphaCutout;
+  gpu.renderLightBinding = batch.renderLightBinding;
   gpu.pooled = false;
   gpu.vboByteOffset = 0;
   gpu.eboByteOffset = 0;
@@ -649,7 +651,8 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
           mesh_cache->NoteFaceDebt(coord, /*schedule_dirty=*/true);
           if (kChunkDemandShadow())
           {
-            UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+            UChunkRenderDemandStore &demand =
+                *mesh_cache->GetRenderDemandStoreHandle();
             const MeshPublishRevs pub = mesh_cache->GetMeshPublishRevs(coord);
             if (PassMeshMatchesDemand(demand, coord, pub))
             {
@@ -700,7 +703,8 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
       SyncPooledBatchHandles(cache);
       if (kChunkDemandShadow() && mesh_cache != nullptr)
       {
-        UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+        UChunkRenderDemandStore &demand =
+            *mesh_cache->GetRenderDemandStoreHandle();
         for (const auto &coord : upload_order)
         {
           const MeshPublishRevs pub = mesh_cache->GetMeshPublishRevs(coord);
@@ -889,7 +893,8 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
         NotePubVerChangedWithoutFresh();
         if (kChunkDemandShadow() && mesh_cache != nullptr)
         {
-          UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+          UChunkRenderDemandStore &demand =
+              *mesh_cache->GetRenderDemandStoreHandle();
           for (const auto &coord : published_ok)
           {
             const MeshPublishRevs pub = mesh_cache->GetMeshPublishRevs(coord);
@@ -968,7 +973,8 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
     LastAppliedDeltaKind_ = PublicationDeltaKind::Replace;
     if (kChunkDemandShadow() && mesh_cache != nullptr)
     {
-      UChunkRenderDemandStore &demand = UChunkRenderDemandStore::Get();
+      UChunkRenderDemandStore &demand =
+          *mesh_cache->GetRenderDemandStoreHandle();
       for (const auto &coord : published_ok)
       {
         const MeshPublishRevs pub = mesh_cache->GetMeshPublishRevs(coord);
@@ -995,9 +1001,17 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
     LastAppliedDeltaKind_ = delta.kind;
     return false;
   }
+  // The packed switch is broadcast to all passes. Moving a survivor
+  // transfers its light binding, so a miss must return before any move.
+  if (std::none_of(cache.batches.begin(), cache.batches.end(),
+                   [&](const GreedyGpuBatch &batch)
+                   { return batch.chunkCoord == delta.coord; }))
+  {
+    cache.PendingGeometryDirty.erase(delta.coord);
+    return false;
+  }
   std::vector<GreedyGpuBatch> kept;
   kept.reserve(cache.batches.size());
-  bool removed = false;
   for (GreedyGpuBatch &batch : cache.batches)
   {
     if (batch.chunkCoord == delta.coord)
@@ -1005,15 +1019,9 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
       // ReleasePooledBatch also performs the per-batch cleanup. A second
       // DestroyBatchBuffers call here used to delete shared pool handles.
       ReleasePooledBatch(batch, cache.VertexPool);
-      removed = true;
       continue;
     }
     kept.push_back(std::move(batch));
-  }
-  if (!removed)
-  {
-    cache.PendingGeometryDirty.erase(delta.coord);
-    return false;
   }
   cache.batches = std::move(kept);
   cache.PendingGeometryDirty.erase(delta.coord);

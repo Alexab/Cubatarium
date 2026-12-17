@@ -1,0 +1,12 @@
+{
+  "schema": "s4.02.a05.n14-m04-b03.async-flat-install-source.v1",
+  "status": "REGISTERED_AFTER_ACTUAL_PUBLICATION_REJECTIONS_BEFORE_INSTALL_FIX",
+  "parent": "docs/streaming/S4_02_A05_N14_M04_B03_ASYNC_FLAT_INSTALL_MAP_2026_12_04.json",
+  "evidence": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-execution-r4/baseline-outcome.json",
+  "observed": "Actual Flat cross/greedy results repeatedly reach built then retired/publication_rejected at source geometry1 with no publication. Full control still passes;actual stale-cross edit rejects its predecessor and its successor remains blocked by the same Flat first-publication rule. No field or data was invented or discarded.",
+  "default_demand": "Ordinary cache admission can have no per-slice demand yet:BumpChunkMeshRevision only updates an existing record,and the established publication path binds identity after committing actual geometry. An absent demand contributes no extra floor. An existing demand must match actual world epoch/incarnation and its desired geometry floor. Do not bind a foreign record early or manufacture light settlement.",
+  "flat_first_candidate": ["actual BlockWorld Flat configuration and Baked result", "initialized input stamps,no accepted stale refresh and actual stale reason Ok", "all original preceding catalog/capture generation/world epoch/active owner/source checks remain intact", "absent demand or existing current demand identity", "nonzero source revision equal to current expected revision and at least the existing desired geometry floor"],
+  "change": "Only the non-preliminary first-publication rejection recognizes this additional Flat geometry candidate. Keep current_computed_candidate and settled_current_dark_candidate unchanged for Full lighting and retain/dark policy. No new fields,queues,allocation sites or early demand mutation.",
+  "controls": "Original4-case matrix must pass,including uncomputed-to-computed Full and actual stale Flat predecessor rejection/current successor. Current FirstMesh6/6,dependency3/12,9 Release routes and original native6 remain required. Original2048 ticks/5000ms and native220-second deadline unchanged.",
+  "scope": "Necessary startup dependency only. Full original S0-S6 and all remaining B03/B04-B08/N14/A-V acceptance unchanged;no new acceptance tier,audit restart,W81/OS scan,tolerance or agents. Release/build/GL/native serial."
+}

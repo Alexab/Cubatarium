@@ -1,13 +1,19 @@
 #pragma once
+#include <system_error>
 
 #include "World/Chunks/ChunkManager.h"
 #include "World/IO/BinaryChunkSerializer.h"
 #include "World/IO/ChunkStorageTypes.h"
 #include "World/IO/JsonChunkSerializer.h"
+#include "World/Lighting/PersistedSectionLightTypes.h"
+#include <atomic>
 #include <cstdint>
+#include <functional>
+#include <iosfwd>
 #include <limits>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -20,11 +26,29 @@ inline constexpr int kNoChunkSliceOnDisk = std::numeric_limits<int>::min();
 class UBlockRegistry;
 class UBlockWorld;
 class UChunk;
+class UAsyncChunkIO;
+struct AsyncIoCredit;
+
+struct ColumnLightCaptureStats
+{
+  size_t fields{0}, padded{0}, current{0}, retained_current{0},
+      equivalent_catalog{0}, stale_inputs{0}, no_context{0}, exported{0},
+      bytes{0};
+  size_t frozen_context{0}, complete_context{0}, recorded_output{0};
+  bool has_stale_sample{false};
+  glm::ivec3 stale_coord{0};
+  int stale_reason{0}, absent_before{0}, absent_now{0};
+  uint64_t incarnation_before{0}, incarnation_now{0}, content_before{0},
+      content_now{0};
+};
 
 class UChunkStorageService
 {
 public:
   explicit UChunkStorageService(ChunkStorageSettings settings = {});
+  /// Optional main-thread capture diagnostics, independent of acceptance.
+  std::function<void(glm::ivec3, const ColumnLightCaptureStats &)>
+      ObserveLightCapture;
 
   void SetSettings(const ChunkStorageSettings &settings);
   const ChunkStorageSettings &GetSettings() const { return Settings; }
@@ -41,52 +65,104 @@ public:
   ChunkDiskFormat DetectFormatOnDisk(const std::string &worldFolder,
                                      glm::ivec3 coord) const;
 
+  /// Main-thread recheck for a missing internal slice of a saved column.
+  /// Ungenerated columns, pending saves and filesystem errors remain unknown.
+  std::optional<LoadedAirSlice>
+  ReadKnownAbsentTerrainSlice(const std::string &worldFolder,
+                              glm::ivec3 coord) const;
+
   bool SaveChunk(glm::ivec3 chunkCoord, const UChunk &chunk,
-                 const std::string &worldFolder, UBlockRegistry &registry);
+                 const std::string &worldFolder, UBlockRegistry &registry,
+                 std::error_code *failure = nullptr, bool verify_staged = false);
   int LoadChunk(glm::ivec3 chunkCoord, UBlockWorld &world,
                 const std::string &worldFolder, UBlockRegistry &registry);
 
   int GetHighestChunkSliceOnDisk(const std::string &worldFolder,
                                  glm::ivec3 groundCoord) const;
+  /// Exact membership from the same complete directory index as the highest
+  /// slice query. Absence alone does not certify terrain generation or AIR.
+  bool IsChunkSliceAbsentOnDisk(const std::string &worldFolder,
+                                glm::ivec3 chunkCoord) const;
   /// Update the initialized disk index after an asynchronous slice write.
   void RecordChunkSliceSaved(const std::string &worldFolder,
                              glm::ivec3 chunkCoord) const;
   /// Build the per-world directory index before terrain streaming starts.
   /// Call from a background I/O job; later lookups are constant-time.
-  void PrepareHighestChunkSliceIndex(const std::string &worldFolder) const;
+  void PrepareHighestChunkSliceIndex(const std::string &worldFolder,
+                                    const IoCodecProbe *probe = nullptr) const;
+  static constexpr size_t kMaxCachedDiskIndexes = 4;
+  static constexpr size_t kMaxDirtyDiskColumns = 256;
+  // Limits stale backing only. A compatible column with more live slices
+  // remains readable; deleting from it retires its folder cache instead.
+  static constexpr size_t kMaxDirtyDiskSliceSlots = kMaxDirtyDiskColumns * 64;
+  IoDiskIndexStorage InspectDiskIndexStorage(const std::string *worldFolder = nullptr) const;
   bool RemoveChunkSliceFromDisk(const std::string &worldFolder,
                                 glm::ivec3 chunkCoord,
-                                std::string *outError = nullptr) const;
+                                std::string *outError = nullptr,
+                                const IoCodecProbe *probe = nullptr) const;
   /// Delete all Y-slices for a ground column (stale/incomplete purge).
   bool RemoveTerrainColumnFromDisk(const std::string &worldFolder,
                                    glm::ivec3 groundCoord, int maxWorldY,
                                    std::string *outError = nullptr,
-                                   int minWorldY = 0) const;
+                                   int minWorldY = 0,
+                                   const IoCodecProbe *probe = nullptr) const;
 
-  void SaveTerrainColumn(glm::ivec3 groundCoord, const UBlockWorld &world,
+  /// Refuse unknown slices before any metadata/terrain write; false also
+  /// reports a filesystem write failure. Existing disk height is mandatory.
+  bool SaveTerrainColumn(glm::ivec3 groundCoord, const UBlockWorld &world,
                          const std::string &worldFolder,
                          UBlockRegistry &registry, int maxWorldY,
-                         int minWorldY = 0);
+                         int minWorldY = 0,
+                         std::error_code *failure = nullptr, bool verify_staged = false);
+  static std::string ColumnLightFilePath(const std::string &worldFolder,
+                                         glm::ivec3 column);
+  std::shared_ptr<const PersistedColumnLight>
+  CaptureColumnLight(glm::ivec3 column, const UBlockWorld &world,
+                     UBlockRegistry &registry) const;
+  bool WriteColumnLight(const std::string &worldFolder, glm::ivec3 column,
+                        const PersistedColumnLight &receipts,
+                        std::error_code *failure = nullptr,
+                        const IoCodecProbe *probe = nullptr, bool verify_staged = false) const;
+  std::shared_ptr<const PersistedColumnLight>
+  ReadColumnLight(const std::string &worldFolder, glm::ivec3 column,
+                  const IoCodecProbe *probe = nullptr) const;
   int LoadTerrainColumn(glm::ivec3 groundCoord, UBlockWorld &world,
                         const std::string &worldFolder,
                         UBlockRegistry &registry, int maxWorldY,
                         int minWorldY = 0);
 
   SerializedChunk SerializeChunk(glm::ivec3 chunkCoord, const UChunk &chunk,
-                                 UBlockRegistry &registry) const;
+                                 const IoCodecProbe *probe = nullptr) const;
+  SerializedChunk SerializeChunk(glm::ivec3 chunkCoord, const UChunk &chunk,
+                                 UBlockRegistry &, const IoCodecProbe *probe = nullptr) const
+  {
+    return SerializeChunk(chunkCoord, chunk, probe);
+  }
   UChunkBuffer DeserializeChunk(const std::vector<uint8_t> &bytes,
                                 glm::ivec3 chunkCoord, ChunkDiskFormat format,
-                                UBlockRegistry &registry) const;
+                                UBlockRegistry &registry,
+                                const IoCodecProbe *probe = nullptr) const;
   int ApplyBufferToWorld(const UChunkBuffer &buffer, UBlockWorld &world) const;
 
   bool WriteBytesAtomically(const std::string &filePath,
-                            const std::vector<uint8_t> &bytes) const;
+                            const std::vector<uint8_t> &bytes,
+                            std::error_code *failure = nullptr) const;
   bool ReadBytesFromFile(const std::string &filePath,
                          std::vector<uint8_t> &outBytes) const;
+  static std::vector<uint8_t> ReadBinaryChunkBytes(std::istream &file);
 
-  void WriteStorageMarker(const std::string &worldFolder) const;
+  bool WriteStorageMarker(const std::string &worldFolder,
+                          std::error_code *failure = nullptr) const;
   void ApplyStorageMarkerFromDisk(const std::string &worldFolder);
 
+  uint64_t GetKnownAirEvidenceRevision() const
+  {
+    return KnownAirEvidenceRevision.load(std::memory_order_acquire);
+  }
+  uint64_t GetKnownAirEvidenceIdentity() const
+  {
+    return KnownAirEvidenceIdentity;
+  }
   bool IsColumnSavePending(glm::ivec3 groundCoord) const;
   void MarkColumnSavePending(glm::ivec3 groundCoord);
   void ClearColumnSavePending(glm::ivec3 groundCoord);
@@ -95,6 +171,19 @@ public:
   const IUChunkSerializer &GetWriteSerializer() const;
 
 private:
+  friend class UWorldPersistence;
+  friend struct TerrainSaveAdmissionSourceProbe;
+  // Only the actual producer can attribute a marker to its reserved credit.
+  // Public/manual marks still veto unloading but cannot supply an IO bound.
+  void MarkColumnSavePendingForIo(glm::ivec3 groundCoord,const UAsyncChunkIO &io,
+                                 const std::shared_ptr<AsyncIoCredit> &credit);
+  bool PendingSaveSourceBound(const UAsyncChunkIO *io) const noexcept;
+  /// Caller has just completed all reads without failure. Each indexed frame
+  /// must also have a complete resident base; allocations cannot clear a fault.
+  bool ResolveTerrainColumnRead(UBlockWorld &world,
+                                const std::string &worldFolder,
+                                glm::ivec3 column, int maxWorldY,
+                                int minWorldY);
   struct DiskTerrainColumnKey
   {
     int x{0};
@@ -121,26 +210,52 @@ private:
   struct DiskTerrainColumnIndex
   {
     bool initialized{false};
-    std::unordered_map<DiskTerrainColumnKey, int,
+    uint64_t last_access{0};
+    std::unordered_map<DiskTerrainColumnKey, std::vector<int>,
                        DiskTerrainColumnKeyHash>
-        highest_cy;
+        slice_cys;
     std::unordered_set<DiskTerrainColumnKey, DiskTerrainColumnKeyHash>
         dirty_columns;
+    size_t dirty_slice_slots{0};
+
+    void RecordSlice(DiskTerrainColumnKey column, int cy);
+    bool MarkDirty(DiskTerrainColumnKey column);
+  };
+
+  struct DiskColumnEvidence
+  {
+    int highest{kNoChunkSliceOnDisk};
+    bool slice_present{false};
   };
 
   IUChunkSerializer &MutableSerializer(ChunkDiskFormat format);
 
   std::string HighestChunkSliceIndexKey(const std::string &worldFolder) const;
+  DiskTerrainColumnIndex &FindOrPrepareDiskIndex(
+      const std::string &worldFolder, const std::string &cacheKey,
+      IoCodecStorage *directoryPeak = nullptr) const;
   void BuildHighestChunkSliceIndex(const std::string &worldFolder,
-                                   DiskTerrainColumnIndex &index) const;
-  int ScanHighestChunkSliceOnDisk(const std::string &worldFolder,
-                                  glm::ivec3 groundCoord) const;
+                                   DiskTerrainColumnIndex &index,
+                                   IoCodecStorage *directory_peak = nullptr) const;
+  std::vector<int> ScanDiskColumnSlices(const std::string &worldFolder,
+                                      glm::ivec3 groundCoord) const;
+  bool RefreshDiskColumnIndex(const std::string &worldFolder,
+                              glm::ivec3 groundCoord,
+                              DiskTerrainColumnIndex &index) const;
+  DiskColumnEvidence LookupDiskColumn(const std::string &worldFolder,
+                                     glm::ivec3 coord, bool checkSlice) const;
 
+  inline static std::atomic<uint64_t> NextKnownAirEvidenceIdentity{1};
+  uint64_t KnownAirEvidenceIdentity{NextKnownAirEvidenceIdentity.fetch_add(1)};
+  mutable std::atomic<uint64_t> KnownAirEvidenceRevision{0};
   ChunkStorageSettings Settings;
   UJsonChunkSerializer JsonSerializer;
   UBinaryChunkSerializer BinarySerializer;
   std::unordered_set<glm::ivec3, IVec3Hash> PendingSaveColumns;
+  std::weak_ptr<std::atomic<size_t>> PendingSaveWriteOwner;
+  bool PendingSaveProvenanceKnown{true};
   mutable std::mutex HighestChunkSliceCacheMutex;
+  mutable uint64_t DiskIndexAccessSequence{0};
   mutable std::unordered_map<std::string, DiskTerrainColumnIndex>
       HighestChunkSliceIndexByFolder;
 };

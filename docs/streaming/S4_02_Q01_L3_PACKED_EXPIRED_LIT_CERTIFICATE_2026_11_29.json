@@ -1,0 +1,161 @@
+{
+  "schema": "s4.02.q01.l3.packed-expired-lit.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "source_base_sha": "4e3ccd84a",
+  "fixed_commit": "291b05d6a76e1f170466354fb62abf448aebd76f",
+  "source_sha256": "1b8c4732668e136fcae0cd3df76b4442da579340fc94738a461744a4651a3af5",
+  "executable_sha256": "a86418d3d66e32e1160a7cb6c4b49f3cc928b50a61113d726aee745d7425fac6",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-mesh-packed-expired-lit-fixed/provenance.json",
+    "sha256": "17ea46c496bf303aad9d13d813d20fbad8bb5947e2a55906a50271ed4372b69f"
+  },
+  "negative_control": {
+    "status": "ORIGINAL_EXPIRY_DROPS_STAGING_AGE_AND_FACE_DEBT",
+    "command": [
+      "decor_mesh_integration_test.exe",
+      "--packed-expired-lit-baseline"
+    ],
+    "artifact": {
+      "path": "build/desktop-msvc/s4-mesh-packed-expired-lit-baseline/fixture.log",
+      "sha256": "6897ee4d54154e1b2cd3e101dc91b640d062a5b54f095058c45803290cf77461"
+    }
+  },
+  "fixed": {
+    "scope": "A current dark packed result is rejected while the actual lit predecessor is visible and its hold age has reached expiry. The controlled notification and Dirty admission can each refuse without losing the exact staging data, active revision, reservations or expiry decision.",
+    "observed_allocation_prefixes": 4,
+    "requested_heap_peak_bytes": 104,
+    "repeated_refusal_cases": [
+      "before face-debt delivery",
+      "after successful face-debt delivery"
+    ],
+    "recovery": "A successful face-debt callback is delivered once per rejected result. Normal admission settles the expiry, invalidates capture, releases staging and publishes one current lit successor through the standard scheduler.",
+    "eviction": "A section removal after repeated refusal releases the original lit slot, the staged slot and both reservations before or after the notification.",
+    "fixture": {
+      "path": "build/desktop-msvc/s4-mesh-packed-expired-lit-fixed/fixture.log",
+      "sha256": "2edd476123f9b6eb3834d92976fe22d7fe296fb0fb4f5200f50d6b3473c306cb"
+    }
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_worker_allocation_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_enter_rejected_cpu_repair_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test",
+      "gpu_packed_first_reject_driver_test",
+      "gpu_packed_stale_dark_reject_driver_test",
+      "gpu_packed_expired_lit_reject_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-mesh-packed-expired-lit-fixed/cpu-ctest.log",
+      "sha256": "0f743bc0d3e761f1701e0eb330a020b8a7203d49d4beb3435a8bee3e87819b5e"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-mesh-packed-expired-lit-fixed/gl-ctest.log",
+      "sha256": "8ca54d6d0d68e74578d11bb11b411b037447333afb9620563812e7bb134f654b"
+    }
+  },
+  "native": {
+    "world_source": "World_261",
+    "scope": "Full frontier regression on the new executable.",
+    "components": {
+      "runtime": "PASS",
+      "build_provenance": "PASS",
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "route": "PASS",
+      "inspection": "PASS",
+      "route_path": "PASS"
+    },
+    "aggregate": "UNTESTED",
+    "runner_exit": 2,
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "position_assignments_after_start": 0,
+    "config_restored_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-expired-lit-fixed/frontier/route.json",
+        "sha256": "4cd3255e156dbdaa272c8e6289ffe49b0e375586e88fffb202f62a77a6a12364"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-expired-lit-fixed/frontier/scoped-profile.json",
+        "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-expired-lit-fixed/frontier/smoke-verdict.json",
+        "sha256": "422cd9b2356fe5c5f312bed639eb58138442517435ca108e267421a404966d19"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-expired-lit-fixed/frontier/desktop-normal-shutdown.json",
+        "sha256": "fe670a73706ad49ed03ef09da51948a1576f492b03d551d0bf31e4ede6563825"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-expired-lit-fixed/frontier/flight_sim_report.json",
+        "sha256": "25f1704364f9879a778225a3b28cc72c081b950e853a3183ea29b1446624ba06"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-expired-lit-fixed/frontier/diagnostic_bot.jsonl",
+        "sha256": "e4dc9c8872ea01d1d5d11be3f321262f3a4d21f145eaf339cff443f480a700ec"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-packed-expired-lit-fixed/frontier/ordered-route-path-evidence.json",
+        "sha256": "aef9d6328bd388e1197fc555a6ff96bfad2b3934292ef85ccf9be5732ecb5ece"
+      }
+    ]
+  },
+  "remaining": [
+    "Verify allocation refusal when a current dark rejection preserves a still-live lit hold, then cover remaining reachable light-deferred notifications.",
+    "Exercise optional capture-worker admission, delivery, cancellation and eviction in its Release fixture with the production default kept off.",
+    "Compose the E11 ownership and transient envelope and the full E12 process and driver envelope.",
+    "Full S4.02 and S0–S6 acceptance remain open."
+  ]
+}

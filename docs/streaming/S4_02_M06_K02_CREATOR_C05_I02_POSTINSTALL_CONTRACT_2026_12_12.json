@@ -1,0 +1,27 @@
+{
+  "status": "REGISTERED_BEFORE_FINAL_I02_CONTROLS",
+  "parent": "C05/I02",
+  "prior_result": "fixed-r1 passes all30 original prefixes and affected original Release routes;no I02 acceptance committed",
+  "source_review_finding": "A prepared DecodedTerrainOwner{false,0} is indistinguishable from decoded AIR when a pre-existing known-absent AIR owner exists. Preparation must not mint full decoded authority before real geometry input installation.",
+  "fix": "Use pending geometry=true,incarnation=0 and require nonzero geometry incarnation for a complete decoded geometry receipt. Data is retained if incarnation is unsupported. No fields/layout change.",
+  "actual_control": "Install actual known-absent AIR;attempt real decoded ApplyToChunk with actual before-allocation refusal. Pending metadata must never qualify decoded AIR/geometry;original absent AIR,counter and ownership receipt remain intact. Then actual retry fills decoded geometry and later edit survives replay.",
+  "postinstall_cases": [
+    "real async geometry",
+    "real async decoded AIR",
+    "real async known-absent AIR"
+  ],
+  "postinstall_protocol": "Actual owned saved frames/column,real IO demand+ready result. In ordinary-new boundary observer on main test thread,refuse first allocation after actual target decoded/loaded AIR data exists;catch Tick failure,verify original physical result+buffer+cancel and unacknowledged slice remain;edit in-memory cell to7,then ordinary retry must retain7 and consume same read result. Observer never allocates or calls Snapshot while allocation mutex is held.",
+  "costs": "Measure actual existing node-handle and AIR receipt container type sizes,current world/record layouts;no persistent owner/queue/quota addition.",
+  "commands": [
+    "new --terrain-creator-io-postinstall route plus all prefix/current/original C05 commands",
+    "canonical Release and independent join"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "worker_wait": 10,
+    "canonical_build": 2400
+  },
+  "artifacts": "fresh creator-c05-i02-prefix-fixed-r2;prior artifacts immutable",
+  "I02_complete": false
+}

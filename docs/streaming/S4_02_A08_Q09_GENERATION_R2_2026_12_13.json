@@ -1,0 +1,176 @@
+{
+  "head": "96bcd98097d258a95c109a2046908627b9db5f77",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
+    "sha256": "2eddca2be9ca58f1cae312bdf54d54b4a10ca205a709d608775b967f4fa0b1b9",
+    "bytes": 2496
+  },
+  "scope": "A08 Q09 generation. Real request, physical result, ready and pool pressure and cross-column footprint. Q11 Q12 and joint retirement remain open.",
+  "cases": [
+    "1024 active and request index, 1025th refused, immutable settings and capped metadata. Metadata, control, settings, result slot and live buffer backing measured separately.",
+    "A05 real wide prefab generation 7 ready + 1 worker + 2 queued and ninth start refused. Retained backing contains ready subset. Resume, 8 ready with 192 column upper, actual resident pressure returns original request then borrowed Tick, narrow recapture and terminal release.",
+    "Explicit refusal recovery and cancelled active owner retain physical storage until joined. Verify source invalidation, producer retirement, active and retained buffer controls, exact production write extents and same-count neighbor changes. Repeat mixed run on frozen input.",
+    "Stock UPipelineChunkPopulator with seven ready results, all workers parked before the eighth starts. Require known predispatch domain, one planned and seven finalized, eighth completion replaces the plan, ninth stays queued. No old snapshot validity after release. Cancel all, release buffers, settings, work slots and tickets."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "catalog_worker_retirement_test",
+      "generation_column_source_test",
+      "--parallel",
+      "8"
+    ],
+    "scheduler": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--generation-scheduler-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\scheduler.json"
+    ],
+    "ownership": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--generation-buffer-ownership",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\ownership.json"
+    ],
+    "progress": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--resident-generation-progress",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\progress.json"
+    ],
+    "control": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--control-refusal",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\control.json"
+    ],
+    "retirement": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--producer-retirement",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\retirement.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/catalog_worker_retirement_test.exe",
+      "--generation-scheduler-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\repeat.json"
+    ],
+    "extent": [
+      "build/desktop-msvc/Release/generation_column_source_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2\\extent.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "scheduler": 300,
+    "ownership": 300,
+    "progress": 300,
+    "control": 300,
+    "retirement": 300,
+    "repeat": 300,
+    "extent": 300
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r2",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "route JSON reports",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a08_q09_generation.py",
+  "reader_timeout": 120,
+  "acceptance": "Windows Release only. Original limits and tests retained. No sum of reservation with owned bytes. Count Tick backing only in live batch. No extrapolation of fixture extent to other generator inputs.",
+  "previous": {
+    "status": "PASS_CONTROLS_GENERIC_ACTIVE_UNKNOWN",
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_Q09_GENERATION_2026_12_13.json",
+      "sha256": "f56bbc906cf6c5b6c284b85861a9212e6b7eb9edfbf73b1c0bbfa04c976caa2b",
+      "bytes": 4022
+    },
+    "files": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\build.outcome.json",
+        "sha256": "4f465ce4e8c0444ba18cc8a9e9b9b86d16833cd4bf282e13c0f2c283ae9fd674",
+        "bytes": 289
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\control.json",
+        "sha256": "a28ff87ff3bcac8a26876fdcef3bd0e3fd13fc2851ebd2a41310cca3e479c214",
+        "bytes": 1458
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\control.outcome.json",
+        "sha256": "0b76d78834c8882720f1cdd6f279472c07776864e231985be8f2e8be505cc750",
+        "bytes": 288
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\extent.json",
+        "sha256": "44f2f23b4e501bbe6526735e79f24e7b2568a7bb8b0ac5e9df11a6d4061675d4",
+        "bytes": 6216
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\extent.outcome.json",
+        "sha256": "35d320fc5035aa6cba0afe3be6985fbf03e3dc104f6c85d3b535aa94866e989f",
+        "bytes": 259
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\ownership.json",
+        "sha256": "c2182afb1b02fcd978845db1efaa70c3f779ee27b48a55ae834815fb74bf18b0",
+        "bytes": 395
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\ownership.outcome.json",
+        "sha256": "1cb837b414140ef32f7cdbb6c8c5ad232f57c2c96656683b0c3df8553ade41c8",
+        "bytes": 302
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\progress.json",
+        "sha256": "109b2fde039fb09aa775c678e7bed4e6ebffe6b809d9ebff6035a33a8b1aa80e",
+        "bytes": 556
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\progress.outcome.json",
+        "sha256": "7c8b440a704fdb8421c2180f4946ffd88ad0d3ac8327629d853a4e84351fe7eb",
+        "bytes": 302
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\registration.json",
+        "sha256": "cd30ea70823e0975f41f27f561fbfa9c2aeb1d45d957d8e39d8b1b2b8aa9db2c",
+        "bytes": 358017
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\repeat.json",
+        "sha256": "eb058dfda75ccb61eae492c4106d1a4731aaca09367fa6ff6c39e33518b891e9",
+        "bytes": 20370
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\repeat.outcome.json",
+        "sha256": "3feea98156b981728385f736cefc7a52dd43b2d76fe8b0fd9f69da281d095102",
+        "bytes": 297
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\retirement.json",
+        "sha256": "e53e5b469b02b7b8b1ca2c8e761544adfb8e66bb4642cf9ae86af98e6dc9c698",
+        "bytes": 2169
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\retirement.outcome.json",
+        "sha256": "405f244cb3c233d350de484c86f4ce86b8cb7f08dbd4df8a95c9a8f2311fcdef",
+        "bytes": 295
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\scheduler.json",
+        "sha256": "eb058dfda75ccb61eae492c4106d1a4731aaca09367fa6ff6c39e33518b891e9",
+        "bytes": 20370
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q09-generation-r1\\scheduler.outcome.json",
+        "sha256": "c1ba9bac0ffb76233f18ff48ec9b29cdb88a8b655848b7cb0536dcd24f549d09",
+        "bytes": 301
+      }
+    ],
+    "finding": "Controlled wrapper holds the eighth live buffer but its active source is intentionally untrusted. Keep this negative control and separately verify stock queued plan next to seven real ready outputs. Repeat on final frozen input."
+  }
+}

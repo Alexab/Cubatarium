@@ -1,0 +1,77 @@
+{
+  "head": "8827ec1b068ef616ee255bd0eb5f1d1bd77a35b8",
+  "path": "S4.02/A05/N14/M06/K04.6-.8",
+  "cases": [
+    "Real configured world K02/K03 context plus all physical owner inputs, admission gate 96, deferred anchor, optional selected lease and predecessor/successor overlap. Include worker publication, outputs and reads by checked arithmetic. No current census or global future-input inference.",
+    "Real fresh, deferred, suspended, resumed, protected, expired, retired and saturated states. Reject missing, alias, stale epoch/frame, forged source and overflow, preserve originals. Passive reads allocate zero.",
+    "Frozen K04.7 original admission, install, overflow, cancellation, retry, lease and metadata fixtures plus async lifecycle, CTest, canonical Release. Verify implementation paths and original evidence; no native dependency change expected.",
+    "K04.8 reconcile all 8 gates and references independently before advancing to K05."
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target async_relight_lifecycle_test world_owned_storage_test --parallel 8",
+    "ctest -C Release -R ^async_relight_lifecycle_test$",
+    "async_relight_lifecycle_test.exe --retry-pressure / --retry-retirement / --capture-domain",
+    "routes=[('admission','--relight-request-admission'),('capture','--relight-capture-input-domain'),('retry','--column-retry-sample-source'),('ids','--column-relight-id-boundary'),('handoff','--column-relight-retry-handoff'),('relight','--column-relight-producer-bound'),('five','--column-five-source-bound'),('union','--column-metadata-producer-bound'),('marker','--column-marker-admission-bound'),('deferred','--column-deferred-admission-bound'),('queue','--column-metadata-queue-bound'),('join','--column-metadata-io-queue-bound'),('creator','--terrain-creator-context'),('generation','--terrain-creator-generation-context'),('sync','--terrain-creator-io-sync'),('async','--terrain-creator-io-async'),('protocol','--terrain-union-protocol')]",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts": [
+    1200,
+    20,
+    1200,
+    2400
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-union-r1",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "sha256": "75f0b6a7d017742809ec360029739a3196f8c2c6be0fb88bf9c69bc09faadd9b",
+      "bytes": 407541
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\WorldStreaming.h",
+      "sha256": "b413cf2256fb3691186bb0f5057c0d2e0b20eec057dd397d3eaef1727f564697",
+      "bytes": 18848
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "sha256": "64a88fbe80078e61f2d46a03929a97bd8c9994c1581776cd5934919f643b83dd",
+      "bytes": 321286
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "ad1564a2ad441b061b83ac9e94a2aa9f752845fbed5d78a3f256599e9b779a7e",
+      "bytes": 679927
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\RelightQueueInputs.h",
+      "sha256": "cb40d43efdbb52811634bf5f6f5ffe1b86b2954ab39ff3fa00682fe5c53f3285",
+      "bytes": 2626
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\RelightInputTotals.h",
+      "sha256": "f0899b88a99dd425c7ce11461547358377b4330f72d4494ec2aa6fc26c3734a4",
+      "bytes": 2140
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\AsyncRelightBuilder.cpp",
+      "sha256": "7c055cd58515b918c9af642d76f2394c9609585e27d25b8a920fd4905cda30b5",
+      "bytes": 34784
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnMetadataUnionFixture.h",
+      "sha256": "f9c63cd503193c04f0d96daa7cc1bd4c3f394070781255cf8c644a7c7d2f578d",
+      "bytes": 15104
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnRetrySampleSourceFixture.h",
+      "sha256": "5d81b67eea13554eec2c25180e509c9f00733fb09f4c46e219874db272f1f52f",
+      "bytes": 29159
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\RelightRequestAdmissionFixture.h",
+      "sha256": "d8a11d32faa72693ce98df952e847dbbfb9e3da957036e7e20e13f31a58825bc",
+      "bytes": 17514
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "status": "REGISTERED_BEFORE_K04_IMPLEMENTATION",
+  "path": "S4.02/A05/N14/M06/K04",
+  "head": "299c08fde0a00d2befd3fc8943838c10874456ca",
+  "original_contract": "S4_02_N14_M06_FINITE_DOMAIN_CONTRACT_2026_12_12.json#K04",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-source-map-r1\\preimages\\src\\World\\Core\\World.cpp",
+      "bytes": 674895,
+      "sha256": "ff64db32d84b114b37cb36bdcbd1e98fb955b647ec8789c5c705d1b2330ca145"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-source-map-r1\\preimages\\src\\World\\Core\\World.h",
+      "bytes": 102588,
+      "sha256": "41f347fbe6d1170e0685d9428e77ca50af5a9c75d490ce58061bf7ca928b72c4"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-source-map-r1\\preimages\\src\\World\\Lighting\\RelightRetryQueue.h",
+      "bytes": 4367,
+      "sha256": "39af81a1cf412ed936fdbcb3c0ae58577eea3d3a1a4f380efc70b6a5e2cdbfaa"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-source-map-r1\\preimages\\src\\World\\Lighting\\AsyncRelightBuilder.h",
+      "bytes": 6418,
+      "sha256": "25f7522ba886244d886a3656488783f8d078671dc1679a42de7a1b02871ad02e"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-source-map-r1\\preimages\\src\\World\\Lighting\\AsyncRelightBuilder.cpp",
+      "bytes": 31550,
+      "sha256": "e176b85a43d8e7f7816b5ffdf059e75a177015577615699ac9374d1b5893801b"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-source-map-r1\\preimages\\src\\World\\Lighting\\ChunkRelightSnapshot.h",
+      "bytes": 10510,
+      "sha256": "567d9b1d0e55a6ab69a0280828540742af5927e4d7a387122e0a9d7ebc0f9900"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-source-map-r1\\preimages\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+      "bytes": 32151,
+      "sha256": "94d921eca7460cf63f11f2b287f27a6808befc0cfae196082f1018a9a98869cc"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-source-map-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "bytes": 405596,
+      "sha256": "3cfe92425a547f0b590b30c9b58921546e0c09b9fc8e1630d7f086ca5e70e20a"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-source-map-r1\\preimages\\src\\World\\Streaming\\ColumnRetrySampleSource.h",
+      "bytes": 2264,
+      "sha256": "004498287b5e90098fa358a196db57a50e4581f225bf7fd42f7a40694a8e7b06"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-source-map-r1\\preimages\\src\\World\\Streaming\\ChunkRenderDemand.h",
+      "bytes": 25217,
+      "sha256": "b0bf87642e609b13090ac445d0c9cc4b5e0832f54949104a601669c9883205a6"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-source-map-r1\\preimages\\src\\Test\\ColumnRetrySampleSourceFixture.h",
+      "bytes": 23547,
+      "sha256": "f99eebc2c5c9050cfe00291fbe0a907b8ce84a4827d2d11aa56a959d3ff1644e"
+    }
+  ],
+  "cases": [
+    {
+      "id": "K04.1",
+      "gate": "Pin actual world/builder/retry/returned/lease producer->owner->transfer->install/retirement map and exact source preimages. Reuse accepted M03 and relight ID/retry conservation by exact dependency;classification/current counts/serials are not future bounds."
+    },
+    {
+      "id": "K04.2",
+      "gate": "Actual immutable per-request input/output envelope from Spec+captured world vertical profile and explicit CaptureSections input when selected;checked positions/neighborhood/vertical/AIR/sample/halo/sky formulas before capture. Bind supported exact source,not installed outputs/posthoc census;invalid/missing/overflow unknown,empty request and additional outputs distinguished;passive no allocation."
+    },
+    {
+      "id": "K04.3",
+      "gate": "Actual world96 request admission plus retained predecessors and successor overlap,world-owned vs generic builder provenance,all entry paths and ID/epoch conservation;96 alone cannot bound generic queues or payload/output domains. No new quotas or accepted-work deletion."
+    },
+    {
+      "id": "K04.4",
+      "gate": "World retry queue actual append/splice/drain/retire/suspend/resume and builder InFlight/RetryObligations/Discarded/Overflow/Completed/Returned transfer source. Bound actual admitted request/input/output domains before writes,retain exact IDs/flags/bands through refusal/cancel/resubmit/last owner;do not accumulate failed attempts."
+    },
+    {
+      "id": "K04.5",
+      "gate": "Known-AIR and geometry/sample target protection tied to actual request envelope and current demand producer world epoch/frame/lease serial. Explicit lifetime,empty-input,suspension and out-of-band exact targets included;serial/current active count alone never cardinality source."
+    },
+    {
+      "id": "K04.6",
+      "gate": "Complete checked retry/sample producer/output union with actual coarse K02 and metadata K03 context where guards need them;predecessor/admission and actual retirement/suspension phases. Missing/foreign/stale/expired/overflow/alias controls preserve work and reject qualification."
+    },
+    {
+      "id": "K04.7",
+      "gate": "Frozen final Windows Release actual admission/lifecycle/refusal/cancel/overflow/expiry/resume/install tests and canonical provenance;reuse exact accepted M03 and relight recovery scope. Native only for changed real dependency;no full audit replay."
+    },
+    {
+      "id": "K04.8",
+      "gate": "Independent original K04/all8 mapping,receipt,index/ledger/plan,commit,postcommit witness;only then M06 becomes4/8. All K05-K08/M07-M08/N15-N16/P3-P4/A/V and S0-S6 exits retained."
+    }
+  ],
+  "current_case": "K04.1",
+  "commands": {
+    "source_map": "python -B docs/streaming/readers/n14_m06_k04_source_map.py --output <fresh>/verification.json",
+    "later": "Register exact finite cases/routes/expected controls before each code increment;LOCAL_ENV.ps1,Windows Release only,canonical Release source/EXE provenance after compile changes."
+  },
+  "timeouts_seconds": {
+    "source_reader": 1200,
+    "unit_build_or_route": 1200,
+    "canonical": 2400
+  },
+  "K04_complete": false,
+  "M06_complete": false,
+  "full_S0_S6_complete": false
+}

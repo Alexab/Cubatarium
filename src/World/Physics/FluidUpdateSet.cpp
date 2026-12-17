@@ -84,17 +84,13 @@ std::vector<glm::ivec3> UFluidUpdateSet::PopBudgeted()
           : static_cast<size_t>(std::max(1, Budgets.LiquidQueueHardLimit)) / 2;
   if (!DroppedRetry.empty() && Keys.size() < retry_threshold)
   {
-    size_t retried = 0;
-    while (!DroppedRetry.empty() && retried < kRetryBatchMax)
+    const size_t pending = std::min(DroppedRetry.size(), kRetryBatchMax);
+    const size_t limit = static_cast<size_t>(Budgets.LiquidQueueHardLimit);
+    for (size_t attempt = 0; attempt < pending && Keys.size() < limit; ++attempt)
     {
       const glm::ivec3 pos = DroppedRetry.front();
       DroppedRetry.pop_front();
-      // The retry re-enters Enqueue; if the queue is full again the position
-      // lands back in DroppedRetry via the bounded push above.
-      if (Enqueue(pos))
-      {
-        ++retried;
-      }
+      Enqueue(pos);
     }
   }
   Stats.Depth = Keys.size();

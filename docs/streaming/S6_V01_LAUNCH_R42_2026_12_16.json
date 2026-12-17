@@ -1,0 +1,110 @@
+{
+  "scope": "V01 R39 authored route and static validation only. Native fixture and measured phase evidence remain required.",
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "inputs": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_OPTICS_INPUTS_2026_12_16.json",
+    "sha256": "124e4e29ce830098a116c66647ddf4e2f967955cbf97fe11d00dc869ac14f1b4",
+    "bytes": 27001
+  },
+  "cases": [
+    "optics-desktop-gpu-full-mdi-air-water-surface-transition",
+    "optics-desktop-cpu-full-direct-air-water-surface-transition",
+    "optics-gles-full-air-water-surface-transition"
+  ],
+  "phases": [
+    "observer-ON",
+    "observer-OFF"
+  ],
+  "timeout_seconds_per_phase": 600,
+  "route": "docs\\streaming\\S6_V01_TRANSITION_ROUTE_2026_12_16.json",
+  "fixture": {
+    "base": "prepare_negative_cave wide=True on isolated W261 seed 3940561794, 16 chunks minimum, retain roof and separated ocean",
+    "water": "fill cave cells -60 through -48 inclusive with water, leave -47 through -17 air, z 35..67",
+    "initial_eye": [
+      22,
+      -58.88,
+      51
+    ],
+    "floor": -60.5,
+    "ceiling": -16.5
+  },
+  "criteria": [
+    "Absolute native fly input, no teleport, edits, rider assignment or relocation. Inspect submerged, above, submerged, above at x=22,z=51 and y=-53,-42,-53,-42. Aim at surface region x=14 z=51.",
+    "Require consecutive live water/air/water/air eye observations joined to frame poses, fluid column surface and material. Preserve all original matrix gates, ON/OFF evidence, images and independent references. Nominal block boundary alone cannot prove optical transition.",
+    "Reject missing descent, relative coordinates, wrong phase, changed profile or deadline, movement outside cave. Validate all three profiles x two phases."
+  ],
+  "validation": [
+    "python",
+    "-B",
+    "tools/engine_s6_transition_route.py"
+  ],
+  "timeout_seconds_static": 30,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42",
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_R41_RESULT_2026_12_16.json",
+    "sha256": "5bacfb5f56b0d5b68520b10dce54a5e18a5ef03c35440f7a0e06c6e0d8c47ef3",
+    "bytes": 4263
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "e608d814964637ecc051736b495281fcdf2b37e8d4ba82f8c951a394dab5480a",
+      "bytes": 468895
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+      "sha256": "6ebe722e4e13d6c10328ad7a8975d38c18d89037ab9206c8603d018d5b37882b",
+      "bytes": 96972
+    }
+  ],
+  "change": "R42 desktop QHD diagnostic only. Optional plane from live column at camera XZ sampled at isolated fixture water layer. Do not change rendering. Join every inspection by rendered sequence -> window frame -> streaming epoch -> unique bit 64 center record with matching eye and submerged state. Require all R41 checks, QHD, depth, normal shutdown. Examine 12/25/38/51 water triangle, block and ready ref, payload and MDI separately. No inference from base config or CPU triangle alone. Preserve legacy FAIL.",
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools\\engine_s6_transition_route.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r42\\gpu",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540",
+      "--fixture-scene",
+      "air-water-surface-transition",
+      "--qhd-window"
+    ]
+  ],
+  "logs": [
+    "route.log",
+    "build.log",
+    "gpu.log"
+  ],
+  "timeout": [
+    60,
+    1800,
+    600
+  ]
+}

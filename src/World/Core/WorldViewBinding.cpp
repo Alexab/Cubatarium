@@ -72,7 +72,6 @@ void UWorld::SetGameMode(WorldGameMode mode)
 namespace
 {
 
-constexpr float kMinReasonablePlayerY = -32.0f;
 // Creature simulation step cap. The raw frame delta is unbounded (a save or
 // alt-tab stall reported seconds), and one huge step teleported mobs several
 // blocks, saturated gravity and burned wander timers in a single tick.
@@ -277,6 +276,26 @@ void UWorldViewBinding::EnsurePlayerOnGround(UWorld &world)
   const PlayerCapsule cap =
       camera ? camera->GetPlayerCapsule() : PlayerCapsule::Standing();
   glm::vec3 pos = user->GetPosition();
+  // Preserve a clear saved position even without immediate ground support:
+  // a removed floor or a save during a jump must settle through normal physics,
+  // rather than moving the player onto the highest cave roof or ocean.
+  if (world.IsReasonablePlayerPosition(pos))
+  {
+    const auto collision = world.Collision.QueryKnownBlockCollisionVolume(
+        CollisionVolumeFromEye(pos, cap));
+    if (!collision.has_value())
+    {
+      // Streaming has not established clearance yet. Missing data must not
+      // authorize either restoration as AIR or a highest-solid relocation.
+      return;
+    }
+    if (!*collision)
+    {
+      camera->SetPosition(pos);
+      camera->ResetVerticalPhysics();
+      return;
+    }
+  }
   const glm::ivec3 column = WorldPosToBlock(pos);
   int x = column.x;
   int z = column.z;
@@ -529,7 +548,8 @@ void UWorld::RunLegacyPhysicsFrame()
 
   auto camera = GetCurrentUserCamera();
   UCreature *controlled = GetControlledCreature();
-  if (camera && camera->GetPosition().y < kMinReasonablePlayerY)
+  if (camera &&
+      camera->GetPosition().y < BlockWorld.GetVerticalProfile().MinimumEyeY())
   {
     EnsurePlayerOnGround();
     camera->ResetVerticalPhysics();
@@ -574,7 +594,7 @@ void UWorld::RunLegacyPhysicsFrame()
   // collisions for the step and its back acts as the ground plane.
   CreatureId mountId = 0;
   glm::vec3 mountOriginBefore(0.0f);
-  if (camera && controlled && controlled->GetId() != 0)
+  if (camera && !camera->GetFreeMove() && controlled && controlled->GetId() != 0)
   {
     const CollisionVolume riderVol = controlled->GetCollisionVolume();
     const glm::vec3 &feetPos = controlled->GetBodyOrigin();
@@ -623,10 +643,18 @@ void UWorld::RunLegacyPhysicsFrame()
       Collision.SetRiderMountId(0);
     }
   }
+  else if (camera)
+  {
+    camera->GetLocomotionController().ClearMountSupport();
+    Collision.SetRiderMountId(0);
+  }
 
   const auto t_cam = clock_t::now();
   bool is_moved = camera && camera->DoMovement(this);
   Collision.SetRiderMountId(0);
+  // Input can switch modes during the motor step, after support was read.
+  if (mountId != 0 && camera->GetFreeMove())
+    mountId = 0;
   PhysicsTelemetryData.CameraDoMovementMs =
       std::chrono::duration<double, std::milli>(clock_t::now() - t_cam).count();
   if (camera)
@@ -938,7 +966,7 @@ void UWorld::TickNpcCreatureIntents(float dt, bool tick_world_ai,
             [&](const glm::vec3 &eye, const glm::vec3 &delta)
             { return ResolveMovement(eye, delta, cap, skipId); });
         Collision.SetRiderMountId(0);
-        riderCamera->SetPosition(carried.eye);
+        riderCamera->SetPosition(carried.eye, PositionAssignmentAudit::Origin::RiderCarry);
         rider->SetBodyOrigin(carried.body);
         if (std::abs(yawDelta) > 1e-3f)
         {
@@ -1135,7 +1163,7 @@ void UWorld::TickSurvivalSystems(float dt)
           .count();
 }
 
-void UWorld::TickWorldStreamingPhase()
+void UWorld::TickWorldStreamingPhase(WorldEarlyFluidMedium fluidMedium)
 {
   if (!BlockWorldReady)
   {
@@ -1507,6 +1535,19 @@ void UWorld::TickWorldStreamingPhase()
   }
   // N03: BeginFrame before streaming so stream/async share the same deadline.
   cutum::UFrameDeadline::Get().BeginFrame(static_cast<double>(phase_budget));
+  auto &meshCache = GetMeshService().GetCache();
+  if (BlockRegistry && (fluidMedium.Owner || meshCache.PendingCpuFluidSurfaceGround()))
+  {
+    if (const auto camera = GetCurrentUserCamera())
+    {
+      const auto eye = camera->GetRenderPosition();
+      meshCache.ResumePendingCpuFluidSurfaceScan(
+          BlockWorld, *BlockRegistry, eye, StreamingFrameEpoch);
+      if (fluidMedium.Owner && fluidMedium.Advance)
+        fluidMedium.Advance(fluidMedium.Owner, *this, BlockWorld, *BlockRegistry,
+                            meshCache, WorldPosToBlock(eye), StreamingFrameEpoch);
+    }
+  }
   const glm::ivec3 hole_focus =
       UChunkManager::WorldToChunk(GetPreferredLoadFocusBlock());
   GetMeshService().BeginHoleQueryFrame(hole_focus);

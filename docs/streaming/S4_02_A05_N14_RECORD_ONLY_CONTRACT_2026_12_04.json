@@ -1,0 +1,48 @@
+{
+  "schema":"s4.02.a05.n14-record-only-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head":"ad3b2099c118ea1237606ca49f1558791d01c360",
+  "original_case":"N14: Record-only light/marker/flow/boundary owners and all actual retention guards",
+  "scope":"Complete all original N14 producer/owner classes;do not reduce scope to five coarse guards or current record counts. Qualify coarse guards first,then metadata/retry/flow/boundary and finite producer domains,then full acceptance. N13 full8 remains accepted at pinned source. A05 stays13/32,P2 5/8 until complete N14 and committed witness.",
+  "source_map":[
+    {"owner":"coarse current owner","producer":"actual interest radius,resident terrain/decoded AIR,ChunkScheduler::IsPending,real UWorld async relight job,actual persistence IO read/save/veto","consumer":"WorldStreaming::HasColumnWorkRetentionOwner and every deferred/marker/record/retry retirement pass"},
+    {"owner":"metadata retention","producer":"IO plans/save/veto,DeferredFarRelightColumns,HasQueuedTerrainRelightOwner FIFO keys/visible reservations","consumer":"WorldPersistence::HasTerrainColumnMetadataOwner;record retirement and retry guards"},
+    {"owner":"retry/sample retention","producer":"DeferredRelightRetries real jobs,known_air_output_sections/light_sample_output_sections,actual render demand epoch/frame","consumer":"RetireTerrainColumns predicate with metadata and sample-demand protection"},
+    {"owner":"record births and accepted intent","producer":"ColumnRecordStore::GetOrCreate;flow intent/stage,emerge/visual/publish/face-debt,World/MarkRelitInstall/ChunkEmergeCoordinator/ColumnFlowExecutor actual calls","consumer":"fixed304-byte node/sentinel source;retirement/readmission and all accepted intent ownership"},
+    {"owner":"boundary repair","producer":"MarkRelitInstall/ChunkMeshCache/ChunkEmergeCoordinator actual neighbor and section demand","consumer":"numeric coordinate envelope,Dirty/deferred/RAA demand and current successor lifecycle"}
+  ],
+  "phases":[
+    {"id":"N14.I","cases":["M01"],"work":"Shared production coarse guard queries and actual five-owner controls;no numeric whole N bound"},
+    {"id":"N14.II","cases":["M02","M03","M04","M05","M06"],"work":"All metadata/sample/flow/boundary births,guards,finite producer cardinalities and transitions;reuse accepted lifecycle/source contracts"},
+    {"id":"N14.III","cases":["M07","M08"],"work":"Current affected Release/native as required by dependencies,and full original N14 receipt/index/ledger/commit witness"}
+  ],
+  "cases":[
+    {"id":"M01","gate":"All five actual coarse guard rows use the same production evaluator as HasColumnWorkRetentionOwner. Preserve original short-circuit order. Actual interest,geometry/decoded AIR,pending generation,accepted relight and IO each retain;actual last owner removal permits retirement. Passive source reads allocate0;stale/foreign/missing row rejects qualification and unknown guard conservatively retains."},
+    {"id":"M02","gate":"Actual IO read/save/veto,deferred relight,FIFO and visible reservations,markers and their overlap/transfer/retirement all have current source/cardinality and protect records;no omitted HasTerrainColumnMetadataOwner path."},
+    {"id":"M03","gate":"Actual retry jobs and known-AIR/light-sample render demand carry exact epoch/frame/lifetime protection through completion/refusal/cancel/overflow/clear;no stale sample lease or missing guard becomes a supported zero."},
+    {"id":"M04","gate":"All actual record-only births/flow intent/stage/emerge/publish/debt/marker/face-boundary writers carry producer source before insertion;refused accepted work remains on its real producer. No per-record metadata expansion;retain original304*(N+1) formula and existing actual backing."},
+    {"id":"M05","gate":"Actual neighbor/boundary signed coordinate envelope and all old/new source owners across remove,world clear/replacement,retarget,entry/quiesce,cancel,retry and last retirement. Do not lose accepted current successor or restart accepted lifecycle audit."},
+    {"id":"M06","gate":"Finite checked producer upper bounds for all record-only and boundary contributions and actual protection guards,including pre/post sweep and transient ingress. Current counts or history peaks are not a complete supported producer bound. Default supported domain and global union remain required with N15/N16/P3/P4."},
+    {"id":"M07","gate":"Fresh affected original Release controls at frozen final source,exact seeds/layout/lifecycle/admission criteria preserved,current canonical/native when dependencies require. No partial guard/query test substitutes for full N14."},
+    {"id":"M08","gate":"Independent full M01-M08 mapping,required expected failure controls and exact restoration;full N14 receipt->index/ledger/plan->commit->committed witness. Only then N14 accepted,A05 14/32,P2 6/8;all full S0-S6 remains mandatory."}
+  ],
+  "first_increment_checks":[
+    {"id":"G1","gate":"Boundary actual resident terrain/record survives real sweep;new shared source has exactly resident bit and all5 covered. Genuine omission of actual resident switch row preserves data and conservative retention but boundary[true,true,false] rejects source qualification."},
+    {"id":"G2","gate":"Actual interest endpoints/radius0/signed extreme coordinates and negative radius clamp preserve old predicate;source exposes exact inputs and missing source cannot qualify."},
+    {"id":"G3","gate":"Actual geometry and codec-decoded AIR each protect outside interest;after real terrain removal and no other owner,real record retirement succeeds."},
+    {"id":"G4","gate":"Actual requested generation state protects an otherwise empty remote record;real cancellation/retirement removes that guard without fabricating source flags."},
+    {"id":"G5","gate":"Actual UWorld relight request accepted behind bounded parked real worker pools protects a record after terrain removal;actual cancel/last owner retirement removes protection. No injected in-flight bookkeeping or fake job ID."},
+    {"id":"G6","gate":"Actual owned cold disk read plan behind parked real IO workers protects an otherwise empty record;real cancel/ACK retirement removes owner. No directory enumeration or old-world input."},
+    {"id":"G7","gate":"Eight passive current/empty/active guard queries under persistent ordinary allocation refusal allocate0 and preserve strong owners;source stale/forged/foreign world/expired/same-address/current frame guards reject. Original record payload/node width unchanged."},
+    {"id":"G8","gate":"Fresh positive/control/restored Release binaries and exact source restoration;current original world/root/ColumnFlowScheduler consumers and independent raw/source reader;scoped M01 receipt/index/ledger/commit witness only. Full N14 and all other original cases remain open."}
+  ],
+  "first_commands":[
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_flow_scheduler_test --parallel 8",
+    "world_owned_storage_test.exe --column-retention-owner-source <fresh-report>",
+    "world_owned_storage_test.exe <fresh-original-world-report>;root_storage_source_test.exe <fresh-report>;column_flow_scheduler_test.exe"
+  ],
+  "timeouts_seconds":{"each_build_or_test_or_reader":1200,"worker_park":15,"worker_ready":5},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-i-coarse-guards-execution-r1 then append-only changed-source attempts;freeze/build/raw/actual-omission/exact-restoration/independent/checkpoint/commit witness",
+  "preserved":"No new tolerances,per-record fields,W81/OS scan,audit restart or agents. Release only,source frozen during checks,build/native/GL serial. Full N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion open before forecast."
+}

@@ -1,0 +1,142 @@
+{
+  "head": "e9987438d91c6f940a8ff3bffd3f1163caeb548a",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\postcommit-witness.json",
+    "sha256": "927de3e41a21197ac680a33dcef1a804125228c5eca2c9507e2b13ec37f403ff",
+    "bytes": 2724
+  },
+  "source": "0940f4caffa9aaec161fc60cf13de1acd768c9e3ebd6b94d4bd5df8061414b5a",
+  "native": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\postcommit-witness.json",
+    "sha256": "df8ceb7cc2e52127cc5dc7390bde3d1e20fd30d20761cad861ccc61f6bf4531e",
+    "bytes": 2581
+  },
+  "delta": "src/Test/AsyncIoStorageTest.cpp",
+  "history": {
+    "gui_context_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W21_GUI_CONTEXT_CERTIFICATE_2026_11_26.json",
+      "sha256": "01d394b079a6fa5d5fc6809c9c2ae6fc4471cf69f2a5c3a5b1de8c782fa04742",
+      "bytes": 352470
+    },
+    "world_progress_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W22_PROGRESS_SCREEN_CERTIFICATE_2026_11_26.json",
+      "sha256": "c17e73b4ad0ab830b439d649f8215fbb8392f5352ac712e010d611989f2cff72",
+      "bytes": 356174
+    },
+    "main_menu_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W23_MAIN_MENU_CERTIFICATE_2026_11_26.json",
+      "sha256": "93a84f6363a09933e8265f468e67b64f7c01909a1d75aaf39fb614ed8eb40828",
+      "bytes": 360839
+    },
+    "hud_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W24_INGAME_HUD_CERTIFICATE_2026_11_26.json",
+      "sha256": "140e03c9eb1c11c038759be486cdeaf28530cd341555193b841999c3f9fabb6f",
+      "bytes": 364847
+    },
+    "console_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W25_CONSOLE_CERTIFICATE_2026_11_26.json",
+      "sha256": "4765bd3abc4b3144bc3fd02088aa895bc1d9535aeca027e093c66fbe3d243463",
+      "bytes": 370420
+    },
+    "death_screen_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W26_DEATH_SCREEN_CERTIFICATE_2026_11_26.json",
+      "sha256": "25c119deead3398485e9cfa5afc38c4c3a8c3febf15e1296f29357290056b216",
+      "bytes": 10432
+    },
+    "player_window_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W27_PLAYER_WINDOW_CERTIFICATE_2026_11_26.json",
+      "sha256": "f9ab6bba532f869cc787cb99c270b76e2e7fa5fe991241c7ecb6291f9cdfdd47",
+      "bytes": 12329
+    },
+    "palette_grid_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W28_PALETTE_GRID_CERTIFICATE_2026_11_26.json",
+      "sha256": "fd1b61c7995cd219f05c0bfcb6cd8829126330acb45c53dab4c255c1f7199159",
+      "bytes": 13301
+    },
+    "icon_lifecycle": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W29_ICON_LIFECYCLE_CERTIFICATE_2026_11_26.json",
+      "sha256": "aacb9f5c2af64be97c2188e0a6faa3a4cd8252984ec5c398acf391f05acd1714",
+      "bytes": 9979
+    },
+    "character_page_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W30_CHARACTER_PAGE_CERTIFICATE_2026_11_26.json",
+      "sha256": "46ffbc22bae29e39e36d1e1443d91a0583899da4d2f07c4bd89e75983f407316",
+      "bytes": 9960
+    },
+    "palette_shell_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W31_PALETTE_SHELL_CERTIFICATE_2026_11_26.json",
+      "sha256": "148ed875e8ccd52fe652344c8fbc8aeb1cee4b3a7177e4d4049c2449cd135940",
+      "bytes": 10727
+    },
+    "character_snapshot_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W32_CHARACTER_SNAPSHOT_CERTIFICATE_2026_11_26.json",
+      "sha256": "1da4626fcaf11efaa3dd3cfa6d4002b81ed1903eef70d5e45c378f21003cf280",
+      "bytes": 12649
+    },
+    "crafting_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W33_CRAFTING_CERTIFICATE_2026_11_26.json",
+      "sha256": "884c9127f0022313eb8e600bd36055ba4540fc9d682d8ed13c5af82e58a2e51e",
+      "bytes": 11410
+    },
+    "anvil_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W34_ANVIL_CERTIFICATE_2026_11_26.json",
+      "sha256": "312e5b2d86caa2cb6e487c2e9353f3022a8dae8af2b460e56289c3e8bc9b88ef",
+      "bytes": 11073
+    },
+    "worldgen_palette_storage": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W35_WORLDGEN_PALETTE_CERTIFICATE_2026_11_26.json",
+      "sha256": "2af14d634ed755a42f854fc8ed4da700e4b2da06ddff9757dec40f2657eb580f",
+      "bytes": 11688
+    },
+    "worldgen_palette_owner": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W36_WORLDGEN_OWNER_CERTIFICATE_2026_11_26.json",
+      "sha256": "44043ca6faad5bc380297c2741c73ba25cb6a11c20e73fcc724d1d1219a260c0",
+      "bytes": 13486
+    },
+    "worldgen_palette_compact": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W37_WORLDGEN_COMPACT_CERTIFICATE_2026_11_26.json",
+      "sha256": "530f1b6aa26bd0bbffbf0652431a79f561881648e70cc4249afd6a9726a2644c",
+      "bytes": 12597
+    }
+  },
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "application_operation_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "operations": [
+      "build/desktop-msvc/Release/application_operation_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\operations.json"
+    ],
+    "repeat": [
+      "build/desktop-msvc/Release/application_operation_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1\\repeat.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "operations": 300,
+    "repeat": 300
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-gui-r1",
+  "reader": "python -B docs/streaming/readers/a09_gui.py",
+  "outputs": [
+    "per-command outcomes, logs, two JSON reports",
+    "verification.json and postcommit-witness.json"
+  ],
+  "cases": [
+    "W21-W23 GUI ownership, listener cleanup, progress failure to recovery and menu release. Bind W13-W15 phase witnesses only with matching dependency set.",
+    "W24-W28 HUD, console, death, player, grid rebuild and retirement. Reconstruct direct retained sums, exclude borrowed log and verify widget callback aliases.",
+    "W29-W34 icon lifecycle, readback retry, GL state, character, palette, crafting and anvil cancellation. Verify refusal and retry controls across repeated runs.",
+    "W35-W37 worldgen palette owner, compact view, preview, stale and foreign controls. Reconcile native hidden and absent states.",
+    "Require all 17 fixture statuses and independent repeat with exact deterministic fields. Reject duplicated context, missing screen, callback mismatch and invalid byte sums."
+  ],
+  "scope": "Two Release fixture runs plus dependency-matched menu and in-game observations. Distinguish shared context, exclusive screen storage, callbacks, retained hidden screens and transient work. Frame/upload in W59-W71."
+}

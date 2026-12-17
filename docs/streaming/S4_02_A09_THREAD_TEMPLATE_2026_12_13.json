@@ -1,0 +1,19 @@
+{
+  "base": "af810d91e",
+  "artifacts": "build\\desktop-msvc\\a09-thread-template",
+  "commands": [
+    "python -B tools/release_build_with_provenance.py",
+    "cmake --build build/desktop-msvc --config Release --target engine_thread_storage_test --parallel 8",
+    "build/desktop-msvc/Release/engine_thread_storage_test.exe build\\desktop-msvc\\a09-thread-template\\thread.json"
+  ],
+  "timeout_seconds": [
+    1800,
+    600,
+    120
+  ],
+  "gates": [
+    "Independent linked executable template for registered scopes, one and three counts, empty and overflow rejection. No CRT private layout assumptions.",
+    "Engine ownership equality, allocation-free queries and retirement. Reuse scoped owner outcomes W51-W54. Keep unsupported W55-W57 and whole process open.",
+    "No system enumeration, no native or heap PASS inferred from template."
+  ]
+}

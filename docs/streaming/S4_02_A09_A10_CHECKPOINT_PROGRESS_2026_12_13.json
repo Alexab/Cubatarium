@@ -1,0 +1,450 @@
+{
+  "status": "INCOMPLETE_A09_A10_15_WINDOWS_W58_FAIL",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_A10_CHECKPOINT_2026_12_13.json",
+    "sha256": "fc0aa41e01442d71080af9ff5040d56b233c7734397f387b2af51b45e669acb9",
+    "bytes": 15734
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_a10_checkpoint.py",
+    "sha256": "f9d9a568cb732dc67717debe885cd3257ed9dc872d0599b63a4d1eb5b498668b",
+    "bytes": 9302
+  },
+  "result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-checkpoint-r1\\checkpoint.json",
+    "sha256": "b457617de2777064b2753a03050e6e742c78bb271433400eb5c30b9d5247bb8f",
+    "bytes": 65421
+  },
+  "groups": {
+    "W01-W03": {
+      "ids": [
+        "W01",
+        "W02",
+        "W03"
+      ],
+      "gate": "A03 thread factors and A04 preflight. Reconcile current inline diagnostics and peak lifetime separately.",
+      "disposition": "scoped lifetimes only",
+      "evidence": {
+        "bound": "PASS_A09_BOUND_REQUIRES_COMMITTED_WITNESS"
+      }
+    },
+    "W04": {
+      "ids": [
+        "W04"
+      ],
+      "gate": "Reproduce cold adapter failure and retry. Resolve cold and retained setup, cleaner, site and utility lifetimes and historical main 30344 against actual usage. CRT internals P_ALLOCATOR.",
+      "disposition": "scoped lifetimes only",
+      "evidence": {
+        "logger_rollback": "PASS_A09_LOG_ROLLBACK_REQUIRES_COMMITTED_WITNESS",
+        "main_log": "PASS_A09_MAIN_LOG_REQUIRES_COMMITTED_WITNESS",
+        "sites": "PASS_A09_SITES_REQUIRES_COMMITTED_WITNESS",
+        "text": "PASS_A09_TEXT_REQUIRES_COMMITTED_WITNESS",
+        "prune": "PASS_A09_PRUNE_REQUIRES_COMMITTED_WITNESS",
+        "bound": "PASS_A09_BOUND_REQUIRES_COMMITTED_WITNESS"
+      }
+    },
+    "W05-W09": {
+      "ids": [
+        "W05",
+        "W06",
+        "W07",
+        "W08",
+        "W09"
+      ],
+      "gate": "Join returned control owners and worker allocations with actual admission and drain. Keep mirrors out of ordinary requested bytes.",
+      "disposition": "scoped lifetimes only",
+      "evidence": {
+        "allocator": "PASS_A09_ALLOCATOR_REQUIRES_COMMITTED_WITNESS"
+      }
+    },
+    "W10-W12": {
+      "ids": [
+        "W10",
+        "W11",
+        "W12"
+      ],
+      "gate": "Join current worker text, names and TLS lifetime including launch, worker replacement and release. A10 owns provider slot and stack backing.",
+      "disposition": "scoped lifetimes only",
+      "evidence": {
+        "storage": "PASS_A09_STORAGE_REQUIRES_COMMITTED_WITNESS"
+      }
+    },
+    "W13-W15": {
+      "ids": [
+        "W13",
+        "W14",
+        "W15"
+      ],
+      "gate": "Map live world and callback aliases to A04 and application operations. Keep escaped and transient candidates separately visible.",
+      "disposition": "scoped lifetimes only",
+      "evidence": {
+        "worlds": "PASS_A09_WORLDS_REQUIRES_COMMITTED_WITNESS"
+      }
+    },
+    "W16-W20": {
+      "ids": [
+        "W16",
+        "W17",
+        "W18",
+        "W19",
+        "W20"
+      ],
+      "gate": "Confirm save, IO thread, codec scratch, old/current and drain lifetimes against A07. Platform runtime allocation remains in A10.",
+      "disposition": "scoped lifetimes only",
+      "evidence": {
+        "io": "PASS_A09_IO_REQUIRES_COMMITTED_WITNESS"
+      }
+    },
+    "W21-W37": {
+      "ids": [
+        "W21",
+        "W22",
+        "W23",
+        "W24",
+        "W25",
+        "W26",
+        "W27",
+        "W28",
+        "W29",
+        "W30",
+        "W31",
+        "W32",
+        "W33",
+        "W34",
+        "W35",
+        "W36",
+        "W37"
+      ],
+      "gate": "Reconcile shared GUI context, overlays, icons and callbacks. Keep transient frame and upload ownership in W59-W71.",
+      "disposition": "scoped lifetimes only",
+      "evidence": {
+        "gui": "PASS_A09_GUI_REQUIRES_COMMITTED_WITNESS"
+      }
+    },
+    "W38-W50": {
+      "ids": [
+        "W38",
+        "W39",
+        "W40",
+        "W41",
+        "W42",
+        "W43",
+        "W44",
+        "W45",
+        "W46",
+        "W47",
+        "W48",
+        "W49",
+        "W50"
+      ],
+      "gate": "Include cold visual cache and status catalog construction, renderer scratch, actor appearance/pose, fallback graphics, warmed equipment/viewmodel and enabled foot diagnostics. Require real native route evidence.",
+      "disposition": "scoped lifetimes only",
+      "evidence": {
+        "generations": "PASS_W38_W50_SCOPED_LIFETIMES_ONLY",
+        "visual_join": "INCOMPLETE_W38_W50_FRAME_JOIN",
+        "item_stage": "PASS_ITEM_UPLOAD_STAGING_ONLY_DETACHED_HOLDERS_OPEN",
+        "item_generation": "PASS_ITEM_GENERATION_RETIREMENT_SCOPED_VISUAL_HOLDERS_OPEN",
+        "preview_join": "PASS_PREVIEW_JOIN_SCOPED_VISUAL_HOLDERS_OPEN",
+        "item_view": "PASS_ITEM_VIEW_SCOPED_VISUAL_HOLDERS_OPEN",
+        "item_overlap": "PASS_ITEM_OVERLAP_SCOPED_VISUAL_HOLDERS_OPEN",
+        "lab_pair": "PASS_LAB_PAIR_SCOPED_VISUAL_HOLDERS_OPEN"
+      }
+    },
+    "W51-W57": {
+      "ids": [
+        "W51",
+        "W52",
+        "W53",
+        "W54",
+        "W55",
+        "W56",
+        "W57"
+      ],
+      "gate": "Separate executable owner declarations and registered thread start/retirement from allocator, CRT, thread and platform internals. No file enumeration.",
+      "disposition": "W55-W57 unsupported runtime backing",
+      "evidence": {
+        "thread_template": "PASS_ENGINE_THREAD_TEMPLATE_ONLY_W55_W57_INCOMPLETE",
+        "desktop_thread": "PASS_REGISTERED_DESKTOP_TEMPLATE_SCOPE_W55_W57_INCOMPLETE",
+        "fluid_owner": "PASS_FLUID_WORKER_FIXTURE_ONLY_DESKTOP_NOT_OBSERVED",
+        "sky_owner": "PASS_SKY_JOB_LIFETIME_FIXTURE_DESKTOP_ACTIVITY_UNPROVEN",
+        "diagnostic_thread": "PASS_REGISTERED_DIAGNOSTIC_SCOPES_ONLY_W55_W57_INCOMPLETE"
+      }
+    },
+    "W58": {
+      "ids": [
+        "W58"
+      ],
+      "gate": "A10 P_DRIVER and P_MATCHED_TOTALS. Provider budget is not an engine allocation.",
+      "disposition": "FAIL driver retirement",
+      "evidence": {
+        "gpu": "W58_RETIREMENT_FAIL_W59_W60_MIP_AND_W79_SCOPED_PASS"
+      }
+    },
+    "W59-W71": {
+      "ids": [
+        "W59",
+        "W60",
+        "W61",
+        "W62",
+        "W63",
+        "W64",
+        "W65",
+        "W66",
+        "W67",
+        "W68",
+        "W69",
+        "W70",
+        "W71"
+      ],
+      "gate": "Map every required actual transient GL/GUI/upload/readback owner, borrowed identities, old/current framebuffer and retirement. Keep logical descriptions distinct from physical driver retention.",
+      "disposition": "scoped lifetimes only",
+      "evidence": {
+        "atlas": "PASS_W59_W71_SCOPED_RENDER_LIFETIMES_ONLY",
+        "gpu": "W58_RETIREMENT_FAIL_W59_W60_MIP_AND_W79_SCOPED_PASS"
+      }
+    },
+    "W72-W81": {
+      "ids": [
+        "W72",
+        "W73",
+        "W74",
+        "W75",
+        "W76",
+        "W77",
+        "W78",
+        "W79",
+        "W80",
+        "W81"
+      ],
+      "gate": "A10 retains provider, thread and phase attribution. A09 tracks engine bindings, encoding scratch and indirect slot owners. W81 finite stop.",
+      "disposition": "W75-W77 unsupported backing and indirect owner gaps",
+      "evidence": {
+        "phase": "PASS_W82_W83_NORMAL_SCOPED_W72_W81_INCOMPLETE",
+        "thread_template": "PASS_ENGINE_THREAD_TEMPLATE_ONLY_W55_W57_INCOMPLETE",
+        "gpu": "W58_RETIREMENT_FAIL_W59_W60_MIP_AND_W79_SCOPED_PASS"
+      }
+    },
+    "W82-W83": {
+      "ids": [
+        "W82",
+        "W83"
+      ],
+      "gate": "Use current normal exit and accepted fast-exit evidence within scope. Reconcile retained scheduler and generation pairs to retirement, distinguish process exit.",
+      "disposition": "scoped lifetimes only",
+      "evidence": {
+        "phase": "PASS_W82_W83_NORMAL_SCOPED_W72_W81_INCOMPLETE"
+      }
+    }
+  },
+  "domains": {
+    "P_ENGINE": {
+      "gate": "Every required actual source domain/owner is bounded and represented once, including retained predecessors and worker/returned/synchronous/GPU transfers; no mandatory unmodeled source.",
+      "missing": "Whole current A09 closure remains open.",
+      "obligations": [
+        0,
+        1,
+        4,
+        5,
+        6,
+        7
+      ],
+      "approved": false
+    },
+    "P_ALLOCATOR": {
+      "gate": "Requested data versus allocator metadata/slack/commit are separate; every required provider has exact supported proof and failure/release behavior.",
+      "missing": "Finite provider-instance/API inventory and adequate internal overhead bounds not yet bound.",
+      "obligations": [
+        1,
+        3,
+        4,
+        5,
+        7,
+        8,
+        12
+      ],
+      "approved": false
+    },
+    "P_THREAD": {
+      "gate": "All required live thread/runtime families and shared aliases accounted for at matching phases; no inference from thread count to unspecified byte width.",
+      "missing": "TLS/FLS and runtime-provider gaps require explicit source/provider widths and lifetime proof.",
+      "obligations": [
+        2,
+        3,
+        4,
+        8
+      ],
+      "approved": false
+    },
+    "P_GL_RESOURCE": {
+      "gate": "Actual API/backend path and object lifetime proved, including overlap and retirement. Resource payload is not declared to equal all driver physical allocation.",
+      "missing": "Final complete source/resource composition and matching native phases remain open.",
+      "obligations": [
+        0,
+        1,
+        5,
+        6,
+        7
+      ],
+      "approved": false
+    },
+    "P_DRIVER": {
+      "gate": "Original required internal attribution and lifetime obligations have direct proof; opaque/unattributed quantities remain INCOMPLETE.",
+      "missing": "No adequate whole driver-internal bound/ownership/reclamation proof is supplied by the existing aggregate receipts.",
+      "obligations": [
+        0,
+        6,
+        10,
+        11
+      ],
+      "approved": false
+    },
+    "P_PLATFORM_IO": {
+      "gate": "Each original provider obligation has exact source/provider evidence; unsupported byte/owner claims remain INCOMPLETE.",
+      "missing": "Existing wrapper explicitly supplies no internal owner or byte width. A valid provider-internal proof method is still required.",
+      "obligations": [
+        3,
+        8,
+        10,
+        12,
+        13
+      ],
+      "approved": false
+    },
+    "P_KERNEL": {
+      "gate": "Original quantitative/lifetime requirement has adequate supported evidence; absence of a kernel size contract is not PASS or zero.",
+      "missing": "Required allocation sizes/attribution are not provided by the existing source-boundary receipts.",
+      "obligations": [
+        3,
+        8,
+        10,
+        13
+      ],
+      "approved": false
+    },
+    "P_MATCHED_TOTALS": {
+      "gate": "Matched phases and units/lifetimes/aliases are proved; no summing engine requested upper with process commit or WDDM totals. Measurements do not replace missing source/provider upper proof.",
+      "missing": "Full current matrix and required provider joins remain open.",
+      "obligations": [
+        2,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "approved": false
+    }
+  },
+  "witnesses": [
+    {
+      "name": "owner_index",
+      "head": "31c4479a36312df47eb3e35fad6019cce5dbbe01"
+    },
+    {
+      "name": "logger_rollback",
+      "head": "8e4036b702e7956b5c176c1f9b184b0e1e9b1b38"
+    },
+    {
+      "name": "main_log",
+      "head": "c68a268329d15ddabd09c74378e7b31d9c87a10e"
+    },
+    {
+      "name": "sites",
+      "head": "9d489c5eac17c9975593fcb1c5935b58883f4663"
+    },
+    {
+      "name": "text",
+      "head": "9ae29d45bf0a7ffd9aa6c6ee6e7e92530bb73b82"
+    },
+    {
+      "name": "prune",
+      "head": "fda5abc7ef345169307607fe580b3ecf890a9fd6"
+    },
+    {
+      "name": "bound",
+      "head": "dd1d7ba48d5fc4999b014de20f4de36f8e71207b"
+    },
+    {
+      "name": "allocator",
+      "head": "73be9454ee2cd96aadba09375cd1c3d77fdb78f8"
+    },
+    {
+      "name": "storage",
+      "head": "f9e898571592c3ea5e9de7e27ca5f9c321e328cb"
+    },
+    {
+      "name": "worlds",
+      "head": "8edef21661f2d78c9d28e3889bcf97d59bd77fbf"
+    },
+    {
+      "name": "io",
+      "head": "e9987438d91c6f940a8ff3bffd3f1163caeb548a"
+    },
+    {
+      "name": "gui",
+      "head": "22474840d046c631e64a4af41c5c04ef310f402a"
+    },
+    {
+      "name": "visual",
+      "head": "5fc4f57411423cb910503e115ff04f6a8065256b"
+    },
+    {
+      "name": "legacy",
+      "head": "669940c6cb4728422b8fcb437974d94b28537481"
+    }
+  ],
+  "profiles": {
+    "full": {
+      "smoke": "UNTESTED",
+      "windows": 5,
+      "pid": 19452
+    },
+    "flat": {
+      "smoke": "UNTESTED",
+      "windows": 5,
+      "pid": 21976
+    },
+    "lab": {
+      "smoke": "UNTESTED",
+      "windows": 5,
+      "pid": 17740
+    }
+  },
+  "scope": "Recorded checkpoint windows only. No simultaneous sample, attributed allocation, source bound or approval inferred.",
+  "controls": [
+    "process",
+    "phase",
+    "world",
+    "build",
+    "stack",
+    "duplicate backing",
+    "mixed domains",
+    "observed upper",
+    "unattributed"
+  ],
+  "unsupported": [
+    "module_tls",
+    "slot_storage",
+    "file_resources.ucrt"
+  ],
+  "profile": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\WindowsCrtThreadStorage.h",
+      "sha256": "95c96eb3ded27a15c8a506232f3e4f3dedfedb33495318e564378fac71e7919d",
+      "bytes": 3134
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\CMakeFiles\\4.3.1-msvc1\\CMakeCXXCompiler.cmake",
+      "sha256": "bfa9b19332ed9f7309d4711d4c2d632d4859e0503aaec1468f81dca2826e39f3",
+      "bytes": 6480
+    }
+  ],
+  "remaining": [
+    "A09: aggregate actual admissions, widths, predecessors and shared ownership for all engine rows; retain scoped receipts only within measured limits.",
+    "A10: each of the eight domains requires its recorded pass gate and approved method. Preserve W58 retirement failure. No stack correspondence or opaque provider widths inferred.",
+    "A11: 31 ledger rows, 10 limits, Q04 reuse, C05/C06/E11/E12 and frozen Release regression after dependencies."
+  ],
+  "next_action": "S4.02 A09 W55-W57 and A10 P_THREAD: reconcile supported engine thread/stack declarations with matched Release checkpoint windows. Separate missing platform proof for W75-W77. No CRT layout transfer from MSVC 19.51 to 19.52, no W81. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
+  "A09_complete": false,
+  "A10_complete": false
+}

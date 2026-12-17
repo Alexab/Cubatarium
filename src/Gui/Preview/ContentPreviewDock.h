@@ -3,6 +3,7 @@
 
 #include "Gui/Core/GuiTypes.h"
 #include "Gui/Interfaces/IUContentCatalog.h"
+#include <cstddef>
 #include <functional>
 #include <memory>
 #include <string>
@@ -17,7 +18,14 @@ class UGuiButton;
 class UGuiLabel;
 class UGuiPanel;
 class UGuiPreviewViewport;
+class UGuiWidget;
 struct GuiTheme;
+
+struct ContentPreviewDockStorage
+{
+  std::size_t requested{}, widgets{};
+  bool texturePresent{}, supported{};
+};
 
 class UContentPreviewDock
 {
@@ -26,6 +34,7 @@ public:
   ~UContentPreviewDock();
 
   std::unique_ptr<UGuiPanel> ReleasePanel();
+  const UGuiPanel *GetPanel() const { return PanelShell; }
 
   void SetSelection(ContentKind kind, const std::string &id,
                     const std::string &displayName);
@@ -39,6 +48,14 @@ public:
   GuiRect GetViewportBounds() const;
 
 private:
+  friend class UWorldGenPaletteScreen;
+  friend struct WorldGenPaletteStorageProbe;
+  struct RotateAction;
+  struct ChangeAction;
+  ContentPreviewDockStorage InspectHostedStorage(
+      const GuiTheme &theme, const UContentPreviewRenderer *renderer,
+      const UGuiWidget &panel) const noexcept;
+  void LayoutContents(const GuiRect &bounds);
   void MarkRenderDirty();
   void RenderPreviewIfNeeded();
   void SyncVisibility();
@@ -55,9 +72,9 @@ private:
 
   ContentKind Kind{ContentKind::Block};
   std::string EntryId;
-  std::string DisplayName;
   bool HasSelection{false};
   bool RenderDirty{true};
+  bool RenderRetryPending{false};
   float Yaw{45.0f};
   float Pitch{32.0f};
   int RenderSize{256};

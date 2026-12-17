@@ -1,0 +1,13 @@
+{
+  "schema":"s4.02.a05.n14-m04-b03.native-profile-binding.v1",
+  "status":"REGISTERED_BEFORE_NATIVE_PROFILE_BINDING_CODE",
+  "baseline_head":"8da0093f7",
+  "parent":"docs/streaming/S4_02_A05_N14_M04_B03_NATIVE_WRITERS_CONTRACT_2026_12_04.json",
+  "cases":["G01 actual application Full","G02 actual application CPU-selected Flat"],
+  "change":"Select the shared physical case from the active application's actual UWorld lighting pipeline rather than the requested render setting alone. Report both requested and active modes;the driver requires both to match the registered profile. No change to the shared physical setup,writer or consumer.",
+  "gates":["Original Full10/Flat0 allocation membership and all10 isolated Full refusal cutoffs at final frozen source","Nine affected Release routes at final source","Canonical Release provenance exact command/head/source/executable","Actual application requested and active pipeline equal the registered profile;real GL version/renderer/probed fields","Actual admission/repeat/data/predecessor/current successor pass in both profiles","Original runtime/startup/normal-shutdown/generation-shutdown/build-provenance components pass,no unexpected component FAIL","Exact config/environment and bounded75-file source restoration;strict-no-relocation","Independent scoped reader and committed progress witness;G01/G02 do not accept C03/B03/M04/N14/A05"],
+  "commands":"Reuse parent and settled-admission-order commands. Flat process sets CUBATARIUM_FORCE_CPU=1 before initialization;Full removes that override for the child. New CUBA_FLIGHT_QA_RECORD_WRITERS output directory per run. Do not request terrain-save audit.",
+  "timeouts_seconds":{"unit_build_or_route":1200,"canonical_build":2400,"native_wrapper":1200,"native_process":220},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3;prior r1 FAIL and r2 PASS unchanged",
+  "scope":"Full original B03 G03-G06/C01/C03-C06,B04-B08,M05-M08,N15-N16/P3/P4,A-V and S0-S6 remain. No audit restart,new tolerance,W81 scan or agents. Release only;builds/GL/native serial."
+}

@@ -1,0 +1,101 @@
+{
+  "head": "8edef21661f2d78c9d28e3889bcf97d59bd77fbf",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-worlds-r1\\postcommit-witness.json",
+    "sha256": "df8ceb7cc2e52127cc5dc7390bde3d1e20fd30d20761cad861ccc61f6bf4531e",
+    "bytes": 2581
+  },
+  "source_before": "6451f53e20a87e2d6667f2c65a2e8ae6abe0c5b74a1931833806ec3908da0d8c",
+  "fixture": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\AsyncIoStorageTest.cpp",
+    "sha256": "0da3084751773de776209dd0b4703b523766d9875942f3b8784c880f46c64266",
+    "bytes": 29046
+  },
+  "history": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W16_IO_OWNERS_CERTIFICATE_2026_11_26.json",
+      "sha256": "73958fbd10f165f23b71d8ddbcdb12237f18ec50aa8f1baaf5f668b11ac32089",
+      "bytes": 334474
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W17_IO_EXECUTION_CERTIFICATE_2026_11_26.json",
+      "sha256": "44712dae8aa7b30134a54ff100eda539b619f9f3bbbbeca535761a0436fcbc23",
+      "bytes": 333170
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W18_IO_CODEC_CERTIFICATE_2026_11_26.json",
+      "sha256": "b6b78fb7a0b3d0ed157a25375c8165640436cac97e0ff6666ace8f5d3ab41435",
+      "bytes": 337474
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W19_IO_TRANSIENTS_CERTIFICATE_2026_11_26.json",
+      "sha256": "db7266791b6c04050599537dc2b27f090f9258ba2e4a0b96daad2dac5d3ea82b",
+      "bytes": 342146
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W20_IO_WORKER_LIFETIME_CERTIFICATE_2026_11_26.json",
+      "sha256": "67f8825c8314b1c82716d6d11a6a73b0724d8699d80017b7dff0d997775aeb7e",
+      "bytes": 344826
+    }
+  ],
+  "a07": {
+    "PENDING": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_PENDING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "d4769ffcf71f2b0acda5ec272873dc8f5943e0db0ae2d473a5b81f5091fe5fb0",
+      "bytes": 14551
+    },
+    "DELIVERY": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_DELIVERY_ACCEPTANCE_2026_12_13.json",
+      "sha256": "efbb5c7e61afd5d0ee9274d9113726ef0cafdae44c9ea6316af8a89e3bb46f8b",
+      "bytes": 18739
+    }
+  },
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "async_io_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "io": [
+      "build/desktop-msvc/Release/async_io_storage_test.exe",
+      "--engine-io",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\io.json"
+    ],
+    "delivery": [
+      "build/desktop-msvc/Release/async_io_storage_test.exe",
+      "--delivery-overlap",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\delivery.json"
+    ],
+    "admission": [
+      "build/desktop-msvc/Release/async_io_storage_test.exe",
+      "--admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1\\admission.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "io": 240,
+    "delivery": 240,
+    "admission": 240
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-io-r1",
+  "reader": "python -B docs/streaming/readers/a09_io.py",
+  "outputs": [
+    "per-command outcomes, logs, three JSON reports",
+    "verification.json and postcommit-witness.json"
+  ],
+  "cases": [
+    "W16 six queue kinds, 256 terrain writes, shared payload, completion and return, cancel and drain, compare A07 limits and two waves.",
+    "W17 executing worker stages, dedicated and shared writer, partial deliveries and successor overlap, credit aliases, detached deliveries refused.",
+    "W18 binary and JSON encode/decode, snapshot ownership, light receipt verification and replacement, flag and registry ownership.",
+    "W19 ordinary codec temporary peaks, malformed input cleanup, checksum mismatch and save allocation refusals. Keep windows distinct.",
+    "W20 join registry and index once, foreign controls, worker retirement, normal shutdown and residual capacity."
+  ],
+  "scope": "Current Release engine IO fixtures and A07 scoped owner evidence. No external provider totals or W81. Keep active_worker_storage_complete false."
+}

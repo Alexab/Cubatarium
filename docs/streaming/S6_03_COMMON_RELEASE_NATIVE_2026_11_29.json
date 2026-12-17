@@ -1,0 +1,799 @@
+{
+  "schema": "engine-s6-03-common-release-native.v1",
+  "date": "2026-11-29",
+  "scope": "Two isolated Windows Desktop Release fault and restoration controls using the exact common b236 build inputs",
+  "s6_03_evidence_on_b236": "PASS",
+  "future_revisions": "This certificate applies to the identified build inputs and does not cover later source changes",
+  "release_identity": {
+    "main_build_identity": "b23600d1992be308e746e7a985f28b3245863cd7",
+    "main_build_receipt_sha256": "9fcae55daff5f24dd3bcf791bb3a37afdafef60d56c09b0f19786f5404f77643",
+    "main_build_receipt": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\parallel-integration\\height-flat-provenance.json",
+    "side_release_exe_sha256": "ffd5f24c65a169b6b75f23f44eeff61b692973d83bb4303f4729c41fd6fe5536",
+    "side_build_commit": "77d5c7a3bf569d858086d396a0323ae7d5c0593c",
+    "side_build_provenance_sha256": "666e1487db5e9ca601c596df107ee538d9115ca9f2e94fb1f7f8829628727a01",
+    "source_snapshot_sha256": "a2c240efda910728a791c51a1ca4f918fe044455c4a6288ad11128e8f3d9af35",
+    "source_snapshot_files": 2640,
+    "source_snapshot_exact_match": true,
+    "build_config": "Release",
+    "canonical_command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "native_executable": "bin/Cubatarium.exe",
+    "saved_executable": "build/desktop-msvc/s6-03-common-release-b236-identity/Cubatarium.exe",
+    "saved_build_provenance": "build/desktop-msvc/s6-03-common-release-b236-identity/release-provenance.json"
+  },
+  "isolation": {
+    "world": "World_261",
+    "source_world_fingerprint": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "ordinary_shader_sha256": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+    "side_runtime_disjoint_from_main_before_runs": true,
+    "side_exe_config_shader_world_restored": true,
+    "historical_artifacts_and_runtime_files_preserved": 106,
+    "historical_release": "build/desktop-msvc/s6-03-historical-release-1d1e8e0b0",
+    "checkout_line_ending_only_differences": 317,
+    "checkout_note": "The side checkout uses the exact main receipt bytes. Its uncommitted Git differences are line endings only and excluded from the commit."
+  },
+  "hidden_face": {
+    "scene": "dry-rgb-air-border",
+    "side_launcher": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget-plan/run.py",
+    "launch_arguments": [
+      "--artifacts",
+      "build/desktop-msvc/s6-03-live-hidden-face-common-b236"
+    ],
+    "startup_only": true,
+    "phase_seconds": {
+      "idle": 15,
+      "fly": 15,
+      "stop": 10
+    },
+    "process_timeout_seconds": 240,
+    "status": "PASS",
+    "exact_offline_replay": "PASS",
+    "artifact": "build/desktop-msvc/s6-03-live-hidden-face-common-b236/hidden-face-native-verdict.json",
+    "artifact_sha256": "149e6edc1c72d68c9c1179989f9c76537eb8dbf8b0f89a9d4ed41bf41afe47f5",
+    "common_frame_pixel_pairs": 24,
+    "compared_pixel_samples": 48,
+    "source_inputs": {
+      "native": {
+        "section": "chunks/1_-4_3.json",
+        "section_sha256": "4ad6f6766d59d4c579f64c7c7334c013b4d813f9f27423644c8fbd0539adbd96",
+        "block_id": 560,
+        "normalized_world_data_sha256": "14935cb02dbf2092db60849ee6598166abc3181c2513b4f466f866167b3a976f",
+        "starting_eye": [
+          22,
+          -46.88,
+          51
+        ]
+      },
+      "release_provenance_sha256": "666e1487db5e9ca601c596df107ee538d9115ca9f2e94fb1f7f8829628727a01",
+      "route": {
+        "exe_sha256": "ffd5f24c65a169b6b75f23f44eeff61b692973d83bb4303f4729c41fd6fe5536",
+        "git_sha": "77d5c7a3bf569d858086d396a0323ae7d5c0593c",
+        "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+        "config_sha256": "b9f4c267f2eae95b2cff3b1459408c92a4b9e1756040a4b9a3183e634132dba1",
+        "bot_route_sha256": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8"
+      },
+      "pack": {
+        "texture_overrides.json": "54711f0ec728caf934e5e78d54b78960a4cc76b1eb5ec8ddd8bd1524a7746486",
+        "blocks/glowstone.json": "350d6ec673157c99177d05ad76d8e5843337412680900dcba5600a7efae49b82",
+        "blocks/stone.json": "cd81e28f048e1bc5bf5a1772f58210e3e33c53b3545fb0cebd94dcb389b728ba",
+        "textures/blocks/reference_glowstone.png": "7ea3d24917422a0149f65d9c94f4ecb0068f676841e70c3dbc2bf51a27d7147b",
+        "textures/blocks/reference_stone.png": "c184aceead724efaff4756559847f865ed162df97d6371cf88de753829a38519"
+      }
+    },
+    "phase_results": {
+      "baseline": {
+        "terminal_exit_code": 0,
+        "engine_rc": 0,
+        "moved_after_start": 0,
+        "elapsed_wall_seconds": 109.928,
+        "perf_log": "perf_20261129-224826_9868.jsonl",
+        "depth": {
+          "status": "PASS",
+          "checked": 3096,
+          "faults": 0
+        },
+        "scoped_gates": {
+          "runtime": "PASS",
+          "startup": "PASS",
+          "observation": "PASS",
+          "normal_shutdown": "PASS",
+          "build_provenance": "PASS"
+        },
+        "shader": {
+          "phase": "baseline",
+          "source": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "installed": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "before_rollback": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "restored": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "tracked_after": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a"
+        },
+        "aggregate_smoke": "UNTESTED",
+        "engine_pid": 9868
+      },
+      "omission": {
+        "terminal_exit_code": 0,
+        "engine_rc": 0,
+        "moved_after_start": 0,
+        "elapsed_wall_seconds": 110.965,
+        "perf_log": "perf_20261129-225053_21676.jsonl",
+        "depth": {
+          "status": "FAIL",
+          "checked": 3096,
+          "faults": 96
+        },
+        "scoped_gates": {
+          "runtime": "PASS",
+          "startup": "PASS",
+          "observation": "PASS",
+          "normal_shutdown": "PASS",
+          "build_provenance": "PASS"
+        },
+        "shader": {
+          "phase": "omission",
+          "source": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "installed": "5728fdcfbfcb9d21c24be5bc46fd68dad92c357fdbfd53757c492e55b2bbbc69",
+          "before_rollback": "5728fdcfbfcb9d21c24be5bc46fd68dad92c357fdbfd53757c492e55b2bbbc69",
+          "restored": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "tracked_after": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a"
+        },
+        "aggregate_smoke": "UNTESTED",
+        "engine_pid": 21676
+      },
+      "restored": {
+        "terminal_exit_code": 0,
+        "engine_rc": 0,
+        "moved_after_start": 0,
+        "elapsed_wall_seconds": 110.224,
+        "perf_log": "perf_20261129-225319_24392.jsonl",
+        "depth": {
+          "status": "PASS",
+          "checked": 3096,
+          "faults": 0
+        },
+        "scoped_gates": {
+          "runtime": "PASS",
+          "startup": "PASS",
+          "observation": "PASS",
+          "normal_shutdown": "PASS",
+          "build_provenance": "PASS"
+        },
+        "shader": {
+          "phase": "restored",
+          "source": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "installed": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "before_rollback": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "restored": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "tracked_after": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a"
+        },
+        "aggregate_smoke": "UNTESTED",
+        "engine_pid": 24392
+      }
+    }
+  },
+  "zero_blocklight": {
+    "scene": "dry-rgb-negative-cave",
+    "side_launcher": "tools/engine_zero_blocklight_native_control.py",
+    "launch_arguments": [
+      "--artifacts",
+      "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236"
+    ],
+    "launcher_run_option_override": {
+      "fly_seconds": 360
+    },
+    "status": "PASS",
+    "exact_offline_replay": "PASS",
+    "artifact": "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero-blocklight-native-verdict.json",
+    "artifact_sha256": "648e283631cca60c1bb6d1f3870831e921562872109b50ca5e5a311453a10688",
+    "fixture_identity": {
+      "geometry": {
+        "name": "dry-negative-cave",
+        "starting_eye": [
+          22,
+          -41.88,
+          51
+        ],
+        "cave_bounds": {
+          "floor": -43.5,
+          "ceiling": -30.5,
+          "z_low": 44.5,
+          "z_high": 57.5
+        },
+        "lighting_fixture": {
+          "schema": "engine-positive-blocklight-fixture.v1",
+          "emitters": [
+            [
+              -320,
+              -44,
+              51
+            ],
+            [
+              -312,
+              -44,
+              51
+            ],
+            [
+              -304,
+              -44,
+              51
+            ],
+            [
+              -296,
+              -44,
+              51
+            ],
+            [
+              -288,
+              -44,
+              51
+            ],
+            [
+              -280,
+              -44,
+              51
+            ],
+            [
+              -272,
+              -44,
+              51
+            ],
+            [
+              -264,
+              -44,
+              51
+            ],
+            [
+              -256,
+              -44,
+              51
+            ],
+            [
+              -248,
+              -44,
+              51
+            ],
+            [
+              -240,
+              -44,
+              51
+            ],
+            [
+              -232,
+              -44,
+              51
+            ],
+            [
+              -224,
+              -44,
+              51
+            ],
+            [
+              -216,
+              -44,
+              51
+            ],
+            [
+              -208,
+              -44,
+              51
+            ],
+            [
+              -200,
+              -44,
+              51
+            ],
+            [
+              -192,
+              -44,
+              51
+            ],
+            [
+              -184,
+              -44,
+              51
+            ],
+            [
+              -176,
+              -44,
+              51
+            ],
+            [
+              -168,
+              -44,
+              51
+            ],
+            [
+              -160,
+              -44,
+              51
+            ],
+            [
+              -152,
+              -44,
+              51
+            ],
+            [
+              -144,
+              -44,
+              51
+            ],
+            [
+              -136,
+              -44,
+              51
+            ],
+            [
+              -128,
+              -44,
+              51
+            ],
+            [
+              -120,
+              -44,
+              51
+            ],
+            [
+              -112,
+              -44,
+              51
+            ],
+            [
+              -104,
+              -44,
+              51
+            ],
+            [
+              -96,
+              -44,
+              51
+            ],
+            [
+              -88,
+              -44,
+              51
+            ],
+            [
+              -80,
+              -44,
+              51
+            ],
+            [
+              -72,
+              -44,
+              51
+            ],
+            [
+              -64,
+              -44,
+              51
+            ],
+            [
+              -56,
+              -44,
+              51
+            ],
+            [
+              -48,
+              -44,
+              51
+            ],
+            [
+              -40,
+              -44,
+              51
+            ],
+            [
+              -32,
+              -44,
+              51
+            ],
+            [
+              -24,
+              -44,
+              51
+            ],
+            [
+              -16,
+              -44,
+              51
+            ],
+            [
+              -8,
+              -44,
+              51
+            ],
+            [
+              0,
+              -44,
+              51
+            ],
+            [
+              8,
+              -44,
+              51
+            ],
+            [
+              16,
+              -44,
+              51
+            ],
+            [
+              24,
+              -44,
+              51
+            ],
+            [
+              32,
+              -44,
+              51
+            ],
+            [
+              40,
+              -44,
+              51
+            ],
+            [
+              48,
+              -44,
+              51
+            ],
+            [
+              56,
+              -44,
+              51
+            ]
+          ],
+          "emission": 15,
+          "material_name": "glowstone",
+          "material_id": 376,
+          "material_sha256": "7f8376e36b3dda9dc2fb2b698676a98b8b8cb85d6f889ddbda115c596ae52d96",
+          "source_material_path": "C:\\Projects\\Cubatarium\\build\\s6-03-negative-controls\\bin\\resource_packs\\cubatarium_worldgen_cc0\\blocks\\glowstone.json",
+          "scope": "prepared opaque floor emitters; current runtime catalog, physical transport and drawn light are not yet verified"
+        }
+      },
+      "material_files": {
+        "texture_overrides.json": "54711f0ec728caf934e5e78d54b78960a4cc76b1eb5ec8ddd8bd1524a7746486",
+        "blocks/glowstone.json": "350d6ec673157c99177d05ad76d8e5843337412680900dcba5600a7efae49b82",
+        "blocks/stone.json": "cd81e28f048e1bc5bf5a1772f58210e3e33c53b3545fb0cebd94dcb389b728ba",
+        "textures/blocks/reference_glowstone.png": "7ea3d24917422a0149f65d9c94f4ecb0068f676841e70c3dbc2bf51a27d7147b",
+        "textures/blocks/reference_stone.png": "c184aceead724efaff4756559847f865ed162df97d6371cf88de753829a38519"
+      },
+      "source_materials": {
+        "C:\\Projects\\Cubatarium\\build\\s6-03-negative-controls\\bin\\resource_packs\\cubatarium_worldgen_cc0\\blocks\\stone.json": "c2edb572f187a9b36572e95ebacfc87553f227bd9c057bc5596d3255d69a0f85",
+        "C:\\Projects\\Cubatarium\\build\\s6-03-negative-controls\\bin\\resource_packs\\cubatarium_worldgen_cc0\\blocks\\glowstone.json": "7f8376e36b3dda9dc2fb2b698676a98b8b8cb85d6f889ddbda115c596ae52d96"
+      },
+      "config": "b9f4c267f2eae95b2cff3b1459408c92a4b9e1756040a4b9a3183e634132dba1",
+      "bot_route": "139e20046d39120d404a03ec070679f02e966c06fbca1ac9b419d748895cb2bb"
+    },
+    "run_options": {
+      "fixture_scene": "dry-rgb-negative-cave",
+      "render_distance": 3,
+      "sprint": true,
+      "fly_seconds": 360,
+      "stop_seconds": 20,
+      "idle_seconds": 5,
+      "yaw": 180,
+      "pitch": -25,
+      "minimum_chunks": 16,
+      "process_timeout": 900,
+      "normal_shutdown": true
+    },
+    "phase_results": {
+      "baseline": {
+        "terminal_exit_code": 0,
+        "engine_rc": 0,
+        "waypoints": 2,
+        "moved_after_start": 0,
+        "ingame_frames": 2010,
+        "elapsed_wall_seconds": 393.66,
+        "perf_log": "perf_20261129-225624_5432.jsonl",
+        "opaque_depth": {
+          "status": "PASS",
+          "checked": 8773,
+          "faults": 0
+        },
+        "bound_field": {
+          "status": "PASS",
+          "checked": 1272,
+          "faults": 0,
+          "bound_gpu": 1272
+        },
+        "independent_rgb": {
+          "status": "PASS",
+          "checked": 1272,
+          "faults": 0
+        },
+        "inspection": {
+          "status": "PASS",
+          "requested": 26,
+          "queued": 26,
+          "verified": 26,
+          "join_strength": "request_readback_frame_pose_png"
+        },
+        "scoped_gates": {
+          "runtime": "PASS",
+          "startup": "PASS",
+          "route": "PASS",
+          "route_path": "PASS",
+          "inspection": "PASS",
+          "fixture": "PASS",
+          "fixture_opaque_depth": "PASS",
+          "normal_shutdown": "PASS",
+          "build_provenance": "PASS"
+        },
+        "shader": {
+          "phase": "baseline",
+          "source": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "installed": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "before_rollback": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "restored": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "tracked_after": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a"
+        },
+        "aggregate_smoke": "UNTESTED",
+        "engine_pid": 5432
+      },
+      "zero": {
+        "terminal_exit_code": 0,
+        "engine_rc": 0,
+        "waypoints": 2,
+        "moved_after_start": 0,
+        "ingame_frames": 2055,
+        "elapsed_wall_seconds": 364.599,
+        "perf_log": "perf_20261129-230356_20528.jsonl",
+        "opaque_depth": {
+          "status": "PASS",
+          "checked": 10206,
+          "faults": 0
+        },
+        "bound_field": {
+          "status": "PASS",
+          "checked": 1579,
+          "faults": 0,
+          "bound_gpu": 1579
+        },
+        "independent_rgb": {
+          "status": "FAIL",
+          "checked": 1579,
+          "faults": 1561
+        },
+        "inspection": {
+          "status": "PASS",
+          "requested": 26,
+          "queued": 26,
+          "verified": 26,
+          "join_strength": "request_readback_frame_pose_png"
+        },
+        "scoped_gates": {
+          "runtime": "PASS",
+          "startup": "PASS",
+          "route": "PASS",
+          "route_path": "PASS",
+          "inspection": "PASS",
+          "fixture": "PASS",
+          "fixture_opaque_depth": "PASS",
+          "normal_shutdown": "PASS",
+          "build_provenance": "PASS"
+        },
+        "shader": {
+          "phase": "zero",
+          "source": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "installed": "1fba0690d6e2329d35632822b9c7c8807df19b9cfba0c5236359cfb789ce774a",
+          "before_rollback": "1fba0690d6e2329d35632822b9c7c8807df19b9cfba0c5236359cfb789ce774a",
+          "restored": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "tracked_after": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a"
+        },
+        "aggregate_smoke": "FAIL",
+        "engine_pid": 20528
+      },
+      "restored": {
+        "terminal_exit_code": 0,
+        "engine_rc": 0,
+        "waypoints": 2,
+        "moved_after_start": 0,
+        "ingame_frames": 1956,
+        "elapsed_wall_seconds": 355.138,
+        "perf_log": "perf_20261129-231100_16332.jsonl",
+        "opaque_depth": {
+          "status": "PASS",
+          "checked": 9420,
+          "faults": 0
+        },
+        "bound_field": {
+          "status": "PASS",
+          "checked": 1569,
+          "faults": 0,
+          "bound_gpu": 1569
+        },
+        "independent_rgb": {
+          "status": "PASS",
+          "checked": 1569,
+          "faults": 0
+        },
+        "inspection": {
+          "status": "PASS",
+          "requested": 26,
+          "queued": 26,
+          "verified": 26,
+          "join_strength": "request_readback_frame_pose_png"
+        },
+        "scoped_gates": {
+          "runtime": "PASS",
+          "startup": "PASS",
+          "route": "PASS",
+          "route_path": "PASS",
+          "inspection": "PASS",
+          "fixture": "PASS",
+          "fixture_opaque_depth": "PASS",
+          "normal_shutdown": "PASS",
+          "build_provenance": "PASS"
+        },
+        "shader": {
+          "phase": "restored",
+          "source": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "installed": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "before_rollback": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "restored": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+          "tracked_after": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a"
+        },
+        "aggregate_smoke": "UNTESTED",
+        "engine_pid": 16332
+      }
+    }
+  },
+  "existing_archive_controls": {
+    "scope": "Four independent single-input negative controls and restoration on sealed native inputs, already replayed from the integrated primary checkout",
+    "report_directory": "C:/Projects/Cubatarium/build/desktop-msvc/parallel-integration",
+    "stale_removal": {
+      "outcome": "PASS",
+      "report": "engine_s6_historical_light_controls.json",
+      "scenario": "stale_removal",
+      "report_sha256": "8bb0522a1c9b2d86fe214c8360fa376607c4f2834bb8faa21c958a5dfad6bfcb"
+    },
+    "air_without_field": {
+      "outcome": "PASS",
+      "report": "engine_air_field_identity_control.json",
+      "report_sha256": "9db693865f61ec81192a7bad3ba10eb98612e230dc48657ce753c5093e950683"
+    },
+    "incorrect_light_binding": {
+      "outcome": "PASS",
+      "report": "engine_floor_light_binding_control.json",
+      "report_sha256": "873c80e22f6fb6d847106cd557497e51ad976c7f95ffc73794b4af6423bd61d0"
+    },
+    "damaged_visual_reference": {
+      "outcome": "PASS",
+      "report": "engine_wet_reference_pack_control.json",
+      "report_sha256": "98c902d36081d25148aec498ee653f18217679d9f8c5d8cca93e1f4e126c9618"
+    },
+    "archive_replayed_controls_total": 6,
+    "integrated_python_tests_passed": 111,
+    "integrated_python_tests_report": "root-python-tests-final.log",
+    "integrated_python_tests_report_sha256": "12e5880c60beddf38b884198880efef4c567e7e2cc2a2708b89a4b2448149fee"
+  },
+  "archive_sha256": {
+    "build/desktop-msvc/s6-03-common-b236-release-build.log": "ff13ad43b65d58150f9838a1b74c98165c762f63711c35cfd0a5011cbe981e23",
+    "build/desktop-msvc/s6-03-common-release-b236-identity/Cubatarium.exe": "ffd5f24c65a169b6b75f23f44eeff61b692973d83bb4303f4729c41fd6fe5536",
+    "build/desktop-msvc/s6-03-common-release-b236-identity/release-provenance.json": "666e1487db5e9ca601c596df107ee538d9115ca9f2e94fb1f7f8829628727a01",
+    "build/desktop-msvc/s6-03-historical-release-1d1e8e0b0/identity.json": "b3dbe3c8857f6aaf7e9aa819705de5eaecc00ae28f96c10d70e9f9235c09432b",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/baseline/bot-route.json": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/baseline/desktop-normal-shutdown.json": "d89690f3f536858995f55af522043910f5716471151a7056f8aee0d831129650",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/baseline/diagnostic_bot.jsonl": "1e163d2e42a1f76de83801cf384d5ec4498366b59db7d2ea81c01d3867139389",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/baseline/fixture.json": "89567b2a6dfa7f527fe1488a103b1f5b84468cfad1508b284bb6ec70cde0f215",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/baseline/flight_sim_report.json": "f43ac37e1465988d5319196f02fd3a7afabc591f159dbcb19ea863fbab4e24fa",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/baseline/hidden-face-inputs.json": "67cde8c2731315084bffa6ffc0af97ca6c933e448a7e8761098937d480cdd802",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/baseline/hidden-face-shader.json": "3ec3996be7142b7a7924e5c3abbc2a43dd25d7f8b4d1e39f7b9f175d55f8fea7",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/baseline/legacy-gates.json": "7e645bebdd474f663183004cef0cdfd1534857afc7868e5c241bf45d80328ee7",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/baseline/logs/perf_20261129-224826_9868.jsonl": "b46f4ec2349ce07129966b2da20410cea41a5c756fe49a19d9fced2af8d52384",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/baseline/route.json": "331cd2d4cde411d513d53a0f6f1912431b95be320ec144e7e4de829f497ea820",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/baseline/smoke-verdict.json": "0fc3efd0ff4a1adb925d864a1b4cb87731b6d94569c97d235b5d7c3f1e8883d7",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/hidden-face-native-verdict.json": "149e6edc1c72d68c9c1179989f9c76537eb8dbf8b0f89a9d4ed41bf41afe47f5",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/bot-route.json": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/desktop-normal-shutdown.json": "6554163428df2946c2fcd38ba6858cfe23762cc7995dbe57da3401dd2dfe13e5",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/diagnostic_bot.jsonl": "eb14287eea68f8b21d5bc7622da4335fa8c46be19e5e246fc511a3c6faab7a04",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/fixture.json": "4a8271436381e56ae2a5dc7ff9af926a5d9dac76563fc9de7e5cbcd899906daa",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/flight_sim_report.json": "62342fbea66834e50720feaca1e6951f5f5ea1cf7d8894d1cdb30212b976fd5d",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/fshader_greedy.omitted-face.glsl": "5728fdcfbfcb9d21c24be5bc46fd68dad92c357fdbfd53757c492e55b2bbbc69",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/fshader_greedy.original.glsl": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/hidden-face-inputs.json": "67cde8c2731315084bffa6ffc0af97ca6c933e448a7e8761098937d480cdd802",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/hidden-face-shader.json": "c98597a4d9d74fe427be4bdadb88aa91105e7f059807ef4169985678593f76ea",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/legacy-gates.json": "253eca78dff4b92802c44b10dd0d7c2e080053efa4e127b909be60e617fbc922",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/logs/perf_20261129-225053_21676.jsonl": "053104a73d7c03ee7f86d7e6950b40f488b763292dbd639a5b863dd90fcbbbad",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/route.json": "5f3614b4ee9c3367d9585d70a07f609950b83fa11eb7acbd48bef1aab702983a",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/omission/smoke-verdict.json": "0fc3efd0ff4a1adb925d864a1b4cb87731b6d94569c97d235b5d7c3f1e8883d7",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/restored/bot-route.json": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/restored/desktop-normal-shutdown.json": "0acc5836584cf95955b7e6f5c3fb981b2648af3e8a4eb6e742f8365901f046f6",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/restored/diagnostic_bot.jsonl": "c24b51c4d4c6a06b548a0275dfffa7d6b4a21457fc76d7137a9d3b56af9a8c3d",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/restored/fixture.json": "538c643eed647b9f82ebc2a11c895a7e94328db93e559ecd7c7d799b25060894",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/restored/flight_sim_report.json": "667a90e23d19c2713146172918a56882c65368d8c40511eddba8d0815e3b982d",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/restored/hidden-face-inputs.json": "67cde8c2731315084bffa6ffc0af97ca6c933e448a7e8761098937d480cdd802",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/restored/hidden-face-shader.json": "4663eb7fd1d2407441280594d693461526bd440a13b5922b2261fbe9146eaafc",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/restored/legacy-gates.json": "7b32236afbf541f5a045e649025a44fd34ccac9434142530469efcc2d782bd7c",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/restored/logs/perf_20261129-225319_24392.jsonl": "46666f78f4cecf0e26bcab16b73c8e4b745f9241d19df7410fa6cc700e19583b",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/restored/route.json": "51d84d3554aec57ba799593be70f46f78597a1eca594252f0f9eb66a62e4d6f5",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/restored/smoke-verdict.json": "0fc3efd0ff4a1adb925d864a1b4cb87731b6d94569c97d235b5d7c3f1e8883d7",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/verified-offline/baseline/joined-opaque-depth.jsonl": "149a844e77ebf87039df5ff7e0f6165f854ed248cb14de0f38d2d8b12e2af1c8",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/verified-offline/omission/joined-opaque-depth.jsonl": "1588b558645e0d8af020b88045cc1082f2ee352654beb84aade80a213bb23d27",
+    "build/desktop-msvc/s6-03-live-hidden-face-common-b236/verified-offline/restored/joined-opaque-depth.jsonl": "617a259a01a9c37524d103b18f2f32b34d11dc04f8adf1d9bcf22b8f7a796bab",
+    "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget-plan/run.py": "e33f863428a787c9b2a2cb47df020c9315963ffa067fc750c5c25cafc4d80edd",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/bot-route.json": "139e20046d39120d404a03ec070679f02e966c06fbca1ac9b419d748895cb2bb",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/desktop-normal-shutdown.json": "3a9e2bcc1fa912dcf31669b494897d9955110e75e35cf36d8ace67ec7cebfad1",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/diagnostic_bot.jsonl": "acac2ceed7c08d5197c16bccf22c9142d2a4add89fe11cee487a2b39c83b998b",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/fixture-depth-reference.json": "1d870210b7c0fe716482e8659abccd2e9404d3cc87ce8b093855110cf9ae5fcd",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/fixture-floor-light-reference.json": "3302ae87af309749148510ecc65d312186b630224a8e084108d58de00c51012b",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/fixture-floor-rgb-reference.json": "5511e729bde8cb36e6c55a6d8a3a002255931910bd653caf44effbf3244ceb3f",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/fixture.json": "115a557437a1c7e473c8108690d6dfccbbdbad057d17c8d4a9bf1a5028841966",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/flight_sim_report.json": "7412efffc0ff7faaefaab1efeb8a2815ceaa544fa8eeddf8607acf203c6d6cec",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/legacy-gates.json": "f9ef0f9c222bcc1bb9d7c912d74e77e620ede66e239ff01d74615d57a0630729",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-225622.5432": "1757c2492098e247c8fa331c90ca04bce0dcec059794c4a6e32149dc9631ac90",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-225754.5432": "919ad8b41e1c246be9e0a6d673fc90dae0d721b4fa2de138735407cf88827bb3",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-225802.5432": "e74ad407884e845d2d9cb2d53e594e1ce8e86aacc9dce31a1b954155fc6815b1",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-225809.5432": "94440813475647d6c1761776adb96c53f4ded3a3f78fd479011dbb826208b9b9",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-225856.5432": "ec74a8c48a3054a580ff675eabb164be3868b7f3b2b529dfc71346bff8b74c04",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230008.5432": "3bfd7fd455da0361732a091e1594453f433823e682c8f704ade35368525a9045",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230156.5432": "d5dd2c9bcde9b0d42998083015cc54c8e3ef7ba5c05b854c1dd2152b419ffdbb",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230231.5432": "fb0556fc99bfe506387cdd835d0138f3f82b37198e0bcdd16c70698c1b0b8a83",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230245.5432": "0fa87e8dec942394c2912388242f63a785a49f6aba226825a72cf230a960fa74",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/logs/perf_20261129-225624_5432.jsonl": "022264d3d9232bfcca5f767b3d84d01b1c64834212b06ac4502bab37e3ea2e8b",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/ordered-route-path-evidence.json": "b506f7ffc135f81550e608c80006c9b6d9087fb86011eba285670f67dc3f89f5",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/route.json": "83ade8970ef06c5342dbf8d1fadf443ae8b47aaa902545fa0d9c6382861d0ee7",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/smoke-verdict.json": "583925a6b9a5db63932b73f1cd6e088342eeb54696add418e8f5c6a69cb783c1",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/zero-blocklight-shader.json": "3ec3996be7142b7a7924e5c3abbc2a43dd25d7f8b4d1e39f7b9f175d55f8fea7",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/bot-route.json": "139e20046d39120d404a03ec070679f02e966c06fbca1ac9b419d748895cb2bb",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/desktop-normal-shutdown.json": "9661ace471625c3e4f22a0e28fa895f076775f9eec058bd13890970d4edbc2f8",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/diagnostic_bot.jsonl": "b467be6cf9af81de60a2ff861a1238f899f0a47643ef8b3d3361f0c4a77487f4",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/fixture-depth-reference.json": "270b9d8bfb9dc28d055876832c72a24f11743b0ca5106a0a92e4bae409cacab2",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/fixture-floor-light-reference.json": "fea2c458a2875f45848180acb594d2c268bd89d0fff59d6a340afe14bf12636f",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/fixture-floor-rgb-reference.json": "0fc1c0e76bf1e30d53e6c1b56f22ce60b90c9f3732a3a294c70177ccbb5345d6",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/fixture.json": "7f1c18dbf5e61c5a3c76d02c91647c8b62b3f1379322d2cf6f11de6d986a4e63",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/flight_sim_report.json": "1e7573928a520400035e647bc7bd0c84dae34e0a09ee5ce990a3de2da8a8db74",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/legacy-gates.json": "68eb23db4da4b691fa8b822b4def862ded55c7acd15f8ad6175446e65988999c",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-231059.16332": "9434d6e21d58fb055f2fad9d23df867347d48ee0118c7bcd7496b958fc4a8edf",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-231234.16332": "87893495dcc8c214e93d30bb5a98304619529206144b5795d30a6d060d07c7c4",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-231243.16332": "22f20c748d629ab7ab758f1d219898bb71581f11522e4371e2d57f63fd8d5844",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-231257.16332": "3c49513d7dfc2fe30f6dda8a86dc23649ba1f041ca1e10761fb5aee0b7c231bb",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-231340.16332": "ceabcf19ffb85247fe41ab9dc74d24a8f0e7ca987335ec02706a04db8306cbb9",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-231457.16332": "5ec419f493d4d8fc69b77e96e6ed550eb880b58a85caf920577a48fb66fffd17",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-231617.16332": "c593e998018041d31bee9d834fd9687ef4fc83ca6216706c914b3a7fa0403ccf",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-231632.16332": "6601a8a53e234cb8034e7c14cfd034aaa8e917a0f38740ea197ef0829c4eb316",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-231646.16332": "a458ecb0313b997b4153ec20734b358dd52f549aff0d136343f3c636dc409ca4",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/logs/perf_20261129-231100_16332.jsonl": "57fce35285d88539ae7aa7e5b1ee4817415b4ff9dba0024d1d55767eff4e4623",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/ordered-route-path-evidence.json": "5d0c32c69b2e5fcdbb213dd6659538cef9da162ed693ddcd13c2b023b6cedbc1",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/route.json": "2ab27b39cdded05b01f5415551aa89b63b7dabe9806d731ea92d4f2676378b3f",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/smoke-verdict.json": "111085827955d24806e12ca2073739fec5535308db2f67d6f39855108ac88e43",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/restored/zero-blocklight-shader.json": "4663eb7fd1d2407441280594d693461526bd440a13b5922b2261fbe9146eaafc",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero-blocklight-native-verdict.json": "648e283631cca60c1bb6d1f3870831e921562872109b50ca5e5a311453a10688",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/bot-route.json": "139e20046d39120d404a03ec070679f02e966c06fbca1ac9b419d748895cb2bb",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/desktop-normal-shutdown.json": "4164a1f316e2cecffd809ce8e59e35f06257115a3e801bc7775639b2382ba45c",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/diagnostic_bot.jsonl": "93d5a01bb7350b77f376d46071e8bf9b1471075426be031f26768ae32ac97e89",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/fixture-depth-reference.json": "9bfd9460983deb140c3a555a0cba75703ae17666b881d803030d71a1965c21b6",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/fixture-floor-light-reference.json": "d0456b567c12cbd76d2f206365652e618405bbd711bf02920884e9429a774794",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/fixture-floor-rgb-reference.json": "c7987769379636a0a91737c81a0be6ecfc8d58223847ccab401658b4e8c415dc",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/fixture.json": "b7f713095978f80a5daf9d442d53e04a4fc151e5b69a902f6884184c8b8cbe38",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/flight_sim_report.json": "529d66941228e5def31651ee1054ddddf25acf1c23922fc64c4c91e4af3262d4",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/fshader_greedy.original.glsl": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/fshader_greedy.zero-blocklight.glsl": "1fba0690d6e2329d35632822b9c7c8807df19b9cfba0c5236359cfb789ce774a",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/legacy-gates.json": "785af7780ac64859d5eab0ef588cea0d2370b5cd42e55db2623e18a75aff8032",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230354.20528": "bbf352148b574e6aa55fe907723d3e770f380b8194756ebd5df056a388e6dd82",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230524.20528": "8ee56b95af5b388ac984ddf5b4312da3ed984d054f412eaac91149132b5154fe",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230533.20528": "070a9880aa9554f6ee32cdc3e55d757c962f6b02abf285f8d9395e56a9538584",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230540.20528": "cc94f1b49231614a047aeb0807d817503c699755125d7c809a9dba370efc0943",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230628.20528": "b1168ee93d363919d07834b41f64f8e8c54b98f0975dbfaf6e48e0dd696cc712",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230734.20528": "45fd3c558ba7367bfb158b1fe25c2c43178d875f9d70296196c2cc37a0e30a15",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230908.20528": "6de7011e33472670bc08f7631d0b58026c1ffb5bbcd056f9c1a6c9b7fed4216a",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230935.20528": "c11dc9c04a80480ce99d5c65ab1d99e819cc8752a21b6bdfa668fddc0abdae3a",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-230949.20528": "7e18bff16e925a75ae2a66033e916c9eee88c8906fae11878593642d43bfc6a9",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/logs/perf_20261129-230356_20528.jsonl": "ecca987518c2eb01fdda70ec9ba3c070bed62fe61c2b266e1ee0e4c06f47b988",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/ordered-route-path-evidence.json": "39869f0e51d4094ea909b136b24512527d82c88ad0230336b29fc3ba3d288018",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/route.json": "d63e6045a45d23c50a0cd03b8521bdc02259e375bed855d933c7a00f99984bd1",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/smoke-verdict.json": "3415340019f2aee3e612c48fcdbf52b39328f2cd3db0dc6942d18f1c35275e6a",
+    "build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/zero/zero-blocklight-shader.json": "a340db88d8c56d086011be800757dabae7bc5fb1c6d3195ce1d584e9a9ae92ee"
+  }
+}

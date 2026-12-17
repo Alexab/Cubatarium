@@ -1,0 +1,29 @@
+{
+  "base": "939e49a0d",
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target root_storage_source_test legacy_fp_item_field_driver_test --parallel 8",
+    "build/desktop-msvc/Release/root_storage_source_test.exe build\\desktop-msvc\\a09-actor-inline-r1\\root.json",
+    "build/desktop-msvc/Release/legacy_fp_item_field_driver_test.exe --creature-preview-light-isolation C:\\Projects\\Cubatarium build\\desktop-msvc\\a09-actor-inline-r1\\preview.json"
+  ],
+  "timeouts": [
+    1200,
+    240,
+    240
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-actor-inline-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_RELOAD_PROGRESS_2026_12_13.json",
+    "sha256": "b7086ff92ad1976c808c17fa3b0d01196871e7f8f4e6ec96808e0935ffa0510d",
+    "bytes": 5631
+  },
+  "cases": [
+    "geometry root embedded queue and separate vector",
+    "clear and destruction",
+    "local preview queue distinct from world pass",
+    "existing preview isolation controls"
+  ],
+  "gates": [
+    "Root ordinary request includes queue exactly once. Reject extra inline charge and unrelated local queue. Actual vector allocation equals census after clear and before destruction.",
+    "Preview submission via existing QA hook on additional draw, released after render. Preserve unmodified image controls. Source-only attribution for local bounds and ItemLab."
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_SKY_FLIGHT_RESULT_2026_12_16.json",
+    "sha256": "960b9d1b7e2e7df2f955f746502944f601cd6f4267947bc4eadfde03273e2648",
+    "bytes": 31490
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkLighting.cpp",
+      "sha256": "07c7c9b4064dbe5b5b91da5bda69ce5a9f32e1a19c92110d119d4108e826cc7f",
+      "bytes": 18480
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ChunkLightingPropagationTest.cpp",
+      "sha256": "d2521f590cff37748339464eae6508f4b9e940a8374a1e1a650772320d01683b",
+      "bytes": 64664
+    }
+  ],
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "relight_result_install_test",
+      "chunk_lighting_propagation_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\chunk_lighting_propagation_test.exe",
+      "--edit-contract"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "relight_result_install_test",
+      "chunk_lighting_propagation_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\chunk_lighting_propagation_test.exe",
+      "--edit-contract"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build\\desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(relight_result_install|chunk_lighting_propagation|light_(sync-noop|sync-neighbor|sync-halo|unknown-boundary|sparse-sky|sync-parity|edit-contract|edit-memory|six-faces))_test$",
+      "--output-on-failure",
+      "--no-tests=error",
+      "--timeout",
+      "180"
+    ]
+  ],
+  "logs": [
+    "before-build.log",
+    "before.log",
+    "after-build.log",
+    "after.log",
+    "ctest.log"
+  ],
+  "timeout": [
+    1800,
+    120,
+    1800,
+    120,
+    1200
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-mixed",
+  "criteria": "Mixed edits with independent complete left and stale right. Baseline must replace left context, fixed must retain exact complete padded sky/block proof and recompute stale outputs. Compare all padded cells to full capture. Exclude no missing or transient proofs from partial solve. Existing full batch reuse, read halo, unknown geometry, six faces and 11 Release cases preserved. Native repeat follows."
+}

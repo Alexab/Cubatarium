@@ -1,0 +1,65 @@
+{
+  "schema": "s4.02.limit.q03-q05.packed-async-range-pass-c.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_WINDOWS_RELEASE_PACKED_ASYNC_RANGE_BOTH_PASSES_PASS",
+  "scope": "Both actual asynchronous packed cache finishes after ordinary draw-range allocation refusal on the Windows Desktop persistent PBO path",
+  "identity": {
+    "production_commit": "d98da2f8d5de9a391f2c189f5e8fa6f3227f7dbb",
+    "fixture_commit": "668da595bf9acea89657372c692c51a6adf6759e",
+    "original_pass_b_certificate_commit": "01745153ae724f45a82bb591f64e2edc5ed7ca04",
+    "fixture_target": "decor_mesh_integration_test",
+    "fixture_config": "Release",
+    "fixture_argument": "--gpu-packed-async-range-driver",
+    "ctest": "gpu_packed_async_range_driver_test",
+    "allocator": "MSVC STL 145/202604 x64 Release iterator debug level 0",
+    "renderer": "AMD Radeon (TM) Graphics",
+    "gl": "4.3.0 Core Profile Context 22.20.27.09.230330",
+    "native_fixture_seconds": 0.40
+  },
+  "proof": {
+    "build_exit_code": 0,
+    "process_exit_code": 0,
+    "actual_pass_b_range_refusal_prefixes": 3,
+    "actual_pass_c_range_refusal_prefixes": 3,
+    "actual_pass_c_fallback_counter_waits": 3,
+    "actual_pass_c_quad_waits": 3,
+    "actual_refusal_prefixes_total": 6,
+    "actual_credit_pairs_retained": 6,
+    "old_draws_preserved_byte_for_byte": 6,
+    "same_owner_successor_publications": 6,
+    "persistent_mapped_slots": 8,
+    "actual_readback_leases_reused": 8,
+    "pass_b": "The three original Kicked cases run with actual worker captures and credits. A real second-fence wait arms each selected range allocation prefix in the first cache finish pass.",
+    "pass_c": "Each case begins with one actual worker packet in Queued without a staging slot or fence. The fixture sets the existing column pressure input that permits the second finish pass. Its GL wrapper declines the initial counter fence creation to take the existing inline counter-readback fallback. Both subsequent GLsync objects originate from the real driver. The wrapper flushes the actual command stream and forwards the original counter wait at 8,000,000 ns and the original quad wait at 0 ns. Both must report signaled on the driver. The cache's Kick count advances exactly once in the same call that reaches the range allocation.",
+    "failure_and_retry": "The fixture captures the original queued inputs and the final Kicked owner at the quad-wait boundary. Refusal frees the partial range heap down to the pre-range live allocation state. It retains the exact Kicked packet, snapshot bytes, immutable inputs, catalog, both credit guards, job, revision, staging and PBO generations, and old live GPU geometry. The fully consumed quad fence is deleted once. The next ordinary drain publishes the same staging generation once and returns both credits to their baseline."
+  },
+  "storage_scope": {
+    "actual_authored_faces": 64,
+    "observed_retained_range_capacity_bytes": 1152,
+    "source_fixture_upper_bytes": 1920,
+    "source_full_ordinary_ranges": 2048,
+    "source_full_old_and_new_requested_bytes_upper": 73758,
+    "source_full_retained_requested_capacity_bytes": 44247,
+    "scope": "The full-domain values are source-derived for fresh output on the pinned profile. The actual driver cases use 64 authored faces with three real range allocation prefixes in each pass."
+  },
+  "artifact_sha256": {
+    "build/desktop-msvc/s4-packed-async-range/release-build-r2.log": "db8a08fe6471ffc8a582af378736b1c5911ba3fa65ec68fd787aa7fa62d16e96",
+    "build/desktop-msvc/s4-packed-async-range/decor-pass-c.exe": "273d417e1e08837a8b62f45ea281ed7922c89fd9bd7f4a92658233c7f9e265e2",
+    "build/desktop-msvc/s4-packed-async-range/actual-gl-ctest-r2.log": "1e3d33a2f5b6da986a9fc01984a8c7a4469ea6d748953f594d85d0829c8dc2e3",
+    "build/desktop-msvc/s4-packed-async-range/actual-gl-last-test-r2.log": "2d3fc0826a8b0ec051dfde87e69b0abb8e311da36c0f38147436036d7aad740b"
+  },
+  "scoped_source_sha256": {
+    "src/Render/Mesh/GpuMeshPipeline.cpp": "619d706d7ac665314d049601342201de70b568938874093054e19467aa180f04",
+    "src/Render/Mesh/GpuMeshPipeline.h": "cf1e7dcdb40a08968e1f315652eaee4da2f6fd8ace390174eb9143a2147a9538",
+    "src/Render/Mesh/ChunkMeshCache.cpp": "71bc3452bda84cc2dad6ba8dc4773b5cec48bbf8660feb249644ee850fc2f83c",
+    "src/Test/GpuPackedAsyncRangeFixture.h": "ca67fe50fb511e970bd18320879d68a952819ff8123ec06eee45a8e383e4089f",
+    "src/Test/DecorMeshIntegrationTest.cpp": "ef61a1be5fa69c80b98a469e416bc0585bf145293068ac837e265ac1fb2a513b",
+    "src/Test/GpuPackedSyncFinishFixture.h": "77dd42e927a0e2b99df1ce6306ab5d44d6b464c0fdda838cf2a62417bf2d900d"
+  },
+  "prior_certificate_sha256": {
+    "docs/streaming/S4_02_Q03_Q05_PACKED_ASYNC_RANGE_2026_11_30.json": "609f54ed9a639f1f0e6c9eec73a8bd2eb87873cd5c6bb7516d0e066b518ccc5d"
+  },
+  "remaining_scope": [
+    "The optional histogram path, mutable PBO behavior, GPU driver and whole-process memory, Full physical light, GLES and overall S4.02 retain their separate acceptance criteria."
+  ]
+}

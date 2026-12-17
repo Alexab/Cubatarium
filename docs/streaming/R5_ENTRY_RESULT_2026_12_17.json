@@ -1,0 +1,424 @@
+{
+  "scope": "Passed second and third entry. R5 remains open. Fourth save blocked on edited sections absent in memory.",
+  "contract": {
+    "path": "docs/streaming/R5_ENTRY_2026_12_17.json",
+    "sha256": "0526c9784866edb84407f1187946a381858a53fa3a042c68849781c178034d40"
+  },
+  "before": "5767ca7812206c70effeff16232607e6fe014e3d",
+  "inputs": [
+    {
+      "path": "src/Render/Mesh/ChunkMeshCache.cpp",
+      "sha256": "42d9568f1cc7c8ca6530dfbd80945311c448b25d059ab7eb2eee49f5a1c1be08"
+    },
+    {
+      "path": "src/Render/Mesh/MeshGpuPacketBudget.h",
+      "sha256": "1f2d01c3f5c8841dd07d44701fff05e3b11a3cd36814e336c45bdae9aa749c49"
+    },
+    {
+      "path": "src/Test/DecorMeshIntegrationTest.cpp",
+      "sha256": "cab4f35547186cde5cb66e475f6ab96ceb279e5dc413be5b4aa0735d0e68d99a"
+    }
+  ],
+  "build": {
+    "path": "build/desktop-msvc/r5-entry-17/Cubatarium.exe",
+    "sha256": "8441aaaafe8a889095d789655f97356392606d49f6d917d71e72d80a45d016aa"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "start": "2026-12-17T16:35:14.424269",
+      "exit": 0,
+      "seconds": 72.39,
+      "log": {
+        "path": "build/desktop-msvc/r5-entry-17/build.log",
+        "sha256": "28fe1e0570dabec512e66ab173bdabe07a5ba82e711203473a20bcdb01a7e044"
+      }
+    },
+    {
+      "name": "cycles",
+      "start": "2026-12-17T16:37:22.021291",
+      "exit": 1,
+      "seconds": 486.02,
+      "log": {
+        "path": "build/desktop-msvc/r5-entry-17/cycles.log",
+        "sha256": "fdfcfb860a7fb51818b2674abf659d8ed88e43619980e06fa7ea3138714576dc"
+      }
+    },
+    {
+      "name": "entry-build",
+      "start": "2026-12-17T16:36:31.096275",
+      "exit": 0,
+      "seconds": 42.23,
+      "log": {
+        "path": "build/desktop-msvc/r5-entry-17/entry-build.log",
+        "sha256": "d8515c70a4d3b913cf0929e91ca64369a778fad1829f5bbd02e3fa44190e1a2d"
+      }
+    },
+    {
+      "name": "entry-tests",
+      "start": "2026-12-17T16:37:15.922953",
+      "exit": 0,
+      "seconds": 3.5,
+      "log": {
+        "path": "build/desktop-msvc/r5-entry-17/entry-tests.log",
+        "sha256": "2a282ad063d121679077807c206890229e4d2f0b23906abedac394ff7b2e6390"
+      }
+    },
+    {
+      "name": "tools",
+      "start": "2026-12-17T16:35:10.715634",
+      "exit": 0,
+      "seconds": 2.88,
+      "log": {
+        "path": "build/desktop-msvc/r5-entry-17/tools.log",
+        "sha256": "aba674c80acd86991dec9948e1bd0eb524a4ab4bf645cf820caeb77576729076"
+      }
+    }
+  ],
+  "R5": {
+    "raw": {
+      "path": "build/desktop-msvc/r5-entry-17/cycles/menu-cycles.jsonl",
+      "sha256": "9eb98f1d28b58eb48ea96c036b243494190c51cc6ab858d4c9e5bf27f5d5d558"
+    },
+    "observations": [
+      {
+        "phase": "world",
+        "pid": 14780,
+        "cycle": 0,
+        "hold": 2.014987700000006,
+        "complete": true,
+        "private": 748347392,
+        "0_70932_0_local": 360591360,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 360591360,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 2079,
+        "light_fields": 2092,
+        "vertices": 379352,
+        "buffers": 167,
+        "images": 2077,
+        "buffer_bytes": 173683396,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 14780,
+        "cycle": 0,
+        "hold": 5.000089200000005,
+        "complete": true,
+        "private": 748347392,
+        "0_70932_0_local": 360591360,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 360591360,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 2079,
+        "light_fields": 2092,
+        "vertices": 379352,
+        "buffers": 167,
+        "images": 2077,
+        "buffer_bytes": 173683540,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "world",
+        "pid": 14780,
+        "cycle": 1,
+        "hold": 2.008728899999994,
+        "complete": true,
+        "private": 718581760,
+        "0_70932_0_local": 376324096,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 376324096,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1132,
+        "light_fields": 1149,
+        "vertices": 228544,
+        "buffers": 167,
+        "images": 2077,
+        "buffer_bytes": 173677924,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 14780,
+        "cycle": 1,
+        "hold": 5.000144500000005,
+        "complete": true,
+        "private": 718581760,
+        "0_70932_0_local": 376324096,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 376324096,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1132,
+        "light_fields": 1149,
+        "vertices": 228544,
+        "buffers": 167,
+        "images": 2077,
+        "buffer_bytes": 173678068,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "world",
+        "pid": 14780,
+        "cycle": 2,
+        "hold": 2.0183792999999923,
+        "complete": true,
+        "private": 740114432,
+        "0_70932_0_local": 376324096,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 376324096,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1126,
+        "light_fields": 1142,
+        "vertices": 228648,
+        "buffers": 199,
+        "images": 2077,
+        "buffer_bytes": 173688580,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 14780,
+        "cycle": 2,
+        "hold": 5.000296999999989,
+        "complete": true,
+        "private": 740114432,
+        "0_70932_0_local": 376324096,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 376324096,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1126,
+        "light_fields": 1142,
+        "vertices": 228648,
+        "buffers": 199,
+        "images": 2077,
+        "buffer_bytes": 173688724,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "world",
+        "pid": 14780,
+        "cycle": 3,
+        "hold": 2.0143342000000075,
+        "complete": true,
+        "private": 764321792,
+        "0_70932_0_local": 376324096,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 376324096,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1102,
+        "light_fields": 1119,
+        "vertices": 228576,
+        "buffers": 199,
+        "images": 2077,
+        "buffer_bytes": 173688668,
+        "image_bytes": 62492668
+      },
+      {
+        "phase": "menu",
+        "pid": 14780,
+        "cycle": 3,
+        "hold": 5.000387500000045,
+        "complete": true,
+        "private": 764321792,
+        "0_70932_0_local": 376324096,
+        "0_70932_0_non_local": 0,
+        "0_39030_0_local": 376324096,
+        "0_39030_0_non_local": 0,
+        "0_42790_0_local": 0,
+        "0_42790_0_non_local": 0,
+        "chunks": 1102,
+        "light_fields": 1119,
+        "vertices": 228576,
+        "buffers": 199,
+        "images": 2077,
+        "buffer_bytes": 173688812,
+        "image_bytes": 62492668
+      }
+    ],
+    "range_last_four": {},
+    "sessions": [
+      {
+        "cycle": 0,
+        "phase": "begin",
+        "schema": "flight-menu-cycles.v1",
+        "warmup": true,
+        "world": "EngineSmoke_875b0655868c4739940e6e2ca98dcbf4"
+      },
+      {
+        "cycle": 0,
+        "eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "load_seconds": 91.7190647,
+        "phase": "entered",
+        "warmup": true
+      },
+      {
+        "cycle": 0,
+        "eye": [
+          20.997774124145508,
+          74.41742706298828,
+          51.20014953613281
+        ],
+        "frames": 797,
+        "max_gap_ms": 81.87689999999748,
+        "minimum_x": -25.916643142700195,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 21.25634629999999,
+        "warmup": true,
+        "waypoints": 3
+      },
+      {
+        "cycle": 1,
+        "eye": [
+          20.997774124145508,
+          74.41742706298828,
+          51.20014953613281
+        ],
+        "load_seconds": 93.83611690000001,
+        "phase": "entered",
+        "warmup": false
+      },
+      {
+        "cycle": 1,
+        "eye": [
+          21.007986068725586,
+          74.41742706298828,
+          51.20014572143555
+        ],
+        "frames": 940,
+        "max_gap_ms": 57.20900000000029,
+        "minimum_x": -25.85640525817871,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 20.2946005,
+        "warmup": false,
+        "waypoints": 3
+      },
+      {
+        "cycle": 2,
+        "eye": [
+          21.007986068725586,
+          74.41742706298828,
+          51.20014572143555
+        ],
+        "load_seconds": 82.65650269999998,
+        "phase": "entered",
+        "warmup": false
+      },
+      {
+        "cycle": 2,
+        "eye": [
+          20.99298095703125,
+          74.41742706298828,
+          51.199989318847656
+        ],
+        "frames": 806,
+        "max_gap_ms": 47.5966999999855,
+        "minimum_x": -25.941869735717773,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 20.452500600000008,
+        "warmup": false,
+        "waypoints": 3
+      },
+      {
+        "cycle": 3,
+        "eye": [
+          20.99298095703125,
+          74.41742706298828,
+          51.199989318847656
+        ],
+        "load_seconds": 82.2389804,
+        "phase": "entered",
+        "warmup": false
+      },
+      {
+        "cycle": 3,
+        "eye": [
+          20.893213272094727,
+          74.41742706298828,
+          51.19990539550781
+        ],
+        "frames": 818,
+        "max_gap_ms": 51.29460000000563,
+        "minimum_x": -25.9562931060791,
+        "phase": "returned",
+        "relocations": 0,
+        "seconds": 20.368987199999992,
+        "warmup": false,
+        "waypoints": 3
+      },
+      {
+        "cycle": 4,
+        "error": "Terrain is incomplete. Local edits and saved terrain were preserved; retry saving before leaving.",
+        "phase": "save_error",
+        "seconds": 16.882206499999995,
+        "warmup": false
+      }
+    ],
+    "completed": false,
+    "cycles": 3,
+    "failed_attempt": 4,
+    "terrain": [
+      {
+        "automatic": false,
+        "disk_top": 3,
+        "emerge": 3,
+        "gaps": 256,
+        "slices": [
+          {
+            "decoded": false,
+            "edited": true,
+            "non_air": -1,
+            "y": 2
+          },
+          {
+            "decoded": false,
+            "edited": true,
+            "non_air": -1,
+            "y": 3
+          }
+        ],
+        "unresolved": false,
+        "xz": [
+          -5,
+          1
+        ]
+      }
+    ],
+    "trace": {
+      "path": "build/desktop-msvc/r5-entry-17/cycles/menu-cycles.jsonl.terrain",
+      "sha256": "77ec5e58703055f158a975122068aba9145988cf51a91bab8f0aa072d87534a0"
+    },
+    "attempts": 7,
+    "gpu": {
+      "profile": {
+        "path": "build/desktop-msvc/r5-entry-17/gpu-sample.jsonl",
+        "sha256": "8405156ed1311a3ada10d877d0160dc08f81c24c88b3cac14fab2c3339e0a592"
+      },
+      "observed": 67,
+      "queued_remesh": 0,
+      "unforced_submissions": 3
+    }
+  },
+  "config_and_world_preserved": true
+}

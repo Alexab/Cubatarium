@@ -1,0 +1,69 @@
+{
+  "status": "REGISTERED_BEFORE_T07_FIVE_SOURCE_JOIN",
+  "head": "6a7622bde759c3a842a3fedb405d270455e66dc1",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.h",
+      "bytes": 17730,
+      "sha256": "a551ab5b9644b201325fa1035daf760813b207b819dee5b550566e04ef547478"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "bytes": 403009,
+      "sha256": "e2a08013fa7ba3636eb720584d455e227f6aff952e29dcac2b2a1a44b047f272"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-registration-r1\\preimages\\src\\World\\Streaming\\ColumnRetentionOwnerSource.h",
+      "bytes": 1909,
+      "sha256": "0f7a2c632d069df74c64ec30a7239a694de61f740ecaf749805761e02523ab3d"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-registration-r1\\preimages\\src\\World\\Streaming\\ColumnRelightProducerSource.h",
+      "bytes": 1885,
+      "sha256": "c40103251188906c6140584fb819fc6bf1fcf389e0d2ccb44c34f4c649002427"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-registration-r1\\preimages\\src\\World\\Streaming\\TerrainAdmittedUnionSource.h",
+      "bytes": 3313,
+      "sha256": "57f5b30e64ba29dc7284b983e6028afa8f6cec041b4c45d985aebeb6b00a2077"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-registration-r1\\preimages\\src\\Test\\CooperativeTerrainInputSourceFixture.h",
+      "bytes": 15331,
+      "sha256": "ab992fb02e4ab621f3872d0b202cb2266a8927207613df02c95475086f09eb0d"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-five-join-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 54056,
+      "sha256": "9d55a2dffbb4c9371d2096f69ffae4ac794ff4499d26e0631212e71c92f398d7"
+    }
+  ],
+  "expression": "Checked I+T+G+R+IO strictly below UINT64_MAX:actual ColumnRetentionOwnerSource.InterestColumnsUpper;accepted TerrainAdmittedUnionSource.ColumnsUpper;its actual scheduler GenerationOwnerSource.PendingColumnsUpper (explicit absent scheduler0);accepted ColumnRelightProducerSource.ColumnsUpper;its actual TerrainIoInstallSource.CoarseGuardColumnsUpper. Overlap conservative.",
+  "binding": [
+    "Borrowed source holds actual five-cell guard invocation,column/focus/radius,terrain snapshot and relight snapshot. Generation and IO reuse exact actual owner snapshots already inside Terrain;no duplicate captures.",
+    "Require identical world/streaming/manager/persistence,weak manager clock,frame,streaming revision and input revision. Live validators bind all actual owners and actual column/focus/radius caller context.",
+    "No live cardinality census,attempt totals,historical peaks,new quotas,queues,per-record fields or changes to guard/retirement decisions."
+  ],
+  "cases": {
+    "F01": "Actual configured world,all five numeric operands known with independent expected sum and exact actual context;idle numeric sources use real future producer caps.",
+    "F02": "Same world and context with real terrain+interest,pending generation,accepted parked relight and parked IO plan. Actual shared guard witnesses cover bits1/2/4/8/16;real records survive actual retirement under each family.",
+    "F03": "Eight passive composite/currentness queries allocate0,preserve world/clock/credit owners,and invoke no producer extent computation. Price borrowed source value;owned layouts unchanged.",
+    "F04": "Actual generation cap decrease with retained states and relight lossless completed mode reject whole qualification without lost work;restore exact inputs. Real cancellation/ACK and frame/manager mutation invalidate old snapshots.",
+    "F05": "Full packet missing contribution,foreign world/service/clock/frame/input revision/focus/radius/column,forged values and checked interest/product/component/sum overflow reject. Expired manager and restored positives.",
+    "F06": "Frozen Windows Release new join plus affected old interest/generation+IO/relight/guard and19 Terrain routes;canonical Release;independent original-scope source review,receipt->four authority docs->commit->postcommit witness. T08 final C08 reconciliation separate."
+  },
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --column-five-source-bound <fresh>/five.json",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "unit_process": 1200,
+    "desktop": 2400
+  },
+  "full_S0_S6_scope_preserved": true,
+  "C08_complete": false,
+  "K02_complete": false
+}

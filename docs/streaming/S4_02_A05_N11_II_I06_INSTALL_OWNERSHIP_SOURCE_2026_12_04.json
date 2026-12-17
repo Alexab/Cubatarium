@@ -1,0 +1,142 @@
+{
+  "schema": "s4.02.a05.n11-ii.i06.install-ownership-source.v1",
+  "status": "PASS_SCOPED_N11_II_I06_ACTUAL_INSTALL_OWNERSHIP_SOURCE",
+  "date": "2026-12-04",
+  "source_commit": "c8c1b3750e0a9e71c425da04200e24bbe40037d9",
+  "source_sha256": "32e25cb2a212afe29ecde56ba8121576ea4d0950d53e4aeb903e2367871ffd3b",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N11_II_I06_INSTALL_OWNERSHIP_CONTRACT_2026_12_04.json",
+    "size_bytes": 5736,
+    "sha256": "3e1b39692eb9659f5527ef9e8ff5e7e886f1440db82560d679e0374e1c9a0fb2"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i06-install-ownership-execution-r1/checkpoint-r1/i06-acceptance.json",
+    "schema": "a05-n11-i06-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N11_I06_INSTALL_OWNERSHIP_SOURCE"
+  },
+  "acceptance_precondition": "This receipt and6/8 N11 case count require committed witness linking all8 subchecks,frozen source/builds,actual decoded/partial/AIR/retry/cancel/folder/world/last-physical transitions,affected source and original full World/IO/root/signed storage consumers,and committed receipt/plan/index/ledger. N11 OPEN,phaseII3/3,phases2/3,A05 unchanged10/32.",
+  "accepted_increment": "Existing private exact-frame codec authority supplies decoded write source without new frame fields;mutated/default/foreign/incomplete frames cannot qualify. Actual validated disk installer addresses exactly one target slice/column;indexed absent AIR uses same exact target and is not full decoded completeness. Checked addressability precedes coordinate arithmetic in real binary/JSON decoders and actual apply. Fixed O(1) current-world source joins accepted read/save admission caps and actual resident revision;does not initialize IO,census payloads or retain strong owners. Partial plan columns32,physical read columns256 and overlapping terrain-IO owner obligations1280 are conservative producer bounds,not global N. Actual binary/JSON four-slice signed reads install AIR/geometry into one resident column. Partial AIR cancellation retires only exact unchanged demand-owned AIR;3 escaped results remain physical after plan retirement,and last alias retains1 credit until final release. Pre-existing AIR,local edits,retain-for-save and geometry overlap survive cancellation;partial profile save refuses. Actual invalid frame produces real retry/new cancellation owner and transfers3 exact AIR receipts;cancel retires them or repaired real retry completes the profile. Folder switch/new same-coordinate and same-id demand rejects old results while old alias remains included after successor plan retires. Retired world source fails even while old physical counter remains alive;last alias releases old counter. Foreign cancel/outside-radius/abort makes source association unknown. Actual CCHK1-3 and sparse JSON remain compatible;original full signed storage tests PASS.",
+  "accepted_N11_case": "I06",
+  "I06_subchecks": [
+    {
+      "id": "L1",
+      "status": "PASS"
+    },
+    {
+      "id": "L2",
+      "status": "PASS"
+    },
+    {
+      "id": "L3",
+      "status": "PASS"
+    },
+    {
+      "id": "L4",
+      "status": "PASS"
+    },
+    {
+      "id": "L5",
+      "status": "PASS"
+    },
+    {
+      "id": "L6",
+      "status": "PASS"
+    },
+    {
+      "id": "L7",
+      "status": "PASS"
+    },
+    {
+      "id": "L8",
+      "status": "PASS"
+    }
+  ],
+  "prior_I05_accepted_receipt": {
+    "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_ADMISSION_SOURCE_2026_12_04.json",
+    "size_bytes": 8515,
+    "sha256": "44d6eeb2daa033d3014a44d0c708d556f148a51e8194e77c831ddacd0f82f69f"
+  },
+  "prior_I05_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r3/checkpoint-r1/i05-acceptance.json",
+    "schema": "a05-n11-i05-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N11_I05_SAVE_ADMISSION_SOURCE"
+  },
+  "acceptance": {
+    "actual_decoded_columns": 1,
+    "actual_indexed_absent_columns": 1,
+    "partial_plan_columns_upper": 32,
+    "physical_read_columns_upper": 256,
+    "overlapping_terrain_io_owner_columns_upper": 1280,
+    "upper_is_not_global_N": true,
+    "query_count": 8,
+    "query_requests": 0,
+    "engine_instance_fields_added": 0,
+    "buffer_frame_fields_added": 0,
+    "actual_formats": [
+      "binary",
+      "json"
+    ],
+    "legacy_versions_and_sparse_json": 4,
+    "overlap_modes": 4,
+    "retry_modes": 2,
+    "partial_save_refused": true,
+    "world_and_folder_retirement_and_last_physical_owner": true,
+    "foreign_cancel_abort_ingress": true,
+    "source_omission": "EXPECTED_FAIL_ACTUAL_DECODED_INSTALL_ROW_DATA_PRESERVED",
+    "exact_restore": true,
+    "affected_read_save_io_sources": "PASS",
+    "original_full_world_consumer": "PASS_EXACT_ORDINARY_BYTES_REFUSAL_RETRY_FINAL0",
+    "original_full_io_consumer": "PASS",
+    "original_full_root_consumer": "PASS_ACTUAL_COALLOCATIONS_CONTAINMENT_FINAL0",
+    "original_full_negative_height_consumer": "PASS_NATIVE_ORIGINAL_OK_MARKER"
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i06-install-ownership-execution-r1/independent-verification.json",
+    "size_bytes": 17918,
+    "sha256": "f3afc9f028134a92b1c72736872cea6d9fb6cb2f22459ebd4404ab7ec956cfff"
+  },
+  "protected_refs_count": 56,
+  "metrics": {
+    "scope": "Measured I06 increment only;no forecast",
+    "coding_active_seconds": null,
+    "I06_subchecks_expected": 8,
+    "I06_subchecks_pass": 8,
+    "I06_subchecks_untested": 0,
+    "genuine_expected_fail_controls": 1,
+    "positive_routes": 8,
+    "original_full_consumers": [
+      "world_owned_storage_test",
+      "async_io_storage_test",
+      "root_storage_source_test",
+      "negative_height_storage_test"
+    ],
+    "fresh_affected_consumers": [
+      "I04 read source",
+      "I05 save source and unmasked quiet retry",
+      "I01-I03 IO source"
+    ],
+    "build_seconds": 265.0451297000982,
+    "verification_seconds": 11.813612800091505,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N11_cases": "6/8",
+  "N11_phases": "2/3",
+  "N11_II_cases": "3/3",
+  "N11_complete": false,
+  "A05_cases": "10/32_UNCHANGED",
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "I07 affected full persistence/IO/retained/default owner consumers and I08 all8 independent acceptance remain mandatory.1280 overlapping terrain-IO obligations are not global N or physical payload bytes;source explicitly preserves existing resident overlap. I01-I05,N10,A01,A02,P1,N09 retained. Full N12-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81/OS scan/full audit restart. Canonical exact Windows Release/provenance before later native/final acceptance.",
+  "next_action": "N11III I07 full affected original persistence/IO/retained/default owner consumers and I08 all8 independent acceptance. N11 not complete until both;A05 remains10/32. All S0-S6 retained.",
+  "agent_policy": "Sequential root,no agents without acute necessity"
+}

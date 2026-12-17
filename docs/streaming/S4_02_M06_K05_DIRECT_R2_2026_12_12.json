@@ -1,0 +1,68 @@
+{
+  "parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_DIRECT_2026_12_12.json",
+    "sha256": "738ab99349748d1eb9e8c4adf9adcbcf5d5688de5526cb67427d49e3c7757402",
+    "bytes": 23381
+  },
+  "reason": "Existing stage write returns at lower_bound before Birth.Declare. Assert unchanged declaration and actual Meshing -> Absent. R1 approach without established CPU fixture environment failed after coalescing. Diagnose unchanged binary in CPU and default environment. Reuse historical CPU configuration for original pair and retain default diagnostic separately.",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnCoordinatorSourceContextFixture.h",
+      "sha256": "2a1aaa0035b1dcf60057cf38cc0ec478762702203e1c8e5d0ca5ba0329791d08",
+      "bytes": 28762
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m05_c04_physical_ingress_fixed_run.py",
+      "sha256": "022b5d747ca34e670bebabccbb47ad8aa1568aa161e882b1fb7acb7d6d359c49",
+      "bytes": 3965
+    }
+  ],
+  "failure": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-direct-r1\\coord-00.json",
+      "sha256": "2cd38e2adbb7c67c100dcef1f9f1598b512c12477273ebea73fb8d3392f2eb10",
+      "bytes": 6504
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-direct-r1\\approach.json",
+      "sha256": "f399e08d3f244a3ee6c92e8e11ec154128d88d6af04462fecc3fb95f03261b84",
+      "bytes": 6812
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-direct-r1\\approach.outcome.json",
+      "sha256": "2204759b6aa04d3f970b0aded3c5dbe33bf0c4b5327bad6051940a8c1c4eb72f",
+      "bytes": 325
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-direct-r1\\approach.stderr",
+      "sha256": "6d658ae3ffad7015f61805aec396951b60a1081d8d9066a11b3a58df3085f1b8",
+      "bytes": 268
+    }
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-direct-r2",
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target async_relight_lifecycle_test world_owned_storage_test column_flow_scheduler_test job_admission_lifetime_test decor_mesh_integration_test miss_first_mesh_class_test relight_install_planner_test relight_result_install_test --parallel 8",
+    "ctest -C Release -R ^async_relight_lifecycle_test$",
+    "async_relight_lifecycle_test.exe --retry-pressure / --retry-retirement / --capture-domain",
+    "routes=[['birth', '--column-record-birth-source'], ['writers', '--column-record-world-writers'], ['provenance', '--column-record-writer-provenance'], ['flow', '--column-flow-record-writers'], ['context', '--column-flow-source-contexts'], ['records', '--column-record-source-lifecycle'],('admission','--relight-request-admission'),('capture','--relight-capture-input-domain'),('retry','--column-retry-sample-source'),('ids','--column-relight-id-boundary'),('handoff','--column-relight-retry-handoff'),('relight','--column-relight-producer-bound'),('five','--column-five-source-bound'),('union','--column-metadata-producer-bound'),('marker','--column-marker-admission-bound'),('deferred','--column-deferred-admission-bound'),('queue','--column-metadata-queue-bound'),('join','--column-metadata-io-queue-bound'),('creator','--terrain-creator-context'),('generation','--terrain-creator-generation-context'),('sync','--terrain-creator-io-sync'),('async','--terrain-creator-io-async'),('protocol','--terrain-union-protocol')]",
+    "python -B tools/release_build_with_provenance.py",
+    "ctest --test-dir build/desktop-msvc -C Release -R ^column_flow_scheduler_test$ --timeout 20",
+    "python -B cutoffs.py (original 40 scheduler and all measured world prefixes)",
+    "tested-world_owned_storage_test.exe --visual-admission-height-ranges (timeout 20)",
+    "tested-world_owned_storage_test.exe --relit-planner <kind> <profile> -1 <report> (timeout 60 each, CPU)",
+    "tested-world_owned_storage_test.exe --column-coordinator-source-contexts <report> and --column-coordinator-{record-writers-case|physical-writer|pipeline-writer|coverage-writer} <index> -1 <report> timeout 120 per route, CPU except O37 GPU",
+    "python -B docs/streaming/readers/n14_m06_k05_direct.py <artifact dir>",
+    "ctest --test-dir build/desktop-msvc -C Release -R ^(job_admission_lifetime_test|gpu_geometry_light_lifecycle_driver_test|gpu_packed_settings_handoff_driver_test|gpu_packed_publication_notice_driver_test)$ --output-on-failure --timeout 120; reject skips",
+    "ctest --test-dir build/desktop-msvc -C Release -R \"^(miss_first_mesh_class_test|sync_mesh_dirty_progress_test|mesh_soft_defer_hold_admission_test|mesh_cpu_lifecycle_handoff_test|mesh_dirty_handoff_test|stale_mesh_dirty_handoff_test|mesh_boundary_repair_notice_test|mesh_orphan_first_repair_test|mesh_enter_rejected_cpu_repair_test|mesh_capture_policy_refusal_test|mesh_capture_allocation_refusal_test|mesh_capture_worker_handoff_test)$\" --output-on-failure --timeout 120; reject skips",
+    "ctest --test-dir build/desktop-msvc -C Release -R \"^(relight_result_install_test|relight_install_planner_test|air_relight_install_test|pending_light_coverage_test|async_relight_resize_test|async_relight_overflow_refusal_test)$\" --output-on-failure --timeout 120; reject skips",
+    "tested-world_owned_storage_test.exe --boundary-repair-physical-ingress <approach|approach-missing> -1 <report> (timeout 120 per GL case)",
+    "R1 and R2 tested-world_owned_storage_test.exe --boundary-repair-physical-ingress approach -1 report, CPU and default, 120s each. Record separate verdicts."
+  ],
+  "timeouts": [
+    1200,
+    20,
+    1200,
+    2400
+  ]
+}

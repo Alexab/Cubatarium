@@ -1,3 +1,4 @@
+#include "World/Core/WorldOwnedCallbacks.h"
 // #include <QPainter>
 // #include <QJsonDocument>
 // #include <QJsonObject>
@@ -29,6 +30,7 @@
 #include "App/Platform/Log.h"
 #include "App/RuntimeTuningConfig.h"
 #include "App/Settings/GraphicsQualityProfile.h"
+#include "App/WorldLocationLocator.h"
 #ifndef __ANDROID__
 #include "App/Platform/GameDataRoot.h"
 #endif
@@ -81,11 +83,12 @@ void ApplyStandardPhysicsDefaults(PhysicsProfile &profile,
 
 const UBlockDefinitionStorage &UCore::Blocks() const
 {
-  static const UBlockDefinitionStorage kEmpty;
   if (BlockDefinitionsInstance)
   {
     return *BlockDefinitionsInstance;
   }
+  // The fallback owns a published catalog for the rest of the process.
+  static const UBlockDefinitionStorage kEmpty;
   return kEmpty;
 }
 
@@ -190,7 +193,42 @@ void UCore::UnwireRenderMeshSink()
 std::filesystem::path
 UCore::WorldFolderPath(const std::string &world_name) const
 {
-  return WorldPath / world_name;
+  if (world_name.empty())
+    return {};
+  try
+  {
+    if (const auto relocated = ReadWorldLocator(ConfigFilePath, world_name))
+      return *relocated;
+    return WorldPath / std::filesystem::u8path(world_name);
+  }
+  catch (const std::exception &error)
+  {
+    CubatariumLogError("World", error.what());
+    return {};
+  }
+}
+
+bool UCore::IsWorldFolderAvailable(const std::string &world_name) const
+{
+  const auto folder = WorldFolderPath(world_name);
+  std::error_code error;
+  return !folder.empty() && std::filesystem::is_directory(folder, error);
+}
+
+void UCore::WriteRelocatedWorldLocation(const std::filesystem::path &source,
+                                        const std::filesystem::path &destination) const
+{
+  const auto name = source.filename().u8string();
+  const auto old_location = ReadWorldLocator(ConfigFilePath, name);
+  const auto resolved = old_location ? *old_location : WorldPath / std::filesystem::u8path(name);
+  if (ActiveWorldFolder != source || !std::filesystem::equivalent(source, resolved))
+    throw std::runtime_error("The active world location changed during relocation");
+  WriteWorldLocator(ConfigFilePath, name, destination);
+}
+
+void UCore::ActivateRelocatedWorldFolder(std::filesystem::path folder) noexcept
+{
+  ActiveWorldFolder = std::move(folder);
 }
 
 bool UCore::ShouldCreateWorldOnStartup() const
@@ -199,28 +237,19 @@ bool UCore::ShouldCreateWorldOnStartup() const
   {
     return true;
   }
-  if (!std::filesystem::exists(WorldPath) ||
-      !std::filesystem::is_directory(WorldPath))
+  try
   {
-    return true;
+    if (ReadWorldLocator(ConfigFilePath, DefaultWorldName))
+      return false;
   }
-
-  bool hasWorldFolder = false;
-  for (const auto &entry : std::filesystem::directory_iterator(WorldPath))
+  catch (const std::exception &error)
   {
-    if (entry.is_directory())
-    {
-      hasWorldFolder = true;
-      break;
-    }
+    // An unreadable world location needs recovery, even if the game can
+    // still see an obsolete copy in the original world directory.
+    CubatariumLogError("World", error.what());
+    return false;
   }
-  if (!hasWorldFolder)
-  {
-    return true;
-  }
-
-  const auto worldFolder = WorldFolderPath(DefaultWorldName);
-  return !std::filesystem::exists(worldFolder);
+  return !IsWorldFolderAvailable(DefaultWorldName);
 }
 
 void UCore::LoadConfig(const std::string &config_file_name)
@@ -558,11 +587,7 @@ void UCore::LoadConfig(const std::string &config_file_name)
     StallStageMark("LoadConfig.InitPlaceholderCache");
 
     WorldInstance->SetBlockMergeRegistry(BlockMergeRegistryInstance);
-    WorldInstance->SetOnAfterWorldDataLoaded(
-        [this]()
-        {
-          ResourcePackBootstrap.ApplyResourcePacksAfterWorldDataLoaded(*this);
-        });
+    WorldInstance->SetOnAfterWorldDataLoaded(CoreAfterWorldLoadedCallback{this});
 
     WorldInstance->SetBlockDefinitionStorage(blockDefinitions);
 
@@ -581,8 +606,8 @@ void UCore::LoadConfig(const std::string &config_file_name)
     WorldInstance->SetSkinDefinitionStorage(skinDefinitions);
     StallStageMark("LoadConfig.skin-defs");
 
-    CreatureTextureStorageInstance =
-        std::make_shared<UCreatureTextureStorage>();
+    if (!CreatureTextureStorageInstance)
+      CreatureTextureStorageInstance = UCreatureTextureStorage::Create();
     CreatureTextureStorageInstance->LoadFromCreatureAndSkinRoots(
         (creatureModels / "creatures").string(),
         (creatureModels / "skins").string());
@@ -694,6 +719,11 @@ bool UCore::RegisterRuntimeBlock(const BlockDefinition &def,
                                  const std::array<std::string, 6> &textureStems)
 {
   return ResourcePackBootstrap.RegisterRuntimeBlock(*this, def, textureStems);
+}
+
+BlockEmissionPublication UCore::SetRuntimeBlockEmission(BlockId id, int emission)
+{
+  return ResourcePackBootstrap.SetRuntimeBlockEmission(*this, id, emission);
 }
 
 void UCore::BeginRuntimeBlockBatch()
@@ -1246,8 +1276,10 @@ bool UCore::PersistWorldMetadata()
 std::vector<std::string>
 UCore::PeekWorldResourcePacks(const std::string &world_name) const
 {
-  const auto path = WorldFolderPath(world_name) / "world_data.json";
-  std::ifstream file(path.string());
+  const auto folder = WorldFolderPath(world_name);
+  if (folder.empty())
+    return {};
+  std::ifstream file(folder / "world_data.json");
   if (!file.is_open())
   {
     return {};
@@ -1298,7 +1330,8 @@ bool UCore::ApplyResourcePacksInMemory(const ResourcePackSelection &selectionIn)
   {
     selection.WorldgenOwner = selection.Primary.front();
   }
-  if (!ApplyResourcePacks(selection))
+  ResourcePacksReady = ResourcePackBootstrap.ApplyResourcePacks(*this, selection, {&selectionIn});
+  if (!ResourcePacksReady)
   {
     return false;
   }
@@ -1321,6 +1354,10 @@ bool UCore::CreateWorldHeadless(const CreateWorldCliArgs &args,
                                 CreateWorldReport &report)
 {
   return WorldLifecycle.CreateWorldHeadless(*this, args, report);
+}
+
+void CoreAfterWorldLoadedCallback::operator()()const {
+  owner->ResourcePackBootstrap.ApplyResourcePacksAfterWorldDataLoaded(*owner);
 }
 
 } // namespace cutum

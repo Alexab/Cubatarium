@@ -1,0 +1,77 @@
+{
+  "schema": "s4.02.limit.q03-q05.packed-async-range.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_WINDOWS_RELEASE_PACKED_ASYNC_RANGE_PASS",
+  "scope": "Ordinary packed draw-range allocation refusal in the actual asynchronous mesh cache after successful persistent PBO readback",
+  "identity": {
+    "source_commit": "d98da2f8d5de9a391f2c189f5e8fa6f3227f7dbb",
+    "fixture_target": "decor_mesh_integration_test",
+    "fixture_config": "Release",
+    "fixture_argument": "--gpu-packed-async-range-driver",
+    "ctest": "gpu_packed_async_range_driver_test",
+    "allocator": "MSVC STL 145/202604 x64 Release iterator debug level 0",
+    "renderer": "AMD Radeon (TM) Graphics",
+    "gl": "4.3.0 Core Profile Context 22.20.27.09.230330",
+    "native_fixture_seconds": 0.45
+  },
+  "production_contract": {
+    "source": "TryFinishComputePasses returns AllocationDeferred for ordinary draw-range bad_alloc after readback. It retires partial range backing and reports zero quads. The ticket still owns its staging key and PBO generation.",
+    "cache_passes": "Both Kicked finish call sites stop the current drain quantum at AllocationDeferred before dequeuing or changing the job. A later drain validates current inputs and retries the same packet.",
+    "actual_branch": "The copied result is handed from the actual worker to the actual cache queue. The fixture advances the real driver to Kicked, then invokes the ordinary cache drain. The first Kicked finish pass (Pass B) receives each actual refusal. The second Kicked finish pass has the equivalent source guard."
+  },
+  "fixture": {
+    "chunk": [0, 0, 0],
+    "world_lighting": "Flat",
+    "prior_committed_face_count": 6,
+    "replacement_top_window_local_xz_min": [3, 3],
+    "replacement_top_window_local_xz_max": [10, 10],
+    "replacement_face_count": 64,
+    "replacement_material_ids": [33000, 33063],
+    "persistent_mapped_pbo_slots": 8,
+    "allocator_slots": 10,
+    "range_vector_capacity_history": [32, 48, 72],
+    "retained_range_capacity_bytes": 1152,
+    "source_bound_for_64_faces_bytes": 1920,
+    "prior_measured_sync_64_face_peak_bytes": 1920,
+    "prior_measured_sync_certificate": "docs/streaming/S4_02_Q03_Q05_PACKED_SYNC_FINISH_2026_11_30.json"
+  },
+  "actual_gl_result": {
+    "build_exit_code": 0,
+    "process_exit_code": 0,
+    "actual_range_refusal_prefixes": 3,
+    "preserved_real_result_and_gpu_credit_pairs": 3,
+    "preserved_old_draws": 3,
+    "same_owner_single_publications": 3,
+    "actual_ring_slots_reacquired": 8,
+    "witness": "Each of the three fresh worker replacements owns both admission guards and a genuine counter and quad submission. The fixture arms one ordinary new refusal after the successful wait on its real second fence. The fence retires and the partial candidate owns zero live measured heap after failure. The original deque packet, snapshot bytes, job, source revision, catalog, both credit guards, exact staging/PBO generations and active predecessor remain. Its next ordinary drain publishes the same staging generation once, with all 64 exact ranges, and both credit domains return to baseline. All eight leases can be acquired again."
+  },
+  "separate_source_derived_full_domain": {
+    "max_ordinary_quad_count_and_range_count": 2048,
+    "range_cardinality": "Each final range is a contiguous run of full BlockId values in emit order. A material can reappear in multiple runs, so the bound is one range per quad.",
+    "msvc_vector_growth": [32, 48, 72, 108, 162, 243, 364, 546, 819, 1228, 1842, 2763],
+    "max_old_and_new_requested_bytes": 73758,
+    "final_requested_capacity_bytes": 44247,
+    "scope": "This source upper applies to a fresh output vector in the pinned profile and includes simultaneous old and new requests. The native fixture observes 64 faces. The full-domain upper and prior sync observation are recorded separately."
+  },
+  "artifact_sha256": {
+    "build/desktop-msvc/s4-packed-async-range/release-build.log": "02ca04d6b6e79b4576b91a2f98e9f3b3ede2d784ca8f725a7a3e2c3ebebf83fe",
+    "build/desktop-msvc/s4-packed-async-range/decor-initial.exe": "8086b0ef7c6b2dca0b111162d51e10d8758e23f22d8d389f979c668a31b90a68",
+    "build/desktop-msvc/s4-packed-async-range/actual-gl-ctest.log": "cd6c3115753a2653c05b89e04b69767ae148c914a28305e60ea98796aa1a2b6f",
+    "build/desktop-msvc/s4-packed-async-range/actual-gl-last-test.log": "f8f084ccdb0cf92a4994bd578b29e625a64efee53591becbddde2ddf2d4199e0"
+  },
+  "scoped_source_sha256": {
+    "src/Render/Mesh/GpuMeshPipeline.cpp": "619d706d7ac665314d049601342201de70b568938874093054e19467aa180f04",
+    "src/Render/Mesh/GpuMeshPipeline.h": "cf1e7dcdb40a08968e1f315652eaee4da2f6fd8ace390174eb9143a2147a9538",
+    "src/Render/Mesh/ChunkMeshCache.cpp": "71bc3452bda84cc2dad6ba8dc4773b5cec48bbf8660feb249644ee850fc2f83c",
+    "src/Test/GpuPackedAsyncRangeFixture.h": "02973091c46d61f9e98d120d4fc65c4aba6c97c1fea7b4a87d365c81fcd91e22",
+    "src/Test/DecorMeshIntegrationTest.cpp": "ef61a1be5fa69c80b98a469e416bc0585bf145293068ac837e265ac1fb2a513b",
+    "src/Test/GpuPackedSyncFinishFixture.h": "77dd42e927a0e2b99df1ce6306ab5d44d6b464c0fdda838cf2a62417bf2d900d"
+  },
+  "prior_certificate_sha256": {
+    "docs/streaming/S4_02_Q03_Q05_PACKED_SYNC_FINISH_2026_11_30.json": "24603ee3710ccbf9b7e89ac1ba3b9d929689ac09b2b9c538e1e657feb494a4c6"
+  },
+  "remaining_scope": [
+    "An independently driven Pass C refusal, the optional histogram path, mutable PBO behavior and backend parity require their own controls.",
+    "Full physical lighting, whole-process/driver memory and the remaining combined S4.02 gates remain open."
+  ]
+}

@@ -1,12 +1,14 @@
 #include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "App/Platform/Log.h"
+#include "App/Settings/RenderSettings.h"
 #include "Render/Mesh/BoundaryOverlay.h"
 #include "Render/Mesh/MeshCaptureToken.h"
-#include "App/Platform/Log.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Lighting/LightUtil.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Math/GridMath.h"
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -14,6 +16,18 @@
 
 namespace cutum
 {
+
+SectionGeometryRenderInputs ChunkMeshSnapshot::GeometryRenderInputs(
+    std::shared_ptr<const BlockDefinitionCatalog> catalog) const
+{
+  if (!inputStampsValid)
+    return {};
+  std::array<ChunkInputStamp, 7> geometry;
+  std::copy_n(inputStamps.begin(), geometry.size(), geometry.begin());
+  return SectionGeometryRenderInputs::FromStamps(coord, worldGeometryIdentity,
+                                                 geometryProfile,
+                                                 std::move(catalog), geometry);
+}
 
 namespace
 {
@@ -66,6 +80,27 @@ bool TryShellIndex(glm::ivec3 local, int &face, int &cell)
   return true;
 }
 
+// Fold only an axial second-plane coordinate onto the adjacent-plane index.
+// Edge/corner and more distant reads remain unsupported, never wrapped.
+bool TryOuterShellIndex(glm::ivec3 local, int &face, int &cell)
+{
+  bool outer = false;
+  for (int axis = 0; axis < 3; ++axis)
+  {
+    if (local[axis] == -2)
+    {
+      local[axis] = -1;
+      outer = true;
+    }
+    else if (local[axis] == CHUNK_SIZE + 1)
+    {
+      local[axis] = CHUNK_SIZE;
+      outer = true;
+    }
+  }
+  return outer && TryShellIndex(local, face, cell);
+}
+
 int ShellFlatIndex(int face, int cell)
 {
   return face * ChunkMeshSnapshot::kShellFaceCells + cell;
@@ -75,12 +110,13 @@ int LightHaloFlatIndex(glm::ivec3 local)
 {
   constexpr int pad = ChunkMeshSnapshot::kLightHaloRadius;
   constexpr int size = ChunkMeshSnapshot::kLightHaloSize;
-  return (local.x + pad) + size * (local.y + pad) + size * size * (local.z + pad);
+  return (local.x + pad) + size * (local.y + pad) +
+         size * size * (local.z + pad);
 }
 
 uint64_t PaddedLightHaloSignature(
     const std::array<uint8_t, ChunkMeshSnapshot::kLightHaloVolume> &padded,
-    glm::ivec3 neighbor_offset)
+    glm::ivec3 neighbor_offset, bool absent_open_sky)
 {
   constexpr uint64_t kFnvOffset = 1469598103934665603ull;
   constexpr uint64_t kFnvPrime = 1099511628211ull;
@@ -111,7 +147,7 @@ uint64_t PaddedLightHaloSignature(
       }
     }
   }
-  return hash;
+  return LightHaloSignatureWithSkyEvidence(hash, absent_open_sky);
 }
 
 bool LightHaloSignaturesMatch(
@@ -133,7 +169,10 @@ bool LightHaloSignaturesMatch(
         const UChunk *neighbor =
             world.GetChunkManager().GetChunk(center_coord + offset);
         if (signatures[signature_index++] !=
-            ChunkMeshLightHaloSignature(neighbor, offset))
+            ChunkMeshLightHaloSignature(
+                neighbor, offset,
+                !neighbor && ChunkMeshSnapshot::IsAbsentOpenSkyChunk(
+                                 world, center_coord + offset)))
         {
           return false;
         }
@@ -141,6 +180,17 @@ bool LightHaloSignaturesMatch(
     }
   }
   return true;
+}
+
+bool MissingMeshEvidenceMatches(const ChunkInputStamp &stamp,
+                                const UBlockWorld &world, const UChunk *chunk)
+{
+  if (stamp.missingEvidence == MissingChunkEvidence::Untracked)
+    return true;
+  if (chunk)
+    return false;
+  const bool known_air = world.IsKnownAbsentAirChunk(stamp.coord);
+  return known_air == (stamp.missingEvidence == MissingChunkEvidence::KnownAir);
 }
 
 } // namespace
@@ -153,15 +203,12 @@ bool ChunkMeshSnapshot::IsAbsentOpenSkyChunk(const UBlockWorld &world,
   {
     return false;
   }
-  const int min_cy = world.GetVerticalProfile().MinChunkY(CHUNK_SIZE);
-  for (int cy = chunk_coord.y - 1; cy >= min_cy; --cy)
-  {
-    if (chunks.GetChunk(glm::ivec3(chunk_coord.x, cy, chunk_coord.z)))
-    {
-      return true;
-    }
-  }
-  return false;
+  const auto &profile = world.GetVerticalProfile();
+  if (chunk_coord.y < profile.MinChunkY(CHUNK_SIZE))
+    return false;
+  if (chunk_coord.y > profile.MaxChunkY(CHUNK_SIZE))
+    return true;
+  return world.HasKnownOpenSkyAbsentProof(chunk_coord);
 }
 
 bool ChunkMeshSnapshot::IsKnownAirAbsentFaceNeighbor(const UBlockWorld &world,
@@ -172,12 +219,19 @@ bool ChunkMeshSnapshot::IsKnownAirAbsentFaceNeighbor(const UBlockWorld &world,
   {
     return false;
   }
-  if (axis == 1)
-  {
-    return sign < 0 &&
-           neighbor_coord.y < world.GetVerticalProfile().MinChunkY(CHUNK_SIZE);
-  }
-  return IsAbsentOpenSkyChunk(world, neighbor_coord);
+  (void)axis;
+  (void)sign;
+  // Geometry may know an internal AIR slice through a successful dense load.
+  // Its file is present, so disk/open-sky absence cannot represent that fact.
+  // Use the same evidence as stamp validation; do not change the separate
+  // skylight predicate above or turn roofed empty space into sky15.
+  return world.IsKnownAbsentAirChunk(neighbor_coord);
+}
+
+bool ChunkMeshSnapshot::MeshInputStampMatchesWorld(const ChunkInputStamp &stamp,
+                                                   const UBlockWorld &world)
+{
+  return world.InputStampStillMatches(stamp);
 }
 
 bool ChunkMeshSnapshot::InputsStillValid(
@@ -191,13 +245,31 @@ bool ChunkMeshSnapshot::InputsStillValid(
   {
     return false;
   }
+  if (lightInputs == MeshLightInputs::PhysicalField)
+  {
+    const auto &current_profile = world.GetVerticalProfile();
+    if (worldGeometryIdentity !=
+            world.GetChunkManager().GetGeometryInputRevisionIdentity() ||
+        geometryProfile.MinY != current_profile.MinY ||
+        geometryProfile.MaxY != current_profile.MaxY ||
+        geometryProfile.SeaLevelY != current_profile.SeaLevelY ||
+        geometryProfile.BedrockTopY != current_profile.BedrockTopY ||
+        geometryProfile.DatumY != current_profile.DatumY)
+      return false;
+    for (size_t n = 0; n < 7; ++n)
+      if (!MeshInputStampMatchesWorld(inputStamps[n], world))
+        return false;
+    return true;
+  }
   for (const auto &stamp : inputStamps)
   {
-    if (!stamp.Matches(world.GetChunkManager().GetChunk(stamp.coord)))
+    if (!MeshInputStampMatchesWorld(stamp, world))
     {
       return false;
     }
   }
+  if (certifiedPaddedLight)
+    return static_cast<bool>(world.GetCurrentLightSamplingVolume(coord));
   return LightHaloSignaturesMatch(lightHaloSignatures, world, coord);
 }
 
@@ -205,7 +277,8 @@ MeshApplyStaleInputReason ChunkMeshSnapshot::ClassifyStaleInput(
     bool input_stamps_valid, bool catalog_match,
     const std::array<ChunkInputStamp, kChunkMeshInputStampCount> &stamps,
     const UBlockWorld &world,
-    const std::array<uint64_t, kChunkMeshNeighborStampCount> &light_signatures)
+    const std::array<uint64_t, kChunkMeshNeighborStampCount> &light_signatures,
+    bool certified_padded)
 {
   if (!input_stamps_valid)
     return MeshApplyStaleInputReason::StampInvalid;
@@ -221,12 +294,12 @@ MeshApplyStaleInputReason ChunkMeshSnapshot::ClassifyStaleInput(
       continue;
     }
     const UChunk *chunk = world.GetChunkManager().GetChunk(stamp.coord);
-    const ChunkInputStamp current =
-        ChunkInputStamp::Capture(stamp.coord, chunk, stamp.readsLight,
-                                 stamp.readsContent);
+    const ChunkInputStamp current = ChunkInputStamp::Capture(
+        stamp.coord, chunk, stamp.readsLight, stamp.readsContent);
     if (stamp.readsContent &&
         (stamp.incarnation != current.incarnation ||
-         stamp.content != current.content))
+         stamp.content != current.content ||
+         !MissingMeshEvidenceMatches(stamp, world, chunk)))
     {
       any_geom = true;
     }
@@ -237,7 +310,9 @@ MeshApplyStaleInputReason ChunkMeshSnapshot::ClassifyStaleInput(
       any_light = true;
     }
   }
-  if (!LightHaloSignaturesMatch(light_signatures, world, stamps[0].coord))
+  if (certified_padded
+          ? !world.GetCurrentLightSamplingVolume(stamps[0].coord)
+          : !LightHaloSignaturesMatch(light_signatures, world, stamps[0].coord))
   {
     any_light = true;
   }
@@ -250,16 +325,34 @@ MeshApplyStaleInputReason ChunkMeshSnapshot::ClassifyStaleInput(
 
 ChunkMeshSnapshot ChunkMeshSnapshot::Capture(
     const UBlockWorld &world, glm::ivec3 chunkCoord, uint64_t sourceRevision,
-    NeighborVisualDrawableFn neighbor_drawable, void *neighbor_drawable_ctx)
+    NeighborVisualDrawableFn neighbor_drawable, void *neighbor_drawable_ctx,
+    MeshLightInputs light_inputs)
+{
+  const bool baked = light_inputs == MeshLightInputs::Baked;
+  return CaptureImpl(world, chunkCoord, sourceRevision,
+                     baked ? neighbor_drawable : nullptr,
+                     baked ? neighbor_drawable_ctx : nullptr, baked);
+}
+
+ChunkMeshSnapshot ChunkMeshSnapshot::CaptureGeometry(const UBlockWorld &world,
+                                                     glm::ivec3 coord)
+{
+  return CaptureImpl(world, coord, 0, nullptr, nullptr, false);
+}
+
+ChunkMeshSnapshot
+ChunkMeshSnapshot::CaptureImpl(const UBlockWorld &world, glm::ivec3 chunkCoord,
+                               uint64_t sourceRevision,
+                               NeighborVisualDrawableFn neighbor_drawable,
+                               void *neighbor_drawable_ctx, bool capture_light)
 {
   const auto capture_t0 = std::chrono::steady_clock::now();
   auto stage_t0 = capture_t0;
   const auto note_slow_stage = [&](const char *stage)
   {
     const auto now = std::chrono::steady_clock::now();
-    const double elapsed_ms = std::chrono::duration<double, std::milli>(
-                                  now - stage_t0)
-                                  .count();
+    const double elapsed_ms =
+        std::chrono::duration<double, std::milli>(now - stage_t0).count();
     constexpr double kSlowCaptureLogThresholdMs = 25.0;
     if (elapsed_ms >= kSlowCaptureLogThresholdMs)
     {
@@ -273,10 +366,30 @@ ChunkMeshSnapshot ChunkMeshSnapshot::Capture(
   };
 
   ChunkMeshSnapshot snapshot;
+  snapshot.lightInputs =
+      capture_light ? MeshLightInputs::Baked : MeshLightInputs::PhysicalField;
+  if (!capture_light)
+    for (auto &stamp : snapshot.inputStamps)
+    {
+      stamp.readsContent = false;
+      stamp.readsLight = false;
+    }
   snapshot.coord = chunkCoord;
+  snapshot.worldGeometryIdentity =
+      world.GetChunkManager().GetGeometryInputRevisionIdentity();
+  snapshot.geometryProfile = world.GetVerticalProfile();
   snapshot.sourceRevision = sourceRevision;
   const UChunk *chunk = world.GetChunkManager().GetChunk(chunkCoord);
-  snapshot.inputStamps[0] = ChunkInputStamp::Capture(chunkCoord, chunk);
+  snapshot.inputStamps[0] =
+      ChunkInputStamp::Capture(chunkCoord, chunk, capture_light);
+  const auto geometry_stamp = [](ChunkInputStamp &stamp)
+  {
+    stamp.readsLight = false;
+    stamp.light = stamp.skyLight = stamp.blockLight = stamp.lightIncarnation =
+        0;
+  };
+  if (!capture_light)
+    geometry_stamp(snapshot.inputStamps[0]);
   if (!chunk)
   {
     return snapshot;
@@ -284,9 +397,14 @@ ChunkMeshSnapshot ChunkMeshSnapshot::Capture(
   snapshot.blocks = chunk->GetData();
   snapshot.inputStampsValid = true;
   snapshot.fluid_packed = chunk->GetFluidData();
-  snapshot.light_packed = chunk->GetLightData();
+  if (capture_light)
+    snapshot.light_packed = chunk->GetLightData();
   note_slow_stage("center_chunk_copy");
-  if (const char *trace_env = []() -> const char * { static const char *const v = std::getenv("CUBA_TRACE_CHUNK"); return v; }())
+  if (const char *trace_env = []() -> const char *
+      {
+        static const char *const v = std::getenv("CUBA_TRACE_CHUNK");
+        return v;
+      }())
   {
     int tx = 0, ty = 0, tz = 0;
     if (std::sscanf(trace_env, "%d,%d,%d", &tx, &ty, &tz) == 3 &&
@@ -308,64 +426,90 @@ ChunkMeshSnapshot ChunkMeshSnapshot::Capture(
   const glm::ivec3 origin = snapshot.ChunkOrigin();
   // Capture exactly the radius-2 light neighborhood read by FaceLightPacked.
   // Copy by chunk once (27 lookups), not by voxel through the chunk map.
-  size_t signature_index = 0;
-  for (int dy = -1; dy <= 1; ++dy)
+  if (capture_light)
   {
-    for (int dz = -1; dz <= 1; ++dz)
+    size_t signature_index = 0;
+    for (int dy = -1; dy <= 1; ++dy)
     {
-      for (int dx = -1; dx <= 1; ++dx)
+      for (int dz = -1; dz <= 1; ++dz)
       {
-        const glm::ivec3 chunk_offset(dx, dy, dz);
-        const UChunk *light_chunk =
-            world.GetChunkManager().GetChunk(chunkCoord + chunk_offset);
-        if (light_chunk && (dx != 0 || dy != 0 || dz != 0))
+        for (int dx = -1; dx <= 1; ++dx)
         {
-          glm::ivec3 dst_min(0);
-          glm::ivec3 dst_max(CHUNK_SIZE - 1);
-          for (int axis = 0; axis < 3; ++axis)
+          const glm::ivec3 chunk_offset(dx, dy, dz);
+          const UChunk *light_chunk =
+              world.GetChunkManager().GetChunk(chunkCoord + chunk_offset);
+          if (light_chunk && (dx != 0 || dy != 0 || dz != 0))
           {
-            if (chunk_offset[axis] < 0)
+            glm::ivec3 dst_min(0);
+            glm::ivec3 dst_max(CHUNK_SIZE - 1);
+            for (int axis = 0; axis < 3; ++axis)
             {
-              dst_min[axis] = -kLightHaloRadius;
-              dst_max[axis] = -1;
-            }
-            else if (chunk_offset[axis] > 0)
-            {
-              dst_min[axis] = CHUNK_SIZE;
-              dst_max[axis] = CHUNK_SIZE + kLightHaloRadius - 1;
-            }
-          }
-          for (int y = dst_min.y; y <= dst_max.y; ++y)
-          {
-            for (int z = dst_min.z; z <= dst_max.z; ++z)
-            {
-              for (int x = dst_min.x; x <= dst_max.x; ++x)
+              if (chunk_offset[axis] < 0)
               {
-                const glm::ivec3 dst_local(x, y, z);
-                const glm::ivec3 neighbor_local =
-                    dst_local - chunk_offset * CHUNK_SIZE;
-                snapshot.paddedLight[static_cast<size_t>(
-                    LightHaloFlatIndex(dst_local))] =
-                    light_chunk->GetLightPackedLocal(neighbor_local);
+                dst_min[axis] = -kLightHaloRadius;
+                dst_max[axis] = -1;
+              }
+              else if (chunk_offset[axis] > 0)
+              {
+                dst_min[axis] = CHUNK_SIZE;
+                dst_max[axis] = CHUNK_SIZE + kLightHaloRadius - 1;
+              }
+            }
+            for (int y = dst_min.y; y <= dst_max.y; ++y)
+            {
+              for (int z = dst_min.z; z <= dst_max.z; ++z)
+              {
+                for (int x = dst_min.x; x <= dst_max.x; ++x)
+                {
+                  const glm::ivec3 dst_local(x, y, z);
+                  const glm::ivec3 neighbor_local =
+                      dst_local - chunk_offset * CHUNK_SIZE;
+                  snapshot.paddedLight[static_cast<size_t>(
+                      LightHaloFlatIndex(dst_local))] =
+                      light_chunk->GetLightPackedLocal(neighbor_local);
+                }
               }
             }
           }
-        }
-        if ((dx != 0 || dy != 0 || dz != 0) && !light_chunk &&
-            IsAbsentOpenSkyChunk(world, chunkCoord + chunk_offset))
-        {
-          snapshot.openSkyAbsentMask |=
-              1u << ((dy + 1) * 9 + (dz + 1) * 3 + (dx + 1));
-        }
-        if (dx != 0 || dy != 0 || dz != 0)
-        {
-          snapshot.lightHaloSignatures[signature_index++] =
-              PaddedLightHaloSignature(snapshot.paddedLight, chunk_offset);
+          const bool absent_open_sky =
+              (dx != 0 || dy != 0 || dz != 0) && !light_chunk &&
+              IsAbsentOpenSkyChunk(world, chunkCoord + chunk_offset);
+          if (absent_open_sky)
+          {
+            snapshot.openSkyAbsentMask |=
+                1u << ((dy + 1) * 9 + (dz + 1) * 3 + (dx + 1));
+          }
+          if (dx != 0 || dy != 0 || dz != 0)
+          {
+            snapshot.lightHaloSignatures[signature_index++] =
+                PaddedLightHaloSignature(snapshot.paddedLight, chunk_offset,
+                                         absent_open_sky);
+          }
         }
       }
     }
+    snapshot.renderLight = world.CaptureRenderLightSnapshot(chunkCoord);
+    const auto captured_volume =
+        snapshot.renderLight ? snapshot.renderLight->Volume()
+                             : world.GetCurrentLightSamplingVolume(chunkCoord);
+    if (const auto &volume = captured_volume)
+    {
+      static_assert(SectionLightVolume::Width == kLightHaloSize);
+      for (int z = -kLightHaloRadius; z < CHUNK_SIZE + kLightHaloRadius; ++z)
+        for (int y = -kLightHaloRadius; y < CHUNK_SIZE + kLightHaloRadius; ++y)
+          for (int x = -kLightHaloRadius; x < CHUNK_SIZE + kLightHaloRadius;
+               ++x)
+            snapshot.paddedLight[LightHaloFlatIndex({x, y, z})] =
+                volume->cells[SectionLightVolume::Index(x, y, z)];
+      snapshot.openSkyAbsentMask = 0;
+      snapshot.certifiedPaddedLight = true;
+    }
+    snapshot.provisionalLightPreview =
+        !snapshot.certifiedPaddedLight &&
+        world.GetLightingConfigurationIdentity() !=
+            static_cast<uint64_t>(LightingMode::Flat);
+    note_slow_stage("light_halo_capture");
   }
-  note_slow_stage("light_halo_capture");
 
   // Keep center + six face stamps at stable indices for existing consumers.
   uint8_t missing_faces = 0;
@@ -389,6 +533,12 @@ ChunkMeshSnapshot ChunkMeshSnapshot::Capture(
           ChunkInputStamp::Capture(neighbor_coord, neighbor_chunk,
                                    /*reads_light=*/false,
                                    /*reads_content=*/true);
+      if (!neighbor_loaded)
+        snapshot.inputStamps[static_cast<size_t>(face + 1)].missingEvidence =
+            known_world_exterior ? MissingChunkEvidence::KnownAir
+                                 : MissingChunkEvidence::Unknown;
+      if (!capture_light)
+        geometry_stamp(snapshot.inputStamps[static_cast<size_t>(face + 1)]);
       bool neighbor_visually_drawable = neighbor_loaded;
       if (neighbor_loaded && neighbor_drawable)
       {
@@ -419,6 +569,14 @@ ChunkMeshSnapshot ChunkMeshSnapshot::Capture(
             raw = world.GetBlock(worldPos);
           }
           snapshot.shellBlocks[static_cast<size_t>(flat)] = raw;
+          auto outer_local = local;
+          outer_local[axis] += sign;
+          snapshot.outerShellBlocks[static_cast<size_t>(flat)] =
+              neighbor_chunk
+                  ? neighbor_chunk->GetBlockLocal(
+                        UChunkManager::WorldToLocal(origin + outer_local))
+                  : world.GetBlock(origin + outer_local);
+
           snapshot.shellNeighborState[static_cast<size_t>(flat)] =
               static_cast<uint8_t>(
                   known_world_exterior
@@ -446,6 +604,12 @@ ChunkMeshSnapshot ChunkMeshSnapshot::Capture(
     }
   }
   note_slow_stage("face_shell_capture");
+  if (!capture_light)
+  {
+    BoundaryOverlaySetMissingFaces(snapshot.boundaryOverlay, missing_faces);
+    return snapshot;
+  }
+
   size_t stamp_index = 7;
   for (int dy = -1; dy <= 1; ++dy)
   {
@@ -487,38 +651,34 @@ BlockId ChunkMeshSnapshot::GetBlock(glm::ivec3 worldPos) const
 {
   const glm::ivec3 local = worldPos - ChunkOrigin();
   if (InChunkLocal(local))
-  {
     return GetBlockLocal(local);
-  }
   int face = 0;
   int cell = 0;
-  if (TryShellIndex(local, face, cell))
+  bool outer = false;
+  if (!TryShellIndex(local, face, cell))
   {
-    // Overlay closing: treat missing published coverage as open air for hide.
-    if (boundaryOverlay.active &&
-        (boundaryOverlay.missingNeighborFaces &
-         static_cast<uint8_t>(1u << face)) != 0)
-    {
+    outer = TryOuterShellIndex(local, face, cell);
+    if (!outer)
       return BLOCK_AIR;
-    }
-    return shellBlocks[static_cast<size_t>(ShellFlatIndex(face, cell))];
   }
-  return BLOCK_AIR;
+  if (boundaryOverlay.active &&
+      (boundaryOverlay.missingNeighborFaces & static_cast<uint8_t>(1u << face)))
+    return BLOCK_AIR;
+  const auto index = static_cast<size_t>(ShellFlatIndex(face, cell));
+  return outer ? outerShellBlocks[index] : shellBlocks[index];
 }
 
 BlockId ChunkMeshSnapshot::GetBlockIgnoringOverlay(glm::ivec3 worldPos) const
 {
   const glm::ivec3 local = worldPos - ChunkOrigin();
   if (InChunkLocal(local))
-  {
     return GetBlockLocal(local);
-  }
   int face = 0;
   int cell = 0;
   if (TryShellIndex(local, face, cell))
-  {
     return shellBlocks[static_cast<size_t>(ShellFlatIndex(face, cell))];
-  }
+  if (TryOuterShellIndex(local, face, cell))
+    return outerShellBlocks[static_cast<size_t>(ShellFlatIndex(face, cell))];
   return BLOCK_AIR;
 }
 
@@ -530,12 +690,16 @@ BlockId ChunkMeshSnapshot::GetBlockLocal(glm::ivec3 local) const
 
 uint8_t ChunkMeshSnapshot::GetLightPackedLocal(glm::ivec3 local) const
 {
+  if (lightInputs == MeshLightInputs::PhysicalField)
+    return 0;
   return light_packed[local.x + CHUNK_SIZE * local.y +
                       CHUNK_SIZE * CHUNK_SIZE * local.z];
 }
 
 uint8_t ChunkMeshSnapshot::GetLightPacked(glm::ivec3 worldPos) const
 {
+  if (lightInputs == MeshLightInputs::PhysicalField)
+    return 0;
   const glm::ivec3 local = worldPos - ChunkOrigin();
   if (InChunkLocal(local))
   {
@@ -638,7 +802,8 @@ std::optional<ChunkMeshSnapshot> UBlockWorld::ReadChunkBandForCapture(
     ChunkMeshSnapshot::NeighborVisualDrawableFn neighbor_drawable,
     void *neighbor_drawable_ctx) const
 {
-  if (token.world_epoch == 0 || token.source_revision == 0)
+  if (token.world_epoch == 0 || token.source_revision == 0 ||
+      token.capture_policy_generation == 0)
   {
     return std::nullopt;
   }
@@ -648,8 +813,10 @@ std::optional<ChunkMeshSnapshot> UBlockWorld::ReadChunkBandForCapture(
   }
   ChunkMeshSnapshot snap = ChunkMeshSnapshot::Capture(
       *this, coord, token.source_revision, neighbor_drawable,
-      neighbor_drawable_ctx);
+      neighbor_drawable_ctx, token.light_inputs);
   snap.sourceRevision = token.source_revision;
+  snap.sourceWorldEpoch = token.world_epoch;
+  snap.sourceCaptureGeneration = token.capture_policy_generation;
   return snap;
 }
 

@@ -1,0 +1,167 @@
+{
+  "schema": "s4.02.a05.n10-i.generation-source.v1",
+  "status": "PASS_SCOPED_A05_N10_I_ACTUAL_PREWRITE_GENERATION_SOURCE",
+  "date": "2026-12-04",
+  "source_commit": "ba102d9b070dabe24bcabc2a2a209d30b8687031",
+  "source_sha256": "39ddd8471414b3f1316f4f3ed9f48cbe1883fb5a7c22292b8f87260da3b8dd20",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 5553,
+    "sha256": "fe3af5d8f8da4952d91cac0e5c423df8c3963fe7ebd5cc7572951b13b424b4a4"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-i-generation-source-execution-r2/checkpoint-r1/n10-i-acceptance.json",
+    "schema": "a05-n10-i-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N10_I_GENERATION_SOURCE"
+  },
+  "acceptance_precondition": "This phase-only receipt requires its committed witness linking all4 G01-G04 cases,sealed control/positive binaries,exact tested source,actual byte/accounting oracle and selected affected original consumers to committed plan/index/ledger. N10 remains OPEN4/8 and A05 stays9/32.",
+  "accepted_increment": "Actual pinned/configured UPipelineChunkPopulator derives its supported worker extent before terrain writes. Private buffer-owned declaration stores a fixed checked horizontal source rectangle and numeric upper. All block/fluid/explicit-light/chunk-light/weather writes invalidate qualification outside it while preserving data;owner reassign clears qualification. Copy/move carry actual State;clear retires it. Get source reads fixed metadata,no output census/allocation/input owner lease. Old buffers retain their actual source across prefab replacement. Missing/unmodeled/invalid/overflow remains unsupported.",
+  "N10_cases_complete": 4,
+  "N10_cases_total": 8,
+  "N10_phases_complete": 1,
+  "N10_phases_total": 3,
+  "N10_complete": false,
+  "cases": [
+    {
+      "id": "G01",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "G02",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "G03",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    },
+    {
+      "id": "G04",
+      "status": "PASS",
+      "evidence": "positive-focused-r1/raw.json"
+    }
+  ],
+  "remaining_N10_cases": [
+    {
+      "id": "G05",
+      "gate": "Actual requested/active/ready/held/returned owner cardinalities and request1024/result8/configured metadata capacity;configured-below-live refuses a purported cap"
+    },
+    {
+      "id": "G06",
+      "gate": "All8 result owners occupied,resident progress,original successor and immutable old settings/recaptured content;source survives exact transfer/retry/cancel/retire"
+    },
+    {
+      "id": "G07",
+      "gate": "Fresh affected original Release buffer/generation/owner/codec consumers and complete source/body/byte accounting;no old whole-source claim reused across new storage layout"
+    },
+    {
+      "id": "G08",
+      "gate": "Independent full8 mapping,receipt,index/ledger,commit and committed witness;only then original N10 closes. N11-N16/full N and P3/P4 still required"
+    }
+  ],
+  "A05_cases_complete": 9,
+  "A05_cases_total": 32,
+  "A05_new_original_cases_closed": 0,
+  "acceptance": {
+    "actual_modes": 3,
+    "source_bounds": {
+      "Overworld_signed_prefab": 24,
+      "Flat": 1,
+      "LegacyHash": 1
+    },
+    "actual_writer_guards": 6,
+    "metadata_queries": 8,
+    "metadata_requests": 0,
+    "ordinary_and_budget_bytes": 38056,
+    "actual_storage_retirement0": true,
+    "buffer_inline": 16,
+    "result_inline": 64,
+    "inline_layout_note": "Existing IUBlockWriter vptr plus sole storage pointer remain16 bytes;ChunkPopulateResult remains64. New fixed source data lives inside existing heap Storage State,charged by existing sizeof(Storage) reservation/live request path. No new per-record or scheduler/result inline fields.",
+    "actual_old_new_prefab_bounds": [
+      24,
+      1
+    ],
+    "genuine_omission": "omit only private actual pre-write declaration;request/output remain correct,complete source rejects;exact restore",
+    "selected_affected_original_consumers": [
+      {
+        "target": "chunk_buffer_capture_test",
+        "status": "PASS",
+        "outcome": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-i-generation-source-execution-r2/original-buffer-r1/outcome.json",
+          "size_bytes": 660876,
+          "sha256": "cc39f30b6f6b904780fbaa18b4da760162dea2c0a7c74b7d790ecdc350f6ee6a"
+        }
+      },
+      {
+        "target": "worldgen_vegetation_placement_integration_test",
+        "status": "PASS",
+        "outcome": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-i-generation-source-execution-r2/original-extent-r1/outcome.json",
+          "size_bytes": 660982,
+          "sha256": "e8c8f53d467ed2bab2d0f932e7feb5d7eb5abeebbd83f6c87a6398b774b4ddcf"
+        }
+      }
+    ],
+    "runtime_cost": "Pre-write input extent derivation is not an output census. All required S6 runtime/performance and bounded maintenance gates remain OPEN;no performance claim from functional tests."
+  },
+  "historical_fixture_failure": {
+    "kind": "CONTROL_FIXTURE_DID_NOT_PRODUCE_WIDE_OBJECT",
+    "attempt": "execution-r1",
+    "failed_boundary": [
+      false,
+      true,
+      false
+    ],
+    "installed_columns": 1,
+    "correction": "match already accepted original write-extents seed/origin/refs/features/default-pack inputs;negative coordinates remain explicit Flat/LegacyHash routes;production and assertions unchanged",
+    "failure": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-i-generation-source-execution-r1/control-r1/run/raw.json",
+      "size_bytes": 538,
+      "sha256": "a593fa7bfdb3e4c3b4255cfe34a59b5369a3ad7bb6f642781ded9f44ea40e145"
+    },
+    "fixture_only_delta": true,
+    "failed_fixture_hypotheses": 1,
+    "failed_engine_hypotheses": 0
+  },
+  "prior_reader_stop": "incorrect8-byte shell expectation omitted existing IUBlockWriter vptr;actual unchanged UChunkBuffer16/result64,private storage bytes38056 exact;reader corrected only,no native rerun",
+  "accepted_prior_P1_N09": "Sealed accepted witnesses reused;no recursive audit replay or new whole-source/byte claim across changed Storage layout. G07 fresh full affected originals still required.",
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-i-generation-source-execution-r2/independent-verification.json",
+    "size_bytes": 16746,
+    "sha256": "394c52f68f660b52726174432926e70f2fd4b0b9a89402c58545234f7038dcd1"
+  },
+  "protected_refs_count": 54,
+  "metrics": {
+    "scope": "Measured N10_I attempts only;no forecast",
+    "coding_active_seconds": null,
+    "case_count_expected": 4,
+    "case_count_pass": 4,
+    "N10_cases_total": 8,
+    "final_expected_fail_controls": 1,
+    "historical_unsuitable_control_inputs": 1,
+    "phase_I_cases_untested": 0,
+    "build_seconds": 240.142811300233,
+    "verification_seconds": 0.5875678998418152,
+    "failed_fixture_hypotheses": 1,
+    "failed_engine_hypotheses": 0,
+    "readback_protocol_stops": 1,
+    "agent_count_launched": 0
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 23,
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "Request/result/metadata owner caps are separate from output footprint. G05-G08 and whole N10 remain OPEN until actual scheduler old-input/pressure/return/retry/cancel/retire/default source joins and required full original consumers/committed acceptance. N11-N16,R17-R24,J25-J32,A03/A04 actual18/default/C05/C06/E12/LIMIT and all A/V/S0-S6/stage exits remain required. Canonical exact Release/provenance before later native/final acceptance. No W81/OS scan,audit restart,new tolerances or gameplay admission/data restriction.",
+  "next_action": "N10_II G05/G06 actual scheduler owner limits and source transfer through all8 result owners/old settings/recaptured content/retry/cancel/retire;then G07/G08 full N10 acceptance",
+  "agent_policy": "Sequential root,no agents launched,no parallel agents without acute necessity"
+}

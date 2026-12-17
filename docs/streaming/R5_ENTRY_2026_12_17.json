@@ -1,0 +1,130 @@
+{
+  "stage": "R5 entry gate progress",
+  "source": "5767ca7812206c70effeff16232607e6fe014e3d",
+  "before": [
+    {
+      "path": "src/Render/Mesh/ChunkMeshCache.cpp",
+      "sha256": "56993cb9f4d8fe427e1d48572356d47eb6c7ec9528e4b099d43172522bc3d108"
+    },
+    {
+      "path": "src/Render/Mesh/MeshGpuPacketBudget.h",
+      "sha256": "76a85d107ebc12ce54f17edfd92fef6fdd8b52bd3c05f6babd09d9ddfa6e0882"
+    },
+    {
+      "path": "src/Test/DecorMeshIntegrationTest.cpp",
+      "sha256": "c20544cd800716989aff8f810eddfaee7a23ad052de881433e62548a15f263aa"
+    }
+  ],
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "previous": {
+    "path": "docs/streaming/R6_PARTIAL_READ_RESULT_2026_12_17.json",
+    "sha256": "4cd56c01bb90bd181e0d1b5f2ef8992b29963c2d7029744e42e171c141fa75e2"
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-entry-17",
+  "criteria": {
+    "R5": "Single-process sequence requires warmup and five menu returns. No substitution by restarting game. Use 5 s quiet menu holds, compare after warmup and all five. Predeclare peak-to-peak of last four menu samples <= max(32 MiB,5% median) process private bytes, <= max(32 MiB,5% median) GPU usage per segment, no persistent positive trend or accumulation of live objects. Ambiguous results remain open. Load same isolated save after each return. One warmup plus five identical 48-block out and back routes. Two seconds in world, five seconds in menu. Keep initial load and normal shutdown. Check counts of resident chunks, light fields, selected GPU buffers and render images.",
+    "R6": "On a copy of existing World_261 and of a newly created flat world, walk >=1 block by normal input, change one nearby loaded block and add two stone blocks to inventory. Use cooperative save. Launch a second process. First observation must recover the full inventory, edited cell and player position within 0.1 block. Preserve original sources and configuration. Completed save recovery UI check in first round remains separate.",
+    "R6_focus": "At the session save fence, a cancelled read may leave a strict subset of the existing column in memory. Keep the existing disk version only for an unclaimed, entirely decoded subset with full backing in the current folder. Never suppress registered edits, unresolved reads, generated base data, mixed ownership or the completeness check. Verify original files for partial data, include an edited upper fragment and modified partial column. Compare cold progress, both recovery cases and UI. Preserve R5 limits.",
+    "R5_focus": "Bound one queued GPU submission during the entry gate even with an existing drawable. Preserve normal frame limits, local budget, physical readback capacity and revision checks. Include smoke trigger, entry pack and menu. Verify first warmup, five returns, no stuck current publication. Stop isolated diagnostic after 120 seconds of the same single queued witness without a job transition. Record every failure."
+  },
+  "queue": [
+    {
+      "name": "tools",
+      "command": [
+        "python",
+        "-B",
+        "tools/test_engine_smoke_run.py"
+      ],
+      "timeout_seconds": 180,
+      "cwd": "."
+    },
+    {
+      "name": "build",
+      "command": [
+        "python",
+        "-B",
+        "tools/release_build_with_provenance.py"
+      ],
+      "timeout_seconds": 1800,
+      "cwd": "."
+    },
+    {
+      "name": "cycles",
+      "command": [
+        "python",
+        "-B",
+        "tools/engine_smoke_run.py",
+        "--world",
+        "World_261",
+        "--artifacts",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-entry-17\\cycles",
+        "--normal-shutdown",
+        "--minimum-chunks",
+        "16",
+        "--fly-seconds",
+        "1000",
+        "--idle-seconds",
+        "1",
+        "--stop-seconds",
+        "2",
+        "--process-timeout",
+        "1230",
+        "--startup-only",
+        "--menu-cycles"
+      ],
+      "timeout_seconds": 1330,
+      "cwd": "."
+    },
+    {
+      "name": "entry-build",
+      "command": [
+        "cmake",
+        "--build",
+        "build/desktop-msvc",
+        "--config",
+        "Release",
+        "--target",
+        "decor_mesh_integration_test",
+        "miss_first_mesh_class_test",
+        "--parallel",
+        "8"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 700
+    },
+    {
+      "name": "entry-tests",
+      "command": [
+        "ctest",
+        "--test-dir",
+        "build/desktop-msvc",
+        "-C",
+        "Release",
+        "-R",
+        "^(decor_mesh_integration_test|miss_first_mesh_class_test)$",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--timeout",
+        "180"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 440
+    }
+  ],
+  "order": [
+    0,
+    1,
+    3,
+    4,
+    2
+  ],
+  "new_file": "src/World/Core/SessionTerrainColumn.h",
+  "environment": {
+    "CUBA_GPU_PROCESS_PROFILE": "1",
+    "CUBA_GPU_PROCESS_PROFILE_PATH": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r5-entry-17\\gpu-sample.jsonl"
+  }
+}

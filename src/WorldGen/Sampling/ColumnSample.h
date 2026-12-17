@@ -1,4 +1,5 @@
 #pragma once
+#include "WorldGen/Core/RuntimeTextInputSource.h"
 
 #include "WorldGen/Sampling/BiomeSampler.h"
 #include "WorldGen/Sampling/ClimateSampler.h"
@@ -24,7 +25,7 @@ struct ColumnSampleContext
   float SurfaceGradient{0.f};
   BiomeWeightSet Biomes{};
   BiomeHandle SurfaceBiomeHandle{};
-  BiomeKey SurfaceBiomeKey;
+  BiomeKeyRef SurfaceBiomeKey;
   BiomeId DominantBiome{BiomeId::Plains};
   BiomeId SurfaceBiome{BiomeId::Plains};
   bool SpawnSurfaceOverride{false};
@@ -40,6 +41,11 @@ public:
                        const IWorldGenBiomeSource *biome_source = nullptr);
 
   ColumnSampleContext Build(int world_x, int world_z) const;
+  size_t GetRetainedSeedTextCapacityBytes() const;
+  size_t GetRetainedSettingsTextCapacityBytes() const;
+  size_t GetRetainedSettingsAlignmentSlack() const noexcept;
+  RuntimeTextInputSourceSnapshot GetRuntimeTextInputSourceSnapshot() const noexcept
+  {return ReadRuntimeTextInputSource(Settings);}
 
 private:
   const UOverworldHeightSampler *HeightSampler;

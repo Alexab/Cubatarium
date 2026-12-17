@@ -1,0 +1,30 @@
+{
+  "base": "75c14a6f33c8e61c60c4ab308d550effa080f226",
+  "revision": "120ec3b10858e2da0d842dbf40f5ac917adcc56c",
+  "archive": {
+    "tools/engine_transparency_capture.py": "9749f4e0d012f1c751848dc1086fb4a39856d565342733461d42122c118b0992",
+    "tools/engine_wet_fog_capture.py": "114140711dc93b361e88446daf2ee40a4154ce86beff3fcac242e861c21ad424"
+  },
+  "r3": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R3_RESULT_2026_12_16.json",
+    "sha256": "0358e6e7074b518d581621ab8bc6d97aa6752e1fbe2a114cfdbe8b5c08d8cd59",
+    "bytes": 1709
+  },
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_fixtures.py"
+  ],
+  "tests": [
+    "python",
+    "-B",
+    "tools/test_engine_wet_rgb_reference.py",
+    "-v"
+  ],
+  "timeout_seconds": 300,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r4\\fixtures.json",
+  "gates": [
+    "Build isolated offline fixture inputs from sealed W261 metadata and primary block definitions. Four archived geometries plus original wet far floor (17,-44,51) and exact eye. Verify saved pose, floor ray, authored materials, air pocket, separate handoff. No native launch or assertion that far pose stays fixed.",
+    "Both desktop Full configurations preserve meshing and lighting mode. Reject Flat and wrong primary material. No ON/OFF, native backend or GLES claims. Retain all eight ray tests."
+  ]
+}

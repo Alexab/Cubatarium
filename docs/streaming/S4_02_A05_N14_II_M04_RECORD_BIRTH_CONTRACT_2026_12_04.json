@@ -1,0 +1,98 @@
+{
+  "schema":"s4.02.a05.n14-ii-m04-record-birth-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head":"c1c4149352d6daa89064ff10a3078c9ad3b152b3",
+  "parent_contract":"docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
+  "accepted_predecessor":{
+    "receipt":"docs/streaming/S4_02_A05_N14_II_M03_RETRY_SAMPLE_SOURCE_2026_12_04.json",
+    "committed_witness":"build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r2/checkpoint-r1/n14-m03-acceptance.json",
+    "scope":"M01-M03 accepted3/8,phases1/3;A05 remains13/32,P2 5/8. Reuse accepted N13/M01/M02/M03 and original flow/coordinator/byte/refusal/lifecycle consumers."
+  },
+  "objective":"Complete original M04: all actual record-only births and flow intent/stage/emerge/desired/visual/publish/stall/debt/marker/face-boundary writers carry real producer source before node insertion. Preserve304*(N+1),no per-record growth,and all accepted work through refusal. Full signed boundary/lifecycle and finite producer/transient union remain mandatory M05/M06.",
+  "actual_source_map":{
+    "common_allocation":"src/World/Streaming/ColumnRecord.h:UColumnRecordStore::GetOrCreate -> Records.try_emplace(PackColumnKey(xz)) -> Retirement.Append only after successful insertion",
+    "store_entry_apis":["GetOrCreate","NoteFlowIntent","SetFlowJobStage","SetEmerge","SetDesired","SetVisual","NotePublishProgress","NotePreferKickStall","NoteFaceDebt","ApplyFaceDebtMask","ClearFaceDebt"],
+    "runtime_writers":[
+      {"path":"src/World/Core/World.cpp","rows":["TryNotePendingLightBeforeMesh/GetOrCreate and actual pending range","SetColumnEmergeState/SetEmerge and RenderReady inflight reset","focus/column truth synchronization around original line6430","settled draw-gate geometry repair around original line7797"]},
+      {"path":"src/World/Core/MarkRelitInstall.cpp","rows":["ExecuteLitApplyPlan/GetOrCreate","NotePreferKickStall","deferred/relit owner projection","NotePublishProgress","pending-light and sticky successor projection around original lines769/849"]},
+      {"path":"src/World/Streaming/ColumnFlowExecutor.cpp","rows":["SetStage/SetFlowJobStage","ForgetColumnWork records alias and noncreating Absent projection","SyncFromWorldTruth/GetOrCreate","EnqueueForWorld/NoteFlowIntent","TransferToScheduler/NoteFlowIntent","Enqueue retained intent before bounded scheduler admission","work consumer/GetOrCreate","focus SetDesired"]},
+      {"path":"src/World/Streaming/ChunkEmergeCoordinator.cpp","rows":["SoftDefer first-mesh record before repair ticket","focus/visual projection/GetOrCreate","ClearFaceDebt and NoteFaceDebt","ApplyFaceDebtMask","NotePublishProgress and publication record","per-face ClearFaceDebt","neighbor NoteFaceDebt before repair consumer"]}
+    ],
+    "non_birth_projection":"src/World/Streaming/ColumnRecordCoordinator.cpp operates on a caller-supplied ColumnRecord&;the caller's actual birth source must precede that projection. Do not invent an additional allocation owner here.",
+    "diagnostic_ingress":"src/App/Platform/TerrainSaveFailureProbe.h also calls the store directly and through real world methods. Classify its gated probe-owned rows explicitly;do not let a diagnostic/test literal stand in for the normal game's producer provenance.",
+    "consumer":"actual ordered record nodes and sentinel,actual retirement rotation,flow intent replay and scheduler transfer,world/mesh publication/repair consumers"
+  },
+  "execution_order":[
+    {"phase":"M04.I","cases":["B01","B02"],"work":"Shared before-insertion carrier and complete11-API matrix,unknown/omission/refusal/byte controls. No whole M04 acceptance yet."},
+    {"phase":"M04.II","cases":["B03","B04","B05"],"work":"All actual World/MarkRelit,flow and coordinator/publication/debt/neighbor callers,including aliases and gated diagnostic provenance."},
+    {"phase":"M04.III","cases":["B06","B07","B08"],"work":"Final lifecycle/currentness/zero-allocation/layout,affected Release/native as required by actual branch coverage,and full M04 receipt with committed witness."}
+  ],
+  "implementation_limits":[
+    "Freeze an exhaustive actual writer/callsite inventory before instrumentation,including aliases,noncreating branches and gated probe ingress. A manually maintained test checklist is not production source.",
+    "Source must use actual invoking store/world/owner/input/protocol before the first fallible node insertion. A case label or caller enum by itself is insufficient provenance. No getter-time re-enumeration,census,history peak,heap peak or relabeled current Size as the producer upper bound.",
+    "New and existing record paths must be distinct:existing-key coalescing/projection does not declare a new physical node. SetFlowJobStage(Absent) on missing key and ApplyFaceDebtMask(0) remain noncreating. Preserve original ClearFaceDebt semantics until an actual dependency proves a required fix.",
+    "No fields added to ColumnRecord or StoredRecord,including their retirement link. Keep allocator node and sentinel304 bytes and exact304*(N+1) backing model. Any fixed per-store source state must be explicitly priced in actual root/object ownership checks;no unreported extra maps/nodes or strong world pins.",
+    "Unknown/unbound/foreign/missing/exhausted source cannot qualify as supported zero or a complete default/global N. M04 pre-insertion source is not the final finite configured producer envelope;M05/M06/N15/N16/P3/P4 remain required.",
+    "Actual partial admission/allocation failure must keep accepted intent/range/repair/debt at its real producer. Do not clear existing data or accepted obligations to obtain a byte bound. Preserve exact original intent kind/epoch/generation/priority/cy/scan scope and immutable published predecessor while successor waits.",
+    "Do not fabricate GPU publication handles,queue owners,render-demand records or actual input domains to mark a producer path covered. Exercise real producers/consumers. Use the existing qualified bounded native fixture when a branch needs actual rendering rather than a headless projection.",
+    "After two unsuccessful hypotheses first map producer->queue->owner->install->consumer for the exact failing route. Append-only attempts,new freeze after source changes,all historical FAIL retained."
+  ],
+  "cases":[
+    {
+      "id":"B01",
+      "gate":"Actual common new-record source exists before first Records.try_emplace allocation. Refuse each original fallible node prefix:source remains conservative,old record/data/intent unchanged and same-key retry succeeds. Genuine actual source/birth-row omission rejects qualification while independently observed data/record remains intact;exact restoration. No test-only source substitution."
+    },
+    {
+      "id":"B02",
+      "gate":"All11 actual store APIs exercised with cold/new and existing keys,including noncreating Absent/zero-mask branches. Actual flow/emerge/desired/visual/publish/stall/face-debt fields preserve their original behavior. Repeated same-key writes coalesce into one node without creating another declaration;actual erase/recreate/clear correctly separates lifetime. Pure unbound store byte qualification never becomes a supported world/global producer source."
+    },
+    {
+      "id":"B03",
+      "gate":"Actual UWorld pending range/emerge/truth/settled-repair and actual MarkRelit apply/stall/publication/pending/sticky writers all carry source before their cold node insertions. Real relight results/fields/current successor inputs drive them;old published/accepted range remains intact through every admitted/refused prefix. Trace all mapped actual callsites,including equivalent-key repeats."
+    },
+    {
+      "id":"B04",
+      "gate":"Actual ColumnFlow EnqueueForWorld,TransferToScheduler,Enqueue,stage/truth/work/focus writers and alias retirement. Original default bounded scheduler pressure,refusal and partial acceptance retain all four real intent kinds with exact cy/priority/scan scope and epoch/generation. Rebind/retarget/replay transfers to the actual scheduler and clears only the transferred kind;noncreating retirement creates no replacement record."
+    },
+    {
+      "id":"B05",
+      "gate":"Actual ChunkEmerge soft-defer/first-mesh,focus,publication,face debt/mask/clear and neighbor repair writers use their real source. Current publication/debt and retained predecessor cannot be replaced by synthetic flags/handles. Classify every normal and gated diagnostic caller in the frozen inventory;unsupported diagnostic provenance remains explicit. Boundary producer identity joins M05,without claiming M05's full signed envelope or M06's finite union yet."
+    },
+    {
+      "id":"B06",
+      "gate":"Actual before/after erase,clear,world replacement,flow-domain invalidation and last-owner retirement preserve separate physical node/source lifetimes. Foreign store/world/frame/epoch/missing/forged/overflow/stale/same-address controls reject qualification. Eight passive current/stale/empty/unknown queries allocate0 under persistent ordinary refusal and preserve strong counts. Exact sentinel/node304 model and actual root/fixed state pricing verified;no new per-record fields."
+    },
+    {
+      "id":"B07",
+      "gate":"All14 affected Release routes below at final frozen source with original criteria. Required actual rendering branches use at most the two already qualified Flat/Full physical native profiles at that same final source;no branch remains UNTESTED. Do not rerun accepted full S0-S6 audit or old-world scans. Native scope is evidence for actual affected writers,not global visual/performance completion."
+    },
+    {
+      "id":"B08",
+      "gate":"Independent before-insert source/raw/allocator/writer inventory/actual queue/consumer/refusal/control/restoration reader maps B01-B08,then full M04 receipt->index/ledger/plan->commit->committed witness. Only after all8 N14 becomes4/8,phases remains1/3,A05 stays13/32,P2 5/8. M05-M08 and complete original S0-S6 remain OPEN."
+    }
+  ],
+  "commands":{
+    "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_flow_scheduler_test column_emerge_bump_test column_desired_stage_test column_job_graph_stage_test chunk_render_demand_test relight_result_install_test --parallel 8",
+    "routes":[
+      "world_owned_storage_test.exe --column-record-birth-source <fresh-report>",
+      "world_owned_storage_test.exe --column-retention-owner-source <fresh-report>",
+      "world_owned_storage_test.exe --column-metadata-owner-source <fresh-report>",
+      "world_owned_storage_test.exe --column-retry-sample-source <fresh-report>",
+      "world_owned_storage_test.exe <fresh-original-world-report>",
+      "root_storage_source_test.exe <fresh-report>",
+      "column_flow_scheduler_test.exe",
+      "column_emerge_bump_test.exe",
+      "column_desired_stage_test.exe",
+      "column_job_graph_stage_test.exe",
+      "chunk_render_demand_test.exe",
+      "relight_result_install_test.exe --pending-coverage",
+      "relight_result_install_test.exe --demand-air",
+      "relight_result_install_test.exe --light-proof"
+    ],
+    "native_dependency":{"when":"A mapped actual publication/rendering branch cannot be qualified headlessly;required before B05/B07 PASS for that branch","canonical":"python -B tools/release_build_with_provenance.py;exact cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8","driver":"tools/engine_smoke_run.py -> tools/flight_sim_run.py -> bin/Cubatarium.exe","profiles":["flat","full"],"fixture":"Reuse qualified newly-owned EngineSmoke_N12Qualification_20261204_r1 bounded75-file/72-frame source and original two physical cooperative cases;verify only its pinned manifest. Preserve original current-successor and maintenance criteria;exact source/config restore. Do not enumerate prior large worlds.","acceptance":"Actual required producer branch/source witness at final code;unrequested full visual/performance remains unqualified until parent/final gates."}
+  },
+  "timeouts_seconds":{"each_build_test_or_reader":1200,"canonical_build":2400,"native_process":220,"native_wrapper":1200,"worker_ready":5,"real_completion":10},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1;append-only after source changes;frozen-writer-inventory/preinsert-source/build/actual-writers/refusal/omission/exact-restoration/current14-routes/native-if-required/independent/checkpoint/commit witness",
+  "remaining_scope":"M05 full signed boundary/envelope/lifecycle;M06 all finite checked producer/transient bounds;M07-M08 final full N14. All N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No W81/OS scan,audit restart,new tolerances,or parallel agents without acute necessity. All builds/native/GL serial;Release only."
+}

@@ -652,6 +652,27 @@ int main()
     bad["extras"]["presentation"]["fp_aim_euler_deg"] = {1, 2};
     rejected(bad);
     bad = g;
+    for (const auto count : {3.5, 1000001.0})
+    {
+      bad["accessors"][0]["count"] = count;
+      rejected(bad);
+    }
+    bad = g;
+    bad["buffers"][0]["byteLength"] = bytes.size() + .5;
+    rejected(bad);
+    bad = g;
+    bad["bufferViews"][0]["byteStride"] = 32.5;
+    rejected(bad);
+    bad = g;
+    bad["bufferViews"][0]["byteLength"] = sizeof(vertices) + .5;
+    rejected(bad);
+    bad = g;
+    bad["bufferViews"][0]["byteOffset"] = -1;
+    rejected(bad);
+    bad = g;
+    bad["accessors"][0]["byteOffset"] = .5;
+    rejected(bad);
+    bad = g;
     bad["accessors"][0]["count"] = 1000;
     rejected(bad);
     bad = g;
@@ -673,9 +694,36 @@ int main()
     bad["meshes"][0]["primitives"][0]["attributes"].erase("NORMAL");
     rejected(bad);
     const auto legacy = cutum::LoadItemRenderAsset(folder / "model.gltf", true);
-    Expect(legacy->Primitives[0].Vertices[7] == 1.f,
+    Expect(legacy->Primitives[0].Vertices == asset->Primitives[0].Vertices,
            "legacy inspection computes normals without relaxing production "
            "loading");
+    {
+      auto paired = bad;
+      paired["accessors"][3]["count"] = 6;
+      paired["bufferViews"][1]["byteLength"] = 6;
+      paired["buffers"][0]["byteLength"] = bytes.size() + 3;
+      write(paired);
+      const auto appendTriangle = [&](const std::array<unsigned char, 3> &extra)
+      {
+        std::ofstream out(folder / "model.bin", std::ios::binary);
+        out.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
+        out.write(reinterpret_cast<const char *>(extra.data()), extra.size());
+        Expect(bool(out), "write shared triangle");
+      };
+      appendTriangle({1, 2, 0});
+      Expect(cutum::LoadItemRenderAsset(folder / "model.gltf", true)->Primitives[0].Vertices ==
+                 legacy->Primitives[0].Vertices, "shared vertices normalize accumulated normals");
+      appendTriangle({0, 2, 1});
+      bool cancelled = false;
+      try { cutum::LoadItemRenderAsset(folder / "model.gltf", true); }
+      catch (const std::runtime_error &e)
+      {
+        cancelled = std::string(e.what()).find("degenerate normals") != std::string::npos;
+      }
+      Expect(cancelled, "opposite winding cancels shared vertex normals");
+      std::ofstream(folder / "model.bin", std::ios::binary)
+          .write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
+    }
     bad["extras"]["design_version"] = 3;
     write(bad);
     bool rejectedPreview = false;
@@ -691,6 +739,49 @@ int main()
     bad = g;
     bad["accessors"][3]["count"] = 2;
     rejected(bad);
+
+    constexpr size_t depth = 4096;
+    const auto modelPath = folder / "model.gltf";
+    auto deep = versioned;
+    auto &deepNodes = deep["nodes"];
+    deepNodes = Json::array({g["nodes"][0]});
+    deepNodes[0]["children"] = {1, depth};
+    for (size_t i = 1; i + 1 < depth; ++i)
+      deepNodes.push_back({{"name", "link"}, {"translation", {.25f, 0, 0}},
+                           {"children", {i + 1}}});
+    deepNodes.push_back(g["nodes"][1]);
+    deepNodes.push_back({{"name", "sibling"}, {"mesh", 0}});
+    deepNodes.push_back({{"name", "second-root"}, {"mesh", 0}});
+    deep["scenes"][0]["nodes"] = {0, depth + 1};
+
+    auto sharedChild = deep;
+    sharedChild["nodes"][depth]["children"] = {depth - 1};
+    write(sharedChild);
+    bool rejectedSharedChild = false;
+    try { cutum::FindItemSurfaceAsset(modelPath, 100); }
+    catch (const std::exception &ex)
+    {
+      rejectedSharedChild = std::string(ex.what()).find("cyclic or shared scene node") != std::string::npos;
+    }
+    Expect(rejectedSharedChild, "a second parent does not publish the deep scene");
+    write(deep);
+    const auto deepAsset = cutum::FindItemSurfaceAsset(modelPath, 100);
+    Expect(deepAsset && deepAsset->Nodes.size() == depth + 2 &&
+               deepAsset->Nodes[depth - 1].Parent == int(depth - 2) &&
+               deepAsset->Nodes[depth].Parent == 0 && deepAsset->Nodes[depth + 1].Parent == -1 &&
+               deepAsset->Nodes[depth - 1].Name == "blade" &&
+               deepAsset->Nodes[depth].Name == "sibling" &&
+               deepAsset->Nodes[depth + 1].Name == "second-root",
+           "retry publishes the full scene in authored preorder");
+    Expect(deepAsset->Primitives.size() == 3 &&
+               deepAsset->Primitives[0].Node == depth - 1 &&
+               deepAsset->Primitives[1].Node == depth &&
+               deepAsset->Primitives[2].Node == depth + 1 &&
+               glm::vec3(deepAsset->Nodes[depth - 1].Transform[3]) ==
+                   glm::vec3(2.f + .25f * float(depth - 2), 3.f, 4.f) &&
+               deepAsset->StaticWearSections.at("blade").Primitives == std::vector<size_t>{0},
+           "deep transforms, draw ordering and wear selection preserve ownership");
+    cutum::ClearItemSurfaceAssets();
     std::cout << "ItemRenderAsset: hierarchy, bounds, materials, stride and "
                  "rejection cases pass\n";
     return 0;

@@ -1,0 +1,179 @@
+{
+  "schema": "s4.02.b03.c06.g03-cold-progress.v1",
+  "status": "PASS_SCOPED_G03_COLD_CAUSAL_SITE_MAPPING_52_ACTUAL_PREFIXES_C06_OPEN",
+  "date": "2026-12-05",
+  "tested_head": "57cf77bfc0ac3bb1f5dfb0c8a2bfeb5655ab1d2b",
+  "source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-g03-diagnostic-r2\\independent-cold-verification.json",
+    "sha256": "649b0fe5f96b23be6e95842ff777b401ab07a6f465cb1581ff76aa934119d733",
+    "bytes": 82854
+  },
+  "diagnostic_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_G03_ALLOCATION_DIAGNOSTIC_2026_12_05.json",
+    "sha256": "32a73a71848fa76f64d493a81eb0f545aed12a385bc01456be904e00aa9f4571",
+    "bytes": 6279
+  },
+  "current_prefix_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_G03_COLD_PREFIX_CONTRACT_2026_12_05.json",
+    "sha256": "11352b4f0716aea8ff4dcfc04d569643bf112211f2badf6a893bde5b2cd451ec",
+    "bytes": 6070
+  },
+  "historical_contract_versions": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-g03-diagnostic-r2\\historical-contract-versions.json",
+    "sha256": "8053fd71afeb0647ac90008cf822fdb501d9db852da322f722d5d0b5f7b90e10",
+    "bytes": 1240
+  },
+  "diagnostic_variants": 4,
+  "ordinary_positives": 2,
+  "actual_current_refusal_positions": 52,
+  "original_cold_logical_obligations": 56,
+  "guarded_no_redundant_request_obligations": 4,
+  "original_flat_slot_mapping": [
+    {
+      "original_flat": 0,
+      "current_flat": 0,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 1,
+      "current_flat": 1,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 2,
+      "current_flat": 2,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 3,
+      "current_flat": 3,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 4,
+      "current_flat": 4,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 5,
+      "current_flat": 5,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 6,
+      "current_flat": 6,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 7,
+      "current_flat": 7,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 8,
+      "current_flat": 8,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 9,
+      "current_flat": 9,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 10,
+      "current_flat": 10,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 11,
+      "current_flat": 11,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 12,
+      "current_flat": 12,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 13,
+      "current_flat": 13,
+      "disposition": "SAME_ACTUAL_ORDERED_SITE"
+    },
+    {
+      "original_flat": 14,
+      "bytes": 12,
+      "current_flat": "GUARDED_NO_REDUNDANT_REQUEST",
+      "same_reachable_current_full": 17,
+      "disposition": "CORRECTED_REVISION_ELIMINATES_REDUNDANT_REMESH_NOT_REQUIRED_WORK"
+    },
+    {
+      "original_flat": 15,
+      "bytes": 32,
+      "current_flat": "GUARDED_NO_REDUNDANT_REQUEST",
+      "same_reachable_current_full": 18,
+      "disposition": "CORRECTED_REVISION_ELIMINATES_REDUNDANT_REMESH_NOT_REQUIRED_WORK"
+    },
+    {
+      "original_flat": 16,
+      "bytes": 40,
+      "current_flat": "GUARDED_NO_REDUNDANT_REQUEST",
+      "same_reachable_current_full": 19,
+      "disposition": "CORRECTED_REVISION_ELIMINATES_REDUNDANT_REMESH_NOT_REQUIRED_WORK"
+    },
+    {
+      "original_flat": 17,
+      "current_flat": 16,
+      "bytes": 32,
+      "disposition": "SAME_COLUMN_OWNER_INITIALIZATION_TRANSFERRED"
+    },
+    {
+      "original_flat": 18,
+      "bytes": 32,
+      "current_flat": "GUARDED_NO_REDUNDANT_REQUEST",
+      "same_reachable_current_full": 21,
+      "disposition": "CORRECTED_REVISION_ELIMINATES_REDUNDANT_REMESH_NOT_REQUIRED_WORK"
+    },
+    {
+      "original_flat": 19,
+      "current_flat": 14,
+      "bytes": 32,
+      "disposition": "SAME_ACTUAL_OWNER_SITE"
+    },
+    {
+      "original_flat": 20,
+      "current_flat": 15,
+      "bytes": 40,
+      "disposition": "SAME_ACTUAL_OWNER_SITE"
+    },
+    {
+      "original_flat": 21,
+      "current_flat": 17,
+      "bytes": 40,
+      "disposition": "SAME_ACTUAL_OWNER_SITE"
+    },
+    {
+      "original_flat": 22,
+      "current_flat": 18,
+      "bytes": 32,
+      "disposition": "SAME_ACTUAL_OWNER_SITE"
+    },
+    {
+      "original_flat": 23,
+      "current_flat": 19,
+      "bytes": 80,
+      "disposition": "SAME_ACTUAL_OWNER_SITE"
+    }
+  ],
+  "scope": "Current cold Full/Flat unit dependency/causal allocation proof only;all original IDs retained. No native/lifecycle/full G03/C04/C06/B03 acceptance. Original current U03 mismatch remains FAIL as historical evidence,not rewritten.",
+  "full_G03_complete": false,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B05_complete": false,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-diagnostic-r2/checkpoint-cold-r1/cold-acceptance.json",
+  "next_action": "A05.N14.M04.II.B03.C06: Cold Full/Flat dependency mismatch is now localized and scoped unit proof complete at exact current source8eab3e46. Real current/old-sync-only contrast4 cases preserves arrays Full32/32 and Flat20/24,original data/predecessor/retry/current consumer. Old content/light hash3 versus work generation1 minted a redundant central priority Remesh;current1/1 admits only the truly missing upper FirstMesh. Explicit original Flat24-slot map preserves every ID:four redundant Remesh allocations become guarded no-request obligations with exact reachable current Full17/18/19/21 site/rollback proof;ColumnCounts initialization transfers to the required FirstMesh. Ordinary restored Release positives2 and actual52 cutoffs PASS;do not report56 current refusal processes or blanket1150->1146 replacement. Historical U03 FAIL,observer r1 stack-overflow and first prefix-driver bookkeeping failure preserved;source/canonical bytes restored,independent268-reference receipt. No new engine code change. Next finite step:register and observe original G03 lifecycle Full/Flat positives (old28/21) at the current restored source before any new cutoff extension;resolve actual changed sites with explicit dependency/owner map,retain cold receipts at unchanged dependencies. Then remaining original G04/G05/async/required/retirement/world cases,current53 native routes and final8 C02/all83,exact41-physical/11-logical inventory/source omission+restore and independent full C04/C06/B03 acceptance. Existing current nine Release routes/source control/native4/371 reused only at exact actual dependencies;do not restart S0-S6 audit. Original68 positive case IDs,1150 logical refusal obligations,53 native cases preserved. Full G03/C04/C06/B03/G06/fullB05 OPEN;C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration."
+}

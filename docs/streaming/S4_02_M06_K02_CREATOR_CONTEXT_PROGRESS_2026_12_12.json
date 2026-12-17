@@ -1,0 +1,86 @@
+{
+  "status": "PASS_CREATOR_CONTEXT_CORE_AND_PUBLIC_ROOTS_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_TERRAIN_CREATOR_CONTEXT_CONTRACT_2026_12_12.json",
+    "bytes": 3295,
+    "sha256": "e3f4f9c1ced3020cde8a17f17b12e0edffe2f2a509d2673e629a91f65c6b07ee"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-context-r4\\verification.json",
+    "bytes": 28762,
+    "sha256": "5fe8d3d79278522766fbe30622f94c1b4996fa8ee48f3dffa7a32c3c18199710"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_context_verify.py",
+    "bytes": 12130,
+    "sha256": "50dbeb06113e817fd24d942dda68889440b78c807a3dde8de635bef3a2aebcb3"
+  },
+  "public_witness_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_PUBLIC_WITNESS_ADDENDUM_2026_12_12.json",
+    "bytes": 1073,
+    "sha256": "d81227e74184bca9d92900386d7663f8f11bbdaabf0a7291ae7c1f180c88ae35"
+  },
+  "fixture_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_CONTEXT_FIXTURE_ADDENDUM_2026_12_12.json",
+    "bytes": 1040,
+    "sha256": "9363d6f9fdf7255b4e4a96bbbdde0083ed176fe6876a8844f65a335823818018"
+  },
+  "nesting_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_CONTEXT_NESTING_ADDENDUM_2026_12_12.json",
+    "bytes": 966,
+    "sha256": "bfc5c81cb788eec37803ff73be0f1c9050d1f54e149277e25665bb7e228a8873"
+  },
+  "source_sha256": "b6e9b38286821e8d5ac7bbaf2647bdb1b35fc50d05788a98150c290e7e194713",
+  "layout_before_and_after": {
+    "K02_complete": false,
+    "M06_complete": false,
+    "block_world_bytes": 1608,
+    "manager_bytes": 1056,
+    "record_payload_bytes": 240,
+    "source_align": 8,
+    "source_bytes": 72,
+    "state_align": 8,
+    "state_bytes": 40,
+    "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+    "streamer_bytes": 1632,
+    "world_bytes": 19744
+  },
+  "scope_stack_bytes": 24,
+  "new_fixed_owner_bytes": 0,
+  "new_source_snapshot_bytes": 0,
+  "new_logical_context_fields_per_state_and_snapshot": 3,
+  "new_heap_owners": 0,
+  "new_TLS_owners": 0,
+  "new_per_record_fields": 0,
+  "actual_context_cases": 5,
+  "fresh_public_admission_cases": 6,
+  "fresh_original_N13_common_and_direct": true,
+  "canonical_Release_current": true,
+  "negative_reader_controls": 8,
+  "verified_references": 104,
+  "context_phases_complete": [
+    "C01",
+    "C02",
+    "C03"
+  ],
+  "context_phases_open": [
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08"
+  ],
+  "production_change": "Separate qualitative producer context at both cold geometry/AIR declaration branches;borrow existing fixed state with private manager-issued RAII. Public scopes wrap only actual writes after existing admission,not mesh side effects;unsupported ancestry remains visible through nested known calls. No scheduling/admission/data rejection policy change. Legacy installed source semantics remain unchanged and qualified.",
+  "scope": "New horizontal owner context only. Not all3D output ownership,closed caller coverage,all future input numeric bounds or terrain fifth-component acceptance. Other producers are intentionally unqualified until real validation scopes are wired.",
+  "K02_numeric_components_complete": 4,
+  "K02_numeric_components_total": 5,
+  "terrain_numeric_component_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false,
+  "desktop_native_runs": 0,
+  "GL_scope": "Actual hidden context for public edit side effects only;no native matrix/visual/GPU parity/R8 claim.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain creator context C04,then C05-C08 and full5-source binding. New context contract C01 measured layout,C02 core two cold creation branches,C03 actual public AddObject/PlaceObject complete. Legacy N13 installed ColumnsUpper/Complete unchanged. Three byte-sized qualitative fields use actual measured padding:state40/source72/manager1056/BlockWorld1608/World19744/streamer1632/record240 unchanged;borrowed scope24 stack bytes,no heap/TLS owner or per-record fields. Both actual cold creator branches mark unscoped new horizontal owners before fallible allocation;existing-column new-Y materialization adds no unsupported horizontal owner. Raw geometry/AIR and no-streamer public writes preserve values/installed source but reject context qualification. Current5 context cases cover actual public-before-allocation,refusal/retry,real prefab/immutable input,raw AIR refusal,clear,revision/epoch exhaustion and unsupported ancestor through known nested calls before first cold write. Current public6,N13 common/direct and canonical Release PASS;pilot/setup FAIL retained;no unsupported source-label inference. Next BEFORE CODE register exact C04 stored synchronous generator callback and scheduler install contexts. Emit Streamer/Scheduler kind ONLY after actual existing declared footprint,world/registry binding,current token/owned result source validation;missing/custom/foreign/unknown source emits Unsupported,never silently relabels as known. Scope only actual terrain generation/install,not unrelated operations. Add scheduler as private manager issuer only if its actual validated consumer needs it;no new quota. Then C05 real IO/buffer contexts,C06 real predecessor transition capture/clear,C07 physics/raw/callback closure and omission controls,C08 checked numeric terrain+all5-source binding. Context is qualitative caller evidence,NOT numeric future cap;existing declarations and observed kind mask are not complete future input coverage. Checked footprint APIs and N09/N12/N13/public admission receipts reused;no accepted full audit restart. K02 numeric4/5,M06 1/8,N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08/M07/M08/N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits. No OS/disk enumeration,Debug,agents,new quota or accepted-work deletion;no unsupported global-N/native-matrix/performance/GPU-parity PASS. V01 matrix,V12 numeric protocol,A10 final provider proof still gate forecast."
+}

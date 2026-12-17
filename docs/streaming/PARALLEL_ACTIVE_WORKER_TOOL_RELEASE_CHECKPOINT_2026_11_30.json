@@ -1,0 +1,45 @@
+{
+  "schema": "parallel-active-worker-tool-release-checkpoint.v1",
+  "date": "2026-11-30",
+  "status": "ACTIVE_WORKER_PHASE_ACCEPTED_TOOL_LIT_RGB_ACCEPTED_DARK_RASTER_OPEN",
+  "source_commit": "92cac5969",
+  "work_package_progress": {
+    "completed": 30,
+    "total": 42,
+    "new_packages_closed": 0,
+    "full_S0_S6_complete": false
+  },
+  "active_worker": {
+    "path": "docs/streaming/S4_02_Q03_Q05_PACKED_ACTIVE_WORKER_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 18578,
+    "sha256": "20c72978c06390827010e66758083a4d136e8d7c0da377fc3327e1583c2d5a6f"
+  },
+  "next_cohort": {
+    "path": "docs/streaming/S4_02_Q03_Q05_PACKED_ACTIVE_COHORT_SLICE_2026_11_30.json",
+    "size_bytes": 2310,
+    "sha256": "ffad97e1d07e6b82f9f9b72d4f6032ccd5fca4642689fb575571ca68d3592a5e"
+  },
+  "modern_fp_tool": {
+    "path": "docs/streaming/S5_04_MODERN_FP_TOOL_NATIVE_CHECKPOINT_2026_11_30.json",
+    "size_bytes": 12690,
+    "sha256": "9ae1751e4d7ea0445369311307e35406c42b73dca4f5a138ae49cf17ee8e8383"
+  },
+  "next_tool_occlusion": {
+    "path": "docs/streaming/S5_04_MODERN_FP_TOOL_OCCLUSION_SLICE_2026_11_30.json",
+    "size_bytes": 7737,
+    "sha256": "6ecb899318621100c46f6a0f1da4b25954e5b7e0d3b34fb2814313ddf9f62516"
+  },
+  "canonical_release": {
+    "path": "build/desktop-msvc/s4-packed-active-worker/desktop-release-provenance-r2.json",
+    "size_bytes": 312606,
+    "sha256": "1ea69fa77499ed69062811d7c011f7e990a29b86a58cc9481fced726a8d664d7"
+  },
+  "runtime_preservation": {
+    "path": "build/desktop-msvc/s5-modern-fp-tool/runtime-preservation-final.json",
+    "size_bytes": 1089,
+    "sha256": "2a68444bdd086f55c9457d4a7494ff22b701c202f9b9ffc6a9fd0b04dffb5be4"
+  },
+  "previous_full_native_gate_FAILs_preserved": true,
+  "source_frozen_during_native": true,
+  "all_parent_stage_and_full_matrix_acceptance": "OPEN"
+}

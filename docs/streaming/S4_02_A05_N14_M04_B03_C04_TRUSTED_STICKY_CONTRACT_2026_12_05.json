@@ -1,0 +1,38 @@
+{
+  "schema":"s4.02.a05.n14-m04-b03.c04-real-trusted-sticky-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_EXECUTED_NOT_ACCEPTED",
+  "baseline_head":"3b1173b68e2e3f819b434b5c28b5874602b59a27",
+  "parent_original_gate":"C04 in S4_02_A05_N14_II_M04_II_B03_WORLD_WRITERS_CONTRACT_2026_12_04.json",
+  "reason":"The existing pending,Dirty,GPU,legal-dark/OpenSky and R01-R06 proofs do not establish an actual StickyRemeshAfterLight owner. MarkRelit never populates the planner sticky_owned hook. A synthetic true flag would not prove the real producer or consumer.",
+  "membership":[
+    {"path":"standard","profile":"full","required":"Actual trusted disk installation creates the real sticky task before the ordinary Standard MarkRelit notification."},
+    {"path":"consume","profile":"full","required":"Same actual trusted task and real PrimaryConsume notification;do not mutate a classification to select the path."},
+    {"path":"standard","profile":"flat","required":"Real Flat saved/loaded data and actual trust/ownership disposition;do not manufacture Full-only field debt."},
+    {"path":"consume","profile":"flat","required":"Real Flat trusted-load or explicit actual noncreating disposition plus actual Consume selection and current successor."}
+  ],
+  "producer_queue_owner_install_consumer":{
+    "producer":"Actual computed/installed/certified source field and actual save completion produce owned binary frames and legitimate saved light-complete metadata. Use the existing small three-section geometry. Public RequestAsyncTerrainColumnLoad -> actual IO worker -> TickAsyncChunkIo -> FinalizeAsyncTerrainColumnLoad must reach the actual ShouldTrustDiskLightmap branch and NoteStickyRemeshAfterLight when applicable. Do not inject a load result,had_disk_light flag,stored owner bit or synthetic publication.",
+    "queue_owner":"Same actual UWorld,persistence demand,decoded/current chunk incarnation,current field,sticky set/order,Dirty/mesh work and immutable predecessor. Preserve unrelated accepted data/work and the exact operation input.",
+    "install":"Use the existing real snapshot/planner/Execute call. A real upstream record is expected to dominate hot projections;do not force an impossible independent cold producer or set LitApplyColumnInput.sticky_owned.",
+    "consumer":"Real current remesh/publication and the existing actual scheduler/SyncIdleFocusGreedyRemesh/commit path retire the sticky task only when its required current successor is established. Never call ClearStickyRemeshAfterLightColumn or alter the collection from the fixture to satisfy the oracle."
+  },
+  "gates":[
+    "Before code changes record the actual baseline prerequisites/outcomes for all four profiles;retain any observed failure. Current sticky absence in old fixtures is an evidence gap,not an asserted engine failure.",
+    "Full must observe actual trusted-load sticky admission. Flat must record its actual configured pipeline and real branch disposition. Actual before-node source binds the real owner/input;hot measured projection declares0.",
+    "Use the existing ordinary-new observer only in the unit executable. Freeze each positive original notification request-size sequence before a fix;require fewer than64 requests,then exercise every original position in a fresh process. Preserve actual sticky/data/predecessor/accepted executable work and complete the identical retry. Retained allocation accounting must remain intact during passive queries.",
+    "Observe real Standard/Consume selection and honest stall/progress semantics. Compare actual sticky state before notification,after every refusal/retry and after real current successor/consumer retirement. Match epoch/incarnation/field/publication;Boolean intent alone is insufficient.",
+    "Canonical native app uses the same shared physical setup/operation/consumer for all four requested path/profile combinations. All six original required native components pass;actual profile,GL capabilities,normal shutdown,source/config restoration and strict-no-relocation are mandatory. Unrequested full visual/performance remain unqualified.",
+    "Add finite actual acceptance-reader negative controls for missing trusted admission,wrong world/input,wrong profile,missing retained owner/premature erase,stale field/publication and consumer absence. Reject unsupported/unreached as INCOMPLETE;never convert them to PASS.",
+    "After original C04 passes,perform final original C06 on frozen current source:required affected9 Release routes/all83 C02 cutoffs and relevant original dependencies. Reuse accepted cases only with exact dependency proof. Independent full B03 receipt -> index/ledger/plan -> commit -> witness."
+  ],
+  "commands":{
+    "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "unit_build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_emerge_bump_test relight_result_install_test --parallel 8",
+    "planned_unit_cli":"world_owned_storage_test.exe --relit-trusted-sticky <standard|consume> <full|flat> <-1|original-cutoff> <fresh-report>",
+    "canonical":"python -B tools/release_build_with_provenance.py;exact cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+    "planned_native_cli":"tools/engine_smoke_run.py --world EngineSmoke_N12Qualification_20261204_r1 --startup-only --normal-shutdown --probe-generation-shutdown --probe-column-record-writers --column-record-writer-case trusted-sticky-<standard|consume> --fixture-scene open-sky-plane --minimum-chunks 16 --render-distance 4 --fly-seconds 300 --idle-seconds 5 --stop-seconds 20 --process-timeout 220 --artifacts <fresh>;explicit Full/Flat config and --force-cpu-backends only for Flat;runner retains --strict-no-relocation"
+  },
+  "timeouts_seconds":{"unit_build_or_reader":1200,"canonical_build":2400,"each_unit_process":1200,"physical_case_completion":10,"native_process":220,"native_wrapper":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-trusted-sticky-execution-r1;fresh small owned frame/metadata inputs,actual baseline/failure if any,frozen source/current real producer trace,original positive membership/all original cutoffs,current native4/strict controls/exact restoration/independent reader. No enumeration of existing large worlds,OS or disk objects;preserve every attempt.",
+  "scope_preserved":"Original C04 only;no replacement acceptance tier. C01/C02/C03/C05 evidence retained,C06/B03 still OPEN until full proof. M04 remains2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 remain. Source/lifecycle/payload ABI,actual18/default/C05/C06/E12/LIMIT,visual/parity/performance/2k and save requirements remain. Root sequential,no new agents;Release only,no new tolerances,audit restart or forecast."
+}

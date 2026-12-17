@@ -1,6 +1,7 @@
 #include "Render/Engine/GreedyGpuBackend.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Engine/GreedyVertexPool.h"
+#include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Camera/GpuPassRefreshPolicy.h"
 #include "Render/GlIncludes.h"
@@ -13,6 +14,25 @@
 
 namespace cutum
 {
+
+void GreedyGpuPassCache::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  using Role = TerrainGpuBufferRole;
+  out.Add(Role::GreedyPool, VertexPool.VertexBuffer());
+  out.Add(Role::GreedyPool, VertexPool.IndexBuffer());
+  for (const auto &batch : batches)
+  {
+    // Pooled batches resolve their shared storage through the current pool.
+    if (!batch.pooled)
+    {
+      out.Add(Role::GreedyBatch, batch.vbo);
+      out.Add(Role::GreedyBatch, batch.ebo);
+    }
+  }
+  for (const auto name : {IndirectCmdsBuffer, BatchSphereSsbo, CullAabbMaxSsbo, CullVisSsbo})
+    out.Add(Role::GreedyDraw, name);
+  LightDrawTable.InspectGpuBuffers(out);
+}
 
 namespace
 {
@@ -186,10 +206,42 @@ void UGreedyGpuBackend::RefreshPassRefs(
   for (const auto &ref : refs)
   {
     const GreedyMeshBatch *batch = meshCache.TryGetGreedyBatch(ref);
-    if (!batch)
+    const bool wrong_pass = batch && cache.passId != GreedyGpuPassId::Unknown &&
+        batch->Transparent != (cache.passId == GreedyGpuPassId::Transparent);
+    const bool stale_material = batch && ref.blockId != BLOCK_AIR &&
+                                ref.blockId != batch->blockId;
+    if (!batch || wrong_pass || stale_material)
+    {
+      if (!meshCache.HasLiveGpuDraw(ref.chunkCoord))
+        dirty.insert(ref.chunkCoord);
       continue;
+    }
     inputs.push_back({ref, batch});
     seen_keys.insert({ref.chunkCoord, ref.batchIndex});
+  }
+  // Physical resource admission can change while geometry stays byte-identical
+  // and its dirty ticket has already been consumed. Reusing an untyped GPU
+  // predecessor would silently omit the new source lease. Republish the entire
+  // current CPU cohort atomically; never graft a coordinate's latest field onto
+  // potentially different retained GPU geometry.
+  // GPU cohorts survive visibility filtering, so reconcile retained rows as
+  // well as this frame's refs. Only current CPU-authoritative source geometry
+  // may replace a cohort; a retained CPU shadow of a live packed slot cannot.
+  for (const auto &prior : cache.batches)
+  {
+    const auto binding = meshCache.GetPublishedRenderLightBinding(prior.chunkCoord);
+    if (!binding || binding == prior.renderLightBinding ||
+        meshCache.HasLiveGpuDraw(prior.chunkCoord))
+      continue;
+    const auto geometry = meshCache.GetPublishedGeometryRenderInputs(prior.chunkCoord);
+    if (!geometry ||
+        !binding->GeometryInputs().Matches(*geometry) ||
+        binding->WorldEpoch() != meshCache.GetCaptureStore().WorldEpoch())
+      continue;
+    // An old batchIndex may now name another material or render pass. The
+    // resource delta invalidates the cohort, not that obsolete child index;
+    // dirty expansion below loads only the current pass's actual source refs.
+    dirty.insert(prior.chunkCoord);
   }
   // Dirty expand: Append only resident GreedyCache keys ∩ dirty (not discovery).
   std::unordered_set<glm::ivec3, IVec3Hash> dirty_union = dirty;
@@ -233,6 +285,7 @@ void UGreedyGpuBackend::RefreshPassRefs(
 
 void UGreedyGpuBackend::DestroyPass(GreedyGpuPassCache &cache)
 {
+  cache.LightDrawTable.Reset();
   for (GreedyGpuBatch &batch : cache.batches)
   {
     DestroyBatchBuffers(batch);
@@ -279,6 +332,7 @@ void UGreedyGpuBackend::DestroyPass(GreedyGpuPassCache &cache)
   cache.FailOpenProbeTick = 0;
   cache.IndirectCullReady = false;
   cache.GpuCompactActive = false;
+  cache.IndirectUsesLightRows = false;
 }
 
 void UGreedyGpuBackend::DestroyAll(GreedyGpuPassCache &opaque,

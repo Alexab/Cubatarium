@@ -1,0 +1,11 @@
+{
+  "status": "FAIL_RELEASE_COMPILE_RETAINED",
+  "head": "48a081189",
+  "session": 12156,
+  "exit_code": 1,
+  "command": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "diagnostic": "ColumnCoordinatorActualWriterFixture.h(296): C3861 ChunkMeshFaceNeighborDelta identifier not found",
+  "correction": "Directly include World/Math/ChunkMeshFace.h for the new six-peer observation.",
+  "runtime_cases_executed": 0,
+  "B05_complete": false
+}

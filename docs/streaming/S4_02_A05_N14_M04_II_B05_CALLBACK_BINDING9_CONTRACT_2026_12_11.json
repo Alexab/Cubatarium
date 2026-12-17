@@ -1,0 +1,15 @@
+{
+  "status": "REGISTERED_BEFORE_BINDING_VARIANT_IMPLEMENTATION",
+  "cases": [9,10,11,12,13,20,21,28,29],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-binding <case> -1 <raw.json>",
+  "control": "Prior CALLBACK_DRAIN9 remains the no-binding control; original callback source path is unchanged.",
+  "setup": "Production SectionRenderLightBindings lifetime precedes UWorld. Install actual PrepareForWorld callback before the original producer. This lazily invokes production BeginWorld/Prepare for actual source epoch and geometry identity. No synthetic binding or light settlement.",
+  "bounds": {"rounds":32,"seconds":10,"process_timeout_seconds":30,"build_timeout_seconds":600},
+  "consumers": "Same bounded real relight/async/flow/debt/mesh consumers as CALLBACK_DRAIN9; no callback replay or direct publication/readiness/dirty/generation writes.",
+  "operands": ["actual light snapshot and volume", "current exact-slice light settlement", "field and published geometry/light revisions", "greedy/drawable/current-input publication", "live retained render-light binding", "binding prepare calls/results", "actual six peer presence", "relight/flow/mesh owners and accepted data"],
+  "gates": ["Release build exit 0", "Actual GL query successful", "Original positive and accepted data preserved", "Current drawable plus live binding required for physical success"],
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-binding-r1",
+  "failure_policy": "Retain bounded incomplete/failure with exact failed operands; do not extend timeout or declare B05 PASS.",
+  "B05_complete": false
+}

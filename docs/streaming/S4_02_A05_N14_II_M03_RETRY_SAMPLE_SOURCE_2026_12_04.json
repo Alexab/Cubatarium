@@ -1,0 +1,226 @@
+{
+  "schema": "s4.02.a05.n14-m03.retry-sample-source.v1",
+  "status": "PASS_SCOPED_N14_M03_RETRY_SAMPLE_OWNERS_REQUIRES_COMMITTED_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "b702fb28c17bf9becc7d30a13035ca2d179b54e3",
+  "source_sha256": "3060ab294b94f59a22140de0323d7a3f2bb77294e7cf10dce88c29d6fc4ac6d8",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N14_II_M03_RETRY_SAMPLE_CONTRACT_2026_12_04.json",
+    "size_bytes": 10838,
+    "sha256": "4f126e43d26870612323fcdf5f6327f05a047b94117d3718b389f4b48bf4ac88"
+  },
+  "fixture_anchor_addendum": {
+    "path": "docs/streaming/S4_02_A05_N14_II_M03_FIXTURE_ANCHOR_2026_12_04.json",
+    "size_bytes": 1511,
+    "sha256": "d45542248d416fe007608aa8149b9c9f9ca42f6a8528a99ca94cfe005a1d187e"
+  },
+  "historical_fixture_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r1/focused-run-r1/outcome.json",
+    "size_bytes": 670189,
+    "sha256": "50fe8f72cf462a2abe9476af78f92e4c255626faf63bdfe8cbefbde8921be547"
+  },
+  "prior_M02_certificate": {
+    "path": "docs/streaming/S4_02_A05_N14_II_M02_METADATA_SOURCE_2026_12_04.json",
+    "size_bytes": 10319,
+    "sha256": "96350d45b83d84e65c2944e1eb69a7921ef21922e7ac10047768229e09bceade"
+  },
+  "prior_M02_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r2/checkpoint-r1/n14-m02-acceptance.json",
+    "schema": "a05-n14-m02-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N14_M02_METADATA_OWNERS"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r2/checkpoint-r1/n14-m03-acceptance.json",
+    "schema": "a05-n14-m03-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N14_M03_RETRY_SAMPLE_OWNERS"
+  },
+  "accepted_increment": "M03 only. Shared production retirement evaluator retains real immutable world retry requests for their actual explicit/input/coarse/metadata/AIR/sample owners. Borrowed source rechecks actual queue membership before any access and binds actual world/service/input identity/cache/epoch/frame/existing sample producer serial,without job-vector copies,new owner fields or strong pins. Three real UWorld producer shapes isolate geometry samples,AIR+samples and already-complete AIR. Real refusal/cancel/overflow/resize/resubmit/compute/install preserve exact original band/channels/outputs/flags;real sample expiry/renewal/recreation/epoch/quiesce/resume/clear and explicit non-terrain lifetime behave independently from column-record bookkeeping. Two actual omitted sample guard rows conservatively retain requests while source qualification fails. Query currentness is same-call classification,not a future sample lease,producer ceiling or global N. M04-M08 remain required.",
+  "original_case": "N14",
+  "subcase": "M03",
+  "groups": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08"
+  ],
+  "current_routes": {
+    "focused": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-focused-r1\\outcome.json",
+      "sha256": "3a73ac305ce9fcca50bf859f686c6efc1e19d9b259f6082bf951e2cb8ddeda6b",
+      "bytes": 670204
+    },
+    "m01": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-m01-r1\\outcome.json",
+      "sha256": "00dccd8857a6576a3f66c251974bf33efe7e4e6e15578bc59f45dc95831209da",
+      "bytes": 670197
+    },
+    "m02": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-m02-r1\\outcome.json",
+      "sha256": "d044dd383ba1e2c78967486db53e3218c87eb308c4e78012616009890ccb3e93",
+      "bytes": 670191
+    },
+    "world": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-world-r1\\outcome.json",
+      "sha256": "27d25ce69d7605c5c4dd222a4bb875d7481e18ebdc85e931ab15904c033f670f",
+      "bytes": 670138
+    },
+    "root": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-root-r1\\outcome.json",
+      "sha256": "3ec656cb0e32be57f88b563f7fb3334a9d096cbc582b3c1545af3b63ab0d67cb",
+      "bytes": 670135
+    },
+    "flow": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-flow-r1\\outcome.json",
+      "sha256": "4b8aef2074c3fac273b35ba02589c125b6d0db4c8d6d4f889cdb441a344e53ee",
+      "bytes": 669737
+    },
+    "demand": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-demand-r1\\outcome.json",
+      "sha256": "93ca3eed3b998400792a7ec2df307fbb87a3b11a42c043eb7ad1dda5025c7957",
+      "bytes": 669734
+    },
+    "pressure": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-pressure-r1\\outcome.json",
+      "sha256": "2e1683dd4b2ee33fd9e408a18e542dea84f91f20b06442c7fcbbd16aed0793e2",
+      "bytes": 669788
+    },
+    "retirement": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-retirement-r1\\outcome.json",
+      "sha256": "78a24185f289671002e2f4014b45090065e1d132e8fef17324a9d49b2209a109",
+      "bytes": 669796
+    },
+    "overflow": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-overflow-r1\\outcome.json",
+      "sha256": "f28715617178b8dc1d58a10c2afa5d9fbf87fd4a3569237ce9e9ec7bafd44b40",
+      "bytes": 669792
+    },
+    "resize": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-resize-r1\\outcome.json",
+      "sha256": "23b8b02b8adaa2bfd790a343518bd82b566cfb72876f0995274122194c95fea1",
+      "bytes": 669767
+    },
+    "air-install": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-air-install-r1\\outcome.json",
+      "sha256": "aa7e040bf291cd4376f4d54a6c32632312eeec92c815cefac2089f80cc501c4c",
+      "bytes": 669802
+    },
+    "demand-air": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-demand-air-r1\\outcome.json",
+      "sha256": "d97dda24058031931fdfbfef0d18f49f9287a83e23db4c62570ffe0dbc659c4d",
+      "bytes": 669782
+    },
+    "light-proof": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-light-proof-r1\\outcome.json",
+      "sha256": "134478c1cf3af7fe28e5439f58535e9d3db85f2db4f79452788db43e5f01dd2d",
+      "bytes": 669784
+    },
+    "catalog": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m03-retry-sample-execution-r2\\restored-catalog-r1\\outcome.json",
+      "sha256": "b6d9d111ea0e5de57e8f1fd66ed741e98aad3f87d80260a4aeadbfc4f600636c",
+      "bytes": 670201
+    }
+  },
+  "source_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r2/source-freeze.json",
+    "size_bytes": 337634,
+    "sha256": "d34080172291254ed0686e2edbd6ecebeb4ea5027632935f952a36f39333fbf4"
+  },
+  "genuine_omission_controls": {
+    "air": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r2/control-air-r1/run/outcome.json",
+      "size_bytes": 670213,
+      "sha256": "0335bf69060cc21417297799d09d002ff97784b646f9d0171edad27d9884d01c"
+    },
+    "sample": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r2/control-sample-r1/run/outcome.json",
+      "size_bytes": 670235,
+      "sha256": "e694677917dc4cd764c2ea4ed825a5d9749bb9064beb95a4c399eddccc15faf8"
+    }
+  },
+  "exact_restorations": {
+    "air": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r2/control-air-r1/restoration.json",
+      "size_bytes": 334393,
+      "sha256": "a6d62d20135dae9b6683efc4c5d281f62c4eda4bef4a629d5e5f9e057ad01aba"
+    },
+    "sample": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r2/control-sample-r1/restoration.json",
+      "size_bytes": 334396,
+      "sha256": "f41d1d208006f04fd72fea4193c846bb1202f33c447da5fe7f7859e09cd76703"
+    }
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r2/independent-verification.json",
+    "size_bytes": 32657,
+    "sha256": "6007725766aa55b7c333626508111668d5b72280afc8c0364045340d58c97bae"
+  },
+  "independent_reader_execution": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r2/independent-reader-r1/outcome.json",
+    "size_bytes": 669345,
+    "sha256": "30748c4a182478fdf7fbbc928ffe8a7a65fe7bb5bca96546ff3a9e3454ba5294"
+  },
+  "metrics": {
+    "actual_guard_rows": 6,
+    "actual_sample_guard_rows": 2,
+    "actual_producer_shapes": 3,
+    "focused_passes": 2,
+    "affected_routes": 15,
+    "genuine_omission_controls": 2,
+    "omission_boundaries": [
+      [
+        true,
+        true,
+        false
+      ],
+      [
+        true,
+        true,
+        false
+      ]
+    ],
+    "exact_source_restoration": true,
+    "queries_each_state": 8,
+    "ordinary_query_requests": 0,
+    "actual_overflow_requests": 4,
+    "actual_transfer_duplicates": 0,
+    "forged_controls": 20,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "new_per_record_fields": 0,
+    "raw_refs_verified": 112,
+    "scope": "M03 exact retry/sample current classification only;not complete producer bounds or full N14",
+    "stale_queries_each_state": 8,
+    "historical_fixture_anchor_failure_preserved": true,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N14_cases": "3/8",
+  "N14_phases": "1/3",
+  "M03_complete": true,
+  "N14_complete": false,
+  "A05_cases": "13/32",
+  "A05_P2_cases": "5/8",
+  "whole_N_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "remaining_original_cases": [
+    "M04",
+    "M05",
+    "M06",
+    "M07",
+    "M08"
+  ],
+  "scope_preserved": "All original record-only/flow/debt/boundary births,checked finite producer/transient bounds,and full final current M07/M08 proof. All N15/N16/P3/P4 and full A-V/S0-S6 original requirements and thresholds remain. No audit restart or old-world enumeration.",
+  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8. N13 full8 and M01/M02 retained. N14 M03 accepted only with scoped committed witness:actual immutable world retry membership binds source to submitting world/service/queue/job/cache/current epoch/frame and existing sample producer serial. Six shared actual retirement guard rows include2 distinct AIR/sample rows;3 real producer shapes isolate geometry sample,AIR+sample and complete-AIR-only. Real slot/ordinary refusal preserves exact request and refunds credit,then actual world resubmit/compute/install succeeds. Actual before-start cancel and4 completed requests with overflow2+resize1+cancel1 transfer each exactly once. Actual frame0/endpoint3/expiry4/renew/remove-geometry/recreation/epoch/saturation/quiesce/resume/world clear/explicit request/destruction/same-address controls pass;8 current/stale/empty/unknown queries allocate0,304-byte record model unchanged. Both actual omitted sample rows give boundary[true,true,false],requests/current demand retained,exact restore;15 current affected Release routes and independent raw/source checks PASS. Historical r1 wrong fixture Y-anchor FAIL preserved;only fixture expectation/stale measurement corrected. N14 remains3/8,phases1/3,full N14 OPEN. NEXT N14.II M04 all actual record-only births/flow intent/stage/emerge/visual/publish/debt/marker/face-boundary writers carry producer source before insertion;preserve304*(N+1),no per-record growth and no lost accepted work under refusal. Then M05 signed boundary and lifecycle,M06 checked producer/transient bounds;M07-M08 final full qualification/commit witness. M03 classification/current observations are not complete producer ceilings or global N. Full N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no parallel agents without acute necessity."
+}

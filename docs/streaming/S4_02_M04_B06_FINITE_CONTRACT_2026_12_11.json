@@ -1,0 +1,33 @@
+{
+  "status": "REGISTERED_BEFORE_B06_BASELINE_FIXTURE_AND_PRODUCTION_CHANGES",
+  "parent": "S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json B06",
+  "accepted_predecessor": "S4_02_A05_N14_M04_II_B05_COMMITTED_ACCEPTANCE_2026_12_11.json",
+  "baseline_head": "54d7e8f5c2e57078d2cfc1d2cf7c7e585c974bd8",
+  "source_paths": ["ColumnRecordBirthSource.h: NodeBytesUpper / snapshot currentness", "ColumnRecord.h: ReadBirthSource / InvalidateFlowIntents / Erase / Clear", "actual UWorld, ColumnFlow and coordinator producer contexts"],
+  "baseline": "Observe actual Flow.Clear and RetireWorld generations, physical record/data retention and old snapshot currentness; observe allocator node/sentinel and whether source has actual node-layout operand. No production changes before baseline execution.",
+  "finite_cases": [
+    {"id":"L01","gate":"Actual erase/recreate, retained conservative declaration interval, physical node count/bytes and distinct source revision; no per-record fields."},
+    {"id":"L02","gate":"Actual Clear retires nodes, keeps sentinel, resets declarations only after retirement and invalidates old snapshot; existing world data retained."},
+    {"id":"L03","gate":"Real Flow.Clear and RetireWorld invalidate old source context without deleting retained physical record/data; new invocation binds new domain. Metadata-only source revision may change, allocation/data/intent semantics may not."},
+    {"id":"L04","gate":"Actual terrain/world replacement retirement and rebinding reject old sources and preserve original ownership/retirement rules."},
+    {"id":"L05","gate":"Last actual world owner destruction, expired borrowed clock, same-address world replacement; source queries retain no strong world owner."},
+    {"id":"L06","gate":"Foreign/missing/forged/stale/frame/input/epoch/revision/overflow sources reject current qualification; preserve real accepted data and intent."},
+    {"id":"L07","gate":"Eight passive current/stale/empty/unbound/expired/exhausted source queries under persistent ordinary allocation refusal allocate0 and preserve strong counts."},
+    {"id":"L08","gate":"Native allocator representation gate uses real map value/allocator/node type and pinned supported Windows Release STL profile; unknown profile or shape has no byte upper bound, never supported zero."},
+    {"id":"L09","gate":"Actual known node/sentinel304, checked304*(N+1), overflow refusal; fixed source344/world19744/coallocated19760 unchanged. Snapshot-only layout metadata must not grow store/record/root objects."},
+    {"id":"L10","gate":"Reuse prior common D1-D5, Flow K01-K08, coordinator K01-K06 and root profile receipts only at exact relevant dependencies; run missing/affected cases in one frozen Release batch."},
+    {"id":"L11","gate":"Independent source/raw/allocator/lifecycle/owner/passive/profile/control reader and negative mutations; preserve baseline/failures."},
+    {"id":"L12","gate":"Receipt/index/queue ledger/plan/commit/committed witness before M04 becomes6/8. B07/B08, whole M04/N14/A05 and S0-S6 remain OPEN."}
+  ],
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "baseline": "world_owned_storage_test.exe --column-record-source-lifecycle-baseline <fresh raw>",
+    "focused": "world_owned_storage_test.exe --column-record-source-lifecycle <fresh raw>",
+    "affected": ["--column-record-birth-source", "--column-flow-source-contexts", "--column-coordinator-source-contexts", "--column-flow-record-writers"]
+  },
+  "reuse_rule": "B05 remains accepted. B06 snapshot/layout/currentness edits require exact affected dependency disposition before B07 final Release/native; no automatic replay of accepted937 positions/native72 or full audit.",
+  "limits_seconds": {"build":1200,"each_test_or_reader":1200},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/m04-b06-baseline-r1 then append-only focused/affected/reader revisions",
+  "B06_complete": false,"M04_complete": false,"N14_complete": false,"full_S0_S6_complete": false
+}

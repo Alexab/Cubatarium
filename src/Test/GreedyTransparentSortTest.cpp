@@ -3,6 +3,8 @@
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <iostream>
 #include <memory>
@@ -57,6 +59,32 @@ int main()
   std::vector<GreedyMeshBatch> batches{near_batch, far_batch};
   SortTransparentGreedyBatches(batches, cam, registry);
   Expect(batches[0].blockId == 2, "CPU sort draws far batch first");
+
+  // Pairwise distance tolerances can form a cycle across three materials.
+  const auto point = [](BlockId id, float x)
+  {
+    GreedyMeshBatch batch;
+    batch.blockId = id;
+    batch.vertices.push_back({});
+    batch.vertices.front().px = x;
+    batch.vertices.front().py = batch.vertices.front().pz = 0.0f;
+    return batch;
+  };
+  const std::array<GreedyMeshBatch, 3> samples{
+      point(1, 1.0f), point(2, 1.2f), point(3, 1.4f)};
+  std::array<int, 3> order{0, 1, 2};
+  do
+  {
+    batches = {samples[order[0]], samples[order[1]], samples[order[2]]};
+    SortTransparentGreedyBatches(batches, cam, registry);
+    Expect(batches[0].blockId == 3 && batches[1].blockId == 1 &&
+               batches[2].blockId == 2,
+           "quarter-block bands give one order across all permutations");
+  } while (std::next_permutation(order.begin(), order.end()));
+  batches = {point(1, 1.0f), point(1, 1.2f)};
+  SortTransparentGreedyBatches(batches, cam, registry);
+  Expect(batches.front().vertices.front().px == 1.2f,
+         "same material in one band draws farther geometry first");
 
   if (gFails != 0)
   {

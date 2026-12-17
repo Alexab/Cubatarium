@@ -1,0 +1,703 @@
+{
+  "head": "ab5f4dd7bca210d9671cfe947fd21ef9c701b611",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\postcommit-witness.json",
+    "sha256": "f37cdfadf831647f3952f6747b1c0d17b93e8c52146df1c48c2f3a1a8c1351b6",
+    "bytes": 4575
+  },
+  "source": "6934c1b8f967fa88727cdab668b18ea67ce223e67fb9cc2faa6751445a1b6e8c",
+  "criteria": [
+    "Зафиксирован конечный перечень residual owners из существующих W01–W83: logger, launch/stack/TLS/FLS, allocator shells, renderer scratch, temporary GL/GUI/upload и old/current candidates.",
+    "У каждой обязательной строки есть принятый certificate/source proof или исполненный принятый owner/lifetime receipt. Перечень недостающих тестов является только подготовкой; запланированный, но не выполненный тест оставляет A09 OPEN.",
+    "Новые W84/W85 не добавляются по одному обнаруженному имени объекта; новые блокирующие находки привязываются к исходному требованию с явной причиной."
+  ],
+  "dependencies": {
+    "A04": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A04_PROFILE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "e965d442392ca61557a2eef0570816ac4428b06b5e4e4810766a467ca9d37c8e",
+      "bytes": 20923
+    },
+    "A06": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+      "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+      "bytes": 16708
+    },
+    "A07": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "d2e44bb0911f9c1b12fffb152040b7cb736be290a93605257d1090fbc7599b63",
+      "bytes": 18958
+    },
+    "A08": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_MAPPING_ACCEPTANCE_2026_12_13.json",
+      "sha256": "793ac3af437153c016f8ff1898a7b9f42edc52f6badb8c55d3e4738f2148d9e6",
+      "bytes": 16201
+    }
+  },
+  "groups": [
+    [
+      1,
+      3,
+      "pipeline and inline runtime"
+    ],
+    [
+      4,
+      4,
+      "logging"
+    ],
+    [
+      5,
+      9,
+      "allocator controls and retirement"
+    ],
+    [
+      10,
+      12,
+      "pipeline name and thread storage"
+    ],
+    [
+      13,
+      15,
+      "world application and callback roots"
+    ],
+    [
+      16,
+      20,
+      "IO launch codec and drain"
+    ],
+    [
+      21,
+      37,
+      "GUI screens and persistent state"
+    ],
+    [
+      38,
+      50,
+      "visual assets cache and construction"
+    ],
+    [
+      51,
+      57,
+      "CRT IO and thread platform boundary"
+    ],
+    [
+      58,
+      58,
+      "GPU provider measurement"
+    ],
+    [
+      59,
+      71,
+      "render resources and transient candidates"
+    ],
+    [
+      72,
+      81,
+      "native phase and platform boundary"
+    ],
+    [
+      82,
+      83,
+      "world generation retirement and shutdown"
+    ]
+  ],
+  "certificates": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W01_PIPELINE_WEAK_SHELL_CERTIFICATE_2026_11_26.json",
+      "sha256": "0b1a51ea9f3b1e725f056c2789c86e78d66032e1b88a201b6b8e02a11e9c953b",
+      "bytes": 35057
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W02_RUNTIME_SOURCE_CERTIFICATE_2026_11_26.json",
+      "sha256": "024e592250b2e4ccdfd1c7065c2aa372dc9f342bcb90dc55fbcc7f3bf329f505",
+      "bytes": 37228
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W03_CORE_INLINE_CERTIFICATE_2026_11_26.json",
+      "sha256": "a673f2712113d0ed7db1cb52926398108612691793c9ea405e466466ac4f7555",
+      "bytes": 34023
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W04_GLOG_RESOURCES_CERTIFICATE_2026_11_26.json",
+      "sha256": "077c3c69efb8066808cdac7ea5d384fd3f909d6c955327f35df8cd63e6e09981",
+      "bytes": 42034
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W05_ALLOCATOR_OWNERS_CERTIFICATE_2026_11_26.json",
+      "sha256": "c2a568cd2c103398ee7d94f3f7b950f8eb98db26523c04a65bab9e9d1e819ffc",
+      "bytes": 35716
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W06_ALLOCATOR_CENSUS_CERTIFICATE_2026_11_26.json",
+      "sha256": "b2a994ffadecc295158374259732e017fc1e964d6ec3f3857ea353de5063e497",
+      "bytes": 35112
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W07_ALLOCATOR_WORKERS_CERTIFICATE_2026_11_26.json",
+      "sha256": "500a713a590018b3b38f5a9e6af62909f905a1d9d2b93ed2e0b6fd8e9bca1f03",
+      "bytes": 49036
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W08_RETURNED_CONTROLS_CERTIFICATE_2026_11_26.json",
+      "sha256": "8c29bfa5e239180d881888656bd15536a821c38e65a53987c615868bf9d490cf",
+      "bytes": 32290
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W09_PRODUCER_RETIREMENT_CERTIFICATE_2026_11_26.json",
+      "sha256": "797922b8797b70837dfa32a04cab73c7b8025e70f4abf64e50f367cb8cf9746a",
+      "bytes": 41255
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W10_PIPELINE_STORAGE_CERTIFICATE_2026_11_26.json",
+      "sha256": "dbe9a8c67ea47e76c3a5e1f4a707287e76c25a1a808686a65ff97604fefbeba8",
+      "bytes": 72611
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W11_NAME_STORAGE_CERTIFICATE_2026_11_26.json",
+      "sha256": "c9f01c8dbe1a97489ec13883162722886918bf969c6e2b986847d6e2c8017117",
+      "bytes": 79223
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W12_ENGINE_TLS_CERTIFICATE_2026_11_26.json",
+      "sha256": "edf0b779b577981eaab7887f0cd3a94087eb9c3f8ba40c39633dacf01db044c5",
+      "bytes": 342344
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W13_WORLD_OWNED_CERTIFICATE_2026_11_26.json",
+      "sha256": "305f33363a1e51144f084e2472c231218a6d2c1bb286cdfbfab01f35a21046d6",
+      "bytes": 380833
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W14_RETAINED_ROOTS_CERTIFICATE_2026_11_26.json",
+      "sha256": "841b3a66e6722509b9bd96338c8615c78dfd594efb61a1f163cd861a970ec885",
+      "bytes": 358441
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W15_APPLICATION_OPERATIONS_CERTIFICATE_2026_11_26.json",
+      "sha256": "d3352c72fa7eea1f79967ff6f1f4c8af618c6c7b14cd8e566a1412fb6c4771f2",
+      "bytes": 342354
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W16_IO_OWNERS_CERTIFICATE_2026_11_26.json",
+      "sha256": "73958fbd10f165f23b71d8ddbcdb12237f18ec50aa8f1baaf5f668b11ac32089",
+      "bytes": 334474
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W17_IO_EXECUTION_CERTIFICATE_2026_11_26.json",
+      "sha256": "44712dae8aa7b30134a54ff100eda539b619f9f3bbbbeca535761a0436fcbc23",
+      "bytes": 333170
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W18_IO_CODEC_CERTIFICATE_2026_11_26.json",
+      "sha256": "b6b78fb7a0b3d0ed157a25375c8165640436cac97e0ff6666ace8f5d3ab41435",
+      "bytes": 337474
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W19_IO_TRANSIENTS_CERTIFICATE_2026_11_26.json",
+      "sha256": "db7266791b6c04050599537dc2b27f090f9258ba2e4a0b96daad2dac5d3ea82b",
+      "bytes": 342146
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W20_IO_WORKER_LIFETIME_CERTIFICATE_2026_11_26.json",
+      "sha256": "67f8825c8314b1c82716d6d11a6a73b0724d8699d80017b7dff0d997775aeb7e",
+      "bytes": 344826
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W21_GUI_CONTEXT_CERTIFICATE_2026_11_26.json",
+      "sha256": "01d394b079a6fa5d5fc6809c9c2ae6fc4471cf69f2a5c3a5b1de8c782fa04742",
+      "bytes": 352470
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W22_PROGRESS_SCREEN_CERTIFICATE_2026_11_26.json",
+      "sha256": "c17e73b4ad0ab830b439d649f8215fbb8392f5352ac712e010d611989f2cff72",
+      "bytes": 356174
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W23_MAIN_MENU_CERTIFICATE_2026_11_26.json",
+      "sha256": "93a84f6363a09933e8265f468e67b64f7c01909a1d75aaf39fb614ed8eb40828",
+      "bytes": 360839
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W24_INGAME_HUD_CERTIFICATE_2026_11_26.json",
+      "sha256": "140e03c9eb1c11c038759be486cdeaf28530cd341555193b841999c3f9fabb6f",
+      "bytes": 364847
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W25_CONSOLE_CERTIFICATE_2026_11_26.json",
+      "sha256": "4765bd3abc4b3144bc3fd02088aa895bc1d9535aeca027e093c66fbe3d243463",
+      "bytes": 370420
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W26_DEATH_SCREEN_CERTIFICATE_2026_11_26.json",
+      "sha256": "25c119deead3398485e9cfa5afc38c4c3a8c3febf15e1296f29357290056b216",
+      "bytes": 10432
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W27_PLAYER_WINDOW_CERTIFICATE_2026_11_26.json",
+      "sha256": "f9ab6bba532f869cc787cb99c270b76e2e7fa5fe991241c7ecb6291f9cdfdd47",
+      "bytes": 12329
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W28_PALETTE_GRID_CERTIFICATE_2026_11_26.json",
+      "sha256": "fd1b61c7995cd219f05c0bfcb6cd8829126330acb45c53dab4c255c1f7199159",
+      "bytes": 13301
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W29_ICON_LIFECYCLE_CERTIFICATE_2026_11_26.json",
+      "sha256": "aacb9f5c2af64be97c2188e0a6faa3a4cd8252984ec5c398acf391f05acd1714",
+      "bytes": 9979
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W30_CHARACTER_PAGE_CERTIFICATE_2026_11_26.json",
+      "sha256": "46ffbc22bae29e39e36d1e1443d91a0583899da4d2f07c4bd89e75983f407316",
+      "bytes": 9960
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W31_PALETTE_SHELL_CERTIFICATE_2026_11_26.json",
+      "sha256": "148ed875e8ccd52fe652344c8fbc8aeb1cee4b3a7177e4d4049c2449cd135940",
+      "bytes": 10727
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W32_CHARACTER_SNAPSHOT_CERTIFICATE_2026_11_26.json",
+      "sha256": "1da4626fcaf11efaa3dd3cfa6d4002b81ed1903eef70d5e45c378f21003cf280",
+      "bytes": 12649
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W33_CRAFTING_CERTIFICATE_2026_11_26.json",
+      "sha256": "884c9127f0022313eb8e600bd36055ba4540fc9d682d8ed13c5af82e58a2e51e",
+      "bytes": 11410
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W34_ANVIL_CERTIFICATE_2026_11_26.json",
+      "sha256": "312e5b2d86caa2cb6e487c2e9353f3022a8dae8af2b460e56289c3e8bc9b88ef",
+      "bytes": 11073
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W35_WORLDGEN_PALETTE_CERTIFICATE_2026_11_26.json",
+      "sha256": "2af14d634ed755a42f854fc8ed4da700e4b2da06ddff9757dec40f2657eb580f",
+      "bytes": 11688
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W36_WORLDGEN_OWNER_CERTIFICATE_2026_11_26.json",
+      "sha256": "44043ca6faad5bc380297c2741c73ba25cb6a11c20e73fcc724d1d1219a260c0",
+      "bytes": 13486
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W37_WORLDGEN_COMPACT_CERTIFICATE_2026_11_26.json",
+      "sha256": "530f1b6aa26bd0bbffbf0652431a79f561881648e70cc4249afd6a9726a2644c",
+      "bytes": 12597
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W38_SHARED_PREVIEW_CERTIFICATE_2026_11_26.json",
+      "sha256": "b1f3857a0d6780976bbffb72d02f0abc861c558d339716f40e29ac8a5ad3a5d2",
+      "bytes": 13834
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W39_OBJECT_ICON_CERTIFICATE_2026_11_26.json",
+      "sha256": "6b6070bb2f568c13031a1eeda7c7ae6d9be26e5d88f427fb83ecef453b83a96e",
+      "bytes": 16627
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W40_ICON_SERVICE_CERTIFICATE_2026_11_26.json",
+      "sha256": "32ba276f8feb2dab172f14f8893797fd65d14ff52c7f086b2bcdce0be287fab3",
+      "bytes": 17507
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W41_ICON_CODECS_CERTIFICATE_2026_11_26.json",
+      "sha256": "43cab53ccbe1e73631b0f6a3e0fd9729316a99020124a4fc2d295b13081ea8b4",
+      "bytes": 17531
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W42_CREATURE_ITEM_ICONS_CERTIFICATE_2026_11_26.json",
+      "sha256": "7cd31cb975516c36befb4cb79286cae6127a9e641ecb2c9fac3dcd25cc33af73",
+      "bytes": 25158
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W43_SHARED_VISUAL_SOURCES_CERTIFICATE_2026_11_26.json",
+      "sha256": "7034727948b5f4b27778c4bd217b4aa39841a7efddb80e9a5c779cda403d327f",
+      "bytes": 28939
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W44_SHARED_TEXTURE_SOURCES_CERTIFICATE_2026_11_26.json",
+      "sha256": "aaeded1b9017cd36eb0edf2d0d9fcea4d2c662151f8e6f4375735784f677dcd5",
+      "bytes": 31300
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W45_RIGID_MODELS_CERTIFICATE_2026_11_26.json",
+      "sha256": "f47e388a7ef1706100d1796b6f188faefac73aecef1fbb372fef70ac5d515aa4",
+      "bytes": 15244
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W46_RETAINED_VISUALS_CERTIFICATE_2026_11_26.json",
+      "sha256": "02e1300fcda36eb5ca6af8759750044fb54295f881ffc63e5b8f73bb83e1cea3",
+      "bytes": 29254
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W47_VISUAL_LOADER_SOURCES_CERTIFICATE_2026_11_26.json",
+      "sha256": "beb4ae18cdaf3b85d3ecb0a09d43fc6799ffff8722fc601aaeea57ce942b5093",
+      "bytes": 32601
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W48_MODEL_BUILD_STORAGE_CERTIFICATE_2026_11_26.json",
+      "sha256": "00ceb6d9a101947142c1106ea046b4e00f8cd7b35b30ac955dea451285951399",
+      "bytes": 35237
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W49_VISUAL_FILE_BUFFERS_CERTIFICATE_2026_11_26.json",
+      "sha256": "7d2b43b65375052cc3abf760a64bf36938253516a6074f0b6b8345602d34fc2e",
+      "bytes": 38848
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W50_ITEM_SCENE_TRAVERSAL_CERTIFICATE_2026_11_26.json",
+      "sha256": "09817d563d168fc5c1bbf8a522b0b7e8dce3bcc845dcbfd937b8f8061f21ab9c",
+      "bytes": 40820
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W51_CRT_FILE_TABLES_CERTIFICATE_2026_11_26.json",
+      "sha256": "4a80e21b29de227a6f0694d0245ce48b4893d9241bf58a0b954c09f3a5d92fff",
+      "bytes": 17717
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W52_VISUAL_FILESYSTEM_CERTIFICATE_2026_11_26.json",
+      "sha256": "c32f5753a99738ee886a52b817efd1a85711e6999ebb7bdcc3b3a8c3e90ffd16",
+      "bytes": 24694
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W53_WINDOWS_IO_RESOURCES_CERTIFICATE_2026_11_26.json",
+      "sha256": "d49f9eb84e3a606a56ff7005d2f14870c35da1520d7c1524e17cd831a01a5dfe",
+      "bytes": 19081
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W54_NATIVE_THREAD_STACKS_CERTIFICATE_2026_11_26.json",
+      "sha256": "c952430ee966ee0c2e01b9d9796512ceb55869717ee9f2b9a925b6adee132b5d",
+      "bytes": 23293
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W55_WINDOWS_CRT_THREADS_CERTIFICATE_2026_11_26.json",
+      "sha256": "4d58ca3c216eb7ee847cbdc7752231b32dd619567d2bf9230019115a914b0cd6",
+      "bytes": 18329
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W56_WINDOWS_CRT_LOCALE_CERTIFICATE_2026_11_26.json",
+      "sha256": "6983eb701c4d5e8c3e5f56de5cef247adf4cd54f27cac58302f602bcd8c5b708",
+      "bytes": 17153
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W57_WINDOWS_EXECUTABLE_TLS_CERTIFICATE_2026_11_26.json",
+      "sha256": "b897d2de142d36dba16287383eb4e22768653a5c506fcb2b60c41494b09226d8",
+      "bytes": 15055
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W58_WINDOWS_GPU_MEMORY_CERTIFICATE_2026_11_26.json",
+      "sha256": "cd29ccab4f86975b3e81031e775a8722724bc60ef412520b9f80518c30d6efbd",
+      "bytes": 33372
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W59_TERRAIN_GPU_BUFFERS_CERTIFICATE_2026_11_27.json",
+      "sha256": "d6d34367acce1e9abfc4b7e4947d9edef6a22456e4607e5468a2275627ceb968",
+      "bytes": 44535
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W60_RENDER_IMAGES_CERTIFICATE_2026_11_27.json",
+      "sha256": "e50f190d5e28fa69e486fd5ef06ce7c87ad008cbabae216f5ef0685c06a52628",
+      "bytes": 50680
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W61_ASSET_TEXTURES_CERTIFICATE_2026_11_27.json",
+      "sha256": "ac369152d9441f0028a303cc4971304026f1450af4a577f5f34f05fbf97e1a69",
+      "bytes": 44421
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W62_ATLAS_ROLLBACK_CERTIFICATE_2026_11_27.json",
+      "sha256": "d5338aac37045cf06ecfa44f20410f089150615100d1a39c8d6ed398c35d4914",
+      "bytes": 16856
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W63_GUI_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "4ba26f58b59ba2cddde39a70f249b115b78b389bdf1fd941a4f097e999c55680",
+      "bytes": 25135
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W64_PREVIEW_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "3f374ca9618d41570aa161111257648e696390dd123a797d867685188e3575b6",
+      "bytes": 40354
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W65_PREVIEW_READBACK_CERTIFICATE_2026_11_27.json",
+      "sha256": "f4974719c654cfe7814193a618274c7d44807f17b8c0b1b5afdcf84a47d91717",
+      "bytes": 38451
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W66_ACTOR_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "6958d7bc6ad306876c509ed5060b3fbe90897729983856ba4c7053500fdf3550",
+      "bytes": 60771
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W67_GEOMETRY_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "e65506b25f7908949b67e93f1db167c293b8151a773c42a1156eaaff34c2dd6d",
+      "bytes": 96749
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W68_EFFECTS_WINDOW_CAPTURE_GPU_CERTIFICATE_2026_11_27.json",
+      "sha256": "095380c42c7af65f14eb53893a6e7f57da3d43027461591b1b0a86fb7e33aa85",
+      "bytes": 104709
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W69_COMPUTE_GPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "d9fe6d4479c0ddf05dbefe8e29ebcc5bdaf964cede4e79d44c8526de8364b1b3",
+      "bytes": 112470
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W70_FLIGHT_CAPTURE_CPU_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "c2b469586bb2fe677cde4415fc4d6ad201594d46db7d6278b737bf37f0922979",
+      "bytes": 122269
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W71_FLIGHT_CAPTURE_OUTPUT_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "c2434921f565e4e64c16de1defa71ea5f1a3811cd7efa02086867545a9a0842a",
+      "bytes": 164311
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+      "sha256": "1f66ea06645431003dbc1cf7d1a8aa5eb77e5b073355a9f7a4d2759bf65957e3",
+      "bytes": 85802
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W73_DESKTOP_NORMAL_SHUTDOWN_CERTIFICATE_2026_11_27.json",
+      "sha256": "9567880c48bf941d0ef4b0f0584bc33decc2298ec1dc331814a4b0c1ba24d184",
+      "bytes": 81623
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W74_WINDOWS_IMAGE_MEMORY_CERTIFICATE_2026_11_27.json",
+      "sha256": "1b8618d3e449a01cb203cef9ec3fbfdee240c7138733d5ac81cb0705ba90a00a",
+      "bytes": 75345
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W75_WINDOWS_MODULE_TLS_CERTIFICATE_2026_11_27.json",
+      "sha256": "e7cff2597cc7a68c976c0ea1156d0cf6a5bcbc6e1f5b86c532bbcf2229159e4d",
+      "bytes": 58598
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W76_WINDOWS_TLS_VECTOR_HISTORY_CERTIFICATE_2026_11_27.json",
+      "sha256": "bc410609dab817953af970e2ad2098337f287c2a2a96d5bf0e7d2ae0c34477f0",
+      "bytes": 29365
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W77_WINDOWS_SLOT_STORAGE_CERTIFICATE_2026_11_27.json",
+      "sha256": "7297c8b977b0d9dd17c24a4162bb4ee50ace8fdc100d38bb615c1b1c98e5e9d2",
+      "bytes": 47590
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W78_WINDOWS_PLATFORM_RESOURCES_CERTIFICATE_2026_11_27.json",
+      "sha256": "a18366554b5a7b143985917e5df916627ebb518b5c8aa27e9f8ad49a9aac1037",
+      "bytes": 69390
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W79_WINDOWS_DRIVER_LIFETIME_CERTIFICATE_2026_11_27.json",
+      "sha256": "22caece26fbaf05e845a2b3ebdd835e2b620b20fe5e097d31fd4ac156108636b",
+      "bytes": 70287
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W80_WINDOWS_FILE_OWNERS_CERTIFICATE_2026_11_27.json",
+      "sha256": "28c61ea8befc6a755af09b7e1aeccc4dafebcf256985a4e130f12694fc70a002",
+      "bytes": 105089
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "sha256": "4f06ae4c2a41c6fc155f179560408ec48f642714fcb5e6360d7da28a05235f97",
+      "bytes": 146985
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W82_WORLD_GENERATION_RETIREMENT_CERTIFICATE_2026_11_27.json",
+      "sha256": "d9dc3d3f3aaef497a94b448254265165995eb6f6fabb59bbc9c7aa598e7387a9",
+      "bytes": 8860
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W83_NORMAL_GENERATION_SHUTDOWN_CERTIFICATE_2026_11_27.json",
+      "sha256": "1ad92c9b9dbff363a8c7bea174443e2b4c1fc3c8b3cb8af2c2ab13e5b8b412dc",
+      "bytes": 11454
+    }
+  ],
+  "provider": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A10_PROVIDER_PROOF_METHOD_2026_12_11.json",
+    "sha256": "900956a7b400573d8101acefbaf06ce5c6391b742fcfb9424c2648b7aceeeb5a",
+    "bytes": 22365
+  },
+  "boundary": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
+    "sha256": "4c9c9e969363d5095227c443ecb78230c3bea7d6da7dfe11d6785eaa102ef41f",
+    "bytes": 10662
+  },
+  "commands": {
+    "units": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "worldgen_scatter_block_resolve_test",
+      "worldgen_vegetation_placement_integration_test",
+      "log_allocation_lifecycle_test",
+      "noise_storage_source_test",
+      "runtime_inline_source_test",
+      "allocator_owner_source_test",
+      "catalog_worker_retirement_test",
+      "pipeline_retained_storage_test",
+      "runtime_name_storage_test",
+      "engine_thread_storage_test",
+      "member_callback_storage_test",
+      "root_storage_source_test",
+      "async_io_storage_test",
+      "normal_shutdown_test",
+      "--parallel",
+      "8"
+    ],
+    "weak-shell": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\worldgen_scatter_block_resolve_test.exe",
+      "--pipeline-weak-shells",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\weak-shell.json"
+    ],
+    "actual-tls": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\worldgen_vegetation_placement_integration_test.exe",
+      "--pipeline-cache-owner-only"
+    ],
+    "logger": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\log_allocation_lifecycle_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\logger.json"
+    ],
+    "glog-source": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\log_allocation_lifecycle_test.exe",
+      "--source-profile",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\glog-source.json"
+    ],
+    "glog-resources": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\log_allocation_lifecycle_test.exe",
+      "--resources",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\glog-resources.json"
+    ],
+    "noise-storage": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\noise_storage_source_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\noise-storage.json"
+    ],
+    "runtime-inline": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\runtime_inline_source_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\runtime-inline.json"
+    ],
+    "allocator-owner": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\allocator_owner_source_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\allocator-owner.json"
+    ],
+    "control-refusal": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--control-refusal",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\control-refusal.json"
+    ],
+    "owner-census": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\allocator_owner_source_test.exe",
+      "--census",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\owner-census.json"
+    ],
+    "owner-graph": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--allocator-graph",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\owner-graph.json"
+    ],
+    "worker-threads": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--allocator-workers",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\worker-threads.json"
+    ],
+    "returned-controls": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--returned-controls",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\returned-controls.json"
+    ],
+    "producer-retirement": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "--producer-retirement",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\producer-retirement.json"
+    ],
+    "pipeline-storage": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\pipeline_retained_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\pipeline-storage.json"
+    ],
+    "name-storage": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\runtime_name_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\name-storage.json"
+    ],
+    "engine-tls": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\engine_thread_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\engine-tls.json"
+    ],
+    "member-callbacks": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\member_callback_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\member-callbacks.json"
+    ],
+    "root-storage": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\root_storage_source_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\root-storage.json"
+    ],
+    "io-owners": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\async_io_storage_test.exe",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1\\io-owners.json"
+    ],
+    "normal-shutdown": [
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\normal_shutdown_test.exe"
+    ]
+  },
+  "reused": {
+    "operations": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\operations.json",
+      "sha256": "e0aa5e8a7b738512336323632aa4ebb0b93630e43f2121a6e27afcb036f8ab79",
+      "bytes": 117769
+    },
+    "worldowned": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\worldowned.json",
+      "sha256": "436ce97c5c2508af588ae396bc699b8e90339a9343b6747398b288c68c89a313",
+      "bytes": 15602
+    },
+    "actions": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\actions.json",
+      "sha256": "38acac398e85681e9c1bc1d82559b7b72ea0fff35cbd32a94890fa8686426504",
+      "bytes": 1437
+    },
+    "whole": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a04-profile-r1\\whole.json",
+      "sha256": "55905e8e5a14afceb079b980bd3fc31146017611de3205625b831889db63d2a7",
+      "bytes": 51186
+    }
+  },
+  "timeout_seconds": {
+    "units": 1800,
+    "weak-shell": 180,
+    "actual-tls": 180,
+    "logger": 180,
+    "glog-source": 180,
+    "glog-resources": 180,
+    "noise-storage": 180,
+    "runtime-inline": 180,
+    "allocator-owner": 180,
+    "control-refusal": 180,
+    "owner-census": 180,
+    "owner-graph": 180,
+    "worker-threads": 180,
+    "returned-controls": 180,
+    "producer-retirement": 180,
+    "pipeline-storage": 180,
+    "name-storage": 180,
+    "engine-tls": 180,
+    "member-callbacks": 180,
+    "root-storage": 180,
+    "io-owners": 180,
+    "normal-shutdown": 180
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-owners-r1",
+  "reader": "python -B docs/streaming/readers/a09_owners.py",
+  "verification_timeout": 180,
+  "gates": [
+    "Fix all W01-W83 by original id, exact scope and certificate digest. Map all 14 original measurement obligations to engine or provider decisions. Preserve earlier unclosed residuals. No platform enumeration.",
+    "Check recorded source digest matches at path and distinguish normalized text changes. A changed input triggers targeted review, never invalidates an unrelated accepted result. No blanket whole-owner claim.",
+    "21 current Release checks on identical engine input plus reuse of four A04 results. Require successful exit and explicit positive verdict or established test output. Preserve every failure and missing row.",
+    "Record finite original groups, fresh evidence, open residuals, dependencies and next action. No A09 closure until actual source coverage and all required owner/lifetime cases pass."
+  ]
+}

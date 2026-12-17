@@ -1,0 +1,243 @@
+{
+  "status": "PASS_OFFLINE_FIXTURES_ONLY_NATIVE_UNBOUND",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R4_2026_12_16.json",
+    "sha256": "605503527689cd4befe6153e33f79347af2a4a8f31ab9963173f4cec5334224d",
+    "bytes": 1424
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_fixtures.py",
+      "sha256": "750fd195b3404238f1f93f3aced75d5765d12a5c8c15925dfb59cbb29b18e26a",
+      "bytes": 4335
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_optics_layers.py",
+      "sha256": "9837cddc054e0239b693727aa2958a803dbd8eacdab0ae86a7cfd7a5fd8c9f56",
+      "bytes": 10391
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_optics_wet.py",
+      "sha256": "b2c21f34ac53efe9e4635fe06af0e4c73dac9f1ed7bf161656bae5011e6917df",
+      "bytes": 10621
+    }
+  ],
+  "output": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r4\\fixtures.json",
+    "sha256": "172668c5becf975201327eef95bfb2979837de220aa296d6536d322d6631ec79",
+    "bytes": 7430
+  },
+  "results": {
+    "transparent_layers": {
+      "scene": "fixed-transparency-negative-cave",
+      "saved": [
+        18.0,
+        -36.88,
+        51.0
+      ],
+      "authored": [
+        18.0,
+        -36.88,
+        51.0
+      ],
+      "eye_delta": 0.0,
+      "profiles": {
+        "stock": {
+          "lighting_mode": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "distance_fog": false
+        },
+        "cpu": {
+          "lighting_mode": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": false,
+          "distance_fog": false
+        }
+      },
+      "frame_hashes": {
+        "0_-3_3.json": "295ba5790da3c39e7026605933f8e976341cf2efa8bf7f82fcec0ec61ea2b8f1",
+        "1_-3_3.json": "c689ff929d71f389ff58cff03be2276e5a3750610d70501148b2175857666918"
+      },
+      "pack": {
+        "pack.json": "0815f0284f0cf15fb8c2c91d541b8d38d512136b793c25d01a757cf5ee4f1050",
+        "texture_overrides.json": "15eaff19860e62afd929d66d4a1a0254eb8f28ea104705af44369e0e77254200",
+        "blocks/glowstone.json": "7853a8007c753a96a9c08312ab350941910e579546b5c8f158336f2d218dfc38",
+        "blocks/stone.json": "7764ea9bde0b1eb4397fae5df875454d48af29382875c50b80fe5aea0f9ad79c",
+        "textures/blocks/transparency_clear.png": "232c2eac760eae604f9dd43352c0b272396b7cfaf220081b54583b6d0cbc2320",
+        "textures/blocks/transparency_far.png": "61c5260e1230344e03d059839ff32771e6bc52ee235e9beeb6330a041942baaf",
+        "textures/blocks/transparency_floor.png": "e87b3b3fb5b39d3fed0463b77ac7a1ab90ab87b112bdfc24c796449a4ad5b9da",
+        "textures/blocks/transparency_near.png": "75d1b89d4a9b9996faac9e5c0ce08303067d06986f6178ad5e7969de53e5e237"
+      }
+    },
+    "wet_near": {
+      "scene": "fixed-wet-near-negative-cave",
+      "saved": [
+        22.0,
+        -41.88,
+        51.0
+      ],
+      "authored": [
+        22.0,
+        -41.9,
+        51.0
+      ],
+      "eye_delta": 0.01999999999999602,
+      "profiles": {
+        "stock": {
+          "lighting_mode": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "distance_fog": true
+        },
+        "cpu": {
+          "lighting_mode": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": false,
+          "distance_fog": true
+        }
+      },
+      "frame_hashes": {
+        "1_-3_3.json": "5a4d069079db6479d869cf6acce3ec5e9925774ae40c7c71c7ac1eb5bc7d70fd",
+        "1_-2_3.json": "41719aabffee0e86e1ca8735c2a6a8b99ae165404bbb29d80d679e60ed84d75e"
+      },
+      "pack": {
+        "pack.json": "89f5c79b2a5762c41a475801b996935ba7e527395e80465e69e1212dd66f489e",
+        "texture_overrides.json": "313edeee6f125b6cfeb675311e6b0206abc1dbc3ba503af67a4cb8cb4914b3c4",
+        "blocks/stone.json": "b26848b325314c309613a7df7a1cdb9c4970cf52ecc8b276ad44ae1b695a9c28",
+        "blocks/water.json": "0869f924c120e70b4f244856f1a33bf4078ba8e89b24274366338e9af5e12dc0",
+        "textures/blocks/wet_near_floor.png": "e87b3b3fb5b39d3fed0463b77ac7a1ab90ab87b112bdfc24c796449a4ad5b9da"
+      }
+    },
+    "wet_far": {
+      "scene": "fixed-wet-far-negative-cave",
+      "saved": [
+        22.0,
+        -37.1,
+        51.0
+      ],
+      "authored": [
+        22.0,
+        -37.1,
+        51.0
+      ],
+      "eye_delta": 0.0,
+      "profiles": {
+        "stock": {
+          "lighting_mode": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "distance_fog": true
+        },
+        "cpu": {
+          "lighting_mode": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": false,
+          "distance_fog": true
+        }
+      },
+      "frame_hashes": {
+        "1_-3_3.json": "5a4d069079db6479d869cf6acce3ec5e9925774ae40c7c71c7ac1eb5bc7d70fd",
+        "1_-2_3.json": "41719aabffee0e86e1ca8735c2a6a8b99ae165404bbb29d80d679e60ed84d75e"
+      },
+      "pack": {
+        "pack.json": "3a3979bf2eeca2a02245c1fdbcf1767af25b8db57f62e0082bf79fc54039796b",
+        "texture_overrides.json": "af9ac5447b5ac29a28446e81d8cb5d203f570ddac607f50d86bc29db0804911f",
+        "blocks/stone.json": "67987e35fb4b826efa3662bbf2a348fda80694857970f54590c888388095974d",
+        "blocks/water.json": "0869f924c120e70b4f244856f1a33bf4078ba8e89b24274366338e9af5e12dc0",
+        "textures/blocks/wet_far_floor.png": "e87b3b3fb5b39d3fed0463b77ac7a1ab90ab87b112bdfc24c796449a4ad5b9da"
+      }
+    },
+    "wet_native_handoff": {
+      "scene": "fixed-wet-handoff-negative-cave",
+      "saved": [
+        22.0,
+        -41.88,
+        51.0
+      ],
+      "authored": [
+        22.0,
+        -41.88,
+        51.0
+      ],
+      "eye_delta": 0.0,
+      "profiles": {
+        "stock": {
+          "lighting_mode": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "distance_fog": true
+        },
+        "cpu": {
+          "lighting_mode": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": false,
+          "distance_fog": true
+        }
+      },
+      "frame_hashes": {
+        "0_-4_3.json": "1572531b4c269df0e53745465f75f12c659f406fd6f7a467072042d7c986978f",
+        "0_-3_3.json": "1c9431f014d973d79b3aa49d34d9939fa718d3a9deac0a75f136fc5128f950c1",
+        "0_-2_3.json": "892ea397ea39a8f5a148d906601b70420291ab488aeaf99a5549254c926e280e",
+        "0_-1_3.json": "b2a5aa572165f1b5dfd078acf53e9395e3888d8ec3f4169e1c58c18a469e17ef",
+        "1_-4_3.json": "e6a9466e44e7acd1f09063e61a7185877fc836d7cd899cf758e3fdaf21da074c",
+        "1_-3_3.json": "db1307908b399828b6844e05adeb9f26eea1207ee03c800dacb9bd479775dde8",
+        "1_-2_3.json": "b68fc70616e8cd79b69b87ba8fc2698e1d2f25ad5fce86fdecb5935b145517ad",
+        "1_-1_3.json": "05646d2c7b6c77b37756cae392fea29a0965cd6630ed2e2c4e0db66ba6b0de57"
+      },
+      "pack": {
+        "pack.json": "3a3a790e098bb7610f6171f152b485878063b0c4cb70eba23bdf3494abdb7d7b",
+        "texture_overrides.json": "55ecfe7a133699a0820ff46c52c95c60948d7268050844a3f858d18c3408aeda",
+        "blocks/stone.json": "a66ee704862dad5813621d4325e5cfcb6f232e8eeacf0fcfd85a3b46e7d820ea",
+        "blocks/water.json": "0869f924c120e70b4f244856f1a33bf4078ba8e89b24274366338e9af5e12dc0",
+        "textures/blocks/wet_handoff_floor.png": "e87b3b3fb5b39d3fed0463b77ac7a1ab90ab87b112bdfc24c796449a4ad5b9da"
+      }
+    },
+    "air_pocket": {
+      "scene": "fixed-air-pocket-rgb-negative-cave",
+      "saved": [
+        22.0,
+        -41.88,
+        51.0
+      ],
+      "authored": [
+        22.0,
+        -41.88,
+        51.0
+      ],
+      "eye_delta": 0.0,
+      "profiles": {
+        "stock": {
+          "lighting_mode": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "distance_fog": true
+        },
+        "cpu": {
+          "lighting_mode": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": false,
+          "distance_fog": true
+        }
+      },
+      "frame_hashes": {
+        "1_-3_3.json": "a2776304a71c3a4220e6596eef74d52150fb7558fa17bf362ef5fcfdcbcebc28",
+        "1_-2_3.json": "41719aabffee0e86e1ca8735c2a6a8b99ae165404bbb29d80d679e60ed84d75e"
+      },
+      "pack": {
+        "pack.json": "8749f55a75a36a13806d414792dcd36d5489a1ed84a7243f0762f717994e96d3",
+        "texture_overrides.json": "b43d35f8ca64662df6d0bf2e887fd1fc99e4b8ec284857356ab93b427336fc0b",
+        "blocks/stone.json": "f476035e7286ea1e9b086804ae8b9dbd520e81e3bdb0318a7105dcd9a276e29e",
+        "blocks/water.json": "0869f924c120e70b4f244856f1a33bf4078ba8e89b24274366338e9af5e12dc0",
+        "textures/blocks/air_pocket_rgb_floor.png": "e87b3b3fb5b39d3fed0463b77ac7a1ab90ab87b112bdfc24c796449a4ad5b9da"
+      }
+    }
+  },
+  "tests": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r4\\tests.log",
+    "sha256": "72c3f50176e6600c7bb3e8eed1fcd3fe631b974fb144895358615afca2d2d29e",
+    "bytes": 1277
+  },
+  "scope": "Only scratch inputs with W261 metadata and primary block definitions. Four archived fixture preparations adapted to Full, original far ray added. Two config profiles each, flat and incorrect material controls rejected, eight ray tests pass. No desktop execution. Near saved eye -41.88 versus authored -41.9 retained. Far unsupported by standing floor, actual camera stability requires measurement. No acceptance or tolerance changes.",
+  "next_action": "S6.05 V01 launch R5. Integrate five optical fixture producers into engine_smoke_run with isolated saved-world preparation, explicit Full profiles, validated observer ON/OFF semantics and pending reference gates. Verify commands and cleanup before native. Retain near -41.88 vs -41.9, far -37.1 stability unverified, live OFF, natural transition, real GLES, full-image references, R10, W58, W75-77 and motion failures. C_MATRIX not approved. V12 approval and exits open."
+}

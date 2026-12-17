@@ -1,0 +1,14 @@
+{
+  "schema": "s4.02.a05.n14-m04-b03.async-first-mesh-protocol.v1",
+  "status": "REGISTERED_BEFORE_REGRESSION_CODE",
+  "parent": "docs/streaming/S4_02_A05_N14_M04_B03_ASYNC_FLAT_PREVIEW_CONTRACT_2026_12_04.json",
+  "cases": ["flat-cross", "flat-greedy", "full-cross"],
+  "setup": "Reuse the real Flat Native::Fixture and its actual current predecessor,then select the requested mode with UWorld::SetRenderSettings and enable actual async CPU meshing. Full control uses this real mode transition on the default baked/bootstrap service;no private field callback is installed or removed. Assert actual pipeline/configuration and baked capture policy. Author a new section at(3,-3,0) after the mode selection,with a real cross descriptor or opaque block. Require natural initial field revision0 and no light-settlement witness;do not fill or mark it settled for Flat.",
+  "pump": {"maximum_ticks_per_stage": 2048, "maximum_wall_ms_per_stage": 5000, "frame_budget_ms": 50, "drain_per_tick": 4, "schedule_per_tick": 4, "force_sync": false, "sync_rebuild_cap": 0, "sync_rebuild_ms": 0, "gpu_consume_skipped": false, "completion": "Actual publication count increases through normal async capture/builder/completed-result drain. Yield CPU to the real worker between ticks;yielding is not completion evidence."},
+  "full_successor": "After observing a genuinely provisional Full result,compute an actual target-section UChunkRelightSnapshot using the real current catalog,install its returned field,record the real calculation and call the normal settlement notification. Admit and pump the actual successor;require current non-provisional publication and retained block/cross draw.",
+  "flat_gate": "At the actual publication,field revision remains0 and no Full settlement was fabricated;actual pipeline/configuration is Flat,geometry publication is current and non-provisional,data/draw retained.",
+  "baseline": "Preserve all3 reports before a behavior fix. Expected actual Flat failures must reach publication assertions;setup or async availability failure is not proof of the suspected defect. Full control must observe preliminary output before real settlement and current output afterward.",
+  "commands": [". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1", "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8", "world_owned_storage_test.exe --async-first-mesh-light <flat-cross|flat-greedy|full-cross> <fresh-report>;CUBATARIUM_FORCE_CPU=1 before GL initialization"],
+  "timeouts_seconds": {"unit_build_or_process": 1200, "canonical_build": 2400, "native_process": 220},
+  "scope": "Functional async publication only;not performance/complete backend parity or G03/G04/B03 acceptance. Preserve full parent contract and S0-S6,all prior PASS/FAIL,no new tolerance or agents. Release/build/GL/native serial."
+}

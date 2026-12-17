@@ -3,6 +3,7 @@
 
 #define GLFW_INCLUDE_NONE
 #include "App/Platform/InputManager.h"
+#include "App/Platform/FlightCaptureReceipt.h"
 #include "Render/Engine/TextRenderer.h"
 #include "Render/GlIncludes.h"
 #include <GLFW/glfw3.h>
@@ -12,6 +13,8 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <memory>
+#include <optional>
+#include <filesystem>
 #include <unordered_map>
 
 namespace cutum
@@ -23,8 +26,13 @@ class UGeometryEngine;
 class UViewEngine;
 class UInputManager;
 class UApplication;
+class UDesktopPlatformWindow;
 class UBlockInputController;
 class UFlightCaptureService;
+struct FlightCaptureGpuCheckpoint;
+struct FlightCaptureCpuStorage;
+struct DesktopShutdownCheckpoint;
+struct PngAllocationObserver;
 
 class UWindowManager
 {
@@ -34,14 +42,29 @@ public:
 
   bool Initialize(int width = 1280, int height = 720,
                   const char *title = "Cubatarium", bool visible = true);
-  void Run();
+  void Run(FlightCaptureGpuCheckpoint *captureCheckpoint = nullptr);
+  void InspectFlightCaptureGpuBuffers(class TerrainGpuBufferCensus &out) const;
   void SetStopPredicate(std::function<bool()> predicate);
   /// Synthetic held keys for headless autopilot (OR'd with real keyboard).
   void SetAutopilotKey(KeyCode key, bool held);
   void ClearAutopilotKeys();
+  /// Main render thread: nonblocking readback pump and bounded admission.
+  bool IsDiagnosticCaptureReady();
+  /// Queue a pose capture for the next rendered frame.
+  bool RequestDiagnosticCapture(unsigned id)
+  {
+    if (PendingDiagnosticCapture)
+      return false;
+    PendingDiagnosticCapture = id;
+    return true;
+  }
+  unsigned GetDiagnosticCapturesQueued() const
+  {
+    return DiagnosticCapturesQueued;
+  }
   /// Flight-sim / harness: skip budgeted autosave (avoids multi-second hitch).
   void SetAutosaveEnabled(bool enabled) { AutosaveEnabled = enabled; }
-  void Shutdown();
+  void Shutdown(DesktopShutdownCheckpoint *checkpoint = nullptr);
 
   /// Initializes the window manager with the specified parameters.
   /// \param Core The core instance.
@@ -117,7 +140,17 @@ private: // Instances of core systems
   std::shared_ptr<UApplication> Application;
 
   std::unique_ptr<UBlockInputController> BlockInput;
+  friend struct WindowCaptureGpuStorageProbe;
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
+  void SetFlightCaptureMemoryProbe(PngAllocationObserver observer);
+  FlightCaptureCpuStorage InspectFlightCaptureCpuStorage() const;
+  bool QueueFlightCapture(const std::filesystem::path &path, uint32_t index,
+                          float cameraX, float cameraY, GLenum source, std::optional<FlightCaptureReceipt> receipt = std::nullopt);
+  void StopFlightCapture(FlightCaptureGpuCheckpoint *checkpoint = nullptr);
   std::unique_ptr<UFlightCaptureService> FlightCapture;
+  std::optional<unsigned> PendingDiagnosticCapture;
+  unsigned DiagnosticCapturesQueued{0};
 
 private: // Window and rendering state
   GLFWwindow *Window;
@@ -130,6 +163,7 @@ private: // Window and rendering state
 
   std::chrono::high_resolution_clock::time_point LastFrameTime;
   std::chrono::steady_clock::time_point LastAutosaveTime;
+  std::chrono::steady_clock::time_point AutosaveRetryAt{};
   /// Dig/place Immediate must not collide with cooperative save (manual
   /// 215711).
   static constexpr double KAutosaveIntervalSec = 180.0;
@@ -144,7 +178,9 @@ private: // Window and rendering state
 
   bool IsEditHotForAutosave() const;
   void RefreshEditHotSticky();
-  void TickBudgetedAutosave();
+  void TickAutosaveTimer(std::chrono::steady_clock::time_point now);
+  void TickBudgetedAutosave(std::chrono::steady_clock::time_point now =
+                                std::chrono::steady_clock::now());
 
   glm::vec4 SkyColor;
   bool UseGradientSky;

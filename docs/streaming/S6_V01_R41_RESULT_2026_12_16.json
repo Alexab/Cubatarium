@@ -1,0 +1,157 @@
+{
+  "status": "PASS_VERTICAL_CONTROLS_AND_NEAR_OPAQUE_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R41_2026_12_16.json",
+    "sha256": "94381dd8ea8ace8fb4f4f7c747d4706eedc7ad941c2005c3541e41ef0ddad9e7",
+    "bytes": 2148
+  },
+  "commands_exit": [
+    0,
+    0,
+    0
+  ],
+  "depth": {
+    "status": "PASS",
+    "reason": "analytic_near_cave_opaque_depth",
+    "checked": 4359,
+    "faults": 0,
+    "frame_epochs": 67,
+    "skipped_unscoped_or_occluded": 1293,
+    "examples": [],
+    "fault_attribution": {
+      "schema": "engine-depth-fault-attribution.v1",
+      "section_count": 0,
+      "sections": [],
+      "scope": "analytic solid-side sections with optional same-hit engine metadata; reported settlement is not a current physical proof; metadata never changes the depth verdict"
+    },
+    "scope": "opaque cave surfaces within 32 blocks; no light, transparent or full-screen acceptance"
+  },
+  "controls": {
+    "observed": {
+      "status": "PASS",
+      "reason": "transition_observations",
+      "phases": [
+        {
+          "wet": true,
+          "time": 5.0381,
+          "y": -58.88
+        },
+        {
+          "wet": false,
+          "time": 20.4255,
+          "y": -46.7109
+        },
+        {
+          "wet": true,
+          "time": 35.788,
+          "y": -49.8108
+        },
+        {
+          "wet": false,
+          "time": 50.6097,
+          "y": -45.111
+        }
+      ],
+      "captures": 52,
+      "directions": [
+        "down",
+        "up"
+      ]
+    },
+    "rejected": [
+      [
+        "relative",
+        "route_or_completion"
+      ],
+      [
+        "down",
+        "transition_observations"
+      ],
+      [
+        "time",
+        "time"
+      ],
+      [
+        "material",
+        "water_column"
+      ],
+      [
+        "surface",
+        "water_column"
+      ],
+      [
+        "interval",
+        "eye"
+      ],
+      [
+        "assignment",
+        "movement"
+      ],
+      [
+        "capture",
+        "capture"
+      ],
+      [
+        "phase",
+        "eye"
+      ],
+      [
+        "bot",
+        "route_or_completion"
+      ],
+      [
+        "relocation",
+        "route_or_completion"
+      ],
+      [
+        "bounds",
+        "movement"
+      ]
+    ]
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_s6_transition_route.py",
+      "sha256": "b93aa60b68e497b71733c6ff7da2e75619807f762d14d847be6cfbd3e1ecb54a",
+      "bytes": 6418
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_fixtures.py",
+      "sha256": "495f88fd1bd0c44561a4924029ef094014896103d9379df9fdf804a83aae1b2d",
+      "bytes": 21750
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_fixture_reference.py",
+      "sha256": "a8212997949369598a8e1871ccf1ebb4aacd09ed452ff573cae9ffa39fa7f2fb",
+      "bytes": 10205
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\tools\\engine_s6_transition_checks.py",
+      "sha256": "a5b96738737602011cc243feea23beaa2dbe19efb27dfb6c519f73cc88ed0c6f",
+      "bytes": 2456
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r41\\static.log",
+      "sha256": "977cae7f8384bebdc0fd7951b68d13d1fbbc622e85e38306708d2de9531d0ecc",
+      "bytes": 548
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r41\\controls.log",
+      "sha256": "f7596722bb581ddfe863c591b583728147552f524a9aa0d6b095af0c47b75079",
+      "bytes": 665
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r41\\depth.log",
+      "sha256": "c51b5c09e72290632ebdb0c8946e662fc7a1f9209b7b6f09b7ab80fc431c6d3c",
+      "bytes": 549
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-r41\\depth.json",
+      "sha256": "51b916c8326e1667da3d7b53da5c7db04137cbb8f499c81a50efe424ed53e7b3",
+      "bytes": 604
+    }
+  ],
+  "scope": "R40 artifact replay with hashes verified, not a new binary run. Keep both horizontal failures and historical unsupported reference. No RGB, transparent water, profile or phase acceptance."
+}

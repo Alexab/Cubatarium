@@ -1,0 +1,53 @@
+{
+  "schema": "engine-s6-03-native-floor-frame-binding-certificate.v1",
+  "requirement": "S6.03 incorrect light binding",
+  "scoped_control": "PASS",
+  "full_s6_03": "OPEN",
+  "checkpoint": "664292a25faf7c7ed0b898cfc768a9d2e5c12f43",
+  "reviewed_primary_evidence_index_sha256": "4ffbdc875618ae7e4d7fd076b19c666624f8f6648c8d48f59501f76b7e417977",
+  "source_archive": "C:/Projects/Cubatarium/build/desktop-msvc/engine-bound-positive-floor-rgb-restored-20261120-native",
+  "source_build": "903bce3cfc58258138c79185257261a276a2793b",
+  "scope": "One authentic draw-time GPU light packet from a different frame of the sealed dry-cave startup and flight capture. The fault is introduced in an isolated trace copy and replayed by the production floor verifier.",
+  "prior_controls": "The earlier real GL driver test exercises a stale expected GPU handle and the native zero-after-fetch shader control exercises light use after a valid binding. Synthetic floor and source-draw tests already cover foreign frames. This replay tests one actual foreign-frame receipt through the startup archive's production reducer.",
+  "production_verifier": "tools/engine_floor_light_reference.py::evaluate",
+  "production_binding_reader": "tools/engine_bound_field_evidence.py::read_bound_field",
+  "baseline": {
+    "original_status": "PASS",
+    "complete_cached_verdict_reproduced": true,
+    "native_bound_gpu_samples": 2974,
+    "native_epochs": 88,
+    "copied_epochs": [4860, 4845, 3490],
+    "copy_status": "PASS",
+    "copy_bound_gpu_samples": 138,
+    "copy_floor_cells": 122,
+    "copy_expected_light_levels": 10,
+    "copy_emitter_cells": 1,
+    "copy_sha256": "340969d3edd9c451dba795419101f0441d66aba84805ff43c56a3c46c7c25f8f"
+  },
+  "fault": {
+    "target_epoch_probe_pixel": [4860, 4860, 928, 315],
+    "donor_epoch_probe_pixel": [4845, 4845, 928, 315],
+    "changed_rows": 1,
+    "changed_binding_fields": ["frame_epoch"],
+    "shared_world_epoch": 4,
+    "shared_shader_handle": [416, 2, 1, 0],
+    "shared_field_incarnation_revision": [10045, 1],
+    "shared_geometry_incarnation_content": [4440, 2336],
+    "shared_packed_light": 112,
+    "copy_fault_sha256": "b84b234b8963c79c7016fa02b0489e3caa14721c3edd72726b6183ded2124f72",
+    "binding_reader_rejection": "bound field from another frame",
+    "floor_reducer": {"status": "FAIL", "reason": "malformed_floor_reference_trace"}
+  },
+  "restored": {
+    "status": "PASS",
+    "complete_copied_positive_verdict_reproduced": true,
+    "positive_trace_sha256_reproduced": true,
+    "historical_inputs_sha256_unchanged": 4
+  },
+  "artifact": "build/desktop-msvc/scoped-s6-03-native-floor-frame-binding-negative.json",
+  "artifact_sha256": "99e03179a9808bfafff8dfe089c5da05934309a455ce1e1361e6d6af2ab3ab75",
+  "replay": ["python", "-B", "tools/engine_floor_light_binding_control.py"],
+  "replay_deadline_seconds": 30,
+  "offline_python_tests": {"bound_floor_light": 5, "source_draw_reference": 11, "source_hole_draw_reference": 9},
+  "cmake_gl_or_game_run": false
+}

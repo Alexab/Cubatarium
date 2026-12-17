@@ -1,0 +1,50 @@
+{
+  "schema":"s4.02.a05.n13-direct-mutation-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head":"3f6a7cd0bc073bdd501c006ea2353778d7d2a5cd",
+  "original_case":"N13: Direct edits/prefabs/physics/material transitions including no-streaming handoff",
+  "scope":"All original N13 and A05 remain required. Implement and qualify the common terrain-creation source first, then actual prefab/physics/material producers and streaming/nonstreaming handoff, then full N13 acceptance. N12 full8 remains accepted at its pinned source. No full N/default18/process/S0-S6 acceptance from a component.",
+  "source_map":[
+    {"producer":"UBlockWorld::SetBlock/SetFluidState and UChunkManager::SetBlock/SetFluidState/EnsureChunk","creation":"UChunkManager::GetOrCreateChunk, only after its existing-chunk early return","owner":"private Chunks and ResidentColumnTerrainCounts","install":"same synchronous call; a refused allocation can retain a conservative declaration","consumer":"resident/direct mutation component; full numeric union remains N15"},
+    {"producer":"validated decoded AIR install","creation":"UChunkManager::InstallLoadedAirSlice, after token/cancel/existing-owner rejection and before field/map allocation","owner":"private LoadedAirSlices and ResidentColumnTerrainCounts","install":"same synchronous call; AIR-to-geometry overlap may be conservatively counted twice","consumer":"same common creation source; exact overlap/composition remains full N13/N15"},
+    {"producer":"PlaceObjectAt and unsupported vegetation removal","creation":"ObjectUtil.cpp writes through UBlockWorld::SetBlock unless an explicit external writer is selected","owner":"actual live world or explicit writer target","install":"each actual write; arbitrary callback never proves a foreign target","consumer":"N13.II real signed wide prefab and callback controls required"},
+    {"producer":"falling blocks, fluid fill, material reactions","creation":"actual rules call UBlockWorld::SetBlock/SetFluidState; setters on an already-owned UChunk cannot create a new horizontal owner","owner":"actual world chunk manager","install":"real rule execution","consumer":"N13.II actual material/fluid/falling controls required"}
+  ],
+  "phases":[
+    {"id":"N13.I","cases":["E01","E02","E03"],"work":"Common actual terrain-creation declarations, source/query/refusal/lifetime controls; no source census"},
+    {"id":"N13.II","cases":["E04","E05","E06"],"work":"Actual signed prefab and callback targets, actual falling/fluid/material transitions, real no-streaming/streaming handoff and source retirement"},
+    {"id":"N13.III","cases":["E07","E08"],"work":"Affected original consumers and full eight-case independent acceptance/receipt/index/ledger/commit witness"}
+  ],
+  "cases":[
+    {"id":"E01","gate":"Both actual private terrain-creating branches declare before the first fallible field/chunk allocation. Cold block/AIR/fluid/EnsureChunk writes, signed coordinates and multiple Y slices are bounded; repeat existing-owner writes do not introduce new declarations. Count declarations before writes,never scan output or use historical peaks."},
+    {"id":"E02","gate":"Actual creation source is fixed per manager and tied to its real input clock,content revision and creation/clear revision. Checked two-row sum; stale,forged,missing,overflow,foreign/expired/same-address sources reject at the actual owner. Clear retires declarations only after actual data is cleared. No per-record metadata expansion or retained payload owner."},
+    {"id":"E03","gate":"Eight passive supported/unsupported source queries under persistent ordinary allocation refusal allocate0 and preserve strong owners. Actual preallocation refusal retains old data and conservative attempted destination; retry/retirement remain bounded. Genuine omission of an actual source row leaves values intact but boundary[true,true,false] rejects; exact source restoration."},
+    {"id":"E04","gate":"Execute actual signed wide PlaceObjectAt/removal on live world,old/new prefab replacement and explicit callback targets. Before-allocation observations demonstrate the declared actual target; no callback declaration may qualify writes to a foreign manager."},
+    {"id":"E05","gate":"Execute actual falling block across vertical slice boundary,fluid fill/material conversion and material reaction rules. Include cold destinations,existing terrain/decoded AIR,solid/liquid/permeable changes and rejected/no-op producers; preserve original values and fluid semantics."},
+    {"id":"E06","gate":"Actual world without streaming can create/edit terrain and expose its bound. Actual streaming enable/disable,required-domain retarget,cooperative handoff,clear/world replacement and retained predecessors preserve all source contributions without interpreting unknown owners as empty. No current getter census or test-only source injection."},
+    {"id":"E07","gate":"Fresh affected original Release consumer routes at frozen final source,including N09,N10,N11,N12,world/root/required-data and direct physics/prefab regressions. Use exact original seeds/routes where dependencies change; current canonical/native qualification before full N13 acceptance if source changes invalidate prior evidence."},
+    {"id":"E08","gate":"Independent original E01-E08 proof,all expected negative controls and exact restoration;full N13 receipt->index/ledger/remaining plan->local commit->committed witness. Only then N13 adds one original A05/P2 case. Preserve all original requirements,35/42 packages and23 remaining cards."}
+  ],
+  "phaseI_finite_subchecks":[
+    {"id":"B1","gate":"Real default empty source has both actual creator rows,upper0;real cold SetBlock has preallocation upper1 while destination is absent and old data preserved."},
+    {"id":"B2","gate":"Existing block/fluid/EnsureChunk and existing-chunk fast setters do not grow the source;new vertical slices and signed cold block/AIR/fluid/EnsureChunk destinations remain conservatively bounded."},
+    {"id":"B3","gate":"Real token-valid decoded AIR installation declares before allocation;cancelled/stale/duplicate/geometry-owned inputs do not declare. AIR materialization remains bounded without data loss."},
+    {"id":"B4","gate":"Real before-chunk-allocation refusal observes new declaration and preserves predecessor data. Actual retry remains bounded,clear retires0 and changes source association."},
+    {"id":"B5","gate":"Actual changed content invalidates an old source even when no new horizontal column is introduced. Forged manager/count/revision/coverage and sum overflow refuse; no unsigned wrap."},
+    {"id":"B6","gate":"Actual destruction and placement-new same-address replacement reject old source through lifetime identity;source retains no strong payload/lifetime owner."},
+    {"id":"B7","gate":"Eight empty/active/unsupported getter/current-owner queries allocate0 under persistent refusal and leave identity strong counts unchanged. Existing pipeline scratch factory/default allocator source matches observed requests after fixed inline metadata change."},
+    {"id":"B8","gate":"Genuine omission of actual decoded-AIR source row in production getter retains real edited data but yields boundary[true,true,false];exact source restoration and fresh passing positive run.Independent reader checks raw reports,source snapshots,control and receipt/commit witness."}
+  ],
+  "phaseI_commands":[
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test chunk_streamer_committed_column_test --parallel 8",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-creation-source <fresh-report>",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-io-install-source <fresh-report>",
+    "build/desktop-msvc/Release/chunk_streamer_committed_column_test.exe --terrain-residency-source <fresh-report>",
+    "build/desktop-msvc/Release/root_storage_source_test.exe <fresh-report>"
+  ],
+  "phaseI_timeouts_seconds":{"build":1200,"each_test":1200,"independent_reader":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r1;append-only freeze/build/run/control/exact-restoration/raw/independent/checkpoint/committed witness;new attempt for changed tested source",
+  "numeric_interpretation":"The common source counts producer declarations for potentially new terrain slices since actual clear;each declaration contributes at most one horizontal column. Duplicate Y/AIR/materialization and refused attempts can conservatively overcount. It is not a configured admission ceiling,history peak,full resident proof,or complete N13 handoff/global N. Full production interval/union and supported default-domain qualification remain mandatory in N13.II,N15,N16 and P3/P4.",
+  "preserved":"A05 remains12/32,P2 4/8 and N13 open until full acceptance. No full audit restart,W81/OS scan,new tolerances or agents. Release only;build/native/GL serialized;source frozen during checks. Full S0-S6/stage exits and original save behavior remain required."
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "parallel-stock-transient-readback-state-release-checkpoint.v1",
+  "date": "2026-11-30",
+  "status": "DENSE_STOCK_SOURCE_BINDING_AND_SHARED_READBACK_STATE_SCOPES_ACCEPTED_FULL_PLAN_OPEN",
+  "previous_checkpoint": {
+    "path": "docs/streaming/PARALLEL_COHORT_POSE_DEPTH_RELEASE_CHECKPOINT_2026_11_30.json",
+    "size_bytes": 2192,
+    "sha256": "fc6ff9d4c048ed2152d704b434d8cd2659a106d77583f95fa72888879b899ae0"
+  },
+  "master_baseline_commit": "e7381dab4",
+  "compiled_source_git_sha": "53597ec7fe427164f0b2133e68bd4aaba1381305",
+  "source_snapshot_sha256": "f723240c4fd4b577af4508eeadbacd7b319a759d261c67447ece22d79695110d",
+  "canonical_release": {
+    "path": "build/desktop-msvc/s4-stock-transient-join/desktop-release-provenance-r1.json",
+    "size_bytes": 314045,
+    "sha256": "a360bcf7d9896102f30f2c20b4498a07ff6c3d7dda66d2b3edf9ca4460363363"
+  },
+  "retained_executable": {
+    "path": "build/desktop-msvc/s4-stock-transient-join/verified-Cubatarium-r1.exe",
+    "size_bytes": 20189696,
+    "sha256": "0211d0ca3c8d0adf4051cfcd15f360dc11b6db9ff4b2002abee740e244be7dc1"
+  },
+  "desktop_build_log": {
+    "path": "build/desktop-msvc/s4-stock-transient-join/desktop-release-build-r1.log",
+    "size_bytes": 20959,
+    "sha256": "3e505f44ad87c194493b34a461c0650e8f6b3893952e81ae7dbd432c423f2784"
+  },
+  "preservation": {
+    "path": "build/desktop-msvc/s4-stock-transient-join/runtime-preservation-final-r1.json",
+    "size_bytes": 8170,
+    "sha256": "7a7c4e0f22b73fbcba35cfc578c253273923264598ef276547e6f91e62ef337f"
+  },
+  "stock_transient": {
+    "path": "docs/streaming/S4_02_Q03_Q05_STOCK_TRANSIENT_JOIN_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 18689,
+    "sha256": "8a52c2e8bca2f18950fafb036c4ead9e1b272d38802ac9aa9b2e14cc5cae1a9a"
+  },
+  "qualified_admission_source_binding": {
+    "path": "docs/streaming/S4_02_Q03_Q05_STOCK_ADMISSION_CARDINALITY_2026_11_30.json",
+    "size_bytes": 4278,
+    "sha256": "d131999c350b2d07a48a707d83296ed9ff0789b438fc3680da4c5d2c67c0db73"
+  },
+  "shared_GL_readback_state": {
+    "path": "docs/streaming/S5_04_FP_DEPTH_READBACK_STATE_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 15347,
+    "sha256": "35bbef1b4c38f48ae9dca6c703e5d3f0104b97f766b97f7b3aa732c8e9b9901c"
+  },
+  "next_s4": {
+    "path": "docs/streaming/S4_02_C06_RQ02_RUNNING_MESH_CATALOG_JOIN_SLICE_2026_11_30.json",
+    "size_bytes": 6290,
+    "sha256": "bbac9f863ebc9f57fb9717c87cd9e1cb41f0c694d363ba70d0703329299f1fab"
+  },
+  "next_s5": {
+    "path": "docs/streaming/S5_04_FP_DIG_TOOL_EVENT_LIFECYCLE_SLICE_2026_11_30.json",
+    "size_bytes": 10098,
+    "sha256": "1ff2cc1348f959a5e25a1ddee6afbcfc282465b7801094ecb8f347adec6311f0"
+  },
+  "verification": {
+    "release_ctests_passed": 9,
+    "additional_auto_CTest_repeat_passed": 1,
+    "manual_standalone_GL_driver": "PASS",
+    "dense_offline_units_passed": 19,
+    "readback_offline_units_passed": 16,
+    "actual_receipt_copy_controls_passed": 51,
+    "source_binding_copy_controls_passed": 18,
+    "source_binding_x64_overflow_rejected": true,
+    "pristine_bytes_and_receipts_restored": true,
+    "new_desktop_scene_runs": 0,
+    "old_optical_outcomes_reinterpreted": false
+  },
+  "work_package_progress": {
+    "completed": 30,
+    "total": 42,
+    "new_packages_closed": 0,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  },
+  "prior_verdicts_and_original_requirements_preserved": true,
+  "source_frozen_through_canonical_build": true,
+  "no_concurrent_MSBuild_or_GL_runs": true,
+  "full_native_performance_memory_backend_matrices": "OPEN",
+  "next_action": "S4.02: execute the one existing CPU Release RQ02 running-mesh A-held/B-active catalog census in S4_02_C06_RQ02_RUNNING_MESH_CATALOG_JOIN_SLICE_2026_11_30.json. Count each actual typed shared catalog once, reject omission/alias/version drift, and prove cancellation/weak expiry; do not repeat stock/cohort/GL geometry counts. Parallel S5.04: one deterministic dig_tool event lifecycle in S5_04_FP_DIG_TOOL_EVENT_LIFECYCLE_SLICE_2026_11_30.json: baseline, three active poses, duplicate event suppression, first post-expiry fallback and timer retirement together, with independent authored source transforms. Keep arm shading, other poses/consumers, fresh full application observer validation, E11/C06/E12, historical pending, 2k profile and all original raw native/performance/manifest FAILs and full S0-S6 matrices OPEN. Preserve30/42 and refresh final S6 controls once on the final frozen source."
+}

@@ -1,14 +1,21 @@
 #include "Items/ItemRenderAsset.h"
+#include "Core/Memory/VisualAssetCensus.h"
+#include "Core/Memory/VisualCacheKeys.h"
+#include "Core/Memory/VisualFilesystemSource.h"
+#include "Core/Memory/VisualDecodePermit.h"
+#include "Core/Memory/VisualLoaderSource.h"
+#include "Items/ItemSceneCursor.h"
 
 #include <algorithm>
+#include <atomic>
+#include <array>
 #include <cmath>
 #include <cstring>
-#include <fstream>
-#include <functional>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <limits>
 #include <mutex>
+#include <optional>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <unordered_map>
@@ -20,37 +27,137 @@ namespace
 {
 using Json = nlohmann::json;
 std::mutex AssetMutex;
+size_t AssetBytes{};
 uint64_t AssetsRevision = 0;
+std::atomic<uint64_t> AssetGeneration{0};
 std::unordered_map<std::string, std::shared_ptr<const ItemRenderAsset>> Assets;
 std::unordered_map<std::string, std::string> AssetAliases;
 ItemAssetLookupStats AssetLookupStats;
+} // namespace
+
+void MeasureVisualPayload(const ItemRenderAsset &asset, StlSourceStorage &out) noexcept
+{
+  out.Buffer(asset.Primitives.capacity(), sizeof(ItemRenderPrimitive));
+  for (const auto &primitive : asset.Primitives)
+  {
+    out.Buffer(primitive.Vertices.capacity(), sizeof(float));
+    out.Buffer(primitive.Indices.capacity(), sizeof(unsigned));
+  }
+  out.Buffer(asset.Materials.capacity(), sizeof(ItemRenderMaterial));
+  for (const auto &material : asset.Materials)
+  {
+    out.Text(material.Name);
+    out.Text(material.Albedo.native());
+  }
+  out.Buffer(asset.Nodes.capacity(), sizeof(ItemRenderNode));
+  for (const auto &node : asset.Nodes)
+    out.Text(node.Name);
+  out.Text(asset.Grip.SupportGripNode);
+  out.Buffer(asset.Bindings.capacity(), sizeof(ItemNodeBinding));
+  out.Buffer(asset.WearSections.capacity(), sizeof(ItemWearSection));
+  for (const auto &section : asset.WearSections)
+  {
+    out.Text(section.Node);
+    out.Text(section.Region);
+    out.Buffer(section.Bones.capacity(), sizeof(std::string));
+    for (const auto &bone : section.Bones)
+      out.Text(bone);
+  }
+  out.Hash(asset.StaticWearSections);
+  for (const auto &[name, section] : asset.StaticWearSections)
+  {
+    out.Text(name);
+    out.Buffer(section.Primitives.capacity(), sizeof(size_t));
+  }
+}
+
+namespace
+{
 void Require(bool condition, const char *reason)
 {
   if (!condition)
     throw std::runtime_error(std::string("Item glTF: ") + reason);
 }
 
-std::filesystem::path Resource(const std::filesystem::path &folder,
-                               const std::string &uri)
+class ItemResourcePaths
 {
-  Require(!uri.empty() && uri.find(':') == std::string::npos,
-          "only relative external resources are supported");
-  const auto root = std::filesystem::weakly_canonical(folder);
-  const auto path = std::filesystem::weakly_canonical(folder / uri);
-  const auto relative = path.lexically_relative(root);
-  Require(!relative.empty() && *relative.begin() != ".." &&
-              !relative.is_absolute(),
-          "resource escapes the item directory");
-  Require(std::filesystem::is_regular_file(path), "missing external resource");
-  return path;
+public:
+  ItemResourcePaths(const std::filesystem::path &modelPath, VisualLoaderSource &source)
+      : Folder(modelPath.parent_path()), Source(source) {}
+
+  std::filesystem::path Resolve(const std::string &uri)
+  {
+    Require(!uri.empty() && uri.find(':') == std::string::npos,
+            "only relative external resources are supported");
+    if (!CanonicalFolder)
+    {
+      CanonicalFolder = VisualWeakCanonical(Folder);
+      Source.ResourceRootResolved();
+    }
+    const auto joined = Folder / uri;
+    auto path = VisualWeakCanonical(joined);
+    const auto relative = VisualLexicalRelative(path, *CanonicalFolder);
+    Source.ResourcePath(uri, Folder, *CanonicalFolder, joined, path, relative);
+    Require(!relative.empty() && *relative.begin() != ".." &&
+                !relative.is_absolute(),
+            "resource escapes the item directory");
+    Require(std::filesystem::is_regular_file(path), "missing external resource");
+    Source.ResourceFileResolved();
+    return path;
+  }
+
+private:
+  const std::filesystem::path Folder;
+  std::optional<std::filesystem::path> CanonicalFolder;
+  VisualLoaderSource &Source;
+};
+
+template<class Object>
+size_t ItemExtent(const Object &object, const char *key, std::optional<size_t> fallback = {})
+{
+  if (fallback && !object.contains(key))
+    return *fallback;
+  const auto &value = object.at(key);
+  Require(value.is_number_integer() &&
+              (value.is_number_unsigned() || value.template get<int64_t>() >= 0),
+          "expected nonnegative integral extent");
+  const auto extent = value.template get<uint64_t>();
+  Require(extent <= (std::numeric_limits<size_t>::max)(), "extent exceeds addressable size");
+  return static_cast<size_t>(extent);
 }
 
 struct Reader
 {
-  Json Data;
+  CatalogJsonDocument Data;
   std::vector<std::vector<unsigned char>> Buffers;
 
-  std::vector<double> Read(size_t index, const char *type) const
+  // Buffers are complete before scene traversal and stay alive through
+  // primitive construction. Views never escape the current primitive.
+  struct Accessor
+  {
+    const unsigned char *data;
+    size_t count, width, stride, bytes;
+
+    size_t size() const noexcept { return count * width; }
+
+    double operator[](size_t i) const
+    {
+      const auto *p = data + (i / width) * stride + (i % width) * bytes;
+      if (width != 1)
+      {
+        float value;
+        std::memcpy(&value, p, sizeof(value));
+        Require(std::isfinite(value), "non-finite vertex value");
+        return value;
+      }
+      unsigned value = 0;
+      for (size_t k = 0; k < bytes; ++k)
+        value |= unsigned(p[k]) << (8 * k);
+      return value;
+    }
+  };
+
+  Accessor Read(size_t index, const char *type) const
   {
     const auto &a = Data.at("accessors").at(index);
     Require(!a.contains("sparse") && !a.value("normalized", false),
@@ -68,46 +175,49 @@ struct Reader
     const auto &view =
         Data.at("bufferViews").at(a.at("bufferView").get<size_t>());
     const auto &buffer = Buffers.at(view.at("buffer").get<size_t>());
-    const size_t viewOffset = view.value("byteOffset", size_t(0));
-    const size_t viewLength = view.at("byteLength");
+    const size_t viewOffset = ItemExtent(view, "byteOffset", 0);
+    const size_t viewLength = ItemExtent(view, "byteLength");
     Require(viewOffset <= buffer.size() &&
                 viewLength <= buffer.size() - viewOffset,
             "bufferView exceeds buffer");
-    const size_t offset = a.value("byteOffset", size_t(0));
-    const size_t stride = view.value("byteStride", bytes * width);
-    const size_t count = a.at("count");
+    const size_t offset = ItemExtent(a, "byteOffset", 0);
+    const size_t stride = ItemExtent(view, "byteStride", bytes * width);
+    const size_t count = ItemExtent(a, "count");
     Require(count > 0 && count <= 1000000 && stride >= bytes * width &&
                 stride % bytes == 0 && offset % bytes == 0 &&
                 offset <= viewLength && bytes * width <= viewLength - offset &&
                 count - 1 <= (viewLength - offset - bytes * width) / stride,
             "accessor exceeds bufferView or item budget");
-    std::vector<double> out;
-    out.reserve(count * width);
-    for (size_t i = 0; i < count; ++i)
-      for (size_t j = 0; j < width; ++j)
-      {
-        const auto *p =
-            buffer.data() + viewOffset + offset + i * stride + j * bytes;
-        double value = 0;
-        if (component == 5126)
-        {
-          float number;
-          std::memcpy(&number, p, 4);
-          value = number;
-        }
-        else
-        {
-          unsigned number = 0;
-          for (size_t k = 0; k < bytes; ++k)
-            number |= unsigned(p[k]) << (8 * k);
-          value = number;
-        }
-        Require(std::isfinite(value), "non-finite vertex value");
-        out.push_back(value);
-      }
-    return out;
+    return {buffer.data() + viewOffset + offset, count, width, stride, bytes};
   }
 };
+
+template<size_t N>
+std::array<float, N> ReadFloatArray(const Json &object, const char *key,
+                                   std::array<float, N> result, const char *reason)
+{
+  const auto values = object.find(key);
+  if (values == object.end())
+    return result;
+  Require(values->is_array() && values->size() == N, reason);
+  for (size_t i = 0; i < N; ++i)
+  {
+    const float value = (*values)[i].get<float>();
+    Require(std::isfinite(value), reason);
+    result[i] = value;
+  }
+  return result;
+}
+
+const Json *ItemExtras(const Json &gltf)
+{
+  Require(gltf.is_object(), "expected a glTF document");
+  const auto extras = gltf.find("extras");
+  if (extras == gltf.end())
+    return nullptr;
+  Require(extras->is_object(), "item extras must be an object");
+  return &*extras;
+}
 
 glm::mat4 LocalMatrix(const Json &node)
 {
@@ -116,24 +226,17 @@ glm::mat4 LocalMatrix(const Json &node)
     Require(!node.contains("translation") && !node.contains("rotation") &&
                 !node.contains("scale"),
             "matrix and TRS cannot coexist");
-    const auto values = node.at("matrix").get<std::vector<float>>();
-    Require(values.size() == 16, "matrix must contain 16 values");
+    const auto values = ReadFloatArray<16>(node, "matrix", {},
+                                          "matrix must contain 16 finite values");
     glm::mat4 result(1.f);
     for (size_t i = 0; i < 16; ++i)
-    {
-      Require(std::isfinite(values[i]), "non-finite node matrix");
       result[int(i / 4)][int(i % 4)] = values[i];
-    }
     Require(std::abs(glm::determinant(result)) > 1e-8f, "singular node matrix");
     return result;
   }
-  const auto t = node.value("translation", std::vector<float>{0, 0, 0});
-  const auto s = node.value("scale", std::vector<float>{1, 1, 1});
-  const auto r = node.value("rotation", std::vector<float>{0, 0, 0, 1});
-  Require(t.size() == 3 && s.size() == 3 && r.size() == 4, "invalid node TRS");
-  for (const auto &values : {t, s, r})
-    for (float v : values)
-      Require(std::isfinite(v), "non-finite node TRS");
+  const auto t = ReadFloatArray<3>(node, "translation", {}, "invalid node translation");
+  const auto s = ReadFloatArray<3>(node, "scale", {1, 1, 1}, "invalid node scale");
+  const auto r = ReadFloatArray<4>(node, "rotation", {0, 0, 0, 1}, "invalid node rotation");
   const glm::quat rotation(r[3], r[0], r[1], r[2]);
   Require(std::abs(glm::length(rotation) - 1.f) < 1e-3f && s[0] > 0 &&
               s[1] > 0 && s[2] > 0,
@@ -295,40 +398,40 @@ void ReadWearSections(const Json &rows, ItemRenderAsset &asset)
 namespace
 {
 std::shared_ptr<ItemRenderAsset>
-DecodeItemRenderAsset(const std::filesystem::path &path, Json data,
-                      bool legacyPreviewNormals)
+DecodeItemRenderAsset(const std::filesystem::path &path, CatalogJsonDocument data,
+                      bool legacyPreviewNormals, VisualLoaderSource &source)
 {
   Reader reader;
   reader.Data = std::move(data);
   const auto &g = reader.Data;
   Require(g.at("asset").at("version") == "2.0", "expected glTF 2.0");
+  const auto requiredExtensions = g.find("extensionsRequired");
   Require(!g.contains("skins") && !g.contains("animations") &&
-              g.value("extensionsRequired", Json::array()).empty(),
+              (requiredExtensions == g.end() || requiredExtensions->empty()),
           "skins, animation clips and required extensions are unsupported");
-  for (const auto &b : g.at("buffers"))
+  const auto &buffers = g.at("buffers");
+  std::optional<ItemResourcePaths> resources(std::in_place, path, source);
+  reader.Buffers.reserve(buffers.size());
+  source.BinaryTable(reader.Buffers);
+  for (const auto &b : buffers)
   {
-    std::ifstream bin(Resource(path.parent_path(), b.at("uri")),
-                      std::ios::binary);
-    reader.Buffers.emplace_back(std::istreambuf_iterator<char>(bin),
-                                std::istreambuf_iterator<char>());
-    Require(reader.Buffers.back().size() == b.at("byteLength").get<size_t>(),
-            "buffer length mismatch");
+    auto bytes = ReadVisualModelBuffer(resources->Resolve(b.at("uri")), source,
+                                       ItemExtent(b, "byteLength"));
+    Require(bytes.has_value(), "could not read declared buffer length");
+    reader.Buffers.push_back(std::move(*bytes));
   }
   auto asset = std::make_shared<ItemRenderAsset>();
-  const auto presentation =
-      g.value("extras", Json::object()).value("presentation", Json::object());
+  const auto *extras = ItemExtras(g);
+  const auto *presentation = extras && extras->contains("presentation") ?
+      &extras->at("presentation") : nullptr;
+  Require(!presentation || presentation->is_object(), "item presentation must be an object");
   auto readVector = [&](const char *key, glm::vec3 &result)
   {
-    if (!presentation.contains(key))
+    if (!presentation || !presentation->contains(key))
       return false;
-    const auto values = presentation.at(key).get<std::vector<float>>();
-    Require(values.size() == 3,
-            "presentation vector requires three components");
-    for (size_t i = 0; i < 3; ++i)
-    {
-      Require(std::isfinite(values[i]), "non-finite presentation vector");
-      result[int(i)] = values[i];
-    }
+    const auto values = ReadFloatArray<3>(*presentation, key, {},
+                                          "presentation vector requires three finite components");
+    result = glm::vec3(values[0], values[1], values[2]);
     return true;
   };
   asset->Grip.HasRightGrip = readVector("right_grip", asset->Grip.RightGrip);
@@ -352,17 +455,21 @@ DecodeItemRenderAsset(const std::filesystem::path &path, Json data,
       readVector("carry_left_grip", asset->Grip.CarryLeftGrip);
   readVector("fp_aim_euler_deg", asset->Grip.FpAimEulerDeg);
   readVector("tp_aim_euler_deg", asset->Grip.TpAimEulerDeg);
-  asset->Grip.SupportGripNode =
-      presentation.value("support_grip_node", std::string());
-  asset->Grip.TpScale = presentation.value("tp_scale", 1.f);
+  if (presentation)
+  {
+    asset->Grip.SupportGripNode = presentation->value("support_grip_node", std::string());
+    asset->Grip.TpScale = presentation->value("tp_scale", 1.f);
+    asset->Grip.FpScale = presentation->value("fp_scale", 1.f);
+  }
   Require(std::isfinite(asset->Grip.TpScale) && asset->Grip.TpScale >= .1f &&
               asset->Grip.TpScale <= 3.f,
           "invalid TP presentation scale");
-  asset->Grip.FpScale = presentation.value("fp_scale", 1.f);
   Require(std::isfinite(asset->Grip.FpScale) && asset->Grip.FpScale >= .1f &&
               asset->Grip.FpScale <= 3.f,
           "invalid FP presentation scale");
-  for (const auto &m : g.at("materials"))
+  const auto &materials = g.at("materials");
+  asset->Materials.reserve(materials.size());
+  for (const auto &m : materials)
   {
     Require(!m.value("doubleSided", false) &&
                 m.value("alphaMode", "OPAQUE") == "OPAQUE" &&
@@ -377,9 +484,8 @@ DecodeItemRenderAsset(const std::filesystem::path &path, Json data,
     material.Name = m.value("name", "");
     material.Metallic = pbr.value("metallicFactor", 1.f);
     material.Roughness = pbr.value("roughnessFactor", 1.f);
-    const auto emissive =
-        m.value("emissiveFactor", std::vector<float>{0, 0, 0});
-    Require(emissive.size() == 3, "emissive factor requires RGB");
+    const auto emissive = ReadFloatArray<3>(m, "emissiveFactor", {},
+                                             "emissive factor requires finite RGB");
     for (int i = 0; i < 3; ++i)
     {
       Require(std::isfinite(emissive[size_t(i)]) && emissive[size_t(i)] >= 0 &&
@@ -387,9 +493,8 @@ DecodeItemRenderAsset(const std::filesystem::path &path, Json data,
               "emissive factors must be in 0..1");
       material.Emissive[i] = emissive[size_t(i)];
     }
-    const auto color =
-        pbr.value("baseColorFactor", std::vector<float>{1, 1, 1, 1});
-    Require(color.size() == 4, "base color requires RGBA");
+    const auto color = ReadFloatArray<4>(pbr, "baseColorFactor", {1, 1, 1, 1},
+                                         "base color requires finite RGBA");
     for (size_t i = 0; i < 4; ++i)
     {
       Require(std::isfinite(color[i]) && color[i] >= 0 && color[i] <= 1,
@@ -405,24 +510,21 @@ DecodeItemRenderAsset(const std::filesystem::path &path, Json data,
             "only TEXCOORD_0 without texture transforms is supported");
     const auto &tex = g.at("textures").at(info.at("index").get<size_t>());
     const auto &image = g.at("images").at(tex.at("source").get<size_t>());
-    material.Albedo = Resource(path.parent_path(), image.at("uri"));
+    material.Albedo = resources->Resolve(image.at("uri"));
     asset->Materials.push_back(std::move(material));
   }
+  resources.reset();
   asset->Low = glm::vec3(std::numeric_limits<float>::max());
   asset->High = -asset->Low;
-  std::vector<bool> visited(g.at("nodes").size(), false);
-  std::function<void(size_t, const glm::mat4 &, int)> visit;
-  visit = [&](size_t index, const glm::mat4 &parent, int parentIndex)
+  const auto append = [&](const Json &node, int parentIndex)
   {
-    Require(index < visited.size() && !visited[index],
-            "cyclic or shared scene node");
-    visited[index] = true;
-    const auto &node = g.at("nodes").at(index);
     Require(!node.contains("skin"), "skinned item nodes are unsupported");
-    const glm::mat4 matrix = parent * LocalMatrix(node);
+    const glm::mat4 local = LocalMatrix(node);
+    const glm::mat4 matrix = (parentIndex < 0 ? glm::mat4(1) :
+        asset->Nodes[size_t(parentIndex)].Transform) * local;
     const size_t nodeIndex = asset->Nodes.size();
     asset->Nodes.push_back(
-        {node.value("name", ""), matrix, LocalMatrix(node), parentIndex});
+        {node.value("name", ""), matrix, local, parentIndex});
     if (node.contains("mesh"))
       for (const auto &p :
            g.at("meshes").at(node.at("mesh").get<size_t>()).at("primitives"))
@@ -433,60 +535,43 @@ DecodeItemRenderAsset(const std::filesystem::path &path, Json data,
         const auto positions = reader.Read(attrs.at("POSITION"), "VEC3");
         const auto indices = reader.Read(p.at("indices"), "SCALAR");
         Require(indices.size() % 3 == 0, "triangle indices must be triples");
-        for (double index : indices)
-          Require(index >= 0 && index < positions.size() / 3 &&
-                      std::floor(index) == index,
-                  "index outside vertex buffer");
-        std::vector<double> normals;
-        if (attrs.contains("NORMAL"))
-          normals = reader.Read(attrs.at("NORMAL"), "VEC3");
-        else
+        ItemRenderPrimitive primitive;
+        primitive.Indices.reserve(indices.size());
+        for (size_t i = 0; i < indices.size(); ++i)
         {
-          Require(legacyPreviewNormals &&
-                      g.value("extras", Json::object())
-                              .value("design_version", 0) != 3,
-                  "item requires authored normals");
-          std::vector<glm::vec3> sums(positions.size() / 3, glm::vec3(0));
-          auto point = [&](size_t i)
-          {
-            return glm::vec3(positions[i * 3], positions[i * 3 + 1],
-                             positions[i * 3 + 2]);
-          };
-          for (size_t i = 0; i < indices.size(); i += 3)
-          {
-            const auto a = size_t(indices[i]), b = size_t(indices[i + 1]),
-                       c = size_t(indices[i + 2]);
-            const auto n = glm::cross(point(b) - point(a), point(c) - point(a));
-            sums[a] += n;
-            sums[b] += n;
-            sums[c] += n;
-          }
-          for (const auto &n : sums)
-          {
-            Require(glm::length(n) > 1e-8f,
-                    "legacy preview has degenerate normals");
-            const auto unit = glm::normalize(n);
-            normals.insert(normals.end(), {unit.x, unit.y, unit.z});
-          }
+          const auto index = static_cast<unsigned>(indices[i]);
+          Require(index < positions.count, "index outside vertex buffer");
+          primitive.Indices.push_back(index);
         }
         const auto uv = reader.Read(attrs.at("TEXCOORD_0"), "VEC2");
-        Require(normals.size() == positions.size() &&
-                    uv.size() / 2 == positions.size() / 3,
-                "vertex attribute counts differ");
-        ItemRenderPrimitive primitive;
+        Require(uv.count == positions.count, "vertex attribute counts differ");
+        std::optional<Reader::Accessor> normals;
+        if (attrs.contains("NORMAL"))
+        {
+          normals = reader.Read(attrs.at("NORMAL"), "VEC3");
+          Require(normals->count == positions.count, "vertex attribute counts differ");
+        }
+        else
+        {
+          Require(legacyPreviewNormals && (!extras || extras->value("design_version", 0) != 3),
+                  "item requires authored normals");
+        }
         primitive.Low = glm::vec3(std::numeric_limits<float>::max());
         primitive.High = -primitive.Low;
         primitive.Node = nodeIndex;
         primitive.Material = p.at("material");
         Require(primitive.Material < asset->Materials.size(),
                 "invalid material index");
-        for (size_t i = 0; i < positions.size() / 3; ++i)
+        Require(positions.count <= primitive.Vertices.max_size() / 8, "vertex storage exceeds capacity");
+        primitive.Vertices.reserve(positions.count * 8);
+        for (size_t i = 0; i < positions.count; ++i)
         {
           const glm::vec3 point(positions[i * 3], positions[i * 3 + 1],
                                 positions[i * 3 + 2]);
-          const glm::vec3 normal(normals[i * 3], normals[i * 3 + 1],
-                                 normals[i * 3 + 2]);
-          Require(std::abs(glm::length(normal) - 1.f) < 1e-3f,
+          const auto normal = normals
+              ? glm::vec3((*normals)[i * 3], (*normals)[i * 3 + 1], (*normals)[i * 3 + 2])
+              : glm::vec3(0.f);
+          Require(!normals || std::abs(glm::length(normal) - 1.f) < 1e-3f,
                   "normals must be unit length");
           primitive.Low = glm::min(primitive.Low, point);
           primitive.High = glm::max(primitive.High, point);
@@ -498,22 +583,48 @@ DecodeItemRenderAsset(const std::filesystem::path &path, Json data,
                                      float(uv[i * 2]), float(uv[i * 2 + 1]),
                                      normal.x, normal.y, normal.z});
         }
-        Require(indices.size() % 3 == 0, "triangle indices must be triples");
-        for (double value : indices)
+        if (!normals)
         {
-          Require(value >= 0 && value < positions.size() / 3 &&
-                      std::floor(value) == value,
-                  "index outside vertex buffer");
-          primitive.Indices.push_back(unsigned(value));
+          // Legacy previews accumulate area-weighted normals directly in XYZ/UV/normal rows.
+          auto &vertices = primitive.Vertices;
+          const auto point = [&](size_t i)
+          {
+            const auto *v = vertices.data() + 8 * i;
+            return glm::vec3(v[0], v[1], v[2]);
+          };
+          for (size_t i = 0; i < primitive.Indices.size(); i += 3)
+          {
+            const auto *triangle = primitive.Indices.data() + i;
+            const auto a = point(triangle[0]);
+            const auto n = glm::cross(point(triangle[1]) - a, point(triangle[2]) - a);
+            for (size_t j = 0; j < 3; ++j)
+            {
+              auto *sum = vertices.data() + size_t(triangle[j]) * 8 + 5;
+              sum[0] += n.x;
+              sum[1] += n.y;
+              sum[2] += n.z;
+            }
+          }
+          for (size_t i = 5; i < vertices.size(); i += 8)
+          {
+            glm::vec3 n(vertices[i], vertices[i + 1], vertices[i + 2]);
+            Require(glm::length(n) > 1e-8f, "legacy preview has degenerate normals");
+            n = glm::normalize(n);
+            Require(std::abs(glm::length(n) - 1.f) < 1e-3f, "normals must be unit length");
+            vertices[i] = n.x;
+            vertices[i + 1] = n.y;
+            vertices[i + 2] = n.z;
+          }
         }
         asset->Primitives.push_back(std::move(primitive));
       }
-    for (const auto &child : node.value("children", Json::array()))
-      visit(child.get<size_t>(), matrix, int(nodeIndex));
   };
-  for (const auto &index :
-       g.at("scenes").at(g.value("scene", size_t(0))).at("nodes"))
-    visit(index.get<size_t>(), glm::mat4(1), -1);
+  {
+    const auto &roots = g.at("scenes").at(g.value("scene", size_t(0))).at("nodes");
+    ItemSceneCursor scene(g.at("nodes"), roots);
+    while (auto step = scene.Next())
+      append(*step->Node, step->Parent);
+  }
   Require(!asset->Primitives.empty(), "scene contains no geometry");
   if (!asset->Grip.SupportGripNode.empty())
   {
@@ -524,12 +635,12 @@ DecodeItemRenderAsset(const std::filesystem::path &path, Json data,
             "support grip references missing node");
     asset->Grip.SupportGripIndex = size_t(found - asset->Nodes.begin());
   }
-  ReadVisualBindings(
-      g.value("extras", Json::object()).value("visual_bindings", Json::array()),
-      *asset);
-  ReadWearSections(
-      g.value("extras", Json::object()).value("wear_sections", Json::array()),
-      *asset);
+  if (extras && extras->contains("visual_bindings"))
+    ReadVisualBindings(extras->at("visual_bindings"), *asset);
+  if (extras && extras->contains("wear_sections"))
+    ReadWearSections(extras->at("wear_sections"), *asset);
+  reader.Data = CatalogJsonDocument{};
+  decltype(reader.Buffers){}.swap(reader.Buffers);
   const auto visible =
       ItemVisualBounds(*asset, EvaluateItemVisualState(*asset, {}));
   asset->Low = visible.first;
@@ -551,6 +662,7 @@ DecodeItemRenderAsset(const std::filesystem::path &path, Json data,
         cached.Primitives.push_back(i);
     asset->StaticWearSections.emplace(section.Node, std::move(cached));
   }
+  source.Success();
   return asset;
 }
 } // namespace
@@ -559,11 +671,24 @@ std::shared_ptr<ItemRenderAsset>
 LoadItemRenderAsset(const std::filesystem::path &path,
                     bool legacyPreviewNormals)
 {
-  std::ifstream in(path);
-  Require(bool(in), "cannot open model");
-  Json data;
-  in >> data;
-  return DecodeItemRenderAsset(path, std::move(data), legacyPreviewNormals);
+  const VisualDecodePermit permit;
+  VisualLoaderSource source(VisualLoaderKind::Item);
+  auto data = source.ReadDocument(path, CatalogJsonKind::ItemSurface);
+  Require(data.has_value(), "cannot open model");
+  return DecodeItemRenderAsset(path, std::move(*data), legacyPreviewNormals, source);
+}
+
+uint64_t ItemSurfaceAssetGeneration() noexcept
+{
+  return AssetGeneration.load(std::memory_order_acquire);
+}
+
+static void RetireItemAssetsLocked()
+{
+  Assets.clear();
+  AssetBytes = 0;
+  AssetAliases.clear();
+  AssetGeneration.fetch_add(1, std::memory_order_release);
 }
 
 std::shared_ptr<const ItemRenderAsset>
@@ -572,11 +697,10 @@ FindItemSurfaceAsset(const std::filesystem::path &path, uint64_t revision)
   std::lock_guard<std::mutex> lock(AssetMutex);
   if (revision != AssetsRevision)
   {
-    Assets.clear();
-    AssetAliases.clear();
+    RetireItemAssetsLocked();
     AssetsRevision = revision;
   }
-  const auto spelling = path.generic_string();
+  const auto spelling = VisualGenericString(path);
   if (const auto alias = AssetAliases.find(spelling);
       alias != AssetAliases.end())
   {
@@ -584,24 +708,42 @@ FindItemSurfaceAsset(const std::filesystem::path &path, uint64_t revision)
     return Assets.at(alias->second);
   }
   ++AssetLookupStats.CanonicalResolutions;
-  const auto key = std::filesystem::weakly_canonical(path).generic_string();
+  const auto key = VisualGenericString(VisualWeakCanonical(path));
   const auto found = Assets.find(key);
   if (found != Assets.end())
   {
-    AssetAliases.emplace(spelling, key);
+    visual_cache::RememberAlias(AssetAliases, spelling, key);
     return found->second;
   }
-  std::ifstream in(path);
-  Json data;
-  if (!in)
+  const VisualDecodePermit permit;
+  VisualLoaderSource source(VisualLoaderKind::Item);
+  auto data = source.ReadDocument(path, CatalogJsonKind::ItemSurface);
+  if (!data)
     return nullptr;
-  in >> data;
   std::shared_ptr<const ItemRenderAsset> asset;
-  if (data.value("extras", Json::object()).value("design_version", 0) == 3)
-    asset = DecodeItemRenderAsset(path, std::move(data), false);
-  Assets.emplace(key, asset);
-  AssetAliases.emplace(spelling, key);
-  return asset;
+  const auto *extras = ItemExtras(*data);
+  if (extras && extras->value("design_version", 0) == 3)
+    asset = DecodeItemRenderAsset(path, std::move(*data), false, source);
+  StlSourceStorage charge;
+  if (asset)
+  {
+    AddVisualAssetControl<ItemRenderAsset>(charge);
+    MeasureVisualPayload(*asset, charge);
+  }
+  const auto inserted = visual_cache::PublishStrong(Assets, key, asset, AssetBytes, charge.bytes.requested);
+  if (inserted == Assets.end())
+    return asset;
+  try
+  {
+    visual_cache::RememberAlias(AssetAliases, spelling, key);
+  }
+  catch (...)
+  {
+    AssetBytes -= charge.bytes.requested;
+    Assets.erase(inserted);
+    throw;
+  }
+  return inserted->second;
 }
 
 glm::mat4 ApplyItemHandProfile(const glm::mat4 &root, const glm::vec3 &socket,
@@ -635,8 +777,42 @@ glm::mat4 ApplyItemHandProfile(const glm::mat4 &root, const glm::vec3 &socket,
 void ClearItemSurfaceAssets()
 {
   std::lock_guard<std::mutex> lock(AssetMutex);
-  Assets.clear();
-  AssetAliases.clear();
+  RetireItemAssetsLocked();
+}
+
+VisualAssetStorage InspectItemSurfaceAssetStorage(VisualAssetCensus *census)
+{
+  std::lock_guard<std::mutex> lock(AssetMutex);
+  VisualAssetStorage out;
+  out.inlineBytes = sizeof(AssetMutex) + sizeof(AssetBytes) + sizeof(AssetsRevision) + sizeof(Assets) +
+                    sizeof(AssetAliases) + sizeof(AssetLookupStats) + sizeof(AssetGeneration);
+  StlSourceStorage table, control, payload;
+  table.Hash(Assets);
+  table.Hash(AssetAliases);
+  for (const auto &[key, asset] : Assets)
+  {
+    table.Text(key);
+    if (asset)
+    {
+      ++out.live;
+      if (census)
+        census->Add(asset, VisualAssetOwner::Cache);
+      AddVisualAssetControl<ItemRenderAsset>(control);
+      MeasureVisualPayload(*asset, payload);
+    }
+    else
+      ++out.negative;
+  }
+  for (const auto &[spelling, key] : AssetAliases)
+  {
+    table.Text(spelling);
+    table.Text(key);
+    table.bytes.supported &= Assets.find(key) != Assets.end();
+  }
+  out.aliases = AssetAliases.size();
+  FinishVisualAssetStorage(out, table, control, payload);
+  out.supported &= AssetBytes == out.controlBytes + out.payloadBytes;
+  return out;
 }
 ItemAssetLookupStats GetItemAssetLookupStats()
 {

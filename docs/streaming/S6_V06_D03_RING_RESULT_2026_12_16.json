@@ -1,0 +1,39 @@
+{
+  "status": "PASS_DIRTY_TRAVERSAL_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V06_D03_RING_2026_12_16.json",
+    "sha256": "7f34320051ca16ac7bb36cd6c7a33e9453612d7562f20575a10c69ea0d5d9339",
+    "bytes": 4113
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.h",
+      "sha256": "4f39723069ef1fafce046b6526bbf02c1450eaec6dd295a43242f3b67557dd24",
+      "bytes": 9977
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkDirtySet.cpp",
+      "sha256": "89de8e871993a4e786b17b4a2f0d9f4ffb4bdfe77775484bbfb753d1efb37e12",
+      "bytes": 33413
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldMeshServiceTest.cpp",
+      "sha256": "369148d0c8cb33fe15f576e6f5ca67714bfe9b2bb5488b55d40c1da8a69ab363",
+      "bytes": 9017
+    }
+  ],
+  "logs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-ring\\build.log",
+      "sha256": "54068dc7abca2b4ad2708037248919fac83cdba247bb630342f4c2931bc8d4e5",
+      "bytes": 261
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v06-d03-ring\\test.log",
+      "sha256": "ec60784485f90a399f25b861ec286140add1b8a664ef8d13641e1f710abbae33",
+      "bytes": 302
+    }
+  ],
+  "checks": "Release world_mesh_service_test 1/1. No cache gate yet.",
+  "next_action": "RC V06 D03. Add bounded unlink from ordered lanes and typed RemeshAfterApply maintenance, then run original workload and allocation/storage regressions before V07. Preserve RC window and V01 R39."
+}

@@ -9,7 +9,12 @@
 namespace cutum
 {
 class UShaderManager;
+enum class VisualAssetOwner;
+enum class TerrainGpuBufferRole;
 class UShaderProgram;
+struct LegacyLooseItemDrawAudit;
+struct ItemSurfaceFieldFrame;
+struct ItemSurfaceFieldObservation;
 
 struct ItemSurfaceDrawAudit
 {
@@ -23,20 +28,24 @@ struct ItemSurfaceDrawAudit
 class UItemSurfaceDrawAuditScope
 {
 public:
-  explicit UItemSurfaceDrawAuditScope(std::vector<ItemSurfaceDrawAudit> *output)
-      : Previous(Current)
+  explicit UItemSurfaceDrawAuditScope(std::vector<ItemSurfaceDrawAudit> *output,
+                                      LegacyLooseItemDrawAudit *legacy = nullptr,
+                                      ItemSurfaceFieldObservation *field = nullptr)
+      : ItemSurfaces(output), LegacyLoose(legacy), Field(field), Previous(Current)
   {
-    Current = output;
+    Current = output || legacy || field ? this : nullptr;
   }
   ~UItemSurfaceDrawAuditScope() { Current = Previous; }
   UItemSurfaceDrawAuditScope(const UItemSurfaceDrawAuditScope &) = delete;
   UItemSurfaceDrawAuditScope &
   operator=(const UItemSurfaceDrawAuditScope &) = delete;
-  static inline thread_local std::vector<ItemSurfaceDrawAudit> *Current{
-      nullptr};
+  static inline thread_local const UItemSurfaceDrawAuditScope *Current{nullptr};
+  std::vector<ItemSurfaceDrawAudit> *const ItemSurfaces;
+  LegacyLooseItemDrawAudit *const LegacyLoose;
+  ItemSurfaceFieldObservation *const Field;
 
 private:
-  std::vector<ItemSurfaceDrawAudit> *Previous;
+  const UItemSurfaceDrawAuditScope *Previous;
 };
 
 struct ItemPresentationProfile
@@ -48,6 +57,12 @@ struct ItemPresentationProfile
   int InspectionMode{0};
 };
 
+struct ItemSurfaceRendererStorage
+{
+  size_t cpuBytes{}, tableBytes{}, offsetBytes{}, assets{}, vertexBytes{}, indexBytes{};
+  bool present{}, shaderPresent{}, supported{};
+};
+
 /// A shared rendering implementation for item presentations; no creature VAOs
 /// or shaders participate. Owned GL objects are released before context
 /// teardown.
@@ -57,10 +72,18 @@ public:
   ~ItemSurfaceRenderer();
   bool Initialize(UShaderManager &manager);
   void Clear();
-  void Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
-            const std::filesystem::path &path, const glm::mat4 &viewProjection,
-            const glm::mat4 &model, const ItemVisualState &state = {},
-            const ItemPresentationProfile &profile = {});
+  ItemSurfaceRendererStorage InspectOwnedStorage() const noexcept;
+  void InspectGpuBuffers(class TerrainGpuBufferCensus &out) const;
+  void InspectGpuBuffers(class TerrainGpuBufferCensus &out, TerrainGpuBufferRole vertices,
+                         TerrainGpuBufferRole indices) const;
+  void InspectVisualAssets(VisualAssetCensus &census, VisualAssetOwner owner) const;
+  /// Number of nonempty primitive draw calls actually issued.
+  size_t Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
+              const std::filesystem::path &path,
+              const glm::mat4 &viewProjection, const glm::mat4 &model,
+              const ItemVisualState &state = {},
+              const ItemPresentationProfile &profile = {}, bool *geometryReady = nullptr,
+              ItemSurfaceFieldFrame *fieldFrame = nullptr);
 
 private:
   friend class UItemSurfaceBatchScope;
@@ -75,13 +98,21 @@ private:
   std::optional<MaterialUniforms> BatchMaterial;
   struct Buffer
   {
+    Buffer() = default;
+    Buffer(const Buffer &) = delete;
+    Buffer &operator=(const Buffer &) = delete;
+    Buffer(Buffer &&other) noexcept;
+    ~Buffer();
     unsigned Vao{0}, Vbo{0}, Ebo{0};
   };
+  uint64_t GeometryGeneration{}, DrawSerial{};
   struct Uploaded
   {
     std::shared_ptr<const ItemRenderAsset> Asset;
     Buffer GeometryBuffer;
     std::vector<size_t> IndexByteOffsets;
+    size_t VertexBytes{}, IndexBytes{};
+    uint64_t LastUse{};
   };
   std::unordered_map<const ItemRenderAsset *, Uploaded> Geometry;
   std::shared_ptr<UShaderProgram> Shader;

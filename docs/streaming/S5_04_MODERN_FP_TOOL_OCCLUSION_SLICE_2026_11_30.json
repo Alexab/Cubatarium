@@ -1,0 +1,60 @@
+{
+  "schema": "s5.04.modern-fp-tool-occlusion-next-slice.v1",
+  "status": "PLAN_ONLY",
+  "source_reference": "92cac596954d2ae2a1dce5bf1b22ae74668dbedd",
+  "prior_two_room_result": {
+    "summary": "native-reference-r2-summary.json",
+    "sha256": "8ed10c9d9e65c95ec1f77771c7bee2e6600bea5b4dd705dd6fa41f049948d5dd",
+    "dark_png_sha256": "c944018c1e30978f109cd8e726b273c357c7de03a5d3b4456dfad235bbc64d2d",
+    "dark_official_failure": "Probe (1100,879) expected RGBA(6,3,1,255), actual RGBA(190,141,106,255). The normal PNG visibly places the probe in the right forearm silhouette.",
+    "dark_probes_unchanged": [
+      {"pixel": [1062,605], "predicted": [6,3,1,255], "actual": [6,3,1,255]},
+      {"pixel": [1100,879], "predicted": [6,3,1,255], "actual": [190,141,106,255]},
+      {"pixel": [1066,345], "predicted": [7,3,1,255], "actual": [7,3,1,255]}
+    ],
+    "dark_raster": "FAIL_OPEN",
+    "formation_of_fault": "The original reference resolves depth among source tool triangles. The earlier right-arm draw can own the eventual pixel. The screenshots and source provide a local diagnosis; this run did not record an arm-specific depth receipt.",
+    "lit_actual_controls": {
+      "path": "actual-lit-offline-controls-r2/controls-summary.json",
+      "sha256": "9803f642ed3196be83fd395398d746d8bcaec4a42e2756d36d188ce0923c6479",
+      "rejected": 5,
+      "pristine_copy_restorations": 5,
+      "scope": "Actual lit capture only"
+    }
+  },
+  "source_locators": [
+    {"path": "src/Items/FpViewmodelRenderer.cpp", "line": 1752, "fact": "Real target framebuffer, viewport, depth clear, GL_DEPTH_TEST, mask true, GL_LESS, no face cull"},
+    {"path": "src/Items/FpViewmodelRenderer.cpp", "line": 1831, "fact": "Right arm is issued before DrawHeld at 1836; left arm is issued after the active item at 1878"},
+    {"path": "src/Items/FpViewmodelRenderer.cpp", "line": 1437, "fact": "PrepareArmSource resolves species, appearance geometry override, skeleton asset and shoulder fit"},
+    {"path": "src/Items/FpViewmodelRenderer.cpp", "line": 1555, "fact": "Authored arm source-cube draw uses exact segment, fit, rest matrix and MVP; existing FpArmDrawAudit records source bone/hash/texture/matrices"},
+    {"path": "src/Items/FpViewmodelRenderer.cpp", "line": 845, "fact": "BuildRootMatrix derives idle arm pose from bob and wield motion inputs"},
+    {"path": "src/Items/ItemRenderAsset.cpp", "line": 693, "fact": "ApplyItemHandProfile derives the authored hand offset from the canonical item profile and socket"},
+    {"path": "src/Creatures/Visual/BoneSkeleton/BoneSkeletonCubeMeshBuilder.cpp", "line": 180, "fact": "Bone cube geometry and rest transformation from source units, center, dimensions and rotations"},
+    {"path": "shaders/fshader.glsl", "line": 17, "fact": "FP arm shader samples the skin and emits color, with no alpha discard or custom depth"},
+    {"path": "src/App/Application.cpp", "line": 4402, "fact": "QA captures the normal frame after the first-person draw"},
+    {"path": "tools/engine_modern_fp_tool_reference.py", "line": 234, "fact": "Original selector compares tool triangles only"}
+  ],
+  "next_scope": {
+    "unchanged_material_fixture": "wood_pickaxe shipped glTF, BIN and staged fixed RGBA atlas, same held right-hand path and two room designs at 1600x900 with pin_actor false and strict no relocation. Preserve all original PNGs and prior verdict.",
+    "source_owned_arm": {
+      "expected_path": "models/creatures/human/appearance/male_short.geo.json",
+      "expected_sha256": "a9941d73ce3f369721db98697f5009526e4cf5a7b9c03b623968bdcab299ff96",
+      "geometry_id": "geometry.zombie.v1.8",
+      "reason_for_candidate": "Both staged users use male/short/chestnut and current shipped and deployed geometry bytes match. Current native logs do not prove the effective arm asset; the next same-frame issue receipt must assert its resolved path and variant.",
+      "cube_counts_for_selected_asset": {"rightArm": 1, "rightForearm": 2, "leftArm": 1, "leftForearm": 2},
+      "bounds_of_first_implementation": "Support this one authored idle skeleton branch. Refuse unrecognized arm mesh, atlas fallback, active action, different item or different geometry; retain any resulting untested case."
+    },
+    "qa_issue_receipt": "Extend the existing selected-tool QA audit. For both arms record actual issued bone/cube ordinal, source path/geometry ID and mesh identity, issued index count, MVP read from the active arm program, viewport, framebuffer, actual depth function/write mask/range/bits, draw order and same-frame/actor/item join. Reuse the existing FpArmDrawAudit geometry and source hash where available; avoid a new persistent per-mesh geometry copy.",
+    "independent_fixed_pose_reference": "Decode the pinned raw authored arm cubes with origin/size/pivot and parent chain, reconstruct the source-derived shoulder fit, mirrored arm and fixed idle root from raw bob/wield motion drives and source constants. Record neutral action state and input values before pose construction. Derive authored hand and held tool transforms from the raw asset, standard viewmodel projection and inactive item state. Compare the reconstructed arm/tool MVPs to actual shader-bound matrices. A matrix read from the renderer is observation only. This covers the fixed idle pose given its drives. The tracking of those motion drivers over time remains outside this slice.",
+    "independent_depth_reference": "Project matching source arm and tool triangles. Solve clipping/interpolation and visible ownership without any PNG or depth values. Record actual arm-only depth immediately before right-hand DrawHeld and final viewmodel depth immediately after both arms and item, before GUI. Compare selected depths and arm/tool ordering to that independent projection. Use two fixed-extent QA-only readbacks and one reusable float staging buffer, 5,760,000 bytes at 1600x900, flushed between stages. Pin actual depth format/range and declare precision acceptance from the tested format and float calculation before gathering native data.",
+    "fixed_probe_contract": "Choose 3 spread strictly interior visible tool pixels before reading any color or measured depth. Keep barycentric margin >= 0.12, separation >= 24 px and RGB tolerance <= 2 per channel. Known foreground arm ownership excludes a predicted tool pixel before selection. If fewer than 3 eligible pixels remain or final normal UI/color/depth disagrees at any probe, retain the failed attempt.",
+    "independent_actual_controls": [
+      "On a source-based foreground case, omit the arm from the oracle or place it behind the item and require mismatch with observed depth ownership.",
+      "Change one source cube or arm transform and require the source/hash or independent pose/depth gate to reject.",
+      "Swap/stale the frame or move a recorded depth sample and require identity/depth rejection.",
+      "Keep the five preregistered field/frame/instance/RGB controls on artifact copies. Confirm pristine restoration and preserve separate lit and dark outcomes."
+    ],
+    "stop_condition": "First verify source cube, fit, occlusion and numeric-depth controls in the fixed authored branches. Only then propose one new separately registered two-room series with the identical worlds, tool and thresholds. No native rerun is authorized by this artifact. Both rooms must independently satisfy same-frame source, pose, depth, field, material and all 3 RGB probes before the two-room result can pass.",
+    "still_open": ["Original dark two-room acceptance", "Arm shading", "Uncovered independent gameplay pose/animation", "Carried and worn routes", "Other tools and consumers", "Historical pending cases", "Cave/full backend matrix", "S5.04"]
+  }
+}

@@ -41,7 +41,7 @@ inline int UnfinishedSampleCooldownFrames(int unfinished_visual)
 }
 
 /// I18-B4: restore I12 rim fast-path cadence when stable cruise rim.
-inline int UnfinishedSampleCooldownFramesCruise(bool diet_cruise, int miss_horiz,
+inline int UnfinishedSampleCooldownFramesCruise(bool diet_cruise, int64_t miss_horiz,
                                                 int unfinished_visual)
 {
   if (diet_cruise && miss_horiz >= 2 && miss_horiz <= 4 && unfinished_visual <= 1)
@@ -53,7 +53,7 @@ inline int UnfinishedSampleCooldownFramesCruise(bool diet_cruise, int miss_horiz
 
 /// R3.3/R3.6: rim hole pressure — unfinished / no-mesh only.
 /// focus_dirty alone is remesh debt, not a hole (manual 085143 latch).
-inline bool ShouldComputeRimHolePressure(int miss_horiz, int unfinished_hint,
+inline bool ShouldComputeRimHolePressure(int64_t miss_horiz, int unfinished_hint,
                                          int /*focus_dirty_chunks*/,
                                          int column_loaded_no_mesh_n,
                                          bool focus_missing = false)
@@ -104,7 +104,7 @@ inline bool ShouldReuseUnfinishedVisualSample(bool diet_cruise, bool visual_hole
 
 /// I18-P1: stand stable rim miss — throttle full ring unfinished walks.
 inline bool ShouldUseStandStablePrepDiet(bool moving, bool visual_holes,
-                                         int miss_horiz, int unfinished_visual)
+                                         int64_t miss_horiz, int unfinished_visual)
 {
   return !moving && !visual_holes && miss_horiz >= 2 && unfinished_visual <= 4;
 }
@@ -134,7 +134,7 @@ inline int VbRawScanCadenceFrames(bool diet_cruise, int vb_focus_stable_frames,
 }
 
 /// I17-P2: defer revision bump on rim while GPU apply in flight (drawable held).
-inline bool ShouldDeferRimRevisionBumpForPendingGpu(bool focus_valid, int horiz,
+inline bool ShouldDeferRimRevisionBumpForPendingGpu(bool focus_valid, int64_t horiz,
                                                   bool pending_gpu,
                                                   bool has_drawable,
                                                   bool witness_hop_window = false)
@@ -148,7 +148,7 @@ inline bool ShouldDeferRimRevisionBumpForPendingGpu(bool focus_valid, int horiz,
 }
 
 /// I17-P2: cruise moving rim ingress FM schedule floor.
-inline int RimIngressFmScheduleFloor(bool moving, int miss_horiz, int dirty_fm_n)
+inline int RimIngressFmScheduleFloor(bool moving, int64_t miss_horiz, int dirty_fm_n)
 {
   if (!moving || miss_horiz < 2 || miss_horiz > 4 || dirty_fm_n <= 0)
   {
@@ -165,7 +165,7 @@ inline int RimIngressFmScheduleFloor(bool moving, int miss_horiz, int dirty_fm_n
 /// Prior-lit ring: do not drip from stream/prefetch alone when schedule_ok==0
 /// (FM starved — ring clamp / manual 183457 lateral black).
 inline bool ShouldDripOutsideFocusMeshOnRimCruise(bool moving,
-                                                   int nearest_miss_horiz,
+                                                   int64_t nearest_miss_horiz,
                                                    bool rim_hole_pressure,
                                                    int stream_or_prefetch_ops,
                                                    int /*dirty_fm_n*/,
@@ -195,7 +195,7 @@ inline bool ShouldDripOutsideFocusMeshOnRimCruise(bool moving,
 /// Soft under-floor omitted after AF v1 eye-proxy staleΔ regress.
 /// No FullyDark census / Dirty — ingress only.
 inline bool ShouldClampIngressForLitConvergenceDebt(
-    bool hole_drain_or_deep, int miss_horiz, int dirty_fm_n, int schedule_ok_n,
+    bool hole_drain_or_deep, int64_t miss_horiz, int dirty_fm_n, int schedule_ok_n,
     int relight_fifo_n, int fm_floor, int relight_bp = 16)
 {
   (void)fm_floor;
@@ -249,7 +249,7 @@ inline int CapStreamerLoadOpsForLitConvergenceDebt(int load_ops,
 /// (schedule_ok==0) under RimIngress demand — not every under-floor tick
 /// (AF cold: soft <floor + sticky HoleDrain zeroed Prefetch/stream_loads).
 inline bool ShouldDeferPrefetchAheadForFmStarve(bool hole_drain_or_deep,
-                                                int miss_horiz, int dirty_fm_n,
+                                                int64_t miss_horiz, int dirty_fm_n,
                                                 int schedule_ok_n, int fm_floor)
 {
   if (!hole_drain_or_deep)
@@ -291,7 +291,7 @@ struct IngressDebtInput
   int fm_dirty_gpu_watch_max_age{0};
   int fm_dirty_gpu_watch_n{0};
   int softdefer_witness_retarget_delta{0};
-  int miss_horiz{0};
+  int64_t miss_horiz{0};
   int fm_dirty_to_gpu_finish_n{0};
   int visible_black_focus_n{0};
   int focus_missing_mesh{0};
@@ -299,7 +299,7 @@ struct IngressDebtInput
 };
 
 /// R4.3: nh 2–4 focus miss must not enter ShedFar (protect-ring heal).
-inline bool IsProtectRingFocusMiss(int focus_missing_mesh, int miss_horiz,
+inline bool IsProtectRingFocusMiss(int focus_missing_mesh, int64_t miss_horiz,
                                    bool underfeet_need)
 {
   return focus_missing_mesh > 0 && miss_horiz >= 2 && miss_horiz <= 4 &&
@@ -308,7 +308,7 @@ inline bool IsProtectRingFocusMiss(int focus_missing_mesh, int miss_horiz,
 
 /// R4.1: SyncFocusRing under debt/overrun stays near R≤2 (far stages cadence).
 inline int SyncFocusRingRadiusUnderDebt(int streaming_r, int ingress_debt,
-                                        bool phase_budget_over, int miss_horiz,
+                                        bool phase_budget_over, int64_t miss_horiz,
                                         bool underfeet, bool visual_holes_telem)
 {
   const bool shed =
@@ -346,7 +346,7 @@ inline bool IsIngressChainStalled(const IngressDebtInput &in)
 inline bool IsRimIngressWatchCoord(glm::ivec3 coord, glm::ivec3 focus_ground,
                                   int max_horiz = 4)
 {
-  const int horiz =
+  const int64_t horiz =
       std::max(std::abs(coord.x - focus_ground.x),
                std::abs(coord.z - focus_ground.z));
   return horiz >= 0 && horiz <= max_horiz;
@@ -460,7 +460,7 @@ struct WitnessSwapGrace
 
 inline bool ShouldHoldPriorColumnDrawableOnWitnessSwap(bool had_drawable,
                                                      bool new_column_ready,
-                                                     int nh, int frames_left)
+                                                     int64_t nh, int frames_left)
 {
   return had_drawable && !new_column_ready && nh >= 0 && nh <= 4 &&
          frames_left > 0;

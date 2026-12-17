@@ -35,6 +35,7 @@ public:
   bool OnMouseMove(const GuiMouseEvent &event) override;
 
 private:
+  friend class UNewWorldScreen;
   float ValueFromX(int x) const;
   GuiRect TrackRect() const;
   GuiRect ThumbRect() const;

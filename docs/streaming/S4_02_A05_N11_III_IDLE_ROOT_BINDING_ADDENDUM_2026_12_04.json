@@ -1,0 +1,11 @@
+{
+  "schema":"s4.02.a05.n11-iii.idle-root-binding-addendum.v1",
+  "status":"REGISTERED_BEFORE_BINDING_FIX_NOT_ACCEPTED",
+  "parent_contract":"S4_02_A05_N11_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
+  "historical_attempt":"build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r1/P01/outcome.json",
+  "historical_failure":"P01 native FAIL:foreign actual storage root cannot bind IO join.26 routes did not complete;no PASS claimed.4 genuine current source controls and exact restores passed. All files retained.",
+  "producer_map":"Default shared UWorld -> actual unique Persistence/Storage/IO ->4 cold read credits+5 actual write slots -> ready/returned cohorts with no active/queued workers -> JoinAsyncIoWorkers matches physical credits and currently borrowed roots. At idle storage/registry borrowed-reference counts are0,so a nonzero changed storage address is not contradicted by that lower-level byte join. It has no submitting-world authority. Typed world source is independently bound to actual Persistence/world/storage identity but current full composition lacked a direct check tying AsyncIoRootBinding addresses to that same world.",
+  "finite_fix":"Add O(1),allocation-free UWorldPersistence::IsTerrainIoRootBindingCurrent(world,source,phase,binding). Require current terrain IO source,live same phase,actual owned IO/storage pointers and actual registry/lifetime pointer. No new instance fields/payload owners. Default-owner fixture qualifies physical IO join AND actual world binding;foreign storage/registry/lifetime/IO/phase/world bindings reject even at idle. Preserve low-level generic borrowed-root join behavior and actual data/admission/save semantics.",
+  "acceptance":"All original26 positive routes and4 current source controls rerun against frozen corrected source;each build/test timeout1200;8 combined source/root queries allocate0,strong counts unchanged. Actual resident data survives cancel/ACK. Preserve prior source receipts and historical FAIL. Full all8 independent receipt/index/ledger/commit witness required. No whole default18/globalN/process or S0-S6 completion claim.",
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2;append-only;Release only,serial root,no agents"
+}

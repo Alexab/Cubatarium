@@ -1,0 +1,102 @@
+{
+  "status": "PASS_A03_DEFINITIONS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_DEFINITIONS_2026_12_13.json",
+    "sha256": "907831ccd461aa723ae18e2360c2bad685fd5fa2d3b91ffbbf3e75a4233eb626",
+    "bytes": 5889
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-definitions-r1\\verification.json",
+    "sha256": "cb33b0a0c1691f795516e7c6a489287cc606855dbb12a27dc306520fb3b16f64",
+    "bytes": 12180
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_definitions.py",
+    "sha256": "3bc23fcc1adbaf5f2f3408ddb70e04e6f15692cbb8651915d6d1cfdf63f1db56",
+    "bytes": 12360
+  },
+  "result": {
+    "history": {
+      "both": 33640,
+      "end_delta": 0,
+      "new": 32176,
+      "old": 1464,
+      "query_attempts": 0,
+      "status": "PASS"
+    },
+    "native": {
+      "menu": {
+        "count": 3,
+        "current": 16740616,
+        "other": 1584,
+        "revision": 12,
+        "static_bytes": 112,
+        "unknown": 0,
+        "upper": 16742200
+      },
+      "in-game": {
+        "count": 3,
+        "current": 16740616,
+        "other": 1584,
+        "revision": 16,
+        "static_bytes": 112,
+        "unknown": 0,
+        "upper": 16742200
+      }
+    },
+    "unit": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\worldgen_scatter_block_resolve_test.exe",
+      "sha256": "e4a3cc121c1cf4baa7e88b92b59f62620cec7a7f22a2d4e0924a44d230094838",
+      "bytes": 3507200
+    },
+    "queued": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\catalog_worker_retirement_test.exe",
+      "sha256": "150d4068393628cdcd85ea5fa3c57c69b7daa6b05aac54f59a1a79d012cbf655",
+      "bytes": 1922048
+    },
+    "times": {
+      "desktop": 236.38046710001072,
+      "units": 128.5529874000058,
+      "initial": 0.02083900000434369,
+      "prepared": 0.009247699999832548,
+      "loaded": 0.022485200010123663,
+      "definitions": 0.008653400000184774,
+      "repeat": 0.009078000002773479,
+      "emission": 0.012224599995533936,
+      "prefabs": 0.011099700001068413,
+      "families": 0.05348940000112634,
+      "queued": 0.02332189999287948,
+      "coop": 0.00950090000696946,
+      "lease": 68.40893429999414
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "152f1399afeda7c0bbb605c0b026437c1ad6b8ff935ab00ba7eb8d413d082eaf",
+      "bytes": 22372864
+    },
+    "source": "ed2fc53aba66f24e3d57012d371623e9e32efa4ea4a0e3a06d3d53a206721387",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-prefabs-r1\\postcommit-witness.json",
+    "sha256": "665f682db0f739959f911079e7a1f6e3868c885e0420ea2e807be448e1b833ce",
+    "bytes": 4055
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-definitions-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_DEFINITIONS"
+  },
+  "next_action": "S4.02 -> A03 P01. Reconcile remaining non-current merge and texture publications beyond prefab definitions and live immutable block catalogs and queued/UI callbacks, remaining worker contexts beyond scheduler and cooperative request copies. Verify refresh before actual admission. Reuse 18 member terms and current 9 families without inferring complete histories. S4.02, S6 and exits remain open.",
+  "argument": [
+    "Each immutable catalog publication carries its source upper through the last owning reference. Include initial, load, prepared replacement and emission candidate paths. Only distinct catalog instances count, independent of geometry identity or alias count. Detached ordinary copies excluded. Retire after map destruction. Revision and overflow checked.",
+    "Separate the active GPU child from all other live published definition bounds. The aggregate bounds an additional version. These are source upper bounds, not measured allocations. Weak control tails and remaining texture and merge histories still require reconciliation. No whole admission claim."
+  ],
+  "A03_complete": false
+}

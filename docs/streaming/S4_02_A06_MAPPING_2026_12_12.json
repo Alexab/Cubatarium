@@ -1,0 +1,331 @@
+{
+  "head": "340e24e6973381f551aac829837b69df4f5b1b30",
+  "files": [
+    "ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
+    "ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+    "ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+    "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+  ],
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\postcommit-witness.json",
+    "sha256": "93a0174c9ee7bd73f393c89c5586d243fee9616aabec455026826871efa29cca",
+    "bytes": 2630
+  },
+  "original": [
+    "LIMIT-C1.Q03_Q05",
+    "LIMIT-C1.Q04",
+    "LIMIT-C1.Q06"
+  ],
+  "criteria": [
+    "Соединены реальные capture512, snapshot96MiB, result128MiB, shared work8, pool256, runtime positive completed capacities и returned/worker/packed tails.",
+    "Каждый legacy Enqueue связан с конечным producer envelope; OverflowCoords/DiscardedCoords получили numeric envelope и terminal outcome.",
+    "Q04 REUSE привязан к конкретному принятому receipt; GPU256MiB/slots/readback отделены от preallocated store/fields. Существующие caps не повышены."
+  ],
+  "cases": [
+    {
+      "id": "Q03-C1",
+      "queue": "Q03",
+      "status": "REUSE",
+      "required_result": "Production main-thread capture credit refusal, retained-store capacity/pressure eviction and stale input each recapture current input and complete demanded publication.",
+      "evidence": "build/desktop-msvc/s4-capture-lifetime-acceptance-20261121.json",
+      "coverage_note": "Capture producer invoked through existing test adapter that configures actual cache policy; denied capture itself is not a full runtime scheduler refusal scene. Existing Q02-C1 separately proves scheduler snapshot refusal/current successor. Capacity fixture uses actual captures of absent sections, not512 demanded residents. No GPU/framebuffer/performance proof."
+    },
+    {
+      "id": "Q03-N1",
+      "queue": "Q03",
+      "status": "INAPPLICABLE",
+      "required_result": "Optional worker capture admission/cancel is unreachable in production while kWorkerCaptureEnabled=false; optional tests cannot substitute production proof. Reopen if enabled.",
+      "evidence": "src/Render/Mesh/MeshCaptureWorker.h",
+      "opt_in_fixture_evidence": "S4_02_Q01_L3_CAPTURE_WORKER_HANDOFF_CERTIFICATE_2026_11_29.json",
+      "opt_in_fixture_scope": "Worker admission, one credit through ready and cache ownership, queue refusal, cancellation, eviction and one current first-mesh publication. Production coverage remains source-specific."
+    },
+    {
+      "id": "Q04-R1",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "Completed overflow returns exact current publication debt.",
+      "evidence": "build/desktop-msvc/s4-mesh-overflow-acceptance-20261121.json"
+    },
+    {
+      "id": "Q04-R2",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "Full completed cancellation keeps replacement debt; successor publishes without MarkDirty.",
+      "evidence": "build/desktop-msvc/s4-mesh-cancel-acceptance-20261121.json"
+    },
+    {
+      "id": "Q04-R3",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "Selective cancellation preserves protected queued/running/completed identities; outside queued credits release; late outside cannot overflow protected result.",
+      "evidence": "build/desktop-msvc/s4-mesh-lease-worker-acceptance-20261121.json"
+    },
+    {
+      "id": "Q04-R4",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "Old running/completed result retires while newer same-key owner/result remains, without duplicate discarded-coordinate retry.",
+      "evidence": "build/desktop-msvc/s4-mesh-same-key-acceptance-20261121.json"
+    },
+    {
+      "id": "Q04-C1",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "Completed-capacity reduction/overflow with superseded same-key entries preserves newer owner/result and emits no duplicate executable retry; genuinely dropped unowned job retains retry.",
+      "evidence": "build/desktop-msvc/s4-mesh-capacity-supersession-acceptance-20261121.json"
+    },
+    {
+      "id": "Q04-C2",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "ForgetInflight/eviction of queued/running/completed job rejects late result; valid current demand completes, abandoned demand retires explicitly; include late arrival after successor drained.",
+      "subcases": [
+        {
+          "id": "Q04-C2.1",
+          "status": "REUSE",
+          "scope": "Explicit Forget queued/running/completed and directly superseded old worker after newer owner fully drained: no old result/retry, fresh913 geometry completes.",
+          "evidence": "build/desktop-msvc/s4-mesh-retirement-acceptance-20261121.json"
+        },
+        {
+          "id": "Q04-C2.2",
+          "status": "REUSE",
+          "scope": "Actual cache RemoveColumn/RemoveChunk running/completed: owner retires, no dirty resurrection, same-frame new demand publishes current Flat geometry using actual light fill/settlement.",
+          "evidence": "build/desktop-msvc/s4-mesh-retirement-acceptance-20261121.json"
+        },
+        {
+          "id": "Q04-C2.3",
+          "status": "REUSE",
+          "scope": "Whole-builder/whole-cache cancellation queued/running/completed and cancelled predecessor released after a fully drained new successor; verify explicit abandonment vs KeepDirty owner transfer.",
+          "evidence": "build/desktop-msvc/s4-mesh-cancellation-acceptance-20261121.json",
+          "coverage_note": "Builder queue cancellation is exercised directly. Cache transfer is stage-independent: CancelAsyncInFlightKeepDirty iterates ActiveMeshSourceRevision, never tests queued/running state; whole-cache cancellation clears the same owner set. Cache running/completed fixtures prove actual handoff/current publication; no direct cache queued scene is claimed."
+        },
+        {
+          "id": "Q04-C2.4",
+          "status": "REUSE",
+          "scope": "Outside-radius CPU abandonment/lease policy: valid retained demand completes, explicitly abandoned demand does not resurrect. Mixed GPU/field owners remain Q06-C2.",
+          "evidence": "build/desktop-msvc/s4-outside-cpu-acceptance-20261121.json",
+          "coverage_note": "Exact queued Forget mechanism reused and rerun in current complete decor test; outside-radius cache predicate is stage-independent. Actual radius-specific cache scenes cover running/completed, not a separately gated queued cache scene."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-outside-cpu-acceptance-20261121.json",
+      "scope_note": "CPU lifecycle composed with .1/.2/.3 receipts; complete current decor test reruns all dependent cases. Mixed GPU/field resource queues remain Q06."
+    },
+    {
+      "id": "Q04-C3",
+      "queue": "Q04",
+      "status": "REUSE",
+      "required_result": "WorkSlotRejected/SnapshotBudgetRejected/WorkerPoolRejected/ResultMemoryBudgetRejected return credits and exact debt; no overwritten newer owner. Share downstream evidence with Q02-C1.",
+      "evidence": "build/desktop-msvc/s4-admission-owner-debt-acceptance-20261121.json",
+      "coverage_note": "Typed builder outcomes tested directly; cache runtime scenes exercise work/snapshot/result envelopes. Cache handles every synchronous Enqueue false identically by retaining its dirty iterator; no separate WorkerPoolRejected cache scene claimed. Exact newer-ID checks retain executable owners during orphan cleanup; mixed owner/coalescing remains separate Q02-C2/Q06."
+    },
+    {
+      "id": "Q05-C1",
+      "queue": "Q05",
+      "status": "REUSE",
+      "required_result": "Bind existing container/credit Release outputs to exact tested mechanisms: TryEnqueue rejection, tagged queued cancellation, completed drop/capacity reduction and release-on-idle. Reuse compatible logs; run only missing mechanism proof.",
+      "evidence": "build/desktop-msvc/s4-container-credit-acceptance-20261121.json",
+      "coverage_note": "Mechanism-specific source reuse, not identical whole historical source tree. Legacy Enqueue remains unbounded. Numeric producer envelopes LIMIT-C1; performance S6. No new test run necessary."
+    },
+    {
+      "id": "Q06-R1",
+      "queue": "Q06",
+      "status": "REUSE",
+      "required_result": "Actual CPU-to-GPU ownership/current publication and AIR/Cross retirement, scoped to accepted paths.",
+      "evidence": "build/desktop-msvc/s4-section-owner-acceptance-20261120.json"
+    },
+    {
+      "id": "Q06-C1",
+      "queue": "Q06",
+      "status": "REUSE",
+      "required_result": "GPU pending admission/slot/byte refusal and extraction failure return demand to actual owner; successor publishes on actual GPU path.",
+      "subcases": [
+        {
+          "id": "Q06-C1.1",
+          "status": "REUSE",
+          "scope": "Actual worker result→pending enqueue frame quota refusal including quiesce owner, and current GPU successor.",
+          "evidence": "build/desktop-msvc/s4-gpu-quota-acceptance-20261121.json",
+          "coverage_note": "Native startup/Flat regression, not native injection of quota boundary. Driver scripts per-frame admission after real worker, not claim runtime organically selects every interleaving. GPU cancellation/eviction/reset/mixed late owners remain Q06-C2; full memory producer envelopes LIMIT-C1."
+        },
+        {
+          "id": "Q06-C1.2",
+          "status": "REUSE",
+          "scope": "Actual GL4.3 driver: two allocated staging slots deny consumer; exact queued/extract/Active retained, no publication. Release slots without ingress; actual GPU overflow terminates and CPU recovery publishes98304 vertices, no dirty/pending.",
+          "evidence": "build/desktop-msvc/s4-gpu-slot-refusal-acceptance-20261121.json",
+          "coverage_note": "Allocator pressure injected via test adapter. Existing QueuePacked adapter bypasses normal worker→pending admission. Does not prove enqueue quota refusal or byte admission. CPU fallback is intentional for actual oversized extraction; not claimed GPU-successor success. No new desktop native needed for test-only scene; current app provenance predates this test change."
+        },
+        {
+          "id": "Q06-C1.3",
+          "status": "REUSE",
+          "scope": "Actual deferred worker result→normal ApplyMeshResult with cap baseline refuses; Dirty/same revision retained/no ghost/no credit leak. Lift cap256MiB without MarkDirty, same current input accepted/charged, actual GL packed GPU publication current, pending0 and credits baseline. Driver1.81s + normal decor2.62s PASS.",
+          "evidence": "build/desktop-msvc/s4-gpu-byte-acceptance-20261121.json",
+          "coverage_note": "Native Flat regression API PASS, not native byte fault injection. Driver binds actual pipeline2slots via test adapter, real worker/result/apply/compute/publication. Frame quota Q06-C1.1 remains; cancel/eviction/reset/mixed late owners Q06-C2 and global envelopes LIMIT-C1 remain open."
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-gpu-quota-acceptance-20261121.json",
+      "coverage_note": "Composed .1 frame quota/current GPU publication, .2 slot/extraction failure/current CPU fallback, .3 byte refusal/current GPU successor. Typed hard extraction failure intentionally uses canonical CPU recovery rather than retry same oversized GPU section. Q06-C2 mixed lifetime and LIMIT-C1 full envelopes remain open."
+    },
+    {
+      "id": "Q06-C2",
+      "queue": "Q06",
+      "status": "REUSE",
+      "required_result": "GPU pending cancel/eviction/reset and late completion preserve newer mixed CPU/GPU/field owners; current demand completes, abandoned owner retires. Pair permutations S4.03, ABA S5.02.",
+      "subcases": [
+        {
+          "id": "Q06-C2.1",
+          "status": "REUSE",
+          "scope": "All10 boundary/current1. Cancel releases pending/staging/readback/byte credits; no late publication. KeepDirty retains same revision/current successor without MarkDirty, abandonment allows explicitly fresh demand, protected exact original completes. No Dirty/RAA/pending tails.",
+          "evidence": "build/desktop-msvc/s4-gpu-pending-cancel-acceptance-20261121.json",
+          "coverage_note": "Negative run directly reproduced fullcancel only; missing KeepDirty pending cleanup source-confirmed and fixed cases positive. Post-kick glFinish does not separately force each Dispatched/Kicked transition or guarantee compute still running. Internal Kicked, reset/world/policy retirement/current successor and mixed late CPU/field owner cases remain Q06-C2. No stage closure."
+        },
+        {
+          "id": "Q06-C2.2",
+          "status": "REUSE",
+          "scope": "Exact Kicked phase cleanup/credits/current successor; reset/world/policy retirement reuse existing identity proofs and fill missing current-demand completion.",
+          "subcases": [
+            {
+              "id": "Q06-C2.2a",
+              "status": "REUSE",
+              "scope": "Exact Kicked5 operation cases pass before fix. MarkAllDirty queued reset negative leaves pending/credit. After fix all18 operation/phase cases boundary1/current1. Reset queued/dispatched/kicked frees ticket/credit immediately, no late pub; fresh demand in new capture epoch publishes current actual GPU.",
+              "evidence": "build/desktop-msvc/s4-gpu-kicked-reset-acceptance-20261121.json",
+              "coverage_note": "Native startup/Flat regression not reset fault injection. Cache reset proof is not full UWorld replacement with live old CPU/field worker. Policy/world retirement and mixed newer CPU/field owner versus old GPU outcome remain Q06-C2.2b/.3; no S4.02/stage closure."
+            },
+            {
+              "id": "Q06-C2.2b",
+              "status": "REUSE",
+              "scope": "Policy/world retirement with old live work: reject old epoch/policy owners, release only old resources, current demand completes. Reuse existing policy and awaiting-light identity evidence where exact.",
+              "subcases": [
+                {
+                  "id": "Q06-C2.2b.1",
+                  "status": "REUSE",
+                  "scope": "Existing queued and post-kick policy ABA reject stale capture owner, free old staging/PBO and preserve current replacement Active/capture. Both now continue same demanded dirty request through actual Flat settlement/cache worker/result/GL pipeline to exactly1 current GPU publication and zero Dirty/RAA/pending, without new MarkDirty. Driver PASS.",
+                  "evidence": "build/desktop-msvc/s4-gpu-policy-successor-acceptance-20261121.json",
+                  "coverage_note": "Initial stale pending comes from existing QueuePacked adapter. Does not prove complete ConfigureCapturePolicy transition or full UWorld replacement with live old worker. Those remain Q06-C2.2b.2; mixed newer CPU/field owner remains .3."
+                },
+                {
+                  "id": "Q06-C2.2b.2",
+                  "status": "REUSE",
+                  "scope": "Actual ConfigureCapturePolicy and full UWorld retirement with old live work/current successor.",
+                  "subcases": [
+                    {
+                      "id": "Q06-C2.2b.2-policy",
+                      "status": "REUSE",
+                      "scope": "Actual ConfigureCapturePolicy selected through public settings/world identity/prepare callback and public DrainPendingGpuMeshes(max0). At queued/dispatched/kicked old pending/credits released, Dirty retained, generation advanced with stable world epoch. Real return to Flat cannot reuse original generation; same request actual GPU successor publishes current with no new MarkDirty/no tails. All3 boundary/current1.",
+                      "evidence": "build/desktop-msvc/s4-gpu-config-policy-acceptance-20261121.json",
+                      "coverage_note": "Intermediate prepare callback intentionally refuses physical resource allocation; no Full physical publication claim. Complete UWorld teardown/replacement/live old worker and mixed CPU-field owners remain open."
+                    },
+                    {
+                      "id": "Q06-C2.2b.2-world",
+                      "status": "REUSE",
+                      "scope": "Full UWorld teardown/replacement while old work exists: no old debt/publication, current world demand completes.",
+                      "evidence": "build/desktop-msvc/s4-world-replacement-acceptance-20261121.json",
+                      "coverage_note": "No separately gated still-running CPU during UWorld teardown or actual GPU already-in-flight UWorld teardown scene claimed. Stage-specific exact retirement is composed from existing accepted cases. No complete save/load/generation/IO world-switch acceptance; Q09/Q10/S4.06 retain those. Diagnostic explicitly selects real GPU mesher for scoped GPU fixture within CPU-selected outer Flat session. Mixed newer CPU/field owner vs old GPU remains Q06-C2.3."
+                    }
+                  ],
+                  "evidence": "build/desktop-msvc/s4-world-replacement-acceptance-20261121.json"
+                }
+              ],
+              "evidence": "build/desktop-msvc/s4-world-replacement-acceptance-20261121.json"
+            }
+          ],
+          "evidence": "build/desktop-msvc/s4-world-replacement-acceptance-20261121.json",
+          "coverage_note": "No separately gated still-running CPU during UWorld teardown or actual GPU already-in-flight UWorld teardown scene claimed. Stage-specific exact retirement is composed from existing accepted cases. No complete save/load/generation/IO world-switch acceptance; Q09/Q10/S4.06 retain those. Diagnostic explicitly selects real GPU mesher for scoped GPU fixture within CPU-selected outer Flat session. Mixed newer CPU/field owner vs old GPU remains Q06-C2.3."
+        },
+        {
+          "id": "Q06-C2.3",
+          "status": "REUSE",
+          "scope": "Old GPU outcomes preserve newer mixed CPU/field owner and current publication; genuine follow-up debt survives. Pair permutations S4.03, ABA S5.02.",
+          "subcases": [
+            {
+              "id": "Q06-C2.3-CPU",
+              "status": "REUSE",
+              "scope": "All6 old GPU queued/dispatched/exact Kicked × no-edit/genuine-edit preserve newer exact CPU Active/capture without Dirty/RAA manufacture. No edit current in1 build; third cube retains RAA, rejects stale attempt, exactly1 follow-up current (2 builds). No tails.",
+              "evidence": "build/desktop-msvc/s4-mixed-gpu-cpu-acceptance-20261121.json",
+              "coverage_note": "Initial GPU pending via QueuePacked adapter; actual newer bounded cache builder admission and frame adapter, promise-gated real CPU compute/publication. Not claim organically produced full scheduler overlap. New GPU marker/owner and field owner cases remain Q06-C2.3-GPU/FIELD."
+            },
+            {
+              "id": "Q06-C2.3-GPU",
+              "status": "REUSE",
+              "scope": "All3 old queued/dispatched/exact Kicked preserve newer actual worker/result-admitted GPU pending/Active/current capture and extract marker, no Dirty/RAA manufacture; actual current GPU publication exactly1, no tails.",
+              "evidence": "build/desktop-msvc/s4-mixed-gpu-gpu-acceptance-20261121.json",
+              "coverage_note": "Old pending via existing QueuePacked adapter, newer actual bounded cache builder admission/frame adapter and normal ApplyMeshResult with real GPU byte credit. Runtime scheduler overlap scripted at actor boundary. For phases1/2 consumer may finish current newer in same call; no invented forced timing. FIELD owner remains Q06-C2.3-FIELD. Index rebuild/per-frame cost remains LIMIT-C1/S4.05/S6."
+            },
+            {
+              "id": "Q06-C2.3-FIELD",
+              "status": "REUSE",
+              "scope": "Actual GL packed physical field: published refresh admission rejected/no ghost while GPU pending; older compatible geometry publishes actual current field. Subsequent admitted field refresh completes with current binding, unchanged packed geometry bytes/publication count, no Dirty/RAA. excluded1/compatible1/refreshed1. ProbeCertifiedBinding verifies actual resident field.",
+              "evidence": "build/desktop-msvc/s4-gpu-field-owner-acceptance-20261121.json",
+              "coverage_note": "GeometryAwaitingLight retains exact Active source; superseded GPU early check is stage-independent and preserves unequal newer source without capture invalidation or DropGeometryAwaitingLight. Actual oldGPU/newCPU identity test plus current retained geometry/field completion/cancel/identity suites supply matching properties. No separately injected oldGPU/newawaitingfield scene claimed. Pair permutations S4.03, atlas ABA S5.02, consumer/backend/framebuffer/performance/memory full matrix remain full original scope. Q06-C2 closure does not close S4.02 or parent S4."
+            }
+          ],
+          "evidence": "build/desktop-msvc/s4-gpu-field-owner-acceptance-20261121.json"
+        }
+      ],
+      "evidence": "build/desktop-msvc/s4-gpu-field-owner-acceptance-20261121.json",
+      "coverage_note": "Composed .1 pending cancellation/lease, .2 exact phase/reset/policy/actual UWorld retirement and .3 CPU/GPU newer-owner/field admission proof. Each receipt retains adapter and stage-composition limits; no pair/performance/full memory claim."
+    }
+  ],
+  "receipts": [
+    {
+      "status": "PASS_A06_Q04_RETRY_CURRENT_RELEASE",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q04_RETRY_ACCEPTANCE_2026_12_12.json",
+        "sha256": "a43b4245c0bffe367401782eab223db2399fdd2f503b4130e02d47d12b8fb040",
+        "bytes": 4053
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q04-retry-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A06_Q04_RETRY"
+      }
+    },
+    {
+      "status": "PASS_A06_Q05_POOL_PRODUCERS",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q05_POOL_ACCEPTANCE_2026_12_12.json",
+        "sha256": "9984e6a5eeb17405eb45714f19b88d95c468643e5b3f02b206cd504c62ee8cf8",
+        "bytes": 6767
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A06_Q05_POOL"
+      }
+    },
+    {
+      "status": "PASS_A06_CPU_JOIN",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_CPU_JOIN_ACCEPTANCE_2026_12_12.json",
+        "sha256": "cb9db0405fa77ced3f9f4a77f253008785795b259b1bdcf5544bc7d6a90c6cd3",
+        "bytes": 5041
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-cpu-join-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A06_CPU_JOIN"
+      }
+    },
+    {
+      "status": "PASS_A06_Q06_GPU",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q06_GPU_ACCEPTANCE_2026_12_12.json",
+        "sha256": "96898c7c269bc3173244a32b6169ab30439a1ec00c38aa59cd411dd2b92c1b8c",
+        "bytes": 7488
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A06_Q06_GPU"
+      }
+    }
+  ],
+  "scope": "A06 only. S4.02 default admission, full totals, S6 and final reconciliation stay open.",
+  "command": "python -B docs/streaming/readers/a06_mapping.py",
+  "timeout_seconds": 120,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1",
+  "outputs": [
+    "registration.json",
+    "verification.json",
+    "postcommit-witness.json",
+    "S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json"
+  ],
+  "acceptance": [
+    "Bind all 13 ledger mechanisms and 4 Q04-C2 subcases to immutable historical records and actual current Release evidence, check Q03 production disabled worker. Verify four clean ancestral commits and all receipt hashes. Only changed test files, original Q04/CPU binaries superseded by latest Q06 Release, require current CPU reruns.",
+    "Check Q03-Q06 source values, Q05 pool and legacy producer results, latest GL reader and surviving data. Verify native actual overflow/cancel from J31 with unchanged production sources. Require postcommit witness, index and ledger. No global memory, GPU residency or S6 acceptance."
+  ]
+}

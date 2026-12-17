@@ -11,6 +11,11 @@ namespace cutum
 {
 
 class UTextureCubeStorage;
+class UContentPreviewRenderer;
+class UCreatureDefinitionStorage;
+class USkinDefinitionStorage;
+class UCreatureTextureStorage;
+struct CreatureItemIconStorage;
 
 class UGuiIconSource : public IUGuiIconSource
 {
@@ -43,6 +48,20 @@ public:
   void QueueBlockIcon(const std::string &blockName);
   void WarmupBlockIcons(size_t maxPerFrame);
   size_t PendingBlockIcons() const;
+  ObjectIconStorage InspectObjectIconStorage(const UObjectLibrary *objects,
+      const UTextureCubeStorage *textures, const UBlockDefinitionStorage *blocks,
+      const UShaderManager *shaders) const noexcept;
+  InventoryIconStorage InspectInventoryIconStorage() const noexcept;
+  void InspectRenderImages(class RenderImageCensus &out) const;
+  void InspectPreviewGpuBuffers(TerrainGpuBufferCensus &out) const;
+  void InspectIconReadbackGpuBuffers(TerrainGpuBufferCensus &out) const;
+  static CreatureItemIconStorage InspectCreatureItemIconStorage(const UGuiIconSource *source,
+      const UContentPreviewRenderer *content, const std::shared_ptr<UCreaturePreviewRenderer> &creaturePreview,
+      const UCreatureDefinitionStorage *species, const USkinDefinitionStorage *skins,
+      const UCreatureTextureStorage *textures, const UItemDefinitionStorage *items,
+      const UShaderManager *shaders) noexcept;
+  template<class Inspector> void InspectCatalogDomain(Inspector &out) const
+  {out.TextureCubes(Textures);out.ObjectIcon(ObjectCache.get());}
 
 private:
   std::shared_ptr<UTextureCubeStorage> Textures;

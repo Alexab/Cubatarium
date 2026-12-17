@@ -1,0 +1,35 @@
+{
+  "status": "PASS_SCOPED_M05_NG01_DEPENDENCY_ORDER_AND_RELEASE9",
+  "path": "S4.02/A05/N14/M05/C02/NG01",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_DEPENDENCY_ORDER_CONTRACT_2026_12_11.json",
+    "sha256": "d8dc7eb325029914a19a7907d5905dffebdf6fd164bef283ffca9018d17fdf05",
+    "bytes": 1729
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-dependency-order-r1\\independent-verification.json",
+    "sha256": "58731a09e1810504eb742c9e597796e8bc8e1c22850df54919a7496c85f38a70",
+    "bytes": 109908
+  },
+  "source_sha256": "f9db7c5507e835e1e7cc990aac9843230a26c5da8569c4f2a45ab5b9e7036be5",
+  "implementation_commit": "0dade8a33d04339001a0dac077f54c8bf04cbcb6",
+  "order_keys": 13122,
+  "sorted_vectors": 18,
+  "budgets": 13,
+  "current_Release_routes": 9,
+  "canonical_Release_compilation": true,
+  "negative_controls": 4,
+  "verified_reference_count": 402,
+  "NG01_complete": true,
+  "remaining_numeric_work": [
+    "NG02 R05 focus-radius/diameter/square/coordinate/reserve source envelope",
+    "NG03 combined original R01-R07 C02 numeric and source-identity acceptance"
+  ],
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-dependency-order-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02 -> NG02. NG01 complete:both dependency/stale-light sort keys wide,3 active-ring gates wide,dependency enqueue budget clamps before multiplication.13122 keys/18 sorted vectors/13 budgets,all retained domains,9 current Release routes,canonical provenance and independent exact-source reader PASS. Original remaining-source contract retained unchanged;NG01 superseded by this scoped receipt. Next NG02 checked joined focus-radius/diameter/square/focus-coordinate/reserve envelope without arbitrary radius quota or silent clamping;then NG03 combined original R01-R07 arithmetic/source-identity acceptance. C03-C08 remain mandatory. M05 stays1/8,N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No audit restart,OS/disk enumeration,Debug,new agents or unsupported native PASS."
+}

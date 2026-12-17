@@ -1,0 +1,27 @@
+{
+  "base": "5655cbb2a",
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+  "test": "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-skin/{case}.json",
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120
+  ],
+  "gates": [
+    "No mesh-sized temporary CPU packing vector. GL readback of positions UV joints weights including short channels and zeros, real cache reuse and retirement.",
+    "Map refusal and invalid unmap must not publish. Restore bindings and delete provisional objects. Existing index refusal and table failure checks retained.",
+    "Two Release storage runs including actor storage and shared visual checks, no final selected live allocations."
+  ],
+  "extra_build": "cmake --build build/desktop-msvc --config Release --target legacy_fp_item_field_driver_test --parallel 8",
+  "extra_test": "build/desktop-msvc/Release/legacy_fp_item_field_driver_test.exe --skinned-rat-readback . build/desktop-msvc/a09-skin/rat.json",
+  "extra_gate": "480 vertices, 720 indices, 17 matrices, identical CPU/GPU hashes, disabled weights refused",
+  "extra_timeout_seconds": [
+    1800,
+    120
+  ]
+}

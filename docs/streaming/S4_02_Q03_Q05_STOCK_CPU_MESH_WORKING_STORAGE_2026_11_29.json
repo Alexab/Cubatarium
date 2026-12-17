@@ -1,0 +1,217 @@
+{
+  "schema": "s4.02.limit.q03-q05.stock-cpu-mesh-working-storage.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "whole_runtime_memory_complete": false,
+  "source_base_sha": "df1d0d697",
+  "source_commit": "1a631d482a998e72fe6244da60a7d82403a7b1e3",
+  "source_sha256": "af5f257787112b6729ec2e5bf36e2ea099e9f42c437c185b3d25fa9ce8d342b8",
+  "executable_sha256": "a9e6324f5512fc71dc6f34a1fc26de04484b3a09bc53e0b4414c005b6baaa8c8",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-mesh-pre-credit/provenance.json",
+    "sha256": "fb330ef2e3deb8208f9c87ba0f645580beb465dc7437f7d11f769a2424924a0a"
+  },
+  "release_fixture": {
+    "artifact": {
+      "path": "build/desktop-msvc/s4-mesh-pre-credit/fixture.log",
+      "sha256": "b24028a7e6a030e1e060bf2cf1fa30b70a9cca8b5371766e6f0e9fa113c0cc1f"
+    },
+    "scenes": {
+      "checkerboard": {
+        "quads": 12288,
+        "crosses": 0,
+        "requests": 72,
+        "peak_requested": 4815312,
+        "largest_request": 2457919,
+        "end_requested": 0,
+        "admitted_result_credit": 2832696,
+        "source_upper": 38345857
+      },
+      "mixed": {
+        "quads": 13650,
+        "crosses": 683,
+        "requests": 189,
+        "peak_requested": 3471472,
+        "largest_request": 728319,
+        "end_requested": 0,
+        "admitted_result_credit": 2599056,
+        "source_upper": 38345857
+      }
+    },
+    "zero_result_capacity_control": "Stock CPU worker ran behind a barrier with zero result cap and no result credit. All observed ordinary allocations retired and one exact retry survived. Resubmission after capacity returned published a current result and draining transferred its credit to the caller."
+  },
+  "source_bound": {
+    "scope": "Named geometry container allocator requests on the stock async CPU path for the pinned Windows Release STL before result admission.",
+    "per_running_worker_requested_upper_bytes": 38345857,
+    "max_quads": 49152,
+    "max_cross_instances": 4096,
+    "accounting": [
+      "Each direction in the base and waterlogged passes consumes distinct mask cells. Each quad appends four vertices and six indices. The cross collector appends at most one instance per voxel.",
+      "The capacity bound includes overlapping old and new vector allocations and their large-allocation alignment, both hash tables with sentinels and possible bucket growth, and the result batch array. Moving the batch vectors transfers the existing allocation.",
+      "The per-world capacity uses the smaller of the mesh worker count and shared work-slot limit. The native retained subtotal and byte credits are reported separately. This is a capacity bound and does not measure per-frame worker occupancy."
+    ]
+  },
+  "negative_controls": {
+    "historical_phase_missing_working_storage": {
+      "path": "build/desktop-msvc/s4-mesh-pre-credit/historical-rejection.log",
+      "sha256": "deaffa60645c89bb2a6f71752630479d7306775e5686b749159c73894969a65d"
+    },
+    "verifier_units": {
+      "path": "build/desktop-msvc/s4-mesh-pre-credit/verifier-tests.log",
+      "sha256": "2822d8821d7fc9033e44665307b0ee2f932dbd4ab5ab3d22a4fef2d2944e616a"
+    },
+    "verifier_unit_count": 8
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_capture_worker_handoff_test",
+      "mesh_worker_allocation_refusal_test",
+      "mesh_pre_credit_memory_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_enter_rejected_cpu_repair_test",
+      "mesh_soft_defer_hold_admission_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "allocator_owner_graph_test",
+      "allocator_returned_controls_test",
+      "generation_producer_retirement_test",
+      "scheduler_control_refusal_test",
+      "resident_generation_progress_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "column_flow_scheduler_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_worker_integration_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test",
+      "gpu_packed_first_reject_driver_test",
+      "gpu_packed_stale_dark_reject_driver_test",
+      "gpu_packed_expired_lit_reject_driver_test",
+      "gpu_packed_live_lit_reject_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-mesh-pre-credit/cpu-ctest.log",
+      "sha256": "c4b280d76fe9cf69901dd44b6e7b660e1f2264f52cde8dacf86ed987f66d473d"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-mesh-pre-credit/gl-ctest.log",
+      "sha256": "5da8b247cde7dce9ac9c03bfd4a4d423687e05c603764b1475f43a3cd99e988b"
+    }
+  },
+  "native": {
+    "world": "World_261",
+    "aggregate_smoke_status": "UNTESTED",
+    "scoped_checks": [
+      "runtime",
+      "build_provenance",
+      "startup",
+      "normal_shutdown",
+      "route",
+      "inspection",
+      "route_path"
+    ],
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "diagnostic_relocations_after_start": 0,
+    "normal_shutdown": "PASS",
+    "phases": 10,
+    "named_retained_peak_requested_bytes": 161532703,
+    "max_mesh_workers": 8,
+    "max_shared_work_slot_limit": 8,
+    "max_running_stock_worker_limit": 8,
+    "world_stock_geometry_requested_upper_bytes": 306766856,
+    "phase_report": {
+      "path": "build/desktop-msvc/s4-mesh-pre-credit/retained-phases.json",
+      "sha256": "c6c3c57e02fcf4d149a4dc096e37528bf5b2f045676aa49b0b4c28c6f3aadc08"
+    },
+    "route": {
+      "path": "build/desktop-msvc/s4-mesh-pre-credit/frontier/route.json",
+      "sha256": "f8c639d5453eb2fd1356d0b496b9f7d50a1ecd5a2b923a7c3f597c61c71f8860"
+    },
+    "verdict": {
+      "path": "build/desktop-msvc/s4-mesh-pre-credit/frontier/smoke-verdict.json",
+      "sha256": "261e954475c0f27f585dec3d386cbd4990a17700c96c4b27719d0dc2fb2b69ef"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s4-mesh-pre-credit/frontier/flight_sim_report.json",
+      "sha256": "11d33e61d8897063ae3f2209828516fb7c634329270d0981a93b2a8fc91759a7"
+    },
+    "phase_logs": [
+      {
+        "path": "build/desktop-msvc/s4-mesh-pre-credit/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-055041.13108",
+        "sha256": "3136d676cb94f5fbf35ec34ef7c458dfa18affb79ccb71702500694ea402b0d4"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-pre-credit/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-055224.13108",
+        "sha256": "87968b8b60506dafad3b2bc1249a34501ec46604a2da982b6801a8287cb32c52"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-pre-credit/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-055234.13108",
+        "sha256": "92286e216a7eb8ca52989dcf5ba9eab0424d9857c69faeae3aa9e522301cb396"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-pre-credit/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-055304.13108",
+        "sha256": "7de9630b2bea71d24c42b2ce335878d3be38448ca9602c74b8c30ce77bf9db30"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-pre-credit/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-055358.13108",
+        "sha256": "25f0ac8caeb30575a84d554af1b1edd8e7cc4857c29c8068e85060356286715f"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-pre-credit/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-055513.13108",
+        "sha256": "caefb9b408e5993a1cd5e94c4b89b84f181d6df303f3b8eb3e4e026a2481955b"
+      },
+      {
+        "path": "build/desktop-msvc/s4-mesh-pre-credit/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-055616.13108",
+        "sha256": "f061eeb0c374870ec1d8633373b233f07abe542503b67676e94f9f9649cd25e3"
+      }
+    ]
+  },
+  "remaining": [
+    "Measure ownership and overlap for active mesh capture and snapshot owners, and cover synchronous and alternate GPU/backend scratch independently.",
+    "Join actively built generation buffers, relight payloads and executing I/O allocations with the existing phases and retained owners.",
+    "Complete full E11/E12 composition, driver and process memory, matched performance and native/backend/visual acceptance and all remaining S0–S6 requirements."
+  ]
+}

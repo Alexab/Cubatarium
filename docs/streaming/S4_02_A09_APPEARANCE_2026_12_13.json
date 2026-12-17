@@ -1,0 +1,9 @@
+{
+  "base": "26e480142",
+  "build": "python -B tools/release_build_with_provenance.py",
+  "native": "python -B docs/streaming/readers/a09_actors.py --appearance --run",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a09-appearance-r1",
+  "timeouts_seconds": [1800,720],
+  "gates": ["same isolated three actor fixture, normal shutdown and restoration", "one world cache per supplied world, include key scratch, keys and table", "partition sources by cache-only, visual-only and shared identity, count coallocated cache owners once", "reject mismatched joins and byte totals"],
+  "limits": "Visual-only control blocks outside cache factory are excluded. Retain historical legacy failures."
+}

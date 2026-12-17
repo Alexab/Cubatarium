@@ -49,7 +49,7 @@ BlockId ResolveWaterBlockIdImpl(const BlockDefinitionCatalog &catalog)
 {
   for (const auto &entry : catalog.ById)
   {
-    if (IsWaterKind(catalog, entry.first))
+    if (IsWaterFluidDefinition(&entry.second))
     {
       return entry.first;
     }
@@ -67,8 +67,8 @@ BlockId BlockIdFromFluidKindImpl(const BlockDefinitionCatalog &catalog,
   case FluidKind::Lava:
     for (const auto &entry : catalog.ById)
     {
-      if (IsLiquidId(catalog, entry.first) &&
-          !IsWaterKind(catalog, entry.first))
+      if (entry.second.Physics.IsLiquid &&
+          !IsWaterFluidDefinition(&entry.second))
       {
         return entry.first;
       }
@@ -169,47 +169,18 @@ bool CellHasActiveFluid(const UBlockWorld &blockWorld,
 BlockId ResolveWaterBlockIdImpl(const UBlockDefinitionStorage &definitions)
 {
   const auto catalog = definitions.GetCatalogSnapshot();
-  if (!catalog)
-  {
-    return BLOCK_AIR;
-  }
-  for (const auto &entry : catalog->ById)
-  {
-    if (IsWaterKind(definitions, entry.first))
-    {
-      return entry.first;
-    }
-  }
-  return BLOCK_AIR;
+  return catalog ? ResolveWaterBlockIdImpl(*catalog) : BLOCK_AIR;
 }
 
 BlockId BlockIdFromFluidKindImpl(const UBlockDefinitionStorage &definitions,
                                  FluidKind kind)
 {
-  switch (kind)
+  if (kind != FluidKind::Water && kind != FluidKind::Lava)
   {
-  case FluidKind::Water:
-    return ResolveWaterBlockIdImpl(definitions);
-  case FluidKind::Lava:
-  {
-    const auto catalog = definitions.GetCatalogSnapshot();
-    if (!catalog)
-    {
-      return BLOCK_AIR;
-    }
-    for (const auto &entry : catalog->ById)
-    {
-      if (IsLiquidId(definitions, entry.first) &&
-          !IsWaterKind(definitions, entry.first))
-      {
-        return entry.first;
-      }
-    }
     return BLOCK_AIR;
   }
-  default:
-    return BLOCK_AIR;
-  }
+  const auto catalog = definitions.GetCatalogSnapshot();
+  return catalog ? BlockIdFromFluidKindImpl(*catalog, kind) : BLOCK_AIR;
 }
 
 void ConsiderLiquidNeighbor(const UBlockDefinitionStorage &definitions,

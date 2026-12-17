@@ -1,0 +1,557 @@
+{
+  "schema": "s4.02.a02.cpu-texture-cp1-base-source.v1",
+  "status": "PASS_SCOPED_CP1_BASE_SOURCE_WITH_ORIGINAL_CPU_GL",
+  "date": "2026-12-03",
+  "source_commit": "9d14b055648016a029d7fa180ef7a34a8efc4867",
+  "source_sha256": "a7b009aefcd30ab7802392a3f3612840ae4548f87ba0f7680eb94128eee23f6c",
+  "contract": {
+    "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_SOURCE_CONTRACT_2026_12_03.json",
+    "size_bytes": 10788,
+    "sha256": "760bcd401cffa186893d68d657007ebed78fdc6394286629d65a4b717f2611a3"
+  },
+  "accepted_increment": "CP1 actual base texture registration/replacement/copy/move/clear/swap/prepared-node-transfer retained sources only. Decode-batch/atlas/legacy outputs and typed CpuTexture family acceptance remain CP2/CP3.",
+  "A01": "COMPLETE_REUSED",
+  "A02": "IN_PROGRESS_6_OF_9_UNCHANGED",
+  "family_mask": 63,
+  "CpuTexture_family_qualified": false,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 24,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "phase_steps_complete": 1,
+  "phase_steps_total": 3,
+  "phase_cases": [
+    {
+      "id": "C01",
+      "pass": true
+    },
+    {
+      "id": "C02",
+      "pass": true
+    },
+    {
+      "id": "C03",
+      "pass": true
+    },
+    {
+      "id": "C04",
+      "pass": true
+    },
+    {
+      "id": "C05",
+      "pass": true
+    },
+    {
+      "id": "C06",
+      "pass": true
+    },
+    {
+      "id": "C07",
+      "pass": true
+    },
+    {
+      "id": "C08",
+      "pass": true
+    },
+    {
+      "id": "C09",
+      "pass": true
+    },
+    {
+      "id": "C10",
+      "pass": true
+    },
+    {
+      "id": "C11",
+      "pass": true
+    },
+    {
+      "id": "C12",
+      "pass": true
+    },
+    {
+      "id": "C13",
+      "pass": true
+    },
+    {
+      "id": "C14",
+      "pass": true
+    }
+  ],
+  "remaining_cases": "C15-C32_PENDING",
+  "acceptance": {
+    "source_observations": [
+      {
+        "name": "empty",
+        "value": {
+          "attempts": 1,
+          "live": 168,
+          "pass": true,
+          "retired": true,
+          "source": 168,
+          "values": true
+        }
+      },
+      {
+        "name": "file",
+        "value": {
+          "attempts": 5,
+          "live": 5671,
+          "pass": true,
+          "retired": true,
+          "source": 5671,
+          "values": true
+        }
+      },
+      {
+        "name": "pixels_spare",
+        "value": {
+          "attempts": 5,
+          "live": 8856,
+          "pass": true,
+          "retired": true,
+          "source": 8856,
+          "values": true
+        }
+      },
+      {
+        "name": "replace",
+        "value": {
+          "attempts": 9,
+          "live": 1137,
+          "pass": true,
+          "retired": true,
+          "source": 1137,
+          "values": true
+        }
+      },
+      {
+        "name": "copy",
+        "value": {
+          "attempts": 8,
+          "live": 5855,
+          "pass": true,
+          "retired": true,
+          "source": 5855,
+          "values": true
+        }
+      }
+    ],
+    "merge": {
+      "metadata_requests": 0,
+      "pass": true,
+      "two_current_sources_exact": true,
+      "values": true
+    },
+    "refusals": [
+      {
+        "attempts": 4,
+        "caught": true,
+        "offset": 3,
+        "pass": true,
+        "preserved": true,
+        "retired": true,
+        "retry": true,
+        "route": 0
+      },
+      {
+        "attempts": 4,
+        "caught": true,
+        "offset": 3,
+        "pass": true,
+        "preserved": true,
+        "retired": true,
+        "retry": true,
+        "route": 1
+      }
+    ],
+    "layout": {
+      "base": 104,
+      "inline_delta": 40,
+      "pixel": 32,
+      "root_factory": 72,
+      "storage": 56
+    },
+    "original_CPU": {
+      "phases": 4,
+      "ordinary_prefixes": 225,
+      "decoder_prefixes": 36,
+      "candidate_cases": 9
+    },
+    "original_GL_prefixes": 607,
+    "related_routes": 3,
+    "refs_checked": 52
+  },
+  "implementation_rules": [
+    "UTextureBase retains its original104-byte data layout and TexturePixelData32. Fixed private Name/FileName/pixel vector backing yields its actual O(1) current payload;no recursive child graph.",
+    "Actual successful registration feeds the stored key/value payload. Current storage source reads only the private child scalar,total row count and current tree node/sentinel shape. No final output graph census,test reread,parser/candidate peak or historical maximum.",
+    "Actual source-fed copy constructor/assignment account newly copied key/string/vector capacities,not the source spare-capacity total. Move constructor/assignment transfer known private data and establish current empty donor metadata. A per-owner saturating revision invalidates affected current versions;it does not follow map swap.",
+    "Prepared merge processes actual extracted/inserted nodes and duplicate value replacements without allocating. Both current owners are updated,including the prepared tree moved-from duplicate values. Self merge/swap/move are no-ops;Clear retains only the actual tree sentinel.",
+    "Current storage56 adds40 inline bytes over the former16-byte tree shell;actual default shared factory72 is separate. No per-node metadata or auxiliary source directory. Full owner/factory reconciliation remains A03/A04/E12.",
+    "Five isolated operations match exact retained ordinary-new bytes and retire:empty168,file5671,spare pixels8856,replacement1137 and copy5855. Directory/clone/move/merge semantics are tested;pixel byte values stay unchanged. These observations are not quotas or process limits.",
+    "Both file and pixel actual last request controls have4 requests/offset3,refuse,preserve prior complete value/source/revision and identical retry succeeds;all observed new requests retire. Snapshot under fail-after0 allocates0.",
+    "Genuine new-pixel row source omission preserves both ordinary complete pixel-semantic checks but rejects the third source predicate;remaining CP1 cases are explicitly unexecuted in that expected control. Exact original CPP restored before positive.",
+    "All14 CP1 predicates PASS. Unchanged original four-phase CPU texture suite,9 legacy candidates,225 ordinary and36 decoder refusal/retry prefixes,pixel oracles,old/current/returned graphs,cache isolation/negative-cache recovery/parallel/cross-thread retirement all PASS.",
+    "Unchanged actual GL publication suite PASS with607 current measured refusal/retry prefixes,callback recovery and all original extended cases. The suite itself and its criteria were not edited. Three existing WorldInputs CPU,PrefabLibrary and whole-operation source routes PASS on the same positive Release EXE.",
+    "These checks qualify only CP1. CpuTexture remains OPEN;private decoded/atlas/legacy output sources,typed owner/kind/version/control/expiry,actual7-family guard,full32-case receipt and canonical/consumer proof remain CP2/CP3. Canonical application binary was not rebuilt for this intermediate source checkpoint."
+  ],
+  "evidence": {
+    "preregistration": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/preregistration.json",
+      "size_bytes": 10525,
+      "sha256": "6f21491b9ad105814105791a8496d0b6386127a582f87a8a5fab9a3b9bebb7ca"
+    },
+    "freeze": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/source-freeze.json",
+      "size_bytes": 330069,
+      "sha256": "eacf4784afda07ee501884e3ae528bcbabd7589253f361c1700e480ede6e8fcb"
+    },
+    "review": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/source-review.json",
+      "size_bytes": 2615,
+      "sha256": "eb5bcb0386a780f558f3385906c960498a6cc68e6b99c843e4b5e8e3c340e608"
+    },
+    "patch": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/source-change.patch",
+      "size_bytes": 22106,
+      "sha256": "e8136e90839e3cc41c9a671f02c72895f4171201b0403aa6a2157fa878c534b9"
+    },
+    "control_restore": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/control-r1/restoration.json",
+      "size_bytes": 327789,
+      "sha256": "748ff64baeb7a6faf4dab89d0ecdae8eeee2dc37cd6740a0b22fa957f2a712d8"
+    },
+    "positive": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-outcome.json",
+      "size_bytes": 328940,
+      "sha256": "a3eb67a07458b3534438823d4525d57bb319483b1081b5e1e52b3272af6188f7"
+    },
+    "original_GL": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/gl-outcome.json",
+      "size_bytes": 328022,
+      "sha256": "4af9e13c8c04b12f68e32684143349a4e5767e9c3c8d86c49777c44b6a7fe5af"
+    },
+    "independent": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/independent-verification.json",
+      "size_bytes": 18942,
+      "sha256": "7f7b8be5c0c80711d1bdf4fa099204ce1af84d84e3a59473b487a094b8f6e460"
+    },
+    "independent_process": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/independent-reader-r1/outcome.json",
+      "size_bytes": 1450,
+      "sha256": "5e0cebab4cd22999d06ababcb445d84ada81135cbc21ed3616132c00cdc31178"
+    }
+  },
+  "protected_refs": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-focused-r1/raw-original-cpu.json",
+      "size_bytes": 8859,
+      "sha256": "16eb8375786f83ddcf1dbacf0f7183c33ed6ea80e97b82c5e01c99a0312b5382"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/preregistration.json",
+      "size_bytes": 10525,
+      "sha256": "6f21491b9ad105814105791a8496d0b6386127a582f87a8a5fab9a3b9bebb7ca"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/source-review.json",
+      "size_bytes": 2615,
+      "sha256": "eb5bcb0386a780f558f3385906c960498a6cc68e6b99c843e4b5e8e3c340e608"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/postimages/src/Core/Memory/CpuTextureRetainedSource.h",
+      "size_bytes": 852,
+      "sha256": "086e4686148b1bd083a1d6a4b032143f03efc60ae605d3f7beb0e685e4e1bd3b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/postimages/src/Render/Textures/TextureBase.cpp",
+      "size_bytes": 6542,
+      "sha256": "b974875f3aacbf02cc4a024fc8b7241e6290d160a3a2fe3749c8578ab8cb60ae"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/postimages/src/Render/Textures/TextureBase.h",
+      "size_bytes": 2694,
+      "sha256": "28224dda0a9c29cc81951d712e6c1c8e3e272e333c962ae72d0a829a80d8d327"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/postimages/src/Test/CpuTextureBaseSourceFixture.h",
+      "size_bytes": 11633,
+      "sha256": "10f75c376f39d409a1f02ded34fd306bfdada23672f49f8330998e8c1458e6dc"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/postimages/src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "size_bytes": 37008,
+      "sha256": "ac6eceeb1df9a4832c02d09b65aef6c207d85efae17708d7f82774323321017e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/controlled-TextureBase.cpp",
+      "size_bytes": 6498,
+      "sha256": "3f47dee7021b81faf7fadc0bee0f135c8d9f8a34c031bb3b6dced0a67f7edf32"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/source-freeze.json",
+      "size_bytes": 330069,
+      "sha256": "eacf4784afda07ee501884e3ae528bcbabd7589253f361c1700e480ede6e8fcb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/source-change.patch",
+      "size_bytes": 22106,
+      "sha256": "e8136e90839e3cc41c9a671f02c72895f4171201b0403aa6a2157fa878c534b9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/run_cp1.py",
+      "size_bytes": 6278,
+      "sha256": "5bace83486fa890b290f8f09f2ca024e4ef4d4b6c8f3178da3853615f3c0beaf"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/independent_reader.py",
+      "size_bytes": 9276,
+      "sha256": "2290556c2c7410c65e8a65e4e6c52e92275edc949557e6dbd0c163e4062c34f6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/control-r1/restoration.json",
+      "size_bytes": 327789,
+      "sha256": "748ff64baeb7a6faf4dab89d0ecdae8eeee2dc37cd6740a0b22fa957f2a712d8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/control-r1/focused/outcome.json",
+      "size_bytes": 656989,
+      "sha256": "0ea95b48a8551fe40026f3c98ce24220b28bb5b03a370e4382f74a1657c36430"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/control-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 3125760,
+      "sha256": "45fb704c5867fcd4238385760fb341151e1225e61f119bf64b05a4976e10a8a9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/control-r1/build/outcome.json",
+      "size_bytes": 328690,
+      "sha256": "67c477bbfc1c4de0cd1768f7dba655f701b689d809dc2048ca18a3ad665cdea4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/control-r1/build/stdout.log",
+      "size_bytes": 6384,
+      "sha256": "011d2234926b365bbf2b22c4896c08967e684acaf9c0a3f71c65674943eea162"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/control-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/control-r1/focused/raw.json",
+      "size_bytes": 517,
+      "sha256": "115a2cd7d67b37d16601844b24340f38789b68e1b044340d0909c66b479f6d24"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/control-r1/focused/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/control-r1/focused/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-outcome.json",
+      "size_bytes": 328940,
+      "sha256": "a3eb67a07458b3534438823d4525d57bb319483b1081b5e1e52b3272af6188f7"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-focused-r1/outcome.json",
+      "size_bytes": 657898,
+      "sha256": "adc458e2358911f6f1a8bf23c2699851bae04bd3286a0134ca86da7e1ac0c50a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-build-r1/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 3125760,
+      "sha256": "113534e9d8b99302c8b5ac85b5ea00cf26f0d9a1edc193056ac056b90ea2a082"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-build-r1/outcome.json",
+      "size_bytes": 328691,
+      "sha256": "b880dc2709863b8862fb531482ac05d5bd915e2c45637401679510b335ce4312"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-build-r1/stdout.log",
+      "size_bytes": 667,
+      "sha256": "392d052673e632ff64a8ee077fee441a2ca2c55311a94c416269ffe53c546d1a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-focused-r1/raw.json",
+      "size_bytes": 3264,
+      "sha256": "83914abe3a037ea57011671164b34d188ff298188eb510907a92b060e647683b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-focused-r1/stdout.log",
+      "size_bytes": 6021,
+      "sha256": "6e878414b0e6ab8e8d7eab48a0a36462cca54e97e5f2769bbadf2145767e4e33"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-focused-r1/stderr.log",
+      "size_bytes": 9475,
+      "sha256": "febbde3290f1b2334cd1343db61eae429fe2bce64111979daa02c0848288c1cc"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-world-r1/outcome.json",
+      "size_bytes": 656974,
+      "sha256": "0e9fb799af66ba1d8556f51a114c509d01701eeafc547283121d817d668ce8eb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-world-r1/raw.json",
+      "size_bytes": 23396,
+      "sha256": "e50e1ce56b15b3b03d188707ecacf2a2d0141da99fd6615abcb7ba738c9acc0a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-world-r1/stdout.log",
+      "size_bytes": 4619,
+      "sha256": "05a05ccfb67296c6941e091269c5f89c2d1cae5ec2ef21874001b34b9012877e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-world-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-prefab-r1/outcome.json",
+      "size_bytes": 656989,
+      "sha256": "710b01c215508c895b7ec3865779c14422c3ea025b6128936bfa257aebad89ea"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-prefab-r1/raw.json",
+      "size_bytes": 4994,
+      "sha256": "ab7a3a9fa684c55e1c555b0d2c5025a41327d9ff3f4308bf30224b6db7366f7f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-prefab-r1/stdout.log",
+      "size_bytes": 2441,
+      "sha256": "37489c2bf651a1aad4fef613eb3355a2baf1276b5812ca5c4765f6ca845c25db"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-prefab-r1/stderr.log",
+      "size_bytes": 3316,
+      "sha256": "c3dc6aae5f10b042eb06aa9009afc7f54fa6be1b7ca4cc70818cb7de649d41a0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-whole-r1/outcome.json",
+      "size_bytes": 656982,
+      "sha256": "39c669cc5981becaafbd1b160a192057015997c82e7d4f652b74813c9fc51787"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-whole-r1/raw.json",
+      "size_bytes": 51187,
+      "sha256": "cc4b64444f55ea1197cfcf0837fac6b51b82998661cf8216110b7af4c5739dea"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-whole-r1/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/positive-whole-r1/stderr.log",
+      "size_bytes": 9240,
+      "sha256": "4189ad0c6800ccec44e91a6062d6a897cf661295907709235a7f0d8b9b6d4a9a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/gl-outcome.json",
+      "size_bytes": 328022,
+      "sha256": "4af9e13c8c04b12f68e32684143349a4e5767e9c3c8d86c49777c44b6a7fe5af"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/gl-original-r1/outcome.json",
+      "size_bytes": 656928,
+      "sha256": "b13dc792b07356e3913380c964d25150e745d06257a0d823ad3dcab65e32db83"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/gl-build-r1/texture_publication_driver_test.exe",
+      "size_bytes": 1187328,
+      "sha256": "0a13cb7867a9bc084e2e1ef14c274fc8a7ee7bb8a5761db5200804042ceedaeb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/gl-build-r1/outcome.json",
+      "size_bytes": 328665,
+      "sha256": "822f5d41f5ebd94f545511ff4d4da4ac69733afc1b56f905371d0eb8b588c732"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/gl-build-r1/stdout.log",
+      "size_bytes": 471,
+      "sha256": "86132b0ac0f9e4f8326f123a28ab0c76fac3fcebbe180f1169d073d8a6316a01"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/gl-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/gl-original-r1/raw.json",
+      "size_bytes": 5475,
+      "sha256": "b000c00f284dedc5dedce5d137b6e8f2a96e5badc8097acd3a41178fdb4f676e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/gl-original-r1/stdout.log",
+      "size_bytes": 3920,
+      "sha256": "f01bbdc7dedfcd3ac6d2d598043ae6101ea63e7106e3cb5fea12e57cd1cca159"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/gl-original-r1/stderr.log",
+      "size_bytes": 250,
+      "sha256": "6c27f183adaed7b32f89bc36d006e88c71d18c1ce4db640653173a958511e103"
+    }
+  ],
+  "historical_source_pins": {
+    "src/Core/Memory/CpuTextureRetainedSource.h": {
+      "commit": "9d14b055648016a029d7fa180ef7a34a8efc4867",
+      "git_blob_lf_sha256": "086e4686148b1bd083a1d6a4b032143f03efc60ae605d3f7beb0e685e4e1bd3b",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp1-execution-r1\\postimages\\src\\Core\\Memory\\CpuTextureRetainedSource.h",
+        "sha256": "086e4686148b1bd083a1d6a4b032143f03efc60ae605d3f7beb0e685e4e1bd3b",
+        "bytes": 852
+      }
+    },
+    "src/Render/Textures/TextureBase.cpp": {
+      "commit": "9d14b055648016a029d7fa180ef7a34a8efc4867",
+      "git_blob_lf_sha256": "bcc7d6114faa6683dfec9f4645d5c506b5e96e951e93c6150ae538b5f8f915ee",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp1-execution-r1\\postimages\\src\\Render\\Textures\\TextureBase.cpp",
+        "sha256": "b974875f3aacbf02cc4a024fc8b7241e6290d160a3a2fe3749c8578ab8cb60ae",
+        "bytes": 6542
+      }
+    },
+    "src/Render/Textures/TextureBase.h": {
+      "commit": "9d14b055648016a029d7fa180ef7a34a8efc4867",
+      "git_blob_lf_sha256": "d563e2359f3425cd3a231523493c8735ddf302fa2e752840a87eb5c0b0afd053",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp1-execution-r1\\postimages\\src\\Render\\Textures\\TextureBase.h",
+        "sha256": "28224dda0a9c29cc81951d712e6c1c8e3e272e333c962ae72d0a829a80d8d327",
+        "bytes": 2694
+      }
+    },
+    "src/Test/CpuTextureBaseSourceFixture.h": {
+      "commit": "9d14b055648016a029d7fa180ef7a34a8efc4867",
+      "git_blob_lf_sha256": "10f75c376f39d409a1f02ded34fd306bfdada23672f49f8330998e8c1458e6dc",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp1-execution-r1\\postimages\\src\\Test\\CpuTextureBaseSourceFixture.h",
+        "sha256": "10f75c376f39d409a1f02ded34fd306bfdada23672f49f8330998e8c1458e6dc",
+        "bytes": 11633
+      }
+    },
+    "src/Test/WorldGenScatterBlockResolveTest.cpp": {
+      "commit": "9d14b055648016a029d7fa180ef7a34a8efc4867",
+      "git_blob_lf_sha256": "eb218543db968f00c9985ff7220f09e726d2504818332693b1f7d0518e0583c6",
+      "archive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-cpu-texture-cp1-execution-r1\\postimages\\src\\Test\\WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "ac6eceeb1df9a4832c02d09b65aef6c207d85efae17708d7f82774323321017e",
+        "bytes": 37008
+      }
+    }
+  },
+  "next_action": "CP2 actual decode batch/owned atlas/legacy descriptor sources and disposal histories;then CP3 typed family/full32/canonical/consumers. A02 remains6/9 and full S0-S6 scope unchanged."
+}

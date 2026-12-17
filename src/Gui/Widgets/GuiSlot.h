@@ -60,6 +60,12 @@ public:
   int GetPreferredHeight() const override;
 
 private:
+  friend class UInGameHudScreen;
+  friend class UPlayerWindowScreen;
+  friend class UCreativePaletteScreen;
+  friend class UCraftingScreen;
+  friend class UAnvilScreen;
+  friend class UWorldGenPaletteScreen;
   int SlotSizePx() const;
   int DragThresholdPx() const;
 

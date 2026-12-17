@@ -1,3 +1,7 @@
+#include "WorldGen/Core/WorldGenBuildLifetime.h"
+#include "WorldGen/Core/CatalogJsonSource.h"
+#include "WorldGen/Core/MergePublicationEnvelope.h"
+#include "WorldGen/Core/HeadlessDefinitionSourceEnvelope.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include <cstdlib>
 #include <atomic>
@@ -5,13 +9,22 @@
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
-#include <sstream>
 
 namespace cutum
 {
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
+
+std::shared_ptr<const BlockDefinitionCatalog>
+UBlockDefinitionStorage::MakeInitialCatalog()
+{
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Definitions);
+  const auto source = BoundInitialDefinitionCatalog();
+  auto catalog = std::make_shared<BlockDefinitionCatalog>();
+  catalog->Publication.Bind(source.supported && !source.overflow ? source.requested_heap_upper : 0);
+  return catalog;
+}
 
 std::shared_ptr<const BlockDefinitionCatalog>
 UBlockDefinitionStorage::GetCatalogSnapshot() const
@@ -25,6 +38,17 @@ uint64_t UBlockDefinitionStorage::NextRevision()
   return counter.fetch_add(1, std::memory_order_relaxed);
 }
 
+UBlockDefinitionStorage::ReadCaches &UBlockDefinitionStorage::ThreadReads()
+{thread_local ReadCaches caches;return caches;}
+
+std::array<std::shared_ptr<const BlockDefinitionCatalog>,3> UBlockDefinitionStorage::GetThreadReadSnapshots()
+{const auto &caches=ThreadReads();return {caches.byId,caches.byName,caches.fast};}
+
+size_t UBlockDefinitionStorage::ThreadReadInlineBytes() {return sizeof(ReadCaches);}
+
+void UBlockDefinitionStorage::ReleaseThreadReads() noexcept
+{ThreadReads()=ReadCaches{};}
+
 const std::shared_ptr<const BlockDefinitionCatalog> &
 UBlockDefinitionStorage::ThreadSnapshot() const
 {
@@ -32,21 +56,15 @@ UBlockDefinitionStorage::ThreadSnapshot() const
   // pointers returned by Get* stay valid for synchronous reads (same pattern
   // as UObjectLibrary::Get). The catalog is only re-fetched when the storage
   // publishes a new one: GetById sits on per-block hot paths (chunk commit).
-  struct Cache
-  {
-    const UBlockDefinitionStorage *owner{nullptr};
-    uint64_t revision{0};
-    std::shared_ptr<const BlockDefinitionCatalog> snapshot;
-  };
-  thread_local Cache cache;
+  auto &cache=ThreadReads();
   const uint64_t revision = Revision.load(std::memory_order_acquire);
   if (cache.owner != this || cache.revision != revision)
   {
-    cache.snapshot = std::atomic_load_explicit(&Active, std::memory_order_acquire);
+    cache.fast = std::atomic_load_explicit(&Active, std::memory_order_acquire);
     cache.owner = this;
     cache.revision = revision;
   }
-  return cache.snapshot;
+  return cache.fast;
 }
 
 void UBlockDefinitionStorage::Publish(
@@ -62,7 +80,7 @@ const BlockDefinition *UBlockDefinitionStorage::GetById(BlockId Id) const
   // Keep the RCU snapshot alive for this thread until the next Get* call so
   // returned pointers remain valid for synchronous reads (same pattern as
   // UObjectLibrary::Get).
-  thread_local std::shared_ptr<const BlockDefinitionCatalog> keep;
+  auto &keep=ThreadReads().byId;
   keep = GetCatalogSnapshot();
   if (!keep)
   {
@@ -90,7 +108,7 @@ const BlockDefinition *UBlockDefinitionStorage::GetByIdFast(BlockId Id) const
 const BlockDefinition *
 UBlockDefinitionStorage::GetByName(const std::string &Name) const
 {
-  thread_local std::shared_ptr<const BlockDefinitionCatalog> keep;
+  auto &keep=ThreadReads().byName;
   keep = GetCatalogSnapshot();
   if (!keep)
   {
@@ -111,7 +129,12 @@ UBlockDefinitionStorage::GetByName(const std::string &Name) const
 
 void UBlockDefinitionStorage::Load(const std::string &modelsPath)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Definitions);
+  // Initial source exists before this Load candidate's first allocation.
+  const auto initialSource = BoundInitialDefinitionCatalog();
+  HeadlessDefinitionSourceState source(initialSource);
   auto catalog = std::make_shared<BlockDefinitionCatalog>();
+  size_t sourceUpper=initialSource.supported && !initialSource.overflow ? initialSource.requested_heap_upper : 0;
   try
   {
     for (const auto &entry : fs::directory_iterator(modelsPath))
@@ -125,12 +148,11 @@ void UBlockDefinitionStorage::Load(const std::string &modelsPath)
       {
         continue;
       }
-      std::stringstream buffer;
-      buffer << file.rdbuf();
-      json d;
+      CatalogJsonDocument d;
+      CatalogJsonSourceShape fileSource;
       try
       {
-        d = json::parse(buffer.str());
+        d = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Definitions,true,&fileSource);
       }
       catch (const json::exception &e)
       {
@@ -138,6 +160,11 @@ void UBlockDefinitionStorage::Load(const std::string &modelsPath)
                   << ": " << e.what() << std::endl;
         continue;
       }
+      // Same-file, read-only source handoff BEFORE def's empty DigGroups,
+      // decoded strings, Types growth, or either fresh catalog map insertion.
+      const auto declaration = source.Admit(fileSource);
+      sourceUpper = declaration.supported && !declaration.overflow
+          ? declaration.requested_heap_upper : 0;
       BlockDefinition def;
       def.Name = d.value("name", "");
       def.Id = static_cast<BlockId>(d.value("id", 0));
@@ -185,6 +212,7 @@ void UBlockDefinitionStorage::Load(const std::string &modelsPath)
   {
     std::cerr << "UBlockDefinitionStorage::Load: " << ex.what() << std::endl;
   }
+  catalog->Publication.Bind(sourceUpper);
   Publish(std::shared_ptr<const BlockDefinitionCatalog>(std::move(catalog)));
 }
 
@@ -192,10 +220,78 @@ void UBlockDefinitionStorage::ReplaceAll(
     std::unordered_map<BlockId, BlockDefinition> newById,
     std::unordered_map<std::string, BlockId> newNameToId)
 {
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Definitions);
+  // Argument materialization has already happened. Count its owned backings
+  // for the retained version without treating them as new body allocations.
+  const auto source = BoundPreparedDefinitionPublication(newById, newNameToId);
+  PublishReplacement(std::move(newById), std::move(newNameToId),
+                     source.supported && !source.overflow ? source.retained_catalog_upper : 0);
+}
+
+void UBlockDefinitionStorage::PublishReplacement(
+    std::unordered_map<BlockId, BlockDefinition> &&newById,
+    std::unordered_map<std::string, BlockId> &&newNameToId,
+    std::size_t sourceUpper)
+{
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Replacement);
   auto catalog = std::make_shared<BlockDefinitionCatalog>();
   catalog->ById = std::move(newById);
   catalog->NameToId = std::move(newNameToId);
+  catalog->Publication.Bind(sourceUpper);
   Publish(std::shared_ptr<const BlockDefinitionCatalog>(std::move(catalog)));
+}
+
+BlockEmissionPublication UBlockDefinitionStorage::TryReplaceEmission(
+    const std::shared_ptr<const BlockDefinitionCatalog> &expected, BlockId id,
+    int emission)
+{
+  const CatalogBuildLifetime candidateScope(CatalogBuildLifetime::Candidate::Definitions);
+  BlockEmissionPublication publication;
+  publication.Id = id;
+  publication.Emission = emission;
+  if (!expected || id == BLOCK_AIR || emission < 0 || emission > 15)
+    return publication;
+  if (GetCatalogSnapshot() != expected)
+  {
+    publication.Status = BlockEmissionPublicationStatus::Conflict;
+    return publication;
+  }
+  const auto found = expected->ById.find(id);
+  if (found == expected->ById.end() || found->second.Id != id)
+    return publication;
+  const auto name = expected->NameToId.find(found->second.Name);
+  if (name == expected->NameToId.end() || name->second != id)
+    return publication;
+
+  publication.PreviousEmission = found->second.Lighting.Emission;
+  if (publication.PreviousEmission == emission)
+  {
+    publication.Status = BlockEmissionPublicationStatus::Unchanged;
+    publication.PreviousCatalog = expected;
+    publication.CurrentCatalog = expected;
+    return publication;
+  }
+
+  // Qualify the new requests from the actual immutable copy operands.
+  const auto source = BoundDefinitionPublication(InspectDefinitionClonePublication(*expected));
+  auto successor = std::make_shared<BlockDefinitionCatalog>(*expected);
+  successor->ById.at(id).Lighting.Emission = emission;
+  successor->GeometryLineage = expected->GeometryLineage;
+  successor->Publication.Bind(source.supported && !source.overflow ? source.requested_heap_upper : 0);
+  std::shared_ptr<const BlockDefinitionCatalog> current(std::move(successor));
+  auto observed = expected;
+  if (!std::atomic_compare_exchange_strong_explicit(
+          &Active, &observed, current, std::memory_order_acq_rel,
+          std::memory_order_acquire))
+  {
+    publication.Status = BlockEmissionPublicationStatus::Conflict;
+    return publication;
+  }
+  Revision.store(NextRevision(), std::memory_order_release);
+  publication.Status = BlockEmissionPublicationStatus::Published;
+  publication.PreviousCatalog = expected;
+  publication.CurrentCatalog = std::move(current);
+  return publication;
 }
 
 } // namespace cutum

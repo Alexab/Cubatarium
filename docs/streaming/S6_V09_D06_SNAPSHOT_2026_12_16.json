@@ -1,0 +1,37 @@
+{
+  "case": "S6.04 V09 D06",
+  "counts": [
+    8742,
+    17484,
+    65536
+  ],
+  "samples_each": 20,
+  "criteria": "Signed synthetic keys shifted per sample, production SaveColumnLightFlagsIfDirty snapshot_ms including first, count revision drain and reload equality every time. Any >10ms triggers versioned implementation. No FPS inference.",
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "--light-snapshot",
+      "build\\desktop-msvc\\s6-v09-d06-snapshot\\samples.json"
+    ]
+  ],
+  "logs": [
+    "build.log",
+    "run.log"
+  ],
+  "timeout": [
+    1800,
+    120
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v09-d06-snapshot"
+}

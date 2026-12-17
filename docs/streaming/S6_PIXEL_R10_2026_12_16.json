@@ -1,0 +1,55 @@
+{
+  "base": "eb23c059806fbc35597d8257f4603d2f6df36bd2",
+  "r9": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_PIXEL_R9_RESULT_2026_12_16.json",
+    "sha256": "df29c2427db71801f762549938dc8e2600d68a6672d4c935f1db7a322494836c",
+    "bytes": 17427
+  },
+  "inputs": {
+    "stock": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r9\\stock\\logs\\perf_20261216-004224_11876.jsonl",
+        "sha256": "8852763cbcc996e84a3ac17d43b06a5d9cbb8e1f39f4671ce38ed3d9c5afc2ca",
+        "bytes": 198765427
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r9\\stock\\window.jsonl",
+        "sha256": "fdcca2220fef90cab4559093a904b102451f06cc79348a097878ac16536a2f27",
+        "bytes": 1509085
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r9\\stock-fragment.jsonl",
+        "sha256": "d107388a3d70524de543baa83d85070a9148449593b9cdc59e55b502864dca3d",
+        "bytes": 3891693
+      }
+    ],
+    "cpu": [
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r9\\cpu\\logs\\perf_20261216-004636_10236.jsonl",
+        "sha256": "044cb578a417213503751515a1772eed0dae8706cffce695bf79c0a6cfdd48f9",
+        "bytes": 182648380
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r9\\cpu\\window.jsonl",
+        "sha256": "99d6a97479c156d887fab2a29ca2e8274766978db0afe919b97357940825bc43",
+        "bytes": 1292488
+      },
+      {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r9\\cpu-fragment.jsonl",
+        "sha256": "6fe8b3ea76f40a8df43ddeb11c732108a77c7e00d32b500761b345c657d8eeb2",
+        "bytes": 3457769
+      }
+    ]
+  },
+  "command": [
+    "python",
+    "-B",
+    "docs/streaming/readers/v01_reconcile.py"
+  ],
+  "timeout_seconds": 180,
+  "output": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-pixel-r10\\reconcile.json",
+  "gates": [
+    "All 2775 R9 tagged cases. Independent perf join by key, reclassify geometry vs active chunk, compare field/world and later same-chunk observations. Reject altered frame, geometry and field controls.",
+    "Track 302 missing CPU, 56 conflicts, 3 geometry and one missing winner. Same frame/chunk capture and cap evidence only. No cause from correlation. Preserve all failures for verification, no visual acceptance."
+  ]
+}

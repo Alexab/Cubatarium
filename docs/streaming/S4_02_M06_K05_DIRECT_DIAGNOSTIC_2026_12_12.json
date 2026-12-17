@@ -1,0 +1,35 @@
+{
+  "parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_DIRECT_R2_2026_12_12.json",
+    "sha256": "cd2c7382bf5371b85fbf01241b541bdfdb74f6541a443d9b6bac3dec7842b162",
+    "bytes": 5903
+  },
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnCoordinatorSourceContextFixture.h",
+      "sha256": "2a1aaa0035b1dcf60057cf38cc0ec478762702203e1c8e5d0ca5ba0329791d08",
+      "bytes": 28762
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\BoundaryRepairPhysicalIngressFixture.h",
+      "sha256": "ce1e20cd6205970272b0649031fd199b8000cbc3b2d8e13e3c315bc4dc197793",
+      "bytes": 15786
+    }
+  ],
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-direct-r1\\cpu-approach.json",
+      "sha256": "d1e8669a8b10524325d515cf51cefbbefc590c986d08620e4a25a0d919f0c121",
+      "bytes": 6107
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-direct-r1\\default-approach.json",
+      "sha256": "ce6140273e9a09fcbd577156b3b7c821d40cc1291d327b88b809e6bbd758f2e4",
+      "bytes": 6812
+    }
+  ],
+  "cases": [
+    "capture each current warmup predicate under both backend selections",
+    "Meshing to Absent with exactly one declaration across both submissions and retirement"
+  ]
+}

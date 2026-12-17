@@ -1,0 +1,31 @@
+{
+  "base": "161868fbe",
+  "artifacts": "build\\desktop-msvc\\a09-item-generation-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_STAGE_PROGRESS_2026_12_13.json",
+    "sha256": "a68f3b372e1ab5afcd710c81ba8023083703f32e4dc8f6f4312fd55f0c559f37",
+    "bytes": 4022
+  },
+  "build": "python -B tools/release_build_with_provenance.py",
+  "test_build": "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test item_render_asset_test --parallel 8",
+  "tests": [
+    "ctest --test-dir build/desktop-msvc -C Release -R ^item_render_asset_test$ --no-tests=error --timeout 120",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-item-generation-r1/{case}.json"
+  ],
+  "timeout_seconds": [
+    1800,
+    1800,
+    120,
+    120,
+    120
+  ],
+  "cases": [
+    "first",
+    "repeat"
+  ],
+  "gates": [
+    "Two real item renderers and shared model. Cache hits reuse GL objects. Explicit clear and revision change advance invalidation. Retire on render thread before next upload, never on asset loader thread.",
+    "Verify both visit orders, retained inactive renderer, weak expiry after last holder, refused upload and retry, per-renderer bounded entries for one model across replacements. No GL name reuse inference.",
+    "No claim of driver backing release or all visual consumers. Recheck prior staging and visual owner fixture."
+  ]
+}

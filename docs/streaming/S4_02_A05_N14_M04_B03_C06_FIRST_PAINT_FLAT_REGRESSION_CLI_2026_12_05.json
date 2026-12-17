@@ -1,0 +1,22 @@
+{
+  "schema":"s4.02.b03.c06.first-paint-flat-regression-cli.v1",
+  "status":"REGISTERED_BEFORE_FIXTURE_AND_BASELINE",
+  "date":"2026-12-05",
+  "parent_contract":"S4_02_A05_N14_M04_B03_C06_FIRST_PAINT_FLAT_REGRESSION_CONTRACT_2026_12_05.json",
+  "cases":[
+    {"id":"F1","selector":"flat-async","profile":"flat","route":"actual async CPU capture/worker/install"},
+    {"id":"F2","selector":"full-async","profile":"full","route":"actual uncomputed rejection then real calculated current successor"},
+    {"id":"F3","selector":"flat-stale","profile":"flat","route":"actual escaped stale CPU result then current successor"},
+    {"id":"F4","selector":"flat-sync","profile":"flat","route":"actual synchronous current remesh"}
+  ],
+  "command":"build/desktop-msvc/Release/world_owned_storage_test.exe --first-paint-remesh <flat-async|full-async|flat-stale|flat-sync> <fresh raw.json>",
+  "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+  "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-first-paint-flat-regression-r1",
+  "timeouts_seconds":{"build_or_process":1200,"physical_fixture":10,"worker_wait":5},
+  "actual_setup":"Use original Native world/registry/service with a late real field0 section. Publish a boundary face using actual known-open-sky absent halo,then load the26 neighboring real air sections without calculating the target field. Same section incarnation remains;current baked snapshot now reads actual zero light. No fabricated publication handles,flags,job result or revision writes. Preserve immutable actual predecessor until install. F2 uses actual Full pipeline and later real light computation/settlement. F3 performs a real block edit after worker Built and before delivery.",
+  "baseline_rule":"First preserve observed baseline results. F1/F4 must reproduce actual current-candidate publication failure before choosing that guard as a fix. F2 must keep the original uncomputed Full predecessor and complete only after real calculation. F3 must reject actual stale delivery. If prerequisites or matching counterexample are absent,leave root cause OPEN and use the registered source/owner map;do not invent classification to force it.",
+  "controls_after_fix":"All four F1-F4 plus original async-first-mesh-light flat-cross,flat-greedy,full-cross,flat-stale-cross;original bounds unchanged. No native53 retry until the local source effect is proved and dependency dispositions recorded.",
+  "B03_complete":false,
+  "full_S0_S6_complete":false
+}

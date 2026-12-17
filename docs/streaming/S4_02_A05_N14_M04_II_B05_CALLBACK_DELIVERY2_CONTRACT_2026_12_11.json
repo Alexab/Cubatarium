@@ -1,0 +1,12 @@
+{
+  "status": "REGISTERED_BEFORE_NORMAL_RETAINED_RESULT_CONSUMPTION",
+  "cases": [10,11],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-delivery <case> -1 <raw.json>",
+  "change": "Identical supported peer-edit scene and actual events/consumers to CALLBACK_OWNER2; set RebuildDirtyChunksWithStats skip_gpu_consume=false, invoking ordinary retained geometry/completion consumer. Keep missing focus/frame initialization unchanged to isolate proven skip gate.",
+  "bounds": {"rounds":32,"seconds":10,"worker_wait_ms":50,"process_timeout_seconds":30,"build_timeout_seconds":600},
+  "gates": ["Release build exit 0", "No exception", "Original positive and target/unrelated data and six actual edits preserved", "Actual GL query successful", "Target awaiting-light owner retires through real consumer", "Current drawable plus settlement/live binding", "Target desired coverage satisfied and face debt retired without direct generation writes"],
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-delivery2-r1",
+  "qualification": "Two scoped recovery variants only. All-air controls, original fixed-coordinate source/cutoff contexts and full callback31/B05 aggregation remain distinct and required.",
+  "B05_complete": false
+}

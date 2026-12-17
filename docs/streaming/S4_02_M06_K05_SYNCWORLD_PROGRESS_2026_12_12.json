@@ -1,0 +1,1314 @@
+{
+  "status": "PASS_K05_2_SYNC_HANDOFF_AND_WORLD_DIRECT_LIMITS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_SYNCWORLD_2026_12_12.json",
+    "sha256": "e9aba0423211be6520c9bdae5697c03cd35baad94d51ecda06a2b97e68488b68",
+    "bytes": 26742
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-syncworld-r1\\verification.json",
+    "sha256": "9e71b755ca57f86c880f7365363bba542433eec998045ead54205ee6b677917f",
+    "bytes": 170694
+  },
+  "source_sha256": "9954348425e1d1dbbd7ffe97409a92909b4d12da3f1c4d1b89aaaac115e52bb3",
+  "sync_results": [
+    {
+      "after": 18,
+      "before": 11,
+      "bytes": 23408,
+      "calls": 394,
+      "chunks": 45,
+      "declarations": 7,
+      "drained": 0,
+      "full": false,
+      "keys": 65,
+      "nodes": 76,
+      "retained": 11,
+      "sections": 63
+    },
+    {
+      "after": 10,
+      "before": 10,
+      "bytes": 445360,
+      "calls": 8728,
+      "chunks": 125,
+      "declarations": 0,
+      "drained": 1,
+      "full": true,
+      "keys": 1454,
+      "nodes": 1464,
+      "retained": 10,
+      "sections": 1452
+    }
+  ],
+  "world_direct": {
+    "maintenance": 384,
+    "repair": 819,
+    "repair_jobs": 182,
+    "begin": 18,
+    "place": 3,
+    "sky": 36
+  },
+  "phase": {
+    "after_birth": {
+      "bytes": 149367664,
+      "keys": 491339,
+      "retained": 1
+    },
+    "allocations": 0,
+    "attempts": [
+      0,
+      167,
+      542,
+      1258257,
+      0
+    ],
+    "bytes": 149367360,
+    "calls": 1258966,
+    "increments": [
+      0,
+      99,
+      14,
+      491226,
+      0
+    ],
+    "keys": 491339,
+    "nodes": 491339,
+    "previous": 0
+  },
+  "entry": [
+    {
+      "bound": 31,
+      "examined": 1,
+      "keys": 30,
+      "live": 1,
+      "prior": 1
+    },
+    {
+      "bound": 1,
+      "examined": 0,
+      "keys": 0,
+      "live": 1,
+      "prior": 1
+    }
+  ],
+  "driver": {
+    "bytes": 298734720,
+    "calls": 2517932,
+    "entry_drains": 2147483649,
+    "max_attempts": 47244640234,
+    "min_attempts": 26,
+    "nodes": 982679,
+    "prefix": 1,
+    "rounds": [
+      {
+        "after": 2,
+        "before": 1,
+        "calls": 1258966,
+        "keys": 491339
+      },
+      {
+        "after": 3,
+        "before": 2,
+        "calls": 1258966,
+        "keys": 491339
+      }
+    ]
+  },
+  "prior_comparison": {
+    "prior-cpu": {
+      "status": "PASS_ACTUAL_BOUNDARY_INGRESS_AND_NORMAL_CONSUMER_C04_OPEN",
+      "exception": null,
+      "publication": null,
+      "current": true
+    },
+    "prior-default": {
+      "status": "FAIL",
+      "exception": "actual admitted repair or already current physical successor",
+      "publication": null,
+      "current": false
+    },
+    "cpu": {
+      "status": "PASS_ACTUAL_BOUNDARY_INGRESS_AND_NORMAL_CONSUMER_C04_OPEN",
+      "exception": null,
+      "publication": {
+        "capture": false,
+        "forced_cpu": true,
+        "gpu_apply": false,
+        "gpu_extract": false,
+        "inputs": true,
+        "lit_gate": false,
+        "preview": false,
+        "ready": true
+      },
+      "current": true
+    },
+    "default": {
+      "status": "FAIL",
+      "exception": "actual admitted repair or already current physical successor",
+      "publication": {
+        "capture": false,
+        "forced_cpu": false,
+        "gpu_apply": false,
+        "gpu_extract": false,
+        "inputs": true,
+        "lit_gate": true,
+        "preview": false,
+        "ready": true
+      },
+      "current": false
+    }
+  },
+  "full": {
+    "inputs": true,
+    "outputs": 1,
+    "peer": true,
+    "prior": false,
+    "reads": 36,
+    "recorded": 1,
+    "settled": true,
+    "settled_before": false
+  },
+  "active": {
+    "actual": [
+      8,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "bytes": 383952,
+    "calls": 3753,
+    "cells": 25,
+    "keys": 1251,
+    "lanes": [
+      32,
+      825,
+      16,
+      8,
+      8,
+      2,
+      84,
+      1,
+      275
+    ],
+    "nodes": 1262,
+    "slices": 11,
+    "solid": true
+  },
+  "idle": {
+    "max": 2147483647,
+    "min": -2147483648,
+    "normal": [
+      -64,
+      47
+    ],
+    "retained": true
+  },
+  "default_approach_complete": true,
+  "live_direct_nonzero": true,
+  "direct": {
+    "before": 0,
+    "bytes": 167808,
+    "calls": 1653,
+    "keys": 551,
+    "lanes": [
+      32,
+      300,
+      16,
+      8,
+      8,
+      2,
+      84,
+      1,
+      100
+    ],
+    "missing": 1,
+    "retained": 1,
+    "retired": 1,
+    "submitted": 1
+  },
+  "approach": [
+    {
+      "actual": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 383952,
+      "calls": 3753,
+      "cells": 25,
+      "keys": 1251,
+      "lanes": [
+        32,
+        825,
+        16,
+        8,
+        8,
+        2,
+        84,
+        1,
+        275
+      ],
+      "nodes": 1262,
+      "slices": 11
+    },
+    {
+      "actual": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 383952,
+      "calls": 3753,
+      "cells": 25,
+      "keys": 1251,
+      "lanes": [
+        32,
+        825,
+        16,
+        8,
+        8,
+        2,
+        84,
+        1,
+        275
+      ],
+      "nodes": 1262,
+      "slices": 11
+    },
+    {
+      "actual": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 383952,
+      "calls": 3753,
+      "cells": 25,
+      "keys": 1251,
+      "lanes": [
+        32,
+        825,
+        16,
+        8,
+        8,
+        2,
+        84,
+        1,
+        275
+      ],
+      "nodes": 1262,
+      "slices": 11
+    },
+    {
+      "actual": [
+        8,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 383952,
+      "calls": 3753,
+      "cells": 25,
+      "keys": 1251,
+      "lanes": [
+        32,
+        825,
+        16,
+        8,
+        8,
+        2,
+        84,
+        1,
+        275
+      ],
+      "nodes": 1262,
+      "slices": 11,
+      "solid": true
+    },
+    {
+      "actual": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 383344,
+      "calls": 3753,
+      "cells": 25,
+      "keys": 1251,
+      "lanes": [
+        32,
+        825,
+        16,
+        8,
+        8,
+        2,
+        84,
+        1,
+        275
+      ],
+      "nodes": 1260,
+      "slices": 11
+    }
+  ],
+  "actual": {
+    "allocations": 0,
+    "boundary": 6,
+    "bytes": 3648,
+    "calls": 43,
+    "examined": 1,
+    "frontier": 1,
+    "grounds": 1,
+    "keys": 10,
+    "nodes": 11,
+    "outputs": 1,
+    "plans": 1,
+    "positions": 1,
+    "previous": 1,
+    "ready": 1,
+    "returned": 1,
+    "targets": 1
+  },
+  "stale": {
+    "examined": 1,
+    "plans": 0,
+    "rejected": 1
+  },
+  "schedule_inputs": [
+    {
+      "attempts": 1,
+      "passes": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "attempts": 2,
+      "passes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ]
+    }
+  ],
+  "gpu_domain": {
+    "attempts": 19432,
+    "bytes": 148129776,
+    "calls": 1247468,
+    "cap": 268435456,
+    "credit_refusal": true,
+    "finish": 64,
+    "keys": 487268,
+    "minimum": 55256,
+    "packets": 4858,
+    "passes": 4
+  },
+  "packet_sources": [
+    {
+      "attempts": 4858,
+      "minimum": 55256,
+      "passes": 1,
+      "queued": 1,
+      "reads": 0,
+      "reserved": 55256,
+      "retired": 0,
+      "revision": 2
+    },
+    {
+      "attempts": 0,
+      "minimum": 55256,
+      "passes": 0,
+      "queued": 0,
+      "reads": 0,
+      "reserved": 0,
+      "retired": 0,
+      "revision": 0
+    }
+  ],
+  "gpu": {
+    "compute": true,
+    "force_cpu": false,
+    "glsl": "4.60",
+    "major": 4,
+    "max_compute_invocations": 1024,
+    "max_ssbo_bindings": 96,
+    "minor": 3,
+    "probed": true,
+    "query_error": 0,
+    "renderer": "AMD Radeon (TM) Graphics",
+    "ssbo": true,
+    "version": "4.3.0 Core Profile Context 26.12.1.261116"
+  },
+  "fallback": {
+    "compute": true,
+    "force_cpu": true,
+    "glsl": "4.60",
+    "major": 3,
+    "max_compute_invocations": 0,
+    "max_ssbo_bindings": 0,
+    "minor": 3,
+    "probed": true,
+    "query_error": 0,
+    "renderer": "AMD Radeon (TM) Graphics",
+    "ssbo": true,
+    "version": "3.3.0 Core Profile Context 26.12.1.261116"
+  },
+  "events": [
+    {
+      "id": 1,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 608,
+        "calls": 4,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 2,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 608,
+        "calls": 4,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 3,
+      "mode": "physical-writer",
+      "domain": {
+        "bytes": 912,
+        "calls": 4,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 4,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 0,
+        "calls": 0,
+        "installed": false,
+        "keys": 0
+      }
+    },
+    {
+      "id": 5,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 608,
+        "calls": 4,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 6,
+      "mode": "physical-writer",
+      "domain": {
+        "bytes": 608,
+        "calls": 6,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 7,
+      "mode": "physical-writer",
+      "domain": {
+        "bytes": 608,
+        "calls": 6,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 8,
+      "mode": "physical-writer",
+      "domain": {
+        "bytes": 912,
+        "calls": 6,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 9,
+      "mode": "physical-writer",
+      "domain": {
+        "bytes": 912,
+        "calls": 6,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 10,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 11,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 12,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 13,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 608,
+        "calls": 0,
+        "installed": true,
+        "keys": 0
+      }
+    },
+    {
+      "id": 14,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 15,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 16,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 17,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 18,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 19,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 20,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 21,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 608,
+        "calls": 0,
+        "installed": true,
+        "keys": 0
+      }
+    },
+    {
+      "id": 22,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 23,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 24,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 25,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 26,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 27,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 28,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 29,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 608,
+        "calls": 0,
+        "installed": true,
+        "keys": 0
+      }
+    },
+    {
+      "id": 30,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 31,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 32,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 33,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 34,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 35,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 36,
+      "mode": "record-writers-case",
+      "domain": {
+        "bytes": 912,
+        "calls": 1,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 37,
+      "mode": "pipeline-writer",
+      "domain": {
+        "bytes": 608,
+        "calls": 2,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 38,
+      "mode": "pipeline-writer",
+      "domain": {
+        "bytes": 608,
+        "calls": 6,
+        "installed": true,
+        "keys": 1
+      }
+    },
+    {
+      "id": 39,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 2432,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    },
+    {
+      "id": 40,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 9424,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    },
+    {
+      "id": 41,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 9424,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    },
+    {
+      "id": 42,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 9424,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    },
+    {
+      "id": 43,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 9424,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    },
+    {
+      "id": 44,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 9424,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    },
+    {
+      "id": 45,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 9424,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    },
+    {
+      "id": 46,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 9424,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    },
+    {
+      "id": 47,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 9424,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    },
+    {
+      "id": 48,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 9424,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    },
+    {
+      "id": 49,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 9424,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    },
+    {
+      "id": 50,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 9424,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    },
+    {
+      "id": 51,
+      "mode": "coverage-writer",
+      "domain": {
+        "bytes": 9424,
+        "calls": 5,
+        "installed": true,
+        "keys": 5
+      }
+    }
+  ],
+  "planner_gl": [
+    {
+      "profile": "full",
+      "case": "current",
+      "domain": {
+        "bytes": 608,
+        "calls": 10,
+        "keys": 1,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "full",
+      "case": "stale",
+      "domain": {
+        "bytes": 608,
+        "calls": 10,
+        "keys": 1,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "full",
+      "case": "owned",
+      "domain": {
+        "bytes": 608,
+        "calls": 10,
+        "keys": 1,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "full",
+      "case": "pending",
+      "domain": {
+        "bytes": 1216,
+        "calls": 19,
+        "keys": 2,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "full",
+      "case": "partial",
+      "domain": {
+        "bytes": 608,
+        "calls": 3,
+        "keys": 1,
+        "live_bytes": 304,
+        "snapshots": 0
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "flat",
+      "case": "current",
+      "domain": {
+        "bytes": 608,
+        "calls": 10,
+        "keys": 1,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "flat",
+      "case": "stale",
+      "domain": {
+        "bytes": 608,
+        "calls": 10,
+        "keys": 1,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "flat",
+      "case": "owned",
+      "domain": {
+        "bytes": 608,
+        "calls": 10,
+        "keys": 1,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "flat",
+      "case": "pending",
+      "domain": {
+        "bytes": 912,
+        "calls": 19,
+        "keys": 2,
+        "live_bytes": 608,
+        "snapshots": 1
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    },
+    {
+      "profile": "flat",
+      "case": "partial",
+      "domain": {
+        "bytes": 608,
+        "calls": 3,
+        "keys": 1,
+        "live_bytes": 304,
+        "snapshots": 0
+      },
+      "gl": {
+        "probed": true,
+        "renderer": "AMD Radeon (TM) Graphics",
+        "version": "3.3.0 Core Profile Context 26.12.1.261116"
+      }
+    }
+  ],
+  "heights": [
+    {
+      "admitted": 1,
+      "byte_bound": 1216,
+      "bytes": 304,
+      "keys": 3,
+      "max_y": -33,
+      "min_y": -48,
+      "queued": true,
+      "unfinished": 1,
+      "visits": 3
+    },
+    {
+      "admitted": 1,
+      "byte_bound": 1216,
+      "bytes": 304,
+      "keys": 3,
+      "max_y": -1,
+      "min_y": -16,
+      "queued": true,
+      "unfinished": 1,
+      "visits": 3
+    },
+    {
+      "admitted": 1,
+      "byte_bound": 1216,
+      "bytes": 304,
+      "keys": 3,
+      "max_y": 15,
+      "min_y": -16,
+      "queued": true,
+      "unfinished": 1,
+      "visits": 6
+    },
+    {
+      "admitted": 1,
+      "byte_bound": 1216,
+      "bytes": 304,
+      "keys": 3,
+      "max_y": 47,
+      "min_y": 16,
+      "queued": true,
+      "unfinished": 1,
+      "visits": 6
+    }
+  ],
+  "drain": {
+    "allocations": 0,
+    "corner": 4,
+    "passed": true,
+    "rows": [
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": -2147483648
+      },
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": -1
+      },
+      {
+        "calls": 532,
+        "probes": 0,
+        "requested": 0
+      },
+      {
+        "calls": 542,
+        "probes": 4,
+        "requested": 1
+      },
+      {
+        "calls": 552,
+        "probes": 8,
+        "requested": 2
+      },
+      {
+        "calls": 562,
+        "probes": 12,
+        "requested": 3
+      },
+      {
+        "calls": 572,
+        "probes": 16,
+        "requested": 4
+      },
+      {
+        "calls": 596,
+        "probes": 16,
+        "requested": 2147483647
+      }
+    ],
+    "sync_nodes": 3
+  },
+  "pressure": {
+    "all4_transferred": true,
+    "default_capacity": 1024,
+    "first_generation": 1026,
+    "partial_only_transferred_kinds_cleared": true,
+    "predecessor_nodes": 1026,
+    "remaining_generation": 1028,
+    "replay_upper": 256
+  },
+  "layout": {
+    "active_and_stale_query_requests": 0,
+    "empty_and_stale_query_requests": 0,
+    "fixed_store_source_bytes": 344,
+    "new_heap_owners": 0,
+    "new_per_record_fields": 0,
+    "prior_world_bytes": 19728,
+    "prior_world_coallocated_bytes": 19744,
+    "queries_per_state": 8,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "world_bytes": 20072,
+    "world_coallocated_bytes": 20088
+  },
+  "cutoffs": 121,
+  "validation": "Six additional relight CTests, actual ready/returned ownership and stale rejection. Twelve scheduling, capture and repair CTests including one retained head and both sync lanes, asynchronous O37 and O38 schedule inputs. Credit rollback and retry, job admission and three GL lifecycle, settings handoff and publication driver tests. All 51 original positive operations, coordinator context and passive checks. Integrated coordinator reader includes current relit checks and supersedes previous source-specific relit reader command. Ten CPU meshing real GL relit planner runs covering Full and Flat, four height-range admissions, 23 world routes including all 19 flow cases and 8 world scenarios, 40 flow and 81 world isolated refusal indices, four lifecycle modes, scheduler and async lifecycle CTest and canonical desktop. Predecessor slots, capacity pressure, actual partial intent handoff and stage truth checked.",
+  "bounds": "One synchronous solve adds one pending column to the relit planner envelope. Full covers the 3x3 stack plus four frontier layers, Flat the primary stack, with the 3x3 entry sky subset when applicable. Direct submissions cover sticky maintenance, worklist plus debt plus square, entry snapshot and one placement. Signed band, distances and sea-level padding checked.",
+  "limits": "Actual Full idle drain and direct Flat handoff. The six other direct sites have local input formulas and source joins. No exhaustive live trigger or native flight claim. One projection must not be used for later admissions.",
+  "K05_2_complete": false,
+  "K05_complete": false,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Sync planner handoff and six World direct submission sites priced. Next reconcile the finite 28 kinds and 11 APIs with per-invocation source inputs, changing admissions, live retention, and refusal evidence. Isolate remaining missing joins before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open."
+}

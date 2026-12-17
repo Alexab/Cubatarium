@@ -1,0 +1,458 @@
+{
+  "schema": "s5.04.modern-fp-tool-two-room-optical-acceptance.v1",
+  "date": "2026-11-30",
+  "status": "PASS_FIXED_TWO_ROOM_OPTICAL_SCOPE",
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "artifact_relative_base": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2",
+  "combined_proof": {
+    "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/two-room-occlusion-proof.json",
+    "size_bytes": 30625,
+    "sha256": "9cc6ce2a2b3138e7def3e2aa06bc6ca6d5ecad5bcfe3026d3182fdb432f40f44"
+  },
+  "release": {
+    "provenance": {
+      "path": "build/desktop-msvc/s4-packed-active-cohort/desktop-release-provenance-r2.json",
+      "size_bytes": 313202,
+      "sha256": "a239f8638d5a25a4de0a84696d5c215c0c8df2f2a713db1e2a04dbfa8a616426"
+    },
+    "retained_exe": {
+      "path": "build/desktop-msvc/s4-packed-active-cohort/verified-Cubatarium-r2.exe",
+      "size_bytes": 20177408,
+      "sha256": "3567a444a1ce62335e09186980f7e5795770ca4895c0255c7169501900763bba"
+    },
+    "source_commit": "75554d4cd",
+    "same_exe_for_both_rooms": true
+  },
+  "declarations": [
+    {
+      "path": "docs/streaming/S5_04_MODERN_FP_TOOL_OCCLUSION_NATIVE_PREREG_2026_11_30.json",
+      "size_bytes": 9744,
+      "sha256": "c67adcad5731c0b9389dbea1c9e95842c8112c8069b300be4b7f31ec2cc3c4e5"
+    },
+    {
+      "path": "docs/streaming/S5_04_MODERN_FP_TOOL_DEPTH_PROFILE_CENSUS_2026_11_30.json",
+      "size_bytes": 7194,
+      "sha256": "0f0e45cbf0ac4c380093f8d3c383a9157a240e96223b1c7a35a9b7c28a48dd4c"
+    },
+    {
+      "path": "docs/streaming/S5_04_MODERN_FP_TOOL_OCCLUSION_DARK_PREREG_2026_11_30.json",
+      "size_bytes": 9559,
+      "sha256": "88f5c14a614b4d2d8f3aa6d46af9861d669f9b6e138c48bd7e104eedaaa7aa27"
+    }
+  ],
+  "offline_units": {
+    "passed": 10,
+    "total": 10,
+    "log": {
+      "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/offline-reference-tests.log",
+      "size_bytes": 1868,
+      "sha256": "1d2f37a7e255136222b851322537a5e15be410ea291d78250ee592e251988149"
+    }
+  },
+  "cases": [
+    {
+      "case": "native-lit",
+      "field_pose_depth_RGB": "PASS",
+      "app_exit": 0,
+      "normal_shutdown": "PASS",
+      "relocations_after_start": 0,
+      "teleport_cruise": false,
+      "independent_reference": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/occlusion-reference.json",
+        "size_bytes": 2728,
+        "sha256": "f0489ae0d6e023f8dc6a980e0cd026d0557754d16bc3e61d2053afd0425bd847"
+      },
+      "verified_values": {
+        "schema": "modern-fp-tool-occlusion-reference.v1",
+        "passed": true,
+        "room": "interior-lit",
+        "report_sha256": "44c9167388735acbbc29a82e86cf25735799393be2678f464d6079e99441ad48",
+        "png_sha256": "f4e09acbdb22366bd1e2f12ce1d77c7ec82be68eab0ce78d61a20287c3838626",
+        "fixture_sha256": "59adc48baee6c3330cef9a55f4c47d90cd2141788e4d4b8447bab01b6660f42e",
+        "depth_sha256": [
+          "910f0f0d6a41ba92adc63a57023161307f20c027f15dc26a261e4f3bf00350a8",
+          "ce69687fcee237094b3909b6a979a110531702185de672a9fd4064a19b691f59"
+        ],
+        "arm_sha256": "a9941d73ce3f369721db98697f5009526e4cf5a7b9c03b623968bdcab299ff96",
+        "max_matrix_error": 2.1669723082595738e-06,
+        "matrix_tolerance": 1.52587890625e-05,
+        "depth_tolerance": 1.5497207655812417e-05,
+        "expected_gain": 0.0673211744448954,
+        "probes": [
+          {
+            "pixel": [
+              1076,
+              713
+            ],
+            "primitive": 4,
+            "depth": {
+              "expected": [
+                1.0,
+                0.953010609748305
+              ],
+              "actual": [
+                1.0,
+                0.9530105590820312
+              ]
+            },
+            "margin": 0.3304351053311643,
+            "expected_rgba": [
+              43,
+              25,
+              8,
+              255
+            ],
+            "actual_rgba": [
+              43,
+              25,
+              8,
+              255
+            ]
+          },
+          {
+            "pixel": [
+              1064,
+              345
+            ],
+            "primitive": 2,
+            "depth": {
+              "expected": [
+                1.0,
+                0.9461351093109108
+              ],
+              "actual": [
+                1.0,
+                0.9461351037025452
+              ]
+            },
+            "margin": 0.12196552941302127,
+            "expected_rgba": [
+              45,
+              27,
+              10,
+              255
+            ],
+            "actual_rgba": [
+              45,
+              27,
+              10,
+              255
+            ]
+          },
+          {
+            "pixel": [
+              964,
+              507
+            ],
+            "primitive": 2,
+            "depth": {
+              "expected": [
+                1.0,
+                0.9677430741731505
+              ],
+              "actual": [
+                1.0,
+                0.9677430987358093
+              ]
+            },
+            "margin": 0.14459463480911147,
+            "expected_rgba": [
+              42,
+              25,
+              7,
+              255
+            ],
+            "actual_rgba": [
+              42,
+              25,
+              7,
+              255
+            ]
+          }
+        ],
+        "foreground_arm_control": {
+          "pixel": [
+            1060,
+            805
+          ],
+          "tool_depth": 0.9528994821171837,
+          "depth": {
+            "expected": [
+              0.9501540777958821,
+              0.9501540777958821
+            ],
+            "actual": [
+              0.9501538872718811,
+              0.9501538872718811
+            ]
+          }
+        },
+        "scope": "Fixed idle viewmodel spatial pose, tool RGB and arm/tool depth. Arm shading and motion history are open."
+      },
+      "native": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/native.json",
+        "size_bytes": 29780,
+        "sha256": "44c9167388735acbbc29a82e86cf25735799393be2678f464d6079e99441ad48"
+      },
+      "png": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/wood_pickaxe.png",
+        "size_bytes": 830859,
+        "sha256": "f4e09acbdb22366bd1e2f12ce1d77c7ec82be68eab0ce78d61a20287c3838626"
+      },
+      "depth_files": [
+        {
+          "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/fp-right-arm.depth-f32",
+          "size_bytes": 5760000,
+          "sha256": "910f0f0d6a41ba92adc63a57023161307f20c027f15dc26a261e4f3bf00350a8"
+        },
+        {
+          "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/fp-full.depth-f32",
+          "size_bytes": 5760000,
+          "sha256": "ce69687fcee237094b3909b6a979a110531702185de672a9fd4064a19b691f59"
+        }
+      ],
+      "normal_shutdown_receipt": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/runtime/desktop-normal-shutdown.json",
+        "size_bytes": 1716497,
+        "sha256": "7ea1be3edbcf9de6b3e9d06435fb878c24dd83300511dade3f5ea59115398c92"
+      },
+      "actual_negative_controls": {
+        "passed": 10,
+        "total": 10,
+        "receipt": {
+          "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/actual-lit-offline-controls/controls-summary.json",
+          "size_bytes": 8046,
+          "sha256": "ba1d0e1271f5d83ee7e6d993b4325d49a9f9a6219d274763ca50070b02e9bc3d"
+        }
+      }
+    },
+    {
+      "case": "native-dark",
+      "field_pose_depth_RGB": "PASS",
+      "app_exit": 0,
+      "normal_shutdown": "PASS",
+      "relocations_after_start": 0,
+      "teleport_cruise": false,
+      "independent_reference": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-dark/occlusion-reference.json",
+        "size_bytes": 2747,
+        "sha256": "331167aba6e8fee094f5132c8294e43374452eec3306a81b29ff494e088168be"
+      },
+      "verified_values": {
+        "schema": "modern-fp-tool-occlusion-reference.v1",
+        "passed": true,
+        "room": "interior-dark",
+        "report_sha256": "d0bb902d0f8af1b1dee32d4b62040f69d41d7f929bdf3b1033818a0549e003c6",
+        "png_sha256": "67c258a4459cd38e96233fd184f319756e9182186095de178d1693d8a99ede27",
+        "fixture_sha256": "59adc48baee6c3330cef9a55f4c47d90cd2141788e4d4b8447bab01b6660f42e",
+        "depth_sha256": [
+          "964adee1d7fefa90c30ce2579578c5219c181afb2f8173b3deba139708737ef2",
+          "e9cb1eca90109eca7315d148064fa090c8a7eb8c06bbc2cfa5d1736334bd3909"
+        ],
+        "arm_sha256": "a9941d73ce3f369721db98697f5009526e4cf5a7b9c03b623968bdcab299ff96",
+        "max_matrix_error": 2.1669723082595738e-06,
+        "matrix_tolerance": 1.52587890625e-05,
+        "depth_tolerance": 1.5497207655812417e-05,
+        "expected_gain": 0.005338186062623828,
+        "probes": [
+          {
+            "pixel": [
+              1062,
+              605
+            ],
+            "primitive": 4,
+            "depth": {
+              "expected": [
+                1.0,
+                0.9543071269921768
+              ],
+              "actual": [
+                1.0,
+                0.9543071389198303
+              ]
+            },
+            "margin": 0.33040078592380123,
+            "expected_rgba": [
+              6,
+              3,
+              1,
+              255
+            ],
+            "actual_rgba": [
+              6,
+              3,
+              1,
+              255
+            ]
+          },
+          {
+            "pixel": [
+              1066,
+              345
+            ],
+            "primitive": 2,
+            "depth": {
+              "expected": [
+                1.0,
+                0.9461227605202089
+              ],
+              "actual": [
+                1.0,
+                0.9461227655410767
+              ]
+            },
+            "margin": 0.12657513297702938,
+            "expected_rgba": [
+              7,
+              3,
+              1,
+              255
+            ],
+            "actual_rgba": [
+              7,
+              3,
+              1,
+              255
+            ]
+          },
+          {
+            "pixel": [
+              1076,
+              781
+            ],
+            "primitive": 4,
+            "depth": {
+              "expected": [
+                0.952819017861442,
+                0.9522750239497639
+              ],
+              "actual": [
+                0.9528188705444336,
+                0.9522750377655029
+              ]
+            },
+            "margin": 0.12383102155092232,
+            "expected_rgba": [
+              6,
+              2,
+              1,
+              255
+            ],
+            "actual_rgba": [
+              6,
+              2,
+              1,
+              255
+            ]
+          }
+        ],
+        "foreground_arm_control": {
+          "pixel": [
+            1060,
+            805
+          ],
+          "tool_depth": 0.9528983173438887,
+          "depth": {
+            "expected": [
+              0.950147149946329,
+              0.950147149946329
+            ],
+            "actual": [
+              0.9501470327377319,
+              0.9501470327377319
+            ]
+          }
+        },
+        "scope": "Fixed idle viewmodel spatial pose, tool RGB and arm/tool depth. Arm shading and motion history are open."
+      },
+      "native": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-dark/native.json",
+        "size_bytes": 29772,
+        "sha256": "d0bb902d0f8af1b1dee32d4b62040f69d41d7f929bdf3b1033818a0549e003c6"
+      },
+      "png": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-dark/wood_pickaxe.png",
+        "size_bytes": 617143,
+        "sha256": "67c258a4459cd38e96233fd184f319756e9182186095de178d1693d8a99ede27"
+      },
+      "depth_files": [
+        {
+          "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-dark/fp-right-arm.depth-f32",
+          "size_bytes": 5760000,
+          "sha256": "964adee1d7fefa90c30ce2579578c5219c181afb2f8173b3deba139708737ef2"
+        },
+        {
+          "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-dark/fp-full.depth-f32",
+          "size_bytes": 5760000,
+          "sha256": "e9cb1eca90109eca7315d148064fa090c8a7eb8c06bbc2cfa5d1736334bd3909"
+        }
+      ],
+      "normal_shutdown_receipt": {
+        "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-dark/runtime/desktop-normal-shutdown.json",
+        "size_bytes": 1715064,
+        "sha256": "1424bfba4ef25de2506c510051d0cc9abc01558dea38bf224802e4f7697a8b89"
+      },
+      "actual_negative_controls": {
+        "passed": 10,
+        "total": 10,
+        "receipt": {
+          "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/actual-dark-offline-controls/controls-summary.json",
+          "size_bytes": 9092,
+          "sha256": "b674b72f2960712e71da01010b6d43b4c55ac5da10102502768fbf5bcbfa507f"
+        }
+      }
+    }
+  ],
+  "observed_QA_owner_terms": {
+    "audit_inline_bytes": 288,
+    "native_owner_inline_bytes": 336,
+    "arm_issue_inline_bytes": 136,
+    "arm_issue_capacity": 6,
+    "arm_issue_requested_bytes": 816,
+    "single_depth_vector_inline_bytes": 24,
+    "depth_raw_bytes_per_stage": 5760000,
+    "single_depth_buffer_request_bytes": 5760039,
+    "scope": "One reusable client float buffer across the two writes. IO and JSON ownership and full runtime memory are outside this measured subterm."
+  },
+  "prior_failure_preservation": {
+    "initial_two_profile_exits": {
+      "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-profile-failure-summary.json",
+      "size_bytes": 5273,
+      "sha256": "a562c68bad6b2e83d445ed412214be595b52ffc895ed2579ace130cf8b5ca94f"
+    },
+    "initial_profile_series_archive": {
+      "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion/runtime-archival-r1.json",
+      "size_bytes": 851,
+      "sha256": "296be24959ba4f5022ae94b7909a1834051d71296a66fbe8f8d36715a57bba66"
+    },
+    "original_two_room_dark_probe_FAIL": {
+      "path": "docs/streaming/S5_04_MODERN_FP_TOOL_NATIVE_CHECKPOINT_2026_11_30.json",
+      "size_bytes": 12690,
+      "sha256": "9ae1751e4d7ea0445369311307e35406c42b73dca4f5a138ae49cf17ee8e8383"
+    },
+    "original_probes_thresholds_PNGs_and_receipts_unchanged": true,
+    "qualification": "New source-based occlusion selects visible tool probes before measured color/depth; it does not alter the prior failed tool-only verdict. Core single polygon enum is verified; the older rejected profile did not record each conjunct."
+  },
+  "preservation": {
+    "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/runtime-preservation-final.json",
+    "size_bytes": 1118,
+    "sha256": "e4d418a1ce5be86f2523fd1276e6260fa6ac206f3432eb39c4d1608eba3710f6"
+  },
+  "archive": {
+    "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/runtime-archival.json",
+    "size_bytes": 884,
+    "sha256": "11ed2c71222e6ae6669dfb61a92dbf833d559fa3894a5b37e32aba9ce7b47a51"
+  },
+  "read_only_regression_review": {
+    "normal_pose_field_shader_draw_order_regression_found": false,
+    "GL_state_restoration_acceptance": "OPEN",
+    "gap": "Readback setup/read/restore error groups and post-restore FBO/PBO/PACK equality are not yet independently measured. Correct optical payload does not prove restoration."
+  },
+  "remaining_open": [
+    "GL readback state restoration receipt.",
+    "Arm shading and motion-driver history; other animations/hands/tools/cargo/carriers/creature/wet/transparency/cave/backends.",
+    "Historical pending modern case, old raw native/performance/manifest FAILs and2k profile.",
+    "All original S0-S6 stage reconciliation and complete native/performance/memory matrices."
+  ]
+}

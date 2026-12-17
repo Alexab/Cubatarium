@@ -1,0 +1,126 @@
+{
+  "status": "REGISTERED_BEFORE_COMPLETE_C05_NINE_CLASS_AGGREGATE",
+  "path": "S4.02/A05/N14/M05/C05",
+  "parent": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C05_LIFECYCLE_CONTRACT_2026_12_12.json",
+    "sha256": "0acd566b157b445fb180e7def41c0178557d2dc42db20bf40871dc63142770da",
+    "bytes": 6427
+  },
+  "reset8": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c05-lifecycle-fixed-r1\\independent-verification.json",
+    "sha256": "ce0d7d3df039e65fc3bb334edd895bfda95276c93233cf4d7c4bc67ffaa48b80",
+    "bytes": 27710
+  },
+  "surviving12": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c05-surviving-lifecycle-r2\\independent-verification.json",
+    "sha256": "e1d977804236cb9917e7e0807956e59e71aac557b0d9202babfcee7ad7c914f8",
+    "bytes": 26880
+  },
+  "terminal_summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c05-terminal-cancel-r1\\summary.json",
+    "sha256": "6e621f2045e4fd5a4629e8a1124468061ff549ccc5e94afe6db1fab9e36166f5",
+    "bytes": 2954
+  },
+  "retry_C04": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_COMMITTED_ACCEPTANCE_2026_12_12.json",
+    "sha256": "84ac165a3cf367d571bdbcbed0b89191e670c6d0f1d323416f10ce262f9a037e",
+    "bytes": 3707
+  },
+  "M04_B06": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B06_COMMITTED_ACCEPTANCE_2026_12_11.json",
+    "sha256": "dd1bd96a19439f21d743f7b6e21ea4a6de03e0f3bb0a4ff92a7f6e09061f458b",
+    "bytes": 2136
+  },
+  "source_owner_rules": [
+    "Cache dependency/stale-light keys are notifications,not old mesh payloads;live-world surviving keys stay owned through focus/session/cancel while target removal and whole reset retire their old obligations. Actual22 runs validate data,current physical demand/binding epoch/incarnation and independent publication.",
+    "Coordinator face-debt notifications bind to current demand/chunk in DrainFaceDebtRepairs;missing record/no debt/removed target retires key before any peer processing. New target cannot receive an old captured payload because queue stores coords only;all peer incarnation/coverage/light gates are current. Reuse accepted C04 O47 recreated-peer and refusal/retry source evidence.",
+    "Exact unchanged ResetFaceDebtEpoch clears queue+set when mesh epoch differs,and TickMeshEmerge calls it before drain. Actual reset8 supplies real epoch1->2 transitions;source specialization retires old coordinator notifications. BeginFrame clears only per-frame coalescing;actual C03 clear/insert/refusal/destructor evidence remains accepted,not a replacement for new real queue tests.",
+    "UWorld uniquely owns Streaming which uniquely owns EmergeCoordinator;actual last-owner tests with live boundary queues expire source/binding and same-address reconstructed world rejects old source. No global coordinator reused across world objects.",
+    "World/record/source lifecycle validators and World.cpp replacement/quiesce guards are unchanged from accepted M04/B06;record-vs-capture domains explicitly preserved by reset8. C02 numerical changes remain accepted and no new producer bound is inferred."
+  ],
+  "classes": [
+    {
+      "id": "W01",
+      "evidence": [
+        "target-remove-independent-flat",
+        "target-remove-independent-full",
+        "target-remove-flat",
+        "target-remove-full"
+      ]
+    },
+    {
+      "id": "W02",
+      "evidence": [
+        "peer-remove-flat",
+        "peer-remove-full",
+        "C04 O47 old/new peer-generation actual controls"
+      ]
+    },
+    {
+      "id": "W03",
+      "evidence": [
+        "cache-reset-flat",
+        "cache-reset-full",
+        "ResetFaceDebtEpoch source rule"
+      ]
+    },
+    {
+      "id": "W04",
+      "evidence": [
+        "world-replace-flat",
+        "world-replace-full",
+        "last-owner-flat",
+        "last-owner-full"
+      ]
+    },
+    {
+      "id": "W05",
+      "evidence": [
+        "retarget-flat",
+        "retarget-full"
+      ]
+    },
+    {
+      "id": "W06",
+      "evidence": [
+        "quiesce-flat",
+        "quiesce-full",
+        "entry-flat",
+        "entry-full"
+      ]
+    },
+    {
+      "id": "W07",
+      "evidence": [
+        "cancel-keep-flat",
+        "cancel-keep-full",
+        "terminal-cancel-flat",
+        "terminal-cancel-full"
+      ]
+    },
+    {
+      "id": "W08",
+      "evidence": [
+        "C04 original937 and new282 real refusal/current-successor controls,exact no-reset dependency bridge"
+      ]
+    },
+    {
+      "id": "W09",
+      "evidence": [
+        "last-owner-flat",
+        "last-owner-full"
+      ]
+    }
+  ],
+  "source_projection": "Since accepted reset8 only isolated new test header/CLI branches changed. Terminal addition inverse leaves surviving12 body/inputs identical. Production source since C04 differs only by three lines in MarkAllDirty;C04 no-reset repair/consumer/callback routes do not call reset,so retry and recreated-peer proofs reuse by exact dependency. Accepted historical evidence is not reported as fresh execution.",
+  "command": "python -B docs/streaming/readers/n14_m05_c05_aggregate_verify.py",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c05-aggregate-r1",
+  "timeouts_seconds": {
+    "reader": 1200
+  },
+  "acceptance": "All nine class gates,original22 finite cases,source/demand/world/epoch/incarnation joins,own GL contexts,independent negative controls,current canonical Release/provenance,receipt/index/ledger/commit/witness. Only C05 complete,M05 becomes5/8;C06-C08 and full S0-S6 remain OPEN.",
+  "C05_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

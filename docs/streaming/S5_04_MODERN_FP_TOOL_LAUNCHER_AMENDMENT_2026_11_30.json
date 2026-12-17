@@ -1,0 +1,98 @@
+{
+  "schema": "s5.04.modern-fp-tool-launcher-amendment.v1",
+  "preregistration_sha256": "7c9870f872878eaccbec5a62cc783423402c61bc81bf095525a518f60b2801cb",
+  "release_git_sha": "92cac596954d2ae2a1dce5bf1b22ae74668dbedd",
+  "r1_native_started": false,
+  "r1_scope": "Both wrappers rejected an unknown argument with argparse exit 2 before the desktop process started.",
+  "removed_argument": "--no-teleport-cruise",
+  "flight_wrapper_sha256": "13c1deb245f7086836c6d36cd63adc0484f79d08704f21df9de484dd86d8c77c",
+  "source_cli_command_proof": [
+    {
+      "lines": "2030-2039",
+      "observation": "Wrapper --resume defaults true; --teleport-cruise is store_true with default False."
+    },
+    {
+      "lines": "2199-2203",
+      "observation": "The unchanged room argv selects no scenario override; the default is empty."
+    },
+    {
+      "lines": "3437-3439",
+      "observation": "The unchanged no-fly branch forwards no-fly and no-hold-forward."
+    },
+    {
+      "lines": "3475-3480",
+      "observation": "With wrapper teleport_cruise false, the wrapper forwards native --no-teleport-cruise."
+    }
+  ],
+  "parser_only_check": "Both effective arg vectors parsed with the checked-in argparse declarations. The launcher main and the game were never called.",
+  "semantic_delta": "Remove the unsupported wrapper argument and keep its intended False setting via the existing default. No visual inputs, world inputs, criteria, or pose changes.",
+  "output_delta": "Preserve r1 receipts. Use runtime-r2 as the per-case engine artifact root and -r2 launcher command/log/exit receipts.",
+  "r1_artifact_sha256": {
+    "run-native-rooms.py": "fdc9c1eafcdbe3af6262318e77ce5e25255ad40f06338e799577ffd43c0810fa",
+    "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "runtime-installation.json": "4a9b4fc836e0f68712b0784fc3e6b25992f3af017fd924a78553e5d27a71339e",
+    "runtime-result.json": "494f1e3d3dc3e037e38f5cb394a5e7376be31eab0ec49efb72b38abd1995e785",
+    "native-lit/command.json": "8f39b8a827a3773d518d4b50b0a4482b1a0e10baa7a57f27b34460cf06991acd",
+    "native-lit/flight-run.log": "72b50e4f8cfef08d560a5ce43f49b5e813c5a2ff0bf8cb0470efae4f92194df8",
+    "native-lit/wrapper-exit.json": "9a0170b0a0dbd9ccb1d8424456831940af68b60599de4ffcc706905765468110",
+    "native-dark/command.json": "e0569ed0fe645a777d9f5fc66821a43ed3ac25bac19e579d2d8a82a51f562d14",
+    "native-dark/flight-run.log": "72b50e4f8cfef08d560a5ce43f49b5e813c5a2ff0bf8cb0470efae4f92194df8",
+    "native-dark/wrapper-exit.json": "51ffbae6886c6ecd69193c865f90ae54ba7a29a57d752534bdb901bfaac40a80"
+  },
+  "rooms": [
+    {
+      "room": "interior-lit",
+      "argv": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "tools/flight_sim_run.py",
+        "--world",
+        "ModernFpToolLit_46175ac4cQA",
+        "--require-existing-world",
+        "--seconds",
+        "45",
+        "--strict-no-relocation",
+        "--normal-shutdown",
+        "--no-fly",
+        "--no-hold-forward",
+        "--idle-sec",
+        "0",
+        "--no-metrics",
+        "--process-timeout",
+        "120",
+        "--report",
+        "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/native-lit/flight.json",
+        "--artifact-root",
+        "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/native-lit/runtime-r2"
+      ],
+      "parsed_teleport_cruise": false
+    },
+    {
+      "room": "interior-dark",
+      "argv": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "tools/flight_sim_run.py",
+        "--world",
+        "ModernFpToolDark_46175ac4cQA",
+        "--require-existing-world",
+        "--seconds",
+        "45",
+        "--strict-no-relocation",
+        "--normal-shutdown",
+        "--no-fly",
+        "--no-hold-forward",
+        "--idle-sec",
+        "0",
+        "--no-metrics",
+        "--process-timeout",
+        "120",
+        "--report",
+        "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/native-dark/flight.json",
+        "--artifact-root",
+        "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/native-dark/runtime-r2"
+      ],
+      "parsed_teleport_cruise": false
+    }
+  ]
+}

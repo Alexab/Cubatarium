@@ -5,7 +5,9 @@
 
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
+#include "Gui/Preview/PreviewRenderResources.h"
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -14,7 +16,9 @@
 #include <unordered_map>
 
 #include <glm/mat4x4.hpp>
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 
 typedef unsigned int GLuint;
 
@@ -22,15 +26,48 @@ namespace cutum
 {
 
 class UCreatureDefinitionStorage;
+class VisualAssetCensus;
 class USkinDefinitionStorage;
 class UCreatureTextureStorage;
 class UShaderManager;
 class ItemSurfaceRenderer;
+class RenderImageCensus;
 class IUCreatureVisual;
 struct ItemDrawRequest;
 struct ItemVisualInputs;
 class CreatureDrawQueue;
 struct CreatureGltfMeshAsset;
+struct PreviewRendererStorage;
+
+/// One optional observation of an ordinary skinned preview issue.
+struct CreaturePreviewSkinnedAudit
+{
+  size_t Issues{}, VertexCount{}, IndexCount{}, BoneCount{}, MeshHash{};
+  GLuint Program{}, ExpectedProgram{}, SubmittedTexture{}, Texture{}, VertexArray{};
+  GLuint Framebuffer{}, ColorAttachment{}, PaletteBuffer{};
+  int SamplerUnit{-1}, ActiveUnit{-1}, PaletteBinding{-1}, PaletteDeclaredBytes{};
+  std::array<int, 4> Viewport{};
+  glm::mat4 BoundMvp{0.f};
+  glm::vec2 Light{0.f};
+  glm::vec4 Tint{0.f};
+  float LitEnabled{}, FogEnabled{};
+  bool UniformsPresent{}, Overflow{};
+};
+
+class UCreaturePreviewSkinnedAuditScope
+{
+public:
+  explicit UCreaturePreviewSkinnedAuditScope(CreaturePreviewSkinnedAudit *audit) noexcept
+      : Previous(Current) { Current = audit; }
+  ~UCreaturePreviewSkinnedAuditScope() { Current = Previous; }
+  UCreaturePreviewSkinnedAuditScope(const UCreaturePreviewSkinnedAuditScope &) = delete;
+  UCreaturePreviewSkinnedAuditScope &operator=(const UCreaturePreviewSkinnedAuditScope &) = delete;
+
+  static inline thread_local CreaturePreviewSkinnedAudit *Current{};
+
+private:
+  CreaturePreviewSkinnedAudit *Previous;
+};
 
 class UCreaturePreviewRenderer
 {
@@ -40,6 +77,17 @@ public:
                            std::shared_ptr<UCreatureTextureStorage> textures,
                            std::shared_ptr<UShaderManager> shaderManager);
   ~UCreaturePreviewRenderer();
+  static std::shared_ptr<UCreaturePreviewRenderer> Create(
+      std::shared_ptr<UCreatureDefinitionStorage> species,
+      std::shared_ptr<USkinDefinitionStorage> skins,
+      std::shared_ptr<UCreatureTextureStorage> textures,
+      std::shared_ptr<UShaderManager> shaderManager);
+  void InspectVisualAssets(VisualAssetCensus &census) const;
+  void InspectGpuBuffers(TerrainGpuBufferCensus &out) const;
+  void InspectRenderImages(RenderImageCensus &out) const;
+  PreviewRendererStorage InspectOwnedStorage(const UCreatureDefinitionStorage *species,
+      const USkinDefinitionStorage *skins, const UCreatureTextureStorage *textures,
+      const UShaderManager *shaders) const noexcept;
 
   bool Initialize();
   void Shutdown();
@@ -178,22 +226,10 @@ private:
   std::function<void(const ItemDrawRequest &)> ItemSurfaceObserver;
   std::function<void(const IUCreatureVisual &)> SkeletonPoseObserver;
 
-  GLuint CubeVao{0};
-  GLuint CubeVbo{0};
-  GLuint CubeEbo{0};
-  GLuint HeadCubeVao{0};
-  GLuint HeadCubeVbo{0};
-  GLuint HeadCubeEbo{0};
-  GLuint BodyCubeVao{0};
-  GLuint BodyCubeVbo{0};
-  GLuint BodyCubeEbo{0};
-  GLuint RigidHeadCubeVao{0};
-  GLuint RigidHeadCubeVbo{0};
-  GLuint RigidHeadCubeEbo{0};
-  GLuint Fbo{0};
-  GLuint ColorTex{0};
-  GLuint DepthRbo{0};
+  PreviewCubeMesh Cube, HeadCube, BodyCube, RigidHeadCube;
+  PreviewRenderTarget Target;
   int FboSize{0};
+  bool FactoryOwner{false};
 };
 
 } // namespace cutum

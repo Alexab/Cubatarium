@@ -1,0 +1,264 @@
+{
+  "status": "PASS_C07_ALL_EIGHT_LOADED_ONLY_VERTICAL_CLOSURE_GATES",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C07",
+  "baseline_head": "20019318fb30f3899963934a5a734b6514c73063",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C07_EXECUTION_CONTRACT_2026_12_12.json",
+    "bytes": 5635,
+    "sha256": "f89358885ad087aa07fa61c59f176037e4a67f282c377f8a80b4fa0afae97990"
+  },
+  "coordinate_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C07_MINIMUM_GUARD_CONTRACT_2026_12_12.json",
+    "bytes": 1508,
+    "sha256": "30d24ceb831054c0d6941ab356f63760f0348cb2ef65ab415f7cd5e3b6502428"
+  },
+  "fixture_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C07_FIRE_EVENT_FIXTURE_ADDENDUM_2026_12_12.json",
+    "bytes": 883,
+    "sha256": "d11e3f525ccc62f3368f46a7fa39ce23d85f0166153384ce18bfea6ba3a36246"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c07-closure-r2\\verification.json",
+    "bytes": 24623,
+    "sha256": "ca77f45b9d3d5e2f22188a1e5b68a3b925d89d5cb1d9426b69ee39e9119098e9"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c07_closure_verify.py",
+    "bytes": 9203,
+    "sha256": "6328662dec557a47d4c2c334cff6cc05f78308450fc80553f7ec14b3f55c3135"
+  },
+  "source_sha256": "c0273b20f6def0ae70051c8617128e445a2d2c192e1ee5504717486a58277f82",
+  "verified_references": 68,
+  "reader_mutations_rejected": 8,
+  "original_cases": [
+    {
+      "id": "P01",
+      "gate": "Finite remaining writer-to-common-factory source map,loaded-only/vertical/raw classifications,actual before-write resident owner predicates."
+    },
+    {
+      "id": "P02",
+      "gate": "Real fluid fill loaded geometry versus missing slice/column/known AIR;no new horizontal owner or unsupported data discard."
+    },
+    {
+      "id": "P03",
+      "gate": "Both real falling overloads:ordinary/signed vertical transition creates at most same-XZ slice;lower coordinate boundary checked before subtracting1. Preserve original coordinate observation."
+    },
+    {
+      "id": "P04",
+      "gate": "Real first lower-slice allocation refusal preserves source block and existing horizontal owner;normal retry exact data,source closure stable."
+    },
+    {
+      "id": "P05",
+      "gate": "Actual material direct contact/fire/known AIR bridge and missing target omissions:loaded-only or same existing horizontal owner. No codec/generator-wide known label."
+    },
+    {
+      "id": "P06",
+      "gate": "Explicit raw/custom/foreign target/context omission and sticky unknown history controls,passive current source reads0 allocation;reuse accepted C03-C06 exact dependencies."
+    },
+    {
+      "id": "P07",
+      "gate": "Actual fixed state/source/manager/world/record and source/scope pricing;all affected original Release physics/source routes and canonical provenance."
+    },
+    {
+      "id": "P08",
+      "gate": "Independent all8 mapping/registered controls/source restoration,receipt/index/ledger/plan/commit/witness. C07 only,not numeric terrain or parent acceptance."
+    }
+  ],
+  "actual_cases": [
+    {
+      "detail": {
+        "known_AIR_not_materialized": true,
+        "loaded_fluid_data": 9,
+        "missing_horizontal_and_vertical_rejected": true,
+        "no_new_horizontal_owner": true
+      },
+      "id": "P02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "minimum": {
+          "C07_complete": false,
+          "definition_can_fall": false,
+          "minimum_source_retained": true,
+          "opposite_loaded_AIR": true,
+          "registry_can_fall": false,
+          "source_unchanged": true,
+          "status": "PASS_MINIMUM_FALLING_COORDINATE_GUARD"
+        },
+        "ordinary_signed_cases": [
+          {
+            "destination_data": 8,
+            "horizontal_columns": 1,
+            "ordinary_query_allocations": 0,
+            "passive_queries": 8,
+            "preallocation_witnesses": 1,
+            "registry_api": false,
+            "source_y": -16
+          },
+          {
+            "destination_data": 8,
+            "horizontal_columns": 1,
+            "ordinary_query_allocations": 0,
+            "passive_queries": 8,
+            "preallocation_witnesses": 1,
+            "registry_api": false,
+            "source_y": 0
+          },
+          {
+            "destination_data": 8,
+            "horizontal_columns": 1,
+            "ordinary_query_allocations": 0,
+            "passive_queries": 8,
+            "preallocation_witnesses": 1,
+            "registry_api": false,
+            "source_y": 16
+          },
+          {
+            "destination_data": 8,
+            "horizontal_columns": 1,
+            "ordinary_query_allocations": 0,
+            "passive_queries": 8,
+            "preallocation_witnesses": 1,
+            "registry_api": true,
+            "source_y": -16
+          },
+          {
+            "destination_data": 8,
+            "horizontal_columns": 1,
+            "ordinary_query_allocations": 0,
+            "passive_queries": 8,
+            "preallocation_witnesses": 1,
+            "registry_api": true,
+            "source_y": 0
+          },
+          {
+            "destination_data": 8,
+            "horizontal_columns": 1,
+            "ordinary_query_allocations": 0,
+            "passive_queries": 8,
+            "preallocation_witnesses": 1,
+            "registry_api": true,
+            "source_y": 16
+          }
+        ]
+      },
+      "id": "P03",
+      "passed": true
+    },
+    {
+      "detail": [
+        {
+          "actual_refusal": true,
+          "horizontal_columns": 1,
+          "ordinary_recovery_allocations": 0,
+          "registry_api": false,
+          "same_source_retry": true,
+          "source_preserved": true
+        },
+        {
+          "actual_refusal": true,
+          "horizontal_columns": 1,
+          "ordinary_recovery_allocations": 0,
+          "registry_api": true,
+          "same_source_retry": true,
+          "source_preserved": true
+        }
+      ],
+      "id": "P04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "direct_contact_loaded_only": true,
+        "fire_spread_loaded_only": true,
+        "known_AIR_same_owner_materialized": true,
+        "passive_queries": 8,
+        "unknown_target_not_created": true
+      },
+      "id": "P05",
+      "passed": true
+    },
+    {
+      "detail": {
+        "ordinary_query_allocations": 0,
+        "passive_queries": 8,
+        "raw_unknown_data_retained": true,
+        "unknown_history_preserved": true
+      },
+      "id": "P06",
+      "passed": true
+    },
+    {
+      "detail": {
+        "K02_complete": false,
+        "M06_complete": false,
+        "block_world_bytes": 1608,
+        "manager_bytes": 1056,
+        "record_payload_bytes": 240,
+        "source_align": 8,
+        "source_bytes": 72,
+        "state_align": 8,
+        "state_bytes": 40,
+        "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+        "streamer_bytes": 1632,
+        "world_bytes": 19744
+      },
+      "id": "P07",
+      "passed": true
+    }
+  ],
+  "baseline": {
+    "C07_complete": false,
+    "definition_can_fall": true,
+    "minimum_source_retained": true,
+    "opposite_loaded_AIR": true,
+    "registry_can_fall": true,
+    "source_unchanged": true,
+    "status": "OBSERVED_MINIMUM_FALLING_PREDICATES_BEFORE_COORDINATE_GUARD"
+  },
+  "production_delta": [
+    "src/World/Physics/FallingBlockRules.cpp",
+    "src/World/Physics/FallingBlockRulesRegistry.cpp"
+  ],
+  "original_production_projection_restored": true,
+  "new_fixed_fields": 0,
+  "new_heap_TLS_owners": 0,
+  "new_queues": 0,
+  "new_quotas": 0,
+  "new_production_source_scope_values": 0,
+  "compiler_stack_frame_or_process_bound_claimed": false,
+  "production_change": "Both falling CanFall overloads reject sourceY<=minWorldY before subtracting1. Actual minimum Release baseline returned true with opposite loaded AIR;guarded explicit/default CanFall/TryApply APIs retain data. All ordinary movement/source/destination preparation bodies unchanged. Fluid/material/transform loaded-only or existing horizontal predecessor closure proved without new known producer tags.",
+  "fresh_Release_routes": [
+    "falling_blocks_stability_test",
+    "fluid_fill_policy_test",
+    "material_reaction_rules_test",
+    "physics closure",
+    "core context",
+    "common creation source"
+  ],
+  "canonical_Release_current": true,
+  "historical_attempts": [
+    {
+      "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c07-closure-r1",
+      "status": "FIRE_EVENT_FIXTURE_ARGUMENT_FAIL",
+      "note": "Passed fire source as changed_pos instead of actual flammable target;corrected fixture matches original reaction test. Production material code unchanged."
+    }
+  ],
+  "C07_cases_complete": 8,
+  "C07_cases_total": 8,
+  "C07_complete": true,
+  "context_phases_complete": 7,
+  "context_phases_total": 8,
+  "K02_numeric_components_complete": 4,
+  "K02_numeric_components_total": 5,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "packages_complete": 35,
+  "packages_total": 42,
+  "execution_cards_remaining": 23,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C08: register finite closed numeric terrain predecessor+admitted union and full5-source same-world/frame/clock/context binding before code. C01-C07 actual producer contexts/loaded-only/vertical closure accepted;do not re-debug or substitute context/installed declarations/history for a future numeric ceiling. All missing/unknown/overflow/stale cases retain work and reject qualification. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+}

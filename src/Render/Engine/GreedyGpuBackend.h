@@ -2,15 +2,16 @@
 #define GREEDYGPUBACKEND_H
 
 #include "Render/Engine/GreedyVertexPool.h"
+#include "Render/Lighting/SectionLightDrawTable.h"
 #include "Render/Mesh/GreedyMeshBatch.h"
 #include "Render/Mesh/GreedyMeshVertex.h"
+#include "World/Chunks/ChunkManager.h"
 #include "World/Math/BlockTypes.h"
 #include <cstddef>
 #include <cstdint>
 #include <glm/glm.hpp>
-#include <vector>
 #include <unordered_set>
-#include "World/Chunks/ChunkManager.h"
+#include <vector>
 
 typedef unsigned int GLuint;
 typedef int GLsizei;
@@ -22,6 +23,7 @@ class UChunkMeshCache;
 
 struct GreedyGpuBatch
 {
+  std::shared_ptr<SectionRenderLightBinding> renderLightBinding;
   BlockId blockId{BLOCK_AIR};
   glm::ivec3 chunkCoord{0};
   /// Matches GreedyBatchRef.batchIndex for sort-order lookup without reupload.
@@ -115,6 +117,10 @@ struct PublicationDelta
 
 struct GreedyGpuPassCache
 {
+  void InspectGpuBuffers(class TerrainGpuBufferCensus &out) const;
+  template<class Inspector> void InspectCatalogRoots(Inspector &out) const
+  {for(const auto &batch:batches)out.DrawBatch(batch);}
+  SectionLightDrawTable LightDrawTable;
   std::vector<GreedyGpuBatch> batches;
   std::unordered_set<glm::ivec3, IVec3Hash> PendingGeometryDirty;
   /// Artifact epoch: geometry/material/light payload. Not bumped on order-only.
@@ -147,6 +153,7 @@ struct GreedyGpuPassCache
   bool IndirectCullReady{false};
   /// True when IndirectCmdsBuffer is authoritative for MultiDraw ranges.
   bool GpuCompactActive{false};
+  bool IndirectUsesLightRows{false};
   /// CPU drawInstanceCount synced from CullVisSsbo (lazy, fallback draws).
   bool CompactVisCpuSynced{false};
   /// Per-pass GPU compact cull probe / fail-open history (M04/A02).

@@ -1,0 +1,1120 @@
+{
+  "schema": "s4.02.limit.q03-q05.terrain-io-returned-storage.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "whole_runtime_memory_complete": false,
+  "source_base_sha": "6378b2734",
+  "source_commit": "9a9553eb15467728d1b20770eaa9c4e3178befb1",
+  "source_sha256": "f349efb8df75bf241ae61eebc0b757ae9a661cc11b66d7789e846e26b403ea41",
+  "executable_sha256": "dcbb395bf54d709032dd8e19834e8b2a37b85a71901e0cc6dc120689713e13e0",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-terrain-io-returned-storage/provenance.json",
+    "sha256": "5fddf72616b554838baf49cf9d4100af1a0bafc0895ae896e0f3e5fdcb30dba9"
+  },
+  "scope": {
+    "caller": "At the ordinary consumer boundary the returned vectors remain alive while the inspector observes the pending and ready queues. Slots are counted even when a caller vector is empty. Returned payloads and the increment in unique shared backing join the retained subtotal separately.",
+    "flag_worker": "At the ordinary light flag streaming write, the worker retains its column vector, quoted signature, path backing and streaming row. The 32-byte stack row is reported separately.",
+    "identity": "The same I/O owner and demand, batch or revision identifies the working, caller-held and accepted results in order.",
+    "limits": "The worker and caller subtotals describe consecutive checkpoints for the same result. The existing Q10 fixture supplies controlled active-worker and split-delivery overlap."
+  },
+  "negative_controls": {
+    "old_route_missing_caller_deliveries": {
+      "path": "build/desktop-msvc/s4-terrain-io-returned-storage/historical-rejection.log",
+      "sha256": "735f762bc227494cccc8cd598afc6f80e14bf0e3e59d974d45fc3f72035fa428"
+    },
+    "verifier_units": {
+      "path": "build/desktop-msvc/s4-terrain-io-returned-storage/verifier-tests.log",
+      "sha256": "fc9744cb8efe57fe358879698f8d4bc4f97c43471ad292b0219b30eed46e0caf"
+    },
+    "verifier_unit_count": 34,
+    "reordered_genuine_consumer_event": {
+      "path": "build/desktop-msvc/s4-terrain-io-returned-storage/returned-order-control/result.json",
+      "sha256": "332867e38b552bc91e8108c8ece522224fd0bf64fdcc84eda66d9339f5c286a3"
+    },
+    "ordering_control_logs": {
+      "positive": {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/returned-order-control/positive/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-084610.22544",
+        "sha256": "73431c4413401e7fb049a1e74a1320d7e7089fdf923f7ca89b45bdaba417aca1"
+      },
+      "consumed-before-returned": {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/returned-order-control/consumed-before-returned/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-084610.22544",
+        "sha256": "8e0ff256cf253732edc48af01fa84902eeb0cf6bdf47142e6490294b014a7486"
+      }
+    },
+    "fixture_scope": "Two actual save acknowledgements from separate drains share one control with queued cleanup. The isolated fixture adds an empty live load vector and verifies its capacity is still counted. Duplicate vector delivery remains rejected."
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "light_cache_certificate_test",
+      "ready_data_admission_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "async_relight_storage_test",
+      "async_relight_overflow_refusal_test",
+      "async_relight_pipeline_storage_test",
+      "async_relight_working_storage_test",
+      "async_relight_capture_domain_test",
+      "relight_compute_storage_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_capture_worker_handoff_test",
+      "mesh_worker_allocation_refusal_test",
+      "mesh_pre_credit_memory_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_enter_rejected_cpu_repair_test",
+      "mesh_soft_defer_hold_admission_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "allocator_owner_graph_test",
+      "allocator_worker_threads_test",
+      "allocator_returned_controls_test",
+      "generation_producer_retirement_test",
+      "scheduler_control_refusal_test",
+      "resident_generation_progress_test",
+      "generation_buffer_ownership_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "column_flow_scheduler_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_streamer_committed_column_test",
+      "negative_height_storage_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_worker_integration_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "chunk_lighting_propagation_test",
+      "mesh_schedule_retry_test",
+      "chunk_buffer_capture_test",
+      "worldgen_scatter_block_resolve_test",
+      "catalog_worker_retirement_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test",
+      "gpu_packed_first_reject_driver_test",
+      "gpu_packed_stale_dark_reject_driver_test",
+      "gpu_packed_expired_lit_reject_driver_test",
+      "gpu_packed_live_lit_reject_driver_test",
+      "gpu_relight_snapshot_driver_test",
+      "gpu_relight_snapshot_gl33_driver_test"
+    ],
+    "dedicated": [
+      "application_operation_storage_test",
+      "async_io_storage_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-terrain-io-returned-storage/cpu-ctest.log",
+      "sha256": "9809c5bd2f4f8ce98520d63e67b965abf0aef537e42098da8643036aa4ca96a9"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-terrain-io-returned-storage/gl-ctest.log",
+      "sha256": "18909d02336883f922706d6ffefc316b29eafb925c0f58bd586a8ab95a95bf83"
+    }
+  },
+  "dedicated_test_receipts": {
+    "application_operation_storage_test": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/application_operation_storage_test-runtime.json",
+        "sha256": "e2a76141034629408d29988487ab0b2e727817c0365cf522fd4d5cccbbab5866"
+      },
+      "log": {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/application_operation_storage_test.log",
+        "sha256": "aeb42475209b1108cfd9c0b33e066f2dbb658950b87fba3649f53226cac09d32"
+      }
+    },
+    "async_io_storage_test": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/async_io_storage_test.json",
+        "sha256": "f7e6d242c53b2e6f1348164239d7e98dd98d6b1b4878a346f2e16a2c2258d1da"
+      },
+      "log": {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/async_io_storage_test.log",
+        "sha256": "8f8e5e5494dfc9b7712043395aad8fc168f6e3bbf7c3cda7a4563aa6a6b1fb3f"
+      }
+    }
+  },
+  "catalog_worker_retirement_receipt": {
+    "path": "build/desktop-msvc/s4-terrain-io-returned-storage/catalog-worker-retirement.json",
+    "sha256": "ebbd17a7a41a6c827d40a6e5dc40412d206ed9757bd875dfab656672f7926aca"
+  },
+  "native": {
+    "world": "World_261",
+    "aggregate_smoke_status": "UNTESTED",
+    "components_not_passed": {
+      "visual": "UNTESTED",
+      "performance": "UNTESTED"
+    },
+    "scoped_checks": [
+      "runtime",
+      "build_provenance",
+      "startup",
+      "normal_shutdown",
+      "route",
+      "inspection",
+      "route_path"
+    ],
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "diagnostic_relocations_after_start": 0,
+    "normal_shutdown": "PASS",
+    "phase_checkpoints": 10,
+    "accepted_cohorts": {
+      "read": 1,
+      "write": 1,
+      "flags": 5
+    },
+    "largest_accepted_read_cohort": {
+      "active_workers": 4,
+      "cohort": 1,
+      "combined_shared_bytes": 6160,
+      "io_owner": 2156174568272,
+      "joined_requested_bytes": 6047448,
+      "kind": "read",
+      "ready": [
+        22,
+        0,
+        0
+      ],
+      "retained_requested_bytes": 4333024,
+      "retained_shared_bytes": 5736,
+      "returned": [
+        10,
+        0,
+        0
+      ],
+      "returned_backing_bytes": 1712080,
+      "returned_credit_aliases": 0,
+      "returned_credit_aliases_in_retained": 0,
+      "returned_shared_aliases_in_retained": 11,
+      "returned_slots_bytes": [
+        1920,
+        0,
+        0
+      ],
+      "schema": "terrain-io-returned-storage.v1",
+      "transferred": [
+        {
+          "coord": [
+            1,
+            4,
+            3
+          ],
+          "key": 1,
+          "kind": "read"
+        },
+        {
+          "coord": [
+            1,
+            3,
+            3
+          ],
+          "key": 1,
+          "kind": "read"
+        },
+        {
+          "coord": [
+            1,
+            0,
+            3
+          ],
+          "key": 1,
+          "kind": "read"
+        },
+        {
+          "coord": [
+            1,
+            -3,
+            3
+          ],
+          "key": 1,
+          "kind": "read"
+        },
+        {
+          "coord": [
+            1,
+            -4,
+            3
+          ],
+          "key": 1,
+          "kind": "read"
+        },
+        {
+          "coord": [
+            0,
+            4,
+            2
+          ],
+          "key": 2,
+          "kind": "read"
+        }
+      ],
+      "accepted_transfers": 6
+    },
+    "largest_accepted_write_cohort_with_shared_credit": {
+      "active_workers": 0,
+      "cohort": 1,
+      "combined_shared_bytes": 136,
+      "io_owner": 2156174568272,
+      "joined_requested_bytes": 100550,
+      "kind": "write",
+      "ready": [
+        0,
+        0,
+        0
+      ],
+      "retained_requested_bytes": 98350,
+      "retained_shared_bytes": 96,
+      "returned": [
+        0,
+        10,
+        0
+      ],
+      "returned_backing_bytes": 800,
+      "returned_credit_aliases": 9,
+      "returned_credit_aliases_in_retained": 0,
+      "returned_shared_aliases_in_retained": 1,
+      "returned_slots_bytes": [
+        0,
+        1360,
+        0
+      ],
+      "schema": "terrain-io-returned-storage.v1",
+      "transferred": [
+        {
+          "coord": [
+            8,
+            -4,
+            -4
+          ],
+          "key": 4998,
+          "kind": "write"
+        },
+        {
+          "coord": [
+            8,
+            -3,
+            -4
+          ],
+          "key": 4998,
+          "kind": "write"
+        },
+        {
+          "coord": [
+            8,
+            -2,
+            -4
+          ],
+          "key": 4998,
+          "kind": "write"
+        },
+        {
+          "coord": [
+            8,
+            -1,
+            -4
+          ],
+          "key": 4998,
+          "kind": "write"
+        },
+        {
+          "coord": [
+            8,
+            0,
+            -4
+          ],
+          "key": 4998,
+          "kind": "write"
+        },
+        {
+          "coord": [
+            8,
+            1,
+            -4
+          ],
+          "key": 4998,
+          "kind": "write"
+        }
+      ],
+      "accepted_transfers": 6
+    },
+    "largest_accepted_flag_cohort": {
+      "active_workers": 0,
+      "cohort": 1,
+      "combined_shared_bytes": 176,
+      "io_owner": 2156174568272,
+      "joined_requested_bytes": 99574,
+      "kind": "flags",
+      "ready": [
+        0,
+        11,
+        0
+      ],
+      "retained_requested_bytes": 99342,
+      "retained_shared_bytes": 136,
+      "returned": [
+        0,
+        0,
+        1
+      ],
+      "returned_backing_bytes": 80,
+      "returned_credit_aliases": 0,
+      "returned_credit_aliases_in_retained": 0,
+      "returned_shared_aliases_in_retained": 1,
+      "returned_slots_bytes": [
+        0,
+        0,
+        112
+      ],
+      "schema": "terrain-io-returned-storage.v1",
+      "transferred": [
+        {
+          "coord": [
+            0,
+            0,
+            0
+          ],
+          "key": 4,
+          "kind": "flags"
+        }
+      ],
+      "accepted_transfers": 1
+    },
+    "largest_accepted_flag_working_storage": {
+      "active_workers": 1,
+      "codec_scratch_bytes": 48,
+      "codec_stack_buffer_bytes": 32,
+      "coord": [
+        0,
+        0,
+        0
+      ],
+      "credit_aliases": 0,
+      "decoded_bytes": 0,
+      "encoded_bytes": 0,
+      "flag_column_count": 2,
+      "input_bytes": 0,
+      "io_owner": 2156174568272,
+      "joined_requested_bytes": 99206,
+      "key": 5,
+      "kind": "flags",
+      "path_bytes": 416,
+      "queued": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ready": [
+        0,
+        0,
+        0
+      ],
+      "retained_requested_bytes": 98422,
+      "retained_shared_bytes": 96,
+      "schema": "terrain-io-flag-working-storage.v1",
+      "shared_aliases": 1,
+      "shared_overlap_bytes": 24,
+      "worker_callable_bytes": 136,
+      "worker_capture_bytes": 64,
+      "worker_local_bytes": 544,
+      "worker_requested_bytes": 808,
+      "worker_shared_bytes": 64,
+      "consumed_same_result": true
+    },
+    "caller_deliveries": [
+      {
+        "active_workers": 4,
+        "cohort": 1,
+        "combined_shared_bytes": 6160,
+        "io_owner": 2156174568272,
+        "joined_requested_bytes": 6047448,
+        "kind": "read",
+        "ready": [
+          22,
+          0,
+          0
+        ],
+        "retained_requested_bytes": 4333024,
+        "retained_shared_bytes": 5736,
+        "returned": [
+          10,
+          0,
+          0
+        ],
+        "returned_backing_bytes": 1712080,
+        "returned_credit_aliases": 0,
+        "returned_credit_aliases_in_retained": 0,
+        "returned_shared_aliases_in_retained": 11,
+        "returned_slots_bytes": [
+          1920,
+          0,
+          0
+        ],
+        "schema": "terrain-io-returned-storage.v1",
+        "transferred": [
+          {
+            "coord": [
+              1,
+              4,
+              3
+            ],
+            "key": 1,
+            "kind": "read"
+          },
+          {
+            "coord": [
+              1,
+              3,
+              3
+            ],
+            "key": 1,
+            "kind": "read"
+          },
+          {
+            "coord": [
+              1,
+              0,
+              3
+            ],
+            "key": 1,
+            "kind": "read"
+          },
+          {
+            "coord": [
+              1,
+              -3,
+              3
+            ],
+            "key": 1,
+            "kind": "read"
+          },
+          {
+            "coord": [
+              1,
+              -4,
+              3
+            ],
+            "key": 1,
+            "kind": "read"
+          },
+          {
+            "coord": [
+              0,
+              4,
+              2
+            ],
+            "key": 2,
+            "kind": "read"
+          }
+        ],
+        "accepted_transfers": 6
+      },
+      {
+        "active_workers": 0,
+        "cohort": 1,
+        "combined_shared_bytes": 136,
+        "io_owner": 2156174568272,
+        "joined_requested_bytes": 100550,
+        "kind": "write",
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "retained_requested_bytes": 98350,
+        "retained_shared_bytes": 96,
+        "returned": [
+          0,
+          10,
+          0
+        ],
+        "returned_backing_bytes": 800,
+        "returned_credit_aliases": 9,
+        "returned_credit_aliases_in_retained": 0,
+        "returned_shared_aliases_in_retained": 1,
+        "returned_slots_bytes": [
+          0,
+          1360,
+          0
+        ],
+        "schema": "terrain-io-returned-storage.v1",
+        "transferred": [
+          {
+            "coord": [
+              8,
+              -4,
+              -4
+            ],
+            "key": 4998,
+            "kind": "write"
+          },
+          {
+            "coord": [
+              8,
+              -3,
+              -4
+            ],
+            "key": 4998,
+            "kind": "write"
+          },
+          {
+            "coord": [
+              8,
+              -2,
+              -4
+            ],
+            "key": 4998,
+            "kind": "write"
+          },
+          {
+            "coord": [
+              8,
+              -1,
+              -4
+            ],
+            "key": 4998,
+            "kind": "write"
+          },
+          {
+            "coord": [
+              8,
+              0,
+              -4
+            ],
+            "key": 4998,
+            "kind": "write"
+          },
+          {
+            "coord": [
+              8,
+              1,
+              -4
+            ],
+            "key": 4998,
+            "kind": "write"
+          }
+        ],
+        "accepted_transfers": 6
+      },
+      {
+        "active_workers": 0,
+        "cohort": 1,
+        "combined_shared_bytes": 176,
+        "io_owner": 2156174568272,
+        "joined_requested_bytes": 99574,
+        "kind": "flags",
+        "ready": [
+          0,
+          11,
+          0
+        ],
+        "retained_requested_bytes": 99342,
+        "retained_shared_bytes": 136,
+        "returned": [
+          0,
+          0,
+          1
+        ],
+        "returned_backing_bytes": 80,
+        "returned_credit_aliases": 0,
+        "returned_credit_aliases_in_retained": 0,
+        "returned_shared_aliases_in_retained": 1,
+        "returned_slots_bytes": [
+          0,
+          0,
+          112
+        ],
+        "schema": "terrain-io-returned-storage.v1",
+        "transferred": [
+          {
+            "coord": [
+              0,
+              0,
+              0
+            ],
+            "key": 4,
+            "kind": "flags"
+          }
+        ],
+        "accepted_transfers": 1
+      },
+      {
+        "active_workers": 0,
+        "cohort": 2,
+        "combined_shared_bytes": 176,
+        "io_owner": 2156174568272,
+        "joined_requested_bytes": 99574,
+        "kind": "flags",
+        "ready": [
+          0,
+          11,
+          0
+        ],
+        "retained_requested_bytes": 99342,
+        "retained_shared_bytes": 136,
+        "returned": [
+          0,
+          0,
+          1
+        ],
+        "returned_backing_bytes": 80,
+        "returned_credit_aliases": 0,
+        "returned_credit_aliases_in_retained": 0,
+        "returned_shared_aliases_in_retained": 1,
+        "returned_slots_bytes": [
+          0,
+          0,
+          112
+        ],
+        "schema": "terrain-io-returned-storage.v1",
+        "transferred": [
+          {
+            "coord": [
+              0,
+              0,
+              0
+            ],
+            "key": 5,
+            "kind": "flags"
+          }
+        ],
+        "accepted_transfers": 1
+      },
+      {
+        "active_workers": 0,
+        "cohort": 3,
+        "combined_shared_bytes": 136,
+        "io_owner": 2156174568272,
+        "joined_requested_bytes": 98726,
+        "kind": "flags",
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "retained_requested_bytes": 98494,
+        "retained_shared_bytes": 96,
+        "returned": [
+          0,
+          0,
+          1
+        ],
+        "returned_backing_bytes": 80,
+        "returned_credit_aliases": 0,
+        "returned_credit_aliases_in_retained": 0,
+        "returned_shared_aliases_in_retained": 1,
+        "returned_slots_bytes": [
+          0,
+          0,
+          112
+        ],
+        "schema": "terrain-io-returned-storage.v1",
+        "transferred": [
+          {
+            "coord": [
+              0,
+              0,
+              0
+            ],
+            "key": 8,
+            "kind": "flags"
+          }
+        ],
+        "accepted_transfers": 1
+      },
+      {
+        "active_workers": 0,
+        "cohort": 4,
+        "combined_shared_bytes": 136,
+        "io_owner": 2156174568272,
+        "joined_requested_bytes": 98726,
+        "kind": "flags",
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "retained_requested_bytes": 98494,
+        "retained_shared_bytes": 96,
+        "returned": [
+          0,
+          0,
+          1
+        ],
+        "returned_backing_bytes": 80,
+        "returned_credit_aliases": 0,
+        "returned_credit_aliases_in_retained": 0,
+        "returned_shared_aliases_in_retained": 1,
+        "returned_slots_bytes": [
+          0,
+          0,
+          112
+        ],
+        "schema": "terrain-io-returned-storage.v1",
+        "transferred": [
+          {
+            "coord": [
+              0,
+              0,
+              0
+            ],
+            "key": 10,
+            "kind": "flags"
+          }
+        ],
+        "accepted_transfers": 1
+      },
+      {
+        "active_workers": 0,
+        "cohort": 5,
+        "combined_shared_bytes": 136,
+        "io_owner": 2156174568272,
+        "joined_requested_bytes": 98726,
+        "kind": "flags",
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "retained_requested_bytes": 98494,
+        "retained_shared_bytes": 96,
+        "returned": [
+          0,
+          0,
+          1
+        ],
+        "returned_backing_bytes": 80,
+        "returned_credit_aliases": 0,
+        "returned_credit_aliases_in_retained": 0,
+        "returned_shared_aliases_in_retained": 1,
+        "returned_slots_bytes": [
+          0,
+          0,
+          112
+        ],
+        "schema": "terrain-io-returned-storage.v1",
+        "transferred": [
+          {
+            "coord": [
+              0,
+              0,
+              0
+            ],
+            "key": 11,
+            "kind": "flags"
+          }
+        ],
+        "accepted_transfers": 1
+      }
+    ],
+    "flag_worker_checkpoints": [
+      {
+        "active_workers": 1,
+        "codec_scratch_bytes": 48,
+        "codec_stack_buffer_bytes": 32,
+        "coord": [
+          0,
+          0,
+          0
+        ],
+        "credit_aliases": 0,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "flag_column_count": 1,
+        "input_bytes": 0,
+        "io_owner": 2156174568272,
+        "joined_requested_bytes": 99126,
+        "key": 4,
+        "kind": "flags",
+        "path_bytes": 416,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "retained_requested_bytes": 98350,
+        "retained_shared_bytes": 96,
+        "schema": "terrain-io-flag-working-storage.v1",
+        "shared_aliases": 1,
+        "shared_overlap_bytes": 24,
+        "worker_callable_bytes": 136,
+        "worker_capture_bytes": 56,
+        "worker_local_bytes": 544,
+        "worker_requested_bytes": 800,
+        "worker_shared_bytes": 64,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "codec_scratch_bytes": 48,
+        "codec_stack_buffer_bytes": 32,
+        "coord": [
+          0,
+          0,
+          0
+        ],
+        "credit_aliases": 0,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "flag_column_count": 2,
+        "input_bytes": 0,
+        "io_owner": 2156174568272,
+        "joined_requested_bytes": 99206,
+        "key": 5,
+        "kind": "flags",
+        "path_bytes": 416,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "retained_requested_bytes": 98422,
+        "retained_shared_bytes": 96,
+        "schema": "terrain-io-flag-working-storage.v1",
+        "shared_aliases": 1,
+        "shared_overlap_bytes": 24,
+        "worker_callable_bytes": 136,
+        "worker_capture_bytes": 64,
+        "worker_local_bytes": 544,
+        "worker_requested_bytes": 808,
+        "worker_shared_bytes": 64,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "codec_scratch_bytes": 48,
+        "codec_stack_buffer_bytes": 32,
+        "coord": [
+          0,
+          0,
+          0
+        ],
+        "credit_aliases": 0,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "flag_column_count": 1,
+        "input_bytes": 0,
+        "io_owner": 2156174568272,
+        "joined_requested_bytes": 99270,
+        "key": 8,
+        "kind": "flags",
+        "path_bytes": 416,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "retained_requested_bytes": 98494,
+        "retained_shared_bytes": 96,
+        "schema": "terrain-io-flag-working-storage.v1",
+        "shared_aliases": 1,
+        "shared_overlap_bytes": 24,
+        "worker_callable_bytes": 136,
+        "worker_capture_bytes": 56,
+        "worker_local_bytes": 544,
+        "worker_requested_bytes": 800,
+        "worker_shared_bytes": 64,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "codec_scratch_bytes": 48,
+        "codec_stack_buffer_bytes": 32,
+        "coord": [
+          0,
+          0,
+          0
+        ],
+        "credit_aliases": 0,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "flag_column_count": 1,
+        "input_bytes": 0,
+        "io_owner": 2156174568272,
+        "joined_requested_bytes": 99270,
+        "key": 10,
+        "kind": "flags",
+        "path_bytes": 416,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "retained_requested_bytes": 98494,
+        "retained_shared_bytes": 96,
+        "schema": "terrain-io-flag-working-storage.v1",
+        "shared_aliases": 1,
+        "shared_overlap_bytes": 24,
+        "worker_callable_bytes": 136,
+        "worker_capture_bytes": 56,
+        "worker_local_bytes": 544,
+        "worker_requested_bytes": 800,
+        "worker_shared_bytes": 64,
+        "consumed_same_result": true
+      },
+      {
+        "active_workers": 1,
+        "codec_scratch_bytes": 48,
+        "codec_stack_buffer_bytes": 32,
+        "coord": [
+          0,
+          0,
+          0
+        ],
+        "credit_aliases": 0,
+        "decoded_bytes": 0,
+        "encoded_bytes": 0,
+        "flag_column_count": 2,
+        "input_bytes": 0,
+        "io_owner": 2156174568272,
+        "joined_requested_bytes": 99278,
+        "key": 11,
+        "kind": "flags",
+        "path_bytes": 416,
+        "queued": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ready": [
+          0,
+          0,
+          0
+        ],
+        "retained_requested_bytes": 98494,
+        "retained_shared_bytes": 96,
+        "schema": "terrain-io-flag-working-storage.v1",
+        "shared_aliases": 1,
+        "shared_overlap_bytes": 24,
+        "worker_callable_bytes": 136,
+        "worker_capture_bytes": 64,
+        "worker_local_bytes": 544,
+        "worker_requested_bytes": 808,
+        "worker_shared_bytes": 64,
+        "consumed_same_result": true
+      }
+    ],
+    "empty_read_slots_observed_natively": false,
+    "cross_queue_credit_alias_observed_natively": false,
+    "phase_report": {
+      "path": "build/desktop-msvc/s4-terrain-io-returned-storage/retained-phases.json",
+      "sha256": "6312d61af517ca74983aba79defd67f06dde02d252a94a8b1ffbfbfafa1bc06a"
+    },
+    "route": {
+      "path": "build/desktop-msvc/s4-terrain-io-returned-storage/frontier/route.json",
+      "sha256": "49826cd0af8dd887abaaa3783914d25a2f7398f168c186d311e07d2e9e9d6d92"
+    },
+    "verdict": {
+      "path": "build/desktop-msvc/s4-terrain-io-returned-storage/frontier/smoke-verdict.json",
+      "sha256": "03d44cf1dc865f1a876d644d0734fdbb3b843b4d81c38eba9cbe8f36f5a90086"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s4-terrain-io-returned-storage/frontier/flight_sim_report.json",
+      "sha256": "e48c7758d3caf9098bb85d206a41c141068bd1f6b415b29b41c595ebacf9ca2e"
+    },
+    "phase_logs": [
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-084610.22544",
+        "sha256": "484172c46f16e750420494707882a8c0fd769931f096fdf861c67ad09004f540"
+      },
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-084754.22544",
+        "sha256": "56ac100bda2c85d5fb2df96ceb94abb18c493eb2dd15643176803cea56c1b4fb"
+      },
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-084804.22544",
+        "sha256": "7902ad8c76511706028cc934ed09f46c27be3400de5414bc21f8ee496a05b91d"
+      },
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-084832.22544",
+        "sha256": "6ceb3a908401c0baa4e4b60c80ff58286bdf52dbf48e298e2d4c13cc8b895021"
+      },
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-084922.22544",
+        "sha256": "de1be99596a6094262214f31d362f693714089a21eb50027d5275ef04119047e"
+      },
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-085028.22544",
+        "sha256": "ad8c0221c6840baef9f1bdc8b3053bc0c98578dc4ce5d3ae7eb5ae4c1f5221d1"
+      },
+      {
+        "path": "build/desktop-msvc/s4-terrain-io-returned-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-085155.22544",
+        "sha256": "5df982b4c2516480def75f2b0d2f7a26b873f49c6de2952d2d9c57097821f05c"
+      }
+    ]
+  },
+  "remaining": [
+    "Compose active receipt, cleanup, index and other executing I/O lifetimes with the existing returned and retained sources.",
+    "Compose remaining synchronous and alternate CPU/GPU mesh temporaries, later generation stages and relight solver scratch across their lifetime overlaps.",
+    "Complete E11/E12 driver and whole-process memory and the full S0–S6 native, backend, performance and visual acceptance."
+  ]
+}

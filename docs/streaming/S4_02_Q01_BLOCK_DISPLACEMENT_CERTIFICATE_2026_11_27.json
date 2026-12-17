@@ -1,0 +1,109 @@
+{
+  "schema": "cubatarium.s4.02.q01.block_displacement.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q01_L2_DISPLACED_BLOCK_WORK_PASS_Q01_L2_OPEN",
+  "scope": "Actual UWorld block physics retains a displaced material update before the full heap slot is replaced. With one active slot and one update per tick, the retained event reacts on tick two while unrelated work remains active. The reaction materializes real decoded AIR, registers a save owner, rebuilds collision and is recovered by fresh disk read. Direct terrain removal through the chunk manager retires the deferred record before loading a fresh incarnation. Twelve submissions while the limits are zero share one retained section, then resume when the consumer returns. World clear retires its block work.",
+  "ownership": "A retained cell belongs to one current loaded section or a one-face loaded owner for a boundary cell. At most one record per loaded section stores 5832 bits for the 18-cube volume and one cursor. Repeated checks of the same cell in that record coalesce. Active events carry the terrain incarnation in their admission key and validate it before use. No world scan is needed to find records. Section removal erases its record and world clear retires the entire queue.",
+  "negative_control": {
+    "base_release_exe_sha256": "3df4a37cc7ac09a34f7058c934fa55f917eafb1394603f4c5fe4823a5c261778",
+    "result": {
+      "completed_tick": 0,
+      "pressure_limit": 1,
+      "purged": 1
+    },
+    "failure": "displaced material work resumes automatically under sustained block queue pressure"
+  },
+  "remaining": "The native control exercises displaced material work, decoded AIR and real physical removal with exact reload. Extend targeted coverage to displaced falling checks, boundary owner selection, unload save veto and bounded work under sustained multi-section travel. Compose section records and active backing with warmup producers, relight, record-only, disk index and registry. The original workload matrix remains open at 23 of 42 packages.",
+  "release_tests": [
+    "block_update_queue_purge_test",
+    "block_update_queue_order_test",
+    "physics_budget_guard_test",
+    "deterministic_replay_test",
+    "falling_blocks_stability_test",
+    "material_reaction_rules_test",
+    "fluid_queue_drain_integration_test",
+    "negative_height_storage_test",
+    "decor_mesh_integration_test"
+  ],
+  "profiles": {
+    "flat": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "displaced_block_material": {
+        "completed_tick": 2,
+        "pressure_limit": 1,
+        "purged": 2
+      },
+      "displaced_block_lifecycle": {
+        "fresh_completed": true,
+        "paused_coalesced": true,
+        "removed": true,
+        "stale_ignored": true,
+        "world_retired": true
+      }
+    },
+    "full": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED"
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "639007ddb4902d6e9146528f29d612805ab2242d624bc6a9b28f08c9f78caa7e",
+  "build": {
+    "config": "Release",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "git_sha": "b6b46a7432ef5ed762af875f4efbd4b5ad44c1f1",
+    "exe_sha256": "7cf1c6d23df0304938a9c2151bc3cdcc190096702a92eea8339c00594a763618"
+  },
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q01-block-displacement-before-provenance.json": "ec05b3aaee58c37d8bfc800967dab8803f605f678dd206d32ea061d845cb98d7",
+    "build/desktop-msvc/s4-q01-block-displacement-before-flat/route.json": "79212ceabfc56882ecab1e35d6f2c4d6f8928f4ab7552822d931156ba40632a3",
+    "build/desktop-msvc/s4-q01-block-displacement-before-flat/terrain-save-probe/report.json": "6eb2e9679fffa7328ae4f9ae221baffdd1fc5a0163cd2fc2da65ce6533518312",
+    "build/desktop-msvc/s4-q01-block-displacement-before-build.log": "9a9cce5a6f9530bafa5f723f4685acc5f0b588158ef3d8e1db7de55fd08b0163",
+    "build/desktop-msvc/s4-q01-block-displacement-before-flat.log": "6033b237e02c91dff5d2f3e26ddd3c512a7cb1c0ca55494eb44ecbcefcecfd19",
+    "build/desktop-msvc/s4-q01-block-displacement-provenance.json": "bb7c97b893017480fa643da33faf70ce131f61c1aee85772b1d9b5ca6973d808",
+    "build/desktop-msvc/s4-q01-block-displacement-release.log": "ad0c3dc0f613a943ff6eac16d4389d3bbbc33206bf302a617e9a34999b1b5a9d",
+    "build/desktop-msvc/s4-q01-block-displacement-test-build.log": "c67ef8b274eef9a76f61d6dd43b2d1f6c041c988b11771c39a2bc0c5dbe6a37a",
+    "build/desktop-msvc/s4-q01-block-displacement-ctest.log": "7e186534a7920cd7114216f454ab74c9bc41dd227f502aa7df6d08cc279349ee",
+    "build/desktop-msvc/s4-q01-block-displacement-flat/route.json": "245ed3a083c1705f01abd7aa5b46a52fbac6dc2a6efb5d0700a6f27c0b6c0644",
+    "build/desktop-msvc/s4-q01-block-displacement-flat/smoke-verdict.json": "db31eac5f1f112c33dc5b0407546222612831542bd72160616b1ad014bfb56f2",
+    "build/desktop-msvc/s4-q01-block-displacement-flat/flight_sim_report.json": "1fbba584c273dd1c37e7e1e39947ac1fe5bbad2734bb8fa4917378f763aa2385",
+    "build/desktop-msvc/s4-q01-block-displacement-flat/desktop-normal-shutdown.json": "10294936c2d4ff97e0056d9d6d886f2f40f1731ff55d993a97add77fe9838d87",
+    "build/desktop-msvc/s4-q01-block-displacement-flat/generation-shutdown.json": "4f07ea290b16e0cf3d2928ad9e5d5db1245535331db8439a56f1df544ebd2f60",
+    "build/desktop-msvc/s4-q01-block-displacement-flat/legacy-gates.json": "84ced3841fe223dc37f6280c6c5acfff260786550dcd39b32809868cf2a4a8b1",
+    "build/desktop-msvc/s4-q01-block-displacement-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q01-block-displacement-flat.log": "47bc0eb2340648e3d7f72983841b3cb1a569203e217712277ff6cfa4e6e7d5ce",
+    "build/desktop-msvc/s4-q01-block-displacement-flat/terrain-save-probe/report.json": "9f084d7bcb3085bd0e691e0aed5b1ec468e8bbafc805156b73ed9434a1b4e5d9",
+    "build/desktop-msvc/s4-q01-block-displacement-full/route.json": "c80fa71cb74423d4d880e0e533f2e2efc943cbda6f09b8820f943bafc7259412",
+    "build/desktop-msvc/s4-q01-block-displacement-full/smoke-verdict.json": "b39dea5d11b9a9d8cb28fe44d4250b1251761f1c5711288c227357b08941c93d",
+    "build/desktop-msvc/s4-q01-block-displacement-full/flight_sim_report.json": "9397e45155fd1ea95ee1f8fe1c4cb3bfdb72bfa390697e6a959e73a8b6c371c9",
+    "build/desktop-msvc/s4-q01-block-displacement-full/desktop-normal-shutdown.json": "689949d05261c545a42023ffa9b342f48633b3392132bd950e2d739242d57ed2",
+    "build/desktop-msvc/s4-q01-block-displacement-full/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q01-block-displacement-full/legacy-gates.json": "616ac631ccd55f6e2d56b67ac7b975e547223624250b0923b564dd35bde3b9a4",
+    "build/desktop-msvc/s4-q01-block-displacement-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q01-block-displacement-full.log": "7ff45a95bbdeb2ebd8b20f35bdc02c42dea368c56f58787b13cbabb3a0e283ec"
+  }
+}

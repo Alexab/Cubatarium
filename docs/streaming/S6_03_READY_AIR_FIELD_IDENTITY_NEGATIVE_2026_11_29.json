@@ -1,0 +1,60 @@
+{
+  "schema": "engine-s6-03-ready-air-field-identity-certificate.v1",
+  "requirement": "S6.03 AIR without canonical field",
+  "scoped_control": "PASS",
+  "full_s6_03": "OPEN",
+  "checkpoint": "62b723038fe004cb0d41ae63590cd907f2e25d08",
+  "reviewed_primary_evidence_index_sha256": "34943e791e4452426cfe85501e18bb7d610e8a3442017b3e1d32ac54652d613b",
+  "source_build": "bd7719760e74ec69f45ebd040dfda264ceb23292",
+  "source_archive": "C:/Projects/Cubatarium/build/desktop-msvc/engine-air-source-removal-cold-restored-20261120-native",
+  "source_fixture_sha256": "d280fd20dba375780a8904813878bfc03bd8ca65b08ae9459dcbaedd30e5a25f",
+  "cached_source_camera_sha256": "b1b78c80d17ba0177b3c541a2d49ad6d6ca9a8d6a2384cb31a32ebc0350603ff",
+  "verified_persisted_voxel_sha256": "a0803ad3f7a7450489180af1ab64abd1666576f2c1f32da2559dba0dc9a89927",
+  "production_verifier": "tools/engine_source_camera_reference.py::evaluate",
+  "prior_controls": {
+    "source": "C:/Projects/Cubatarium/docs/streaming/engine_remediation_progress_2026_11_16.json",
+    "stale_cpu_source": "frame_bound_source_removal_and_cold_restore_counterexample_2026_11_20.negative_controls.stale_removed_source",
+    "stale_gpu_source": "precise_depth_primary_ray_native_mdi_source_2026_11_20.actual_trace_controls.stale_source_field",
+    "pending_air_field": "frame_bound_source_removal_and_cold_restore_counterexample_2026_11_20.negative_controls.unready_field",
+    "scope": "The retained stale removal replays already produce FAIL. The retained pending AIR control produces UNTESTED with no_pending_fields coverage missing. The new control exercises a ready AIR claim with no valid field identity."
+  },
+  "baseline": {
+    "status": "PASS",
+    "ready_paints": 1100,
+    "cached_positive_reproduced": true,
+    "copied_positive_reproduced": true,
+    "copied_camera_stream_sha256": "49d018556e951170c063156e4133535ab72435965c5001f556025e41b7c8f6a8"
+  },
+  "fault": {
+    "world_epoch": 4,
+    "frame_epoch": 65,
+    "sampled_air_cell": [22, -47, 51],
+    "physical": true,
+    "resident_geometry": false,
+    "ready": true,
+    "expected_and_recorded_block_light": 11,
+    "sky_light": 0,
+    "changed_records": 1,
+    "changed_field": "field_incarnation",
+    "from": 11,
+    "to": 0,
+    "copy_fault_sha256": "84232092f8da8dcd1ea278f027c7603a3e767d8eaaa8907c4e2eb8b24e211e4f",
+    "production_verdict": "FAIL",
+    "detected_faults": 1,
+    "observed_and_ready_paints": 1100,
+    "missing_coverage": []
+  },
+  "restored": {
+    "status": "PASS",
+    "complete_positive_reproduced": true,
+    "trace_bytes_restored_exactly": true,
+    "historical_inputs_sha256_unchanged": 11
+  },
+  "scope": "This tests the CPU camera verifier's rejection of one apparently ready native AIR paint with a missing field identity. The retained world action and persisted voxel are checked by the normal production reducer against historical inputs.",
+  "artifact": "build/desktop-msvc/scoped-s6-03-ready-air-field-identity-negative.json",
+  "artifact_sha256": "35b85d381b1375fc03d92d5405d37df19bec8185545aeaa7b49be5e3aa4d63b8",
+  "replay": ["python", "-B", "tools/engine_air_field_identity_control.py"],
+  "replay_deadline_seconds": 30,
+  "offline_python_tests": {"source_camera": 15, "air_border": 4, "air_field_evidence": 1},
+  "cmake_gl_or_game_run": false
+}

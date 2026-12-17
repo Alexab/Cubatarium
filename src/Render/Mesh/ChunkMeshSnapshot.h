@@ -4,12 +4,15 @@
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkInputStamp.h"
 #include "World/Chunks/ChunkManager.h"
+#include "World/Lighting/SectionRenderLightSnapshot.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Math/FluidCellState.h"
+#include "World/Mesh/Contracts/MeshLightInputs.h"
 #include "World/Mesh/Contracts/MeshNeighborPolicy.h"
 #include <array>
 #include <cstdint>
 #include <glm/glm.hpp>
+#include <optional>
 
 namespace cutum
 {
@@ -27,10 +30,13 @@ enum class MeshApplyStaleInputReason : uint8_t
   Light = 4,
 };
 
-/// Read-only voxel view for background meshing (center chunk + one-block
-/// shell). Shell faces are dense arrays (6 * CHUNK_SIZE^2), not hash maps.
+/// Read-only voxel view for background meshing (center chunk, adjacent
+/// shell and axial second geometry planes). Shell faces are dense arrays (6 *
+/// CHUNK_SIZE^2), not hash maps.
 struct ChunkMeshSnapshot
 {
+  static_assert(UChunk::kGeometryBoundaryDepth == 2,
+                "geometry provenance must cover both captured axial planes");
   static constexpr int kShellFaceCount = 6;
   static constexpr int kShellFaceCells = CHUNK_SIZE * CHUNK_SIZE;
   static constexpr int kShellCells = kShellFaceCount * kShellFaceCells;
@@ -40,25 +46,42 @@ struct ChunkMeshSnapshot
       kLightHaloSize * kLightHaloSize * kLightHaloSize;
 
   glm::ivec3 coord{0};
+  /// Capture-owner epoch, independent of worker submission and trace epochs.
+  /// Raw world captures have no mesh-cache epoch until an owner stamps them.
+  uint64_t sourceWorldEpoch{0};
+  /// Policy generation at capture time; zero denotes an unowned raw capture.
+  uint64_t sourceCaptureGeneration{0};
+  MeshLightInputs lightInputs{MeshLightInputs::Baked};
   std::array<BlockId, CHUNK_VOLUME> blocks{};
   std::array<uint8_t, CHUNK_VOLUME> fluid_packed{};
   std::array<uint8_t, CHUNK_VOLUME> light_packed{};
   std::array<BlockId, kShellCells> shellBlocks{};
+  /// Axial distance-2 geometry for NeighborHidesFace's transparent-solid
+  /// before/beyond rule. Geometry boundary clocks cover both planes; full
+  /// capture stamps remain conservative. Fluid/load-state reads still use
+  /// the adjacent plane.
+  std::array<BlockId, kShellCells> outerShellBlocks{};
   std::array<uint8_t, kShellCells> shellFluid{};
   /// Light-only radius-2 padded neighborhood; covers FaceLightPacked fallback.
   std::array<uint8_t, kLightHaloVolume> paddedLight{};
   /// Exact per-neighbor light samples used from the outer padded halo.
   std::array<uint64_t, kChunkMeshNeighborStampCount> lightHaloSignatures{};
-  /// Bit (dy+1)*9+(dz+1)*3+(dx+1): that ABSENT neighbor chunk is open sky
-  /// above a resident column (terrain streaming never materializes air-only
-  /// slices), so light samples inside it read as full sky instead of 0.
+  /// Bit (dy+1)*9+(dz+1)*3+(dx+1): that ABSENT neighbor chunk has proven open
+  /// sky from terrain/IO completion or lies above the world ceiling, so light
+  /// samples inside it read as full sky instead of 0.
   /// Without this, top faces on a chunk's upper layer (e.g. a beach at sea
   /// level y=63) sampled light 0 and rendered black.
   uint32_t openSkyAbsentMask{0};
   std::array<uint8_t, kShellCells> shellNeighborState{};
   uint64_t sourceRevision{0};
   std::array<ChunkInputStamp, kChunkMeshInputStampCount> inputStamps{};
+  std::shared_ptr<const uint64_t> worldGeometryIdentity;
+  WorldVerticalProfile geometryProfile;
+  SectionGeometryRenderInputs GeometryRenderInputs(
+      std::shared_ptr<const BlockDefinitionCatalog> catalog) const;
   bool inputStampsValid{false};
+  bool certifiedPaddedLight{false};
+  std::optional<SectionRenderLightSnapshot> renderLight;
   /// S4: versioned neighbor-missing overlay (not part of stamp equality).
   BoundaryOverlayState boundaryOverlay{};
   /// Temporary visibility for a first mesh captured while this slice's light
@@ -71,29 +94,25 @@ struct ChunkMeshSnapshot
   using NeighborVisualDrawableFn = bool (*)(void *ctx,
                                             glm::ivec3 neighbor_chunk);
 
-  /// True when an ABSENT face neighbor chunk is known open air, so its shared
-  /// boundary faces must be emitted instead of being hidden as Unknown:
-  ///  - below the configured world floor;
-  ///  - a horizontal (X/Z) neighbor slice above everything materialized in its
-  ///    column. Terrain columns only materialize slices up to their highest
-  ///    non-air slice (see TerrainColumnUtil), so at any height step across a
-  ///    chunk border the shorter column has no slice at the taller column's
-  ///    cy. Hiding those walls left see-through slits along chunk borders.
-  /// A column with no resident slice at all stays Unknown (not streamed yet).
-  /// If the neighbor slice later materializes, its ChunkInputStamp changes and
-  /// the mesh is rebuilt.
-  /// Absent chunk lying above a resident slice of its own column.
+  /// Legacy skylight fallback proof. Loaded internal AIR geometry alone must
+  /// not enable this predicate or introduce sky15 inside a roofed cavity.
   static bool IsAbsentOpenSkyChunk(const UBlockWorld &world,
                                    glm::ivec3 chunk_coord);
+  /// Geometry proof matching world stamp validation: loaded empty terrain
+  /// (including present AIR files), world exterior or owned absence evidence.
+  /// Unknown remains unknown; neighbor drawability does not grant evidence.
   static bool IsKnownAirAbsentFaceNeighbor(const UBlockWorld &world,
                                            glm::ivec3 neighbor_coord, int axis,
                                            int sign);
 
-  /// Geom/light stamp check. Optional drawable args are ignored (API symmetry
+  /// PhysicalField validates geometry/world/profile only; Baked also validates
+  /// sampled light. Optional drawable args are ignored (API symmetry
   /// with Capture call sites); SoftDefer visual flips do not invalidate.
   bool InputsStillValid(const UBlockWorld &world,
                         NeighborVisualDrawableFn neighbor_drawable = nullptr,
                         void *neighbor_drawable_ctx = nullptr) const;
+  static bool MeshInputStampMatchesWorld(const ChunkInputStamp &stamp,
+                                         const UBlockWorld &world);
 
   /// Post-N01 thrash autopsy: why InputsStillValid/catalog failed.
   /// Geom wins over Light if both halo stamps mismatch.
@@ -102,13 +121,15 @@ struct ChunkMeshSnapshot
       const std::array<ChunkInputStamp, kChunkMeshInputStampCount> &stamps,
       const UBlockWorld &world,
       const std::array<uint64_t, kChunkMeshNeighborStampCount>
-          &light_signatures);
+          &light_signatures,
+      bool certified_padded = false);
 
   static ChunkMeshSnapshot
   Capture(const UBlockWorld &world, glm::ivec3 chunkCoord,
           uint64_t sourceRevision,
           NeighborVisualDrawableFn neighbor_drawable = nullptr,
-          void *neighbor_drawable_ctx = nullptr);
+          void *neighbor_drawable_ctx = nullptr,
+          MeshLightInputs light_inputs = MeshLightInputs::Baked);
 
   BlockId GetBlock(glm::ivec3 worldPos) const;
   /// Same as GetBlock but never forces AIR under boundary overlay (R06).
@@ -122,6 +143,15 @@ struct ChunkMeshSnapshot
   FluidCellState GetFluid(glm::ivec3 worldPos) const;
   glm::ivec3 ChunkOrigin() const;
   NeighborLoadState GetNeighborLoadState(glm::ivec3 worldPos) const;
+
+private:
+  friend class UGreedyMesher;
+  static ChunkMeshSnapshot CaptureGeometry(const UBlockWorld &world,
+                                           glm::ivec3 coord);
+  static ChunkMeshSnapshot CaptureImpl(const UBlockWorld &world,
+                                       glm::ivec3 coord, uint64_t revision,
+                                       NeighborVisualDrawableFn drawable,
+                                       void *ctx, bool capture_light);
 };
 
 } // namespace cutum

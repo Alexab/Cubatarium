@@ -1,18 +1,32 @@
 #pragma once
 
 #include "Core/Progress/IUProgressSink.h"
+#include "World/Core/CooperativeTerrainBounds.h"
+#include "World/Core/CooperativeTerrainInputSource.h"
+#include "World/Core/CooperativeGenerationGrid.h"
+#include "World/Core/CooperativeTerrainDirectSource.h"
+#include "World/Core/CooperativeTerrainWorkerSource.h"
+#include "World/Core/CooperativeTerrainGenerationPlanSource.h"
+#include "World/IO/ColumnSaveReceipt.h"
 #include <chrono>
 #include <climits>
 #include <filesystem>
 #include <glm/glm.hpp>
 #include <string>
+#include <system_error>
+#include <unordered_map>
 #include <vector>
 
 namespace cutum
 {
+class WorldSaveRelocation;
 struct EnterWarmupStepSample;
+struct BlockDefinitionCatalog;
+struct ChunkPopulateResult;
+struct RuntimeTextInputSourceSnapshot;
 
 class UWorld;
+class UCore;
 
 struct CooperativeParallelGenState;
 
@@ -25,7 +39,39 @@ enum class WorldCoopKind
 
 class UWorldCooperativeSession
 {
+  friend void RunTerrainSaveFailureProbe(UCore &core);
+  friend struct CooperativeTerrainBoundsSourceProbe;
+  friend struct WorldOwnedStorageInspector;
+  friend struct CooperativeTerrainInputSourceProbe;
+  friend struct CooperativeTerrainDirectSourceProbe;
+  friend struct CooperativeTerrainWorkerSourceProbe;
+  friend struct CooperativeTerrainHandoffSourceProbe;
+  friend struct CooperativeTerrainLifecycleSourceProbe;
 public:
+  uint64_t GetTerrainLifecycleRevision() const noexcept {return TerrainLifecycleRevision;}
+  CooperativeTerrainWorkerSource ReadTerrainWorkerSource(const UWorld &world) const noexcept;
+  bool IsTerrainWorkerSourceCurrent(const UWorld &world,const CooperativeTerrainWorkerSource &source) const noexcept;
+  CooperativeTerrainDirectSource ReadTerrainDirectSource(const UWorld &world) const noexcept;
+  bool IsTerrainDirectSourceCurrent(const UWorld &world,const CooperativeTerrainDirectSource &source) const noexcept;
+  CooperativeTerrainInputSource ReadTerrainInputSource(const UWorld &world) const noexcept;
+  bool IsTerrainInputSourceCurrent(const UWorld &world,const CooperativeTerrainInputSource &source) const noexcept;
+  CooperativeTerrainGenerationPlanSource ReadTerrainGenerationPlanSource(const UWorld &world) const noexcept;
+  bool IsTerrainGenerationPlanSourceCurrent(const UWorld &world,const CooperativeTerrainGenerationPlanSource &source) const noexcept;
+  GenerationColumnSourceBank::AdmittedSummary ReadTerrainWorkerAdmittedSource(const UWorld &world) const noexcept;
+  bool IsTerrainWorkerAdmittedSourceCurrent(const UWorld &world,const GenerationColumnSourceBank::AdmittedSummary &source) const noexcept;
+  RuntimeTextInputSourceSnapshot ReadGenerationPlanTextStorage() const noexcept;
+  struct GenerationPoolDomain
+  {
+    const void *identity{};
+    std::size_t workers{},pending{},active{},requestBytes{},pendingBytes{},activeUpper{};
+    bool dispatchKnown{};
+  };
+  GenerationPoolDomain GetGenerationPoolDomain() const;
+  template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
+    out.BlockCatalog(Save.Catalog);const auto s=GetGenerationPoolDomain();
+    for(const auto &key:Gen.PlanTextKeys)out.CallerText(key);
+    out.PoolSnapshot("cooperative-generation",s.identity,{s.pending,s.active,s.workers},4);
+  }
   WorldCoopKind Kind{WorldCoopKind::Load};
   bool Active{false};
   bool ResumeStreamingAfterSave{true};
@@ -38,22 +84,67 @@ public:
   /// must not recreate streamer/worker pools before PrepareForShutdown.
   void BeginSave(UWorld &world, const std::string &world_folder_path,
                  bool resume_streaming_after_save = true);
+  void BeginStagedSave(UWorld &world, const std::string &staging_folder);
+  bool CanCommitStagedSave(const UWorld &world) const;
+  void CommitStagedSave(UWorld &world, std::string destination) noexcept;
   void BeginCreate(UWorld &world, const std::string &world_name,
                    bool prepare_visuals = true);
   /// @return true when the operation finished successfully.
-  bool Tick(UWorld &world, IUProgressSink &sink, int chunkBudget);
+  bool Tick(UWorld &world, IUProgressSink &sink, int chunkBudget,
+            WorldSaveRelocation *relocation = nullptr);
   /// Era31 I-T4: force-complete EnterGame load when visual cap reached.
   bool ForceCapEnterGameVisual(UWorld &world, IUProgressSink &sink);
+  const std::string &SaveError() const { return ErrorMessage; }
+  std::error_code SaveErrorCode() const { return SaveFailureCode; }
   void Cancel();
   void CancelBackgroundWorkers();
 
   /// When true, main-thread TickAsyncChunkSystems should not run (coop owns or
   /// quiesces workers).
   bool BlocksStreamingTick() const;
+  bool OwnsLoadColumnRelight() const noexcept
+  {
+    return Active && Kind == WorldCoopKind::Load && CurrentPhase == Phase::RelightColumns;
+  }
   /// Load/create bar-side enter visual warmup (MeshWarmup..PrepareView).
   bool IsEnterVisualWarmupActive() const;
 
 private:
+  void ResetForOperation();
+  void AdvanceTerrainLifecycle() noexcept;
+  uint64_t TerrainLifecycleRevision{};
+  void BeginInputSource(const UWorld &world) noexcept;
+  void NoteInputWorld(const UWorld &world) noexcept;
+  bool IsCooperativeDiskInputCurrent(const UWorld &world,glm::ivec3 coord,const std::string &folder,bool declared,bool column) const;
+  static std::optional<TerrainColumnRectangle> SpatialInputRectangle(glm::ivec3 center,int radius) noexcept;
+  void SealSpatialInput();
+  struct FInputState
+  {
+    const UWorld *World{};
+    std::weak_ptr<const uint64_t> Clock;
+    uint64_t Epoch{},PredecessorRevision{},PredecessorColumns{};
+    TerrainColumnRectangle SpatialRectangle;
+    WorldCoopKind Kind{WorldCoopKind::Load};
+    bool WorldBound{},LegacyKnown{},SpatialKnown{},SpatialPlan{};
+  };
+  FInputState Input;
+  void PublishDirectWriteSource(UWorld &world);
+  struct FDirectState
+  {
+    TerrainColumnRectangle Envelope;
+    WorldGenWriteExtent LastExtent;
+    uintptr_t LastProducer{};
+    uint64_t Revision{},Attempts{},Published{};
+    bool Unknown{};
+  };
+  FDirectState Direct;
+  std::shared_ptr<GenerationResultSourceOwner> WorkerSources;
+  const UWorld *WorkerWorld{};
+  std::weak_ptr<const uint64_t> WorkerClock;
+  TerrainColumnRectangle WorkerInstalled;
+  uint64_t WorkerInstallRevision{};
+  bool WorkerInstalledKnown{true};
+  void RecordWorkerInstallSource(const ChunkPopulateResult &result);
   void DrainPreparedViewMeshes(UWorld &world,
                                EnterWarmupStepSample &step_sample,
                                int meshBudget, int gateIters);
@@ -79,6 +170,7 @@ private:
     FinalizeWorld,
     ScanSaveChunks,
     DrainAsyncIo,
+    CopySaveSource,
     SaveChunks,
     SaveMetadataMarker,
     SaveMetadataUsers,
@@ -98,10 +190,15 @@ private:
   /// Incremental chunk-file scan (UX U2/S8): one directory batch per call
   /// under a wall budget instead of a full-directory sweep in one tick.
   /// Returns false while more batches remain.
-  bool ScanChunkFilesBatch(UWorld &world, double maxWallMs);
-  void ScanChunkFiles(UWorld &world);
+  bool ScanChunkFilesBatch(double maxWallMs);
   void ScanSaveChunkCoords(UWorld &world);
+  // Use the extents from the corresponding direct and worker configurations.
+  // Unknown generation extents leave the disk inputs measurable.
+  CooperativeTerrainBounds GetTerrainColumnBounds(
+      const std::optional<WorldGenWriteExtents> &extents) const;
   void InitGenerationGrid(UWorld &world, bool center_on_load_focus = false);
+  void InvalidateGenerationPlanSource() noexcept;
+  void PublishGenerationPlanSource(UWorld &world,const ProceduralSettings *worker_settings=nullptr) noexcept;
   void SealFluidInGenerationPatch(UWorld &world);
   /// S5: seals one row of chunks per call; returns false while more rows
   /// remain (multi-tick instead of a whole-patch sweep in one tick).
@@ -135,6 +232,8 @@ private:
   void HandlePrepareViewCreate(UWorld &world, IUProgressSink &sink, int budget);
   void HandlePrepareViewLoad(UWorld &world, IUProgressSink &sink, int budget);
   void HandlePhaseDrainAsyncIo(UWorld &world, IUProgressSink &sink, int budget);
+  void FailSave(UWorld &world, IUProgressSink &sink, const std::string &message);
+  void ReportSaveIoWait(UWorld &world, IUProgressSink &sink);
   void HandlePhaseSaveChunks(UWorld &world, IUProgressSink &sink, int budget);
   void HandlePhaseGenerateColumns(UWorld &world, IUProgressSink &sink,
                                   int budget);
@@ -145,6 +244,7 @@ private:
   std::chrono::steady_clock::time_point OperationStartedAt{};
   std::chrono::steady_clock::time_point PhaseStartedAt{};
   std::string FolderPath;
+  std::string StagedSaveSource;
   std::string TargetWorldName;
 
   // These options are supplied by the application runtime configuration and
@@ -157,10 +257,9 @@ private:
 
   std::vector<std::filesystem::path> ChunkFiles;
   size_t ChunkFileIndex{0};
+  size_t CompletedChunkFileCount{0};
   /// S8 incremental scan cursor.
-  std::filesystem::path ScanChunksDir;
-  bool ScanChunksActive{false};
-  std::vector<std::filesystem::path> ScanChunksBatch;
+  std::filesystem::directory_iterator ChunkScanCursor;
 
   std::string ChunksFileName;
 
@@ -194,7 +293,7 @@ private:
     int X;
     int Z;
   };
-  void EnsureParallelGenerationInfrastructure(UWorld &world);
+  bool EnsureParallelGenerationInfrastructure(UWorld &world);
   bool AdvanceParallelGeneration(UWorld &world, int budget);
 
   struct FSpatialState
@@ -239,6 +338,9 @@ private:
   FStreamingWarmupState StreamingWarmup;
   struct FGenState
   {
+    CooperativeTerrainGenerationPlanCapture PlanSource;
+    std::array<std::string,4> PlanTextKeys;
+    bool GridReady{false};
     int GenCenterX{0};
     int GenCenterZ{0};
     int GenPatchMinX{0};
@@ -258,9 +360,15 @@ private:
   struct FSaveState
   {
     std::vector<glm::ivec3> SaveChunkCoords;
+    std::unordered_map<glm::ivec3, TerrainColumnSaveStamp, IVec3Hash>
+        WrittenColumns;
+    std::shared_ptr<const BlockDefinitionCatalog> Catalog;
+    int MinY{0}, MaxY{-1};
     size_t SaveChunkIndex{0};
     bool SaveUsesTerrainColumns{false};
     int SaveDrainIoFrames{0};
+    uint64_t LightFlagsRevision{0};
+    std::chrono::steady_clock::time_point IoWaitStartedAt{};
   };
   FSaveState Save;
   struct FRelightState
@@ -286,6 +394,7 @@ private:
   bool NeedsProceduralFill{false};
   bool Failed{false};
   std::string ErrorMessage;
+  std::error_code SaveFailureCode;
   Phase LastDiagPhase{Phase::Done};
   CooperativeParallelGenState *ParallelGen{nullptr};
 };

@@ -6,6 +6,21 @@
 
 namespace cutum
 {
+namespace
+{
+bool HasDecodedColumnData(const UBlockWorld &world, glm::ivec3 ground,
+                          int max_y, int min_y)
+{
+  if (max_y < min_y)
+    return false;
+  for (int cy = FloorDiv(min_y, CHUNK_SIZE); cy <= FloorDiv(max_y, CHUNK_SIZE);
+       ++cy)
+    if (!world.GetChunkManager().HasDecodedTerrainSlice(
+            {ground.x, cy, ground.z}))
+      return false;
+  return true;
+}
+} // namespace
 
 bool TerrainColumnNeedsFill(const UBlockWorld &world, int worldX, int worldZ,
                             int maxWorldY, int minWorldY)
@@ -14,6 +29,10 @@ bool TerrainColumnNeedsFill(const UBlockWorld &world, int worldX, int worldZ,
   {
     return true;
   }
+  if (HasDecodedColumnData(world,
+                           UChunkManager::WorldToChunk({worldX, 0, worldZ}),
+                           maxWorldY, minWorldY))
+    return false;
   for (int y = minWorldY; y <= maxWorldY; ++y)
   {
     if (world.GetBlock(glm::ivec3(worldX, y, worldZ)) != BLOCK_AIR)
@@ -22,6 +41,27 @@ bool TerrainColumnNeedsFill(const UBlockWorld &world, int worldX, int worldZ,
     }
   }
   return true;
+}
+
+bool IsTerrainColumnSaveCandidate(const UBlockWorld &world, glm::ivec3 column,
+                                  int max_y, int min_y)
+{
+  const auto &chunks = world.GetChunkManager();
+  if (!chunks.HasResidentGeometryColumn(column))
+    return HasDecodedColumnData(world, column, max_y, min_y);
+
+  // Generation can place isolated blocks across the edge of its footprint.
+  // Such fragments do not own a terrain column. Keep every disk-backed or
+  // unresolved column subject to the normal completeness check. Both save
+  // paths also collect ModifiedChunks independently of this enumeration.
+  const int base = FloorDiv(min_y, CHUNK_SIZE);
+  if (max_y < min_y || chunks.HasLoadedTerrainSlice({column.x, base, column.z}) ||
+      chunks.HasUnresolvedTerrainColumnRead(column))
+    return true;
+  for (int cy = base + 1; cy <= FloorDiv(max_y, CHUNK_SIZE); ++cy)
+    if (chunks.HasDecodedTerrainSlice({column.x, cy, column.z}))
+      return true;
+  return false;
 }
 
 int GetHighestNonAirChunkSlice(const UBlockWorld &world, glm::ivec3 groundCoord,
@@ -71,6 +111,22 @@ int GetRequiredTerrainColumnTopCy(const UBlockWorld &world, glm::ivec3 groundCoo
   return std::min(topCy, maxCy);
 }
 
+int GetHighestTerrainSliceForSave(const UBlockWorld &world, glm::ivec3 ground,
+                                  int max_y, int min_y)
+{
+  const int non_air = GetHighestNonAirChunkSlice(world, ground, max_y, min_y);
+  int decoded = kNoTerrainChunkSlice;
+  for (int cy = FloorDiv(min_y, CHUNK_SIZE); cy <= FloorDiv(max_y, CHUNK_SIZE);
+       ++cy)
+    if (world.GetChunkManager().HasDecodedTerrainSlice(
+            {ground.x, cy, ground.z}))
+      decoded = cy;
+  return decoded > non_air &&
+                 IsTerrainChunkComplete(world, ground, max_y, decoded, min_y)
+             ? decoded
+             : non_air;
+}
+
 void MaterializeTerrainColumnSliceRange(UBlockWorld &world, glm::ivec3 groundCoord,
                                       int fromCy, int toCy)
 {
@@ -84,8 +140,9 @@ void MaterializeTerrainColumnSliceRange(UBlockWorld &world, glm::ivec3 groundCoo
   }
   for (int cy = fromCy; cy <= toCy; ++cy)
   {
-    world.GetChunkManager().EnsureChunk(
-        glm::ivec3(groundCoord.x, cy, groundCoord.z));
+    const glm::ivec3 slice(groundCoord.x, cy, groundCoord.z);
+    if (!world.GetChunkManager().HasLoadedTerrainSlice(slice))
+      world.GetChunkManager().EnsureChunk(slice);
   }
 }
 
@@ -124,7 +181,7 @@ bool AreTerrainColumnSlicesLoaded(const UBlockWorld &world,
   int highestLoadedCy = kNoTerrainChunkSlice;
   for (int cy = minCy; cy <= maxCy; ++cy)
   {
-    if (world.GetChunkManager().HasChunk(
+    if (world.GetChunkManager().HasLoadedTerrainSlice(
             glm::ivec3(groundCoord.x, cy, groundCoord.z)))
     {
       highestLoadedCy = cy;
@@ -149,7 +206,7 @@ bool AreTerrainColumnSlicesLoaded(const UBlockWorld &world,
   requiredCy = std::min(requiredCy, maxCy);
   for (int cy = minCy; cy <= requiredCy; ++cy)
   {
-    if (!world.GetChunkManager().HasChunk(
+    if (!world.GetChunkManager().HasLoadedTerrainSlice(
             glm::ivec3(groundCoord.x, cy, groundCoord.z)))
     {
       return false;
@@ -162,7 +219,8 @@ bool IsTerrainChunkComplete(const UBlockWorld &world, glm::ivec3 groundCoord,
                             int maxWorldY, int minimumSliceCy,
                             int minWorldY)
 {
-  if (groundCoord.y != 0)
+  if (groundCoord.y != 0 ||
+      world.GetChunkManager().HasUnresolvedTerrainColumnRead(groundCoord))
   {
     return false;
   }
@@ -171,6 +229,8 @@ bool IsTerrainChunkComplete(const UBlockWorld &world, glm::ivec3 groundCoord,
   {
     return false;
   }
+  if (HasDecodedColumnData(world, groundCoord, maxWorldY, minWorldY))
+    return true;
   for (int lx = 0; lx < CHUNK_SIZE; ++lx)
   {
     for (int lz = 0; lz < CHUNK_SIZE; ++lz)

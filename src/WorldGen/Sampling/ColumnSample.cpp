@@ -1,4 +1,7 @@
 #include "WorldGen/Sampling/ColumnSample.h"
+#include "WorldGen/Core/RuntimeSettingsText.h"
+#include "WorldGen/Core/SettingsTextBudget.h"
+#include "WorldGen/Core/PipelineRetainedStorage.h"
 
 #include "WorldGen/Sampling/BiomeSource.h"
 #include "WorldGen/Sampling/OverworldHeightSampler.h"
@@ -10,6 +13,14 @@ namespace cutum
 
 namespace
 {
+
+ProceduralSettings MakeSamplingSettingsSnapshot(const ProceduralSettings &source)
+{
+  USettingsTextBudget text_budget(source);
+  ProceduralSettings result=source;
+  ReleaseRuntimeSettingsText(result);
+  return result;
+}
 
 float HeightNormFromY(int surface_y, int sea_level, int max_height)
 {
@@ -37,8 +48,25 @@ UColumnSampleBuilder::UColumnSampleBuilder(
     const UBiomeSampler *biome_sampler, const ProceduralSettings &settings,
     const IWorldGenBiomeSource *biome_source)
     : HeightSampler(height_sampler), BiomeSampler(biome_sampler),
-      Settings(settings), BiomeSource(biome_source)
+      Settings(MakeSamplingSettingsSnapshot(settings)), BiomeSource(biome_source)
 {
+}
+
+size_t UColumnSampleBuilder::GetRetainedSeedTextCapacityBytes() const
+{
+  const auto data=reinterpret_cast<uintptr_t>(Settings.SeedText.data());
+  const auto object=reinterpret_cast<uintptr_t>(&Settings.SeedText);
+  return data>=object && data-object<sizeof(Settings.SeedText) ? 0 : Settings.SeedText.capacity()+1;
+}
+
+size_t UColumnSampleBuilder::GetRetainedSettingsTextCapacityBytes() const
+{ return RuntimeSettingsTextCapacityBytes(Settings); }
+
+size_t UColumnSampleBuilder::GetRetainedSettingsAlignmentSlack() const noexcept
+{
+  size_t result=0;for(const auto *text:{&Settings.SeedText,&Settings.WorldGenPackId,&Settings.WorldGenPresetId})
+    result+=PipelineStlAlignmentSlack(ExternalStringCapacityBytes(*text));
+  return result;
 }
 
 ColumnSampleContext UColumnSampleBuilder::Build(int world_x, int world_z) const
@@ -80,7 +108,7 @@ ColumnSampleContext UColumnSampleBuilder::Build(int world_x, int world_z) const
                          Settings.SeaLevel, Settings.MaxHeight);
   ctx.DominantBiome = DominantBiome(ctx.Biomes);
   ctx.SurfaceBiomeHandle = PickSurfaceBiomeHandle(world_x, world_z, ctx.Biomes);
-  ctx.SurfaceBiomeKey = BiomeKeyForHandle(ctx.SurfaceBiomeHandle);
+  ctx.SurfaceBiomeKey = BiomeKeyRefForHandle(ctx.SurfaceBiomeHandle);
   ctx.SurfaceY = BiomeSampler->RefineSurfaceY(
       world_x, world_z, ctx.PreliminarySurfaceY, Settings, ctx.Biomes);
   ctx.HeightNorm =

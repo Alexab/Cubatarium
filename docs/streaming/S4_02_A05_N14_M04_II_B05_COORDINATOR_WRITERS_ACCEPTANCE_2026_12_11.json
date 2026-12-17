@@ -1,0 +1,112 @@
+{
+  "schema": "s4.02.original-b05-coordinator-writers-precommit-acceptance.v1",
+  "status": "PASS_ORIGINAL_B05_C01_C08_PENDING_COMMITTED_WITNESS",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-final-aggregate-r1\\verification.json",
+    "sha256": "066e0655460097608dda0e278e01c136a0f974f9cc6fd2d238f20ecd330f0f2d",
+    "bytes": 1158920
+  },
+  "aggregate_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_FINAL_AGGREGATE_CONTRACT_2026_12_11.json",
+    "sha256": "5ba70512380f84c1cb6c3c17a595e35b3e7f2a15f33c0fbdd06c9aefddd8b804",
+    "bytes": 2627
+  },
+  "original_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COORDINATOR_WRITERS_CONTRACT_2026_12_11.json",
+    "sha256": "89b8f2abf4f1f7b8de149d79754018112308d6316d9f0641e91ca43b2602db61",
+    "bytes": 12389
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\b05_final_aggregate.py",
+    "sha256": "5f4114ffc061e1811e8d76e972ad9fa92a3cba4a2fa8bfbea8b3ed7a12104109",
+    "bytes": 16156
+  },
+  "current_source_sha256": "e21a3b4536263f4fea65831ad662ea7a890061431e9c7d2e526cf3003ce7059d",
+  "operations": 51,
+  "callback_refusals_original": 108,
+  "callback_refusals_additional": 12,
+  "physical_refusals": 817,
+  "total_refusal_positions": 937,
+  "predecessor_release_processes": 54,
+  "predecessor_native_ids": 57,
+  "coordinator_native_cases": 15,
+  "physical_inventory": 42,
+  "coordinator_rows": 9,
+  "gated_rows": 12,
+  "original_gates": [
+    {
+      "id": "C01",
+      "status": "PASS",
+      "requirement": "Freeze actual complete42 physical inventory,9 coordinator E01-E09 rows and12 gated G01-G12,aliases/owner/input/dominance/effect/consumer. Classifications remain navigation,not production source or supported bound."
+    },
+    {
+      "id": "C02",
+      "status": "PASS",
+      "requirement": "Before production source changes execute real cache HoldSoftDeferFirstMesh with normal installed coordinator callback in actual Full and Flat worlds. Save exact ordinary request sequence,common before-node source,data/hold/intent/owner and same-key repeat. Expected missing coordinator semantic source is a baseline,not full B05 acceptance."
+    },
+    {
+      "id": "C03",
+      "status": "PASS",
+      "requirement": "All E01-E09 real callback inputs/actual cold-hot-dominated-noncreating branches,current physical publication/progress/face debt/neighbor consumer. Fix actual baseline operation IDs and original ordinary allocation arrays before denial. No impossible cold cases obtained by erasing accepted publication or record."
+    },
+    {
+      "id": "C04",
+      "status": "PASS",
+      "requirement": "One fresh process per original measured allocation cutoff for every finite reachable operation. Same unchanged operation retry preserves data/intent/debt/repair/predecessor and reaches actual successor;do not shrink original arrays or discard accepted state. After two failed hypotheses map producer->queue->owner->install->consumer."
+    },
+    {
+      "id": "C05",
+      "status": "PASS",
+      "requirement": "All valid demand regimes:authorityOFF/cutoverOFF,authorityON/cutoverOFF,default authorityON/cutoverON. Real zero/all six mask bits,legacy clear/default per-section sole-writer,multiple Y slices/four horizontal neighbors and vertical successor,actual coalescing/generation and unknown-peer noncreation. Register finite exact membership before fixture implementation;M05 full signed envelope stays open."
+    },
+    {
+      "id": "C06",
+      "status": "PASS",
+      "requirement": "Genuine omission of actual E01 coordinator producer gives semantic-source FAIL while independent data/hold/intent/common accounting survives;byte-exact restoration. Foreign/missing/stale/expired/frame/epoch/owner/input/overflow contexts reject qualification. Eight passive queries in supported/unknown states allocate0 and preserve strong counts. Record/node/sentinel304 unchanged and fixed source/root bytes explicitly priced;full portable ABI stays B06."
+    },
+    {
+      "id": "C07",
+      "status": "PASS",
+      "requirement": "At final source run affected original Release routes and exact dependency checks for accepted B01-B04. Required real rendering branches need actual current canonical Full/Flat GL/native evidence or exact unchanged source proof;reuse accepted branch receipts only at unchanged dependencies. No full accepted audit restart."
+    },
+    {
+      "id": "C08",
+      "status": "PASS",
+      "requirement": "Independent source/raw/allocation/owner/inventory/actual queue/physical consumer/negative control/exact restoration reader maps C01-C08,E01-E09,G01-G12. Receipt->index/ledger/plan->commit->committed witness required. Only then M04 becomes5/8;B06-B08/M04/N14/A05 and all S0-S6 remain OPEN."
+    }
+  ],
+  "reader_negative_controls": [
+    {
+      "case": "O01/0",
+      "mutation": "semantic_source_before_node",
+      "rejected": true
+    },
+    {
+      "case": "O03/0",
+      "mutation": "ordinary_refusals",
+      "rejected": true
+    },
+    {
+      "case": "U16-g05-queued-standard-full",
+      "mutation": "native_profile",
+      "rejected": true
+    }
+  ],
+  "source_identity_rule": "Current engine/source and canonical proof plus explicit test-only include-closure reuse; all historical actual EXE/source/provenance identities retained. No prior startup or interrupted attempt relabeled current.",
+  "required_postcommit_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-final-aggregate-r1\\committed-preacceptance-witness.json",
+  "B05_complete": false,
+  "C07_complete": false,
+  "C08_complete": false,
+  "M04_cases": "4/8 UNTIL_COMMITTED_WITNESS",
+  "M04_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "remaining_M04_cases": [
+    "B05 witness",
+    "B06",
+    "B07",
+    "B08"
+  ],
+  "next_action": "Commit receipt/index/queue ledger/plan, verify committed source and all4606 immutable joins, produce committed witness; only then set B05 complete and M04 5/8. All original S0-S6 remains."
+}

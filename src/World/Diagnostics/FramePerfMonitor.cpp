@@ -15,6 +15,7 @@
 #include "World/Lighting/GpuBlocklightFlood.h"
 #include "World/Lighting/GpuSkylightColumnSeed.h"
 #include "World/Mesh/Contracts/MeshPublishContract.h"
+#include "World/Persistence/WorldPersistence.h"
 #include "World/Physics/PhysicsTelemetry.h"
 #include "World/Streaming/StreamIngressPolicy.h"
 #include "World/Streaming/UnderfeetTelemetryPolicy.h"
@@ -36,7 +37,7 @@
 
 // Psapi depends on the Win32 types declared above. Keep this SDK include group
 // separate.
-#include <psapi.h>
+#include "Core/Memory/WindowsProcessMemory.h"
 #pragma comment(lib, "psapi.lib")
 #else
 #include <unistd.h>
@@ -46,6 +47,24 @@ namespace cutum
 {
 namespace
 {
+
+// The desktop bound probe validates uUseSurfaceSectionLight on the
+// current program. Both preview branches in fshader_greedy require it off.
+// Keep the independent world policy bit for mesh lifecycle diagnostics.
+template <class Record>
+bool PhysicalPreviewBypassed(const Record &r)
+{
+#if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
+  return false;
+#else
+  const auto &e = r.renderer_pixel_opaque_bound_field;
+  return e.requested && e.captured && e.valid && e.cpu_matches &&
+         e.frame_epoch == r.frame_epoch && e.world_epoch != 0 &&
+         e.world_epoch == r.renderer_pixel_opaque_world_epoch &&
+         e.field_incarnation && e.geometry_incarnation && e.program &&
+         r.renderer_pixel_opaque_vertex_light_preview == 0;
+#endif
+}
 
 struct Session
 {
@@ -1078,6 +1097,11 @@ struct FrameNumbers
   double rss_mb{0.0};
   double private_mb{0.0};
   int chunk_count{0};
+  size_t resident_terrain_columns{0};
+  size_t resident_geometry_columns{0};
+  size_t streaming_column_records{0};
+  size_t pending_light_ranges{0};
+  TerrainRelightQueueSizes terrain_relight_queues{};
   uint64_t greedy_vertices{0};
   int mesh_completed_n{0};
   int mesh_completed_cap{0};
@@ -1224,6 +1248,7 @@ struct FrameNumbers
   double dark_face_dist{0.0};
   uint64_t gpu_mesh_vbo_dispatch{0};
   uint64_t gpu_light_seed_apply{0};
+  uint64_t cpu_light_seed_apply{0};
   uint64_t gpu_mask_readback{0};
   uint64_t gpu_transparent_sort_readback{0};
   uint64_t gpu_cull_stats_readback{0};
@@ -2192,23 +2217,24 @@ FrameNumbers Compute(UWorld &world, double swap_wait_ms, double frame_wall_ms,
   if (s.FramesSinceMemSample >= 30)
   {
 #ifdef _WIN32
-    PROCESS_MEMORY_COUNTERS_EX pmc{};
-    pmc.cb = sizeof(pmc);
-    if (GetProcessMemoryInfo(GetCurrentProcess(),
-                             reinterpret_cast<PROCESS_MEMORY_COUNTERS *>(&pmc),
-                             sizeof(pmc)))
+    const auto memory = ReadWindowsProcessMemory();
+    if (memory.observed)
     {
-      s.LastRssMb = static_cast<double>(pmc.WorkingSetSize) / (1024.0 * 1024.0);
-      s.LastPrivateMb =
-          static_cast<double>(pmc.PrivateUsage) / (1024.0 * 1024.0);
+      s.LastRssMb = static_cast<double>(memory.workingSet) / (1024.0 * 1024.0);
+      s.LastPrivateMb = static_cast<double>(memory.privateCommit) / (1024.0 * 1024.0);
     }
 #endif
     s.FramesSinceMemSample = 0;
   }
   n.rss_mb = s.LastRssMb;
   n.private_mb = s.LastPrivateMb;
-  n.chunk_count = static_cast<int>(
-      world.GetBlockWorld().GetChunkManager().GetResidentChunkCount());
+  const auto &chunks = world.GetBlockWorld().GetChunkManager();
+  n.chunk_count = static_cast<int>(chunks.GetResidentChunkCount());
+  n.resident_terrain_columns = chunks.GetResidentTerrainColumnCount();
+  n.resident_geometry_columns = chunks.GetResidentGeometryColumnCount();
+  n.streaming_column_records = world.GetColumnRecords().Size();
+  n.pending_light_ranges = world.GetPendingLightBeforeMeshCount();
+  n.terrain_relight_queues = world.GetTerrainRelightQueueSizes();
   n.greedy_vertices = world.GetRenderInstanceCount();
   n.mesh_completed_n = phys.MeshCompletedN;
   n.mesh_completed_cap = phys.MeshCompletedCap;
@@ -2371,6 +2397,7 @@ FrameNumbers Compute(UWorld &world, double swap_wait_ms, double frame_wall_ms,
   n.dark_face_dist = phys.DarkFaceDist;
   n.gpu_mesh_vbo_dispatch = UGpuGreedyMesher::ConsumeMeshVboDispatchCount();
   n.gpu_light_seed_apply = ConsumeGpuSkylightSeedApplyCount();
+  n.cpu_light_seed_apply = ConsumeCpuSkylightSeedApplyCount();
   n.gpu_mask_readback = UGpuGreedyMesher::ConsumeMaskReadbackCount();
   n.gpu_transparent_sort_readback = ConsumeGpuTransparentSortReadbackCount();
   n.gpu_cull_stats_readback = ConsumeGpuCullStatsReadbackCount();
@@ -3471,6 +3498,18 @@ void WriteJsonl(Session &s, const FrameNumbers &n, const char *kind, bool flush)
       << ",\"abort_drain_final\":" << n.abort_drain_final
       << ",\"rss_mb\":" << n.rss_mb << ",\"private_mb\":" << n.private_mb
       << ",\"chunk_count\":" << n.chunk_count
+      << ",\"relight_owner_counts\":{\"resident_terrain_columns\":" << n.resident_terrain_columns
+      << ",\"resident_geometry_columns\":" << n.resident_geometry_columns
+      << ",\"column_records\":" << n.streaming_column_records
+      << ",\"pending_light_ranges\":" << n.pending_light_ranges
+      << ",\"fifo_entries\":" << n.terrain_relight_queues.fifo_entries
+      << ",\"fifo_keys\":" << n.terrain_relight_queues.fifo_keys
+      << ",\"deferred_columns\":" << n.terrain_relight_queues.deferred_columns
+      << ",\"visible_reservations\":" << n.terrain_relight_queues.visible_reservations
+      << ",\"marker_entries\":" << n.terrain_relight_queues.marker_entries
+      << ",\"marker_columns\":" << n.terrain_relight_queues.marker_columns
+      << ",\"marker_requested_bytes\":" << n.terrain_relight_queues.marker_requested_bytes
+      << ",\"player_requests\":0}" // Existing diagnostics schema.
       << ",\"greedy_vertices\":" << n.greedy_vertices
       << ",\"mesh_completed_n\":" << n.mesh_completed_n
       << ",\"mesh_completed_cap\":" << n.mesh_completed_cap
@@ -3667,6 +3706,7 @@ void WriteJsonl(Session &s, const FrameNumbers &n, const char *kind, bool flush)
       << ",\"dark_face_dist\":" << n.dark_face_dist
       << ",\"gpu_mesh_vbo_dispatch\":" << n.gpu_mesh_vbo_dispatch
       << ",\"gpu_light_seed_apply\":" << n.gpu_light_seed_apply
+      << ",\"cpu_light_seed_apply\":" << n.cpu_light_seed_apply
       << ",\"gpu_mask_readback\":" << n.gpu_mask_readback
       << ",\"gpu_transparent_sort_readback\":"
       << n.gpu_transparent_sort_readback
@@ -4418,6 +4458,31 @@ void UFramePerfMonitor::OnInGameFrame(UWorld &world, double swap_wait_ms,
   n.perf_collect_ms = std::chrono::duration<double, std::milli>(
                           std::chrono::steady_clock::now() - collect_begin)
                           .count();
+  // Independent of the spike sampling cap and period aggregation.
+  static const bool traceMissFrames = [] {
+    const char *value = std::getenv("CUBA_MISS_FRAME_TRACE");
+    return value && value[0] == '1' && !value[1];
+  }();
+  if (traceMissFrames)
+  {
+    s.Jsonl << "{\"kind\":\"miss_frame\""
+            << ",\"frame_epoch\":" << n.frame_epoch
+            << ",\"near_focus_hole_probe_ran\":" << n.near_focus_hole_probe_ran
+            << ",\"near_focus_hole_probe_result\":" << n.near_focus_hole_probe_result
+            << ",\"near_focus_hole_probe_memo_hit\":" << n.near_focus_hole_probe_memo_hit
+            << ",\"focus_missing_mesh\":" << n.focus_missing_mesh
+            << ",\"rim_witness_latched\":" << n.rim_witness_latched
+            << ",\"visual_holes\":" << n.visual_holes
+            << ",\"miss_cx\":" << n.miss_cx
+            << ",\"miss_cy\":" << n.miss_cy
+            << ",\"miss_cz\":" << n.miss_cz
+            << ",\"focus_miss_mesh_dirty\":" << n.focus_miss_mesh_dirty
+            << ",\"focus_miss_build_in_flight\":" << n.focus_miss_build_in_flight
+            << ",\"focus_miss_pending_gpu_apply\":" << n.focus_miss_pending_gpu_apply
+            << ",\"focus_miss_drawable_mesh\":" << n.focus_miss_drawable_mesh
+            << ",\"focus_miss_satisfying_mesh\":" << n.focus_miss_satisfying_mesh
+            << "}\n";
+  }
   const bool frame_visual_holes = n.visual_holes != 0;
   if (frame_visual_holes && !s.LastFrameVisualHoles)
   {
@@ -5944,8 +6009,30 @@ void UFramePerfMonitor::Shutdown()
               << r.renderer_pixel_opaque_meshed_light_rev
               << ",\"renderer_pixel_opaque_field_light_rev\":"
               << r.renderer_pixel_opaque_field_light_rev
+              << ",\"renderer_pixel_opaque_field_incarnation\":"
+              << r.renderer_pixel_opaque_field_incarnation
               << ",\"renderer_pixel_opaque_source_index_count\":"
               << r.renderer_pixel_opaque_source_index_count
+              << ",\"renderer_pixel_primary_stages\":" << unsigned(r.renderer_pixel_primary_stages)
+              << ",\"renderer_pixel_primary_depth_steps\":" << r.renderer_pixel_primary_depth_steps
+              << ",\"renderer_pixel_opaque_light_source_kind\":"
+              << static_cast<int>(r.renderer_pixel_opaque_light_source_kind)
+              << ",\"renderer_pixel_opaque_bound_field\":"
+              << r.renderer_pixel_opaque_bound_field
+              << ",\"renderer_pixel_opaque_source_candidate_chunks\":"
+              << static_cast<unsigned>(
+                     r.renderer_pixel_opaque_source_candidate_chunks)
+              << ",\"renderer_pixel_opaque_source_neighbor_matches\":"
+              << static_cast<unsigned>(
+                     r.renderer_pixel_opaque_source_neighbor_matches)
+              << ",\"renderer_pixel_opaque_source_neighbor_recovered\":"
+              << static_cast<unsigned>(
+                     r.renderer_pixel_opaque_source_neighbor_recovered)
+              << ",\"renderer_pixel_opaque_packed_light_payload_valid\":"
+              << static_cast<int>(
+                     r.renderer_pixel_opaque_packed_light_payload_valid)
+              << ",\"renderer_pixel_opaque_packed_light_quad_count\":"
+              << r.renderer_pixel_opaque_packed_light_quad_count
               << ",\"renderer_pixel_opaque_vertex_light_valid\":"
               << static_cast<int>(r.renderer_pixel_opaque_vertex_light_valid)
               << ",\"renderer_pixel_opaque_vertex_light_block_id\":"
@@ -5962,6 +6049,9 @@ void UFramePerfMonitor::Shutdown()
               << r.renderer_pixel_opaque_vertex_light_preview
               << ",\"renderer_pixel_surface_preview_shader_override\":"
               << ((r.renderer_gate_flags & (1u << 22)) != 0 ? 1 : 0)
+              << ",\"renderer_pixel_opaque_physical_preview_bypassed\":"
+              << (PhysicalPreviewBypassed(r) ? "true" : "false")
+
               << ",\"renderer_pixel_opaque_preview_shader_override\":"
               << static_cast<int>(
                      r.renderer_pixel_opaque_preview_shader_override)
@@ -6536,8 +6626,30 @@ void UFramePerfMonitor::Shutdown()
             << r.renderer_pixel_opaque_meshed_light_rev
             << ",\"renderer_pixel_opaque_field_light_rev\":"
             << r.renderer_pixel_opaque_field_light_rev
+            << ",\"renderer_pixel_opaque_field_incarnation\":"
+            << r.renderer_pixel_opaque_field_incarnation
             << ",\"renderer_pixel_opaque_source_index_count\":"
             << r.renderer_pixel_opaque_source_index_count
+            << ",\"renderer_pixel_primary_stages\":" << unsigned(r.renderer_pixel_primary_stages)
+            << ",\"renderer_pixel_primary_depth_steps\":" << r.renderer_pixel_primary_depth_steps
+            << ",\"renderer_pixel_opaque_light_source_kind\":"
+            << static_cast<int>(r.renderer_pixel_opaque_light_source_kind)
+            << ",\"renderer_pixel_opaque_bound_field\":"
+            << r.renderer_pixel_opaque_bound_field
+            << ",\"renderer_pixel_opaque_source_candidate_chunks\":"
+            << static_cast<unsigned>(
+                   r.renderer_pixel_opaque_source_candidate_chunks)
+            << ",\"renderer_pixel_opaque_source_neighbor_matches\":"
+            << static_cast<unsigned>(
+                   r.renderer_pixel_opaque_source_neighbor_matches)
+            << ",\"renderer_pixel_opaque_source_neighbor_recovered\":"
+            << static_cast<unsigned>(
+                   r.renderer_pixel_opaque_source_neighbor_recovered)
+            << ",\"renderer_pixel_opaque_packed_light_payload_valid\":"
+            << static_cast<int>(
+                   r.renderer_pixel_opaque_packed_light_payload_valid)
+            << ",\"renderer_pixel_opaque_packed_light_quad_count\":"
+            << r.renderer_pixel_opaque_packed_light_quad_count
             << ",\"renderer_pixel_opaque_vertex_light_valid\":"
             << static_cast<int>(r.renderer_pixel_opaque_vertex_light_valid)
             << ",\"renderer_pixel_opaque_vertex_light_block_id\":"
@@ -6554,6 +6666,9 @@ void UFramePerfMonitor::Shutdown()
             << r.renderer_pixel_opaque_vertex_light_preview
             << ",\"renderer_pixel_surface_preview_shader_override\":"
             << ((r.renderer_gate_flags & (1u << 22)) != 0 ? 1 : 0)
+            << ",\"renderer_pixel_opaque_physical_preview_bypassed\":"
+            << (PhysicalPreviewBypassed(r) ? "true" : "false")
+
             << ",\"renderer_pixel_opaque_preview_shader_override\":"
             << static_cast<int>(r.renderer_pixel_opaque_preview_shader_override)
             << ",\"renderer_pixel_opaque_live_face_light_valid\":"

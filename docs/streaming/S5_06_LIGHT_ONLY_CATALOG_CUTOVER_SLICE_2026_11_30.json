@@ -1,0 +1,43 @@
+{
+  "schema": "s5.06.light-only-catalog-cutover-slice.v1",
+  "status": "NEXT_TYPED_IMPLEMENTATION_UNTESTED",
+  "package": "S5.06",
+  "package_status": "OPEN",
+  "authority": {
+    "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+    "size_bytes": 52951,
+    "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7"
+  },
+  "contract_steps": [
+    30,
+    31
+  ],
+  "prerequisites": [
+    {
+      "path": "docs/streaming/S5_04_CONSUMER_COMPLETION_2026_11_30.json",
+      "size_bytes": 6394,
+      "sha256": "0da52f165906a48392d19f0ac39c4a585c4fc715650bbc3c4ea9d64dd5bfa606"
+    },
+    {
+      "path": "docs/streaming/S5_05_THREE_BACKEND_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 12476,
+      "sha256": "ee9cd3a3720dccb435a9c56542ef257a90f36bff53d427b4bea8760f625892b7"
+    }
+  ],
+  "implementation_map": {
+    "path": "build/desktop-msvc/s5-light-only-cutover/implementation-map-r2.json",
+    "size_bytes": 28424,
+    "sha256": "e0b5eb4b1ce41d7d14e344092e09f239d57a68b593530266af313662beb2614c"
+  },
+  "existing_source_disposition": "PhysicalField already supplies zero baked light to effective CPU/packed/GLES merge inputs and has geometry stamps. CompletedLightRequiresRecapture flags are only assigned by stock Baked capture, so there is no existing Physical recapture from that predicate. Remaining live emission-only dependency is whole catalog identity and full-light refresh validation.",
+  "finite_steps": [
+    "Implement a typed same-ID scalar emission-only definition publication with expected-current-catalog validation. Preserve geometry identity only for this verified scalar update; ordinary/detached copy or any geometry/occlusion/material change gets a fresh identity. Do not disguise AddObject/SetBlock/ApplyEditFastRelight geometry edits as emission-only.",
+    "Split geometry lineage from full light-catalog authority only in PhysicalField work/dependency/matching paths listed in the pinned map. Baked/Flat compatibility retains its actual baked requirements. Re-derive the added catalog lineage owner/inline bytes in affected C05/C06/source layouts.",
+    "Route the typed committed runtime emission update through existing merge/bootstrap/world owners to ordinary relight and atlas refresh. Keep full current catalog checks in light certificates and published-light hints, geometry/current query and synchronous delivery. SectionRenderLightBinding::Matches must include full light catalog identity even if bytes/revision stay unchanged.",
+    "Use one fixed existing roofed direct-normal fixture with source emitter[5,4,4] and AIR/top-face probe[4,4,4], same block ID/cell, emission14to6. Independently expect sky0/block13to5 and white linear normal RGBA77to31 with exact alpha255. Record actual mesh submissions/compute dispatch and actual vertex/index write/allocation paths; all must stayzero for emission-only.",
+    "On the same scene a separate actual floor geometry edit must trigger mesh work and GPU geometry writes with source-predicted coverage. Detect wrong lineage/full-light identity and stale certificate/rebind, keep existing copy/NoSurface rejection, page generation/ownership, geometry and raw field regressions.",
+    "Before native/backend execution freeze exact source, counters, criteria and process deadlines. Reuse required existing backend fixtures rather than add a consumer/asset Cartesian matrix. Preserve S5.07 removal/halo/page reuse/reload and full S6 final-source matrix independently."
+  ],
+  "stop": "Close S5.06 only after actual changed normal framebuffer with zero mesh work/geometry writes and the positive geometry-edit control. A typed API or unit-only lineage comparison does not close it.",
+  "full_S0_S6_complete": false
+}

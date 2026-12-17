@@ -1,0 +1,94 @@
+{
+  "status": "REGISTERED_BEFORE_C04_PRODUCTION_CHANGES",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C04",
+  "baseline_head": "e103dfe085b2d5051d7a6efdb1c3787f17454f55",
+  "preimages": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c04-registration-r1\\registration.json",
+    "bytes": 4427,
+    "sha256": "055315a0f0b57effbe5ed3670685d6d6a29adfdef0d2392d42867e734ff5787f"
+  },
+  "accepted_predecessor": "S4_02_M06_K02_CREATOR_CONTEXT_PROGRESS_2026_12_12.json",
+  "source_findings": [
+    {
+      "path": "src/World/Streaming/WorldStreaming.cpp",
+      "producer": "MakeStoredInitStreamerCallbacks2",
+      "sequence": "active world/generator and unresolved-read guard -> existing capacity restrictions -> pinned content -> exact composable type/world/registry/retained-storage checks -> checked synchronous rectangle -> RecordTerrainIngress -> GenerateColumn",
+      "gap": "actual GenerateColumn has no terrain producer scope; do not infer coverage from Streamer presence alone"
+    },
+    {
+      "path": "src/World/Chunks/ChunkLoadScheduler.cpp",
+      "producer": "UChunkLoadScheduler worker -> Completed -> Tick",
+      "sequence": "retained resultSlot/source ticket -> request content/outputSource -> actual Populate return -> source publication -> active token identity -> registry token identity -> retry/discard/budget/admission gates -> terrain ingress publication -> buffer.ApplyTo",
+      "gap": "actual ApplyTo has no terrain producer scope; supported buffer rectangle alone does not demonstrate current scheduler result ownership"
+    },
+    {
+      "path": "src/World/Chunks/ChunkBuffer.h",
+      "producer": "UChunkBuffer",
+      "sequence": "private pipeline declaration before writes -> payload SourceObserver -> writes observe rectangle -> ApplyTo creates real geometry/light/weather owners",
+      "gap": "no existing public buffer-to-scheduler-ticket validation query; use actual borrowed source identity, not diagnostic relabeling or a retained new owner"
+    }
+  ],
+  "cases": [
+    {
+      "id": "SG01",
+      "gate": "Actual stored synchronous callback with exact supported composable generator, current world/registry/content and checked nonempty addressable footprint: source hook before first cold allocation sees Streamer context; actual blocks remain installed; scope retires on return."
+    },
+    {
+      "id": "SG02",
+      "gate": "Actual custom generator or mismatched/unknown declaration executes with Unsupported context, retains actual data, and cannot qualify future terrain. No custom callback is labelled known solely by runtime configuration."
+    },
+    {
+      "id": "SG03",
+      "gate": "Actual allocation refusal inside supported callback retires scope, preserves old terrain and pinned input; ordinary retry retains original behavior. Early no-fill/unresolved-read return creates no context history."
+    },
+    {
+      "id": "AS01",
+      "gate": "Actual pipeline request, worker return and Tick apply: current request+registry token, live result owner/ticket, actual buffer declaration/observer and real ingress manager binding established before Scheduler scope and first cold allocation."
+    },
+    {
+      "id": "AS02",
+      "gate": "Actual stale token, cancelled request and apply-budget/terrain-pressure parking never create a cold terrain owner or publish a known creation context; original retained/requeued work survives."
+    },
+    {
+      "id": "AS03",
+      "gate": "Actual unknown/custom output, missing declaration or foreign buffer owner/ticket cannot gain Scheduler qualification. Preserve supported legacy installation/data behavior; any genuine foreign output uses Unsupported scope."
+    },
+    {
+      "id": "AS04",
+      "gate": "Actual ApplyTo refusal retires scope without new unknown classification for known input; accepted input/result ownership and prior data remain recoverable under existing retry protocol. Do not repair unrelated scheduler behavior speculatively."
+    },
+    {
+      "id": "CX01",
+      "gate": "Before-allocation snapshots/currentness read8 times allocate0, retain no extra world/input owner; state40/source72/manager1056/world19744/record240 stay measured or any real change is explicitly priced; existing public/N13/source routes and canonical Release pass."
+    }
+  ],
+  "acceptance_rules": [
+    "Use actual retained producer input, token, result owner and declared write source. No source getter resets sticky unknown history.",
+    "Scope surrounds only actual GenerateColumn or ApplyTo, ends before unrelated dirty/mesh callbacks. Unknown paths remain executable; no new quota, work loss, or data rejection.",
+    "Default supported async route must be proven, not replaced by a custom wrapper. Unsupported controls must use actual production consumer paths.",
+    "A reader mutation control must detect omission of either scope and source-owner validation, then exact restored source passes.",
+    "C04 closes only after all8 cases have verdicts and affected Release proof. Numeric terrain K02, all5-source binding, C05-C08 and full S0-S6 remain OPEN."
+  ],
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test catalog_worker_retirement_test --parallel 8",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-creator-generation-context <artifact>/context.json [new finite route to implement]",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-creator-context <artifact>/public.json",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-creation-source <artifact>/creation.json",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-direct-handoff-source <artifact>/direct.json",
+    "build/desktop-msvc/Release/catalog_worker_retirement_test.exe --generation-scheduler-source <artifact>/scheduler.json",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "case_process": 1200,
+    "canonical_build": 2400,
+    "worker_wait": 10
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-c04-rN; append-only raw cases, command outcomes, source preimages/snapshot, executable hashes, provenance, independent verification, receipt and committed witness",
+  "execution_status": "NOT_EXECUTED; source preparation only",
+  "C04_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "full_S0_S6_complete": false
+}

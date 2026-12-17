@@ -1,3 +1,5 @@
+#include "Core/Memory/MemberCallbackStorage.h"
+#include "Core/Memory/RootStorageSource.h"
 #ifndef GEOMETRYENGINE_H
 #define GEOMETRYENGINE_H
 
@@ -17,18 +19,20 @@ typedef int GLint;
 #include "Render/Backend/RenderBackendFactory.h"
 #include "Render/Blocks/BlockBreakFxPass.h"
 #include "Render/Blocks/BlockCrackOverlayPass.h"
+#include "Render/Camera/CullInputKey.h"
 #include "Render/Effects/InfluenceFxPass.h"
 #include "Render/Engine/AnimationClock.h"
 #include "Render/Engine/CrossGpuBackend.h"
 #include "Render/Engine/FluidSurfaceMap.h"
-#include "Render/Camera/CullInputKey.h"
 #include "Render/Engine/GreedyGpuBackend.h"
 #include "Render/Engine/IUFluidSurfaceProvider.h"
+#include "Render/Engine/RenderOverlayQuad.h"
 #include "Render/Engine/IUMeshGpuStore.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/SkyGradientPass.h"
 #include "Render/Engine/TextRenderer.h"
 #include "Render/Engine/UnderwaterFogPass.h"
+#include "Render/Lighting/SectionRenderLightBindings.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Mesh/GreedyMeshVertex.h"
 #include "Render/Pipeline/GreedyShaderMode.h"
@@ -56,6 +60,8 @@ namespace cutum
 class IUGameContent;
 class UCreatureTextureStorage;
 class UWorld;
+class BoundSectionLightProbe;
+struct BoundSectionLightCapture;
 
 // Structure for batch rendering
 struct RenderBatch
@@ -70,8 +76,19 @@ struct RenderBatch
 /// Per-chunk evidence for the last opaque packed fallback submission. The
 /// pixel probe uses this to distinguish packed residency from actual draw
 /// calls for a ray-mapped chunk.
+struct PackedDrawRangeWitness
+{
+  uint32_t quad_buffer{0};
+  uint64_t first_quad{0};
+  uint32_t quad_count{0};
+  int32_t material_id{-1};
+  uint64_t slot_generation{0};
+  std::shared_ptr<const BoundSectionLightCapture> bound_light;
+};
+
 struct PackedOpaqueDrawTrace
 {
+  std::vector<PackedDrawRangeWitness> drawn_ranges;
   glm::ivec3 coord{0};
   uint8_t selected{0};
   uint8_t draw_path_ready{0};
@@ -94,6 +111,22 @@ struct PackedOpaqueDrawTrace
 class UGeometryEngine : public IUGreedyTransparentBackend
 {
 public:
+  template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
+    out.TextureBases(TextureBaseStorageInstance);out.TextureCubes(TextureCubeStorageInstance);out.World(WorldInstance.get());
+  }
+  template<class Inspector> void InspectCatalogRoots(Inspector &out) const {
+    GreedyGpuOpaque.InspectCatalogRoots(out);GreedyGpuCutout.InspectCatalogRoots(out);
+    GreedyGpuTransparent.InspectCatalogRoots(out);CrossGpuPass.InspectCatalogRoots(out);
+  }
+  void InspectTerrainGpuBuffers(class TerrainGpuBufferCensus &out) const;
+  void InspectActorGpuBuffers(class TerrainGpuBufferCensus &out) const { CreatureDraw_.InspectGpuBuffers(out); }
+  void InspectGeometryGpuBuffers(class TerrainGpuBufferCensus &out) const;
+  void InspectEffectsGpuBuffers(class TerrainGpuBufferCensus &out) const;
+  void InspectRenderImages(class RenderImageCensus &out) const;
+  MemberCallbackStorageSnapshot InspectStoredLightCallbacks(UWorld &world,const AllocatorSourcePhase &phase,bool known) const noexcept;
+  const UWorld *GetWorldForStorage() const noexcept {return WorldInstance.get();}
+  const std::shared_ptr<UWorld> &GetWorldRootForStorage() const noexcept {return WorldInstance;}
+  const std::shared_ptr<SectionRenderLightBindings> &GetSectionLightRootForStorage() const noexcept {return SectionLightOwner;}
   UGeometryEngine(std::shared_ptr<UWorld> world,
                   std::shared_ptr<UTextureBaseStorage> texture_base_storage,
                   std::shared_ptr<UTextureCubeStorage> texture_cube_storage,
@@ -111,6 +144,8 @@ public:
   }
 
   void Paint(int width_size, int height_size, double view_duration);
+  /// Opt-in diagnostic capture, consumed by the next opaque render.
+  void RequestDiagnosticPixelProbe() { DiagnosticPixelProbePending_ = true; }
 
   // Methods for sky color management
   void SetSkyColor(float r, float g, float b, float a = 1.0f);
@@ -160,6 +195,10 @@ public:
   {
     return CreatureDraw_.GetStats();
   }
+  void InspectVisualAssets(VisualAssetCensus &census) const
+  {
+    CreatureDraw_.InspectVisualAssets(census);
+  }
   CreatureDrawQueue &GetCreatureDrawQueue()
   {
     return CreatureDraw_.GetDrawQueue();
@@ -171,6 +210,7 @@ public:
 
   /// Updates sky tint and fluid fog state from the camera; call before glClear.
   void PrepareFrameRendering();
+  UFluidSurfaceMap *BorrowFluidMediumForStreaming(const UWorld *world);
 
   /// Drop weather/sky quality when present stall (swap_wait) is high.
   PerformancePreset EffectiveWeatherPreset() const;
@@ -180,6 +220,13 @@ public:
                                float shellAlpha) override;
 
 private:
+  auto MakeStoredPackedSwitchCallback();
+  friend struct CallbackRootSourceProbe;
+  friend struct GeometryGpuStorageProbe;
+  friend struct DynamicMeshStorage;
+  friend struct EffectsGpuStorageProbe;
+
+  bool DiagnosticPixelProbePending_{false};
   // Static cube geometry (one VAO/VBO/EBO reused for all cubes)
   bool InitCubeBuffers();
   void DestroyCubeBuffers();
@@ -200,8 +247,6 @@ private:
       glm::ivec3 chunk_coord);
   void RenderFluidOverlay(int width, int height);
   void RenderWeatherOverlay(int width, int height);
-  bool InitOverlayBuffers();
-  void DestroyOverlayBuffers();
   GLuint cubeVAO = 0;
   GLuint cubeVBO = 0;
   GLuint cubeEBO = 0;
@@ -213,10 +258,12 @@ private:
   GLuint greedyMeshEBO = 0;
   GLuint instanceVBO = 0;      // instance buffer for per-instance MVP (cubes)
   GLuint instanceBlockVBO = 0; // interleaved model + faceIndex (blocks)
+  size_t CubeStoreCount{}, FaceStoreCount{};
   GLuint cubeDrawVAO = 0;      // VAO used for DrawCube path (UCubeGL VBO/EBO)
   GLuint previewVAO = 0, previewVBO = 0, previewEBO = 0; // Preview cube buffers
   GLuint previewTexture = 0;                             // Preview texture
   GLuint outlineVAO = 0, outlineVBO = 0, outlineEBO = 0;
+  GLuint crosshairVAO = 0, crosshairVBO = 0;
   bool EnsureCubeDrawVAO();
   bool InitOutlineBuffers();
   void DestroyOutlineBuffers();
@@ -230,9 +277,9 @@ private:
   void DrawSkyGradientSimple();  // Simple version without VBO
 
   // New optimized methods
-  void PrepareRenderBatchesFromBlocks(
-      const std::vector<BlockInstance> &instances,
-      const std::map<size_t, UTextureCube> &textures);
+  bool PrepareRenderBatchesFromBlocks(
+      const std::vector<const BlockInstance *> &instances,
+      const std::map<size_t, UTextureCube> &textures, uint64_t revision, bool allowReuse);
   void RenderBatches(
       const glm::mat4 &mvp_matrix); // Replace QMatrix4x4 with glm::mat4
   void
@@ -256,7 +303,7 @@ private:
   // UI helpers
   void RenderActiveObjectPreview(int width_size, int height_size);
   void RenderHotbarLabels(int width_size, int height_size);
-  void InitPreviewBuffers();
+  bool InitPreviewBuffers();
   void DestroyPreviewBuffers();
 
   std::shared_ptr<UShaderManager> shaderManager; // Replace QOpenGLShaderProgram
@@ -277,8 +324,7 @@ private:
   std::shared_ptr<UShaderProgram> overlayShader;
   std::shared_ptr<UShaderProgram>
       outlineShader; // Shader for block selection outline
-  GLuint overlayVAO{0};
-  GLuint overlayVBO{0};
+  RenderOverlayQuad OverlayQuad;
 
   std::shared_ptr<UTextureBaseStorage> TextureBaseStorageInstance;
   std::shared_ptr<UTextureCubeStorage> TextureCubeStorageInstance;
@@ -350,6 +396,14 @@ private:
   GreedyGpuPassCache GreedyGpuTransparent;
   std::vector<PackedOpaqueDrawTrace> LastOpaquePackedDrawTrace;
   CrossGpuPassCache CrossGpuPass;
+  std::shared_ptr<SectionRenderLightBindings> SectionLightOwner;
+  std::unique_ptr<BoundSectionLightProbe> BoundLightProbe_;
+  bool CaptureBoundLight_{false};
+  size_t BoundLightCaptures_{0};
+  bool PhysicalLightPublicationBound_{false};
+  uint64_t CrossPhysicalDrawCount_{0};
+  uint64_t PackedPhysicalDrawCount_{0};
+  std::array<uint64_t, 3> SurfacePhysicalDrawCounts_{};
   std::vector<GreedyBatchRef> CachedTransparentSortedRefs;
   uint64_t CachedTransparentSortRevision{0};
   uint64_t CachedTransparentMeshRevision{0};

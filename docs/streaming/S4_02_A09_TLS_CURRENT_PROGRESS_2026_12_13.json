@@ -1,0 +1,351 @@
+{
+  "status": "PASS_W57_REGISTERED_EXECUTABLE_TLS_ONLY_PROVIDER_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TLS_CURRENT_2026_12_13.json",
+    "sha256": "79ce834729f91164535b306eb7299d0c65389b11d19b94528bc9166a23c36e4b",
+    "bytes": 2532
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_tls_current.py",
+    "sha256": "b75cccc2e9f6fcd4f64a66a7046de2b14939083739a42b7197c266939b106852",
+    "bytes": 3186
+  },
+  "command": "python -B docs/streaming/readers/a09_tls_current.py build\\desktop-msvc\\a09-tls-current-r1",
+  "timeout_seconds": 60,
+  "result": {
+    "cases": [
+      {
+        "block_data_bytes_main_workers_foreign": [
+          31633,
+          31633,
+          31633,
+          31633
+        ],
+        "duplicate_block_rejected": true,
+        "heap_entry_overhead_bytes_main_workers_foreign": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "largest_registered_block_data_bytes": 31633,
+        "main_block_data_bytes_after_join": 31633,
+        "observed_threads": 4,
+        "registered_block_data_bytes": 94899,
+        "registered_heap_entry_overhead_bytes": 45,
+        "registered_template_payload_bytes": 94707,
+        "registered_threads": 3,
+        "stale_same_count_cohort_rejected": true,
+        "status": "PASS",
+        "template_raw_per_thread": 31569,
+        "template_zero_fill_per_thread": 0,
+        "worker_blocks_after_join": 0
+      },
+      {
+        "block_data_bytes_main_workers_foreign": [
+          31633,
+          31633,
+          31633,
+          31633
+        ],
+        "duplicate_block_rejected": true,
+        "heap_entry_overhead_bytes_main_workers_foreign": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "largest_registered_block_data_bytes": 31633,
+        "main_block_data_bytes_after_join": 31633,
+        "observed_threads": 4,
+        "registered_block_data_bytes": 94899,
+        "registered_heap_entry_overhead_bytes": 45,
+        "registered_template_payload_bytes": 94707,
+        "registered_threads": 3,
+        "stale_same_count_cohort_rejected": true,
+        "status": "PASS",
+        "template_raw_per_thread": 31569,
+        "template_zero_fill_per_thread": 0,
+        "worker_blocks_after_join": 0
+      }
+    ],
+    "stack": {
+      "summary": {
+        "pid": 22252,
+        "world": "EngineSmoke_d04a998a587342b8963c0cebd06fe209",
+        "phases": {
+          "before_window_initialization": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 77824,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          },
+          "after_window_initialization": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 102400,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          },
+          "before_owner_release": {
+            "active": 25,
+            "reserved": 26214400,
+            "committed_within_reserved": 1372160,
+            "guard_within_committed": 307200,
+            "template_within_loader": 882200,
+            "by_role": {
+              "audio": 1,
+              "job_pool": 23,
+              "main": 1
+            }
+          },
+          "after_owner_release": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 552960,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          },
+          "after_context_destroy": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 552960,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          }
+        },
+        "incomplete": {},
+        "smoke": "UNTESTED",
+        "controls_rejected": 20
+      },
+      "changes": {
+        "after_window_initialization": {},
+        "before_owner_release": {
+          "audio": {
+            "entered": 1,
+            "retired": 0,
+            "borrowed": 0
+          },
+          "frame_capture": {
+            "entered": 1,
+            "retired": 1,
+            "borrowed": 0
+          },
+          "job_pool": {
+            "entered": 23,
+            "retired": 0,
+            "borrowed": 0
+          }
+        },
+        "after_owner_release": {
+          "audio": {
+            "entered": 0,
+            "retired": 1,
+            "borrowed": 0
+          },
+          "job_pool": {
+            "entered": 0,
+            "retired": 23,
+            "borrowed": 0
+          }
+        },
+        "after_context_destroy": {}
+      },
+      "controls": [
+        "peak bytes",
+        "slots",
+        "retirement"
+      ],
+      "pool": {
+        "before_window_initialization": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 1,
+          "stable": true,
+          "workers": 0
+        },
+        "after_window_initialization": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 1,
+          "stable": true,
+          "workers": 0
+        },
+        "before_owner_release": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 8,
+          "stable": true,
+          "workers": 23
+        },
+        "after_owner_release": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 15,
+          "stable": true,
+          "workers": 0
+        },
+        "after_context_destroy": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 15,
+          "stable": true,
+          "workers": 0
+        }
+      },
+      "reservation_peak": {
+        "owners": {
+          "audio": {
+            "active": 1,
+            "reserved_bytes": 1048576
+          },
+          "fluid_summary": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "frame_capture": {
+            "active": 1,
+            "reserved_bytes": 1048576
+          },
+          "frame_watchdog": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "job_pool": {
+            "active": 23,
+            "reserved_bytes": 24117248
+          },
+          "main": {
+            "active": 1,
+            "reserved_bytes": 1048576
+          },
+          "profiler": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "profiler_timer": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "sky_field": {
+            "active": 0,
+            "reserved_bytes": 0
+          }
+        },
+        "reserved_bytes": 27262976,
+        "revision": 26
+      },
+      "scope": "Peak registered reservation only. Pool slots sampled at checkpoints only. No commit peak, provider storage or cross-run maximum inferred."
+    },
+    "desktop": {
+      "above_template_data_bytes": 400,
+      "block_data_bytes_including_template": 882600,
+      "heap_entry_overhead_bytes": 200,
+      "largest_block_data_bytes": 35304,
+      "registered_threads": 25,
+      "sampled_threads": 25,
+      "schema": "windows-executable-tls-heap.v1",
+      "status": "PASS",
+      "template_payload_bytes": 882200,
+      "whole_runtime_complete": false
+    },
+    "unregistered": 6,
+    "charged_once": 882800,
+    "scope": "Registered executable TLS at the after-loop observation only. Template included. No bound on other modules, transitions, fibers, allocator slack or process memory."
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\WindowsExecutableTlsStorage.h",
+      "sha256": "83baeac99e54fc873dc16a07a4b9a2434eb3badd149138a2dc62ebd3a27b57c8",
+      "bytes": 5083
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\WindowsCrtThreadStorage.h",
+      "sha256": "e9b8bf61dd09ca8c09db6ceb6bcad8362569d27c70764462f89bb8572fb80139",
+      "bytes": 3594
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\AsyncIoStorageTest.cpp",
+      "sha256": "5774874365aa7c37ec704ce286b0c1c5d308b33387586d990ec590effaccd226",
+      "bytes": 30642
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WindowsExecutableTlsFixture.h",
+      "sha256": "febde38f612d9113be7db443ff4931b34a9fa35639c9d65d3108ef387e09a066",
+      "bytes": 6781
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\CatalogRuntimeDomainProbe.h",
+      "sha256": "4b4cf1a3bd8df0106cecedac8adf60c352a7f02f3cc6369f0941e0257fbb8856",
+      "bytes": 54461
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\test-build.log",
+      "sha256": "c4ba71d6a691c8c88183ed834482da71a64ac6b38505da7bd97e3ef4f57257f2",
+      "bytes": 16425
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\build.log",
+      "sha256": "4f3d5d712381bd8198cfd526a2b6c2bcc198f415bb53e607ef9a03e7943f3f21",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\release-provenance.json",
+      "sha256": "0554e28e3e247a9ebc8bc387377af948d74362febbfa034add10a7b343659dbd",
+      "bytes": 363806
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\first.json",
+      "sha256": "ae045143725e82e7bbdac030a3c552de3bb95899fa352831eb3f5f5394ac7389",
+      "bytes": 697
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\repeat.json",
+      "sha256": "ae045143725e82e7bbdac030a3c552de3bb95899fa352831eb3f5f5394ac7389",
+      "bytes": 697
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\native.log",
+      "sha256": "f2bd38146fda14e46939e75916ae4f51cd82dd9129a59b1bf02f0100059ae74d",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\native\\route.json",
+      "sha256": "2c816516cbd042818d74dcfdc068493972f0dc2e4e0cf5d163af76df51a8f746",
+      "bytes": 382864
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\native\\flight_sim_report.json",
+      "sha256": "349fb49e157abe84b47ac5184a70f41b6a22942ea96a48af7b6e9c7941257128",
+      "bytes": 682378
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\native\\smoke-verdict.json",
+      "sha256": "c77b9e38c5d3c7bcdfe6805e000bbf98f6634d61cd8a33d5181804a8f8ebef47",
+      "bytes": 3273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-current-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "697f90c30c3d0d12a5df26a45a107f14ba0b20beaf37e6e9b80a94b9a57d2609",
+      "bytes": 1570662
+    }
+  ],
+  "next_action": "S4.02 A09/A10: W55-W57 selected registered CRT, locale and executable TLS observations qualified on MSVC 19.52. Reconcile residual obligations against W75-W77 P_THREAD and P_ALLOCATOR with explicit proof gaps; no W81 or new OS/disk enumeration. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
+  "A09_complete": false,
+  "A10_complete": false
+}

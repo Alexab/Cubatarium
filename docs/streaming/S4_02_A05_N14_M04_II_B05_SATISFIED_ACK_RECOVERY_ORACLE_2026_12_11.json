@@ -1,0 +1,9 @@
+{
+  "status": "ACTUAL_RECOVERY_CURRENT_ORACLE_CORRECTION_REGISTERED_BEFORE_CHANGE",
+  "parent": "S4_02_A05_N14_M04_II_B05_SATISFIED_ACK_REPAIR_2026_12_11.json",
+  "actual_failure": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-satisfied-ack-repair-r2/controls/raw.json",
+  "actual_operands": {"current":true,"data":8,"inputs_current":true,"dirty":false,"settled":true,"newer_geometry_before_rebuild":3,"work_geometry_after_rebuild":4,"published_geometry":4,"published_demand_geometry":4,"desired_geometry":4},
+  "source_map": "Real voxel edit -> MarkTerrainChunkMeshDirtySeamed assigns work revision3 -> newer demand active -> normal RejectedRetryable retires attempt preserving desire -> RebuildChunkImmediate -> TryRebuildSynchronousChunk(immediate=true) -> InvalidateInFlightMeshBuild -> BumpChunkMeshRevision(InvalidatedInFlight) assigns revision4 -> actual rebuild/publication4 -> current=true. Previous test compared physical publication against pre-immediate revision3 instead of current work revision4.",
+  "correction": "Only final test conjunct:require actual published geometry equals actual post-rebuild work geometry AND >= the actual newer pre-rebuild geometry. Preserve HasCurrentChunkSlicePublication,current data and every preceding control exactly. Keep both historical FAILs. Engine patch unchanged;no readiness writes or threshold relaxation.",
+  "next": "Frozen Release rebuild,all7 unchanged-purpose controls and original O40-O51,source inverse and existing demand regression lineage. Full B05/parents/native/refusals remain OPEN."
+}

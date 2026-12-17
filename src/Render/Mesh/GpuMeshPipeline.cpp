@@ -1,7 +1,13 @@
 #include "Render/Mesh/GpuMeshPipeline.h"
+#include "Render/Mesh/GeometryWorkObservation.h"
+#include "Render/Engine/TerrainGpuBuffers.h"
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+#include "Render/Gl/ComputeBufferBindings.h"
+#endif
 #include "Render/Mesh/PackedQuad.h"
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
+#include "Render/Mesh/GpuPackedKickStorage.h"
 #include "Render/Backend/RenderBackendCaps.h"
 #include "Render/GlIncludes.h"
 #include "glog/logging.h"
@@ -9,6 +15,10 @@
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
+#include <new>
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 
 namespace cutum
 {
@@ -19,6 +29,25 @@ constexpr size_t kBlockTypeBuckets = 1024;
 constexpr size_t kDarkFaceFlagIndex = kBlockTypeBuckets;
 constexpr size_t kLitFaceFlagIndex = kBlockTypeBuckets + 1;
 constexpr size_t kSortCountsWords = kBlockTypeBuckets + 2;
+constexpr size_t kDrawRangeReserve = 32;
+using packed_kick_detail::kBlockWordCount;
+using packed_kick_detail::kLightWordCount;
+
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+bool ReadStorageBytesChecked(GLuint buffer, GLintptr offset, GLsizeiptr bytes,
+                             void *destination)
+{
+  GLint previous = 0;
+  glGetIntegerv(GL_SHADER_STORAGE_BUFFER_BINDING, &previous);
+  if (glGetError() != GL_NO_ERROR)
+    return false;
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, buffer);
+  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, offset, bytes, destination);
+  const bool valid = glGetError() == GL_NO_ERROR;
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, static_cast<GLuint>(previous));
+  return valid;
+}
+#endif
 
 /// BlockType is 10 bits → 1024 buckets. Stable counting sort (CPU fallback).
 void CountingSortPackedQuadsByBlockType(std::vector<PackedQuad> &quads,
@@ -110,7 +139,7 @@ bool BuildRangesFromHistogram(const uint32_t *counts,
     return true;
   }
   out_ranges->clear();
-  out_ranges->reserve(32);
+  out_ranges->reserve(kDrawRangeReserve);
   for (size_t b = 0; b < kBlockTypeBuckets; ++b)
   {
     if (counts[b] == 0)
@@ -150,7 +179,7 @@ bool BuildRunLengthRangesFromUnsorted(const std::vector<PackedQuad> &quads,
   if (out_ranges)
   {
     out_ranges->clear();
-    out_ranges->reserve(32);
+    out_ranges->reserve(kDrawRangeReserve);
   }
   uint32_t run_start = 0;
   BlockId run_id = BLOCK_AIR;
@@ -319,20 +348,97 @@ void main() {
 
 } // namespace
 
+UGpuMeshPipeline::~UGpuMeshPipeline() { Shutdown(); }
+
+UGpuMeshPipeline::OrdinaryRangeStorage
+UGpuMeshPipeline::OrdinaryRangeStorageUpper(size_t quad_count) noexcept
+{
+  if (quad_count > UGpuMeshSlotAllocator::kMaxQuadsPerSlot)
+    return {};
+  StlSourceStorage peak, retained;
+  if (quad_count)
+  {
+    // Emit order can return to a previously used material. One draw
+    // range per quad is the full bound, independent of palette cardinality.
+    size_t capacity = kDrawRangeReserve;
+    size_t previous = 0;
+    while (capacity < quad_count)
+    {
+      previous = capacity;
+      capacity += capacity / 2;
+    }
+    retained.Buffer(capacity, sizeof(GpuBlockDrawRange));
+    peak.Buffer(capacity, sizeof(GpuBlockDrawRange));
+    peak.Buffer(previous, sizeof(GpuBlockDrawRange));
+  }
+  return {peak.bytes, retained.bytes};
+}
+
+UGpuMeshPipeline::OrdinaryRangeStorage
+UGpuMeshPipeline::HistogramRangeStorageUpper(size_t nonair_bins) noexcept
+{
+  // Index zero is reserved for AIR. Each valid occupied histogram bin
+  // contributes at most one range with the same growth as the ordinary path.
+  if (nonair_bins >= kGpuBlockTypePaletteCapacity)
+    return {};
+  return OrdinaryRangeStorageUpper(nonair_bins);
+}
+
+packed_host_phase::Pipeline UGpuMeshPipeline::InspectPackedHostPipeline() const noexcept
+{
+  packed_host_phase::Pipeline result;
+  result.identity = reinterpret_cast<uintptr_t>(this);
+  result.staging_allocator = reinterpret_cast<uintptr_t>(&Allocator);
+#if defined(_WIN32) && !defined(CUBATARIUM_GLES)
+  result.context = reinterpret_cast<uintptr_t>(OwningContext);
+#endif
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  result.storage = reinterpret_cast<uintptr_t>(ReadbackStorageIdentity_.get());
+  for (size_t i = 0; i < result.leases.size(); ++i)
+    if (ReadbackInUse[i])
+      result.leases[i] = ReadbackGenerations_[i];
+#endif
+  StlSourceStorage storage;
+  storage.VectorBacking(ScratchQuads);
+  storage.VectorBacking(ScratchQuadsSorted);
+  storage.VectorBacking(ScratchOccWords);
+  storage.VectorBacking(ScratchBlockWords);
+  storage.VectorBacking(ScratchLightWords);
+  result.scratch = storage.bytes;
+  return result;
+}
+
+packed_host_phase::Palette UGpuMeshPipeline::InspectPackedHostPalette(const GpuApplyTicket &ticket) noexcept
+{
+  StlSourceStorage storage;
+  storage.VectorBacking(ticket.blockPalette);
+  return {reinterpret_cast<uintptr_t>(ticket.blockPalette.data()), storage.bytes.requested,
+          ticket.blockPalette.capacity(),
+          ticket.readbackKey.Index(), ticket.readbackKey.Generation()};
+}
+
 bool UGpuMeshPipeline::Init(uint32_t max_slots)
 {
 #if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
   (void)max_slots;
   return false;
 #else
+#if defined(_WIN32)
+  const auto current = wglGetCurrentContext();
+  if (!current || (OwningContext && OwningContext != current))
+    return false;
+  OwningContext = current;
+#endif
   if (!EnsureGpuOpaqueEmit(EmitState) || EmitState.PackedEmitProgram == 0)
   {
     LOG(WARNING) << "[GpuMeshPipeline] compute programs failed to compile";
+    Shutdown();
     return false;
   }
   if (!Allocator.Init(max_slots))
   {
     LOG(WARNING) << "[GpuMeshPipeline] slot allocator init failed";
+    Shutdown();
     return false;
   }
 
@@ -369,12 +475,28 @@ bool UGpuMeshPipeline::Init(uint32_t max_slots)
   Ready = true;
   ScratchQuads.reserve(UGpuMeshSlotAllocator::kMaxQuadsPerSlot);
   ScratchQuadsSorted.reserve(UGpuMeshSlotAllocator::kMaxQuadsPerSlot);
-  ScratchOccWords.reserve(static_cast<size_t>((kGpuOccPadVolume + 3) / 4));
-  ScratchBlockWords.reserve(static_cast<size_t>((CHUNK_VOLUME + 3) / 4));
-  ScratchLightWords.reserve(static_cast<size_t>((kGpuLightPadVolume + 3) / 4));
+  ScratchOccWords.reserve(kGpuFaceVisibilityVolume);
+  ScratchBlockWords.reserve(kBlockWordCount);
+  ScratchLightWords.reserve(kLightWordCount);
   EnsureReadbackPbo();
   LOG(INFO) << "[GpuMeshPipeline] initialized with " << max_slots << " slots";
   return true;
+#endif
+}
+
+void UGpuMeshPipeline::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  using Role = TerrainGpuBufferRole;
+  out.Add(Role::PackedPool, Allocator.GetQuadSsbo());
+  out.Add(Role::PackedPool, Allocator.GetIndirectBuffer());
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  InspectGpuOpaqueEmitBuffers(EmitState, Role::PackedCompute, out);
+  for (const auto name : {SortCountsSsbo, SortOffsetsSsbo, SortScratchSsbo})
+    out.Add(Role::PackedCompute, name);
+  for (const auto name : ReadbackPbos)
+    out.Add(Role::PackedReadback, name);
+  for (const auto name : RectsHoldSsbo)
+    out.Add(Role::PackedReadback, name);
 #endif
 }
 
@@ -411,20 +533,16 @@ void UGpuMeshPipeline::ShutdownGpuSort()
 
 void UGpuMeshPipeline::Shutdown()
 {
+#if defined(_WIN32) && !defined(CUBATARIUM_GLES)
+  if (OwningContext && OwningContext != wglGetCurrentContext())
+    return;
+  OwningContext = nullptr;
+#endif
   Allocator.Shutdown();
-  while (!PendingQueue.empty())
-  {
-    PendingQueue.pop();
-  }
   ShutdownGpuSort();
   DestroyReadbackPbo();
+  DestroyGpuOpaqueEmit(EmitState);
   Ready = false;
-}
-
-void UGpuMeshPipeline::EnqueueSnapshot(ChunkMeshSnapshot snapshot,
-                                       uint64_t source_revision)
-{
-  PendingQueue.push({std::move(snapshot), source_revision});
 }
 
 void UGpuMeshPipeline::EnsureReadbackPbo()
@@ -435,6 +553,7 @@ void UGpuMeshPipeline::EnsureReadbackPbo()
   {
     return;
   }
+  ReadbackStorageIdentity_ = std::make_shared<const uint8_t>(0);
   const GLsizeiptr bytes =
       kReadbackQuadsOffset +
       static_cast<GLsizeiptr>(UGpuMeshSlotAllocator::kMaxQuadsPerSlot *
@@ -491,8 +610,11 @@ void UGpuMeshPipeline::EnsureReadbackPbo()
 
 void UGpuMeshPipeline::DestroyReadbackPbo()
 {
+  ReadbackStorageIdentity_.reset();
+  ReadbackGenerations_.fill(0);
 #if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
 #else
+  bool boundForUnmap = false;
   for (int i = 0; i < kReadbackRing; ++i)
   {
     if (ReadbackPbos[i])
@@ -500,6 +622,7 @@ void UGpuMeshPipeline::DestroyReadbackPbo()
       if (ReadbackMapped[i])
       {
         glBindBuffer(GL_COPY_WRITE_BUFFER, ReadbackPbos[i]);
+        boundForUnmap = true;
         glUnmapBuffer(GL_COPY_WRITE_BUFFER);
         ReadbackMapped[i] = nullptr;
       }
@@ -513,13 +636,15 @@ void UGpuMeshPipeline::DestroyReadbackPbo()
     }
     ReadbackInUse[i] = false;
   }
-  glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
+  if (boundForUnmap)
+    glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
 #endif
 }
 
-int UGpuMeshPipeline::AcquireReadbackSlot()
+int UGpuMeshPipeline::AcquireReadbackSlot(GpuApplyTicket &ticket)
 {
 #if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
+  (void)ticket;
   return -1;
 #else
   EnsureReadbackPbo();
@@ -528,6 +653,10 @@ int UGpuMeshPipeline::AcquireReadbackSlot()
     if (!ReadbackInUse[i])
     {
       ReadbackInUse[i] = true;
+      ticket.pboIndex = i;
+      ticket.readbackKey.Index_ = i;
+      ticket.readbackKey.Generation_ = ++ReadbackGenerations_[i];
+      ticket.readbackKey.Storage_ = ReadbackStorageIdentity_;
       return i;
     }
   }
@@ -535,12 +664,28 @@ int UGpuMeshPipeline::AcquireReadbackSlot()
 #endif
 }
 
+bool UGpuMeshPipeline::MatchesReadbackStorage(
+    const GpuApplyTicket &ticket) const
+{
+  return ticket.readbackKey.Storage_ &&
+         ticket.readbackKey.Storage_ == ReadbackStorageIdentity_;
+}
+
+bool UGpuMeshPipeline::OwnsReadbackSlot(const GpuApplyTicket &ticket) const
+{
+  const int index = ticket.pboIndex;
+  return MatchesReadbackStorage(ticket) && index >= 0 &&
+         index < kReadbackRing && ticket.readbackKey.Index_ == index &&
+         ReadbackInUse[index] &&
+         ReadbackGenerations_[index] == ticket.readbackKey.Generation_;
+}
+
 void UGpuMeshPipeline::ReleaseReadbackSlot(GpuApplyTicket &ticket)
 {
 #if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
   ticket.pboIndex = -1;
 #else
-  if (ticket.pboIndex >= 0 && ticket.pboIndex < kReadbackRing)
+  if (OwnsReadbackSlot(ticket))
   {
     ReadbackInUse[ticket.pboIndex] = false;
   }
@@ -582,11 +727,8 @@ bool UGpuMeshPipeline::ReadCountersViaPbo(int pbo_index,
   GLsync fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
   if (!fence)
   {
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, EmitState.CountersSsbo);
-    glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(out_counters),
-                       out_counters.data());
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
-    return true;
+    return ReadStorageBytesChecked(EmitState.CountersSsbo, 0,
+                                   sizeof(out_counters), out_counters.data());
   }
   const GLenum wait = glClientWaitSync(fence, GL_SYNC_FLUSH_COMMANDS_BIT,
                                        8'000'000); // 8ms — was 50ms hitch
@@ -612,9 +754,9 @@ bool UGpuMeshPipeline::ReadCountersViaPbo(int pbo_index,
     return false;
   }
   std::memcpy(out_counters.data(), mapped, sizeof(out_counters));
-  glUnmapBuffer(GL_COPY_WRITE_BUFFER);
+  const bool valid = glUnmapBuffer(GL_COPY_WRITE_BUFFER) == GL_TRUE;
   glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
-  return true;
+  return valid;
 }
 
 bool UGpuMeshPipeline::CopyQuadsToPbo(int pbo_index, uint32_t slot_offset,
@@ -643,6 +785,8 @@ bool UGpuMeshPipeline::CopyQuadsToPbo(int pbo_index, uint32_t slot_offset,
       *out_fence = nullptr;
     }
     *out_fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!*out_fence)
+      return false;
   }
   return true;
 }
@@ -691,20 +835,132 @@ UGpuMeshPipeline::MapQuadsFromPbo(int pbo_index, uint32_t quad_count,
     return GpuFinishStatus::Failed;
   }
   std::memcpy(ScratchQuads.data(), mapped, static_cast<size_t>(quad_bytes));
-  glUnmapBuffer(GL_COPY_WRITE_BUFFER);
+  const bool valid = glUnmapBuffer(GL_COPY_WRITE_BUFFER) == GL_TRUE;
   glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
-  return GpuFinishStatus::Ready;
+  return valid ? GpuFinishStatus::Ready : GpuFinishStatus::Failed;
 }
 #endif
+
+bool UGpuMeshPipeline::PrepareKickInputs(const ChunkMeshSnapshot &snapshot,
+                                         UBlockRegistry &registry,
+                                         const BlockDefinitionCatalog *catalog,
+                                         std::vector<BlockId> &block_palette,
+                                         ComputeKickProfile *profile)
+{
+  using ProfileClock = std::chrono::steady_clock;
+  std::vector<uint16_t> block_palette_indices;
+  const auto palette_build_start = profile ? ProfileClock::now()
+                                           : ProfileClock::time_point{};
+  if (!BuildGpuBlockTypePalette(snapshot, block_palette,
+                                block_palette_indices))
+  {
+    return false;
+  }
+  if (profile)
+  {
+    profile->palette_build_ms +=
+        std::chrono::duration<double, std::milli>(
+            ProfileClock::now() - palette_build_start)
+            .count();
+  }
+
+  const auto cpu_prepare_start = profile ? ProfileClock::now()
+                                         : ProfileClock::time_point{};
+  auto &occ_words = ScratchOccWords;
+  const auto occupancy_pack_start = profile ? ProfileClock::now()
+                                            : ProfileClock::time_point{};
+  BuildPaddedFaceVisibility(snapshot, registry, catalog, occ_words);
+  if (profile)
+  {
+    profile->occupancy_pack_ms +=
+        std::chrono::duration<double, std::milli>(
+            ProfileClock::now() - occupancy_pack_start)
+            .count();
+  }
+
+  const glm::ivec3 origin = snapshot.ChunkOrigin();
+  auto &block_words = ScratchBlockWords;
+  const auto block_pack_start = profile ? ProfileClock::now()
+                                        : ProfileClock::time_point{};
+  block_words.assign(kBlockWordCount, 0u);
+  for (size_t i = 0; i < block_palette_indices.size(); ++i)
+  {
+    block_words[i >> 1u] |=
+        static_cast<uint32_t>(block_palette_indices[i])
+        << (static_cast<unsigned>(i & 1u) * 16u);
+  }
+  if (profile)
+  {
+    profile->block_pack_ms +=
+        std::chrono::duration<double, std::milli>(
+            ProfileClock::now() - block_pack_start)
+            .count();
+  }
+
+  auto &light_words = ScratchLightWords;
+  const auto light_pack_start = profile ? ProfileClock::now()
+                                        : ProfileClock::time_point{};
+  light_words.assign(kLightWordCount, 0u);
+  constexpr int light_halo = ChunkMeshSnapshot::kLightHaloRadius;
+  const int light_pad = kGpuLightPad;
+  for (int y = -light_halo;
+       snapshot.lightInputs == MeshLightInputs::Baked && y < CHUNK_SIZE + light_halo; ++y)
+  {
+    const bool inside_y = y >= 0 && y < CHUNK_SIZE;
+    for (int z = -light_halo; z < CHUNK_SIZE + light_halo; ++z)
+    {
+      const bool inside_yz = inside_y && z >= 0 && z < CHUNK_SIZE;
+      for (int x = -light_halo; x < CHUNK_SIZE + light_halo; ++x)
+      {
+        const int padded_index =
+            ((y + light_halo) * light_pad + (z + light_halo)) * light_pad +
+            (x + light_halo);
+        uint8_t value = 0u;
+        if (inside_yz && x >= 0 && x < CHUNK_SIZE)
+        {
+          value = snapshot.GetLightPackedLocal({x, y, z});
+        }
+        else
+        {
+          value = snapshot.GetLightPacked(origin + glm::ivec3(x, y, z));
+        }
+        light_words[static_cast<size_t>(padded_index >> 2)] |=
+            static_cast<uint32_t>(value)
+            << (static_cast<unsigned>(padded_index & 3) * 8u);
+      }
+    }
+  }
+  if (profile)
+  {
+    profile->light_pack_ms +=
+        std::chrono::duration<double, std::milli>(
+            ProfileClock::now() - light_pack_start)
+            .count();
+  }
+
+  if (profile)
+  {
+    profile->cpu_prepare_ms +=
+        std::chrono::duration<double, std::milli>(
+            ProfileClock::now() - cpu_prepare_start)
+            .count();
+  }
+
+  return true;
+}
 
 bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
                                          UBlockRegistry &registry,
                                          glm::ivec3 coord, int slot_idx,
                                          GpuApplyTicket &out_ticket,
                                          const BlockDefinitionCatalog *catalog,
-                                         ComputeKickProfile *profile)
+                                         ComputeKickProfile *profile,
+                                         bool *allocation_refused)
 {
+  if (allocation_refused)
+    *allocation_refused = false;
   out_ticket = {};
+  out_ticket.slotKey = Allocator.CaptureStagingSlotKey(slot_idx);
   out_ticket.provisionalLightPreview = snapshot.provisionalLightPreview;
 #if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
   (void)snapshot;
@@ -733,59 +989,14 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
       }
     }
   } profile_total_scope{profile, profile_total_start};
+  if (!HasFreeReadbackSlot())
+    return false;
+
   const auto eligibility_start = profile ? ProfileClock::now()
                                          : ProfileClock::time_point{};
-  constexpr uint8_t kUnclassifiedBlock = 0xffu;
-  std::array<uint8_t, 1u << 16> block_occ_class{};
-  block_occ_class.fill(kUnclassifiedBlock);
-  block_occ_class[BLOCK_AIR] = 0u;
-  const auto occupancy_class = [&](BlockId id) -> uint8_t
-  {
-    uint8_t &cached = block_occ_class[static_cast<size_t>(id)];
-    if (cached != kUnclassifiedBlock)
-    {
-      return cached;
-    }
-    if (id == BLOCK_AIR)
-    {
-      cached = 0u;
-      return cached;
-    }
-    if (catalog)
-    {
-      if (!IsGpuFaceExtractEligible(catalog, id))
-      {
-        cached = 0u;
-        return cached;
-      }
-      const BlockRenderStyle style = CatalogGetRenderStyle(catalog, id);
-      cached = (CatalogIsTransparent(catalog, id) ||
-                style == BlockRenderStyle::Cutout)
-                   ? 3u
-                   : 1u;
-      return cached;
-    }
-    if (!IsGpuFaceExtractEligible(registry, id))
-    {
-      cached = 0u;
-      return cached;
-    }
-    const BlockRenderStyle style = registry.GetRenderStyle(id);
-    cached = (registry.IsTransparent(id) ||
-              style == BlockRenderStyle::Cutout)
-                 ? 3u
-                 : 1u;
-    return cached;
-  };
-  bool eligible = true;
-  for (BlockId id : snapshot.blocks)
-  {
-    if (id != BLOCK_AIR && occupancy_class(id) == 0u)
-    {
-      eligible = false;
-      break;
-    }
-  }
+  const bool eligible = catalog
+                            ? SnapshotIsGpuExtractEligible(snapshot, catalog)
+                            : SnapshotIsGpuExtractEligible(snapshot, registry);
   if (profile)
   {
     profile->eligibility_ms +=
@@ -798,161 +1009,40 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
     return false;
   }
 
-  std::vector<uint16_t> block_palette_indices;
-  const auto palette_build_start = profile ? ProfileClock::now()
-                                           : ProfileClock::time_point{};
-  if (!BuildGpuBlockTypePalette(snapshot, out_ticket.blockPalette,
-                                block_palette_indices))
+  int pbo_index = -1;
+  try
   {
-    out_ticket.blockPalette.clear();
-    return false;
-  }
-  if (profile)
-  {
-    profile->palette_build_ms +=
-        std::chrono::duration<double, std::milli>(
-            ProfileClock::now() - palette_build_start)
-            .count();
-  }
+    // All throwing host preparation completes before the readback lease or
+    // any GL command. The caller still owns the supplied staging slot.
+    std::vector<BlockId> block_palette;
+    if (!PrepareKickInputs(snapshot, registry, catalog, block_palette, profile))
+      return false;
 
-  const auto readback_slot_start = profile ? ProfileClock::now()
-                                           : ProfileClock::time_point{};
-  const int pbo_index = AcquireReadbackSlot();
-  if (profile)
-  {
-    profile->readback_slot_ms +=
-        std::chrono::duration<double, std::milli>(
-            ProfileClock::now() - readback_slot_start)
-            .count();
+    const auto readback_slot_start = profile ? ProfileClock::now()
+                                             : ProfileClock::time_point{};
+    pbo_index = AcquireReadbackSlot(out_ticket);
+    if (profile)
+    {
+      profile->readback_slot_ms +=
+          std::chrono::duration<double, std::milli>(
+              ProfileClock::now() - readback_slot_start).count();
+    }
+    if (pbo_index < 0)
+      return false;
+    out_ticket.blockPalette = std::move(block_palette);
   }
-  if (pbo_index < 0)
+  catch (const std::bad_alloc &)
   {
+    if (allocation_refused)
+      *allocation_refused = true;
     return false;
   }
 
-  const auto cpu_prepare_start = profile ? ProfileClock::now()
-                                         : ProfileClock::time_point{};
-  auto &occ_words = ScratchOccWords;
-  const auto occupancy_pack_start = profile ? ProfileClock::now()
-                                            : ProfileClock::time_point{};
-  occ_words.assign(static_cast<size_t>((kGpuOccPadVolume + 3) / 4), 0u);
-  const int occ_pad = kGpuOccPad;
-  const glm::ivec3 origin = snapshot.ChunkOrigin();
-  for (int y = -1; y <= CHUNK_SIZE; ++y)
-  {
-    const bool inside_y = y >= 0 && y < CHUNK_SIZE;
-    for (int z = -1; z <= CHUNK_SIZE; ++z)
-    {
-      const bool inside_yz = inside_y && z >= 0 && z < CHUNK_SIZE;
-      for (int x = -1; x <= CHUNK_SIZE; ++x)
-      {
-        const int padded_index =
-            ((y + 1) * occ_pad + (z + 1)) * occ_pad + (x + 1);
-        uint8_t value = 0u;
-        if (inside_yz && x >= 0 && x < CHUNK_SIZE)
-        {
-          const size_t block_index =
-              static_cast<size_t>(x + CHUNK_SIZE * y +
-                                  CHUNK_SIZE * CHUNK_SIZE * z);
-          value = block_occ_class[
-              static_cast<size_t>(snapshot.blocks[block_index])];
-        }
-        else
-        {
-          const glm::ivec3 world = origin + glm::ivec3(x, y, z);
-          if (ShouldSkipFaceForNeighbor(snapshot.GetNeighborLoadState(world)))
-          {
-            value = 2u;
-          }
-          else
-          {
-            value = occupancy_class(snapshot.GetBlock(world));
-          }
-        }
-        occ_words[static_cast<size_t>(padded_index >> 2)] |=
-            static_cast<uint32_t>(value)
-            << (static_cast<unsigned>(padded_index & 3) * 8u);
-      }
-    }
-  }
-  if (profile)
-  {
-    profile->occupancy_pack_ms +=
-        std::chrono::duration<double, std::milli>(
-            ProfileClock::now() - occupancy_pack_start)
-            .count();
-  }
-
-  auto &block_words = ScratchBlockWords;
-  const auto block_pack_start = profile ? ProfileClock::now()
-                                        : ProfileClock::time_point{};
-  block_words.assign(static_cast<size_t>((CHUNK_VOLUME + 1) / 2), 0u);
-  for (size_t i = 0; i < block_palette_indices.size(); ++i)
-  {
-    block_words[i >> 1u] |=
-        static_cast<uint32_t>(block_palette_indices[i])
-        << (static_cast<unsigned>(i & 1u) * 16u);
-  }
-  if (profile)
-  {
-    profile->block_pack_ms +=
-        std::chrono::duration<double, std::milli>(
-            ProfileClock::now() - block_pack_start)
-            .count();
-  }
-
-  auto &light_words = ScratchLightWords;
-  const auto light_pack_start = profile ? ProfileClock::now()
-                                        : ProfileClock::time_point{};
-  light_words.assign(static_cast<size_t>((kGpuLightPadVolume + 3) / 4), 0u);
-  constexpr int light_halo = ChunkMeshSnapshot::kLightHaloRadius;
-  const int light_pad = kGpuLightPad;
-  for (int y = -light_halo; y < CHUNK_SIZE + light_halo; ++y)
-  {
-    const bool inside_y = y >= 0 && y < CHUNK_SIZE;
-    for (int z = -light_halo; z < CHUNK_SIZE + light_halo; ++z)
-    {
-      const bool inside_yz = inside_y && z >= 0 && z < CHUNK_SIZE;
-      for (int x = -light_halo; x < CHUNK_SIZE + light_halo; ++x)
-      {
-        const int padded_index =
-            ((y + light_halo) * light_pad + (z + light_halo)) * light_pad +
-            (x + light_halo);
-        uint8_t value = 0u;
-        if (inside_yz && x >= 0 && x < CHUNK_SIZE)
-        {
-          const size_t block_index =
-              static_cast<size_t>(x + CHUNK_SIZE * y +
-                                  CHUNK_SIZE * CHUNK_SIZE * z);
-          value = snapshot.light_packed[block_index];
-        }
-        else
-        {
-          value = snapshot.GetLightPacked(origin + glm::ivec3(x, y, z));
-        }
-        light_words[static_cast<size_t>(padded_index >> 2)] |=
-            static_cast<uint32_t>(value)
-            << (static_cast<unsigned>(padded_index & 3) * 8u);
-      }
-    }
-  }
-  if (profile)
-  {
-    profile->light_pack_ms +=
-        std::chrono::duration<double, std::milli>(
-            ProfileClock::now() - light_pack_start)
-            .count();
-  }
-
+  const auto &occ_words = ScratchOccWords;
+  const auto &block_words = ScratchBlockWords;
+  const auto &light_words = ScratchLightWords;
   const uint32_t volume = static_cast<uint32_t>(CHUNK_VOLUME);
   const uint32_t side = static_cast<uint32_t>(CHUNK_SIZE);
-  if (profile)
-  {
-    profile->cpu_prepare_ms +=
-        std::chrono::duration<double, std::milli>(
-            ProfileClock::now() - cpu_prepare_start)
-            .count();
-  }
 
   const auto input_upload_start = profile ? ProfileClock::now()
                                           : ProfileClock::time_point{};
@@ -988,7 +1078,8 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
   glUniform1ui(glGetUniformLocation(EmitState.MaskProgram, "volume"), volume);
   glUniform1ui(glGetUniformLocation(EmitState.MaskProgram, "side"), side);
   glUniform1ui(glGetUniformLocation(EmitState.MaskProgram, "pad"),
-               static_cast<uint32_t>(kGpuOccPad));
+               static_cast<uint32_t>(kGpuFaceVisibilityPad));
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((volume + 63u) / 64u, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
   if (profile)
@@ -1023,11 +1114,14 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, rects_ssbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, EmitState.CountersSsbo);
   glUseProgram(EmitState.GreedyProgram);
+  glUniform1ui(glGetUniformLocation(EmitState.GreedyProgram, "bakedLight"),
+               snapshot.lightInputs == MeshLightInputs::Baked ? 1u : 0u);
   glUniform1ui(glGetUniformLocation(EmitState.GreedyProgram, "side"), side);
   glUniform1ui(glGetUniformLocation(EmitState.GreedyProgram, "lightPad"),
                static_cast<uint32_t>(kGpuLightPad));
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute(102u, 1, 1);
-  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
   if (profile)
   {
     profile->greedy_dispatch_ms +=
@@ -1103,8 +1197,10 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
     glUniform1ui(
         glGetUniformLocation(EmitState.PackedEmitProgram, "lightPreview"),
         out_ticket.provisionalLightPreview ? 1u : 0u);
+    GeometryWorkObservation::NoteGpuGeometryDispatch();
     glDispatchCompute((rect_count + 63u) / 64u, 1, 1);
-    glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+    glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT |
+                    GL_BUFFER_UPDATE_BARRIER_BIT);
     glUseProgram(0);
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
     Allocator.SetSlotQuadCount(slot_idx, rect_count);
@@ -1112,6 +1208,7 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
     if (!CopyQuadsToPbo(pbo_index, slot_offset, rect_count, &fence))
     {
       ReleaseReadbackSlot(out_ticket);
+      out_ticket.valid = false;
       return false;
     }
     out_ticket.quadCount = rect_count;
@@ -1143,6 +1240,9 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryCompleteCountersAndEmit(
   (void)profile;
   return GpuFinishStatus::Failed;
 #else
+  if ((ticket.pboIndex >= 0 && !OwnsReadbackSlot(ticket)) ||
+      !Allocator.OwnsStagingSlot(ticket.slotKey))
+    return GpuFinishStatus::Failed;
   if (!ticket.valid || !ticket.awaitingCounters)
   {
     return ticket.valid ? GpuFinishStatus::Ready : GpuFinishStatus::Failed;
@@ -1209,8 +1309,15 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryCompleteCountersAndEmit(
       return GpuFinishStatus::Failed;
     }
     std::memcpy(counters.data(), mapped, sizeof(counters));
-    glUnmapBuffer(GL_COPY_WRITE_BUFFER);
+    const bool valid = glUnmapBuffer(GL_COPY_WRITE_BUFFER) == GL_TRUE;
     glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
+    if (!valid)
+    {
+      ReleaseReadbackSlot(ticket);
+      ticket.awaitingCounters = false;
+      ticket.valid = false;
+      return GpuFinishStatus::Failed;
+    }
   }
   if (profile)
   {
@@ -1261,8 +1368,9 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryCompleteCountersAndEmit(
   glUniform1ui(
       glGetUniformLocation(EmitState.PackedEmitProgram, "lightPreview"),
       ticket.provisionalLightPreview ? 1u : 0u);
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((rect_count + 63u) / 64u, 1, 1);
-  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
   glUseProgram(0);
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
   if (profile)
@@ -1306,8 +1414,11 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryCompleteCountersAndEmit(
 UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryFinishComputePasses(
     GpuApplyTicket &ticket, UBlockRegistry &registry, uint32_t &out_quad_count,
     std::vector<GpuBlockDrawRange> *out_ranges, bool *out_has_dark_face,
-    bool *out_has_lit_drawable_face, uint64_t timeout_ns)
+    bool *out_has_lit_drawable_face, uint64_t timeout_ns,
+    packed_host_phase::RangeKind *observed_range_kind)
 {
+  if (observed_range_kind)
+    *observed_range_kind = packed_host_phase::RangeKind::None;
   out_quad_count = 0;
   if (out_ranges)
   {
@@ -1327,6 +1438,9 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryFinishComputePasses(
   (void)timeout_ns;
   return GpuFinishStatus::Failed;
 #else
+  if ((ticket.pboIndex >= 0 && !OwnsReadbackSlot(ticket)) ||
+      !Allocator.OwnsStagingSlot(ticket.slotKey))
+    return GpuFinishStatus::Failed;
   if (!ticket.valid)
   {
     return GpuFinishStatus::Failed;
@@ -1353,12 +1467,26 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryFinishComputePasses(
     }
     return UGpuMeshSlotAllocator::kMaxQuadsPerSlot + 1u;
   }();
-  const bool sorted_gpu =
-      ticket.quadCount >= kGpuSortMinQuads &&
-      GpuSortSlotQuads(ticket.slotOffsetQuads, ticket.quadCount, registry,
-                       ticket.blockPalette,
-                       out_ranges, out_has_dark_face,
-                       out_has_lit_drawable_face);
+  const auto defer_range_allocation = [&] {
+    if (out_ranges)
+      std::vector<GpuBlockDrawRange>().swap(*out_ranges);
+    out_quad_count = 0;
+    return GpuFinishStatus::AllocationDeferred;
+  };
+  bool sorted_gpu = false;
+  try
+  {
+    if (observed_range_kind && ticket.quadCount >= kGpuSortMinQuads)
+      *observed_range_kind = packed_host_phase::RangeKind::Histogram;
+    sorted_gpu = ticket.quadCount >= kGpuSortMinQuads &&
+        GpuSortSlotQuads(ticket.slotOffsetQuads, ticket.quadCount, registry,
+                         ticket.blockPalette, out_ranges, out_has_dark_face,
+                         out_has_lit_drawable_face);
+  }
+  catch (const std::bad_alloc &)
+  {
+    return defer_range_allocation();
+  }
   if (sorted_gpu)
   {
     if (ticket.fence)
@@ -1380,17 +1508,31 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryFinishComputePasses(
   {
     // Fallback: direct SSBO readback if PBO map failed.
     ScratchQuads.resize(ticket.quadCount);
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, Allocator.GetQuadSsbo());
-    glGetBufferSubData(
-        GL_SHADER_STORAGE_BUFFER,
+    if (!ReadStorageBytesChecked(
+        Allocator.GetQuadSsbo(),
         static_cast<GLintptr>(ticket.slotOffsetQuads * sizeof(PackedQuad)),
         static_cast<GLsizeiptr>(ScratchQuads.size() * sizeof(PackedQuad)),
-        ScratchQuads.data());
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+        ScratchQuads.data()))
+    {
+      ScratchQuads.clear();
+      out_quad_count = 0;
+      return GpuFinishStatus::Failed;
+    }
   }
-  if (!BuildRunLengthRangesFromUnsorted(
-          ScratchQuads, registry, ticket.blockPalette, out_ranges,
-          out_has_dark_face, out_has_lit_drawable_face))
+  bool valid_ranges = false;
+  try
+  {
+    if (observed_range_kind)
+      *observed_range_kind = packed_host_phase::RangeKind::Ordinary;
+    valid_ranges = BuildRunLengthRangesFromUnsorted(
+        ScratchQuads, registry, ticket.blockPalette, out_ranges,
+        out_has_dark_face, out_has_lit_drawable_face);
+  }
+  catch (const std::bad_alloc &)
+  {
+    return defer_range_allocation();
+  }
+  if (!valid_ranges)
   {
     LOG(ERROR) << "[GpuMeshPipeline] packed quad references invalid block "
                   "palette index; rejecting GPU mesh coord=("
@@ -1424,31 +1566,35 @@ bool UGpuMeshPipeline::RunComputePasses(const ChunkMeshSnapshot &snapshot,
                                         bool *out_has_lit_drawable_face)
 {
   GpuApplyTicket ticket;
-  if (!KickComputePasses(snapshot, registry, coord, slot_idx, ticket))
+  struct LocalReadback
   {
-    out_quad_count = 0;
-    return false;
-  }
-  if (ticket.awaitingCounters)
-  {
-    const auto st = TryCompleteCountersAndEmit(ticket, registry,
-                                               /*timeout_ns=*/100'000'000);
-    if (st != GpuFinishStatus::Ready)
+    UGpuMeshPipeline &pipeline;
+    GpuApplyTicket &ticket;
+    ~LocalReadback()
     {
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-      if (ticket.fence)
-      {
+      if (ticket.fence && pipeline.MatchesReadbackStorage(ticket))
         glDeleteSync(ticket.fence);
-        ticket.fence = nullptr;
-      }
 #endif
-      ReleaseReadbackSlot(ticket);
-      out_quad_count = 0;
-      return false;
+      pipeline.ReleaseReadbackSlot(ticket);
     }
+  } readback{*this, ticket};
+  try
+  {
+    if (KickComputePasses(snapshot, registry, coord, slot_idx, ticket) &&
+        (!ticket.awaitingCounters ||
+         TryCompleteCountersAndEmit(ticket, registry, /*timeout_ns=*/100'000'000) ==
+             GpuFinishStatus::Ready) &&
+        FinishComputePasses(ticket, registry, out_quad_count, out_ranges,
+                            out_has_dark_face, out_has_lit_drawable_face))
+      return true;
   }
-  return FinishComputePasses(ticket, registry, out_quad_count, out_ranges,
-                             out_has_dark_face, out_has_lit_drawable_face);
+  catch (const std::bad_alloc &)
+  {
+    // An incomplete draw-range allocation cannot publish this staging slot.
+  }
+  out_quad_count = 0;
+  return false;
 }
 
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
@@ -1468,44 +1614,47 @@ bool UGpuMeshPipeline::GpuSortSlotQuads(
   const GLintptr slot_byte_off =
       static_cast<GLintptr>(slot_offset * sizeof(PackedQuad));
 
-  std::array<uint32_t, kSortCountsWords> zero_counts{};
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, SortCountsSsbo);
-  glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(zero_counts),
-                  zero_counts.data());
-
-  glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 0, Allocator.GetQuadSsbo(),
-                    slot_byte_off, quad_bytes);
-  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, SortCountsSsbo);
-  glUseProgram(SortHistProgram);
-  glUniform1ui(glGetUniformLocation(SortHistProgram, "numQuads"), num_quads);
-  glDispatchCompute((num_quads + 63u) / 64u, 1, 1);
-  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
-
-  // Histogram + two flags (~4KB) — not the full quad payload.
   std::array<uint32_t, kSortCountsWords> counts{};
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, SortCountsSsbo);
-  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(counts), counts.data());
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
-
   std::array<uint32_t, kBlockTypeBuckets> offsets{};
-  uint32_t total = 0;
-  for (size_t b = 0; b < kBlockTypeBuckets; ++b)
   {
-    offsets[b] = total;
-    total += counts[b];
-  }
-  if (total != num_quads)
-  {
-    LOG(WARNING) << "[GpuMeshPipeline] sort hist total " << total
-                 << " != numQuads " << num_quads;
-    return false;
-  }
-  if (!BuildRangesFromHistogram(counts.data(), offsets.data(), registry,
-                                block_palette, out_ranges))
-  {
-    LOG(ERROR) << "[GpuMeshPipeline] GPU histogram references invalid block "
-                  "palette index";
-    return false;
+    // A deferred range build must leave the caller bindings and the original
+    // staging bytes intact. Scatter starts only after this prefix succeeds.
+    const ComputeBufferBindings<2> restore;
+    const std::array<uint32_t, kSortCountsWords> zero_counts{};
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, SortCountsSsbo);
+    glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(zero_counts),
+                    zero_counts.data());
+
+    glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 0, Allocator.GetQuadSsbo(),
+                      slot_byte_off, quad_bytes);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, SortCountsSsbo);
+    glUseProgram(SortHistProgram);
+    glUniform1ui(glGetUniformLocation(SortHistProgram, "numQuads"), num_quads);
+    GeometryWorkObservation::NoteGpuGeometryDispatch();
+    glDispatchCompute((num_quads + 63u) / 64u, 1, 1);
+    glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
+
+    // Read only the histogram and two surface flags.
+    glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(counts), counts.data());
+    uint32_t total = 0;
+    for (size_t b = 0; b < kBlockTypeBuckets; ++b)
+    {
+      offsets[b] = total;
+      total += counts[b];
+    }
+    if (total != num_quads)
+    {
+      LOG(WARNING) << "[GpuMeshPipeline] sort hist total " << total
+                   << " != numQuads " << num_quads;
+      return false;
+    }
+    if (!BuildRangesFromHistogram(counts.data(), offsets.data(), registry,
+                                  block_palette, out_ranges))
+    {
+      LOG(ERROR) << "[GpuMeshPipeline] GPU histogram references invalid block "
+                    "palette index";
+      return false;
+    }
   }
   if (out_has_dark_face)
   {
@@ -1525,6 +1674,7 @@ bool UGpuMeshPipeline::GpuSortSlotQuads(
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, SortScratchSsbo);
   glUseProgram(SortScatterProgram);
   glUniform1ui(glGetUniformLocation(SortScatterProgram, "numQuads"), num_quads);
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((num_quads + 63u) / 64u, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
 
@@ -1567,6 +1717,7 @@ bool UGpuMeshPipeline::ProcessSnapshot(const ChunkMeshSnapshot &snapshot,
   {
     return false;
   }
+  const auto staging = Allocator.CaptureStagingSlotKey(slot_idx);
 
   uint32_t quad_count = 0;
   if (!RunComputePasses(snapshot, registry, coord, slot_idx, quad_count,
@@ -1574,43 +1725,18 @@ bool UGpuMeshPipeline::ProcessSnapshot(const ChunkMeshSnapshot &snapshot,
                         &out_result.hasFullyDarkFace,
                         &out_result.hasLitDrawableFace))
   {
-    Allocator.FreeSlotByIndex(slot_idx);
+    Allocator.ReleaseStagingSlot(staging);
+    out_result = {};
     return false;
   }
 
   out_result.success = true;
   out_result.slotIndex = slot_idx;
+  out_result.slotKey = staging;
   out_result.quadCount = quad_count;
   out_result.transparent = has_transparent;
   out_result.provisionalLightPreview = snapshot.provisionalLightPreview;
   return true;
-#endif
-}
-
-int UGpuMeshPipeline::ProcessQueue(UBlockRegistry &registry, int budget)
-{
-#if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
-  (void)registry;
-  (void)budget;
-  return 0;
-#else
-  if (!Ready || PendingQueue.empty())
-  {
-    return 0;
-  }
-
-  int processed = 0;
-  while (!PendingQueue.empty() && processed < budget)
-  {
-    PendingChunk pending = std::move(PendingQueue.front());
-    PendingQueue.pop();
-    GpuMeshProcessResult result;
-    if (ProcessSnapshot(pending.Snapshot, registry, result))
-    {
-      ++processed;
-    }
-  }
-  return processed;
 #endif
 }
 

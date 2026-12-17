@@ -1,0 +1,189 @@
+{
+  "schema": "s6.performance-prelaunch-decision.v1",
+  "status": "DECISION_PACKET_NOT_APPROVED_NOT_EXECUTED",
+  "authority": [
+    {
+      "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7",
+      "bytes": 52951
+    },
+    {
+      "path": "docs/streaming/S6_06_FRONTIER_PERFORMANCE_CONTRACT_2026_11_29.md",
+      "sha256": "a576c5acd2a126eeeabcd287d17e7d455639860a7e58d384e34bb6d468321d63",
+      "bytes": 3436
+    }
+  ],
+  "matrix_candidate": {
+    "path": "docs/streaming/S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "approval": {
+    "approved_by": null,
+    "approved_at_utc": null,
+    "approved_payload_sha256": null
+  },
+  "product_profile": {
+    "status": "AWAITING_USER_TARGET_PREFERENCE",
+    "question_sent_in_current_chat": true,
+    "selected": null,
+    "choices": [
+      {
+        "id": "qhd60",
+        "resolution": [
+          2560,
+          1440
+        ],
+        "target_fps": 60,
+        "nominal_interval_ms": 16.666666666666668
+      },
+      {
+        "id": "primary60-qhd30",
+        "primary_resolution": "M_WINDOW_BINDING_REQUIRED",
+        "primary_target_fps": 60,
+        "qhd_resolution": [
+          2560,
+          1440
+        ],
+        "qhd_target_fps": 30
+      },
+      {
+        "id": "qhd30",
+        "resolution": [
+          2560,
+          1440
+        ],
+        "target_fps": 30,
+        "nominal_interval_ms": 33.333333333333336
+      }
+    ],
+    "note": "Nominal frame interval is arithmetic context, not an approved quantile or acceptance limit. Target FPS selection alone does not approve the remaining budgets."
+  },
+  "frontier_existing_comparator": {
+    "schema": "engine-frontier-performance-approval.v1",
+    "metric": "fly_only_wall_ms_med",
+    "maximum_ms": null,
+    "maximum_baseline_ratio": null,
+    "minimum_steady_periods": null,
+    "scope": "One median-of-flight-periods metric; do not reinterpret as measured FPS or full frame/startup/memory/queue acceptance."
+  },
+  "additional_limits": {
+    "frame_p50_max_ms": null,
+    "frame_p95_max_ms": null,
+    "frame_p99_max_ms": null,
+    "startup_ready_max_ms": null,
+    "process_private_commit_max_bytes": null,
+    "process_working_set_max_bytes": null,
+    "gpu_dedicated_usage_max_bytes": null,
+    "gpu_shared_usage_max_bytes": null,
+    "diagnostic_overhead_max_ms": null,
+    "queue_count_and_byte_caps": "Use exact accepted production caps/envelopes from A03-A09/LIMIT-C1, including runtime overrides; unresolved limits are not zero or PASS."
+  },
+  "long_profiles": [
+    {
+      "case_id": "long-matched-w261",
+      "save_profile": "W261",
+      "seed": 3940561794,
+      "source_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "phases": [
+        "matched-baseline",
+        "candidate"
+      ],
+      "duration_seconds": null,
+      "repeats_per_phase": null,
+      "steady_window_policy": null
+    },
+    {
+      "case_id": "long-matched-w164",
+      "save_profile": "W164",
+      "seed": 3650471197,
+      "source_snapshot_sha256": "c4d2747399bc981a49239645307c53419c1164716018535ab93d11ef21b8bb4c",
+      "phases": [
+        "matched-baseline",
+        "candidate"
+      ],
+      "duration_seconds": null,
+      "repeats_per_phase": null,
+      "steady_window_policy": null
+    }
+  ],
+  "matched_context_fields": [
+    "hardware CPU/GPU/memory identity",
+    "actual GL capabilities/version and renderer",
+    "actual mesher/store/cull/lighting backend",
+    "source/build provenance per phase",
+    "exact save/config hash and ordered route/pose",
+    "power/storage/cache/warmup protocol",
+    "diagnostic switches and capture workload",
+    "analyzer/runner/manifest helper identities",
+    "actual framebuffer/viewport/DPI"
+  ],
+  "baseline_disposition": {
+    "receipt": {
+      "path": "docs/streaming/S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json",
+      "sha256": "291517a80d089ea054f17aa43dcbe2ba93f0f04078a940b172631a68c8d27071",
+      "bytes": 20963
+    },
+    "historical_acceptance_retained": true,
+    "historical_GL": "3.3.0 Core Profile Context 22.20.27.09.230330",
+    "observed_GL": "3.3.0 Core Profile Context 26.12.1.261116",
+    "current_observation_receipt": {
+      "path": "docs/streaming/S6_MATRIX_CONTRACT_PROGRESS_2026_12_11.json",
+      "sha256": "5662492288a460a35135477928c942c22fe7aa085ef51e29d5717d917a27fd7c",
+      "bytes": 5274
+    },
+    "matched_reuse_allowed": false,
+    "reason": "Relevant GL profile differs. Requalify a properly pinned baseline in the agreed final profile before candidate comparison; do not mix the existing old-driver measurement with current-driver results."
+  },
+  "measurement_policy": {
+    "sources_frozen": true,
+    "native_and_GL_serial": true,
+    "performance_isolated": true,
+    "same_diagnostic_load": true,
+    "read_only_bot_no_teleports": true,
+    "missing_metric_verdict": "UNTESTED",
+    "candidate_may_launch": false,
+    "limits_selected_from_candidate": false
+  },
+  "commands": {
+    "baseline": [
+      "python",
+      "-B",
+      "tools/engine_frontier_baseline_capture.py",
+      "--freeze",
+      "<approved-freeze>",
+      "--context",
+      "<predeclared-matched-context>",
+      "--artifacts",
+      "<fresh-baseline-archive>",
+      "--output",
+      "<baseline-receipt>"
+    ],
+    "comparison": [
+      "python",
+      "-B",
+      "tools/engine_frontier_performance.py",
+      "--freeze",
+      "<approved-freeze>",
+      "--baseline",
+      "<qualified-matched-baseline>",
+      "--candidate",
+      "<sealed-candidate-archive>",
+      "--approval",
+      "<approved-numeric-contract>",
+      "--approval-sha256",
+      "<independently-pinned-sha256>"
+    ],
+    "ready": false
+  },
+  "remaining_decisions": [
+    "Target product FPS/resolution preference",
+    "Prelaunch numerical frontier/frame/startup/memory/GPU/diagnostic limits",
+    "Exact queue cap mapping from accepted source owners",
+    "Long run durations/repeats and statistical window policy",
+    "Final matched baseline/profile/tool/diagnostic identity",
+    "Independent approval and prelaunch hash pin"
+  ],
+  "V12_complete": false,
+  "S6_06_complete": false
+}

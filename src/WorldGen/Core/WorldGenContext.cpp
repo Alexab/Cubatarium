@@ -1,4 +1,5 @@
 #include "WorldGen/Core/WorldGenContext.h"
+#include "WorldGen/Core/RuntimeTextInputSource.h"
 
 #include "Blocks/BlockRegistry.h"
 #include "World/Core/BlockWorld.h"
@@ -7,6 +8,9 @@
 
 namespace cutum
 {
+
+RuntimeTextInputSourceSnapshot ReadRuntimeTextInputSource(const WorldGenContext &context) noexcept
+{return ReadRuntimeTextInputSource(context.Settings,&context.WorldgenOwnerPackId);}
 
 WorldGenContext::WorldGenContext(UBlockWorld &world, UBlockRegistry &registry,
                                  ProceduralSettings settings,

@@ -1,0 +1,570 @@
+{
+  "schema": "s4.02.limit.q03-q05.synchronous-greedy-storage.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "whole_runtime_memory_complete": false,
+  "source_base_sha": "8ba71ebde",
+  "instrumentation_commit": "cb8c819a5584720d03b2a42b6cccf0eb497d8a28",
+  "source_commit": "8c7eb80f66e758e40780b3344b9b6b079ab3ee55",
+  "source_sha256": "d716ec5648909838eb89b60aa9c0aeb8ea30a9c4a89b36f4585e1be01c0f38b8",
+  "executable_sha256": "ba4417c48b3c9a1a37827aadc86e4a6ba214833e43ba74f3117f870ff7c2fa6d",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/provenance.json",
+    "sha256": "c35d26c18837d47e02cd7a417a9d66077481e0d280ae5f2a513dc566d272ad88"
+  },
+  "scope": {
+    "geometry": "Named synchronous stock CPU greedy allocations are the quad backing, the temporary block grouping including any remaining moved-from backing, the output batches and cross maps, and the physical result shell. The prior CPU backing of the same slice is counted at this same observation.",
+    "publication": "The optional sample ID travels with the physical result, including an owner waiting for a current light field. Publication validates the cache, world epoch, capture generation, revision, coordinate and an advanced publication count. Both a first physical mesh and a physical replacement with a same-slice CPU predecessor are required.",
+    "limits": "The ordinary CPU geometry upper bound applies to the named shared geometry containers. Explicit snapshot stack storage is separate. Shared light, registry and catalog owners, cache bookkeeping, driver allocation and alternate backend temporaries require independent evidence."
+  },
+  "negative_controls": {
+    "old_asynchronous_route": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/historical-rejection.log",
+      "sha256": "85fc82a6cbd855bda15ae5d445c8ae221f55e22bba00ddda3f23c3f27450d102"
+    },
+    "synchronous_default_backend_route": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/default-backend-rejection.log",
+      "sha256": "85fc82a6cbd855bda15ae5d445c8ae221f55e22bba00ddda3f23c3f27450d102"
+    },
+    "verifier_units": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/verifier-tests.log",
+      "sha256": "ca724125cb1ba0aeef42cb92ddb8096f20d5d6320c5bb2ca47bedbac3ab72c87"
+    },
+    "verifier_unit_count": 42,
+    "native_replay_controls": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/native-storage-controls.json",
+      "sha256": "af2b9d2cb9a6af3a66998f6541e57701884e914cee0fcf461d8bf425583655b1"
+    },
+    "explicit_CPU_selection_unit_log": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/smoke-runner-tests.log",
+      "sha256": "f226f7e484ac47d2fc37795666538eb13c255442ae708f9369178fc6b3bbf3b7"
+    },
+    "smoke_runner_unit_count": 38
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "light_cache_certificate_test",
+      "ready_data_admission_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "async_relight_storage_test",
+      "async_relight_overflow_refusal_test",
+      "async_relight_pipeline_storage_test",
+      "async_relight_working_storage_test",
+      "async_relight_capture_domain_test",
+      "relight_compute_storage_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_capture_worker_handoff_test",
+      "mesh_worker_allocation_refusal_test",
+      "mesh_pre_credit_memory_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_enter_rejected_cpu_repair_test",
+      "mesh_soft_defer_hold_admission_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "allocator_owner_graph_test",
+      "allocator_worker_threads_test",
+      "allocator_returned_controls_test",
+      "generation_producer_retirement_test",
+      "scheduler_control_refusal_test",
+      "resident_generation_progress_test",
+      "generation_buffer_ownership_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "column_flow_scheduler_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_streamer_committed_column_test",
+      "negative_height_storage_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_worker_integration_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "chunk_lighting_propagation_test",
+      "mesh_schedule_retry_test",
+      "chunk_buffer_capture_test",
+      "worldgen_scatter_block_resolve_test",
+      "catalog_worker_retirement_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test",
+      "gpu_packed_first_reject_driver_test",
+      "gpu_packed_stale_dark_reject_driver_test",
+      "gpu_packed_expired_lit_reject_driver_test",
+      "gpu_packed_live_lit_reject_driver_test",
+      "gpu_relight_snapshot_driver_test",
+      "gpu_relight_snapshot_gl33_driver_test"
+    ],
+    "dedicated": [
+      "application_operation_storage_test",
+      "async_io_storage_test"
+    ],
+    "decor_refusal_flags": [
+      "--sync-mesh-build-refusal",
+      "--sync-mesh-delivery-refusal",
+      "--cold-sync-mesh-admission-refusal",
+      "--synchronous-baked-legacy-refusal"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/cpu-ctest.log",
+      "sha256": "bc455d012e2687fbe413c321b3c8487000531ed325c1579d3b9c6bcd0e319f8a"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/gl-ctest.log",
+      "sha256": "11eecf173e484b4dfadff1ae800439f4b1499e38127f3410b5533dd6a0f44007"
+    }
+  },
+  "dedicated_test_receipts": {
+    "application_operation_storage_test": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/application_operation_storage_test-runtime.json",
+        "sha256": "97852d4d80586e17fe7e8ae22c3a437272445925671f32bec03643b6ca8edbc1"
+      },
+      "log": {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/application_operation_storage_test.log",
+        "sha256": "932713f561b54ec0e9ced4c270ef44ec3f49abe94bc5ac6752fcf0ee1f7dba5d"
+      }
+    },
+    "async_io_storage_test": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/async_io_storage_test.json",
+        "sha256": "29bc3d6a14943c57b51e7a96c107ffd07ce88a7486b0bc8107bd81f00a5df952"
+      },
+      "log": {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/async_io_storage_test.log",
+        "sha256": "81c5bc1ee9b695e858109c876965dcddd19ae7d91fd66eecd02e48fa98ee5ce0"
+      }
+    }
+  },
+  "manual_release_test_logs": {
+    "--sync-mesh-build-refusal": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/sync-mesh-build-refusal.log",
+      "sha256": "e55ae55e661fbaa7e21400f96d361ac0754f3be022458c881c3746413ed70643"
+    },
+    "--sync-mesh-delivery-refusal": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/sync-mesh-delivery-refusal.log",
+      "sha256": "4bd29314c2147d1a75f24b9fc9a6a1b72250c4814f880c49f7095429d6afb872"
+    },
+    "--cold-sync-mesh-admission-refusal": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/cold-sync-mesh-admission-refusal.log",
+      "sha256": "1b47c89859b645c1b84fb671d81f833bd46732a7212bef162ec6e2c6cb92f7f4"
+    },
+    "--synchronous-baked-legacy-refusal": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/synchronous-baked-legacy-refusal.log",
+      "sha256": "399800956d9f7118e0d34e3d3612361a6a1c09e9c2a96babd49a0ffdbb2a2d11"
+    }
+  },
+  "catalog_worker_retirement_receipt": {
+    "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/catalog-worker-retirement.json",
+    "sha256": "ebbd17a7a41a6c827d40a6e5dc40412d206ed9757bd875dfab656672f7926aca"
+  },
+  "native": {
+    "world": "World_261",
+    "mode": "synchronous stock CPU, packed output disabled, normal shutdown",
+    "aggregate_smoke_status": "UNTESTED",
+    "components_not_passed": {
+      "visual": "UNTESTED",
+      "performance": "UNTESTED"
+    },
+    "scoped_checks": [
+      "runtime",
+      "build_provenance",
+      "startup",
+      "normal_shutdown",
+      "route",
+      "inspection",
+      "route_path",
+      "synchronous_meshing"
+    ],
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "diagnostic_relocations_after_start": 0,
+    "normal_shutdown": "PASS",
+    "phase_checkpoints": 11,
+    "published_first_count": 4,
+    "published_replacement_count": 4,
+    "largest_published_first": {
+      "schema": "synchronous-greedy-working-storage.v1",
+      "cache": 1919372472960,
+      "sample": 10,
+      "coord": [
+        3,
+        4,
+        5
+      ],
+      "world_epoch": 4,
+      "capture_generation": 2,
+      "source_revision": 1,
+      "prior_publications": 0,
+      "physical": true,
+      "same_slice_prior": false,
+      "stock_cpu": true,
+      "stock_geometry_upper_bytes": 38345857,
+      "snapshot_stack_bytes": 38400,
+      "quads": 898,
+      "batches": 16,
+      "quad_bytes": 41511,
+      "grouping_bytes": 2656,
+      "candidate_bytes": 213946,
+      "candidate_shell_bytes": 6064,
+      "prior_cpu_bytes": 0,
+      "joined_requested_bytes": 264177,
+      "published_same_rebuild": true
+    },
+    "largest_published_replacement": {
+      "schema": "synchronous-greedy-working-storage.v1",
+      "cache": 1919372472960,
+      "sample": 14,
+      "coord": [
+        0,
+        4,
+        4
+      ],
+      "world_epoch": 4,
+      "capture_generation": 2,
+      "source_revision": 4,
+      "prior_publications": 2,
+      "physical": true,
+      "same_slice_prior": true,
+      "stock_cpu": true,
+      "stock_geometry_upper_bytes": 38345857,
+      "snapshot_stack_bytes": 38400,
+      "quads": 233,
+      "batches": 6,
+      "quad_bytes": 18471,
+      "grouping_bytes": 800,
+      "candidate_bytes": 57357,
+      "candidate_shell_bytes": 6064,
+      "prior_cpu_bytes": 57357,
+      "joined_requested_bytes": 140049,
+      "published_same_rebuild": true
+    },
+    "samples": [
+      {
+        "schema": "synchronous-greedy-working-storage.v1",
+        "cache": 1919372472960,
+        "sample": 9,
+        "coord": [
+          3,
+          5,
+          5
+        ],
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 1,
+        "prior_publications": 0,
+        "physical": true,
+        "same_slice_prior": false,
+        "stock_cpu": true,
+        "stock_geometry_upper_bytes": 38345857,
+        "snapshot_stack_bytes": 38400,
+        "quads": 581,
+        "batches": 8,
+        "quad_bytes": 27687,
+        "grouping_bytes": 992,
+        "candidate_bytes": 145988,
+        "candidate_shell_bytes": 6064,
+        "prior_cpu_bytes": 0,
+        "joined_requested_bytes": 180731,
+        "published_same_rebuild": true
+      },
+      {
+        "schema": "synchronous-greedy-working-storage.v1",
+        "cache": 1919372472960,
+        "sample": 10,
+        "coord": [
+          3,
+          4,
+          5
+        ],
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 1,
+        "prior_publications": 0,
+        "physical": true,
+        "same_slice_prior": false,
+        "stock_cpu": true,
+        "stock_geometry_upper_bytes": 38345857,
+        "snapshot_stack_bytes": 38400,
+        "quads": 898,
+        "batches": 16,
+        "quad_bytes": 41511,
+        "grouping_bytes": 2656,
+        "candidate_bytes": 213946,
+        "candidate_shell_bytes": 6064,
+        "prior_cpu_bytes": 0,
+        "joined_requested_bytes": 264177,
+        "published_same_rebuild": true
+      },
+      {
+        "schema": "synchronous-greedy-working-storage.v1",
+        "cache": 1919372472960,
+        "sample": 11,
+        "coord": [
+          3,
+          3,
+          5
+        ],
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 1,
+        "prior_publications": 0,
+        "physical": true,
+        "same_slice_prior": false,
+        "stock_cpu": true,
+        "stock_geometry_upper_bytes": 38345857,
+        "snapshot_stack_bytes": 38400,
+        "quads": 29,
+        "batches": 1,
+        "quad_bytes": 18471,
+        "grouping_bytes": 320,
+        "candidate_bytes": 6771,
+        "candidate_shell_bytes": 6064,
+        "prior_cpu_bytes": 0,
+        "joined_requested_bytes": 31626,
+        "published_same_rebuild": true
+      },
+      {
+        "schema": "synchronous-greedy-working-storage.v1",
+        "cache": 1919372472960,
+        "sample": 12,
+        "coord": [
+          3,
+          5,
+          4
+        ],
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 1,
+        "prior_publications": 0,
+        "physical": true,
+        "same_slice_prior": false,
+        "stock_cpu": true,
+        "stock_geometry_upper_bytes": 38345857,
+        "snapshot_stack_bytes": 38400,
+        "quads": 142,
+        "batches": 5,
+        "quad_bytes": 18471,
+        "grouping_bytes": 704,
+        "candidate_bytes": 32341,
+        "candidate_shell_bytes": 6064,
+        "prior_cpu_bytes": 0,
+        "joined_requested_bytes": 57580,
+        "published_same_rebuild": true
+      },
+      {
+        "schema": "synchronous-greedy-working-storage.v1",
+        "cache": 1919372472960,
+        "sample": 13,
+        "coord": [
+          0,
+          4,
+          4
+        ],
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 3,
+        "prior_publications": 1,
+        "physical": true,
+        "same_slice_prior": true,
+        "stock_cpu": true,
+        "stock_geometry_upper_bytes": 38345857,
+        "snapshot_stack_bytes": 38400,
+        "quads": 233,
+        "batches": 6,
+        "quad_bytes": 18471,
+        "grouping_bytes": 800,
+        "candidate_bytes": 57357,
+        "candidate_shell_bytes": 6064,
+        "prior_cpu_bytes": 55837,
+        "joined_requested_bytes": 138529,
+        "published_same_rebuild": true
+      },
+      {
+        "schema": "synchronous-greedy-working-storage.v1",
+        "cache": 1919372472960,
+        "sample": 14,
+        "coord": [
+          0,
+          4,
+          4
+        ],
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 4,
+        "prior_publications": 2,
+        "physical": true,
+        "same_slice_prior": true,
+        "stock_cpu": true,
+        "stock_geometry_upper_bytes": 38345857,
+        "snapshot_stack_bytes": 38400,
+        "quads": 233,
+        "batches": 6,
+        "quad_bytes": 18471,
+        "grouping_bytes": 800,
+        "candidate_bytes": 57357,
+        "candidate_shell_bytes": 6064,
+        "prior_cpu_bytes": 57357,
+        "joined_requested_bytes": 140049,
+        "published_same_rebuild": true
+      },
+      {
+        "schema": "synchronous-greedy-working-storage.v1",
+        "cache": 1919372472960,
+        "sample": 15,
+        "coord": [
+          0,
+          4,
+          4
+        ],
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 5,
+        "prior_publications": 3,
+        "physical": true,
+        "same_slice_prior": true,
+        "stock_cpu": true,
+        "stock_geometry_upper_bytes": 38345857,
+        "snapshot_stack_bytes": 38400,
+        "quads": 233,
+        "batches": 6,
+        "quad_bytes": 18471,
+        "grouping_bytes": 800,
+        "candidate_bytes": 57357,
+        "candidate_shell_bytes": 6064,
+        "prior_cpu_bytes": 57357,
+        "joined_requested_bytes": 140049,
+        "published_same_rebuild": true
+      },
+      {
+        "schema": "synchronous-greedy-working-storage.v1",
+        "cache": 1919372472960,
+        "sample": 16,
+        "coord": [
+          0,
+          4,
+          4
+        ],
+        "world_epoch": 4,
+        "capture_generation": 2,
+        "source_revision": 6,
+        "prior_publications": 4,
+        "physical": true,
+        "same_slice_prior": true,
+        "stock_cpu": true,
+        "stock_geometry_upper_bytes": 38345857,
+        "snapshot_stack_bytes": 38400,
+        "quads": 233,
+        "batches": 6,
+        "quad_bytes": 18471,
+        "grouping_bytes": 800,
+        "candidate_bytes": 57357,
+        "candidate_shell_bytes": 6064,
+        "prior_cpu_bytes": 57357,
+        "joined_requested_bytes": 140049,
+        "published_same_rebuild": true
+      }
+    ],
+    "phase_report": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/retained-phases.json",
+      "sha256": "ddc3644dde24af1d3fb100f8b67c68c9eab406f449eff5bf2d7c7c74eb12bf18"
+    },
+    "route": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/frontier/route.json",
+      "sha256": "73f49cc1046e53e6bf2bf9d25be1b83e0d262d43c7d752b1aafbfd680984182b"
+    },
+    "verdict": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/frontier/smoke-verdict.json",
+      "sha256": "82e4101f4ff0c5fd6bbf884175635e9bf4f449244c48a31758d06d11361ac9e1"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/frontier/flight_sim_report.json",
+      "sha256": "a858ef208d7496cbe4bfbcf8bce9e36ceea022120a3079108ffe683279140096"
+    },
+    "phase_logs": [
+      {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-094516.9628",
+        "sha256": "3a8ac0420a3d570b9e3ba0b399f8a7b8680eba8553f6ecd62a1b28d06247189e"
+      },
+      {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-094703.9628",
+        "sha256": "a8ef2895588c68e72a924df0b891c5f993e29f32b684391103c0c72a1b102d25"
+      },
+      {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-094713.9628",
+        "sha256": "d10a93d0c1549670e9751a1b4a5ad23c99998f00c1990d1decf30e0aa31fba81"
+      },
+      {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-094724.9628",
+        "sha256": "4337ec70fdb5b0f958620f15717a647b0cde49f9b0e54a34b3b30a1c59e2fe0e"
+      },
+      {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-094802.9628",
+        "sha256": "e3e43a573f736a8c50cf672418632bec24d36b012ce82776cc6f05e1be390780"
+      },
+      {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-094843.9628",
+        "sha256": "3dba9d7b78df50001917d01d15b16579eaf6d7e71ebe7ae7750fb737e367e3b7"
+      },
+      {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-094929.9628",
+        "sha256": "bf9e5aa097045e228ec14681e3406e804adbf08f7bbf937279ef33122ab5fded"
+      },
+      {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-095043.9628",
+        "sha256": "03ebf7c45fe75ac8f1d8304b8696e45c27cde75cf55a6a358a1aea5a0b75144b"
+      },
+      {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage-cpu/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-095133.9628",
+        "sha256": "62f1a37d522e8ae46a20a7c4d6bfe9a7948b4f79e8258a4040c5e817e8e1135d"
+      }
+    ],
+    "prior_default_backend_route": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage/frontier/route.json",
+      "sha256": "92750b7b08a1e47de2a9e768deef58cf891ad0d431253796434f306670ea2efa"
+    },
+    "prior_default_backend_scoped_profile": {
+      "path": "build/desktop-msvc/s4-synchronous-greedy-storage/frontier/scoped-profile.json",
+      "sha256": "2789b3373ae588be87fe0f81cf2e353bb9401ae2a97cf1caac695d9585f7b1a6"
+    }
+  },
+  "remaining": [
+    "Account for alternate GPU mesher work and native baked and legacy path scratch.",
+    "Compose later generation stages and relight solver temporaries with retained owners, I/O, codec and platform memory.",
+    "Confirm a full-world native save carrying nonempty light-field receipts when the route produces those fields.",
+    "Complete E11/E12 driver and whole-process memory and the full S0–S6 native, backend, performance and visual acceptance."
+  ]
+}

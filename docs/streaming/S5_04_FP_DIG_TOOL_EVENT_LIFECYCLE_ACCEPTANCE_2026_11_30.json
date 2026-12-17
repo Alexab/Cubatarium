@@ -1,0 +1,379 @@
+{
+  "schema": "s5.04.fp-dig-tool-event-lifecycle-acceptance.v1",
+  "scoped_status": "PASS",
+  "master_package": "S5.04 OPEN",
+  "full_S0_S6_complete": false,
+  "release_since_test_git_sha": "a14bb87040cdcca17d557edae8ec073626a0cfad",
+  "owned_implementation_git_sha": "b1fed4de6723f8ee350d065ee4c068532824eaee",
+  "scope": "One actual Release standalone desktop Core GL event through the renderer API. Right-hand stock wood_pickaxe, no carry, offhand or other simultaneous visual action.",
+  "preregistered_scope": {
+    "path": "docs/streaming/S5_04_FP_DIG_TOOL_EVENT_LIFECYCLE_SLICE_2026_11_30.json",
+    "size_bytes": 10098,
+    "sha256": "1ff2cc1348f959a5e25a1ddee6afbcfc282465b7801094ecb8f347adec6311f0"
+  },
+  "release_driver": {
+    "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/fp-driver-r1.exe",
+    "size_bytes": 10914304,
+    "sha256": "589bcc3c7a3b2ac9ab339633c989b725c0a1988adf80f02ab79115460a310000"
+  },
+  "driver_and_version": [
+    "AMD Radeon (TM) Graphics",
+    "3.3.0 Core Profile Context 22.20.27.09.230330"
+  ],
+  "source_and_tools": [
+    {
+      "path": "CMakeLists.txt",
+      "size_bytes": 194170,
+      "sha256": "e39ed0d55262fff7769629bf557c0d2dd2263355837ee4580a59f9344633b87e"
+    },
+    {
+      "path": "src/Items/FpViewmodelRenderer.cpp",
+      "size_bytes": 66472,
+      "sha256": "fe7b9d088aada895f34f36d8e885d5127863c03dc15f4cf52deb1154ee204964"
+    },
+    {
+      "path": "src/Items/FpViewmodelRenderer.h",
+      "size_bytes": 10989,
+      "sha256": "1e87bdeb025519e81a569af8131ee16d325440117b50ae219627d852bac55a3d"
+    },
+    {
+      "path": "src/Test/FpDigToolEventLifecycleFixture.h",
+      "size_bytes": 12215,
+      "sha256": "919730fdd83aed5de33e62bfa42551eb965763b29fcf9fc1dcef8a1a386d194e"
+    },
+    {
+      "path": "src/Test/LegacyFpItemFieldDriverTest.cpp",
+      "size_bytes": 23627,
+      "sha256": "f752c09d3043bfc585e949ccc500925670c52fc170f63e9af6f058f7b643758e"
+    },
+    {
+      "path": "tools/engine_fp_dig_tool_event_lifecycle.py",
+      "size_bytes": 14468,
+      "sha256": "c90872696446563d28be5f7bc4910418d16bbedfdbc2e5552ecd3f5a1b1c1df7"
+    },
+    {
+      "path": "tools/test_engine_fp_dig_tool_event_lifecycle.py",
+      "size_bytes": 10379,
+      "sha256": "7247c62a0c150d0c333982e31880b49c849e87b3c074c545b9431a5916fa8286"
+    },
+    {
+      "path": "tools/engine_modern_fp_tool_reference.py",
+      "size_bytes": 17826,
+      "sha256": "e785fd2d4451efa2a087f34e3d6daaceaca7d7cce35c6bd28f9e098198ad7821"
+    },
+    {
+      "path": "tools/engine_modern_fp_tool_occlusion.py",
+      "size_bytes": 23944,
+      "sha256": "e69dbbc88ab3c0dadf238ec333fb31d82f80a0cfd1994948520537a91406961a"
+    }
+  ],
+  "asset_inputs": [
+    {
+      "path": "build/desktop-msvc/s5-modern-fp-tool/fixture.json",
+      "size_bytes": 583,
+      "sha256": "59adc48baee6c3330cef9a55f4c47d90cd2141788e4d4b8447bab01b6660f42e"
+    },
+    {
+      "path": "content/items/wood_pickaxe.json",
+      "size_bytes": 1147,
+      "sha256": "28b79aef86306077ec405869d1e5dc64f75b0611ce696fcf94550abb2f4d60ff"
+    },
+    {
+      "path": "content/item_visual_presets.json",
+      "size_bytes": 2133,
+      "sha256": "113c0b3cca767a65376b5c8babb0ee1066cf9a427c9281d3f6a4a04e0f8a27e4"
+    },
+    {
+      "path": "models/creatures/human/textures/appearance_male_chestnut.png",
+      "size_bytes": 2183,
+      "sha256": "f9a5f5ac913848f162c6b28386b5ccb4bd9ebfc9b15ce18fa55fab256d5b0f9d"
+    },
+    {
+      "path": "models/creatures/human/creature.json",
+      "size_bytes": 3937,
+      "sha256": "940daef0f3f6227beae241d7ba3456be49f69489368a25cb8bcf00d62d8848e0"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/driver-r1-fixture/definitions/wood_pickaxe.json",
+      "size_bytes": 1128,
+      "sha256": "fc70d30b59712ba55225cc4d5e22a90776ffe737b1fc027c2209ef2904de3071"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/driver-r1-fixture/creatures/human/textures/appearance_male_chestnut.png",
+      "size_bytes": 2183,
+      "sha256": "f9a5f5ac913848f162c6b28386b5ccb4bd9ebfc9b15ce18fa55fab256d5b0f9d"
+    },
+    {
+      "path": "models/creatures/human/appearance/male_short.geo.json",
+      "size_bytes": 9896,
+      "sha256": "a9941d73ce3f369721db98697f5009526e4cf5a7b9c03b623968bdcab299ff96"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-fp-tool/fixture-assets/model.gltf",
+      "size_bytes": 10173,
+      "sha256": "42bc6a4c244b996a24cf67990894d973d4d92eec55cdbdd193bb8252291c6243"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-fp-tool/fixture-assets/model.bin",
+      "size_bytes": 23248,
+      "sha256": "f4fa851f46f87873ae54bbc07cda3979542f38abbb29942b0e8e725e32737eb8"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-fp-tool/fixture-assets/textures/diffuse.png",
+      "size_bytes": 76,
+      "sha256": "068f9912c8ad31898d7c06fb832072f047b8b45a3139f5deaeaca0da75ec832e"
+    }
+  ],
+  "source_appearance": {
+    "appearance": "male/short/chestnut",
+    "backend": "bone_skeleton",
+    "geometry": "geometry.zombie.v1.8",
+    "has_source": true,
+    "skin_texture": 1,
+    "source_directory": "C:\\Projects\\Cubatarium\\models\\creatures\\human",
+    "source_file": "appearance/male_short.geo.json",
+    "species": "human",
+    "loaded_source": "models/creatures/human/appearance/male_short.geo.json"
+  },
+  "draw_count": {
+    "rendered_frames": 5,
+    "actual_arm_issues_per_frame": 6,
+    "actual_tool_issues_per_frame": 5,
+    "bound_arm_MVPs": 30,
+    "bound_tool_models": 25,
+    "bound_tool_MVPs": 25
+  },
+  "five_frozen_frames": [
+    {
+      "ordinal": 0,
+      "phase": "baseline",
+      "arm_issues": 6,
+      "tool_issues": 5,
+      "max_matrix_error": 2.1669723082595738e-06
+    },
+    {
+      "ordinal": 1,
+      "phase": "active-quarter",
+      "arm_issues": 6,
+      "tool_issues": 5,
+      "max_matrix_error": 9.896826895783306e-07
+    },
+    {
+      "ordinal": 2,
+      "phase": "active-half",
+      "arm_issues": 6,
+      "tool_issues": 5,
+      "max_matrix_error": 2.1669723082595738e-06
+    },
+    {
+      "ordinal": 3,
+      "phase": "active-three-quarters",
+      "arm_issues": 6,
+      "tool_issues": 5,
+      "max_matrix_error": 9.896826895783306e-07
+    },
+    {
+      "ordinal": 4,
+      "phase": "first-post-expiry",
+      "arm_issues": 6,
+      "tool_issues": 5,
+      "max_matrix_error": 2.1669723082595738e-06
+    }
+  ],
+  "actual_pose_clock_and_branch": [
+    {
+      "phase": "baseline",
+      "animation": -1.0,
+      "dig": -1.0,
+      "button": -1,
+      "authored_snapshot": false
+    },
+    {
+      "phase": "active-quarter",
+      "animation": 0.25,
+      "dig": 0.0,
+      "button": 0,
+      "authored_snapshot": true
+    },
+    {
+      "phase": "active-half",
+      "animation": 0.5,
+      "dig": 0.0,
+      "button": 0,
+      "authored_snapshot": true
+    },
+    {
+      "phase": "active-three-quarters",
+      "animation": 0.75,
+      "dig": 0.0,
+      "button": 0,
+      "authored_snapshot": true
+    },
+    {
+      "phase": "first-post-expiry",
+      "animation": -1.0,
+      "dig": 0.0,
+      "button": -1,
+      "authored_snapshot": false
+    }
+  ],
+  "independent_source_boundaries": {
+    "max_matrix_error": 2.1669723082595738e-06,
+    "matrix_tolerance": 1.52587890625e-05,
+    "drive_tolerance": 3.814697265625e-06,
+    "observed_matrices_only_used_for_comparison": true
+  },
+  "timers": {
+    "exact_duplicate_before_after": true,
+    "first_post_expiry": {
+      "dig": 0,
+      "fixed_z_addition": 0.025
+    },
+    "three_following_CPU_updates": [
+      0.3499999940395355,
+      0.699999988079071,
+      -1.0
+    ],
+    "both_clocks_retired": true
+  },
+  "motion_observer": {
+    "actual_inline_bytes": 96,
+    "ownership": "Opt-in stack snapshot of an ordinary live renderer. Borrowed preset and strings. No new per-renderer owner, persistent payload or normal gameplay allocations. Fixture-only per-issue vectors, isolated files and JSON outside this inline term."
+  },
+  "actual_controls": {
+    "passing": 8,
+    "original_inputs_unchanged": true,
+    "original_checker_receipt_matches_pristine_replay_byte_for_byte": true,
+    "summary": {
+      "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/actual-copy-controls-r1/controls-summary.json",
+      "size_bytes": 9792,
+      "sha256": "7c4edec7f0c330aa62ec15c550f70b3dc4027d511b7447f03218aca7b6df7a26"
+    }
+  },
+  "cpu_checker_tests": {
+    "passing": 25,
+    "new": 9,
+    "log": {
+      "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/offline-reference-tests-r2.log",
+      "size_bytes": 4527,
+      "sha256": "75198abd45d7d4d85e67ab7b498184c5904b3c3f5e3001442671bf185cb2da2d"
+    }
+  },
+  "proofs": {
+    "explicit_driver": {
+      "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/driver-r1.json",
+      "size_bytes": 75753,
+      "sha256": "cf2bf6ef446d8aa2dec97fd3e5d2304de370106592e7b078456996fd52138ca3"
+    },
+    "explicit_reference": {
+      "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/reference-r1.json",
+      "size_bytes": 1538,
+      "sha256": "b11023e7c3be5cf7530130c15b61f2889ed6ad0346adb97d96e0f0bfffcee0e9"
+    },
+    "automatic_ctest_driver": {
+      "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/ctest-runs/run-17960155002475164-0/driver.json",
+      "size_bytes": 75817,
+      "sha256": "1a5d499d4523a37c6032396a2c5e2180b3592f2f941272344a1f04873d8ac61c"
+    },
+    "automatic_ctest_reference": {
+      "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/ctest-reference-r1.json",
+      "size_bytes": 1538,
+      "sha256": "ca62a77457fa3e8e046376e4c2d25e27b97b91f5e33c6b26b0ccc00dd8f83605"
+    },
+    "legacy_argc3_regression": {
+      "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/legacy-regression-r1/driver.json",
+      "size_bytes": 19952,
+      "sha256": "2e941b9624ea183f910f578709cee623575c0da07516a562c2dbc29b7484f165"
+    },
+    "build_and_run_logs": [
+      {
+        "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/release-build-r1.log",
+        "size_bytes": 18222,
+        "sha256": "7872939dc1c5984459de8cec532cbde876f6d249d803beed3705243b200a406b"
+      },
+      {
+        "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/driver-r1.log",
+        "size_bytes": 532,
+        "sha256": "c48cd12ed28ba1fec8e0dfea554eeddb2491ecad059f654402467aa5aa54796c"
+      },
+      {
+        "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/legacy-regression-r1.log",
+        "size_bytes": 536,
+        "sha256": "87c3099bf13f306afab07f1f59155a0730ae2165a7694c2c758e546332748f24"
+      },
+      {
+        "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/ctest-r1.log",
+        "size_bytes": 473,
+        "sha256": "f9064b6970fc73310aa3ef84e444bbfc7420cc5e02068b8982660f3c52c969d3"
+      },
+      {
+        "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/LastTest-r1.log",
+        "size_bytes": 1839,
+        "sha256": "9a14dd91a4ea304a94a2693f147af75e0bb88f024f64159856a9ba5759d4886d"
+      }
+    ]
+  },
+  "immutable_prior_evidence": [
+    {
+      "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/two-room-occlusion-proof.json",
+      "size_bytes": 30625,
+      "sha256": "9cc6ce2a2b3138e7def3e2aa06bc6ca6d5ecad5bcfe3026d3182fdb432f40f44"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/native.json",
+      "size_bytes": 29780,
+      "sha256": "44c9167388735acbbc29a82e86cf25735799393be2678f464d6079e99441ad48"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/wood_pickaxe.png",
+      "size_bytes": 830859,
+      "sha256": "f4e09acbdb22366bd1e2f12ce1d77c7ec82be68eab0ce78d61a20287c3838626"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-dark/native.json",
+      "size_bytes": 29772,
+      "sha256": "d0bb902d0f8af1b1dee32d4b62040f69d41d7f929bdf3b1033818a0549e003c6"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-dark/wood_pickaxe.png",
+      "size_bytes": 617143,
+      "sha256": "67c258a4459cd38e96233fd184f319756e9182186095de178d1693d8a99ede27"
+    }
+  ],
+  "open": [
+    "Live gameplay action dispatch and general motion history. Intermediate legacy fallback GPU poses, other tools, hands and animation families.",
+    "Arm shading, carried/worn/cargo, other consumers and the historical pending observation. Full cave/backend/framebuffer/performance/memory matrices and final S0–S6 acceptance."
+  ],
+  "status": "PASS_SCOPED_AUTHORED_DIG_EVENT_LIFECYCLE",
+  "root_accepted": true,
+  "package_status": "OPEN",
+  "retained_proposal": {
+    "path": "build/desktop-msvc/s5-fp-dig-tool-event-lifecycle/acceptance-proposal.json",
+    "size_bytes": 12863,
+    "sha256": "2f16055cd144b6571d464d834edce5365a53d400722b3b5574f9f348ce504062"
+  },
+  "canonical_desktop_compile": {
+    "status": "PASS_COMPILE_AND_SOURCE_EXE_IDENTITY",
+    "record": {
+      "path": "build/desktop-msvc/s4-running-mesh-catalog-join/desktop-release-provenance-r1.json",
+      "size_bytes": 314778,
+      "sha256": "9975f60bbf6b6f1cad3155b3d998ecd454cb6e173bf2d2094e29d2d2c1516de1"
+    },
+    "retained_executable": {
+      "path": "build/desktop-msvc/s4-running-mesh-catalog-join/verified-Cubatarium-r1.exe",
+      "size_bytes": 20189696,
+      "sha256": "7cbd47a6da259b95f89d0febfa21f264926be055fedc06109b3f69d068277dea"
+    },
+    "build_log": {
+      "path": "build/desktop-msvc/s4-running-mesh-catalog-join/desktop-release-build-r1.log",
+      "size_bytes": 16062,
+      "sha256": "a908d3aac25fa9202d14ee5c8b68c039c067afdbec84bce389a55e2abea22c1c"
+    },
+    "preservation": {
+      "path": "build/desktop-msvc/s4-running-mesh-catalog-join/runtime-preservation-final-r1.json",
+      "size_bytes": 925,
+      "sha256": "c8e963ef0c1b91dd7d9adf9907b770730500e06a05ac43432b7af1e0a247090f"
+    },
+    "new_full_application_scene_run_this_slice": false
+  }
+}

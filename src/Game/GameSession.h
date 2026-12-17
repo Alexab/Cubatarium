@@ -17,6 +17,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <vector>
 
 namespace cutum
@@ -58,6 +59,9 @@ public:
 
   size_t GetBarCount() const override;
   std::array<HotbarSlotView, 10> GetBarSlots(size_t barIndex) const override;
+  size_t GetActiveHotbarRow() const;
+  // Use immediately on the UI thread. The creature or catalog owns the text.
+  std::string_view GetControlledDisplayName() const;
   size_t GetSelectedSlot(size_t barIndex) const override;
   void SelectSlot(size_t barIndex, size_t slotIndex) override;
   bool AssignSlot(size_t barIndex, size_t slotIndex,
@@ -91,6 +95,8 @@ public:
   std::vector<InventoryEntryView> GetEntries(ContentKind tab,
                                              const std::string &groupId,
                                              InventoryMode mode) const;
+  bool HasEntries(ContentKind tab, const std::string &groupId,
+                  InventoryMode mode) const;
   /// Cheap change signature of the controlled creature's storage, for
   /// per-frame UI caches (e.g. owned-group emptiness). 0 when no creature.
   size_t GetInventorySignature() const;
@@ -111,6 +117,10 @@ public:
   WorldGameMode GetWorldGameMode() const override;
   WorldDifficulty GetWorldDifficulty() const override;
   CharacterStatsSnapshot GetCharacterStatsSnapshot() const override;
+  CharacterLookSnapshot GetCharacterLookSnapshot() const override;
+  CharacterPageSnapshot GetCharacterPageSnapshot(size_t start, size_t count) const override;
+  size_t GetCharacterRecoveryCount() const override;
+  std::optional<CreatureVitals> GetControlledVitals() const;
   bool ApplyHumanAppearance(const HumanAppearance &,
                             const std::string &) override;
 

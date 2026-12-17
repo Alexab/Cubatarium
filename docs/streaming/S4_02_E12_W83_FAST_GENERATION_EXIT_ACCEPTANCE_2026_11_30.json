@@ -1,0 +1,440 @@
+{
+  "schema": "s4.02.e12.w83.fast-generation-exit.acceptance.v1",
+  "date": "2026-11-30",
+  "requirement": "LIMIT-C1.Q09/E12.W83 deliberate fast boundary",
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "preregistration": {
+    "path": "docs/streaming/S4_02_E12_W83_FAST_GENERATION_EXIT_SLICE_2026_11_30.json",
+    "size_bytes": 8596,
+    "sha256": "612b37b2a48b864ba4151818406a20b6e910d987c1aedf946debe1de0e616409"
+  },
+  "prior_W72_W82_W83_normal_preserved": [
+    {
+      "path": "docs/streaming/S4_02_E12_W72_WINDOWS_MEMORY_CHECKPOINT_CERTIFICATE_2026_11_27.json",
+      "size_bytes": 85802,
+      "sha256": "1f66ea06645431003dbc1cf7d1a8aa5eb77e5b073355a9f7a4d2759bf65957e3"
+    },
+    {
+      "path": "docs/streaming/S4_02_E12_W82_WORLD_GENERATION_RETIREMENT_CERTIFICATE_2026_11_27.json",
+      "size_bytes": 8860,
+      "sha256": "d9dc3d3f3aaef497a94b448254265165995eb6f6fabb59bbc9c7aa598e7387a9"
+    },
+    {
+      "path": "docs/streaming/S4_02_E12_W83_NORMAL_GENERATION_SHUTDOWN_CERTIFICATE_2026_11_27.json",
+      "size_bytes": 11454,
+      "sha256": "1ad92c9b9dbff363a8c7bea174443e2b4c1fc3c8b3cb8af2c2ab13e5b8b412dc"
+    }
+  ],
+  "identity": {
+    "baseline_source": "b20edacde",
+    "cpp_probe_source": "2aa7dd05c",
+    "independent_verifier_source": "29dafc832",
+    "canonical_release_source": "a7257cee9fb7ccb7fe79dbe06da989e3db19d5a3",
+    "canonical_source_snapshot_sha256": "39fca972625d7557b1467d81e79de36df80c4790d26c3111cea8c4ddf0f5e852",
+    "exe_sha256": "2eb7bda80fddf6d83cf389c4df6bb80fb7ee64568931d3f88466cd25d7f194c3",
+    "retained_canonical_record_sha256": "f13810433dbc1e8297753fa34d5b3f8cbafa87521e33bbe633b7b2754f05c8b3",
+    "original_world": "World_261",
+    "original_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "world_seed": 3940561794,
+    "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "clone": "EngineSmoke_e3c8ba4c31d843899540d4b1b477738a",
+    "pid": 23988,
+    "worker_thread": 7140,
+    "invocation_nonce": "5a6d10a7b865426eb63faa847eafffc5",
+    "native_flight_run_id": "EngineSmoke_e3c8ba4c31d843899540d4b1b477738a_20261130T084343",
+    "frame_count": 764,
+    "parent_manifest_id_rule": "Native flight_run_id joins only flight_sim_report.manifest.run_id; A21 run_manifest is a distinct namespace.",
+    "source_refs_verified_against_canonical_snapshot": [
+      {
+        "path": "src/App/Platform/StreamingSchedulerReinitProbe.cpp",
+        "size_bytes": 32317,
+        "sha256": "2d3f194fce71baf8a179f46f0ee6fc958a04d9fc0e1d46304380cc3107638737"
+      },
+      {
+        "path": "src/App/Platform/StreamingSchedulerReinitProbe.h",
+        "size_bytes": 902,
+        "sha256": "4c0317c9ed6184a42ad9b5b36915d94775cd99d2808abdadce46060a5b56cbcd"
+      },
+      {
+        "path": "src/App/Platform/AppRunner.cpp",
+        "size_bytes": 163983,
+        "sha256": "880d459746a9a66f0440d3a5ae282a4ed9e14b2a41794d34149a96461409d3ae"
+      },
+      {
+        "path": "src/World/Streaming/WorldStreaming.cpp",
+        "size_bytes": 384575,
+        "sha256": "91d7e8b7f592d6469c72eb6e87abae8dcb654dd99ab9ab2451d4fe57d897b509"
+      },
+      {
+        "path": "src/Core/Jobs/JobThreadPool.cpp",
+        "size_bytes": 5738,
+        "sha256": "a958172fd200d3ee5a9009a0151960c14a5222c8e9fecc83a41a4cfc51a13357"
+      },
+      {
+        "path": "src/World/Chunks/ChunkLoadScheduler.cpp",
+        "size_bytes": 50750,
+        "sha256": "20a60ee9af497e81cfb127e9dbb2e1311853c01cb83185556accf4575d2e142c"
+      },
+      {
+        "path": "tools/engine_smoke_run.py",
+        "size_bytes": 78615,
+        "sha256": "24b3aea98c6b87481def0293779321ff8f2c6083010dde882cdd261d7650f526"
+      },
+      {
+        "path": "tools/flight_sim_run.py",
+        "size_bytes": 197104,
+        "sha256": "ee35aeaf954ae4855acbefb86eb6e1ffca13b585cfc8666a86cd1bbfa1830aec"
+      },
+      {
+        "path": "tools/engine_fast_generation_exit.py",
+        "size_bytes": 14876,
+        "sha256": "dc9afe7fb8690e9687f172c63797d6f762f6c35c1ceb930ea8c3fc08be0ae884"
+      },
+      {
+        "path": "tools/test_engine_fast_generation_exit.py",
+        "size_bytes": 17210,
+        "sha256": "98bceda116fa592f473643be6d1eb5e0f4ca5d90be017f7f0c8674261fc27f53"
+      }
+    ],
+    "prior_oracles_immutable": [
+      {
+        "path": "tools/engine_packed_host_phases.py",
+        "size_bytes": 29313,
+        "sha256": "64721ee41fe85b4077fdcfa642887e076cba17846871470189cf42f6ef8103b5",
+        "unchanged_from": "b20edacde"
+      },
+      {
+        "path": "tools/engine_packed_active_worker.py",
+        "size_bytes": 20171,
+        "sha256": "de0d4fcd346d7a2480b4cb3a1fddf46e51463458b29fb6246fa6b843a5b41505",
+        "unchanged_from": "b20edacde"
+      },
+      {
+        "path": "tools/engine_packed_active_cohort.py",
+        "size_bytes": 22334,
+        "sha256": "80d4f75010a7c42ca3c27d60f0779d1db2cabd7c3218db0445feab8397c5b1a4",
+        "unchanged_from": "b20edacde"
+      },
+      {
+        "path": "tools/engine_stock_transient_join.py",
+        "size_bytes": 19204,
+        "sha256": "bb7fea8136daf1f238eb4ed68ab0761471e8f1e198d928c7da46340ff431e0ae",
+        "unchanged_from": "b20edacde"
+      },
+      {
+        "path": "tools/engine_running_mesh_catalog_join.py",
+        "size_bytes": 15125,
+        "sha256": "3ad63ade04bd42f327225e8df285d2def017e62efd56740454089f180ef776c7",
+        "unchanged_from": "b20edacde"
+      }
+    ]
+  },
+  "actual_cpp_receipt": {
+    "before": {
+      "active_coord": [
+        2048,
+        0,
+        2048
+      ],
+      "active_token": 74,
+      "active_token_current": true,
+      "buffer_budget": 2805437092912,
+      "completed_count": 0,
+      "control": 2805433997008,
+      "gate_waiting": true,
+      "pool_active": 1,
+      "pool_pending": 0,
+      "populator": 2805437096816,
+      "queued_coord": [
+        2048,
+        0,
+        2049
+      ],
+      "queued_count": 1,
+      "queued_token": 75,
+      "queued_token_current": true,
+      "result_slots": 2805571060176,
+      "scheduler": 2805610969664,
+      "worker_thread_id": 7140,
+      "worker_threads": 4
+    },
+    "exit_code": 0,
+    "flight_run_id": "EngineSmoke_e3c8ba4c31d843899540d4b1b477738a_20261130T084343",
+    "frame_count": 764,
+    "last_in_process": {
+      "active_published": false,
+      "active_token_current": false,
+      "buffer_budget": 2805437092912,
+      "busy_detach": true,
+      "completed_count": 0,
+      "control": 2805433997008,
+      "gate_waiting": true,
+      "owners_retained": true,
+      "pool_active": 1,
+      "pool_pending": 0,
+      "populator": 2805437096816,
+      "queued_count": 0,
+      "queued_published": false,
+      "queued_token_current": false,
+      "result_slots": 2805571060176,
+      "scheduler": 2805610969664,
+      "stream_populator_cleared": true,
+      "stream_scheduler_cleared": true,
+      "worker_thread_id": 7140,
+      "worker_threads": 0
+    },
+    "phase": "before_fast_process_exit",
+    "pid": 23988,
+    "run_id": "5a6d10a7b865426eb63faa847eafffc5",
+    "schema": "fast-generation-exit.v1",
+    "status": "PASS",
+    "world": "EngineSmoke_e3c8ba4c31d843899540d4b1b477738a"
+  },
+  "independent_check": {
+    "status": "PASS",
+    "scope_status": "SCOPED_BUSY_GENERATION_FAST_PROCESS_EXIT",
+    "first_native_strict_replay_passed_without_source_changes": true,
+    "unit_tests_passed": 17,
+    "preregistered_actual_data_controls": 1,
+    "actual_data_controls_passed": 1,
+    "all_original_input_bytes_unchanged": true,
+    "all_copy_input_bytes_exactly_restored": true,
+    "full_checker_receipt_exactly_restored": true,
+    "input_scope": "Complete six canonical evidence files including retained EXE and exact provenance. Content/identity joins are retrospective, not current worktree/git substitutions."
+  },
+  "owner_protocol": {
+    "before": "One actual generation worker active and held with gate waiting, one distinct queued successor, no pool pending/completed; four configured pool threads. Both original request tokens are current.",
+    "same_five_owners": {
+      "buffer_budget": 2805437092912,
+      "control": 2805433997008,
+      "populator": 2805437096816,
+      "result_slots": 2805571060176,
+      "scheduler": 2805610969664
+    },
+    "active_request": {
+      "coord": [
+        2048,
+        0,
+        2048
+      ],
+      "token": 74
+    },
+    "queued_request": {
+      "coord": [
+        2048,
+        0,
+        2049
+      ],
+      "token": 75
+    },
+    "last_in_process": "Same scheduler/populator/control/buffer-budget/result-slot and worker identities. Active worker still1 and gate waiting, worker vector0 after actual detach; queue/pending/completed0, both tokens not current. World streaming unique slots cleared while actual owners intentionally retained; neither request published.",
+    "parent_terminal": {
+      "process_pid": 23988,
+      "process_rc": 0,
+      "hang_killed": false,
+      "native_exit_code": 0,
+      "diagnostic_relocations_after_start": 0,
+      "strict_no_relocation": true,
+      "teleport_cruise": false
+    },
+    "boundary_limit": "This is one last-in-process held-worker/busy-detach witness plus same-process parent-observed terminal. No normal C++ teardown, detached owner destruction, stack/control/heap/process-byte reclamation or total-memory maximum is proved."
+  },
+  "aggregate_outcome_preserved": {
+    "native_launcher_exit": 2,
+    "reason": "Aggregate engine smoke remains UNTESTED because unrequested endpoints/performance are not accepted; application process itself exited0.",
+    "smoke_status": "UNTESTED",
+    "components": {
+      "runtime": "PASS",
+      "startup": "PASS",
+      "observation": "PASS",
+      "route": "UNTESTED",
+      "inspection": "UNTESTED",
+      "visual": "UNTESTED",
+      "fixture_opaque_depth": "UNTESTED",
+      "build_provenance": "PASS",
+      "performance": "UNTESTED",
+      "fast_generation_exit": "PASS"
+    },
+    "overall_smoke_PASS_claimed": false,
+    "original_native_route_visual_performance_matrix_replaced": false
+  },
+  "unit_failure_lineage": {
+    "artifact": "validator-unit-initial-profile-transport-fail.log",
+    "stage": "unit fixture construction before new native execution",
+    "original": "13unit failures and4errors because a JavaScript JSON round-trip changed sealed profile numeric1.0 fields into1, altering the exact canonical profile digest.",
+    "correction": "Embed the exact Python-serialized prereg-referenced old route profile literal preserving1.0. Verifier/preregistered source/config/profile and all acceptance conditions unchanged. Final17/17unitsPASS.",
+    "engine_or_native_failure_claimed": false
+  },
+  "artifacts": [
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/reference-r1.json",
+      "size_bytes": 3595,
+      "sha256": "9dd4033a6a9228028f3d011c05e99d6f05e3462939e37603b97ddae38073968f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/reference-r1.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/validator-unit-r1.log",
+      "size_bytes": 3074,
+      "sha256": "d3a2e1644ac85a3ab7d933b7f078a855d9854a0fc4c5557c6384a6aeaaa14a39"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/validator-unit-initial-profile-transport-fail.log",
+      "size_bytes": 24262,
+      "sha256": "59b4e60b3c014274e3e79be95736518a01b7ffda1acb69e607868650a827a4ff"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/actual-control-r1.log",
+      "size_bytes": 199,
+      "sha256": "331072eda08245a96005254f78dbb5584618e3a4fdf977d626a8a80833fc0d97"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/actual-control-r1/actual-control.json",
+      "size_bytes": 3744,
+      "sha256": "e7c46c3b63fef3fd2ff296c98f428b68ec74af1e580a8388ff0f6ce4591da9ed"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/actual-control-r1/positive-reference.json",
+      "size_bytes": 3727,
+      "sha256": "d1253c11682d29bde671194be9b4cade5b631bb2588b76b695d1b0fe78f81a90"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/actual-control-r1/restored-reference.json",
+      "size_bytes": 3727,
+      "sha256": "d1253c11682d29bde671194be9b4cade5b631bb2588b76b695d1b0fe78f81a90"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/fast-exit-actual-control.py",
+      "size_bytes": 4204,
+      "sha256": "3d9b34861d0de266c4a06807741b838e1f78f2cea58959bf0412899ef63bf53b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/desktop-release-build-r1.log",
+      "size_bytes": 22214,
+      "sha256": "991db2cdf8b0627a08b2f58d78e5be25d58a5e42428129cae75a061334b3a98f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/desktop-release-provenance-r1.json",
+      "size_bytes": 315513,
+      "sha256": "f13810433dbc1e8297753fa34d5b3f8cbafa87521e33bbe633b7b2754f05c8b3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/verified-Cubatarium-r1.exe",
+      "size_bytes": 20242944,
+      "sha256": "2eb7bda80fddf6d83cf389c4df6bb80fb7ee64568931d3f88466cd25d7f194c3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/native-full-r1.log",
+      "size_bytes": 363,
+      "sha256": "150b75b039f0687965ff37fdf007fc198a967e8d0e7783a3d97b377fc6a0dc73"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/run-native-r1.py",
+      "size_bytes": 624,
+      "sha256": "aae1f6d4cb284ee156d55ddec29391d5b1de540675ae28f9e0d27d38ae740c41"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/wrapper-unit-r1.log",
+      "size_bytes": 143,
+      "sha256": "1edbd78023a66f9b5a64b555668cc1953f48bae091e2cb9dd236507dbb227b01"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/process-ownership-unit-r1.log",
+      "size_bytes": 205,
+      "sha256": "9dbcdd74bee3274c73767330125d76ee43f1aa1b6cf70749a3c3f7e7a22755ed"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/producer-retirement-r1.json",
+      "size_bytes": 2169,
+      "sha256": "b2cf5f19721656e7a75380a3655ed565f018efbc15c569642a2da57c72b4da38"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/generation-buffer-ownership-r1.json",
+      "size_bytes": 395,
+      "sha256": "875a73ab1c6ab84dfed21da14c3b9fd82e943c5d2f25b305bc6bc0d474ea1cfd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/resident-generation-progress-r1.json",
+      "size_bytes": 556,
+      "sha256": "f3baa70fdc599f334ae3f436381788212203e912a02a02ca38ef0f0bc5b261df"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/normal-shutdown-r1.log",
+      "size_bytes": 26,
+      "sha256": "3e6e7291c7f9af398374aa7a1638092c416faa04b3c18305c29f4baa8527ca35"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/native-full-r1/route.json",
+      "size_bytes": 333034,
+      "sha256": "ff832618197028f50786bb33cb3af4ad246d46c113f6406f4c9e449d04074dc5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/native-full-r1/legacy-gates.json",
+      "size_bytes": 40889,
+      "sha256": "02f326c0ecdb2899946b229b8adb7e64e5a2f42f5ebc813273dbb3c2e1163a71"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/native-full-r1/flight_sim_report.json",
+      "size_bytes": 2240,
+      "sha256": "60da5a7f4f7bf23a0d64568f5a325ca99a8b4751448b91bbd71aa9e92d2f9ccb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/native-full-r1/fast-generation-exit.json",
+      "size_bytes": 1572,
+      "sha256": "42dd10c076ec3950c7333ddf0bd51d1ba342437627268b7873bc7d286b67fc00"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/native-full-r1/release-provenance.json",
+      "size_bytes": 315513,
+      "sha256": "f13810433dbc1e8297753fa34d5b3f8cbafa87521e33bbe633b7b2754f05c8b3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/native-full-r1/verified-Cubatarium.exe",
+      "size_bytes": 20242944,
+      "sha256": "2eb7bda80fddf6d83cf389c4df6bb80fb7ee64568931d3f88466cd25d7f194c3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/native-full-r1/smoke-verdict.json",
+      "size_bytes": 7097,
+      "sha256": "dfec35872c598388860ce2af5c9fb26477d6eb20a872906d42abd8296c5861ee"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/native-full-r1/runner.log",
+      "size_bytes": 22781,
+      "sha256": "8b3f670b13d300c46cebf076303118af026bccef54aa882d28ac048bd2497d79"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/native-full-r1/evidence-report.json",
+      "size_bytes": 67776,
+      "sha256": "96c0dd9d4f2e7d2c654a368c414c0207cb2b1d3739812651ede01cfe15539988"
+    },
+    {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/native-full-r1/config.original.json",
+      "size_bytes": 9774,
+      "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+    }
+  ],
+  "still_open": [
+    "W81 transient search backing and remaining CRT/provider/kernel/platform/driver owners",
+    "C06/E11 escaped and other unsupplied shared domains",
+    "Whole runtime/process-memory composition",
+    "Original S6.05/S6.06 backend/native/performance/memory matrices",
+    "S4.02, original ecology acceptance and full S0-S6 package scope"
+  ],
+  "status": "SCOPED_BUSY_GENERATION_FAST_EXIT_PASS_E12_OPEN",
+  "root_accepted": true,
+  "retained_proposal": {
+    "path": "build/desktop-msvc/s4-fast-generation-exit/acceptance-proposal.json",
+    "size_bytes": 18568,
+    "sha256": "88b96734abb7e0fd678a48e552cb36149fc7ade50c831b2d67e18b801261b02e"
+  },
+  "final_preservation": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/runtime-preservation-final.json",
+    "size_bytes": 976,
+    "sha256": "2e3771b0744fb56fcd0b3f83715f0fb003f570bba29ed07d6d5234a93d64d1f4"
+  }
+}

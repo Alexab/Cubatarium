@@ -37,6 +37,13 @@ public:
   int GetPreferredHeight() const override;
 
 private:
+  friend class UWorldProgressScreen;
+  friend class UMainMenuScreen;
+  friend class UInGameHudScreen;
+  friend class UDeathScreen;
+  friend class UAnvilScreen;
+  friend class UWorldGenPaletteScreen;
+  friend class UContentPreviewDock;
   const GuiTheme *Theme;
   std::string Text;
   GuiTextAlign TextAlign{GuiTextAlign::Left};

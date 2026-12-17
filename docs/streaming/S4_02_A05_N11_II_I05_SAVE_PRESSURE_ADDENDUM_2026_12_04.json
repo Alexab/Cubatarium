@@ -1,0 +1,11 @@
+{
+  "schema":"s4.02.a05.n11-ii.i05.save-pressure-addendum.v1",
+  "status":"REGISTERED_BEFORE_FIXTURE_CORRECTION_NOT_ACCEPTED",
+  "parent_contract":"S4_02_A05_N11_II_I05_SAVE_ADMISSION_CONTRACT_2026_12_04.json",
+  "historical_attempt":"build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r1/positive-focused-r1/outcome.json",
+  "historical_failure":"W3 expected256 concurrent one-credit decoded AIR saves. Actual focused native failed that predicate;all historical artifacts retained. No engine producer cap changed.",
+  "producer_map":"Install full validated AIR frame -> HasDecodedTerrainSlice true -> GetHighestTerrainSliceForSave includes decoded AIR metadata -> firstcy=-4/highest=-4 -> ReserveTerrainWrites(1 frame+1 light)=2 -> real snapshots/jobs ->2 exact ACKs -> Tick clears one batch/marker and completes one unload receipt -> completed receipt cached until reuse. Physical admission256 thus permits128 concurrent such saves. A completed cache row is not a physical write credit.",
+  "corrected_W3":"Use257 actual full decoded AIR columns. Wave1:128 real saves fill256 physical credits,128 batches/markers/receipts;129th defers. Ready256 ACKs retain128 pending owners and RAM. Tick produces128 complete cached receipts. Wave2:remaining128 real saves produce128 pending batches/markers and256 receipts total;Tick produces256 completed cached receipts. New257th save reuses a completed row and cache remains256;exact success ACK permits unload. Save never installs an additional resident column. Source256 batch/marker caps remain conservative actual credit-derived upper bounds,not current128 counts.",
+  "unchanged":"W1,W2,W4,W5,W6;genuine source omission/exact restore;all6 positive routes;timeouts1200;full original N11.I05 and S0-S6 scope. Never change GetHighestTerrainSliceForSave or production decoder/save behavior to fit test. Original contract/failed attempt preserved.",
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r2;append-only;Release only,serial,no agents"
+}

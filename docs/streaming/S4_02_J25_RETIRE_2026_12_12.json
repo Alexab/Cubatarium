@@ -1,0 +1,138 @@
+{
+  "head": "c247d1ebec589b3f247ce2bbc6fd9711de25190c",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-resident-r2\\postcommit-witness.json",
+    "sha256": "1b5d67ade065940db2e0acda670b99313c15f6f8d29835ae91f89ed3f7a9a851",
+    "bytes": 657
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r1",
+  "scope": "J25 and related J26/J28 unload ingress: retire deferred RAA, outstanding GPU and capture pins with removed section. No aggregate verdict.",
+  "cases": [
+    "Before changes reproduce stale priority ownership after exact chunk, signed column slice, and world epoch reset. Real GPU queued and CPU completed targets, deferred RAA, screen-ray and light repair. Verify pending source and post-retirement eligibility before reconciliation.",
+    "After correction no old RAA, queued GPU, capture, inflight owner or ray pin, no reinsertion by reconciliation. Retain neighboring requests outside range for local removal. New incarnation receives fresh work without old pins.",
+    "Project signed terrain, live resident, priority owners including deferred/active, synchronous, refresh, capture and GPU, and reserve from pre-mutation sources. Verify 12 cells, absent owner refusal, supported and overflow controls. Rerun prior 27 routes after correction."
+  ],
+  "force_cpu": {
+    "gpu": 0,
+    "cpu": 1,
+    "gpu7": 0,
+    "cpu0": 1,
+    "edit": 1,
+    "movegpu": 0,
+    "movecpu": 1,
+    "recgpu": 0,
+    "reccpu": 1,
+    "repairs": 1,
+    "buildgpu": 0,
+    "buildcpu": 1,
+    "traversal": 1,
+    "tickgpu": 0,
+    "tickcpu": 1,
+    "setgpu": 0,
+    "setcpu": 1,
+    "historygpu": 0,
+    "historycpu": 1,
+    "residentgpu": 0,
+    "residentcpu": 1,
+    "retiregpu": 0,
+    "retirecpu": 1
+  },
+  "steps": [
+    "build",
+    "storage",
+    "owner",
+    "gpu",
+    "cpu",
+    "gpu7",
+    "cpu0",
+    "policy",
+    "seam",
+    "edit",
+    "world",
+    "movegpu",
+    "movecpu",
+    "deferred",
+    "recgpu",
+    "reccpu",
+    "repairs",
+    "buildgpu",
+    "buildcpu",
+    "traversal",
+    "tickgpu",
+    "tickcpu",
+    "setgpu",
+    "setcpu",
+    "historygpu",
+    "historycpu",
+    "residentgpu",
+    "residentcpu",
+    "retiregpu",
+    "retirecpu"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test edit_mesh_remesh_policy_test dig_seam_queue_test world_mesh_service_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 7 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 0 <fresh-json>",
+    "edit_mesh_remesh_policy_test.exe",
+    "dig_seam_queue_test.exe",
+    "world_owned_storage_test.exe --dirty-edit-source <fresh-json>",
+    "world_mesh_service_test.exe",
+    "world_owned_storage_test.exe --dirty-motion 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-motion 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-deferred <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-repairs <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-traversal <fresh-json>",
+    "world_owned_storage_test.exe --dirty-tick 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-tick 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-settings 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-settings 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-history 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-history 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-resident 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-resident 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-retire 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-retire 37 <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_retire.py",
+  "failure": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_RESIDENT_2026_12_12.json",
+      "sha256": "1aed75635c52e2016a294dd241d606e01da9337065f2a30ae31300f5ef784d3f",
+      "bytes": 4366
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-resident-r1\\registration.json",
+      "sha256": "b337b17404d3fd6c33f7be19796ade0d35132f14fada05124172e5d7212a37bd",
+      "bytes": 356797
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-resident-r1\\build.log",
+      "sha256": "2ecead6d582c537d1bb1db43debaa974be5fbaccd4cef232521c0bbbeb5b8e61",
+      "bytes": 15656
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-resident-r1\\build.outcome.json",
+      "sha256": "1987d0b037652e719402fd6e51bfd3605023aebf651ed209a14d02a28e5c86f6",
+      "bytes": 401
+    }
+  ],
+  "correction": "R1 MSVC C3530 at test line 34. Rename small local to undersized to avoid Windows SDK macro. Same gates and commands.",
+  "baseline_steps": [
+    "build",
+    "retiregpu",
+    "retirecpu"
+  ]
+}

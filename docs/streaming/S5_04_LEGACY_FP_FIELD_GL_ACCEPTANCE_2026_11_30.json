@@ -1,0 +1,95 @@
+{
+  "schema": "s5.04.legacy-fp-field-gl-acceptance.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_RELEASE_GL_PASS",
+  "package_status": "OPEN",
+  "plan": "S5_04_LEGACY_FP_IMPLEMENTATION_SLICE_2026_11_30.json",
+  "checkpoints": {
+    "implementation": "24b1db2a0cc00d3d411bda4c16e79326c5606e9f",
+    "test_registration": "86aa6d95429d974c240b50194393d4b12c33ac26",
+    "standalone_inventory_header": "4c9a1c75ebc9ba2f755c629acb752322a8e22db2"
+  },
+  "scope": "Actual standalone Windows Release GL legacy glTF item field input and rendering. The fixture uses the production DrawWorldOverlay and TryDrawGltfHeld routes, with its own item definitions, shader managers, actor-free compatibility palms and supplied intensity. Live gameplay entry remains a separate row.",
+  "driver": {
+    "renderer": "AMD Radeon (TM) Graphics",
+    "gl_version": "3.3.0 Core Profile Context 22.20.27.09.230330",
+    "ctest": "legacy_fp_item_field_driver_test",
+    "passed": 1,
+    "seconds": 0.38
+  },
+  "actual_rows": {
+    "fp": {
+      "hands": ["right", "left"],
+      "phases_per_hand": ["baseline", "wrong_intensity", "restored", "studio"],
+      "rows": 8,
+      "primitives_per_row": 3,
+      "indices_per_primitive": 36,
+      "actual_primitive_witnesses": 24,
+      "pixel_probes_per_row": 3,
+      "world_program": 9,
+      "studio_program": 3,
+      "outer_restored_fp_program": 3,
+      "baseline_wrong_restored_uniforms": [1.0, 0.25, 1.0],
+      "baseline_rgba": [192, 128, 64, 255],
+      "wrong_rgba": [102, 66, 30, 255],
+      "restored_rgba": [192, 128, 64, 255],
+      "studio_rgba_with_input_0_25": [192, 128, 64, 255],
+      "max_mvp_error": 4.76837158203125e-7,
+      "max_depth_error": 9.5367431640625e-7
+    },
+    "gui_icon": {
+      "program": 12,
+      "preceding_world_program": 9,
+      "preceding_world_intensity": 0.25,
+      "pixel_probes": 3,
+      "rgba": [192, 128, 64, 255]
+    },
+    "verification": "The report joins each actual program binding, 36-index primitive, mesh hash, texture and MVP to a CPU reference for the same legacy asset. CPU-projected interior points choose pixel addresses and expected depth before any readback. Independent piecewise sRGB gives the exact distinct positive and wrong-binding values. The wrong intensity rejects the baseline matcher on both hands. The studio route uses the old program and the icon route runs under its own manager while the dark world program is the caller's binding. The icon legacy MVP and sampled color also match."
+  },
+  "asset_isolation": {
+    "previous_published_runtime_asset": "models/items/raw_meat/_itemgen_reference",
+    "fixture_base": "build/desktop-msvc/s5-legacy-fp/driver-assets-1594001684924500",
+    "copied_model_matches_preregistration": true,
+    "modern_inspection_override": false,
+    "current_world_or_inventory_mutation": false,
+    "fixture_sha256": {
+      "model.gltf": "4d456562861c1c46162560374f16e804d09be88e4a7891ce4de431feb18b791c",
+      "model.bin": "9720a6eb3d6345d148560a587b1d6a2a6783eef0e363dae8e4a5db1b66a1ef15",
+      "textures/diffuse.png": "068f9912c8ad31898d7c06fb832072f047b8b45a3139f5deaeaca0da75ec832e",
+      "definitions/raw_meat.json": "cd27ab31ed1b374b12532ac20efd533884e57a0ebdebe60cb680ffb81f4b9be3"
+    }
+  },
+  "retained_storage": {
+    "tested_inline_bytes": {"renderer": 1072, "params": 184, "audit": 120, "legacy_draw_witness": 128, "shader_object": 72},
+    "renderer_member_delta": 0,
+    "ownership": "One lazily created fp_legacy_item map entry and shared UShaderProgram with one linked program per participating ShaderManager. The normal path looks up texture0, uLightIntensity and mvp_matrix in this program's existing uniform map. Account the map/control blocks and actual bucket capacity separately from the 72-byte shell. No added program when the manager only serves studio draws. The existing legacy texture and scratch buffers are reused. A bool travels in the draw parameters. Only an opt-in audit owns legacy witness vector backing, with one element for each issued primitive.",
+    "open_peak_terms": "Shader compile/link transient buffers and native driver bytes. The measured inline values do not estimate these peaks."
+  },
+  "remaining": {
+    "actual_gameplay_entry": "SOURCE_WIRED_NATIVE_UNTESTED. UApplication::DrawPlayerFpViewmodel chooses the controlled actor's real FpItemLight and opts in. This fixture supplies the gain to the production renderer, with no native gameplay entry observation.",
+    "nontrivial_eye_field": "OPEN. A wrong input in the driver fixture does not substitute for the authored cave-world eye cell.",
+    "full_family": "OPEN. Historical pending loose-item draw, other loose/legacy/equipment paths, held fallback and arms, and remaining consumer/backend rows retain their prior gates."
+  },
+  "source_sha256": {
+    "src/App/Application.cpp": "2b5a80ae9845392f7cce13f58d2337f7c7d14f378e7bc1223251ff7ff2307bad",
+    "src/Items/FpViewmodelRenderer.cpp": "b2d2aa19a32aa8f7802ee475cfd44d5858aa74a5e7797656b0b26d048174de0d",
+    "src/Items/FpViewmodelRenderer.h": "4eb5e2f52a8365200f62dc3ae06413f0dad4fa31a98192d4cac33269d06b8892",
+    "src/Test/LegacyFpItemFieldDriverTest.cpp": "0e6bee5b74b1c3c96ec90c87020c9193d9e99b4b1520d4b9434d0dd74ce777b0",
+    "shaders/vshader.glsl": "13a3bf316f000e0f3fb863656f08dd88ac4e96b7e8ddb95d5ffceeab37401dd9",
+    "shaders/fshader.glsl": "751553d42b67abeb3dd628bd630ddc15a13e396b2a454c2c6121bff39f57adff",
+    "shaders/fshader_fp_legacy_item.glsl": "0b10ae37bda5439d7e69c7a61c102e5137f09454939648162a3ece72489b9733",
+    "docs/streaming/S5_04_LEGACY_FP_IMPLEMENTATION_SLICE_2026_11_30.json": "a660e045e31362f00fb765608ae4b053ba1d003e8cf1a83cdcde40b5e4d31fe6"
+  },
+  "artifacts": {
+    "base": "build/desktop-msvc/s5-legacy-fp",
+    "sha256": {
+      "release-build.log": "8ec5d9c643e68da95784ae2f8e982f490f5953c20b4e762af4e9238dfa6af207",
+      "release-build-r2.log": "b2a13f1bf23c03ed3a0e67063fbea7852280397f976ca6ce2fa8ee9df404edf1",
+      "driver-initial.exe": "e5ae6fe4b8fa1005a0d89bd4e5e253882bb8e4aa9ca7607c376bc71381740415",
+      "actual-gl-ctest.log": "9df743ef8acbcf732626645e75e3690b8e4cb5ef6ea526ae5ee7c96c211c2c37",
+      "actual-gl-last-test.log": "bd80fba0d94aa06da6656801b66ad43ba4367d25f220f8eab73d0888e9680292",
+      "driver-initial.json": "be83d959b4b57da223c23e36b6cbbf00cd1f558298a954210298e493a0b58dc5"
+    },
+    "build_history": "Initial standalone compile failed on the missing InventoryTypes include. An exact include-only correction preceded the successful Release build and unchanged runtime assertions."
+  }
+}

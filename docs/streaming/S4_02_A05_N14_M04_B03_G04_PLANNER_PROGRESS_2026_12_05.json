@@ -1,0 +1,175 @@
+{
+  "schema": "s4.02.a05.n14-m04-b03.g04-planner-progress.v1",
+  "status": "PASS_G04_PLANNER_REQUIRES_COMMITTED_WITNESS_C04_B03_OPEN",
+  "date": "2026-12-05",
+  "source_commit": "b073315e53951a3ad64eade8c96eae7db472f28c",
+  "source_sha256": "d7cefd45d973042923c97b0e195ca7aca06cde3b775e431cd08991679c0a37b3",
+  "accepted_increment": "Actual completed field/snapshot/terminal/Standard and consume planner/Execute paths with current/stale/pre-owned/pending/partial dispositions in Full and Flat;live typed R05/R06 inputs before real304-byte allocation,dominated hot R01 and noncreating partial primary return;all original refusals preserve data,immutable predecessor and existing Dirty owners. Actual current consumer and coverage-based pending completion. Exact same allocator-free shared cases in canonical app. The fixture terminal-stage oracle follows actual Meshing. A real native foreign-world same-XZ ticket discrepancy was localized using actual same-call inputs and reproduced by four genuine Full failures/four Flat dispositions. Two actual MarkRelit membership reads now require the existing executor world identity. Eight real world-isolation/lifecycle/query cases pass;no fields,layout,admission ranks or active queue are changed. Temporary diagnostic logging was removed and all original250 allocation positions were restored.",
+  "metrics": {
+    "world_isolation_cases": 8,
+    "genuine_foreign_ticket_fail_controls": 4,
+    "flat_control_dispositions": 4,
+    "unit_cases": 10,
+    "original_cutoffs": 250,
+    "affected_release_routes": 9,
+    "native_cases": 10,
+    "native_components_per_case": 6,
+    "launcher_controls": 63,
+    "fixed_store_source_bytes": 344,
+    "world_bytes": 19744,
+    "world_coallocated_bytes": 19760,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "new_object_fields": 0,
+    "raw_refs_verified": 2458,
+    "agent_count_launched": 0
+  },
+  "source_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-native-execution-r2/source-freeze.json",
+    "sha256": "2ccd004dbb475fb6a69bf24e3d4a525ab320d44cd585e51a10d46b69a8c8fe41",
+    "size_bytes": 342046
+  },
+  "unit_evidence": {
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-execution-r4/source-freeze.json",
+      "sha256": "6cf9bab83f0106ddeaee3ea09a7fa46aab0be7829a64af3bbca2bf332e839ff6",
+      "size_bytes": 339315
+    },
+    "positive-membership.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-execution-r4/positive-membership.json",
+      "sha256": "85e9fb41ecebdbff27bff09074f905cd65ec851359bec08ed7828d4cc87a48c0",
+      "size_bytes": 340925
+    },
+    "refusal-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-execution-r4/refusal-outcome.json",
+      "sha256": "b5156138d1baaeb8e28934d80ea3caa2fc12dbb6cf4592ff80b2a848aee8f5cd",
+      "size_bytes": 413026
+    },
+    "affected-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-execution-r4/affected-outcome.json",
+      "sha256": "9a4465880a80d557302842db0cdc6a446423de16785170d451bc9c3778aa7874",
+      "size_bytes": 338547
+    },
+    "world-isolation-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-execution-r4/world-isolation-outcome.json",
+      "sha256": "02b13d9f66606b9b5580039a2202a445e08a5826ecf2b9d391338c57d45dfeb0",
+      "size_bytes": 339129
+    }
+  },
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G04_PLANNER_CONTRACT_2026_12_04.json",
+    "sha256": "ad2f38efb1fa28e0efcd23ebe6cae0e7ff95cbe8e5a010b3cd537c5663427100",
+    "size_bytes": 8199
+  },
+  "world_ticket_contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G04_WORLD_TICKET_CONTRACT_2026_12_05.json",
+    "sha256": "ef18455f25f9e37492fc58706e69b55077a1f869d986844d16ba7125a9b812a4",
+    "size_bytes": 4942
+  },
+  "genuine_old_caller_control": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-world-ticket-control-r1/control-outcome.json",
+    "sha256": "21afa0fa0513923ced9019e294807647e8a7fdd5a4a5eed3f34b62a2e6e38f32",
+    "size_bytes": 340236
+  },
+  "actual_same_call_input_map": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-actual-planner-input-diagnostic-r1/input-map.json",
+    "sha256": "f58705a633a14f0150999d23ea7083e6c57072ad941fd8494b5bcc5c85591cd1",
+    "size_bytes": 343552
+  },
+  "original_native_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-native-execution-r1/native-planner-current-full-r1/outcome.json",
+    "sha256": "f6ac6ac62662a259712467c8663cb576f9ecf2aa8adc782cdd9968eeb328b069",
+    "size_bytes": 677588
+  },
+  "diagnostic_membership_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-execution-r3/membership-gate-outcome.json",
+    "sha256": "9cb94894a8b089c98a1f2cd8e32155d0da171af117e01c8ea3f069bd011aaf90",
+    "size_bytes": 820
+  },
+  "historical_contracts": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-native-execution-r2/historical-contracts-r1/manifest.json",
+    "sha256": "ab2a1ee53319c5c5c1a8adbf96149c0acb4e64ccc29657ace3b729f0c9632ad3",
+    "size_bytes": 1516
+  },
+  "historical_pending_stage_failures": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-execution-r1/baseline-outcome.json",
+    "sha256": "d3116e9a1728ba32685fab2797c3b056303cc50deb4357d0b7874e948022ad6c",
+    "size_bytes": 340913
+  },
+  "accepted_G03_C03": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g03-cold-lifecycle-native-execution-r1/checkpoint-r1/b03-g03-cold-lifecycle-acceptance.json",
+    "sha256": "fbe5ee65b0fb61cc51ec5d0046efb6d233df281e5f12893c5215d867ac4f7aa0",
+    "size_bytes": 2347
+  },
+  "accepted_async_and_original_enclosure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-native-execution-r1/checkpoint-r1/b03-async-flat-preview-acceptance.json",
+    "sha256": "b776ad48173e2d1a92d966a5069461bfbf053b03e93fc63f3b19989cbc3d0e4d",
+    "size_bytes": 2758
+  },
+  "canonical_build": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-native-execution-r2/canonical-build-r1/outcome.json",
+    "sha256": "d971574761fc8bb2cb831c9cc4a7f3ad7370ce25f64a01b0ce613fb8d2a6c3b0",
+    "size_bytes": 673202
+  },
+  "native_cases": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-native-execution-r2/native-outcome.json",
+    "sha256": "99305cf50a9958393aa6ce01546b5139045dcebd03b8ffbbf4be6f40ccbeb9eb",
+    "size_bytes": 339938
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-native-execution-r2/independent-verification.json",
+    "sha256": "60d77f3b6feb20c15a59da7745903e5378b8e8cc507ccd7d2584a0f7032d4792",
+    "size_bytes": 694854
+  },
+  "independent_reader_execution": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-native-execution-r2/independent-reader-r1/outcome.json",
+    "sha256": "2cfe6e3bf0ee5da773cdd9be7780dd17f4922a45799df76153cf8d15e979aa20",
+    "size_bytes": 672933
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-native-execution-r2/checkpoint-r1/b03-g04-planner-acceptance.json",
+  "completed_native_writer_cases": [
+    "G01",
+    "G02",
+    "G03",
+    "G04"
+  ],
+  "remaining_native_writer_cases": [
+    "G05",
+    "G06"
+  ],
+  "completed_B03_contract_cases": [
+    "C02",
+    "C03"
+  ],
+  "remaining_B03_contract_cases": [
+    "C01",
+    "C04",
+    "C05",
+    "C06"
+  ],
+  "B03_contract_cases": "2/6",
+  "G04_complete": true,
+  "C04_complete": false,
+  "G05_complete": false,
+  "B03_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "A05_cases": "13/32",
+  "N14_cases": "3/8",
+  "M04_cases": "2/8",
+  "limitations": [
+    "Observed synchronous baked geometry revision hash vs mesh-registry domain,and remaining world-unqualified queue reads,remain OPEN for existing M04/B05 proof. This correction does not qualify those paths.",
+    "G05 still owes actual GPU/stall/open-sky/progress R02/R03/R04;current tests do not create synthetic sticky_owned flags or independent cold dominated plan calls.",
+    "Actual current GL3.3 does not establish GPU430 or complete CPU/GPU/MDI/GLES parity.",
+    "Native10 covers the six requested components;unrequested motion/full visual/performance remain unqualified.",
+    "Final frozen-head C06/full B03 and full M04 ABI remain separate original gates."
+  ],
+  "next_action": "A05.N14.M04.II B03:G04 accepted only with committed witness:original Standard/current/stale/pre-owned Dirty/pending/partial Full/Flat ten cases,all250 original cutoff positions,nine Release routes,native10/six required components and strict launcher controls. A real foreign-world same-XZ queue ticket was the native discrepancy:actual same-call trace and genuine old caller give Full4 FAIL/Flat4 preserved. Two actual MarkRelit reads now require existing executor world identity;world8 verifies unchanged current publication,actual owner/generation/source,zero-allocation queries and world replacement/retirement. Temporary diagnostic logs removed;original250 membership restored. Separate observed sync baked geometry-revision hash vs mesh-registry domain and other world-unqualified readers remain explicitly OPEN for M04/B05 reconciliation. Next G05:actual GPU queued/stall,open-sky equal-rev repair and progress R02/R03/R04;then G06 all11 inventory/final-head and C01/C04-C06. No synthetic queues/flags/cold dominated calls. G01-G04 accepted;G05/G06 and full C04/B03 remain OPEN. B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained."
+}

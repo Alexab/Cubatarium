@@ -1,0 +1,25 @@
+{
+  "schema": "s4.02.b05-unknown-drawable-coverage-admission-repair.v1",
+  "status": "REGISTERED_BEFORE_PRODUCTION_CHANGE_NOT_ACCEPTED",
+  "baseline_head": "b7859f7581e4405518811b2280bc51daaa0973e4",
+  "actual_operand_map": "S4_02_A05_N14_M04_II_B05_REJECTED_RECOVERY_OPERANDS_PROGRESS_2026_12_11.json",
+  "problem": "Real subscriber waits on peer coverage0. Peer current drawable mesh has no coverage desire/face debt/repair queue entry. Mesh-ready is true but stable-face-debt is false because no peer debt exists;stable-pair path cannot run.8 real normal consumer quanta do not resolve target face.",
+  "change": {
+    "owner": "UChunkEmergeCoordinator::DrainFaceDebtRepairs existing queue and membership only,no new field/dynamic owner.",
+    "admission": "Only unknown peer published coverage0,existing demand has desired coverage0,face debt0,no active attempt;real current drawable publication with matching world epoch/incarnation and all6 actual peers loaded. Invoke existing cache.NoteFaceDebt(peer),which derives actual geometry/light/coverage demand and enqueues existing repair source. Never write coverage generation/readiness/counter directly. Intentionally empty publisher never enters this admission.",
+    "bounded": "Existing attempts=min(initial queue size,budget),at most6 neighbor checks/admissions per attempted coordinate. No extra world traversal.",
+    "storage": "Leave original coordinate at queue front across fallible processing. Append its still-pending continuation before popping the original front;on bad_alloc quietly return with original executable entry and membership intact. Invalid/finished entries retire normally. Existing source/identity/coverage/input gates remain."
+  },
+  "required_checks": [
+    "Release world_owned_storage_test build with frozen source.",
+    "Existing strict unknown and recreated-insufficient rejection controls followed by actual normal recovery within original8 quanta/10seconds,real data/corner publication and identities retained.",
+    "Focused first real ordinary allocation refusal inside actual repair consumer retains real queue/set integrity and permits normal recovery after memory returns;no test-side re-admission/edit/state assignment.",
+    "All affected coverage13 original positive request arrays exact (581 total);replay justified by actual shared producer/bootstrap/consumer dependency,not new audit.",
+    "Then original O46/O47 cutoffs28+32 using separate original rejection proof and real normal recovery,freeze arrays/order unchanged.",
+    "Full current/source joins/native/consumer whole refusal coverage and B05 remain OPEN until their own actual evidence."
+  ],
+  "prior_original_physical_pass_positions": 512,
+  "remaining_original_positions": 305,
+  "B05_complete": false,
+  "full_S0_S6_scope_preserved": true
+}

@@ -1,0 +1,15 @@
+{
+  "schema":"s4.02.b03.c06.first-paint-cpu-environment.v1",
+  "status":"REGISTERED_BEFORE_CORRECTED_BASELINE_INVOCATION",
+  "date":"2026-12-05",
+  "parent_contract":"S4_02_A05_N14_M04_B03_C06_FIRST_PAINT_FLAT_REGRESSION_CONTRACT_2026_12_05.json",
+  "cli_contract":"S4_02_A05_N14_M04_B03_C06_FIRST_PAINT_FLAT_REGRESSION_CLI_2026_12_05.json",
+  "finding":"r2 built successfully but all four processes stopped at original Native::Configure requested-pipeline prerequisite. The wrapper omitted CUBATARIUM_FORCE_CPU=1;on this GL host UWorld::SetRenderSettings correctly forces Full for desktop GPU meshing. None of those four results is the required physical counterexample or a change to the original native35 failure.",
+  "historical_artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-first-paint-flat-regression-r1/baseline-build/outcome.json and r2/baseline-outcome.json;preserve compile failure and four pipeline-prerequisite failures.",
+  "process_environment":{"CUBATARIUM_FORCE_CPU":"1","CUBATARIUM_LOG_DIR":"<fresh-case>/log","CUBATARIUM_RELIGHT_AUDIT":null,"CUBA_WORLD_COLUMN_SOURCE_TRACE":null,"CUBA_WORLD_COLUMN_SAVE_TRACE":null,"CUBA_TRACE_CHUNK":null,"CUBA_TRACE_DIRTY_OWNER":null},
+  "environment_rule":"Same existing actual CPU route as original async4,including Full CPU control. Set only in wrapper process for each invocation and restore exact prior values in finally. Require actual mode/policy in raw evidence;never set a fixture classification to replace pipeline factory.",
+  "release_reuse":"Current ordinary unit EXE must equal archived r2 successful Release build at byte-identical complete source;record exact source/build/archive proof and documentation-only lineage. No new build for a process-environment correction.",
+  "next_attempt":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-first-paint-flat-regression-r3;original four selectors/limits and baseline gates unchanged.",
+  "B03_complete":false,
+  "full_S0_S6_complete":false
+}

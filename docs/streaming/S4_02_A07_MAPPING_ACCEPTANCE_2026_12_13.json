@@ -1,0 +1,458 @@
+{
+  "status": "PASS_A07_MAPPING_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_MAPPING_2026_12_13.json",
+    "sha256": "a52be05f8a6d45034397261c330e154223a4abe957519035ef50d53a1d9a2402",
+    "bytes": 23917
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\verification.json",
+    "sha256": "b1accd45a1a35d40d4f8e876244e088db76b70e0188bd37a4ebbf797edbdad9d",
+    "bytes": 24344
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a07_mapping.py",
+    "sha256": "5b83bbe86914a71569a49553762e2a25eb94557fb50467e2006fce2a408938b8",
+    "bytes": 12023
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-mapping-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A07_MAPPING"
+  },
+  "criteria": [
+    "Для relight FIFO/maps/bands, load/save/flag queued-running-completed/returned и pending/retry получены совместные counts/bytes от реальных ingress/retention.",
+    "Index/registry, codec scratch, old/current overlap соединены с A05; нет потерянных shared credits и двойного счёта.",
+    "Pressure→resume даёт progress; cancel/reset/world retirement возвращают credits. Dirty-save удерживается до актуальной записи, ранее принятое silent transient/fatal menu поведение сохранено."
+  ],
+  "case_ids": [
+    "LIMIT-C1.Q08",
+    "LIMIT-C1.Q10"
+  ],
+  "mapping": [
+    {
+      "id": "Q08-R1",
+      "route": "persisted certificates, compatibility and physical debt",
+      "records": [
+        {
+          "id": "Q08-R1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s3-persisted-certificate-acceptance-20261120.json",
+            "sha256": "533cfe074c6b0891f20eff7ada846faf3f7a7e4a22c7676be91e5d85a84b52fd",
+            "bytes": 1662
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q08-C1",
+      "route": "signed coverage, promotion, player edit, boundary and visible mesh",
+      "records": [
+        {
+          "id": "Q08-C1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-visible-bands-acceptance-20261121.json",
+            "sha256": "150f0301bfd53f1f2204b15b8734eebae2cfe6719addfc8bbb4e0b44a141f730",
+            "bytes": 1807
+          }
+        },
+        {
+          "id": "Q08-C1.COLUMN",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-fifo-column-band-acceptance-20261121.json",
+            "sha256": "c61792140d4002264f932e4d0e58a74abfd1baa8b2f2343859ff58c0360b6495",
+            "bytes": 1422
+          }
+        },
+        {
+          "id": "Q08-C1.PRESSURE",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-fifo-pressure-band-acceptance-20261121.json",
+            "sha256": "0ba0c6e21ab2d4d692d8ea451999c2a6c01000baf569c17a7c4095ccc870ba0a",
+            "bytes": 1530
+          }
+        },
+        {
+          "id": "Q08-C1.PLAYER",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_Q08_PLAYER_EDITS_CERTIFICATE_2026_11_27.json",
+            "sha256": "e2ddab3c9a226131b5ffff89345fb059bfb726c655ca7232c7136d360d1a79b2",
+            "bytes": 9129
+          }
+        },
+        {
+          "id": "Q08-C1.BOUNDARY",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-boundary-band-acceptance-20261121.json",
+            "sha256": "94835b831e2077ea7ce37e6aa7906fc64207955020b6dc3b16bd0394037a8654",
+            "bytes": 1646
+          }
+        },
+        {
+          "id": "Q08-C1.DRAW_GATE",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-visible-bands-acceptance-20261121.json",
+            "sha256": "150f0301bfd53f1f2204b15b8734eebae2cfe6719addfc8bbb4e0b44a141f730",
+            "bytes": 1807
+          }
+        },
+        {
+          "id": "Q08-C1.FIRST_MESH",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-visible-bands-acceptance-20261121.json",
+            "sha256": "150f0301bfd53f1f2204b15b8734eebae2cfe6719addfc8bbb4e0b44a141f730",
+            "bytes": 1807
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q08-C2",
+      "route": "reset, eviction, quiescence, transfer and restore",
+      "records": [
+        {
+          "id": "Q08-C2",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-restore-owner-acceptance-20261121.json",
+            "sha256": "cfe7eb58b719cf8400b3104fcb333b815cf8f3bf04114be549ef63de178a4592",
+            "bytes": 3718
+          }
+        },
+        {
+          "id": "Q08-C2.TRIM",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-fifo-trim-acceptance-20261121.json",
+            "sha256": "9027060eb593231b0a4bc7196a38a27d66b3a6bbe1a0451be165ae8d7d7397b2",
+            "bytes": 1739
+          }
+        },
+        {
+          "id": "Q08-C2.EVICTION",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-fifo-eviction-acceptance-20261121.json",
+            "sha256": "e16d152d738a5adeebd3fa7831f0fb023130d4876abfa05c6c46ce2aae670fc5",
+            "bytes": 2790
+          }
+        },
+        {
+          "id": "Q08-C2.QUIESCE_RESET",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-fifo-quiesce-reset-acceptance-20261121.json",
+            "sha256": "577146c3bc9f6fad7816d1aece8cb5a09b747d451a61ae7359ffa25671e24fb5",
+            "bytes": 2854
+          }
+        },
+        {
+          "id": "Q08-C2.RESTORE",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-restore-owner-acceptance-20261121.json",
+            "sha256": "cfe7eb58b719cf8400b3104fcb333b815cf8f3bf04114be549ef63de178a4592",
+            "bytes": 3718
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q10-R1",
+      "route": "partial disk arrival and fluid invalidation",
+      "records": [
+        {
+          "id": "Q10-R1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-mesh-same-key-fixed-20261121-native\\terrain-save-probe\\report.json",
+            "sha256": "21906510d9f1c0df20e157351f7b3e86af563df9bde9831debe8e7d2c01f2468",
+            "bytes": 5447
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q10-C1",
+      "route": "read pressure, cancellation, cooldown, expiry and retirement",
+      "records": [
+        {
+          "id": "Q10-C1",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-load-outside-reset-acceptance-20261121.json",
+            "sha256": "4e63ad3d6b95209821d46350ef2b763d937f0a43788d7086a0b222ca153c230e",
+            "bytes": 2915
+          }
+        },
+        {
+          "id": "Q10-C1.RETRY_EXHAUSTION",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-load-retry-acceptance-20261121.json",
+            "sha256": "5774f0775bef0c034b0a38ce74f02a1561cc96cd7fad69d56e16442024f8eeae",
+            "bytes": 2081
+          }
+        },
+        {
+          "id": "Q10-C1.ADMISSION",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-load-admission-acceptance-20261121.json",
+            "sha256": "d1d2435f701a17ad064177966b995005bc3c64146fef8d8cb6442da47d07719b",
+            "bytes": 1972
+          }
+        },
+        {
+          "id": "Q10-C1.CANCEL_STALE",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-load-cancel-stale-acceptance-20261121.json",
+            "sha256": "08a036ae3df680474ce7a23cd0fe4e0548d879db9c57c9d1fb2f1231ec43755c",
+            "bytes": 2550
+          }
+        },
+        {
+          "id": "Q10-C1.OUTSIDE_RESET",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-load-outside-reset-acceptance-20261121.json",
+            "sha256": "4e63ad3d6b95209821d46350ef2b763d937f0a43788d7086a0b222ca153c230e",
+            "bytes": 2915
+          }
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "id": "Q10-C2",
+      "route": "stale save, cold latest, switch and failure recovery",
+      "records": [
+        {
+          "id": "Q10-C2",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-save-owner-acceptance-20261121.json",
+            "sha256": "4c6c651fa22712e06868dc0b74e618f910e1944f5c378e20b80626456d8717d5",
+            "bytes": 2061
+          }
+        },
+        {
+          "id": "Q10-C2.ADMISSION",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-save-owner-acceptance-20261121.json",
+            "sha256": "4c6c651fa22712e06868dc0b74e618f910e1944f5c378e20b80626456d8717d5",
+            "bytes": 2061
+          }
+        },
+        {
+          "id": "Q10-C2.FAILURE_STALE",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-save-owner-reuse-20261121.json",
+            "sha256": "c5e8404d8f34838f4da9f1cb2bde1c6a6f3e3e6b18f9b3e88fbda0281457f310",
+            "bytes": 9989
+          }
+        },
+        {
+          "id": "Q10-C2.ABORT_SWITCH",
+          "original": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-save-owner-reuse-20261121.json",
+            "sha256": "c5e8404d8f34838f4da9f1cb2bde1c6a6f3e3e6b18f9b3e88fbda0281457f310",
+            "bytes": 9989
+          }
+        }
+      ],
+      "verdict": "PASS"
+    }
+  ],
+  "parents": {
+    "A05": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J32_MAPPING_ACCEPTANCE_2026_12_12.json",
+        "sha256": "132b4400b935bcb070861990bdd33146c6bb770a9079bf03ff0ad9e2b65bdb41",
+        "bytes": 26965
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j32-mapping-r1\\postcommit-witness.json",
+        "sha256": "7e8933c15b8d436dcccdec2059d36914a4d59f15ee72498423c28100bf1ed768",
+        "bytes": 2522
+      },
+      "head": "d302cae883241eabac2a2bdbb6fdb07e01eb4c2a",
+      "superseded": []
+    },
+    "A06": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+        "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+        "bytes": 16708
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+        "sha256": "6db52d9c58f3fc9918b98aabde31c7d66ed9f1fb8fb6a62c5e33baa565359131",
+        "bytes": 2523
+      },
+      "head": "3216f401a7e61e53d6a3127045223d625d3c7ffc",
+      "superseded": []
+    },
+    "q08_queues": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q08_QUEUES_ACCEPTANCE_2026_12_12.json",
+        "sha256": "81833c3b066cf4430c95283ed2481e0889b241057c77b33f9dc3532f9bd796fd",
+        "bytes": 7666
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-queues-r1\\postcommit-witness.json",
+        "sha256": "75e7279da17ca72f5efdc878fafca7c0acd92649e556ab2aea3dee26c068393e",
+        "bytes": 3578
+      },
+      "head": "168663cd6f9a5fcd0b8fb1c2e4e360f730db02cc",
+      "superseded": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "sha256": "b1771c9bcadd4f7aa6ebf19ce4ac8b741e03785038128bb28b5ff21c7bdea683",
+          "bytes": 18271744
+        }
+      ]
+    },
+    "q08_async": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q08_ASYNC_ACCEPTANCE_2026_12_13.json",
+        "sha256": "27df9217772cc197af266969f0813ec8293e8ebf63758118aa26d58aa4d78c87",
+        "bytes": 4844
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q08-async-r1\\postcommit-witness.json",
+        "sha256": "3c121135ee0d59256b9ea2de5a0f68d0ee21948773284a77fe5e31f0f639470e",
+        "bytes": 2902
+      },
+      "head": "a6a33b2cd7461daf305f35858cd8fe5f1544be21",
+      "superseded": [
+        {
+          "path": "build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+          "sha256": "18b11b595ddb7c18f5e153b36b882552e6201a798e56829dbfc5f48d6a32ec9c",
+          "bytes": 18275840
+        }
+      ]
+    },
+    "q10_delivery": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_DELIVERY_ACCEPTANCE_2026_12_13.json",
+        "sha256": "efbb5c7e61afd5d0ee9274d9113726ef0cafdae44c9ea6316af8a89e3bb46f8b",
+        "bytes": 18739
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\postcommit-witness.json",
+        "sha256": "ccd5b20bfe0293f232815d86b7e1ba5ad1f749cebb685ccde1b1e72a37f4be06",
+        "bytes": 3320
+      },
+      "head": "88c4f28ab83a0da2377df0e2dcbd372b2e89961f",
+      "superseded": []
+    },
+    "q10_pending": {
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A07_Q10_PENDING_ACCEPTANCE_2026_12_13.json",
+        "sha256": "d4769ffcf71f2b0acda5ec272873dc8f5943e0db0ae2d473a5b81f5091fe5fb0",
+        "bytes": 14551
+      },
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r2\\postcommit-witness.json",
+        "sha256": "a0c04e4305af857f3d111775618348b159381f3159681f3ad3d12b73d1d6c989",
+        "bytes": 3927
+      },
+      "head": "4f35d7c58847cce304241b834a15243be33f1ddd",
+      "superseded": []
+    }
+  },
+  "result": {
+    "world_limit": 96,
+    "coarse_guard": 137,
+    "layout": {
+      "admission": 168,
+      "result": 912,
+      "snapshot": 1152,
+      "spec": 272,
+      "world": 20072
+    },
+    "ring": 116775,
+    "distinct_resize": 232638,
+    "one_drain": 117687,
+    "request_node": 288,
+    "request_list_and_tracking_mixed_24": 4814574,
+    "io_limits": [
+      256,
+      256,
+      1,
+      1
+    ],
+    "parked_queue_and_pending_exclusive": 27287,
+    "shared_cancellation_separate": 24,
+    "retry_prefixes": 92,
+    "revision": {
+      "current": 3,
+      "dirty_after_current": false,
+      "dirty_after_old": true,
+      "older": 2,
+      "ready": {
+        "backing": {
+          "attempts": 0,
+          "batches": 448,
+          "exclusive": 1600,
+          "folders": 112,
+          "markers": 192,
+          "pending": 312,
+          "receipts": 480,
+          "stamps": 56
+        },
+        "batch_limit": 256,
+        "batches": 1,
+        "covered": 7,
+        "marker_limit": 256,
+        "markers": 1,
+        "physical_writes": 2,
+        "ready_acks": 2,
+        "receipt_limit": 256,
+        "receipts": 1,
+        "save_obligations_upper": 768
+      },
+      "terminal": {
+        "backing": {
+          "attempts": 0,
+          "batches": 288,
+          "exclusive": 752,
+          "folders": 0,
+          "markers": 160,
+          "pending": 0,
+          "receipts": 304,
+          "stamps": 0
+        },
+        "batch_limit": 256,
+        "batches": 0,
+        "covered": 7,
+        "marker_limit": 256,
+        "markers": 0,
+        "physical_writes": 0,
+        "ready_acks": 0,
+        "receipt_limit": 256,
+        "receipts": 0,
+        "save_obligations_upper": 768
+      }
+    },
+    "relight_held": {
+      "returned": 15143,
+      "vector": 912,
+      "world": 288,
+      "pair": 30286,
+      "total": 162494,
+      "blocked": 3,
+      "resumed_mask": 7,
+      "terminal_slots": 0
+    },
+    "active_io": {
+      "normal": 196590,
+      "shared": 182398
+    },
+    "save_policy": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+      "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d",
+      "bytes": 9907
+    }
+  },
+  "next_action": "S4.02 -> A08. Bound generation outputs and cross-column writes for Q09, seed/seal and face repair for Q11/Q12. Verify saturation, resume and retirement before A03. S4.02, S6 and all stage exits remain open.",
+  "argument": [
+    "A05 producer union and A06 work limit. One world holds 96 relight FIFO entries, one visible, one deferred, a read, save and veto. Queue envelope plus exclusive Q10 pending map backing is 24431 + 1256 + 1600 bytes at this checkpoint. The cancellation token is separate and shared with IO. No catalog, payload, pending-light table, pool or temporary worker charge is included in that subtotal.",
+    "Q08 current request node is 272+16. The mixed 24-section list and tracking bound uses 97 nodes, 4 sentinels, a copied 4096-position or two 28-capacity targets plus origin per node and a separate hash growth term. Other profiles substitute their own section vector capacities. Generic builder input never inherits the world limit. Current result width 912 replaces historical 744. The two-ring allocation and one-result drain are alternative phases. Caller-held retry payloads, active snapshots and outputs have their own measured or input-derived backing. The coarse 137-column guard is not a request quota.",
+    "Q10 credits are 256 reads, 256 write operations, 1 flags and 1 warmup. Pending plans <=32 with combined cooldown <=256. A batch receipt is not a second set of writes. Four acknowledgements reference one reservation until the last release. Both pool configurations include index and codec locals, stack separately, registry joined once at matching roots. Independent cases and peaks are not summed.",
+    "All six lifecycle rows reuse their accepted properties, including 17 subcases. Current read cancellation, ACK after second edit, split delivery, pressure and retry confirm ownership. The original silent recovery and fatal relocation acceptance stands. A07 concerns queues only. Final live owner composition, allocation provider, actual GPU, native matrix and stage exits remain open."
+  ]
+}

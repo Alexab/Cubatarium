@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Core/Memory/AllocationCountingResource.h"
+
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -8,7 +10,9 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <iterator>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 #include <type_traits>
@@ -32,6 +36,19 @@ struct JobThreadPoolSnapshot
 class UJobThreadPool
 {
 public:
+  struct WorkerStorageSnapshot { size_t workers{0},thread_slots{0},thread_bytes{0}; };
+  struct StackStorageSnapshot { bool observed{false}; size_t reservation_bytes{0},committed_bytes{0}; };
+  // Calling thread's native stack allocation. Committed bytes are a point
+  // sample, not maximum stack usage or a process-memory measurement.
+  static StackStorageSnapshot GetCurrentThreadStackStorage();
+  // Ordinary C++ request carried by one MSVC std::thread until its entry
+  // returns. Zero means the launch implementation has no supported profile.
+  static size_t GetWorkerLaunchRequestBytes() noexcept;
+  WorkerStorageSnapshot GetWorkerStorageSnapshot() const
+  {
+    std::lock_guard<std::mutex> lock(QueueMutex);
+    return {Workers.size(),Workers.capacity(),Workers.capacity()*sizeof(std::thread)};
+  }
   explicit UJobThreadPool(std::size_t threadCount = 0,
                           const char *worker_job_kind = "Worker");
   ~UJobThreadPool();
@@ -42,11 +59,15 @@ public:
   /// Lossless legacy submission; no queue cap. New bounded producers must
   /// handle TryEnqueue(false) without discarding their demand.
   void Enqueue(std::function<void()> job);
+  // Admission is owned by the caller. Publish a prepared batch together.
+  void EnqueueBatch(std::vector<std::function<void()>> jobs);
   /// Returns false if the pending queue is at MaxPendingJobs (job not queued).
-  bool TryEnqueue(std::function<void()> job);
+  bool TryEnqueue(std::function<void()> job, uint64_t tag = 0);
   void WaitIdle();
   bool WaitIdleFor(std::chrono::milliseconds timeout);
   void CancelPendingJobs();
+  /// Cancel selected queued jobs; running closures retain their normal owner.
+  std::size_t CancelPendingJobsIf(const std::function<bool(uint64_t)> &cancel);
   /// Stop workers for process exit: wait up to timeout, then detach leftovers
   /// so destructors never block forever on late ChunkPopulate/carve.
   void ShutdownForProcessExit(std::chrono::milliseconds timeout);
@@ -57,6 +78,24 @@ public:
     std::lock_guard<std::mutex> lock(QueueMutex);
     return JobThreadPoolSnapshot{Jobs.size(), ActiveJobs, Workers.size()};
   }
+  // The visitor may read queued closures, which cannot move until it returns.
+  // It must not submit work or otherwise reenter this pool.
+  template<class Visit, class Finish>
+  void InspectPendingJobs(Visit &&visit, Finish &&finish) const
+  {
+    std::lock_guard<std::mutex> lock(QueueMutex);
+    for (const auto &job : Jobs)
+      visit(job.run);
+    finish(JobThreadPoolSnapshot{Jobs.size(), ActiveJobs, Workers.size()},
+           QueueMemory.GetSnapshot().live_bytes);
+  }
+  // Queue node/map allocations only. Serialized with all deque mutations;
+  // callable payloads, workers and upstream allocator overhead are separate.
+  UAllocationCountingResource::Snapshot GetQueueAllocationSnapshot() const
+  {
+    std::lock_guard<std::mutex> lock(QueueMutex);
+    return QueueMemory.GetSnapshot();
+  }
   std::size_t GetWorkerCount() const { return Workers.size(); }
   std::size_t GetMaxPendingJobCount() const { return MaxPendingJobs; }
   uint64_t GetRejectedEnqueueCount() const { return RejectedEnqueues.load(); }
@@ -66,12 +105,23 @@ public:
   }
 
 private:
+  struct WorkerEntry
+  {
+    UJobThreadPool *owner;
+    void operator()() const { owner->WorkerLoop(); }
+  };
   void WorkerLoop();
 
   std::vector<std::thread> Workers;
   mutable std::mutex QueueMutex;
   std::condition_variable QueueCv;
-  std::deque<std::function<void()>> Jobs;
+  struct QueuedJob
+  {
+    std::function<void()> run;
+    uint64_t tag{0};
+  };
+  UAllocationCountingResource QueueMemory;
+  std::pmr::deque<QueuedJob> Jobs{&QueueMemory};
   std::size_t ActiveJobs{0};
   std::size_t MaxPendingJobs{kDefaultMaxPendingJobsPerPool};
   std::atomic<uint64_t> RejectedEnqueues{0};
@@ -82,51 +132,90 @@ private:
 template <typename T> class UCompletedJobQueue
 {
 public:
+  // Synchronous const inspection of actual retained values. Does not copy or
+  // drain owners; callback runs under this queue's mutex and must not reenter.
+  template<class Visit> void InspectValues(Visit &&visit) const
+  {
+    std::lock_guard<std::mutex> lock(Mutex);
+    for(size_t i=0;i<Count;++i)visit(Items[(Head+i)%Items.size()]);
+  }
+  template<class Capacity, class Visit>
+  void InspectStorage(Capacity &&capacity, Visit &&visit) const
+  {
+    InspectStorage(std::forward<Capacity>(capacity), std::forward<Visit>(visit), [] {});
+  }
+  // The finish callback runs before releasing the same queue lock.
+  template<class Capacity, class Visit, class Finish>
+  void InspectStorage(Capacity &&capacity, Visit &&visit, Finish &&finish) const
+  {
+    std::lock_guard<std::mutex> lock(Mutex);
+    capacity(Items.capacity());
+    for (size_t i = 0; i < Count; ++i)
+      visit(Items[(Head + i) % Items.size()]);
+    finish();
+  }
+  // Some constructed inactive slots retain backing after a move assignment.
+  // Visit them under the same lock as the ready FIFO and the slot capacity.
+  template<class Capacity, class Visit>
+  void InspectConstructedStorage(Capacity &&capacity, Visit &&visit) const
+  {
+    std::lock_guard<std::mutex> lock(Mutex);
+    capacity(Items.capacity());
+    for (size_t i = 0; i < Items.size(); ++i)
+      visit(Items[(Head + i) % Items.size()], i < Count);
+  }
+  struct StorageSnapshot { size_t count{0},slots{0},bytes{0}; };
+  StorageSnapshot GetStorageSnapshot() const
+  {
+    std::lock_guard<std::mutex> lock(Mutex);
+    return {Count,Items.capacity(),Items.capacity()*sizeof(T)};
+  }
+  // Preallocate slots without imposing a drop policy. Producers still own
+  // admission and may use the existing lossless queue behavior.
+  void ReserveStorage(size_t slots)
+  {
+    std::lock_guard<std::mutex> lock(Mutex);
+    Items.reserve(slots);
+  }
   // Return every evicted result so its owner can retire its token and retry.
   std::vector<T> SetCapacity(std::size_t cap)
   {
-    std::lock_guard<std::mutex> lock(Mutex);
-    if (cap == Cap)
-    {
-      return {};
-    }
-    // Drain to linear vector, then rebuild ring at new capacity.
-    std::vector<T> kept;
+    return SetCapacity(cap, [](std::size_t, const auto &) {});
+  }
+
+  // Prepare external retry storage against the exact victims before any queue
+  // value moves. The callback runs under Mutex and may not reenter the queue.
+  template<class Prepare>
+  std::vector<T> SetCapacity(std::size_t cap, Prepare &&prepare)
+  {
     std::vector<T> dropped;
-    kept.reserve(Count);
-    for (std::size_t i = 0; i < Count; ++i)
-    {
-      kept.push_back(std::move(Items[(Head + i) % Items.size()]));
-    }
-    Cap = cap;
-    Head = 0;
-    Count = 0;
-    Items.clear();
-    if (Cap > 0)
-    {
-      Items.resize(Cap);
-      const std::size_t keep_n =
-          (kept.size() > Cap) ? Cap : kept.size();
-      const std::size_t drop_n = kept.size() - keep_n;
-      dropped.reserve(drop_n);
-      for (std::size_t i = 0; i < drop_n; ++i)
-        dropped.push_back(std::move(kept[i]));
-      // Keep newest keep_n entries when shrinking.
-      for (std::size_t i = drop_n; i < kept.size(); ++i)
-      {
-        Items[Count++] = std::move(kept[i]);
-      }
-      if (drop_n > 0)
-      {
-        Discarded.fetch_add(drop_n, std::memory_order_relaxed);
-      }
-    }
-    else
-    {
-      Items = std::move(kept);
-      Count = Items.size();
-    }
+    ResizeStorage(cap, [&](std::size_t count, const auto &victim_at) {
+      dropped = std::vector<T>(count);
+      prepare(count, victim_at);
+    }, [&](std::size_t index, T &value) noexcept {
+      dropped[index] = std::move(value);
+    });
     return dropped;
+  }
+
+  // Retire exact victims in queue order after replacement storage is ready.
+  // The callback cannot fail or reenter the queue and does not need a copy.
+  template<class Retire>
+  void SetCapacityRetiring(std::size_t cap, Retire &&retire)
+  {
+    static_assert(std::is_nothrow_invocable_v<Retire &, const T &>);
+    SetCapacityRetiring(cap, [](std::size_t, const auto &) {},
+                        [&](std::size_t, const T &value) noexcept { retire(value); });
+  }
+
+  // Prepare receipt storage for the exact victims before retiring any value.
+  // Retire receives its FIFO index so the caller can fill the prepared receipt.
+  template<class Prepare, class Retire>
+  void SetCapacityRetiring(std::size_t cap, Prepare &&prepare, Retire &&retire)
+  {
+    static_assert(std::is_nothrow_invocable_v<Retire &, std::size_t, const T &>);
+    ResizeStorage(cap, std::forward<Prepare>(prepare),
+                  [&](std::size_t index, const T &value) noexcept { retire(index, value); });
   }
 
   std::size_t Capacity() const
@@ -172,7 +261,13 @@ public:
   void PushRange(std::vector<T> &&values, double *mutex_wait_ms = nullptr,
                  double *mutex_held_ms = nullptr)
   {
-    if (values.empty())
+    PushRange(values.data(), values.size(), mutex_wait_ms, mutex_held_ms);
+  }
+
+  void PushRange(T *values, std::size_t count, double *mutex_wait_ms = nullptr,
+                 double *mutex_held_ms = nullptr)
+  {
+    if (count == 0)
     {
       if (mutex_wait_ms)
       {
@@ -193,9 +288,9 @@ public:
                            lock_acquired - lock_wait_started)
                            .count();
     }
-    for (T &value : values)
+    for (std::size_t i = 0; i < count; ++i)
     {
-      PushUnlocked(std::move(value), nullptr);
+      PushUnlocked(std::move(values[i]), nullptr);
     }
     if (mutex_held_ms)
     {
@@ -211,6 +306,18 @@ public:
   {
     std::lock_guard<std::mutex> lock(Mutex);
     return PushUnlocked(std::move(item), dropped_out);
+  }
+
+  // The owner can retire the exact victim before its slot is reused. The
+  // callback runs under Mutex and may not reenter this queue.
+  template<class BeforeDrop>
+  bool PushRetiringOldest(T &&item, BeforeDrop &&before_drop)
+  {
+    static_assert(std::is_nothrow_move_assignable_v<T>);
+    std::lock_guard<std::mutex> lock(Mutex);
+    if (Cap > 0 && Count == Cap)
+      before_drop(static_cast<const T &>(Items[Head]));
+    return PushUnlocked(std::move(item), nullptr);
   }
 
   std::vector<T> DrainAll(double *mutex_wait_ms = nullptr,
@@ -259,18 +366,37 @@ public:
 
   std::vector<T> DrainUpTo(std::size_t maxCount)
   {
+    return DrainUpTo(maxCount, [](std::size_t, const auto &) {});
+  }
+
+  // Prepare downstream storage against the exact FIFO prefix before it moves.
+  // The callback runs under Mutex and may not reenter the queue.
+  template<class Prepare>
+  std::vector<T> DrainUpTo(std::size_t maxCount, Prepare &&prepare)
+  {
+    return DrainUpTo(maxCount, std::forward<Prepare>(prepare), [](auto &&...) {});
+  }
+
+  // Observe the entire original ring before preparation allocates. Both
+  // callbacks run under this queue's lock and may not reenter the queue.
+  template<class Prepare, class Observe>
+  std::vector<T> DrainUpTo(std::size_t maxCount, Prepare &&prepare, Observe &&observe)
+  {
     std::lock_guard<std::mutex> lock(Mutex);
-    std::vector<T> drained;
     if (maxCount == 0 || Count == 0)
     {
-      return drained;
+      return {};
     }
+    static_assert(std::is_nothrow_move_assignable_v<T>);
     const std::size_t take = std::min(maxCount, Count);
-    drained.reserve(take);
+    const auto item_at = [this](std::size_t offset) -> T &
+    { return Items[(Head + offset) % Items.size()]; };
+    const auto read_at = [&](std::size_t offset) -> const T & { return item_at(offset); };
+    observe(take, Items.capacity(), Items.size(), Count, read_at);
+    std::vector<T> drained(take);
+    prepare(take, read_at);
     for (std::size_t i = 0; i < take; ++i)
-    {
-      drained.push_back(std::move(Items[(Head + i) % Items.size()]));
-    }
+      drained[i] = std::move(item_at(i));
     Head = (Head + take) % Items.size();
     Count -= take;
     if (Cap == 0 && Count == 0)
@@ -332,13 +458,16 @@ public:
     return drained;
   }
 
-  /// Drain a bounded best-first batch after computing one rank key per item.
-  /// This avoids recalculating distance/age state for every selection pass.
-  template <typename KeyFn>
+  /// Compute one rank key per item. An optional consumer gets the first
+  /// opportunity; the rest of the batch keeps the ordinary ranking.
+  template <typename KeyFn, typename Required = std::nullptr_t,
+            typename Eligible = std::nullptr_t>
   std::vector<T> DrainBestByKeyUpTo(std::size_t maxCount, KeyFn &&key_fn,
                                     std::size_t *availableCount = nullptr,
                                     double *mutex_wait_ms = nullptr,
-                                    double *mutex_held_ms = nullptr)
+                                    double *mutex_held_ms = nullptr,
+                                    Required required = nullptr,
+                                    Eligible eligible = nullptr)
   {
     using Key = std::decay_t<decltype(key_fn(std::declval<const T &>()))>;
     struct RankedOffset
@@ -372,10 +501,11 @@ public:
       return drained;
     }
 
-    const std::size_t take = std::min(maxCount, Count);
+    const std::size_t limit = std::min(maxCount, Count);
     const auto item_at = [this](std::size_t offset) -> T &
     { return Items[(Head + offset) % Items.size()]; };
     std::vector<RankedOffset> ranked;
+    std::optional<RankedOffset> preferred;
     const auto ranked_before = [](const RankedOffset &a,
                                   const RankedOffset &b)
     {
@@ -390,11 +520,23 @@ public:
       // Preserve queue order when the caller's rank keys tie.
       return a.offset < b.offset;
     };
-    ranked.reserve(take);
     for (std::size_t offset = 0; offset < Count; ++offset)
     {
-      RankedOffset candidate{key_fn(item_at(offset)), offset};
-      if (ranked.size() < take)
+      const T &item = item_at(offset);
+      if constexpr (!std::is_same_v<Eligible, std::nullptr_t>)
+      {
+        if (!eligible(item))
+          continue;
+      }
+      if (ranked.empty())
+        ranked.reserve(limit);
+      RankedOffset candidate{key_fn(item), offset};
+      if constexpr (!std::is_same_v<Required, std::nullptr_t>)
+      {
+        if (required(item) && (!preferred || ranked_before(candidate, *preferred)))
+          preferred.emplace(candidate);
+      }
+      if (ranked.size() < limit)
       {
         ranked.push_back(std::move(candidate));
         std::push_heap(ranked.begin(), ranked.end(), ranked_before);
@@ -407,6 +549,26 @@ public:
       }
     }
     std::sort(ranked.begin(), ranked.end(), ranked_before);
+    if constexpr (!std::is_same_v<Required, std::nullptr_t>)
+    {
+      if (preferred)
+      {
+        const auto match = std::find_if(ranked.begin(), ranked.end(), [&](const auto &choice) {
+          return choice.offset == preferred->offset;
+        });
+        if (match != ranked.end())
+          std::rotate(ranked.begin(), match, std::next(match));
+        else
+        {
+          std::move_backward(ranked.begin(), std::prev(ranked.end()), ranked.end());
+          ranked.front() = std::move(*preferred);
+        }
+      }
+    }
+
+    // All backing must be available before moving any queue entry.
+    const std::size_t take = ranked.size();
+    drained.reserve(take);
 
     // Move selected items into a best-first prefix using at most `take`
     // swaps. Track only selected offsets; avoid two scratch arrays sized to
@@ -429,7 +591,6 @@ public:
       }
     }
 
-    drained.reserve(take);
     for (std::size_t i = 0; i < take; ++i)
     {
       drained.push_back(std::move(item_at(i)));
@@ -480,8 +641,43 @@ public:
     return false;
   }
 
-  /// Remove queued results which no longer have a live owner. Preserves the
-  /// relative order of retained entries and releases storage for erased ones.
+  // Remove selected results in FIFO order. The callbacks run under Mutex and
+  // must not reenter. Prepare may allocate before any value moves. Retire
+  // transfers the selected value's owners out of the slot and cannot throw.
+  // The read-only predicate is evaluated twice.
+  template <typename Pred, typename Prepare, typename Retire>
+  void RetireIf(Pred &&pred, Prepare &&prepare, Retire &&retire)
+  {
+    static_assert(std::is_nothrow_move_assignable_v<T>);
+    static_assert(std::is_nothrow_invocable_r_v<bool, Pred &, const T &>);
+    static_assert(std::is_nothrow_invocable_v<Retire &, std::size_t, T &>);
+    std::lock_guard<std::mutex> lock(Mutex);
+    const auto item_at = [&](std::size_t offset) -> T &
+    { return Items[(Head + offset) % Items.size()]; };
+    std::size_t selected = 0;
+    for (std::size_t i = 0; i < Count; ++i)
+      selected += pred(std::as_const(item_at(i)));
+    if (selected == 0)
+      return;
+    prepare(selected);
+    std::size_t removed = 0;
+    for (std::size_t i = 0; i < Count; ++i)
+    {
+      auto &item = item_at(i);
+      if (pred(std::as_const(item)))
+        retire(removed++, item);
+      else if (removed)
+        item_at(i - removed) = std::move(item);
+    }
+    Count -= removed;
+    if (Count == 0)
+    {
+      Head = 0;
+      if (Cap == 0)
+        Items.clear();
+    }
+  }
+
   template <typename Pred> std::size_t EraseIf(Pred &&pred)
   {
     std::lock_guard<std::mutex> lock(Mutex);
@@ -490,54 +686,63 @@ public:
       return 0;
     }
 
-    std::vector<T> kept;
-    kept.reserve(Count);
+    const auto item_at = [this](std::size_t offset) -> T &
+    { return Items[(Head + offset) % Items.size()]; };
     std::size_t removed = 0;
-    const std::size_t old_count = Count;
-    for (std::size_t i = 0; i < old_count; ++i)
+    for (std::size_t i = 0; i < Count; ++i)
     {
-      T &item = Items[(Head + i) % Items.size()];
+      T &item = item_at(i);
       if (pred(item))
       {
+        // Retire the entire value, including owners in its moved-from slot.
+        std::exchange(item, T{});
         ++removed;
       }
-      else
-      {
-        kept.push_back(std::move(item));
-      }
-    }
-    if (removed == 0)
-    {
-      for (std::size_t i = 0; i < kept.size(); ++i)
-      {
-        Items[(Head + i) % Items.size()] = std::move(kept[i]);
-      }
-      return 0;
+      else if (removed)
+        item_at(i - removed) = std::move(item);
     }
 
-    if (Cap == 0)
+    for (std::size_t i = Count - removed; i < Count; ++i)
+      item_at(i) = T{};
+    Count -= removed;
+    if (Count == 0)
     {
-      Items = std::move(kept);
       Head = 0;
-      Count = Items.size();
-      return removed;
+      if (Cap == 0)
+        Items.clear();
     }
-
-    const std::size_t kept_count = kept.size();
-    for (std::size_t i = 0; i < kept_count; ++i)
-    {
-      Items[i] = std::move(kept[i]);
-    }
-    for (std::size_t i = kept_count; i < old_count; ++i)
-    {
-      Items[i] = T{};
-    }
-    Head = 0;
-    Count = kept_count;
     return removed;
   }
 
 private:
+  template<class Prepare, class Retire>
+  void ResizeStorage(std::size_t cap, Prepare &&prepare, Retire &&retire)
+  {
+    std::lock_guard<std::mutex> lock(Mutex);
+    if (cap == Cap)
+      return;
+    static_assert(std::is_nothrow_move_assignable_v<T>);
+    static_assert(std::is_nothrow_invocable_v<Retire &, std::size_t, T &>);
+    const std::size_t keep_n = cap > 0 ? std::min(Count, cap) : Count;
+    const std::size_t drop_n = Count - keep_n;
+    std::vector<T> replacement(cap > 0 ? cap : keep_n);
+    const auto item_at = [this](std::size_t offset) -> T &
+    { return Items[(Head + offset) % Items.size()]; };
+    prepare(drop_n, [&](std::size_t offset) -> const T & { return item_at(offset); });
+
+    // Preparation may allocate. The commit transfers existing owners through
+    // non-throwing callbacks and move assignment.
+    for (std::size_t i = 0; i < drop_n; ++i)
+      retire(i, item_at(i));
+    for (std::size_t i = 0; i < keep_n; ++i)
+      replacement[i] = std::move(item_at(drop_n + i));
+    Items.swap(replacement);
+    Cap = cap;
+    Head = 0;
+    Count = keep_n;
+    Discarded.fetch_add(drop_n, std::memory_order_relaxed);
+  }
+
   bool PushUnlocked(T &&item, T *dropped_out)
   {
     if (Cap > 0)
@@ -576,8 +781,41 @@ private:
       ++Count;
       return false;
     }
+    if constexpr (!std::is_nothrow_move_constructible_v<T>)
+    {
+      // Some STL payloads allocate during move construction. Prepare every
+      // destination slot before moving any ready owner out of the old ring.
+      static_assert(std::is_nothrow_move_assignable_v<T>);
+      if (Head == 0 && Items.size() < Items.capacity())
+      {
+        Items.emplace_back();
+        Items.back() = std::move(item);
+      }
+      else
+      {
+        const auto capacity = Items.capacity();
+        const auto growth = std::min(capacity / 2, Items.max_size() - capacity);
+        std::vector<T> replacement;
+        replacement.reserve(std::max(Count + 1, capacity + growth));
+        replacement.resize(Count + 1);
+        for (std::size_t i = 0; i < Count; ++i)
+          replacement[i] = std::move(Items[(Head + i) % Items.size()]);
+        replacement[Count] = std::move(item);
+        Items.swap(replacement);
+        Head = 0;
+      }
+      ++Count;
+      return false;
+    }
     // Grow a full wrapped ring from its logical Head==0 order.
-    if (Head != 0)
+    if (Head != 0 && Items.size() < Items.capacity())
+    {
+      // A reserved ring can already fit this append. Preserve its allocation
+      // and logical ordering when the occupied range wraps.
+      std::rotate(Items.begin(), Items.begin() + Head, Items.end());
+      Head = 0;
+    }
+    else if (Head != 0)
     {
       std::vector<T> linear;
       linear.reserve(Count + 1);

@@ -1,0 +1,907 @@
+{
+  "status": "INCOMPLETE_W75_W77_CURRENT_UNSUPPORTED_HISTORY_28_CHECKED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_TLS_COVERAGE_2026_12_13.json",
+    "sha256": "c249440c699d8469186e485e81f4d9a55228d386df4014e6db9f8f7347ec4da7",
+    "bytes": 2831
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_tls_coverage.py",
+    "sha256": "c7ea9d3f7591f8a281fbe4aa54d2840c113872d0f71d238d314cd24ae7add8ce",
+    "bytes": 5061
+  },
+  "command": "python -B docs/streaming/readers/a09_tls_coverage.py build\\desktop-msvc\\a09-tls-coverage-r1",
+  "timeout_seconds": 60,
+  "result": {
+    "history": {
+      "W75-flat": {
+        "before_window_initialization": {
+          "pid": 24460,
+          "module_blocks": {
+            "blocks": 5,
+            "data_bytes": 34936,
+            "heap_overhead_bytes": 40
+          },
+          "active_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          }
+        },
+        "before_owner_release": {
+          "pid": 24460,
+          "module_blocks": {
+            "blocks": 420,
+            "data_bytes": 1094520,
+            "heap_overhead_bytes": 4200
+          },
+          "active_vectors": {
+            "blocks": 30,
+            "data_bytes": 4560,
+            "heap_overhead_bytes": 240
+          }
+        },
+        "after_owner_release": {
+          "pid": 24460,
+          "module_blocks": {
+            "blocks": 154,
+            "data_bytes": 401324,
+            "heap_overhead_bytes": 1540
+          },
+          "active_vectors": {
+            "blocks": 11,
+            "data_bytes": 1672,
+            "heap_overhead_bytes": 88
+          }
+        },
+        "after_context_destroy": {
+          "pid": 24460,
+          "module_blocks": {
+            "blocks": 140,
+            "data_bytes": 364840,
+            "heap_overhead_bytes": 1400
+          },
+          "active_vectors": {
+            "blocks": 10,
+            "data_bytes": 1520,
+            "heap_overhead_bytes": 80
+          }
+        }
+      },
+      "W75-full": {
+        "before_window_initialization": {
+          "pid": 10528,
+          "module_blocks": {
+            "blocks": 5,
+            "data_bytes": 34936,
+            "heap_overhead_bytes": 40
+          },
+          "active_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          }
+        },
+        "before_owner_release": {
+          "pid": 10528,
+          "module_blocks": {
+            "blocks": 476,
+            "data_bytes": 1240456,
+            "heap_overhead_bytes": 4760
+          },
+          "active_vectors": {
+            "blocks": 34,
+            "data_bytes": 5168,
+            "heap_overhead_bytes": 272
+          }
+        },
+        "after_owner_release": {
+          "pid": 10528,
+          "module_blocks": {
+            "blocks": 154,
+            "data_bytes": 401324,
+            "heap_overhead_bytes": 1540
+          },
+          "active_vectors": {
+            "blocks": 11,
+            "data_bytes": 1672,
+            "heap_overhead_bytes": 88
+          }
+        },
+        "after_context_destroy": {
+          "pid": 10528,
+          "module_blocks": {
+            "blocks": 140,
+            "data_bytes": 364840,
+            "heap_overhead_bytes": 1400
+          },
+          "active_vectors": {
+            "blocks": 10,
+            "data_bytes": 1520,
+            "heap_overhead_bytes": 80
+          }
+        }
+      },
+      "W76-flat": {
+        "before_window_initialization": {
+          "pid": 6812,
+          "module_blocks": {
+            "blocks": 5,
+            "data_bytes": 34936,
+            "heap_overhead_bytes": 40
+          },
+          "active_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "retained_vectors": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          }
+        },
+        "after_window_initialization": {
+          "pid": 6812,
+          "module_blocks": {
+            "blocks": 98,
+            "data_bytes": 255388,
+            "heap_overhead_bytes": 980
+          },
+          "active_vectors": {
+            "blocks": 7,
+            "data_bytes": 1064,
+            "heap_overhead_bytes": 56
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          }
+        },
+        "before_owner_release": {
+          "pid": 6812,
+          "module_blocks": {
+            "blocks": 420,
+            "data_bytes": 1094520,
+            "heap_overhead_bytes": 4200
+          },
+          "active_vectors": {
+            "blocks": 30,
+            "data_bytes": 4560,
+            "heap_overhead_bytes": 240
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          }
+        },
+        "after_owner_release": {
+          "pid": 6812,
+          "module_blocks": {
+            "blocks": 154,
+            "data_bytes": 401324,
+            "heap_overhead_bytes": 1540
+          },
+          "active_vectors": {
+            "blocks": 11,
+            "data_bytes": 1672,
+            "heap_overhead_bytes": 88
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          }
+        },
+        "after_context_destroy": {
+          "pid": 6812,
+          "module_blocks": {
+            "blocks": 140,
+            "data_bytes": 364840,
+            "heap_overhead_bytes": 1400
+          },
+          "active_vectors": {
+            "blocks": 10,
+            "data_bytes": 1520,
+            "heap_overhead_bytes": 80
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          }
+        }
+      },
+      "W76-full": {
+        "before_window_initialization": {
+          "pid": 24876,
+          "module_blocks": {
+            "blocks": 5,
+            "data_bytes": 34936,
+            "heap_overhead_bytes": 40
+          },
+          "active_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "retained_vectors": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          }
+        },
+        "after_window_initialization": {
+          "pid": 24876,
+          "module_blocks": {
+            "blocks": 98,
+            "data_bytes": 255388,
+            "heap_overhead_bytes": 980
+          },
+          "active_vectors": {
+            "blocks": 7,
+            "data_bytes": 1064,
+            "heap_overhead_bytes": 56
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          }
+        },
+        "before_owner_release": {
+          "pid": 24876,
+          "module_blocks": {
+            "blocks": 476,
+            "data_bytes": 1240456,
+            "heap_overhead_bytes": 4760
+          },
+          "active_vectors": {
+            "blocks": 34,
+            "data_bytes": 5168,
+            "heap_overhead_bytes": 272
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          }
+        },
+        "after_owner_release": {
+          "pid": 24876,
+          "module_blocks": {
+            "blocks": 154,
+            "data_bytes": 401324,
+            "heap_overhead_bytes": 1540
+          },
+          "active_vectors": {
+            "blocks": 11,
+            "data_bytes": 1672,
+            "heap_overhead_bytes": 88
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          }
+        },
+        "after_context_destroy": {
+          "pid": 24876,
+          "module_blocks": {
+            "blocks": 140,
+            "data_bytes": 364840,
+            "heap_overhead_bytes": 1400
+          },
+          "active_vectors": {
+            "blocks": 10,
+            "data_bytes": 1520,
+            "heap_overhead_bytes": 80
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          }
+        }
+      },
+      "W77-flat": {
+        "before_window_initialization": {
+          "pid": 25568,
+          "module_blocks": {
+            "blocks": 5,
+            "data_bytes": 34936,
+            "heap_overhead_bytes": 40
+          },
+          "active_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "retained_vectors": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "unmatched_references": 3
+        },
+        "after_window_initialization": {
+          "pid": 25568,
+          "module_blocks": {
+            "blocks": 98,
+            "data_bytes": 255388,
+            "heap_overhead_bytes": 980
+          },
+          "active_vectors": {
+            "blocks": 7,
+            "data_bytes": 1064,
+            "heap_overhead_bytes": 56
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "unmatched_references": 15
+        },
+        "before_owner_release": {
+          "pid": 25568,
+          "module_blocks": {
+            "blocks": 420,
+            "data_bytes": 1094520,
+            "heap_overhead_bytes": 4200
+          },
+          "active_vectors": {
+            "blocks": 30,
+            "data_bytes": 4560,
+            "heap_overhead_bytes": 240
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "unmatched_references": 38
+        },
+        "after_owner_release": {
+          "pid": 25568,
+          "module_blocks": {
+            "blocks": 154,
+            "data_bytes": 401324,
+            "heap_overhead_bytes": 1540
+          },
+          "active_vectors": {
+            "blocks": 11,
+            "data_bytes": 1672,
+            "heap_overhead_bytes": 88
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "unmatched_references": 20
+        },
+        "after_context_destroy": {
+          "pid": 25568,
+          "module_blocks": {
+            "blocks": 140,
+            "data_bytes": 364840,
+            "heap_overhead_bytes": 1400
+          },
+          "active_vectors": {
+            "blocks": 10,
+            "data_bytes": 1520,
+            "heap_overhead_bytes": 80
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "unmatched_references": 18
+        }
+      },
+      "W77-full": {
+        "before_window_initialization": {
+          "pid": 1108,
+          "module_blocks": {
+            "blocks": 5,
+            "data_bytes": 34936,
+            "heap_overhead_bytes": 40
+          },
+          "active_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "retained_vectors": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "unmatched_references": 3
+        },
+        "after_window_initialization": {
+          "pid": 1108,
+          "module_blocks": {
+            "blocks": 98,
+            "data_bytes": 255388,
+            "heap_overhead_bytes": 980
+          },
+          "active_vectors": {
+            "blocks": 7,
+            "data_bytes": 1064,
+            "heap_overhead_bytes": 56
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "unmatched_references": 15
+        },
+        "before_owner_release": {
+          "pid": 1108,
+          "module_blocks": {
+            "blocks": 420,
+            "data_bytes": 1094520,
+            "heap_overhead_bytes": 4200
+          },
+          "active_vectors": {
+            "blocks": 30,
+            "data_bytes": 4560,
+            "heap_overhead_bytes": 240
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "unmatched_references": 38
+        },
+        "after_owner_release": {
+          "pid": 1108,
+          "module_blocks": {
+            "blocks": 98,
+            "data_bytes": 255388,
+            "heap_overhead_bytes": 980
+          },
+          "active_vectors": {
+            "blocks": 7,
+            "data_bytes": 1064,
+            "heap_overhead_bytes": 56
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "unmatched_references": 15
+        },
+        "after_context_destroy": {
+          "pid": 1108,
+          "module_blocks": {
+            "blocks": 98,
+            "data_bytes": 255388,
+            "heap_overhead_bytes": 980
+          },
+          "active_vectors": {
+            "blocks": 7,
+            "data_bytes": 1064,
+            "heap_overhead_bytes": 56
+          },
+          "retained_vectors": {
+            "blocks": 1,
+            "data_bytes": 88,
+            "heap_overhead_bytes": 8
+          },
+          "expansion": {
+            "blocks": 0,
+            "data_bytes": 0,
+            "heap_overhead_bytes": 0
+          },
+          "unmatched_references": 14
+        }
+      }
+    },
+    "missing": [
+      [
+        "W75-flat",
+        "after_window_initialization"
+      ],
+      [
+        "W75-full",
+        "after_window_initialization"
+      ]
+    ],
+    "current": {
+      "before_window_initialization": [
+        "UNSUPPORTED",
+        "UNSUPPORTED",
+        "UNSUPPORTED"
+      ],
+      "after_window_initialization": [
+        "UNSUPPORTED",
+        "UNSUPPORTED",
+        "UNSUPPORTED"
+      ],
+      "before_owner_release": [
+        "UNSUPPORTED",
+        "UNSUPPORTED",
+        "UNSUPPORTED"
+      ],
+      "after_owner_release": [
+        "UNSUPPORTED",
+        "UNSUPPORTED",
+        "UNSUPPORTED"
+      ],
+      "after_context_destroy": [
+        "UNSUPPORTED",
+        "UNSUPPORTED",
+        "UNSUPPORTED"
+      ]
+    },
+    "stack": {
+      "summary": {
+        "pid": 8248,
+        "world": "EngineSmoke_fe73d81e4e364a6a9bab851007907a81",
+        "phases": {
+          "before_window_initialization": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 77824,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          },
+          "after_window_initialization": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 106496,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          },
+          "before_owner_release": {
+            "active": 25,
+            "reserved": 26214400,
+            "committed_within_reserved": 1376256,
+            "guard_within_committed": 307200,
+            "template_within_loader": 882200,
+            "by_role": {
+              "audio": 1,
+              "job_pool": 23,
+              "main": 1
+            }
+          },
+          "after_owner_release": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 552960,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          },
+          "after_context_destroy": {
+            "active": 1,
+            "reserved": 1048576,
+            "committed_within_reserved": 552960,
+            "guard_within_committed": 12288,
+            "template_within_loader": 35288,
+            "by_role": {
+              "main": 1
+            }
+          }
+        },
+        "incomplete": {},
+        "smoke": "UNTESTED",
+        "controls_rejected": 20
+      },
+      "changes": {
+        "after_window_initialization": {},
+        "before_owner_release": {
+          "audio": {
+            "entered": 1,
+            "retired": 0,
+            "borrowed": 0
+          },
+          "frame_capture": {
+            "entered": 1,
+            "retired": 1,
+            "borrowed": 0
+          },
+          "job_pool": {
+            "entered": 23,
+            "retired": 0,
+            "borrowed": 0
+          }
+        },
+        "after_owner_release": {
+          "audio": {
+            "entered": 0,
+            "retired": 1,
+            "borrowed": 0
+          },
+          "job_pool": {
+            "entered": 0,
+            "retired": 23,
+            "borrowed": 0
+          }
+        },
+        "after_context_destroy": {}
+      },
+      "controls": [
+        "peak bytes",
+        "slots",
+        "retirement"
+      ],
+      "pool": {
+        "before_window_initialization": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 1,
+          "stable": true,
+          "workers": 0
+        },
+        "after_window_initialization": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 1,
+          "stable": true,
+          "workers": 0
+        },
+        "before_owner_release": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 8,
+          "stable": true,
+          "workers": 23
+        },
+        "after_owner_release": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 15,
+          "stable": true,
+          "workers": 0
+        },
+        "after_context_destroy": {
+          "callers": 1,
+          "covered": true,
+          "epoch": 15,
+          "stable": true,
+          "workers": 0
+        }
+      },
+      "reservation_peak": {
+        "owners": {
+          "audio": {
+            "active": 1,
+            "reserved_bytes": 1048576
+          },
+          "fluid_summary": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "frame_capture": {
+            "active": 1,
+            "reserved_bytes": 1048576
+          },
+          "frame_watchdog": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "job_pool": {
+            "active": 23,
+            "reserved_bytes": 24117248
+          },
+          "main": {
+            "active": 1,
+            "reserved_bytes": 1048576
+          },
+          "profiler": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "profiler_timer": {
+            "active": 0,
+            "reserved_bytes": 0
+          },
+          "sky_field": {
+            "active": 0,
+            "reserved_bytes": 0
+          }
+        },
+        "reserved_bytes": 27262976,
+        "revision": 26
+      },
+      "scope": "Peak registered reservation only. Pool slots sampled at checkpoints only. No commit peak, provider storage or cross-run maximum inferred."
+    },
+    "provider_complete": false,
+    "scope": "Historical phase-local comparisons only. Slot references are not additive with module payload or process totals."
+  },
+  "gaps": {
+    "W75": "Current loaded module and vector widths unobserved. W57 executable is nested, never additional.",
+    "W76": "Replaced vectors require W75 continuous samples. Between-sample replacements not proven. Expansion arrays overlap W77.",
+    "W77": "Current slot and FLS backing unsupported. Indirect resources, unmatched values and callback ownership incomplete. No allocator overhead inferred."
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\WindowsTlsVectorHistory.h",
+      "sha256": "1166c37135c17f654eac8cd42ddab6cee5182eca0b7eb851ba98f8236188e224",
+      "bytes": 4882
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\App\\Platform\\WindowsMemoryCheckpoint.h",
+      "sha256": "5a3b4afcf89558064593b2979fb06c7943dbb17fc51ff10c105ef30eeb6a9b67",
+      "bytes": 20674
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\AsyncIoStorageTest.cpp",
+      "sha256": "d4b4b49fb6d52e71ee573d48d5b1506f431a295c3e4c5b7517836be4894e741f",
+      "bytes": 31066
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WindowsTlsVectorHistoryFixture.h",
+      "sha256": "94c5bb2e8550a7dc076f3460ac7917661e4a0e508e25764c9c5f2d1c2f6b755b",
+      "bytes": 9364
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\test-build.log",
+      "sha256": "6a6344e74bba61df2c81f9de47c30917f0146979e8a0c6c6971327315bfe086e",
+      "bytes": 16425
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\build.log",
+      "sha256": "ac8b3fe86c63c62b1f572d73b5624990f6031d69e253c52bd7db8e528d98d12b",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\release-provenance.json",
+      "sha256": "729b75d47131b554b9d2da82ccc288677afb0c6a71ef509e1bce904e2dbcf0c8",
+      "bytes": 363806
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\first.json",
+      "sha256": "ee376d4349373e94e2e04409304f0468c711703790af8a2ac72899c1d5b1a0da",
+      "bytes": 3493
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\repeat.json",
+      "sha256": "ee376d4349373e94e2e04409304f0468c711703790af8a2ac72899c1d5b1a0da",
+      "bytes": 3493
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\native.log",
+      "sha256": "74d7dba610efda7596015e7439ec53469f1e7e1077ae9e62871d993ee1cf19e4",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\native\\route.json",
+      "sha256": "92687799c71fa44118fc4c042e5dab5332f27d839422ecae2aa60f2626ebd4bc",
+      "bytes": 382869
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\native\\flight_sim_report.json",
+      "sha256": "a8ca5c5a87695a5d536a4cc796beabe3e15baac3eee261e79f69926ac8fa6795",
+      "bytes": 682377
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\native\\smoke-verdict.json",
+      "sha256": "e22ee447db53cddb1c60fadfebc8cdb913bdadb840c09171a9b2ff4bf6a17550",
+      "bytes": 3273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-tls-coverage-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "dfceb3a03d437e63e99e62434693caec768d4bbc2d1ed52f4cbc553c630b2137",
+      "bytes": 1570862
+    }
+  ],
+  "next_action": "S4.02 A09/A10 W58: reconcile original GPU retirement threshold against actual GL release and WDDM evidence; preserve failed threshold and W79 scope. W75-W77 require qualified current provider support. No W81. Preserve motion FAIL, V01 conflicts, V12 numbers and exits.",
+  "A09_complete": false,
+  "A10_complete": false
+}

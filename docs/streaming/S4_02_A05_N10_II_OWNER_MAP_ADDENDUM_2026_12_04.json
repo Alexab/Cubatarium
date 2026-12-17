@@ -1,0 +1,13 @@
+{
+  "schema":"s4.02.a05.n10-ii.owner-map-addendum.v1",
+  "status":"REGISTERED_BEFORE_SECOND_FIX_NOT_ACCEPTED",
+  "baseline_head":"eead6bec9",
+  "historical_attempts":[
+    {"attempt":"execution-r1","failure":"fixture worker wait called shutdown-oriented WaitForWorkersIdle,which drains Completed","map":"producer -> ready -> fixture shutdown wait drains/destroys owners -> source ticket retired -> missing observer","fix":"fixture-only Pool.WaitIdleFor from accepted original test;original predicates retained"},
+    {"attempt":"execution-r2","result":"all8 G05/G06 and original resident progress PASS;original control-refusal FAIL in all4 prefixes","map":"persistent source bank -> ControlMemory allocator -> job-controls live snapshot stays nonzero after every transient job control retires -> original exact_retry_committed rejects","last_proven":"request identity preserved,all4 rollback paths avoid new allocation,no work/result credit leak,actual G05/G06 source transfer PASS","unresolved":"permanent source bank charged to transient-control resource"}
+  ],
+  "corrected_owner_map":"One existing persistent RetainedResults coallocation becomes GenerationResultSourceOwner{atomic retained counter,fixed8 source bank}. Counter and bank are shared aliases of that SAME owner;ResultSlotGuard retains it through last physical ownership. Weak publication observers refer to the canonical owner,with exact reusable-slot ticket. ControlMemory remains exclusively transient and must return to original0. No second persistent allocation/resource/new unbounded storage. Existing ResultCounter source kind uses actual full coallocation width;all alias/weak buffer/returned/worker census paths must cover the same canonical owner once. Existing11-kind packet protocol retained.",
+  "source_changes_required":["replace standalone counted bank with existing default retained-counter owner coallocation","keep original ControlMemory zero predicate unchanged","update allocator source width and explicit buffer observer root to canonical owner","measure same actual factory request against declared width in fixture;retain fixed8 and weak/no-payload semantics","all original finite G05/G06 and refused prefixes rerun on frozen corrected source;fresh G01-G04 byte equality required"],
+  "acceptance":"This addendum changes allocation ownership after concrete regression evidence,not acceptance. All original8 phase checks,original3 consumer routes and affected G01-G04 required. Historical FAILs preserved. N10 remains OPEN until G07/G08;full A05/S0-S6 scope retained.",
+  "agent_policy":"Sequential root,no agents"
+}

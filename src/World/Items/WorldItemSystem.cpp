@@ -1,10 +1,12 @@
 #include "World/Items/WorldItemSystem.h"
+#include "App/Platform/Log.h"
 #include "Audio/AudioApi.h"
 #include "Blocks/BlockRegistry.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Influence/InfluenceApplier.h"
 #include "Creatures/Influence/StatusEffectSystem.h"
+#include "Creatures/Visual/CreatureDrawQueue.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Game/Inventory/InventoryIdentity.h"
 #include "Game/Inventory/InventoryOperations.h"
@@ -12,8 +14,16 @@
 #include "Game/Survival/SurvivalSystems.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemPresentationMath.h"
+#include "Items/ItemSurfaceFieldObservation.h"
+#include "Items/ItemSurfaceRenderer.h"
+#include "Items/LegacyLooseItemDrawAudit.h"
+#include "Items/LegacyPhysicalCargoDrawAudit.h"
 #include "Items/ToolCapabilities.h"
+#include "Render/Engine/CreatureLightCache.h"
 #include "World/Core/World.h"
+#include "World/Diagnostics/JobStageTrace.h"
+#include "World/Lighting/IULightingPipeline.h"
+#include "World/Lighting/LightUtil.h"
 #include "World/Math/GridMath.h"
 #include "World/Physics/CollisionReadiness.h"
 #include <climits>
@@ -997,7 +1007,8 @@ void UWorldItemSystem::Step(UWorld &world, float dt)
     else if (i.flying || !i.creatureId)
     {
       const auto half = i.physical.size * .5f;
-      const auto delta = i.velocity * dt + glm::vec3(0, -10.f * dt * dt, 0);
+      const auto delta =
+          i.velocity * dt + glm::vec3(0, .5f * Gravity * dt * dt, 0);
       uint64_t excluded = i.age < .25f ? i.throwerId : 0;
       if (auto *owner = world.GetCreature(i.throwerId);
           owner && glm::dot(i.position - owner->GetCollisionVolume().center,
@@ -1008,7 +1019,7 @@ void UWorldItemSystem::Step(UWorld &world, float dt)
       if (!hit.ready)
         continue;
       i.position += delta * std::max(0.f, hit.time - .001f);
-      i.velocity.y -= 20.f * dt;
+      i.velocity.y += Gravity * dt;
       if (hit.found)
       {
         float normalSpeed = std::max(0.f, -glm::dot(i.velocity, hit.normal));
@@ -1266,10 +1277,42 @@ void UWorldItemSystem::CoalesceDormant(UWorld &world)
   }
   Dormant = std::move(compact);
 }
-void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
-                            const glm::mat4 &vp)
+void UWorldItemSystem::ForEachRenderItemMotion(
+    const std::function<void(glm::vec3, glm::vec3, float)> &visit) const
 {
-  auto draw = [&](const WorldItem &i)
+  for (const auto *list : {&Items, &Dormant})
+    for (const auto &item : *list)
+      if (!item.creatureId)
+        visit(item.position, item.velocity,
+              item.flying && !item.carrierId ? Gravity : 0);
+}
+
+WorldItemDrawLight UWorldItemSystem::RequestDrawLight(UWorld &world,
+                                                     glm::vec3 position,
+                                                     uint64_t instance)
+{
+  WorldItemDrawLight light;
+  light.Cell = CreatureLightSampleCell(position, [&](glm::ivec3 cell)
+  {
+    light.RoundedCellSolid = world.GetBlockRegistry().BlocksMovement(
+        world.GetBlockWorld().GetBlock(cell));
+    return light.RoundedCellSolid;
+  });
+  light.Sample = world.RequestSceneLightSample(light.Cell,
+                                              SceneLightConsumer::Item,
+                                              instance);
+  return light;
+}
+
+void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
+                            const glm::mat4 &vp, bool frustum_culling,
+                            glm::vec3 camera, float max_distance,
+                            bool local_light)
+{
+  size_t submitted_requests = 0, culled_requests = 0, culled_items = 0;
+  size_t distance_culled_items = 0;
+  const auto *scope = UItemSurfaceDrawAuditScope::Current;
+  auto submit = [&](const WorldItem &i)
   {
     if (!i.creatureId)
     {
@@ -1291,25 +1334,135 @@ void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
       if (const auto *carrier =
               i.carrierId ? world.GetCreature(i.carrierId) : nullptr)
       {
-        WornEquipmentDrawer::SubmitCarried(
+        return WornEquipmentDrawer::SubmitCarried(
             queue, i.stack.Id, vp, model, Profile(world, i.stack).size,
             ItemCarrierRight(carrier->GetYaw()),
             world.GetBlockRegistry().GetBlockAtlasTexture(
                 world.GetBlockRegistry().GetIdByTypeName(i.stack.Id)),
-            MakeItemVisualInputs(&i.stack));
-        return;
+            MakeItemVisualInputs(&i.stack), i.stack.instanceId);
       }
-      WornEquipmentDrawer::SubmitLoose(
+      const bool legacy = WornEquipmentDrawer::SubmitLoose(
           queue, i.stack.Id, vp, model, Profile(world, i.stack).size,
           world.GetBlockRegistry().GetBlockAtlasTexture(
               world.GetBlockRegistry().GetIdByTypeName(i.stack.Id)),
-          !i.flying && !i.carrierId, MakeItemVisualInputs(&i.stack));
+          !i.flying && !i.carrierId, MakeItemVisualInputs(&i.stack),
+          i.stack.instanceId);
+      // An unresolved carrier still draws the fallback without cargo sampling.
+      return legacy && !i.carrierId;
+    }
+    return false;
+  };
+  const auto draw = [&](const WorldItem &item)
+  {
+    const auto first = queue.Size();
+    const bool legacy = submit(item);
+    const auto submitted = queue.Size() - first;
+    submitted_requests += submitted;
+    // Test the actual transformed item geometry, including carried parts.
+    // Remove only this item's requests before flush can sample light or draw.
+    const bool outside_distance =
+        !queue.ItemRangeIntersectsDistance(first, camera, max_distance);
+    if (outside_distance ||
+        (frustum_culling && !queue.RangeIntersectsClip(first)))
+    {
+      queue.DiscardSince(first);
+      culled_requests += submitted;
+      ++culled_items;
+      distance_culled_items += outside_distance ? 1 : 0;
+      return;
+    }
+    if (submitted == 0 || (item.carrierId && !legacy) ||
+        item.stack.kind != InventoryEntryKind::Item)
+      return;
+    if (!legacy)
+    {
+      auto *field = scope ? scope->Field : nullptr;
+      if (field && field->ItemInstance == item.stack.instanceId &&
+          queue.InspectRequests()[first].Kind == CreatureDrawKind::ItemSurface)
+      {
+        ++field->Frame.Admissions;
+        field->Frame.BodyId = item.id;
+        field->Frame.BodyPosition = item.position;
+        field->Frame.OnSupport = !item.flying;
+        if (field->Optical)
+        {
+          field->Frame.BodyAge = item.age;
+          field->Frame.BodyVelocity = item.velocity;
+          field->Frame.Flying = item.flying;
+          field->Frame.Carried = item.carrierId != 0;
+          field->Frame.PhysicalSize = Profile(world, item.stack).size;
+          if (const auto *definitions = world.GetItemDefinitionStorage())
+            if (const auto *definition = definitions->Get(item.stack.Id))
+              field->Frame.GroundScale = definition->Visual.GroundScale;
+          field->Frame.BodyInputsRecorded = true;
+        }
+      }
+      return;
+    }
+    WorldItemDrawLight light;
+    if (local_light)
+    {
+      light = RequestDrawLight(world, item.position, item.stack.instanceId);
+      glm::vec2 presentation(0.f);
+      if (light.Sample.IsReady())
+      {
+        const auto packed = *light.Sample.packed;
+        presentation = glm::vec2(UnpackSky(packed), UnpackBlock(packed)) /
+                       float(kMaxLightLevel);
+      }
+      // A still-visible pending item receives only ambient presentation.
+      queue.StampLight(first, presentation);
+    }
+    if (item.carrierId)
+    {
+      if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current;
+          audit && audit->Matches(item.id, item.carrierId, item.stack.instanceId))
+        audit->RecordAdmission(queue, first, item.position, local_light ? &light.Sample : nullptr,
+                               light.Cell, light.RoundedCellSolid,
+                               world.GetLightingPipeline().GetMode() != LightingMode::Flat);
+      return;
+    }
+    auto *audit = scope ? scope->LegacyLoose : nullptr;
+    if (!audit || audit->BodyId != item.id)
+      return;
+    ++audit->Admissions;
+    audit->ItemInstance = item.stack.instanceId;
+    audit->ItemId = item.stack.Id;
+    audit->Position = item.position;
+    audit->OnSupport = !item.flying;
+    if (local_light)
+    {
+      ++audit->SampleRequests;
+      audit->Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+      audit->Cell = light.Cell;
+      audit->RoundedCellSolid = light.RoundedCellSolid;
+      audit->Sample = light.Sample;
+    }
+    const auto &requests = queue.InspectRequests();
+    for (size_t n = first; n < requests.size(); ++n)
+    {
+      const auto &request = requests[n];
+      audit->Primitives.push_back(
+          {request.SkeletalMesh.get(), request.Mvp, glm::mat4(1.f), request.Texture});
     }
   };
   for (const auto &i : Items)
     draw(i);
   for (const auto &i : Dormant)
     draw(i);
+  if (UJobStageTrace::VisualBlackTraceEnabled())
+    CubatariumLogInfo(
+        "WorldItemDrawCull",
+        "frame_epoch=" + std::to_string(world.GetStreamingFrameEpoch()) +
+            " culling=" + std::to_string(frustum_culling ? 1 : 0) +
+            " items=" + std::to_string(Items.size() + Dormant.size()) +
+            " submitted_requests=" + std::to_string(submitted_requests) +
+            " culled_items=" + std::to_string(culled_items) +
+            " distance_culled_items=" + std::to_string(distance_culled_items) +
+            " max_distance=" + std::to_string(max_distance) +
+            " culled_requests=" + std::to_string(culled_requests) +
+            " retained_requests=" +
+            std::to_string(submitted_requests - culled_requests));
 }
 void UWorldItemSystem::Clear()
 {

@@ -1,0 +1,73 @@
+{
+  "status": "PASS_CURRENT_CALLBACK120_ORIGINAL108_ADDITIONAL12_PHYSICAL_RECOVERY_C08_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CALLBACK120_CONTRACT_2026_12_11.json",
+    "sha256": "6458c56c0b9d64139fe9daa7c04950e73a9e725899b73919be13489dd93a5389",
+    "bytes": 35301
+  },
+  "fixture_fix_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CALLBACK120_CONTINUATION_FIX_2026_12_11.json",
+    "sha256": "56ed7ff80b6de79746b9940f365785ed6b1a7b6bbe13210e12677e1c043d6622",
+    "bytes": 2492
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback120-r3\\independent-verification.json",
+    "sha256": "da7617be9000ea9a00025282b6bb52e38c210a45cd2d0db361f16ae1feea8bd5",
+    "bytes": 1842
+  },
+  "summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback120-r3\\summary.json",
+    "sha256": "98eed6716f8588f5a54bcf7a2a9ebdbc44885e300ffdb45d6dbfd72d23635d3a",
+    "bytes": 84244
+  },
+  "current_positive31": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback120-r2\\positive-summary.json",
+    "sha256": "11254e307af1277ebf7d08229583f1a79b65dfaf01e0f64b8db45ded2703820f",
+    "bytes": 22399
+  },
+  "release_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-callback120-continuation-fix-r1\\build-outcome.json",
+    "sha256": "eb29883df88222dd351f15953617d911f1825a8c9c190593912ab05b562d2baa",
+    "bytes": 343397
+  },
+  "focus": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-callback120-continuation-fix-r1\\O01-0\\outcome.json",
+    "sha256": "a234405b215bfff51aa07b43d14ba604ea0a778b5923e909c9b2a9ca482dfe9a",
+    "bytes": 2089
+  },
+  "preserved_fixture_guard_FAIL": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback120-r1\\summary.json",
+    "sha256": "416a97926d903f751fa402c330e072a4291e912d3d1c077b829efea32a74ecae",
+    "bytes": 1142
+  },
+  "preserved_reader_schema_clarification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback120-r3\\reader-schema-clarification.json",
+    "sha256": "f493cf71a416adb535654ec7e53e421fc814bf71cdd83de90f6a5c998e04020e",
+    "bytes": 1805
+  },
+  "source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\ColumnCoordinatorActualWriterFixture.h",
+    "sha256": "ae280500e8828d3b9df00a691841cf17b715f313a94e23abe5c7834dff775320",
+    "bytes": 32498
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\b05_callback120_verify.py",
+    "sha256": "e3cf7940a9c56e1dfb316af6e13e95bd096b22df91a199524bfbf1f3968e9e59",
+    "bytes": 3745
+  },
+  "original_positions": 108,
+  "additional_positions": 12,
+  "current_positions": 120,
+  "new_positive_processes": 31,
+  "new_refusal_processes": 120,
+  "reused_positive_processes_after_reader_correction": 31,
+  "reused_focus_after_reader_correction": 1,
+  "production_source_changes": 0,
+  "test_fixture_change": "Expose existing attempt_request_sizes after observation scope; allow already successful unchanged-input retry to continue through the same physical consumer. All operation inputs, original108 positions, current measured120 arrays, physical10second/32-quanta bounds and gates unchanged.",
+  "C07_complete": false,
+  "C08_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "Refresh canonical Release provenance via required wrapper after test-only header change. Before gpu32 explicitly join existing native25/native15 and physical817 by exact unchanged production/native/physical-fixture dependencies, preserving original EXE/source identities; do not replay unrelated accepted checks. Then run remaining32 native GPU-repair cases, complete C07/C08 aggregate for original51 operations and937 current refusal positions (108 original callback +12 additional +817 physical), source/owner/queue/consumer/control/restoration maps and commit witness. M04 remains4/8, full S0-S6 retained."
+}

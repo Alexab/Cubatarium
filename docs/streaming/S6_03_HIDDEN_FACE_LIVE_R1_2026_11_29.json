@@ -1,0 +1,82 @@
+{
+  "schema": "engine-s6-03-hidden-face-live-native-certificate.v1",
+  "scope": "One deliberately omitted opaque stone top in the stationary Desktop Release dry-rgb-air-border fixture",
+  "native_control": "PASS",
+  "preflight": "S6_03_HIDDEN_FACE_LIVE_PREFLIGHT_2026_11_29.json",
+  "archive": "build/desktop-msvc/s6-03-live-hidden-face-r1",
+  "native_build_commit": "03bd7082a3d08738ef25e9b447f103b0d82301fb",
+  "release_provenance_sha256": "4a21bcb60e62e2dac09e013f320631fd06beef8c734351edec2f516aab2d0b93",
+  "exe_sha256": "ea329a1f2994b276093c2dd73d914031f298fa21e90b311d5829465afeb2fa5a",
+  "original_route_verdict": {
+    "status": "FAIL",
+    "wrapper_exit_code": 1,
+    "artifact": "hidden-face-native-verdict.json",
+    "sha256": "a99ac118637634a0ac4d8782b40b5900fa1c1f5c7219cbc8e5a3250c40c74123",
+    "reason": "The old reducer expected streaming frame_epoch and renderer probe_id to have equal integer values. GeometryEngine emits the fields from separate counters."
+  },
+  "verified_replay": {
+    "status": "PASS",
+    "artifact": "hidden-face-native-replay.json",
+    "sha256": "0450f9adecdf9eeae2f775dad8798e64605d6d4e29f65e12a778e1fddbc7e901",
+    "command": "python -B tools/engine_hidden_face_native_control.py --replay build/desktop-msvc/s6-03-live-hidden-face-r1",
+    "exact_repeat": true,
+    "native_relaunches": 0,
+    "joined_key": ["frame_epoch", "renderer_pixel_probe_id"],
+    "ready_pairs_per_phase": [27, 27, 26],
+    "common_pairs": 26,
+    "first_pair": [29, 30],
+    "last_pair": [779, 780],
+    "scope_rule": "Each compared pixel matches the same raw frame and probe pair across all phases, with bit-for-bit equality of the serialized pose and ray coefficients. Neither counter is substituted for the other."
+  },
+  "fixture": {
+    "name": "dry-rgb-air-border",
+    "camera_origin": [22, -46.88, 51],
+    "yaw_degrees": 180,
+    "pitch_degrees": -25,
+    "viewport": [1280, 720],
+    "target_cell": [20, -49, 51],
+    "target_face": 4,
+    "target_block_id": 560,
+    "affected_section": [1, -4, 3],
+    "target_pixel": [608, 45],
+    "independent_expected_distance": 2.4676764845663555,
+    "target_measured_distance_and_window_depth": [[2.46768, 0.946258], [26.8397, 0.995236], [2.46768, 0.946258]],
+    "neighbor_cell": [20, -49, 50],
+    "neighbor_pixel": [800, 45],
+    "neighbor_measured_distance_and_window_depth_in_every_phase": [2.59741, 0.946258],
+    "publication_and_expected_voxel_preserved_for_faults": 104,
+    "fault_pixels_per_epoch": [[544, 45], [608, 45], [672, 45], [736, 45]]
+  },
+  "native_phases": [
+    {
+      "phase": "baseline", "pid": 13628, "process_rc": 0, "in_game_frames": 826,
+      "opaque_depth": "PASS", "checked": 3354, "skipped": 806, "faults": 0,
+      "perf_sha256": "d948f576ea7f7a7c2e4e7954c47d5c190fff038c155b2269912f86a17741a59a",
+      "joined_depth_sha256": "67b505c57fac4fc6c691b06dfb698d9621a7c74747b815913760964618ee4fb1",
+      "shader_receipt_sha256": "f472b118872641cccbec163e7694831de631c512d0de2fefd68287370d8e9168"
+    },
+    {
+      "phase": "omission", "pid": 16088, "process_rc": 0, "in_game_frames": 811,
+      "opaque_depth": "FAIL", "checked": 3354, "skipped": 806, "faults": 104,
+      "perf_sha256": "53c74b7a2e843540451cb7e0c1ad38853c014348e20351d9490f9123978d16ae",
+      "joined_depth_sha256": "e34b604ee5136f6eb50921c5e34fe93012e7014e474c9462b154324b509db78b",
+      "shader_receipt_sha256": "05e1130b8c6ca6b91ae8a5dd708ba09c2a0e263f51f010cc1248bf70e6a9203f"
+    },
+    {
+      "phase": "restored", "pid": 22520, "process_rc": 0, "in_game_frames": 784,
+      "opaque_depth": "PASS", "checked": 3354, "skipped": 806, "faults": 0,
+      "perf_sha256": "47a751025d00514ca1ceb9832eaf665cd8007410b59a3e5f6d9dccb0fbf032a3",
+      "joined_depth_sha256": "d444ff132da4a8a691eca9fbf9f8786fa7b3df6838ef54af0126b70f437202e5",
+      "shader_receipt_sha256": "6892d308e822eaf7077f7b6ad580806b999c8596b1dc8c0597ef0dc5b74282a9"
+    }
+  ],
+  "restoration": {
+    "original_world_fingerprint": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "runtime_config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "ordinary_shader_sha256": "f6b2eada335d0dcbbf6e6ed66108972efd0b00769a85b8fde5b21aee37ba6365",
+    "all_three_stationary_no_relocation": true,
+    "all_three_normal_shutdown": true,
+    "original_runtime_hashes_verified_after_terminal": true
+  },
+  "offline_join_regressions_passed": 3
+}

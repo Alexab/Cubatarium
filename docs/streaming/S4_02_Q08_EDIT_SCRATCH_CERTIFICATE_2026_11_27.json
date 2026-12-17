@@ -1,0 +1,253 @@
+{
+  "schema": "cubatarium.s4.02.q08.edit_scratch.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q08_EDIT_SELECTION_AND_CPU_FLOOD_SCRATCH",
+  "scope": "Synchronous gameplay edit selection, CPU flood queue backing, and compatible current Release output in the stated fixtures.",
+  "producer_bounds": {
+    "single_block_or_material_event": 1,
+    "fluid_spread_event": 2,
+    "prefab": "pinned definition's authored voxel count",
+    "dig_conservative_normalized_profile": 4581,
+    "dig_derivation": "385 origin and vertical positions through Y=320, 4096 cluster, 31 ordinary spill including paired write, 63 coastal decor, 6 wet neighbors"
+  },
+  "selection": "K admitted source columns, H valid vertical slices, R resident slices. W <= min(R, 9*K*H); U <= min(25*K,9*W) halo columns; C <= min(27*W,U*H) immediate geometry context sections; at most U*H read stamps and C dense tiles.",
+  "cpu_flood_backing": "Sequential sky and block backing. Each voxel contributes at most an initial seed and one upgraded value. With V=4096*compute tiles, each level gets at most V entries. Eight-byte indices, the MSVC 1.5x vector growth, and one overlapping old buffer compose to at most 36*V requested bytes.",
+  "dense_edit_fixture": {
+    "sky": {
+      "seeds": 48,
+      "pops": 17520,
+      "peak_pending": 2496,
+      "queue_peak_requested_bytes": 67144
+    },
+    "block": {
+      "seeds": 128,
+      "pops": 16406,
+      "peak_pending": 2362,
+      "queue_peak_requested_bytes": 51160
+    }
+  },
+  "release_ctest_pass": [
+    "async_relight_lifecycle_test",
+    "catalog_relight_queue_owners_test",
+    "chunk_bulk_blocklight_test",
+    "chunk_lighting_propagation_test",
+    "decor_mesh_integration_test",
+    "demanded_air_lifetime_test",
+    "gpu_relight_snapshot_driver_test",
+    "gpu_relight_snapshot_gl33_driver_test",
+    "light_calculation_certificate_test",
+    "light_edit-contract_test",
+    "light_six-faces_test",
+    "light_sparse-sky_test",
+    "light_sync-halo_test",
+    "light_sync-neighbor_test",
+    "light_sync-noop_test",
+    "light_sync-parity_test",
+    "light_unknown-boundary_test",
+    "negative_height_storage_test",
+    "pending_light_coverage_test",
+    "relight_install_planner_test",
+    "relight_result_install_test",
+    "section_light_field_ownership_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "section_skylight_frontier_test",
+    "world_vertical_profile_test"
+  ],
+  "profiles": {
+    "flat": {
+      "aggregate_status": "UNTESTED",
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "terrain_save_failure": "UNTESTED",
+        "save_error_ui": "UNTESTED"
+      },
+      "native_process_rc": 0,
+      "native_hang_killed": false,
+      "bot": {
+        "enabled": true,
+        "startup_observation": true,
+        "state": "complete",
+        "waypoints_visited": 0,
+        "plan_attempts": 0,
+        "plan_expansions": 0,
+        "inspection_capture_requested_n": 0,
+        "inspection_capture_queued_n": 0,
+        "reason": ""
+      },
+      "desktop_retirement": {
+        "status": "PASS",
+        "context_released": true,
+        "whole_runtime_complete": false
+      },
+      "bulk_edit": {
+        "immediate_cross_column_levels": true,
+        "placed": true,
+        "positions": 64,
+        "column_scans": 1,
+        "targets": 8,
+        "installation": {
+          "transport": "gpu",
+          "dispatches": 15,
+          "readbacks": 1
+        }
+      }
+    },
+    "frontier": {
+      "aggregate_status": "FAIL",
+      "component_status": {
+        "runtime": "FAIL",
+        "route": "FAIL",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "FAIL",
+        "route_path": "FAIL",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "FAIL"
+      },
+      "native_process_rc": 1,
+      "native_hang_killed": false,
+      "bot": {
+        "enabled": true,
+        "startup_observation": false,
+        "state": "travel",
+        "waypoints_visited": 1,
+        "plan_attempts": 0,
+        "plan_expansions": 0,
+        "inspection_capture_requested_n": 12,
+        "inspection_capture_queued_n": 12,
+        "reason": ""
+      },
+      "desktop_retirement": {
+        "status": "PASS",
+        "context_released": true,
+        "whole_runtime_complete": false
+      },
+      "route": {
+        "status": "FAIL",
+        "reason": "bot_route_incomplete",
+        "bot_state": "travel",
+        "bot_reason": ""
+      },
+      "route_path": {
+        "schema": "engine-route-path-evidence.v1",
+        "status": "FAIL",
+        "reason": "route_not_completed",
+        "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance"
+      },
+      "outside_initial_resident_samples": 278,
+      "moving_history_windows": {
+        "samples": 514,
+        "first_frame_epoch": 376,
+        "last_frame_epoch": 889,
+        "peak_by_lane": {
+          "records": 296,
+          "pending": 146,
+          "deferred": 220,
+          "markers": 203
+        },
+        "admissions_by_lane": {
+          "records": 7,
+          "pending": 11,
+          "deferred": 10,
+          "markers": 8
+        },
+        "live_by_lane": {
+          "records": 296,
+          "pending": 145,
+          "deferred": 220,
+          "markers": 202
+        },
+        "before_by_lane": {
+          "records": 296,
+          "pending": 145,
+          "deferred": 220,
+          "markers": 202
+        },
+        "frame_epoch_count": 514,
+        "max_checks_by_lane": {
+          "records": 32,
+          "deferred": 32,
+          "markers": 32
+        },
+        "max_total_checks": 96,
+        "passes_with_more_than_32_checks_in_a_lane": 0,
+        "retirement_ms": {
+          "p50": 0.015,
+          "p95": 0.0199,
+          "p99": 0.025,
+          "max": 0.0617
+        },
+        "focus_span_columns": 12.0
+      },
+      "moving_physics_spike": {
+        "frame_epoch": 569,
+        "wall_ms": 2936.55,
+        "physics_block_ms": 2868.39,
+        "history_retirement_ms": 0.0157,
+        "edit_selections": 67,
+        "applied_solves": {
+          "gpu": 11,
+          "cpu_fallback": 39
+        },
+        "applied_solver_compute_ms": 2448.486
+      }
+    }
+  },
+  "remaining": "The extended Full route crosses the initial resident footprint but reaches only one of two waypoints. Trace and consolidate repeated light work in block physics while retaining mutation order, save ownership and correct immediate mesh input. Compose the whole synchronous call, including selector sets, caller inputs, capture, result/certificate, retained fields, diagnostic frontier and GPU/backend staging. Integrate I/O, physics, disk and process budgets and the original native/visual/backend/performance matrix. S4.02 remains open at 23 of 42 packages.",
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "55cce189e36a2c9e4d700b237483a4c81da2f7ba4cb3284dc0fc77d0835c088e",
+  "native_source_sha256": "37d2bd8b58ea1a25ee73e05d8b87ab7d0da105b840be5b7a5093eb8329fd0772",
+  "source_identity_note": "Only the standalone test translation unit changed after the native build, to use the fixture's signed vertical profile. A fresh required Release build reproduces the native executable hash.",
+  "exe_sha256": "4cefd7cf426264b66fdb91e1df692db9ec9ac1f1d0c17f8275b7639532c384c9",
+  "build_input_base_commit": "1bddc278797e6978e0c6eb54d6869964868bfa4a",
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-edit-scratch-provenance.json": "9b3c2685049459fab055e5bdb7974000b363c5f84ca2226ee7b2accfaf0b2cd9",
+    "build/desktop-msvc/s4-q08-edit-scratch-final-provenance.json": "c53a25fcd0d625d1a16d9c12dcabeec43f40e55b62bbaed2c5751c79b1b10f9e",
+    "build/desktop-msvc/s4-q08-edit-scratch-ctest.log": "5a06dddab733db2b40d626ac09a8b9ce2908b6a1a8311eb6a913533ea342b47a",
+    "build/desktop-msvc/s4-q08-edit-scratch-release.log": "49c99e88490f02d49fb0d64b659e6416ae4e193eece8b25690516a852b7b3963",
+    "build/desktop-msvc/s4-q08-edit-scratch-final-release.log": "883e2adfd97995c16a53b56dc4b96fd786c394d6db9fd778b6d5ca5badc0218b",
+    "build/desktop-msvc/s4-q08-edit-scratch-test-build.log": "3cfab1b5ad2b40e3e0320e87e164a572342d44742524311c4a699201d9bb6687",
+    "build/desktop-msvc/s4-q08-edit-scratch-ctest-initial-fixture.log": "d3614087732fb21336504f1fc27116202f07fced3a022fd9ea1036464f935ca5",
+    "build/desktop-msvc/s4-q08-edit-scratch-edit-contract.log": "e02a4f16f82e7511fac00bb41d981362c5db0d874f48fd03ff3a262d0b083af0",
+    "build/desktop-msvc/s4-q08-edit-scratch-flat/route.json": "06730b76909261b4946fce53e1cc1cda0ec709aae6a7b78cfaa09a1839429bb3",
+    "build/desktop-msvc/s4-q08-edit-scratch-flat/smoke-verdict.json": "7ca05ee718e63fd3c258e8deb5bc63b746d46d6b6a766c2469ac110363ec30a7",
+    "build/desktop-msvc/s4-q08-edit-scratch-flat/flight_sim_report.json": "e954896b013c796ca583d115755c40265fbe6fc1390e57a0f6b9e99263e300f6",
+    "build/desktop-msvc/s4-q08-edit-scratch-flat/legacy-gates.json": "047c259090a687ae54b944540b6f8527847357a798f04456e022cfbf7bb2ebf7",
+    "build/desktop-msvc/s4-q08-edit-scratch-flat/bot-route.json": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+    "build/desktop-msvc/s4-q08-edit-scratch-flat/diagnostic_bot.jsonl": "73eddaeeead13b7d0023d583c70fe42876ac0fab1f2e5d0bcf9fbe643214d80e",
+    "build/desktop-msvc/s4-q08-edit-scratch-flat.log": "99d9ebd7eeede618fc80ba0b1e3a220d1784d003c57e89c9879827e757b8b330",
+    "build/desktop-msvc/s4-q08-edit-scratch-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-edit-scratch-flat/desktop-normal-shutdown.json": "fa1e055e3650fe9d5b50b8f4b0c5670289d0c16216174aa1140b230d405538d1",
+    "build/desktop-msvc/s4-q08-edit-scratch-flat/generation-shutdown.json": "4f07ea290b16e0cf3d2928ad9e5d5db1245535331db8439a56f1df544ebd2f60",
+    "build/desktop-msvc/s4-q08-edit-scratch-flat/terrain-save-probe/report.json": "5c38ea2ec7f884af1ee5ee0573d955d1f1746552bdc5863ddbd0e53086fa2120",
+    "build/desktop-msvc/s4-q08-edit-scratch-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-230628.25140": "63aac79d67b50f9f922d1400542531c8256d5223d69346ffe0161dea00964c9b",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/route.json": "ac45b4d6df4c5823fc4652ef893c454c958cfa69d29593dd7f40c487e6e7f5cc",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/smoke-verdict.json": "0b96a5606159889a54dafd76bc8144079eef921c73700f7115988f1f189a9c9e",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/flight_sim_report.json": "59f9f622b690b752bb9bf6a558fb1e39475e7573b84cf85cd07aa8a330590ae8",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/legacy-gates.json": "0389763d9dcda087385316d241f50e4e2870116da0dd1e21c872175de115499d",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/bot-route.json": "6f9b17a3d1b9216ece59c90e91fb86960311fbe1fd38f0b6f2dac0e20bb731f5",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/diagnostic_bot.jsonl": "558252bfce4935d51e69c5a5a6aa6c60606c196c107a6814d55d050b819b8290",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier.log": "d837814ba57e9ff16ec092a678dced69e4634d1a77cf7ff4a23c69d06356c06e",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/desktop-normal-shutdown.json": "e41e26b5451406fa3cde4b715d9fa2d43f9099797ebfea9d08650ea39f778c0a",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-230756.11768": "8f0401d20cd89e16403de6989bd1bc3631ac47d3a56b5b6e4c38b8b8f0aaab73",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-230945.11768": "0f26a73745cf2212c42a9653a73010fa58810adca1c2031234e92bb0d198dedc",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-230957.11768": "af90d428c0a621ffeef82c67a19696912c65c1d9d6ef2e7c58b65e26a78c68c8",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-231209.11768": "701290c5cec1969058459d3c0ce3ac07adbef15fee2fb3b26aa566ed3175ac8d",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-231429.11768": "87e4238711c94d67a7396eb616f14fbed883580747b1f86388c5ea0a09125289",
+    "build/desktop-msvc/s4-q08-edit-scratch-frontier/logs/perf_20261127-230757_11768.jsonl": "718adb3cbd46a683fb367484ffefaf099bb0dd200e9a8579da95a3b83ba3e207"
+  }
+}

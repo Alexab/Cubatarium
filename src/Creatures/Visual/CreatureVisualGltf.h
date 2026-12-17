@@ -16,11 +16,13 @@ std::unique_ptr<IUCreatureVisual> CreateCreatureVisualGltf();
 
 class UCreatureVisualGltf : public UCreatureVisualBase
 {
+  friend class ActorStorageCensus;
 public:
   void UpdatePose(const UCreature &creature,
                   const CreatureLocomotionFacts &facts,
                   const CreaturePoseParams &pose,
                   const CreatureDefinition &animDef, float dt) override;
+  void InspectVisualAssets(VisualAssetCensus &census) const override;
   void SubmitDraw(const CreatureDrawContext &ctx, const glm::mat4 &viewProj) override;
   bool GetConservativeWorldBounds(const UCreature &,const CreatureDefinition &,
       glm::vec3 &,glm::vec3 &) override;

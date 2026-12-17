@@ -1,0 +1,41 @@
+{
+  "schema": "s4.02.b03.c06.g03-lifecycle-current-prefix-contract.v1",
+  "status": "REGISTERED_BEFORE_CURRENT46_REFUSALS_NOT_ACCEPTED",
+  "date": "2026-12-05",
+  "source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "observation": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-lifecycle-current-r1/observation.json",
+  "accepted_causal_source_proof": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-diagnostic-r2/checkpoint-cold-r1/cold-acceptance.json",
+  "source_dependency_rule": "Complete production/shared source and ordinary Release EXE identical to accepted Cold proof. Same real Shared::Operation calls AdmitUnfinishedVisualDemand;kind controls only Configure/retire/reload prerequisites. Current two lifecycle positives pass original resident/empty owner masks,record retirement,new incarnation,real cold scene,data/predecessor,retry and current consumer. Full exact original28 unchanged. Flat central executable_owner changes true->false with the corrected baked publisher,as in proven Cold contrast. Reuse actual Cold stack/site proof at these exact unchanged owner functions;do not rebuild or repeat its diagnostics.",
+  "finite_current_cases": [
+    {"profile": "full", "original_logical_obligations": 28, "current_actual_refusals": 28, "cutoffs": "0..27"},
+    {"profile": "flat", "original_logical_obligations": 21, "current_actual_refusals": 18, "cutoffs": "0..17"}
+  ],
+  "original_flat_mapping": {
+    "indices_are_zero_based": true,
+    "unchanged": "original0..13 -> current0..13",
+    "explicit": [
+      {"original": 14, "bytes": 32, "current_flat": "GUARDED_NO_REDUNDANT_REMESHSET_NODE", "accepted_cold_old_flat_site": 15, "accepted_current_cold_full_refusal": 18},
+      {"original": 15, "bytes": 40, "current_flat": "GUARDED_NO_REDUNDANT_ENQUEUE_FRAME_NODE", "accepted_cold_old_flat_site": 16, "accepted_current_cold_full_refusal": 19},
+      {"original": 16, "bytes": 32, "current_flat": 16, "reason": "Same column-count initialization transfers to required upper FirstMesh;old RemeshQ capacity retained from first lifecycle cycle,so its vector request was already absent in original lifecycle."},
+      {"original": 17, "bytes": 32, "current_flat": "GUARDED_NO_REDUNDANT_PRIORITY_REMESHSET_NODE", "accepted_cold_old_flat_site": 18, "accepted_current_cold_full_refusal": 21},
+      {"original": 18, "bytes": 32, "current_flat": 14},
+      {"original": 19, "bytes": 40, "current_flat": 15},
+      {"original": 20, "bytes": 40, "current_flat": 17}
+    ],
+    "rule": "Retain all original21 IDs and historical evidence,18 actual current Flat cutoffs and3 explicit guarded absence obligations. Do not label the3 absent calls as executed current refusals. Original allocation/rollback sites remain covered by accepted current Cold Full18/19/21 at exact shared source. No overall1150->1143 substitution or membership change for other families."
+  },
+  "gates": [
+    "Source/HEAD/EXE frozen at exact current observation;reuse two already completed positives and execute46 distinct current cutoffs only.",
+    "Every cutoff actually denies an allocation,retains original data and immutable predecessor,passes same-input retry/equivalent/passive-accounting and actual current consumer. Real resident retirement/reload trace and new incarnation prerequisites remain identical to original in every process.",
+    "Independent reader retains all original49 lifecycle obligations and exact Full28 array,checks Flat21->18 explicit map and unchanged production dependencies against accepted Cold proof. Current four G03 unit cases together:98 actual cutoffs plus7 named guarded absence obligations =105 original logical obligations. No full G03/native/C04/C06/B03 acceptance.",
+    "Receipt->index/ledger/remaining plan->commit->committed witness. No parent/card/package counter increment."
+  ],
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "run": "build/desktop-msvc/Release/world_owned_storage_test.exe --focus-repair-lifecycle lifecycle <full|flat> <registered cutoff> <fresh raw.json>;CUBATARIUM_FORCE_CPU=1;original trace/audit flags cleared only for the process",
+    "driver": "python -B build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-lifecycle-current-r1/run_prefixes.py"
+  },
+  "timeout_seconds": {"each_process": 1200, "physical_completion": 10},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-lifecycle-current-r1: pre-cutoff registration,46 raw/log/outcomes,original-slot mapping,independent receipt and committed witness.",
+  "scope_preserved": "All S0-S6,68 original positive case IDs,1150 original logical refusal obligations,53 native cases preserved. Full G03/C04/C06/B03/B05 open;35/42 packages,23 cards,A05 13/32,B03 accepted4/6 unchanged. Root sequential,Release only,no source edits/agents/OS-disk enumeration."
+}

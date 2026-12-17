@@ -1,6 +1,7 @@
 #include "App/WorldOperationRunner.h"
 #include "App/Core.h"
 #include "App/Platform/Log.h"
+#include "App/SaveFailurePolicy.h"
 #include "Core/Progress/ProgressTypes.h"
 #include "Core/StallTimer.h"
 #include "World/Chunks/ChunkManager.h"
@@ -9,6 +10,7 @@
 #include "World/Core/WorldLoadDiagnostics.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
 #include "World/Mesh/WorldMeshService.h"
+#include "World/Persistence/WorldSaveRelocation.h"
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
 #include "World/Streaming/OceanCruisePolicy.h"
 #include "glog/logging.h"
@@ -41,6 +43,7 @@ WorldOperationKind KindForRunnerOp(WorldRunnerOp op)
   case WorldRunnerOp::Save:
   case WorldRunnerOp::SaveThenLoad:
   case WorldRunnerOp::SaveThenCreate:
+  case WorldRunnerOp::Relocate:
     return WorldOperationKind::Save;
   case WorldRunnerOp::Load:
     return WorldOperationKind::Load;
@@ -54,6 +57,16 @@ WorldOperationKind KindForRunnerOp(WorldRunnerOp op)
   return WorldOperationKind::Load;
 }
 
+bool RelocationFailureNeedsDecision(const std::error_code &error)
+{
+  return SaveFailureNeedsNewLocation(error) ||
+         error == std::errc::file_exists ||
+         error == std::errc::invalid_argument ||
+         error == std::errc::operation_not_supported ||
+         error == std::errc::no_such_file_or_directory ||
+         error == std::errc::state_not_recoverable;
+}
+
 constexpr int kChunkBudgetPerFrame = 16;
 constexpr int kEnterGameGpuWarmupMinFrames = 3;
 constexpr int kEnterGameGpuWarmupMaxFrames = 24;
@@ -65,12 +78,21 @@ UWorldOperationRunner::UWorldOperationRunner(UCore &core, UWorld &world)
 {
 }
 
+UWorldOperationRunner::~UWorldOperationRunner() = default;
+
 void UWorldOperationRunner::Start(WorldRunnerRequest request)
 {
+  if (Relocation)
+  {
+    World.CancelCooperativeOperation();
+    Relocation.reset();
+  }
   Request = std::move(request);
   Active = true;
   AnnouncedStage = Stage::Idle;
   Success = false;
+  SaveFailure = false;
+  SaveRetryAt = {};
   Error.clear();
   PendingWorldName.clear();
   SaveBeforeOp = false;
@@ -118,6 +140,9 @@ void UWorldOperationRunner::Start(WorldRunnerRequest request)
     }
     World.BeginBackgroundQuiesce(ShutdownQuiesceState);
     break;
+  case WorldRunnerOp::Relocate:
+    CurrentStage = Stage::Relocation;
+    break;
   }
 }
 
@@ -132,36 +157,153 @@ void UWorldOperationRunner::Fail(const std::string &message,
   std::cerr << "World operation failed: " << message << std::endl;
 }
 
+bool UWorldOperationRunner::TickSave(IUProgressSink &sink, int budget,
+                                     bool resume_streaming)
+{
+  if (std::chrono::steady_clock::now() < SaveRetryAt)
+  {
+    sink.Report("save", -1.0f, "Saving world...");
+    return false;
+  }
+  const std::string folder = Core.GetActiveWorldFolder().string();
+  if (folder.empty())
+  {
+    SaveFailure = true;
+    Fail("No active world folder to save.", sink);
+    return true;
+  }
+  if (!World.HasActiveCooperativeOperation())
+  {
+    SaveRetryAt = {};
+    World.BeginCooperativeSave(folder, resume_streaming);
+  }
+  if (!World.TickCooperativeSave(sink, budget))
+    return false;
+  if (World.GetCooperativeSaveError().empty())
+    return true;
+
+  if (!Request.retryTransientSave ||
+      SaveFailureNeedsNewLocation(World.GetCooperativeSaveErrorCode()))
+  {
+    SaveFailure = true;
+    Fail(World.GetCooperativeSaveError(), sink);
+    return true;
+  }
+  CubatariumLogError("Save", World.GetCooperativeSaveError());
+  SaveRetryAt = std::chrono::steady_clock::now() + kSaveRetryDelay;
+  // Keep the operation and its original continuation. The progress screen
+  // consumes its snapshot after this tick, so it sees normal save progress.
+  sink.Report("save", -1.0f, "Saving world...");
+  return false;
+}
+
+bool UWorldOperationRunner::TickRelocation(IUProgressSink &sink, int budget)
+{
+  if (std::chrono::steady_clock::now() < SaveRetryAt)
+    return false;
+  SaveRetryAt = {};
+  std::filesystem::path destination;
+  std::string persistence_path;
+  bool writing_location = false;
+  bool keep_prepared_stage = false;
+  const auto fail = [&](const std::exception &error, const std::error_code &code) {
+    CubatariumLogError("SaveRelocation", error.what());
+    bool retry = Request.retryTransientSave && code && !RelocationFailureNeedsDecision(code);
+    if (Relocation && (!retry || !keep_prepared_stage))
+    {
+      World.CancelCooperativeOperation();
+      if (!Relocation->Rollback())
+      {
+        CubatariumLogError("SaveRelocation", "Could not remove the provisional world copy");
+        retry = false;
+      }
+      Relocation.reset();
+    }
+    if (retry)
+    {
+      SaveRetryAt = std::chrono::steady_clock::now() + kSaveRetryDelay;
+      sink.Report("move", -1.f, "Moving the world...");
+      return false;
+    }
+    SaveFailure = true;
+    Fail(writing_location
+        ? "The game could not save the new location in its settings. Check that the settings drive can be written, then choose a folder again."
+        : "The world could not be saved in the selected folder. Choose another folder or try again.",
+        sink);
+    return true;
+  };
+  try
+  {
+    const auto &source = Core.GetActiveWorldFolder();
+    if (source.empty() || source.string() != World.GetWorldFolderPath())
+      throw std::runtime_error("The current save location is unavailable.");
+    if (!Relocation)
+    {
+      if (World.HasActiveCooperativeOperation())
+        throw std::runtime_error("Another operation still owns the current world.");
+      Relocation = std::make_unique<WorldSaveRelocation>(source, Request.relocationParent);
+      World.BeginCooperativeStagedSave(Relocation->StagingPath().string());
+      sink.Report("move", -1.f, "Preparing to move the world...");
+      return false;
+    }
+    if (!World.TickCooperativeStagedSave(sink, budget, *Relocation))
+      return false;
+    if (!World.GetCooperativeSaveError().empty())
+    {
+      const auto error = World.GetCooperativeSaveErrorCode();
+      if (error)
+        throw std::system_error(error, World.GetCooperativeSaveError());
+      throw std::runtime_error(World.GetCooperativeSaveError());
+    }
+    if (!World.CanCommitCooperativeStagedSave())
+      throw std::runtime_error("The current world changed before the move could be verified.");
+
+    // Prepare all in-memory path representations before either publication.
+    destination = Relocation->DestinationPath();
+    persistence_path = destination.string();
+    if (std::filesystem::path(persistence_path) != destination)
+      throw std::runtime_error("The selected folder name cannot be used by world storage.");
+    keep_prepared_stage = true;
+    Relocation->Publish();
+    writing_location = true;
+    Core.WriteRelocatedWorldLocation(source, destination);
+  }
+  catch (const std::system_error &error)
+  {
+    return fail(error, error.code());
+  }
+  catch (const std::exception &error)
+  {
+    return fail(error, {});
+  }
+
+  // The locator now points to a complete directory. No allocation or file
+  // write is needed to switch the live owners and acknowledge saved edits.
+  Relocation->KeepAfterLocatorCommit();
+  World.CommitCooperativeStagedSave(std::move(persistence_path));
+  Core.ActivateRelocatedWorldFolder(std::move(destination));
+  Relocation.reset();
+  Request.relocationParent.clear();
+  World.ResumeAfterSessionSave();
+  Success = true;
+  Active = false;
+  CurrentStage = Stage::Done;
+  sink.End(true);
+  return true;
+}
+
 bool UWorldOperationRunner::TickWorldOp(IUProgressSink &sink, int chunkBudget)
 {
   const int budget = std::max(1, chunkBudget);
   switch (PendingWorldOp)
   {
   case WorldRunnerOp::Save:
-  {
-    const std::string folder = Core.GetActiveWorldFolder().string();
-    if (folder.empty())
-    {
-      Fail("No active world folder to save.", sink);
-      return true;
-    }
-    if (!World.HasActiveCooperativeOperation())
-    {
-      // SaveThenCreate / SaveThenLoad tear the session down next — do not
-      // resume streaming (InitChunkScheduler join) after this preliminary save.
-      const bool resume_streaming = !SaveBeforeOp;
-      World.BeginCooperativeSave(folder, resume_streaming);
-    }
-    if (World.TickCooperativeSave(sink, budget))
-    {
-      return true;
-    }
-    return false;
-  }
+    // A preliminary save followed by replacement keeps streaming fenced.
+    return TickSave(sink, budget, !SaveBeforeOp);
   case WorldRunnerOp::Load:
   {
     const std::string folder = Core.GetActiveWorldFolder().string();
-    if (folder.empty())
+    if (folder.empty() || !Core.IsWorldFolderAvailable(PendingWorldName))
     {
       Fail("No world folder to load.", sink);
       return true;
@@ -371,7 +513,7 @@ bool UWorldOperationRunner::AdvanceEnterGameGpuWarmup(IUProgressSink &sink,
   const int frame_index =
       kEnterGameGpuWarmupMaxFrames - EnterGameGpuWarmupFramesLeft;
   UEnterLitDiagnostics::MaybeLog(lit_sample, frame_index);
-  UEnterLitDiagnostics::MaybeLogHeartbeat(lit_sample, 2000.0);
+  UEnterLitDiagnostics::MaybeLogHeartbeat(lit_sample, 2000.0, &World);
   const bool min_frames_done = frame_index >= kEnterGameGpuWarmupMinFrames;
   if (!mesh_blockers_for_exit || !ring_ready_for_exit)
   {
@@ -384,11 +526,6 @@ bool UWorldOperationRunner::AdvanceEnterGameGpuWarmup(IUProgressSink &sink,
   }
 
   const bool underfeet_present_cap = World.IsEnterUnderfeetPresentReady();
-  const glm::ivec3 underfeet_center_cap =
-      UChunkManager::WorldToChunk(World.GetPreferredLoadFocusBlock());
-  const int underfeet_gpu_pending_cap =
-      World.GetMeshService().CountPendingGpuAppliesInHorizontalRadius(
-          underfeet_center_cap, 1);
   // Phase 5.7R4: UF Dirty carve before soft_force wall (existing budgets).
   if (ShouldCarveUnderfeetBeforeSoftForce(underfeet_present_cap,
                                           EnterGameGpuWarmupElapsedMs,
@@ -396,126 +533,12 @@ bool UWorldOperationRunner::AdvanceEnterGameGpuWarmup(IUProgressSink &sink,
   {
     World.MarkSpawnRingUnfinishedDirty(8);
   }
-  const bool abort_underfeet_cap =
-      focus_terrain_ready &&
-      ShouldReleaseEnterAfterAbortUnderfeetCap(
-          EnterGameAbortDrainMode, EnterGameGpuWarmupElapsedMs,
-          tune.EnterForceInGameMs, underfeet_present_cap,
-          underfeet_gpu_pending_cap);
-  bool enter_ready =
-      focus_terrain_ready &&
-      IsEnterGpuWarmupReady(ring_ready_for_exit, fov_ready ? 0 : fov_debt,
-                            mesh_blockers_for_exit, min_frames_done,
-                            visibility_ready_for_exit);
-  if (!enter_ready && abort_underfeet_cap)
-  {
-    enter_ready = min_frames_done && fov_ready && underfeet_present_cap &&
-                  underfeet_gpu_pending_cap <= 0;
-    if (enter_ready && !EnterGameForceInGameLogged)
-    {
-      EnterGameForceInGameLogged = true;
-      LOG(WARNING) << "[EnterWarmup] abort_underfeet_cap elapsed_ms="
-                   << EnterGameGpuWarmupElapsedMs
-                   << " ring_ready=" << (ring_ready ? 1 : 0)
-                   << " visibility_debt=" << visibility_debt
-                   << " residual_fov=" << fov_debt
-                   << " (underfeet present; residual vis may remain)";
-      CubatariumFlushLogs();
-    }
-  }
+  // Timeouts may change scheduling or diagnostics, but cannot authorize
+  // presentation of a section whose data/light/publication proof is missing.
   const int combined_debt = EnterWarmupCombinedDebt(lit_sample, fov_debt);
-  const bool soft_clean_cap =
-      focus_terrain_ready &&
-      ShouldForceEnterLoadSoftCleanDebt(EnterGameGpuWarmupElapsedMs,
-                                        combined_debt, underfeet_present_cap);
-  if (soft_clean_cap && !enter_ready && min_frames_done)
-  {
-    enter_ready = true;
-    if (!EnterGameForceInGameLogged)
-    {
-      EnterGameForceInGameLogged = true;
-      World.SetLastEnterSettleReason("soft_clean");
-      LOG(INFO) << "[EnterWarmup] settle_reason=soft_clean elapsed_ms="
-                << EnterGameGpuWarmupElapsedMs
-                << " combined_debt=" << combined_debt
-                << " needs_mesh=" << (mesh_blockers_clear ? 0 : 1)
-                << " underfeet=" << (underfeet_present_cap ? 1 : 0)
-                << " ring_ready=" << (ring_ready ? 1 : 0)
-                << " visibility_debt=" << visibility_debt;
-      CubatariumFlushLogs();
-    }
-  }
-  const bool soft_exit_cap =
-      focus_terrain_ready &&
-      ShouldForceEnterLoadSoftExit(EnterGameAbortDrainMode,
-                                   EnterGameGpuWarmupElapsedMs,
-                                   tune.EnterForceInGameMs, fov_debt);
-  if (soft_exit_cap && !enter_ready && min_frames_done)
-  {
-    enter_ready = true;
-    if (!EnterGameForceInGameLogged)
-    {
-      EnterGameForceInGameLogged = true;
-      if (ShouldAllowEnterSoftForceSettle(underfeet_present_cap))
-      {
-        World.SetLastEnterSettleReason("soft_force");
-        LOG(WARNING) << "[EnterWarmup] settle_reason=soft_force soft_exit_cap "
-                        "elapsed_ms="
-                     << EnterGameGpuWarmupElapsedMs
-                     << " ring_ready=" << (ring_ready ? 1 : 0)
-                     << " mesh_dirty=" << (lit_sample.mesh_dirty ? 1 : 0)
-                     << " gpu_pending=" << lit_sample.mesh_gpu_pending_near
-                     << " ring=" << lit_sample.ring_not_ready
-                     << " fifo=" << lit_sample.fifo_n
-                     << " visibility_debt=" << visibility_debt
-                     << " underfeet=" << (underfeet_present_cap ? 1 : 0);
-        if (visibility_debt > 0)
-        {
-          World.GetPhysicsTelemetryMutable().EnterSettleSoftForceWithDebt = 1;
-          World.BeginEnterGameMeshBurst(24);
-          World.MarkSpawnRingUnfinishedDirty(8);
-        }
-      }
-      else
-      {
-        // Phase 5.7R5: wall exit without soft_force+UF=0 product event.
-        World.SetLastEnterSettleReason("force_ingame_no_uf");
-        LOG(WARNING)
-            << "[EnterWarmup] settle_reason=force_ingame_no_uf elapsed_ms="
-            << EnterGameGpuWarmupElapsedMs
-            << " ring_ready=" << (ring_ready ? 1 : 0)
-            << " visibility_debt=" << visibility_debt
-            << " underfeet=0 (no soft_force settle)";
-        World.BeginEnterGameMeshBurst(24);
-        World.MarkSpawnRingUnfinishedDirty(16);
-      }
-      CubatariumFlushLogs();
-    }
-  }
-  else if (focus_terrain_ready && EnterGameAbortDrainMode &&
-           ShouldForceEnterInGameAfterAbortDrain(EnterGameGpuWarmupElapsedMs,
-                                                 tune.EnterForceInGameMs) &&
-           !enter_ready && !EnterGameForceInGameLogged)
-  {
-    EnterGameForceInGameLogged = true;
-    LOG(WARNING) << "[EnterWarmup] force_ingame wall elapsed_ms="
-                 << EnterGameGpuWarmupElapsedMs
-                 << " ring_ready=" << (ring_ready ? 1 : 0)
-                 << " mesh_dirty=" << (lit_sample.mesh_dirty ? 1 : 0)
-                 << " gpu_pending=" << lit_sample.mesh_gpu_pending_near
-                 << " ring=" << lit_sample.ring_not_ready
-                 << " fifo=" << lit_sample.fifo_n
-                 << " visibility_debt=" << visibility_debt
-                 << " underfeet=" << (underfeet_present ? 1 : 0)
-                 << " (waiting for soft_exit / underfeet cap)";
-    CubatariumFlushLogs();
-  }
-
-  // Era48/49: InGame when visibility ready, abort underfeet, or soft-exit cap.
-  if (!enter_ready)
-  {
+  if (!focus_terrain_ready || !min_frames_done ||
+      !World.ValidateRequiredEnterPresentation(EnterGameGpuWarmupElapsedMs))
     return false;
-  }
   if (!EnterGameForceInGameLogged)
   {
     EnterGameForceInGameLogged = true;
@@ -607,7 +630,8 @@ const char *UWorldOperationRunner::CurrentStageName() const
                                             "Runner.ShutdownSave",
                                             "Runner.ShutdownFinalize",
                                             "Runner.Done",
-                                            "Runner.Failed"};
+                                            "Runner.Failed",
+                                            "Runner.Relocation"};
   return kStageNames[static_cast<int>(CurrentStage)];
 }
 
@@ -635,8 +659,16 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
     return false;
 
   case Stage::PreReplaceTerrain:
+    if (Request.op == WorldRunnerOp::SaveThenLoad &&
+        !Core.IsWorldFolderAvailable(PendingWorldName))
+    {
+      World.ResumeAfterSessionSave();
+      Fail("The saved world folder is unavailable.", sink);
+      return true;
+    }
     sink.Report("teardown", 0.05f, "Clearing previous world...");
-    World.AbandonTerrainForWorldReplace();
+    if (!World.TryAbandonTerrainForWorldReplace())
+      return false;
     if (Request.op == WorldRunnerOp::SaveThenLoad)
     {
       Core.PrepareLoadWorld(PendingWorldName);
@@ -668,6 +700,9 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
     {
       return false;
     }
+
+    if (!Active)
+      return true;
 
     if (PendingWorldOp == WorldRunnerOp::Save &&
         (Request.op == WorldRunnerOp::SaveThenLoad ||
@@ -708,6 +743,7 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
     }
     if (Request.op == WorldRunnerOp::EnterGame)
     {
+      LogWorldMemoryPhase("cooperative_loaded", World);
       if (EnterVisualCapReached())
       {
         CurrentStage = Stage::EnterGameFinalize;
@@ -759,6 +795,8 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
     {
       return false;
     }
+    if (!Active)
+      return true;
     Core.RefreshWorldListAfterSave();
     World.RefreshPersistedTerrainAfterSave();
     if (Request.saveConfigAfter)
@@ -850,8 +888,6 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
 
   case Stage::ShutdownQuiesce:
     sink.Begin(WorldOperationKind::Shutdown);
-    // 100ms/step: active chunk populate often takes 2–4s; 50ms was too short
-    // per pass and left workers alive into DrainAsyncIo.
     if (!World.TickBackgroundQuiesce(ShutdownQuiesceState,
                                      std::chrono::milliseconds(100), &sink))
     {
@@ -867,21 +903,11 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
 
   case Stage::ShutdownSave:
   {
-    const std::string folder = Core.GetActiveWorldFolder().string();
-    if (!folder.empty())
-    {
-      if (!World.HasActiveCooperativeOperation())
-      {
-        sink.Report("save", 0.92f, "Saving world...");
-        // Do not resume streaming after quit-save — PrepareForShutdown follows.
-        World.BeginCooperativeSave(folder,
-                                   /*resume_streaming_after_save=*/false);
-      }
-      if (!World.TickCooperativeSave(sink, budget))
-      {
-        return false;
-      }
-    }
+    // Do not resume streaming after quit-save. PrepareForShutdown follows.
+    if (!TickSave(sink, budget, false))
+      return false;
+    if (SaveFailure)
+      return true;
     CurrentStage = Stage::ShutdownFinalize;
     return false;
   }
@@ -889,7 +915,11 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
   case Stage::ShutdownFinalize:
     if (Request.shutdownCloseApplication)
     {
-      World.PrepareForShutdown();
+      if (!World.TryFinalizeShutdownAfterQuiesce())
+      {
+        sink.Report("shutdown", 0.99f, "Closing world...");
+        return false;
+      }
     }
     else
     {
@@ -900,6 +930,9 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
     CurrentStage = Stage::Done;
     sink.End(true);
     return true;
+
+  case Stage::Relocation:
+    return TickRelocation(sink, budget);
 
   default:
     break;

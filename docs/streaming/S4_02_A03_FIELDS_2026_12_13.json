@@ -1,0 +1,176 @@
+{
+  "head": "ce170b86e078f463267e92c5e58b216f6cb38b3c",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-threads-r1\\postcommit-witness.json",
+    "sha256": "eb9abfa1cdf7bdd8fd39135e9d7aa5875eacdfa2710f5304e63f673e629b8eff",
+    "bytes": 3678
+  },
+  "scope": "A03 R01 direct light field and memo source, weak cache shrink on retirement. Preserve G and T controls.",
+  "cases": [
+    "1100 independent resident contexts retain stable second pass. Shrink without revalidation and require weak entries <= 2*fields+1024 after each removal, clear and reset. Verify stale fields counted and overflow rejected.",
+    "Release relight, field ownership, affected manager layout and existing world metadata and terrain source fixture controls. Table relocated to manager within same block-world and world sizes.",
+    "Flight menu and first in-game frame. Join distinct member world fields and memo bounds without a per-field census. Require prior aliases and thread controls."
+  ],
+  "env": {
+    "CUBA_CATALOG_ROOT_SOURCE": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\roots"
+  },
+  "commands": {
+    "desktop": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "units": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "relight_result_install_test",
+      "section_light_field_ownership_test",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "lighting": [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "--output-on-failure",
+      "--no-tests=error",
+      "-R",
+      "^(section_light_field_ownership_test|pending_light_coverage_test|light_calculation_certificate_test|section_light_geometry_test|section_light_job_order_test|demanded_air_lifetime_test|section_skylight_frontier_test)$"
+    ],
+    "terrain-creator-source-layout": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-creator-source-layout",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\terrain-creator-source-layout.json"
+    ],
+    "column-metadata-queue-bound": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-metadata-queue-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\column-metadata-queue-bound.json"
+    ],
+    "column-metadata-io-queue-bound": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-metadata-io-queue-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\column-metadata-io-queue-bound.json"
+    ],
+    "column-deferred-admission-bound": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-deferred-admission-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\column-deferred-admission-bound.json"
+    ],
+    "column-metadata-producer-bound": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-metadata-producer-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\column-metadata-producer-bound.json"
+    ],
+    "column-five-source-bound": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-five-source-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\column-five-source-bound.json"
+    ],
+    "terrain-creator-context": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-creator-context",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\terrain-creator-context.json"
+    ],
+    "terrain-creator-generation-context": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-creator-generation-context",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\terrain-creator-generation-context.json"
+    ],
+    "terrain-creator-io-sync": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-creator-io-sync",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\terrain-creator-io-sync.json"
+    ],
+    "terrain-creator-io-async": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-creator-io-async",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\terrain-creator-io-async.json"
+    ],
+    "terrain-union-protocol": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-union-protocol",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\terrain-union-protocol.json"
+    ],
+    "lease": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "EngineSmoke_N12Qualification_20261204_r1",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1\\lease",
+      "--startup-only",
+      "--normal-shutdown",
+      "--probe-generation-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "480"
+    ]
+  },
+  "expected": "cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+  "timeout_seconds": {
+    "desktop": 1800,
+    "lease": 1200,
+    "units": 1800,
+    "lighting": 300,
+    "terrain-creator-source-layout": 300,
+    "column-metadata-queue-bound": 300,
+    "column-metadata-io-queue-bound": 300,
+    "column-deferred-admission-bound": 300,
+    "column-metadata-producer-bound": 300,
+    "column-five-source-bound": 300,
+    "terrain-creator-context": 300,
+    "terrain-creator-generation-context": 300,
+    "terrain-creator-io-sync": 300,
+    "terrain-creator-io-async": 300,
+    "terrain-union-protocol": 300
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-fields-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "release-provenance.json",
+    "lease/flight_sim_report.json",
+    "lease/smoke-verdict.json",
+    "roots/{menu,in-game}.json",
+    "verification.json",
+    "postcommit-witness.json",
+    "terrain-creator-source-layout.json",
+    "column-metadata-queue-bound.json",
+    "column-metadata-io-queue-bound.json",
+    "column-deferred-admission-bound.json",
+    "column-metadata-producer-bound.json",
+    "column-five-source-bound.json",
+    "terrain-creator-context.json",
+    "terrain-creator-generation-context.json",
+    "terrain-creator-io-sync.json",
+    "terrain-creator-io-async.json",
+    "terrain-union-protocol.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a03_fields.py",
+  "reader_timeout": 120,
+  "acceptance": "Frozen sources, valid build and executable, config and input world restored. Require runtime startup observation normal_shutdown generation_shutdown build_provenance PASS. Scoped smoke UNTESTED only outside required checks, record omissions. No unexpected FAIL. Whole A03 remains open. All unit commands exit zero, 7 CTests, explicit PASS for each control group except measured layout. No block world, world or record growth.",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e"
+}

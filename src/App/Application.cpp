@@ -1,3 +1,6 @@
+#include "App/StoredApplicationActions.h"
+#include "App/ApplicationActionLifetime.h"
+#include "World/Core/WorldOwnedCallbacks.h"
 #include "App/Application.h"
 #include "App/Platform/IUPlatformPaths.h"
 #include "Core/StallTimer.h"
@@ -12,6 +15,7 @@
 #include "Test/Native/ItemLabSceneQa.h"
 #include "Test/Native/ItemPerformanceQa.h"
 #include "Test/Native/ItemPresentationQa.h"
+#include "Test/Native/ItemFieldConsumerQa.h"
 #include "Test/Native/ItemWorldVisualQa.h"
 #include "Test/Native/ItemsInventoryQa.h"
 #include "Test/Native/OwnershipQa.h"
@@ -24,6 +28,8 @@
 
 #include "App/Core.h"
 #include "App/Platform/CursorCapture.h"
+#include "App/Platform/SaveFolderChooser.h"
+#include "App/SaveFailurePolicy.h"
 #include "App/Platform/Log.h"
 #include "Audio/AudioApi.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -48,11 +54,13 @@
 #include "Game/GameSession.h"
 #include "Game/ModePolicy.h"
 #include "Gui/Cache/CreatureIconCache.h"
+#include "Gui/Cache/CreatureItemIconStorage.h"
 #include "Gui/Cache/InventoryIconService.h"
 #include "Gui/Cache/ItemIconCache.h"
 #include "Gui/Cache/ObjectIconCache.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiIconSource.h"
+#include "Items/ItemGltfTextureCache.h"
 #include "Gui/Core/GuiMetrics.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Core/GuiScale.h"
@@ -74,7 +82,6 @@
 #include "Gui/Screens/MainMenuScreen.h"
 #include "Gui/Screens/NewWorldScreen.h"
 #include "Gui/Screens/SettingsScreen.h"
-#include "Gui/Screens/SurvivalInventoryScreen.h"
 #include "Gui/Screens/WorldProgressScreen.h"
 #include "Gui/Screens/WorldResourcePacksScreen.h"
 #include "Gui/Widgets/GuiPopupMenu.h"
@@ -85,6 +92,7 @@
 #include "Items/ItemPresentationMath.h"
 #include "Render/Engine/EnvironmentLight.h"
 #include "Render/Engine/GeometryEngine.h"
+#include "Test/Native/PreviewGpuQa.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/TextRenderer.h"
 #include "Render/Engine/ViewEngine.h"
@@ -94,6 +102,7 @@
 #include "World/Core/World.h"
 #include "World/Core/WorldLoadDiagnostics.h"
 #include "World/Lighting/LightUtil.h"
+#include "World/Mesh/WorldMeshService.h"
 #include "World/Objects/ObjectLibrary.h"
 #include "World/View/WorldViewSettings.h"
 #include "WorldGen/Core/WorldGenPack.h"
@@ -201,24 +210,8 @@ UApplication::UApplication(
   GameSession = std::make_unique<UGameSession>(this, World);
   if (World)
   {
-    World->SetOnBlockRegistryChanged([this]() { RefreshBlockCatalog(); });
-    World->SetOnCreatureCatalogChanged(
-        [this]()
-        {
-          RefreshCreatureCatalog();
-          if (IconSource)
-          {
-            IconSource->ClearCreatureIconCache();
-          }
-          if (CreaturePreviewRenderer)
-          {
-            CreaturePreviewRenderer->Invalidate();
-          }
-          if (PaletteScreen)
-          {
-            PaletteScreen->InvalidateGrid();
-          }
-        });
+    World->SetOnBlockRegistryChanged(ApplicationBlockCatalogCallback{this});
+    World->SetOnCreatureCatalogChanged(ApplicationCreatureCatalogCallback{this});
   }
 }
 
@@ -228,6 +221,7 @@ void UApplication::PrepareForShutdown()
 {
   CubatariumSetSuppressErrorDialogs(true);
   WorldOpRunner.reset();
+  IconSource.reset();
   if (World)
   {
     World->PrepareForShutdown();
@@ -312,7 +306,7 @@ void UApplication::Startup(const std::string &configPath)
     std::shared_ptr<UCreaturePreviewRenderer> creaturePreview;
     if (World)
     {
-      creaturePreview = std::make_shared<UCreaturePreviewRenderer>(
+      creaturePreview = UCreaturePreviewRenderer::Create(
           World->GetCreatureDefinitionStorage(),
           World->GetSkinDefinitionStorage(), Core->GetCreatureTextureStorage(),
           ShaderManager);
@@ -326,7 +320,7 @@ void UApplication::Startup(const std::string &configPath)
     std::shared_ptr<UItemPreviewRenderer> itemPreview;
     if (Core && ShaderManager)
     {
-      itemPreview = std::make_shared<UItemPreviewRenderer>(
+      itemPreview = UItemPreviewRenderer::Create(
           Core->GetItemDefinitionStorage(), ShaderManager);
       if (!itemPreview->Initialize())
       {
@@ -334,7 +328,7 @@ void UApplication::Startup(const std::string &configPath)
       }
     }
 
-    auto iconService = std::make_shared<UInventoryIconService>();
+    auto iconService = UInventoryIconService::Create();
     if (!iconService->Initialize())
     {
       iconService.reset();
@@ -398,7 +392,9 @@ void UApplication::ScheduleQuit()
 void UApplication::BeginShutdownOperation(const bool saveSession,
                                           const bool closeAfter)
 {
-  if (!Core || !World || State == AppState::Loading)
+  if (State == AppState::Loading)
+    return; // The active operation still owns unsaved data and completion.
+  if (!Core || !World)
   {
     RequestQuit();
     return;
@@ -410,24 +406,7 @@ void UApplication::BeginShutdownOperation(const bool saveSession,
   request.shutdownCloseApplication = closeAfter;
   request.saveConfigAfter = false;
   BeginWorldOperation(std::move(request),
-                      [this]()
-                      {
-                        if (GameSession)
-                        {
-                          GameSession->SaveCommandHistory();
-                        }
-                        if (Core)
-                        {
-                          // World terrain already saved by ShutdownSave.
-                          // SaveSystem→SaveWorld would re-enter snapshot/
-                          // InitChunkScheduler and can hang on worker join.
-                          Core->SaveConfigFile();
-                        }
-                        if (ShutdownCloseAfter)
-                        {
-                          RequestQuit();
-                        }
-                      });
+                      ApplicationShutdownCompleteAction{this});
 }
 
 bool UApplication::TryBeginShutdownFromWindowClose()
@@ -438,8 +417,7 @@ bool UApplication::TryBeginShutdownFromWindowClose()
   }
   if (State == AppState::Loading)
   {
-    RequestQuit();
-    return false;
+    return true; // Consume repeated close; never bypass the active save.
   }
   BeginShutdownOperation(HasWorldSession(), true);
   return true;
@@ -461,6 +439,7 @@ void UApplication::RequestEnterGame()
     return;
   }
 
+  MainMenuScreen = nullptr;
   GuiContext->SetScreen(nullptr);
   State = AppState::InGame;
   EnterInGameInputState();
@@ -468,18 +447,24 @@ void UApplication::RequestEnterGame()
 
 void UApplication::ShowWorldProgressScreen()
 {
+  MainMenuScreen = nullptr;
   ConsoleOpen = false;
   PaletteOpen = false;
   FreeCursor = true;
   auto screen = std::make_unique<UWorldProgressScreen>();
-  ProgressScreen = screen.get();
+  auto *progress = screen.get();
+  ProgressScreen = nullptr;
   GuiContext->SetScreen(std::move(screen));
+  ProgressScreen = progress;
   SyncCursorVisibility();
 }
 
 void UApplication::BeginWorldOperation(WorldRunnerRequest request,
                                        std::function<void()> onComplete)
 {
+  PendingFirstWorldPaint = false;
+  FirstWorldPaintWaitMs = 0.0;
+  FirstWorldPaintRepairFrames = 0;
   if (!Core || !World)
   {
     return;
@@ -498,6 +483,7 @@ void UApplication::BeginWorldOperation(WorldRunnerRequest request,
     case WorldRunnerOp::Save:
     case WorldRunnerOp::SaveThenLoad:
     case WorldRunnerOp::SaveThenCreate:
+    case WorldRunnerOp::Relocate:
       return WorldOperationKind::Save;
     case WorldRunnerOp::Create:
       return WorldOperationKind::Create;
@@ -520,19 +506,99 @@ void UApplication::BeginWorldOperation(WorldRunnerRequest request,
   {
     World->SetEnterSessionPhase(EnterSessionPhase::CooperativeLoad);
   }
+  request.retryTransientSave = true;
   WorldOpRunner->Start(std::move(request));
+}
+
+void UApplication::ShowFatalSaveFailure(const std::string &message)
+{
+  WorldOpOnComplete = nullptr;
+  State = AppState::MainMenu;
+  ShowWorldProgressScreen();
+  ProgressSink.Begin(WorldOperationKind::Save);
+  ProgressSink.End(false, message);
+  InstallSaveRecoveryActions();
+  SyncCursorVisibility();
+}
+
+void UApplication::InstallSaveRecoveryActions()
+{
+  if (!ProgressScreen)
+    return;
+  std::function<void()> choose;
+#ifdef _WIN32
+  if (WorldSessionActive)
+    choose = ApplicationScheduleChooseSaveFolderAction{this};
+#endif
+  ProgressScreen->SetFailureActions(ApplicationScheduleRetrySaveAction{this},
+                                    ApplicationScheduleShowMenuAction{this}, std::move(choose));
+  ProgressScreen->ApplySnapshot(ProgressSink.Get());
+}
+
+void UApplication::ChooseSaveFolder()
+{
+#ifdef _WIN32
+  if (!WorldSessionActive || State != AppState::MainMenu || !ProgressScreen ||
+      GuiContext->GetScreen() != ProgressScreen)
+    return;
+
+  std::optional<std::filesystem::path> selected;
+  try
+  {
+    selected = SaveFolderProbeChoice ? *SaveFolderProbeChoice : ChooseDesktopSaveFolder(Window);
+  }
+  catch (const std::exception &error)
+  {
+    CubatariumLogError("SaveFolder", error.what());
+    ShowFatalSaveFailure("The folder chooser could not be opened. Try choosing a save folder again.");
+    return;
+  }
+  if (selected)
+  {
+    WorldRunnerRequest request;
+    request.op = WorldRunnerOp::Relocate;
+    request.relocationParent = std::move(*selected);
+    request.saveConfigAfter = false;
+    BeginWorldOperation(std::move(request));
+  }
+#endif
+}
+
+void UApplication::TickWorldMetadataSave(std::chrono::steady_clock::time_point now)
+{
+  if (!World || State == AppState::Loading || ProgressScreen)
+    return;
+  const auto error = World->TickWorldMetadataSave(now);
+  if (SaveFailureNeedsNewLocation(error))
+  {
+    World->SuspendWorldMetadataSave();
+    ShowFatalSaveFailure(error == std::errc::no_space_on_device
+        ? "The save disk is full. Your latest changes remain in memory."
+        : "The current save location cannot store this world. Your latest changes remain in memory.");
+  }
 }
 
 void UApplication::OnWorldOperationFinished()
 {
   const bool success = WorldOpRunner && WorldOpRunner->Succeeded();
+  if (WorldOpRunner && WorldOpRunner->HasSaveFailure())
+  {
+    if (World)
+      World->ResumeAfterSessionSave();
+    WorldOpOnComplete = nullptr;
+    State = AppState::MainMenu;
+    FreeCursor = true;
+    if (ProgressScreen)
+      InstallSaveRecoveryActions();
+    else
+      ShowMainMenu();
+    return;
+  }
   if (WorldOpRunner && WorldOpRunner->IsShutdownOperation())
   {
     if (success && WorldOpOnComplete)
     {
-      auto callback = std::move(WorldOpOnComplete);
-      WorldOpOnComplete = nullptr;
-      callback();
+      DispatchApplicationAction(WorldOpOnComplete,*this);
     }
     else if (!success && WorldOpRunner->ShouldCloseApplication())
     {
@@ -554,13 +620,52 @@ void UApplication::OnWorldOperationFinished()
 
   if (WorldOpRunner && WorldOpRunner->ShouldEnterGame())
   {
-    EnterGameAfterWorldChange();
+    World->PrepareEnterGameSession();
+    if (const char *probe = std::getenv("CUBA_FLIGHT_QA_FIRST_PAINT_DEBT");
+        probe && std::string(probe) == "1")
+    {
+      const auto focus = UChunkManager::WorldToChunk(World->GetPreferredLoadFocusBlock());
+      const auto &settings = World->GetProceduralSettings();
+      bool injected = false;
+      for (int cy = FloorDiv(settings.MinHeight, CHUNK_SIZE);
+           cy <= FloorDiv(settings.MaxHeight, CHUNK_SIZE); ++cy)
+      {
+        const glm::ivec3 coord(focus.x,cy,focus.z);
+        if (!World->HasCurrentChunkSlicePublication(coord) ||
+            !World->GetMeshService().HasDrawableGreedyMesh(coord))
+          continue;
+        const bool physical_light = World->RequiresLightingLitGate();
+        if (physical_light && !World->HasCurrentChunkSliceLightSettlement(coord))
+          throw std::runtime_error("First-paint probe requires current physical light");
+        World->GetMeshService().RemoveColumn({focus.x,0,focus.z},cy,cy);
+        // Full cache eviction also retires the demand receipt. This probe
+        // keeps the voxel and physical field inputs and withdraws publication
+        // only. Rebind the still-current calculation through its authority;
+        // no publication or RenderReady state is synthesized here.
+        if (physical_light)
+        {
+          World->NoteChunkSliceLightCalculationSettled(coord);
+          if (!World->HasCurrentChunkSliceLightSettlement(coord))
+            throw std::runtime_error("First-paint probe lost its physical light proof");
+        }
+        if (World->HasCurrentChunkSlicePublication(coord))
+          throw std::runtime_error("First-paint probe failed to retire publication");
+        CubatariumLogInfo("FirstPaintBarrierProbe", "publication_retired coord=(" +
+            std::to_string(coord.x) + "," + std::to_string(coord.y) + "," +
+            std::to_string(coord.z) + ") voxel_data_preserved=1");
+        injected = true;
+        break;
+      }
+      if (!injected)
+        throw std::runtime_error("First-paint probe requires a current drawable section");
+    }
+    PendingFirstWorldPaint = true;
+    FirstWorldPaintWaitMs = 0.0;
+    FirstWorldPaintRepairFrames = 0;
   }
   else if (WorldOpOnComplete)
   {
-    auto callback = std::move(WorldOpOnComplete);
-    WorldOpOnComplete = nullptr;
-    callback();
+    DispatchApplicationAction(WorldOpOnComplete,*this);
   }
   else
   {
@@ -584,7 +689,208 @@ void UApplication::RequestQuit()
 #endif
 }
 
-void UApplication::ShowMainMenu() { ScreenNav.ShowMainMenu(); }
+void UApplication::ShowMainMenu()
+{
+  PendingFirstWorldPaint = false;
+  ScreenNav.ShowMainMenu();
+}
+
+MainMenuStorage UApplication::InspectMainMenuStorage() const noexcept
+{
+  if (!GuiContext)
+    return {};
+  const auto *screen = dynamic_cast<const UMainMenuScreen *>(GuiContext->GetScreen());
+  if (screen != MainMenuScreen)
+  {
+    MainMenuStorage result;
+    result.present = screen || MainMenuScreen;
+    return result;
+  }
+  if (screen)
+    return screen->InspectOwnedStorage(*GuiContext, GameSession.get());
+  MainMenuStorage result;
+  result.bindings_match = true;
+  result.supported = true;
+  return result;
+}
+
+InGameHudStorage UApplication::InspectHudStorage() const noexcept
+{
+  if (HudScreen && GuiContext)
+    return HudScreen->InspectOwnedStorage(*GuiContext, GameSession.get(), IconSource.get());
+  InGameHudStorage result;
+  result.present = bool(HudScreen);
+  result.bindings_match = !HudScreen;
+  result.supported = !HudScreen;
+  return result;
+}
+
+ConsoleStorage UApplication::InspectConsoleStorage() const noexcept
+{
+  if (ConsoleScreen && GuiContext)
+    return ConsoleScreen->InspectOwnedStorage(*GuiContext, GameSession.get(), OverlayPopup.get());
+  ConsoleStorage result;
+  result.present = bool(ConsoleScreen) || bool(OverlayPopup);
+  result.bindings_match = !result.present;
+  result.supported = !result.present;
+  return result;
+}
+
+DeathScreenStorage UApplication::InspectDeathScreenStorage() const noexcept
+{
+  if (DeathScreen && GuiContext)
+  {
+    auto out = DeathScreen->InspectOwnedStorage(*GuiContext, *this);
+    out.bindings_match &= out.visible == DeathScreenOpen;
+    out.supported &= out.bindings_match;
+    return out;
+  }
+  DeathScreenStorage out;
+  out.present = bool(DeathScreen);
+  out.bindings_match = !out.present && !DeathScreenOpen;
+  out.supported = out.bindings_match;
+  return out;
+}
+
+PlayerWindowStorage UApplication::InspectPlayerWindowStorage() const noexcept
+{
+  if (PlayerWindowScreen && GuiContext)
+    return PlayerWindowScreen->InspectOwnedStorage(*GuiContext, GameSession.get(),
+        CharacterSheetScreen.get(), PaletteScreen.get(), IconSource.get());
+  PlayerWindowStorage out;
+  out.present = PlayerWindowScreen || CharacterSheetScreen || PaletteScreen;
+  out.bindings_match = !out.present;
+  out.supported = out.bindings_match;
+  return out;
+}
+
+PaletteGridStorage UApplication::InspectPaletteGridStorage() const noexcept
+{
+  if (PaletteScreen && GameSession)
+    return PaletteScreen->InspectGridStorage(GameSession->GetContentCatalog(), *GameSession);
+  PaletteGridStorage out;
+  out.supported = !PaletteScreen;
+  return out;
+}
+
+WorldGenPaletteStorage UApplication::InspectWorldGenPaletteStorage() const noexcept
+{
+  if (WorldGenScreen && GuiContext && GameSession)
+  {
+    auto out = WorldGenScreen->InspectOwnedStorage(*GuiContext, World.get(),
+        &GameSession->GetContentCatalog(), IconSource.get(), ContentPreviewRenderer.get());
+    out.bindingsMatch &= out.visible == WorldGenOpen;
+    out.supported &= out.bindingsMatch;
+    return out;
+  }
+  WorldGenPaletteStorage out;
+  out.present = bool(WorldGenScreen);
+  out.bindingsMatch = !out.present && !WorldGenOpen;
+  out.supported = out.bindingsMatch;
+  return out;
+}
+
+ContentPreviewRendererStorage UApplication::InspectContentPreviewStorage() const noexcept
+{
+  if (ContentPreviewRenderer && Core)
+    return ContentPreviewRenderer->InspectOwnedStorage(Core->GetObjectLibrary().get(),
+        Core->GetTextureCubeStorage().get(), BlockDefinitions.get(), ShaderManager.get(),
+        CreaturePreviewRenderer.get());
+
+  ContentPreviewRendererStorage out;
+  out.present = bool(ContentPreviewRenderer);
+  out.bindingsMatch = !out.present;
+  out.supported = out.bindingsMatch;
+  return out;
+}
+
+ObjectIconStorage UApplication::InspectObjectIconStorage() const noexcept
+{
+  if (IconSource && Core)
+    return IconSource->InspectObjectIconStorage(Core->GetObjectLibrary().get(),
+        Core->GetTextureCubeStorage().get(), BlockDefinitions.get(), ShaderManager.get());
+
+  ObjectIconStorage out;
+  out.bindingsMatch = !IconSource;
+  out.supported = out.bindingsMatch;
+  return out;
+}
+
+InventoryIconStorage UApplication::InspectInventoryIconStorage() const noexcept
+{
+  if (IconSource)
+    return IconSource->InspectInventoryIconStorage();
+  InventoryIconStorage out;
+  out.bindingsMatch = out.supported = true;
+  return out;
+}
+
+void UApplication::InspectRenderImages(RenderImageCensus &out) const
+{
+  if (TextRenderer)
+    TextRenderer->InspectRenderImages(out);
+  if (CreaturePreviewRenderer)
+    CreaturePreviewRenderer->InspectRenderImages(out);
+  if (ContentPreviewRenderer)
+    ContentPreviewRenderer->InspectRenderImages(out);
+  if (const auto *lab = dynamic_cast<const UItemLabScreen *>(GuiContext->GetScreen()))
+    lab->InspectRenderImages(out);
+  if (IconSource)
+    IconSource->InspectRenderImages(out);
+  ItemGltfTextureCache::InspectRenderImages(out);
+}
+
+void UApplication::InspectGuiGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  GuiContext->InspectGpuBuffers(out);
+  if (TextRenderer)
+    TextRenderer->InspectGpuBuffers(out);
+}
+
+void UApplication::InspectPreviewGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  if (CreaturePreviewRenderer)
+    CreaturePreviewRenderer->InspectGpuBuffers(out);
+  if (ContentPreviewRenderer)
+    ContentPreviewRenderer->InspectGpuBuffers(out);
+  if (IconSource)
+    IconSource->InspectPreviewGpuBuffers(out);
+  if (const auto *lab = dynamic_cast<const UItemLabScreen *>(GuiContext->GetScreen()))
+    lab->InspectGpuBuffers(out);
+}
+
+void UApplication::InspectIconReadbackGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  if (IconSource)
+    IconSource->InspectIconReadbackGpuBuffers(out);
+}
+
+void UApplication::InspectActorGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  if (FpViewmodelRenderer)
+    FpViewmodelRenderer->InspectActorGpuBuffers(out);
+}
+
+void UApplication::InspectVisualAssets(VisualAssetCensus &census) const
+{
+  if (CreaturePreviewRenderer)
+    CreaturePreviewRenderer->InspectVisualAssets(census);
+  if (ContentPreviewRenderer)
+    ContentPreviewRenderer->InspectVisualAssets(census, CreaturePreviewRenderer.get());
+  if (FpViewmodelRenderer)
+    FpViewmodelRenderer->InspectVisualAssets(census);
+  if (ItemLabScreen)
+    ItemLabScreen->InspectVisualAssets(census);
+}
+
+CreatureItemIconStorage UApplication::InspectCreatureItemIconStorage() const noexcept
+{
+  return UGuiIconSource::InspectCreatureItemIconStorage(IconSource.get(), ContentPreviewRenderer.get(),
+      CreaturePreviewRenderer, World ? World->GetCreatureDefinitionStorage().get() : nullptr,
+      World ? World->GetSkinDefinitionStorage().get() : nullptr,
+      Core ? Core->GetCreatureTextureStorage().get() : nullptr,
+      Core ? Core->GetItemDefinitionStorage().get() : nullptr, ShaderManager.get());
+}
 
 void UApplication::SetHotbarCountSetting(int count)
 {
@@ -609,7 +915,8 @@ void UApplication::ReturnToMainMenu()
 {
   ItemLabOpen = false;
   ItemLabScreen = nullptr;
-  HardcoreSpectating = false;
+  DeathSpectating = false;
+  SetDeathOverlayVisible(false);
   ScreenNav.ReturnToMainMenu();
 }
 
@@ -691,7 +998,6 @@ void UApplication::EnterGameAfterWorldChange()
     {
       Geometry->SetShowHud(Ui.LegacyHud);
     }
-    World->PrepareEnterGameSession();
     LogWorldLoadDiag("enter_game_after_world_change", *World);
     if (GameSession)
     {
@@ -705,6 +1011,8 @@ void UApplication::EnterGameAfterWorldChange()
   if (World)
   {
     World->SetEnterSessionPhase(EnterSessionPhase::Done);
+    // Capture the terrain baseline before the first gameplay stream update.
+    LogWorldLoadDiag("streaming_handoff", *World);
   }
   EnterInGameInputState();
 }
@@ -712,6 +1020,14 @@ void UApplication::EnterGameAfterWorldChange()
 void UApplication::ScheduleDeferredMenuAction(std::function<void()> Action)
 {
   PendingMenuAction = std::move(Action);
+}
+
+void UApplication::RunPendingMenuAction()
+{
+  if (PendingMenuAction)
+  {
+    DispatchApplicationAction(PendingMenuAction,*this);
+  }
 }
 
 void UApplication::SaveIfNeededAndProceed(std::function<void()> proceed)
@@ -853,16 +1169,16 @@ ResourcePackSelection UApplication::GetCurrentWorldResourcePackSelection() const
 bool UApplication::ApplyResourcePacksToCurrentWorld(
     const ResourcePackSelection &selection)
 {
-  if (!Core)
+  if (!Core || !World)
   {
     return false;
   }
-  if (!Core->ApplyResourcePacksToCurrentWorld(selection))
+  if (!Core->ApplyResourcePacksInMemory(selection))
   {
     return false;
   }
   RefreshBlockCatalog();
-  return true;
+  return World->RequestWorldMetadataSave();
 }
 
 ThrowSettings UApplication::GetCurrentThrowSettings() const
@@ -874,8 +1190,7 @@ bool UApplication::ApplyThrowSettings(const ThrowSettings &settings)
   if (!World)
     return false;
   World->SetThrowSettings(settings);
-  World->PersistWorldMetadata();
-  return true;
+  return World->RequestWorldMetadataSave();
 }
 WorldViewSettings UApplication::GetCurrentWorldViewSettings() const
 {
@@ -885,16 +1200,16 @@ WorldViewSettings UApplication::GetCurrentWorldViewSettings() const
 bool UApplication::ApplyViewSettingsToCurrentWorld(
     const WorldViewSettings &view)
 {
-  if (!Core)
+  if (!Core || !World)
   {
     return false;
   }
-  const bool ok = Core->ApplyViewSettingsToCurrentWorld(view);
+  const bool ok = Core->ApplyViewSettingsInMemory(view);
   if (ok)
   {
     OnGameplayViewProjectionChanged();
   }
-  return ok;
+  return ok && World->RequestWorldMetadataSave();
 }
 
 bool UApplication::ApplyWorldSettings(const ResourcePackSelection &selection,
@@ -905,21 +1220,17 @@ bool UApplication::ApplyWorldSettings(const ResourcePackSelection &selection,
     return false;
   }
 
-  ResourcePackSelection packs = selection;
-  if (packs.WorldgenOwner.empty() && !packs.Primary.empty())
-  {
-    packs.WorldgenOwner = packs.Primary.front();
-  }
-
-  const ResourcePackSelection current =
-      Core->GetCurrentWorldResourcePackSelection();
-  const bool packs_changed = packs.Primary != current.Primary ||
-                             packs.Secondary != current.Secondary ||
-                             packs.WorldgenOwner != current.WorldgenOwner;
+  const bool packs_changed = [&] {
+    const auto current = Core->GetCurrentWorldResourcePackSelection();
+    const auto &owner = selection.WorldgenOwner.empty() && !selection.Primary.empty()
+        ? selection.Primary.front() : selection.WorldgenOwner;
+    return selection.Primary != current.Primary || selection.Secondary != current.Secondary ||
+           owner != current.WorldgenOwner;
+  }();
 
   if (packs_changed)
   {
-    if (!Core->ApplyResourcePacksInMemory(packs))
+    if (!Core->ApplyResourcePacksInMemory(selection))
     {
       return false;
     }
@@ -930,12 +1241,8 @@ bool UApplication::ApplyWorldSettings(const ResourcePackSelection &selection,
   {
     return false;
   }
-  if (!Core->PersistWorldMetadata())
-  {
-    return false;
-  }
   OnGameplayViewProjectionChanged();
-  return true;
+  return World->RequestWorldMetadataSave();
 }
 
 void UApplication::LoadSelectedWorld(const std::string &worldName)
@@ -989,6 +1296,7 @@ void UApplication::CloseCreativePalette()
 void UApplication::ShowInGameHud()
 {
   ProgressScreen = nullptr;
+  MainMenuScreen = nullptr;
 #ifndef __ANDROID__
   if (Window && !Clipboard)
   {
@@ -1111,122 +1419,165 @@ void UApplication::ShowInGameHud()
   hud->Build(*GuiContext);
   HudScreen = std::move(hud);
 
-  OverlayPopup = std::make_unique<UGuiPopupMenu>(&GuiContext->GetTheme());
+  auto popup = std::make_unique<UGuiPopupMenu>(&GuiContext->GetTheme());
+  auto console = std::make_unique<UConsoleScreen>(GameSession.get());
+  console->OnAttach(*GuiContext);
+  console->Build(*GuiContext);
+  console->AttachPopup(popup.get());
+  console->SetVisible(false);
+  OverlayPopup = std::move(popup);
+  ConsoleScreen = std::move(console);
 
-  ConsoleScreen = std::make_unique<UConsoleScreen>(GameSession.get());
-  ConsoleScreen->OnAttach(*GuiContext);
-  ConsoleScreen->Build(*GuiContext);
-  ConsoleScreen->AttachPopup(OverlayPopup.get());
-  ConsoleScreen->SetVisible(false);
-
-  PaletteScreen = std::make_unique<UCreativePaletteScreen>(
+  auto palette = std::make_unique<UCreativePaletteScreen>(
       &GameSession->GetContentCatalog(), GameSession.get(), icons, preview);
-  PaletteScreen->OnAttach(*GuiContext);
-  PaletteScreen->Build(*GuiContext);
-  PaletteScreen->SetVisible(false);
+  palette->OnAttach(*GuiContext);
+  palette->Build(*GuiContext);
+  palette->SetVisible(false);
 
-  SurvivalInventoryScreen = std::make_unique<USurvivalInventoryScreen>(
-      &GameSession->GetContentCatalog(), GameSession.get(), icons);
-  SurvivalInventoryScreen->OnAttach(*GuiContext);
-  SurvivalInventoryScreen->Build(*GuiContext);
-  SurvivalInventoryScreen->SetVisible(false);
-
-  CraftingScreen =
+  auto crafting =
       std::make_unique<UCraftingScreen>(GameSession.get(), World.get(), icons);
-  CraftingScreen->OnAttach(*GuiContext);
-  CraftingScreen->Build(*GuiContext);
-  CraftingScreen->SetVisible(false);
+  crafting->OnAttach(*GuiContext);
+  crafting->Build(*GuiContext);
+  CloseCraftingScreen();
+  CraftingScreen = std::move(crafting);
 
-  AnvilScreen = std::make_unique<UAnvilScreen>(World.get(), icons);
-  AnvilScreen->OnAttach(*GuiContext);
-  AnvilScreen->Build(*GuiContext);
-  AnvilScreen->SetVisible(false);
+  auto anvil = std::make_unique<UAnvilScreen>(World.get(), icons);
+  anvil->OnAttach(*GuiContext);
+  anvil->Build(*GuiContext);
+  CloseAnvilScreen();
+  AnvilScreen = std::move(anvil);
 
-  DeathScreen = std::make_unique<UDeathScreen>();
-  DeathScreen->OnAttach(*GuiContext);
-  DeathScreen->Build(*GuiContext);
-  DeathScreen->SetOnRespawn(
-      [this]()
-      {
-        if (!World || !ModePolicy::AllowsPlayerRespawn(World->GetDifficulty()))
-        {
-          return;
-        }
-        World->SetPlayerDead(false);
-        if (UCreature *player = World->GetPlayerCreature())
-        {
-          CreatureVitals &v = player->GetVitals();
-          v.FillFull();
-          v.fatalWounds = 0;
-          const glm::vec3 spawn = World->GetSpawnPoint();
-          player->SetBodyOrigin(
-              glm::vec3(spawn.x, spawn.y - player->GetEyeOffset().y, spawn.z));
-          player->GetLocomotion().SetMode(CreatureMovementMode::Walking);
-        }
-        if (auto camera = World->GetCurrentUserCamera())
-        {
-          camera->SetFreeMove(false);
-        }
-        DeathScreenOpen = false;
-        if (DeathScreen)
-        {
-          DeathScreen->SetVisible(false);
-        }
-        SyncCursorVisibility();
-      });
-  DeathScreen->SetOnSpectate(
-      [this]()
-      {
-        if (!World)
-        {
-          return;
-        }
-        HardcoreSpectating = World->IsHardcoreDead();
-        if (UCreature *player = World->GetPlayerCreature())
-        {
-          player->GetLocomotion().SetMode(CreatureMovementMode::Flying);
-        }
-        if (auto camera = World->GetCurrentUserCamera())
-        {
-          camera->SetFreeMove(true);
-        }
-        DeathScreenOpen = false;
-        if (DeathScreen)
-        {
-          DeathScreen->SetVisible(false);
-        }
-        SyncCursorVisibility();
-      });
-  DeathScreen->SetOnReturnToMenu(
-      [this]() { SaveIfNeededAndProceed([this]() { ReturnToMainMenu(); }); });
-  DeathScreen->SetVisible(false);
+  BuildDeathOverlay();
 
-  CharacterSheetScreen = std::make_unique<UCharacterSheetScreen>(
+  auto character = std::make_unique<UCharacterSheetScreen>(
       GameSession.get(), CreaturePreviewRenderer.get(), icons);
-  CharacterSheetScreen->OnAttach(*GuiContext);
-  CharacterSheetScreen->Build(*GuiContext);
-  CharacterSheetScreen->SetVisible(false);
-  PlayerWindowScreen = std::make_unique<UPlayerWindowScreen>(
-      GameSession.get(), CharacterSheetScreen.get(), PaletteScreen.get(),
-      icons);
-  PlayerWindowScreen->OnAttach(*GuiContext);
-  PlayerWindowScreen->Build(*GuiContext);
-  CharacterSheetScreen->SetVisible(false);
+  character->OnAttach(*GuiContext);
+  character->Build(*GuiContext);
+  character->SetVisible(false);
+  auto playerWindow = std::make_unique<UPlayerWindowScreen>(
+      GameSession.get(), character.get(), palette.get(), icons);
+  playerWindow->OnAttach(*GuiContext);
+  playerWindow->Build(*GuiContext);
+  character->SetVisible(false);
+  for (auto &capture : OverlayCaptures)
+  {
+    if (capture == OverlayPointerCapture::CharacterSheet || capture == OverlayPointerCapture::Palette)
+    {
+      capture = OverlayPointerCapture::None;
+      OverlayPressedWidget = nullptr;
+    }
+  }
+  PlayerWindowScreen = std::move(playerWindow);
+  CharacterSheetScreen = std::move(character);
+  PaletteScreen = std::move(palette);
 
-  WorldGenScreen = std::make_unique<UWorldGenPaletteScreen>(
-      World.get(), &GameSession->GetContentCatalog(), icons, preview);
-  WorldGenScreen->OnAttach(*GuiContext);
-  WorldGenScreen->Build(*GuiContext);
-  WorldGenScreen->SetVisible(false);
-
+  BuildWorldGenOverlay();
   GuiContext->SetScreen(nullptr);
+}
+
+void UApplication::BuildWorldGenOverlay()
+{
+  auto screen = std::make_unique<UWorldGenPaletteScreen>(World.get(),
+      &GameSession->GetContentCatalog(), IconSource.get(), ContentPreviewRenderer.get());
+  screen->OnAttach(*GuiContext);
+  screen->Build(*GuiContext);
+  CloseWorldGenScreen();
+  WorldGenScreen = std::move(screen);
+}
+
+void UApplication::BuildDeathOverlay()
+{
+  auto screen = std::make_unique<UDeathScreen>(*this);
+  screen->OnAttach(*GuiContext);
+  screen->Build(*GuiContext);
+  for (auto &capture : OverlayCaptures)
+  {
+    if (capture == OverlayPointerCapture::Death)
+    {
+      capture = OverlayPointerCapture::None;
+      OverlayPressedWidget = nullptr;
+    }
+  }
+  DeathScreen = std::move(screen);
+  DeathScreenOpen = false;
+  DeathSpectating = false;
+}
+
+void UApplication::SetDeathOverlayVisible(bool visible)
+{
+  if (DeathScreen)
+    DeathScreen->SetVisible(visible);
+  DeathScreenOpen = visible && bool(DeathScreen);
+}
+
+void UApplication::UpdateDeathOverlay()
+{
+  if (!World || !World->IsPlayerDead())
+  {
+    DeathSpectating = false;
+    if (DeathScreenOpen)
+    {
+      SetDeathOverlayVisible(false);
+      SyncCursorVisibility();
+    }
+    return;
+  }
+  if (!DeathScreen || DeathScreenOpen || DeathSpectating)
+    return;
+
+  DeathScreen->SetHardcore(World->IsHardcoreDead());
+  DeathScreen->SetCause({});
+  SetDeathOverlayVisible(true);
+  SyncCursorVisibility();
+}
+
+void UApplication::RespawnPlayerFromDeathScreen()
+{
+  if (!World || !ModePolicy::AllowsPlayerRespawn(World->GetDifficulty()))
+    return;
+
+  World->SetPlayerDead(false);
+  if (UCreature *player = World->GetPlayerCreature())
+  {
+    CreatureVitals &v = player->GetVitals();
+    v.FillFull();
+    v.fatalWounds = 0;
+    const glm::vec3 spawn = World->GetSpawnPoint();
+    player->SetBodyOrigin(
+        glm::vec3(spawn.x, spawn.y - player->GetEyeOffset().y, spawn.z));
+    player->GetLocomotion().SetMode(CreatureMovementMode::Walking);
+  }
+  if (auto camera = World->GetCurrentUserCamera())
+    camera->SetFreeMove(false);
+  DeathSpectating = false;
+  SetDeathOverlayVisible(false);
+  SyncCursorVisibility();
+}
+
+void UApplication::SpectateFromDeathScreen()
+{
+  if (!World)
+    return;
+
+  if (UCreature *player = World->GetPlayerCreature())
+    player->GetLocomotion().SetMode(CreatureMovementMode::Flying);
+  if (auto camera = World->GetCurrentUserCamera())
+    camera->SetFreeMove(true);
+  DeathSpectating = true;
+  SetDeathOverlayVisible(false);
+  SyncCursorVisibility();
+}
+
+void UApplication::ScheduleReturnFromDeathScreen()
+{
+  SaveIfNeededAndProceed(ApplicationReturnMenuAction{this});
 }
 
 bool UApplication::UsesUiPointer() const
 {
   return State == AppState::MainMenu || State == AppState::Loading ||
          FreeCursor || ItemLabOpen || ConsoleOpen || PaletteOpen ||
-         WorldGenOpen || CharacterSheetOpen || SurvivalInventoryOpen ||
+         WorldGenOpen || CharacterSheetOpen ||
          CraftingOpen || AnvilOpen || DeathScreenOpen;
 }
 
@@ -1234,7 +1585,7 @@ bool UApplication::BlocksGameMouseLook() const
 {
   return State == AppState::InGame &&
          (FreeCursor || ItemLabOpen || ConsoleOpen || PaletteOpen ||
-          WorldGenOpen || CharacterSheetOpen || SurvivalInventoryOpen ||
+          WorldGenOpen || CharacterSheetOpen ||
           CraftingOpen || AnvilOpen || DeathScreenOpen);
 }
 
@@ -1459,38 +1810,26 @@ void UApplication::EnterInGameInputState()
   ConsoleOpen = false;
   SuppressConsoleToggleChar = false;
   PaletteOpen = false;
-  WorldGenOpen = false;
+  CloseWorldGenScreen();
   CharacterSheetOpen = false;
-  SurvivalInventoryOpen = false;
-  CraftingOpen = false;
-  AnvilOpen = false;
-  DeathScreenOpen = false;
-  HardcoreSpectating = false;
+  CloseCraftingScreen();
+  CloseAnvilScreen();
   FreeCursor = false;
-  if (WorldGenScreen)
-  {
-    WorldGenScreen->SetVisible(false);
-  }
   if (PaletteScreen)
   {
+    if (std::find(OverlayCaptures.begin(), OverlayCaptures.end(), OverlayPointerCapture::Palette) != OverlayCaptures.end())
+    {
+      if (auto *slot = dynamic_cast<UGuiSlot *>(OverlayPressedWidget))
+        slot->ClearPressState();
+      OverlayPressedWidget = nullptr;
+      std::replace(OverlayCaptures.begin(), OverlayCaptures.end(), OverlayPointerCapture::Palette,
+                   OverlayPointerCapture::None);
+      GameSession->CancelDrag();
+    }
+    PaletteScreen->SetPointerPressed(false);
     PaletteScreen->SetVisible(false);
   }
-  if (SurvivalInventoryScreen)
-  {
-    SurvivalInventoryScreen->SetVisible(false);
-  }
-  if (CraftingScreen)
-  {
-    CraftingScreen->SetVisible(false);
-  }
-  if (AnvilScreen)
-  {
-    AnvilScreen->SetVisible(false);
-  }
-  if (DeathScreen)
-  {
-    DeathScreen->SetVisible(false);
-  }
+  SetDeathOverlayVisible(false);
   if (CharacterSheetScreen)
   {
     CharacterSheetScreen->SetVisible(false);
@@ -1547,22 +1886,13 @@ void UApplication::OpenPlayerWindow(int section)
   GameSession->ClearPendingAssignment();
   const bool catalog =
       section == 4 && World->GetGameMode() == WorldGameMode::Creative;
-  PaletteOpen = catalog;
-  CharacterSheetOpen = !catalog;
-  WorldGenOpen = false;
-  CraftingOpen = false;
-  AnvilOpen = false;
-  SurvivalInventoryOpen = false;
-  if (WorldGenScreen)
-    WorldGenScreen->SetVisible(false);
-  if (CraftingScreen)
-    CraftingScreen->SetVisible(false);
-  if (AnvilScreen)
-    AnvilScreen->SetVisible(false);
-  if (SurvivalInventoryScreen)
-    SurvivalInventoryScreen->SetVisible(false);
   if (PlayerWindowScreen)
     PlayerWindowScreen->SelectSection(catalog ? 4 : std::clamp(section, 0, 3));
+  PaletteOpen = catalog;
+  CharacterSheetOpen = !catalog;
+  CloseWorldGenScreen();
+  CloseCraftingScreen();
+  CloseAnvilScreen();
   SyncCursorVisibility();
 }
 UGuiWidget *UApplication::GetPlayerWindowRoot()
@@ -1636,12 +1966,6 @@ void UApplication::FinishInventoryPointerGesture(const GuiMouseEvent &event)
         routeUp(GetPlayerWindowRoot());
       }
       break;
-    case OverlayPointerCapture::SurvivalInventory:
-      if (SurvivalInventoryOpen && SurvivalInventoryScreen)
-      {
-        routeUp(SurvivalInventoryScreen->GetRoot());
-      }
-      break;
     case OverlayPointerCapture::Crafting:
       if (CraftingOpen && CraftingScreen)
       {
@@ -1689,8 +2013,16 @@ void UApplication::FinishInventoryPointerGesture(const GuiMouseEvent &event)
     }
   }
 
+  const bool wasCrafting = OverlayCaptures[pointerIndex] == OverlayPointerCapture::Crafting;
+  const bool wasWorldGen = OverlayCaptures[pointerIndex] == OverlayPointerCapture::WorldGen;
   OverlayCaptures[pointerIndex] = OverlayPointerCapture::None;
   OverlayPressedWidget = nullptr;
+  if (CraftingScreen && wasCrafting)
+    CraftingScreen->SetPointerPressed(std::find(OverlayCaptures.begin(), OverlayCaptures.end(),
+        OverlayPointerCapture::Crafting) != OverlayCaptures.end());
+  if (WorldGenScreen && wasWorldGen)
+    WorldGenScreen->SetPointerPressed(std::find(OverlayCaptures.begin(), OverlayCaptures.end(),
+        OverlayPointerCapture::WorldGen) != OverlayCaptures.end());
 }
 
 bool UApplication::TryRouteInGameOverlay(const GuiMouseEvent &event,
@@ -1757,10 +2089,11 @@ bool UApplication::TryRouteInGameOverlay(const GuiMouseEvent &event,
         return true;
       }
     }
-    if (WorldGenOpen)
+    if (WorldGenOpen && WorldGenScreen)
     {
       if (UGuiWidget *hit = routeRootDown(WorldGenScreen->GetRoot()))
       {
+        WorldGenScreen->SetPointerPressed(true);
         OverlayCaptures[pointerIndex] = OverlayPointerCapture::WorldGen;
         OverlayPressedWidget = hit;
         return true;
@@ -1775,20 +2108,11 @@ bool UApplication::TryRouteInGameOverlay(const GuiMouseEvent &event,
         return true;
       }
     }
-    if (SurvivalInventoryOpen && SurvivalInventoryScreen)
-    {
-      if (UGuiWidget *hit = routeRootDown(SurvivalInventoryScreen->GetRoot()))
-      {
-        OverlayCaptures[pointerIndex] =
-            OverlayPointerCapture::SurvivalInventory;
-        OverlayPressedWidget = hit;
-        return true;
-      }
-    }
     if (CraftingOpen && CraftingScreen)
     {
       if (UGuiWidget *hit = routeRootDown(CraftingScreen->GetRoot()))
       {
+        CraftingScreen->SetPointerPressed(true);
         OverlayCaptures[pointerIndex] = OverlayPointerCapture::Crafting;
         OverlayPressedWidget = hit;
         return true;
@@ -1917,13 +2241,13 @@ bool UApplication::ResolveSlotAt(int x, int y, SlotAddress &out)
 
 static float FpItemLight(UWorld &world, const UCreature &actor)
 {
-  auto light = glm::vec2(1, 0);
+  auto light = glm::vec2(0);
   const auto cell = WorldPosToBlock(actor.GetEyePosition());
-  const auto coord = UChunkManager::WorldToChunk(cell);
-  if (const auto *chunk =
-          world.GetBlockWorld().GetChunkManager().GetChunk(coord))
+  const auto sample =
+      world.RequestSceneLightSample(cell, SceneLightConsumer::FirstPersonItem);
+  if (sample.IsReady())
   {
-    const auto packed = chunk->GetLightPackedLocal(cell - coord * CHUNK_SIZE);
+    const auto packed = *sample.packed;
     light = glm::vec2(UnpackSky(packed), UnpackBlock(packed)) /
             float(kMaxLightLevel);
   }
@@ -2032,6 +2356,47 @@ void UApplication::EndFpUseVisual()
   }
 }
 
+void UApplication::CancelOverlayCapture(OverlayPointerCapture capture)
+{
+  const auto captured = std::find(OverlayCaptures.begin(), OverlayCaptures.end(), capture);
+  if (captured != OverlayCaptures.end())
+  {
+    if (auto *button = dynamic_cast<UGuiButton *>(OverlayPressedWidget))
+      button->ClearPressState();
+    if (auto *slot = dynamic_cast<UGuiSlot *>(OverlayPressedWidget))
+      slot->ClearPressState();
+    OverlayPressedWidget = nullptr;
+    std::replace(captured, OverlayCaptures.end(), capture, OverlayPointerCapture::None);
+  }
+}
+
+void UApplication::CloseCraftingScreen()
+{
+  CraftingOpen = false;
+  CancelOverlayCapture(OverlayPointerCapture::Crafting);
+  if (CraftingScreen)
+    CraftingScreen->SetVisible(false);
+}
+
+void UApplication::CloseAnvilScreen()
+{
+  AnvilOpen = false;
+  CancelOverlayCapture(OverlayPointerCapture::Anvil);
+  if (AnvilScreen)
+    AnvilScreen->SetVisible(false);
+}
+
+void UApplication::CloseWorldGenScreen()
+{
+  WorldGenOpen = false;
+  CancelOverlayCapture(OverlayPointerCapture::WorldGen);
+  if (WorldGenScreen)
+  {
+    WorldGenScreen->SetPointerPressed(false);
+    WorldGenScreen->SetVisible(false);
+  }
+}
+
 void UApplication::OpenCraftingScreen()
 {
   if (!CraftingScreen)
@@ -2040,26 +2405,13 @@ void UApplication::OpenCraftingScreen()
   }
   CraftingScreen->SetWorld(World.get());
   CraftingOpen = true;
-  AnvilOpen = false;
-  SurvivalInventoryOpen = false;
+  CloseAnvilScreen();
   PaletteOpen = false;
-  WorldGenOpen = false;
+  CloseWorldGenScreen();
   CharacterSheetOpen = false;
-  if (AnvilScreen)
-  {
-    AnvilScreen->SetVisible(false);
-  }
-  if (SurvivalInventoryScreen)
-  {
-    SurvivalInventoryScreen->SetVisible(false);
-  }
   if (PaletteScreen)
   {
     PaletteScreen->SetVisible(false);
-  }
-  if (WorldGenScreen)
-  {
-    WorldGenScreen->SetVisible(false);
   }
   if (CharacterSheetScreen)
   {
@@ -2077,26 +2429,13 @@ void UApplication::OpenAnvilScreen()
   }
   AnvilScreen->SetWorld(World.get());
   AnvilOpen = true;
-  CraftingOpen = false;
-  SurvivalInventoryOpen = false;
+  CloseCraftingScreen();
   PaletteOpen = false;
-  WorldGenOpen = false;
+  CloseWorldGenScreen();
   CharacterSheetOpen = false;
-  if (CraftingScreen)
-  {
-    CraftingScreen->SetVisible(false);
-  }
-  if (SurvivalInventoryScreen)
-  {
-    SurvivalInventoryScreen->SetVisible(false);
-  }
   if (PaletteScreen)
   {
     PaletteScreen->SetVisible(false);
-  }
-  if (WorldGenScreen)
-  {
-    WorldGenScreen->SetVisible(false);
   }
   if (CharacterSheetScreen)
   {
@@ -2483,6 +2822,55 @@ void UApplication::RunPlayerWindowQa(const std::string &path)
   click(CharacterSheetScreen->GetSearchBounds());
   InputRouter.RouteKey(*this, GLFW_KEY_A, GLFW_PRESS, GLFW_MOD_CONTROL);
   InputRouter.RouteKey(*this, GLFW_KEY_BACKSPACE, GLFW_PRESS, 0);
+  if (std::getenv("CUBA_PALETTE_GRID_QA"))
+  {
+    GameSession->SyncToWorldGameMode(WorldGameMode::Creative);
+    OpenPlayerWindow(4);
+    PaletteScreen->OpenWithMainTab(0);
+    IconSource->ClearBlockIconCache();
+    PaletteScreen->Update(0);
+    const auto first = InspectPaletteGridStorage();
+    const auto beforeIcons = PaletteScreen->GetGridIconCount();
+    PaletteScreen->Update(0);
+    const auto next = InspectPaletteGridStorage();
+    const auto afterIcons = PaletteScreen->GetGridIconCount();
+    const auto pending = IconSource->PendingBlockIcons();
+    for (int frame = 0; frame < 24 && !PaletteScreen->IsGridComplete(); ++frame)
+      PaletteScreen->Update(0);
+    const auto complete = InspectPaletteGridStorage();
+    auto row = [](const PaletteGridStorage &storage) {
+      return nlohmann::json{{"supported", storage.supported}, {"rows", storage.rows},
+                            {"widgets", storage.widgets}, {"complete", storage.complete},
+                            {"callbacks", storage.callbacks}, {"callback_bytes", storage.callback_bytes},
+                            {"requested", storage.requested}};
+    };
+    report["palette_grid"] = {{"first", row(first)}, {"next", row(next)}, {"complete", row(complete)},
+        {"before_icons", beforeIcons}, {"after_icons", afterIcons}, {"pending_icons", pending}};
+    check("catalog publishes complete bounded batches with shared rows",
+          first.supported && next.supported && complete.supported && first.widgets == 256 &&
+              first.rows > first.widgets && next.widgets > first.widgets &&
+              next.widgets <= first.widgets + 256 && complete.complete &&
+              complete.rows == complete.widgets && complete.callbacks == complete.widgets * 2 &&
+              !complete.callback_bytes);
+    check("visible catalog icons progress while background work remains queued",
+          afterIcons > beforeIcons && pending > 0);
+    const int gridX = PaletteScreen->GetViewportWidth() * 2 / 5;
+    const int gridY = PaletteScreen->GetViewportHeight() * 11 / 20;
+    SlotAddress held;
+    const bool picked = PaletteScreen->PickGridSlot(gridX, gridY, held);
+    const bool pressed = InputRouter.RouteMouseButton(*this, GLFW_MOUSE_BUTTON_LEFT, true, gridX, gridY, 0);
+    const bool captured = HasAnyOverlayCapture();
+    EnterInGameInputState();
+    const bool released = !HasAnyOverlayCapture() && !OverlayPressedWidget;
+    OpenPlayerWindow(4);
+    PaletteScreen->OpenWithMainTab(4);
+    PaletteScreen->Update(0);
+    const auto afterReset = InspectPaletteGridStorage();
+    InputRouter.RouteMouseButton(*this, GLFW_MOUSE_BUTTON_LEFT, false, gridX, gridY, 0);
+    check("resetting gameplay input retires the held catalog slot before publishing another tab",
+          picked && pressed && captured && released && afterReset.supported &&
+              afterReset.current && afterReset.kind == ContentKind::Item);
+  }
   GameSession->CancelDrag();
   GameSession->SyncToWorldGameMode(originalMode);
   World->GetControlledCreature()->GetInventory() = originalInventory;
@@ -2524,8 +2912,9 @@ void UApplication::ToggleItemLab()
           Core->GetTextureCubeStorage(), Core->GetCreatureTextureStorage(),
           World->GetCreatureDefinitionStorage(),
           World->GetSkinDefinitionStorage(), ShaderManager));
-  ItemLabScreen = screen.get();
+  auto *next = screen.get();
   GuiContext->SetScreen(std::move(screen));
+  ItemLabScreen = next;
   ItemLabOpen = true;
   SyncCursorVisibility();
 }
@@ -3014,6 +3403,7 @@ void UApplication::UpdateNativeItemsQa(double dt)
         input >> request;
         ItemWorldVisualQa = std::make_unique<UItemWorldVisualQa>(*World, path);
         glfwSetWindowSize(Window, request.at("width"), request.at("height"));
+        ItemWorldVisualQa->RecordFramebufferProfile("resize-request");
         ApplyLiveUiScale(request.at("scale").get<float>());
         Ui.ShowPerformance = false;
         if (Geometry)
@@ -3080,7 +3470,26 @@ void UApplication::UpdateNativeItemsQa(double dt)
       std::ofstream output(path);
       output << report.dump(2) << '\n';
     }
+  static bool itemFieldQaDone = false;
+  if (!itemFieldQaDone && State == AppState::InGame && World &&
+      World->GetControlledCreature() && CreaturePreviewRenderer)
+    if (const char *path = std::getenv("CUBA_ITEM_FIELD_CONSUMER_QA"); path && *path)
+    {
+      itemFieldQaDone = true;
+      RunItemFieldConsumerQa(path, *World, Core->GetItemDefinitionStorage(),
+                            *CreaturePreviewRenderer, ShaderManager,
+                            FpViewmodelRenderer.get(), [&] {
+                              return FpItemLight(*World, *World->GetControlledCreature());
+                            });
+    }
   static bool itemLabQaDone = false;
+  static bool itemLabPreviewGpuQaDone = false;
+  if (!itemLabPreviewGpuQaDone && State == AppState::InGame && World && World->GetControlledCreature())
+    if (const char *path = std::getenv("CUBA_ITEM_LAB_PREVIEW_GPU_QA"); path && *path)
+    {
+      itemLabPreviewGpuQaDone = true;
+      RunItemLabPreviewGpuQa(*this, path, FpViewmodelRenderer.get(), Core->GetItemDefinitionStorage().get());
+    }
   if (!itemLabQaDone && World && World->GetControlledCreature())
     if (const char *path = std::getenv("CUBA_ITEM_LAB_QA"))
     {
@@ -3105,6 +3514,16 @@ void UApplication::UpdateNativeItemsQa(double dt)
       }
       itemLabQaDone = true;
       RunItemLabQa(path);
+    }
+  static bool playerWindowQaDone = false;
+  if (!playerWindowQaDone && PlayerWindowScreen && World && World->GetControlledCreature())
+    if (const char *path = std::getenv("CUBA_PLAYER_WINDOW_QA"); path && *path)
+    {
+      playerWindowQaDone = true;
+      RunPlayerWindowQa(path);
+      if (const char *iconsPath = std::getenv("CUBA_INVENTORY_ICONS_QA"); iconsPath && *iconsPath)
+        RunInventoryIconsQa(iconsPath);
+      EnterInGameInputState();
     }
   static bool itemsQaDone = false;
   if (!itemsQaDone && World && World->GetControlledCreature())
@@ -3267,15 +3686,30 @@ void UApplication::Update(double dt)
     BeginShutdownOperation(PendingShutdownSave, true);
     return;
   }
-  if (PendingMenuAction)
-  {
-    auto Action = std::move(PendingMenuAction);
-    PendingMenuAction = nullptr;
-    Action();
-  }
+  RunPendingMenuAction();
+  TickWorldMetadataSave(std::chrono::steady_clock::now());
 
   if (State == AppState::Loading)
   {
+    if (PendingFirstWorldPaint && World)
+    {
+      FirstWorldPaintWaitMs += dt * 1000.0;
+      if (!World->SampleRequiredPresentationCoverage(
+              RequiredPresentationProbeMode::StopOnDebt).Ready())
+      {
+        ++FirstWorldPaintRepairFrames;
+        if (!World->IsEnterLitGateActive())
+          World->BeginEnterLitGate();
+        World->ValidateRequiredEnterPresentation(FirstWorldPaintWaitMs);
+        World->TickEnterWarmupDrainFrame(EnterWarmupMeshBudgetDefault(),
+            std::max(1, URuntimeTuning::Get().EnterGateMeshDrainIterations), 12.0);
+      }
+      if (ProgressScreen)
+        ProgressScreen->ApplySnapshot(ProgressSink.Get());
+      GuiContext->Update(dt);
+      SyncCursorVisibility();
+      return;
+    }
 #if defined(__ANDROID__)
     constexpr int kAndroidLoadChunkBudget = 4;
     constexpr int kLoadChunkBudget = kAndroidLoadChunkBudget;
@@ -3311,9 +3745,14 @@ void UApplication::Update(double dt)
               coop_prepared,
               World->HasPendingAsyncRelightWork() ||
                   World->GetPendingTerrainRelightFifoCount() > 0 ||
-                  World->NeedsEnterGameMeshWarmup(),
+                  World->NeedsEnterGameMeshWarmup() ||
+                  World->GetMeshService().GetAsyncInFlightCount() > 0 ||
+                  World->GetMeshService().GetMeshCompletedSize() > 0 ||
+                  World->GetMeshService().GetPendingCaptureCount() > 0 ||
+                  World->GetMeshService().GetPendingGpuAppliesCount() > 0,
               World->IsEnterVisibilityReady(),
-              World->IsEnterUnderfeetPresentReady());
+              World->IsEnterUnderfeetPresentReady(),
+              World->SampleRequiredPresentationCoverage().Ready());
           if (frame == 0)
           {
             // Era51: coop PrepareView already warmed spawn — avoid GPU wipe.
@@ -3322,13 +3761,14 @@ void UApplication::Update(double dt)
               Geometry->ResetWorldRenderState();
               LogWorldLoadDiag("gpu_warmup_reset", *World);
             }
-            // Prepared preserves GPU storage, but does not prove current
-            // completion queues and presentation debt have been drained.
-            if (!World->IsEnterLitGateActive() && drain_cpu)
-            {
-              UEnterLitDiagnostics::BeginSession("application_gpu_warmup");
-              World->BeginEnterLitGate();
-            }
+          }
+          // Late async results can introduce debt after the first warmup frame.
+          // Preserve prepared GPU storage, but acquire a consumer whenever the
+          // actual queues or required section publications need one.
+          if (!World->IsEnterLitGateActive() && drain_cpu)
+          {
+            UEnterLitDiagnostics::BeginSession("application_gpu_warmup");
+            World->BeginEnterLitGate();
           }
           if (drain_cpu && World->IsEnterLitGateActive())
           {
@@ -3459,10 +3899,6 @@ void UApplication::Update(double dt)
     {
       PaletteScreen->Update(dt);
     }
-    if (SurvivalInventoryOpen && SurvivalInventoryScreen)
-    {
-      SurvivalInventoryScreen->Update(dt);
-    }
     if (CraftingOpen && CraftingScreen)
     {
       CraftingScreen->Update(dt);
@@ -3471,14 +3907,7 @@ void UApplication::Update(double dt)
     {
       AnvilScreen->Update(dt);
     }
-    if (World && World->IsPlayerDead() && !DeathScreenOpen && DeathScreen)
-    {
-      DeathScreenOpen = true;
-      DeathScreen->SetHardcore(World->IsHardcoreDead());
-      DeathScreen->SetCause("Fatal wounds");
-      DeathScreen->SetVisible(true);
-      SyncCursorVisibility();
-    }
+    UpdateDeathOverlay();
     if (DeathScreenOpen && DeathScreen)
     {
       DeathScreen->Update(dt);
@@ -3647,6 +4076,8 @@ void UApplication::DrawPlayerFpViewmodel(int width, int height)
     fpParams.ItemUsePhase = creature->ActiveItemUsePhase();
     fpParams.ItemUseHeld = creature->ItemUse.Value > 0.f;
     fpParams.ItemLightIntensity = FpItemLight(*World, *creature);
+    fpParams.LightLegacyWorldItem = true;
+    fpParams.LightWorldArms = true;
     fpParams.ItemLightDirection =
         glm::mat3(World->GetCurrentUserCamera()->GetViewMatrix()) *
         glm::vec3(-.4f, .8f, .6f);
@@ -3673,6 +4104,7 @@ void UApplication::DrawPlayerFpViewmodel(int width, int height)
     else if (ItemWorldVisualQa)
     {
       FpViewmodelDrawAudit audit;
+      ItemWorldVisualQa->PrepareFpAudit(audit);
       fpParams.Audit = &audit;
       FpViewmodelRenderer->DrawWorldOverlay(fpParams);
       ItemWorldVisualQa->RecordFpAudit(fpParams, audit);
@@ -3714,6 +4146,23 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
     CubatariumLogError("App",
                        "RenderFrame skipped viewport: zero framebuffer size");
     return;
+  }
+  if (PendingFirstWorldPaint && State == AppState::Loading && World && Geometry)
+  {
+    // Remain Loading through the platform's movement/streaming phase. The
+    // prepared world's current inputs are checked in the same render call
+    // which will paint it, rather than before a normal streaming tick.
+    Geometry->PrepareFrameRendering();
+    if (World->SampleRequiredPresentationCoverage(
+            RequiredPresentationProbeMode::StopOnDebt).Ready())
+    {
+      World->EndEnterLitGate();
+      PendingFirstWorldPaint = false;
+      CubatariumLogInfo("FirstPaintBarrier", "ready_before_render wait_ms=" +
+          std::to_string(FirstWorldPaintWaitMs) + " repair_frames=" +
+          std::to_string(FirstWorldPaintRepairFrames));
+      EnterGameAfterWorldChange();
+    }
   }
   if (State == AppState::MainMenu || State == AppState::Loading)
   {
@@ -3780,13 +4229,43 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
       const auto geometry_paint_begin =
           std::chrono::high_resolution_clock::now();
       std::vector<ItemSurfaceDrawAudit> worldItems;
+      auto legacyLoose = ItemWorldVisualQa ? ItemWorldVisualQa->CreateLegacyLooseAudit()
+                                          : nullptr;
+      auto heldLegacyCarrier = ItemWorldVisualQa ? ItemWorldVisualQa->CreateLegacyHeldCarrierAudit()
+                                                 : nullptr;
+      auto legacyPhysicalCargo = ItemWorldVisualQa ? ItemWorldVisualQa->CreateLegacyPhysicalCargoAudit()
+                                                  : nullptr;
+      auto naturalWornBody = ItemWorldVisualQa ? ItemWorldVisualQa->CreateNaturalWornBodyAudit()
+                                               : nullptr;
+      auto *skinnedRat = ItemWorldVisualQa ? ItemWorldVisualQa->CreateSkinnedRatAudit() : nullptr;
+      auto *rigidWalker = ItemWorldVisualQa ? ItemWorldVisualQa->CreateRigidWalkerAudit() : nullptr;
       {
-        UItemSurfaceDrawAuditScope scope(ItemWorldVisualQa ? &worldItems
-                                                           : nullptr);
+        const auto *outerAudit = UItemSurfaceDrawAuditScope::Current;
+        UItemSurfaceDrawAuditScope scope(ItemWorldVisualQa ? &worldItems : nullptr,
+                                         legacyLoose.get(),
+                                         outerAudit ? outerAudit->Field : nullptr);
+        UHeldLegacyCarrierDrawAuditScope heldCarrierScope(heldLegacyCarrier.get());
+        ULegacyPhysicalCargoDrawAuditScope physicalCargoScope(legacyPhysicalCargo.get());
+        UNaturalWornBodyFieldAuditScope naturalWornScope(naturalWornBody.get());
+        USkinnedCreatureFieldAuditScope skinnedRatScope(skinnedRat);
+        URigidCreatureFieldAuditScope rigidWalkerScope(rigidWalker);
         Geometry->Paint(width, height, viewDuration);
       }
+      World->RecordFirstRenderedRequiredRing();
       if (ItemWorldVisualQa)
         ItemWorldVisualQa->RecordWorldItems(worldItems);
+      if (legacyLoose)
+        ItemWorldVisualQa->RecordLegacyLooseAudit(*legacyLoose);
+      if (heldLegacyCarrier)
+        ItemWorldVisualQa->RecordLegacyHeldCarrierAudit(*heldLegacyCarrier);
+      if (legacyPhysicalCargo)
+        ItemWorldVisualQa->RecordLegacyPhysicalCargoAudit(*legacyPhysicalCargo);
+      if (naturalWornBody)
+        ItemWorldVisualQa->RecordNaturalWornBodyAudit(*naturalWornBody);
+      if (skinnedRat)
+        ItemWorldVisualQa->RecordSkinnedRatAudit(*skinnedRat);
+      if (rigidWalker)
+        ItemWorldVisualQa->RecordRigidWalkerAudit(*rigidWalker);
       World->SetLastGeometryPaintMs(
           std::chrono::duration<double, std::milli>(
               std::chrono::high_resolution_clock::now() - geometry_paint_begin)
@@ -3896,13 +4375,6 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
       PaletteScreen->RenderPreview();
     GuiContext->RenderOverlay(*root, width, height, false);
   }
-  if (SurvivalInventoryOpen && SurvivalInventoryScreen &&
-      SurvivalInventoryScreen->GetRoot())
-  {
-    notifyViewport(SurvivalInventoryScreen.get());
-    GuiContext->RenderOverlay(*SurvivalInventoryScreen->GetRoot(), width,
-                              height, false);
-  }
   if (CraftingOpen && CraftingScreen && CraftingScreen->GetRoot())
   {
     notifyViewport(CraftingScreen.get());
@@ -3920,13 +4392,12 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
   }
   if (WorldGenOpen && WorldGenScreen && WorldGenScreen->GetRoot())
   {
-    WorldGenScreen->RenderPreview();
     notifyViewport(WorldGenScreen.get());
+    WorldGenScreen->RenderPreview();
     GuiContext->RenderOverlay(*WorldGenScreen->GetRoot(), width, height, false);
   }
 #if defined(__ANDROID__)
-  if (HudScreen && (PaletteOpen || WorldGenOpen || SurvivalInventoryOpen ||
-                    CraftingOpen || AnvilOpen))
+  if (HudScreen && (PaletteOpen || WorldGenOpen || CraftingOpen || AnvilOpen))
   {
     HudScreen->RenderTouchControlsOverlay(*GuiContext, width, height);
   }
@@ -3967,7 +4438,7 @@ bool UApplication::WantsCaptureKeyboard() const
     return true;
   }
   return ItemLabOpen || ConsoleOpen || PaletteOpen || WorldGenOpen ||
-         CharacterSheetOpen || SurvivalInventoryOpen || CraftingOpen ||
+         CharacterSheetOpen || CraftingOpen ||
          AnvilOpen || DeathScreenOpen || GuiContext->WantsCaptureKeyboard();
 }
 
@@ -3975,8 +4446,8 @@ bool UApplication::AllowsWorldMousePlacement() const
 {
   return State == AppState::InGame && !ItemLabOpen && !ConsoleOpen &&
          !PaletteOpen && !WorldGenOpen && !CharacterSheetOpen &&
-         !SurvivalInventoryOpen && !CraftingOpen && !AnvilOpen &&
-         !DeathScreenOpen && !HardcoreSpectating &&
+         !CraftingOpen && !AnvilOpen &&
+         !DeathScreenOpen && !DeathSpectating &&
          !(World && World->IsHardcoreDead());
 }
 
@@ -4065,5 +4536,15 @@ bool UApplication::RouteScroll(double Xoffset, double Yoffset, int mouseX,
 {
   return InputRouter.RouteScroll(*this, Xoffset, Yoffset, mouseX, mouseY);
 }
+
+void ApplicationBlockCatalogCallback::operator()()const {owner->RefreshBlockCatalog();}
+void ApplicationCreatureCatalogCallback::operator()()const {
+  owner->RefreshCreatureCatalog();
+  if(owner->IconSource)owner->IconSource->ClearCreatureIconCache();
+  if(owner->CreaturePreviewRenderer)owner->CreaturePreviewRenderer->Invalidate();
+  if(owner->PaletteScreen)owner->PaletteScreen->InvalidateGrid();
+}
+
+
 
 } // namespace cutum

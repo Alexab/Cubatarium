@@ -1,6 +1,11 @@
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
-#include "Render/Mesh/GpuGreedyFaceExtract.h"
+#include "Render/Mesh/GeometryWorkObservation.h"
+#include "Core/Memory/StlSourceStorage.h"
+#include "Render/Engine/TerrainGpuBuffers.h"
+#include "Render/Gl/ComputeBufferBindings.h"
 #include "Render/GlIncludes.h"
+#include "Render/Mesh/FaceMaskComputeSource.h"
+#include "Render/Mesh/GpuGreedyFaceExtract.h"
 #include "World/Chunks/Chunk.h"
 #include "glog/logging.h"
 #include <array>
@@ -26,46 +31,6 @@ constexpr int kGpuVertFloats = 10;
 
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
 
-const char *kMaskCompute = R"(#version 430
-layout(local_size_x = 64) in;
-layout(std430, binding = 0) readonly buffer Occ { uint occ[]; };
-layout(std430, binding = 1) writeonly buffer Mask { uint mask[]; };
-uniform uint volume;
-uniform uint side;
-uniform uint pad;
-uint occAtPad(int px, int py, int pz) {
-  uint i = uint((py * int(pad) + pz) * int(pad) + px);
-  uint word = occ[i >> 2];
-  return (word >> ((i & 3u) * 8u)) & 0xffu;
-}
-void main() {
-  uint i = gl_GlobalInvocationID.x;
-  if (i >= volume) return;
-  int side_i = int(side);
-  int x = int(i % uint(side_i));
-  int y = int(i / uint(side_i * side_i));
-  int z = int((i / uint(side_i)) % uint(side_i));
-  int px = x + 1, py = y + 1, pz = z + 1;
-  uint self = occAtPad(px, py, pz);
-  if (self == 0u) { mask[i] = 0u; return; }
-  // self: 1=opaque, 3=transparent/cutout
-  // neighbor: 0=air, 1=opaque, 2=unloaded(skip), 3=transparent
-  // Emit face when neighbor is air(0) or different transparency class.
-  // Opaque(1) emits vs air(0) and transparent(3).
-  // Transparent(3) emits vs air(0) and opaque(1).
-  // Never emit vs unloaded(2).
-  uint m = 0u;
-  uint n;
-  n = occAtPad(px-1,py,pz); if (n != 2u && n != self) m |= 1u;
-  n = occAtPad(px+1,py,pz); if (n != 2u && n != self) m |= 2u;
-  n = occAtPad(px,py-1,pz); if (n != 2u && n != self) m |= 4u;
-  n = occAtPad(px,py+1,pz); if (n != 2u && n != self) m |= 8u;
-  n = occAtPad(px,py,pz-1); if (n != 2u && n != self) m |= 16u;
-  n = occAtPad(px,py,pz+1); if (n != 2u && n != self) m |= 32u;
-  mask[i] = m;
-}
-)";
-
 // Binary greedy merge: 1 workgroup per plane (102 total = 3 axes × 2 signs × 17 slices).
 // Uses uint16 bitmasks for row scanning — findLSB/popcount for fast run detection.
 // Single thread per workgroup: planes are independent and 102 is enough parallelism.
@@ -81,6 +46,7 @@ layout(std430, binding = 3) buffer Rects { GpuRect rects[]; };
 layout(std430, binding = 4) buffer Counters { uint rectCount; };
 uniform uint side;
 uniform uint lightPad;
+uniform uint bakedLight;
 uint readBlock(uint index) {
   uint word = blocks[index >> 1u];
   return (word >> ((index & 1u) * 16u)) & 0xFFFFu;
@@ -91,6 +57,7 @@ uint readLightPad(ivec3 local) {
   return (word >> ((uint(pi) & 3u) * 8u)) & 0xFFu;
 }
 uint sampleFaceLight(ivec3 air, ivec3 solid) {
+  if (bakedLight == 0u) return 0u;
   uint face = readLightPad(air);
   if (face != 0u) return face;
   const ivec3 horizontal[4] = ivec3[4](
@@ -327,9 +294,201 @@ void PackHalfWords(const uint16_t *values, size_t count,
   }
 }
 
+constexpr GLsizeiptr kVertexStoreBytes = kMaxGpuRects * 4 * kGpuVertFloats * sizeof(float);
+constexpr GLsizeiptr kIndexStoreBytes = kMaxGpuRects * 6 * sizeof(uint32_t);
+constexpr GLsizeiptr kMaskStoreBytes = CHUNK_VOLUME * sizeof(uint32_t);
+using CounterWords = std::array<uint32_t, 4>;
+
+struct GpuRectCpu
+{
+  uint32_t axis, faceSign, slice, u, v, width, height, blockId, lightPacked;
+};
+static_assert(sizeof(GpuRectCpu) == 9 * sizeof(uint32_t));
+
+struct MaterialBatch
+{
+  GreedyMeshBatch geometry;
+  size_t rectangles{};
+};
+using MaterialBatches = std::unordered_map<BlockId, MaterialBatch>;
+
+bool PrepareBatchInputStores(GpuGreedyEmitState &state)
+{
+  if (state.BatchInputStoresReady)
+    return true;
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.RectsSsbo);
+  GLint64 rect_bytes{};
+  glGetBufferParameteri64v(GL_SHADER_STORAGE_BUFFER, GL_BUFFER_SIZE, &rect_bytes);
+  if (glGetError() != GL_NO_ERROR || rect_bytes != kGpuRectsSsboBytes)
+    return false;
+
+  // Only the synchronous readback route emits into these vertex and index stores.
+  glGenBuffers(1, &state.VertSsbo);
+  glGenBuffers(1, &state.IndexSsbo);
+  const std::array stores{
+      std::pair{state.OccSsbo, GLsizeiptr{kGpuFaceVisibilityVolume * sizeof(uint32_t)}},
+      std::pair{state.MaskSsbo, kMaskStoreBytes},
+      std::pair{state.BlocksSsbo, GLsizeiptr{((CHUNK_VOLUME + 1) / 2) * sizeof(uint32_t)}},
+      std::pair{state.LightsSsbo, GLsizeiptr{((kGpuLightPadVolume + 3) / 4) * sizeof(uint32_t)}},
+      std::pair{state.CountersSsbo, GLsizeiptr{sizeof(CounterWords)}},
+      std::pair{state.VertSsbo, kVertexStoreBytes},
+      std::pair{state.IndexSsbo, kIndexStoreBytes}};
+  for (const auto &[name, bytes] : stores)
+  {
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, name);
+    glBufferData(GL_SHADER_STORAGE_BUFFER, bytes, nullptr, GL_DYNAMIC_DRAW);
+    if (glGetError() != GL_NO_ERROR)
+      return false;
+  }
+  state.BatchInputStoresReady = true;
+  return true;
+}
+
+bool UploadBatchInputs(const GpuGreedyEmitState &state,
+                       const ChunkMeshSnapshot &snapshot, UBlockRegistry &registry,
+                       const BlockDefinitionCatalog *catalog, std::vector<BlockId> &palette)
+{
+  std::vector<uint16_t> palette_indices;
+  if (!BuildGpuBlockTypePalette(snapshot, palette, palette_indices))
+    return false;
+
+  std::vector<uint32_t> occ_words;
+  BuildPaddedFaceVisibility(snapshot, registry, catalog, occ_words);
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.OccSsbo);
+  glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
+                  static_cast<GLsizeiptr>(occ_words.size() * sizeof(uint32_t)), occ_words.data());
+
+  std::vector<uint32_t> block_words;
+  PackHalfWords(palette_indices.data(), palette_indices.size(), block_words);
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.BlocksSsbo);
+  glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
+                  static_cast<GLsizeiptr>(block_words.size() * sizeof(uint32_t)), block_words.data());
+
+  std::vector<uint8_t> padded_lights;
+  BuildPaddedLight(snapshot, padded_lights);
+  std::vector<uint32_t> light_words;
+  PackBytes(padded_lights.data(), padded_lights.size(), light_words);
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.LightsSsbo);
+  glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
+                  static_cast<GLsizeiptr>(light_words.size() * sizeof(uint32_t)), light_words.data());
+
+  const CounterWords zero_counters{};
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.CountersSsbo);
+  glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(zero_counters), zero_counters.data());
+  return glGetError() == GL_NO_ERROR;
+}
+
+bool ReadBatchMaterials(const GpuGreedyEmitState &state, UBlockRegistry &registry,
+                        const std::vector<BlockId> &palette, MaterialBatches &batches,
+                        std::vector<MaterialBatch *> &by_rectangle)
+{
+  std::vector<GpuRectCpu> rects(by_rectangle.size());
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.RectsSsbo);
+  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
+                     static_cast<GLsizeiptr>(rects.size() * sizeof(GpuRectCpu)), rects.data());
+  if (glGetError() != GL_NO_ERROR)
+    return false;
+  for (size_t r = 0; r < rects.size(); ++r)
+  {
+    BlockId id;
+    if (!TryResolveGpuBlockTypePaletteIndex(palette, rects[r].blockId, id))
+      return false;
+    // Insert in rectangle order to retain the existing batch order. Hash
+    // rehash may move buckets, but references to entries remain valid.
+    auto &batch = batches[id];
+    ++batch.rectangles;
+    batch.geometry.blockId = id;
+    batch.geometry.Transparent = registry.IsTransparent(id);
+    batch.geometry.AlphaCutout = registry.GetRenderStyle(id) == BlockRenderStyle::Cutout;
+    by_rectangle[r] = &batch;
+  }
+  return true;
+}
+
+bool ReadBatchVertices(const GpuGreedyEmitState &state, MaterialBatches &batches,
+                       const std::vector<MaterialBatch *> &by_rectangle)
+{
+  constexpr size_t floats_per_rect = 4 * kGpuVertFloats;
+  std::vector<float> data(by_rectangle.size() * floats_per_rect);
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.VertSsbo);
+  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
+                     static_cast<GLsizeiptr>(data.size() * sizeof(float)), data.data());
+  if (glGetError() != GL_NO_ERROR)
+    return false;
+  for (auto &[id, batch] : batches)
+    batch.geometry.vertices.reserve(4 * batch.rectangles);
+  for (size_t r = 0; r < by_rectangle.size(); ++r)
+  {
+    auto &vertices = by_rectangle[r]->geometry.vertices;
+    for (size_t v = 0; v < 4; ++v)
+    {
+      const size_t offset = r * floats_per_rect + v * kGpuVertFloats;
+      vertices.push_back({data[offset], data[offset + 1], data[offset + 2],
+                          data[offset + 3], data[offset + 4], data[offset + 5],
+                          data[offset + 6], data[offset + 7], data[offset + 8]});
+    }
+  }
+  return true;
+}
+
+bool ReadBatchIndices(const GpuGreedyEmitState &state, MaterialBatches &batches,
+                      const std::vector<MaterialBatch *> &by_rectangle)
+{
+  std::vector<uint32_t> data(6 * by_rectangle.size());
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.IndexSsbo);
+  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
+                     static_cast<GLsizeiptr>(data.size() * sizeof(uint32_t)), data.data());
+  if (glGetError() != GL_NO_ERROR)
+    return false;
+  for (auto &[id, batch] : batches)
+    batch.geometry.indices.reserve(6 * batch.rectangles);
+  for (size_t r = 0; r < by_rectangle.size(); ++r)
+  {
+    auto &indices = by_rectangle[r]->geometry.indices;
+    const auto base = static_cast<uint32_t>((indices.size() / 6) * 4);
+    const auto source_base = static_cast<uint32_t>(r * 4);
+    for (size_t i = 0; i < 6; ++i)
+    {
+      const uint32_t relative = data[6 * r + i] - source_base;
+      if (relative >= 4)
+        return false;
+      indices.push_back(base + relative);
+    }
+  }
+  return true;
+}
+
 #endif
 
 } // namespace
+
+void DestroyGpuOpaqueEmit(GpuGreedyEmitState &state)
+{
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  for (const auto name : {state.MaskProgram, state.GreedyProgram, state.EmitProgram, state.PackedEmitProgram})
+    if (name)
+      glDeleteProgram(name);
+  for (const auto name : {state.OccSsbo, state.MaskSsbo, state.BlocksSsbo, state.LightsSsbo, state.RectsSsbo,
+                          state.CountersSsbo, state.VertSsbo, state.IndexSsbo})
+    if (name)
+      glDeleteBuffers(1, &name);
+#endif
+  state = {};
+}
+
+void InspectGpuOpaqueEmitBuffers(const GpuGreedyEmitState &state, TerrainGpuBufferRole role,
+                                 TerrainGpuBufferCensus &out)
+{
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  for (const auto name : {state.OccSsbo, state.MaskSsbo, state.BlocksSsbo, state.LightsSsbo, state.RectsSsbo,
+                          state.CountersSsbo, state.VertSsbo, state.IndexSsbo})
+    out.Add(role, name);
+#else
+  (void)state;
+  (void)role;
+  (void)out;
+#endif
+}
 
 bool EnsureGpuOpaqueEmit(GpuGreedyEmitState &state)
 {
@@ -342,8 +501,9 @@ bool EnsureGpuOpaqueEmit(GpuGreedyEmitState &state)
     return state.MaskProgram != 0 && state.GreedyProgram != 0 &&
            state.EmitProgram != 0;
   }
+  const auto mask_source = FaceMaskComputeSource(false);
   state.InitAttempted = true;
-  state.MaskProgram = CompileCompute(kMaskCompute, "mask");
+  state.MaskProgram = CompileCompute(mask_source.c_str(), "mask");
   state.GreedyProgram = CompileCompute(kGreedyRectCompute, "greedy");
   state.EmitProgram = CompileCompute(kVertexEmitCompute, "emit");
   state.PackedEmitProgram = CompileCompute(kPackedEmitCompute, "packed_emit");
@@ -357,25 +517,9 @@ bool EnsureGpuOpaqueEmit(GpuGreedyEmitState &state)
   glGenBuffers(1, &state.LightsSsbo);
   glGenBuffers(1, &state.RectsSsbo);
   glGenBuffers(1, &state.CountersSsbo);
-  glGenBuffers(1, &state.VertSsbo);
-  glGenBuffers(1, &state.IndexSsbo);
-  glGenBuffers(1, &state.PackedQuadSsbo);
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.RectsSsbo);
   glBufferData(GL_SHADER_STORAGE_BUFFER, kGpuRectsSsboBytes, nullptr,
                GL_DYNAMIC_DRAW);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.VertSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER,
-               static_cast<GLsizeiptr>(kMaxGpuRects * 4 * kGpuVertFloats *
-                                       sizeof(float)),
-               nullptr, GL_DYNAMIC_DRAW);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.IndexSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER,
-               static_cast<GLsizeiptr>(kMaxGpuRects * 6 * sizeof(uint32_t)),
-               nullptr, GL_DYNAMIC_DRAW);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.PackedQuadSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER,
-               static_cast<GLsizeiptr>(kMaxGpuRects * 2 * sizeof(uint32_t)),
-               nullptr, GL_DYNAMIC_DRAW);
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
   return true;
 #endif
@@ -405,58 +549,25 @@ bool TryGpuOpaqueEmitToBatches(GpuGreedyEmitState &state,
   const bool eligible =
       catalog ? SnapshotIsGpuExtractEligible(snapshot, catalog)
               : SnapshotIsGpuExtractEligible(snapshot, registry);
-  if (!eligible || !EnsureGpuOpaqueEmit(state))
+  if (!eligible)
+    return false;
+  const ComputeBufferBindings<5> restore;
+  if (!EnsureGpuOpaqueEmit(state))
+    return false;
+  if (!PrepareBatchInputStores(state))
   {
+    DestroyGpuOpaqueEmit(state);
     return false;
   }
 
   std::vector<BlockId> block_palette;
-  std::vector<uint16_t> block_palette_indices;
-  if (!BuildGpuBlockTypePalette(snapshot, block_palette,
-                                block_palette_indices))
-  {
+  // Only the palette survives the upload. CPU packing sources are retired
+  // before GPU dispatch and the CPU readback/mesh assembly.
+  if (!UploadBatchInputs(state, snapshot, registry, catalog, block_palette))
     return false;
-  }
-
-  std::vector<uint8_t> occ;
-  if (catalog)
-  {
-    BuildPaddedOccupancy(snapshot, catalog, occ);
-  }
-  else
-  {
-    BuildPaddedOccupancy(snapshot, registry, occ);
-  }
-  std::vector<uint32_t> occ_words;
-  PackBytes(occ.data(), occ.size(), occ_words);
-
-  std::vector<uint8_t> padded_lights;
-  BuildPaddedLight(snapshot, padded_lights);
-  std::vector<uint32_t> block_words;
-  std::vector<uint32_t> light_words;
-  PackHalfWords(block_palette_indices.data(), block_palette_indices.size(),
-                block_words);
-  PackBytes(padded_lights.data(), padded_lights.size(), light_words);
 
   const uint32_t volume = static_cast<uint32_t>(CHUNK_VOLUME);
   const uint32_t side = static_cast<uint32_t>(CHUNK_SIZE);
-
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.OccSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER,
-               static_cast<GLsizeiptr>(occ_words.size() * sizeof(uint32_t)),
-               occ_words.data(), GL_DYNAMIC_DRAW);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.MaskSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER,
-               static_cast<GLsizeiptr>(volume * sizeof(uint32_t)), nullptr,
-               GL_DYNAMIC_DRAW);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.BlocksSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER,
-               static_cast<GLsizeiptr>(block_words.size() * sizeof(uint32_t)),
-               block_words.data(), GL_DYNAMIC_DRAW);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.LightsSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER,
-               static_cast<GLsizeiptr>(light_words.size() * sizeof(uint32_t)),
-               light_words.data(), GL_DYNAMIC_DRAW);
 
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, state.OccSsbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, state.MaskSsbo);
@@ -464,42 +575,36 @@ bool TryGpuOpaqueEmitToBatches(GpuGreedyEmitState &state,
   glUniform1ui(glGetUniformLocation(state.MaskProgram, "volume"), volume);
   glUniform1ui(glGetUniformLocation(state.MaskProgram, "side"), side);
   glUniform1ui(glGetUniformLocation(state.MaskProgram, "pad"),
-               static_cast<uint32_t>(kGpuOccPad));
+               static_cast<uint32_t>(kGpuFaceVisibilityPad));
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((volume + 63u) / 64u, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
-  const std::array<uint32_t, 4> zero_counters{0, 0, 0, 0};
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.CountersSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(zero_counters),
-               zero_counters.data(), GL_DYNAMIC_DRAW);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, state.MaskSsbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, state.BlocksSsbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, state.LightsSsbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, state.RectsSsbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, state.CountersSsbo);
   glUseProgram(state.GreedyProgram);
+  glUniform1ui(glGetUniformLocation(state.GreedyProgram, "bakedLight"),
+               snapshot.lightInputs == MeshLightInputs::Baked ? 1u : 0u);
   glUniform1ui(glGetUniformLocation(state.GreedyProgram, "side"), side);
   glUniform1ui(glGetUniformLocation(state.GreedyProgram, "lightPad"),
                static_cast<uint32_t>(kGpuLightPad));
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute(kGpuPlaneWorkgroups, 1, 1);
-  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
 
-  std::array<uint32_t, 4> counters{};
+  CounterWords counters{};
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.CountersSsbo);
   glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(counters),
                      counters.data());
   const uint32_t rect_count = counters[0];
-  if (rect_count == 0)
-  {
-    glUseProgram(0);
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+  if (glGetError() != GL_NO_ERROR || rect_count == 0)
     return false;
-  }
   if (rect_count > kMaxGpuRects)
   {
     LOG(WARNING) << "[GpuGreedyOpaqueEmit] rect overflow " << rect_count;
-    glUseProgram(0);
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
     return false;
   }
 
@@ -511,82 +616,78 @@ bool TryGpuOpaqueEmitToBatches(GpuGreedyEmitState &state,
   glUniform3i(glGetUniformLocation(state.EmitProgram, "chunkCoord"), coord.x,
               coord.y, coord.z);
   glUniform1ui(glGetUniformLocation(state.EmitProgram, "side"), side);
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((rect_count + 63u) / 64u, 1, 1);
-  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
-  glUseProgram(0);
+  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
 
-  struct GpuRectCpu
+  MaterialBatches batches;
   {
-    uint32_t axis, faceSign, slice, u, v, width, height, blockId, lightPacked;
-  };
-  std::vector<GpuRectCpu> rects(rect_count);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.RectsSsbo);
-  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
-                     static_cast<GLsizeiptr>(rects.size() * sizeof(GpuRectCpu)),
-                     rects.data());
-
-  const size_t vert_count = static_cast<size_t>(rect_count) * 4;
-  const size_t index_count = static_cast<size_t>(rect_count) * 6;
-  std::vector<float> vert_data(vert_count * kGpuVertFloats);
-  std::vector<uint32_t> index_data(index_count);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.VertSsbo);
-  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
-                     static_cast<GLsizeiptr>(vert_data.size() * sizeof(float)),
-                     vert_data.data());
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.IndexSsbo);
-  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
-                     static_cast<GLsizeiptr>(index_data.size() *
-                                             sizeof(uint32_t)),
-                     index_data.data());
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
-
-  std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
-  for (uint32_t r = 0; r < rect_count; ++r)
-  {
-    const BlockId id = ResolveGpuBlockTypePaletteIndex(
-        block_palette, rects[r].blockId);
-    if (id == BLOCK_AIR)
-    {
-      out_batches.clear();
+    std::vector<MaterialBatch *> by_rectangle(rect_count);
+    if (!ReadBatchMaterials(state, registry, block_palette, batches, by_rectangle))
       return false;
-    }
-    GreedyMeshBatch &batch = byBlockId[id];
-    batch.blockId = id;
-    batch.Transparent = registry.IsTransparent(id);
-    batch.AlphaCutout =
-        registry.GetRenderStyle(id) == BlockRenderStyle::Cutout;
-    const size_t base_vertex = batch.vertices.size();
-    for (size_t v = 0; v < 4; ++v)
-    {
-      const size_t o = (static_cast<size_t>(r) * 4 + v) * kGpuVertFloats;
-      GreedyMeshVertex vtx;
-      vtx.px = vert_data[o + 0];
-      vtx.py = vert_data[o + 1];
-      vtx.pz = vert_data[o + 2];
-      vtx.faceIndex = vert_data[o + 3];
-      vtx.u = vert_data[o + 4];
-      vtx.v = vert_data[o + 5];
-      vtx.skyLight = vert_data[o + 6];
-      vtx.blockLight = vert_data[o + 7];
-      vtx.wetness = vert_data[o + 8];
-      batch.vertices.push_back(vtx);
-    }
-    for (size_t i = 0; i < 6; ++i)
-    {
-      batch.indices.push_back(static_cast<uint32_t>(base_vertex) +
-                              (index_data[static_cast<size_t>(r) * 6 + i] -
-                               static_cast<uint32_t>(r) * 4));
-    }
+    std::vector<BlockId>().swap(block_palette);
+    // Each readback stages only one stream. The finished vertex vectors are
+    // retained through index assembly, with their exact reserve unchanged.
+    if (!ReadBatchVertices(state, batches, by_rectangle) ||
+        !ReadBatchIndices(state, batches, by_rectangle))
+      return false;
   }
 
-  out_batches.reserve(byBlockId.size());
-  for (auto &entry : byBlockId)
-  {
-    entry.second.blockId = entry.first;
-    out_batches.push_back(std::move(entry.second));
-  }
+  out_batches.reserve(batches.size());
+  for (auto &[id, batch] : batches)
+    out_batches.push_back(std::move(batch.geometry));
   ++gOpaqueEmitGpu;
   return !out_batches.empty();
+#endif
+}
+
+NameStorageEnvelope GpuOpaqueBatchReadbackStorageUpper(size_t rectangles, size_t materials) noexcept
+{
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES) && defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  StlSourceStorage grouping;
+  if (!rectangles || rectangles > kMaxGpuRects || !materials ||
+      materials > rectangles || materials >= kGpuBlockTypePaletteCapacity)
+    return {};
+  using Node = std::_List_node<MaterialBatches::value_type, void *>;
+  static_assert(sizeof(Node) < std::_Big_allocation_threshold);
+  grouping.Add((materials + 1) * sizeof(Node));
+  // At most 1023 materials insert into the default table. The pinned STL
+  // reaches at most 1024 buckets with a possible overlapping 512-bucket table.
+  grouping.Buffer(kGpuBlockTypePaletteCapacity, 2 * sizeof(void *));
+
+  auto materials_phase = grouping;
+  materials_phase.Buffer(kGpuBlockTypePaletteCapacity / 2, 2 * sizeof(void *));
+  materials_phase.Buffer(kGpuBlockTypePaletteCapacity, sizeof(BlockId));
+  materials_phase.Buffer(rectangles, sizeof(MaterialBatch *));
+  materials_phase.Buffer(rectangles, sizeof(GpuRectCpu));
+
+  const auto geometry_requests = [=](StlSourceStorage &phase, size_t bytes_per_rect) {
+    const auto min_large = (std::_Big_allocation_threshold + bytes_per_rect - 1) / bytes_per_rect;
+    phase.Add(rectangles * bytes_per_rect);
+    phase.Add((std::min)(materials, rectangles / min_large) * std::_Non_user_size);
+  };
+  auto vertices_phase = grouping;
+  vertices_phase.Buffer(rectangles, sizeof(MaterialBatch *));
+  vertices_phase.Buffer(rectangles, 4 * kGpuVertFloats * sizeof(float));
+  geometry_requests(vertices_phase, 4 * sizeof(GreedyMeshVertex));
+
+  auto indices_phase = grouping;
+  indices_phase.Buffer(rectangles, sizeof(MaterialBatch *));
+  indices_phase.Buffer(rectangles, 6 * sizeof(uint32_t));
+  geometry_requests(indices_phase, 4 * sizeof(GreedyMeshVertex));
+  geometry_requests(indices_phase, 6 * sizeof(uint32_t));
+
+  auto delivery = grouping;
+  geometry_requests(delivery, 4 * sizeof(GreedyMeshVertex));
+  geometry_requests(delivery, 6 * sizeof(uint32_t));
+  delivery.Buffer(materials, sizeof(GreedyMeshBatch));
+  return {(std::max)({materials_phase.bytes.requested, vertices_phase.bytes.requested,
+                     indices_phase.bytes.requested, delivery.bytes.requested}),
+          StlSourceStorage::SupportedProfile(), false};
+#else
+  (void)rectangles;
+  (void)materials;
+  return {};
 #endif
 }
 

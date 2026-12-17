@@ -1,8 +1,9 @@
 #ifndef JOB_STAGE_TRACE_H
 #define JOB_STAGE_TRACE_H
 
-#include <cstdint>
+#include "World/Diagnostics/BoundFieldPixelEvidence.h"
 #include <cstddef>
+#include <cstdint>
 #include <string>
 
 namespace cutum
@@ -24,6 +25,7 @@ enum class JobStage : uint8_t
   GpuKicked,
   GpuCountersReady,
   GpuReady,
+  AwaitingLight,
   Count
 };
 
@@ -152,7 +154,14 @@ enum class MeshRevisionBumpReason : uint8_t
   PriorityWorldStreamingCommit,
   PriorityWorldCoreCommit,
   FaceDebtMaterialRetry,
-  PriorityLightDependencyRepair
+  PriorityLightDependencyRepair,
+  InvalidatePublishedLightRetry,
+  InvalidateOrphanedBuild,
+  InvalidateImmediateRebuild,
+  InvalidateDeferredEdit,
+  InvalidateImmediateEdit,
+  InvalidateSynchronousBuild,
+  InvalidateEditNeighborhood,
 };
 
 struct DemandTransitionSpan
@@ -815,9 +824,21 @@ struct VisualBlackTraceRecord
   uint64_t renderer_pixel_opaque_published_geom_rev{0};
   uint64_t renderer_pixel_opaque_published_light_rev{0};
   uint64_t renderer_pixel_opaque_field_light_rev{0};
+  uint64_t renderer_pixel_opaque_field_incarnation{0};
   uint32_t renderer_pixel_opaque_source_index_count{0};
-  /// Barycentrically interpolated source light at the closest CPU mesh
-  /// triangle to the opaque depth hit; only valid within the match radius.
+  /// Closest CPU mesh triangle or actual packed draw-SSBO quad light at the
+  /// opaque depth hit; source kind and payload validity disambiguate paths.
+  /// 0=unobserved,1=CPU published vertices,2=actual packed draw SSBO words.
+  uint8_t renderer_pixel_opaque_light_source_kind{0};
+  // Primary CPU batch, witness, binding, eligible, ray, proximity, plane, frame cap.
+  uint8_t renderer_pixel_primary_stages{0};
+  uint16_t renderer_pixel_primary_depth_steps{65535};
+  BoundFieldPixelEvidence renderer_pixel_opaque_bound_field;
+  uint8_t renderer_pixel_opaque_source_candidate_chunks{0};
+  uint8_t renderer_pixel_opaque_source_neighbor_matches{0};
+  uint8_t renderer_pixel_opaque_source_neighbor_recovered{0};
+  uint8_t renderer_pixel_opaque_packed_light_payload_valid{0};
+  uint32_t renderer_pixel_opaque_packed_light_quad_count{0};
   uint8_t renderer_pixel_opaque_vertex_light_valid{0};
   int32_t renderer_pixel_opaque_vertex_light_block_id{-1};
   int32_t renderer_pixel_opaque_vertex_light_face_index{-1};

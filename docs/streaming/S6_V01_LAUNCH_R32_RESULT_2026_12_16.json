@@ -1,0 +1,356 @@
+{
+  "status": "R32_CPU_WRONG_BINDING_HEALTHY_PASS_EXPECTED_FAIL_RESTORED_PASS_AGGREGATE_UNTESTED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R32_2026_12_16.json",
+    "sha256": "49b0d0474ea568d95c7b1ef3b89d99ffd8776ce231500daef8001d4873f7f2e6",
+    "bytes": 5667
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_binding_optimized.py",
+      "sha256": "b19334bb209a709991a429e0e9fdacabe0e674ee26bca93dc1a3575e7df32e7b",
+      "bytes": 1775
+    }
+  ],
+  "healthy": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r31\\analysis.json",
+    "sha256": "785c42110f16d00ae17f0328ea395613d278b66ef287cc73497d139ccc0addd7",
+    "bytes": 9811
+  },
+  "artifacts": {
+    "one-fault": {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r32\\one-fault.json",
+        "sha256": "bd798ae149567791b8ffe20872f74905ba1c6b43478c356f2b0da492bfa6151a",
+        "bytes": 6751
+      },
+      "identity": {
+        "source": "5af8219bcfb41728716efd36a4eea4833f7ceca1779a71492c86d4b7f7967517",
+        "exe": "d32029df84ed8b09a08de3456a2e917596ca44a49e3533549987b99f75807498"
+      },
+      "build": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r32\\one-fault-build.log",
+        "sha256": "ea96fdda411a37b560274e4ce6407cba4f0b00b7ce2c6ca3a11bd244cbf6840c",
+        "bytes": 16084
+      },
+      "run": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r32\\one-fault.log",
+        "sha256": "9301b56facf189d3ec24e894b5ad555eb3e1a32a12f63f16e46d0121d3bd07d8",
+        "bytes": 4908
+      }
+    },
+    "exact-restored": {
+      "report": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r32\\exact-restored.json",
+        "sha256": "cf803954c3a09371aee2587f89e5b2e517780f24039783e5c990a9a57d070f79",
+        "bytes": 7765
+      },
+      "identity": {
+        "source": "e608d814964637ecc051736b495281fcdf2b37e8d4ba82f8c951a394dab5480a",
+        "exe": "a79300a5a3d9a3b98d4e4ddc5a96b424fd20a17caaf5fe83abe41e1d517fdd1a"
+      },
+      "build": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r32\\exact-restored-build.log",
+        "sha256": "8765f543eba7539c94cdfd38c89c08f5c443d34cdf80f38eab2d48e5615bf715",
+        "bytes": 16084
+      },
+      "run": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r32\\exact-restored.log",
+        "sha256": "443db241de5cd1a556795226ad802088685f12170958c347efd600cdecde39cc",
+        "bytes": 4908
+      }
+    }
+  },
+  "comparison": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r32\\comparison.json",
+    "sha256": "e9109b15edacce9af48cf32eb1f1d619cae60ea1cb6494628fd65c77e5928cca",
+    "bytes": 7524
+  },
+  "results": {
+    "healthy": {
+      "markers": [],
+      "original_draw": "PASS",
+      "camera": "PASS",
+      "faults": 0,
+      "draw": {
+        "schema": "engine-source-hole-draw-reference.v1",
+        "status": "PASS",
+        "reason": "frame_bound_source_hole_transport",
+        "scope": "One verified glowstone-to-AIR action: declared-voxel light transport, ordinary floor and five new hole faces, same-frame GPU binding and independently witnessed constant opaque normal-color RGB; no roof/wall/whole-screen/wet/transparency/backend/latency acceptance",
+        "action_frame": 961,
+        "world_epoch": 4,
+        "counts": {
+          "before": {
+            "rows": 1780,
+            "field_checked": 766,
+            "field_faults": 0,
+            "field_unjoined": 0,
+            "missing_bound": 0,
+            "source_effect": 225,
+            "rgb_checked": 729,
+            "rgb_faults": 0,
+            "unwitnessed": 0,
+            "geometry_faults": 0
+          },
+          "after": {
+            "rows": 13000,
+            "field_checked": 3883,
+            "field_faults": 0,
+            "field_unjoined": 0,
+            "missing_bound": 0,
+            "source_effect": 146,
+            "rgb_checked": 3288,
+            "rgb_faults": 0,
+            "unwitnessed": 0,
+            "geometry_faults": 0
+          }
+        },
+        "unordered_action_rows": 0,
+        "field_hole_faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "rgb_hole_faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "draw_sources": {
+          "before": {
+            "1": 766
+          },
+          "after": {
+            "1": 3883
+          }
+        },
+        "missing_coverage": [],
+        "examples": []
+      },
+      "perf": "82fed29bca70b1b193eb27c0d91aa72d830fcc3424cc44ddf031ded63cedfeaa",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      }
+    },
+    "one-fault": {
+      "markers": [
+        {
+          "current": 3599,
+          "donor": 3479,
+          "packed": 112,
+          "field": {
+            "schema": "bound-section-light-pixel.v1",
+            "requested": true,
+            "captured": true,
+            "valid": true,
+            "cpu_matches": true,
+            "packed": 112,
+            "program": 25,
+            "atlas_texture": 124,
+            "table_texture": 302,
+            "handle": [
+              542,
+              1,
+              1,
+              0
+            ],
+            "frame_epoch": 3479,
+            "world_epoch": 4,
+            "field_incarnation": 24150,
+            "field_revision": 1,
+            "geometry_incarnation": 4505,
+            "geometry_content": 4096,
+            "draw_table": false,
+            "draw_table_buffer": 0,
+            "draw_table_row": 0,
+            "indirect_buffer": 0,
+            "indirect_command": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "geometry_command": [
+              12,
+              37320,
+              24844
+            ]
+          }
+        }
+      ],
+      "original_draw": "FAIL",
+      "camera": "PASS",
+      "faults": 0,
+      "draw": {
+        "schema": "engine-source-hole-draw-reference.v1",
+        "status": "PASS",
+        "reason": "frame_bound_source_hole_transport",
+        "scope": "One verified glowstone-to-AIR action: declared-voxel light transport, ordinary floor and five new hole faces, same-frame GPU binding and independently witnessed constant opaque normal-color RGB; no roof/wall/whole-screen/wet/transparency/backend/latency acceptance",
+        "action_frame": 982,
+        "world_epoch": 4,
+        "counts": {
+          "before": {
+            "rows": 1780,
+            "field_checked": 644,
+            "field_faults": 0,
+            "field_unjoined": 0,
+            "missing_bound": 0,
+            "source_effect": 219,
+            "rgb_checked": 620,
+            "rgb_faults": 0,
+            "unwitnessed": 0,
+            "geometry_faults": 0
+          },
+          "after": {
+            "rows": 13000,
+            "field_checked": 3844,
+            "field_faults": 0,
+            "field_unjoined": 0,
+            "missing_bound": 0,
+            "source_effect": 149,
+            "rgb_checked": 3268,
+            "rgb_faults": 0,
+            "unwitnessed": 0,
+            "geometry_faults": 0
+          }
+        },
+        "unordered_action_rows": 0,
+        "field_hole_faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "rgb_hole_faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "draw_sources": {
+          "before": {
+            "1": 644
+          },
+          "after": {
+            "1": 3844
+          }
+        },
+        "missing_coverage": [],
+        "examples": []
+      },
+      "perf": "60e73be8165e72e09d47815f52e3dea0063dd858753d26f4fc05a17ce74a532c",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      }
+    },
+    "exact-restored": {
+      "markers": [],
+      "original_draw": "PASS",
+      "camera": "PASS",
+      "faults": 0,
+      "draw": {
+        "schema": "engine-source-hole-draw-reference.v1",
+        "status": "PASS",
+        "reason": "frame_bound_source_hole_transport",
+        "scope": "One verified glowstone-to-AIR action: declared-voxel light transport, ordinary floor and five new hole faces, same-frame GPU binding and independently witnessed constant opaque normal-color RGB; no roof/wall/whole-screen/wet/transparency/backend/latency acceptance",
+        "action_frame": 720,
+        "world_epoch": 4,
+        "counts": {
+          "before": {
+            "rows": 1460,
+            "field_checked": 734,
+            "field_faults": 0,
+            "field_unjoined": 0,
+            "missing_bound": 0,
+            "source_effect": 158,
+            "rgb_checked": 692,
+            "rgb_faults": 0,
+            "unwitnessed": 0,
+            "geometry_faults": 0
+          },
+          "after": {
+            "rows": 13320,
+            "field_checked": 4103,
+            "field_faults": 0,
+            "field_unjoined": 0,
+            "missing_bound": 0,
+            "source_effect": 181,
+            "rgb_checked": 3603,
+            "rgb_faults": 0,
+            "unwitnessed": 0,
+            "geometry_faults": 0
+          }
+        },
+        "unordered_action_rows": 0,
+        "field_hole_faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "rgb_hole_faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "draw_sources": {
+          "before": {
+            "1": 734
+          },
+          "after": {
+            "1": 4103
+          }
+        },
+        "missing_coverage": [],
+        "examples": []
+      },
+      "perf": "07f3ee93616923ce505df8158aea7198cfeaa99975d50a279ebeee6811d82fac",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "world_actions": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      }
+    }
+  },
+  "restored_source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+    "sha256": "e608d814964637ecc051736b495281fcdf2b37e8d4ba82f8c951a394dab5480a",
+    "bytes": 468895
+  },
+  "scope": "R31 healthy and two new CPU Full direct saved routes. One previous frame GPU capture at pixel 864,405, exact donor confirmed. Original failure retained. Only frame number corrected offline to verify unrelated properties. Both new smoke exits 2, visual/performance UNTESTED. R29B timeouts retained. Source restored exactly and rebuilt. No aggregate matrix acceptance."
+}

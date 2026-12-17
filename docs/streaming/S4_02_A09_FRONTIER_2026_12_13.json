@@ -1,0 +1,20 @@
+{
+  "base": "2bdbd2ad0",
+  "inputs": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-epoch-r1\\join.json",
+    "sha256": "8449a1fc20431346131473ad98601e748be9c754e25a046791c427c81dbd5a79",
+    "bytes": 81068
+  },
+  "command": "python -B docs/streaming/readers/a09_frontier.py",
+  "timeout_seconds": 60,
+  "artifact": "build\\desktop-msvc\\a09-epoch-r1\\frontier.json",
+  "cases": [
+    "stock 9 periods",
+    "cpu 12 periods"
+  ],
+  "gates": [
+    "Verify prior perf hashes and longest runs. Preserve 4s FAIL.",
+    "Separate selected and valid radius witnesses. Require unique first publication per selected coordinate and exact start/build joins. Report missing stages explicitly.",
+    "Reject mismatched identities and reversed time. Do not infer queue admission from worker start. No A09 acceptance."
+  ]
+}

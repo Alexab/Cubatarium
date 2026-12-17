@@ -1,0 +1,26 @@
+{
+  "status": "REGISTERED_BEFORE_C04_CLOSURE_VARIANTS",
+  "parent": "S4_02_M06_K02_CREATOR_C04_EXECUTION_CONTRACT_2026_12_12.json",
+  "scope": "Same8 cases, strengthen actual AS03 and AS04 closure; production remains frozen at pilot implementation.",
+  "AS03_variants": [
+    "copied actual pipeline payload with numeric footprint but no publication observer",
+    "actual pipeline output declared under a distinct live result owner; same coordinate/ticket numbers do not establish ownership",
+    "actual custom raw output with no private pipeline declaration",
+    "actual production output with missing consumer ingress"
+  ],
+  "AS04_variants": [
+    "first allocation refusal keeps both results",
+    "second allocation refusal preserves earlier committed terrain and exact remaining result",
+    "seven cold parked outputs plus one resident output with queued resident continuation; refusal while earlier held_result exists preserves all8 physical results"
+  ],
+  "AS04_recovery_allocation_gate": "Keep stack-owned optional ordinary-new refusal scope active from the real allocation hook until caller catches Tick exception; recovery must request0 ordinary allocations. No reset in a production getter.",
+  "commands": "Existing generation-context route and all registered affected Release routes, fresh append-only creator-c04-r2 artifact and canonical provenance.",
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "case_process": 1200,
+    "canonical_build": 2400
+  },
+  "C04_complete": false,
+  "K02_complete": false,
+  "M06_complete": false
+}

@@ -1,0 +1,62 @@
+{
+  "head": "88c4f28ab83a0da2377df0e2dcbd372b2e89961f",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-delivery-r2\\postcommit-witness.json",
+    "sha256": "ccd5b20bfe0293f232815d86b7e1ba5ad1f749cebb685ccde1b1e72a37f4be06",
+    "bytes": 3320
+  },
+  "scope": "Q10 pending map backing, signed slice ownership, cooldown, save completions and edit revisions on actual A05 inputs.",
+  "cases": [
+    "32 plans, cancellation, 224 cooldowns plus 32 real plans, retry exhaustion at 256, expiry and readmission. Price hash tables, consumed sets and AIR receipts. Cancellation tokens shared with IO tracked separately.",
+    "128 pending saves with 256 credits, queued and ready parity, second wave with 256 stamps, consumed, retry after temporary failure. Price pending, veto, receipts, operation sets and strings including retained buckets, exclude shared catalog.",
+    "A05 live-world producer union with Q08 FIFO96 and pending read/save/veto. Two successive public edits of the same column, later edit while older ACK ready, dirty flag retained through old ACK, current revision required for unloading. Zero allocations during storage observation."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "read": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-read-admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\read.json"
+    ],
+    "save": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-save-admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\save.json"
+    ],
+    "union": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--column-metadata-producer-bound",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1\\union.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1800,
+    "read": 300,
+    "save": 300,
+    "union": 300
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a07-q10-pending-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "read.json",
+    "save.json",
+    "union.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a07_q10_pending.py",
+  "reader_timeout": 120,
+  "acceptance": "Frozen Release sources, all original admission and union gates plus pending joins and revision checks. Do not equate phase observations with global limits or A07 closure."
+}

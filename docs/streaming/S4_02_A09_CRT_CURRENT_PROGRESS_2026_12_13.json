@@ -1,0 +1,506 @@
+{
+  "status": "PASS_W55_W56_SELECTED_MSVC_195237029_ONLY_W57_UNSUPPORTED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_CRT_NATIVE_2026_12_13.json",
+    "sha256": "e4a94148feab3e8ee146728674c1106c9da7e64d208ead23ac4f4cec3bfb2554",
+    "bytes": 1774
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_crt_current.py",
+    "sha256": "fad18bd2d616d14b2922679c7bf2bcf3a89e6d631b50272852aa8259beb12610",
+    "bytes": 3303
+  },
+  "native_reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_stack_overlap.py",
+    "sha256": "5293b25767fa593f5f360d7a79412ef515d8df2ea584daed149226476b47fc77",
+    "bytes": 4725
+  },
+  "result": {
+    "summary": {
+      "pid": 6336,
+      "world": "EngineSmoke_2b8765bc82094ec7a93561a85dd9e49f",
+      "phases": {
+        "before_window_initialization": {
+          "active": 1,
+          "reserved": 1048576,
+          "committed_within_reserved": 77824,
+          "guard_within_committed": 12288,
+          "template_within_loader": 35288,
+          "by_role": {
+            "main": 1
+          }
+        },
+        "after_window_initialization": {
+          "active": 1,
+          "reserved": 1048576,
+          "committed_within_reserved": 106496,
+          "guard_within_committed": 12288,
+          "template_within_loader": 35288,
+          "by_role": {
+            "main": 1
+          }
+        },
+        "before_owner_release": {
+          "active": 25,
+          "reserved": 26214400,
+          "committed_within_reserved": 1380352,
+          "guard_within_committed": 307200,
+          "template_within_loader": 882200,
+          "by_role": {
+            "audio": 1,
+            "job_pool": 23,
+            "main": 1
+          }
+        },
+        "after_owner_release": {
+          "active": 1,
+          "reserved": 1048576,
+          "committed_within_reserved": 552960,
+          "guard_within_committed": 12288,
+          "template_within_loader": 35288,
+          "by_role": {
+            "main": 1
+          }
+        },
+        "after_context_destroy": {
+          "active": 1,
+          "reserved": 1048576,
+          "committed_within_reserved": 552960,
+          "guard_within_committed": 12288,
+          "template_within_loader": 35288,
+          "by_role": {
+            "main": 1
+          }
+        }
+      },
+      "incomplete": {},
+      "smoke": "UNTESTED",
+      "controls_rejected": 20
+    },
+    "changes": {
+      "after_window_initialization": {},
+      "before_owner_release": {
+        "audio": {
+          "entered": 1,
+          "retired": 0,
+          "borrowed": 0
+        },
+        "frame_capture": {
+          "entered": 1,
+          "retired": 1,
+          "borrowed": 0
+        },
+        "job_pool": {
+          "entered": 23,
+          "retired": 0,
+          "borrowed": 0
+        }
+      },
+      "after_owner_release": {
+        "audio": {
+          "entered": 0,
+          "retired": 1,
+          "borrowed": 0
+        },
+        "job_pool": {
+          "entered": 0,
+          "retired": 23,
+          "borrowed": 0
+        }
+      },
+      "after_context_destroy": {}
+    },
+    "controls": [
+      "peak bytes",
+      "slots",
+      "retirement"
+    ],
+    "pool": {
+      "before_window_initialization": {
+        "callers": 1,
+        "covered": true,
+        "epoch": 1,
+        "stable": true,
+        "workers": 0
+      },
+      "after_window_initialization": {
+        "callers": 1,
+        "covered": true,
+        "epoch": 1,
+        "stable": true,
+        "workers": 0
+      },
+      "before_owner_release": {
+        "callers": 1,
+        "covered": true,
+        "epoch": 8,
+        "stable": true,
+        "workers": 23
+      },
+      "after_owner_release": {
+        "callers": 1,
+        "covered": true,
+        "epoch": 15,
+        "stable": true,
+        "workers": 0
+      },
+      "after_context_destroy": {
+        "callers": 1,
+        "covered": true,
+        "epoch": 15,
+        "stable": true,
+        "workers": 0
+      }
+    },
+    "reservation_peak": {
+      "owners": {
+        "audio": {
+          "active": 1,
+          "reserved_bytes": 1048576
+        },
+        "fluid_summary": {
+          "active": 0,
+          "reserved_bytes": 0
+        },
+        "frame_capture": {
+          "active": 1,
+          "reserved_bytes": 1048576
+        },
+        "frame_watchdog": {
+          "active": 0,
+          "reserved_bytes": 0
+        },
+        "job_pool": {
+          "active": 23,
+          "reserved_bytes": 24117248
+        },
+        "main": {
+          "active": 1,
+          "reserved_bytes": 1048576
+        },
+        "profiler": {
+          "active": 0,
+          "reserved_bytes": 0
+        },
+        "profiler_timer": {
+          "active": 0,
+          "reserved_bytes": 0
+        },
+        "sky_field": {
+          "active": 0,
+          "reserved_bytes": 0
+        }
+      },
+      "reserved_bytes": 27262976,
+      "revision": 26
+    },
+    "scope": "Peak registered reservation only. Pool slots sampled at checkpoints only. No commit peak, provider storage or cross-run maximum inferred."
+  },
+  "threads": {
+    "exe_tls_raw_per_thread": 35288,
+    "exe_tls_template_payload": 882200,
+    "exe_tls_zero_fill_per_thread": 0,
+    "launch_parameter_requested_upper": 960,
+    "main_vcrt_static_bytes": 128,
+    "primary_scopes": 25,
+    "schema": "windows-crt-thread-storage.v1",
+    "status": "PASS",
+    "time_scratch_requested_upper": 2850,
+    "ucrt_ptd_requested_upper": 24200,
+    "vcrt_worker_ptd_requested_upper": 3072,
+    "whole_runtime_complete": false,
+    "worker_scopes": 24
+  },
+  "locale": {
+    "calling_locale_root_requested_bytes": 344,
+    "calling_multibyte_root_requested_bytes": 552,
+    "calling_thread_initial_locale": false,
+    "calling_thread_initial_multibyte": false,
+    "calling_thread_private_mode": false,
+    "initial_named_bytes_per_image": 3308,
+    "schema": "windows-crt-locale-storage.v1",
+    "snapshot_requested_bytes": 16,
+    "status": "PASS",
+    "whole_runtime_complete": false
+  },
+  "loader_status": "UNSUPPORTED",
+  "fixtures": {
+    "locale": {
+      "explicit_c_retired": true,
+      "explicit_c_root_requests": [
+        16,
+        344,
+        552
+      ],
+      "invalid_rejected": true,
+      "main_locale_preserved": true,
+      "main_locale_request": 344,
+      "main_multibyte_request": 552,
+      "numeric_live_blocks_after_first_release": 9,
+      "numeric_live_blocks_after_join": 9,
+      "numeric_live_blocks_after_last_release": 0,
+      "numeric_query_published_request": 344,
+      "numeric_selected_requests": [
+        344,
+        152,
+        4,
+        4,
+        2,
+        2,
+        4,
+        4,
+        4
+      ],
+      "shared_initial_named_bytes": 3308,
+      "shared_initial_pair": true,
+      "snapshot_request": 16,
+      "status": "PASS"
+    },
+    "threads": {
+      "asctime_request": 26,
+      "exe_tls_raw_per_thread": 31505,
+      "exe_tls_zero_fill_per_thread": 0,
+      "first_exception_initialized_vcrt": [
+        true,
+        true
+      ],
+      "gmtime_request": 36,
+      "launch_parameter_request": 40,
+      "main_vcrt_is_static": true,
+      "remaining_heap_blocks_after_join": 0,
+      "status": "PASS",
+      "tls_initialization_isolated": true,
+      "ucrt_ptd_request": 968,
+      "vcrt_worker_ptd_request": 128,
+      "verified_live_heap_blocks": 12,
+      "wasctime_request": 52,
+      "workers": 2
+    }
+  },
+  "profile": {
+    "threads": {
+      "layout": {
+        "ucrt_ptd": 968,
+        "vcrt_ptd": 128,
+        "launch_parameter": 40,
+        "errno_offset": 32,
+        "context_offset": 960,
+        "time_tm": 36,
+        "msvc_full_version": 195237029
+      },
+      "declarations": 6,
+      "sha256": {
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\inc\\corecrt_internal.h": "bad095a8a91e6cb55d7e28083ccb9db5ffbfa53d18668b9448acff284985e936",
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\crt\\src\\vcruntime\\vcruntime_internal.h": "ed712ca547bee627ac879432a778eaac75f6da625909a5eb3eb4da0a9881d6a9",
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\crt\\src\\vcruntime\\internal_shared.h": "395eb3917bae0ab6128ed63da4a4e047d4a5c0a352e60bbd2d9f0f22d7873f59",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\internal\\per_thread_data.cpp": "8468964268ff34390eeb32807e55ab963b4bae300c137c56c828a59cc8a5b164",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\startup\\thread.cpp": "3cff42d063e539a8e786f5365161231ca3dc7381c544cdae4aaa99111002c441",
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\crt\\src\\vcruntime\\per_thread_data.cpp": "9a3e101c56b39c654687c8fe519a3fbd7da1b9d090c634b61383b360184a3439",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\heap\\heap_handle.cpp": "19d2a56dfd178bf236109102b99e2abda1319e10dd08065cb2affee4422092aa",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\time\\gmtime.cpp": "f523c5391ff5574da0007be649336dde6c08e6ddf9311d07c66b539b11c5fade",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\time\\asctime.cpp": "96ba1e7c8d5bdae6a18526fceda71eaef0679a16eca4d78a72ce166b403860cc",
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\thread": "e56bde2e9f035c57bc8e24aa7f08393d2422d21f74090df4fea2b4d03791d730"
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe",
+        "/nologo",
+        "/MT",
+        "/O2",
+        "/DNDEBUG",
+        "/std:c++17",
+        "/EHsc",
+        "/IC:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include",
+        "/IC:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt",
+        "/IC:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um",
+        "/IC:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\shared",
+        "/FoC:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\s4-crt-threads-layout.obj",
+        "/FeC:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\s4-crt-threads-layout.exe",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\s4-crt-threads-layout.cpp",
+        "/link",
+        "/LIBPATH:C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\lib\\x64",
+        "/LIBPATH:C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\ucrt\\x64",
+        "/LIBPATH:C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64"
+      ],
+      "compiler": "87b094e4fb3c646247b8eb515b5daa4fd73f991fe7cc42e98c0c9e3d3805d6fb",
+      "probe": "0380afc8fac3337a420a8555d0221fcb5f72e2dcbe1c64ec025a6d933eeba831",
+      "executable": "9b5d42fe54e1251968347709970c33f5db75628733b3d36171671233711c4439"
+    },
+    "locale": {
+      "layout": {
+        "pair": 16,
+        "locale_data": 344,
+        "multibyte_data": 552,
+        "lc_time": 704,
+        "lconv": 152,
+        "ctype": 768,
+        "case_maps": 768,
+        "c_label": 4,
+        "lconv_offset": 248,
+        "intl_ref_offset": 224,
+        "numeric_ref_offset": 232
+      },
+      "declarations": 4,
+      "sha256": {
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\inc\\corecrt_internal.h": "bad095a8a91e6cb55d7e28083ccb9db5ffbfa53d18668b9448acff284985e936",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\locale\\nlsdata.cpp": "bd5189d3c498bcf219de4db95f0e2f391cb5f797b8642af358fb4e35059f26be",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\locale\\ctype.cpp": "83f44cd1994216eaa2a6de606367e3bef4a04d8f09b2d4d724a68e91e9bd2c05",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\locale\\wsetlocale.cpp": "68fc11d5f217289d41b35267887e0c956fdc645bdce5894cbc05087516f499af",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\locale\\locale_refcounting.cpp": "e59b40fe18f771c1f204797246cc4352115e8c3e35e18188301c7a7f1b6d8ce4",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\locale\\initnum.cpp": "8c133861df6d4c3ee98e8bd2fc9c526035dd3419112eb2128855c9bf1c4f3bca",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\mbstring\\mbctype.cpp": "1905612413f893388c1bbeec47df7eb51099384d00085c0a648203a4acd4443a"
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe",
+        "/nologo",
+        "/MT",
+        "/O2",
+        "/DNDEBUG",
+        "/std:c++17",
+        "/IC:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include",
+        "/IC:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt",
+        "/IC:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um",
+        "/IC:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\shared",
+        "/FoC:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\s4-crt-locale-layout.obj",
+        "/FeC:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\s4-crt-locale-layout.exe",
+        "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\s4-crt-locale-layout.cpp",
+        "/link",
+        "/LIBPATH:C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\lib\\x64",
+        "/LIBPATH:C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\ucrt\\x64",
+        "/LIBPATH:C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64"
+      ],
+      "compiler": "87b094e4fb3c646247b8eb515b5daa4fd73f991fe7cc42e98c0c9e3d3805d6fb",
+      "probe": "cc15f3b232b2942023e2f1379a1d29535dad1cf7687e8b2519e328216febad47",
+      "executable": "9012ac6683041d2e01def05e2220b4c138fde32ab8c17273fe718e16c81b7891"
+    },
+    "libraries": {
+      "LIBUCRT.LIB": {
+        "path": "C:\\PROGRAM FILES (X86)\\WINDOWS KITS\\10\\LIB\\10.0.26100.0\\UCRT\\X64\\LIBUCRT.LIB",
+        "sha256": "c3a20426b5142bfd0848468a3b95c47440759f0391ef2764e5020672811803cb"
+      },
+      "LIBVCRUNTIME.LIB": {
+        "path": "C:\\PROGRAM FILES\\MICROSOFT VISUAL STUDIO\\18\\COMMUNITY\\VC\\TOOLS\\MSVC\\14.52.37025\\LIB\\X64\\LIBVCRUNTIME.LIB",
+        "sha256": "4af4da72047bd579ef45a3c75fda7c16ee6e2f441c72e32770b3c113c2595a1f"
+      }
+    },
+    "loader_profile": "NOT_QUALIFIED",
+    "remaining": [
+      [
+        "Pending or retiring thread launch contexts outside registration",
+        "Locale and other scratch reachable through CRT records",
+        "Loader TLS backing and extra modules/fibers",
+        "Kernel thread and driver memory",
+        "Full process composition and matched performance matrix"
+      ],
+      [
+        "Other CRT or STL locale owners",
+        "String pools and unselected locale data and transition peaks",
+        "Loader TLS backing, other modules and external thread or driver memory",
+        "Full process and performance matrix"
+      ],
+      [
+        "Other loaded image TLS and loader vectors",
+        "Unregistered and transitional threads, fibers and retirement outside the fixture",
+        "Shared heap segments and allocator fragmentation, process-exit and GPU or driver storage",
+        "Full process and performance matrix"
+      ]
+    ]
+  },
+  "source": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\WindowsCrtThreadStorage.h",
+      "sha256": "e9b8bf61dd09ca8c09db6ceb6bcad8362569d27c70764462f89bb8572fb80139",
+      "bytes": 3594
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\WindowsCrtLocaleStorage.h",
+      "sha256": "973ae85fbafbd605c0a99c90a0000458566246fffa95365daca38281ced95af6",
+      "bytes": 2525
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\AsyncIoStorageTest.cpp",
+      "sha256": "b18bf0eb355693d4efe031dbc77c2939aaeb1d01d70dcb99968f0cbb40aef0cc",
+      "bytes": 30345
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WindowsCrtThreadFixture.h",
+      "sha256": "5c65fdac9311e7002237a76d1bc2c0a8910791d3c501d575e908d4054eb727cd",
+      "bytes": 8316
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\WindowsCrtLocaleFixture.h",
+      "sha256": "3c7a0f35d3f4ab2261c5f90fd0fed203b5e69d2a608f7fbbbc3962c81887895d",
+      "bytes": 9256
+    }
+  ],
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\test-build.log",
+      "sha256": "b4f463eb7820b3075053c828928fa73c9a8184ee216415306d6c498abcbddb5e",
+      "bytes": 16425
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\build.log",
+      "sha256": "a2d9c52695725b96c7b332e33356a35e442c0ce2ce948c6f9aac8aa5bcfc0143",
+      "bytes": 15978
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\release-provenance.json",
+      "sha256": "bcb3a57f8797d6b7bcddb344cabdc2eb04405e1a1d52cba33f2cec93603ed097",
+      "bytes": 363806
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\first.json",
+      "sha256": "66c93538ec0779ab2cf1eac837da0bb99a8c8b347dc7ba8818ca5124938b5939",
+      "bytes": 1286
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\repeat.json",
+      "sha256": "66c93538ec0779ab2cf1eac837da0bb99a8c8b347dc7ba8818ca5124938b5939",
+      "bytes": 1286
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\native.log",
+      "sha256": "2c0c2e766c7da45a7fb7351d05309f24fae30c05a94071a453dca9bebb8c5d0c",
+      "bytes": 2566
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\native\\route.json",
+      "sha256": "ac9bc2a46cdad92204e74c7e698c282c11b1d6359577b2ef3f919823c7c27618",
+      "bytes": 382864
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\native\\flight_sim_report.json",
+      "sha256": "3112df7d717779a4b160ae0c81e35d57110cd6680992756e7b692a07447c1d12",
+      "bytes": 682364
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\native\\smoke-verdict.json",
+      "sha256": "fc2b2c40cc5bbd3a3a59cacc490608187f3476e5b33ec8e022321c37d21d61a9",
+      "bytes": 3273
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\native\\desktop-normal-shutdown.json",
+      "sha256": "495c040a09a84fb138c542af3baf17ca210fb1e6a95a2c100acd4a9e3c82ad1b",
+      "bytes": 1570657
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-crt-current-r1\\layout.json",
+      "sha256": "f5082b7307c1e63241238b22dfdebda263e199cd4f769fa198803cece177a12c",
+      "bytes": 8088
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\async_io_storage_test.dir\\Release\\async_io.16C6BEC4.tlog\\link.read.1.tlog",
+      "sha256": "8209f230e44137a71f3eb4ab047480d75c3edfdfb8506601abdd02e5e9c414af",
+      "bytes": 201674
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Cubatarium.dir\\Release\\Cubatarium.tlog\\link.read.1.tlog",
+      "sha256": "36c57f161f982a4e79a51c75887209c1354fa80e73edd1a6b3a276177996572d",
+      "bytes": 201940
+    }
+  ],
+  "scope": "W261 startup only, smoke UNTESTED. Current selected static runtime layout and tracked lifetimes only. Linked executable template nested within loader backing. No transfer of historical runtime widths, provider-wide or whole-process acceptance.",
+  "next_action": "S4.02 A09/A10 P_THREAD W57: qualify executable TLS backing independently from W55/W56 on current Release, without enabling W75-W77 or any new OS/disk enumeration. Preserve W58 FAIL, motion FAIL, V01 conflicts, V12 numbers and exits.",
+  "A09_complete": false,
+  "A10_complete": false
+}

@@ -1,0 +1,1080 @@
+{
+  "schema": "s4.02.a02.pack-registry-input-source.v1",
+  "status": "PASS_SCOPED_PACK_REGISTRY_INPUT_WITH_COMPATIBILITY",
+  "date": "2026-12-03",
+  "source_commit": "035becec00d09ab39204afd426c07f9269b89660",
+  "source_sha256": "d5a89438370d86e8c2f5bb4a612324bcae52f605f236690ea24f3e6e84347d5f",
+  "accepted_increment": "Original A02 PackRegistry actual per-typed-publication source:pack retained child writes,registry constructor,immutable decoded image current request,private coherent default/ordinary publication.",
+  "A01": "COMPLETE_REUSED",
+  "A02": "OPEN",
+  "C05_C06_E12": "OPEN",
+  "completed_packages": 35,
+  "total_packages": 42,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "execution_cards_remaining": 24,
+  "full_S0_S6_complete": false,
+  "family_mask": 39,
+  "all_families": 511,
+  "completed_families": 4,
+  "remaining_families": 5,
+  "full_binding_qualified": false,
+  "family_table": [
+    {
+      "id": "PackRegistry",
+      "status": "PASS_SCOPED_ACTUAL_PACK_REGISTRY_IMAGE_SOURCE",
+      "producer_owner": "WorldGenPack/Registry published immutable roots",
+      "remaining_source": "Actual pack/registry retained birth/current image source accepted. Full live owner population/default admission remains A03/A04/C05/C06/E12."
+    },
+    {
+      "id": "FeaturesRefs",
+      "status": "PASS_SCOPED_ACTUAL_PAIRED_BIRTH_AND_DIAGNOSTIC_SOURCE",
+      "producer_owner": "ObjectFeatureConfig/diagnostics and WorldGenRefs published roots",
+      "remaining_source": "Accepted feature/refs births,coherent publications,current diagnostic child. Full owner domain and object/control accounting remain A03/A04/E12."
+    },
+    {
+      "id": "BlockMerge",
+      "status": "PASS_SCOPED_CURRENT_PER_VERSION_PAYLOAD_SOURCE",
+      "producer_owner": "UBlockMergeRegistry plus current distinct placeholder child",
+      "remaining_source": "Accepted current M/cache source snapshots;root generation,child identity/generation;no census."
+    },
+    {
+      "id": "PrefabLibrary",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "UObjectLibrary current/escaped immutable definitions",
+      "remaining_source": "Actual LoadMerged/Rebind writer and per-definition version/retained source."
+    },
+    {
+      "id": "WorldInputs",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "WorldGenSets/world settings owners",
+      "remaining_source": "Parse/default/upgrade and actual copy/replacement histories;unfed public mutation remains unknown."
+    },
+    {
+      "id": "ManagedFiles",
+      "status": "PASS_SCOPED_ACTUAL_DOM_PATH_OWNER_SOURCE",
+      "producer_owner": "ManagedCatalogDocument actual immutable DOM/path/retirement owner,used by real rigid loader",
+      "remaining_source": "Original per-typed-owner A02 source and J01-J04 accepted;all-live owner population/default admission remains A03/A04/C05/C06/E12."
+    },
+    {
+      "id": "CpuTexture",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "UTextureBaseStorage/CPU atlas/decoded cache owners",
+      "remaining_source": "Actual register/decode/atlas source and retained capacities;decoder ownership once."
+    },
+    {
+      "id": "GpuPublication",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "UTextureCubeStorage publication CPU metadata",
+      "remaining_source": "Actual descriptor stage/publication version;GL image ownership/per-backend gates remain required independently."
+    },
+    {
+      "id": "RuntimeText",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "ProceduralSettings/context/selector/owner-label values",
+      "remaining_source": "Actual prospective copy/replacement capacities per typed value;counts only in A03/A04."
+    }
+  ],
+  "acceptance": {
+    "focused_checks": 18,
+    "related_routes": [
+      "managed",
+      "features",
+      "blockmerge",
+      "whole",
+      "settings"
+    ],
+    "consumer_cases": [
+      "async_io_storage",
+      "catalog_owner_composition"
+    ],
+    "producer_summaries": {
+      "candidate": {
+        "cases": 19,
+        "refusal_prefixes": 1708
+      },
+      "registry_index": {
+        "cases": 5,
+        "refusal_prefixes": 407
+      },
+      "biome_map": {
+        "cases": 3,
+        "owner_refusals": 3,
+        "decoder_refusals": 12
+      }
+    },
+    "constructed": {
+      "attempts": 441,
+      "decoder_live": 44,
+      "directory": 144,
+      "factory": 920,
+      "ordinary_live": 7328,
+      "pass": true,
+      "retired": true,
+      "source": {
+        "decoder": 44,
+        "overflow": false,
+        "payload_upper": 6308,
+        "supported": true
+      },
+      "weak_factory_only": true
+    },
+    "fallback": {
+      "attempts": 441,
+      "decoder_live": 0,
+      "directory": 144,
+      "factory": 880,
+      "ordinary_live": 7288,
+      "pass": true,
+      "retired": true,
+      "source": {
+        "decoder": 0,
+        "overflow": false,
+        "payload_upper": 6264,
+        "supported": true
+      },
+      "weak_factory_only": true
+    },
+    "partial": {
+      "attempts": 462,
+      "decoder_live": 44,
+      "directory": 144,
+      "factory": 920,
+      "ordinary_live": 7472,
+      "pass": true,
+      "retired": true,
+      "source": {
+        "decoder": 44,
+        "overflow": false,
+        "payload_upper": 6452,
+        "supported": true
+      },
+      "weak_factory_only": true
+    },
+    "wide": {
+      "attempts": 16991,
+      "decoder_live": 12320,
+      "directory": 144,
+      "factory": 920,
+      "ordinary_live": 329460,
+      "pass": true,
+      "retired": true,
+      "source": {
+        "decoder": 12320,
+        "overflow": false,
+        "payload_upper": 340716,
+        "supported": true
+      },
+      "weak_factory_only": true
+    },
+    "registry_constructor": {
+      "disabled_requests": 46,
+      "enabled_requests": 46,
+      "exact": true
+    },
+    "real_final_request_refusal": {
+      "active_preserved": true,
+      "baseline_requests": 441,
+      "offset": 440,
+      "passed": true,
+      "retry": true
+    },
+    "control": {
+      "actual_checks": [
+        true,
+        true,
+        false
+      ],
+      "remaining15": "UNTESTED_EXPECTED_CONTROL_BOUNDARY",
+      "ordinary_pack_semantics_preserved": true,
+      "actual_mask": 38,
+      "pack_source_bit": 0,
+      "exact_source_restoration": true
+    },
+    "layout": {
+      "additional_static": 128,
+      "biome_ledger": 32,
+      "birth": 48,
+      "image": 24,
+      "pack": 760,
+      "pack_ledger": 32,
+      "publication_inline": 144,
+      "registry": 88,
+      "source_frame": 1240,
+      "version_source": 136
+    },
+    "independent_refs_checked": 136
+  },
+  "operation_source_rules": [
+    "Fresh actual retained ore slot writes and successfully adopted biome children feed local scalars. Final root reads fixed fields and current vector/hash shapes only;no completed graph census,inventory/test reread,parser/candidate peak or allocation history.",
+    "Biome feature-weight repeated keys feed stored key capacity once;sub-biome slot replacement updates actual backing delta. Partial optional ore parse retains exactly its existing successful prefix under unchanged loader policy.",
+    "Actual registry constructor feeds unique retained key strings during existing Handles construction loop and emits final retained vector/hash shape. Public index producer clears output before fallible work and emits only after full success.",
+    "Root birth metadata is private and tied to actual root/control/kind. Default initial and real file publications have coherent Active root/source snapshot under mutex;old atomic snapshot and all existing data member layouts preserved. Old escaped pack/registry/image sources remain valid independently.",
+    "ReadPack includes actual retained image decoder request exactly once in main requested_heap_upper;decoder_request_bytes identifies that already included component. It must not be added again as a separate live owner. Decoder scratch peaks/global mirrored ledgers are not input source.",
+    "Normal ordinary7328+decoder44=source6308+factory920+directory144=7372. Wide ordinary329460+decoder12320=source340716+factory920+directory144=341780. Current factory/directory terms are scoped test measurements,not default/full owner domain acceptance.",
+    "Image decoder refusal follows unchanged procedural fallback:retained decoder0. Source remains exact for fallback and partial optional ore parsing. Actual final ordinary request inside final pack construction refuses with prior Active root/source/directory preserved;identical retry succeeds.",
+    "Source creation/capture adds0 ordinary requests. Registry enabled/disabled constructor requests46/46. Weak captured metadata retains only actual factory coallocations after root/registry/image payload retirement,then fully releases.",
+    "Existing WorldGenPack760/Registry88/Image24 and birth48/profile136/frame1240 unchanged. New publication storage144 includes prior16 root shared cell;additional128 static bytes and local32-byte ledgers are explicit pending A03/A04/E12 reconciliation.",
+    "Actual old successful pack birth omission preserves ordinary output and existing3 sources but loses bit1:mask38,expected failure at source predicate only;remaining15 control predicates expected UNTESTED. Exact original CPP restored before positive.",
+    "Two fixture include compilation failures preserved with no CPU execution claimed. Producer-owner-install-consumer map recorded before third attempt;self-contained input builders fixed dependency. Production source passed its first runtime positive18-predicate execution.",
+    "Original per-typed-owner A02 acceptance only. Selected4 families39 still refuse missing5 with0 upper despite complete legacy maxima;all18 actual owner rows/default admission remain A03/A04 after A05-A08. Original full S0-S6 scope retained."
+  ],
+  "new_inline_static_source_for_E12": {
+    "publication_total": 144,
+    "prior_root_shared_cell": 16,
+    "additional_metadata_mutex": 128,
+    "pack_local_ledger": 32,
+    "biome_local_ledger": 32,
+    "scope": "Fixed source metadata only;no process/full default-owner closure."
+  },
+  "metrics_this_increment_only": {
+    "scope": "Measured PackRegistry source increment,including two fixture include compile failures",
+    "coding_active_seconds": null,
+    "focused_checks": 18,
+    "related_routes": 5,
+    "consumer_cases": 2,
+    "producer_summaries": {
+      "candidate": {
+        "cases": 19,
+        "refusal_prefixes": 1708
+      },
+      "registry_index": {
+        "cases": 5,
+        "refusal_prefixes": 407
+      },
+      "biome_map": {
+        "cases": 3,
+        "owner_refusals": 3,
+        "decoder_refusals": 12
+      }
+    },
+    "build_seconds": 403.07804609974846,
+    "fixture_compile_rework_seconds": 47.8286862000823,
+    "verification_seconds": 9.404224100057036,
+    "positive_attempts": 1,
+    "failed_runtime_hypotheses": 0,
+    "fixture_compile_failures_preserved": 2,
+    "timing_note": "Coding active duration not instrumented;no estimate invented."
+  },
+  "historical_fixture_compile_failures": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/control-r1/build/outcome.json",
+      "size_bytes": 654418,
+      "sha256": "1b317b8a818889cfa6a50617703b4941227dcf6ee95c20209e10171779dbcd8b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/control-r1/build/outcome.json",
+      "size_bytes": 654418,
+      "sha256": "db698224fe7e7984416375eafafaee782a015d6d1ab036dc60b9347095b7049c"
+    }
+  ],
+  "producer_owner_consumer_map": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-owner-consumer-map.json",
+    "size_bytes": 1361,
+    "sha256": "ea42d1ce5382cc4f030494846361e8a76ec2fd0d5e8f139d36341848ff69e3a3"
+  },
+  "evidence": {
+    "freeze": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/source-freeze.json",
+      "size_bytes": 330935,
+      "sha256": "5bacedb2c4df109e2730c9993b0c472e9187c3721f2bb4c1815a4aa089a197a4"
+    },
+    "positive": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/outcome.json",
+      "size_bytes": 329321,
+      "sha256": "a4996d8a0a8659048497f8320afc3c752e2414b7ae3e221f7cef605b7fa47f69"
+    },
+    "canonical": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/canonical-release/outcome.json",
+      "size_bytes": 1887,
+      "sha256": "c1bd9040e7c2aaad9e0dfc0a0f8311c1fa11db6e8718108236ee49dcf77538ab"
+    },
+    "compatibility": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/compatibility-outcome-r1.json",
+      "size_bytes": 2017225,
+      "sha256": "2cf11acc1632b23c13c2555a4af9ff3294cfc5064d3ea10d17f1386f897bb637"
+    },
+    "producer_regression": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/outcome.json",
+      "size_bytes": 327998,
+      "sha256": "49054506bef775c0881e229a05bcee24861d4f44ec4d6c3ec90134c8b0d74e68"
+    },
+    "independent": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/independent-verification.json",
+      "size_bytes": 45408,
+      "sha256": "0d194b8fd7f14236bc0d11dee19da9d1656cfb92732320622e530d3eab836df9"
+    },
+    "source_patch": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/source-change.patch",
+      "size_bytes": 41647,
+      "sha256": "8ba960d4eb451313963e6559a9342d3ce1a21b1df1a7a0911a4f329985e556c2"
+    },
+    "prior_plan_snapshot": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/checkpoint-r1/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
+      "size_bytes": 63911,
+      "sha256": "a9cc17023444ab4cff757d27c6bc24910c9cf45cf70a8188feffccc8b52696c6"
+    }
+  },
+  "protected_refs": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/proposed/src/WorldGen/Core/ImmutableCatalogInputSource.h",
+      "size_bytes": 1309,
+      "sha256": "8efcbaef09a00ce534faca08274dcb96ae442b446036003863b632486e4a0ae1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/proposed/src/WorldGen/Core/WorldGenPack.h",
+      "size_bytes": 11408,
+      "sha256": "0b3473046d4e8ee29cb79a8fabb5cc7fd144c40375d2839dc8c911db4283f4f0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/proposed/src/WorldGen/Core/WorldGenPack.cpp",
+      "size_bytes": 52683,
+      "sha256": "4dce63d7e6a1fe3d6fd527bcd4cfae81a66f1379eb2d3ed53d7f4a72e3a79ef0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/proposed/src/WorldGen/Sampling/BiomeDefinitionRegistry.h",
+      "size_bytes": 2220,
+      "sha256": "074985640a84710b6b5c82b6db19359052bb2794faf59046b1ec7de294f7cd54"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/proposed/src/WorldGen/Core/PackRegistryRetainedSource.h",
+      "size_bytes": 2806,
+      "sha256": "d865282486f8acfaa30b39cdead1f46215dfb21a1745b2386e8370e0e1103d85"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/proposed/src/WorldGen/Core/CatalogInputFamilySource.h",
+      "size_bytes": 12955,
+      "sha256": "7dd44e7db5840327f91d1474bf674d929563c78e1fddb7e6b746c96e8e4bff49"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/proposed/src/Test/PackRegistryInputSourceFixture.h",
+      "size_bytes": 17417,
+      "sha256": "80d5556e674a0df0fa4fa5277d94e87ee9b3b41a33d132ca9478b8ff43eb9f40"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/proposed/src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "size_bytes": 36334,
+      "sha256": "aa6c43656f5d4b5ae5ad6b92a0652f15df89591a3cc5f011cb55b171113ff304"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/control-r1/build/outcome.json",
+      "size_bytes": 654418,
+      "sha256": "1b317b8a818889cfa6a50617703b4941227dcf6ee95c20209e10171779dbcd8b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/source-freeze.json",
+      "size_bytes": 330935,
+      "sha256": "4f3ddb0006dc9d06d417baa57edc6b2d953c4575762e2f1aac15b58578639cdb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/proposed/src/WorldGen/Core/ImmutableCatalogInputSource.h",
+      "size_bytes": 1309,
+      "sha256": "8efcbaef09a00ce534faca08274dcb96ae442b446036003863b632486e4a0ae1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/proposed/src/WorldGen/Core/WorldGenPack.h",
+      "size_bytes": 11408,
+      "sha256": "0b3473046d4e8ee29cb79a8fabb5cc7fd144c40375d2839dc8c911db4283f4f0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/proposed/src/WorldGen/Core/WorldGenPack.cpp",
+      "size_bytes": 52683,
+      "sha256": "4dce63d7e6a1fe3d6fd527bcd4cfae81a66f1379eb2d3ed53d7f4a72e3a79ef0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/proposed/src/WorldGen/Sampling/BiomeDefinitionRegistry.h",
+      "size_bytes": 2220,
+      "sha256": "074985640a84710b6b5c82b6db19359052bb2794faf59046b1ec7de294f7cd54"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/proposed/src/WorldGen/Core/PackRegistryRetainedSource.h",
+      "size_bytes": 2806,
+      "sha256": "d865282486f8acfaa30b39cdead1f46215dfb21a1745b2386e8370e0e1103d85"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/proposed/src/WorldGen/Core/CatalogInputFamilySource.h",
+      "size_bytes": 12955,
+      "sha256": "7dd44e7db5840327f91d1474bf674d929563c78e1fddb7e6b746c96e8e4bff49"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/proposed/src/Test/PackRegistryInputSourceFixture.h",
+      "size_bytes": 15788,
+      "sha256": "2d025b03057396504eac188e15b23cee91cec1b8d6e4431578a2819936179058"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/proposed/src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "size_bytes": 36334,
+      "sha256": "aa6c43656f5d4b5ae5ad6b92a0652f15df89591a3cc5f011cb55b171113ff304"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/controlled-WorldGenPack.cpp",
+      "size_bytes": 52631,
+      "sha256": "13cc3d6babd438932d142cc7482bd6f16cb7158a620750df87ce6480a508124b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/run_pack_registry.py",
+      "size_bytes": 9944,
+      "sha256": "e978c0f9b64c5cc32696a59e820ea1187e5931a22d126c36d16f763dd68940ef"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/source-review.json",
+      "size_bytes": 4238,
+      "sha256": "84ad65e50f169a04d00c1bac0d45d8ffd0d96c29ca1e3fcc3223fdbabc414ae9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/preregistration.json",
+      "size_bytes": 8344,
+      "sha256": "fe7d7ecc1a23df4f7a9ac84a6792828401e4437416c80e7111c2d633f7be660e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/control-r1/build/stdout.log",
+      "size_bytes": 6382,
+      "sha256": "b0dba150d89db76cfb08ca74514d67eab77c240aaf62a963b142f7ed7e4a3549"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/control-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r1/control-r1/restoration.json",
+      "size_bytes": 326972,
+      "sha256": "4fe336364837fc211681223cb344246ebf718d69fdd0bb854e555334afa32066"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/control-r1/build/outcome.json",
+      "size_bytes": 654418,
+      "sha256": "db698224fe7e7984416375eafafaee782a015d6d1ab036dc60b9347095b7049c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/source-freeze.json",
+      "size_bytes": 330935,
+      "sha256": "6facbadae1310c5a39109081739f538e7259f4cc80f29656e5c1c5e98d6ba4fb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/proposed/src/WorldGen/Core/ImmutableCatalogInputSource.h",
+      "size_bytes": 1309,
+      "sha256": "8efcbaef09a00ce534faca08274dcb96ae442b446036003863b632486e4a0ae1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/proposed/src/WorldGen/Core/WorldGenPack.h",
+      "size_bytes": 11408,
+      "sha256": "0b3473046d4e8ee29cb79a8fabb5cc7fd144c40375d2839dc8c911db4283f4f0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/proposed/src/WorldGen/Core/WorldGenPack.cpp",
+      "size_bytes": 52683,
+      "sha256": "4dce63d7e6a1fe3d6fd527bcd4cfae81a66f1379eb2d3ed53d7f4a72e3a79ef0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/proposed/src/WorldGen/Sampling/BiomeDefinitionRegistry.h",
+      "size_bytes": 2220,
+      "sha256": "074985640a84710b6b5c82b6db19359052bb2794faf59046b1ec7de294f7cd54"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/proposed/src/WorldGen/Core/PackRegistryRetainedSource.h",
+      "size_bytes": 2806,
+      "sha256": "d865282486f8acfaa30b39cdead1f46215dfb21a1745b2386e8370e0e1103d85"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/proposed/src/WorldGen/Core/CatalogInputFamilySource.h",
+      "size_bytes": 12955,
+      "sha256": "7dd44e7db5840327f91d1474bf674d929563c78e1fddb7e6b746c96e8e4bff49"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/proposed/src/Test/PackRegistryInputSourceFixture.h",
+      "size_bytes": 15832,
+      "sha256": "7042b4a7dcdb78bd498a02ed308acf21bfdaf8cf8f6ce270b4b5c41d8ab6fcdd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/proposed/src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "size_bytes": 36334,
+      "sha256": "aa6c43656f5d4b5ae5ad6b92a0652f15df89591a3cc5f011cb55b171113ff304"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/controlled-WorldGenPack.cpp",
+      "size_bytes": 52631,
+      "sha256": "13cc3d6babd438932d142cc7482bd6f16cb7158a620750df87ce6480a508124b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/run_pack_registry.py",
+      "size_bytes": 9944,
+      "sha256": "e978c0f9b64c5cc32696a59e820ea1187e5931a22d126c36d16f763dd68940ef"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/source-review.json",
+      "size_bytes": 4282,
+      "sha256": "4d10ce102de9d1fd8c650d28b95c2359c8cbf3ce2d3032c6b9130faf8cbbde78"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/preregistration.json",
+      "size_bytes": 9245,
+      "sha256": "676dc5489564e9844c9c8381b71d85229b260944e16d0907bf92855e0c3502bf"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/control-r1/build/stdout.log",
+      "size_bytes": 40177,
+      "sha256": "ec146b05abe8b9f7bf595acdd46f26122dd7a74727b051572318ca9f60d8ddaa"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/control-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r2/control-r1/restoration.json",
+      "size_bytes": 326972,
+      "sha256": "bb997d44a0c2a6bca8a58503bbb143e6f7c65d45a3022f1e01df1d7cb7f87af4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/source-freeze.json",
+      "size_bytes": 330935,
+      "sha256": "5bacedb2c4df109e2730c9993b0c472e9187c3721f2bb4c1815a4aa089a197a4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/controlled-WorldGenPack.cpp",
+      "size_bytes": 52631,
+      "sha256": "13cc3d6babd438932d142cc7482bd6f16cb7158a620750df87ce6480a508124b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/run_pack_registry.py",
+      "size_bytes": 9944,
+      "sha256": "e978c0f9b64c5cc32696a59e820ea1187e5931a22d126c36d16f763dd68940ef"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/source-review.json",
+      "size_bytes": 4288,
+      "sha256": "dae1337ed7438702b28a0319dd80b81fbc92c1bf7eeabde73bdb1ec1e71c8fa9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/preregistration.json",
+      "size_bytes": 9359,
+      "sha256": "93d339ee1a0b16e94fd7bac0e5c588c2fbddf1af4dc3533df42b3a2381f82318"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/outcome.json",
+      "size_bytes": 329321,
+      "sha256": "a4996d8a0a8659048497f8320afc3c752e2414b7ae3e221f7cef605b7fa47f69"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/build/outcome.json",
+      "size_bytes": 654707,
+      "sha256": "3846efb0ac53f541e3ab758db21da039c4320ea4c5d13fc312f2b756fad0ddf8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2736128,
+      "sha256": "e5790f0708b7c27a8e8bce937a678978a2dac1e5caef4efe98112b6a46007b16"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/build/stdout.log",
+      "size_bytes": 5784,
+      "sha256": "bf2c87654c9bcd4ad41db99f9ae127740da8ebcdfd7206464839c4c712e13252"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/control-r1/restoration.json",
+      "size_bytes": 327231,
+      "sha256": "8c3f34fb2c350a08737953936d07906d405cf428d6b90ca278def073750f4f12"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/control-r1/focused/outcome.json",
+      "size_bytes": 657051,
+      "sha256": "db5df1324ee4485e136fc4522a7a3d7f8167ded8483fd748f1f51211649f9168"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/control-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2735616,
+      "sha256": "13c3eb02ff1c72daddb438d93da4f73f3f167d69cf35ce62f2c17fde90090cf5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/control-r1/build/outcome.json",
+      "size_bytes": 654703,
+      "sha256": "89bcd4e1bdae35767d0f3368f00a59ab1f1d7f34340d1a6c260786ca588cbb21"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/control-r1/build/stdout.log",
+      "size_bytes": 5784,
+      "sha256": "39f1c480c52097be4e51f7d7e005ff72e593f10bc4f2de10d210ca5fde79ff4b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/control-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/control-r1/focused/raw.json",
+      "size_bytes": 962,
+      "sha256": "857b3f56b67a5754faf4d1aab7a1a54144169a75bc31e408a95d1668ec368359"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/control-r1/focused/stdout.log",
+      "size_bytes": 150,
+      "sha256": "e03fb81a5042d2a0f1259c95395db7008117b4892e01482e8b0444e7fc7936a5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/control-r1/focused/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/focused/outcome.json",
+      "size_bytes": 655800,
+      "sha256": "f57459cbd79121eb7052c89b98cbb8fe84d75d00f65cde9046e3d3108ec5d70e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/focused/raw.json",
+      "size_bytes": 4867,
+      "sha256": "83a8c43f8dd61a1b8ccf78d192ee268f97c0a0fe48fe407571780d48457dfdb5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/focused/stdout.log",
+      "size_bytes": 982,
+      "sha256": "121923664ead27562c2d5322466d04d10949091ad498d4c0e20794df98704f94"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/focused/stderr.log",
+      "size_bytes": 302,
+      "sha256": "7326e1e989904951edf235c2d1cc01ed20f054cc8e74fa43f826bacba167b95c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/managed/outcome.json",
+      "size_bytes": 655840,
+      "sha256": "7e35d7f7b277bb4ae3deaab37136e68459652867a93fed3d8d4255e96c13001d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/managed/raw.json",
+      "size_bytes": 1660,
+      "sha256": "ec38bf35f9c453fc9257756ef2c12a4a5a66bc78948e5b39f6291ea7378fab50"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/managed/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/managed/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/features/outcome.json",
+      "size_bytes": 656130,
+      "sha256": "918dbd41c58dd3758843a10294c5519521661f5008fa89b9993e7ca22b3d7897"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/features/raw.json",
+      "size_bytes": 4416,
+      "sha256": "4b2fa2bab44f42e52e5841a6c46690a84d4e4b2ebbf7d9dbf8e75313c6ba9edb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/features/stdout.log",
+      "size_bytes": 416,
+      "sha256": "3b1efc47e252b9410bed8741cc0be76331b05c11bb31f9e044a5285d3900abfe"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/features/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/blockmerge/outcome.json",
+      "size_bytes": 656052,
+      "sha256": "c1f9bfd53bcdefc47a6d4075171b6c92c7fbd5d8b75da76a9c71e2a8128d7895"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/blockmerge/raw.json",
+      "size_bytes": 4171,
+      "sha256": "df7578e038ddc8717bf067b9baf622a81c744165427feaff9088c1a179ea251c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/blockmerge/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/blockmerge/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/whole/outcome.json",
+      "size_bytes": 655926,
+      "sha256": "15670ab3d33eb04b619569df935e74aeed3f0f41379917ee621db5c17f047009"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/whole/raw.json",
+      "size_bytes": 51187,
+      "sha256": "8a0bb7c476cace99bae004da2450c14faf8e6f26b0457297aa4fe2c851506a98"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/whole/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/whole/stderr.log",
+      "size_bytes": 9240,
+      "sha256": "4189ad0c6800ccec44e91a6062d6a897cf661295907709235a7f0d8b9b6d4a9a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/settings/outcome.json",
+      "size_bytes": 655625,
+      "sha256": "16a8482c06f85c1eb2fbe91a0b398aaf4651ec6f9f111297a58fba830ddb739a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/settings/raw.json",
+      "size_bytes": 3875,
+      "sha256": "eec37dcf871473518b6973c8b1608c975611a4bf9a221c8f026da4a53b006005"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/settings/stdout.log",
+      "size_bytes": 173977,
+      "sha256": "fd2fbf0eb11c5431a6ad2dc4a3413ea3bba258f1da3549dd8c9a3e77870d6542"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/positive-r1/settings/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/canonical-release/outcome.json",
+      "size_bytes": 1887,
+      "sha256": "c1bd9040e7c2aaad9e0dfc0a0f8311c1fa11db6e8718108236ee49dcf77538ab"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/canonical-release/stdout.log",
+      "size_bytes": 23092,
+      "sha256": "3b5c90bcea4aa71c8e702e07ed32063af5957e56254a1f51a178929e0e82140c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/canonical-release/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/canonical-release/verified-Cubatarium.exe",
+      "size_bytes": 21181952,
+      "sha256": "2307fe360c86e9c7aa4d4e21cfdae9032e52adebd27d6f4a37e40cf1a2b4423a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/canonical-release/release-provenance.json",
+      "size_bytes": 329726,
+      "sha256": "2d68834b8cd0598e8fc1e1dbf74276e106516d3863019b071ed11bd4c22ad95b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/compatibility-outcome-r1.json",
+      "size_bytes": 2017225,
+      "sha256": "2cf11acc1632b23c13c2555a4af9ff3294cfc5064d3ea10d17f1386f897bb637"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/vector",
+      "size_bytes": 169028,
+      "sha256": "b254d6fc250164a9f4e71ea66e2c1e9401cb2bf8b0056550fd92135518450b51"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/xstring",
+      "size_bytes": 170303,
+      "sha256": "ab80a6b60196246d1c8653e6d55f78e3cbaaf4207860a37cf6996cdc833eea7a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/type_traits",
+      "size_bytes": 117009,
+      "sha256": "c04ca6a9f8e48aaa077714c8a34cb52f00216d5de9e0d05065642c19cf41c1d5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/algorithm",
+      "size_bytes": 576016,
+      "sha256": "37280fad4a6522ecaac9307f2e0daeafe5d5e25a40a994d61b744181d669dd38"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/filesystem",
+      "size_bytes": 192087,
+      "sha256": "443c33b031b1a1794429227d4bcc1970524117ad8d6e3991f38ec0764ea0efd1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/xutility",
+      "size_bytes": 352139,
+      "sha256": "44344065c26095b03a7228d2c733d41532ae99a56bbadf052baba64d22e39a9d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-load-pending-proposal-r1/sdk-source-archive-r1/xfilesystem_abi.h",
+      "size_bytes": 17564,
+      "sha256": "f1b10e1d823eae8a4624ed86e247548637d957dadc2f68222bad12ca17d3ec98"
+    },
+    {
+      "path": "build/desktop-msvc/vcpkg_installed/x64-windows-static/include/nlohmann/detail/input/input_adapters.hpp",
+      "size_bytes": 19635,
+      "sha256": "01fa7af8fdd1ba7b1c12089bf92783f70d09a93db7564e4df70544fc85304de6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-load-pending-proposal-r1/sdk-source-archive-r1/json_input_adapters.hpp",
+      "size_bytes": 19635,
+      "sha256": "01fa7af8fdd1ba7b1c12089bf92783f70d09a93db7564e4df70544fc85304de6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/async_io_storage-r1/async_io_storage_test.exe",
+      "size_bytes": 4005376,
+      "sha256": "ea882f30970d6c7e255c7249e320b2768f9ae3034abafdf397818752def23e8d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/async-io-build-r1/outcome.json",
+      "size_bytes": 654951,
+      "sha256": "65c34fea81c36d6b951b2be1d08c12bc8da73c27893cd78370cf3194e0f48bfa"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/async-io-build-r1/async_io_storage_test.exe",
+      "size_bytes": 4005376,
+      "sha256": "ea882f30970d6c7e255c7249e320b2768f9ae3034abafdf397818752def23e8d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/async-io-build-r1/stdout.log",
+      "size_bytes": 14551,
+      "sha256": "03948b519a357b177818614fd92fbd673da98f36daa2454656e939fe78315fa2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/async-io-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/async_io_storage-r1/raw.json",
+      "size_bytes": 243319,
+      "sha256": "21110162039a87530caa364f5195dd02d78b31e342525ee16a4006631fca5e8c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/async_io_storage-r1/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/async_io_storage-r1/stderr.log",
+      "size_bytes": 125,
+      "sha256": "e6bbe77d4453c4b68f12d3ad2367b2860872ac1e62d225853fd1362235b129dd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/async_io_storage-r1/outcome.json",
+      "size_bytes": 655643,
+      "sha256": "4650dae4229cadd60d84affdcd4e4c630a71e6b7d6839b0cffc08a8ae036a2f6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/catalog_owner_composition-r1/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2736128,
+      "sha256": "e5790f0708b7c27a8e8bce937a678978a2dac1e5caef4efe98112b6a46007b16"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/catalog_owner_composition-r1/raw.json",
+      "size_bytes": 4962,
+      "sha256": "c0134dd80ac38331cd360c4e4366f2a9a1f77571900ab2467b84d2c4372cdf8b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/catalog_owner_composition-r1/stdout.log",
+      "size_bytes": 95872,
+      "sha256": "30690f0e39e59ace3068be3bc231e0bb99bfcd4e4f814a9ccb2c1089deca9a7b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/catalog_owner_composition-r1/stderr.log",
+      "size_bytes": 17101,
+      "sha256": "89cebcd50bd5d97169aa2abf6ac70824165b126940b9f761dcf5c22d35f1c809"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-compatibility-r3/catalog_owner_composition-r1/outcome.json",
+      "size_bytes": 655678,
+      "sha256": "971ee76e9c5c4875cb753eee95d3eb09f29e4927b1a44343d3399cbbd3f4a88d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/outcome.json",
+      "size_bytes": 327998,
+      "sha256": "49054506bef775c0881e229a05bcee24861d4f44ec4d6c3ec90134c8b0d74e68"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/build/outcome.json",
+      "size_bytes": 328190,
+      "sha256": "c21a57bbce524667e2c4814812e08f942358c00fc4c71e3986703d70c044eab1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/build/worldgen_sets_source_envelope_test.exe",
+      "size_bytes": 1969152,
+      "sha256": "0f721e85ffb440963643aa4e554e8a247db0cb7a3978f36131ace91cdccf8564"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/build/worldgen_biome_features_test.exe",
+      "size_bytes": 823808,
+      "sha256": "b9976a53b398bebb8994bf6bcafa15d3cdc7343681008c5897bc0beef101b7e9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/build/stdout.log",
+      "size_bytes": 1773,
+      "sha256": "5c5cfff1f2e44e01861fd07a60a8c934e74abd102bfa7ee36b5e6ab20c0ef255"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/candidate/outcome.json",
+      "size_bytes": 328442,
+      "sha256": "8a572d154b81b50a4f80dbff48a152aaa24d96915538a055bfc9fa4be330ebfd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/candidate/raw.json",
+      "size_bytes": 6416,
+      "sha256": "0bfbc9b6d079e0f849f39480d4c26ba729cdbcf7e58b894b1e9af3d655512c0f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/candidate/stdout.log",
+      "size_bytes": 4256,
+      "sha256": "5ee2248f25c7dd0f09a1fb1bef2322fe3d99e808f56ffe9e0c832ea854058af1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/candidate/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/registry_index/outcome.json",
+      "size_bytes": 328466,
+      "sha256": "1c18bbf97b47cd7a79c93196c77426c11a427eb5805263382b7141c14c1d2e98"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/registry_index/raw.json",
+      "size_bytes": 1438,
+      "sha256": "a1a97d400b52b542fa1f25cfc3beeac945868e147c2c788720a0839a537f354c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/registry_index/stdout.log",
+      "size_bytes": 1007,
+      "sha256": "73709aec63212c657f613068eea0413790b4a1429df67645851936a4f4b4e19f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/registry_index/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/biome_map/outcome.json",
+      "size_bytes": 328452,
+      "sha256": "5f40338de9060de1cd2817f67a08b8e4a6ef464d315777185056a56a5b0821be"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/biome_map/raw.json",
+      "size_bytes": 1756,
+      "sha256": "f13a2bd47c528e4a03242ce017a0e75221dfc0b39491d3911ef295d3ecd122ae"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/biome_map/stdout.log",
+      "size_bytes": 1345,
+      "sha256": "c23f8b3c3d32e4395bcb46c50c41962471ba82f07be0c894eb32a0bb42f10f8d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-regression/biome_map/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer_regression.py",
+      "size_bytes": 3237,
+      "sha256": "a0d2a6ae1b75243f581b89ed1a0ad832eb3b60fe8da91acf0c31945f306400b5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/producer-owner-consumer-map.json",
+      "size_bytes": 1361,
+      "sha256": "ea42d1ce5382cc4f030494846361e8a76ec2fd0d5e8f139d36341848ff69e3a3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/independent_reader.py",
+      "size_bytes": 12496,
+      "sha256": "5735facd12d7fed95beb640081771e17dd72147322aeab307b9be7bdc5bb1fd0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-pack-registry-input-execution-r3/source-change.patch",
+      "size_bytes": 41647,
+      "sha256": "8ba960d4eb451313963e6559a9342d3ce1a21b1df1a7a0911a4f329985e556c2"
+    }
+  ],
+  "historical_source_pins": {
+    "src/WorldGen/Core/ImmutableCatalogInputSource.h": {
+      "commit": "035becec00d09ab39204afd426c07f9269b89660",
+      "git_blob_lf_sha256": "8efcbaef09a00ce534faca08274dcb96ae442b446036003863b632486e4a0ae1",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-pack-registry-input-execution-r3\\proposed\\src\\WorldGen\\Core\\ImmutableCatalogInputSource.h",
+        "sha256": "8efcbaef09a00ce534faca08274dcb96ae442b446036003863b632486e4a0ae1",
+        "bytes": 1309
+      }
+    },
+    "src/WorldGen/Core/WorldGenPack.h": {
+      "commit": "035becec00d09ab39204afd426c07f9269b89660",
+      "git_blob_lf_sha256": "9950b0ee365c28ca4a0add256f1466eb1f826abfee90dae38dbbe65ee2e6c15d",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-pack-registry-input-execution-r3\\proposed\\src\\WorldGen\\Core\\WorldGenPack.h",
+        "sha256": "0b3473046d4e8ee29cb79a8fabb5cc7fd144c40375d2839dc8c911db4283f4f0",
+        "bytes": 11408
+      }
+    },
+    "src/WorldGen/Core/WorldGenPack.cpp": {
+      "commit": "035becec00d09ab39204afd426c07f9269b89660",
+      "git_blob_lf_sha256": "cf2938f31f396440c0518c7dd0972fc5bdb02a5f970b4f89dcfa309b3c2af60f",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-pack-registry-input-execution-r3\\proposed\\src\\WorldGen\\Core\\WorldGenPack.cpp",
+        "sha256": "4dce63d7e6a1fe3d6fd527bcd4cfae81a66f1379eb2d3ed53d7f4a72e3a79ef0",
+        "bytes": 52683
+      }
+    },
+    "src/WorldGen/Sampling/BiomeDefinitionRegistry.h": {
+      "commit": "035becec00d09ab39204afd426c07f9269b89660",
+      "git_blob_lf_sha256": "9ffca7ce506c1048a0bc83ef19c453f81e34a7300a403970dcee2300dc1f378b",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-pack-registry-input-execution-r3\\proposed\\src\\WorldGen\\Sampling\\BiomeDefinitionRegistry.h",
+        "sha256": "074985640a84710b6b5c82b6db19359052bb2794faf59046b1ec7de294f7cd54",
+        "bytes": 2220
+      }
+    },
+    "src/WorldGen/Core/PackRegistryRetainedSource.h": {
+      "commit": "035becec00d09ab39204afd426c07f9269b89660",
+      "git_blob_lf_sha256": "d865282486f8acfaa30b39cdead1f46215dfb21a1745b2386e8370e0e1103d85",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-pack-registry-input-execution-r3\\proposed\\src\\WorldGen\\Core\\PackRegistryRetainedSource.h",
+        "sha256": "d865282486f8acfaa30b39cdead1f46215dfb21a1745b2386e8370e0e1103d85",
+        "bytes": 2806
+      }
+    },
+    "src/WorldGen/Core/CatalogInputFamilySource.h": {
+      "commit": "035becec00d09ab39204afd426c07f9269b89660",
+      "git_blob_lf_sha256": "7dd44e7db5840327f91d1474bf674d929563c78e1fddb7e6b746c96e8e4bff49",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-pack-registry-input-execution-r3\\proposed\\src\\WorldGen\\Core\\CatalogInputFamilySource.h",
+        "sha256": "7dd44e7db5840327f91d1474bf674d929563c78e1fddb7e6b746c96e8e4bff49",
+        "bytes": 12955
+      }
+    },
+    "src/Test/PackRegistryInputSourceFixture.h": {
+      "commit": "035becec00d09ab39204afd426c07f9269b89660",
+      "git_blob_lf_sha256": "80d5556e674a0df0fa4fa5277d94e87ee9b3b41a33d132ca9478b8ff43eb9f40",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-pack-registry-input-execution-r3\\proposed\\src\\Test\\PackRegistryInputSourceFixture.h",
+        "sha256": "80d5556e674a0df0fa4fa5277d94e87ee9b3b41a33d132ca9478b8ff43eb9f40",
+        "bytes": 17417
+      }
+    },
+    "src/Test/WorldGenScatterBlockResolveTest.cpp": {
+      "commit": "035becec00d09ab39204afd426c07f9269b89660",
+      "git_blob_lf_sha256": "fd923a8b72500b81210767b07b4704688b51980bf4c8ce88c667e947f48288d5",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-pack-registry-input-execution-r3\\proposed\\src\\Test\\WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "aa6c43656f5d4b5ae5ad6b92a0652f15df89591a3cc5f011cb55b171113ff304",
+        "bytes": 36334
+      }
+    }
+  },
+  "source_pin_policy": "Historical Git commit/blob LF pins and immutable archives;current source and live plan may evolve.",
+  "remaining": [
+    "A02 five input families:PrefabLibrary,WorldInputs,CpuTexture,GpuPublication,RuntimeText. Next PrefabLibrary actual LoadMerged/Rebind per-version index/escaped definition source.",
+    "A05-A08 then A03 full18 actual owner rows and A04 default admission;all original C05/C06/E12 obligations preserved.",
+    "All other A/V cards and original full S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion before forecasting;do not resume W81 OS/disk enumeration."
+  ]
+}

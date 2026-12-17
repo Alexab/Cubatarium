@@ -1,0 +1,49 @@
+{
+  "release_routes_passed": 6,
+  "full19_cases_passed": 19,
+  "original_allocation_slots_preserved": 40,
+  "current_owner_context_processes": 8,
+  "actual_current_native_launches": 2,
+  "source_qualified_native_physical_branches": 55,
+  "original_native_physical_cases": 57,
+  "original_unit_cases": 74,
+  "original_logical_positions": 1290,
+  "historical_actual_refusals": 1283,
+  "guarded_original_absences": 11,
+  "original_notification_finalization_positions_retained": 371,
+  "original_reader_controls_retained": 1963,
+  "complete_source_inverse_rechecked": true,
+  "current_active_dispatch_and_real_GL_both_profiles": true,
+  "historical_failures_and_exact_receipt_identities_preserved": true,
+  "B04_C07_complete": true,
+  "B04_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "schema": "s4.02.original-b04-c07-final-progress.v1",
+  "status": "PASS_ORIGINAL_B04_C07_RELEASE_AND_PRECISE_B03_DEPENDENCIES_B04_OPEN",
+  "date": "2026-12-11",
+  "tested_head": "a3459ed6a9f16b5f05d4633261436eb6d039152b",
+  "source_sha256": "7bb1dd471c696c36e41755964ef97d9faa4e62a5a2442ca79609947158442234",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-c07-dependencies-r2\\independent-verification.json",
+    "sha256": "7d2a3d326945a4b6f93a8dfceb80d4ae23fa3cddc68f2ec7027f9304b7b759fa",
+    "bytes": 195450
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-c07-dependencies-r2\\registration.json",
+    "sha256": "af0b32cc5ca483295f7714b5e71deac37b6aafe79498585c20b25c2760bbdc8f",
+    "bytes": 350394
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_CONTRACT_2026_12_10.json",
+    "sha256": "4a98b002d1d6b9ef009d0716053b058234195e9eaf863eae051fc4d4e1fb26ae",
+    "bytes": 9940
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c07-dependencies-r2/checkpoint-c07-r1/b04-c07-acceptance.json",
+  "verified_reference_count": 658,
+  "scope": "Original C07 complete:final six Release routes/full19/current owner8 and precise original74-unit/57-native physical dependency dispositions,current canonical Full/Flat GL and active dispatch,source inverse and unchanged original producer/store/consumer/fixture proof. Historical actual runs and source identities retained;current native launches2,source-qualified physical branches55. Original C08/full B04/M04 remain OPEN. No parent/card/package acceptance.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B04:Original C07 complete only with committed witness. Final current-source six Release routes/full19 PASS;original40 ordered requests retained. Exact full B03-to-current source inverse rechecked:original production/store/producer IDs/layout/renderer/shared fixtures/readers unchanged except eight nonallocating noexcept source bindings and separately qualified active custody repair. Actual current original8 same-XZ world-isolation routes across4 kinds/2 profiles have entire raw equality to accepted receipts;owner/queue/source/query0/retarget/retirement preserved. Original74 unit cases/1290 positions/1283 historical actual refusals/11 guarded obligations and original371 lifecycle/1963 reader controls retained without replay. All original57 native physical IDs mapped:current canonical2 actual Full/Flat realGL consumers plus55 exact unchanged isolated physical branch source qualifications. Historical startup/EXE/source identities never relabeled current;actual current active coordinator Flow dispatch confirmed both profiles by metrics. Wrong-env Flat precondition FAIL preserved;original FORCE_CPU1 context restored with engine/fixture unchanged. Historical predecessor/current-stage reader clarification and exact two trusted native4 schema variants preserved,no native replay. Independent658-reference verification and full source/raw recheck. NEXT original C08 independent whole B04 C01-C08/F01-F08 plus real F05 pre-dequeue preparation,original19/40,source/context/control/ownership/queue/consumer/build/native/source restoration and receipt,index/ledger/plan,commit/witness. Only after full C08 M04 becomes4/8. B04 OPEN,M04 3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds."
+}

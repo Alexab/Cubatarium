@@ -1,0 +1,91 @@
+{
+  "status": "PASS_CONDITIONAL_QUEUE_WINDOWS_A09_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_QUEUE_WINDOW_2026_12_13.json",
+    "sha256": "379864895baef2694ce5c1c27ed40c8281c9d18695dece7d1d35b5157054c449",
+    "bytes": 1868
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a09_queue_window.py",
+    "sha256": "c92a0db5680bacd2fa8ac2d6b9117889331c8d4aa2afff66a52d38f4a1f5db0e",
+    "bytes": 6123
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-queue-window-r1\\window.json",
+    "sha256": "35544d2ac1660f8a28f27f2a9bcbd38de618e5dcfcadff6c474ad64c029b2b69",
+    "bytes": 2164
+  },
+  "result": {
+    "windows": [
+      {
+        "requests": 0,
+        "push": 5320,
+        "flush": 5320,
+        "retained": 5320,
+        "retained_with_loose": 5536
+      },
+      {
+        "requests": 1,
+        "push": 5536,
+        "flush": 5536,
+        "retained": 5536,
+        "retained_with_loose": 5752
+      },
+      {
+        "requests": 18,
+        "push": 12271,
+        "flush": 9463,
+        "retained": 9463,
+        "retained_with_loose": 9679
+      },
+      {
+        "requests": 19,
+        "push": 12271,
+        "flush": 9463,
+        "retained": 9463,
+        "retained_with_loose": 9679
+      },
+      {
+        "requests": 36,
+        "push": 20518,
+        "flush": 14431,
+        "retained": 14431,
+        "retained_with_loose": 14647
+      },
+      {
+        "requests": 37,
+        "push": 20518,
+        "flush": 18535,
+        "retained": 14431,
+        "retained_with_loose": 14647
+      },
+      {
+        "requests": 4096,
+        "push": 1947670,
+        "flush": 1613047,
+        "retained": 1170679,
+        "retained_with_loose": 1170895
+      }
+    ],
+    "rejected": [
+      "growth",
+      "flush",
+      "alias",
+      "root",
+      "coverage"
+    ],
+    "open_gates": {
+      "W38-W50": "Include cold visual cache and status catalog construction, renderer scratch, actor appearance/pose, fallback graphics, warmed equipment/viewmodel and enabled foot diagnostics. Require real native route evidence.",
+      "W59-W71": "Map every required actual transient GL/GUI/upload/readback owner, borrowed identities, old/current framebuffer and retirement. Keep logical descriptions distinct from physical driver retention."
+    },
+    "remaining": [
+      "Frame-specific initial capacity and live producer counts, request state and path allocations",
+      "Overlapping renderer, cache, appearance and diagnostic allocations on native routes",
+      "GL upload, GUI and readback lifetimes across frame boundaries and physical retirement"
+    ],
+    "scope": "Conditional Release requested bytes for geometry root and queue vectors only. Cold growth, flush and retained plus loose are separate. No native co-occurrence, request payload, stack, allocator overhead, physical GL or global bound claimed."
+  },
+  "scope": "Conditional Release requested bytes for geometry root and queue vectors only. Cold growth, flush and retained plus loose are separate. No native co-occurrence, request payload, stack, allocator overhead, physical GL or global bound claimed.",
+  "next_action": "S4.02 A09 W38-W50 join existing native DynamicMeshStorage frame observations to actual initial capacity, submitted counts and retained queue bytes. Identify missing same-frame fields before any new run. Keep W59-W71 GL and GUI overlaps, W58 FAIL, W75-W77 gaps, A10 method, A11, S6.05 V01 R5, V01-V14, motion and R2 failures and stage exits open. No W81 or teardown repeats.",
+  "A09_complete": false
+}

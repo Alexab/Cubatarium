@@ -1,0 +1,32 @@
+{
+  "schema":"s4.02.a02.runtime-text-rt2-preregistration.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head":"c4129c356cccceb89f9c721494e10d552b9a75ef",
+  "scope":"Original R13-R25 only. RT1 R01-R12 accepted,RT3 R26-R30 mandatory. RuntimeText stays unqualified,A02 stays8/9 until full30 committed witness. Full S0-S6/A03/A04/E12 and remaining cards retained.",
+  "production_paths":["src/WorldGen/Core/CatalogInputFamilySource.h"],
+  "test_paths":["src/Test/RuntimeTextTypedSourceFixture.h","src/Test/RuntimeTextNineFamiliesFixture.h","src/Test/WorldOwnedStorageTest.cpp","src/Test/WorldGenScatterBlockResolveTest.cpp"],
+  "fixed_source":"Five typed weak variants:settings1,context2,world3,populator4,calling-thread registry5. For fixed values stamp={kind,seed_request,pack_request},private captured scalar=preset_request,and generic Current checks exact payload sum. Thus each of4 field request footprints is validated without hashing or new object metadata. Actual private immutable populator label has no mutation API;independent owner and lifetime controls apply. Content/scalar changes retaining every request footprint intentionally stay current;no gameplay semantic generation claim.",
+  "TLS_source":"Alias the actual registry shared control to its actual calling-thread name address. Read only the current LOCAL calling-thread snapshot before interpreting any captured address;validate incarnation/address plus captured merge request and total. Root expiry invalidates source even when thread-owned name buffers remain. Quiescent catalog release retires both buffers,then weak root key retirement frees the default factory shell. No foreign or retired TLS dereference.",
+  "cases":{
+    "R13":"All5 exact actual owner snapshots,kind tags,no strong lease,default root factories separate",
+    "R14":"11 mutable field changes:settings3/context4/world4;3 compensated swaps:settings seed-pack/settings pack-preset/context preset-label;old frame/source rejected,fresh capture supported",
+    "R15":"Same-footprint value/scalar edits stay current;immutable populator stable",
+    "R16":"All5 aliases,independent roots/control conflict,wrong family/kind/stamp",
+    "R17":"All5 null/expired/containing aliases;strong owner retirement,explicit TLS pair quiescence if applicable,weak factory tail then zero",
+    "R18":"Actual same-thread registry and merge name queries,aliases/control and current source changes",
+    "R19":"Foreign calling thread and retired/sequential thread incarnation mismatch refuse without captured TLS access;checked exhausted clock unsupported",
+    "R20":"Raw string/WorldGenSets/component scalar copies cannot borrow source",
+    "R21":"All5 capture/current/add/alias/binder metadata fail-after0 attempts/refusals0",
+    "R22":"Profile136/frame1240 and existing separate clock8/key8/24-cell inline model",
+    "R23":"Actual9 mask511 selected input example,actual ChunkPopulateRequest inline settings owner;explicit row/count/history preconditions retained,whole A03 admission not claimed",
+    "R24":"Each9 missing family,each18 missing row,unknown history/source,stale owner and overflow refuse",
+    "R25":"World+inline WorldInputs containing-control overlap and CPU/GPU shared base overlap reject;existing SharesIdentity unchanged"
+  },
+  "control":"Omit only actual settings typed capture factory. Complete ordinary authored settings and RT1 exact fixed snapshot stay valid,typed source fails,exit1 before R13-R25. Exact restoration before positive builds. Prior preset-source control preserved for R29.",
+  "commands":["Source C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1 before checks","cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","Release world_owned_storage_test.exe --runtime-text-typed-source <fresh-report>","Release world_owned_storage_test.exe --runtime-text-source <fresh-RT1-report>","cmake --build build/desktop-msvc --config Release --target worldgen_scatter_block_resolve_test --parallel 8","Release worldgen_scatter_block_resolve_test.exe --runtime-text-nine-families <fresh-report>"],
+  "timeout_seconds":{"each_build_or_execution":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r1;append-only failed attempts;freeze/control/restoration/build/raw/outcome/independent reader/receipt/index/ledger/commit witness",
+  "compiler_contingency":"If actual MSVC test TU reaches section limit,register observed C1128 and add Release-only /bigobj to affected test target,as already done for scatter;no runtime or acceptance change.",
+  "acceptance":"All13 original RT2 cases plus current RT1 dependency pass;expected control only typed boundary fails. Then25/30,2/3 only. Final dependencies/canonical/2consumers/independent full30 and committed witness remain RT3.",
+  "agent_policy":"Sequential root;no agents"
+}

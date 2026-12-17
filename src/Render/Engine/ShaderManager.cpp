@@ -1,14 +1,68 @@
 #include "Render/Engine/ShaderManager.h"
+#include "Render/Pipeline/RenderTextureUnits.h"
 #include "App/Platform/IUPlatformPaths.h"
 #include "App/Platform/Log.h"
 #include "Render/GlIncludes.h"
+#include "Render/Lighting/SectionLightBindingTable.h"
 #include <fstream>
+#include <cstdlib>
 #include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 #include <sstream>
+#include <string_view>
 
 namespace cutum
 {
+namespace
+{
+// GLSL ES does not allow uniform initializers. Keep the file assets' render
+// defaults explicit and identical on both backends, before publication.
+bool InitializeFileUniformDefaults(GLuint program, const std::string &path)
+{
+  const auto slash = path.find_last_of("/\\");
+  const auto filename = path.substr(slash == std::string::npos ? 0 : slash + 1);
+  const bool greedy = filename == "fshader_greedy.glsl";
+  const bool creature = filename == "fshader_creature.glsl" ||
+                        filename == "fshader_creature_skinned.glsl";
+  if (!greedy && !creature)
+    return true;
+  if (glGetError() != GL_NO_ERROR)
+    return false;
+  GLint previous = 0;
+  glGetIntegerv(GL_CURRENT_PROGRAM, &previous);
+  glUseProgram(program);
+  const auto scalar = [&](const char *name, float value)
+  { glUniform1f(glGetUniformLocation(program, name), value); };
+  if (greedy)
+  {
+    scalar("uFluidAlpha", 1.f);
+    // Active integer samplers require distinct units even while physical
+    // surface sampling is disabled (Flat and the Cross vertex-light path).
+    glUniform1i(glGetUniformLocation(program, "uSectionLightAtlas"), 7);
+    glUniform1i(glGetUniformLocation(program, "uSectionLightBindings"), 8);
+    glUniform1i(glGetUniformLocation(program, "uFluidMediumPages"),
+                RenderTextureUnitIndex(RenderTextureUnit::FluidMedium));
+    glUniform1i(glGetUniformLocation(program, "uFluidMediumPageTags"),
+                RenderTextureUnitIndex(RenderTextureUnit::FluidMediumTags));
+  }
+  else
+  {
+    glUniform4f(glGetUniformLocation(program, "uTint"), 1, 1, 1, 1);
+    glUniform2f(glGetUniformLocation(program, "uCreatureLight"), 1, 0);
+    scalar("uCreatureLitEnabled", 0);
+    scalar("uEnvMinAmbient", .12f);
+    scalar("uEnvDayFactor", 1);
+    scalar("uEnvNightFactor", 0);
+    scalar("uEnvSkyLightScale", 1);
+    scalar("uCreatureFogFactor", 0);
+    glUniform3f(glGetUniformLocation(program, "uFogColor"), .7f, .8f, 1);
+    scalar("uFogEnabled", 0);
+  }
+  const bool initialized = glGetError() == GL_NO_ERROR;
+  glUseProgram(static_cast<GLuint>(previous));
+  return initialized && glGetError() == GL_NO_ERROR;
+}
+} // namespace
 
 UShaderProgram::UShaderProgram() : programID(0) {}
 
@@ -32,44 +86,125 @@ bool UShaderProgram::CreateFromFiles(const std::string &vertexPath,
     return false;
   }
 
-  return CreateFromStrings(vertexSource, fragmentSource);
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  // The indexed desktop pair owns the source plane. Shared packed/Cross
+  // fragment programs and GLES keep their existing interface.
+  const auto basename = [](const std::string &path)
+  { const auto slash=path.find_last_of("/\\"); return path.substr(slash==std::string::npos?0:slash+1); };
+  const auto *packetPath=std::getenv("CUBA_WEST_WET_PACKET_PATH");
+  const auto *packetWorld=std::getenv("CUBA_WEST_WET_PACKET_WORLD");
+  if (basename(vertexPath)=="vshader_greedy.glsl" && basename(fragmentPath)=="fshader_greedy.glsl")
+  {
+    const bool packet = packetPath && *packetPath && packetWorld && *packetWorld;
+    const std::string version="#version 330 core";
+    if (vertexSource.rfind(version,0)==0 && fragmentSource.rfind(version,0)==0)
+    {
+      std::string preamble = packet ? "#version 430 core\n#define CUBA_WEST_WET_PACKET 1"
+                                    : version;
+      preamble += "\n#define CUBA_GREEDY_SURFACE_POINT 1";
+      const auto *fragmentLog = std::getenv("CUBA_QHD_FRAGMENT_LOG");
+      if (fragmentLog && *fragmentLog && !packet)
+      {
+        GLint major = 0, minor = 0, slots = 0, blocks = 0;
+        glGetIntegerv(GL_MAJOR_VERSION, &major);
+        glGetIntegerv(GL_MINOR_VERSION, &minor);
+        const bool core = major > 4 || (major == 4 && minor >= 3);
+        const bool extension = glewIsExtensionSupported("GL_ARB_shader_storage_buffer_object");
+        const auto *glsl = reinterpret_cast<const char *>(glGetString(GL_SHADING_LANGUAGE_VERSION));
+        CubatariumLogInfo("FragmentProbe", "core=" + std::to_string(core) +
+                          " ssbo=" + std::to_string(extension) + " glsl=" + (glsl ? glsl : "unknown"));
+        if ((core || (extension && glsl && std::string_view(glsl).substr(0, 4) >= "4.30")) &&
+            glMemoryBarrier && glGetBufferSubData)
+        {
+          glGetIntegerv(GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS, &slots);
+          glGetIntegerv(GL_MAX_FRAGMENT_SHADER_STORAGE_BLOCKS, &blocks);
+          if (slots >= 8 && blocks > 0)
+          {
+            preamble = "#version 430 core";
+            preamble += "\n#define CUBA_GREEDY_SURFACE_POINT 1\n#define CUBA_QHD_FRAGMENT 1";
+            if (std::getenv("CUBA_QHD_OWNER_LOG"))
+              preamble += "\n#define CUBA_QHD_OWNER 1";
+          }
+        }
+      }
+      if (packet)
+      {
+        const auto *transparentPacket=std::getenv("CUBA_WEST_TRANSPARENT_PACKET_PATH");
+        if (transparentPacket && *transparentPacket)
+          preamble += "\n#define CUBA_WEST_TRANSPARENT_PACKET 1";
+        const auto *projectionWitness=std::getenv("CUBA_WEST_WET_PROJECTION_WITNESS");
+        if (projectionWitness && projectionWitness[0]=='1' && projectionWitness[1]=='\0')
+          preamble += "\n#define CUBA_WEST_WET_PROJECTION_WITNESS 1";
+      }
+      vertexSource.replace(0,version.size(),preamble);
+      fragmentSource.replace(0,version.size(),preamble);
+    }
+    else if (packet)
+      return false;
+  }
+#endif
+  return CreateProgramCandidate(vertexSource, fragmentSource, fragmentPath);
 }
 
 bool UShaderProgram::CreateFromStrings(const std::string &vertexSource,
                                        const std::string &fragmentSource)
 {
-  GLuint vertexShader, fragmentShader;
+  return CreateProgramCandidate(vertexSource, fragmentSource, {});
+}
+
+bool UShaderProgram::CreateProgramCandidate(const std::string &vertexSource,
+                                            const std::string &fragmentSource,
+                                            const std::string &fragmentPath)
+{
+  struct Candidate
+  {
+    GLuint vertex{0}, fragment{0}, program{0};
+    ~Candidate()
+    {
+      if (program)
+        glDeleteProgram(program);
+      if (vertex)
+        glDeleteShader(vertex);
+      if (fragment)
+        glDeleteShader(fragment);
+    }
+  } candidate;
 
   // Vertex shader compilation
-  if (!CompileShader(vertexShader, GL_VERTEX_SHADER, vertexSource))
+  if (!CompileShader(candidate.vertex, GL_VERTEX_SHADER, vertexSource))
   {
     return false;
   }
 
   // Fragment shader compilation
-  if (!CompileShader(fragmentShader, GL_FRAGMENT_SHADER, fragmentSource))
+  if (!CompileShader(candidate.fragment, GL_FRAGMENT_SHADER, fragmentSource))
   {
-    glDeleteShader(vertexShader);
     return false;
   }
 
   // Program creation
-  programID = glCreateProgram();
-  glAttachShader(programID, vertexShader);
-  glAttachShader(programID, fragmentShader);
+  candidate.program = glCreateProgram();
+  if (!candidate.program)
+    return false;
+  glAttachShader(candidate.program, candidate.vertex);
+  glAttachShader(candidate.program, candidate.fragment);
 
   // Program linking
-  if (!LinkProgram())
+  if (!LinkProgram(candidate.program))
   {
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
     return false;
   }
+  if (!InitializeFileUniformDefaults(candidate.program, fragmentPath))
+    return false;
 
-  // Delete shaders after linking
-  glDeleteShader(vertexShader);
-  glDeleteShader(fragmentShader);
-
+  // Publish only a complete linked program. Failed replacements keep the
+  // predecessor and its cached uniform locations, including queued draws.
+  const GLuint previous = programID;
+  programID = candidate.program;
+  candidate.program = 0;
+  uniformLocations.clear();
+  if (previous)
+    glDeleteProgram(previous);
   return true;
 }
 
@@ -175,22 +310,28 @@ GLint UShaderProgram::GetUniformLocation(const std::string &Name)
 bool UShaderProgram::CompileShader(GLuint &shaderID, GLenum shaderType,
                                    const std::string &source)
 {
+  const auto expanded = SectionLightBindingTable::ExpandShaderInterface(source);
   shaderID = glCreateShader(shaderType);
-  const char *sourcePtr = source.c_str();
+  if (!shaderID)
+    return false;
+  const char *sourcePtr = expanded.c_str();
   glShaderSource(shaderID, 1, &sourcePtr, nullptr);
   glCompileShader(shaderID);
 
-  CheckCompileErrors(shaderID,
-                     shaderType == GL_VERTEX_SHADER ? "VERTEX" : "FRAGMENT");
-
-  return shaderID != 0;
+  if (!CheckCompileErrors(
+          shaderID, shaderType == GL_VERTEX_SHADER ? "VERTEX" : "FRAGMENT"))
+  {
+    glDeleteShader(shaderID);
+    shaderID = 0;
+    return false;
+  }
+  return true;
 }
 
-bool UShaderProgram::LinkProgram()
+bool UShaderProgram::LinkProgram(GLuint candidate)
 {
-  glLinkProgram(programID);
-  CheckCompileErrors(programID, "PROGRAM");
-  return programID != 0;
+  glLinkProgram(candidate);
+  return CheckCompileErrors(candidate, "PROGRAM");
 }
 
 namespace
@@ -201,16 +342,18 @@ void LogShaderDiagnostic(const char *type, const char *infoLog)
 #if defined(__ANDROID__)
   CubatariumLogError("Shader", std::string(type) + ": " + infoLog);
 #else
+  if (std::getenv("CUBA_QHD_FRAGMENT_LOG"))
+    CubatariumLogError("FragmentProbe", std::string(type) + ": " + infoLog);
   std::cerr << type << ": " << infoLog << std::endl;
 #endif
 }
 
 } // namespace
 
-void UShaderProgram::CheckCompileErrors(GLuint shader, const std::string &type)
+bool UShaderProgram::CheckCompileErrors(GLuint shader, const std::string &type)
 {
-  GLint success;
-  GLchar infoLog[1024];
+  GLint success = GL_FALSE;
+  GLchar infoLog[1024]{};
 
   if (type != "PROGRAM")
   {
@@ -230,6 +373,7 @@ void UShaderProgram::CheckCompileErrors(GLuint shader, const std::string &type)
       LogShaderDiagnostic("Shader program link error", infoLog);
     }
   }
+  return success == GL_TRUE;
 }
 
 namespace

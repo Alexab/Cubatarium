@@ -1,0 +1,590 @@
+{
+  "schema": "s4.02.a05.n13.direct-mutation-source.v1",
+  "status": "PASS_FULL8_N13_DIRECT_MUTATION_SOURCE_REQUIRES_COMMITTED_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "a5402e3bd04d215611a40ac5289aa85b6bc7ca5b",
+  "source_sha256": "4a9c6a3cc982872146c119f093bff3a4ae6adacd68163fbe0bf133cfe4453324",
+  "original_contract": {
+    "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_CONTRACT_2026_12_04.json",
+    "size_bytes": 9166,
+    "sha256": "af0099aae3ed69c7bf5a26e0b57421a1b4e7c4c07a8e572c9370ef2f28b25e10"
+  },
+  "full_acceptance_contract": {
+    "path": "docs/streaming/S4_02_A05_N13_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 7347,
+    "sha256": "ef24a68f47dbb3f91611fdb1da2e4bf4cc59a1ba4ce8c4ad62f3c97279c42296"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/checkpoint-r1/n13-full-acceptance.json",
+    "schema": "a05-n13-full-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_FULL8_N13_DIRECT_MUTATION_SOURCE"
+  },
+  "accepted_increment": "All original N13 common geometry/decoded-AIR precreation contributions,prefab/callback/removal/partial prefix and actual falling/fluid/material producers,streaming/nonstreaming/cooperative context and independent lifetime/refusal/overflow/unknown-source controls are qualified at current source with exact prior committed dependencies retained. Common creation source is fixed40 bytes per manager and declares before actual allocation;unknown peer handoff is never substituted0 or global qualification. Both falling overloads prepare cold lower terrain before clearing source;the same real fixture proves preserved42 and ordinary retry,versus immutable old0 failure. Existing prefab regression reads current immutable publications and retains both old/failed snapshots. Fresh50 Release routes preserve all original exact seeds/parity/byte equations/prefixes/overlap/quotas. Current canonical Release and original Flat/Full physical native scopes pass with exact source/config restoration and actual successor consumption under original bounds. Full global native motion/visual/performance remains mandatory later.",
+  "case_map": [
+    {
+      "id": "E01",
+      "status": "PASS",
+      "original_gate": "Both actual private terrain-creating branches declare before the first fallible field/chunk allocation. Cold block/AIR/fluid/EnsureChunk writes, signed coordinates and multiple Y slices are bounded; repeat existing-owner writes do not introduce new declarations. Count declarations before writes,never scan output or use historical peaks.",
+      "prior_committed_evidence": {
+        "witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/checkpoint-r1/n13-i-acceptance.json",
+          "size_bytes": 3053,
+          "sha256": "832a31f891d7610ba8394d5ff8140374efc8846a20c0551f51892753ffb92baf"
+        },
+        "receipt": {
+          "path": "docs/streaming/S4_02_A05_N13_I_COMMON_CREATION_SOURCE_2026_12_04.json",
+          "size_bytes": 11600,
+          "sha256": "e765b04a679f9c25fbd51a1423eeace8d67ca625ab9d03b66034ae4f0feabc4b"
+        }
+      },
+      "current_source_evidence": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n13-iii-full-acceptance-execution-r1\\n13-extra-common-r1\\outcome.json",
+        "sha256": "9629b553feb931c737802099c29f888180d92b247c1d2603b9c3c3752a0623d9",
+        "bytes": 668706
+      }
+    },
+    {
+      "id": "E02",
+      "status": "PASS",
+      "original_gate": "Actual creation source is fixed per manager and tied to its real input clock,content revision and creation/clear revision. Checked two-row sum; stale,forged,missing,overflow,foreign/expired/same-address sources reject at the actual owner. Clear retires declarations only after actual data is cleared. No per-record metadata expansion or retained payload owner.",
+      "prior_committed_evidence": {
+        "witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/checkpoint-r1/n13-i-acceptance.json",
+          "size_bytes": 3053,
+          "sha256": "832a31f891d7610ba8394d5ff8140374efc8846a20c0551f51892753ffb92baf"
+        },
+        "receipt": {
+          "path": "docs/streaming/S4_02_A05_N13_I_COMMON_CREATION_SOURCE_2026_12_04.json",
+          "size_bytes": 11600,
+          "sha256": "e765b04a679f9c25fbd51a1423eeace8d67ca625ab9d03b66034ae4f0feabc4b"
+        }
+      },
+      "current_source_evidence": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n13-iii-full-acceptance-execution-r1\\n13-extra-common-r1\\outcome.json",
+        "sha256": "9629b553feb931c737802099c29f888180d92b247c1d2603b9c3c3752a0623d9",
+        "bytes": 668706
+      }
+    },
+    {
+      "id": "E03",
+      "status": "PASS",
+      "original_gate": "Eight passive supported/unsupported source queries under persistent ordinary allocation refusal allocate0 and preserve strong owners. Actual preallocation refusal retains old data and conservative attempted destination; retry/retirement remain bounded. Genuine omission of an actual source row leaves values intact but boundary[true,true,false] rejects; exact source restoration.",
+      "prior_committed_evidence": {
+        "witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/checkpoint-r1/n13-i-acceptance.json",
+          "size_bytes": 3053,
+          "sha256": "832a31f891d7610ba8394d5ff8140374efc8846a20c0551f51892753ffb92baf"
+        },
+        "receipt": {
+          "path": "docs/streaming/S4_02_A05_N13_I_COMMON_CREATION_SOURCE_2026_12_04.json",
+          "size_bytes": 11600,
+          "sha256": "e765b04a679f9c25fbd51a1423eeace8d67ca625ab9d03b66034ae4f0feabc4b"
+        }
+      },
+      "current_source_evidence": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n13-iii-full-acceptance-execution-r1\\n13-extra-common-r1\\outcome.json",
+        "sha256": "9629b553feb931c737802099c29f888180d92b247c1d2603b9c3c3752a0623d9",
+        "bytes": 668706
+      }
+    },
+    {
+      "id": "E04",
+      "status": "PASS",
+      "original_gate": "Execute actual signed wide PlaceObjectAt/removal on live world,old/new prefab replacement and explicit callback targets. Before-allocation observations demonstrate the declared actual target; no callback declaration may qualify writes to a foreign manager.",
+      "prior_committed_evidence": {
+        "witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/checkpoint-r1/n13-ii-e04-e05-acceptance.json",
+          "size_bytes": 3120,
+          "sha256": "6cc4bd810f8992d02b7dc5a004ab2c4b465084034af39242d4a203deb8306fc1"
+        },
+        "receipt": {
+          "path": "docs/streaming/S4_02_A05_N13_II_E04_E05_PRODUCER_SOURCE_2026_12_04.json",
+          "size_bytes": 11518,
+          "sha256": "a89a0a229f7825893f05f3034d5af67f111e52d5fe3f64d475e53e9462b10533"
+        }
+      },
+      "current_source_evidence": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n13-iii-full-acceptance-execution-r1\\n13-extra-producer-r1\\outcome.json",
+        "sha256": "368536ba1fc5f0bbdd6ae048dfd9f2f3426ff55531b36075acd5a018c3ffcad4",
+        "bytes": 668730
+      }
+    },
+    {
+      "id": "E05",
+      "status": "PASS",
+      "original_gate": "Execute actual falling block across vertical slice boundary,fluid fill/material conversion and material reaction rules. Include cold destinations,existing terrain/decoded AIR,solid/liquid/permeable changes and rejected/no-op producers; preserve original values and fluid semantics.",
+      "prior_committed_evidence": {
+        "witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/checkpoint-r1/n13-ii-e04-e05-acceptance.json",
+          "size_bytes": 3120,
+          "sha256": "6cc4bd810f8992d02b7dc5a004ab2c4b465084034af39242d4a203deb8306fc1"
+        },
+        "receipt": {
+          "path": "docs/streaming/S4_02_A05_N13_II_E04_E05_PRODUCER_SOURCE_2026_12_04.json",
+          "size_bytes": 11518,
+          "sha256": "a89a0a229f7825893f05f3034d5af67f111e52d5fe3f64d475e53e9462b10533"
+        }
+      },
+      "current_source_evidence": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n13-iii-full-acceptance-execution-r1\\n13-extra-producer-r1\\outcome.json",
+        "sha256": "368536ba1fc5f0bbdd6ae048dfd9f2f3426ff55531b36075acd5a018c3ffcad4",
+        "bytes": 668730
+      }
+    },
+    {
+      "id": "E06",
+      "status": "PASS",
+      "original_gate": "Actual world without streaming can create/edit terrain and expose its bound. Actual streaming enable/disable,required-domain retarget,cooperative handoff,clear/world replacement and retained predecessors preserve all source contributions without interpreting unknown owners as empty. No current getter census or test-only source injection.",
+      "prior_committed_evidence": {
+        "witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/checkpoint-r1/e06-acceptance.json",
+          "size_bytes": 2914,
+          "sha256": "9721fce5ebea0834b69e5a2f75402b92f722c2ef0ba09d071f5954de0505bcb8"
+        },
+        "receipt": {
+          "path": "docs/streaming/S4_02_A05_N13_II_E06_DIRECT_WORLD_HANDOFF_2026_12_04.json",
+          "size_bytes": 12399,
+          "sha256": "66a98c7e7bfd08734f57aee281b17c18b1c8df88ab23b851810b05aa64490fa0"
+        }
+      },
+      "current_source_evidence": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n13-iii-full-acceptance-execution-r1\\n13-extra-handoff-r1\\outcome.json",
+        "sha256": "862862088ee8f298c3aad30d2579e793bad096630dfcbd8d7cf78fd9a188173a",
+        "bytes": 668727
+      }
+    },
+    {
+      "id": "E07",
+      "status": "PASS",
+      "original_gate": "Fresh affected original Release consumer routes at frozen final source,including N09,N10,N11,N12,world/root/required-data and direct physics/prefab regressions. Use exact original seeds/routes where dependencies change; current canonical/native qualification before full N13 acceptance if source changes invalidate prior evidence.",
+      "current_unit": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/n13-unit-independent-verification.json",
+        "size_bytes": 153132,
+        "sha256": "f7853cede4b61b323e4e2ad318e48b0ed45e65c057d6e781d1ce6417818def27"
+      },
+      "current_canonical": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/canonical-build-r1/outcome.json",
+        "size_bytes": 668136,
+        "sha256": "97c33c52a3f428954e48fbdf46843ed48c8bd9b7906d7924da9aeffa8e46f228"
+      },
+      "native_profiles": [
+        "flat",
+        "full"
+      ]
+    },
+    {
+      "id": "E08",
+      "status": "PASS_REQUIRES_COMMITTED_WITNESS",
+      "original_gate": "Independent original E01-E08 proof,all expected negative controls and exact restoration;full N13 receipt->index/ledger/remaining plan->local commit->committed witness. Only then N13 adds one original A05/P2 case. Preserve all original requirements,35/42 packages and23 remaining cards.",
+      "requirement": "Full receipt,index/ledger/remaining plan,exact documentation commit and required postcommit witness"
+    }
+  ],
+  "full_acceptance_subchecks": [
+    {
+      "id": "F1",
+      "status": "PASS",
+      "gate": "Fresh exact original39 affected routes,all3 scratch cleanup dependency routes and original reconciliation,plus3 actual N13 common/prefab-physics/handoff routes and4 original prefab/falling/fluid/material regressions:50 distinct routes,22 Release targets. Preserve exact original27 N10 routes,seeds and both strict9x10 parity reports,all24 runtime rows,all4 control refusal prefixes,40/80/120 byte equations,all4 I06 overlap modes and actual IO/default joins. No reduced case list or passing status alone."
+    },
+    {
+      "id": "F2",
+      "status": "PASS",
+      "gate": "Fresh genuine actual K06 world-lifecycle row omission and new E06 actual direct-world binding row omission at current frozen source;both retain data with boundary[true,true,false],exact source restoration and fresh passing restored binaries. Original explicit fresh-container cleanup allocation refusal stays expected;destructor allocates0 and all16 preparation refusal prefixes/eight cleanup cycles retain original quotas. Historical falling data-loss and stale prefab-reader FAIL remain immutable."
+    },
+    {
+      "id": "F3",
+      "status": "PASS",
+      "gate": "Reuse original committed N13.I/E04-E05/E06 receipts only at exact accepted dependencies;requalify all current actual common B1-B7,producer P1-P8 and direct handoff H1-H7. E03 original getter row omission dependency remains identical. Actual unchanged producer fixture proves both falling overloads preserve42 on refused cold preparation and ordinary retry,versus historical0. Actual signed old/new prefab/callback destination/no-op/removal/partial prefix,material/fluid/cold/decoded AIR,world frame/epoch/retarget/quiesce/clear/separate8 escaped owners all remain required. No test-only metadata or source census."
+    },
+    {
+      "id": "F4",
+      "status": "PASS",
+      "gate": "Fresh exact Windows canonical Release through release_build_with_provenance.py;command cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8,current frozen source and HEAD,archived live executable/provenance,original runtime config preserved."
+    },
+    {
+      "id": "F5",
+      "status": "PASS",
+      "gate": "Reuse exact already-authored EngineSmoke_N12Qualification_20261204_r1 bounded source manifest75files/72frames and fingerprint. No existing large-world scan/copy/hash. Native driver uses unique fresh clones,strict-no-relocation and exact input/provenance/current executable. Config/source restored byte-for-byte after each profile."
+    },
+    {
+      "id": "F6",
+      "status": "PASS",
+      "gate": "Both actual Flat/Full startup-only native profiles with normal and generation shutdown and terrain-save probe. All8 required components PASS:runtime,startup,normal_shutdown,generation_shutdown,build_provenance,observation,terrain_save_failure,save_error_ui. Entire terrain report PASS;all original physical cooperative native cases exactly unchanged,including3legacy candidates/2columns,49/52/50 and25/1/49 bounds,wide110/120,scan4/cursor retirement. Original ordinary successor actually consumed in both profiles with publication increase,4 maintenance passes and original32/1536 work bounds. No unexpected FAIL;unrequested motion/inspection/visual/performance UNTESTED remains outside this startup scope and mandatory in full S0-S6."
+    },
+    {
+      "id": "F7",
+      "status": "PASS",
+      "gate": "Independent complete E01-E08 and F1-F8 mapping from protected raw process reports,source/executable/provenance hashes,actual predicates,original immutable seeds/oracles and prior committed witnesses. Current N13 numeric direct contribution is not a configured ceiling or global/pending-producer domain;unknown peers never become0. All original requirements and historical FAIL preserved;no new tolerances."
+    },
+    {
+      "id": "F8",
+      "status": "PASS_REQUIRES_COMMITTED_WITNESS",
+      "gate": "Full N13 receipt->evidence index/ledger/remaining plan->explicit local commit->required committed witness. Only after witness N13 complete8/8/phases3/3,A05 13/32,P2 5/8. Packages35/42,cards23,ledger31rows/10source-limits unchanged;N14 actual record-only light/marker/flow/boundary owners next. No A05/stage/goal acceptance from N13."
+    }
+  ],
+  "prior_scoped": {
+    "I": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/checkpoint-r1/n13-i-acceptance.json",
+        "size_bytes": 3053,
+        "sha256": "832a31f891d7610ba8394d5ff8140374efc8846a20c0551f51892753ffb92baf"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N13_I_COMMON_CREATION_SOURCE_2026_12_04.json",
+        "size_bytes": 11600,
+        "sha256": "e765b04a679f9c25fbd51a1423eeace8d67ca625ab9d03b66034ae4f0feabc4b"
+      }
+    },
+    "II": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/checkpoint-r1/n13-ii-e04-e05-acceptance.json",
+        "size_bytes": 3120,
+        "sha256": "6cc4bd810f8992d02b7dc5a004ab2c4b465084034af39242d4a203deb8306fc1"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N13_II_E04_E05_PRODUCER_SOURCE_2026_12_04.json",
+        "size_bytes": 11518,
+        "sha256": "a89a0a229f7825893f05f3034d5af67f111e52d5fe3f64d475e53e9462b10533"
+      }
+    },
+    "E06": {
+      "witness": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/checkpoint-r1/e06-acceptance.json",
+        "size_bytes": 2914,
+        "sha256": "9721fce5ebea0834b69e5a2f75402b92f722c2ef0ba09d071f5954de0505bcb8"
+      },
+      "receipt": {
+        "path": "docs/streaming/S4_02_A05_N13_II_E06_DIRECT_WORLD_HANDOFF_2026_12_04.json",
+        "size_bytes": 12399,
+        "sha256": "66a98c7e7bfd08734f57aee281b17c18b1c8df88ab23b851810b05aa64490fa0"
+      }
+    }
+  },
+  "prior_E06_certificate": {
+    "path": "docs/streaming/S4_02_A05_N13_II_E06_DIRECT_WORLD_HANDOFF_2026_12_04.json",
+    "size_bytes": 12399,
+    "sha256": "66a98c7e7bfd08734f57aee281b17c18b1c8df88ab23b851810b05aa64490fa0"
+  },
+  "prior_E06_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/checkpoint-r1/e06-acceptance.json",
+    "schema": "a05-n13-e06-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N13_E06_DIRECT_WORLD_HANDOFF"
+  },
+  "prior_parent_N12_certificate": {
+    "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_SOURCE_2026_12_04.json",
+    "size_bytes": 31215,
+    "sha256": "a565e91c47d5cd784bb1c7cb5ad32f8df0456cb66ee790991c17be1cad0020cd"
+  },
+  "prior_parent_N12_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/checkpoint-r1/n12-full-acceptance.json",
+    "schema": "a05-n12-full-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_FULL8_N12_STARTUP_COOPERATIVE_SOURCE"
+  },
+  "current_unit_independent": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/n13-unit-independent-verification.json",
+    "size_bytes": 153132,
+    "sha256": "f7853cede4b61b323e4e2ad318e48b0ed45e65c057d6e781d1ce6417818def27"
+  },
+  "current_canonical": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/canonical-build-r1/outcome.json",
+    "size_bytes": 668136,
+    "sha256": "97c33c52a3f428954e48fbdf46843ed48c8bd9b7906d7924da9aeffa8e46f228"
+  },
+  "canonical_exe_sha256": "3b3df1b6430162937062a77b67adebd41f60390f31aba5ef2b07723c909cb343",
+  "native_profiles": {
+    "flat": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/native-flat-r1/outcome.json",
+        "size_bytes": 672843,
+        "sha256": "94cb257f47a59599eca7be9566c915b7075243887b2d51523458096468c6991e"
+      },
+      "route": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/native-flat-r1/run/route.json",
+        "size_bytes": 355952,
+        "sha256": "9db33749340277e0f268328900e362006471cb05439136c1b1af5155a0a942ae"
+      },
+      "smoke": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/native-flat-r1/run/smoke-verdict.json",
+        "size_bytes": 4851,
+        "sha256": "ff1c26d919db16cc9dec08f03826cd34e2b1cf30b84809c4475b9ac5703763bd"
+      },
+      "terrain_report": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/native-flat-r1/run/terrain-save-probe/report.json",
+        "size_bytes": 128768,
+        "sha256": "1eb978efcb5371575a928915d4e2a914b5301c300a6a9b5711ec37790bda67e3"
+      },
+      "required_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS",
+        "observation": "PASS",
+        "terrain_save_failure": "PASS",
+        "save_error_ui": "PASS"
+      },
+      "smoke_overall": "UNTESTED",
+      "cooperative": {
+        "candidate_paths_released": true,
+        "cases": [
+          {
+            "flat_generation_upper": 49,
+            "legacy_candidates": 3,
+            "legacy_columns": 2,
+            "legacy_plus_flat_observed": 50,
+            "legacy_plus_flat_upper": 52,
+            "parallel": false,
+            "spatial_disk_observed": 1,
+            "spatial_disk_upper": 25,
+            "spatial_plus_flat_upper": 49,
+            "wide_synchronous_upper": 110,
+            "wide_worker_upper": 120
+          },
+          {
+            "flat_generation_upper": 49,
+            "legacy_candidates": 3,
+            "legacy_columns": 2,
+            "legacy_plus_flat_observed": 50,
+            "legacy_plus_flat_upper": 52,
+            "parallel": true,
+            "spatial_disk_observed": 1,
+            "spatial_disk_upper": 25,
+            "spatial_plus_flat_upper": 49,
+            "wide_synchronous_upper": 110,
+            "wide_worker_upper": 120
+          }
+        ],
+        "scan_batches": 4,
+        "scan_cancelled_cursor_released": true,
+        "scope": "Physical terrain writes with the isolated direct mesh observer detached",
+        "status": "PASS"
+      },
+      "held_mesh_preparation": {
+        "dirty_after_bake": false,
+        "dirty_after_install": true,
+        "dirty_before_consume": true,
+        "ordinary_successor_requested": false,
+        "prior_publications": 1,
+        "successor_consumed": true,
+        "terminal_clean": true,
+        "terminal_publications": 2
+      },
+      "ordinary_legal_dark_ticks": [
+        {
+          "legal_dark_still_pending": true,
+          "pending_visits": 32,
+          "retired": 0,
+          "section_checks": 0,
+          "sticky_visits": 32,
+          "tick": 1
+        },
+        {
+          "legal_dark_still_pending": false,
+          "pending_visits": 7,
+          "retired": 1,
+          "section_checks": 1,
+          "sticky_visits": 0,
+          "tick": 2
+        },
+        {
+          "legal_dark_still_pending": false,
+          "pending_visits": 32,
+          "retired": 0,
+          "section_checks": 0,
+          "sticky_visits": 32,
+          "tick": 3
+        },
+        {
+          "legal_dark_still_pending": false,
+          "pending_visits": 32,
+          "retired": 0,
+          "section_checks": 0,
+          "sticky_visits": 32,
+          "tick": 4
+        }
+      ],
+      "full_visual_performance_qualified": false
+    },
+    "full": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/native-full-r1/outcome.json",
+        "size_bytes": 672841,
+        "sha256": "f932ad86ffad5d5a2804e4362d200aba4793630d2025ebc6ca3d8b7636b224b6"
+      },
+      "route": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/native-full-r1/run/route.json",
+        "size_bytes": 355952,
+        "sha256": "281ac0b0c0ced7d0e8bb63e060714b09805064256e4b1fa2edf5efaabf0bfc84"
+      },
+      "smoke": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/native-full-r1/run/smoke-verdict.json",
+        "size_bytes": 4851,
+        "sha256": "ff1c26d919db16cc9dec08f03826cd34e2b1cf30b84809c4475b9ac5703763bd"
+      },
+      "terrain_report": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/native-full-r1/run/terrain-save-probe/report.json",
+        "size_bytes": 128768,
+        "sha256": "f99f8f5a5cc7b8a503e51b7b54f32a64008b24a861118de85953fcfd5ca3057a"
+      },
+      "required_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS",
+        "observation": "PASS",
+        "terrain_save_failure": "PASS",
+        "save_error_ui": "PASS"
+      },
+      "smoke_overall": "UNTESTED",
+      "cooperative": {
+        "candidate_paths_released": true,
+        "cases": [
+          {
+            "flat_generation_upper": 49,
+            "legacy_candidates": 3,
+            "legacy_columns": 2,
+            "legacy_plus_flat_observed": 50,
+            "legacy_plus_flat_upper": 52,
+            "parallel": false,
+            "spatial_disk_observed": 1,
+            "spatial_disk_upper": 25,
+            "spatial_plus_flat_upper": 49,
+            "wide_synchronous_upper": 110,
+            "wide_worker_upper": 120
+          },
+          {
+            "flat_generation_upper": 49,
+            "legacy_candidates": 3,
+            "legacy_columns": 2,
+            "legacy_plus_flat_observed": 50,
+            "legacy_plus_flat_upper": 52,
+            "parallel": true,
+            "spatial_disk_observed": 1,
+            "spatial_disk_upper": 25,
+            "spatial_plus_flat_upper": 49,
+            "wide_synchronous_upper": 110,
+            "wide_worker_upper": 120
+          }
+        ],
+        "scan_batches": 4,
+        "scan_cancelled_cursor_released": true,
+        "scope": "Physical terrain writes with the isolated direct mesh observer detached",
+        "status": "PASS"
+      },
+      "held_mesh_preparation": {
+        "dirty_after_bake": false,
+        "dirty_after_install": false,
+        "dirty_before_consume": true,
+        "ordinary_successor_requested": true,
+        "prior_publications": 1,
+        "successor_consumed": true,
+        "terminal_clean": true,
+        "terminal_publications": 2
+      },
+      "ordinary_legal_dark_ticks": [
+        {
+          "legal_dark_still_pending": true,
+          "pending_visits": 32,
+          "retired": 0,
+          "section_checks": 0,
+          "sticky_visits": 32,
+          "tick": 1
+        },
+        {
+          "legal_dark_still_pending": false,
+          "pending_visits": 7,
+          "retired": 1,
+          "section_checks": 1,
+          "sticky_visits": 0,
+          "tick": 2
+        },
+        {
+          "legal_dark_still_pending": false,
+          "pending_visits": 32,
+          "retired": 0,
+          "section_checks": 0,
+          "sticky_visits": 32,
+          "tick": 3
+        },
+        {
+          "legal_dark_still_pending": false,
+          "pending_visits": 32,
+          "retired": 0,
+          "section_checks": 0,
+          "sticky_visits": 32,
+          "tick": 4
+        }
+      ],
+      "full_visual_performance_qualified": false
+    }
+  },
+  "historical_N13_failures": {
+    "historical_falling_baseline": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r1/baseline-run-r1/outcome.json",
+      "size_bytes": 667981,
+      "sha256": "235646b3664ca33cd629d5957a3f52c4bbfed2d48ac36d697f828b5e8bef186c"
+    },
+    "historical_prefab_reader_failure": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r2/final-prefab-r1/outcome.json",
+      "size_bytes": 667519,
+      "sha256": "b4596bf93ec43b905819444104210354b68d033a01bfb37fbfb83d7bae0260c4"
+    }
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/independent-verification.json",
+    "size_bytes": 241308,
+    "sha256": "c4357fa8d2b92b4bcde18df21f3d09a5c22dbfb818fe82f853eaba10a82c1434"
+  },
+  "protected_refs_count": 873,
+  "metrics": {
+    "scope": "Full original N13 E01-E08 only;no whole N/default18/process/full S0-S6",
+    "cases_expected": 8,
+    "cases_pass": 8,
+    "cases_untested": 0,
+    "phases_complete": 3,
+    "phases_total": 3,
+    "original_Release_routes": 39,
+    "cleanup_dependency_routes": 3,
+    "reconciliation_routes": 1,
+    "n13_extra_routes": 7,
+    "total_current_unit_routes": 50,
+    "fresh_source_omission_controls": 2,
+    "cleanup_explicit_refusal_controls": 1,
+    "fixed_per_manager_creation_state_bytes": 40,
+    "new_per_column_fields": 0,
+    "current_canonical_release": true,
+    "native_profiles": [
+      "flat",
+      "full"
+    ],
+    "native_physical_cases_per_profile": 2,
+    "native_scope_components": "runtime,startup,normal_shutdown,generation_shutdown,build_provenance,observation,terrain_save_failure,save_error_ui",
+    "exact_source_config_restoration": true,
+    "native_successor_consumed_profiles": 2,
+    "ordinary_maintenance_passes": 4,
+    "visits_per_lane_max": 32,
+    "section_checks_max": 1536,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N13_cases": "8/8",
+  "N13_phases": "3/3",
+  "N13_complete": true,
+  "A05_cases": "13/32",
+  "A05_P2_cases": "5/8",
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "whole_N_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "canonical_current_source_verified": true,
+  "desktop_native_run": true,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "scope_preserved": "Full N14-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits mandatory. This is a declared direct/installed contribution bound,not a configured global cap,pending input domain or complete global N. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/full audit restart. Original save behavior remains automatic/quiet transient recovery,fatal menu choices and full transactional world move.",
+  "next_action": "35/42 packages;23 cards. Original N13 complete8/8 only with required committed witness;A05 now13/32,P2 5/8 and still OPEN. NEXT N14 actual record-only light/marker/flow/boundary owners and all retention guards,then N15 checked full union,N16 actual frame/entry/world/default association;P3 R17-R24 and P4 J25-J32 remain. Accepted N13.I/E04-E05/E06 and N12/N11/N10/P1/N09/A01/A02 retained;all50 current Release routes,fresh K06/E06 omission controls,original cleanup/refusal/parity predicates,current exact canonical and Flat/Full native scope PASS. Historical falling data-loss and stale prefab-reader FAIL preserved. Numeric direct declarations are not a configured ceiling or global/pending-producer domain. Actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;global native motion/inspection/visual/performance UNTESTED outside startup scope and mandatory in full matrix. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents."
+}

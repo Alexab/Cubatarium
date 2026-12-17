@@ -1,0 +1,48 @@
+{
+  "status": "PASS_COMMITTED_M06_K02_INTEREST_COMPONENT_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Interest",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_INTEREST_CONTRACT_2026_12_12.json",
+    "sha256": "d9ecf8740ea371c8fd36f73f14ae5dde01b7bdebb75b034c143a8d92b8657b78",
+    "bytes": 2467
+  },
+  "fixture_access_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_INTEREST_FIXTURE_ACCESS_ADDENDUM_2026_12_12.json",
+    "sha256": "cfb98862c4bc430b4536e3f59a1fa5cbb84c7b3b327105a6fdf49840e26a84d9",
+    "bytes": 909
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-interest-r2\\verification.json",
+    "sha256": "e91c8fafcf275e66236ca27eaa6ee6c62f87703f678eec87198f7162cb7a9461",
+    "bytes": 10471
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_interest_verify.py",
+    "sha256": "33b73380a5f960696009d4a482ac2085fac63ed222af3ad853976e23094b45b3",
+    "bytes": 9198
+  },
+  "source_sha256": "4afccdb6efe1190fa6b525c2ae22a96e570c1df76bf72a7d0707975a914cf869",
+  "signed_guard_comparisons": 187615,
+  "interest_domains": 655,
+  "passive_queries": 8,
+  "new_per_record_fields": 0,
+  "new_fixed_owner_fields": 0,
+  "existing_M01_groups_pass": 7,
+  "verified_reference_count": 35,
+  "negative_reader_controls": 6,
+  "original_compile_FAIL_preserved": true,
+  "current_canonical_Release": true,
+  "interest_given_radius_complete": true,
+  "K02_complete": false,
+  "M06_cases_complete": 1,
+  "M06_cases_total": 8,
+  "M06_complete": false,
+  "N14_cases": "5/8",
+  "N14_complete": false,
+  "A05_cases": "13/32",
+  "A05_complete": false,
+  "whole_N_qualified": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-interest-r2\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 remaining coarse producer bounds. Interest given actual source focus/radius accepted only with committed witness:production Interest guard and borrowed InterestColumnsUpper use same exact clipped int32 rectangle,negative radius retains original clamp0,checked uint64 cardinality. Independent187615 actual guard/legacy predicate comparisons,655 domains incl endpoints,full2^64 artificial rectangle overflow rejection,8 passive reads allocate0/preserve strong owners,actual stale/foreign/expired source rejection. Full original M01 seven groups PASS on changed Release,record240/node+sentinel304 and source data fields unchanged. Exact5-input source projection:only production Interest predicate replacement and source header method/include;two isolated test inputs and new pure domain header;all other producer/retirement logic unchanged. Canonical desktop Release/provenance PASS;independent35 references/6 reader controls PASS. r1 fixture-private-access compile FAIL preserved;r2 uses public actual source owner bit with same guard and original thresholds. This is not complete K02 or a global producer bound. Next bind terrain N09/N12/N13 real pretransition+admitted ingress,generation N10 actual pending-state cap,relight actual protected-column admission/conservation and IO N11 source obligations with same world/frame/owner source. Relight96 only guards ordinary column submissions;player relight/retry have distinct entry paths. Work slots/completed capacity/returned result and InFlight/retry identity lifetime need explicit proof,not interchange. Combine all five and source stale/unknown/overflow/refusal controls before K02 acceptance. M06 remains1/8(K01 complete,K02 in progress),N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Then K03 metadata,K04 retry/sample,K05 birth/flow,K06 boundary,K07 phase union,K08 M06 acceptance;M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits preserved. M05 remains accepted by exact equivalent Interest source projection;no accepted audit/native replay. C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast. No OS/disk enumeration,Debug,agents,discarded accepted work,new quotas or unsupported global-N/native-matrix/performance/GPU-parity PASS."
+}

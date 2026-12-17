@@ -28,6 +28,8 @@ class UMaterialReactionRules
 {
 public:
   bool ShadowMode{true};
+  static bool HasLiquidContact(const UBlockWorld &block_world,
+                               const UBlockRegistry &registry, glm::ivec3 liquid_pos);
   std::vector<MaterialReactionResult> EvaluateNeighbors(UBlockWorld &block_world,
                                                         const UBlockRegistry &registry,
                                                         glm::ivec3 changed_pos) const;

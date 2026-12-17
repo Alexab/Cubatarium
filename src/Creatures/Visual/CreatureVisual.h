@@ -13,10 +13,12 @@ namespace cutum
 {
 
 class UCreature;
+class VisualAssetCensus;
 struct CreatureDefinition;
 
 class IUCreatureVisual
 {
+  friend class ActorStorageCensus;
 public:
   virtual ~IUCreatureVisual() = default;
   virtual void UpdatePose(const UCreature &creature,
@@ -64,6 +66,7 @@ public:
 
   virtual bool SupportsCarryArms() const { return false; }
   virtual bool HasWorldCarryArms() const { return false; }
+  virtual void InspectVisualAssets(VisualAssetCensus &) const {}
 
 protected:
   ResolvedCreatureAppearance Appearance{};

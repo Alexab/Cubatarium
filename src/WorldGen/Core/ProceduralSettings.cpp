@@ -225,12 +225,12 @@ void ResolveProceduralDefaults(ProceduralSettings &s)
   }
   else
   {
-    s.MinHeight = std::clamp(s.MinHeight, -64, 0);
+    s.MinHeight = std::clamp(s.MinHeight, kDefaultWorldMinY, 0);
     if (s.MaxHeight <= 0)
     {
-      s.MaxHeight = 319;
+      s.MaxHeight = kDefaultWorldMaxY;
     }
-    s.MaxHeight = std::clamp(s.MaxHeight, s.MinHeight + 16, 319);
+    s.MaxHeight = std::clamp(s.MaxHeight, s.MinHeight + 16, kDefaultWorldMaxY);
     if (s.SeaLevel <= 0)
     {
       s.SeaLevel = 63;

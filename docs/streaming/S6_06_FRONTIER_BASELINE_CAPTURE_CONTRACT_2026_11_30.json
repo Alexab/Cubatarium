@@ -1,0 +1,85 @@
+{
+  "schema": "s6.06.frontier-baseline-capture-contract.v1",
+  "status": "IMPLEMENTED_OFFLINE_PASS_NATIVE_BASELINE_UNTESTED",
+  "package": "S6.06",
+  "package_status": "OPEN",
+  "source_commit": "479521639",
+  "scope": "One fresh baseline capture and qualification using the existing isolated Release runner/check_run. This is tooling acceptance, not actual measured baseline or comparison.",
+  "source": [
+    {
+      "path": "tools/engine_frontier_baseline_capture.py",
+      "size_bytes": 11385,
+      "sha256": "6269ff4bb86d1b84ab0bcad37f0e7060fa836caae7644d714ef1b37131ffd281"
+    },
+    {
+      "path": "tools/test_engine_frontier_baseline_capture.py",
+      "size_bytes": 11769,
+      "sha256": "6ddfe68077c5f0ed1da7d680ae3545ddbac6789cea5b9d6965a092ef7d6d5b72"
+    },
+    {
+      "path": "tools/engine_frontier_performance.py",
+      "size_bytes": 18155,
+      "sha256": "25c1fa5119a6607581ed724214e878c943755c95f2bbf475bab8b5acb77deb56"
+    },
+    {
+      "path": "tools/test_engine_frontier_performance.py",
+      "size_bytes": 14906,
+      "sha256": "80829d064a40f9120cc388ba6a432fa3b2be479188c410693115b610e58e1588"
+    }
+  ],
+  "proposal": {
+    "path": "build/desktop-msvc/s4-next-source-boundary/next-action-proposal.json",
+    "size_bytes": 11447,
+    "sha256": "f3a17830426e47b55ced7ab64dd2900179f23b1d3d2fc56eed5eebdce868b3ed"
+  },
+  "agent_unit_result": {
+    "path": "build/desktop-msvc/s4-next-source-boundary/unit-result.json",
+    "size_bytes": 1432,
+    "sha256": "bf3172f88ffdbe04c0a61c7a2c0489d0601c3fd366b49a98eb0bca92d30f9a0f"
+  },
+  "joint_raw_test_log": {
+    "path": "build/desktop-msvc/s5-natural-worn-body/combined-offline-tests.log",
+    "size_bytes": 150,
+    "sha256": "b337c1be85e713ab5664776ed1f5c4026455b3d94956a504b2170d55eb48beee"
+  },
+  "tests": {
+    "guard_and_comparator": 30,
+    "joint_all_new": 45,
+    "all_pass": true,
+    "native_or_build_launched_by_tests": false
+  },
+  "preserved_contract": [
+    "Prelaunch immutable host/cache/power/storage and diagnostic context sidecar is written before existing runner invocation.",
+    "Existing check_run validates same route/source/profile/artifact hashes and requires actual native cache mode/protocol equal to predeclared context; unknown stays UNTESTED.",
+    "Baseline capture does not require candidate numerical approval and does not fabricate an approved_by field. Candidate budgets and comparison remain separate.",
+    "Original legacy3 route form and exact current5 form accepted. Current metadata must be movement_mode=fly, record_replay=false, correct types/schema, same ordered waypoints and hashes; extra modes/keys reject.",
+    "Original thresholds, performance requirement, full frame/startup/memory/queue matrix and raw FAIL/UNTESTED retained."
+  ],
+  "authoritative_prior_boundary": {
+    "path": "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
+    "size_bytes": 10662,
+    "sha256": "4c9c9e969363d5095227c443ecb78230c3bea7d6da7dfe11d6785eaa102ef41f"
+  },
+  "baseline_sources": [
+    {
+      "path": "build/desktop-msvc/s5-natural-worn-body/baseline-masters-39aeaadfd/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 107989,
+      "sha256": "12f6d116d5a4ce986050a25da256657cbc657701a17940f1d83502a766333e77",
+      "logical_source": "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "baseline_commit": "39aeaadfd"
+    },
+    {
+      "path": "build/desktop-msvc/s5-natural-worn-body/baseline-masters-39aeaadfd/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "size_bytes": 179183,
+      "sha256": "3fc1f3b9a165354b33bc73dc158071cecc66a19c6a138992f6882039120c7f7c",
+      "logical_source": "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "baseline_commit": "39aeaadfd"
+    }
+  ],
+  "actual_native_baseline": "UNTESTED",
+  "qualified_baseline_registered": false,
+  "numeric_candidate_limits_registered": false,
+  "next_action": "Fill actual prelaunch context and explicit reproducible cache/warm protocol, then execute one original frontier row in a free serialized native slot. Keep comparison and final S6 matrix open until qualified baseline, original acceptance limits and final frozen candidate are available.",
+  "E11_C06_E12_status": "OPEN",
+  "full_S0_S6_complete": false
+}

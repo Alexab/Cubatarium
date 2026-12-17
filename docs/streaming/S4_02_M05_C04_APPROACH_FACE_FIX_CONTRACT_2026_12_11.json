@@ -1,0 +1,97 @@
+{
+  "status": "REGISTERED_BEFORE_APPROACH_FACE_CORRECTION",
+  "path": "S4.02/A05/N14/M05/C04",
+  "baseline_head": "0c493eec1",
+  "scope": "Actual TickMeshEmerge approach and stored first-drawable sea-band ingress,real voxel/mesh/overlay/demand state. No fixture-set overlay/attempt masks,synthetic completion,record deletion,callback substitution or direct shared-mutator invocation.",
+  "cases": [
+    {
+      "id": "approach",
+      "regime": "default",
+      "input": "Real target rendered with missing west neighbor;peer mesh retained while real ChunkManager removes/recreates peer data.8 earlier real far face-debt producers keep target after bounded early drain. Execute actual TickMeshEmerge.",
+      "gate": "Correct target west-face attempt binds actual west peer incarnation;target coalescing and real executable repair owner/current successor. Missing west was captured by actual renderer;all data/predecessors/independent record remain intact."
+    },
+    {
+      "id": "approach-missing",
+      "regime": "default",
+      "input": "Same real west overlay and8 prior owners;west stays absent,east is drawable.",
+      "gate": "Absent west must not be repaired using east identity;no west attempt or target coalescing from approach. Preserve real pending owner and data."
+    },
+    {
+      "id": "sea",
+      "regime": "legacy",
+      "input": "Real west overlay at target and newly published west plane;SeaLevel0 and actual installed callbacks. Execute real first-drawable publication,not direct callback call.",
+      "gate": "Actual sea-band coalescing branch admits target,ordinary mesh repair produces current physical successor;data/record/predecessors preserved."
+    },
+    {
+      "id": "sea-outside",
+      "regime": "legacy",
+      "input": "Same physical publication with SeaLevel-100 placing cy0 outside original band.",
+      "gate": "No sea-band coalescing admission;source remains pending through its legitimate owner,never synthetic supported completion."
+    }
+  ],
+  "hypothesis": "Approach currently uses SeaSeamPeerFaceTowardPublisher(d) although d runs target->neighbor,so opposite face may be selected. This remains a source observation until real setup/preconditions and operation evidence qualify it;no gameplay failure claimed.",
+  "baseline_rule": "All4 actual preconditions and original unchanged gates PASS on frozen Release; preserve qualified baseline failures. Independent reader verifies source delta,exact CLI/binary/source/raw/log joins,data/record/queue and actual current physical successor. Reader must reject missing face identity,lost data,missing successor and foreign GL operands.",
+  "build": [
+    "cmake",
+    "--build",
+    "build/desktop-msvc",
+    "--config",
+    "Release",
+    "--target",
+    "world_owned_storage_test",
+    "--parallel",
+    "8"
+  ],
+  "route": "--boundary-repair-physical-ingress <case> -1 <fresh-report>",
+  "timeouts_seconds": {
+    "build": 1200,
+    "process": 1200,
+    "physical": 10,
+    "reader": 1200
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-physical-ingress-fixed-r1",
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false,
+  "baseline_summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-baseline-r2\\summary.json",
+    "sha256": "2323abebfcd4a115bf6f294e53caa1287627b920fd1e75a1b5dd72119d5bd7c3",
+    "bytes": 5109
+  },
+  "baseline_raw": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-baseline-r2\\approach\\raw.json",
+      "sha256": "2b7430d8851ba34577046dfdc36ab7ff314694eff0eac32e8cfea9b3d14aa4d7",
+      "bytes": 2200
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-baseline-r2\\approach-missing\\raw.json",
+      "sha256": "cca8bd49a78a7e3a49fdabedf0ea06ba7a8ae138f82c43652674a33972c625da",
+      "bytes": 2204
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-baseline-r2\\sea\\raw.json",
+      "sha256": "a06424055d7b71faa43f27189a9ca9f5b45e8b4ec35d54df7f3e13b650525dd6",
+      "bytes": 2962
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-baseline-r2\\sea-outside\\raw.json",
+      "sha256": "1d70d76554dd43f8031791bfc7bf434b0abc50d96ae528c1b36073da3bd7c9b6",
+      "bytes": 2313
+    }
+  ],
+  "actual_counterexample": {
+    "approach": "Validated unknown-west overlay,west drawable and present,new incarnation134. Actual Tick completed with attempted mask0 and no coalescing.",
+    "approach_missing": "Validated unknown-west overlay,west absent,east drawable incarnation64. Actual Tick set west attempt mask1 using east incarnation64 and coalesced target.",
+    "sea": "Both original sea/sea-outside controls PASS."
+  },
+  "source_preimage": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+    "sha256": "5e976c4b518975a73f273bf10103bcdf10e350bd0a647ced8b9e5190c5cb208a",
+    "bytes": 348955
+  },
+  "change": "Only approach-loop face selection: d runs target->neighbor,so use ChunkMeshFaceIndexForDelta(d). Keep SeaSeamPeerFaceTowardPublisher in first-drawable callbacks,where d runs publisher->peer.",
+  "command": "LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m05_c04_physical_ingress_fixed_run.py",
+  "followup": "Current canonical provenance refresh and affected regression/native disposition remain mandatory C07;actual allocation refusal/partial admission and890 old cutoff dispositions remain mandatory C04. No blanket original replay or full audit."
+}

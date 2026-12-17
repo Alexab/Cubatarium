@@ -1,0 +1,38 @@
+{
+  "status": "PASS_EQUIPMENT_SWATCHES_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_FALLBACK_2026_12_13.json",
+    "sha256": "71385e8d8f882915de4dc361bcd79d2c19217aaa7ab8df300799f4b8b4d0f0ea",
+    "bytes": 654
+  },
+  "reports": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-fallback\\first\\report.json",
+      "sha256": "54072cc101bd9f95ffb0346c7e601004f2465b3941e5f599dfa06718cf0e3098",
+      "bytes": 21411
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-fallback\\repeat\\report.json",
+      "sha256": "afd1b103db1937bdd36840f5089524084dcaab5ff12e5734ff48e59994730692",
+      "bytes": 21412
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-fallback\\storage-r2.json",
+      "sha256": "d3125ad12f7461f1efa64e59fb19c4c10ae3573ad2914fdff979d6c2987818a7",
+      "bytes": 117767
+    }
+  ],
+  "result": {
+    "aliases": 1024,
+    "bytes": 16,
+    "images": 4,
+    "recreated": true,
+    "retired": true
+  },
+  "driver": "AMD Radeon (TM) Graphics",
+  "prior_failure": "storage.json exit 1: model counts one owned image per resource and all alias backing. Ordinary reload preserved swatches. R2 explicitly retires all before measuring new model, original 2 images and 64 byte checks retained.",
+  "test_delta": [
+    "src/Test/SharedTextureSourceStorageFixture.h"
+  ],
+  "next_action": "S4.02 -> A09 W38-W50. Next renderer scratch, other static fallback and cold cache/status construction. Preserve route mesh discrepancies, failed legacy gates, W51-W83, A10-A11, V01-V14 and all stage exits. No W81 enumeration."
+}

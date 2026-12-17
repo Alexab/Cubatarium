@@ -1,4 +1,11 @@
+#include "WorldGen/Core/CatalogJsonSource.h"
+#include "WorldGen/Core/WorldGenBuildLifetime.h"
+#include "WorldGen/Core/CatalogLoaderCalls.h"
 #include "WorldGen/Core/WorldGenPack.h"
+#include "WorldGen/Core/PackPublicationHistory.h"
+#include "WorldGen/Core/PackRegistryRetainedSource.h"
+#include "Core/Memory/GenerationString.h"
+#include "Core/Memory/StbiAllocation.h"
 #include "ThirdParty/stb_image.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
@@ -11,6 +18,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
@@ -30,26 +38,30 @@ std::vector<BiomeKey> BuiltinBiomeKeys()
           "deep_dark"};
 }
 
-std::shared_ptr<const WorldGenPack> MakeInitialWorldGenPack()
+} // namespace
+
+ImmutableCatalogInputSource UWorldGenPack::ActiveSource;
+NameStorageEnvelope PackPublicationHistory::ActiveRegistryBody{0,false,false};
+std::mutex UWorldGenPack::ActiveSourceMutex;
+
+std::shared_ptr<const WorldGenPack> UWorldGenPack::MakeInitial()
 {
   auto pack = std::make_shared<WorldGenPack>();
+  NameStorageEnvelope registry;
   pack->BiomeRegistry =
-      std::make_shared<const UBiomeDefinitionRegistry>(BuiltinBiomeKeys());
+      std::make_shared<const UBiomeDefinitionRegistry>(BuiltinBiomeKeys(),&registry);
+  const std::shared_ptr<const WorldGenPack> root=pack;PackRegistryRetainedSource source;
+  CaptureInputSource(ActiveSource,root,source.Finish(*pack,registry));
+  PackPublicationHistory::ActiveRegistryBody=registry;
   return pack;
 }
 
-} // namespace
-
 std::shared_ptr<const WorldGenPack> UWorldGenPack::Active =
-    MakeInitialWorldGenPack();
+    UWorldGenPack::MakeInitial();
 std::string UWorldGenPack::ActivePackDir;
 
 namespace
 {
-
-std::vector<uint8_t> gBiomeMapPixels;
-int gBiomeMapW = 0;
-int gBiomeMapH = 0;
 
 RavineFeatherMode ParseRavineFeatherMode(const std::string &mode)
 {
@@ -81,26 +93,18 @@ BiomeId BiomeFromMapColor(uint8_t r, uint8_t g, uint8_t b)
   return BiomeId::Plains;
 }
 
-bool LoadBiomeMapImage(const std::string &path)
+std::shared_ptr<const WorldGenBiomeMapImage> LoadBiomeMapImage(const char *path)
 {
-  gBiomeMapPixels.clear();
-  gBiomeMapW = 0;
-  gBiomeMapH = 0;
-  int comp = 0;
-  unsigned char *data =
-      stbi_load(path.c_str(), &gBiomeMapW, &gBiomeMapH, &comp, 3);
-  if (!data || gBiomeMapW <= 0 || gBiomeMapH <= 0)
+  if(!path || !*path) return {};
+  int width=0,height=0,comp=0;
+  WorldGenBiomeMapImage::OwnedPixels data(stbi_load(path,&width,&height,&comp,3));
+  size_t bytes=0;
+  if (!data || width<=0 || height<=0 ||
+      !CheckedBiomeMapRgbBytes(static_cast<size_t>(width),static_cast<size_t>(height),bytes))
   {
-    if (data)
-    {
-      stbi_image_free(data);
-    }
-    return false;
+    return {};
   }
-  gBiomeMapPixels.assign(data, data + static_cast<size_t>(gBiomeMapW) *
-                                          static_cast<size_t>(gBiomeMapH) * 3);
-  stbi_image_free(data);
-  return true;
+  return std::make_shared<WorldGenBiomeMapImage>(width,height,std::move(data),bytes);
 }
 
 void ParseBiomeHeight(const nlohmann::json &height, BiomeHeightProfile &out)
@@ -124,7 +128,7 @@ void ParseBiomeHeight(const nlohmann::json &height, BiomeHeightProfile &out)
 }
 
 void ParseBiomeFeatures(const nlohmann::json &features,
-                        BiomePackDefinition &biomeDef)
+                        BiomePackDefinition &biomeDef,BiomeCatalogRetainedSource *source)
 {
   if (!features.is_object())
   {
@@ -143,13 +147,15 @@ void ParseBiomeFeatures(const nlohmann::json &features,
       {
         continue;
       }
+      const bool fresh=biomeDef.FeatureWeights.find(prefabName)==biomeDef.FeatureWeights.end();
       biomeDef.FeatureWeights[prefabName] = weightJson.get<float>();
+      if(source&&fresh)source->WeightKey(biomeDef.FeatureWeights.find(prefabName)->first);
     }
   }
 }
 
 void ParseSubBiomes(const nlohmann::json &subBiomes,
-                    BiomePackDefinition &biomeDef)
+                    BiomePackDefinition &biomeDef,BiomeCatalogRetainedSource *source)
 {
   if (!subBiomes.is_object())
   {
@@ -178,7 +184,10 @@ void ParseSubBiomes(const nlohmann::json &subBiomes,
     {
       rule.NoiseThreshold = subJson["noise_threshold"].get<float>();
     }
+    const auto previous=biomeDef.SubBiomes.find(subId);const bool fresh=previous==biomeDef.SubBiomes.end();
+    const auto before=fresh?NameStorageEnvelope{0,StlSourceStorage::SupportedProfile(),false}:PackSourceText(previous->second.SubsurfaceSlot);
     biomeDef.SubBiomes[subId] = rule;
+    if(source){const auto installed=biomeDef.SubBiomes.find(subId);if(fresh)source->SubKey(installed->first);source->ReplaceSubSlot(before,installed->second.SubsurfaceSlot);}
   }
 }
 
@@ -301,26 +310,8 @@ void LoadPipelineJson(const std::filesystem::path &root, WorldGenPack &pack)
   try
   {
     std::ifstream file(pipelineJson);
-    const nlohmann::json json = nlohmann::json::parse(file);
-    if (!json.contains("stages") || !json["stages"].is_array())
-    {
-      return;
-    }
-    pack.Pipeline = WorldGenPackPipeline{};
-    pack.Pipeline.Loaded = true;
-    for (const auto &stage : json["stages"])
-    {
-      if (stage.is_string())
-      {
-        const std::string stage_name = stage.get<std::string>();
-        ParsePipelineStage(stage_name, pack.Pipeline);
-        if (const std::optional<WorldGenStageId> stage_id =
-                WorldGenStageIdFromPipelineString(stage_name))
-        {
-          pack.Pipeline.StageOrder.push_back(*stage_id);
-        }
-      }
-    }
+    const auto json = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Pack);
+    ApplyWorldGenPackDocument(WorldGenPackDocument::Pipeline,json,pack);
   }
   catch (const std::exception &e)
   {
@@ -379,7 +370,251 @@ void LoadHeightJson(const std::filesystem::path &root, WorldGenPack &pack)
   try
   {
     std::ifstream file(heightJson);
-    const nlohmann::json json = nlohmann::json::parse(file);
+    const auto json = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Pack);
+    ApplyWorldGenPackDocument(WorldGenPackDocument::Height,json,pack);
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << "WorldGenPack: height.json parse error: " << e.what()
+              << std::endl;
+  }
+}
+
+void LoadClimateJson(const std::filesystem::path &root, WorldGenPack &pack)
+{
+  const std::filesystem::path climateJson = root / "climate.json";
+  if (!std::filesystem::exists(climateJson))
+  {
+    return;
+  }
+  try
+  {
+    std::ifstream file(climateJson);
+    const auto json = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Pack);
+    ApplyWorldGenPackDocument(WorldGenPackDocument::Climate,json,pack);
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << "WorldGenPack: climate.json parse error: " << e.what()
+              << std::endl;
+  }
+}
+
+void LoadOresJson(const std::filesystem::path &root, WorldGenPack &pack,PackRegistryRetainedSource *source)
+{
+  const std::filesystem::path oresJson = root / "ores.json";
+  if (!std::filesystem::exists(oresJson))
+  {
+    return;
+  }
+  try
+  {
+    std::ifstream file(oresJson);
+    const auto json = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Pack);
+    ApplyWorldGenPackDocument(WorldGenPackDocument::Ores,json,pack,source);
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << "WorldGenPack: ores.json parse error: " << e.what()
+              << std::endl;
+  }
+}
+
+void LoadValleysJson(const std::filesystem::path &root, WorldGenPack &pack)
+{
+  const std::filesystem::path valleys_json = root / "valleys.json";
+  if (!std::filesystem::exists(valleys_json))
+  {
+    return;
+  }
+  try
+  {
+    std::ifstream file(valleys_json);
+    const auto json = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Pack);
+    ApplyWorldGenPackDocument(WorldGenPackDocument::Valleys,json,pack);
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << "WorldGenPack: valleys.json parse error: " << e.what()
+              << std::endl;
+  }
+}
+
+void LoadLakesJson(const std::filesystem::path &root, WorldGenPack &pack)
+{
+  const std::filesystem::path lakes_json = root / "lakes.json";
+  if (!std::filesystem::exists(lakes_json))
+  {
+    return;
+  }
+  try
+  {
+    std::ifstream file(lakes_json);
+    const auto json = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Pack);
+    ApplyWorldGenPackDocument(WorldGenPackDocument::Lakes,json,pack);
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << "WorldGenPack: lakes.json parse error: " << e.what()
+              << std::endl;
+  }
+}
+
+void LoadRavinesJson(const std::filesystem::path &root, WorldGenPack &pack)
+{
+  const std::filesystem::path ravines_json = root / "ravines.json";
+  if (!std::filesystem::exists(ravines_json))
+  {
+    return;
+  }
+  try
+  {
+    std::ifstream file(ravines_json);
+    const auto json = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Pack);
+    ApplyWorldGenPackDocument(WorldGenPackDocument::Ravines,json,pack);
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << "WorldGenPack: ravines.json parse error: " << e.what()
+              << std::endl;
+  }
+}
+
+void LoadCavesJson(const std::filesystem::path &root, WorldGenPack &pack)
+{
+  const std::filesystem::path cavesJson = root / "caves.json";
+  if (!std::filesystem::exists(cavesJson))
+  {
+    return;
+  }
+  try
+  {
+    std::ifstream file(cavesJson);
+    const auto json = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Pack);
+    ApplyWorldGenPackDocument(WorldGenPackDocument::Caves,json,pack);
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << "WorldGenPack: caves.json parse error: " << e.what()
+              << std::endl;
+  }
+}
+
+void LoadAquifersJson(const std::filesystem::path &root, WorldGenPack &pack)
+{
+  const std::filesystem::path aquifersJson = root / "aquifers.json";
+  if (!std::filesystem::exists(aquifersJson))
+  {
+    return;
+  }
+  try
+  {
+    std::ifstream file(aquifersJson);
+    const auto json = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Pack);
+    ApplyWorldGenPackDocument(WorldGenPackDocument::Aquifers,json,pack);
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << "WorldGenPack: aquifers.json parse error: " << e.what()
+              << std::endl;
+  }
+}
+
+
+bool IsValidBiomeKey(const std::string &key)
+{
+  if (key.empty() || key.size() > 64 || key.front() < 'a' || key.front() > 'z')
+  {
+    return false;
+  }
+  for (const unsigned char ch : key)
+  {
+    if (!((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_'))
+    {
+      return false;
+    }
+  }
+  return true;
+}
+
+} // namespace
+
+void WorldGenBiomeMapImage::DecoderFree::operator()(unsigned char *pixels) const noexcept
+{stbi_image_free(pixels);}
+
+size_t WorldGenBiomeMapImage::DecodedRequestBytes() const noexcept
+{return InspectStbiAllocation(Pixels.get()).request_bytes;}
+
+std::shared_ptr<const WorldGenBiomeMapImage> DecodeWorldGenBiomeMapImage(const char *path)
+{return LoadBiomeMapImage(path);}
+
+void ApplyWorldGenPackDocument(WorldGenPackDocument kind,
+    const nlohmann::json &json, WorldGenPack &pack,PackRegistryRetainedSource *source)
+{
+  switch(kind)
+  {
+  case WorldGenPackDocument::Root:
+  {
+    pack.Id = json.value("id", "default");
+    const std::string mode = json.value("biome_mode", "procedural");
+    pack.BiomeMode = mode == "image" ? WorldGenBiomeMode::Image
+                                     : WorldGenBiomeMode::Procedural;
+    pack.BiomeMapBlockScale =
+        std::max(1, json.value("biome_map_block_scale", 4));
+    if (json.contains("biome_blend_radius"))
+    {
+      pack.BiomeBlendRadius = json["biome_blend_radius"].get<float>();
+    }
+    if (json.contains("biome_map_image") &&
+        json["biome_map_image"].is_string())
+    {
+      pack.BiomeMapImagePath = json["biome_map_image"].get<std::string>();
+    }
+    if (json.contains("pipeline") && json["pipeline"].is_array())
+    {
+      pack.Pipeline = WorldGenPackPipeline{};
+      pack.Pipeline.Loaded = true;
+      for (const auto &stage : json["pipeline"])
+      {
+        if (stage.is_string())
+        {
+          const std::string stage_name = stage.get<std::string>();
+          ParsePipelineStage(stage_name, pack.Pipeline);
+          if (const std::optional<WorldGenStageId> stage_id =
+                  WorldGenStageIdFromPipelineString(stage_name))
+          {
+            pack.Pipeline.StageOrder.push_back(*stage_id);
+          }
+        }
+      }
+    }
+    return;
+  }
+  case WorldGenPackDocument::Pipeline:
+  {
+    if (!json.contains("stages") || !json["stages"].is_array())
+    {
+      return;
+    }
+    pack.Pipeline = WorldGenPackPipeline{};
+    pack.Pipeline.Loaded = true;
+    for (const auto &stage : json["stages"])
+    {
+      if (stage.is_string())
+      {
+        const std::string stage_name = stage.get<std::string>();
+        ParsePipelineStage(stage_name, pack.Pipeline);
+        if (const std::optional<WorldGenStageId> stage_id =
+                WorldGenStageIdFromPipelineString(stage_name))
+        {
+          pack.Pipeline.StageOrder.push_back(*stage_id);
+        }
+      }
+    }
+    return;
+  }
+  case WorldGenPackDocument::Height:
+  {
     pack.Height.SchemaVersion = json.value("schema_version", 1);
     if (pack.Height.SchemaVersion < 1 || pack.Height.SchemaVersion > 2)
     {
@@ -477,25 +712,10 @@ void LoadHeightJson(const std::filesystem::path &root, WorldGenPack &pack)
       }
     }
     pack.Height.Loaded = true;
-  }
-  catch (const std::exception &e)
-  {
-    std::cerr << "WorldGenPack: height.json parse error: " << e.what()
-              << std::endl;
-  }
-}
-
-void LoadClimateJson(const std::filesystem::path &root, WorldGenPack &pack)
-{
-  const std::filesystem::path climateJson = root / "climate.json";
-  if (!std::filesystem::exists(climateJson))
-  {
     return;
   }
-  try
+  case WorldGenPackDocument::Climate:
   {
-    std::ifstream file(climateJson);
-    const nlohmann::json json = nlohmann::json::parse(file);
     if (json.contains("temperature"))
     {
       ParseClimateAxis(json["temperature"], pack.Climate.Temperature);
@@ -525,25 +745,10 @@ void LoadClimateJson(const std::filesystem::path &root, WorldGenPack &pack)
                               pack.Climate.TemperatureLapsePerBlock),
                    0.0f, 0.004f);
     pack.Climate.Loaded = true;
-  }
-  catch (const std::exception &e)
-  {
-    std::cerr << "WorldGenPack: climate.json parse error: " << e.what()
-              << std::endl;
-  }
-}
-
-void LoadOresJson(const std::filesystem::path &root, WorldGenPack &pack)
-{
-  const std::filesystem::path oresJson = root / "ores.json";
-  if (!std::filesystem::exists(oresJson))
-  {
     return;
   }
-  try
+  case WorldGenPackDocument::Ores:
   {
-    std::ifstream file(oresJson);
-    const nlohmann::json json = nlohmann::json::parse(file);
     if (!json.contains("ores") || !json["ores"].is_array())
     {
       return;
@@ -567,27 +772,13 @@ void LoadOresJson(const std::filesystem::path &root, WorldGenPack &pack)
       rule.SeedModulo =
           std::max(0, entry.value("seed_modulo", rule.SeedModulo));
       pack.Ores.Rules.push_back(rule);
+      if(source)source->Ore(pack.Ores.Rules.back());
     }
     pack.Ores.Loaded = !pack.Ores.Rules.empty();
-  }
-  catch (const std::exception &e)
-  {
-    std::cerr << "WorldGenPack: ores.json parse error: " << e.what()
-              << std::endl;
-  }
-}
-
-void LoadValleysJson(const std::filesystem::path &root, WorldGenPack &pack)
-{
-  const std::filesystem::path valleys_json = root / "valleys.json";
-  if (!std::filesystem::exists(valleys_json))
-  {
     return;
   }
-  try
+  case WorldGenPackDocument::Valleys:
   {
-    std::ifstream file(valleys_json);
-    const nlohmann::json json = nlohmann::json::parse(file);
     pack.Valleys.Enabled = json.value("enabled", pack.Valleys.Enabled);
     pack.Valleys.MaxDepth = json.value("max_depth", pack.Valleys.MaxDepth);
     pack.Valleys.WidthSigma =
@@ -608,25 +799,10 @@ void LoadValleysJson(const std::filesystem::path &root, WorldGenPack &pack)
                               pack.Valleys.WaterMaxElevationAboveSea),
                    0, 256);
     pack.Valleys.Loaded = true;
-  }
-  catch (const std::exception &e)
-  {
-    std::cerr << "WorldGenPack: valleys.json parse error: " << e.what()
-              << std::endl;
-  }
-}
-
-void LoadLakesJson(const std::filesystem::path &root, WorldGenPack &pack)
-{
-  const std::filesystem::path lakes_json = root / "lakes.json";
-  if (!std::filesystem::exists(lakes_json))
-  {
     return;
   }
-  try
+  case WorldGenPackDocument::Lakes:
   {
-    std::ifstream file(lakes_json);
-    const nlohmann::json json = nlohmann::json::parse(file);
     pack.Lakes.Enabled = json.value("enabled", pack.Lakes.Enabled);
     pack.Lakes.CellSize =
         std::clamp(json.value("cell_size", pack.Lakes.CellSize), 48, 512);
@@ -662,25 +838,10 @@ void LoadLakesJson(const std::filesystem::path &root, WorldGenPack &pack)
     pack.Lakes.MaxTemperature = std::clamp(
         json.value("max_temperature", pack.Lakes.MaxTemperature), 0.0f, 1.0f);
     pack.Lakes.Loaded = true;
-  }
-  catch (const std::exception &e)
-  {
-    std::cerr << "WorldGenPack: lakes.json parse error: " << e.what()
-              << std::endl;
-  }
-}
-
-void LoadRavinesJson(const std::filesystem::path &root, WorldGenPack &pack)
-{
-  const std::filesystem::path ravines_json = root / "ravines.json";
-  if (!std::filesystem::exists(ravines_json))
-  {
     return;
   }
-  try
+  case WorldGenPackDocument::Ravines:
   {
-    std::ifstream file(ravines_json);
-    const nlohmann::json json = nlohmann::json::parse(file);
     pack.Ravines.Enabled = json.value("enabled", pack.Ravines.Enabled);
     pack.Ravines.Rarity = json.value("rarity", pack.Ravines.Rarity);
     pack.Ravines.MinDepth = json.value("min_depth", pack.Ravines.MinDepth);
@@ -691,25 +852,10 @@ void LoadRavinesJson(const std::filesystem::path &root, WorldGenPack &pack)
     pack.Ravines.FeatherMode =
         json.value("feather_mode", pack.Ravines.FeatherMode);
     pack.Ravines.Loaded = true;
-  }
-  catch (const std::exception &e)
-  {
-    std::cerr << "WorldGenPack: ravines.json parse error: " << e.what()
-              << std::endl;
-  }
-}
-
-void LoadCavesJson(const std::filesystem::path &root, WorldGenPack &pack)
-{
-  const std::filesystem::path cavesJson = root / "caves.json";
-  if (!std::filesystem::exists(cavesJson))
-  {
     return;
   }
-  try
+  case WorldGenPackDocument::Caves:
   {
-    std::ifstream file(cavesJson);
-    const nlohmann::json json = nlohmann::json::parse(file);
     pack.Caves.MaxDepthBelowSurface =
         json.value("max_depth_below_surface", pack.Caves.MaxDepthBelowSurface);
     pack.Caves.MinDepthBelowSurface =
@@ -746,25 +892,10 @@ void LoadCavesJson(const std::filesystem::path &root, WorldGenPack &pack)
       }
     }
     pack.Caves.Loaded = true;
-  }
-  catch (const std::exception &e)
-  {
-    std::cerr << "WorldGenPack: caves.json parse error: " << e.what()
-              << std::endl;
-  }
-}
-
-void LoadAquifersJson(const std::filesystem::path &root, WorldGenPack &pack)
-{
-  const std::filesystem::path aquifersJson = root / "aquifers.json";
-  if (!std::filesystem::exists(aquifersJson))
-  {
     return;
   }
-  try
+  case WorldGenPackDocument::Aquifers:
   {
-    std::ifstream file(aquifersJson);
-    const nlohmann::json json = nlohmann::json::parse(file);
     pack.Aquifers.CellSizeX =
         json.value("cell_size_x", pack.Aquifers.CellSizeX);
     pack.Aquifers.CellSizeY =
@@ -790,17 +921,15 @@ void LoadAquifersJson(const std::filesystem::path &root, WorldGenPack &pack)
     pack.Aquifers.LavaCellChance =
         json.value("lava_cell_chance", pack.Aquifers.LavaCellChance);
     pack.Aquifers.Loaded = true;
+    return;
   }
-  catch (const std::exception &e)
-  {
-    std::cerr << "WorldGenPack: aquifers.json parse error: " << e.what()
-              << std::endl;
   }
 }
 
-BiomePackDefinition ParseBiomeJson(const nlohmann::json &biomeJson,
-                                   const std::string &biomeId)
+BiomePackDefinition CompileWorldGenBiomeCatalog(const nlohmann::json &biomeJson,
+                                   const std::string &biomeId,NameStorageEnvelope *completedSource)
 {
+  if(completedSource)*completedSource={};BiomeCatalogRetainedSource source;
   BiomePackDefinition biomeDef;
   biomeDef.SchemaVersion = biomeJson.value("schema_version", 1);
   if (biomeDef.SchemaVersion < 1 || biomeDef.SchemaVersion > 3)
@@ -895,11 +1024,11 @@ BiomePackDefinition ParseBiomeJson(const nlohmann::json &biomeJson,
   }
   if (biomeJson.contains("features"))
   {
-    ParseBiomeFeatures(biomeJson["features"], biomeDef);
+    ParseBiomeFeatures(biomeJson["features"], biomeDef,completedSource?&source:nullptr);
   }
   if (biomeJson.contains("sub_biomes"))
   {
-    ParseSubBiomes(biomeJson["sub_biomes"], biomeDef);
+    ParseSubBiomes(biomeJson["sub_biomes"], biomeDef,completedSource?&source:nullptr);
   }
   if (biomeJson.contains("weather"))
   {
@@ -1020,30 +1149,57 @@ BiomePackDefinition ParseBiomeJson(const nlohmann::json &biomeJson,
       }
     }
   }
+  if(completedSource)*completedSource=source.Finish(biomeDef);
   return biomeDef;
 }
 
-bool IsValidBiomeKey(const std::string &key)
+WorldGenPackBiomeIndex CompileWorldGenPackBiomeIndex(const WorldGenPack &pack,NameStorageEnvelope *registrySource)
 {
-  if (key.empty() || key.size() > 64 || key.front() < 'a' || key.front() > 'z')
+  if(registrySource)*registrySource={};NameStorageEnvelope registry;
+  WorldGenPackBiomeIndex index;
+  std::vector<BiomeKey> biomeKeys = BuiltinBiomeKeys();
+  if (pack.Biomes.size() > biomeKeys.max_size() - biomeKeys.size())
+    throw std::length_error("biome key capacity overflow");
+  biomeKeys.reserve(biomeKeys.size() + pack.Biomes.size());
+  for (const auto &[key, definition] : pack.Biomes)
   {
-    return false;
+    (void)definition;
+    biomeKeys.push_back(key);
   }
-  for (const unsigned char ch : key)
+  index.Registry =
+      std::make_shared<const UBiomeDefinitionRegistry>(std::move(biomeKeys),registrySource?&registry:nullptr);
+  for (size_t i = 0; i < index.Registry->Size(); ++i)
   {
-    if (!((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_'))
+    const BiomeHandle handle{static_cast<uint32_t>(i)};
+    const BiomeKey *key = index.Registry->Key(handle);
+    if (!key || BiomeIdFromString(*key) != BiomeId::Invalid)
     {
-      return false;
+      continue;
+    }
+    const auto definition = pack.Biomes.find(*key);
+    if (definition == pack.Biomes.end() || !definition->second.Climate.Enabled)
+    {
+      continue;
+    }
+    if (definition->second.Domain == BiomeDomain::Surface)
+    {
+      index.Surface.push_back(handle);
+    }
+    else
+    {
+      index.Cave.push_back(handle);
     }
   }
-  return true;
-}
 
-} // namespace
+  if(registrySource)*registrySource=registry;
+  return index;
+}
 
 bool UWorldGenPack::LoadFromDirectory(const std::string &packDir)
 {
+  const WorldGenBuildLifetime building(WorldGenBuildLifetime::Kind::Pack);
   WorldGenPack pack{};
+  PackRegistryRetainedSource source;
   const std::filesystem::path root(packDir);
   const std::filesystem::path packJson = root / "pack.json";
   if (!std::filesystem::exists(packJson))
@@ -1055,40 +1211,8 @@ bool UWorldGenPack::LoadFromDirectory(const std::string &packDir)
   try
   {
     std::ifstream file(packJson);
-    const nlohmann::json rootJson = nlohmann::json::parse(file);
-    pack.Id = rootJson.value("id", "default");
-    const std::string mode = rootJson.value("biome_mode", "procedural");
-    pack.BiomeMode = mode == "image" ? WorldGenBiomeMode::Image
-                                     : WorldGenBiomeMode::Procedural;
-    pack.BiomeMapBlockScale =
-        std::max(1, rootJson.value("biome_map_block_scale", 4));
-    if (rootJson.contains("biome_blend_radius"))
-    {
-      pack.BiomeBlendRadius = rootJson["biome_blend_radius"].get<float>();
-    }
-    if (rootJson.contains("biome_map_image") &&
-        rootJson["biome_map_image"].is_string())
-    {
-      pack.BiomeMapImagePath = rootJson["biome_map_image"].get<std::string>();
-    }
-    if (rootJson.contains("pipeline") && rootJson["pipeline"].is_array())
-    {
-      pack.Pipeline = WorldGenPackPipeline{};
-      pack.Pipeline.Loaded = true;
-      for (const auto &stage : rootJson["pipeline"])
-      {
-        if (stage.is_string())
-        {
-          const std::string stage_name = stage.get<std::string>();
-          ParsePipelineStage(stage_name, pack.Pipeline);
-          if (const std::optional<WorldGenStageId> stage_id =
-                  WorldGenStageIdFromPipelineString(stage_name))
-          {
-            pack.Pipeline.StageOrder.push_back(*stage_id);
-          }
-        }
-      }
-    }
+    const auto rootJson = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Pack);
+    ApplyWorldGenPackDocument(WorldGenPackDocument::Root,rootJson,pack);
   }
   catch (const std::exception &e)
   {
@@ -1099,7 +1223,7 @@ bool UWorldGenPack::LoadFromDirectory(const std::string &packDir)
   LoadPipelineJson(root, pack);
   LoadHeightJson(root, pack);
   LoadClimateJson(root, pack);
-  LoadOresJson(root, pack);
+  LoadOresJson(root, pack,&source);
   LoadCavesJson(root, pack);
   LoadAquifersJson(root, pack);
   LoadRavinesJson(root, pack);
@@ -1118,7 +1242,7 @@ bool UWorldGenPack::LoadFromDirectory(const std::string &packDir)
       try
       {
         std::ifstream biomeFile(entry.path());
-        const nlohmann::json biomeJson = nlohmann::json::parse(biomeFile);
+        const auto biomeJson = ParseAndCloseCatalogFileJson(biomeFile,CatalogJsonKind::Pack);
         const std::string biomeId =
             biomeJson.value("id", entry.path().stem().string());
         if (!IsValidBiomeKey(biomeId))
@@ -1129,7 +1253,10 @@ bool UWorldGenPack::LoadFromDirectory(const std::string &packDir)
         {
           throw std::runtime_error("duplicate biome ID '" + biomeId + "'");
         }
-        pack.Biomes.emplace(biomeId, ParseBiomeJson(biomeJson, biomeId));
+        NameStorageEnvelope child;
+        auto biome=CompileWorldGenBiomeCatalog(biomeJson,biomeId,&child);
+        const auto installed=pack.Biomes.emplace(biomeId,std::move(biome));
+        source.Biome(installed.first->first,child);
       }
       catch (const std::exception &e)
       {
@@ -1140,43 +1267,18 @@ bool UWorldGenPack::LoadFromDirectory(const std::string &packDir)
     }
   }
 
-  std::vector<BiomeKey> biomeKeys = BuiltinBiomeKeys();
-  biomeKeys.reserve(biomeKeys.size() + pack.Biomes.size());
-  for (const auto &[key, definition] : pack.Biomes)
-  {
-    (void)definition;
-    biomeKeys.push_back(key);
-  }
-  pack.BiomeRegistry =
-      std::make_shared<const UBiomeDefinitionRegistry>(std::move(biomeKeys));
-  for (uint32_t i = 0; i < pack.BiomeRegistry->Size(); ++i)
-  {
-    const BiomeHandle handle{i};
-    const BiomeKey *key = pack.BiomeRegistry->Key(handle);
-    if (!key || BiomeIdFromString(*key) != BiomeId::Invalid)
-    {
-      continue;
-    }
-    const auto definition = pack.Biomes.find(*key);
-    if (definition == pack.Biomes.end() || !definition->second.Climate.Enabled)
-    {
-      continue;
-    }
-    if (definition->second.Domain == BiomeDomain::Surface)
-    {
-      pack.SurfaceClimateBiomes.push_back(handle);
-    }
-    else
-    {
-      pack.CaveClimateBiomes.push_back(handle);
-    }
-  }
+  NameStorageEnvelope registry;
+  auto biomeIndex = CompileWorldGenPackBiomeIndex(pack,&registry);
+  pack.BiomeRegistry = std::move(biomeIndex.Registry);
+  pack.SurfaceClimateBiomes = std::move(biomeIndex.Surface);
+  pack.CaveClimateBiomes = std::move(biomeIndex.Cave);
 
   if (pack.BiomeMode == WorldGenBiomeMode::Image &&
       !pack.BiomeMapImagePath.empty())
   {
     const std::filesystem::path imagePath = root / pack.BiomeMapImagePath;
-    if (!LoadBiomeMapImage(imagePath.string()))
+    pack.BiomeMapImage=DecodeWorldGenBiomeMapImage(imagePath.string().c_str());
+    if (!pack.BiomeMapImage)
     {
       std::cerr << "WorldGenPack: failed to load biome map image "
                 << imagePath.string() << std::endl;
@@ -1187,20 +1289,28 @@ bool UWorldGenPack::LoadFromDirectory(const std::string &packDir)
   std::cout << "WorldGenPack: loaded '" << pack.Id << "' with "
             << pack.Biomes.size() << " biome profile(s)"
             << (pack.Pipeline.Loaded ? " + pipeline" : "") << std::endl;
-  Publish(std::make_shared<const WorldGenPack>(std::move(pack)));
-  ActivePackDir = packDir;
+  // Prepare both owners before changing the active state. In particular,
+  // copying the reload directory may throw even after the pack was built.
+  std::string nextDirectory(packDir);
+  auto next = std::make_shared<const WorldGenPack>(std::move(pack));
+  ImmutableCatalogInputSource nextSource;
+  CaptureInputSource(nextSource,next,source.Finish(*next,registry)); // Actual successful pack birth source emission.
+  Publish(std::move(next),nextSource,registry);
+  ActivePackDir.swap(nextDirectory);
   return true;
 }
 
 bool UWorldGenPack::LoadPackId(const std::string &packId)
 {
-  const std::string id = packId.empty() ? "default" : packId;
-  const std::string dir = "content/worldgen_packs/" + id;
-  if (ActivePackDir == dir && Get().Id == id && !Get().Biomes.empty())
+  static const std::string defaultId = "default";
+  const std::string &id = packId.empty() ? defaultId : packId;
+  const UGenerationString dir({"content/worldgen_packs/", id});
+  if (ActivePackDir == dir.Get() && Get().Id == id && !Get().Biomes.empty())
   {
     return true;
   }
-  return LoadFromDirectory(dir);
+  CatalogLoaderCalls::Begin(CatalogLoaderCalls::Source::Pipeline);
+  return LoadFromDirectory(dir.Get());
 }
 
 bool UWorldGenPack::ReloadActive()
@@ -1257,7 +1367,7 @@ std::vector<WorldGenPackInfo> UWorldGenPack::ListPackInfos()
     try
     {
       std::ifstream file(packJson);
-      const nlohmann::json rootJson = nlohmann::json::parse(file);
+      const auto rootJson = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Pack);
       WorldGenPackInfo info;
       info.Id = rootJson.value("id", entry.path().filename().string());
       info.Description = rootJson.value("description", std::string{});
@@ -1275,16 +1385,110 @@ std::vector<WorldGenPackInfo> UWorldGenPack::ListPackInfos()
   return infos;
 }
 
-void UWorldGenPack::Publish(std::shared_ptr<const WorldGenPack> pack)
+PackPublicationHistory *PackPublicationHistory::Observer=nullptr;
+
+PackPublicationHistory::PackPublicationHistory(Entry *storage,size_t capacity)
+    : Storage(storage),Capacity(capacity)
 {
+  std::lock_guard<std::mutex> lock(UWorldGenPack::ActiveSourceMutex);
+  if (!Observer && (storage || !capacity)) Observer=this;
+}
+
+PackPublicationHistory::~PackPublicationHistory()
+{
+  std::lock_guard<std::mutex> lock(UWorldGenPack::ActiveSourceMutex);
+  if (Observer==this) Observer=nullptr;
+  while (Used) Storage[--Used]={};
+}
+
+void PackPublicationHistory::Prune() noexcept
+{
+  size_t live=0;
+  for (size_t i=0;i<Used;++i)
+    if (!Storage[i].Released())
+    {
+      if (live!=i) Storage[live]=std::move(Storage[i]);
+      auto &entry=Storage[live];
+      if (entry.pack.expired())
+      {
+        entry.pack.reset();
+        entry.source={};
+        if (entry.registry.expired()) entry.registry.reset();
+        if (entry.image.expired()) entry.image.reset();
+      }
+      ++live;
+    }
+  while (Used>live) Storage[--Used]={};
+}
+
+void PackPublicationHistory::Retire(const Entry &entry) noexcept
+{
+  if (Lost || entry.Released()) return;
+  Prune();
+  if (Used==Capacity) Lost=true;
+  else Storage[Used++]=entry;
+}
+
+bool PackPublicationHistory::Read(Entry *out,size_t capacity,size_t &count)
+{return ReadRetained(out,capacity,count,true);}
+
+bool PackPublicationHistory::ReadRetained(Entry *out,size_t capacity,size_t &count,bool requirePack)
+{
+  std::lock_guard<std::mutex> lock(UWorldGenPack::ActiveSourceMutex);
+  count=0;
+  if (Observer!=this || Lost) return false;
+  Prune();
+  if (Used>capacity || (Used && !out)) return false;
+  for (size_t i=0;i<Used;++i)
+    if (requirePack && Storage[i].pack.expired()) return false;
+  for (size_t i=0;i<Used;++i) out[i]=Storage[i];
+  count=Used;
+  return true;
+}
+
+void UWorldGenPack::Publish(std::shared_ptr<const WorldGenPack> pack,const ImmutableCatalogInputSource &source,
+                            const NameStorageEnvelope &registryBody)
+{
+  std::lock_guard<std::mutex> lock(ActiveSourceMutex);
+  const auto previousRegistry=PackPublicationHistory::ActiveRegistryBody;
+  PackPublicationHistory::ActiveRegistryBody=registryBody;
+  if (auto *history=PackPublicationHistory::Observer)
+  {
+    auto old=std::atomic_exchange_explicit(&Active,std::move(pack),std::memory_order_acq_rel);
+    if (old)
+    {
+      PackPublicationHistory::Entry entry{old,ActiveSource,old->BiomeRegistry,old->BiomeMapImage,previousRegistry};
+      old.reset();
+      history->Retire(entry);
+    }
+    ActiveSource=source;
+    return;
+  }
+  ActiveSource=source;
   std::atomic_store_explicit(&Active, std::move(pack),
                              std::memory_order_release);
 }
+
+void UWorldGenPack::CaptureInputSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const WorldGenPack> &root,const NameStorageEnvelope &body) noexcept
+{out.Declare(root,ImmutableCatalogInputSource::Kind::Pack,body);}
+CatalogInputSourcePublication<WorldGenPack> UWorldGenPack::GetInputSourceSnapshot()
+{std::lock_guard<std::mutex> lock(ActiveSourceMutex);return {GetSnapshot(),ActiveSource};}
+size_t UWorldGenPack::InputSourcePublicationInlineBytes() noexcept
+{return sizeof(Active)+sizeof(ActiveSource)+sizeof(ActiveSourceMutex);}
 
 std::shared_ptr<const WorldGenPack> UWorldGenPack::GetSnapshot()
 {
   return std::atomic_load_explicit(&Active, std::memory_order_acquire);
 }
+
+std::shared_ptr<const WorldGenPack> &UWorldGenPack::ThreadReadKeep()
+{thread_local std::shared_ptr<const WorldGenPack> keep;return keep;}
+
+std::shared_ptr<const WorldGenPack> UWorldGenPack::GetThreadReadSnapshot()
+{return ThreadReadKeep();}
+
+void UWorldGenPack::ReleaseThreadRead() noexcept
+{ThreadReadKeep().reset();}
 
 const WorldGenPack &UWorldGenPack::Get()
 {
@@ -1295,7 +1499,7 @@ const WorldGenPack &UWorldGenPack::Get()
       return *pin->Pack;
     }
   }
-  thread_local std::shared_ptr<const WorldGenPack> keep;
+  auto &keep=ThreadReadKeep();
   keep = GetSnapshot();
   return *keep;
 }
@@ -1408,8 +1612,8 @@ float UWorldGenPack::FeatureWeightMultiplier(const std::string &biomeId,
   {
     return std::max(0.0f, prefabIt->second);
   }
-  const std::string mapgenKey = prefabName + "_mapgen";
-  const auto mapgenIt = def->FeatureWeights.find(mapgenKey);
+  const UGenerationString mapgenKey({prefabName,"_mapgen"});
+  const auto mapgenIt = def->FeatureWeights.find(mapgenKey.Get());
   if (mapgenIt != def->FeatureWeights.end())
   {
     return std::max(0.0f, mapgenIt->second);
@@ -1444,23 +1648,26 @@ float UWorldGenPack::SubBiomePoolWeightMultiplier(const std::string &biomeId,
 
 BiomeId UWorldGenPack::BiomeAtImage(int worldX, int worldZ)
 {
-  if (gBiomeMapPixels.empty() || gBiomeMapW <= 0 || gBiomeMapH <= 0)
+  const auto &pack=Get();
+  const auto &image=pack.BiomeMapImage;
+  if (!image || !image->Data() || !image->ByteCount() || image->Width<=0 || image->Height<=0)
   {
     return BiomeId::Plains;
   }
-  const int scale = std::max(1, Get().BiomeMapBlockScale);
-  const int px = ((worldX / scale) % gBiomeMapW + gBiomeMapW) % gBiomeMapW;
-  const int pz = ((worldZ / scale) % gBiomeMapH + gBiomeMapH) % gBiomeMapH;
+  const int scale = std::max(1, pack.BiomeMapBlockScale);
+  const auto wrap=[](int coordinate,int size) {const int remainder=coordinate%size;return remainder<0 ? remainder+size : remainder;};
+  const int px = wrap(worldX/scale,image->Width);
+  const int pz = wrap(worldZ/scale,image->Height);
   const size_t idx =
-      (static_cast<size_t>(pz) * static_cast<size_t>(gBiomeMapW) +
+      (static_cast<size_t>(pz) * static_cast<size_t>(image->Width) +
        static_cast<size_t>(px)) *
       3;
-  if (idx + 2 >= gBiomeMapPixels.size())
+  if (idx >= image->ByteCount() || image->ByteCount()-idx<3)
   {
     return BiomeId::Plains;
   }
-  return BiomeFromMapColor(gBiomeMapPixels[idx], gBiomeMapPixels[idx + 1],
-                           gBiomeMapPixels[idx + 2]);
+  const auto *pixels=image->Data();
+  return BiomeFromMapColor(pixels[idx],pixels[idx+1],pixels[idx+2]);
 }
 
 } // namespace cutum

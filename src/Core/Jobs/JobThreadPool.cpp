@@ -1,10 +1,29 @@
 #include "Core/Jobs/JobThreadPool.h"
+#include "Core/Jobs/CatalogThreadLifetime.h"
 #include "App/Platform/Log.h"
 #include "Core/Jobs/JobThreadBudget.h"
+#include "Core/Memory/NativeThreadStack.h"
+#include <algorithm>
 #include <thread>
-
+#include <tuple>
 namespace cutum
 {
+
+size_t UJobThreadPool::GetWorkerLaunchRequestBytes() noexcept
+{
+#if defined(_WIN64) && defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  // The pinned STL _Start allocates tuple<decay_t<Callable>> via make_unique.
+  return sizeof(std::tuple<WorkerEntry>);
+#else
+  return 0;
+#endif
+}
+
+UJobThreadPool::StackStorageSnapshot UJobThreadPool::GetCurrentThreadStackStorage()
+{
+  const auto stack = ReadCurrentNativeStack();
+  return {stack.observed, stack.reserved, stack.committed};
+}
 
 UJobThreadPool::UJobThreadPool(std::size_t threadCount,
                                const char *worker_job_kind)
@@ -15,9 +34,21 @@ UJobThreadPool::UJobThreadPool(std::size_t threadCount,
     threadCount = ComputeWorkerThreadCount(JobPoolKind::ChunkGeneration);
   }
   Workers.reserve(threadCount);
-  for (std::size_t i = 0; i < threadCount; ++i)
-  {
-    Workers.emplace_back([this] { WorkerLoop(); });
+  CatalogThreadLifetime::Launch(threadCount);
+  try {
+    for (std::size_t i = 0; i < threadCount; ++i)
+      Workers.emplace_back(WorkerEntry{this});
+  } catch(...) {
+    // A partially constructed pool has no destructor. Retire already-started
+    // workers before vector<thread> unwinds or referenced members disappear.
+    {
+      std::lock_guard<std::mutex> lock(QueueMutex);
+      Stop=true;
+    }
+    QueueCv.notify_all();
+    for(auto &worker:Workers)if(worker.joinable())worker.join();
+    CatalogThreadLifetime::Retire(threadCount);
+    throw;
   }
 }
 
@@ -39,6 +70,7 @@ UJobThreadPool::~UJobThreadPool()
       worker.join();
     }
   }
+  CatalogThreadLifetime::Retire(Workers.size());
   Workers.clear();
 }
 
@@ -72,6 +104,7 @@ void UJobThreadPool::ShutdownForProcessExit(
       worker.detach();
     }
   }
+  CatalogThreadLifetime::Retire(Workers.size(),idle);
   Workers.clear();
 }
 
@@ -81,12 +114,32 @@ void UJobThreadPool::Enqueue(std::function<void()> job)
   // their lossless contract; bounded producers must use TryEnqueue explicitly.
   {
     std::lock_guard<std::mutex> lock(QueueMutex);
-    Jobs.push_back(std::move(job));
+    Jobs.push_back({std::move(job), 0});
   }
   QueueCv.notify_one();
 }
 
-bool UJobThreadPool::TryEnqueue(std::function<void()> job)
+void UJobThreadPool::EnqueueBatch(std::vector<std::function<void()>> jobs)
+{
+  {
+    std::lock_guard<std::mutex> lock(QueueMutex);
+    const auto first = Jobs.size();
+    try
+    {
+      for (auto &job : jobs)
+        Jobs.push_back({std::move(job), 0});
+    }
+    catch (...)
+    {
+      while (Jobs.size() > first)
+        Jobs.pop_back();
+      throw;
+    }
+  }
+  QueueCv.notify_all();
+}
+
+bool UJobThreadPool::TryEnqueue(std::function<void()> job, uint64_t tag)
 {
   {
     std::lock_guard<std::mutex> lock(QueueMutex);
@@ -95,7 +148,7 @@ bool UJobThreadPool::TryEnqueue(std::function<void()> job)
       RejectedEnqueues.fetch_add(1, std::memory_order_relaxed);
       return false;
     }
-    Jobs.push_back(std::move(job));
+    Jobs.push_back({std::move(job), tag});
   }
   QueueCv.notify_one();
   return true;
@@ -120,6 +173,18 @@ void UJobThreadPool::CancelPendingJobs()
   Jobs.clear();
 }
 
+std::size_t UJobThreadPool::CancelPendingJobsIf(
+    const std::function<bool(uint64_t)> &cancel)
+{
+  std::lock_guard<std::mutex> lock(QueueMutex);
+  const auto before = Jobs.size();
+  Jobs.erase(std::remove_if(Jobs.begin(), Jobs.end(),
+                            [&](const QueuedJob &job) { return cancel(job.tag); }),
+             Jobs.end());
+  if (Jobs.empty() && ActiveJobs == 0) QueueCv.notify_all();
+  return before - Jobs.size();
+}
+
 std::size_t UJobThreadPool::GetPendingJobCount() const
 {
   std::lock_guard<std::mutex> lock(QueueMutex);
@@ -134,10 +199,11 @@ std::size_t UJobThreadPool::GetActiveJobCount() const
 
 void UJobThreadPool::WorkerLoop()
 {
+  const NativeThreadStackOwner nativeStack(NativeThreadKind::JobPool);
   CubatariumSetWorkerJobKind(WorkerJobKind.c_str());
   for (;;)
   {
-    std::function<void()> job;
+    QueuedJob job;
     {
       std::unique_lock<std::mutex> lock(QueueMutex);
       QueueCv.wait(lock, [this] { return Stop || !Jobs.empty(); });
@@ -149,7 +215,9 @@ void UJobThreadPool::WorkerLoop()
       Jobs.pop_front();
       ++ActiveJobs;
     }
-    job();
+    job.run();
+    // Idle includes release of closure-owned snapshot/work-slot credits.
+    job.run = {};
     {
       std::lock_guard<std::mutex> lock(QueueMutex);
       --ActiveJobs;

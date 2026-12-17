@@ -15,8 +15,7 @@ bool PreferGpuFluidColumnScan() { return gPreferGpuFluidColumnScan; }
 bool TryGpuScanFluidColumns(const uint8_t *fluid_flags, int height,
                             std::vector<int16_t> &out_top_y)
 {
-  ScanFluidColumnsCpu(fluid_flags, height, out_top_y);
-  return true;
+  return ScanFluidColumnsCpu(fluid_flags, height, out_top_y);
 }
 
 uint64_t GpuFluidColumnScanDispatchCount() { return 0; }

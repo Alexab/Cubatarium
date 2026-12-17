@@ -1,0 +1,750 @@
+{
+  "schema": "s4.02.a01.rows-definitions-overrides-operation-source.v1",
+  "status": "PASS_SCOPED_ROWS_DEFINITIONS_OVERRIDES_CURRENT_RELEASE_WITH_COMPATIBILITY",
+  "date": "2026-12-03",
+  "source_commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+  "source_sha256": "4806a3fd494cf694299ec2428e300f4650900ab9844f473f1c2d5522368defde",
+  "accepted_increment": "A01.IIb only. Actual same-call MapRows,Definitions,Override JSON/YAML loader and returned-map face application join implemented prefix31. I/IIa remain accepted; no full audit repeated.",
+  "coverage": 31,
+  "all_coverage": 255,
+  "whole_qualification": 0,
+  "A01": "OPEN",
+  "C05_C06_E12": "OPEN",
+  "completed_packages": 35,
+  "total_packages": 42,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "acceptance": {
+    "focused_checks": 10,
+    "related_routes": 10,
+    "consumer_cases": 2,
+    "expected_control": [
+      true,
+      true,
+      false
+    ],
+    "expected_control_remaining": {
+      "count": 7,
+      "status": "UNTESTED"
+    },
+    "map_publications": 5,
+    "definitions": {
+      "assignments": 4,
+      "new_requests": 0
+    },
+    "actual_override_loaders": 5,
+    "override_face_assignments": 6,
+    "real_first_request_refusals": [
+      "MapRow",
+      "OverrideJsonWindow",
+      "OverrideYamlPrefix",
+      "OverrideFace"
+    ],
+    "yaml_bad_alloc_policy": "Ordinary stream catches allocation error; bad-state source is invalid/unknown and all owners retire. No fabricated propagated exception.",
+    "exact_retry": true,
+    "unsupported_entry_remains_unknown": true,
+    "overflow_checked_without_huge_allocations": true
+  },
+  "layout": {
+    "M": 704,
+    "operation_receipt": 128,
+    "override_admission": 96,
+    "override_consumer": 32,
+    "override_source_stack": 232,
+    "pending_observer": 40,
+    "phase_admission": 168
+  },
+  "phase_maxima": {
+    "manifest_peak": 9536,
+    "load_pending_peak": 1862752,
+    "map_rows_peak": 1279471,
+    "definitions_peak": 13728,
+    "overrides_peak": 7067720,
+    "prefix_peak": 7067720
+  },
+  "observed_peak_max_requested_heap": 29810,
+  "memory_domain": "Typed source upper over actual prospective live compounds,not measured heap or practical asset/process/provider cap. Compose one full current M and each current distinct external/temporary owner once. Stack/provider composition and E12 remain OPEN.",
+  "loader_source_policy": "F/S/root-derived paths before construction; JSON actual read window before lexer; existing YAML same-call byte/line/comma producer reused. Current file replaces its contribution; previous files/prefix peaks are not summed. Face application retains current returned map subset and new request only.",
+  "default_production_consumer": "Final ordinary Commit requires QualifiedPrefix()==implemented mask31 without diagnostic observers. Omitted IIb declaration leaves coverage3,prefix0 and unknown owner with exact payload preserved.",
+  "version_seams": {
+    "manifest": "v3/coverage31/receipt128; original10 arithmetic/payload checks preserved.",
+    "IIa": "v2/coverage31/receipt128/admission168; original8 checks and first five phases preserved; third label explicitly states prefix31; max includes all five phase maxima.",
+    "historical_artifacts": "All preserved. New compiled stack objects are explicit,not persistent M fields."
+  },
+  "current_release": {
+    "exe": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/canonical-release/verified-Cubatarium.exe",
+      "size_bytes": 21132800,
+      "sha256": "80b9d2b9ac35eb071c5d330f5c6dfbe1b8de41452fb048bd910036bb9230c9ff"
+    },
+    "provenance": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/canonical-release/release-provenance.json",
+      "size_bytes": 327391,
+      "sha256": "f923f6705b02dfceca6b1c3a0a27c6f9d39afd4c895c8b762ce05631634fb653"
+    },
+    "build_receipt": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/canonical-release/outcome.json",
+      "size_bytes": 1916,
+      "sha256": "be069177649a7ad73fda0b68b7bdb766fd49498db517d40a4b410851e40ccd90"
+    }
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/independent-verification.json",
+    "size_bytes": 35586,
+    "sha256": "4fba904d5217e495c2370d2ca6ec2a706a97b867c7a300d962cd41a930e79047"
+  },
+  "independent_reader": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/independent_reader.py",
+    "size_bytes": 9894,
+    "sha256": "629e3d21d60e861ca665eb1cb4c53507ae787335080bc9d3b70bdda03bdc2f40"
+  },
+  "compatibility": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/compatibility-outcome-r1.json",
+    "size_bytes": 2003207,
+    "sha256": "96b29e09735e45d0b723b1bd944ac63ceee3d767f92ccd2b3d0149a3889da31d"
+  },
+  "protected_refs": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/proposed/src/ResourcePacks/BlockMergeRegistry.cpp",
+      "size_bytes": 37503,
+      "sha256": "7e6c725c813cc0a13e646e2695b0be28499b0d5229736863200ca5ff9ac85832"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/proposed/src/ResourcePacks/MutableMergeRetainedSource.h",
+      "size_bytes": 45035,
+      "sha256": "30b95efef0de24d3083e46a2f105afb0f2f6d8bb989388707a558ab4477b8252"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/proposed/src/ResourcePacks/ResourcePack.cpp",
+      "size_bytes": 14860,
+      "sha256": "313c3b997cfd631c02d0247ae80c2ad1f6a447b8c66c796a524a7a28b45ebb75"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/proposed/src/ResourcePacks/ResourcePack.h",
+      "size_bytes": 2724,
+      "sha256": "e49b5a09b3ed80c2b2e56ede0e53fe622e88b35266b411bce0816941d23a9a15"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/proposed/src/ResourcePacks/TextureOverrides.cpp",
+      "size_bytes": 9524,
+      "sha256": "7be7bb8613d604f38481e830d78eeda4b4a52b2c3040ed6c65625bea18308477"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/proposed/src/ResourcePacks/TextureOverrides.h",
+      "size_bytes": 1036,
+      "sha256": "9527b51a2d0c38930db0cc6903ade849cb68863b929b67530511ce63dc71e768"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/proposed/src/Test/MergeRebuildLoadPendingSourceFixture.h",
+      "size_bytes": 13599,
+      "sha256": "b402ed7d26010702bc9e949dfc1889dc2194b0f7af4fead1c24dc6a1c0e7ba83"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/proposed/src/Test/MergeRebuildManifestSourceFixture.h",
+      "size_bytes": 14447,
+      "sha256": "77e3c3237e895325b500226bc085fb834728604d32693566ad8471481c419973"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/proposed/src/Test/MergeRebuildRowOverrideSourceFixture.h",
+      "size_bytes": 12621,
+      "sha256": "3623bb4a1c75cbd1f25de61d095f9a4a58e734ac36cdec5e8297647e82bdc3c6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/proposed/src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "size_bytes": 34452,
+      "sha256": "302880581136a841be2448848fd55f378315ad322b7a2cff2b06fd2cfdba8b62"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/proposed/src/WorldGen/Core/MergeRebuildOperationSource.h",
+      "size_bytes": 3054,
+      "sha256": "c5d64d4f9bad2d0edb96fe78b332acc40918f3c9b2ba899f47f6a47db0534853"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/proposed/src/WorldGen/Core/TextureOverrideLoadOperationSource.h",
+      "size_bytes": 5191,
+      "sha256": "674e10ca59f05832a33920547fb6802aaf1718c09a7d90cc4cacc15b0bf6a6e3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/source-freeze.json",
+      "size_bytes": 330352,
+      "sha256": "82c7d421bf6c9cab9545af9db780ddc8ad6d49a905fec131ff893798fd8a265a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/controlled-BlockMergeRegistry.cpp",
+      "size_bytes": 37487,
+      "sha256": "da5ad93c73fdbc017325e94e47522b56bb021ce7be06e8692eccc8f5e2b56102"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/run_IIb.py",
+      "size_bytes": 12405,
+      "sha256": "b32afcdf565c164b1be6582d2c7eadd6924d8f3576ec70a6fd37df44d031d6c1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/source-review.json",
+      "size_bytes": 6247,
+      "sha256": "ce2af31006249d00940a25617195f3afbf98ca669ba315401112b6da40569191"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/preregistration.json",
+      "size_bytes": 7059,
+      "sha256": "fdd36aa2bffeb2163f534b2f73967ab5f43554949b6ac7b56d02a7774a0a08ae"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/outcome.json",
+      "size_bytes": 328528,
+      "sha256": "b20e2642d9e99e4191286fafaff3b6ad1788b7022a790cde4ba769d474a928c6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/build/outcome.json",
+      "size_bytes": 650230,
+      "sha256": "a8de5ec717be4ecd8063af01ddc8edaa8e3677e006e7bde3f440986ef9033136"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2283008,
+      "sha256": "363b4bcee245547b46ee46b3416761b96c593704c6a70ecaddd25c03b7bc1e7b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/build/stdout.log",
+      "size_bytes": 306,
+      "sha256": "956587c4525bb51a3d5ec381933df6eb90aa516a2e5eff13962736b8bd551eb2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/control-r1/restoration.json",
+      "size_bytes": 324917,
+      "sha256": "a6b54194adfa262d62b27ffe0e72aac706b8179eec13586e07c384308f6d4cac"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/control-r1/focused/outcome.json",
+      "size_bytes": 652021,
+      "sha256": "7e737b515cfd60d061d3f2279e93ca3cecf3e09963c2f1bef4d1fc08d0bc64bf"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/control-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2283008,
+      "sha256": "318a49019830ba8f8f07320e5bb3ed4a3b9496a000bf2b9fe1f2713a40af8c26"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/control-r1/build/outcome.json",
+      "size_bytes": 650227,
+      "sha256": "b39a3445878ddbbb6edc642aec112f87bbf401c41bf54030b922d948b82b7d94"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/control-r1/build/stdout.log",
+      "size_bytes": 415,
+      "sha256": "63c5537ebc480b0457f6cfc367be96d8d01228c4ee0d6c1968cc623eb4118abc"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/control-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/control-r1/focused/raw.json",
+      "size_bytes": 19106,
+      "sha256": "4a189e98218e25021d13feed05b5bce85ee38868c57adf6202f23dd01d6de57e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/control-r1/focused/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/control-r1/focused/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/focused/outcome.json",
+      "size_bytes": 651411,
+      "sha256": "7475728315d2899a69ef4d232ce5c1426d0542f4d117029e592c35780888dec5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/focused/raw.json",
+      "size_bytes": 103395,
+      "sha256": "7c0f26d5ae87e3453b46d606983cdcb5b881437655fed259b73b71a54ace2335"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/focused/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/focused/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/loader/outcome.json",
+      "size_bytes": 651423,
+      "sha256": "aee2f38537d45334a3a359546301741007c5ee688b8c58fd80d17786e3411a1e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/loader/raw.json",
+      "size_bytes": 26296,
+      "sha256": "0b2a1b22ac805d3e6a97d91bc4d501be40bb6871bf275b5320e233ccee18d388"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/loader/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/loader/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/manifest/outcome.json",
+      "size_bytes": 651493,
+      "sha256": "b82f9c75514aab2aa9c1853def188856760409f027ff06994b6628d379678e28"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/manifest/raw.json",
+      "size_bytes": 10034,
+      "sha256": "14b7f329583f3860ad770ce950d4246cc8cfa65fde6432dc3533c796516c88b7"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/manifest/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/manifest/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/parent/outcome.json",
+      "size_bytes": 651348,
+      "sha256": "cfdfc0acb815221af57223434ee111add6e1c1f5a5168e45d6d3ef7a4e7310a4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/parent/raw.json",
+      "size_bytes": 10386,
+      "sha256": "5437df03e940e7d46a4dbb184fd027bd30113ba92f65da81b42e2ba92868da3e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/parent/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/parent/stderr.log",
+      "size_bytes": 365,
+      "sha256": "b97de8307e12ea32b4632fe0f160520f0f977cbd793a00a63ccdea9519593364"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/map/outcome.json",
+      "size_bytes": 651892,
+      "sha256": "7be2d7a278dd27dee92ea1c02d3773c32726e93bf67d76df8b26b9d2704baaf0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/map/raw.json",
+      "size_bytes": 25242,
+      "sha256": "392fe8a8e42ca6f15b0b50b3da475d23d8180964b5a838ef68f9c098e81699ca"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/map/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/map/stderr.log",
+      "size_bytes": 357,
+      "sha256": "ee4f1764c02d987685255255acaa09f055f1288338daf74a9c7c82b404cbaa90"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/override/outcome.json",
+      "size_bytes": 652077,
+      "sha256": "5db7a41ab4de92fdcb37f5f7626a4c21c676a002b0fe42bbe7907a98b7a007de"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/override/raw.json",
+      "size_bytes": 3908,
+      "sha256": "670082a0f85216e4cc5243503e19464abdd55d30ecdae9894b3f1df20e5ab6ea"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/override/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/override/stderr.log",
+      "size_bytes": 374,
+      "sha256": "e96e1d814b56ca31ed8c920bc55462f75bcb4b8a580b8e26b827cbd1c742e3b8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/append/outcome.json",
+      "size_bytes": 651343,
+      "sha256": "7bf4d5402f6a7a14a87cb51ca885708f9353a2cf62e2f423eebe130ba4e6f26b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/append/raw.json",
+      "size_bytes": 19290,
+      "sha256": "19806bf6cc512c580a98ad2c288ad6f6bfd2f8ea4f6511e362187b7469a5bd53"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/append/stdout.log",
+      "size_bytes": 74,
+      "sha256": "e5e03ea1ed450af8f424dadc9d85e2bd9298d2b8952dd1484efc2fb30e37e49e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/append/stderr.log",
+      "size_bytes": 858,
+      "sha256": "828814050442ccf88c8a075b4573cf55e44e3ec506406896b19acc27240a28c7"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/texture/outcome.json",
+      "size_bytes": 651546,
+      "sha256": "d59d28a3e4086a028a0d411efccfc0adfa08c36f9b7530c6f2c92024638e8b6c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/texture/raw.json",
+      "size_bytes": 4274,
+      "sha256": "fe567622d59032bb1d89f0c313e01c8a3222143a4cd11f5002b2eb8e1d551ff3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/texture/stdout.log",
+      "size_bytes": 79,
+      "sha256": "59f2d07f4cb69ce8885ecdae7c6795efa6ed650f3b6ab5c5957e403da47f0f19"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/texture/stderr.log",
+      "size_bytes": 372,
+      "sha256": "4bcccaa07e623338d29c2c0fc3046be8fd66e0febdd49c2d2831b1b4d3d88079"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/merge/outcome.json",
+      "size_bytes": 651080,
+      "sha256": "ca57003bf613dbd1b8b89290ec4e3c029ae412e7d42320e50b93bc4b4298b798"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/merge/raw.json",
+      "size_bytes": 6207,
+      "sha256": "054d5d7864e6fe011ce6e67126b610dedad30b7a3065b6ce615a9f00e2c2b38b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/merge/stdout.log",
+      "size_bytes": 4468,
+      "sha256": "0ffaafb9a30c0cec38198c7259ddffd5cca7081455e8218506cb844edcf09998"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/merge/stderr.log",
+      "size_bytes": 199,
+      "sha256": "fda2f2b8c5bce998ba63cd1ed7761d5dda499060fbec0045ad22a4328755f8cd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/retained/outcome.json",
+      "size_bytes": 651314,
+      "sha256": "3f0f70a4aca2abae6e694bc0f6f1d85162de6168e2f3a689f03949db712ceee9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/retained/raw.json",
+      "size_bytes": 9137,
+      "sha256": "d010b2e1963ea1d220cbec69003022e64db863e0d0ecec7a8227dc2fe4974a4f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/retained/stdout.log",
+      "size_bytes": 84,
+      "sha256": "0cce66b6a44987732154c2abba13cc80efd2804c4ea737805af53e8af93552e5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/retained/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/stock/outcome.json",
+      "size_bytes": 651311,
+      "sha256": "fed20088bca750cabe3438e3f2519658348be79db147a1f14c45f4bf92a423cc"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/stock/raw.json",
+      "size_bytes": 22332,
+      "sha256": "062ed61f346f1f62fce65cc2e8cf95b82d0cbed1fc731f299499886e0cdb42d3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/stock/stdout.log",
+      "size_bytes": 73,
+      "sha256": "5e8601bcc1065136243783346b632b92a5017a55537d8abf4ca4ff679060979c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/positive-r1/stock/stderr.log",
+      "size_bytes": 118,
+      "sha256": "633b35934109583b818cac283155e36ba70513fb72f95fc3c089bc94c7f9e080"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/canonical-release/outcome.json",
+      "size_bytes": 1916,
+      "sha256": "be069177649a7ad73fda0b68b7bdb766fd49498db517d40a4b410851e40ccd90"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/canonical-release/stdout.log",
+      "size_bytes": 21107,
+      "sha256": "7261620b711c8a77af1a4952cb26d96561dd07796e8cd6da876a15738c5b614d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/canonical-release/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/canonical-release/verified-Cubatarium.exe",
+      "size_bytes": 21132800,
+      "sha256": "80b9d2b9ac35eb071c5d330f5c6dfbe1b8de41452fb048bd910036bb9230c9ff"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-execution-r1/canonical-release/release-provenance.json",
+      "size_bytes": 327391,
+      "sha256": "f923f6705b02dfceca6b1c3a0a27c6f9d39afd4c895c8b762ce05631634fb653"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/compatibility-outcome-r1.json",
+      "size_bytes": 2003207,
+      "sha256": "96b29e09735e45d0b723b1bd944ac63ceee3d767f92ccd2b3d0149a3889da31d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/vector",
+      "size_bytes": 169028,
+      "sha256": "b254d6fc250164a9f4e71ea66e2c1e9401cb2bf8b0056550fd92135518450b51"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/xstring",
+      "size_bytes": 170303,
+      "sha256": "ab80a6b60196246d1c8653e6d55f78e3cbaaf4207860a37cf6996cdc833eea7a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/type_traits",
+      "size_bytes": 117009,
+      "sha256": "c04ca6a9f8e48aaa077714c8a34cb52f00216d5de9e0d05065642c19cf41c1d5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/algorithm",
+      "size_bytes": 576016,
+      "sha256": "37280fad4a6522ecaac9307f2e0daeafe5d5e25a40a994d61b744181d669dd38"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/filesystem",
+      "size_bytes": 192087,
+      "sha256": "443c33b031b1a1794429227d4bcc1970524117ad8d6e3991f38ec0764ea0efd1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/xutility",
+      "size_bytes": 352139,
+      "sha256": "44344065c26095b03a7228d2c733d41532ae99a56bbadf052baba64d22e39a9d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-load-pending-proposal-r1/sdk-source-archive-r1/xfilesystem_abi.h",
+      "size_bytes": 17564,
+      "sha256": "f1b10e1d823eae8a4624ed86e247548637d957dadc2f68222bad12ca17d3ec98"
+    },
+    {
+      "path": "build/desktop-msvc/vcpkg_installed/x64-windows-static/include/nlohmann/detail/input/input_adapters.hpp",
+      "size_bytes": 19635,
+      "sha256": "01fa7af8fdd1ba7b1c12089bf92783f70d09a93db7564e4df70544fc85304de6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-load-pending-proposal-r1/sdk-source-archive-r1/json_input_adapters.hpp",
+      "size_bytes": 19635,
+      "sha256": "01fa7af8fdd1ba7b1c12089bf92783f70d09a93db7564e4df70544fc85304de6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/async_io_storage-r1/async_io_storage_test.exe",
+      "size_bytes": 3966464,
+      "sha256": "83b73ff2d36f46a7cd82b51a9144e05d4c26b3908fc3efe61d9462f79d6110e8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/async-io-build-r1/outcome.json",
+      "size_bytes": 650355,
+      "sha256": "29b4e13edc3fa716fa3d02db10c76f433b7eca2befdcf4cb2735183bd79b70a1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/async-io-build-r1/async_io_storage_test.exe",
+      "size_bytes": 3966464,
+      "sha256": "83b73ff2d36f46a7cd82b51a9144e05d4c26b3908fc3efe61d9462f79d6110e8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/async-io-build-r1/stdout.log",
+      "size_bytes": 14551,
+      "sha256": "99f35d0f2b74d6e457d2032a7e570b95c0b8f4161c8f10cf7a40a6115c643890"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/async-io-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/async_io_storage-r1/raw.json",
+      "size_bytes": 244035,
+      "sha256": "ed0829aa9815336d11ff6d1e3038c83952a86e1d47214fbf7994dcb865b3a49d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/async_io_storage-r1/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/async_io_storage-r1/stderr.log",
+      "size_bytes": 125,
+      "sha256": "cce47f80de4f27cd26614365831901cea3f67cff6fc3fbbd09be174593ef228f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/async_io_storage-r1/outcome.json",
+      "size_bytes": 651083,
+      "sha256": "90e4c8e4e939222eec1699c3a74043e704c9e6549033a309c6f3fb788940012f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/catalog_owner_composition-r1/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2283008,
+      "sha256": "363b4bcee245547b46ee46b3416761b96c593704c6a70ecaddd25c03b7bc1e7b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/catalog_owner_composition-r1/raw.json",
+      "size_bytes": 4962,
+      "sha256": "a92e7a65e9257bc7be8a06cb9de652d9fd7c3a07059df76975d1d4a651ca43d3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/catalog_owner_composition-r1/stdout.log",
+      "size_bytes": 95872,
+      "sha256": "be9f9cf116752dd15cab86ede3a2663a9465452274334053f435cc60254dfca6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/catalog_owner_composition-r1/stderr.log",
+      "size_bytes": 17101,
+      "sha256": "89cebcd50bd5d97169aa2abf6ac70824165b126940b9f761dcf5c22d35f1c809"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/catalog_owner_composition-r1/outcome.json",
+      "size_bytes": 651118,
+      "sha256": "f9be99efbcd51549dd43be8d68976561706dfe8ffe3437f0688ecbd1c8e3b6f0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-rows-overrides-compatibility-r1/prereg.json",
+      "size_bytes": 1115,
+      "sha256": "e2d36718519cbc2e15e346df6b29fab21dc701483778ef2d012e185196bca281"
+    }
+  ],
+  "historical_source_pins": {
+    "src/ResourcePacks/BlockMergeRegistry.cpp": {
+      "commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+      "git_blob_lf_sha256": "9c80dd4a11d332ea9987331dbaf1c314f937d87f068d7a69ab9be5166cc8514b",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-operation-rows-overrides-execution-r1\\proposed\\src\\ResourcePacks\\BlockMergeRegistry.cpp",
+        "sha256": "7e6c725c813cc0a13e646e2695b0be28499b0d5229736863200ca5ff9ac85832",
+        "bytes": 37503
+      }
+    },
+    "src/ResourcePacks/MutableMergeRetainedSource.h": {
+      "commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+      "git_blob_lf_sha256": "14c7a42d49ebaa21279e7ee2f2ff531723c67a1e3ae1a263346d749fe3659bf8",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-operation-rows-overrides-execution-r1\\proposed\\src\\ResourcePacks\\MutableMergeRetainedSource.h",
+        "sha256": "30b95efef0de24d3083e46a2f105afb0f2f6d8bb989388707a558ab4477b8252",
+        "bytes": 45035
+      }
+    },
+    "src/ResourcePacks/ResourcePack.cpp": {
+      "commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+      "git_blob_lf_sha256": "9ee8683db556471709585caf16da17b3744e267af8638f960880378ef7035ce3",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-operation-rows-overrides-execution-r1\\proposed\\src\\ResourcePacks\\ResourcePack.cpp",
+        "sha256": "313c3b997cfd631c02d0247ae80c2ad1f6a447b8c66c796a524a7a28b45ebb75",
+        "bytes": 14860
+      }
+    },
+    "src/ResourcePacks/ResourcePack.h": {
+      "commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+      "git_blob_lf_sha256": "9e8e3817ad57d9547fec7c655434697c878036d5b86ee553f7bdc485c82cbd2d",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-operation-rows-overrides-execution-r1\\proposed\\src\\ResourcePacks\\ResourcePack.h",
+        "sha256": "e49b5a09b3ed80c2b2e56ede0e53fe622e88b35266b411bce0816941d23a9a15",
+        "bytes": 2724
+      }
+    },
+    "src/ResourcePacks/TextureOverrides.cpp": {
+      "commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+      "git_blob_lf_sha256": "b9be51629511b6518f7c2a510a666c70d654cd7cc122d1ad6d3a70564d557cb1",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-operation-rows-overrides-execution-r1\\proposed\\src\\ResourcePacks\\TextureOverrides.cpp",
+        "sha256": "7be7bb8613d604f38481e830d78eeda4b4a52b2c3040ed6c65625bea18308477",
+        "bytes": 9524
+      }
+    },
+    "src/ResourcePacks/TextureOverrides.h": {
+      "commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+      "git_blob_lf_sha256": "60a56b6d08e18d399a889a51f13d05247f52c0433ab2b9e10dfe4103470dcc50",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-operation-rows-overrides-execution-r1\\proposed\\src\\ResourcePacks\\TextureOverrides.h",
+        "sha256": "9527b51a2d0c38930db0cc6903ade849cb68863b929b67530511ce63dc71e768",
+        "bytes": 1036
+      }
+    },
+    "src/Test/MergeRebuildLoadPendingSourceFixture.h": {
+      "commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+      "git_blob_lf_sha256": "5e480a292d7ddbf336a9d19d4c24c5a047ee60137292a388ea6dd95e8d35939d",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-operation-rows-overrides-execution-r1\\proposed\\src\\Test\\MergeRebuildLoadPendingSourceFixture.h",
+        "sha256": "b402ed7d26010702bc9e949dfc1889dc2194b0f7af4fead1c24dc6a1c0e7ba83",
+        "bytes": 13599
+      }
+    },
+    "src/Test/MergeRebuildManifestSourceFixture.h": {
+      "commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+      "git_blob_lf_sha256": "d6d00d4680f30239c3d3d000a16558d94c69c25063da200e559068bc99b46fff",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-operation-rows-overrides-execution-r1\\proposed\\src\\Test\\MergeRebuildManifestSourceFixture.h",
+        "sha256": "77e3c3237e895325b500226bc085fb834728604d32693566ad8471481c419973",
+        "bytes": 14447
+      }
+    },
+    "src/Test/MergeRebuildRowOverrideSourceFixture.h": {
+      "commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+      "git_blob_lf_sha256": "3623bb4a1c75cbd1f25de61d095f9a4a58e734ac36cdec5e8297647e82bdc3c6",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-operation-rows-overrides-execution-r1\\proposed\\src\\Test\\MergeRebuildRowOverrideSourceFixture.h",
+        "sha256": "3623bb4a1c75cbd1f25de61d095f9a4a58e734ac36cdec5e8297647e82bdc3c6",
+        "bytes": 12621
+      }
+    },
+    "src/Test/WorldGenScatterBlockResolveTest.cpp": {
+      "commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+      "git_blob_lf_sha256": "2ffdccf6701421308a6f03d9eef2ea658b0070c1b7595e562f12eb00ef147494",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-operation-rows-overrides-execution-r1\\proposed\\src\\Test\\WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "302880581136a841be2448848fd55f378315ad322b7a2cff2b06fd2cfdba8b62",
+        "bytes": 34452
+      }
+    },
+    "src/WorldGen/Core/MergeRebuildOperationSource.h": {
+      "commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+      "git_blob_lf_sha256": "7ea6e894948808201368a1d89c0aa3417faf5efa1c8f1ebb53a71569184804f9",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-operation-rows-overrides-execution-r1\\proposed\\src\\WorldGen\\Core\\MergeRebuildOperationSource.h",
+        "sha256": "c5d64d4f9bad2d0edb96fe78b332acc40918f3c9b2ba899f47f6a47db0534853",
+        "bytes": 3054
+      }
+    },
+    "src/WorldGen/Core/TextureOverrideLoadOperationSource.h": {
+      "commit": "3924ad645a87722e03c8be74aa4dfcec5c0136cb",
+      "git_blob_lf_sha256": "674e10ca59f05832a33920547fb6802aaf1718c09a7d90cc4cacc15b0bf6a6e3",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-operation-rows-overrides-execution-r1\\proposed\\src\\WorldGen\\Core\\TextureOverrideLoadOperationSource.h",
+        "sha256": "674e10ca59f05832a33920547fb6802aaf1718c09a7d90cc4cacc15b0bf6a6e3",
+        "bytes": 5191
+      }
+    }
+  },
+  "source_pin_policy": "Historical Git commit/blob LF pins and immutable archives; current source paths may change in later increments.",
+  "remaining": [
+    "III atlas/memo/placeholder,then runtime overlay and IDs; actual same-call owner sources required.",
+    "IV all original eight A01 case IDs,mask255 and full qualification;not closed by prefix31.",
+    "All A02-A11,V01-V14 and original S0-S6 stage exits unchanged."
+  ]
+}

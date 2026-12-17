@@ -1,0 +1,59 @@
+{
+  "schema": "s4.02.c06.rq02.running-mesh-block-catalog-source-slice.v1",
+  "status": "PLANNED_UNTESTED",
+  "parent": {
+    "queue_requirement": "LIMIT-C1.Q03_Q05",
+    "source_context": "Existing C06/RQ02 BlockMerge, with the existing G02 definition-storage current root. One realized owner-edge receipt, not a change to accepted supplied source profiles.",
+    "ledger": {
+      "path": "docs/streaming/S4_02_C06_ROOT_OWNER_LEDGER_2026_11_26.json",
+      "size_bytes": 44076,
+      "sha256": "e4710e98dd33bcf233ef551fc6e48f53cefee1984ba66422bcfe288fc81a62ed"
+    },
+    "row": "RQ02",
+    "accepted_card": {
+      "path": "docs/streaming/S4_02_C06_RQ01_QUEUE_OWNERS_CERTIFICATE_2026_11_26.json",
+      "size_bytes": 25252,
+      "sha256": "6dd23b2f11e6df78632811ecde0d7010124dcbb9bc1268776de605981681931c"
+    },
+    "supplied_profile_card": {
+      "path": "docs/streaming/S4_02_C06_FINAL_PROFILE_BINDINGS_CERTIFICATE_2026_11_26.json",
+      "size_bytes": 62718,
+      "sha256": "1c6d521ee36c00a22049d5aa17c962f2bf24068ba62437999e29562c734c0d34"
+    },
+    "prior_named_stock_binding": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/admission-cardinality-proof.json",
+      "size_bytes": 11035,
+      "sha256": "444eb13756144ce5cccbbfc402ac052e167179caacffbedb7c1f05641f5f75a5"
+    }
+  },
+  "next_action": "Join the exact immutable BlockDefinitionCatalog pinned by one running mesh callable to the same UBlockDefinitionStorage's replacement Active catalog in one existing CPU mesh/catalog fixture. Show the old pinned payload's actual identity and named requested-byte contribution while both are live, then its retirement.",
+  "owner_class": {
+    "source": "src/Render/Mesh/AsyncMeshBuilder.cpp",
+    "owner": "One running MeshTaskDispatch closure's catalogKeep, also seen through its own pre-credit MeshBuildResult::InputCatalog and GeometryInputs.catalog. Use a no-RenderLight snapshot so these are the same single old BlockDefinitionCatalog A.",
+    "current_source": "src/Blocks/BlockDefinitionStorage.cpp",
+    "current_owner": "UBlockDefinitionStorage::Active after Publish publishes immutable B in the same storage.",
+    "existing_visitor": "src/WorldGen/Core/CatalogRuntimeDomain.h (BlockStorage and inherited MeshResult) with src/WorldGen/Core/CatalogPublicationRoots.h and CatalogStorageCensus.h for actual typed catalog identities and named requested storage.",
+    "existing_fixture": "src/Test/CatalogMeshQueueOwners.h (TestCatalogMeshQueueOwners; production builder and Publish helper).",
+    "selected_hook": "The existing forced stock owning-thread post-geometry / pre-credit hook in AsyncMeshBuilder. It supplies borrowed actual MeshBuildResult/capture only for the held call, after lock release. Use a small existing CPU fixture scene; no dense geometry, packed Finish or worker-count test rerun."
+  },
+  "exact_unresolved_edge": "Existing RQ01 proves running A stays alive across publish/cancel and is released, but does not census the same held callable's actual A payload with current B. The normal const cache roots include pending/capture/delivery and separate completed results; the current runtime pool rows expose counts. Neither supplies this running owner to the requested catalog union. Dense/stock receipts carry a catalog pointer, with shared pointee bytes deliberately excluded.",
+  "finite_steps": [
+    "Use the existing single-worker catalog-queue fixture and its known solid block. Publish A, submit one forced stock job and hold at the existing owner-thread callback before credit. Keep only a weak external reference to A. Verify the actual borrowed result InputCatalog and GeometryInputs refer to A and no extra render-light/catalog root is present.",
+    "Publish B into the same definitions storage while A is held. On the owning worker, under an opt-in bounded rendezvous outside queue and allocator locks, build one existing catalog visitor over actual current B and the borrowed A result. Export plain identities and supported known object/table/text bytes; no foreign-worker traversal, static strong mirror, or mutation after the sampled phase begins.",
+    "In that same stable phase compare B-only, A-only and A+B catalog censuses. A+B must have two distinct catalogs and the supported named contribution of A once. Repeated InputCatalog/GeometryInputs/same typed roots must leave requested bytes invariant. Omitting A must reproduce exactly the current-only census and fail the expected two-catalog binding. Keep the storage wrapper charged once and any coallocated control storage separate.",
+    "Use the existing running cancellation/idle protocol. While canceled and still held the old A payload must exist. Release the gate and wait for real task retirement; no late result owns A, weak A expires with observers still alive, current B stays, and work/snapshot/result ownership comes back to the original census."
+  ],
+  "acceptance_and_stop": "One CPU Release fixture using the actual held old/current pair, omission and alias controls, supported named requested-byte delta, exact late-cancel retirement and current-only final receipt. A nonmatching current version, owner identity, stale observation or unsupported named source profile fails closed. Stop after sealing this RQ02 supplied edge. Existing RQ01/P01/C06 certificates remain authoritative; do not add another stock/cohort/native sequence.",
+  "remaining_open": [
+    "Other running/queued/caller-owned or escaped roots, real simultaneous cross-world topology and source histories outside the supplied profile.",
+    "Mixed old field plus material roots in a running live census are outside this one no-RenderLight job; preserve the existing queued dual-catalog lifetime proof.",
+    "C06/E11 final cross-domain union for all actual shared pointees, E12 control/weak coallocations, driver/backend/per-process memory and original native/visual/performance/full S0-S6 acceptance."
+  ],
+  "retained_preregistration_proposal": {
+    "path": "build/desktop-msvc/s4-stock-transient-join/next-running-mesh-catalog-owner-slice.json",
+    "size_bytes": 5919,
+    "sha256": "d8e634583771f002d333ee3187cc0c0c755c604a1d654d1047d00b73ba22e800"
+  },
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false
+}

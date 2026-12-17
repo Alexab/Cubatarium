@@ -14,6 +14,29 @@ typedef unsigned int GLuint;
 namespace cutum
 {
 
+struct InventoryIconStorage
+{
+  size_t serviceBytes{}, serviceRequest{}, readbackStateBytes{}, pathBytes{}, manifestBytes{}, jobBytes{}, cpuBytes{};
+  size_t entries{}, jobs{}, packBufferBytes{}, aliases{};
+  size_t jobLimit{}, readbackSideLimit{}, packBufferBytesUpper{};
+  bool present{}, initialized{}, dirty{}, factoryOwner{}, bindingsMatch{}, supported{};
+};
+
+enum class InventoryIconIoPhase { ManifestRead, ManifestWrite, ManifestFile, PngDecode, PngEncode, Count };
+
+struct InventoryIconIoStorage
+{
+  InventoryIconIoPhase phase;
+  size_t ordinaryBytes{}, codecBytes{}, parserUpper{}, payloadBytes{};
+  bool supported{};
+};
+
+struct InventoryIconIoProbe
+{
+  void *context;
+  void (*sample)(void *, const InventoryIconIoStorage &) noexcept;
+};
+
 class UInventoryIconService
 {
 public:
@@ -29,7 +52,10 @@ public:
 
   UInventoryIconService();
   ~UInventoryIconService();
-  bool Initialize(const std::filesystem::path &cacheRoot = {});
+  static std::shared_ptr<UInventoryIconService> Create();
+  InventoryIconStorage InspectOwnedStorage() const noexcept;
+  void InspectReadbackGpuBuffers(class TerrainGpuBufferCensus &out) const;
+  bool Initialize(const std::filesystem::path &cacheRoot = {}, const InventoryIconIoProbe *probe = nullptr);
   static std::string BuildCacheKey(const std::string &kind,
                                    const std::string &entityId,
                                    const std::string &variantId);
@@ -38,27 +64,34 @@ public:
   bool TryLoadIconTexture(const std::string &kind, const std::string &entityId,
                           const std::string &variantId,
                           const std::string &fingerprint, int expectedSize,
-                          GLuint &outTexture);
+                          GLuint &outTexture, const InventoryIconIoProbe *probe = nullptr);
 
   /// Item stores enqueue GPU readback; success means accepted for persistence.
   bool StoreIconTexture(const std::string &kind, const std::string &entityId,
                         const std::string &variantId,
                         const std::string &fingerprint, int size,
-                        GLuint texture);
+                        GLuint texture, const InventoryIconIoProbe *probe = nullptr);
   /// UX R2: manifest writes are batched - StoreIconTexture marks the
   /// manifest dirty; FlushManifest() serializes once per batch/frame
   /// instead of a full rewrite per icon.
-  void FlushManifest();
+  void FlushManifest(const InventoryIconIoProbe *probe = nullptr);
   void InvalidateAll();
   void InvalidateKind(const std::string &kind);
 
   const Stats &GetStats() const { return Metrics; }
+  struct ReadbackStorage
+  {
+    size_t jobs{}, buffer_bytes{};
+    GLuint first_buffer{};
+    bool supported{};
+  };
+  ReadbackStorage InspectReadbackStorage() const noexcept;
+  void CancelPendingItemReadbacks() noexcept;
 
 private:
   struct ReadbackState;
   std::unique_ptr<ReadbackState> Readbacks;
-  void DrainReadbacks();
-  void CancelReadbacks(const std::string &kind);
+  void DrainReadbacks(const InventoryIconIoProbe *probe);
 
   struct Entry
   {
@@ -66,26 +99,25 @@ private:
     std::string File;
     int Size{0};
   };
+  using ManifestEntries = std::unordered_map<std::string, Entry>;
 
   std::filesystem::path CacheRoot;
   std::filesystem::path ManifestPath;
-  std::unordered_map<std::string, Entry> Entries;
+  ManifestEntries Entries;
   mutable Stats Metrics;
 
   static std::string SanitizeFileToken(const std::string &raw);
 
-  bool LoadManifest();
-  bool SaveManifest() const;
-  mutable bool ManifestDirty{false};
-  bool ReadPngRgba(const std::filesystem::path &path, int expectedSize,
-                   std::vector<unsigned char> &pixels, int &outSize) const;
+  static bool LoadManifest(const std::filesystem::path &path, ManifestEntries &entries,
+                           bool &versionMismatch, const InventoryIconIoProbe *probe);
+  bool SaveManifest(const InventoryIconIoProbe *probe = nullptr) const;
+  bool ManifestDirty{false};
+  bool FactoryOwner{false};
   bool WritePngRgba(const std::filesystem::path &path, int size,
-                    const std::vector<unsigned char> &pixels) const;
+                    const std::vector<unsigned char> &pixels, const InventoryIconIoProbe *probe) const;
   bool CaptureTexturePixels(GLuint texture, int size,
                             std::vector<unsigned char> &pixels) const;
-  GLuint
-  CreateTextureFromPixels(int size,
-                          const std::vector<unsigned char> &pixels) const;
+  GLuint CreateTextureFromPixels(int size, const unsigned char *pixels) const;
 };
 
 } // namespace cutum

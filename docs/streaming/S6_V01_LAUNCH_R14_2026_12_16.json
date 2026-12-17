@@ -1,0 +1,68 @@
+{
+  "matrix": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "sha256": "8bbc40148a9a1867df27cf48974c2c35f03cea3e9187b3ad02ff354e9af0ef63",
+    "bytes": 198934
+  },
+  "common": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_03_COMMON_RELEASE_NATIVE_2026_11_29.json",
+    "sha256": "af1b5a5876a787f513492ae1559f6b55965dc90166352e7dc62fc6a3ab30dee5",
+    "bytes": 42849
+  },
+  "runner": {
+    "path": "C:\\Projects\\Cubatarium\\tools\\engine_smoke_run.py",
+    "sha256": "1215182d4c27c6615632255f6835eaf36f081176b8d34480e3f65cba223fa00f",
+    "bytes": 96221
+  },
+  "shader": {
+    "path": "C:\\Projects\\Cubatarium\\shaders\\fshader_greedy.glsl",
+    "sha256": "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6",
+    "bytes": 50142
+  },
+  "cases": [
+    "negative-hidden-face",
+    "negative-zero-blocklight",
+    "negative-stale-removal",
+    "negative-air-without-field",
+    "negative-wrong-binding",
+    "negative-corrupt-reference"
+  ],
+  "timeout_seconds": 180,
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r14",
+  "tests": [
+    [
+      "python",
+      "-B",
+      "tools/test_engine_hidden_face_native_control.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/test_engine_zero_blocklight_native_control.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-B",
+      "docs/streaming/readers/v01_controls.py"
+    ]
+  ],
+  "criteria": [
+    "Bind 6 x 3 phase obligations with exact profile and timeout. Reject historical-only adapters as live. Show scene, shader and backend conflicts.",
+    "Validate hidden-face smoke API options and test real shader change and exact restoration in isolated scratch copies including interrupted phase. No native acceptance.",
+    "Retain historical SHA pair. Pin current ordinary and single insertion after physical fetch before blockLit. Verify rollback and source guard tests, rebuild Release."
+  ],
+  "zero_variant": "b2b8335e85ff458d32b6c01760941003c0528e5ba4ec3a268e290e789062a089",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\tools\\engine_zero_blocklight_native_control.py",
+    "sha256": "a0b011b0d9dee127a437df60f45ab89fea145ae355acc1309d9638bd6bb3a361",
+    "bytes": 11504
+  },
+  "build": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "build_timeout": 1200
+}

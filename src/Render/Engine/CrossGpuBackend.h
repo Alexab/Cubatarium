@@ -23,13 +23,19 @@ struct CrossGpuBatch
   BlockDecorShape vaoShape{BlockDecorShape::Cross};
   GLuint instanceVbo{0};
   size_t instanceCapacityBytes{0};
+  std::vector<CrossLightRange> lightRanges;
 };
 
 struct CrossGpuPassCache
 {
+  template<class Inspector> void InspectCatalogRoots(Inspector &out) const
+  {for(const auto &batch:batches)out.CrossBatch(batch);}
   std::vector<CrossGpuBatch> batches;
   uint64_t meshRevision{0};
   uint64_t cullRevision{0};
+  // Exact ordered keep/drop mask from the source instances. Readiness can
+  // change without either geometry or cull revision changing.
+  std::vector<uint8_t> instanceSelection;
 };
 
 /// Retained GPU instance buffers for cross vegetation (one draw per block type).
@@ -38,12 +44,19 @@ class UCrossGpuBackend
 public:
   bool EnsureTemplateMesh();
   GLsizei GetTemplateIndexCount(BlockDecorShape shape) const;
-  void RefreshPass(CrossGpuPassCache &cache,
+  /// Publish buffers, field leases and revisions together. Failure retains
+  /// the complete predecessor. Scratch storage is reused across refreshes.
+  bool RefreshPass(CrossGpuPassCache &cache,
                    const std::vector<CrossInstanceBatch> &batches,
                    uint64_t candidate_mesh_rev, uint64_t candidate_cull_rev,
-                   uint64_t expected_mesh_rev, uint64_t expected_cull_rev);
+                   uint64_t expected_mesh_rev, uint64_t expected_cull_rev,
+                   const std::vector<uint8_t> &instance_selection = {});
   void DestroyPass(CrossGpuPassCache &cache);
   void DestroyAll(CrossGpuPassCache &cache);
+  void InspectGpuBuffers(const CrossGpuPassCache &cache, class TerrainGpuBufferCensus &out) const;
+  /// GLES3 has no base-instance draw. Shift all instance attributes together,
+  /// submit this contiguous artifact range, and restore the VAO's zero base.
+  bool DrawRange(const CrossGpuBatch &batch, size_t first, size_t count);
 
   GLuint GetTemplateVao() const { return Templates[0].vao; }
   GLsizei GetTemplateIndexCount() const
@@ -60,13 +73,21 @@ private:
     GLsizei indexCount{0};
   };
   bool EnsureTemplateMesh(BlockDecorShape shape);
-  void UploadInstances(CrossGpuBatch &gpu, const CrossInstanceBatch &batch);
-  void EnsureBatchVao(CrossGpuBatch &gpu);
+  bool UploadInstances(CrossGpuBatch &gpu, const CrossInstanceBatch &batch);
+  bool EnsureBatchVao(CrossGpuBatch &gpu);
+  void BindInstanceAttributes(size_t first);
   void DestroyInstanceBuffer(CrossGpuBatch &batch);
-  void UploadBuffer(GLuint &buffer, size_t &capacity_bytes, unsigned int target,
+  bool UploadBuffer(GLuint &buffer, size_t &capacity_bytes, unsigned int target,
                     const void *data, size_t byte_size);
 
   std::array<TemplateMesh, 8> Templates{};
+  CrossGpuPassCache Staging;
+  void *StagingFence{nullptr};
+  // Narrow driver-test seam: inject an actual transfer error after allocation.
+  // Runtime never assigns this hook.
+  friend struct CrossGpuBackendDriverTestAccess;
+  void (*BeforeTransfer)(unsigned, void *){nullptr};
+  void *TransferContext{nullptr};
 };
 
 } // namespace cutum

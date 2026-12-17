@@ -1,0 +1,181 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_FLUID_RESULT_2026_12_16.json",
+    "sha256": "9ee955955e4656f6b1ca649ec8a34ec63274daa131fe5bd5e543dbce3e944b00",
+    "bytes": 70662
+  },
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-retire\\motion1",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540"
+    ]
+  ],
+  "logs": [
+    "build.log",
+    "motion1.log"
+  ],
+  "timeout": [
+    1800,
+    630
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-retire",
+  "criteria": "Retain all prior gates. Require stable Release identity, same route, verified inspections, normal retirement. Partition audited physics ticks into disjoint blocks, fluids, light and visual dispatch. Rank total elapsed and per tick distribution. No simulation or budget change. Retain all nonpass and separate instrumentation from performance approval.",
+  "environment": {
+    "CUBATARIUM_PHYSICS_TIMING": "1",
+    "CUBATARIUM_MESH_OWNER_TRACE": "1"
+  },
+  "change": "Temporary sampling at all active source revision erases on original lines for final x=-23, z=-2..8. Map active exit sites to repeated first mesh dispatch and missing owner census. Restore source after one run. No attribution without repeated coordinate evidence. Retain all gates.",
+  "original": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+    "sha256": "5fe1c5633369798fa6f57680742d3be6eb1a5830a9db58654ff52d658c33ecae",
+    "bytes": 665698
+  },
+  "sites": {
+    "565": [
+      "ActiveMeshSourceRevision.erase(candidate.coord);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(candidate.coord); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=565 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(candidate.coord));"
+    ],
+    "1010": [
+      "it = request.Outside(it->first) ? ActiveMeshSourceRevision.erase(it) : std::next(it);",
+      "it = request.Outside(it->first) ? ([&](){ const auto sample = it; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=1010 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(it)) : std::next(it);"
+    ],
+    "1103": [
+      "ActiveMeshSourceRevision.erase(coord);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(coord); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=1103 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(coord));"
+    ],
+    "1586": [
+      "ActiveMeshSourceRevision.erase(chunk_coord);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(chunk_coord); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=1586 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(chunk_coord));"
+    ],
+    "3005": [
+      "ActiveMeshSourceRevision.erase(chunk_coord);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(chunk_coord); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=3005 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(chunk_coord));"
+    ],
+    "5929": [
+      "ActiveMeshSourceRevision.erase(active);",
+      "([&](){ const auto sample = active; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=5929 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(active));"
+    ],
+    "5985": [
+      "ActiveMeshSourceRevision.erase(active);",
+      "([&](){ const auto sample = active; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=5985 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(active));"
+    ],
+    "6089": [
+      "ActiveMeshSourceRevision.erase(chunkCoord);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(chunkCoord); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=6089 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(chunkCoord));"
+    ],
+    "6118": [
+      "ActiveMeshSourceRevision.erase(chunkCoord);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(chunkCoord); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=6118 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(chunkCoord));"
+    ],
+    "6199": [
+      "ActiveMeshSourceRevision.erase(slice);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(slice); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=6199 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(slice));"
+    ],
+    "7287": [
+      "ActiveMeshSourceRevision.erase(coord);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(coord); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=7287 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(coord));"
+    ],
+    "7523": [
+      "ActiveMeshSourceRevision.erase(active);",
+      "([&](){ const auto sample = active; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=7523 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(active));"
+    ],
+    "8736": [
+      "ActiveMeshSourceRevision.erase(active);",
+      "([&](){ const auto sample = active; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=8736 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(active));"
+    ],
+    "9529": [
+      "ActiveMeshSourceRevision.erase(pending.coord);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(pending.coord); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=9529 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(pending.coord));"
+    ],
+    "9536": [
+      "ActiveMeshSourceRevision.erase(pending.coord);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(pending.coord); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=9536 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(pending.coord));"
+    ],
+    "10078": [
+      "ActiveMeshSourceRevision.erase(coord);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(coord); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=10078 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(coord));"
+    ],
+    "10696": [
+      "ActiveMeshSourceRevision.erase(active);",
+      "([&](){ const auto sample = active; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=10696 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(active));"
+    ],
+    "10942": [
+      "ActiveMeshSourceRevision.erase(active);",
+      "([&](){ const auto sample = active; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=10942 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(active));"
+    ],
+    "11018": [
+      "ActiveMeshSourceRevision.erase(revisionIt);",
+      "([&](){ const auto sample = revisionIt; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=11018 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(revisionIt));"
+    ],
+    "11097": [
+      "ActiveMeshSourceRevision.erase(revisionIt);",
+      "([&](){ const auto sample = revisionIt; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=11097 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(revisionIt));"
+    ],
+    "11127": [
+      "ActiveMeshSourceRevision.erase(revisionIt);",
+      "([&](){ const auto sample = revisionIt; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=11127 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(revisionIt));"
+    ],
+    "11162": [
+      "ActiveMeshSourceRevision.erase(revisionIt);",
+      "([&](){ const auto sample = revisionIt; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=11162 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(revisionIt));"
+    ],
+    "11235": [
+      "ActiveMeshSourceRevision.erase(revisionIt);",
+      "([&](){ const auto sample = revisionIt; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=11235 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(revisionIt));"
+    ],
+    "11309": [
+      "ActiveMeshSourceRevision.erase(revisionIt);",
+      "([&](){ const auto sample = revisionIt; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=11309 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(revisionIt));"
+    ],
+    "11419": [
+      "ActiveMeshSourceRevision.erase(revisionIt);",
+      "([&](){ const auto sample = revisionIt; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=11419 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(revisionIt));"
+    ],
+    "11426": [
+      "ActiveMeshSourceRevision.erase(owner);",
+      "([&](){ const auto sample = owner; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=11426 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(owner));"
+    ],
+    "12172": [
+      "it = ActiveMeshSourceRevision.erase(it);",
+      "it = ([&](){ const auto sample = it; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=12172 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(it));"
+    ],
+    "12189": [
+      "it = ActiveMeshSourceRevision.erase(it);",
+      "it = ([&](){ const auto sample = it; if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=12189 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(it));"
+    ],
+    "15482": [
+      "ActiveMeshSourceRevision.erase(coord);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(coord); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=15482 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(coord));"
+    ],
+    "15549": [
+      "ActiveMeshSourceRevision.erase(coord);",
+      "([&](){ const auto sample = ActiveMeshSourceRevision.find(coord); if (sample != ActiveMeshSourceRevision.end() && sample->first.x == -23 && sample->first.z >= -2 && sample->first.z <= 8) CubatariumLogInfo(\"OwnerExit\",\"site=15549 y=\"+std::to_string(sample->first.y)+\" z=\"+std::to_string(sample->first.z)+\" rev=\"+std::to_string(sample->second)); }(), ActiveMeshSourceRevision.erase(coord));"
+    ]
+  },
+  "instrumented": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+    "sha256": "103e9c4eff74f853d70e76637f67b8487a26c9ed21c78ecbcd0574f77cc2a1a0",
+    "bytes": 675735
+  }
+}

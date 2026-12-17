@@ -1,0 +1,49 @@
+{
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target texture_publication_driver_test --parallel 8",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --mixed-window build/desktop-msvc/a09-atlas-window-r1/mixed-window-1.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --mixed-window build/desktop-msvc/a09-atlas-window-r1/mixed-window-2.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --gpu-peak build/desktop-msvc/a09-atlas-window-r1/gpu-peak-1.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --gpu-peak build/desktop-msvc/a09-atlas-window-r1/gpu-peak-2.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --late-in-place build/desktop-msvc/a09-atlas-window-r1/late-in-place-1.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --late-in-place build/desktop-msvc/a09-atlas-window-r1/late-in-place-2.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --gpu-publication-source build/desktop-msvc/a09-atlas-window-r1/gpu-publication-source-1.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --gpu-publication-source build/desktop-msvc/a09-atlas-window-r1/gpu-publication-source-2.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --gpu-publication-typed-source build/desktop-msvc/a09-atlas-window-r1/gpu-publication-typed-source-1.json",
+    "build/desktop-msvc/Release/texture_publication_driver_test.exe --gpu-publication-typed-source build/desktop-msvc/a09-atlas-window-r1/gpu-publication-typed-source-2.json",
+    "cmake --build build/desktop-msvc --config Release --target texture_publication_driver_test --parallel 8",
+    "ctest --test-dir build/desktop-msvc -C Release -R '^(texture_publication_driver_test|texture_publication_mixed_window_test|catalog_gpu_texture_owner_binding_test)$' --output-on-failure --timeout 120"
+  ],
+  "timeout_seconds": [
+    300,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    300,
+    360
+  ],
+  "artifacts": "build\\desktop-msvc\\a09-atlas-window-r1",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_VISUAL_WINDOW_PROGRESS_2026_12_13.json",
+    "sha256": "54526ea56bba3f90ead2619997e53f01da740158ac085a2febfa5d62342951c2",
+    "bytes": 34738
+  },
+  "cases": [
+    "three reused including 16x16 faces, one resized, one untouched, one added",
+    "late rejection before transfer and with pending error after first visible write; successful retry"
+  ],
+  "gates": [
+    "Observe actual simultaneous unique GL objects and RGBA widths. Baseline 6528, staged 44928, committed 44832, after clear zero.",
+    "One largest 24576 scratch and one 6336 rollback vector plus MSVC prefixes. Ordinary requests bounded and retired.",
+    "Verify exact old pixels and metadata, retry all six images, old or candidate names retired, no GL errors. Keep logical extents separate from physical.",
+    "After Clear verify zero GL names and exactly two MSVC map sentinels. After owner destruction require zero observed ordinary blocks.",
+    "CTest registration. All three Release texture driver cases pass without skip."
+  ]
+}

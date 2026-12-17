@@ -1,6 +1,6 @@
 #version 300 es
 precision mediump float;
-in vec3 vWorldPos;
+in highp vec3 vWorldPos;
 flat in vec3 vInstanceCell;
 in vec2 vUV;
 flat in int vFaceIndex;
@@ -10,13 +10,18 @@ in float vWetness;
 
 out vec4 FragColor;
 
+/* CUBATARIUM_SECTION_LIGHT_INTERFACE */
+uniform bool uUseSurfaceSectionLight;
+uniform bool uUseSurfaceSectionLightDrawTable;
+flat in highp uvec4 vSurfaceRenderLightHandle;
+uniform highp uvec4 uSurfaceSectionLightHandle;
+
 uniform sampler2D texture0;
 uniform int uAnimFrame;
 uniform int uAnimFrameCount;
 uniform int uAlphaCutout;
-// Default 1.0 — see the desktop shader note: shared by programs that do not
-// set this uniform explicitly; the GL default 0.0 discards all fragments.
-uniform float uFluidAlpha = 1.0;
+// File loading initializes uFluidAlpha to1 before publication on both backends.
+uniform float uFluidAlpha;
 uniform float uTextureVariation;
 uniform int uMaterialSeed;
 uniform float uMaterialTimePhase;
@@ -520,11 +525,25 @@ void main()
     }
     float sky01 = clamp(vSkyLight, 0.0, 1.0);
     float block01 = clamp(vBlockLight, 0.0, 1.0);
-    float nightAmbient = uEnvMinAmbient * (0.25 + 0.5 * uEnvNightFactor);
-    float blockAmbientFloor = clamp(uEnvMinAmbient * 0.15, 0.02, 0.5);
-    float skyLit = mix(nightAmbient, 1.0, sky01 * uEnvDayFactor * uEnvSkyLightScale);
-    float blockLit = mix(blockAmbientFloor, 1.0, block01);
-    float lit = max(skyLit, blockLit);
+    if (uUseSurfaceSectionLight) {
+        highp uint physicalLight;
+        if (!sectionLightSurfaceFetch(
+                uUseSurfaceSectionLightDrawTable ? vSurfaceRenderLightHandle : uSurfaceSectionLightHandle, vWorldPos,
+                                      vFaceIndex, physicalLight)) discard;
+        sky01 = float(physicalLight & 15u) / 15.0;
+        block01 = float((physicalLight >> 4u) & 15u) / 15.0;
+    }
+    float daySky = clamp(uEnvDayFactor * uEnvSkyLightScale, 0.0, 1.0);
+    float nightSky = clamp(uEnvNightFactor * (1.0 - daySky), 0.0, 1.0);
+    float dayAmbient = uEnvMinAmbient * (0.42 + 0.38 * daySky);
+    float nightAmbient = uEnvMinAmbient * (0.18 + 0.32 * nightSky);
+    float skyAmbient = mix(nightAmbient, dayAmbient, daySky);
+    float skyMix = clamp(sky01 * daySky + sky01 * 0.18 * (1.0 - daySky), 0.0, 1.0);
+    float skyLit = mix(skyAmbient, 1.0, skyMix);
+    float blockAmbientFloor = clamp(uEnvMinAmbient * 0.04, 0.005, 0.1);
+    float blockStrength = mix(0.9, 0.35, daySky);
+    float blockLit = mix(blockAmbientFloor, blockStrength, block01);
+    float lit = clamp(max(skyLit, blockLit), 0.0, 1.0);
     FragColor.rgb *= lit;
     if (uEnvLightDebugMode > 0.5) {
         if (uEnvLightDebugMode < 1.5) {

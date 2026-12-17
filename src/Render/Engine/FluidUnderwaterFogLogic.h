@@ -41,9 +41,12 @@ inline bool IsPartialSubmerge(float eye_y, float surface_y)
 inline bool ShouldApplyUnderwaterFogToColumn(bool camera_submerged,
                                              bool partial_submerge,
                                              int surface_block_y,
-                                             int bottom_block_y)
+                                             int bottom_block_y,
+                                             bool column_valid)
 {
-  if (camera_submerged || partial_submerge)
+  // An air eye column has no local span. The caller still requires nearby
+  // fluid and a usable map before enabling per-column fog on another column.
+  if (!column_valid || camera_submerged || partial_submerge)
   {
     return true;
   }

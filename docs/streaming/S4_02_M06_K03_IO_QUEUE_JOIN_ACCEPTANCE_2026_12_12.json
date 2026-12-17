@@ -1,0 +1,151 @@
+{
+  "status": "PASS_K03_3_SAME_WORLD_FIVE_INDEXED_IO_QUEUE_BOUND",
+  "path": "S4.02/A05/N14/M06/K03.3",
+  "source_sha256": "87ca5c2584b4ad4d027ab079212a4ef07103626375c3b519f0497f2845d40365",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_IO_QUEUE_JOIN_CONTRACT_2026_12_12.json",
+    "bytes": 3908,
+    "sha256": "21d0bb7ae85bfd08a6ddd9df0945c71df893f208091c88f9ccab18047eb0d84b"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-io-queue-r2\\verification.json",
+    "bytes": 17377,
+    "sha256": "2906fa3b5b8f645f2e7a3ebeaa07a880992fed19cf7d667e996e747f87e4ac02"
+  },
+  "runtime_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-io-queue-r2\\join.json",
+    "bytes": 1566,
+    "sha256": "e794f823681b39424f20a21c0300fced7cf660e8fd14d5cae089a2c47d06d591"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-io-queue-r2\\unit-build.outcome.json",
+    "bytes": 24,
+    "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
+  },
+  "canonical_release": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-io-queue-r2\\release-provenance.json",
+    "bytes": 349268,
+    "sha256": "1360a9fbed1791c9ec3f1bad7909459b46ed0082a7ef80dc5a8bd4d64f830cad"
+  },
+  "indexed_components": [
+    32,
+    256,
+    256,
+    96,
+    8
+  ],
+  "indexed_columns_upper": 648,
+  "layout": {
+    "actual_ack_cancel_consumed": true,
+    "actual_expired_manager": true,
+    "actual_returned_ack_guard": 6,
+    "deferred_marker_total_qualified": false,
+    "exact_positive_restore_after_actual_ack": true,
+    "new_heap_owners": 0,
+    "new_owned_fields": 0,
+    "resident_edit_and_stamp_preserved": true,
+    "source_bytes": 880
+  },
+  "cases": [
+    {
+      "detail": {
+        "disabled_parts": [
+          0,
+          0,
+          0,
+          96,
+          8
+        ],
+        "enabled_parts": [
+          32,
+          256,
+          256,
+          96,
+          8
+        ],
+        "indexed_upper": 648
+      },
+      "id": "J01",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_lanes": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "actual_owner_bits": [
+          1,
+          6,
+          16
+        ],
+        "queries": 8,
+        "query_allocations": 0,
+        "strong_credit_owners_preserved": true
+      },
+      "id": "J02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_unauthenticated_veto_unknown_retained": true,
+        "mixed_provenance_unknown_until_actual_ack": true,
+        "packet_rejections": 10
+      },
+      "id": "J03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_ack_cancel_consumed": true,
+        "actual_expired_manager": true,
+        "actual_returned_ack_guard": 6,
+        "deferred_marker_total_qualified": false,
+        "exact_positive_restore_after_actual_ack": true,
+        "new_heap_owners": 0,
+        "new_owned_fields": 0,
+        "resident_edit_and_stamp_preserved": true,
+        "source_bytes": 880
+      },
+      "id": "J04",
+      "passed": true
+    }
+  ],
+  "release_routes": [
+    "join",
+    "queue",
+    "metadata",
+    "retention",
+    "five",
+    "indexed",
+    "relight",
+    "io",
+    "read",
+    "save"
+  ],
+  "independent_refs": 67,
+  "source_projections": "Removing two new const read/currentness methods exactly recovers previous WorldPersistence.cpp;header changes only include/declarations. Old queue source/IO install source unchanged;all old real enqueue/save/ACK/cancel/retirement behavior retained. No owned fields or heap owners.",
+  "history": [
+    {
+      "note": "r1 J01/J02 PASS;fixture wrongly expected manual marker removal to restore provenance while real save marker still pending. Actual storage correctly keeps mixed provenance unknown until original save ACK consumer empties marker set. Corrected fixture checks returned ACKs retain batch/veto while unknown,then genuine ACK processing restores known source and original edit/stamp.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-io-queue-r1\\join.json",
+        "bytes": 867,
+        "sha256": "e65d3491c35cebe2584b6fa5f9ab515978674565142eee8d273193f8c36cfd67"
+      }
+    }
+  ],
+  "scope": "Five indexed lanes only:actual read plans/save batches/save veto+one shared FIFO and visible reserve. Physical IO credits are evidence of indexed caps,not counted again as independent column copies. Conservative overlap between these distinct owners;ordinary+priority share single96 bound. Deferred and marker total and phase/global unions remain OPEN.",
+  "completed_case": "K03.3",
+  "K03_cases_complete": 3,
+  "K03_cases_total": 8,
+  "K03_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false
+}

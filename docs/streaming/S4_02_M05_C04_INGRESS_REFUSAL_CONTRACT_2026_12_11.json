@@ -1,0 +1,82 @@
+{
+  "status": "REGISTERED_BEFORE_REAL_INGRESS_REFUSAL_FIXTURE",
+  "path": "S4.02/A05/N14/M05/C04",
+  "baseline_head": "52ff79b765bc012b8c62eb09304ef42f41280bac",
+  "accepted_ingress_receipt": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_PHYSICAL_INGRESS_PROGRESS_2026_12_11.json",
+    "sha256": "51890474a9eb596f12a2afbcc8341ffa2e7cad82fd0ba8371c1e3a69f558276d",
+    "bytes": 4063
+  },
+  "accepted_verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-fixed-r2\\independent-verification.json",
+    "sha256": "83903b8646239ea704ed2900a26a61fdc1041cf1b1f20f99eab3c39ef17ac095",
+    "bytes": 20518
+  },
+  "fixture_preimage": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\BoundaryRepairPhysicalIngressFixture.h",
+    "sha256": "344d8a6510d31ec1777b7a32335f7cf8c9717e2e7db06dfbaf5ba26b864ef8e4",
+    "bytes": 11706
+  },
+  "scope": "Real default approach TickMeshEmerge and legacy sea first-drawable callbacks,ordinary allocation refusals and partial admission. All original4 positive/control gates preserved. No production change in calibration.",
+  "calibration": [
+    {
+      "id": "approach",
+      "expected_requests": 231,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-fixed-r2\\approach\\raw.json",
+        "sha256": "f148ef0eff198a2ace015ce8c479f48fc9761040195e3be001c22e3013b10aca",
+        "bytes": 3148
+      }
+    },
+    {
+      "id": "sea",
+      "expected_requests": 51,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-fixed-r2\\sea\\raw.json",
+        "sha256": "eaffd828dfe7ff288a7d686ace704957e44f144d7875a74c04ac2da990e3dcdf",
+        "bytes": 3134
+      }
+    }
+  ],
+  "negative_controls": [
+    "approach-missing",
+    "sea-outside"
+  ],
+  "membership": "After fresh calibration exactly231+51 positions:for each positive case every prefix0..N-1 in a fresh process. Stop batch at first unexpected failure;preserve raw/outcome and classify before next code change. No arbitrary request sampling or changed case count.",
+  "denial": "Persistent ordinary allocation refusal at and after selected prefix;fixture serializes only after refusal scope ends. Require at least1 actual refusal and exact original request prefix through first denial;record caught propagation,never invent source owner.",
+  "gates": [
+    "Before original operation same real unknown-west overlay,data,predecessors,west incarnation and8 leading approach debts.",
+    "After refusal actual accepted data/independent record/publication preserved;target durable queue or real mesh work/current successor owns repair. Queue/set integrity;source world epoch and incarnation joins unchanged.",
+    "Without replaying original producer,normal bounded consumers DrainFaceDebtRepairs and RebuildDirtyChunksWithStats (8 quanta,10s total) install current target successor with advanced publication and closed west overlay. Actual sea publisher must also become drawable and current through existing consumers.",
+    "Preserve all original positive/control gates and genuine wrong-peer evidence;current source/executable/CLI/log/actual GL join. No masks,queue insertions,record deletion,callback substitution or synthetic completion."
+  ],
+  "build": [
+    "cmake",
+    "--build",
+    "build/desktop-msvc",
+    "--config",
+    "Release",
+    "--target",
+    "world_owned_storage_test",
+    "--parallel",
+    "8"
+  ],
+  "route": "--boundary-repair-physical-ingress <case> <prefix> <fresh-report>",
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "python -B docs/streaming/readers/n14_m05_c04_ingress_refusal_calibrate_run.py",
+    "after independent calibration,preregister exact measured requests in append-only execution registration and execute all282 using archived EXE"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "process": 1200,
+    "physical": 10,
+    "reader": 1200
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-ingress-refusal-calibration-r1 then refusal-r1",
+  "canonical_rule": "Fixture-only source change requires current-source canonical provenance later;accepted prior production canonical stays historical. Sources frozen during all executions.",
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

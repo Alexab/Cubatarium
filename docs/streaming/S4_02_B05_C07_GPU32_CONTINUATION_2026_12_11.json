@@ -1,0 +1,13 @@
+{
+  "status": "REGISTERED_BEFORE_GPU32_CONTINUATION",
+  "parent_contract": "S4_02_B05_C07_NATIVE57_AFFECTED_CONTRACT_2026_12_11.json",
+  "source_join": "build/desktop-msvc/s4-blockmerge-source/b05-test-only-dependency-join-r1/verification.json",
+  "reason": "Only test callback Run report/precondition changed after physical25. Canonical compile-root/include closure excludes that header; all other tracked inputs and selected physical fixtures are unchanged. Existing native25/native15/physical817 identities stay historical with explicit current dependency reuse; callback31/120 freshly qualified. Refreshed canonical Release completed successfully.",
+  "cases": "Exactly32 original group g05 IDs/selectors/profiles from original57 membership; no new membership, oracle, inputs, timeout, backend or physical deadline",
+  "command": "python -B docs/streaming/readers/b05_native57_gpu32_run.py gpu32; same preregistered engine_smoke_run.py/flight_sim_run.py/bin/Cubatarium.exe commands as original native57 driver",
+  "adapter": "Reuse immutable original native57 serial execution function with a new artifact directory. Register adapter and test-only source join alongside original driver before first case. All original validation and config/world/source/EXE restoration gates preserved.",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/b05-c07-current-native57-r2",
+  "limits_seconds": {"native":220,"wrapper":360,"physical":"Original8/10-second case bounds unchanged"},
+  "execution": "Serial stop on first unexpected FAIL; sources frozen. No parallel GL/build/native/performance or agents. Do not overwrite or restart previous cases.",
+  "C07_complete": false,"C08_complete": false,"B05_complete": false,"full_S0_S6_complete": false
+}

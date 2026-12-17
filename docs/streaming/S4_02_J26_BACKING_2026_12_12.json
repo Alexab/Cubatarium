@@ -1,0 +1,205 @@
+{
+  "head": "5c3877aec79971a553d8a82c3f249a220149d9a8",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-compose-r1\\postcommit-witness.json",
+    "sha256": "3e219318be2f2a7784b25f2567e00c29919ea32ded240e935ee558a4cd19c3f1",
+    "bytes": 656
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r1",
+  "scope": "J26 actual deferred ring/set and RAA backing/count/transfer joined. Keep 256 only for deferred FIFO. Preserve J25 and J27-J32.",
+  "cases": [
+    "Replace opaque deque map and blocks by one lazy 256-coordinate circular vector. Preserve Windows Release inline size/alignment, FIFO and allocation refusal rollback. Exact live backing from allocator metadata and hash buckets/nodes, including empty sentinels.",
+    "Exercise full, duplicate, 257 refusal, 64 drain, wrap, remove middle, refill, clear, reuse, and RAA >256. Compare exact ordinary allocation deltas through growth and release, allocation-free source reads.",
+    "Project independent source counts for deferred and RAA plus joint Dirty transfers and retained/transient rehash before action. Verify actual owner counts, missing and overflow controls. Preserve prior prefix refusals, RAA CPU and GPU owners and unload routes. Rerun 29 Release routes."
+  ],
+  "force_cpu": {
+    "gpu": 0,
+    "cpu": 1,
+    "gpu7": 0,
+    "cpu0": 1,
+    "edit": 1,
+    "movegpu": 0,
+    "movecpu": 1,
+    "recgpu": 0,
+    "reccpu": 1,
+    "repairs": 1,
+    "buildgpu": 0,
+    "buildcpu": 1,
+    "traversal": 1,
+    "tickgpu": 0,
+    "tickcpu": 1,
+    "setgpu": 0,
+    "setcpu": 1,
+    "historygpu": 0,
+    "historycpu": 1,
+    "residentgpu": 0,
+    "residentcpu": 1,
+    "retiregpu": 0,
+    "retirecpu": 1,
+    "backing": 1
+  },
+  "steps": [
+    "build",
+    "storage",
+    "owner",
+    "gpu",
+    "cpu",
+    "gpu7",
+    "cpu0",
+    "policy",
+    "seam",
+    "edit",
+    "world",
+    "movegpu",
+    "movecpu",
+    "deferred",
+    "recgpu",
+    "reccpu",
+    "repairs",
+    "buildgpu",
+    "buildcpu",
+    "traversal",
+    "tickgpu",
+    "tickcpu",
+    "setgpu",
+    "setcpu",
+    "historygpu",
+    "historycpu",
+    "residentgpu",
+    "residentcpu",
+    "retiregpu",
+    "retirecpu",
+    "backing"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test edit_mesh_remesh_policy_test dig_seam_queue_test world_mesh_service_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 7 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 0 <fresh-json>",
+    "edit_mesh_remesh_policy_test.exe",
+    "dig_seam_queue_test.exe",
+    "world_owned_storage_test.exe --dirty-edit-source <fresh-json>",
+    "world_mesh_service_test.exe",
+    "world_owned_storage_test.exe --dirty-motion 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-motion 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-deferred <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-repairs <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-traversal <fresh-json>",
+    "world_owned_storage_test.exe --dirty-tick 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-tick 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-settings 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-settings 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-history 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-history 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-resident 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-resident 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-retire 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-retire 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-backing 0 <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j26_backing.py",
+  "proofs": {
+    "interval": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-storage-r1\\postcommit-witness.json",
+      "sha256": "47de640d7455f9a9f770d3e34f8e08a3ec4e5a6d5edca5ef71ead4e4f154cd52",
+      "bytes": 653
+    },
+    "reserve": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-reserve-r1\\postcommit-witness.json",
+      "sha256": "0201a1ef4671ef1eab1d829ef7af00829a5042b7ce6f8de163a0f5eb76f4f223",
+      "bytes": 652
+    },
+    "ingress": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-ingress-r1\\postcommit-witness.json",
+      "sha256": "e26873ff6408048723d3f8efff4e08e07ec471e1316f0d19b619f631ca1271e9",
+      "bytes": 652
+    },
+    "cooperative": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-cooperative-r1\\postcommit-witness.json",
+      "sha256": "d39dcd9c57d64fdc6f961f496c024b53c47e28c2cbfc222afa0ba3120f50fea8",
+      "bytes": 664
+    },
+    "relight": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-relight-r2\\postcommit-witness.json",
+      "sha256": "b775e2cfdb0ff4e1f5ca40e81daf1a96a5ee64fb6970643b23cfabf458cfbc0b",
+      "bytes": 652
+    },
+    "delivery": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r3\\postcommit-witness.json",
+      "sha256": "4ea9ceabc79af9909a5ba46b2e857fc4db1569153f4c592271e3e519f67dad3a",
+      "bytes": 655
+    },
+    "edits": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-edits-r1\\postcommit-witness.json",
+      "sha256": "58c8c789d4513a129a916040fcd2014a98b027140dc7fe00c83b8cf633c54cc4",
+      "bytes": 648
+    },
+    "motion": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-motion-r1\\postcommit-witness.json",
+      "sha256": "81f88cfb241cb92b0b7d0823e13f35b9079c6add0fdadaae9df61fe33c766355",
+      "bytes": 650
+    },
+    "deferred": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-deferred-r2\\postcommit-witness.json",
+      "sha256": "314bd7e8a344f3b81e936edb464f92e3d526f6dba4a0a5daf7c3b8a0d7d76b97",
+      "bytes": 656
+    },
+    "reconcile": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-reconcile-r1\\postcommit-witness.json",
+      "sha256": "155f2756fb22ec10e201d573afa2010190dedde46caa254c1f0db0df7162b0db",
+      "bytes": 659
+    },
+    "repairs": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-repairs-r1\\postcommit-witness.json",
+      "sha256": "f4eff9ba88fc6e855d8de3793218ecc672fe0024590337121f55429c9a387174",
+      "bytes": 654
+    },
+    "rebuild": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-rebuild-r2\\postcommit-witness.json",
+      "sha256": "27f799e28097bbd7833866164d209c960bfd74f813b100fdcb8f4a8357ff5d57",
+      "bytes": 654
+    },
+    "traversal": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r2\\postcommit-witness.json",
+      "sha256": "d2bf6c6d9cc29ad5c27d514a869c6a33423ba43bcb225e5a606599c875eb483e",
+      "bytes": 659
+    },
+    "tick": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-tick-r2\\postcommit-witness.json",
+      "sha256": "b67948acf2b59148ec85d0c6345eccc75c086198501571d0c6ef974500b74af2",
+      "bytes": 645
+    },
+    "settings": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-settings-r1\\postcommit-witness.json",
+      "sha256": "6cea058d07dadd364aed2677b81a39395df7c2dba02f710533d885c352baab4e",
+      "bytes": 656
+    },
+    "history": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-history-r1\\postcommit-witness.json",
+      "sha256": "bc28767d81391008ada521cb1957dc3d1b26b9ac09b6e78c8ef882e7367cb2ba",
+      "bytes": 653
+    },
+    "resident": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-resident-r2\\postcommit-witness.json",
+      "sha256": "1b5d67ade065940db2e0acda670b99313c15f6f8d29835ae91f89ed3f7a9a851",
+      "bytes": 657
+    },
+    "retire": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r2\\postcommit-witness.json",
+      "sha256": "27c54851555ab40c97dc42b1fc0733caae734da468c253c8effb4bbfbd20157e",
+      "bytes": 652
+    }
+  }
+}

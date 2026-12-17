@@ -1,0 +1,297 @@
+{
+  "status": "PASS_K03_SOURCE_MAP_AND_SHARED_QUEUE_BOUNDS_ONLY",
+  "path": "S4.02/A05/N14/M06/K03/K03.1-K03.2",
+  "source_sha256": "5635919bc337bd000ce42eca2a585eab4bfe6f9c243bdd2cc14ed796fa627bd2",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_EXECUTION_CONTRACT_2026_12_12.json",
+    "bytes": 5899,
+    "sha256": "f886fa7b03490b07db07f06fc5c50ae70edee4a1ba785fa7353697f0447b9bf5"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-queue-bound-r2\\verification.json",
+    "bytes": 19126,
+    "sha256": "98b422561883af091b8dfac680cfe03c4c1a6c10f0f42be572dba68e1d85f2de"
+  },
+  "runtime_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-queue-bound-r2\\queue.json",
+    "bytes": 1336,
+    "sha256": "18c327a1f6cc0072adff16625c4cd99cfde39f5ef88fd55ea311d9ac1204fa64"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-queue-bound-r2\\unit-build.outcome.json",
+    "bytes": 24,
+    "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
+  },
+  "canonical_release": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-queue-bound-r2\\release-provenance.json",
+    "bytes": 349016,
+    "sha256": "d54b46c3e66e413fd8c345953eb92f09ac820e0f393717d58b1af9b10adb4cfb"
+  },
+  "source_map": {
+    "metadata_guards": [
+      "Read plans",
+      "Save batches",
+      "authenticated storage save veto",
+      "DeferredFarRelightColumns",
+      "PendingTerrainColumnRelightKeys",
+      "DeferredVisibleDrawGateRelightYBands"
+    ],
+    "marker_kinds": "Shared map entry has4 presence bits and one retirement link;marker-only is not an independent work owner.",
+    "actual_writer_sites": [
+      {
+        "method": "EnqueueBoundaryDependencyRelight",
+        "expression": "RelightMarkers.MarkBoundary",
+        "line": 871
+      },
+      {
+        "method": "EnqueueTerrainColumnRelightImpl",
+        "expression": "RelightMarkers.EnsureBand",
+        "line": 1245
+      },
+      {
+        "method": "EnqueueTerrainColumnRelightImpl",
+        "expression": "PendingTerrainColumnRelightKeys.insert",
+        "line": 1256
+      },
+      {
+        "method": "EnqueueTerrainColumnRelightImpl",
+        "expression": "PendingTerrainColumnRelightsPriority.insert",
+        "line": 1269
+      },
+      {
+        "method": "EnqueueTerrainColumnRelightImpl",
+        "expression": "PendingTerrainColumnRelightsPriority.push_back",
+        "line": 1275
+      },
+      {
+        "method": "EnqueueTerrainColumnRelightImpl",
+        "expression": "PendingTerrainColumnRelights.push_back",
+        "line": 1280
+      },
+      {
+        "method": "EnqueueVisibleRelight",
+        "expression": "PendingTerrainColumnRelightsPriority.push_front",
+        "line": 1400
+      },
+      {
+        "method": "EnqueueVisibleRelight",
+        "expression": "PendingTerrainColumnRelightsPriority.push_front",
+        "line": 1417
+      },
+      {
+        "method": "EnqueueVisibleRelight",
+        "expression": "PendingTerrainColumnRelightsPriority.push_front",
+        "line": 1426
+      },
+      {
+        "method": "EnqueueVisibleRelight",
+        "expression": "PendingTerrainColumnRelightsPriority.insert",
+        "line": 1437
+      },
+      {
+        "method": "EnqueueVisibleRelight",
+        "expression": "DeferredVisibleDrawGateRelightYBands.emplace",
+        "line": 1508
+      },
+      {
+        "method": "EnqueueVisibleRelight",
+        "expression": "DeferredVisibleDrawGateRelightYBands.emplace",
+        "line": 1555
+      },
+      {
+        "method": "NoteVisibleFirstMeshRelight",
+        "expression": "RelightMarkers.MergeBand",
+        "line": 1650
+      },
+      {
+        "method": "DeferFarRelightColumn",
+        "expression": "DeferredFarRelightColumns.try_emplace",
+        "line": 1701
+      },
+      {
+        "method": "PromoteTerrainColumnRelight",
+        "expression": "PendingTerrainColumnRelightsPriority.push_back",
+        "line": 2282
+      },
+      {
+        "method": "PromoteTerrainColumnRelight",
+        "expression": "PendingTerrainColumnRelightsPriority.push_back",
+        "line": 2289
+      },
+      {
+        "method": "PrioritizeTerrainColumnRelight",
+        "expression": "PendingTerrainColumnRelightsPriority.push_front",
+        "line": 2324
+      },
+      {
+        "method": "PrioritizeTerrainColumnRelight",
+        "expression": "PendingTerrainColumnRelightsPriority.insert",
+        "line": 2334
+      },
+      {
+        "method": "PrioritizeNearestTerrainColumnRelight",
+        "expression": "RelightMarkers.SetBand",
+        "line": 2469
+      },
+      {
+        "method": "PromoteNearTerrainColumnRelights",
+        "expression": "PendingTerrainColumnRelightsPriority.push_back",
+        "line": 2553
+      },
+      {
+        "method": "DrainTerrainColumnRelights",
+        "expression": "RelightMarkers.MergeBand",
+        "line": 3163
+      },
+      {
+        "method": "DrainTerrainColumnRelights",
+        "expression": "RelightMarkers.SetBand",
+        "line": 3922
+      },
+      {
+        "method": "DrainTerrainColumnRelights",
+        "expression": "RelightMarkers.SetBand",
+        "line": 3927
+      },
+      {
+        "method": "DrainTerrainColumnRelights",
+        "expression": "PendingTerrainColumnRelightKeys.insert",
+        "line": 3930
+      },
+      {
+        "method": "DrainTerrainColumnRelights",
+        "expression": "PendingTerrainColumnRelightsPriority.push_back",
+        "line": 3932
+      },
+      {
+        "method": "DrainTerrainColumnRelights",
+        "expression": "RelightMarkers.MarkBoundary",
+        "line": 4028
+      },
+      {
+        "method": "DrainTerrainColumnRelights",
+        "expression": "RelightMarkers.SetBand",
+        "line": 4065
+      },
+      {
+        "method": "DrainTerrainColumnRelights",
+        "expression": "PendingTerrainColumnRelightKeys.insert",
+        "line": 4066
+      },
+      {
+        "method": "DrainTerrainColumnRelights",
+        "expression": "PendingTerrainColumnRelightsPriority.push_back",
+        "line": 4069
+      },
+      {
+        "method": "DrainTerrainColumnRelights",
+        "expression": "PendingTerrainColumnRelights.push_back",
+        "line": 4073
+      }
+    ],
+    "deferred_numeric_source": "OPEN before/post sweep and actual admitted input",
+    "marker_total_numeric_source": "OPEN"
+  },
+  "layout": {
+    "actual_clear": true,
+    "deferred_marker_total_qualified": false,
+    "metadata_source_bytes": 192,
+    "new_heap_owners": 0,
+    "new_owned_fields": 0,
+    "source_bytes": 216
+  },
+  "cases": [
+    {
+      "detail": {
+        "actual_deque_entries": 96,
+        "actual_shared_keys": 96,
+        "actual_visible_reservations": 8,
+        "idle_upper": 104,
+        "producer_upper": 104
+      },
+      "id": "L01",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_overlap_owner_bits": 48,
+        "expired_neighbors_preserved_deferred": 7,
+        "farther_ninth_refused": true,
+        "merged_band": [
+          -80,
+          -33
+        ],
+        "owners_preserved": true,
+        "priority_transfers": 3,
+        "queries": 8,
+        "query_allocations": 0,
+        "visible_after_promotion": 1
+      },
+      "id": "L02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_frame_cancel_foreign_expired": true,
+        "packet_rejections": 11,
+        "restored_positive": true
+      },
+      "id": "L03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_clear": true,
+        "deferred_marker_total_qualified": false,
+        "metadata_source_bytes": 192,
+        "new_heap_owners": 0,
+        "new_owned_fields": 0,
+        "source_bytes": 216
+      },
+      "id": "L04",
+      "passed": true
+    }
+  ],
+  "release_routes": [
+    "queue",
+    "metadata",
+    "retention",
+    "five",
+    "indexed",
+    "relight"
+  ],
+  "independent_refs": 53,
+  "source_projections": "Removing only two new read/currentness methods exactly recovers old WorldPersistence.cpp;header changes only include/declarations. Existing admission,all30 classified writer sites,transfers,retirement,metadata guard source,markers and streaming unchanged.",
+  "history": [
+    {
+      "note": "r1 idle/full96+8 PASS;fixture wrongly expected all8 visible after radius0 service. Actual consumer expires7 non-target reservations to DeferredFar before promotion. Corrected exact expectation1 visible+7 preserved deferred;production unchanged.",
+      "artifact": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-queue-bound-r1\\queue.json",
+        "bytes": 404,
+        "sha256": "86a17fa90bddb1be827fd28c9e8471e71c12aef072d7048e06d575803624646e"
+      }
+    },
+    {
+      "note": "Independent reader initially used wrong method spelling DrainPendingRelights;actual writer sites are in DrainTerrainColumnRelights. Corrected reader name,including guarded remainder insertion at4066;no production/test change."
+    }
+  ],
+  "scope": "104 is checked union of existing shared FIFO96 and visible reservation8 future caps even when idle. Overlap conservative;ordinary+priority share one96 bound. Current lane counts only consistency/currentness checks. Deferred/marker total and IO join remain OPEN;no global N or A07 claim.",
+  "runner_note": "Copied driver local T02/C08 false flags do not reopen accepted C08;this receipt reports K03.1/K03.2 only. Exact old production projection preserves prior source behavior.",
+  "cases_complete": [
+    "K03.1",
+    "K03.2"
+  ],
+  "cases_remaining": [
+    "K03.3",
+    "K03.4",
+    "K03.5",
+    "K03.6",
+    "K03.7",
+    "K03.8"
+  ],
+  "K03_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false
+}

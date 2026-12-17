@@ -1,0 +1,55 @@
+{
+  "status": "REGISTERED_BEFORE_K04_2_CAPTURE_INPUT_ENVELOPE",
+  "path": "S4.02/A05/N14/M06/K04.2",
+  "head": "3c596b0e08554ce7ef018fabee396c81edde4a2e",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-input-registration-r1\\preimages\\src\\World\\Lighting\\ChunkRelightSnapshot.h",
+      "bytes": 10510,
+      "sha256": "567d9b1d0e55a6ab69a0280828540742af5927e4d7a387122e0a9d7ebc0f9900"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-input-registration-r1\\preimages\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+      "bytes": 32151,
+      "sha256": "94d921eca7460cf63f11f2b287f27a6808befc0cfae196082f1018a9a98869cc"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-input-registration-r1\\preimages\\src\\World\\Lighting\\AsyncRelightBuilder.cpp",
+      "bytes": 31550,
+      "sha256": "e176b85a43d8e7f7816b5ffdf059e75a177015577615699ac9374d1b5893801b"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-input-registration-r1\\preimages\\src\\Test\\CooperativeTerrainLifecycleSourceFixture.h",
+      "bytes": 21108,
+      "sha256": "707d4a7e398da0e9ffe7ee712398343efcc3567b546afe2148a430fc8f311e99"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-input-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 56097,
+      "sha256": "a1261682969239dafd6bee02b6cc25f840ef594dc1f276135766fea4c95b87be"
+    }
+  ],
+  "cases": {
+    "I01": "Baseline/final actual MSVC Release snapshot layout and fixed descriptor cost;no new owner/queue/quota/record fields.",
+    "I02": "Checked actual immutable Spec vectors and captured vertical profile,ordinary vs CaptureSections mode:target columns1/9 per source,clipped vertical target sections,independent AIR/sample explicit targets,out-of-band exact outputs and whole-profile halo/skylight reads. Publish cached descriptor before target/context capture allocations,using real own Spec/profile and actual sections pointer.",
+    "I03": "Actual normal/column/multiple/duplicate/extra AIR+sample/explicit section/empty/clipped-band Capture comparisons;independent reference membership/coordinate counts,real capture/read domains within pre-input bounds. At least one real Compute output within declared target sections. Preserve old capture/compute loops exactly.",
+    "I04": "Eight pure descriptor and cached-source reads allocate0;actual input vectors unchanged. Invalid profile,unsupported address/halo/signed edges,checked product/sum overflow reject qualification;empty request can still own nonempty explicit outputs. No output/current terrain census as numeric source.",
+    "I05": "Frozen changed-source Release route plus original M03/relight ID+handoff/coarse producer and metadata union/marker/deferred regression,canonical Release/provenance;independent source projection,receipt/index/ledger/plan/commit/witness. K04.3-.8 remain open."
+  },
+  "formula": "normal columns<=positions*(column_center?1:9)+AIR+samples;sections<=baseColumns*clippedBandSlices+AIR+samples. Explicit CaptureSections columns/sections<=actual input vector size. Halo columns<=targetColumns*9,immediate reads<=min(targetSections*27,haloColumns*profileSlices);all reads<=sky?haloColumns*profileSlices:immediate. Geometry/AIR filtering only reduces writes;logical output sections<=targets. Strict uint64 checked products/sums;invalid profile/context is unknown.",
+  "scope": "Per-capture immutable input/output envelope only. Not a queue96 or request/source-owner union,not all sample-demand store bytes,not global N. Generic/world request provenance and retry membership/phase binding remain K04.3-K04.6.",
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "MSVC Release /O2 /DNDEBUG /Zs snapshot baseline layout",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "registered affected Release routes",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "layout_probe": 120,
+    "unit_build_or_route": 1200,
+    "canonical": 2400
+  },
+  "K04_complete": false,
+  "full_S0_S6_complete": false
+}

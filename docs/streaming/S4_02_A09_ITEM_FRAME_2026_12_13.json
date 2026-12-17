@@ -1,0 +1,91 @@
+{
+  "commands": [
+    "python -B tools/release_build_with_provenance.py",
+    "python -B tools/engine_smoke_run.py --world World_261 --artifacts build\\desktop-msvc\\a09-item-frame-r1\\native --startup-only --normal-shutdown --process-timeout 240"
+  ],
+  "env": {
+    "CUBA_ITEM_LAB_PREVIEW_GPU_QA": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-item-frame-r1\\lab.json"
+  },
+  "timeouts": [
+    1800,
+    360
+  ],
+  "prior": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock-domain\\flight-menu.json",
+      "sha256": "6b71651c84b202524b2ec22a7c5f94c773eec4a859405a9c07045807584c2f16",
+      "bytes": 1387426
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock-domain\\flight-in-game.json",
+      "sha256": "f146f6cc8748873e948329c00b8da79502ec8b44deb79a6f8f7464ae3f46f6ed",
+      "bytes": 1396342
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock-domain\\flight-frame-60.json",
+      "sha256": "608dee7aa3261f27f9da786e6a4c321ade56152d6fdedb77a4a4addde7ee429e",
+      "bytes": 1396094
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\stock-domain\\flight-terminal.json",
+      "sha256": "e1b7cf93e3d529178fd3e18fe96e24332f029bd8e875148a3f1779c1fbfc400a",
+      "bytes": 1399229
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu-domain\\flight-menu.json",
+      "sha256": "76563565414cc8018200160108c1060cb136048e923f5ec280b303e263a747a8",
+      "bytes": 1387426
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu-domain\\flight-in-game.json",
+      "sha256": "e3fcd399c10eb1670f4f1fe4207378f368dfe6292eac2b415d1f796cb15e0e62",
+      "bytes": 1396315
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu-domain\\flight-frame-60.json",
+      "sha256": "cc0fdba6bc011c471f6fb1ddcfea81e1a3a9676f5d231f443ad92d82470fb864",
+      "bytes": 1397375
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\cpu-domain\\flight-terminal.json",
+      "sha256": "ccebbda9f50fa61ffb88c9d60faa64f445df2e94f727c6ada6dab4a7441911ea",
+      "bytes": 1400513
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor-domain\\flight-menu.json",
+      "sha256": "82bf01022b56abab0d165c6a824a50394bc597e7b99ef205217b5b010e01bcc7",
+      "bytes": 1387426
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor-domain\\flight-in-game.json",
+      "sha256": "eb355f109d46c06216938e75a497b754d618b9f610584162feb3c357144f7d19",
+      "bytes": 1399406
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor-domain\\flight-frame-60.json",
+      "sha256": "61c9eaa67682ac453f9b7758a543801471a03d9f2f532950807c751698105f40",
+      "bytes": 1399166
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a09-visual-r1\\actor-domain\\flight-terminal.json",
+      "sha256": "956d262b792a8c71f470ddc24d3044acd57fd8e59005dccc0718e731b2793e8d",
+      "bytes": 1399238
+    }
+  ],
+  "unit": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ITEM_REQUEST_PROGRESS_2026_12_13.json",
+    "sha256": "f5720822cf65f9aa33c3f6a89b2d2b19de6b6ffcfbfb0643949a595fe4141195",
+    "bytes": 4087
+  },
+  "artifacts": "build\\desktop-msvc\\a09-item-frame-r1",
+  "config": {
+    "path": "C:\\Projects\\Cubatarium\\bin\\config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bytes": 9774
+  },
+  "gates": [
+    "Verify 12 historical probe hashes and zero draw references",
+    "World_261 Release after Lab closes. Two independent SubmitLoose bucket requests share one cached asset. Census queue plus item cache. Discard last then clear. Validate unique controls, nonzero payload, retained capacity, exact cache bytes and no double billing.",
+    "Preserve Lab checks, config, smoke startup/runtime/normal shutdown. Aggregate startup-only UNTESTED expected. No uncontrolled gameplay cap."
+  ]
+}

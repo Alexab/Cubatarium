@@ -1,0 +1,77 @@
+{
+  "previous": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_RC16_SKY_RESULT_2026_12_16.json",
+    "sha256": "395347ce20bb701bd03bcd178fbf55d497c0a34fa541844beef9d1643dd4fa97",
+    "bytes": 4598
+  },
+  "before": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Lighting\\ChunkRelightSnapshot.cpp",
+      "sha256": "3e9f13483c047e7cfa24e65a04802b164b07a956aabe5c39037aa6018a87b6e1",
+      "bytes": 34674
+    }
+  ],
+  "commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "relight_result_install_test",
+      "chunk_lighting_propagation_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\relight_result_install_test.exe",
+      "--sky-frontier"
+    ],
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "relight_result_install_test",
+      "chunk_lighting_propagation_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "build\\desktop-msvc\\Release\\relight_result_install_test.exe",
+      "--sky-frontier"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build\\desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(relight_result_install|chunk_lighting_propagation|light_(sync-noop|sync-neighbor|sync-halo|unknown-boundary|sparse-sky|sync-parity|edit-contract|edit-memory|six-faces))_test$",
+      "--output-on-failure",
+      "--no-tests=error",
+      "--timeout",
+      "180"
+    ]
+  ],
+  "logs": [
+    "before-build.log",
+    "before.log",
+    "after-build.log",
+    "after.log",
+    "ctest.log"
+  ],
+  "timeout": [
+    1800,
+    120,
+    1800,
+    120,
+    1200
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-rc16-linear",
+  "criteria": "Preserve x-fastest layout, six face order, partial slices, all output and exact seed, candidate, visit, update, pop counts per scene. Independent 4x8000 sky oracle + 11 Release tests. Compare elapsed descriptively, no performance closure."
+}

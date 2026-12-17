@@ -1,0 +1,104 @@
+{
+  "head": "8623465112cdb31e4488b5220d4b9536938cd088",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r2\\postcommit-witness.json",
+    "sha256": "d2bf6c6d9cc29ad5c27d514a869c6a33423ba43bcb225e5a606599c875eb483e",
+    "bytes": 659
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-tick-r2",
+  "scope": "J25.IIb live TickMeshEmerge from installed callbacks, direct/pressure reserve/keep-dirty cancellation and all CPU/GPU delivery and rebuild transitions. Fixed resident set and stable mesh policy. Full J25 remains open.",
+  "cases": [
+    "Capture before each interval. Direct guarded resident and synchronous retry, reserve exact request, replacement overlap via existing motion observer. Quiescent matching CPU/GPU sources per pass. Check all twelve cells, predecessor equality, max simultaneous cost, no truncated result.",
+    "Actual coordinator ticks in CPU Flat and GPU Full fixtures from live retained operation. Include ordinary and pressure reserve, new signed sparse residents. Verify missing inputs and enforce nonempty delivery, rebuild, post-drain paths.",
+    "Repeat 19 Release routes serialized.",
+    "Reject same count, same key, new incarnation within an observed interval. Verify geometry clock identity and value at every transition. Retain all earlier checks."
+  ],
+  "force_cpu": {
+    "gpu": 0,
+    "cpu": 1,
+    "gpu7": 0,
+    "cpu0": 1,
+    "edit": 1,
+    "movegpu": 0,
+    "movecpu": 1,
+    "recgpu": 0,
+    "reccpu": 1,
+    "repairs": 1,
+    "buildgpu": 0,
+    "buildcpu": 1,
+    "traversal": 1,
+    "tickgpu": 0,
+    "tickcpu": 1
+  },
+  "steps": [
+    "build",
+    "storage",
+    "owner",
+    "gpu",
+    "cpu",
+    "gpu7",
+    "cpu0",
+    "policy",
+    "seam",
+    "edit",
+    "world",
+    "movegpu",
+    "movecpu",
+    "deferred",
+    "recgpu",
+    "reccpu",
+    "repairs",
+    "buildgpu",
+    "buildcpu",
+    "traversal",
+    "tickgpu",
+    "tickcpu"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test edit_mesh_remesh_policy_test dig_seam_queue_test world_mesh_service_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 7 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 0 <fresh-json>",
+    "edit_mesh_remesh_policy_test.exe",
+    "dig_seam_queue_test.exe",
+    "world_owned_storage_test.exe --dirty-edit-source <fresh-json>",
+    "world_mesh_service_test.exe",
+    "world_owned_storage_test.exe --dirty-motion 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-motion 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-deferred <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-reconcile 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-repairs <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-rebuild 37 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-traversal <fresh-json>",
+    "world_owned_storage_test.exe --dirty-tick 36 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-tick 37 <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_tick.py",
+  "previous": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_TICK_2026_12_12.json",
+      "sha256": "5307484eadba77a240d0ce7cb30b69f6170f32e6ff2a7fc6d1dd578ffc479958",
+      "bytes": 3638
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-tick-r1\\verification.json",
+      "sha256": "5328355fc26447b6f04a132b00a5a9e92f214a1bfec947ea7af7bb1254c044b2",
+      "bytes": 81100
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_tick_r1.py",
+      "sha256": "794417dd747700df58539c79ec18036edf0d8ab8c4ddb7038b679a81c591295d",
+      "bytes": 14930
+    }
+  ]
+}

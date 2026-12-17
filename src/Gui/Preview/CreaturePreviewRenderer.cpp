@@ -1,6 +1,8 @@
 #include "Gui/Preview/CreaturePreviewRenderer.h"
+#include "Core/Memory/VisualAssetCensus.h"
 
 #include "App/Settings/RenderSettings.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
@@ -30,14 +32,17 @@
 #include "Gui/Preview/CreatureGltfPreviewBounds.h"
 #include "Gui/Preview/CreaturePreviewBoundsSink.h"
 #include "Gui/Preview/CreaturePreviewLayout.h"
+#include "Gui/Preview/PreviewRendererStorage.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemDrawRequest.h"
 #include "Items/ItemSurfaceRenderer.h"
 #include "Pose/BoneSkeleton/BoneSkeletonPoseEngine.h"
 #include "Pose/CreaturePosePresenterRegistry.h"
 #include "Render/Engine/ShaderManager.h"
+#include "Render/Engine/RenderImageStorage.h"
 #include "Render/Pipeline/GlStateMask.h"
 #include "Render/Pipeline/GlStateScope.h"
+#include "Render/Textures/GlTextureOwner.h"
 
 #include "Render/GlIncludes.h"
 #include <algorithm>
@@ -60,7 +65,7 @@ constexpr float kFovDeg = 35.0f;
 std::unordered_set<std::string> gPreviewSkeletalMissingLogged;
 std::unordered_set<std::string> gPreviewGltfMissingLogged;
 
-void UploadIconCubeMesh(GLuint &vao, GLuint &vbo, GLuint &ebo,
+bool UploadIconCubeMesh(PreviewCubeMesh &mesh,
                         const float *texCoords)
 {
   float vertices[24 * 5];
@@ -72,21 +77,7 @@ void UploadIconCubeMesh(GLuint &vao, GLuint &vbo, GLuint &ebo,
     vertices[v * 5 + 3] = texCoords[v * 2 + 0];
     vertices[v * 5 + 4] = texCoords[v * 2 + 1];
   }
-  glGenVertexArrays(1, &vao);
-  glGenBuffers(1, &vbo);
-  glGenBuffers(1, &ebo);
-  glBindVertexArray(vao);
-  glBindBuffer(GL_ARRAY_BUFFER, vbo);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(kCreaturePartIndices),
-               kCreaturePartIndices, GL_STATIC_DRAW);
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), nullptr);
-  glEnableVertexAttribArray(0);
-  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
-                        reinterpret_cast<void *>(3 * sizeof(float)));
-  glEnableVertexAttribArray(1);
-  glBindVertexArray(0);
+  return mesh.Initialize(vertices, kCreaturePartIndices);
 }
 
 void UploadPreviewSkinnedBones(class UShaderProgram &shader,
@@ -99,6 +90,72 @@ void UploadPreviewSkinnedBones(class UShaderProgram &shader,
   BindCreatureBonePaletteBlock(shader.GetProgramID(),
                                kCreatureBonePaletteBindingPoint);
   UploadCreatureBonePaletteGpu(bones);
+}
+
+void ObservePreviewSkinnedDraw(CreaturePreviewSkinnedAudit &audit, GLuint expectedProgram,
+                               GLuint submittedTexture, const GltfPrimitiveCpu &mesh,
+                               size_t indexCount, size_t boneCount)
+{
+  if (++audit.Issues != 1)
+  {
+    audit.Overflow = true;
+    return;
+  }
+  audit.ExpectedProgram = expectedProgram;
+  audit.SubmittedTexture = submittedTexture;
+  audit.VertexCount = mesh.mesh.interleavedPosUv.size() / 5;
+  audit.MeshHash = mesh.GpuHash;
+  audit.IndexCount = indexCount;
+  audit.BoneCount = boneCount;
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  GLint program = 0, texture = 0, unit = 0, vao = 0, framebuffer = 0, attachment = 0;
+  glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+  glGetIntegerv(GL_ACTIVE_TEXTURE, &unit);
+  glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
+  glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &framebuffer);
+  glGetIntegerv(GL_VIEWPORT, audit.Viewport.data());
+  if (framebuffer)
+    glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                          GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME, &attachment);
+  audit.Program = static_cast<GLuint>(program);
+  audit.Texture = static_cast<GLuint>(texture);
+  audit.ActiveUnit = unit - GL_TEXTURE0;
+  audit.VertexArray = static_cast<GLuint>(vao);
+  audit.Framebuffer = static_cast<GLuint>(framebuffer);
+  audit.ColorAttachment = static_cast<GLuint>(attachment);
+  if (!audit.Program)
+    return;
+  const GLint sampler = glGetUniformLocation(audit.Program, "texture0");
+  if (sampler >= 0)
+    glGetUniformiv(audit.Program, sampler, &audit.SamplerUnit);
+  bool uniforms = sampler >= 0;
+  const auto read = [&](const char *name, float *out) {
+    const GLint location = glGetUniformLocation(audit.Program, name);
+    if (location < 0)
+      uniforms = false;
+    else
+      glGetUniformfv(audit.Program, location, out);
+  };
+  read("uCreatureLight", &audit.Light[0]);
+  read("uTint", &audit.Tint[0]);
+  read("mvp_matrix", &audit.BoundMvp[0][0]);
+  read("uCreatureLitEnabled", &audit.LitEnabled);
+  read("uFogEnabled", &audit.FogEnabled);
+  audit.UniformsPresent = uniforms;
+  const auto palette = glGetUniformBlockIndex(audit.Program, "BonePalette");
+  if (palette != GL_INVALID_INDEX)
+  {
+    glGetActiveUniformBlockiv(audit.Program, palette, GL_UNIFORM_BLOCK_BINDING, &audit.PaletteBinding);
+    glGetActiveUniformBlockiv(audit.Program, palette, GL_UNIFORM_BLOCK_DATA_SIZE, &audit.PaletteDeclaredBytes);
+    if (audit.PaletteBinding == static_cast<int>(kCreatureBonePaletteBindingPoint))
+    {
+      GLint buffer = 0;
+      glGetIntegeri_v(GL_UNIFORM_BUFFER_BINDING, kCreatureBonePaletteBindingPoint, &buffer);
+      audit.PaletteBuffer = static_cast<GLuint>(buffer);
+    }
+  }
+#endif
 }
 
 } // namespace
@@ -115,9 +172,83 @@ UCreaturePreviewRenderer::UCreaturePreviewRenderer(
 
 UCreaturePreviewRenderer::~UCreaturePreviewRenderer() { Shutdown(); }
 
+std::shared_ptr<UCreaturePreviewRenderer> UCreaturePreviewRenderer::Create(
+    std::shared_ptr<UCreatureDefinitionStorage> species, std::shared_ptr<USkinDefinitionStorage> skins,
+    std::shared_ptr<UCreatureTextureStorage> textures, std::shared_ptr<UShaderManager> shaderManager)
+{
+  auto renderer = std::make_shared<UCreaturePreviewRenderer>(
+      std::move(species), std::move(skins), std::move(textures), std::move(shaderManager));
+  renderer->FactoryOwner = true;
+  return renderer;
+}
+
+void UCreaturePreviewRenderer::InspectVisualAssets(VisualAssetCensus &census) const
+{
+  if (Species)
+    Species->InspectVisualAssets(census, VisualAssetOwner::Preview);
+  for (const auto &entry : GltfBoundsCache)
+    census.Add(entry.second.asset, VisualAssetOwner::Preview);
+  if (ItemRenderer)
+    ItemRenderer->InspectVisualAssets(census, VisualAssetOwner::Preview);
+}
+
+void UCreaturePreviewRenderer::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
+{
+  for (const auto *mesh : {&Cube, &HeadCube, &BodyCube, &RigidHeadCube})
+    mesh->InspectGpuBuffers(out);
+  if (ItemRenderer)
+    ItemRenderer->InspectGpuBuffers(out);
+}
+
+void UCreaturePreviewRenderer::InspectRenderImages(RenderImageCensus &out) const
+{
+  out.Add(RenderImageRole::CreaturePreviewColor, GL_TEXTURE_2D, Target.Color);
+  out.Add(RenderImageRole::CreaturePreviewDepth, GL_RENDERBUFFER, Target.Depth);
+}
+
+PreviewRendererStorage UCreaturePreviewRenderer::InspectOwnedStorage(
+    const UCreatureDefinitionStorage *species, const USkinDefinitionStorage *skins,
+    const UCreatureTextureStorage *textures, const UShaderManager *shaders) const noexcept
+{
+  PreviewRendererStorage out;
+  out.present = true;
+  out.factoryOwner = FactoryOwner;
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  if (FactoryOwner)
+    out.requestBytes = sizeof(std::_Ref_count_obj2<UCreaturePreviewRenderer>);
+#endif
+  StlSourceStorage tables, total;
+  tables.Hash(GltfBoundsCache);
+  for (const auto &[key, bounds] : GltfBoundsCache)
+  {
+    tables.Text(key);
+    out.assetReferences += bool(bounds.asset);
+  }
+  tables.Hash(ProceduralBoundsCache);
+  for (const auto &bounds : ProceduralBoundsCache)
+    tables.Text(bounds.first);
+  if (ItemRenderer)
+    out.surface = ItemRenderer->InspectOwnedStorage();
+  out.tableBytes = tables.bytes.requested;
+  total.Add(out.requestBytes);
+  total.Add(out.tableBytes);
+  total.Add(out.surface.cpuBytes);
+  out.cpuBytes = total.bytes.requested;
+  const bool target = InspectPreviewTarget(out, Target, FboSize);
+  bool meshes = true;
+  for (const auto *mesh : {&Cube, &HeadCube, &BodyCube, &RigidHeadCube})
+    meshes &= InspectPreviewCube(out, *mesh);
+  out.supported = species == Species.get() && skins == Skins.get() && textures == Textures.get() &&
+      shaders == ShaderManager.get() && FactoryOwner && target && meshes &&
+      (out.meshes == 0 || out.meshes == 4) && (!ItemRenderer || out.surface.supported) &&
+      !AttachmentObserver && !AttachmentBoundsObserver && !QaSubmissionObserver && !ItemSurfaceObserver &&
+      !SkeletonPoseObserver && tables.bytes.supported && total.bytes.supported;
+  return out;
+}
+
 bool UCreaturePreviewRenderer::InitCubeMesh()
 {
-  if (CubeVao != 0)
+  if (Cube.Vao != 0)
   {
     return true;
   }
@@ -129,13 +260,15 @@ bool UCreaturePreviewRenderer::InitCubeMesh()
   BuildCreatureHeadTexCoords(headUv);
   BuildCreatureBodyTexCoords(bodyUv);
   BuildCreatureRigidHeadTexCoords(rigidHeadUv);
-  UploadIconCubeMesh(CubeVao, CubeVbo, CubeEbo, boxUv);
-  UploadIconCubeMesh(HeadCubeVao, HeadCubeVbo, HeadCubeEbo, headUv);
-  UploadIconCubeMesh(BodyCubeVao, BodyCubeVbo, BodyCubeEbo, bodyUv);
-  UploadIconCubeMesh(RigidHeadCubeVao, RigidHeadCubeVbo, RigidHeadCubeEbo,
-                     rigidHeadUv);
-  return CubeVao != 0 && HeadCubeVao != 0 && BodyCubeVao != 0 &&
-         RigidHeadCubeVao != 0;
+  PreviewCubeMesh cube, head, body, rigidHead;
+  if (!UploadIconCubeMesh(cube, boxUv) || !UploadIconCubeMesh(head, headUv) ||
+      !UploadIconCubeMesh(body, bodyUv) || !UploadIconCubeMesh(rigidHead, rigidHeadUv))
+    return false;
+  Cube.Swap(cube);
+  HeadCube.Swap(head);
+  BodyCube.Swap(body);
+  RigidHeadCube.Swap(rigidHead);
+  return true;
 }
 
 bool UCreaturePreviewRenderer::Initialize()
@@ -170,21 +303,7 @@ void UCreaturePreviewRenderer::Invalidate()
     ItemRenderer->Clear();
   GltfBoundsCache.clear();
   ProceduralBoundsCache.clear();
-  if (DepthRbo != 0)
-  {
-    glDeleteRenderbuffers(1, &DepthRbo);
-    DepthRbo = 0;
-  }
-  if (ColorTex != 0)
-  {
-    glDeleteTextures(1, &ColorTex);
-    ColorTex = 0;
-  }
-  if (Fbo != 0)
-  {
-    glDeleteFramebuffers(1, &Fbo);
-    Fbo = 0;
-  }
+  Target.Reset();
   FboSize = 0;
 }
 
@@ -193,101 +312,22 @@ void UCreaturePreviewRenderer::Shutdown()
   Invalidate();
   ItemRenderer.reset();
   Shader.reset();
-  if (BodyCubeEbo != 0)
-  {
-    glDeleteBuffers(1, &BodyCubeEbo);
-    BodyCubeEbo = 0;
-  }
-  if (BodyCubeVbo != 0)
-  {
-    glDeleteBuffers(1, &BodyCubeVbo);
-    BodyCubeVbo = 0;
-  }
-  if (BodyCubeVao != 0)
-  {
-    glDeleteVertexArrays(1, &BodyCubeVao);
-    BodyCubeVao = 0;
-  }
-  if (RigidHeadCubeEbo != 0)
-  {
-    glDeleteBuffers(1, &RigidHeadCubeEbo);
-    RigidHeadCubeEbo = 0;
-  }
-  if (RigidHeadCubeVbo != 0)
-  {
-    glDeleteBuffers(1, &RigidHeadCubeVbo);
-    RigidHeadCubeVbo = 0;
-  }
-  if (RigidHeadCubeVao != 0)
-  {
-    glDeleteVertexArrays(1, &RigidHeadCubeVao);
-    RigidHeadCubeVao = 0;
-  }
-  if (HeadCubeEbo != 0)
-  {
-    glDeleteBuffers(1, &HeadCubeEbo);
-    HeadCubeEbo = 0;
-  }
-  if (HeadCubeVbo != 0)
-  {
-    glDeleteBuffers(1, &HeadCubeVbo);
-    HeadCubeVbo = 0;
-  }
-  if (HeadCubeVao != 0)
-  {
-    glDeleteVertexArrays(1, &HeadCubeVao);
-    HeadCubeVao = 0;
-  }
-  if (CubeEbo != 0)
-  {
-    glDeleteBuffers(1, &CubeEbo);
-    CubeEbo = 0;
-  }
-  if (CubeVbo != 0)
-  {
-    glDeleteBuffers(1, &CubeVbo);
-    CubeVbo = 0;
-  }
-  if (CubeVao != 0)
-  {
-    glDeleteVertexArrays(1, &CubeVao);
-    CubeVao = 0;
-  }
+  SkinnedShader.reset();
+  Cube.Reset();
+  HeadCube.Reset();
+  BodyCube.Reset();
+  RigidHeadCube.Reset();
 }
 
 bool UCreaturePreviewRenderer::EnsureFboSize(int size)
 {
-  const int clamped = std::max(64, std::min(size, 512));
-  if (Fbo != 0 && FboSize == clamped)
-  {
+  const int clamped = std::clamp(size, 64, 512);
+  if (Target.Framebuffer && FboSize == clamped)
     return true;
-  }
-
-  Invalidate();
-
-  glGenFramebuffers(1, &Fbo);
-  glGenTextures(1, &ColorTex);
-  glBindTexture(GL_TEXTURE_2D, ColorTex);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, clamped, clamped, 0, GL_RGBA,
-               GL_UNSIGNED_BYTE, nullptr);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-  glBindFramebuffer(GL_FRAMEBUFFER, Fbo);
-  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                         ColorTex, 0);
-
-  glGenRenderbuffers(1, &DepthRbo);
-  glBindRenderbuffer(GL_RENDERBUFFER, DepthRbo);
-  glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, clamped,
-                        clamped);
-  glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
-                            GL_RENDERBUFFER, DepthRbo);
-
-  const bool complete =
-      glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
-  glBindFramebuffer(GL_FRAMEBUFFER, 0);
-  FboSize = complete ? clamped : 0;
-  return complete;
+  if (!Target.Initialize(clamped))
+    return false;
+  FboSize = clamped;
+  return true;
 }
 
 glm::mat4 UCreaturePreviewRenderer::OrbitView(float yawDeg, float pitchDeg,
@@ -338,6 +378,7 @@ GLuint UCreaturePreviewRenderer::CreateSolidColorTexture(int size, float r,
                                                          float a)
 {
   const int clamped = std::max(1, std::min(size, 512));
+  UGlStateScope glState(kGlMaskIconFbo | GlStateBit::DepthMask);
   if (!EnsureFboSize(FboSize > 0 ? FboSize : 256))
   {
     return 0;
@@ -345,37 +386,23 @@ GLuint UCreaturePreviewRenderer::CreateSolidColorTexture(int size, float r,
 
   GLuint tex = 0;
   glGenTextures(1, &tex);
+  UGlTextureOwner texture(tex);
+  if (!tex)
+    return 0;
   glBindTexture(GL_TEXTURE_2D, tex);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, clamped, clamped, 0, GL_RGBA,
-               GL_UNSIGNED_BYTE, nullptr);
+  if (!AllocatePreviewColor(clamped))
+    return 0;
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
-  UGlStateScope glState(kGlMaskIconFbo);
-  glBindFramebuffer(GL_FRAMEBUFFER, Fbo);
-  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                         tex, 0);
-  if (DepthRbo != 0 && FboSize != clamped)
-  {
-    glBindRenderbuffer(GL_RENDERBUFFER, DepthRbo);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, clamped,
-                          clamped);
-  }
+  UGlIconColorAttachment attachment(Target.Framebuffer, tex, Target.Color, Target.Depth, clamped, FboSize);
+  if (!attachment.Ready() || glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+    return 0;
   glViewport(0, 0, clamped, clamped);
-  glClearColor(r, g, b, a);
-  glClear(GL_COLOR_BUFFER_BIT);
+  const GLfloat color[]{r, g, b, a};
+  glClearBufferfv(GL_COLOR, 0, color);
 
-  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                         ColorTex, 0);
-  if (DepthRbo != 0 && FboSize != clamped)
-  {
-    glBindRenderbuffer(GL_RENDERBUFFER, DepthRbo);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, FboSize,
-                          FboSize);
-  }
-  glBindFramebuffer(GL_FRAMEBUFFER, 0);
-  glBindTexture(GL_TEXTURE_2D, 0);
-  return tex;
+  return texture.Release();
 }
 
 // Queue sink for the preview FBO: draws creature requests with the preview
@@ -472,6 +499,9 @@ public:
     glBindVertexArray(vao);
     glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indexCount),
                    GL_UNSIGNED_INT, nullptr);
+    if (auto *audit = cutum::UCreaturePreviewSkinnedAuditScope::Current)
+      cutum::ObservePreviewSkinnedDraw(*audit, SkinnedShader->GetProgramID(), texture,
+                                      mesh, indexCount, boneMatrices->size());
     glBindVertexArray(0);
     SkinnedShader->Unuse();
     glBindTexture(GL_TEXTURE_2D, 0);
@@ -855,8 +885,8 @@ bool UCreaturePreviewRenderer::DrawSpeciesParts(
     glClearColor(bg.r, bg.g, bg.b, TransparentBackground ? 0.f : 1.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     UPreviewCreatureDrawSink drawSink(
-        Shader.get(), SkinnedShader.get(), CubeVao, HeadCubeVao, BodyCubeVao,
-        RigidHeadCubeVao, *ItemRenderer, ctx.CameraPosition,
+        Shader.get(), SkinnedShader.get(), Cube.Vao, HeadCube.Vao, BodyCube.Vao,
+        RigidHeadCube.Vao, *ItemRenderer, ctx.CameraPosition,
         ItemSurfaceObserver, ItemInspectionMode, ItemInspectionAmbient);
 
     // Armor / wielded overlays keep their own submission, aligned with the
@@ -938,24 +968,24 @@ bool UCreaturePreviewRenderer::DrawSpeciesParts(
     }
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tex);
-    GLuint partVao = CubeVao;
+    GLuint partVao = Cube.Vao;
     if (ParseCreatureTextureLayout(appearance.textureLayout) ==
         CreatureTextureLayout::PlayerSkinAtlas)
     {
       if (part.partId == "head")
       {
-        partVao = HeadCubeVao;
+        partVao = HeadCube.Vao;
       }
       else if (part.partId == "torso")
       {
-        partVao = BodyCubeVao;
+        partVao = BodyCube.Vao;
       }
     }
     else if (UsesRigidFaceTexture(part.baseTextureAssetKey.empty()
                                       ? part.textureAssetKey
                                       : part.baseTextureAssetKey))
     {
-      partVao = RigidHeadCubeVao;
+      partVao = RigidHeadCube.Vao;
     }
     glBindVertexArray(partVao);
     const glm::mat4 model = CreaturePreviewPartModel(fit, part);
@@ -977,8 +1007,8 @@ GLuint UCreaturePreviewRenderer::Render(const std::string &speciesId,
     return 0;
   }
 
-  UGlStateScope glState(kGlMaskIconFbo);
-  glBindFramebuffer(GL_FRAMEBUFFER, Fbo);
+  UGlStateScope glState(kGlMaskIconFbo | GlStateBit::DepthMask);
+  glBindFramebuffer(GL_FRAMEBUFFER, Target.Framebuffer);
   glViewport(0, 0, FboSize, FboSize);
   glEnable(GL_DEPTH_TEST);
   glDepthMask(GL_TRUE);
@@ -988,7 +1018,7 @@ GLuint UCreaturePreviewRenderer::Render(const std::string &speciesId,
   {
     return 0;
   }
-  return ColorTex;
+  return Target.Color;
 }
 
 GLuint UCreaturePreviewRenderer::RenderToUniqueTexture(
@@ -1005,30 +1035,23 @@ GLuint UCreaturePreviewRenderer::RenderToUniqueTexture(
   }
   const int clamped = std::max(64, std::min(size, 512));
 
+  UGlStateScope glState(kGlMaskIconFbo | GlStateBit::DepthMask);
+  if (Target.Framebuffer == 0 && !EnsureFboSize(clamped))
+    return 0;
   GLuint tex = 0;
   glGenTextures(1, &tex);
+  UGlTextureOwner texture(tex);
+  if (!tex)
+    return 0;
   glBindTexture(GL_TEXTURE_2D, tex);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, clamped, clamped, 0, GL_RGBA,
-               GL_UNSIGNED_BYTE, nullptr);
+  if (!AllocatePreviewColor(clamped))
+    return 0;
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-  if (Fbo == 0 && !EnsureFboSize(clamped))
-  {
-    glDeleteTextures(1, &tex);
+  UGlIconColorAttachment attachment(Target.Framebuffer, tex, Target.Color, Target.Depth, clamped, FboSize);
+  if (!attachment.Ready() || glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
     return 0;
-  }
-
-  UGlStateScope glState(kGlMaskIconFbo);
-  glBindFramebuffer(GL_FRAMEBUFFER, Fbo);
-  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                         tex, 0);
-  if (DepthRbo != 0 && FboSize != clamped)
-  {
-    glBindRenderbuffer(GL_RENDERBUFFER, DepthRbo);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, clamped,
-                          clamped);
-  }
   glViewport(0, 0, clamped, clamped);
   glEnable(GL_DEPTH_TEST);
   glDepthMask(GL_TRUE);
@@ -1037,22 +1060,8 @@ GLuint UCreaturePreviewRenderer::RenderToUniqueTexture(
   if (!DrawSpeciesParts(speciesId, skinId, clamped, yawDeg, pitchDeg,
                         animTimeSec, animateWalk, armor, mainItemId,
                         offhandItemId, human, mainInputs, offInputs))
-  {
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glDeleteTextures(1, &tex);
     return 0;
-  }
-
-  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                         ColorTex, 0);
-  if (DepthRbo != 0 && FboSize != clamped)
-  {
-    glBindRenderbuffer(GL_RENDERBUFFER, DepthRbo);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, FboSize,
-                          FboSize);
-  }
-  glBindFramebuffer(GL_FRAMEBUFFER, 0);
-  return tex;
+  return texture.Release();
 }
 
 } // namespace cutum

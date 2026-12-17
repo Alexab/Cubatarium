@@ -4,7 +4,15 @@
 #include "World/Streaming/OceanCruisePolicy.h"
 
 #include "Render/Engine/FluidSurfaceMapLogic.h"
+#include "Core/FrameDeadline.h"
+#include "Render/Engine/RenderImageStorage.h"
+#include "Render/Engine/ShaderManager.h"
+#include "Render/Pipeline/RenderTextureUnits.h"
+#include "World/Core/World.h"
+#include "World/Mesh/WorldMeshService.h"
+#include "Render/Engine/WestWetProgress.h"
 #include "Render/Mesh/ChunkMeshCache.h"
+#include "Render/Mesh/GpuFluidColumnScan.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Fluids/FluidSurfaceColumnSlice.h"
@@ -13,12 +21,292 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <new>
+#include <optional>
 #include <vector>
 
 #include "Render/GlIncludes.h"
 
 namespace cutum
 {
+
+void UFluidSurfaceMap::InspectRenderImages(RenderImageCensus &out) const
+{
+  for (const auto name : {SurfaceYTex, FluidIndexTex, FluidBottomTex})
+    out.Add(RenderImageRole::FluidSurfaces, GL_TEXTURE_2D, name);
+  for (const auto &names : {MediumHandles, MediumPrior})
+    for (const auto name : names)
+      out.Add(RenderImageRole::FluidSurfaces, GL_TEXTURE_3D, name);
+}
+
+namespace
+{
+struct FluidMediumUnpack
+{
+  GLenum Active{};
+  GLint Texture{}, Pbo{}, Alignment{}, Row{}, Height{}, Pixels{}, Rows{}, Images{}, Swap{};
+
+  FluidMediumUnpack()
+  {
+    GLint active{};
+    glGetIntegerv(GL_ACTIVE_TEXTURE, &active);
+    Active = static_cast<GLenum>(active);
+    glActiveTexture(RenderTextureUnitEnum(RenderTextureUnit::FluidMedium));
+    glGetIntegerv(GL_TEXTURE_BINDING_3D, &Texture);
+    glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &Pbo);
+    glGetIntegerv(GL_UNPACK_ALIGNMENT, &Alignment);
+    glGetIntegerv(GL_UNPACK_ROW_LENGTH, &Row);
+    glGetIntegerv(GL_UNPACK_IMAGE_HEIGHT, &Height);
+    glGetIntegerv(GL_UNPACK_SKIP_PIXELS, &Pixels);
+    glGetIntegerv(GL_UNPACK_SKIP_ROWS, &Rows);
+    glGetIntegerv(GL_UNPACK_SKIP_IMAGES, &Images);
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+    glGetIntegerv(GL_UNPACK_SWAP_BYTES, &Swap);
+#endif
+    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    glPixelStorei(GL_UNPACK_IMAGE_HEIGHT, 0);
+    glPixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
+    glPixelStorei(GL_UNPACK_SKIP_ROWS, 0);
+    glPixelStorei(GL_UNPACK_SKIP_IMAGES, 0);
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+    glPixelStorei(GL_UNPACK_SWAP_BYTES, 0);
+#endif
+  }
+
+  ~FluidMediumUnpack()
+  {
+    glBindTexture(GL_TEXTURE_3D, static_cast<GLuint>(Texture));
+    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, static_cast<GLuint>(Pbo));
+    glPixelStorei(GL_UNPACK_ALIGNMENT, Alignment);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, Row);
+    glPixelStorei(GL_UNPACK_IMAGE_HEIGHT, Height);
+    glPixelStorei(GL_UNPACK_SKIP_PIXELS, Pixels);
+    glPixelStorei(GL_UNPACK_SKIP_ROWS, Rows);
+    glPixelStorei(GL_UNPACK_SKIP_IMAGES, Images);
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+    glPixelStorei(GL_UNPACK_SWAP_BYTES, Swap);
+#endif
+    glActiveTexture(Active);
+  }
+};
+} // namespace
+
+void UFluidSurfaceMap::CollectMediumRetirement()
+{
+  if (!MediumRetirementFence)
+    return;
+  const auto status = glClientWaitSync(MediumRetirementFence, GL_SYNC_FLUSH_COMMANDS_BIT, 0);
+  if (status != GL_ALREADY_SIGNALED && status != GL_CONDITION_SATISFIED)
+    return;
+  glDeleteSync(MediumRetirementFence);
+  MediumRetirementFence = nullptr;
+  glDeleteTextures(2, MediumPrior.data());
+  MediumPrior.fill(0);
+}
+
+UFluidSurfaceMap::MediumUpload UFluidSurfaceMap::UploadMediumPage()
+{
+  if (glGetError() != GL_NO_ERROR)
+    return MediumUpload::Refused;
+  const auto &domain = Medium.GetDomain();
+  const bool replacement = !MediumHandles[0] || MediumExtent != domain.Extent;
+  if (replacement && MediumRetirementFence)
+    return MediumUpload::Refused;
+  auto names = MediumHandles;
+  if (replacement)
+    names.fill(0);
+  bool ok = false, attemptedExistingTag = false;
+  {
+    FluidMediumUnpack saved;
+    if (replacement)
+    {
+      std::vector<uint32_t> zeros;
+      try
+      {
+        zeros.resize(static_cast<size_t>(domain.Count));
+      }
+      catch (const std::bad_alloc &)
+      {
+        return MediumUpload::Refused;
+      }
+      catch (const std::length_error &)
+      {
+        return MediumUpload::Refused;
+      }
+      glGenTextures(2, names.data());
+      const auto make_texture = [&](GLuint name, GLint format,
+                                    GLenum dataType, glm::ivec3 shape,
+                                    const void *initial)
+      {
+        glBindTexture(GL_TEXTURE_3D, name);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_BASE_LEVEL, 0);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAX_LEVEL, 0);
+        glTexImage3D(GL_TEXTURE_3D, 0, format, shape.x, shape.y, shape.z, 0,
+                     GL_RED_INTEGER, dataType, initial);
+      };
+      if (names[0] && names[1])
+      {
+        make_texture(names[0], GL_R16UI, GL_UNSIGNED_SHORT,
+                     domain.Extent * CHUNK_SIZE, nullptr);
+        make_texture(names[1], GL_R32UI, GL_UNSIGNED_INT, domain.Extent, zeros.data());
+      }
+    }
+    if (names[0] && names[1] && glGetError() == GL_NO_ERROR)
+    {
+      const auto page = Medium.UploadPage();
+      bool bytes_ok = true;
+
+      {
+        glBindTexture(GL_TEXTURE_3D, names[0]);
+        const auto offset = page * CHUNK_SIZE;
+        glTexSubImage3D(GL_TEXTURE_3D, 0, offset.x, offset.y, offset.z,
+                        CHUNK_SIZE, CHUNK_SIZE, CHUNK_SIZE, GL_RED_INTEGER,
+                        GL_UNSIGNED_SHORT, Medium.GetCells().data());
+        bytes_ok = glGetError() == GL_NO_ERROR;
+      }
+      if (bytes_ok)
+      {
+        const auto tag = Medium.CurrentTag();
+        attemptedExistingTag = !replacement;
+        glBindTexture(GL_TEXTURE_3D, names[1]);
+        glTexSubImage3D(GL_TEXTURE_3D, 0, page.x, page.y, page.z, 1, 1, 1,
+                        GL_RED_INTEGER, GL_UNSIGNED_INT, &tag);
+        ok = glGetError() == GL_NO_ERROR;
+      }
+    }
+  }
+  if (!ok || glGetError() != GL_NO_ERROR)
+  {
+    if (replacement)
+      glDeleteTextures(2, names.data());
+    return attemptedExistingTag ? MediumUpload::Uncertain : MediumUpload::Refused;
+  }
+  if (!replacement)
+    return MediumUpload::Success;
+  if (MediumHandles[0])
+  {
+    const auto fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!fence)
+    {
+      glDeleteTextures(2, names.data());
+      return MediumUpload::Refused;
+    }
+    MediumRetirementFence = fence;
+    MediumPrior = MediumHandles;
+  }
+  MediumHandles = names;
+  MediumExtent = domain.Extent;
+  return MediumUpload::Success;
+}
+
+bool UFluidSurfaceMap::ClearMediumTag(glm::ivec3 page)
+{
+  if (glGetError() != GL_NO_ERROR)
+    return false;
+  bool written = false;
+  {
+    FluidMediumUnpack saved;
+    const uint32_t zero = 0;
+    glBindTexture(GL_TEXTURE_3D, MediumHandles[1]);
+    glTexSubImage3D(GL_TEXTURE_3D, 0, page.x, page.y, page.z, 1, 1, 1,
+                    GL_RED_INTEGER, GL_UNSIGNED_INT, &zero);
+    written = glGetError() == GL_NO_ERROR;
+  }
+  const bool restored = glGetError() == GL_NO_ERROR;
+  return written && restored;
+}
+
+void UFluidSurfaceMap::AdvanceMedium(const UBlockWorld &world,
+                                    const UBlockRegistry &registry,
+                                    UChunkMeshCache &cache, glm::ivec3 eye,
+                                    uint64_t frameEpoch)
+{
+  if (!MediumMode || MediumTextureEdge <= 0 ||
+      !UFrameDeadline::Get().BudgetMs() ||
+      UFrameDeadline::Get().RemainingMs() < FluidSurfaceCpuBudget::kColumnEstimateMs ||
+      !Medium.MatchesDomain(world, registry, cache.GetCaptureStore().WorldEpoch(),
+                            eye, cache.GetRenderDistanceChunks(), MediumTextureEdge))
+    return;
+  Medium.Advance(world, cache.ShareEarlyFluidSurfaceBudget(frameEpoch));
+}
+
+void UFluidSurfaceMap::PrepareMedium(const UBlockWorld &world,
+                                    const UBlockRegistry &registry,
+                                    const UChunkMeshCache &cache,
+                                    glm::ivec3 eye, bool wanted)
+{
+  MediumQualified = false;
+  MediumMode = wanted;
+  CollectMediumRetirement();
+  if (!wanted)
+  {
+    Medium.Reset();
+    return;
+  }
+  if (MediumTextureEdge < 0)
+  {
+    GLint edge{}, fragmentUnits{};
+    glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, &edge);
+    glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &fragmentUnits);
+    MediumTextureEdge = fragmentUnits > RenderTextureUnitIndex(RenderTextureUnit::FluidMediumTags) ? edge : 0;
+  }
+  if (!MediumTextureEdge ||
+      !Medium.RefreshDomain(world, registry, cache.GetCaptureStore().WorldEpoch(),
+                            eye, cache.GetRenderDistanceChunks(), MediumTextureEdge))
+    return;
+  // Pending indices cannot be sampled until the physical zero tag is accepted.
+  // Very large burst debt remains unavailable and keeps its exact cursor.
+  for (int n = 0; n < kMaxChunkUpdatesPerFrame && Medium.HasPendingClears(); ++n)
+  {
+    if (!MediumHandles[1] || !ClearMediumTag(Medium.FrontClearPage()))
+      break;
+    Medium.AcceptClear();
+  }
+  if (Medium.CanUpload(world))
+  {
+    const auto submitted = UploadMediumPage();
+    if (submitted == MediumUpload::Uncertain ||
+        (submitted == MediumUpload::Success && !Medium.Publish(world)))
+      Medium.RefuseUncertainPublication();
+  }
+  MediumQualified = MediumHandles[0] && MediumExtent == Medium.GetDomain().Extent &&
+                    !Medium.HasPendingClears();
+}
+
+void UFluidSurfaceMap::BindMedium(const std::shared_ptr<UShaderProgram> &shader,
+                                 bool allowed, const UWorld *world) const
+{
+  using Unit = RenderTextureUnit;
+  shader->SetInt("uFluidMediumPathMode", MediumMode && allowed ? 1 : 0);
+  shader->SetInt("uFluidMediumPages", RenderTextureUnitIndex(Unit::FluidMedium));
+  shader->SetInt("uFluidMediumPageTags", RenderTextureUnitIndex(Unit::FluidMediumTags));
+  if (!MediumMode || !allowed)
+    return;
+  const bool qualified = MediumQualified && !Medium.HasPendingClears() &&
+      world && world->IsBlockWorldReady() &&
+      Medium.QualificationStillCurrent(world->GetBlockWorld(), world->GetBlockRegistry(),
+          world->GetMeshService().GetCache().GetCaptureStore().WorldEpoch());
+  const auto &domain = Medium.GetDomain();
+  shader->SetIVec3("uFluidMediumOrigin", domain.Origin * CHUNK_SIZE);
+  shader->SetIVec3("uFluidMediumSections", qualified ? domain.Extent : glm::ivec3(0));
+  const GLint tag = shader->GetUniformLocation("uFluidMediumTag");
+  if (tag >= 0)
+    glUniform1ui(tag, qualified ? Medium.CurrentTag() : 0);
+  glActiveTexture(RenderTextureUnitEnum(Unit::FluidMedium));
+  glBindSampler(RenderTextureUnitIndex(Unit::FluidMedium), 0);
+  glBindTexture(GL_TEXTURE_3D, qualified ? MediumHandles[0] : 0);
+  glActiveTexture(RenderTextureUnitEnum(Unit::FluidMediumTags));
+  glBindSampler(RenderTextureUnitIndex(Unit::FluidMediumTags), 0);
+  glBindTexture(GL_TEXTURE_3D, qualified ? MediumHandles[1] : 0);
+  glActiveTexture(GL_TEXTURE0);
+}
 
 namespace
 {
@@ -226,6 +514,19 @@ void UFluidSurfaceMap::EnsureGpuResources()
 
 void UFluidSurfaceMap::DestroyGpuResources()
 {
+  if (MediumRetirementFence)
+    glDeleteSync(MediumRetirementFence);
+  if (MediumHandles[0])
+    glDeleteTextures(2, MediumHandles.data());
+  if (MediumPrior[0])
+    glDeleteTextures(2, MediumPrior.data());
+  MediumRetirementFence = nullptr;
+  MediumHandles.fill(0);
+  MediumPrior.fill(0);
+  MediumExtent = glm::ivec3(0);
+  MediumTextureEdge = -1;
+  Medium.ResetOrdered();
+  MediumMode = MediumQualified = false;
   if (SurfaceYTex != 0)
   {
     glDeleteTextures(1, &SurfaceYTex);
@@ -262,9 +563,18 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
                                       UChunkMeshCache &cache,
                                       glm::ivec3 cameraBlockXZ, int scanHintY,
                                       double lastWallMs, bool cruise_throttle,
-                                      bool enter_throttle)
+                                      bool enter_throttle, uint64_t streamingFrameEpoch)
 {
   LastFrameStats = FluidSurfaceMapFrameStats{};
+  if (auto *row = west_wet_progress::Active)
+  {
+    ++row->RefreshCalls;
+    row->RefreshSharedBudgetMs = UFrameDeadline::Get().BudgetMs();
+    row->RefreshSharedRemainingMs = UFrameDeadline::Get().RemainingMs();
+    const auto active = cache.PendingCpuFluidSurfaceGround();
+    row->HadActiveBefore = active.has_value();
+    row->ActiveBefore = active.value_or(glm::ivec3(0));
+  }
   const auto cpu_begin = std::chrono::high_resolution_clock::now();
 
   const int renderDistChunks = cache.GetRenderDistanceChunks();
@@ -280,26 +590,64 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
   const bool revisionChanged = LastMeshRevision != cache.GetMeshRevision();
   const auto &fluidSurfaceDirty = cache.GetFluidSurfaceDirtyGroundChunks();
 
+  const bool cooperativeCpu = !PreferGpuFluidColumnScan();
+  auto *earlyBudget = cooperativeCpu
+                          ? cache.GetEarlyFluidSurfaceBudget(streamingFrameEpoch)
+                          : nullptr;
+  std::optional<FluidSurfaceCpuBudget> localBudget;
+  auto &cpuBudget = earlyBudget ? *earlyBudget : localBudget.emplace();
+
   auto finish_cpu = [&]()
   {
     LastFrameStats.CpuMs =
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - cpu_begin)
             .count();
+    if (earlyBudget)
+    {
+      if (auto *row = west_wet_progress::Active)
+      {
+        ++row->RefreshesUsingEarlyBudget;
+        row->CombinedColumns = cpuBudget.ColumnsStarted();
+      }
+    }
     LastFrameStats.DirtyChunksPending =
         static_cast<int>(fluidSurfaceDirty.size()) +
         static_cast<int>(PendingGpuGroundChunks.size()) +
         static_cast<int>(PendingRebuildGroundChunks.size());
   };
 
-  auto patch_one = [&](glm::ivec3 groundChunk, int hintY)
+  auto patch_one = [&](glm::ivec3 groundChunk, int hintY) -> bool
   {
-    const FluidSurfaceColumnSlice *slice =
-        cache.GetFluidSurfaceSlice(world, registry, groundChunk, hintY);
+    const auto step = cache.AdvanceFluidSurfaceSlice(
+        world, registry, groundChunk, hintY, cpuBudget);
+    if (!step.Slice)
+    {
+      return false;
+    }
+    // A refused upload-debt allocation must leave the CPU result retryable.
+    try
+    {
+      QueueGpuChunk(groundChunk);
+    }
+    catch (const std::bad_alloc &)
+    {
+      if (auto *row = west_wet_progress::ForGround(groundChunk))
+        ++row->StageRefusal;
+      if (!cooperativeCpu)
+      {
+        throw;
+      }
+      return false;
+    }
     PatchGroundChunkStaging(SurfaceStaging, FluidIndexStaging,
                             FluidBottomStaging, SizeBlocks, WindowOriginBlock,
-                            groundChunk, slice, registry);
-    QueueGpuChunk(groundChunk);
+                            groundChunk, step.Slice, registry);
+    if (step.State == FluidSurfaceSliceState::Completed)
+    {
+      cache.AcknowledgeFluidSurfaceStaging(groundChunk);
+    }
+    return true;
   };
 
   auto drain_pending_rebuild = [&](int budget) -> int
@@ -309,16 +657,30 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
       return 0;
     }
     SortGroundChunksNearFirst(PendingRebuildGroundChunks, cx, cz);
+    if (const auto active = cache.PendingCpuFluidSurfaceGround())
+    {
+      const auto it = std::find(PendingRebuildGroundChunks.begin(),
+                                PendingRebuildGroundChunks.end(), *active);
+      if (it != PendingRebuildGroundChunks.end())
+      {
+        std::rotate(PendingRebuildGroundChunks.begin(), it, it + 1);
+      }
+    }
     const int take =
         std::min(budget, static_cast<int>(PendingRebuildGroundChunks.size()));
-    for (int i = 0; i < take; ++i)
+    int completed = 0;
+    for (; completed < take; ++completed)
     {
-      patch_one(PendingRebuildGroundChunks[static_cast<size_t>(i)],
-                PendingRebuildScanHintY);
+      if (!patch_one(PendingRebuildGroundChunks[static_cast<size_t>(completed)],
+                     PendingRebuildScanHintY))
+      {
+        break;
+      }
     }
-    PendingRebuildGroundChunks.erase(PendingRebuildGroundChunks.begin(),
-                                     PendingRebuildGroundChunks.begin() + take);
-    return take;
+    PendingRebuildGroundChunks.erase(
+        PendingRebuildGroundChunks.begin(),
+        PendingRebuildGroundChunks.begin() + completed);
+    return completed;
   };
 
   auto drain_dirty_in_window = [&](int budget) -> int
@@ -342,6 +704,20 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
     // trail opaque terrain by many frames when dirty backlog is large.
     int processed = 0;
     int left = budget;
+    if (const auto active = cache.PendingCpuFluidSurfaceGround())
+    {
+      const auto it = std::find(dirtyInWindow.begin(), dirtyInWindow.end(), *active);
+      if (it != dirtyInWindow.end())
+      {
+        if (!patch_one(*it, scanHintY))
+        {
+          return 0;
+        }
+        dirtyInWindow.erase(it);
+        ++processed;
+        --left;
+      }
+    }
     for (const glm::ivec3 &groundChunk : dirtyInWindow)
     {
       if (left <= 0)
@@ -352,7 +728,10 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
       {
         continue;
       }
-      patch_one(groundChunk, scanHintY);
+      if (!patch_one(groundChunk, scanHintY))
+      {
+        return processed;
+      }
       ++processed;
       --left;
     }
@@ -366,18 +745,44 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
       {
         continue;
       }
-      patch_one(groundChunk, scanHintY);
+      if (!patch_one(groundChunk, scanHintY))
+      {
+        return processed;
+      }
       ++processed;
       --left;
     }
     return processed;
   };
 
-  // Continue a budgeted full/scroll rebuild from a previous frame.
-  if (!PendingRebuildGroundChunks.empty() && !sizeChanged && !windowMoved &&
-      SizeBlocks == sizeBlocks)
+  auto drain_cpu_rebuild_tick = [&](int budget)
   {
-    if (ColdSeedGz_ != INT32_MAX)
+    int completed = 0;
+    const auto active = cache.PendingCpuFluidSurfaceGround();
+    if (active && std::find(PendingRebuildGroundChunks.begin(),
+                            PendingRebuildGroundChunks.end(), *active) !=
+                      PendingRebuildGroundChunks.end())
+    {
+      // Finish the already-owned cold tile before considering a different key.
+      completed = drain_pending_rebuild(std::min(1, budget));
+      if (completed == 0)
+      {
+        return 0;
+      }
+    }
+    // A newly dirty underfoot tile must get its turn between cold tiles.
+    completed += drain_dirty_in_window(budget - completed);
+    completed += drain_pending_rebuild(budget - completed);
+    return completed;
+  };
+
+  // Continue a budgeted full/scroll rebuild from a previous frame.
+  if ((!PendingRebuildGroundChunks.empty() ||
+       (cooperativeCpu && ColdSeedGz_ != INT32_MAX)) &&
+      !sizeChanged && !windowMoved && SizeBlocks == sizeBlocks)
+  {
+    if (ColdSeedGz_ != INT32_MAX &&
+        (!cooperativeCpu || PendingRebuildGroundChunks.empty()))
     {
       AppendColdSeedChunks(
           PendingRebuildGroundChunks, ColdSeedCx_, ColdSeedCz_,
@@ -389,12 +794,21 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
     const int near_dirty = NearFluidDirtyCount(fluidSurfaceDirty, cx, cz);
     const int budget = FluidDirtyBudget(pending, near_dirty, lastWallMs,
                                         cruise_throttle, enter_throttle);
-    int processed = drain_pending_rebuild(budget);
-    // Near dirty must not wait for the entire window rebuild to finish.
-    processed += drain_dirty_in_window(budget - processed);
+    int processed = 0;
+    if (cooperativeCpu)
+    {
+      processed = drain_cpu_rebuild_tick(budget);
+    }
+    else
+    {
+      processed = drain_pending_rebuild(budget);
+      // Near dirty must not wait for the entire window rebuild to finish.
+      processed += drain_dirty_in_window(budget - processed);
+    }
     LastFrameStats.DirtyChunksProcessed = processed;
-    LastFrameStats.FullRebuild = !PendingRebuildGroundChunks.empty();
-    if (PendingRebuildGroundChunks.empty())
+    LastFrameStats.FullRebuild = !PendingRebuildGroundChunks.empty() ||
+                                 (cooperativeCpu && ColdSeedGz_ != INT32_MAX);
+    if (!LastFrameStats.FullRebuild && !cooperativeCpu)
     {
       NeedFullGpuUpload = true;
     }
@@ -403,9 +817,30 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
     finish_cpu();
     return true;
   }
+  const bool restartColdSeed = cooperativeCpu && ColdSeedGz_ != INT32_MAX;
   if (sizeChanged || windowMoved)
   {
-    PendingRebuildGroundChunks.clear();
+    if (const auto active = cache.PendingCpuFluidSurfaceGround();
+        active && (sizeChanged || restartColdSeed ||
+                   !GroundChunkIntersectsWindow(*active, originBlock, sizeBlocks)))
+    {
+      cache.CancelCpuFluidSurfaceBuild();
+    }
+    if (cooperativeCpu && !sizeChanged && !restartColdSeed)
+    {
+      PendingRebuildGroundChunks.erase(
+          std::remove_if(PendingRebuildGroundChunks.begin(),
+                         PendingRebuildGroundChunks.end(),
+                         [&](glm::ivec3 key) {
+                           return !GroundChunkIntersectsWindow(key, originBlock,
+                                                               sizeBlocks);
+                         }),
+          PendingRebuildGroundChunks.end());
+    }
+    else
+    {
+      PendingRebuildGroundChunks.clear();
+    }
     ColdSeedGz_ = INT32_MAX;
     ColdSeedGx_ = INT32_MAX;
   }
@@ -449,27 +884,44 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
         glm::vec2(1.0f / static_cast<float>(std::max(SizeBlocks, 1)),
                   1.0f / static_cast<float>(std::max(SizeBlocks, 1)));
     PendingGpuGroundChunks.clear();
-    PendingRebuildGroundChunks.clear();
     PendingRebuildScanHintY = scanHintY;
-    for (int gz = cz - renderDistChunks; gz <= cz + renderDistChunks; ++gz)
+    if (restartColdSeed)
     {
-      for (int gx = cx - renderDistChunks; gx <= cx + renderDistChunks; ++gx)
+      // Preserve already-staged overlap while recovering the unseeded keys.
+      ColdSeedCx_ = cx;
+      ColdSeedCz_ = cz;
+      ColdSeedRenderDist_ = renderDistChunks;
+      ColdSeedGz_ = cz - renderDistChunks;
+      ColdSeedGx_ = cx - renderDistChunks;
+      AppendColdSeedChunks(
+          PendingRebuildGroundChunks, cx, cz, renderDistChunks,
+          ColdSeedGz_, ColdSeedGx_,
+          ChunkUpdateBudget(0, lastWallMs, cruise_throttle, enter_throttle));
+    }
+    else
+    {
+      for (int gz = cz - renderDistChunks; gz <= cz + renderDistChunks; ++gz)
       {
-        const glm::ivec3 groundChunk(gx, 0, gz);
-        if (!FluidSurfaceChunkNeedsStripPatch(groundChunk, oldOrigin,
-                                              originBlock, SizeBlocks))
+        for (int gx = cx - renderDistChunks; gx <= cx + renderDistChunks; ++gx)
         {
-          continue;
+          const glm::ivec3 groundChunk(gx, 0, gz);
+          if (!FluidSurfaceChunkNeedsStripPatch(groundChunk, oldOrigin,
+                                                originBlock, SizeBlocks))
+          {
+            continue;
+          }
+          PendingRebuildGroundChunks.push_back(groundChunk);
         }
-        PendingRebuildGroundChunks.push_back(groundChunk);
       }
     }
     const int budget =
         ChunkUpdateBudget(static_cast<int>(PendingRebuildGroundChunks.size()),
                           lastWallMs, cruise_throttle, enter_throttle);
-    const int processed = drain_pending_rebuild(budget);
+    const int processed = cooperativeCpu ? drain_cpu_rebuild_tick(budget)
+                                         : drain_pending_rebuild(budget);
     LastFrameStats.DirtyChunksProcessed = processed;
-    LastFrameStats.FullRebuild = !PendingRebuildGroundChunks.empty();
+    LastFrameStats.FullRebuild = !PendingRebuildGroundChunks.empty() ||
+                                 (cooperativeCpu && ColdSeedGz_ != INT32_MAX);
     // The CPU staging window has moved, but the existing GPU texels are still
     // in the old window coordinates. Upload the shifted overlap immediately;
     // newly exposed strips continue to be patched from the budgeted rebuild.
@@ -509,10 +961,12 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
   const int budget =
       ChunkUpdateBudget(static_cast<int>(PendingRebuildGroundChunks.size()),
                         lastWallMs, cruise_throttle, enter_throttle);
-  const int processed = drain_pending_rebuild(budget);
+  const int processed = cooperativeCpu ? drain_cpu_rebuild_tick(budget)
+                                       : drain_pending_rebuild(budget);
   LastFrameStats.DirtyChunksProcessed = processed;
-  LastFrameStats.FullRebuild = !PendingRebuildGroundChunks.empty();
-  NeedFullGpuUpload = PendingRebuildGroundChunks.empty();
+  LastFrameStats.FullRebuild = !PendingRebuildGroundChunks.empty() ||
+                               (cooperativeCpu && ColdSeedGz_ != INT32_MAX);
+  NeedFullGpuUpload = !LastFrameStats.FullRebuild;
   LastCameraBlockXZ = glm::ivec2(cameraBlockXZ.x, cameraBlockXZ.z);
   LastMeshRevision = cache.GetMeshRevision();
   finish_cpu();
@@ -578,6 +1032,8 @@ void UFluidSurfaceMap::UploadFullGpu()
   }
 
   glBindTexture(GL_TEXTURE_2D, 0);
+  if (auto *row = west_wet_progress::Active; row && PendingGpuGroundChunks.count({1,0,3}))
+    ++row->FullUploadsOfStagedTile;
   GpuSizeBlocks = SizeBlocks;
   Valid = true;
   NeedFullGpuUpload = false;
@@ -623,17 +1079,19 @@ void UFluidSurfaceMap::UploadDirtyChunkGpu(glm::ivec3 groundChunk)
                   GL_FLOAT, bottomPatch);
 
   glBindTexture(GL_TEXTURE_2D, 0);
+  if (auto *row = west_wet_progress::ForGround(groundChunk))
+    ++row->DirtyUploads;
 }
 
 bool UFluidSurfaceMap::Update(UBlockWorld &world, UBlockRegistry &registry,
                               UChunkMeshCache &cache, glm::ivec3 cameraBlockXZ,
                               int scanHintY, uint64_t meshRevision,
                               double lastWallMs, bool cruise_throttle,
-                              bool enter_throttle)
+                              bool enter_throttle, uint64_t streamingFrameEpoch)
 {
   (void)meshRevision;
   if (!RefreshStaging(world, registry, cache, cameraBlockXZ, scanHintY,
-                      lastWallMs, cruise_throttle, enter_throttle))
+                      lastWallMs, cruise_throttle, enter_throttle, streamingFrameEpoch))
   {
     Valid = false;
     return false;
@@ -665,6 +1123,11 @@ bool UFluidSurfaceMap::Update(UBlockWorld &world, UBlockRegistry &registry,
       {
         break;
       }
+      if (!PreferGpuFluidColumnScan() &&
+          cache.GetFluidSurfaceDirtyGroundChunks().count(groundChunk))
+      {
+        continue;
+      }
       UploadDirtyChunkGpu(groundChunk);
       PendingGpuGroundChunks.erase(groundChunk);
       ++uploaded;
@@ -680,6 +1143,12 @@ bool UFluidSurfaceMap::Update(UBlockWorld &world, UBlockRegistry &registry,
       static_cast<int>(cache.GetFluidSurfaceDirtyGroundChunks().size()) +
       static_cast<int>(PendingGpuGroundChunks.size()) +
       static_cast<int>(PendingRebuildGroundChunks.size());
+  if (auto *row = west_wet_progress::Active)
+  {
+    const auto active = cache.PendingCpuFluidSurfaceGround();
+    row->HadActiveAfter = active.has_value();
+    row->ActiveAfter = active.value_or(glm::ivec3(0));
+  }
   return Valid;
 }
 

@@ -1,0 +1,474 @@
+{
+  "schema": "s4.02.a02.world-inputs-source-contract.v1",
+  "status": "PREREGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "registered_utc": "2026-12-03T17:25:52.386197+00:00",
+  "base_head": "cc759b96fd9020c3af9c31563e0a800331850cba",
+  "scope": "Original WorldInputs per-typed-input owner family16,covering both inline world settings and its resolved ObjectFeatureConfig. A02 remains5/9 mask47/511 until every registered gate passes. No changes to original A02 nine families,18 owner rows,A03/A04 admission,C05/C06/E12 or full S0-S6 scope.",
+  "preimages": {
+    "CMakeLists.txt": "56b73a8eae4bae0adc862f648b38021b72261540377e87959985b7a1593ecc98",
+    "src/WorldGen/Core/WorldGenSets.h": "06184fe1352ee2ff1cffffa394d9e04de734a8191edbecd73b76f071c3c167c2",
+    "src/WorldGen/Core/WorldGenSets.cpp": "303f4450afdb53fbf94533c149e1d34fec5c6ed4ce7d7a5ecdb6e484707315a8",
+    "src/WorldGen/Core/WorldGenSetsSourceEnvelope.h": "60f5c1cf3ec72c99a179af0700a67d981c3361c7d0c4519afa34fe64e6e342e3",
+    "src/WorldGen/Core/FeaturesRefsRetainedSource.h": "4806f644f972294b873b921f9c1096b4b416e21edb3b938c00be0853a44523f4",
+    "src/WorldGen/Core/CatalogInputFamilySource.h": "9b67f20f9124a537e1770689b7cabafd59ebc49712473894940a65dd4456e1d9",
+    "src/World/Core/World.h": "a512db25f15f4f487bbe16356041fa6e264ad42f87cfc1f910097dde415813ab",
+    "src/World/Core/World.cpp": "cdf32206704dfc0f6e8c47a7494f9d2140771f0803e9951f6734d4b9e6f245ea",
+    "src/World/Core/WorldCooperativeOps.cpp": "cf1da867699cb1182ee7d83203ca887202f937af27c6946ffc363a679cbd0644",
+    "src/World/Core/WorldOwnedStorage.cpp": "96a1a76815b8c9a7a38558aeac68aedd7c4fdc2abdee0d691eb8720da94e1453",
+    "src/World/Persistence/WorldPersistence.cpp": "5acbc425c83169484ba1f20345e6ab33e0308f74954f5411439aab7f4111b5b0",
+    "src/Test/WorldGenScatterBlockResolveTest.cpp": "d143ed0625a8dbf2a0512f1b9b698355b03d03837162104b5ea3319ec5a3783c",
+    "src/Test/WorldGenSetsSourceEnvelopeTest.cpp": "9d1363c8ea4b13e9f289efcbc21da3114025c0947616245ca1ce74a0b16bafc1",
+    "src/Test/WorldOwnedStorageTest.cpp": "29bcd2880969ed8635c613a869d4d6a2e3ee11244e028047783c636b2fbf3481",
+    "src/Test/WorldGenSetsInputEnvelopeFixture.h": "3d6a1432ce12cfa2d191964467e92baec934a8ffc97d65afbffb037bc71f1b8a",
+    "src/Test/SettingsCompositionFixture.h": "2f4ee975a2a3deda5fe2d427a284c734681a1eed5d572b04264dfe5d830450df",
+    "src/Gui/Screens/WorldGenPaletteScreen.cpp": "917bafd6cdb6b31281ef387f62f729dc4442759c09d5287fcb7a93e0c9ca2150",
+    "src/Test/WorldGenPaletteStorageFixture.h": "102b8cd5ed77e3042fb0d997632cc1a6b93e325aac7bb3b2073f9f21c6069784",
+    "src/WorldGen/Features/ObjectFeatureDiagnosticState.h": "0faf017f379b6425c259a2ff8dfb327a6773a3ddeaaf1afacc487654c19c05d0"
+  },
+  "proposed_new_paths": {
+    "src/WorldGen/Core/WorldGenInputState.h": null,
+    "src/WorldGen/Core/WorldGenSetsRetainedSource.h": null,
+    "src/Test/WorldInputsSourceFixture.h": null,
+    "src/Test/WorldInputsWorldBindingFixture.h": null
+  },
+  "accepted_dependencies": [
+    {
+      "path": "docs/streaming/S4_02_A01_WHOLE_OPERATION_SOURCE_2026_12_03.json",
+      "size_bytes": 42323,
+      "sha256": "ceac94b3ba142636c1f1a1ccc6910f8e185ea5bbd9b4502827a4010c83a99c53"
+    },
+    {
+      "path": "docs/streaming/S4_02_A02_PREFAB_LIBRARY_INPUT_SOURCE_2026_12_03.json",
+      "size_bytes": 51434,
+      "sha256": "de00d7386410d9bcfd11cfa27288c3e018041d158ee99f45cbc434a44566fb20"
+    },
+    {
+      "path": "docs/streaming/S4_02_A02_FEATURES_REFS_INPUT_SOURCE_2026_12_03.json",
+      "size_bytes": 41195,
+      "sha256": "2149b57f9ac6f76074b6d5129a4ccedd3bc46eeb6c2733730b77162531eb62f1"
+    },
+    {
+      "path": "docs/streaming/S4_02_C06_FINAL_PROFILE_BINDINGS_CERTIFICATE_2026_11_26.json",
+      "size_bytes": 62718,
+      "sha256": "1c6d521ee36c00a22049d5aa17c962f2bf24068ba62437999e29562c734c0d34"
+    }
+  ],
+  "source_map": [
+    {
+      "producer": "ParseWorldGenSets / ParseObjectPool",
+      "install": "WorldPersistence.cpp:LoadWorldData",
+      "owner": "UWorld inline settings value",
+      "consumer": "UpgradeLegacyWorldGenSetMetadata -> ResolveObjectFeatures -> primary WorldGenContext"
+    },
+    {
+      "producer": "BuildDefaultWorldGenSets / FromFeatureRule",
+      "install": "WorldCooperativeOps.cpp:create/reset paths",
+      "owner": "Same inline settings value",
+      "consumer": "Same resolver and primary pipeline"
+    },
+    {
+      "producer": "Actual copy of public edited value",
+      "install": "World.cpp:SetWorldGenSets",
+      "owner": "Same inline settings value",
+      "consumer": "RebuildResolvedObjectFeatures;palette save and persistence writer"
+    },
+    {
+      "producer": "UpgradeLegacyWorldGenSetMetadata real assignments",
+      "install": "In-place private settings update before resolved replacement",
+      "owner": "Same settings value,with old string capacity history",
+      "consumer": "Resolver,writer and palette const reads"
+    },
+    {
+      "producer": "ResolveObjectFeatures selected pool/cave copies and legacy field assignments",
+      "install": "World.cpp:RebuildResolvedObjectFeatures",
+      "owner": "One resolved configuration per world",
+      "consumer": "RebuildWorldGenPipelineFromResolvedSources,WorldOwnedStorage borrowed-context check"
+    },
+    {
+      "producer": "World.h:GetWorldGenSets non-const accessor and palette mutations",
+      "install": "Public mutable reference escape",
+      "owner": "Settings remain mutable at the same address",
+      "consumer": "Source qualification must remain unknown until the old exposed state is destroyed;fresh distinct copy is a separate producer"
+    }
+  ],
+  "queue": "These synchronous producers have no queue transfer. Worker/pipeline copies and full owner population remain existing A03/A04 and RuntimeText obligations.",
+  "implementation_constraints": [
+    "Use one private source-aware inline WorldGenInputState for the existing settings and resolved values;do not retain a second payload snapshot just to qualify a source. Preserve existing public read/edit API behavior;const reads do not invalidate.",
+    "Feed strings/child backings from the actual successful construction/copy/insert/assignment operation. Capture reads only private scalar source data,constant six-map current shapes and fixed resolved vector/diagnostic shapes. No output graph census,posthoc loop,test reread,parser/candidate peak or historical maximum.",
+    "Preserve ordinary semantics,existing return/exception guarantees and accepted source bounds;do not add a new rollback promise merely for this measurement. Invalidate before any fallible in-place mutation and prevent stale supported records on partial failure.",
+    "A mutable reference escape is a lifetime fact,not an epoch reset. Source validity cannot be restored by writing a new value into the same address. A newly constructed private destination can have a fresh actual copy source.",
+    "Existing ObjectFeatureConfig diagnostic identity/revision rules apply. Numeric diagnostics do not mutate retained shape;real child replacement changes the observed stamp.",
+    "Expose a typed source reader for the private state with actual owner/control identity. UWorld inline state may be supplied by an aliasing shared owner;its containing coallocation belongs to A03/A04/E12 and is not another data payload.",
+    "No auxiliary source directory,additional payload owner,OS/disk enumeration,Debug/native/GL run or agent is needed for this increment. Native scope remains OPEN elsewhere."
+  ],
+  "cases": [
+    {
+      "id": "W01",
+      "name": "Fresh empty state",
+      "gate": "Six actual empty hash backings are source-known;no payload/root factory counted twice.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W02",
+      "name": "Actual parse",
+      "gate": "All four modes,all four pools,terrain,ores and schemas1/2/3 preserve the existing independent complete field oracle.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W03",
+      "name": "Ignored and invalid parse input",
+      "gate": "Unknown modes,empty entries,non-object roots,invalid schema and wrong JSON types preserve existing return/exception semantics;failed or partial state never claims a complete profile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W04",
+      "name": "Wide retained children",
+      "gate": "257 entries and long ObjectName/Scatter/Tree/Shrub/biome/sub-biome fields cover actual destination vector and string capacities.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W05",
+      "name": "Current map rehash",
+      "gate": "257 sections plus terrain/ore keys cover current nodes,sentinels,buckets and key backing once;no construction peak is a retained source.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W06",
+      "name": "Default source",
+      "gate": "Unloaded and real loaded/pinned default features preserve key/enum filtering and all modes;producer emits actual default destination storage.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W07",
+      "name": "Actual copy from spare-capacity input",
+      "gate": "Fresh copy from an unfed public value with256KiB reserved text and oversized vectors/maps feeds actual destination capacities;source does not borrow old capacities.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W08",
+      "name": "Copy replacement and self alias",
+      "gate": "Repeated smaller/larger replacements and actual self-source follow safe install ordering;current retained source excludes destroyed payload.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W09",
+      "name": "Move ownership",
+      "gate": "Known private producer moves carry actual source to the destination and invalidate affected prior stamps;arbitrary public move-in cannot adopt a caller scalar.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W10",
+      "name": "Unfed values",
+      "gate": "Public WorldGenSets and ObjectFeatureConfig aggregates,forged/swapped source records or caller maxima cannot directly supply WorldInputs.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W11",
+      "name": "Legacy upgrade",
+      "gate": "All schemas1/2/3 times profiles1/2 cover actual matching assignments and no-op paths;current capacities follow actual string assignment history and preserve user frequencies/keys.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W12",
+      "name": "Interrupted mutation",
+      "gate": "Refused parse/copy/upgrade/resolve cannot leave a stale supported profile;preserve prior payload where the existing production API promises it,otherwise mark the actual partial output unknown;exact retry succeeds.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W13",
+      "name": "Actual resolved configuration",
+      "gate": "Reuse original48 schema/source combinations plus existing complete scalar/dynamic oracle;emit destination retained rules,caves and vector capacities at the real copy/insert/assignment producers.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W14",
+      "name": "Fallback selection",
+      "gate": "Empty-pool global fallback,nonempty overrides and nonempty invalid pools preserve selection and avoid building discarded global pools;source accounts only retained selected payload.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W15",
+      "name": "Legacy resolved replacements",
+      "gate": "Original object/scatter matching and replacement profiles cover retained old/new string capacities while preserving authored and per-world semantics.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W16",
+      "name": "Diagnostic child",
+      "gate": "Resolved diagnostics fixed backing/revision/control is included once;numeric updates keep valid source;child replacement invalidates the captured stamp;no lazy allocation in capture.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W17",
+      "name": "Escaped mutable reference",
+      "gate": "Any public mutable settings escape invalidates source before returning the reference. Invalidation stays latched for that state lifetime:replacement at the same member address must not requalify it,including mutation through the old reference.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W18",
+      "name": "Fresh owned copy after escape",
+      "gate": "A distinct privately owned destination may qualify through its actual copy producer;the escaped original remains unknown and cannot borrow that new profile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W19",
+      "name": "Old and new state versions",
+      "gate": "Distinct old/current state owners remain independently valid while retained;replacement of one mutable state invalidates its old stamp. No forced strong lease in a source profile.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W20",
+      "name": "Identity and revision controls",
+      "gate": "Exact aliases deduplicate;wrong expected version/control conflict/family and expired owners refuse using the existing binder semantics.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W21",
+      "name": "Real allocation refusals",
+      "gate": "For actual parse/default/copy/upgrade/resolve route:measure requests first,refuse the last actual request,check W12 and complete retirement,then identical retry. Retain all original full-prefix regression suites unchanged.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W22",
+      "name": "Full retirement",
+      "gate": "All isolated payloads,partial outputs,diagnostic children and weak/control tails retire;default shared coallocations and inline world owner terms are reported separately.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W23",
+      "name": "Zero-allocation capture",
+      "gate": "Snapshot/capture/validation under persistent fail-after0 issue0 ordinary requests;no heap metadata directory or output graph traversal.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W24",
+      "name": "Checked overflow",
+      "gate": "SIZE_MAX arithmetic and UINT64_MAX revision controls reject without large allocations and cannot restore supported state through wraparound.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W25",
+      "name": "Six-family partial guard",
+      "gate": "Actual accepted47 plus WorldInputs16 yields63/511;CpuTexture/GpuPublication/RuntimeText are absent. Even complete legacy maxima must return unsupported with0 upper.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W26",
+      "name": "Layout and metadata",
+      "gate": "Existing public data structures retain layout and complete values. Measure exact private state/inline/control deltas;profile136/frame1240 unchanged unless a separately preregistered necessary amendment explains a measured change;E12 remains OPEN.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W27",
+      "name": "Actual UWorld path",
+      "gate": "Real default creation/load/rebuild/SetWorldGenSets and palette edit/reset/save use the same private state and produced resolved value consumed by the primary pipeline. No test-only publication,duplicate settings payload or graph census. Read-only inspection has no edit side effect.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "W28",
+      "name": "Genuine old-producer control",
+      "gate": "Omit one actual successful retained-entry source emission while preserving game data. Ordinary semantic checks pass;WorldInputs source equality/completeness fails and source bit16 is unavailable. Restore exact source in finally before positive.",
+      "status": "NOT_RUN"
+    }
+  ],
+  "execution_steps": [
+    {
+      "id": "WI1",
+      "status": "NOT_STARTED",
+      "work": "Implement private settings state and actual parse/default/copy/move/upgrade retained-source producers. Preserve unfed/mutable-escape unknown paths.",
+      "cases": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W06",
+        "W07",
+        "W08",
+        "W09",
+        "W10",
+        "W11",
+        "W12",
+        "W17",
+        "W18",
+        "W21",
+        "W22",
+        "W24"
+      ],
+      "exit": "Focused producer predicates and unchanged existing parse/default/upgrade semantic/refusal oracles PASS;source checkpoint saved;not family acceptance."
+    },
+    {
+      "id": "WI2",
+      "status": "NOT_STARTED",
+      "depends_on": [
+        "WI1"
+      ],
+      "work": "Feed selected resolver copies and legacy assignments;store exactly the existing two UWorld values in the private state;wire real creation/load/set/rebuild/persistence and borrowed pipeline/census references.",
+      "cases": [
+        "W13",
+        "W14",
+        "W15",
+        "W16",
+        "W26",
+        "W27"
+      ],
+      "exit": "Actual world path and independent full field equality/source equality pass;existing address/borrowed-context and palette behavior preserved;source checkpoint saved;not family acceptance."
+    },
+    {
+      "id": "WI3",
+      "status": "NOT_STARTED",
+      "depends_on": [
+        "WI2"
+      ],
+      "work": "Add typed WorldInputs reader and finite full fixture;execute genuine missing-emission control,exact restore and positive from frozen source.",
+      "cases": [
+        "W19",
+        "W20",
+        "W23",
+        "W25",
+        "W28"
+      ],
+      "exit": "All W01-W28 positive gates and expected genuine control verdicts;all previously accepted family routes pass on same archived Release EXE."
+    },
+    {
+      "id": "WI4",
+      "status": "NOT_STARTED",
+      "depends_on": [
+        "WI3"
+      ],
+      "work": "Canonical Release,changed-consumer regression,independent artifact/source/layout reader;receipt then index/ledger/plan and commit.",
+      "exit": "Every mandatory terminal verdict explicit;no unexpected FAIL/UNTESTED. Only then mark WorldInputs PASS,6/9 mask63/511. A02 and all other remaining cards/packages stay OPEN."
+    }
+  ],
+  "commands": {
+    "environment": ". 'C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1'",
+    "source_and_control_build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "worldgen_scatter_block_resolve_test",
+      "--parallel",
+      "8"
+    ],
+    "focused": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--world-inputs-source",
+      "<fresh report.json>"
+    ],
+    "same_exe_related": [
+      "--prefab-library-input-source",
+      "--pack-registry-input-source",
+      "--managed-files-family",
+      "--features-refs-input-source",
+      "--catalog-input-family-source",
+      "--merge-rebuild-whole-source",
+      "--settings-owner-binding"
+    ],
+    "producer_build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "worldgen_sets_source_envelope_test",
+      "--parallel",
+      "8"
+    ],
+    "producer_routes": [
+      [
+        "build/desktop-msvc/Release/worldgen_sets_source_envelope_test.exe",
+        "<fresh resolved-report.json>"
+      ],
+      [
+        "build/desktop-msvc/Release/worldgen_sets_source_envelope_test.exe",
+        "--settings-input",
+        "<fresh report.json>"
+      ],
+      [
+        "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+        "--settings-owner-binding",
+        "<fresh report.json>"
+      ]
+    ],
+    "world_consumer_build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "world_consumer_routes": [
+      [
+        "build/desktop-msvc/Release/world_owned_storage_test.exe",
+        "--world-inputs-source",
+        "<fresh report.json>"
+      ],
+      [
+        "build/desktop-msvc/Release/world_owned_storage_test.exe",
+        "<fresh owned-storage-report.json>"
+      ]
+    ],
+    "canonical": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "compatibility": [
+      "Existing async_io_storage_test and --catalog-owner-composition routes;add changed palette entry route after reading its exact existing CLI,before executing or editing that route. No new unrelated platform enumeration."
+    ],
+    "producer_phase_focused": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--world-inputs-source",
+      "<fresh report.json>",
+      "WI1"
+    ],
+    "integrated_phase_focused": [
+      "build/desktop-msvc/Release/worldgen_scatter_block_resolve_test.exe",
+      "--world-inputs-source",
+      "<fresh report.json>",
+      "WI2"
+    ]
+  },
+  "timeouts_seconds": {
+    "each_build": 1200,
+    "canonical_build": 2400,
+    "focused": 600,
+    "each_related": 900,
+    "each_original_producer_suite": 1200,
+    "each_world_consumer": 1200,
+    "each_compatibility": 900
+  },
+  "artifacts": [
+    "Preregistration with exact preimages and unchanged case membership",
+    "Source review,postimages,patch and freeze per source checkpoint",
+    "Per command argv,cwd,PID,exit/timeout,duration,stdout,stderr,archived EXE,source-before/after and raw report",
+    "Actual missing-emission control and exact-restoration record",
+    "All28 case verdicts,actual request/payload/factory equality and refusal/retry/retirement receipts",
+    "Canonical source/EXE provenance and changed-consumer results",
+    "Independent evidence/source/layout/unchanged-oracle verifier",
+    "Scoped family receipt,plan/index/ledger hashes,commit and clean postcheck"
+  ],
+  "evidence_policy": "Append-only attempts;failures retained. One reproduction and one correction per hypothesis;after two failed hypotheses update producer-to-consumer map before further retry. No PASS from planning.",
+  "scheduling": "Root sequential;no agents launched. Build/native/GL serialization and frozen-source rules remain unchanged.",
+  "current_state": {
+    "packages": "35/42",
+    "A01": "COMPLETE",
+    "A02": "IN_PROGRESS",
+    "accepted_families": 5,
+    "family_mask": 47,
+    "remaining_cards": 24,
+    "new_source_changes": 0,
+    "new_builds": 0,
+    "new_tests": 0,
+    "new_agents": 0
+  },
+  "phase_policy": "WI1/WI2 commands execute only their registered case membership and explicitly report remaining cases NOT_RUN_EXPECTED_PHASE_BOUNDARY;these phase records never qualify the family. The final no-phase focused invocation must execute all28 cases. All ordinary source/test/data changes are frozen during each checked phase;the final control/positive/regression set uses one frozen full source."
+}

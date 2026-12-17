@@ -1,9 +1,11 @@
+#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef CHUNKEMERGECOORDINATOR_H
 #define CHUNKEMERGECOORDINATOR_H
 
 #include "World/Chunks/ChunkManager.h"
 #include "World/Streaming/SoftDeferFramePolicy.h"
 #include "World/Streaming/StreamingPressure.h"
+#include "World/Streaming/ColumnRecordBirthSource.h"
 
 #include <cstdint>
 #include <deque>
@@ -15,13 +17,21 @@ namespace cutum
 {
 
 class UWorld;
+class UCore;
 class UWorldMeshService;
+class UColumnFlowExecutor;
 struct ProceduralSettings;
+struct ColumnCoordinatorRecordDomain;
+struct ColumnGpuRecordDomain;
 
 /// Per-frame budgets for chunk commit and mesh rebuild during streaming emerge.
 class UChunkEmergeCoordinator
 {
 public:
+  ColumnGpuRecordDomain ReadGpuRecordDomain(const UWorld &world) const noexcept;
+  ColumnCoordinatorRecordDomain ReadRecordDomain(const UWorld &world) const noexcept;
+  MemberCallbackStorageSnapshot InspectStoredCallbacks(const UWorldMeshService &mesh,const UWorld &world,bool known) const noexcept;
+
   struct FrameBudget
   {
     int MaxChunkCommits{3};
@@ -48,16 +58,60 @@ public:
   static FrameBudget CooperativeWarmupBudget(int coop_budget);
   static FrameBudget CreateMeshWarmupBudget(int coop_budget);
 
+  void SetLimitedFrameBudget(const FrameBudget &budget)
+  {
+    LimitedFrameBudget = budget;
+    LimitedFramePending = true;
+  }
+
   void BeginFrame(const ProceduralSettings &procedural, float movement_speed,
                   int default_load_ops, double last_frame_ms = 0.0);
 
   void TickMeshEmerge(UWorld &world, const StreamingPressureCaps &pressure);
 
+  /// Column aggregate promotion after a lit slice publication notification.
+  /// The caller supplies the scheduling owner; section publication remains
+  /// owned and validated by the mesh service.
+  static bool TryPromoteLitColumn(UWorld &world, glm::ivec2 column,
+                                  UColumnFlowExecutor &executor);
+
 private:
+  bool TryCoalesceSeaSeamRemesh(glm::ivec3 coord)
+  {
+    return SeaSeamRemeshCoalesceCols.insert(coord).second;
+  }
+  ColumnRecordBirthProducer MakeRecordBirthProducer(UWorld &world,
+      ColumnRecordProducerKind kind,const glm::ivec3 &input,glm::ivec3 position,
+      uint64_t detail=0,uint64_t dependency=0,uint64_t required=0) const noexcept;
+  auto MakeStoredInstallSoftDeferCallbacks0();
+  auto MakeStoredInstallSoftDeferCallbacks1();
+  auto MakeStoredInstallSoftDeferCallbacks2();
+  auto MakeStoredInstallSoftDeferCallbacks3();
+  auto MakeStoredInstallSoftDeferCallbacks4();
+  auto MakeStoredInstallSoftDeferCallbacks5();
+  auto MakeStoredInstallSoftDeferCallbacks6();
+  auto MakeStoredInstallSoftDeferCallbacks7();
+  auto MakeStoredInstallSoftDeferCallbacks8();
+  auto MakeStoredInstallSoftDeferCallbacks9();
+  auto MakeStoredInstallSoftDeferCallbacks10();
+  auto MakeStoredInstallSoftDeferCallbacks11();
+  auto MakeStoredInstallSoftDeferCallbacks12();
+  auto MakeStoredInstallSoftDeferCallbacks13();
+
+  friend void RunTerrainSaveFailureProbe(UCore &core);
+  friend struct CallbackRootSourceProbe;
+  friend struct CoordinatorPhysicalWriterProbe;
+  friend struct BoundaryOwnerDomain;
+  friend struct CoordinatorCoverageWriterProbe;
+  friend struct BoundaryRepairEnvelopeProbe;
+  friend struct TerrainQueueStorage;
+  friend struct BoundarySpatialDomain;
   bool HasResidentChunk(glm::ivec3 chunk_coord);
   void OnSoftDeferHeld(glm::ivec3 chunk_coord);
   void ResetFaceDebtEpoch(UWorld &world);
   FrameBudget LastBudget{};
+  FrameBudget LimitedFrameBudget{};
+  bool LimitedFramePending{false};
   void EnqueueFaceDebtRepair(glm::ivec3 coord);
   void DrainFaceDebtRepairs(UWorld &world, int budget);
   /// One-time SoftDefer/mesh-service callback installation (first
@@ -107,8 +161,8 @@ private:
   /// Stable SoftDefer policy POD; Set*Fn installed once against this.
   SoftDeferFramePolicy SoftDeferPolicy{};
   bool SoftDeferCallbacksInstalled{false};
-  /// R06 E0: one sea-seam remesh dirty per peer column per emerge tick.
-  std::unordered_set<uint64_t> SeaSeamRemeshCoalesceCols;
+  /// One sea-seam remesh per exact signed peer section per emerge tick.
+  std::unordered_set<glm::ivec3, IVec3Hash> SeaSeamRemeshCoalesceCols;
   /// Sysreset v5: FaceDebt already-known peer remesh cap (shared with
   /// BecameKnown).
   int FaceDebtAlreadyKnownRemeshN{0};

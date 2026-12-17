@@ -1,9 +1,32 @@
 #include "World/Streaming/ChunkRenderDemand.h"
+#include "World/Lighting/LightSampleApproach.h"
 #include "World/Mesh/Contracts/SeamCoverageManifest.h"
 #include "World/Streaming/RelightInstallPlanner.h"
 
+#include <algorithm>
 #include <cstdio>
+#include <cstddef>
+#include <utility>
 #include <cstdlib>
+#include <limits>
+#include <stdexcept>
+
+namespace cutum
+{
+// No production data or runtime policy. This common-field probe also compiles
+// against the original .cpp, whose cursor names the last-visited anchor.
+struct ChunkRenderDemandMaintenanceTestAccess
+{
+  static glm::ivec3 Cursor(const UChunkRenderDemandStore &store)
+  {
+    return store.ReconcileCursorCoord_;
+  }
+  static size_t Buckets(const UChunkRenderDemandStore &store)
+  {
+    return store.Records_.bucket_count();
+  }
+};
+}
 
 namespace
 {
@@ -17,6 +40,226 @@ void Expect(bool cond, const char *msg)
     std::fprintf(stderr, "FAIL: %s\n", msg);
     ++gFails;
   }
+}
+
+void TestMaintenanceContinuation()
+{
+  using cutum::UChunkRenderDemandStore;
+  using Access = cutum::ChunkRenderDemandMaintenanceTestAccess;
+  static constexpr int target_count = 257, budget = 128, churn_passes = 256;
+  const auto seed = [](UChunkRenderDemandStore &store, glm::ivec3 coord,
+                       uint64_t revision = 1)
+  {
+    store.NoteDemand(coord, revision, revision);
+    store.Find(coord)->attempt_created_ms = 1.0;
+  };
+  const auto bounded = [](const UChunkRenderDemandStore::ReconcileStats &stats)
+  {
+    Expect(stats.checked >= 0 && stats.checked <= budget,
+           "maintenance visits stay within the original 128 budget");
+    Expect(stats.reclaim_coords.size() <= 16,
+           "maintenance keeps the original 16 reclaim bound");
+  };
+  {
+    UChunkRenderDemandStore fixed;
+    for (int i = 0; i < target_count; ++i)
+      seed(fixed, {i, 0, 0});
+    const auto initial_cursor = Access::Cursor(fixed);
+    Expect(fixed.ReconcileMaintenance(0, 1000.0).checked == 0 &&
+               Access::Cursor(fixed) == initial_cursor,
+           "zero maintenance budget preserves continuation");
+    int cancelled = 0, calls = 0, max_checked = 0;
+    size_t max_reclaim = 0;
+    for (int pass = 0; pass < 3; ++pass)
+    {
+      const auto stats = fixed.ReconcileMaintenance(budget, 1000.0);
+      ++calls;
+      bounded(stats);
+      cancelled += stats.orphan_active;
+      max_checked = std::max(max_checked, stats.checked);
+      max_reclaim = std::max(max_reclaim, stats.reclaim_coords.size());
+    }
+    Expect(cancelled == target_count,
+           "257 static records drain within ceil(257/128)=3 calls");
+    for (int i = 0; i < target_count; ++i)
+      Expect(!fixed.Find({i, 0, 0})->has_active_attempt,
+             "static drain visits every original record");
+    std::printf("maintenance_static calls=%d total_cancelled=%d "
+                "max_checked=%d max_reclaim=%zu\n",
+                calls, cancelled, max_checked, max_reclaim);
+  }
+  {
+    UChunkRenderDemandStore churn;
+    bool persistent[target_count];
+    std::fill(std::begin(persistent), std::end(persistent), true);
+    for (int i = 0; i < target_count; ++i)
+      seed(churn, {i, 0, 0});
+    size_t previous_buckets = Access::Buckets(churn);
+    int natural_rehashes = 0, deadline = 3, elapsed = 0;
+    int passes = 0, anchor_erases = 0, max_checked = 0;
+    int deadline_windows = 0, deadline_checks = 0, deadline_failures = 0;
+    size_t max_reclaim = 0;
+    uint64_t revision = 1;
+    int arrival = 0;
+    for (int pass = 0; pass < churn_passes; ++pass)
+    {
+      const auto stats = churn.ReconcileMaintenance(budget, 1000.0);
+      ++passes;
+      bounded(stats);
+      max_checked = std::max(max_checked, stats.checked);
+      max_reclaim = std::max(max_reclaim, stats.reclaim_coords.size());
+      if (++elapsed >= deadline)
+      {
+        ++deadline_windows;
+        for (int i = 0; i < target_count; ++i)
+          if (persistent[i])
+          {
+            const bool target_visited = !churn.Find({i, 0, 0})->has_active_attempt;
+            ++deadline_checks;
+            if (!target_visited) ++deadline_failures;
+            Expect(target_visited,
+                   "persistent targets meet their predeclared fairness deadline");
+          }
+      }
+      // Positive: remove its next anchor. Genuine original .cpp control:
+      // remove its actual last-visited anchor, exercising the old reset.
+      const auto anchor = Access::Cursor(churn);
+      if (anchor.y == 0 && anchor.z == 0 && anchor.x >= 0 &&
+          anchor.x < target_count)
+        persistent[anchor.x] = false;
+      if (churn.Find(anchor)) ++anchor_erases;
+      churn.Remove(anchor);
+      seed(churn, anchor, revision);
+      // Exactly two genuinely new arrivals per pass; no reserve/rehash API.
+      for (int added = 0; added < 2; ++added)
+        seed(churn, {100000 + arrival++, 0, 1}, revision);
+      const auto buckets = Access::Buckets(churn);
+      if (buckets != previous_buckets)
+      {
+        ++natural_rehashes;
+        previous_buckets = buckets;
+        // Re-arm surviving targets at the actual rehash boundary. All
+        // current N waiters precede future arrivals, so ceil(N/128) calls
+        // suffice under the same continued two-arrival/anchor-erase churn.
+        ++revision;
+        for (int i = 0; i < target_count; ++i)
+          if (persistent[i])
+            seed(churn, {i, 0, 0}, revision);
+        deadline = static_cast<int>((churn.Size() + budget - 1) / budget);
+        elapsed = 0;
+      }
+    }
+    Expect(natural_rehashes > 0,
+           "bounded growth exercises natural unordered_map rehash");
+    int survivors = 0;
+    for (int i = 0; i < target_count; ++i)
+      if (persistent[i]) ++survivors;
+    Expect(survivors > 0, "fairness retains original persistent target witnesses");
+    Expect(elapsed >= deadline, "final rehash fairness deadline was exercised");
+    std::printf("maintenance_churn passes=%d arrivals=%d anchor_erases=%d "
+                "natural_rehashes=%d surviving_original_targets=%d "
+                "deadline_windows=%d deadline_checks=%d deadline_failures=%d "
+                "last_deadline_calls=%d last_elapsed_calls=%d "
+                "max_checked=%d max_reclaim=%zu\n",
+                passes, arrival, anchor_erases, natural_rehashes, survivors,
+                deadline_windows, deadline_checks, deadline_failures,
+                deadline, elapsed, max_checked, max_reclaim);
+    const auto original_cursor = Access::Cursor(churn);
+    auto copy = churn;
+    UChunkRenderDemandStore assigned;
+    seed(assigned, {-1, -1, -1});
+    assigned = churn;
+    for (int i = 0; i < target_count; ++i)
+    {
+      seed(copy, {i, 0, 0}, 99);
+      seed(assigned, {i, 0, 0}, 99);
+    }
+    for (int i = 0; i < arrival; ++i)
+    {
+      seed(copy, {100000 + i, 0, 1}, 99);
+      seed(assigned, {100000 + i, 0, 1}, 99);
+    }
+    size_t copy_cancelled = 0, assigned_cancelled = 0;
+    for (size_t pass = 0; pass < (churn.Size() + budget - 1) / budget; ++pass)
+    {
+      const auto copied = copy.ReconcileMaintenance(budget, 1000.0);
+      const auto copied_assignment = assigned.ReconcileMaintenance(budget, 1000.0);
+      bounded(copied);
+      bounded(copied_assignment);
+      copy_cancelled += copied.orphan_active;
+      assigned_cancelled += copied_assignment.orphan_active;
+    }
+    Expect(copy_cancelled == copy.Size() &&
+               assigned_cancelled == assigned.Size(),
+           "copy and assignment retain every independently owned ring node");
+    Expect(Access::Cursor(churn) == original_cursor &&
+               churn.Find({0, 0, 0})->desired_geom_rev != 99,
+           "copy/assignment do not share records or maintenance cursors");
+    copy.Clear();
+    Expect(copy.ReconcileMaintenance(budget, 1000.0).checked == 0,
+           "clear retires the maintenance ring");
+    seed(copy, {7, 7, 7});
+    Expect(copy.ReconcileMaintenance(budget, 1000.0).orphan_active == 1,
+           "first insert after clear starts an independent ring");
+    auto moved = std::move(copy);
+    Expect(moved.Find({7, 7, 7}) != nullptr,
+           "move transfers the actual mapped ring");
+    if (copy.Size() == 0)
+    {
+      seed(copy, {8, 8, 8});
+      Expect(copy.ReconcileMaintenance(budget, 1000.0).orphan_active == 1,
+             "moved-from empty store starts a fresh ring without clear");
+    }
+    UChunkRenderDemandStore moved_assignment;
+    seed(moved_assignment, {-7, -7, -7});
+    moved_assignment = std::move(moved);
+    Expect(moved_assignment.Find({7, 7, 7}) != nullptr,
+           "move assignment replaces the previous ring owner");
+    if (moved.Size() == 0)
+    {
+      seed(moved, {9, 9, 9});
+      Expect(moved.ReconcileMaintenance(budget, 1000.0).orphan_active == 1,
+             "move-assigned empty source also starts its own ring");
+    }
+    moved_assignment.Remove({7, 7, 7});
+    Expect(moved_assignment.Size() == 0 &&
+               moved_assignment.ReconcileMaintenance(budget, 1000.0).checked == 0,
+           "last-node erase retires the ring");
+    seed(moved_assignment, {10, 10, 10});
+    Expect(moved_assignment.ReconcileMaintenance(budget, 1000.0).orphan_active == 1,
+           "insert after last-node erase starts an independent ring");
+  }
+  {
+    UChunkRenderDemandStore identities;
+    for (int i = 0; i < target_count; ++i)
+    {
+      const glm::ivec3 coord{i, 2, 0};
+      seed(identities, coord);
+      identities.BindIdentity(coord, 7, 42);
+      identities.RequestLightSample(coord, 8, 0, 2);
+      identities.RemoveGeometry(coord);
+      seed(identities, coord);
+    }
+    int cancelled = 0;
+    for (int pass = 0; pass < 3; ++pass)
+    {
+      const auto stats = identities.ReconcileMaintenance(budget, 1000.0);
+      bounded(stats);
+      cancelled += stats.orphan_active;
+    }
+    Expect(cancelled == target_count,
+           "identity/world-epoch/geometry resets preserve ring membership");
+  }
+  using Record = cutum::ChunkRenderDemandRecord;
+  // Appended after the previous uint64 tail: this offset is the old complete
+  // record size for the pinned ABI. Measured peaks never become source caps.
+  static_assert(offsetof(Record, maintenance_links) % alignof(Record) == 0,
+                "old record has no new tail-padding ambiguity");
+  std::printf("maintenance layout old_record=%zu new_record=%zu delta=%zu "
+              "links=%zu store=%zu extra_heap_owners=0\n",
+              offsetof(Record, maintenance_links), sizeof(Record),
+              sizeof(Record) - offsetof(Record, maintenance_links),
+              sizeof(Record::MaintenanceLinks), sizeof(UChunkRenderDemandStore));
 }
 
 } // namespace
@@ -38,8 +281,49 @@ int main()
   using cutum::TryPreferKickOrForceDirty;
   using cutum::UChunkRenderDemandStore;
 
-  UChunkRenderDemandStore &store = UChunkRenderDemandStore::Get();
+  TestMaintenanceContinuation();
+
+  UChunkRenderDemandStore store;
   store.Clear();
+
+  {
+    cutum::UChunk chunk({1, -3, 4});
+    UChunkRenderDemandStore calculations;
+    const auto settle = [&]()
+    {
+      calculations.NoteLightCalculationSettled(
+          chunk.GetCoord(), 7, chunk.GetIncarnation(),
+          chunk.GetLightFieldRevision(), chunk.GetBlockIdRevision());
+    };
+    const auto current = [&]()
+    {
+      return cutum::LightSettlementMatchesCurrentChunk(
+          calculations.Find(chunk.GetCoord()), &chunk, 7);
+    };
+    settle();
+    Expect(current(), "calculation matches its original section input");
+    const auto light_before_edit = chunk.GetLightFieldRevision();
+    chunk.SetBlockLocal({2, 3, 4}, 8);
+    Expect(chunk.GetLightFieldRevision() == light_before_edit,
+           "geometry edit precedes any light recomputation");
+    Expect(!current(), "geometry edit invalidates unchanged light field proof");
+    settle();
+    chunk.SetFluidLocal({2, 3, 4}, cutum::FluidCellState::Flowing(3));
+    Expect(chunk.GetLightFieldRevision() == light_before_edit,
+           "fluid edit also leaves light field untouched");
+    Expect(current(), "fluid-only input edit keeps block-based light settlement current");
+    settle();
+    chunk.SetWeatherState(0.4f, 30.0);
+    Expect(current(), "unrelated weather metadata preserves light calculation");
+    chunk.SetLightLocal({2, 3, 4}, 9, 0);
+    Expect(!current(), "light field replacement invalidates old calculation");
+    settle();
+    Expect(!cutum::LightSettlementMatchesCurrentChunk(
+               calculations.Find(chunk.GetCoord()), &chunk, 8),
+           "world generation is part of calculation identity");
+    chunk.ResetForReuse(chunk.GetCoord());
+    Expect(!current(), "recycled section cannot inherit calculation proof");
+  }
 
   const glm::ivec3 c{1, 2, 3};
   Expect(store.NoteDemand(c, 5, 7) == DemandResult::NewDemand,
@@ -693,6 +977,268 @@ int main()
            "visibility reset clears attempt and relight attribution");
   }
 
+  {
+    UChunkRenderDemandStore samples;
+    const glm::ivec3 air(2, -3, 1);
+    samples.RequestLightSample(air, 0, 0, 0);
+    Expect(samples.HasLightSampleDemand(air, 0, 0) &&
+               !samples.HasLightSampleDemand(air, 0, 1) &&
+               samples.Find(air)->incarnation == 0 &&
+               !samples.Find(air)->has_settled_light,
+           "AIR sample lease supports epoch/frame zero without geometry or "
+           "physical readiness");
+    samples.RequestLightSample(air, 0, 1, 4);
+    const auto lease_id = samples.Find(air)->light_sample_lease.id;
+    samples.BindIdentity(air, 0, 7);
+    samples.NoteDemand(air, 3, 2, 0, 0, 0, 7);
+    samples.RemoveGeometry(air);
+    Expect(samples.Find(air) && samples.Find(air)->incarnation == 0 &&
+               samples.Find(air)->desired_geom_rev == 0 &&
+               samples.Find(air)->light_sample_lease.id == lease_id &&
+               samples.HasLightSampleDemand(air, 0, 5),
+           "geometry admission and eviction preserve a live independent sample "
+           "lease");
+    samples.BindIdentity(air, 0, 8);
+    Expect(samples.Find(air)->light_sample_lease.id == lease_id,
+           "geometry re-admission preserves the same consumer generation");
+    samples.RemoveGeometry(air);
+    samples.RequestLightSample(air, 0, 2, 1);
+    Expect(samples.GetLightSampleQueueSize() == 1 &&
+               samples.HasLightSampleDemand(air, 0, 5),
+           "coalescing does not duplicate work or shorten another consumer's "
+           "lease");
+    size_t calls = 0;
+    auto scan = samples.DrainLightSampleDemands(0, 3, 10,
+                                                [&](glm::ivec3 c)
+                                                {
+                                                  ++calls;
+                                                  samples.RequestLightSample(
+                                                      c, 0, 3, 2);
+                                                });
+    Expect(calls == 1 && scan.active == 1 && scan.visited == 1 &&
+               samples.GetLightSampleQueueSize() == 1,
+           "callbacks may renew demand without repeated visitation in one "
+           "bounded drain");
+    scan =
+        samples.DrainLightSampleDemands(0, 6, 1, [&](glm::ivec3) { ++calls; });
+    Expect(scan.expired == 1 && calls == 1 && !samples.Find(air) &&
+               samples.GetLightSampleQueueSize() == 0,
+           "expired AIR-only rows and producer work are retired together");
+    samples.RequestLightSample(air, 1, 10, 10);
+    const auto old_id = samples.Find(air)->light_sample_lease.id;
+    samples.Remove(air);
+    samples.RequestLightSample(air, 1, 10, 10);
+    Expect(
+        samples.Find(air)->light_sample_lease.id != old_id,
+        "same-coordinate consumer reallocation needs a fresh queue identity");
+    scan =
+        samples.DrainLightSampleDemands(1, 10, 1, [&](glm::ivec3) { ++calls; });
+    Expect(scan.stale == 1 && scan.active == 0 && calls == 1 &&
+               samples.HasLightSampleDemand(air, 1, 10),
+           "stale queued consumer cannot service or remove a replacement");
+    samples.BindIdentity(air, 2, 9);
+    Expect(!samples.HasLightSampleDemand(air, 1, 10) &&
+               !samples.HasLightSampleDemand(air, 2, 10),
+           "new world identity cannot inherit an older world's light consumer");
+    samples.Clear();
+    for (int x = 0; x < 5; ++x)
+      samples.RequestLightSample({x, -3, 0}, 3, 0, 10);
+    std::vector<int> visited;
+    for (int i = 0; i < 5; ++i)
+      samples.DrainLightSampleDemands(3, 0, 1, [&](glm::ivec3 c)
+                                      { visited.push_back(c.x); });
+    Expect(visited == std::vector<int>({0, 1, 2, 3, 4}),
+           "bounded sample-demand producer visitation must be fair");
+    scan = samples.DrainLightSampleDemands(3, 0, 3, [&](glm::ivec3)
+                                           { samples.Clear(); });
+    Expect(scan.visited == 1 && samples.GetLightSampleQueueSize() == 0,
+           "a callback clearing the store must not invalidate drain traversal");
+  }
+
+  {
+    cutum::UChunkRenderDemandStore priority;
+    for (int x = 0; x < 64; ++x)
+      priority.RequestLightSample({x, -3, 0}, 7, 0, 1000);
+    const glm::ivec3 hot(-1, -3, 2);
+    bool pending = true;
+    int hot_calls = 0;
+    std::vector<int> ordinary;
+    const auto visit = [&](glm::ivec3 c)
+    {
+      if (c == hot)
+        ++hot_calls;
+      else
+        ordinary.push_back(c.x);
+    };
+    const auto work = [&](glm::ivec3 c) { return c == hot && pending; };
+    for (int n = 0; n < 32; ++n)
+      priority.DrainLightSampleDemands(7, 0, 8, visit, work);
+    ordinary.clear();
+    for (uint64_t frame = 20; frame < 26; ++frame)
+    {
+      priority.RequestLightSample(hot, 7, frame, 8);
+      const auto scan =
+          priority.DrainLightSampleDemands(7, frame, 8, visit, work);
+      Expect(hot_calls == int(frame - 19) && scan.visited <= 8 &&
+                 scan.examined <= 32 && scan.fresh_active >= 1 &&
+                 scan.fair_active >= 1,
+             "new and still-pending field retries bypass ready backlog within "
+             "unchanged visit budget");
+    }
+    auto copied = priority;
+    int copied_hot = 0;
+    copied.DrainLightSampleDemands(
+        7, 25, 8, [&](glm::ivec3 c) { copied_hot += c == hot; }, work);
+    Expect(copied_hot == 1 && priority.HasLightSampleDemand(hot, 7, 25),
+           "copied producer queues rebuild their own stable iterator indices");
+    pending = false;
+    priority.RequestLightSample(hot, 7, 26, 8);
+    priority.DrainLightSampleDemands(7, 26, 8, visit, work);
+    Expect(hot_calls == 7,
+           "completed field gets a final producer revalidation");
+    const auto before = hot_calls;
+    priority.DrainLightSampleDemands(7, 27, 8, visit, work);
+    Expect(hot_calls == before, "completed field leaves the fresh lane instead "
+                                "of consuming every foreground slot");
+    ordinary.clear();
+    for (int x = 0; x < 64; ++x)
+      priority.RequestLightSample({1000 + x, -3, 0}, 7, 30, 100);
+    for (int frame = 30; frame < 80; ++frame)
+    {
+      const glm::ivec3 arriving(1000 + frame, -3, 0);
+      priority.RequestLightSample(arriving, 7, frame, 100);
+      const auto scan = priority.DrainLightSampleDemands(
+          7, frame, 8, visit, [](glm::ivec3 c) { return c.x >= 1000; });
+      Expect(scan.visited <= 8 && scan.examined <= 32,
+             "continuous fresh arrivals keep producer and bookkeeping budgets "
+             "bounded");
+    }
+    for (int x = 0; x < 64; ++x)
+      Expect(std::find(ordinary.begin(), ordinary.end(), x) != ordinary.end(),
+             "continuous pending arrivals cannot starve ordinary lease "
+             "revalidation");
+    cutum::UChunkRenderDemandStore mutation;
+    mutation.RequestLightSample(hot, 9, 0, 100);
+    const auto old_id = mutation.Find(hot)->light_sample_lease.id;
+    const auto scan = mutation.DrainLightSampleDemands(
+        9, 0, 8,
+        [&](glm::ivec3 c)
+        {
+          mutation.Clear();
+          mutation.RequestLightSample(c, 9, 0, 100);
+        },
+        [](glm::ivec3) { return true; });
+    Expect(scan.visited == 1 && mutation.HasLightSampleDemand(hot, 9, 0) &&
+               mutation.Find(hot)->light_sample_lease.id != old_id,
+           "clear/replacement during fresh callback cannot visit or erase the "
+           "new lease in the old drain");
+    auto one = mutation;
+    int calls = 0;
+    for (int frame = 0; frame < 8; ++frame)
+    {
+      const auto single = one.DrainLightSampleDemands(
+          9, frame, 1, [&](glm::ivec3) { ++calls; },
+          [](glm::ivec3) { return true; });
+      Expect(single.visited == 1 && single.examined <= 4,
+             "one-slot pending retries retain their fresh ticket after lane "
+             "deduplication");
+    }
+    Expect(calls == 8,
+           "one-slot pending field is never dropped by fairness rotation");
+    cutum::UChunkRenderDemandStore assigned;
+    assigned = one;
+    int assigned_calls = 0;
+    assigned.DrainLightSampleDemands(
+        9, 8, 1, [&](glm::ivec3) { ++assigned_calls; },
+        [](glm::ivec3) { return true; });
+    Expect(assigned_calls == 1 && one.HasLightSampleDemand(hot, 9, 8),
+           "copy assignment also rebuilds independent queue cursor ownership");
+    cutum::UChunkRenderDemandStore exceptional;
+    exceptional.RequestLightSample(hot, 11, 0, 100);
+    bool threw = false;
+    try
+    {
+      exceptional.DrainLightSampleDemands(
+          11, 0, 8,
+          [](glm::ivec3) { throw std::runtime_error("producer unavailable"); },
+          [](glm::ivec3) { return true; });
+    }
+    catch (const std::runtime_error &)
+    {
+      threw = true;
+    }
+    int after_throw = 0;
+    exceptional.DrainLightSampleDemands(
+        11, 1, 1, [&](glm::ivec3) { ++after_throw; },
+        [](glm::ivec3) { return true; });
+    Expect(threw && after_throw == 1,
+           "throwing producer retains both fair ownership and pending retry");
+    cutum::UChunkRenderDemandStore expired;
+    expired.RequestLightSample(hot, 12, 0, 0);
+    int expired_calls = 0;
+    const auto expiration = expired.DrainLightSampleDemands(
+        12, 1, 8, [&](glm::ivec3) { ++expired_calls; },
+        [](glm::ivec3) { return true; });
+    Expect(expiration.expired == 1 && !expired.Find(hot) &&
+               expired_calls == 0 && expired.GetLightSampleQueueSize() == 0,
+           "expired pending lease releases queue nodes without granting "
+           "calculation authority");
+    Expect(!priority.Find(hot) || !priority.Find(hot)->has_settled_light,
+           "queue service and completion hints never manufacture physical "
+           "light proof");
+  }
+  {
+    std::vector<glm::ivec3> approach;
+    const auto collect = [&](glm::ivec3 cell, glm::vec3 velocity,
+                             cutum::WorldVerticalProfile profile = {})
+    {
+      approach.clear();
+      const int count = cutum::VisitLightSampleApproach(
+          cell, velocity, profile,
+          [&](glm::ivec3 coord) { approach.push_back(coord); });
+      Expect(count == static_cast<int>(approach.size()) &&
+                 count <= cutum::kMaxLightSampleApproachSections,
+             "motion footprint respects its fixed section visit bound");
+      for (auto coord : approach)
+        Expect(std::count(approach.begin(), approach.end(), coord) == 1,
+               "motion footprint visits each section only once");
+      return count;
+    };
+    Expect(collect({-3, -37, 39}, glm::vec3(0)) == 1 &&
+               approach[0] == glm::ivec3(-1, -3, 2),
+           "stationary negative-world consumer requests only its own section");
+    Expect(collect({15, 1, 1}, {.01f, 0, 0}) == 2,
+           "fractional forward movement near a voxel boundary primes next "
+           "section");
+    Expect(
+        collect({16, 1, 1}, {-.01f, 0, 0}) == 2,
+        "fractional backward movement primes previous section conservatively");
+    Expect(collect({-3, -1, 39}, {0, -100, 0}) == 4 &&
+               approach[0] == glm::ivec3(-1, -1, 2) &&
+               std::find(approach.begin(), approach.end(),
+                         glm::ivec3(-1, -3, 2)) != approach.end(),
+           "fast fall primes the native missing AIR section before entry");
+    Expect(collect(glm::ivec3(-1),
+                   glm::vec3(std::numeric_limits<float>::max())) > 27,
+           "extreme diagonal velocity remains bounded along its swept route");
+    Expect(collect({1, 1, 1}, {std::numeric_limits<float>::quiet_NaN(),
+                               std::numeric_limits<float>::infinity(),
+                               -std::numeric_limits<float>::infinity()}) == 1,
+           "nonfinite motion does not create invented future sections");
+    Expect(collect({1, -65, 1}, {0, 100, 0}, {-61, 317}) == 13,
+           "approach clips section visits to the actual vertical profile");
+    Expect(collect({1, 1, 1}, glm::vec3(0), {1, 0}) == 0,
+           "invalid world profile cannot produce motion demand");
+    collect(
+        {std::numeric_limits<int>::max(), 1, std::numeric_limits<int>::min()},
+        {1000, 0, -1000});
+    Expect(approach.size() == 1 &&
+               approach[0].x ==
+                   std::numeric_limits<int>::max() / cutum::CHUNK_SIZE &&
+               approach[0].z ==
+                   std::numeric_limits<int>::min() / cutum::CHUNK_SIZE,
+           "integer world limits clamp prediction without wrapping");
+  }
   if (gFails != 0)
   {
     std::fprintf(stderr, "chunk_render_demand_test failures=%d\n", gFails);

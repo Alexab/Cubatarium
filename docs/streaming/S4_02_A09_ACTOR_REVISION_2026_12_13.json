@@ -1,0 +1,20 @@
+{
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A09_ACTOR_CACHE_PROGRESS_2026_12_13.json",
+    "sha256": "de275cb61e1fc7b01893986dc2043e81e9e83ed75a7b02fd2b653eff854102d2",
+    "bytes": 4230
+  },
+  "cases": "Repeated pose changes, Item Lab NotifyVisualAssetsChanged then skeletal lookup across three revisions, preserve independent skin and verify old buffers gone. Repeat W66 controls twice.",
+  "gate": "Single current skeletal key after each change, prior GL names retired before new allocation (allow name reuse), skinned entry retained, final cleanup. Both Release runs PASS.",
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target application_operation_storage_test --parallel 8",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-actor-revision-r1/first.json",
+    "build/desktop-msvc/Release/application_operation_storage_test.exe build/desktop-msvc/a09-actor-revision-r1/repeat.json"
+  ],
+  "timeout_seconds": [
+    600,
+    120,
+    120
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\a09-actor-revision-r1/{build,first,repeat}.log and first/repeat.json"
+}

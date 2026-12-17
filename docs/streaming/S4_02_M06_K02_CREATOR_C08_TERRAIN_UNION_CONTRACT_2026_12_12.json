@@ -1,0 +1,83 @@
+{
+  "status": "REGISTERED_BEFORE_ACTUAL_CANDIDATE_EVALUATION_AND_PRODUCTION_UNION",
+  "head": "8f40f10dec6d1e29969679d2e947152659b782c2",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.h",
+      "bytes": 17453,
+      "sha256": "e1b8c0463d109ee38bf56a2f59edf44e2b15e83b56f027baf3c7b9ae8ea68b82"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "bytes": 401347,
+      "sha256": "353c80908371c295072a5a385879251757c77fae707735eb75b7fc3f79815c83"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-registration-r1\\preimages\\src\\World\\Streaming\\CooperativeTerrainHandoffSource.h",
+      "bytes": 4107,
+      "sha256": "25faffc81e7a477e02b930c6cf9f3310216e7baa53a6340246fe2e41b0d2417d"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.h",
+      "bytes": 16330,
+      "sha256": "a7dd187c63b3adea505dd5a19ab61466bf130b311f84f2457070d2f53ed0716c"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.cpp",
+      "bytes": 165993,
+      "sha256": "29388de70bd7d7a7259b9d8b0b26a1ab61dd3d20040febe0f7072410f5763c61"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-registration-r1\\preimages\\src\\World\\Chunks\\TerrainCreationSource.h",
+      "bytes": 8676,
+      "sha256": "ec0a2cad55cc061ba85b6630519c36ca4682db7f9c3105335fb16447fcb25096"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-registration-r1\\preimages\\src\\World\\Chunks\\GenerationColumnSourcePublication.h",
+      "bytes": 10334,
+      "sha256": "eb55c4fc192f0d37ca4466fcfcfc0c44155300a65bae58250a324b6c67b7075e"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-registration-r1\\preimages\\src\\Test\\CooperativeTerrainInputSourceFixture.h",
+      "bytes": 14972,
+      "sha256": "5ad1bcfa211ecf74e117eb6d7db7bec758b0b2db4fae53caa6600ba0429a1d52"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-union-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 52798,
+      "sha256": "8ea7c5743fa13b45dc4b2576c7219ea64174a37aa1993d5ebd9753545c62c06e"
+    }
+  ],
+  "candidate_expression": "Checked sum strictly below UINT64_MAX: R + H + E + G + Qs + Qc. R=actual manager prewrite-admitted retained/current producer certificate;H=unchanged startup/entry/IO/cooperative predecessor+declared-output component;E=actual required_columns when entry_reserve,else0;G=accepted actual unscheduled generation grid;Qs/Qc=actual physical scheduler/cooperative planned+finalized result banks. Overlap is conservative. No live resident census,attempt total or historical peak enters the expression.",
+  "admission_explanation": [
+    "H ordinary threshold covers ordinary future ingress;E separately covers actual required-entry bypass footprint. Existing installed envelopes and operation predecessors retain prior transitions.",
+    "Unstarted generation request metadata has no private/world output before actual physical lease+plan publication. It retains its existing metadata/state bound;before any payload creation/consumer cold write the accepted plan or prewrite R contribution must be present.",
+    "Loaded-only/vertical writes add no horizontal domain;unscoped cold data causes R rejection. R rebases only at existing real producer admission from validated predecessor;the passive union never constructs a new certificate from current residency."
+  ],
+  "candidate_before_production": [
+    "Run actual public-edit preallocation/refusal retry,direct selected grid and gated Preparing/escaped worker outputs using existing accepted sources. Preserve independently observed operands and checked sum.",
+    "Only after actual candidate PASS add borrowed union snapshot+getter/currentness and real cooperative admitted-bank accessor. Preserve all existing writer/admission/callback/queue/consumer paths."
+  ],
+  "cases": {
+    "U01": "Actual default public edit before first cold allocation:all six operands known/eight passive reads allocate0;real metadata refusal preserves terrain and retry input;retry bound does not grow with declaration attempts.",
+    "U02": "World-owned cooperative direct create input,actual grid49/9409;current R plus pending G before cold allocation,partial/full direct work and real phase handoff retain old data.",
+    "U03": "Real gated worker Preparing and finalized/escaped outputs,physical Qc plans present;retarget first unknown then actual preparation recovers;last owner release alone retires output source.",
+    "U04": "Actual scheduler ready/preinstall/retarget and IO decoded+absent/cooperative file/spatial producers bind to aggregate before cold writes;reuse real fixtures and extend only needed aggregate witnesses.",
+    "U05": "Missing domain/raw cold source/foreign world/forged terms/stale frame/operation/manager clear/expired clock refuse;checked component/sum overflow and explicit inactive empty;positive restored actual sources.",
+    "U06": "Before-allocation,refusal,cancel,clear,replacement and gate snapshots allocate0,preserve original work and owners;no missing Preparing input becomes0.",
+    "U07": "Frozen Windows Release candidate/new aggregate plus affected production creator/direct/worker/IO/disk/public/queue/input/lifecycle/source routes and canonical Release. Independent source/data association/operand checks;price borrowed values and unchanged owned layouts.",
+    "U08": "Receipt->four authority docs->commit->postcommit witness. This step may accept full Terrain source only with U01-U07 evidence. C08/T07 five-source binding and remaining parent work stay OPEN until separately accepted."
+  },
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --terrain-union-candidate <fresh>/candidate.json",
+    "world_owned_storage_test.exe --terrain-union-source <fresh>/union.json",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "unit_process": 1200,
+    "desktop": 2400
+  }
+}

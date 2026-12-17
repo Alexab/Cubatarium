@@ -1,0 +1,127 @@
+{
+  "status": "PASS_CPU_DIRECT_HEALTHY_LIGHT_ONLY_AGGREGATE_UNTESTED",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_V01_LAUNCH_R15_2026_12_16.json",
+    "sha256": "829402c47f0699d6dcb15742e9e2ac8d47a44d9d6ab329fc1d0384194599ba01",
+    "bytes": 2080
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\v01_cpu_zero.py",
+      "sha256": "0b25a23dd331c51f6b1c7bb337c45324950cc04c9b7d1901e548f1bbff828b49",
+      "bytes": 4330
+    }
+  ],
+  "pilot": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r15\\run.log",
+    "sha256": "7f319d1622b55dc3f709d9b075f5c34c40d7432318ea69293f851144b6ae5952",
+    "bytes": 6472
+  },
+  "smoke_exit": 2,
+  "aggregate": "UNTESTED",
+  "legacy_pass": false,
+  "replay": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-v01-launch-r15\\replay.log",
+    "sha256": "f6907c789172c5dd7e857b56285d7cc58d347684ae24742043b4d17547c38ac4",
+    "bytes": 3289
+  },
+  "result": {
+    "backend": [
+      "mesher=cpu_greedy store=cpu_staging cull=cpu_frustum"
+    ],
+    "direct": 2048,
+    "positive": 1573,
+    "predicted_contrast": {
+      "overlap": 470,
+      "separable": 1103
+    },
+    "field": {
+      "status": "PASS",
+      "reason": "analytic_floor_draw_source_light",
+      "checked": 2048,
+      "positive_expected": 1573,
+      "faults": 0,
+      "source_counts": {
+        "cpu": 2048,
+        "packed_gpu": 0,
+        "bound_gpu": 2048
+      },
+      "missing_bound_fields": 0,
+      "positive_bound_with_baked_zero": 1573,
+      "frame_epochs": 57,
+      "observed_emitter_cells": 2,
+      "distinct_floor_cells": 1598,
+      "distinct_expected_levels": 15,
+      "skipped": 6298,
+      "skip_reasons": {
+        "not_joined_floor_depth": 1623,
+        "unscoped_floor_cell": 379,
+        "not_downward_valid_ray": 4296
+      },
+      "missing_coverage": [],
+      "examples": [],
+      "scope": "prepared dry-cave opaque floor CPU/packed baked light or explicit same-draw GPU-bound field readback joined to analytic framebuffer depth; requested bound proof never falls back to baked data; no shaded RGB, transparency or full-screen acceptance"
+    },
+    "rgb": {
+      "schema": "engine-floor-rgb-reference.v1",
+      "status": "PASS",
+      "reason": "analytic_positive_floor_normal_rgb",
+      "scope": "independent positive blocklight + constant opaque material normal-color world framebuffer at sampled floor rays; no whole-screen/wet/transparency/backend acceptance",
+      "checked": 1573,
+      "faults": 0,
+      "frame_epochs": 56,
+      "distinct_cells": 1191,
+      "expected_levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "draw_sources": [
+        1
+      ],
+      "unwitnessed": 0,
+      "skipped": 6773,
+      "examples": [],
+      "missing_coverage": []
+    },
+    "components": {
+      "runtime": "PASS",
+      "route": "PASS",
+      "startup": "PASS",
+      "visual": "UNTESTED",
+      "inspection": "PASS",
+      "route_path": "PASS",
+      "fixture": "PASS",
+      "fixture_opaque_depth": "PASS",
+      "fixture_floor_draw_source_light": "PASS",
+      "fixture_air_light_service": "PASS",
+      "fixture_camera_field_light": "PASS",
+      "fixture_floor_rgb": "PASS",
+      "build_provenance": "PASS",
+      "performance": "UNTESTED",
+      "normal_shutdown": "PASS"
+    },
+    "hashes": {
+      "route.json": "f348e2360e404ed24e8e7115988935cf585f0d86ed2a06aab36370d12857c988",
+      "fixture.json": "0e5da16aa64790bf63b8d9cd578d0488ffd49414ef337e9724996b60f341c226",
+      "smoke-verdict.json": "f9d609fdb5d48a144204bcba3131626f160d972c26c9a77b46414c818737ad11",
+      "flight_sim_report.json": "c5bcf22e5261b50cbf08394405bda6f4cd134b8f05f7a38f8222dbac5e582019",
+      "config.unpacked-meshing.json": "f97076f2078d1f94756c4c60bf2b5d8839253b533ac0bfff67964579e46cecde",
+      "logs\\perf_20261216-015025_20968.jsonl": "da3ec816401996807b5cffe9fe828a5c0b56c8f43b4bc73a3bd231d9191bc2c3",
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-015024.20968": "82507a169158d39f9c89ccdd4dd86f90da303a0b807e26e5ed0dfd566492f607",
+      "logs\\Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261216-015350.20968": "b69e4f536a03e0694189e60530772e70dc65bc5a38617eca00328066fd38a474"
+    }
+  },
+  "scope": "Standard healthy pilot only. Visual and performance UNTESTED. Predicted separation >4 bytes means disjoint tolerance bands, no actual fault injected. No control acceptance."
+}

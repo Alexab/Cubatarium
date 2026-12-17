@@ -1,0 +1,18 @@
+{
+  "status": "REGISTERED_BEFORE_PEER_LIGHT_RECOVERY_CHANGE",
+  "path": "DrainFaceDebtRepairs observes a loaded drawable peer with an existing recorded light context and no current exact settlement. Add only its vertical-profile slice through TryNotePendingLightBeforeMesh. Existing DrainTerrainRelightQueueBudget -> RecoverPendingLightWork -> bounded ReconcilePendingLightRanges -> EnqueueBoundaryDependencyRelight owns scheduling, retries and calculation. No synchronous lighting or direct FIFO dispatch in coordinator.",
+  "bounds": {"debt_attempts":"existing min(budget, queue size)","peer_visits_per_attempt":6,"relight_admissions_per_drain":"existing min(2, max_columns)","fixture_rounds":32,"fixture_seconds":10,"process_seconds":30,"build_seconds":600},
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --column-coordinator-consumer-edit-halo 10 -1 <raw.json>",
+    "world_owned_storage_test.exe --column-coordinator-consumer-edit-halo 11 -1 <raw.json>",
+    "world_owned_storage_test.exe --column-coordinator-consumer-binding 10 -1 <raw.json>"
+  ],
+  "positive_gates": ["original callback/data and all six edits preserved", "actual per-peer pending/queue/async handoff recorded", "stale input recalculated with exact current proof", "target drawable, current inputs and light, live binding, desired coverage published and target face debt retired"],
+  "negative_gate": "Unknown-input binding control retains unsatisfied target proof and cannot claim current publication.",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/b05-peer-light-recovery-r1",
+  "source_review_gates": ["no attempt reset", "no generation assignment", "no direct queue dispatch", "pending slice bounded by vertical profile", "no coverage acknowledgement from pending state alone"],
+  "release_status": "PENDING_VS2026_CPP_INSTALLATION",
+  "B05_complete": false,
+  "remaining_acceptance": "Four hold cases, full same-call/source/context/recovery joins, C06 controls and C08 aggregate remain; all S0-S6 obligations retained."
+}

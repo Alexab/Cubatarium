@@ -1,872 +1,1056 @@
 #include "World/Lighting/ChunkRelightSnapshot.h"
+#include "World/Lighting/DenseSkyRows.h"
+#include "World/Diagnostics/FlightFrameTiming.h"
 
+#include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
-#include "World/Chunks/Chunk.h"
-#include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
-#include "World/Lighting/LightUtil.h"
-#include "World/Math/GridMath.h"
-
 #include <algorithm>
+#include <atomic>
 #include <chrono>
-#include <deque>
-#include <unordered_set>
+#include <exception>
+#include <limits>
+#include <stdexcept>
+#include <tuple>
 
 namespace cutum
 {
-
 namespace
 {
+std::atomic<uint64_t> cpuCompleted{0}, gpuCompleted{0}, fallbackCompleted{0};
+using Geometry = std::array<BlockId, CHUNK_VOLUME>;
+using LightData = std::array<uint8_t, CHUNK_VOLUME>;
+using ColumnBottoms = std::unordered_map<glm::ivec3, int, IVec3Hash>;
+using TileIndices = std::unordered_map<glm::ivec3, size_t, IVec3Hash>;
 
-constexpr int kSkyScanAboveChunkCount = 15;
-constexpr int kSkyScanAboveBlocks = kSkyScanAboveChunkCount * CHUNK_SIZE;
 
-void CollectColumnChunkCoords(const UBlockWorld &world, int world_x, int world_z,
-                              int min_y, int max_y,
-                              std::unordered_set<glm::ivec3, IVec3Hash> &out)
+// Preserve the persisted byte order within each section. Interleaving
+// independent sections lets the CPU overlap consecutive multiplications
+// without changing the order of the dependency list or keeping a cache.
+constexpr uint64_t kSectionHashBasis = 14695981039346656037ull;
+inline uint64_t AppendContentByte(uint64_t hash, uint8_t value)
 {
-  const glm::ivec3 base =
-      UChunkManager::WorldToChunk(glm::ivec3(world_x, min_y, world_z));
-  const glm::ivec3 top =
-      UChunkManager::WorldToChunk(glm::ivec3(world_x, max_y, world_z));
-  for (int dx = -1; dx <= 1; ++dx)
-  {
-    for (int dz = -1; dz <= 1; ++dz)
-    {
-      for (int cy = base.y; cy <= top.y; ++cy)
-      {
-        const glm::ivec3 coord(base.x + dx, cy, base.z + dz);
-        out.insert(coord); // Record absence, too: a later load changes inputs.
-      }
-    }
-  }
+  return (hash ^ value) * 1099511628211ull;
 }
 
-void CollectCenterColumnChunkCoords(const UBlockWorld &world, int world_x,
-                                    int world_z, int min_y, int max_y,
-                                    std::unordered_set<glm::ivec3, IVec3Hash> &out)
+std::array<uint64_t, 4> GeometryHashes(const std::array<const Geometry *, 4> &blocks)
 {
-  const glm::ivec3 base =
-      UChunkManager::WorldToChunk(glm::ivec3(world_x, min_y, world_z));
-  const glm::ivec3 top =
-      UChunkManager::WorldToChunk(glm::ivec3(world_x, max_y, world_z));
-  for (int cy = base.y; cy <= top.y; ++cy)
+  std::array<uint64_t, 4> sums;
+  sums.fill(kSectionHashBasis);
+  for (size_t i = 0; i < CHUNK_VOLUME; ++i)
   {
-    const glm::ivec3 coord(base.x, cy, base.z);
-    out.insert(coord);
+    for (size_t j = 0; j < sums.size(); ++j)
+      sums[j] = AppendContentByte(sums[j], uint8_t((*blocks[j])[i]));
+    for (size_t j = 0; j < sums.size(); ++j)
+      sums[j] = AppendContentByte(sums[j], uint8_t((*blocks[j])[i] >> 8));
   }
+  return sums;
 }
 
-bool InChunkLocal(glm::ivec3 local)
+std::array<uint64_t, 4> PaddedLightHashes(const SectionLightVolume &a,
+                                          const SectionLightVolume &b)
 {
-  return local.x >= 0 && local.x < CHUNK_SIZE && local.y >= 0 &&
-         local.y < CHUNK_SIZE && local.z >= 0 && local.z < CHUNK_SIZE;
+  std::array<uint64_t, 4> sums;
+  sums.fill(kSectionHashBasis);
+  for (size_t i = 0; i < a.cells.size(); ++i)
+  {
+    sums[0] = AppendContentByte(sums[0], a.cells[i] & 0x0f);
+    sums[1] = AppendContentByte(sums[1], a.cells[i] & 0xf0);
+    sums[2] = AppendContentByte(sums[2], b.cells[i] & 0x0f);
+    sums[3] = AppendContentByte(sums[3], b.cells[i] & 0xf0);
+  }
+  return sums;
 }
 
-int SkylightStepCost(const UBlockRegistry &registry, BlockId id)
+struct Tile
 {
-  if (!IsLightTransparent(registry, id))
-  {
-    return kMaxLightLevel + 1;
-  }
-  if (registry.IsLiquid(id))
-  {
-    return 2;
-  }
-  return 1;
+  glm::ivec3 coord;
+  const Geometry *geometry;
+  LightData *light;
+  int min_local_y;
+  int max_local_y;
+  std::array<Tile *, 6> neighbors{};
+  bool saturated_sky{false};
+  uint8_t sky_seed_planes{0};
+};
+
+bool CoordLess(glm::ivec3 a, glm::ivec3 b)
+{
+  return std::tie(a.x, a.y, a.z) < std::tie(b.x, b.y, b.z);
 }
 
-int VerticalSkylightStepCost(const UBlockRegistry &registry, BlockId id)
+bool InChunkLocal(glm::ivec3 p)
 {
-  if (!IsLightTransparent(registry, id))
-  {
-    return kMaxLightLevel + 1;
-  }
-  if (registry.IsLiquid(id))
-  {
-    return 1;
-  }
-  return 0;
+  return p.x >= 0 && p.x < CHUNK_SIZE && p.y >= 0 && p.y < CHUNK_SIZE &&
+         p.z >= 0 && p.z < CHUNK_SIZE;
 }
 
-bool SharesChunkFace(glm::ivec3 world_pos, glm::ivec3 chunk_coord)
+// One immutable material view for the whole computation. Registry lookups
+// during a flood could otherwise observe different catalogs after a reload.
+class LightMaterials
 {
-  const glm::ivec3 origin = chunk_coord * CHUNK_SIZE;
-  const glm::ivec3 local = world_pos - origin;
-  if (!InChunkLocal(local))
+public:
+  struct Info
   {
-    return false;
-  }
-  return local.x == 0 || local.x == CHUNK_SIZE - 1 || local.y == 0 ||
-         local.y == CHUNK_SIZE - 1 || local.z == 0 || local.z == CHUNK_SIZE - 1;
-}
-
-void PropagateSkylightColumn(UChunkRelightSnapshot &grid,
-                             const UBlockRegistry &registry,
-                             glm::ivec3 chunk_coord, int local_x, int local_z)
-{
-  const glm::ivec3 origin = chunk_coord * CHUNK_SIZE;
-  const int world_x = origin.x + local_x;
-  const int world_z = origin.z + local_z;
-  const int top_y = origin.y + CHUNK_SIZE - 1;
-  int incoming = kMaxLightLevel;
-  for (int y = top_y + 1; y < top_y + kSkyScanAboveBlocks; ++y)
-  {
-    const BlockId id = grid.GetBlock(glm::ivec3(world_x, y, world_z));
-    if (!IsLightTransparent(registry, id))
-    {
-      incoming = 0;
-      break;
-    }
-  }
-  for (int y = top_y; y >= origin.y; --y)
-  {
-    const glm::ivec3 world_pos(world_x, y, world_z);
-    const BlockId id = grid.GetBlock(world_pos);
-    const glm::ivec3 local(local_x, y - origin.y, local_z);
-    if (IsLightTransparent(registry, id))
-    {
-      grid.WriteSkyLight(world_pos, incoming);
-    }
-    incoming = std::max(0, incoming - VerticalSkylightStepCost(registry, id));
-  }
-}
-
-void SeedSkylightHorizontalQueue(UChunkRelightSnapshot &grid,
-                                 const UBlockRegistry &registry,
-                                 glm::ivec3 chunk_coord,
-                                 std::deque<glm::ivec3> &queue)
-{
-  const glm::ivec3 origin = chunk_coord * CHUNK_SIZE;
-  const auto try_seed = [&](glm::ivec3 world_pos, int sky_level)
-  {
-    if (sky_level <= 0)
-    {
-      return;
-    }
-    if (!IsLightTransparent(registry, grid.GetBlock(world_pos)))
-    {
-      return;
-    }
-    // The snapshot target band is cleared before the flood. Queueing a face
-    // position without writing its incoming level loses skylight that enters
-    // from a read-only neighbor chunk: the consumer reads the target's still
-    // zero value back from the grid. Install the attenuated boundary seed so
-    // the normal flood can continue from the actual incoming intensity.
-    if (sky_level > grid.GetSkyLight(world_pos))
-    {
-      grid.WriteSkyLight(world_pos, sky_level);
-    }
-    queue.push_back(world_pos);
+    bool transparent{false};
+    bool liquid{false};
+    uint8_t emission{0};
+    bool known{false};
   };
-
-  if (grid.HasChunk(chunk_coord))
+  LightMaterials(std::shared_ptr<const BlockDefinitionCatalog> catalog,
+                 const UBlockRegistry &fallback)
+      : Catalog(std::move(catalog)), Fallback(fallback),
+        Entries(static_cast<size_t>(std::numeric_limits<BlockId>::max()) + 1)
   {
-    for (int ly = 0; ly < CHUNK_SIZE; ++ly)
-    {
-      for (int lz = 0; lz < CHUNK_SIZE; ++lz)
+    Entries[BLOCK_AIR] = {true, false, 0, true};
+    if (Catalog)
+      for (const auto &entry : Catalog->ById)
       {
-        for (int lx = 0; lx < CHUNK_SIZE; ++lx)
-        {
-          const glm::ivec3 local(lx, ly, lz);
-          try_seed(origin + local,
-                   grid.GetSkyLightLocal(chunk_coord, local));
-        }
-      }
-    }
-  }
-
-  for (const glm::ivec3 &offset : NEIGHBOR_OFFSETS)
-  {
-    const glm::ivec3 neighbor_coord = chunk_coord + offset;
-    if (!grid.HasLight(neighbor_coord) || !grid.HasChunk(chunk_coord))
-    {
-      continue;
-    }
-    int axis = 0;
-    if (offset.y != 0)
-    {
-      axis = 1;
-    }
-    else if (offset.z != 0)
-    {
-      axis = 2;
-    }
-    const int center_face = offset[axis] > 0 ? (CHUNK_SIZE - 1) : 0;
-    const int neighbor_face = offset[axis] > 0 ? 0 : (CHUNK_SIZE - 1);
-    const int u_axis = (axis + 1) % 3;
-    const int v_axis = (axis + 2) % 3;
-    const glm::ivec3 origin = chunk_coord * CHUNK_SIZE;
-    for (int u = 0; u < CHUNK_SIZE; ++u)
-    {
-      for (int v = 0; v < CHUNK_SIZE; ++v)
-      {
-        glm::ivec3 center_local(0);
-        glm::ivec3 neighbor_local(0);
-        center_local[axis] = center_face;
-        center_local[u_axis] = u;
-        center_local[v_axis] = v;
-        neighbor_local[axis] = neighbor_face;
-        neighbor_local[u_axis] = u;
-        neighbor_local[v_axis] = v;
-        const int incoming =
-            grid.GetSkyLightLocal(neighbor_coord, neighbor_local);
-        const glm::ivec3 center_world = origin + center_local;
-        const BlockId center_id = grid.GetBlock(center_world);
-        const int seed_level =
-            std::max(0, incoming - SkylightStepCost(registry, center_id));
-        try_seed(center_world, seed_level);
-      }
-    }
-  }
-}
-
-// One max-plus BFS over pre-seeded positions. Skylight propagation is
-// monotone (values only rise), so one flood over the union of per-chunk
-// seeds reaches the same fixed point as repeated per-chunk floods — the
-// batch path uses this to avoid O(chunks × grid) re-walks on tall bands.
-void FloodSkylightSeeds(UChunkRelightSnapshot &grid,
-                        const UBlockRegistry &registry,
-                        std::deque<glm::ivec3> &queue)
-{
-  while (!queue.empty())
-  {
-    const glm::ivec3 pos = queue.front();
-    queue.pop_front();
-    if (!grid.HasChunk(UChunkManager::WorldToChunk(pos)))
-    {
-      continue;
-    }
-    const int light = grid.GetSkyLight(pos);
-    if (light <= 1)
-    {
-      continue;
-    }
-    for (const glm::ivec3 &offset : NEIGHBOR_OFFSETS)
-    {
-      const glm::ivec3 neighbor = pos + offset;
-      // Missing chunk reads as AIR and Write* is a no-op — without this guard
-      // BFS expands forever (hang + RAM), e.g. placing a light near capture edge.
-      if (!grid.HasChunk(UChunkManager::WorldToChunk(neighbor)))
-      {
-        continue;
-      }
-      const BlockId neighbor_id = grid.GetBlock(neighbor);
-      if (!IsLightTransparent(registry, neighbor_id))
-      {
-        continue;
-      }
-      const int next =
-          std::max(0, light - SkylightStepCost(registry, neighbor_id));
-      if (next <= grid.GetSkyLight(neighbor))
-      {
-        continue;
-      }
-      grid.WriteSkyLight(neighbor, next);
-      queue.push_back(neighbor);
-    }
-  }
-}
-
-// Seeds emission sources of one chunk plus the captured light of its
-// out-of-grid face neighbors (same seed set as the former per-chunk call).
-void SeedBlocklightQueue(UChunkRelightSnapshot &grid,
-                         const UBlockRegistry &registry, glm::ivec3 chunk_coord,
-                         std::deque<std::pair<glm::ivec3, int>> &queue)
-{
-  const auto seed_chunk = [&](glm::ivec3 seed_coord)
-  {
-    if (!grid.HasChunk(seed_coord))
-    {
-      return;
-    }
-    const glm::ivec3 seed_origin = seed_coord * CHUNK_SIZE;
-    for (int ly = 0; ly < CHUNK_SIZE; ++ly)
-    {
-      for (int lz = 0; lz < CHUNK_SIZE; ++lz)
-      {
-        for (int lx = 0; lx < CHUNK_SIZE; ++lx)
-        {
-          const glm::ivec3 local(lx, ly, lz);
-          const BlockId id = grid.GetBlock(seed_origin + local);
-          const int emission = registry.GetLightEmission(id);
-          if (emission > 0)
-          {
-            queue.emplace_back(seed_origin + local, emission);
-          }
-        }
-      }
-    }
-  };
-  seed_chunk(chunk_coord);
-  for (const glm::ivec3 &offset : NEIGHBOR_OFFSETS)
-  {
-    const glm::ivec3 neighbor_coord = chunk_coord + offset;
-    if (grid.HasChunk(neighbor_coord))
-    {
-      seed_chunk(neighbor_coord);
-      continue;
-    }
-    if (!grid.HasLight(neighbor_coord) || !grid.HasChunk(chunk_coord))
-    {
-      continue;
-    }
-    int axis = 0;
-    if (offset.y != 0)
-    {
-      axis = 1;
-    }
-    else if (offset.z != 0)
-    {
-      axis = 2;
-    }
-    const int center_face = offset[axis] > 0 ? (CHUNK_SIZE - 1) : 0;
-    const int neighbor_face = offset[axis] > 0 ? 0 : (CHUNK_SIZE - 1);
-    const int u_axis = (axis + 1) % 3;
-    const int v_axis = (axis + 2) % 3;
-    const glm::ivec3 origin = chunk_coord * CHUNK_SIZE;
-    for (int u = 0; u < CHUNK_SIZE; ++u)
-    {
-      for (int v = 0; v < CHUNK_SIZE; ++v)
-      {
-        glm::ivec3 neighbor_local(0);
-        glm::ivec3 center_local(0);
-        neighbor_local[axis] = neighbor_face;
-        neighbor_local[u_axis] = u;
-        neighbor_local[v_axis] = v;
-        center_local[axis] = center_face;
-        center_local[u_axis] = u;
-        center_local[v_axis] = v;
-        const int incoming =
-            grid.GetBlockLightLocal(neighbor_coord, neighbor_local);
-        if (incoming > 1)
-        {
-          queue.emplace_back(origin + center_local, incoming - 1);
-        }
-      }
-    }
-  }
-}
-
-// Same max-plus convergence argument as FloodSkylightSeeds: one BFS over the
-// union of per-chunk seeds replaces the repeated per-chunk floods.
-void FloodBlocklightSeeds(UChunkRelightSnapshot &grid,
-                          const UBlockRegistry &registry,
-                          std::deque<std::pair<glm::ivec3, int>> &queue)
-{
-  while (!queue.empty())
-  {
-    const auto [pos, light] = queue.front();
-    queue.pop_front();
-    if (!grid.HasChunk(UChunkManager::WorldToChunk(pos)))
-    {
-      continue;
-    }
-    if (light <= grid.GetBlockLight(pos))
-    {
-      continue;
-    }
-    grid.WriteBlockLight(pos, light);
-    if (light <= 1)
-    {
-      continue;
-    }
-    for (const glm::ivec3 &offset : NEIGHBOR_OFFSETS)
-    {
-      const glm::ivec3 neighbor = pos + offset;
-      if (!grid.HasChunk(UChunkManager::WorldToChunk(neighbor)))
-      {
-        continue;
-      }
-      if (!IsLightTransparent(registry, grid.GetBlock(neighbor)))
-      {
-        continue;
-      }
-      const int next = light - 1;
-      if (next > grid.GetBlockLight(neighbor))
-      {
-        queue.emplace_back(neighbor, next);
-      }
-    }
-  }
-}
-
-void RelightChunkCoordsOnGrid(UChunkRelightSnapshot &grid,
-                              const UBlockRegistry &registry,
-                              const std::vector<glm::ivec3> &coords,
-                              bool include_block_light, bool include_skylight)
-{
-  for (const glm::ivec3 &coord : coords)
-  {
-    if (!grid.HasChunk(coord))
-    {
-      continue;
-    }
-    if (include_skylight && include_block_light)
-    {
-      grid.ClearChunkLight(coord);
-    }
-    else if (include_skylight)
-    {
-      for (int ly = 0; ly < CHUNK_SIZE; ++ly)
-      {
-        for (int lz = 0; lz < CHUNK_SIZE; ++lz)
-        {
-          for (int lx = 0; lx < CHUNK_SIZE; ++lx)
-          {
-            grid.WriteSkyLight(coord * CHUNK_SIZE + glm::ivec3(lx, ly, lz), 0);
-          }
-        }
-      }
-    }
-    else if (include_block_light)
-    {
-      for (int ly = 0; ly < CHUNK_SIZE; ++ly)
-      {
-        for (int lz = 0; lz < CHUNK_SIZE; ++lz)
-        {
-          for (int lx = 0; lx < CHUNK_SIZE; ++lx)
-          {
-            grid.WriteBlockLight(coord * CHUNK_SIZE + glm::ivec3(lx, ly, lz), 0);
-          }
-        }
-      }
-    }
-  }
-  if (include_skylight)
-  {
-    for (const glm::ivec3 &coord : coords)
-    {
-      if (!grid.HasChunk(coord))
-      {
-        continue;
-      }
-      for (int lx = 0; lx < CHUNK_SIZE; ++lx)
-      {
-        for (int lz = 0; lz < CHUNK_SIZE; ++lz)
-        {
-          PropagateSkylightColumn(grid, registry, coord, lx, lz);
-        }
-      }
-    }
-    // One union flood instead of one flood per chunk: each per-chunk flood
-    // re-walks the whole grid snapshot, so tall bands paid O(chunks × grid).
-    std::deque<glm::ivec3> sky_queue;
-    for (const glm::ivec3 &coord : coords)
-    {
-      SeedSkylightHorizontalQueue(grid, registry, coord, sky_queue);
-    }
-    FloodSkylightSeeds(grid, registry, sky_queue);
-  }
-  if (!include_block_light)
-  {
-    return;
-  }
-  std::deque<std::pair<glm::ivec3, int>> block_queue;
-  for (const glm::ivec3 &coord : coords)
-  {
-    SeedBlocklightQueue(grid, registry, coord, block_queue);
-  }
-  FloodBlocklightSeeds(grid, registry, block_queue);
-}
-
-bool FaceHasLitTransparentVoxel(UChunkRelightSnapshot &grid,
-                                const UBlockRegistry &registry,
-                                glm::ivec3 chunk_coord,
-                                const glm::ivec3 &neighbor_offset)
-{
-  if (!grid.HasChunk(chunk_coord))
-  {
-    return false;
-  }
-  const auto check_face = [&](int fixed_axis, int fixed_value, int axis_a,
-                              int axis_b)
-  {
-    for (int a = 0; a < CHUNK_SIZE; ++a)
-    {
-      for (int b = 0; b < CHUNK_SIZE; ++b)
-      {
-        glm::ivec3 local(0);
-        local[fixed_axis] = fixed_value;
-        local[axis_a] = a;
-        local[axis_b] = b;
-        const glm::ivec3 world = chunk_coord * CHUNK_SIZE + local;
-        if (!IsLightTransparent(registry, grid.GetBlock(world)))
-        {
+        if (entry.first == BLOCK_AIR)
           continue;
-        }
-        if (grid.GetSkyLight(world) > 0 || grid.GetBlockLight(world) > 0)
-        {
-          return true;
-        }
+        const auto &d = entry.second;
+        Entries[entry.first] = {d.Physics.IsLiquid ||
+                                    d.Render.Style == BlockRenderStyle::Cross ||
+                                    !(d.Physics.Movement.Occupancy >= 1.0f),
+                                d.Physics.IsLiquid,
+                                static_cast<uint8_t>(std::clamp(
+                                    d.Lighting.Emission, 0, kMaxLightLevel)),
+                                true};
       }
-    }
+  }
+  const Info &Get(BlockId id)
+  {
+    auto &info = Entries[id];
+    if (!info.known && !Catalog)
+      info = {IsLightTransparent(Fallback, id), Fallback.IsLiquid(id),
+              static_cast<uint8_t>(
+                  std::clamp(Fallback.GetLightEmission(id), 0, kMaxLightLevel)),
+              true};
+    if (!info.known)
+      UnknownMaterialRead = true;
+    return info;
+  }
+  bool Complete() const { return Catalog && !UnknownMaterialRead; }
+
+private:
+  std::shared_ptr<const BlockDefinitionCatalog> Catalog;
+  const UBlockRegistry &Fallback;
+  std::vector<Info> Entries;
+  bool UnknownMaterialRead{false};
+};
+
+#if defined(_M_X64) || defined(__x86_64__)
+// A row has sixteen independent vertical light levels. Only identical
+// block IDs may share one material lookup, including unknown materials.
+bool SeedUniformSkyRow(const BlockId *blocks, LightMaterials &materials,
+                       uint8_t *incoming, uint8_t *output, bool block_light,
+                       bool &has_block_frontier)
+{
+  static_assert(CHUNK_SIZE == 16 && sizeof(BlockId) == 2 && kMaxLightLevel == 15);
+  const auto left = _mm_loadu_si128(reinterpret_cast<const __m128i *>(blocks));
+  const auto right = _mm_loadu_si128(reinterpret_cast<const __m128i *>(blocks + 8));
+  const auto first = _mm_set1_epi16(static_cast<short>(blocks[0]));
+  const auto same = _mm_and_si128(_mm_cmpeq_epi16(left, first), _mm_cmpeq_epi16(right, first));
+  if (_mm_movemask_epi8(same) != 0xffff)
     return false;
-  };
-  if (neighbor_offset.x == 1)
+
+  const auto &info = materials.Get(blocks[0]);
+  auto sky = info.transparent
+                 ? _mm_loadu_si128(reinterpret_cast<const __m128i *>(incoming))
+                 : _mm_setzero_si128();
+  if (output)
   {
-    return check_face(0, CHUNK_SIZE - 1, 1, 2);
+    const int emission = block_light ? info.emission : 0;
+    const auto packed = _mm_or_si128(sky, _mm_set1_epi8(static_cast<char>(PackLight(0, emission))));
+    _mm_storeu_si128(reinterpret_cast<__m128i *>(output), packed);
+    has_block_frontier |= emission > 1;
   }
-  if (neighbor_offset.x == -1)
-  {
-    return check_face(0, 0, 1, 2);
-  }
-  if (neighbor_offset.y == 1)
-  {
-    return check_face(1, CHUNK_SIZE - 1, 0, 2);
-  }
-  if (neighbor_offset.y == -1)
-  {
-    return check_face(1, 0, 0, 2);
-  }
-  if (neighbor_offset.z == 1)
-  {
-    return check_face(2, CHUNK_SIZE - 1, 0, 1);
-  }
-  if (neighbor_offset.z == -1)
-  {
-    return check_face(2, 0, 0, 1);
-  }
-  return false;
+  // Liquid attenuates the next cell below, after recording its own light.
+  if (info.liquid)
+    sky = _mm_subs_epu8(sky, _mm_set1_epi8(1));
+  _mm_storeu_si128(reinterpret_cast<__m128i *>(incoming), sky);
+  return true;
 }
+#endif
+
 
 } // namespace
 
-BlockId UChunkRelightSnapshot::GetBlock(glm::ivec3 world_pos) const
+RelightTransportTotals ReadRelightTransportTotals() noexcept
 {
-  const glm::ivec3 chunk_coord = UChunkManager::WorldToChunk(world_pos);
-  const glm::ivec3 local = UChunkManager::WorldToLocal(world_pos);
-  const auto it = Blocks.find(chunk_coord);
-  if (it != Blocks.end() && InChunkLocal(local))
-  {
-    return it->second[local.x + CHUNK_SIZE * (local.y + CHUNK_SIZE * local.z)];
-  }
-  const auto sky_context = SkyContextBlocks.find(chunk_coord);
-  if (sky_context != SkyContextBlocks.end() && InChunkLocal(local))
-  {
-    return sky_context->second[local.x +
-                               CHUNK_SIZE * (local.y + CHUNK_SIZE * local.z)];
-  }
-  const auto shell = ShellBlocks.find(world_pos);
-  if (shell != ShellBlocks.end())
-  {
-    return shell->second;
-  }
-  return BLOCK_AIR;
+  return {cpuCompleted.load(std::memory_order_relaxed),
+          gpuCompleted.load(std::memory_order_relaxed),
+          fallbackCompleted.load(std::memory_order_relaxed)};
 }
 
-bool UChunkRelightSnapshot::HasChunk(glm::ivec3 chunk_coord) const
+UChunkRelightSnapshot::ComputeStorageLayout
+UChunkRelightSnapshot::GetComputeStorageLayout() noexcept
 {
-  return Blocks.count(chunk_coord) > 0;
+  StlSourceStorage storage;
+  storage.Buffer(size_t(std::numeric_limits<BlockId>::max()) + 1,
+                 sizeof(LightMaterials::Info));
+  ComputeStorageLayout out{storage.bytes.requested, sizeof(Tile), 0, 0};
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  using ColumnNode = std::_List_node<ColumnBottoms::value_type, void *>;
+  using IndexNode = std::_List_node<TileIndices::value_type, void *>;
+  out.column_node = NameStorageBufferRequest(1, sizeof(ColumnNode), storage.bytes);
+  out.index_node = NameStorageBufferRequest(1, sizeof(IndexNode), storage.bytes);
+#endif
+  return out;
 }
 
-bool UChunkRelightSnapshot::HasLight(glm::ivec3 chunk_coord) const
+BlockId UChunkRelightSnapshot::GetBlock(glm::ivec3 p) const
 {
-  return Light.count(chunk_coord) > 0;
+  const auto *data = GeometryData(UChunkManager::WorldToChunk(p));
+  return data ? (*data)[static_cast<size_t>(
+                    UChunk::LocalIndex(UChunkManager::WorldToLocal(p)))]
+              : BLOCK_AIR;
 }
 
-int UChunkRelightSnapshot::GetSkyLight(glm::ivec3 world_pos) const
+const Geometry *UChunkRelightSnapshot::GeometryData(glm::ivec3 c) const
 {
-  const glm::ivec3 chunk_coord = UChunkManager::WorldToChunk(world_pos);
-  const glm::ivec3 local = UChunkManager::WorldToLocal(world_pos);
-  return GetSkyLightLocal(chunk_coord, local);
+  const auto main = Blocks.find(c);
+  if (main != Blocks.end())
+    return &main->second;
+  const auto upper = SkyContextBlocks.find(c);
+  return upper == SkyContextBlocks.end() ? nullptr : &upper->second;
 }
-
-int UChunkRelightSnapshot::GetBlockLight(glm::ivec3 world_pos) const
+bool UChunkRelightSnapshot::HasChunk(glm::ivec3 c) const
 {
-  const glm::ivec3 chunk_coord = UChunkManager::WorldToChunk(world_pos);
-  const glm::ivec3 local = UChunkManager::WorldToLocal(world_pos);
-  return GetBlockLightLocal(chunk_coord, local);
+  return WriteChunks.count(c) != 0;
 }
-
-void UChunkRelightSnapshot::WriteSkyLight(glm::ivec3 world_pos, int level)
+bool UChunkRelightSnapshot::HasComputeChunk(glm::ivec3 c) const
 {
-  const glm::ivec3 chunk_coord = UChunkManager::WorldToChunk(world_pos);
-  const glm::ivec3 local = UChunkManager::WorldToLocal(world_pos);
-  SetLightLocal(chunk_coord, local, level, GetBlockLightLocal(chunk_coord, local));
+  return ComputeChunks.count(c) != 0;
 }
-
-void UChunkRelightSnapshot::WriteBlockLight(glm::ivec3 world_pos, int level)
+bool UChunkRelightSnapshot::IsKnownGeometry(glm::ivec3 c) const
 {
-  const glm::ivec3 chunk_coord = UChunkManager::WorldToChunk(world_pos);
-  const glm::ivec3 local = UChunkManager::WorldToLocal(world_pos);
-  SetLightLocal(chunk_coord, local, GetSkyLightLocal(chunk_coord, local), level);
+  return KnownGeometry.count(c) != 0;
 }
-
-int UChunkRelightSnapshot::GetSkyLightLocal(glm::ivec3 chunk_coord,
-                                            glm::ivec3 local) const
+bool UChunkRelightSnapshot::HasLight(glm::ivec3 c) const
 {
-  const auto it = Light.find(chunk_coord);
-  if (it == Light.end() || !InChunkLocal(local))
-  {
-    return 0;
-  }
-  const uint8_t packed =
-      it->second[local.x + CHUNK_SIZE * (local.y + CHUNK_SIZE * local.z)];
-  return packed & 0x0F;
+  return Light.count(c) != 0;
 }
-
-int UChunkRelightSnapshot::GetBlockLightLocal(glm::ivec3 chunk_coord,
-                                              glm::ivec3 local) const
+int UChunkRelightSnapshot::GetSkyLight(glm::ivec3 p) const
 {
-  const auto it = Light.find(chunk_coord);
-  if (it == Light.end() || !InChunkLocal(local))
-  {
-    return 0;
-  }
-  const uint8_t packed =
-      it->second[local.x + CHUNK_SIZE * (local.y + CHUNK_SIZE * local.z)];
-  return (packed >> 4) & 0x0F;
+  return GetSkyLightLocal(UChunkManager::WorldToChunk(p),
+                          UChunkManager::WorldToLocal(p));
 }
-
-void UChunkRelightSnapshot::ClearChunkLight(glm::ivec3 chunk_coord)
+int UChunkRelightSnapshot::GetBlockLight(glm::ivec3 p) const
 {
-  auto it = Light.find(chunk_coord);
+  return GetBlockLightLocal(UChunkManager::WorldToChunk(p),
+                            UChunkManager::WorldToLocal(p));
+}
+int UChunkRelightSnapshot::GetSkyLightLocal(glm::ivec3 c, glm::ivec3 p) const
+{
+  const auto it = Light.find(c);
+  return it == Light.end() || !InChunkLocal(p)
+             ? 0
+             : UnpackSky(it->second[UChunk::LocalIndex(p)]);
+}
+int UChunkRelightSnapshot::GetBlockLightLocal(glm::ivec3 c, glm::ivec3 p) const
+{
+  const auto it = Light.find(c);
+  return it == Light.end() || !InChunkLocal(p)
+             ? 0
+             : UnpackBlock(it->second[UChunk::LocalIndex(p)]);
+}
+void UChunkRelightSnapshot::SetLightLocal(glm::ivec3 c, glm::ivec3 p, int sky,
+                                          int block)
+{
+  const auto it = Light.find(c);
+  if (it != Light.end() && InChunkLocal(p))
+    it->second[UChunk::LocalIndex(p)] = PackLight(sky, block);
+}
+void UChunkRelightSnapshot::WriteSkyLight(glm::ivec3 p, int level)
+{
+  SetLightLocal(UChunkManager::WorldToChunk(p), UChunkManager::WorldToLocal(p),
+                level, GetBlockLight(p));
+}
+void UChunkRelightSnapshot::WriteBlockLight(glm::ivec3 p, int level)
+{
+  SetLightLocal(UChunkManager::WorldToChunk(p), UChunkManager::WorldToLocal(p),
+                GetSkyLight(p), level);
+}
+void UChunkRelightSnapshot::ClearChunkLight(glm::ivec3 c)
+{
+  const auto it = Light.find(c);
   if (it != Light.end())
-  {
     it->second.fill(0);
-  }
-}
-
-void UChunkRelightSnapshot::SetLightLocal(glm::ivec3 chunk_coord,
-                                          glm::ivec3 local, int sky,
-                                          int block_level)
-{
-  auto it = Light.find(chunk_coord);
-  if (it == Light.end() || !InChunkLocal(local))
-  {
-    return;
-  }
-  const int idx = local.x + CHUNK_SIZE * (local.y + CHUNK_SIZE * local.z);
-  it->second[idx] = static_cast<uint8_t>((std::clamp(block_level, 0, 15) << 4) |
-                                         std::clamp(sky, 0, 15));
 }
 
 UChunkRelightSnapshot UChunkRelightSnapshot::Capture(const UBlockWorld &world,
-                                                    const RelightJobSpec &spec)
+                                                     const RelightJobSpec &spec)
+{
+  return CaptureImpl(world, spec, nullptr);
+}
+
+UChunkRelightSnapshot
+UChunkRelightSnapshot::CaptureSections(const UBlockWorld &world,
+                                       const RelightJobSpec &spec,
+                                       const std::vector<glm::ivec3> &sections)
+{
+  return CaptureImpl(world, spec, &sections);
+}
+
+NameStorageEnvelope UChunkRelightSnapshot::InspectBackingStorage() const noexcept
+{
+  StlSourceStorage out;
+  out.Hash(Blocks);
+  out.Hash(SkyContextBlocks);
+  out.Hash(Light);
+  out.Hash(WriteChunks);
+  out.Hash(ComputeChunks);
+  out.Hash(KnownGeometry);
+  out.VectorBacking(ReadSet);
+  Spec.AddBackingStorage(out);
+  return out.bytes;
+}
+
+UChunkRelightSnapshot
+UChunkRelightSnapshot::CaptureImpl(const UBlockWorld &world,
+                                   const RelightJobSpec &spec,
+                                   const std::vector<glm::ivec3> *sections)
 {
   UChunkRelightSnapshot snapshot;
   snapshot.Spec = spec;
-  std::unordered_set<glm::ivec3, IVec3Hash> coords;
-  for (const glm::ivec3 &block_pos : spec.block_positions)
+  snapshot.InputProfile = world.GetVerticalProfile();
+  snapshot.WorldMaxY = snapshot.InputProfile.MaxY;
+  snapshot.InputLightingConfiguration =
+      world.GetLightingConfigurationIdentity();
+  snapshot.InputContextCaptured = snapshot.InputProfile.IsValid();
+  snapshot.AdmittedInputDomain = RelightCaptureInputDomain::Read(
+      snapshot.InputProfile, snapshot.Spec, sections);
+  if (!snapshot.InputContextCaptured || spec.max_world_y < spec.min_world_y)
+    return snapshot;
+  const int low_y = std::max(spec.min_world_y, snapshot.InputProfile.MinY);
+  const int high_y = std::min(spec.max_world_y, snapshot.InputProfile.MaxY);
+  if (high_y < low_y)
+    return snapshot;
+  std::vector<glm::ivec3> ordered;
   {
-    if (spec.column_center_only)
+    std::unordered_set<glm::ivec3, IVec3Hash> context;
     {
-      CollectCenterColumnChunkCoords(world, block_pos.x, block_pos.z,
-                                     spec.min_world_y, spec.max_world_y, coords);
+      std::unordered_set<glm::ivec3, IVec3Hash> targets;
+      if (sections)
+      {
+        for (const auto c : *sections)
+          if (c.y >= FloorDiv(low_y, CHUNK_SIZE) &&
+              c.y <= FloorDiv(high_y, CHUNK_SIZE))
+            targets.insert(c);
+      }
+      else
+      {
+        for (const auto source : spec.block_positions)
+        {
+          const auto ground = UChunkManager::WorldToChunk(source);
+          const int radius = spec.column_center_only ? 0 : 1;
+          for (int dx = -radius; dx <= radius; ++dx)
+            for (int dz = -radius; dz <= radius; ++dz)
+              for (int cy = FloorDiv(low_y, CHUNK_SIZE);
+                   cy <= FloorDiv(high_y, CHUNK_SIZE); ++cy)
+                targets.insert({ground.x + dx, cy, ground.z + dz});
+        }
+        for (const auto coord : spec.known_air_output_sections)
+          if (snapshot.InputProfile.SliceBounds(coord.y, CHUNK_SIZE) &&
+              !world.GetChunkManager().HasChunk(coord))
+            targets.insert(coord);
+        for (const auto coord : spec.light_sample_output_sections)
+          if (snapshot.InputProfile.SliceBounds(coord.y, CHUNK_SIZE))
+            targets.insert(coord);
+      }
+      snapshot.CaptureTargets = targets.size();
+      for (const auto target : targets)
+      {
+        if (world.GetChunkManager().HasChunk(target) ||
+            (((sections && spec.include_known_air_outputs) ||
+              std::find(spec.known_air_output_sections.begin(),
+                        spec.known_air_output_sections.end(),
+                        target) != spec.known_air_output_sections.end() ||
+              std::find(spec.light_sample_output_sections.begin(),
+                        spec.light_sample_output_sections.end(),
+                        target) != spec.light_sample_output_sections.end()) &&
+             world.CaptureRelightInputStamp(target).missingEvidence ==
+                 MissingChunkEvidence::KnownAir))
+          snapshot.WriteChunks.insert(target);
+        for (int dx = -1; dx <= 1; ++dx)
+          for (int dy = -1; dy <= 1; ++dy)
+            for (int dz = -1; dz <= 1; ++dz)
+            {
+              const auto c = target + glm::ivec3(dx, dy, dz);
+              if (snapshot.InputProfile.SliceBounds(c.y, CHUNK_SIZE))
+                context.insert(c);
+            }
+      }
+    }
+
+    snapshot.ImmediateReads = context.size();
+    if (spec.include_skylight && !context.empty())
+    {
+      const auto started = std::chrono::steady_clock::now();
+      ColumnBottoms bottoms;
+      for (const auto c : context)
+      {
+        auto [it, inserted] = bottoms.try_emplace(glm::ivec3(c.x, 0, c.z), c.y);
+        if (!inserted)
+          it->second = std::min(it->second, c.y);
+      }
+      // Each column contributes one stamp per section from its first halo
+      // section through the top. Preserve separate sorted halo and sky ranges.
+      const int top = snapshot.InputProfile.MaxChunkY(CHUNK_SIZE);
+      size_t read_count = 0;
+      for (const auto &bottom : bottoms)
+      {
+        const size_t height = static_cast<size_t>(top - bottom.second) + 1;
+        if (height > ordered.max_size() - read_count)
+          throw std::length_error("Relight capture coordinate count");
+        read_count += height;
+      }
+      ordered.reserve(read_count);
+      ordered.insert(ordered.end(), context.begin(), context.end());
+      for (const auto &bottom : bottoms)
+        for (int cy = bottom.second; cy <= top; ++cy)
+          if (!context.count({bottom.first.x, cy, bottom.first.z}))
+            ordered.emplace_back(bottom.first.x, cy, bottom.first.z);
+      std::sort(ordered.begin() + snapshot.ImmediateReads, ordered.end(), CoordLess);
+      snapshot.SkyContextCaptureMs = std::chrono::duration<double, std::milli>(
+          std::chrono::steady_clock::now() - started).count();
     }
     else
-    {
-      CollectColumnChunkCoords(world, block_pos.x, block_pos.z, spec.min_world_y,
-                               spec.max_world_y, coords);
-    }
-  }
-  for (const glm::ivec3 &coord : coords)
-  {
-    const UChunk *chunk = world.GetChunkManager().GetChunk(coord);
-    snapshot.ReadSet.push_back(ChunkInputStamp::Capture(coord, chunk));
-    if (!chunk)
-    {
-      continue;
-    }
-    snapshot.Blocks[coord] = chunk->GetData();
-    snapshot.Light[coord] = chunk->GetLightData();
-    ++snapshot.CapturedFullChunks;
-    for (const glm::ivec3 &offset : NEIGHBOR_OFFSETS)
-    {
-      const glm::ivec3 neighbor_coord = coord + offset;
-      if (coords.count(neighbor_coord))
-      {
-        continue;
-      }
-      const UChunk *neighbor = world.GetChunkManager().GetChunk(neighbor_coord);
-      snapshot.ReadSet.push_back(ChunkInputStamp::Capture(
-          neighbor_coord, neighbor, spec.column_center_only));
-      if (!neighbor)
-      {
-        continue;
-      }
-      int axis = 0;
-      if (offset.y != 0)
-      {
-        axis = 1;
-      }
-      else if (offset.z != 0)
-      {
-        axis = 2;
-      }
-      const int face_local = offset[axis] > 0 ? 0 : (CHUNK_SIZE - 1);
-      const int u_axis = (axis + 1) % 3;
-      const int v_axis = (axis + 2) % 3;
-      const glm::ivec3 neighbor_origin = neighbor_coord * CHUNK_SIZE;
-      for (int u = 0; u < CHUNK_SIZE; ++u)
-      {
-        for (int v = 0; v < CHUNK_SIZE; ++v)
-        {
-          glm::ivec3 local(0);
-          local[axis] = face_local;
-          local[u_axis] = u;
-          local[v_axis] = v;
-          snapshot.ShellBlocks[neighbor_origin + local] =
-              neighbor->GetBlockLocal(local);
-        }
-      }
-      if (spec.column_center_only &&
-          snapshot.Light.find(neighbor_coord) == snapshot.Light.end())
-      {
-        // CheapRemesh C2: face-shell neighbor light (BC for center flood), not
-        // full CHUNK_VOLUME memcpy — Apply writes primary only.
-        std::array<uint8_t, CHUNK_VOLUME> face_light{};
-        face_light.fill(0);
-        const auto &src = neighbor->GetLightData();
-        for (int u = 0; u < CHUNK_SIZE; ++u)
-        {
-          for (int v = 0; v < CHUNK_SIZE; ++v)
-          {
-            glm::ivec3 local(0);
-            local[axis] = face_local;
-            local[u_axis] = u;
-            local[v_axis] = v;
-            const int idx =
-                local.x + CHUNK_SIZE * (local.y + CHUNK_SIZE * local.z);
-            face_light[idx] = src[idx];
-          }
-        }
-        snapshot.Light[neighbor_coord] = face_light;
-        ++snapshot.CapturedNeighborLightChunks;
-      }
-    }
+      ordered.assign(context.begin(), context.end());
   }
 
-  if (spec.include_skylight && !coords.empty())
+  const auto sky_begin = ordered.begin() + snapshot.ImmediateReads;
+  std::sort(ordered.begin(), sky_begin, CoordLess);
+  snapshot.ReadSet.reserve(ordered.size());
+  for (auto it = ordered.begin(); it != sky_begin; ++it)
   {
-    const auto sky_context_capture_started = std::chrono::steady_clock::now();
-    // PropagateSkylightColumn scans up to 15 chunk slices above each target
-    // slice to decide whether direct sky reaches it. Capturing only the target
-    // band (plus the one-block shell) made all farther geometry look like air,
-    // so a roof or terrain slice above a partial capture could be ignored.
-    // The top of the requested band is sufficient for every lower target slice:
-    // its 15-chunk scan is contained in that band plus these 15 context slices.
-    // Context chunks are read-only and do not enter Compute's target set.
-    std::unordered_map<glm::ivec3, int, IVec3Hash> top_band_by_column;
-    for (const glm::ivec3 &coord : coords)
+    const auto c = *it;
+    snapshot.ReadSet.push_back(world.CaptureRelightInputStamp(c));
+    const UChunk *chunk = world.GetChunkManager().GetChunk(c);
+    const bool known = chunk || snapshot.ReadSet.back().missingEvidence ==
+                                    MissingChunkEvidence::KnownAir;
+    if (!known)
+      continue;
+    snapshot.KnownGeometry.insert(c);
+    snapshot.ComputeChunks.insert(c);
+    snapshot.Light.emplace(c, LightData{});
+    if (chunk)
     {
-      const glm::ivec3 column(coord.x, 0, coord.z);
-      auto [it, inserted] = top_band_by_column.emplace(column, coord.y);
-      if (!inserted)
-      {
-        it->second = std::max(it->second, coord.y);
-      }
+      if (!chunk->IsAirOnly())
+        snapshot.Blocks.emplace(c, chunk->GetData());
+      if (snapshot.WriteChunks.count(c))
+        ++snapshot.CapturedFullChunks;
+      else
+        ++snapshot.CapturedGeometryHaloChunks;
     }
-    std::unordered_set<glm::ivec3, IVec3Hash> sky_context_coords;
-    for (const auto &entry : top_band_by_column)
+  }
+  if (sky_begin != ordered.end())
+  {
+    const auto started = std::chrono::steady_clock::now();
+    for (auto it = sky_begin; it != ordered.end(); ++it)
     {
-      for (int cy = entry.second + 1;
-           cy <= entry.second + kSkyScanAboveChunkCount; ++cy)
-      {
-        sky_context_coords.emplace(entry.first.x, cy, entry.first.z);
-      }
-    }
-    for (const glm::ivec3 &coord : sky_context_coords)
-    {
-      const UChunk *chunk = world.GetChunkManager().GetChunk(coord);
-      // Geometry-only stamp: lighting edits above must not invalidate the
-      // result, while appearance, removal, reuse, or voxel edits must.
-      snapshot.ReadSet.push_back(
-          ChunkInputStamp::Capture(coord, chunk, false, true));
+      const auto c = *it;
+      snapshot.ReadSet.push_back(world.CaptureRelightInputStamp(c));
+      const UChunk *chunk = world.GetChunkManager().GetChunk(c);
+      if (chunk || snapshot.ReadSet.back().missingEvidence ==
+                       MissingChunkEvidence::KnownAir)
+        snapshot.KnownGeometry.insert(c);
       if (chunk && !chunk->IsAirOnly())
       {
-        snapshot.SkyContextBlocks[coord] = chunk->GetData();
+        snapshot.SkyContextBlocks.emplace(c, chunk->GetData());
         ++snapshot.CapturedSkyContextChunks;
       }
     }
-    snapshot.SkyContextCaptureMs =
+    snapshot.SkyContextCaptureMs +=
         std::chrono::duration<double, std::milli>(
-            std::chrono::steady_clock::now() - sky_context_capture_started)
+            std::chrono::steady_clock::now() - started)
             .count();
   }
   return snapshot;
 }
 
 RelightComputeResult
-UChunkRelightSnapshot::Compute(const UBlockRegistry &registry)
+UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
+                               GpuLightTransportExecutor gpu)
 {
   RelightComputeResult result;
-  result.read_set = ReadSet;
-  result.retry_spec = Spec;
+  result.input_profile = InputProfile;
+  result.input_lighting_configuration = InputLightingConfiguration;
+  result.input_context_captured = InputContextCaptured;
+  result.input_catalog = InputCatalogPinned
+                             ? InputCatalog
+                             : registry.GetDefinitionsCatalogSnapshot();
   result.job_id = Spec.job_id;
-  result.source_block_positions = Spec.block_positions;
   result.finalize_pending_gate = Spec.finalize_pending_gate;
   result.visible_draw_gate_repair = Spec.visible_draw_gate_repair;
   result.include_skylight = Spec.include_skylight;
   result.include_block_light = Spec.include_block_light;
-  if (Blocks.empty())
+  result.work_token = CapturedWorkToken;
+  result.dependency_stamp = CapturedDepStamp;
+  for (const auto &stamp : ReadSet)
+    if (stamp.incarnation == 0 &&
+        stamp.missingEvidence != MissingChunkEvidence::KnownAir)
+      ++result.unknown_input_chunks;
+  for (auto &entry : Light)
+    entry.second.fill(0);
   {
-    return result;
-  }
-
-  std::unordered_set<glm::ivec3, IVec3Hash> relit_set;
-  for (const auto &entry : Blocks)
-  {
-    relit_set.insert(entry.first);
-  }
-  std::vector<glm::ivec3> batch(relit_set.begin(), relit_set.end());
-  RelightChunkCoordsOnGrid(*this, registry, batch, Spec.include_block_light,
-                           Spec.include_skylight);
-
-  bool frontier_unfinished = false;
-  const int frontier_iters = Spec.column_center_only
-                                 ? std::min(Spec.frontier_iterations, 1)
-                                 : Spec.frontier_iterations;
-  for (int iter = 0; iter < frontier_iters; ++iter)
-  {
-    std::unordered_set<glm::ivec3, IVec3Hash> frontier;
-    for (const glm::ivec3 &coord : relit_set)
+    LightMaterials materials(result.input_catalog, registry);
+    bool has_block_frontier = false;
+    if (Spec.include_skylight)
     {
-      for (const glm::ivec3 &offset : NEIGHBOR_OFFSETS)
+      // Carry all 256 incoming columns through each upper section once. Empty
+      // read-only sections cost one lookup, not 4096 per-cell world lookups.
+      ColumnBottoms bottoms;
+      for (const auto c : ComputeChunks)
       {
-        const glm::ivec3 neighbor_coord = coord + offset;
-        if (relit_set.count(neighbor_coord) || !HasChunk(neighbor_coord))
+        auto [it, inserted] = bottoms.try_emplace(glm::ivec3(c.x, 0, c.z), c.y);
+        if (!inserted)
+          it->second = std::min(it->second, c.y);
+      }
+      for (const auto &bottom : bottoms)
+      {
+        std::array<uint8_t, CHUNK_SIZE * CHUNK_SIZE> incoming;
+        incoming.fill(kMaxLightLevel);
+        bool sky_blocked = false;
+        for (int cy = InputProfile.MaxChunkY(CHUNK_SIZE); cy >= bottom.second;
+             --cy)
         {
-          continue;
-        }
-        if (FaceHasLitTransparentVoxel(*this, registry, coord, offset))
-        {
-          frontier.insert(neighbor_coord);
+          const glm::ivec3 c(bottom.first.x, cy, bottom.first.z);
+          if (!IsKnownGeometry(c))
+          {
+            if (!Spec.include_block_light)
+              break;
+            // Keep visiting emitters below the gap without admitting sky.
+            sky_blocked = true;
+            incoming.fill(0);
+            continue;
+          }
+          const auto light = Light.find(c);
+          if (sky_blocked && light == Light.end())
+            continue;
+          const auto *data = GeometryData(c);
+          if (!data && light == Light.end())
+            continue;
+          const auto bounds = InputProfile.SliceBounds(cy, CHUNK_SIZE);
+          if (!bounds)
+            continue;
+          const int base_y = cy * CHUNK_SIZE;
+          auto *output = light == Light.end() ? nullptr : light->second.data();
+          // Known air has no emitters or attenuation. Copy the incoming
+          // levels unchanged, in X-major rows, only within the profile.
+          if (!data)
+          {
+            for (int z = 0; z < CHUNK_SIZE; ++z)
+              for (int y = bounds->first - base_y; y <= bounds->second - base_y; ++y)
+                std::copy_n(incoming.data() + z * CHUNK_SIZE, CHUNK_SIZE,
+                            output + CHUNK_SIZE * (y + CHUNK_SIZE * z));
+            continue;
+          }
+          for (int y = bounds->second - base_y; y >= bounds->first - base_y; --y)
+            for (int z = 0; z < CHUNK_SIZE; ++z)
+            {
+              const int row = CHUNK_SIZE * (y + CHUNK_SIZE * z);
+#if defined(_M_X64) || defined(__x86_64__)
+              if (ScopedPhysicsLight::Active() &&
+                  SeedUniformSkyRow(data->data() + row, materials,
+                                    incoming.data() + z * CHUNK_SIZE,
+                                    output ? output + row : nullptr,
+                                    Spec.include_block_light, has_block_frontier))
+                continue;
+#endif
+              for (int x = 0; x < CHUNK_SIZE; ++x)
+              {
+                auto &level = incoming[x + CHUNK_SIZE * z];
+                const auto &info = materials.Get((*data)[row + x]);
+                if (!info.transparent)
+                  level = 0;
+                if (output)
+                {
+                  const int emission = Spec.include_block_light ? info.emission : 0;
+                  output[row + x] = PackLight(level, emission);
+                  has_block_frontier |= emission > 1;
+                }
+                if (info.liquid && level)
+                  --level;
+              }
+            }
         }
       }
     }
-    if (frontier.empty())
+    else if (Spec.include_block_light)
+      for (const auto c : ComputeChunks)
+      {
+        const auto *data = GeometryData(c);
+        if (!data)
+          continue;
+        const auto light = Light.find(c);
+        for (int y = 0; y < CHUNK_SIZE; ++y)
+        {
+          if (!InputProfile.ContainsY(c.y * CHUNK_SIZE + y))
+            continue;
+          for (int z = 0; z < CHUNK_SIZE; ++z)
+          {
+            const int row = CHUNK_SIZE * (y + CHUNK_SIZE * z);
+            for (int x = 0; x < CHUNK_SIZE; ++x)
+            {
+              const auto &info = materials.Get((*data)[row + x]);
+              if (info.emission && light != Light.end())
+              {
+                light->second[row + x] = PackLight(0, info.emission);
+                has_block_frontier |= info.emission > 1;
+              }
+            }
+          }
+        }
+      }
+    bool dense_complete = false;
+    if (gpu && !Light.empty())
     {
-      break;
+      result.transport = RelightComputeResult::Transport::CpuFallback;
+      auto low = Light.begin()->first, high = low;
+      for (const auto &entry : Light)
+      {
+        low = glm::min(low, entry.first);
+        high = glm::max(high, entry.first);
+      }
+      const uint64_t width = (int64_t(high.x) - low.x + 1) * CHUNK_SIZE;
+      const uint64_t full_height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
+      const uint64_t depth = (int64_t(high.z) - low.z + 1) * CHUNK_SIZE;
+      constexpr uint64_t max_cells = 1u << 20;
+      if (width > max_cells || full_height > max_cells || depth > max_cells ||
+          width * full_height > max_cells || width * full_height * depth > max_cells)
+        result.transport_fallback_reason = "snapshot_dense_domain_over_budget";
+      else
+      {
+        // Direct skylight already followed the full column. From these
+        // seeds each transport step costs at least one level in both
+        // channels, so no light can cross an entire unseeded section.
+        // Leave the original admission bound and all CPU inputs intact.
+        static_assert(CHUNK_SIZE >= kMaxLightLevel);
+        int first_seed = high.y, last_seed = low.y;
+        for (const auto &[coord, cells] : Light)
+        {
+          if (coord.y >= first_seed && coord.y <= last_seed)
+            continue;
+          if (std::any_of(cells.begin(), cells.end(), [](uint8_t cell) { return cell != 0; }))
+          {
+            first_seed = std::min(first_seed, coord.y);
+            last_seed = std::max(last_seed, coord.y);
+          }
+        }
+        if (first_seed <= last_seed)
+        {
+          low.y = std::max(low.y, first_seed - 1);
+          high.y = std::min(high.y, last_seed + 1);
+        }
+        const uint64_t height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
+        const auto in_range = [&](glm::ivec3 coord)
+        { return coord.y >= low.y && coord.y <= high.y; };
+        LightTransportInput input;
+        input.width = static_cast<uint32_t>(width);
+        input.height = static_cast<uint32_t>(height);
+        input.depth = static_cast<uint32_t>(depth);
+        input.seeds.resize(static_cast<size_t>(width * height * depth));
+        // Holes in the sparse compute topology and out-of-profile cells must not
+        // become transparent shortcuts in the bounding box.
+        input.transmission.resize(input.seeds.size(), 0);
+        const auto dense_index = [&](glm::ivec3 coord, int x, int y, int z)
+        {
+          const auto offset = (coord - low) * CHUNK_SIZE;
+          return size_t(offset.x + x) + size_t(width) *
+              (size_t(offset.y + y) + size_t(height) * size_t(offset.z + z));
+        };
+        for (const auto &entry : Light)
+        {
+          if (!in_range(entry.first))
+            continue;
+          const auto *geometry = GeometryData(entry.first);
+          for (int z = 0; z < CHUNK_SIZE; ++z)
+            for (int y = 0; y < CHUNK_SIZE; ++y)
+            {
+              if (!InputProfile.ContainsY(entry.first.y * CHUNK_SIZE + y))
+                continue;
+              const int row = CHUNK_SIZE * (y + CHUNK_SIZE * z);
+              const auto index = dense_index(entry.first, 0, y, z);
+              std::copy_n(entry.second.data() + row, CHUNK_SIZE, input.seeds.data() + index);
+              auto *transmission = input.transmission.data() + index;
+              if (!geometry)
+              {
+                // A captured air section is distinct from an absent tile.
+                std::fill_n(transmission, CHUNK_SIZE, uint8_t{1});
+                continue;
+              }
+              for (int x = 0; x < CHUNK_SIZE; ++x)
+              {
+                const auto &info = materials.Get((*geometry)[row + x]);
+                transmission[x] = !info.transparent ? 0 : info.liquid ? 2 : 1;
+              }
+            }
+        }
+        std::vector<uint8_t> transported;
+        bool transported_ok = false;
+        bool sky_rows = false;
+        try
+        {
+          sky_rows = ScopedPhysicsLight::Active() && TryDenseSkyRows(input, transported);
+          transported_ok = sky_rows || gpu(input, transported, result.transport_work,
+                                           result.transport_fallback_reason);
+        }
+        catch (const std::exception &)
+        {
+          result.transport_fallback_reason = "gpu_transport_exception";
+        }
+        if (transported_ok &&
+            transported.size() == input.seeds.size() &&
+            (sky_rows || (result.transport_work.dispatches && result.transport_work.readbacks)))
+        {
+          // Publish only a complete dense solve. A failed transfer never
+          // overwrites the original seeds needed by the sparse fallback.
+          for (auto &entry : Light)
+          {
+            if (!in_range(entry.first))
+              continue; // all seed and output bytes here are zero
+            for (int z = 0; z < CHUNK_SIZE; ++z)
+              for (int y = 0; y < CHUNK_SIZE; ++y)
+                std::copy_n(transported.data() + dense_index(entry.first, 0, y, z),
+                            CHUNK_SIZE, entry.second.data() + CHUNK_SIZE * (y + CHUNK_SIZE * z));
+          }
+          dense_complete = true;
+          result.transport = sky_rows ? RelightComputeResult::Transport::Cpu
+                                      : RelightComputeResult::Transport::Gpu;
+          if (sky_rows && flight_timing::Active)
+            ++flight_timing::Active->sky_rows;
+          result.transport_fallback_reason.clear();
+        }
+        else if (result.transport_fallback_reason.empty())
+          result.transport_fallback_reason = "invalid_or_incomplete_gpu_readback";
+      }
     }
-    batch.assign(frontier.begin(), frontier.end());
-    RelightChunkCoordsOnGrid(*this, registry, batch, Spec.include_block_light,
-                             Spec.include_skylight);
-    relit_set.insert(frontier.begin(), frontier.end());
-    frontier_unfinished = (iter == frontier_iters - 1);
+    if (!dense_complete)
+    {
+      // Resolve topology once per computation. The flood touches millions of
+      // neighbors in a tall band; world-coordinate hashes in that inner loop can
+      // otherwise dominate the bounded solver. No map is mutated below.
+      std::vector<Tile> tiles;
+      tiles.reserve(Light.size());
+      {
+        TileIndices tile_indices;
+        for (auto &entry : Light)
+        {
+          const auto bounds = InputProfile.SliceBounds(entry.first.y, CHUNK_SIZE);
+          if (!bounds)
+            continue;
+          tile_indices.emplace(entry.first, tiles.size());
+          tiles.push_back({entry.first,
+                           GeometryData(entry.first),
+                           &entry.second,
+                           bounds->first - entry.first.y * CHUNK_SIZE,
+                           bounds->second - entry.first.y * CHUNK_SIZE,
+                           {}});
+        }
+        for (auto &tile : tiles)
+          for (size_t face = 0; face < 6; ++face)
+          {
+            const auto it = tile_indices.find(tile.coord + NEIGHBOR_OFFSETS[face]);
+            if (it != tile_indices.end())
+              tile.neighbors[face] = &tiles[it->second];
+          }
+      }
+      if (Spec.include_skylight)
+      {
+        for (auto &tile : tiles)
+          tile.saturated_sky =
+              std::all_of(tile.light->begin(), tile.light->end(), [](uint8_t packed)
+                          { return UnpackSky(packed) == kMaxLightLevel; });
+        for (auto &tile : tiles)
+          if (tile.saturated_sky)
+            for (size_t face = 0; face < 6; ++face)
+              if (tile.neighbors[face] && !tile.neighbors[face]->saturated_sky)
+              {
+                const auto d = NEIGHBOR_OFFSETS[face];
+                const int axis = d.x != 0 ? 0 : d.y != 0 ? 1 : 2;
+                tile.sky_seed_planes |=
+                    static_cast<uint8_t>(1u << (axis * 2 + (d[axis] > 0 ? 1 : 0)));
+              }
+      }
+      // UChunk::LocalIndex is linear in x, y and z. Derive signed strides
+      // once in the same face order used to build the neighbor links.
+      struct Step { int axis, edge, stride; };
+      std::array<Step, 6> steps;
+      for (size_t face = 0; face < steps.size(); ++face)
+      {
+        const auto d = NEIGHBOR_OFFSETS[face];
+        const int axis = d.x ? 0 : d.y ? 1 : 2;
+        const int scale = axis == 0 ? 1 : axis == 1 ? CHUNK_SIZE : CHUNK_SIZE * CHUNK_SIZE;
+        steps[face] = {axis, d[axis] > 0 ? CHUNK_SIZE - 1 : 0, scale * d[axis]};
+      }
+      const auto flood = [&](bool sky)
+      {
+        auto &work = sky ? result.sky_flood_work : result.block_flood_work;
+        // Each tile already owns CHUNK_VOLUME addressable light bytes, so a
+        // packed tile/local cell index fits in size_t.
+        std::array<std::vector<size_t>, kMaxLightLevel + 1> buckets;
+        size_t pending_nodes = 0;
+        size_t retained_requests = 0;
+        const auto request = [](size_t capacity) {
+          const size_t bytes = capacity * sizeof(size_t);
+          return bytes + NameStorageAlignmentSlack(bytes);
+        };
+        const auto enqueue = [&](const Tile *tile, int local, int level)
+        {
+          auto &bucket = buckets[level];
+          const size_t before = bucket.capacity();
+          bucket.push_back(static_cast<size_t>(tile - tiles.data()) * CHUNK_VOLUME + local);
+          work.peak_pending_nodes = std::max<uint64_t>(work.peak_pending_nodes, ++pending_nodes);
+          const size_t after = bucket.capacity();
+          if (after != before)
+          {
+            // During growth, the new allocation overlaps the old capacity.
+            const size_t next_request = request(after);
+            work.peak_queue_requested_bytes = std::max<uint64_t>(
+                work.peak_queue_requested_bytes, retained_requests + next_request);
+            retained_requests += next_request - request(before);
+          }
+        };
+        for (auto &tile : tiles)
+        {
+          work.saturated_tiles += sky && tile.saturated_sky;
+          if (sky && tile.saturated_sky && tile.sky_seed_planes == 0)
+          {
+            work.candidate_seeds += CHUNK_VOLUME;
+            continue;
+          }
+          for (int i = 0; i < CHUNK_VOLUME; ++i)
+          {
+            const auto packed = (*tile.light)[i];
+            const int level = sky ? UnpackSky(packed) : UnpackBlock(packed);
+            if (level > 1)
+            {
+              ++work.candidate_seeds;
+              // A maximum-light interior cannot improve another cell in this
+              // already saturated tile. Only faces adjoining a darker tile can
+              // initiate useful transport. Mixed tiles are checked below.
+              if (sky && tile.saturated_sky)
+              {
+                const auto planes = tile.sky_seed_planes;
+                if (planes == 0)
+                  continue;
+                const int x = i % CHUNK_SIZE;
+                const int y = (i / CHUNK_SIZE) % CHUNK_SIZE;
+                const int z = i / (CHUNK_SIZE * CHUNK_SIZE);
+                if (!((x == 0 && (planes & 1u)) ||
+                      (x == CHUNK_SIZE - 1 && (planes & 2u)) ||
+                      (y == 0 && (planes & 4u)) ||
+                      (y == CHUNK_SIZE - 1 && (planes & 8u)) ||
+                      (z == 0 && (planes & 16u)) ||
+                      (z == CHUNK_SIZE - 1 && (planes & 32u))))
+                  continue;
+              }
+              else if (sky)
+              {
+                // Transport loses at least one level. A seed surrounded by
+                // levels >= level-1 can never improve them as the flood only
+                // raises light. A later increase still enqueues this cell.
+                // Keep faces for the cross-tile and partial-profile path.
+                constexpr int side = CHUNK_SIZE;
+                constexpr int plane = side * side;
+                const int x = i % side, y = (i / side) % side, z = i / plane;
+                const auto &cells = *tile.light;
+                const int limit = level - 1;
+                if (x > 0 && x < side - 1 && y > 0 && y < side - 1 &&
+                    z > 0 && z < side - 1 &&
+                    UnpackSky(cells[i - 1]) >= limit && UnpackSky(cells[i + 1]) >= limit &&
+                    UnpackSky(cells[i - side]) >= limit && UnpackSky(cells[i + side]) >= limit &&
+                    UnpackSky(cells[i - plane]) >= limit && UnpackSky(cells[i + plane]) >= limit)
+                  continue;
+              }
+              ++work.queued_seeds;
+              enqueue(&tile, i, level);
+            }
+          }
+        }
+        for (int level = kMaxLightLevel; level > 1; --level)
+        {
+          // Propagation only appends to lower levels. Release this level once
+          // consumed while preserving insertion order, including stale seeds.
+          std::vector<size_t> bucket;
+          bucket.swap(buckets[level]);
+          for (const auto cell : bucket)
+          {
+            --pending_nodes;
+            ++work.popped_nodes;
+            Tile *const source_tile = &tiles[cell / CHUNK_VOLUME];
+            const int source_index = static_cast<int>(cell % CHUNK_VOLUME);
+            const auto packed = (*source_tile->light)[source_index];
+            if ((sky ? UnpackSky(packed) : UnpackBlock(packed)) != level)
+              continue;
+            const int x = source_index % CHUNK_SIZE;
+            const int y = (source_index / CHUNK_SIZE) % CHUNK_SIZE;
+            const int z = source_index / (CHUNK_SIZE * CHUNK_SIZE);
+            for (size_t face = 0; face < 6; ++face)
+            {
+              ++work.neighbor_visits;
+              const auto &step = steps[face];
+              Tile *tile = source_tile;
+              int index = source_index + step.stride;
+              const int axis = step.axis == 0 ? x : step.axis == 1 ? y : z;
+              if (axis == step.edge)
+              {
+                tile = tile->neighbors[face];
+                if (!tile)
+                  continue;
+                index -= CHUNK_SIZE * step.stride;
+              }
+              const int next_y = (index / CHUNK_SIZE) % CHUNK_SIZE;
+              if (next_y < tile->min_local_y || next_y > tile->max_local_y)
+                continue;
+              auto &target = (*tile->light)[index];
+              const int current = sky ? UnpackSky(target) : UnpackBlock(target);
+              if (current >= level - 1)
+                continue;
+              const auto &info = materials.Get(
+                  tile->geometry ? (*tile->geometry)[index] : BLOCK_AIR);
+              if (!info.transparent)
+                continue;
+              const int next = level - (sky && info.liquid ? 2 : 1);
+              if (next <= current)
+                continue;
+              target = sky ? PackLight(next, UnpackBlock(target))
+                           : PackLight(UnpackSky(target), next);
+              ++work.propagated_cells;
+              if (next > 1)
+                enqueue(tile, index, next);
+            }
+          }
+          retained_requests -= request(bucket.capacity());
+        }
+      };
+      if (Spec.include_skylight)
+        flood(true);
+      // Level one stays in its own cell and cannot seed a neighbor.
+      if (has_block_frontier)
+        flood(false);
+    }
+    result.inputs_complete = InputContextCaptured && !ReadSet.empty() &&
+                             result.unknown_input_chunks == 0 &&
+                             materials.Complete();
   }
-  result.frontier_unfinished = frontier_unfinished;
-  result.work_token = CapturedWorkToken;
-  result.dependency_stamp = CapturedDepStamp;
-  result.chunks.reserve(relit_set.size());
-  for (const glm::ivec3 &coord : relit_set)
+  // The snapshot is the sole input owner while solver scratch is live.
+  // Make the independent result inputs once the CPU/GPU staging has retired.
+  result.read_set = ReadSet;
+  result.retry_spec = Spec;
   {
-    if (Spec.column_center_only && Blocks.find(coord) == Blocks.end())
+    std::vector<glm::ivec3> targets(WriteChunks.begin(), WriteChunks.end());
+    std::sort(targets.begin(), targets.end(), CoordLess);
+    result.chunks.reserve(targets.size());
+    for (const auto c : targets)
     {
-      continue;
+      const auto it = Light.find(c);
+      if (it == Light.end())
+        continue;
+      auto padded = std::make_shared<SectionLightVolume>();
+      // The padded volume intersects at most three sections per axis. Resolve
+      // each once, then copy contiguous X runs in both X-major layouts.
+      constexpr int radius = SectionLightVolume::Radius;
+      static_assert(radius > 0 && radius <= CHUNK_SIZE);
+      constexpr int edges[] = {-radius, 0, CHUNK_SIZE, CHUNK_SIZE + radius};
+      for (int dz = -1; dz <= 1; ++dz)
+        for (int dy = -1; dy <= 1; ++dy)
+          for (int dx = -1; dx <= 1; ++dx)
+          {
+            const auto source = Light.find(c + glm::ivec3(dx, dy, dz));
+            const int x = edges[dx + 1];
+            const int count = edges[dx + 2] - x;
+            for (int z = edges[dz + 1]; z < edges[dz + 2]; ++z)
+              for (int y = edges[dy + 1]; y < edges[dy + 2]; ++y)
+              {
+                auto *dest = padded->cells.data() + SectionLightVolume::Index(x, y, z);
+                const int world_y = c.y * CHUNK_SIZE + y;
+                if (world_y > InputProfile.MaxY && Spec.include_skylight)
+                  std::fill_n(dest, count, PackLight(kMaxLightLevel, 0));
+                else if (InputProfile.ContainsY(world_y) && source != Light.end())
+                {
+                  const int start = UChunk::LocalIndex(
+                      {x - dx * CHUNK_SIZE, y - dy * CHUNK_SIZE, z - dz * CHUNK_SIZE});
+                  std::copy_n(source->second.data() + start, count, dest);
+                }
+                // Value initialization supplies zero for absent and clipped rows.
+              }
+          }
+      result.chunks.push_back({c, it->second, std::move(padded)});
     }
-    const auto it = Light.find(coord);
-    if (it == Light.end())
+  }
+  if (result.inputs_complete && !result.chunks.empty() &&
+      (result.include_skylight || result.include_block_light) &&
+      ReadSet.size() <= RelightContentCertificate::MaxInputs &&
+      result.chunks.size() <= RelightContentCertificate::MaxOutputs &&
+      std::all_of(ReadSet.begin(), ReadSet.end(),
+                  [&](const ChunkInputStamp &stamp)
+                  {
+                    return stamp.readsContent && !stamp.readsLight &&
+                           IsKnownGeometry(stamp.coord);
+                  }))
+  {
+    auto certificate = std::shared_ptr<RelightContentCertificate>(
+        new RelightContentCertificate);
+    certificate->Stamps = ReadSet;
+    certificate->Profile = result.input_profile;
+    certificate->Configuration = result.input_lighting_configuration;
+    certificate->Catalog = result.input_catalog;
+    certificate->Sky = result.include_skylight;
+    certificate->Block = result.include_block_light;
+    certificate->Contents.reserve(ReadSet.size());
+    std::array<const Geometry *, 4> sections;
+    std::array<size_t, 4> indices;
+    size_t pending = 0;
+    for (const auto &stamp : ReadSet)
     {
-      continue;
+      const auto *blocks = GeometryData(stamp.coord);
+      const size_t index = certificate->Contents.size();
+      certificate->Contents.push_back({stamp.coord, SectionGeometryContentHash(nullptr)});
+      if (!blocks)
+        continue;
+      sections[pending] = blocks;
+      indices[pending++] = index;
+      if (pending == sections.size())
+      {
+        const auto sums = GeometryHashes(sections);
+        for (size_t j = 0; j < pending; ++j)
+          certificate->Contents[indices[j]].content = sums[j];
+        pending = 0;
+      }
     }
-    RelightChunkLightData chunk_data;
-    chunk_data.coord = coord;
-    chunk_data.light_packed = it->second;
-    result.chunks.push_back(std::move(chunk_data));
+    for (size_t j = 0; j < pending; ++j)
+      certificate->Contents[indices[j]].content = SectionGeometryContentHash(sections[j]);
+
+    size_t i = 0;
+    for (; i + 1 < result.chunks.size(); i += 2)
+    {
+      const auto &a = result.chunks[i];
+      const auto &b = result.chunks[i + 1];
+      const auto sums = PaddedLightHashes(*a.padded_light, *b.padded_light);
+      certificate->Outputs.emplace(a.coord, std::array<uint64_t, 2>{sums[0], sums[1]});
+      certificate->Outputs.emplace(b.coord, std::array<uint64_t, 2>{sums[2], sums[3]});
+    }
+    if (i < result.chunks.size())
+    {
+      const auto &data = result.chunks[i];
+      certificate->Outputs.emplace(
+          data.coord, std::array<uint64_t, 2>{
+                          SectionLightDomainHash(*data.padded_light, 0),
+                          SectionLightDomainHash(*data.padded_light, 1)});
+    }
+    result.content_certificate = std::move(certificate);
+  }
+  if (!Light.empty())
+  {
+    using Transport = RelightComputeResult::Transport;
+    auto &counter = result.transport == Transport::Gpu ? gpuCompleted
+                  : result.transport == Transport::CpuFallback ? fallbackCompleted
+                  : cpuCompleted;
+    counter.fetch_add(1, std::memory_order_relaxed);
   }
   return result;
 }
-
 } // namespace cutum

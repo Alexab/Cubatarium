@@ -1,20 +1,41 @@
+#include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "App/Platform/AppRunner.h"
+#include "World/Lighting/ChunkRelightSnapshot.h"
+#include "App/CatalogApplyEntry.h"
+#include "Gui/Core/GuiContext.h"
+#include "App/Diagnostics/DiagnosticFlightController.h"
+#include "App/Diagnostics/DiagnosticFlightReplay.h"
+#include "App/Diagnostics/DiagnosticWorldActions.h"
 #include "App/Platform/CreatureQaCapture.h"
 #include "App/Platform/FlightSimHarness.h"
+#include "App/Platform/FlightMountSupportProbe.h"
+#include "App/Platform/FlightCaptureGpuCheckpoint.h"
+#include "App/Platform/FlightCaptureStorageReport.h"
 #include "App/Platform/SampleProfiler.h"
 #include "Core/StallTimer.h"
 #include "Core/UiPump.h"
+#include "Core/Memory/StlSourceStorage.h"
+#include <charconv>
+#include <string_view>
 #include "Creatures/Locomotion/CreatureLocomotionController.h"
 #include "Game/CreatureVisualQaSpawner.h"
 #include "Game/ModePolicy.h"
 #include "Render/Camera/CameraBasisLogic.h"
 #include "Render/GlIncludes.h"
+#include "World/Chunks/ChunkResidencyTrace.h"
+#include "World/Chunks/KnownAirTerrainSlice.h"
 #include "World/Diagnostics/MeshAuditDiagnostics.h"
 #include <fstream>
+#include <string_view>
+#include <unordered_set>
 #if !defined(__ANDROID__)
 #include "App/Platform/HumanMotionQa.h"
 #endif
 #include "App/Platform/CreatureQaWorldUserProbe.h"
+#include "App/Platform/SaveErrorUiProbe.h"
+#include "App/Platform/TerrainSaveFailureProbe.h"
+#include "App/Platform/ColumnRecordWritersProbe.h"
+#include "App/Platform/CatalogRuntimeDomainProbe.h"
 #include "Game/CreatureVisualQaPlacement.h"
 
 #include "App/Application.h"
@@ -23,7 +44,11 @@
 #include "World/Diagnostics/MovementDiagnosticsRecorder.h"
 #include "World/Objects/ObjectLibrary.h"
 #if !defined(__ANDROID__)
+#include "App/Platform/DesktopShutdownCheckpoint.h"
+#include "App/Platform/StreamingSchedulerReinitProbe.h"
 #include "App/Platform/DesktopPlatformWindow.h"
+#include "App/Platform/FlightMenuCycles.h"
+#include "App/Platform/FlightSaveProgress.h"
 #include "App/Platform/GlfwKeyCompat.h"
 #include "App/Platform/InputManager.h"
 #endif
@@ -52,6 +77,8 @@
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/World.h"
 #include "World/Core/WorldLoadDiagnostics.h"
+#include "World/Diagnostics/FlightFrameTiming.h"
+#include <locale>
 #include "World/Diagnostics/FramePerfMonitor.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Mesh/WorldMeshService.h"
@@ -76,6 +103,134 @@
 
 namespace cutum
 {
+static bool LauncherRowsCurrent(const CatalogLauncherRootsView &launcher,const CatalogApplyEntry &entry,
+                                uint64_t *coverage=nullptr)
+{
+  const auto *world=launcher.world.get();
+  if (!world || !entry.external.Matches(entry.live,entry.domain.escaped_root_slots,
+                                        WorldGenPublicationHistory::Capacity)) return false;
+  const auto workers=CatalogWorkerSources::Read(std::array<const UWorld *,1>{world});
+  if (!workers || !entry.RowsMatch(*workers,coverage)) return false;
+  const auto &d=entry.domain;
+  LightFieldOwnerSource light;
+  const auto credits=UPipelineAdmission::Get().ReadReservations();
+  return light.Add(world->GetBlockWorld().GetChunkManager()) && d.installed_fields==light.fields &&
+      d.no_surface_proofs==SectionNoSurfaceProof::Owners().slots &&
+      d.capture_snapshots==CatalogMeshSources::Captures && d.awaiting_results==CatalogMeshSources::Awaiting &&
+      d.pending_gpu==credits.gpu_pending_limit/CatalogMeshSources::PacketMinimum &&
+      credits.work_slot_limit==d.shared_work_slots && credits.work_slots<=credits.work_slot_limit &&
+      credits.snapshot_bytes<=credits.snapshot_limit && credits.result_bytes<=credits.result_limit &&
+      credits.gpu_pending_bytes<=credits.gpu_pending_limit;
+}
+
+static bool ReadLauncherCallbacks(const CatalogLauncherRootsView &launcher,
+                                  const ExecutingApplicationAction::PackSources &expected,
+                                  CatalogCallbackOwners &out)
+{
+  if (!launcher.core || !*launcher.core || !launcher.world || !launcher.geometry ||
+      !launcher.application || !*launcher.application) return false;
+  const auto &app=**launcher.application;
+  const auto &world=*launcher.world;
+  const auto *geometry=launcher.geometry->GetWorldForStorage()==&world ? launcher.geometry.get() : nullptr;
+  AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
+  const auto members=world.InspectStoredMemberCallbacks(geometry,&app,phase,true);
+  const auto operations=app.InspectOperationStorage(phase,true);
+  const auto active=ExecutingApplicationAction::Join(app,phase,operations,members);
+  const auto packs=ExecutingApplicationAction::Packs(app,operations);
+  if (!active || !packs || !(*packs==expected)) return false;
+  const auto ui=app.InspectWidgetCallbacks(phase);
+  if (!ui.supported) return false;
+  const auto owned=world.InspectOwnedGeneratorsAndCallbacks(launcher.core->get(),&app,true);
+  return out.Capture(members,owned,ui,*active,&app.GetGui(),app.GetGui().GetScreen()) &&
+      phase.IsOpen() && packs->Covered(out.total);
+}
+
+static bool LauncherResourcesCurrent(const void *source,const CatalogApplyEntry &entry)
+{
+  const auto &launcher=*static_cast<const CatalogLauncherRootsView *>(source);
+  if (!launcher.world || !launcher.application || !*launcher.application ||
+      (*launcher.application)->StartupSucceeded()!=(entry.source==CatalogApplyEntry::Source::Members))
+    return false;
+  const auto proofs=SectionNoSurfaceProof::Owners();
+  CatalogCallbackOwners now;
+  if (!entry.worldHistory.Same(CatalogWorldHistory::Read(*launcher.world)) ||
+      !ReadLauncherCallbacks(launcher,entry.actionPacks,now) ||
+      !entry.callbackOwners.Same(now) || entry.callbacks!=now.total ||
+      !LauncherRowsCurrent(launcher,entry)) return false;
+  const auto &p=entry.publications;
+  const auto maps=launcher.world->GetBlockRegistry().ReadMapSource();
+  const auto &wrappers=entry.wrappers;
+  if (!wrappers.Total(entry.domain.resource_roots) || wrappers.identity!=maps.identity ||
+      wrappers.revision!=maps.revision || wrappers.registry!=maps.UniqueBytes() ||
+      bool(wrappers.independentBase)==p.sharedBase) return false;
+  const auto library=ReadPrefabLibraryInputFamily(launcher.objects);
+  const auto cpu=ReadCpuTextureInputFamily(launcher.bases);
+  const auto gpu=ReadGpuPublicationInputFamily(launcher.cubes);
+  if (p.identities!=std::array<uintptr_t,4>{reinterpret_cast<uintptr_t>(launcher.objects.get()),
+      reinterpret_cast<uintptr_t>(launcher.bases.get()),reinterpret_cast<uintptr_t>(launcher.cubes.get()),
+      gpu.Stamp().child_identity} || p.versions!=std::array<uint64_t,4>{library.Stamp().revision,
+      cpu.Stamp().revision,gpu.Stamp().revision,gpu.Stamp().child_revision} ||
+      p.sharedBase!=gpu.HasPeer(cpu)) return false;
+  return proofs.Current() && entry.revisions==std::array<uint64_t,8>{
+      ManagedCatalogDocument::ReadLive().revision,CatalogNameBuffer::Read().revision,
+      CooperativeSettingsStorage::Read().revision,PrefabPublicationHistory::Read().revision,
+      DefinitionPublicationStorage::Read().revision,proofs.revision,
+      launcher.world->GetWorldGenInputState().SettingsRevision(),GenerationTextStorage::Read().revision};
+}
+
+static bool ReadLauncherCatalog(const void *source,CatalogApplyEntry &entry)
+{
+  const auto &launcher=*static_cast<const CatalogLauncherRootsView *>(source);
+  if (!launcher.core || !*launcher.core || !launcher.application || !*launcher.application) return false;
+  const auto &app=**launcher.application;
+  CatalogResourceProjection::Stage stage{};
+  const bool read=CatalogResourceProjection::WithCurrentSources(**launcher.core,app,launcher,
+      [&](const CatalogMemberProjection &members,const CatalogResourceProjection &resources) {
+        if (members.loaderRevision!=entry.builds.revision ||
+            members.candidateRevision!=entry.builds.candidateRevision || !resources.callbacksKnown ||
+            resources.observed.supplied_families!=CatalogOwnerProfileBinding::AllFamilies) return false;
+        entry.slots=members.slots;
+        entry.total=members.total;
+        entry.domain=members.threads.domain;
+        entry.threadEpoch=members.threads.epoch;
+        entry.profile=resources.observed;
+        entry.worldHistory=CatalogWorldHistory::Read(*launcher.world);
+        const auto &stamp=resources.mergeStamp;
+        entry.mergeOrigin={reinterpret_cast<uintptr_t>((*launcher.core)->GetBlockMergeRegistry().get()),
+            stamp.child_identity,stamp.revision,stamp.child_revision,
+            resources.publications.cacheIds,resources.publications.cacheRevisions};
+        if (!ReadLauncherCallbacks(launcher,resources.actionPacks,entry.callbackOwners) ||
+            entry.callbackOwners.memberBytes!=resources.callbackBytes ||
+            entry.callbackOwners.actions.additional!=resources.actions.additional ||
+            entry.callbackOwners.widgets.bytes!=resources.widgets.bytes) return false;
+        entry.callbacks=entry.callbackOwners.total;
+        entry.source=app.StartupSucceeded() ? CatalogApplyEntry::Source::Members : CatalogApplyEntry::Source::Bootstrap;
+        entry.revisions={resources.documents.revision,resources.retainedNames.revision,
+            resources.cooperative.revision,resources.retiredPrefabs.revision,resources.definitions.revision,
+            resources.proofRevision,resources.worldRevision,resources.generationText.revision};
+        entry.definitions=resources.definitions.count;
+        entry.gpuDefinition=resources.currentDefinition;
+        entry.otherDefinitions=resources.otherDefinitions;
+        entry.separateDefinition=resources.separateDefinition;
+        entry.publications={resources.publicationVersions,
+            {reinterpret_cast<uintptr_t>(launcher.objects.get()),reinterpret_cast<uintptr_t>(launcher.bases.get()),
+             reinterpret_cast<uintptr_t>(launcher.cubes.get()),resources.gpuChild},
+            resources.bytes[1],resources.bytes[2],resources.bytes[3],resources.sharedBase};
+        entry.actionPacks=resources.actionPacks;
+        entry.live=resources.live;
+        const auto &v=members.versions;
+        entry.external={v.packs,v.features,v.refs,v.detachedRegistries,v.detachedImages,
+            v.detachedDiagnostics,resources.documents.owners,v.parentAliases,v.detachedAliases};
+        entry.producers={resources.generationDispatch.workers,resources.meshDispatch.workers,
+            resources.captureDispatch.workers,resources.relightDispatch.workers,
+            resources.ioDispatch.workers,members.threads.shells.requested_upper};
+        entry.wrappers=resources.wrappers;
+        return LauncherRowsCurrent(launcher,entry,&entry.checkedRows);
+      },&stage);
+  entry.stage=static_cast<unsigned>(stage);
+  return read;
+}
+
 static std::string EscapeFlightReportJson(const std::string &s)
 {
 
@@ -91,6 +246,61 @@ static std::string EscapeFlightReportJson(const std::string &s)
   }
   return out;
 }
+
+// The launcher outlives this borrowed handler. Keep its only dynamic text
+// storage stable across PollEvents, all catalog phases and texture upload.
+class StartupProgress final
+{
+  IUPlatformWindow &window;
+  UTextRenderer &renderer;
+  std::string line;
+  bool Paint(const char *label,float fraction)
+  {
+    window.PollEvents();
+    const auto size=window.GetFramebufferSize();
+    if (size.x<=0 || size.y<=0) return false;
+    renderer.SetWindowSize(size.x,size.y);
+    glViewport(0,0,size.x,size.y);
+    glClearColor(0.06f,0.07f,0.09f,1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    const float h=static_cast<float>(size.y);
+    renderer.RenderTextCentered("Cubatarium",h*0.58f,1.6f);
+    const std::string_view text=label ? label : "Loading";
+    line.assign(text.data(),(std::min)(text.size(),size_t{48}));
+    if (fraction>=0)
+    {
+      char digits[4];
+      const auto percent=static_cast<int>((std::min)(fraction,1.0f)*100.0f);
+      const auto end=std::to_chars(digits,digits+sizeof(digits),percent).ptr;
+      line.push_back(' ');
+      line.append(digits,end);
+      line.push_back('%');
+    }
+    renderer.RenderTextCentered(line,h*0.46f,0.8f,glm::vec3(0.7f,0.75f,0.8f));
+    window.SwapBuffers();
+    return true;
+  }
+public:
+  StartupProgress(IUPlatformWindow &w,UTextRenderer &t):window(w),renderer(t)
+  {
+    line.reserve(64);
+    StlSourceStorage storage;
+    storage.Text(line);
+    size_t bytes=0;
+#if !defined(__ANDROID__)
+    if (typeid(w)==typeid(UDesktopPlatformWindow) && storage.bytes.supported && !storage.bytes.overflow)
+      bytes=storage.bytes.requested;
+#endif
+    UBlockingWorkPump::Attach(this,[](void *ctx,const char *label,float fraction) {
+      return static_cast<StartupProgress *>(ctx)->Paint(label,fraction);
+    },bytes);
+    try { UBlockingWorkPump::Pump("Starting"); }
+    catch (...) { UBlockingWorkPump::Clear(); throw; }
+  }
+  StartupProgress(const StartupProgress &)=delete;
+  StartupProgress &operator=(const StartupProgress &)=delete;
+  ~StartupProgress() { UBlockingWorkPump::Clear(); }
+};
 
 int RunCubatarium(IUPlatformWindow &window, IUPlatformPaths &paths)
 {
@@ -138,36 +348,8 @@ int RunCubatarium(IUPlatformWindow &window, IUPlatformPaths &paths)
     // Startup does a lot of unavoidable main-thread work (pack merge, block
     // texture build). Keep the window responsive and show what is going on
     // instead of presenting a frozen blank window.
-    UBlockingWorkPump::Install(
-        [&window, text_renderer](const char *label, float fraction)
-        {
-          window.PollEvents();
-          const glm::ivec2 size = window.GetFramebufferSize();
-          if (size.x <= 0 || size.y <= 0)
-          {
-            return;
-          }
-          text_renderer->SetWindowSize(size.x, size.y);
-          glViewport(0, 0, size.x, size.y);
-          glClearColor(0.06f, 0.07f, 0.09f, 1.0f);
-          glClear(GL_COLOR_BUFFER_BIT);
-          const float h = static_cast<float>(size.y);
-          text_renderer->RenderTextCentered("Cubatarium", h * 0.58f, 1.6f);
-          std::string line = label ? label : "Loading";
-          if (fraction >= 0.0f)
-          {
-            line += "  " + std::to_string(static_cast<int>(fraction * 100.0f)) +
-                    "%";
-          }
-          text_renderer->RenderTextCentered(line, h * 0.46f, 0.8f,
-                                            glm::vec3(0.7f, 0.75f, 0.8f));
-          window.SwapBuffers();
-        });
-    struct PumpGuard
-    {
-      ~PumpGuard() { UBlockingWorkPump::Clear(); }
-    } pump_guard;
-    UBlockingWorkPump::Pump("Starting", -1.0f);
+    std::optional<StartupProgress> progress;
+    progress.emplace(window,*text_renderer);
     auto geometry_engine = std::make_shared<UGeometryEngine>(
         world, texture_base_instance, texture_cube_instance, text_renderer);
     CubatariumLogInfo("App", "Initializing geometry engine...");
@@ -197,7 +379,10 @@ int RunCubatarium(IUPlatformWindow &window, IUPlatformPaths &paths)
 
     StallStageMark("UCore+Application ctor");
     CubatariumLogInfo("App", "Starting application...");
+    const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
+    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog,LauncherResourcesCurrent);
     application->Startup(paths.ResolveWritable("config.json").string());
+    WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"desktop","menu");
     if (!application->StartupSucceeded())
     {
       CubatariumLogError("App",
@@ -216,7 +401,7 @@ int RunCubatarium(IUPlatformWindow &window, IUPlatformPaths &paths)
     }
 
     StallStageMark("Startup.tail");
-    UBlockingWorkPump::Clear();
+    progress.reset();
     window.Run();
 
     try
@@ -324,7 +509,10 @@ int RunEnterGameSmoke(IUPlatformPaths &paths, int in_game_frames)
         geometry_engine->GetShaderManager(), block_definitions);
     window.SetApplication(application);
 
+    const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
+    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog,LauncherResourcesCurrent);
     application->Startup(paths.ResolveWritable("config.json").string());
+    WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"enter-game-smoke","menu");
     if (!application->StartupSucceeded())
     {
       std::cerr << "enter-game-smoke: startup failed" << std::endl;
@@ -354,6 +542,7 @@ int RunEnterGameSmoke(IUPlatformPaths &paths, int in_game_frames)
           if (application->GetState() == AppState::InGame)
           {
             ++ingame_frames_seen;
+            if(ingame_frames_seen==1)WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"enter-game-smoke","in-game");
           }
           return ingame_frames_seen >= in_game_frames;
         });
@@ -492,7 +681,10 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
         geometry_engine->GetShaderManager(), block_definitions);
     window.SetApplication(application);
 
+    const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
+    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog,LauncherResourcesCurrent);
     application->Startup(paths.ResolveWritable("config.json").string());
+    WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"autoload","menu");
     if (!application->StartupSucceeded())
     {
       std::cerr << "autoload-last-world: startup failed" << std::endl;
@@ -579,6 +771,7 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
               }
             }
             ++ingame_frames_seen;
+            if(ingame_frames_seen==1)WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"autoload","in-game");
             if (ingame_frames_seen >= opt.InGameFrames)
             {
               exit_reason = "ingame_ok";
@@ -1600,6 +1793,10 @@ static float ResolveFlightCruiseEyeY(const FlightSimOptions &options, UWorld &w,
 {
   constexpr float kCruiseEyeCeilSlack = 16.f;
 
+  if (options.StrictNoRelocation)
+  {
+    return 0.0f;
+  }
   if (options.CruiseEyeY <= 0.0f && options.MinAltitudeAboveSea <= 0.0f)
   {
     return 0.0f;
@@ -1632,8 +1829,149 @@ static float ResolveFlightCruiseEyeY(const FlightSimOptions &options, UWorld &w,
   return target;
 }
 
+static auto FlightSegmentProbe(const std::shared_ptr<UWorld> &world, bool diagnostic_walking)
+{
+  return [world, diagnostic_walking, capsule = PlayerCapsule::Standing(),
+          known_air = std::unordered_map<glm::ivec3, bool, IVec3Hash>{}]
+      (glm::vec3 from, glm::vec3 to) mutable
+  {
+    const float span = glm::length(to - from);
+    const int count =
+        std::max(1, static_cast<int>(std::ceil(span / 0.4f)));
+    for (int sample = 1; sample <= count; ++sample)
+    {
+      const glm::vec3 at =
+          from + (to - from) * (static_cast<float>(sample) /
+                                static_cast<float>(count));
+      if (capsule.feetY(at) <
+          world->GetProceduralSettings().MinHeight)
+        return DiagnosticSegmentState::Blocked;
+      const glm::vec3 center = capsule.centerFromEye(at);
+      const glm::ivec3 low = UChunkManager::WorldToChunk(
+          glm::ivec3(glm::floor(center - capsule.halfExtents() +
+                                glm::vec3(0.5001f))));
+      const glm::ivec3 high = UChunkManager::WorldToChunk(
+          glm::ivec3(glm::floor(center + capsule.halfExtents() +
+                                glm::vec3(0.4999f))));
+      for (int y = low.y; y <= high.y; ++y)
+        for (int z = low.z; z <= high.z; ++z)
+          for (int x = low.x; x <= high.x; ++x)
+          {
+            const glm::ivec3 coord(x, y, z);
+            if (world->GetBlockWorld().GetChunkManager().HasChunk(
+                    coord))
+              continue;
+            const auto [it, inserted] =
+                known_air.try_emplace(coord, false);
+            if (inserted)
+              it->second = IsKnownAirTerrainSlice(*world, coord);
+            if (!it->second)
+              return DiagnosticSegmentState::Unknown;
+          }
+      const bool supported = world->HasGroundSupport(at, capsule);
+      if (world->CheckCollision(at, capsule) ||
+          (diagnostic_walking ? !supported : supported))
+        return DiagnosticSegmentState::Blocked;
+    }
+    return DiagnosticSegmentState::Clear;
+  };
+}
+
 int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
 {
+  if (options.StrictNoRelocation && options.TeleportToCruiseStart)
+  {
+    std::cerr << "flight-sim: strict route cannot teleport" << std::endl;
+    return 1;
+  }
+  DiagnosticFlightController diagnostic_bot;
+  std::vector<DiagnosticWorldAction> world_actions;
+  unsigned world_actions_after_waypoints = 0;
+  bool startup_observation = false;
+  bool diagnostic_walking = false;
+  nlohmann::json diagnostic_replay_route;
+  if (!options.DiagnosticRoutePath.empty())
+  {
+    if (!options.StrictNoRelocation || !options.Fly || options.BreakStandMode ||
+        options.YawSweepMode || options.ReverseCourseAfterSec > 0.0 ||
+        options.DivePhaseSec > 0.0 || !options.AssetGalleryManifest.empty())
+    {
+      std::cerr << "flight-sim: diagnostic routes require exclusive strict "
+                   "flight control\n";
+      return 1;
+    }
+    try
+    {
+      std::ifstream input(options.DiagnosticRoutePath);
+      const auto route = nlohmann::json::parse(input);
+      if (route.value("record_replay", false))
+        diagnostic_replay_route = route;
+      world_actions = ParseDiagnosticWorldActions(route, options.WorldName);
+      if (!world_actions.empty())
+        world_actions_after_waypoints =
+            DiagnosticWorldActionAfterWaypoints(route.at("world_actions"));
+      if (route.value("schema", "") != "diagnostic-flight-route.v1" ||
+          !route.at("waypoints").is_array() ||
+          (route.at("waypoints").empty() &&
+           route.value("purpose", "") != "startup_observation") ||
+          route.at("waypoints").size() > 256)
+        throw std::runtime_error(
+            "invalid diagnostic route schema or waypoint count");
+      const auto movement_mode = route.value("movement_mode", "fly");
+      if (movement_mode != "fly" && movement_mode != "walk")
+        throw std::runtime_error("diagnostic movement_mode must be fly or walk");
+      diagnostic_walking = movement_mode == "walk";
+      startup_observation = route.value("purpose", "") == "startup_observation";
+      if (startup_observation && !route.at("waypoints").empty())
+        throw std::runtime_error("startup observation must have no waypoints");
+      std::vector<DiagnosticFlightWaypoint> waypoints;
+      for (const auto &point : route.at("waypoints"))
+      {
+        const auto &position = point.at("position");
+        if (!position.is_array() || position.size() != 3)
+          throw std::runtime_error(
+              "waypoint position must have three coordinates");
+        DiagnosticFlightWaypoint waypoint;
+        for (int axis = 0; axis < 3; ++axis)
+        {
+          waypoint.position[axis] = position.at(axis).get<float>();
+          if (!std::isfinite(waypoint.position[axis]))
+            throw std::runtime_error("waypoint coordinates must be finite");
+        }
+        waypoint.inspect = point.value("inspect", true);
+        if (point.contains("inspection_targets"))
+        {
+          const auto &targets = point.at("inspection_targets");
+          if (!targets.is_array() || targets.size() > 8)
+            throw std::runtime_error(
+                "at most eight inspection targets allowed");
+          for (const auto &target : targets)
+          {
+            if (!target.is_array() || target.size() != 3)
+              throw std::runtime_error(
+                  "inspection target must have three coordinates");
+            glm::vec3 value;
+            for (int axis = 0; axis < 3; ++axis)
+            {
+              value[axis] = target.at(axis).get<float>();
+              if (!std::isfinite(value[axis]))
+                throw std::runtime_error("inspection target must be finite");
+            }
+            waypoint.inspectionTargets.push_back(value);
+          }
+        }
+        waypoints.push_back(waypoint);
+      }
+      diagnostic_bot.SetRoute(std::move(waypoints),
+                              route.value("relative", false), !diagnostic_walking);
+    }
+    catch (const std::exception &error)
+    {
+      std::cerr << "flight-sim: invalid diagnostic route: " << error.what()
+                << '\n';
+      return 1;
+    }
+  }
   // Harness-only move-speed scale lives in locomotion as a plain hook; the
   // App layer owns reading the env var (audit M7).
   CreatureMoveSpeedScaleOverride() = FlightSimMoveSpeedScale();
@@ -1672,19 +2010,39 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
     safety_timeout = in_game_seconds + 30.0;
   }
 
+  const bool normalShutdown = options.NormalShutdown;
+  const char *fast_generation_exit_path = normalShutdown
+      ? nullptr : std::getenv("CUBA_FLIGHT_QA_FAST_GENERATION_EXIT");
+  std::shared_ptr<FastGenerationExitProbe> fast_generation_exit;
+  std::string fast_generation_flight_run_id;
+  std::optional<DesktopShutdownCheckpoint> shutdownCheckpoint;
+  if (normalShutdown)
+  {
+    auto &checkpoint = shutdownCheckpoint.emplace();
+    checkpoint.beforeWindow = ReadWindowsMemoryCheckpoint(WindowsMemoryDetail::ModuleImages, &checkpoint.tlsHistory);
+  }
   UDesktopPlatformWindow window;
+  const char *qhdReport = std::getenv("CUBA_FLIGHT_QHD_REPORT");
+  const bool qhd = qhdReport && *qhdReport;
+  const int flightWidth = qhd ? 2560 : 1280;
+  const int flightHeight = qhd ? 1440 : 720;
   const bool ok = options.VisibleWindow
-                      ? window.Initialize(1280, 720, "flight-sim")
-                      : window.InitializeHidden(1280, 720, "flight-sim");
+                      ? window.Initialize(flightWidth, flightHeight, "flight-sim")
+                      : window.InitializeHidden(flightWidth, flightHeight, "flight-sim");
   if (!ok)
   {
     std::cerr << "flight-sim: failed to initialize window" << std::endl;
     return 1;
   }
+  if (shutdownCheckpoint)
+    shutdownCheckpoint->afterWindow = ReadWindowsMemoryCheckpoint(WindowsMemoryDetail::ModuleImages,
+                                                                  &shutdownCheckpoint->tlsHistory);
   // Long loads exceed the 60s autosave interval; firing save on first InGame
   // frame starves streaming (wall≈3s) and invalidates travel/stop gates.
   window.SetAutosaveEnabled(false);
 
+  std::filesystem::path shutdownReportPath;
+  int result = 1;
   try
   {
     IUPlatformPaths::SetGlobal(
@@ -1704,7 +2062,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       std::cerr << "flight-sim: text renderer init failed" << std::endl;
       return 1;
     }
-    text_renderer->SetWindowSize(1280, 720);
+    text_renderer->SetWindowSize(flightWidth, flightHeight);
 
     auto geometry_engine = std::make_shared<UGeometryEngine>(
         world, texture_base_instance, texture_cube_instance, text_renderer);
@@ -1729,7 +2087,19 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
         geometry_engine->GetShaderManager(), block_definitions);
     window.SetApplication(application);
 
+    const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
+    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog,LauncherResourcesCurrent);
+    std::optional<StartupProgress> progress;
+    if (const auto *flag=std::getenv("CUBA_STARTUP_PROGRESS"); flag && std::string_view(flag)=="1")
+      progress.emplace(window,*text_renderer);
     application->Startup(paths.ResolveWritable("config.json").string());
+    progress.reset();
+    WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"flight","menu");
+    // Opt-in diagnostics only. A first-frame sample misses lazily loaded models.
+    const auto *visualPhases = std::getenv("CUBA_CATALOG_VISUAL_PHASES");
+    const auto *domainDir = std::getenv("CUBA_CATALOG_RUNTIME_DOMAIN");
+    const bool sampleVisualPhases = visualPhases && std::string_view(visualPhases) == "1" &&
+                                    domainDir && *domainDir;
     if (!application->StartupSucceeded())
     {
       std::cerr << "flight-sim: startup failed" << std::endl;
@@ -1777,9 +2147,180 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
     double last_break_request_sec = -1.0e9;
     int break_requests = 0;
     int ingame_frames_seen = 0;
+    // StopPredicate runs before each update. Attribute the completed frame
+    // to the input supplied at the previous callback, even when motion stalls.
+    const char *timing_env = std::getenv("CUBA_FLIGHT_FRAME_TIMINGS");
+    const bool record_timing = !options.DiagnosticRoutePath.empty() &&
+        timing_env && timing_env[0] == '1' && timing_env[1] == '\0';
+    struct FlightInterval
+    {
+      int frame;
+      double wall, time;
+      bool forward, stopped;
+      glm::vec3 eye;
+      double physics, move, block, drain, stream, mesh, render;
+      flight_timing::BlockPhases phases;
+      int blocked, missing, distance, holes, pending, underfeet;
+    };
+    flight_timing::Scope timing_scope(record_timing);
+    std::vector<FlightInterval> intervals;
+    constexpr size_t max_intervals = 65536;
+    if (record_timing)
+      intervals.reserve(max_intervals);
+    bool previous_forward = false;
+    bool previous_stop = false;
+    double bot_terminal_time = -1.0;
+    double bot_last_trace_time = -1.0;
+    DiagnosticFlightState bot_last_trace_state = DiagnosticFlightState::Idle;
+    std::ofstream bot_trace;
+    std::ofstream bot_replay_output;
+    std::unique_ptr<diagnostic_replay::Recorder> bot_replay;
+    if (!options.DiagnosticRoutePath.empty())
+    {
+      const auto parent =
+          std::filesystem::path(options.ReportPath).parent_path();
+      bot_trace.open(parent / "diagnostic_bot.jsonl");
+      if (!bot_trace)
+        throw std::runtime_error("cannot open diagnostic bot trace");
+      if (!diagnostic_replay_route.is_null())
+      {
+        bot_replay_output.open(parent / "diagnostic_bot_replay.jsonl", std::ios::binary);
+        if (!bot_replay_output)
+          throw std::runtime_error("cannot open diagnostic replay output");
+        bot_replay = std::make_unique<diagnostic_replay::Recorder>(
+            bot_replay_output, diagnostic_replay_route);
+      }
+    }
+    std::shared_ptr<UCamera> relocation_audit_camera;
+    uint64_t relocation_audit_baseline = 0;
+    uint64_t rider_carry_audit_baseline = 0;
+    std::unordered_set<uint64_t> initial_resident_columns;
+    uint64_t outside_initial_resident_samples = 0;
+    const auto column_key = [](glm::ivec3 coord)
+    {
+      return (static_cast<uint64_t>(static_cast<uint32_t>(coord.x)) << 32) |
+             static_cast<uint32_t>(coord.z);
+    };
     int start_focus_cx = 0;
     int start_focus_cz = 0;
     bool start_focus_captured = false;
+    bool world_actions_started = false;
+    bool world_actions_failed = false;
+    nlohmann::json world_action_observations = nlohmann::json::array();
+    const auto isolated_world_folder =
+        paths.ResolveWritable("worlds") / options.WorldName;
+    const auto observe_world_actions = [&](bool initial, glm::vec3 eye)
+    {
+      if (world_actions.empty())
+        return;
+      if (initial)
+        world_actions_started = true;
+      for (const auto &action : world_actions)
+      {
+        auto &blocks = world->GetBlockWorld();
+        const auto coord = UChunkManager::WorldToChunk(action.cell);
+        const auto *chunk = blocks.GetChunkManager().GetChunk(coord);
+        const auto resolve = [&](const std::string &name)
+        {
+          return name == "air"
+                     ? BLOCK_AIR
+                     : world->GetBlockRegistry().GetIdByTypeName(name);
+        };
+        const auto expected = resolve(action.expected);
+        const auto target =
+            action.replacement ? resolve(*action.replacement) : expected;
+        const bool known =
+            (action.expected == "air" || expected != BLOCK_AIR) &&
+            (!action.replacement || *action.replacement == "air" ||
+             target != BLOCK_AIR);
+        const auto before = blocks.GetBlock(action.cell);
+        const float reach =
+            glm::length(glm::vec3(action.cell) + glm::vec3(0.5f) - eye);
+        bool success =
+            chunk && known && before == (initial ? expected : target) &&
+            DiagnosticWorldStorageMatches(world->GetWorldFolderPath(),
+                                          isolated_world_folder);
+        bool api_called = false;
+        bool api_success = false;
+        if (initial && action.replacement)
+        {
+          success = success && expected != target && reach <= 6.0f;
+          if (success)
+          {
+            api_called = true;
+            api_success =
+                world->ReplaceBlockAt(action.cell, *action.replacement);
+            success = api_success && blocks.GetBlock(action.cell) == target;
+          }
+        }
+        world_actions_failed = world_actions_failed || !success;
+        world_action_observations.push_back(
+            {{"phase", initial ? "initial" : "final"},
+             {"frame_epoch", world->GetStreamingFrameEpoch()},
+             {"waypoints_visited", diagnostic_bot.VisitedWaypoints()},
+             {"cell", {action.cell.x, action.cell.y, action.cell.z}},
+             {"section", {coord.x, coord.y, coord.z}},
+             {"expected_id", expected},
+             {"target_id", target},
+             {"before_id", before},
+             {"after_id", blocks.GetBlock(action.cell)},
+             {"resident", chunk != nullptr},
+             {"incarnation", chunk ? chunk->GetIncarnation() : 0},
+             {"reach_blocks",
+              initial ? nlohmann::json(reach) : nlohmann::json(nullptr)},
+             {"api_called", api_called},
+             {"api_success", api_success},
+             {"success", success},
+             {"steady_tick_ms",
+              std::chrono::duration_cast<std::chrono::milliseconds>(
+                  std::chrono::steady_clock::now().time_since_epoch())
+                  .count()}});
+      }
+    };
+    const auto trace_residency_snapshot = [&](const char *phase)
+    {
+      const auto &profile = world->GetBlockWorld().GetVerticalProfile();
+      const auto &manager = world->GetBlockWorld().GetChunkManager();
+      const auto secondary = ChunkResidencyTraceSecondaryColumn();
+      for (const auto column : {ChunkResidencyTraceColumn(), secondary})
+      {
+        if (!column)
+          continue;
+        for (int cy = profile.MinChunkY(CHUNK_SIZE);
+             cy <= profile.MaxChunkY(CHUNK_SIZE); ++cy)
+        {
+          const glm::ivec3 coord(column->x, cy, column->y);
+          if (const auto *chunk = manager.GetChunk(coord))
+          {
+            TraceChunkResidency(phase, coord, {column->x, 0, column->y},
+                                chunk->GetIncarnation(), &manager);
+            if (column == secondary && manager.HasDecodedTerrainSlice(coord))
+              TraceChunkResidency(std::string_view(phase) == "runtime_initial"
+                                      ? "runtime_decoded_initial"
+                                      : "runtime_decoded_final",
+                                  coord, {column->x, 0, column->y},
+                                  chunk->GetIncarnation(), &manager);
+          }
+          else if (manager.HasLoadedAirSlice(coord))
+            if (const auto field = manager.GetSectionLightField(coord))
+            {
+              TraceChunkResidency(std::string_view(phase) == "runtime_initial"
+                                      ? "runtime_air_initial"
+                                      : "runtime_air_final",
+                                  coord, {column->x, 0, column->y},
+                                  field->GetIncarnation(), &manager);
+              // Explicit decoded terrain ownership is separate from having an
+              // allocated light field, and is not a physical-light certificate.
+              if (column == secondary && manager.HasDecodedTerrainSlice(coord))
+                TraceChunkResidency(std::string_view(phase) == "runtime_initial"
+                                        ? "runtime_air_decoded_initial"
+                                        : "runtime_air_decoded_final",
+                                    coord, {column->x, 0, column->y},
+                                    field->GetIncarnation(), &manager);
+            }
+        }
+      }
+    };
     const bool route_line_tracking_enabled =
         options.AvoidObstacles && options.Fly && options.HoldForward &&
         !options.YawSweepMode && options.ReverseCourseAfterSec <= 0.0;
@@ -1871,6 +2412,57 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
     };
 
     UFlightAssetGallery gallery(world, gallery_pages);
+    FlightMountSupportProbe flight_mount_support;
+    std::optional<FlightSaveProgress> saveProgress;
+    if (const char *output = std::getenv("CUBA_FLIGHT_QA_PROGRESS"); output && *output)
+    {
+      if (!normalShutdown || !options.StrictNoRelocation || options.DiagnosticRoutePath.empty())
+        throw std::runtime_error("progress probe requires isolated motor route and normal shutdown");
+      saveProgress.emplace(output, isolated_world_folder);
+    }
+    std::optional<FlightMenuCycles> menuCycles;
+    if (const char *output = std::getenv("CUBA_FLIGHT_QA_MENU_CYCLES"); output && *output)
+    {
+      if (!startup_observation || !normalShutdown || !options.StrictNoRelocation)
+        throw std::runtime_error("menu cycles require isolated startup and normal shutdown");
+      menuCycles.emplace(output, options.WorldName, isolated_world_folder);
+    }
+    const auto sampleMenuCycle = [&]()
+    {
+      const auto memory = ReadWindowsMemoryCheckpoint();
+      TerrainGpuBufferCensus buffers;
+      geometry_engine->InspectTerrainGpuBuffers(buffers);
+      InspectWorldPackedBuffers(*world, buffers);
+      application->InspectGuiGpuBuffers(buffers);
+      application->InspectPreviewGpuBuffers(buffers);
+      application->InspectIconReadbackGpuBuffers(buffers);
+      CreatureMeshGpuCache::Instance().InspectGpuBuffers(buffers);
+      InspectCreatureBonePaletteGpu(buffers);
+      geometry_engine->InspectActorGpuBuffers(buffers);
+      application->InspectActorGpuBuffers(buffers);
+      geometry_engine->InspectGeometryGpuBuffers(buffers);
+      geometry_engine->InspectEffectsGpuBuffers(buffers);
+      window.InspectFlightCaptureGpuBuffers(buffers);
+      InspectPersistentComputeGpuBuffers(buffers);
+      RenderImageCensus images;
+      if (texture_cube_instance)
+        texture_cube_instance->InspectRenderImages(images);
+      if (const auto &textures = core->GetCreatureTextureStorage())
+        textures->InspectRenderImages(images);
+      geometry_engine->InspectRenderImages(images);
+      application->InspectRenderImages(images);
+      const auto &chunks = world->GetBlockWorld().GetChunkManager();
+      auto imageStats = DescribeRenderImages(images.Read());
+      imageStats["count"] = imageStats.at("images").size();
+      imageStats.erase("images");
+      return nlohmann::json{{"pid", memory.processId},
+          {"process", DescribeWindowsProcessCommit(memory.before)},
+          {"gpu", DescribeWindowsGpuMemory(memory.driver)},
+          {"buffers", DescribeSelectedGpuBuffers({&buffers})},
+          {"images", std::move(imageStats)}, {"chunks", chunks.GetResidentChunkCount()},
+          {"light_fields", chunks.GetSectionLightFieldCount()},
+          {"mesh_vertices", world->GetMeshService().GetGreedyVertexCount()}};
+    };
 
     window.SetStopPredicate(
         [&]()
@@ -1904,11 +2496,37 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
           {
             loading_seen = true;
           }
+          if (menuCycles && !menuCycles->Done())
+          {
+            menuCycles->Tick(elapsed_sec, *application, *world, window, sampleMenuCycle,
+                             FlightSegmentProbe(world, false));
+            return false;
+          }
           if (application->GetState() == AppState::InGame)
           {
             ++ingame_frames_seen;
+            if(ingame_frames_seen==1)WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"flight","in-game");
+            if (sampleVisualPhases && ingame_frames_seen == 60)
+              WriteCatalogRuntimeDomain(*core, *application, launcherRoots, "flight", "frame-60");
             if (!ingame_clock_started)
             {
+              world->GetBlockWorld().GetChunkManager().ForEachChunk(
+                  [&](const UChunk &chunk)
+                  {
+                    initial_resident_columns.insert(
+                        column_key(chunk.GetCoord()));
+                  });
+              if (saveProgress)
+                saveProgress->Entered(*world);
+              relocation_audit_camera = world->GetCurrentUserCamera();
+              if (relocation_audit_camera)
+              {
+                relocation_audit_baseline =
+                    relocation_audit_camera
+                        ->GetExternalPositionAssignmentCount();
+                rider_carry_audit_baseline =
+                    relocation_audit_camera->GetRiderCarryPositionAssignmentCount();
+              }
               ingame_started = now;
               excluded_before_ingame_sec = excluded_clock_gap_sec;
               ingame_clock_started = true;
@@ -2139,12 +2757,17 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
               ExportCreatureQaFrames(*core, *world,
                                      geometry_engine->GetShaderManager());
               RunCreatureQaWorldUserProbe(*core, *world);
+              RunStreamingGenerationShutdownProbe(*core);
+              RunColumnRecordWritersProbe(*core, *world);
+              RunTerrainSaveFailureProbe(*core);
+              RunSaveErrorUiProbe(*application, *core, window);
             }
             // Behavior QA: CUBA_FLIGHT_QA_BEHAVIOR=wasp,sheep,... spawns the
             // listed species in front of the camera and logs position and
             // locomotion facts to bin/qa_behavior.txt twice a second
             // (movement/animation regression check in the real frame loop).
             TickFlightCreatureBehavior(world, ingame_frames_seen);
+            flight_mount_support.Tick(*world, ingame_frames_seen);
             const double ingame_sec =
                 (std::max)(0.0,
                            std::chrono::duration<double>(now - ingame_started)
@@ -2153,6 +2776,31 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                                 excluded_before_ingame_sec));
             if (auto camera = world->GetCurrentUserCamera())
             {
+              if (record_timing)
+              {
+                if (ingame_frames_seen > 1 && intervals.size() < max_intervals)
+                {
+                  const auto &t = world->GetPhysicsTelemetry();
+                  intervals.push_back({
+                      ingame_frames_seen, clock_gap_sec * 1000.0, ingame_sec,
+                      previous_forward, previous_stop, camera->GetPosition(),
+                      t.PhysicsStepMs, t.MovementStepMs, t.BlockStepMs, t.DrainStepMs,
+                      t.WorldStreamingPhaseMs, t.MeshEmergeMs, world->GetLastRenderTotalMs(),
+                      timing_scope.phases, t.CameraMoveBlockedSubsteps, t.FocusMissingMesh,
+                      t.MissHoriz, t.VisualHoles, t.PendingLightFocus, t.UnderfeetHasMesh});
+                }
+                timing_scope.phases = {};
+                previous_forward = false;
+                previous_stop = bot_terminal_time >= 0.0;
+              }
+              const glm::ivec3 current_column =
+                  UChunkManager::WorldToChunk(glm::ivec3(
+                      glm::floor(camera->GetPosition() + glm::vec3(0.5f))));
+              if (initial_resident_columns.count(column_key(current_column)) ==
+                  0)
+              {
+                ++outside_initial_resident_samples;
+              }
               if (!gallery_pages.empty())
               {
                 if (!gallery.asset_gallery_initialized)
@@ -2173,7 +2821,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                   world->SetTimeOfDayNormalized(0.32f);
                 }
               }
-              if (!autopilot_armed &&
+              if (options.DiagnosticRoutePath.empty() && !autopilot_armed &&
                   (options.Fly || options.HoldForward ||
                    options.BreakStandMode || options.YawSweepMode))
               {
@@ -2202,6 +2850,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                 // open sky above) so underwater/surface-underside captures are
                 // reproducible without hand-picked coordinates.
                 const bool placed_underwater =
+                    !options.StrictNoRelocation &&
                     PlaceFlightWaterProbe(world, pos);
                 if (!options.BreakStandMode && !placed_underwater)
                 {
@@ -2234,7 +2883,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                           << " idle_s=" << options.IdleBeforeFlySec
                           << std::endl;
               }
-              if (autopilot_armed)
+              if (options.DiagnosticRoutePath.empty() && autopilot_armed)
               {
                 if (options.Fly && !options.BreakStandMode &&
                     !options.YawSweepMode)
@@ -2734,6 +3383,109 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                   }
                 }
               }
+              if (!options.DiagnosticRoutePath.empty() &&
+                  ingame_sec >= options.IdleBeforeFlySec)
+              {
+                const PlayerCapsule capsule = PlayerCapsule::Standing();
+                auto probe = FlightSegmentProbe(world, diagnostic_walking);
+                const bool feet_anchored = camera->HasAnchoredFeet();
+                const DiagnosticFlightObservation observation{
+                    camera->GetPosition(),
+                    camera->GetYaw(),
+                    camera->GetPitch(),
+                    ingame_sec,
+                    world->HasGroundSupport(camera->GetPosition(), capsule),
+                    camera->IsOnGround() && feet_anchored,
+                    window.IsDiagnosticCaptureReady()};
+                const auto action = bot_replay
+                    ? bot_replay->Tick(diagnostic_bot, observation, probe)
+                    : diagnostic_bot.Tick(observation, probe);
+                // SetMode(Walking) resets vertical velocity. Repeating it on
+                // every takeoff tick would cancel the normal jump impulse.
+                if (camera->GetFreeMove() != action.flying)
+                {
+                  camera->SetFreeMove(action.flying);
+                }
+                camera->SetPlanarFreeMoveForward(true);
+                camera->SetOrientation(action.yaw, action.pitch);
+                window.ClearAutopilotKeys();
+                window.SetAutopilotKey(KeyCode::Key_W, action.forward);
+                window.SetAutopilotKey(KeyCode::Key_Space, action.up);
+                window.SetAutopilotKey(KeyCode::Key_Shift, action.down);
+                window.SetAutopilotKey(KeyCode::Key_Ctrl,
+                                       options.Sprint && action.forward);
+                if (action.capture)
+                {
+                  window.RequestDiagnosticCapture(action.captureId);
+                }
+                autopilot_armed = true;
+                previous_forward = action.forward;
+                autopilot_flying = action.forward || action.up || action.down;
+                const auto state = diagnostic_bot.State();
+                if (action.capture || state != bot_last_trace_state ||
+                    ingame_sec - bot_last_trace_time >= 0.5)
+                {
+                  const glm::vec3 pos = camera->GetPosition();
+                  const auto fluid_column = world->FindFluidColumnSurface(pos);
+                  bot_trace
+                      << "{\"schema\":\"diagnostic-bot-trace.v1\",\"time\":"
+                      << ingame_sec << ",\"steady_tick_ms\":"
+                      << std::chrono::duration_cast<std::chrono::milliseconds>(
+                             std::chrono::steady_clock::now()
+                                 .time_since_epoch())
+                             .count()
+                      << ",\"position\":[" << pos.x << ',' << pos.y << ','
+                      << pos.z << "],\"state\":\"" << diagnostic_bot.StateName()
+                      << "\",\"waypoints_visited\":"
+                      << diagnostic_bot.VisitedWaypoints()
+                      << ",\"forward\":" << action.forward
+                      << ",\"up\":" << action.up << ",\"down\":" << action.down
+                      << ",\"flying\":" << camera->GetFreeMove()
+                      << ",\"mount_support_id\":"
+                      << camera->GetLocomotionController().GetMountSupportId()
+                      << ",\"external_position_assignments\":"
+                      << camera->GetExternalPositionAssignmentCount()
+                      << ",\"rider_carry_position_assignments\":"
+                      << camera->GetRiderCarryPositionAssignmentCount()
+                      << ",\"grounded\":"
+                      << (observation.grounded ? "true" : "false")
+                      << ",\"feet_anchored\":"
+                      << (feet_anchored ? "true" : "false")
+                      << ",\"walking_ready\":"
+                      << (observation.walkingReady ? "true" : "false")
+                      << ",\"yaw\":" << camera->GetYaw()
+                      << ",\"pitch\":" << camera->GetPitch()
+                      << ",\"eye_in_fluid\":"
+                      << (ContainsFluidAtHeight(fluid_column, pos.y) ? "true"
+                                                                     : "false")
+                      << ",\"eye_fluid_id\":" << fluid_column.fluidId
+                      << ",\"eye_column_valid\":" << (fluid_column.valid ? "true" : "false")
+                      << ",\"eye_surface_y\":" << fluid_column.surfaceY
+                      << ",\"eye_surface_block_y\":" << fluid_column.surfaceBlockY
+                      << ",\"eye_bottom_block_y\":" << fluid_column.bottomBlockY
+                      << ",\"water_block_id\":" << world->GetBlockRegistry().GetIdByTypeName("water");
+                  if (std::getenv("CUBA_FLIGHT_AIR_POCKET_PROBE"))
+                  {
+                    bot_trace << ",\"air_pocket_above_in_fluid\":"
+                        << (world->IsCameraInsideFluid(pos + glm::vec3(0, 5, 0)) ? "true" : "false")
+                        << ",\"air_pocket_side_in_fluid\":"
+                        << (world->IsCameraInsideFluid(pos + glm::vec3(4, 0, 0)) ? "true" : "false");
+                  }
+                  bot_trace << ",\"capture_ready\":" << observation.captureReady
+                      << ",\"capture_request\":" << action.capture
+                      << ",\"capture_id\":" << action.captureId
+                      << ",\"plan_expansions\":"
+                      << diagnostic_bot.PlanExpansions() << ",\"reason\":\""
+                      << diagnostic_bot.FailureReason() << "\"}\n";
+                  bot_trace.flush();
+                  bot_last_trace_state = state;
+                  bot_last_trace_time = ingame_sec;
+                }
+                if (bot_terminal_time < 0.0 &&
+                    (state == DiagnosticFlightState::Complete ||
+                     state == DiagnosticFlightState::Blocked))
+                  bot_terminal_time = ingame_sec;
+              }
               TickHumanMotionQa(*world, *camera, window, ingame_sec);
               if (!start_focus_captured && ingame_sec >= 2.0)
               {
@@ -2742,12 +3494,21 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                 start_focus_cx = focus_chunk.x;
                 start_focus_cz = focus_chunk.z;
                 start_focus_captured = true;
+                TraceChunkResidencyRuntimeOwner(
+                    &world->GetBlockWorld().GetChunkManager(), focus_chunk);
+                trace_residency_snapshot("runtime_initial");
                 if (route_line_tracking_enabled)
                 {
                   route_line_origin = camera->GetPosition();
                   route_line_origin_captured = true;
                 }
               }
+              if (!world_actions.empty() &&
+                  DiagnosticWorldActionMayStart(
+                      start_focus_captured, world_actions_started,
+                      diagnostic_bot.VisitedWaypoints(),
+                      world_actions_after_waypoints))
+                observe_world_actions(true, camera->GetPosition());
               if (route_line_tracking_enabled && route_line_origin_captured)
               {
                 constexpr float kDegreesToRadians = 0.01745329251994329577f;
@@ -2764,13 +3525,65 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                                end_route_lateral_deviation_blocks);
               }
             }
-            return ingame_sec >= in_game_seconds;
+            const bool finished = ingame_sec >= in_game_seconds ||
+                                  (bot_terminal_time >= 0.0 && ingame_frames_seen >= 30 &&
+                                   ingame_sec >= bot_terminal_time + options.StopPhaseSec);
+            if (sampleVisualPhases && finished)
+              WriteCatalogRuntimeDomain(*core, *application, launcherRoots, "flight", "terminal");
+            return finished;
           }
           return false;
         });
 
-    window.Run();
+    FlightCaptureGpuCheckpoint captureCheckpoint;
+    {
+      const auto *step = std::getenv("CUBA_QHD_OPTICS_CAMERA_STEP");
+      const ScopedDiagnosticCameraStep optics_step(
+          qhd && !options.DiagnosticRoutePath.empty() && step && step[0] == '1' && !step[1]);
+      window.Run(native_thread_stack_detail::Enabled() ? &captureCheckpoint : nullptr);
+    }
+    if (record_timing)
+    {
+      const auto path = std::filesystem::path(options.ReportPath).parent_path() /
+                        "flight-frames.csv";
+      std::ofstream out(path);
+      out.imbue(std::locale::classic());
+      out.precision(12);
+      out << "frame,wall_ms,time_s,forward,stopped,x,y,z,physics_ms,move_ms,block_ms,"
+             "drain_ms,stream_ms,mesh_ms,render_ms,blocks_ms,fluids_ms,relight_ms,"
+             "visual_ms,edits,columns,reused,sky_rows,blocked,missing,distance,holes,pending,underfeet";
+      for (const auto name : flight_timing::LightOriginNames)
+        out << ",light_" << name << "_calls,light_" << name << "_ms";
+      out << '\n';
+      for (const auto &f : intervals)
+      {
+        const auto &p = f.phases;
+        out << f.frame << ',' << f.wall << ',' << f.time << ',' << f.forward << ','
+            << f.stopped << ',' << f.eye.x << ',' << f.eye.y << ',' << f.eye.z << ','
+            << f.physics << ',' << f.move << ',' << f.block << ',' << f.drain << ','
+            << f.stream << ',' << f.mesh << ',' << f.render << ',' << p.blocks << ','
+            << p.fluids << ',' << p.relight << ',' << p.visual << ',' << p.edits << ','
+            << p.columns << ',' << p.reused << ',' << p.sky_rows << ','
+            << f.blocked << ',' << f.missing << ','
+            << f.distance << ',' << f.holes << ',' << f.pending << ',' << f.underfeet;
+        for (const auto &origin : p.light_origins)
+          out << ',' << origin.calls << ',' << origin.elapsed;
+        out << '\n';
+      }
+      out.close();
+      if (!out || intervals.size() + 1 != static_cast<size_t>(ingame_frames_seen))
+        std::cerr << "flight timing data incomplete\n";
+    }
+    if (saveProgress && diagnostic_bot.State() == DiagnosticFlightState::Complete)
+      saveProgress->Save(*world);
+    if (menuCycles && !menuCycles->Done())
+      throw std::runtime_error("incomplete menu cycles");
+    if (bot_replay)
+      bot_replay->Finish();
     window.ClearAutopilotKeys();
+
+    if (!world_actions.empty())
+      observe_world_actions(false, glm::vec3(0.0f));
 
     // Flush perf + write report BEFORE shutdown joins so hang still leaves
     // artifacts for the harness (flight-sim exit hang is a known risk).
@@ -2778,7 +3591,18 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
 
     const std::string perf_path = UFramePerfMonitor::GetLastSessionPath();
     const std::string world_name = core->GetAppSettings().DefaultWorld;
-    int exit_code = 0;
+    int exit_code = !world_actions.empty() &&
+                            (!world_actions_started || world_actions_failed)
+                        ? 1
+                        : 0;
+    if (!options.DiagnosticRoutePath.empty() &&
+        diagnostic_bot.State() != DiagnosticFlightState::Complete)
+    {
+      std::cerr << "flight-sim: diagnostic route unfinished state="
+                << diagnostic_bot.StateName()
+                << " reason=" << diagnostic_bot.FailureReason() << '\n';
+      exit_code = 1;
+    }
     if (!loading_seen)
     {
       std::cerr << "flight-sim: FAIL loading screen never shown" << std::endl;
@@ -2801,7 +3625,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
         start_focus_captured
             ? static_cast<int>(std::max(std::abs(focus_dx), std::abs(focus_dz)))
             : 0;
-    if (options.HoldForward && !options.BreakStandMode && chunks_traveled < 3)
+    // Startup observation is an explicitly empty route. Its movement audit
+    // requires a stationary camera; frontier routes retain the travel gate.
+    if (options.HoldForward && !options.BreakStandMode &&
+        !startup_observation && chunks_traveled < 3)
     {
       std::cerr << "flight-sim: FAIL insufficient travel chunks="
                 << chunks_traveled << " start=(" << start_focus_cx << ","
@@ -2835,6 +3662,31 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
         options.ReportPath.empty()
             ? (GetExecutableDirectory() / "flight_sim_report.json")
             : std::filesystem::path(options.ReportPath);
+    if (!world_actions.empty())
+    {
+      std::filesystem::create_directories(report_path.parent_path());
+      std::ofstream actions_report(report_path.parent_path() /
+                                   "world-actions.json");
+      actions_report
+          << nlohmann::json(
+                 {{"schema", "engine-world-actions-observation.v1"},
+                  {"world", options.WorldName},
+                  {"saved_world_label", world->GetWorldName()},
+                  {"world_folder",
+                   std::filesystem::absolute(world->GetWorldFolderPath())
+                       .string()},
+                  {"storage_matches_isolated_world",
+                   DiagnosticWorldStorageMatches(world->GetWorldFolderPath(),
+                                                 isolated_world_folder)},
+                  {"api", "UWorld::ReplaceBlockAt"},
+                  {"started", world_actions_started},
+                  {"failed", world_actions_failed},
+                  {"observations", world_action_observations}})
+                 .dump(2)
+          << '\n';
+      if (!actions_report)
+        exit_code = 1;
+    }
     {
       std::error_code ec;
       std::filesystem::create_directories(report_path.parent_path(), ec);
@@ -2851,6 +3703,20 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
         const char *build_type = "Debug";
 #endif
         const bool teleport_cruise = options.TeleportToCruiseStart;
+        const bool relocation_audit_complete =
+            relocation_audit_camera &&
+            relocation_audit_camera == world->GetCurrentUserCamera();
+        const int64_t diagnostic_relocations =
+            relocation_audit_complete
+                ? static_cast<int64_t>(
+                      relocation_audit_camera
+                          ->GetExternalPositionAssignmentCount() -
+                      relocation_audit_baseline)
+                : -1;
+        const int64_t rider_carry_assignments = relocation_audit_complete
+            ? static_cast<int64_t>(relocation_audit_camera->GetRiderCarryPositionAssignmentCount() -
+                                   rider_carry_audit_baseline)
+            : -1;
         const auto run_finished = std::chrono::steady_clock::now();
         const double wall_elapsed_sec =
             std::chrono::duration<double>(run_finished - started).count();
@@ -2866,6 +3732,8 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
 #endif
         std::ostringstream run_id;
         run_id << world_name << '_' << std::put_time(&run_tm, "%Y%m%dT%H%M%S");
+        if (fast_generation_exit_path && *fast_generation_exit_path)
+          fast_generation_flight_run_id = run_id.str();
         std::string perf_jsonl = perf_path;
         for (char &c : perf_jsonl)
         {
@@ -2875,76 +3743,168 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
           }
         }
         const glm::ivec2 report_resolution = window.GetFramebufferSize();
-        report << "{\n"
-               << "  \"exit_code\": " << exit_code << ",\n"
-               << "  \"loading_seen\": " << (loading_seen ? "true" : "false")
-               << ",\n"
-               << "  \"ingame_frames\": " << ingame_frames_seen << ",\n"
-               << "  \"ingame_seconds_requested\": " << in_game_seconds << ",\n"
-               << "  \"wall_elapsed_sec\": " << wall_elapsed_sec << ",\n"
-               << "  \"active_elapsed_sec\": " << active_elapsed_sec << ",\n"
-               << "  \"excluded_clock_gap_sec\": " << excluded_clock_gap_sec
-               << ",\n"
-               << "  \"excluded_clock_gap_count\": " << excluded_clock_gap_count
-               << ",\n"
-               << "  \"world\": \"" << EscapeFlightReportJson(world_name)
-               << "\",\n"
-               << "  \"resolution\": [" << report_resolution.x << ", "
-               << report_resolution.y << "],\n"
-               << "  \"teleport_cruise\": "
-               << (teleport_cruise ? "true" : "false") << ",\n"
-               << "  \"manifest\": {\n"
-               << "    \"git_sha\": \"" << EscapeFlightReportJson(git_sha_str)
-               << "\",\n"
-               << "    \"build_type\": \"" << build_type << "\",\n"
-               << "    \"route\": \"flight-sim\",\n"
-               << "    \"config_hash\": \"\",\n"
-               << "    \"frame_count\": " << ingame_frames_seen << ",\n"
-               << "    \"teleport_cruise\": "
-               << (teleport_cruise ? "true" : "false") << ",\n"
-               << "    \"obstacle_avoidance_enabled\": "
-               << (options.AvoidObstacles ? "true" : "false") << ",\n"
-               << "    \"run_id\": \"" << EscapeFlightReportJson(run_id.str())
-               << "\"\n"
-               << "  },\n"
-               << "  \"autopilot_armed\": "
-               << (autopilot_armed ? "true" : "false") << ",\n"
-               << "  \"autopilot_flying\": "
-               << (autopilot_flying ? "true" : "false") << ",\n"
-               << "  \"face_yaw_deg\": " << options.FaceYawDeg << ",\n"
-               << "  \"reverse_course_after_sec\": "
-               << options.ReverseCourseAfterSec << ",\n"
-               << "  \"reverse_course_engaged\": "
-               << (reverse_course_engaged ? "true" : "false") << ",\n"
-               << "  \"face_pitch_deg\": " << options.FacePitchDeg << ",\n"
-               << "  \"level_forward\": "
-               << (options.LevelForward ? "true" : "false") << ",\n"
-               << "  \"heading_deviation_during_move_samples\": "
-               << heading_deviation_during_move_samples << ",\n"
-               << "  \"max_heading_yaw_delta_deg\": "
-               << max_heading_yaw_delta_deg << ",\n"
-               << "  \"max_heading_pitch_delta_deg\": "
-               << max_heading_pitch_delta_deg << ",\n"
-               << "  \"stop_after_blocked_sec\": "
-               << options.StopAfterBlockedSec << ",\n"
-               << "  \"collision_stop_triggered\": "
-               << (collision_stop_triggered ? "true" : "false") << ",\n"
-               << "  \"collision_stop_elapsed_sec\": "
-               << collision_stop_elapsed_sec << ",\n"
-               << "  \"obstacle_avoidance\": {\n"
-               << "    \"enabled\": "
-               << (options.AvoidObstacles ? "true" : "false") << ",\n"
-               << "    \"attempts\": " << avoidance_attempts << ",\n"
-               << "    \"detours_started\": " << avoidance_detours_started
-               << ",\n"
-               << "    \"detours_completed\": " << avoidance_detours_completed
-               << ",\n"
-               << "    \"detour_replans\": " << avoidance_detour_replans
-               << ",\n"
-               << "    \"plan_failures\": " << avoidance_plan_failures << ",\n"
-               << "    \"planned_lateral_blocks\": "
-               << avoidance_total_lateral_blocks << ",\n"
-               << "    \"events\": [\n";
+        report << "{\n";
+        const auto lighting = ReadRelightTransportTotals();
+        report << "  \"relight_snapshots_process_after_loop\": {\"cpu\": "
+               << lighting.cpu << ", \"gpu\": " << lighting.gpu
+               << ", \"cpu_fallback\": " << lighting.cpu_fallback << "},\n";
+        if (native_thread_stack_detail::Enabled())
+        {
+          report << "  \"native_thread_stacks_after_loop\": " << DescribeNativeThreadStacks().dump() << ",\n";
+          TerrainGpuBufferCensus terrainBuffers;
+          geometry_engine->InspectTerrainGpuBuffers(terrainBuffers);
+          InspectWorldPackedBuffers(*world, terrainBuffers);
+          report << "  \"terrain_gpu_buffers_after_loop\": "
+                 << DescribeTerrainGpuBuffers(terrainBuffers.Read()).dump() << ",\n";
+          TerrainGpuBufferCensus guiBuffers;
+          application->InspectGuiGpuBuffers(guiBuffers);
+          report << "  \"gui_gpu_buffers_after_loop\": "
+                 << DescribeGuiGpuBuffers(guiBuffers.Read()).dump() << ",\n";
+          TerrainGpuBufferCensus previewBuffers;
+          application->InspectPreviewGpuBuffers(previewBuffers);
+          report << "  \"preview_gpu_buffers_after_loop\": "
+                 << DescribePreviewGpuBuffers(previewBuffers.Read()).dump() << ",\n";
+          TerrainGpuBufferCensus iconReadbacks;
+          application->InspectIconReadbackGpuBuffers(iconReadbacks);
+          report << "  \"icon_readback_gpu_buffers_after_loop\": "
+                 << DescribeIconReadbackGpuBuffers(iconReadbacks.Read()).dump() << ",\n";
+          TerrainGpuBufferCensus actorBuffers;
+          CreatureMeshGpuCache::Instance().InspectGpuBuffers(actorBuffers);
+          InspectCreatureBonePaletteGpu(actorBuffers);
+          geometry_engine->InspectActorGpuBuffers(actorBuffers);
+          application->InspectActorGpuBuffers(actorBuffers);
+          report << "  \"actor_gpu_buffers_after_loop\": "
+                 << DescribeActorGpuBuffers(actorBuffers.Read()).dump() << ",\n";
+          TerrainGpuBufferCensus geometryBuffers;
+          geometry_engine->InspectGeometryGpuBuffers(geometryBuffers);
+          report << "  \"geometry_gpu_buffers_after_loop\": "
+                 << DescribeGeometryGpuBuffers(geometryBuffers.Read()).dump() << ",\n";
+          TerrainGpuBufferCensus effectsBuffers;
+          geometry_engine->InspectEffectsGpuBuffers(effectsBuffers);
+          window.InspectFlightCaptureGpuBuffers(effectsBuffers);
+          report << "  \"effects_gpu_buffers_after_loop\": "
+                 << DescribeEffectsGpuBuffers(effectsBuffers.Read()).dump() << ",\n";
+          report << "  \"window_capture_gpu_lifetime\": " << nlohmann::json{
+              {"before_shutdown", DescribeEffectsGpuBuffers(captureCheckpoint.beforeShutdown)},
+              {"after_shutdown", DescribeEffectsGpuBuffers(captureCheckpoint.afterShutdown)}}.dump() << ",\n";
+          report << "  \"window_capture_cpu_storage\": " << nlohmann::json{
+              {"before_shutdown", DescribeFlightCaptureCpuStorage(captureCheckpoint.cpuBeforeShutdown)},
+              {"after_shutdown", DescribeFlightCaptureCpuStorage(captureCheckpoint.cpuAfterShutdown)}}.dump() << ",\n";
+          TerrainGpuBufferCensus computeBuffers;
+          InspectPersistentComputeGpuBuffers(computeBuffers);
+          report << "  \"compute_gpu_buffers_after_loop\": "
+                 << DescribeComputeGpuBuffers(computeBuffers.Read()).dump() << ",\n";
+          report << "  \"selected_gpu_buffers_after_loop\": " << DescribeSelectedGpuBuffers(
+              {&terrainBuffers, &guiBuffers, &previewBuffers, &iconReadbacks, &actorBuffers, &geometryBuffers, &effectsBuffers, &computeBuffers}).dump() << ",\n";
+          RenderImageCensus renderImages;
+          if (texture_cube_instance)
+            texture_cube_instance->InspectRenderImages(renderImages);
+          if (const auto &textures = core->GetCreatureTextureStorage())
+            textures->InspectRenderImages(renderImages);
+          geometry_engine->InspectRenderImages(renderImages);
+          application->InspectRenderImages(renderImages);
+          report << "  \"render_images_after_loop\": " << DescribeRenderImages(renderImages.Read()).dump() << ",\n";
+          const auto checkpoint = ReadWindowsMemoryCheckpoint();
+          const auto &process = checkpoint.before;
+          report << "  \"windows_gpu_memory_after_loop\": " << DescribeWindowsGpuMemory(checkpoint.driver).dump() << ",\n";
+          report << "  \"windows_memory_checkpoint_after_loop\": "
+                 << DescribeWindowsMemoryCheckpoint(checkpoint).dump() << ",\n";
+          report << "  \"windows_process_memory_after_loop\": " << nlohmann::json{
+              {"observed", process.observed}, {"working_set_bytes", process.workingSet},
+              {"peak_working_set_bytes", process.peakWorkingSet}, {"private_commit_bytes", process.privateCommit},
+              {"peak_private_commit_bytes", process.peakPrivateCommit}}.dump() << ",\n";
+        }
+        report
+            << "  \"exit_code\": " << exit_code << ",\n"
+            << "  \"loading_seen\": " << (loading_seen ? "true" : "false")
+            << ",\n"
+            << "  \"ingame_frames\": " << ingame_frames_seen << ",\n"
+            << "  \"ingame_seconds_requested\": " << in_game_seconds << ",\n"
+            << "  \"wall_elapsed_sec\": " << wall_elapsed_sec << ",\n"
+            << "  \"active_elapsed_sec\": " << active_elapsed_sec << ",\n"
+            << "  \"excluded_clock_gap_sec\": " << excluded_clock_gap_sec
+            << ",\n"
+            << "  \"excluded_clock_gap_count\": " << excluded_clock_gap_count
+            << ",\n"
+            << "  \"world\": \"" << EscapeFlightReportJson(world_name)
+            << "\",\n"
+            << "  \"resolution\": [" << report_resolution.x << ", "
+            << report_resolution.y << "],\n"
+            << "  \"teleport_cruise\": " << (teleport_cruise ? "true" : "false")
+            << ",\n"
+            << "  \"diagnostic_relocations_after_start\": "
+            << diagnostic_relocations << ",\n"
+            << "  \"rider_carry_assignments_after_start\": "
+            << rider_carry_assignments << ",\n"
+            << "  \"initial_resident_column_count\": "
+            << initial_resident_columns.size() << ",\n"
+            << "  \"outside_initial_resident_samples\": "
+            << outside_initial_resident_samples << ",\n"
+            << "  \"strict_no_relocation\": "
+            << (options.StrictNoRelocation ? "true" : "false") << ",\n"
+            << "  \"diagnostic_bot\": {\"enabled\":"
+            << (options.DiagnosticRoutePath.empty() ? "false" : "true")
+            << ",\"startup_observation\":"
+            << (startup_observation ? "true" : "false") << ",\"state\":\""
+            << diagnostic_bot.StateName()
+            << "\",\"waypoints_visited\":" << diagnostic_bot.VisitedWaypoints()
+            << ",\"plan_attempts\":" << diagnostic_bot.PlanAttempts()
+            << ",\"plan_expansions\":" << diagnostic_bot.PlanExpansions()
+            << ",\"inspection_capture_requested_n\":"
+            << diagnostic_bot.InspectionCaptureCount()
+            << ",\"inspection_capture_queued_n\":"
+            << window.GetDiagnosticCapturesQueued() << ",\"reason\":\""
+            << diagnostic_bot.FailureReason() << "\"},\n"
+            << "  \"manifest\": {\n"
+            << "    \"git_sha\": \"" << EscapeFlightReportJson(git_sha_str)
+            << "\",\n"
+            << "    \"build_type\": \"" << build_type << "\",\n"
+            << "    \"route\": \"flight-sim\",\n"
+            << "    \"config_hash\": \"\",\n"
+            << "    \"frame_count\": " << ingame_frames_seen << ",\n"
+            << "    \"teleport_cruise\": "
+            << (teleport_cruise ? "true" : "false") << ",\n"
+            << "    \"obstacle_avoidance_enabled\": "
+            << (options.AvoidObstacles ? "true" : "false") << ",\n"
+            << "    \"run_id\": \"" << EscapeFlightReportJson(run_id.str())
+            << "\"\n"
+            << "  },\n"
+            << "  \"autopilot_armed\": " << (autopilot_armed ? "true" : "false")
+            << ",\n"
+            << "  \"autopilot_flying\": "
+            << (autopilot_flying ? "true" : "false") << ",\n"
+            << "  \"face_yaw_deg\": " << options.FaceYawDeg << ",\n"
+            << "  \"reverse_course_after_sec\": "
+            << options.ReverseCourseAfterSec << ",\n"
+            << "  \"reverse_course_engaged\": "
+            << (reverse_course_engaged ? "true" : "false") << ",\n"
+            << "  \"face_pitch_deg\": " << options.FacePitchDeg << ",\n"
+            << "  \"level_forward\": "
+            << (options.LevelForward ? "true" : "false") << ",\n"
+            << "  \"heading_deviation_during_move_samples\": "
+            << heading_deviation_during_move_samples << ",\n"
+            << "  \"max_heading_yaw_delta_deg\": " << max_heading_yaw_delta_deg
+            << ",\n"
+            << "  \"max_heading_pitch_delta_deg\": "
+            << max_heading_pitch_delta_deg << ",\n"
+            << "  \"stop_after_blocked_sec\": " << options.StopAfterBlockedSec
+            << ",\n"
+            << "  \"collision_stop_triggered\": "
+            << (collision_stop_triggered ? "true" : "false") << ",\n"
+            << "  \"collision_stop_elapsed_sec\": "
+            << collision_stop_elapsed_sec << ",\n"
+            << "  \"obstacle_avoidance\": {\n"
+            << "    \"enabled\": "
+            << (options.AvoidObstacles ? "true" : "false") << ",\n"
+            << "    \"attempts\": " << avoidance_attempts << ",\n"
+            << "    \"detours_started\": " << avoidance_detours_started << ",\n"
+            << "    \"detours_completed\": " << avoidance_detours_completed
+            << ",\n"
+            << "    \"detour_replans\": " << avoidance_detour_replans << ",\n"
+            << "    \"plan_failures\": " << avoidance_plan_failures << ",\n"
+            << "    \"planned_lateral_blocks\": "
+            << avoidance_total_lateral_blocks << ",\n"
+            << "    \"events\": [\n";
         for (size_t i = 0; i < avoidance_events.size(); ++i)
         {
           const AvoidanceEvent &event = avoidance_events[i];
@@ -2980,18 +3940,37 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       }
     }
 
+    trace_residency_snapshot("runtime_final");
     UMovementDiagnosticsRecorder::SaveToFile(
         *world,
         (report_path.parent_path() / "movement_diagnostics.json").string());
     std::cout << "flight-sim: report written path=" << report_path.string()
-              << " — shutting down (fast)" << std::endl;
-    world->PrepareForShutdownFast();
-    // Flight-sim exits with std::_Exit to avoid unbounded worker joins. Flush
-    // the app log after cancellation so the final audit/shutdown records are
-    // persisted even though normal logging destructors will not run.
+              << " — shutting down (" << (normalShutdown ? "normal" : "fast") << ')' << std::endl;
+    if (!normalShutdown)
+    {
+      if (fast_generation_exit_path && *fast_generation_exit_path)
+        fast_generation_exit = ArmFastGenerationExitProbe(fast_generation_exit_path, world,
+            world_name, fast_generation_flight_run_id, ingame_frames_seen, exit_code);
+      world->PrepareForShutdownFast(ObserveFastGenerationExit(fast_generation_exit.get()));
+      if (native_thread_stack_detail::Enabled())
+      {
+        const auto checkpoint = ReadWindowsMemoryCheckpoint();
+        std::ofstream memoryReport(report_path.parent_path() / "flight-memory-after-shutdown-request.json");
+        memoryReport << nlohmann::json{{"phase", "after_fast_world_shutdown_request"},
+            {"checkpoint", DescribeWindowsMemoryCheckpoint(checkpoint)},
+            {"windows_gpu_memory", DescribeWindowsGpuMemory(checkpoint.driver)}}.dump(2) << '\n';
+        if (!memoryReport)
+          CubatariumLogError("FlightSim", "could not write the process memory checkpoint after the world shutdown request");
+      }
+    }
+    // Persist diagnostics before shutdown joins or a fast process exit.
     FinishSampleProfiler();
     UMeshAuditDiagnostics::FinishFlickerTrace();
+    FlushChunkResidencyTrace();
     CubatariumFlushLogs();
+
+    if (fast_generation_exit)
+      exit_code = RecordFastGenerationExit(*fast_generation_exit, exit_code);
 
     std::cout << "flight-sim: done exit=" << exit_code
               << " world=" << world_name << " frames=" << ingame_frames_seen
@@ -2999,15 +3978,38 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
               << std::endl;
     std::cout.flush();
     std::cerr.flush();
-    // Skip destructor joins (Persistence/mesh workers) — known hang after save.
-    std::_Exit(exit_code);
+    if (!normalShutdown)
+      std::_Exit(exit_code);
+    shutdownReportPath = report_path.parent_path() / "desktop-normal-shutdown.json";
+    result = exit_code;
   }
   catch (const std::exception &e)
   {
+    if (fast_generation_exit)
+      RecordFastGenerationExitFailure(*fast_generation_exit, e.what());
     CubatariumLogError("FlightSim", std::string("exception: ") + e.what());
     CubatariumFlushLogs();
     std::cerr << "flight-sim: exception: " << e.what() << std::endl;
     std::_Exit(1);
+  }
+
+  // The flight scope has released its owning references. The window now
+  // performs the same teardown used when the desktop application closes.
+  try
+  {
+    auto &checkpoint = *shutdownCheckpoint;
+    window.Shutdown(checkpoint);
+    std::ofstream report(shutdownReportPath);
+    report << DescribeDesktopShutdown(checkpoint).dump(2) << '\n';
+    report.close();
+    if (!report || !checkpoint.Retired())
+      return 1;
+    return result;
+  }
+  catch (const std::exception &e)
+  {
+    CubatariumLogError("FlightSim", std::string("normal shutdown observation: ") + e.what());
+    return 1;
   }
 }
 #endif // !__ANDROID__

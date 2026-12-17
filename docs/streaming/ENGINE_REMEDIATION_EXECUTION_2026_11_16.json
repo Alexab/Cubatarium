@@ -1,0 +1,318 @@
+{
+  "schema": "engine-remediation-execution-plan.v1",
+  "goal": "Устранить причины незавершённого света, пропавших мешей и неверного подводного отображения; обеспечить автоматическую проверку без телепортаций и ручных облётов",
+  "progress": "engine_remediation_progress_2026_11_16.json",
+  "constraints": [
+    "Windows desktop: только Release; native flight_sim_run.py запускает bin/Cubatarium.exe",
+    "Исходные сохранения не запускаются и не изменяются: каждый smoke использует отдельную копию",
+    "Отсутствующее доказательство даёт UNTESTED; тёмный RGB, долг или нулевое число полигонов сами по себе не являются визуальным дефектом",
+    "Первый игровой кадр допускается после готовности требуемого видимого кольца; таймаут не подменяет готовность",
+    "Разделение света и геометрии выполняется после локальных исправлений и контракта жизненного цикла секции",
+    "Новые интеграции веток выполняются только через merge --no-ff"
+  ],
+  "history_evidence": [
+    {
+      "commit": "0b3f125b0",
+      "date": "2026-10-17",
+      "subject": "fix(lighting): capture skylight occlusion above relight bands",
+      "finding": "Частичный relight получил верхний контекст, но с пределом 15 секций; для отрицательных глубин и высокой крыши этого недостаточно",
+      "regression": "ChunkLightingPropagationTest: крыша Y=304 над секцией -48..-33; старый CPU-путь воспроизводимо проваливает проверку",
+      "correction": "e3d8b2970: контекст до настроенного потолка мира и ослабление прямого света жидкостью"
+    },
+    {
+      "commit": "ad3f81d8b",
+      "date": "2026-11-07",
+      "subject": "fix(mesh): invalidate neighbor meshes when a chunk becomes populated",
+      "finding": "События появления геометрии передавались соседям, но swap всей очереди с последующим resize(512) удалял оставшиеся обязательства",
+      "regression": "CompletedJobQueueTest: 2500 событий с частичным опустошением и пополнением, проверка FIFO и отсутствия потерь",
+      "correction": "2ff60a2dd: очередь с DrainUpTo(512), оставляющая хвост до следующего кадра"
+    },
+    {
+      "commit": "c96bd1cbf",
+      "date": "2026-11-09",
+      "subject": "fix(fog): deep eye-column scan — underwater caves keep submerged state",
+      "finding": "Расширение поиска поверхности океана ошибочно классифицировало сухую пещеру под каменным потолком как затопленную; тест закреплял эту ошибку",
+      "regression": "UnderwaterFogColumnTest: сухая пещера, вода ниже Y=0, воздушный карман, граница жидкостей и выход из воды",
+      "correction": "3c9b0da5e: связанный интервал жидкости у глаз вместо любой воды выше"
+    },
+    {
+      "commit": "3c3e50793",
+      "date": "2026-11-13",
+      "subject": "Audit item completion and enforce quality gates",
+      "finding": "Поиск git log -S связывает текущий предикат ремонта скрытых мешей с этим коммитом: нулевой меш без overlay не получает ремонт зависимости",
+      "regression": "DecorMeshIntegrationTest: закрытая секция с нулём полигонов должна показать стену после отверстия в соседней секции",
+      "status": "regression_verified"
+    },
+    {
+      "commit": "dfeb656a11",
+      "date": "2026-07-14",
+      "finding": "Введён 50мс предел перестройки списков отрисовки при смене опубликованного меша. Исключения 78eb8a1cef (09.08) и ae0c75b03d (17.08) проверяли наличие живого слота, но не соответствие диапазонов его новой версии.",
+      "regression": "Автоматическая широкая отрицательная пещера: 29 пропусков глубины в кадре150; блоки стены есть, live packed slot91 quads, отправлен старый диапазон1 quad. Unit material-publication test RED до удаления задержки.",
+      "correction": "Списки диапазонов перестраиваются перед отрисовкой при смене публикации; последующая оптимизация должна сохранять общую версию payload и ranges."
+    },
+    {
+      "commit": "29533827dd",
+      "date": "2026-09-29",
+      "finding": "Восстановление видимой первой геометрии использует x<0/x>=0 как признак отсутствия кандидата, хотя отрицательный X является нормальной координатой мира. На западной стороне неверно выбирается ближайшая секция и не отмечается её приоритетный диапазон. Диагностические witness из ae8f69f3f8 (27.09) также отвергают отрицательный X.",
+      "correction": "Явные optional для отсутствующих координат; ревизия содержимого кандидата хранится в uint64_t без сужения. Native проверка отрицательных кандидатов и диапазонов ожидается."
+    },
+    {
+      "commit": "015e2935bf",
+      "date": "2026-07-26",
+      "finding": "Успешный посекционный seed пропускает вертикальный проход общего relight; отдельный такой обход desktop adapter добавлен de7f106b9d в тот же день. Seed начинает с15 внутри секции и не знает о крыше/воде выше. Headless stub всегда возвращалfalse и скрывал этот дефект от предыдущих тестов.",
+      "regression": "Два независимых RED: общий relight и desktop adapter с доступным seed игнорируют крышуY304 над отрицательной секцией.",
+      "correction": "Завершённый relight всегда вычисляет полный вертикальный контекст; проверки крыши и межсекционного водного ослабления включают успешный seed branch."
+    },
+    {
+      "commit": "2c2489800b",
+      "date": "2026-07-27",
+      "finding": "Skylight GPU API заменил выполнение на SeedSkylightColumnsCpu, сохранив GPU-named success/dispatch/apply. Метрики стали свидетельствовать о CPU-работе как о GPU-выполнении; GPU compute shader в этом файле фактически не вызывается.",
+      "correction": "Явная CPU-функция и отдельный CPU-счётчик; GPU-проба без реализации возвращаетfalse без CPU-подмены, GPU-счётчики остаются0. Неиспользуемые shader/GL scaffolding удалены.",
+      "regression": "Production CPU apply проверен headless; RED прежней CPU-as-GPU подмены проваливает проверки результата и счётчика."
+    },
+    {
+      "commit": "e10b5761f",
+      "date": "2026-08-11",
+      "subject": "Era36: relight surface band, dynamic capture cap, land moving drain",
+      "finding": "Surface-only optimization discarded underground remainder unconditionally. This ceased to be safe for negative cave presentation; 9308589c1 retains the remainder until actual current proof."
+    },
+    {
+      "commit": "d1a749991",
+      "date": "2026-08-20",
+      "subject": "fix(stream): correct relight starve gate and skip no-op enqueue",
+      "finding": "Legacy max_y >= 0 default handling treated valid negative upper bounds as unspecified. 9308589c1 preserves negative bounds other than the retained legacy -1 default."
+    },
+    {
+      "commit": "902026104",
+      "date": "2026-08-11",
+      "subject": "Era37: manual/autofly parity — unlit hole preview, false-clear fix, resume harness",
+      "finding": "Mesh coordinator derived active warmup only from the create/preload settled latch. A later active enter session could therefore receive cruise phase-abort budgets, including zero completed-result drain. 4bfc799f9 gives active enter session/gate precedence; native repeat under verification."
+    }
+  ],
+  "recurrence_analysis": {
+    "inference": "Повторяемость связана с локальными эвристиками и оптимизациями, которые заменяют обязательства проверки изображения и данных: колонка вместо секции, наличие drawable вместо актуальности публикации, фиксированный диапазон высот вместо профиля, лимит обработки вместо сохранения долга",
+    "evidence_limit": "Названия и изменения коммитов подтверждают историю конкретных условий; они не доказывают причинность каждого пользовательского визуального эпизода",
+    "prevention": "Контракты секций, сохранение обязательств при любом отказе/отмене, негативные тесты и воспроизводимые сцены должны предшествовать оптимизации"
+  },
+  "stages": [
+    {
+      "id": "S0",
+      "name": "Воспроизводимый автоматический стенд",
+      "tasks": [
+        "Изоляция сохранения и конфигурации, эксклюзивная аренда runtime, завершение только собственных дочерних процессов",
+        "Манифест seed/сохранения, конфигурации, Release EXE, исходного коммита, маршрута и всех диагностических переключателей",
+        "Раздельные вердикты процесса, маршрута, готовности первого кадра, осмотра, визуального эталона и производительности",
+        "Проверка реального пересечения начального множества резидентных столбцов и всех внешних присваиваний позиции"
+      ],
+      "acceptance": "Негативные контроли обнаруживают неполный маршрут, телепортацию, отсутствующие/повреждённые кадры, отсутствие эталона; исходное сохранение и config остаются неизменными"
+    },
+    {
+      "id": "S1",
+      "name": "Минимальный диагностический бот",
+      "depends_on": [
+        "S0"
+      ],
+      "tasks": [
+        "Контроллер observation → input без права менять мир или позицию камеры",
+        "Обычный взлёт, ограниченный 3D обход препятствий, ожидание неизвестной территории, явные исходы blocked/complete",
+        "Стабильный осмотр 12 направлений на точку с привязкой каждого PNG к идентификатору запроса и позе",
+        "Развитие: маршруты туда/обратно, движение по поверхности и через пещеры, replay и целевое исследование областей с долгом"
+      ],
+      "acceptance": "Native Release: штатное движение, завершённые точки, ноль присваиваний позиции, все ракурсы сохранены; застревание ограничено и не считается успешным исследованием",
+      "scope_boundary": "Общий игровой AI, строительство и добыча не входят в этот этап; интерфейс наблюдения и команд пригоден для дальнейшего бота"
+    },
+    {
+      "id": "S2",
+      "name": "Локальные дефекты данных и инвалидации",
+      "depends_on": [
+        "S0",
+        "S1"
+      ],
+      "tasks": [
+        "Все запросы света и восстановления игрока используют настроенный диапазон мира, включая отрицательные высоты",
+        "Очереди сохраняют хвост при лимите кадра; обход мешей обнаруживает замену ключей при неизменном размере",
+        "Нулевой меш является допустимым результатом, но сохраняет зависимости и обязан пересчитаться после изменения соседей",
+        "Отсутствующая секция отличима от доказанного воздуха: наличие нижней резидентной секции не является доказательством",
+        "Изменения жидкости возвращают точное множество изменённых секций и соседей для геометрии, света, fluid map и сохранения",
+        "Камера использует локальный интервал жидкости; загрузка не переносит безопасного игрока с пола пещеры на поверхность"
+      ],
+      "acceptance": "Регрессии для бурстов событий, равного размера кэша, неизвестных соседей, закрытия/открытия стены, сухой/мокрой отрицательной пещеры и воздушного кармана"
+    },
+    {
+      "id": "S3",
+      "name": "Корректный свет и сохранение его готовности",
+      "depends_on": [
+        "S2"
+      ],
+      "tasks": [
+        "Полный вертикальный контекст и пропускание/ослабление материалами по обе стороны границ секций",
+        "Шесть граней зависимостей, ограниченная очередь до неподвижной точки, добавление и удаление источников/препятствий",
+        "Неизвестный вход не превращается в готовый дневной свет; vertical seed не равен завершённому решению",
+        "Валидация read set, каталога, эпохи и incarnation перед установкой; отмена/устаревший результат сохраняют обязательство",
+        "Версионированная подпись сохранённого света: алгоритм, свойства материалов, профиль высот и зависимости; старое состояние безопасно пересчитывается",
+        "Проверка CPU, настоящего GPU пути и fallback как отдельных режимов"
+      ],
+      "acceptance": "Независимые эталонные сетки: высокая крыша, глубокая вода, вертикальные/горизонтальные швы, удаление факела и крыши, смена материалов, частичный reload; после сходимости нет потерянного долга",
+      "solver_contract_refinement": {
+        "status": "Common geometry-derived CPU solver, runtime domain proofs, canonical CPU fields and explicit known-AIR padded output/receipt implemented; automatic AIR lifecycle and persisted content certificates pending",
+        "evidence": "Common bounded geometry solver uses known geometry/emission and full upper sky context rather than unfinished neighbor light bytes. Immutable read sets validate installed own-field and padded results. Explicit known-AIR output/proofs are tested without geometry allocation; automatic AIR demand/retention and reload-safe content provenance remain required.",
+        "direction": "derive completed section fields from known geometry/emission in a bounded halo, with direct sky context through configured ceiling; avoid circular reliance on unfinished neighbor light for a completed certificate",
+        "bound": "indirect max light15 and attenuation at least1 per 6-neighbor step bound contributing geometry to a one-section halo for an unpadded section; direct vertical sky still requires full upper context; padded resource sampling must account for its larger output region",
+        "required_checks": [
+          "section result independent of neighbor light byte contents and job/load order for identical known geometry",
+          "late-known geometry cannot certify an earlier incomplete calculation",
+          "finite reference flood, high roof, cross-section water, six-direction source addition/removal and partial-domain preservation",
+          "same authoritative CPU computation/input provenance for cooperative sync and async paths; actual GPU dispatch parity accepted separately",
+          "publish immutable per-domain input/output proofs only after all owned result writes are installed"
+        ],
+        "version_domains_refinement": "68ec95461 separates voxel/fluid/residency revision identity from all-input/light-output revision. Geometry-only retained calculation contexts use the geometry clock; own domain revisions, exact catalog/profile/configuration/absence evidence and manager identity remain checked. Explicit light-read contexts use direct full validation. Focused RED/GREEN passed; full Release/native verification pending."
+      }
+    },
+    {
+      "id": "S4",
+      "name": "Единый жизненный цикл секции",
+      "depends_on": [
+        "S2",
+        "S3"
+      ],
+      "tasks": [
+        "Развить существующий demand store в принадлежащий миру источник состояния секции; готовность колонки только выводится из секций",
+        "Разделить requested, running, computed, validated и published; хранить версии геометрии, света, соседей и coverage",
+        "Обязательства переживают отказ admission, coalescing, отмену, overflow, eviction и устаревание результата",
+        "Атомарно публиковать совместимый набор ресурсов, удерживать предыдущую пригодную публикацию до преемника",
+        "Строгий стартовый барьер требуемого видимого кольца; убрать soft/stall-выходы как критерий готовности",
+        "Телеметрия показывает конкретную секцию, недостающий вход, владельца работы и причину ожидания"
+      ],
+      "acceptance": "Инварианты и native сбои/отмены: ни одна требуемая версия не теряется и не становится готовой по соседней секции; первый игровой кадр имеет полный проверенный witness кольца",
+      "coverage_refinement": {
+        "implementation": "durable_light_work_coverage in engine_remediation_progress_2026_11_16.json",
+        "acceptance": "Fresh current per-domain proofs may reconcile requested sections; neither old job completion, nonzero bytes, meshes nor monotonic column states prove coverage.",
+        "startup_regression": "a3214269b bounded native startup: complete 81-column/1944-section pre-entry and post-world-paint censuses, no forced exit, observed 49.6s. Scope is existing radius-four enter ring. Full route and actual renderer-domain coverage remain separate acceptance.",
+        "remaining_cutover": "Derive the required set from actual presentation/fog range (including potentially visible approach sections), drive exact missing section owners fairly, and remove other coarse column readiness authority.",
+        "publication_recurrence": "No-op repair adoption advanced cache revision alone; demand shadow remained older and lost section targets had no concrete owners. Synchronize proven actual publication at adoption and recover exact ownerless sections with bounded admission. Avoid returning to column-level mesh-exists readiness.",
+        "consumer_phase_recurrence": "Three extended repeats retained one required stale-light mesh while CPU completed queues held one/two results. Prepared-load app readiness and coordinator create-settled warmup classification were separate obsolete authorities. 914176ce1 wires strict readiness/live queues into app drain; 4bfc799f9 preserves active enter consumer phase. Do not infer stable acceptance from short successes.",
+        "streaming_domain_followup": "81891ac87 maintains the same render-derived data/light dependency closure during enter and movement: protected moving data lease, bounded data admission and fair relative-offset light scan. v2 first-paint witness checks actual configured renderer radius independently. Actual frustum/draw/fog admission, independent AIR/halo light and unified section lifecycle remain pending.",
+        "latest_verified_scope": "441a8471e extended-time unchanged full radius4 route: first paint81columns/1944sections, native runtime,22chunk motor-only frontier, zero relocation,24 inspections and7502 near opaque-depth checks pass. Earlier125s incomplete route and all radius8 startup failures retained. Overall full-scope UNTESTED.",
+        "dark_candidate_recurrence": "74dac2e06 lifecycle traces establish repeated dark_mesh_rejected rather than an unconsumed CPU result: actual source/current geometry and field/settlement=2, desired floor=0. eae195547 accepts exact current certified candidates at or above older demand floors; future demand/stale source/wrong identity still reject; regression RED before fix and GREEN after.",
+        "fulfilled_work_refinement": "441a8471e distinguishes unfulfilled queue debt from a proven already-fulfilled repair. Exact current publication/physical input proof, all demand floors and absence of active successor owners authorize retirement of redundant Dirty; queue priority or terminal column labels do not. Captured radius4 timeout on three fully current queued publications is the native negative control; first-world-paint acceptance after repair observed, full route pending.",
+        "large_radius_gate": "Configured radius8 has not passed native startup: separate 180s,420s and maintenance240s runs time out. Data closure converges; exact mesh admission/light work remains. Scheduler budget/success/skip and dirty queue ownership diagnostics were added before selecting another functional repair.",
+        "bounded_readiness_followup": "2357266e3 implements same-traversal StopOnDebt boolean probes and fair256-section repair scan; complete diagnostic/first-paint census and full confirmation of positive enter readiness remain mandatory. Focused bounded/fairness tests and two RED controls passed; Release/contracts/native under verification."
+      }
+    },
+    {
+      "id": "S5",
+      "name": "Свет как отдельный ресурс рендера",
+      "depends_on": [
+        "S4"
+      ],
+      "tasks": [
+        "GL 3.3/GLES-совместимый R8UI atlas света с halo радиуса 2 и общим контрактом выборки",
+        "Общий путь для CPU/packed mesh, opaque/cutout/transparent и переносимых backend",
+        "Убрать свет из ключа объединения граней; изменение только света обновляет ресурс без перестройки геометрии",
+        "Версионирование и атомарная публикация пары geometry/light, безопасное переиспользование GPU слотов после eviction"
+      ],
+      "acceptance": "Изменение источника света не создаёт mesh job; изображения и интерполяция совпадают с эталоном на швах/углах и после повторной загрузки",
+      "resource_contract_refinement": {
+        "source_evidence": [
+          "src/Render/Mesh/GreedyMesher.cpp: FaceLightPacked, light_mask merge comparisons",
+          "src/World/Chunks/ChunkInputStamp.h: kChunkMeshLightHaloRadius=2",
+          "shaders/vshader_packed_greedy.glsl: packed per-quad sky/block nibbles",
+          "shaders/fshader_greedy.glsl: shared world/cross/preview consumers"
+        ],
+        "requirements": [
+          "Independent packed sky/block field resource with required AIR volumes and radius-two (20-cubed cells for section-local halo) sampling, exact content/domain proof, explicit valid binding even at revision/page zero.",
+          "Do not infer zero blocklight from known empty geometry; test an emitter crossing from solid-containing section into entirely AIR section.",
+          "Query actual GL/GLES limits and choose bounded atlas/page representation plus explicit supported fallback; do not assume one array layer per section fits all resident draws.",
+          "Remove lighting from cube/fluid/decor geometry merge decisions and geometry-only validity stamps only after every world rendering backend can sample independent light.",
+          "Publish current geometry and compatible light binding atomically; retain predecessor until successor resources are ready; retire pages with world/section incarnation and GPU lifetime protection.",
+          "Prove light-only field changes and emission-only catalog changes do not advance geometry target, upload vertices or rebuild topology.",
+          "CPU, packed/pool, transparent/cross/decor and GLES paths need explicit field sampling; UI/static item paths retain their intentional lighting contract."
+        ],
+        "acceptance": "Independent physical sky/block references, AIR-boundary emitters, liquid attenuation, removals/no-op, backend equality, memory caps, page lifetime/ABA and native light-only zero-remesh telemetry.",
+        "implementation_sequence": [
+          "Establish canonical CPU section-light ownership independent of UChunk geometry; resident legacy getters become adapters to that same authority, never a second copy. Required known-AIR targets must produce installed fields and physical provenance, including emitter propagation into entirely empty sections.",
+          "Move geometry/light/input-domain revision identities and read stamps onto the correct resources. Distinguish Unknown geometry, KnownAIR geometry, absent/uncomputed field, transient field and computed field. Preserve runtime world/incarnation ABA validation.",
+          "Define GL3.3/GLES-compatible bounded page representation after querying device limits. Explicit valid bindings and constant-field pages must not treat page/revision zero as missing; include the full radius-two sample footprint.",
+          "Implement shared world-field sampling for CPU/packed/MDI opaque/cutout/transparent/cross/decor paths; retain explicit UI/static semantics. Publish geometry and compatible field binding atomically and protect page reuse by GPU lifetime.",
+          "Only after all world consumers use field resources, remove light values from geometry merge keys/capture validity and emission-only invalidation from geometry demand. Prove source changes create no mesh job or vertex upload.",
+          "Persist content-based algorithm/profile/material/input provenance and AIR field receipts with compatibility adapters for legacy world files. Runtime identities cannot serve as persisted content certificates.",
+          "Run independent nonzero sky/block transport, removals, AIR-boundary emitters, light-only zero-remesh, page ABA/memory limits, backend equality and native framebuffer references before completing the stage."
+        ],
+        "publication_design": {
+          "status": "Canonical CPU field, certified target-owned padded output, known-AIR explicit calculation/installation/proofs implemented; automatic AIR demand retention and GPU field cutover pending",
+          "cpu_authority": "Canonical world-owned section light fields, including required known-AIR sections. Existing resident UChunk getters adapt to the same field resource. Copying an unmanaged chunk must not alias managed field storage or its mutation clock. Geometry identity and field identity are separate.",
+          "proof_ownership": "A field owns its sky/block revisions and immutable calculation provenance. Known empty geometry never supplies a computed field implicitly. Own geometry receipt, world/field incarnation and current geometry/material/profile/config inputs must validate before completion.",
+          "mesh_sampling": "A drawable section binds an independent radius-two padded20x20x20 field snapshot assembled only from computed current contributing fields. Packed sky/block bytes can share identical immutable constant pages; readiness and proof belong to each binding, including page/revision zero.",
+          "draw_owner": "A stable per-draw or per-vertex owner handle indexes a small mutable binding table. Handle lifetime follows geometry publication. Light-only changes update field pages/table entries without touching geometry vertices or merge topology. CPU/MDI/packed/GLES need explicit implementations and tested fallback, with no dependence on gl_DrawID on GL3.3.",
+          "compatibility": "Swap a new binding only when the retained geometry input stamps remain compatible with the calculated field; swap geometry and its matching binding together when geometry changes. A single unchecked global latest-world light table cannot guarantee compatibility with retained predecessor geometry.",
+          "device_and_lifetime": "Query limits; tile padded volumes into bounded R8UI atlas pages rather than assuming one texture-array layer per section. Publish page bytes before binding-table changes. Fence old pages/owner handles through their last GPU consumer before reuse.",
+          "cutover": "Move physical AIR outputs/installation/proofs and sample provenance first; cut over every world consumer before removing vertex-light merge keys. Preserve world-format loading/saving adapters and add content certificates rather than persisting runtime incarnations.",
+          "cpu_ownership_foundation": {
+            "implementation": "SectionLightField owns CPU bytes/revisions/proofs/memo; ChunkManager coordinate ownership independent of geometry, UChunk shares canonical resource through compatibility adapter.",
+            "verified": "Focused nonzero per-channel writes, no phantom geometry, clock domains, admission sharing, copy isolation, managed assignment identity, eviction/reuse ABA and explicit absent release. Shared-copy negative control RED, restored GREEN.",
+            "pending": "Automatic demanded AIR lifecycle/retention, legacy absent-light consumer stamps, GPU cutover and persisted content certificates remain required. Explicit known-AIR nonzero output/receipt tests pass; Release/native evidence is tracked in progress JSON. Existing geometry lighting remains active."
+          },
+          "padded_cpu_calculation_design": {
+            "status": "Implemented and focused-tested: target-owned padded20cubed output, independent dense reference for all8000cells, channel merge/halo-only revisions, known-AIR receipt; required publication/direct and snapshot mesher consume current certified output. Release/native transport evidence tracked separately.",
+            "source_gap": "Historical gap corrected: previous own16cubed proof could not certify separately sampled neighbor bytes. Current solver retains target-owned20cubed output from the same solve; mesh capture/publication require its current physical proof. Legacy uncertified data remains explicitly provisional.",
+            "implementation": "Retain a target-owned20x20x20 packed output from the same geometry-derived solve alongside the16cubed interior. Bind its sky/block calculation context, field incarnation, per-domain revisions and complete/current status. Mesh capture and GPU publication consume this single certified padded output, or equivalently certified contributing fields; raw neighbor bytes cannot authorize normal publication.",
+            "influence_bound": "Current flood clamps maximum level15 and attenuates every propagated edge by at least1. Nonzero transported contribution is at distance<=14. Padded local[-2,17] plus14 fits captured3x3section geometry local[-16,31]. Direct sky seeding still requires the existing full upper-column context. This reasoning is an inference to be verified against independent references, including corner and profile-boundary cases.",
+            "tests_required": [
+              "Emitter at local31 contributes to padded17; source32 does not contribute nonzero there. Repeat negative side, signed Y and corners with independently computed finite-grid reference.",
+              "Known-AIR target installs nonzero interior/padding and receipts without allocating geometry. Unknown absence cannot become a computed zero/sky field.",
+              "Sky roof above former cutoff, water attenuation, source removal, no-op and per-channel merges preserve exact padded values and correct proof invalidation.",
+              "Changing halo bytes with unchanged own16cubed field advances padded-resource revision and updates the normal image; legacy source bytes or own-field readiness cannot bypass padded proof.",
+              "Profile-exterior padded cells have explicit above/below-world semantics tied to the captured profile identity."
+            ],
+            "cutover_gate": "Do not remove light from geometry merge/capture paths until all world consumers use certified padded resources. No independent light/framebuffer acceptance is granted by this design."
+          }
+        },
+        "gpu_atlas_storage_foundation": {
+          "implementation": "SectionLightAtlas production R8UI3D bounded immutable page storage with device-limit layout, generation/atlas incarnation/refcount/fence retirement. Real GL3.3 fragment-sampler FBO byte oracle and packing/early-reuse RED controls passed.",
+          "evidence_ref": "engine_remediation_progress_2026_11_16.json continuous_world_input_closure.gpu_section_light_atlas_storage",
+          "remaining": "Not connected to normal world draws. Typed compatible field snapshot, binding table/all shader backends, atomic pair publication and lifetime/fallback integration precede baked-light removal and full acceptance. Full S5 remains incomplete."
+        },
+        "immutable_render_pair_source": {
+          "implementation": "Private world-captured SectionRenderLightSnapshot retains certified padded bytes and field identity/revision with geometry-only world/profile/catalog/input certificate. Actual CPU async,packedGPU and sync publications carry matching frozen geometry/light source snapshots; raw preview/legacy missing metadata never manufacture proof.",
+          "evidence_ref": "engine_remediation_progress_2026_11_16.json continuous_world_input_closure.gpu_section_render_light_provenance",
+          "remaining": "Atlas binding table/shader integration and actual GPU pair resource preparation/retention still pending; conservative catalog pointer identity must be split into semantic geometry vs lighting policies before emission-only zero-remesh acceptance."
+        }
+      }
+    },
+    {
+      "id": "S6",
+      "name": "Независимая визуальная проверка и ограниченная стоимость обслуживания",
+      "depends_on": [
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "tasks": [
+        "Сопоставлять эталонный voxel ray/depth/material/light с реальной публикацией, draw и framebuffer на одной позе/эпохе",
+        "Явно отделять unknown, допустимую темноту, прозрачность, туман и отсутствующую геометрию; отрицательные контроли с намеренно скрытой гранью/светом",
+        "Перевести полные обходы и сортировки maintenance в ограниченные очереди/курсоры с доказуемой справедливостью",
+        "Smoke-матрица: холодный старт, выход за начальное кольцо, возврат после eviction/reload, отрицательные сухие/мокрые пещеры и воздушный карман",
+        "Длинные прогоны нескольких seed и сохранений, сравнение задержек кадра и памяти с неизменной нагрузкой диагностики"
+      ],
+      "acceptance": "Матрица полностью покрыта native Release; негативные контроли действительно падают; отсутствующие доказательства не повышают результат до PASS; бюджеты кадра сравниваются на одном оборудовании и профиле",
+      "independent_light_scene_required": {
+        "status": "pending implementation; dark zero-emission cave/depth checks do not cover nonzero blocklight",
+        "fixture_contract": "Use declared opaque/nonemitting stone, attenuating water and a validated named emission source; record/validate resolved material properties against fixture expectations. Keep originals isolated and use input/motor movement.",
+        "reference": "Independent finite-grid sky/block reference with explicit boundaries/unknown domain, including nonzero source transport, water, source removal and an entirely AIR target section across a section border.",
+        "observations": "Compare exact scoped physical samples and actual bound/drawn light values in the same pose/frame/owner generation. Vertex/cache agreement alone is not independent truth.",
+        "negative_controls": [
+          "zeroed blocklight despite source",
+          "stale field retained after source removal",
+          "known AIR geometry without computed field",
+          "unready inputs mislabeled complete"
+        ],
+        "scope": "Separate physical field correctness, draw/geometry coverage, shader/light binding, transparent composition and full-screen verdicts; no PASS from dark RGB or readiness flags alone."
+      }
+    }
+  ],
+  "completion_rule": "Цель завершается только после реализации и проверки всех этапов; отдельный успешный пролёт или зелёные узкие тесты не закрывают рефакторинг",
+  "work_packages": "ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json"
+}

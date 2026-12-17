@@ -11,6 +11,16 @@
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Core/WorldGenPack.h"
 #include "WorldGen/Core/WorldGenStageId.h"
+#include "WorldGen/Core/WorldGeneratorDescriptor.h"
+#include "WorldGen/Core/RuntimeSettingsText.h"
+#include "WorldGen/Core/SettingsTextBudget.h"
+#include "WorldGen/Core/PopulationScratchBudget.h"
+#include "WorldGen/Core/AllocatorOwnerCensus.h"
+#include "WorldGen/Core/PipelineAllocatorThreadView.h"
+#include "WorldGen/Core/PopulationAllocatorObserver.h"
+#include "WorldGen/Core/PipelineSettingsKey.h"
+#include "WorldGen/Core/PipelineOwnerKey.h"
+#include "Core/Memory/RuntimeInlineSource.h"
 #include "WorldGen/Features/CaveCarver.h"
 #include "WorldGen/Features/ObjectFeaturePlacer.h"
 #include "WorldGen/Features/RavineCarver.h"
@@ -28,6 +38,7 @@
 #include <cstdlib>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <vector>
 
 namespace cutum
@@ -39,48 +50,61 @@ namespace
 std::mutex gPopulateDiagMutex;
 ChunkPopulateTiming gLastPopulateTiming;
 
+struct PopulateMetricWindow
+{
+  std::array<double,kChunkPopulateMetricWindow> values{};
+  size_t size{0},next{0};
+  void Append(double value) {
+    values[next]=value;
+    next=(next+1)%values.size();
+    size=std::min(size+1,values.size());
+  }
+};
+
 struct PopulateMetricSamples
 {
-  std::vector<double> total;
-  std::vector<double> sample;
-  std::vector<double> terrain;
-  std::vector<double> carve;
-  std::vector<double> post;
-  std::vector<double> seal;
-  std::vector<double> mudflow;
-  std::vector<double> pocketSeal;
-  std::vector<double> permeableSeal;
-  std::vector<double> permeableFloorScan;
-  std::vector<double> permeableRestore;
-  std::vector<double> permeableWaterlog;
-  std::vector<double> pocketReseal;
-  std::vector<double> vegetationPrune;
-  std::array<std::vector<double>, WorldGenStageIdCount> postStages;
+  PopulateMetricWindow total;
+  PopulateMetricWindow sample;
+  PopulateMetricWindow terrain;
+  PopulateMetricWindow carve;
+  PopulateMetricWindow post;
+  PopulateMetricWindow seal;
+  PopulateMetricWindow mudflow;
+  PopulateMetricWindow pocketSeal;
+  PopulateMetricWindow permeableSeal;
+  PopulateMetricWindow permeableFloorScan;
+  PopulateMetricWindow permeableRestore;
+  PopulateMetricWindow permeableWaterlog;
+  PopulateMetricWindow pocketReseal;
+  PopulateMetricWindow vegetationPrune;
+  std::array<PopulateMetricWindow, WorldGenStageIdCount> postStages;
 };
 
 PopulateMetricSamples gPopulateSamples;
 ChunkPopulateSummary gPopulateSummary;
 
-void AppendPopulateMetric(std::vector<double> &samples,
+void AppendPopulateMetric(PopulateMetricWindow &samples,
                           ChunkPopulateMetric &metric, double value)
 {
-  samples.push_back(value);
+  samples.Append(value);
+  ++metric.count;
   metric.totalMs += value;
   metric.maxMs = std::max(metric.maxMs, value);
 }
 
-void FinalizePopulateMetric(std::vector<double> &samples,
+void FinalizePopulateMetric(const PopulateMetricWindow &samples,
                             ChunkPopulateMetric &metric)
 {
-  metric.count = samples.size();
-  if (samples.empty())
+  metric.sampleCount = samples.size;
+  if (samples.size==0)
   {
     return;
   }
-  std::sort(samples.begin(), samples.end());
-  metric.medianMs = samples[(samples.size() - 1) / 2];
-  metric.p95Ms = samples[static_cast<size_t>(
-      std::ceil(static_cast<double>(samples.size()) * 0.95) - 1.0)];
+  // Sorting the ring itself would destroy chronological eviction after a read.
+  auto sorted=samples.values;
+  std::sort(sorted.begin(),sorted.begin()+samples.size);
+  metric.medianMs = sorted[(samples.size - 1) / 2];
+  metric.p95Ms = sorted[(samples.size*95+99)/100-1];
 }
 
 void FinalizePopulateSummary()
@@ -128,22 +152,7 @@ bool ChunkPassesCaveGate(int chunkWorldX, int chunkWorldZ, uint32_t seed,
   return gate > params.chunkGateThreshold;
 }
 
-uint32_t PipelineSettingsKey(const ProceduralSettings &settings,
-                             UObjectLibrary *prefabs)
-{
-  uint32_t key = settings.Seed;
-  key ^= static_cast<uint32_t>(settings.Generator) * 2654435761u;
-  key ^= static_cast<uint32_t>(settings.EnableCaves) << 1;
-  key ^= static_cast<uint32_t>(settings.MaxHeight) << 2;
-  key ^= static_cast<uint32_t>(settings.EnableTrees) << 3;
-  key ^= static_cast<uint32_t>(settings.EnableGroundCover) << 4;
-  key ^= static_cast<uint32_t>(settings.EnableDecoration) << 5;
-  key ^= static_cast<uint32_t>(reinterpret_cast<uintptr_t>(prefabs) >> 4);
-  return key;
-}
-
-void RefreshThreadLocalPipelineContext(UBlockRegistry &registry,
-                                       UObjectLibrary *prefabs,
+void RefreshThreadLocalPipelineContext(UObjectLibrary *prefabs,
                                        const std::string &ownerPackId,
                                        const ProceduralSettings &settings,
                                        IUWorldGenPipeline *pipeline)
@@ -159,44 +168,57 @@ void RefreshThreadLocalPipelineContext(UBlockRegistry &registry,
   }
   WorldGenContext &ctx = composable->GetContext();
   ctx.Objects = prefabs;
-  ctx.Settings = settings;
+  // Replace from a fresh copy: the job reservation covers one snapshot,
+  // not an assignment that can retain/grow a previous string allocation.
+  ctx.Settings = ProceduralSettings(settings);
+  UProceduralWorldGenFactory::ApplyPackDefaults(ctx.Settings);
   ctx.WorldgenOwnerPackId = ownerPackId;
   ctx.ResolveBlockIds();
 }
 
 struct ThreadLocalPipelineState
 {
-  uint32_t key{0};
+  std::optional<PipelineSettingsKey> key;
+  PipelineOwnerKey owners;
+  uint64_t builds{0};
   UBlockWorld world;
   std::unique_ptr<IUWorldGenPipeline> pipeline;
 };
 
+std::optional<ThreadLocalPipelineState> &GetThreadLocalPipelineHolder()
+{
+  thread_local std::optional<ThreadLocalPipelineState> holder;
+  return holder;
+}
 ThreadLocalPipelineState &GetThreadLocalPipeline()
 {
-  thread_local ThreadLocalPipelineState state;
-  return state;
+  auto &holder=GetThreadLocalPipelineHolder();if(!holder)holder.emplace();return *holder;
 }
 
 IUWorldGenPipeline *
 EnsureThreadLocalPipeline(UBlockRegistry &registry, UObjectLibrary *prefabs,
                           const std::string &ownerPackId,
-                          const ProceduralSettings &settings)
+                          const ProceduralSettings &settings,const WorldGenContentSnapshot &content)
 {
   ThreadLocalPipelineState &state = GetThreadLocalPipeline();
-  const uint32_t key = PipelineSettingsKey(settings, prefabs);
-  if (!state.pipeline || state.key != key)
+  const auto key=MakePipelineSettingsKey(settings);
+  if (!state.pipeline || !state.key || *state.key!=key || !state.owners.Matches(registry,prefabs,content))
   {
     state.world.Clear();
+    // Retire the old reference/context and identity even if creation refuses.
+    state.pipeline.reset();state.key.reset();state.owners={};
     WorldGenContext ctx{state.world, registry, settings, prefabs};
     ctx.WorldgenOwnerPackId = ownerPackId;
     ctx.ResolveBlockIds();
     state.pipeline = UProceduralWorldGenFactory::Create(std::move(ctx));
     state.key = key;
+    state.owners.Assign(registry,prefabs,content);
+    ++state.builds;
   }
   else
   {
     state.world.Clear();
-    RefreshThreadLocalPipelineContext(registry, prefabs, ownerPackId, settings,
+    RefreshThreadLocalPipelineContext(prefabs, ownerPackId, settings,
                                       state.pipeline.get());
   }
   return state.pipeline.get();
@@ -241,10 +263,10 @@ struct CaptureBufferScope
   explicit CaptureBufferScope(
       UBlockWorld &world, UChunkBuffer &buffer, glm::ivec3 ownerChunk,
       const UBlockRegistry &registry,
-      const std::vector<std::pair<BlockId, int>> &treeBlockRanks)
+      const GenerationVector<std::pair<BlockId, int>> &treeBlockRanks)
       : World(world)
   {
-    buffer.SetWorldGenOwnerChunk(ownerChunk, registry, treeBlockRanks);
+    buffer.SetWorldGenOwnerChunk(ownerChunk, registry, treeBlockRanks.data(),treeBlockRanks.size());
     World.SetCaptureBuffer(&buffer);
   }
   ~CaptureBufferScope() { World.SetCaptureBuffer(nullptr); }
@@ -255,12 +277,12 @@ struct CaptureBufferScope
 } // namespace
 
 /// Carry deterministic priorities for all flora voxels across chunk borders.
-std::vector<std::pair<BlockId, int>>
+GenerationVector<std::pair<BlockId, int>>
 CollectFloraFeatureBlockRanks(UBlockRegistry &registry, UObjectLibrary *objects,
                               const std::string &ownerPackId,
                               const ObjectFeatureConfig *features)
 {
-  std::vector<std::pair<BlockId, int>> ranks;
+  GenerationVector<std::pair<BlockId, int>> ranks;
   if (!features)
   {
     return ranks;
@@ -426,6 +448,7 @@ ChunkPopulateSummary ChunkPopulateDiagnostics::GetSummary()
 {
   std::lock_guard<std::mutex> lock(gPopulateDiagMutex);
   FinalizePopulateSummary();
+  gPopulateSummary.sampleStorageBytes=sizeof(gPopulateSamples);
   return gPopulateSummary;
 }
 
@@ -436,6 +459,9 @@ UPipelineChunkPopulator::UPipelineChunkPopulator(
       WorldgenOwnerPackId(std::move(worldgenOwnerPackId))
 {
 }
+
+RuntimeTextInputSourceSnapshot ReadRuntimeTextInputSource(const UPipelineChunkPopulator &owner) noexcept
+{return ReadRuntimeLabelInputSource(owner.WorldgenOwnerPackId);}
 
 static void FinishPopulationCacheStats(
     UComposableWorldGenerator *composable,
@@ -452,7 +478,6 @@ static void FinishPopulationCacheStats(
     {
       sampling_cache_stats = sampler->GetSamplingCacheStats();
     }
-    composable->EndChunkCoarseCache();
   }
 }
 
@@ -505,6 +530,124 @@ static void LogChunkPopulation(const Request &request, const Timing &timing,
   (void)s_last_log_ms;
 }
 
+PipelineRuntimeInlineLayout GetPipelineRuntimeInlineLayout() noexcept
+{
+  return {sizeof(std::optional<ThreadLocalPipelineState>),sizeof(gPopulateDiagMutex)+sizeof(gLastPopulateTiming)+sizeof(gPopulateSamples)+sizeof(gPopulateSummary),
+    sizeof(double)+sizeof(std::chrono::steady_clock::time_point),
+    {sizeof(ThreadLocalPipelineState::key),sizeof(ThreadLocalPipelineState::owners),sizeof(ThreadLocalPipelineState::builds),
+      sizeof(ThreadLocalPipelineState::world),sizeof(ThreadLocalPipelineState::pipeline)}};
+}
+
+PipelineAllocatorThreadView InspectPipelineCallingThreadAllocators(AllocatorOwnerCensus &out,
+    const UPopulationScratchBudget *active_scratch)
+{
+  auto &holder=GetThreadLocalPipelineHolder();out.CallingThread();
+  PipelineAllocatorThreadView view;view.tls_holder_bytes=sizeof(holder);
+  if(!holder){if(active_scratch)out.UnknownOwner();return view;}
+  view.initialized=true;view.pipeline_present=bool(holder->pipeline);view.builds=holder->builds;
+  const auto &manager=holder->world.GetChunkManager();view.resident_fields=manager.GetSectionLightFieldCount();
+  if(active_scratch)out.CallingThreadScratch(*active_scratch,manager);
+  else if(view.resident_fields || manager.GetResidentChunkCount() || manager.GetFreeListSize())out.UnknownOwner();
+  else out.Manager(manager,nullptr,true,true);
+  return view;
+}
+
+PipelineStorageSnapshot InspectCallingThreadPipelineStorage() noexcept
+{
+  auto &holder=GetThreadLocalPipelineHolder();PipelineStorageSnapshot out;
+  out.layout=UComposableWorldGenerator::GetRetainedStorageLayout();out.supported=out.layout.supported;
+  if(!holder)return out;
+  if(holder->pipeline)out=holder->pipeline->InspectRetainedStorage(true);
+  out.initialized=true;out.world=reinterpret_cast<uintptr_t>(&holder->world);
+  const auto world=holder->world.InspectPipelineScratchStorage(true);
+  out.metadata_allocator=world.allocator;out.supported=out.supported && world.supported;
+  out.idle=out.idle && !ActiveBufferBudget.job && !ActiveScopedSharedResource && !detail::ActivePopulationAllocatorObserver;
+  out.requests[static_cast<size_t>(PipelineStorageCell::WorldMetadata)]=world.metadata;
+  out.requests[static_cast<size_t>(PipelineStorageCell::WorldMemo)]=world.memo;
+  out.requests[static_cast<size_t>(PipelineStorageCell::WorldControls)]=world.controls;
+  return out;
+}
+
+ChunkPopulateDiagnostics::ThreadScratchSnapshot ChunkPopulateDiagnostics::GetThreadScratchSnapshot(bool default_owner_profile)
+{
+  auto &tls=GetThreadLocalPipeline();
+  auto *composable=dynamic_cast<UComposableWorldGenerator *>(tls.pipeline.get());
+  size_t seed_text_bytes=0,config_text_bytes=0;
+  if(composable) {
+    const auto &text=composable->GetContext().Settings.SeedText;
+    const auto data=reinterpret_cast<uintptr_t>(text.data());
+    const auto object=reinterpret_cast<uintptr_t>(&text);
+    if(data<object || data-object>=sizeof(text)) seed_text_bytes=text.capacity()+1;
+    seed_text_bytes+=composable->GetRetainedSampleSeedTextCapacityBytes();
+    config_text_bytes=AddTextCapacityBytes(AddTextCapacityBytes(
+        RuntimeSettingsTextCapacityBytes(composable->GetContext().Settings),
+        ExternalStringCapacityBytes(composable->GetContext().WorldgenOwnerPackId)),
+        composable->GetRetainedSampleSettingsTextCapacityBytes());
+  }
+  return {tls.world.GetChunkManager().GetResidentChunkCount(),
+      composable && composable->GetChunkCoarseCache()!=nullptr,seed_text_bytes,config_text_bytes,
+      tls.builds,sizeof(tls.key),sizeof(tls.owners),tls.owners.InspectWeakShells(default_owner_profile)};
+}
+
+GenerationInputEnvironment UPipelineChunkPopulator::ReadQueuedInputEnvironment() const noexcept
+{
+  try
+  {
+    GenerationInputEnvironment out;out.mutable_revision=ReadWorldGenMutableInputRevision();
+    out.registry=Registry.GetLifetimeIdentity();out.definitions=Registry.GetDefinitionsCatalogSnapshot();
+    if(out.mutable_revision!=ReadWorldGenMutableInputRevision())out.mutable_revision=0;
+    return out;
+  }
+  catch(...){return {};}
+}
+
+GenerationQueuedInputSource UPipelineChunkPopulator::ReadQueuedInputSource(const ChunkPopulateRequest &request) const noexcept
+{return ReadQueuedInputSourceImpl(request,true);}
+
+GenerationQueuedInputSource UPipelineChunkPopulator::ReadUnscheduledGridInputSource(const ChunkPopulateRequest &request) const noexcept
+{return ReadQueuedInputSourceImpl(request,false);}
+
+GenerationQueuedInputSource UPipelineChunkPopulator::ReadQueuedInputSourceImpl(const ChunkPopulateRequest &request,bool column_cave_gate) const noexcept
+{
+  try
+  {
+    if(typeid(*this)!=typeid(UPipelineChunkPopulator)||!request.content.Pack||!request.content.Features||
+       !TerrainSliceInstallDomain::Addressable(request.chunkCoord,CHUNK_SIZE))return {};
+    std::optional<UWorldGenContentPinScope> pin;
+    if(const auto *current=GetPinnedWorldGenContent())
+    {
+      if(current->Pack!=request.content.Pack||current->Biomes!=request.content.Biomes||
+         current->Features!=request.content.Features||current->Refs!=request.content.Refs)return {};
+    }
+    else pin.emplace(request.content);
+    USettingsTextBudget settings_budget(request.settings);
+    ProceduralSettings settings=request.settings;
+    if(column_cave_gate&&settings.EnableCaves&&settings.TerrainBackendMode!=TerrainBackend::Density3D&&
+       !ChunkPassesCaveGate(request.chunkCoord.x*CHUNK_SIZE,request.chunkCoord.z*CHUNK_SIZE,settings.Seed,settings.Caves))settings.EnableCaves=false;
+    UProceduralWorldGenFactory::ApplyPackDefaults(settings);
+    ComposableWorldGenConfig config;
+    if(!UWorldGeneratorRegistry::ReadComposableConfiguration(settings,config))return {};
+    config=ApplyPackPipelineMask(config);
+    const auto mask=BuildWorldGenStageMask(config,settings,request.content.Pack->Pipeline);
+    const auto *objects=request.objects?request.objects:Objects;
+    const WorldGenWriteInputView input{settings,Registry,objects,*request.content.Features,WorldgenOwnerPackId};
+    // The first pass may initialize builtin providers. A single bounded retry
+    // accepts only a coherent real input revision; no preview pipeline exists.
+    for(int attempt=0;attempt<2;++attempt)
+    {
+      const auto environment=ReadQueuedInputEnvironment();
+      const auto extent=GetWorldGenWriteExtents(input,config,mask);
+      const auto after=ReadQueuedInputEnvironment();
+      if(!environment.Complete()||!environment.Same(after))continue;
+      GenerationQueuedInputSource out;out.environment=environment;
+      out.write=GenerationColumnWriteSource::From(request.chunkCoord,extent?std::optional{extent->worker_sample}:std::nullopt);
+      return out;
+    }
+  }
+  catch(...){/* Metadata refusal keeps the real input/work and rejects proof. */}
+  return {};
+}
+
 ChunkPopulateResult
 UPipelineChunkPopulator::Populate(const ChunkPopulateRequest &request)
 {
@@ -524,6 +667,7 @@ UPipelineChunkPopulator::Populate(const ChunkPopulateRequest &request)
   result.coord = request.chunkCoord;
   result.token = request.token;
 
+  USettingsTextBudget local_settings_budget(request.settings);
   ProceduralSettings settings = request.settings;
   if (settings.EnableCaves &&
       settings.TerrainBackendMode != TerrainBackend::Density3D &&
@@ -535,16 +679,41 @@ UPipelineChunkPopulator::Populate(const ChunkPopulateRequest &request)
   }
 
   UObjectLibrary *objects = request.objects ? request.objects : Objects;
+  // Context cleanup runs before this lease ends, including on quota unwind.
+  USettingsTextBudget context_settings_budget(settings,WorldgenOwnerPackId);
+  ThreadLocalPipelineState &tls = GetThreadLocalPipeline();
+  // Refresh can refuse during block-name resolution after copying settings.
+  // Install text cleanup before Ensure, while its reservation is still alive.
+  struct ReleaseContextText {
+    ThreadLocalPipelineState &state;
+    ~ReleaseContextText() {
+      if(auto *pipeline=dynamic_cast<UComposableWorldGenerator *>(state.pipeline.get())) {
+        ReleaseRuntimeSettingsText(pipeline->GetContext().Settings);
+        std::string{}.swap(pipeline->GetContext().WorldgenOwnerPackId);
+      }
+    }
+  } release_context_text{tls};
   IUWorldGenPipeline *pipeline = EnsureThreadLocalPipeline(
-      Registry, objects, WorldgenOwnerPackId, settings);
+      Registry, objects, WorldgenOwnerPackId, settings,pin.Get());
   if (!pipeline)
   {
     return result;
   }
 
-  ThreadLocalPipelineState &tls = GetThreadLocalPipeline();
   UBlockWorld &genWorld = tls.world;
-  ResetScatterChunkCounts();
+  UPopulationScratchBudget scratch_budget(genWorld.GetChunkManager(),ActiveBufferBudget);
+  auto *composable = dynamic_cast<UComposableWorldGenerator *>(pipeline);
+  // The transferred buffer owns its data independently. Retain pipeline
+  // configuration between jobs, but never an idle job's terrain or cache.
+  // This guard precedes capture so capture detaches before terrain clears.
+  struct ReleasePopulationScratch {
+    UComposableWorldGenerator *pipeline;
+    ~ReleasePopulationScratch() {
+      if(pipeline) {
+        pipeline->EndChunkCoarseCache();
+      }
+    }
+  } release_scratch{composable};
   ObjectFeatureChunkDiagnosticsScope objectFeatureDiagnostics(audit_seal);
 
   // D1: write gen scratch + transfer buffer together (no final world→buffer
@@ -554,6 +723,9 @@ UPipelineChunkPopulator::Populate(const ChunkPopulateRequest &request)
       genWorld, result.buffer, request.chunkCoord, Registry,
       CollectFloraFeatureBlockRanks(Registry, objects, WorldgenOwnerPackId,
                                     pin.Get().Features.get()));
+  result.buffer.BindGenerationColumnSourceObserver(request.outputSource);
+  const auto write_extents=composable?GetWorldGenWriteExtents(*composable):std::nullopt;
+  result.buffer.DeclareGenerationColumnSource(write_extents?std::optional{write_extents->worker_sample}:std::nullopt); // Actual pre-write generation source.
 
   const int base_x = request.chunkCoord.x * CHUNK_SIZE;
   const int base_z = request.chunkCoord.z * CHUNK_SIZE;
@@ -592,7 +764,6 @@ UPipelineChunkPopulator::Populate(const ChunkPopulateRequest &request)
   std::array<std::array<ColumnSampleContext, CHUNK_SIZE>, CHUNK_SIZE> samples{};
   std::array<std::array<bool, CHUNK_SIZE>, CHUNK_SIZE> sample_valid{};
 
-  auto *composable = dynamic_cast<UComposableWorldGenerator *>(pipeline);
   bool cancelled = false;
   if (composable)
   {
@@ -646,12 +817,9 @@ UPipelineChunkPopulator::Populate(const ChunkPopulateRequest &request)
     timing.terrainMs = fill_ms;
   }
 
+  InspectPopulationAllocatorView({request, genWorld, scratch_budget, result.buffer, pipeline});
   if (cancelled || (request.shouldCancel && request.shouldCancel()))
   {
-    if (composable)
-    {
-      composable->EndChunkCoarseCache();
-    }
     result.discarded = true;
     result.buffer.Clear();
     timing.totalMs = ElapsedMs(populate_start);
@@ -780,10 +948,6 @@ UPipelineChunkPopulator::Populate(const ChunkPopulateRequest &request)
 
     if (cancelled || (request.shouldCancel && request.shouldCancel()))
     {
-      if (composable)
-      {
-        composable->EndChunkCoarseCache();
-      }
       result.discarded = true;
       result.buffer.Clear();
       timing.totalMs = ElapsedMs(populate_start);
@@ -846,10 +1010,6 @@ UPipelineChunkPopulator::Populate(const ChunkPopulateRequest &request)
     }
     if (seal_cancelled())
     {
-      if (composable)
-      {
-        composable->EndChunkCoarseCache();
-      }
       result.discarded = true;
       result.buffer.Clear();
       timing.sealMs = ElapsedMs(seal_start);
