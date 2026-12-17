@@ -221,7 +221,11 @@ class IsolatedFixtureTest(unittest.TestCase):
             engine_smoke_run.require_read_failure_probe_slice(fixture, (1, 3))
 
     def test_save_probe_requires_explicit_startup_and_boolean(self):
-        for options in (dict(probe_terrain_save_failure=True),
+        for options in (dict(save_recovery_only=True),
+                        dict(save_recovery_only=1, startup_only=True, probe_terrain_save_failure=True),
+                        dict(save_recovery_only=True, flat_publication=True, startup_only=True,
+                             probe_terrain_save_failure=True),
+                        dict(probe_terrain_save_failure=True),
                         dict(probe_terrain_save_failure=1, startup_only=True)):
             with self.assertRaisesRegex(ValueError, "terrain save probe"):
                 engine_smoke_run.run("Saved", Path("unused"), **options)

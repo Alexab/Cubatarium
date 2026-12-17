@@ -181,6 +181,40 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
   };
   try
   {
+    const char *selected = std::getenv("CUBA_FLIGHT_QA_TERRAIN_SAVE_VARIANT");
+    const bool recovery_only = selected && std::string(selected) == "save_recovery";
+    if (recovery_only)
+    {
+      report["variant"] = "save_recovery";
+      const auto folder = root / "upper-edit";
+      fs::create_directories(folder);
+      UWorld world(nullptr, nullptr);
+      world.ProceduralTemplate.MinHeight = -64;
+      world.ProceduralTemplate.MaxHeight = -17;
+      auto definitions = std::make_shared<UBlockDefinitionStorage>();
+      BlockDefinition stone;
+      stone.Physics = BlockPhysicsProfile::Solid();
+      definitions->ReplaceAll({{8, stone}}, {{"stone", 8}});
+      world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+      world.SetWorldFolderPath(folder.string());
+      const glm::ivec3 cell(1, -28, 1);
+      const auto section = UChunkManager::WorldToChunk(cell);
+      world.BlockWorld.SetBlock(cell, 8);
+      world.ModifiedChunks.insert(section);
+      const auto before = capture(folder);
+      Progress progress;
+      const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(12);
+      world.BeginCooperativeSave(folder.string(), false);
+      while (!world.TickCooperativeSave(progress, 1))
+        require(std::chrono::steady_clock::now() < deadline, "upper edit save timeout");
+      require(world.GetCooperativeSaveError().find("Terrain is incomplete") != std::string::npos &&
+                  world.ModifiedChunks.count(section) && world.BlockWorld.GetBlock(cell) == 8 &&
+                  capture(folder) == before,
+              "an explicit upper edit cannot be skipped or saved without its base");
+      report["modified_upper_fragment_preserved"] = true;
+    }
+    else
+    {
     report["allocator_owner_graph"]=RunAllocatorOwnerGraphProbe();
     report["allocator_worker_threads"]=RunAllocatorWorkerThreadProbe();
     report["allocator_returned_controls"]=RunAllocatorReturnedControlsProbe();
@@ -8561,6 +8595,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         URuntimeTuning::Get().WaterFlowingDries == original_drying_policy;
     require(report["fluid_drying_policy_restored"].get<bool>(), "fluid probe changed live drying policy");
     require(fluid_light_delivered, "nonemissive fluid mutation did not deliver skylight update");
+    } // End the additional streaming, rendering and allocation checks.
     for (bool io_failure : {false, true})
     {
       Json fence_evidence = Json::object();

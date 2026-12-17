@@ -99,6 +99,17 @@ class TerrainProbeEvidenceTest(unittest.TestCase):
         write_report(self.root, probe.TERRAIN_PATH, report)
         return probe.evaluate(self.root, **options)["terrain_save_failure"]
 
+    def test_save_recovery_is_scoped_and_needs_both_failures_and_the_edit(self):
+        full = terrain_report()
+        cases = [row for row in full["cases"] if row["kind"] in probe.SAVE_CASES]
+        report = dict(full, variant="save_recovery", cases=cases, modified_upper_fragment_preserved=True)
+        scoped = dict(save_recovery_only=True)
+        self.assertEqual(self.terrain_result(report, **scoped)["status"], "PASS")
+        self.assertEqual(self.terrain_result(report)["status"], "FAIL")
+        for bad in (full, dict(report, cases=cases[:1]), dict(report, modified_upper_fragment_preserved=False),
+                    dict(report, cases=[dict(cases[0], runner_retry_checked=False), cases[1]])):
+            self.assertEqual(self.terrain_result(bad, **scoped)["status"], "FAIL")
+
     def test_missing_reports_are_independent_and_untested(self):
         self.assertEqual({v["status"] for v in probe.evaluate(self.root).values()}, {"UNTESTED"})
         write_report(self.root, probe.UI_PATH, ui_report())

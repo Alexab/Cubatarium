@@ -1,0 +1,540 @@
+{
+  "scope": "R6 focused tests and R5 diagnostics only",
+  "contract": {
+    "path": "docs/streaming/R6_SAVE_RECOVERY_2026_12_17.json",
+    "sha256": "d2a8a4475abefc7ebca2c4d4a52eabf5509ddcba50ccb00531e53c15f3a6b9e9"
+  },
+  "before": "01d93e0a135d3c58c23bdb53207da7fe68877f9a",
+  "inputs": [
+    {
+      "path": "src/World/Core/WorldCooperativeOps.cpp",
+      "sha256": "cadc43118863d36a4588ef1696147d896da83fb6881173af0567cc596d7d2272"
+    },
+    {
+      "path": "src/App/Platform/TerrainSaveFailureProbe.h",
+      "sha256": "3ed7b00007c5f7aa96e170b68cbedd6236e387d23041c6f63931249d5556a7d4"
+    },
+    {
+      "path": "tools/engine_smoke_run.py",
+      "sha256": "6349385a0d0745f3d174e24535aa890ea9a23f72e0e01d3ca5c9bdd0bd12af42"
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "37c5984b131cdc0d29e5c959f4e41b1478430a7243aff8921c18aa5dca35e8ab"
+    },
+    {
+      "path": "tools/engine_terrain_probe_evidence.py",
+      "sha256": "47e69a82018358d92332d9515488b61157742b385816af0377be7c742902ada2"
+    },
+    {
+      "path": "tools/test_engine_terrain_probe_evidence.py",
+      "sha256": "4ab4c5d89f6deadbe96f295853f0ff1773293252a0e5c6154fa930d6e93dabee"
+    }
+  ],
+  "build": {
+    "path": "build/desktop-msvc/r6-save-recovery-17/Cubatarium.exe",
+    "sha256": "689e88a292fadcb1e3cc75823a26ae73ded95033585eefc62311ec45314b178f"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "start": "2026-12-17T15:55:58.244777",
+      "exit": 0,
+      "seconds": 69.1,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-recovery-17/build.log",
+        "sha256": "5fb588203988e0d194343e58d2df136ff7d590c786d74ed7ecb817c536b510b3"
+      }
+    },
+    {
+      "name": "cycles",
+      "start": "2026-12-17T16:00:50.417531",
+      "exit": 1,
+      "seconds": 146.03,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-recovery-17/cycles.log",
+        "sha256": "b2b813a1aa2c1bc2d94c01a4ecc6d7e99b53277fdece706e8b80c5f095662760"
+      }
+    },
+    {
+      "name": "evidence",
+      "start": "2026-12-17T15:57:11.713072",
+      "exit": 0,
+      "seconds": 0.16,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-recovery-17/evidence.log",
+        "sha256": "aef01720f32f1a6cf9268a8b134d242ab554bcaed42337093573a84c2424883c"
+      }
+    },
+    {
+      "name": "existing",
+      "start": "2026-12-17T15:57:14.516841",
+      "exit": 1,
+      "seconds": 103.8,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-recovery-17/existing.log",
+        "sha256": "2bffde7b7e31ea7cefd805c4fabda4658f6296859dd37f88c876326ad4fe804e"
+      }
+    },
+    {
+      "name": "save-recovery",
+      "start": "2026-12-17T15:59:10.176230",
+      "exit": 2,
+      "seconds": 97.67,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-recovery-17/save-recovery.log",
+        "sha256": "b89d6d174670b0bbcb5300010861559e51fbf58beae9c020c891aedf4f99f934"
+      }
+    },
+    {
+      "name": "tools",
+      "start": "2026-12-17T15:55:54.472384",
+      "exit": 0,
+      "seconds": 2.96,
+      "log": {
+        "path": "build/desktop-msvc/r6-save-recovery-17/tools.log",
+        "sha256": "6b3387771b447305ef0e162c668a3330b3c62cf772bc7cc570c829ab788cde73"
+      }
+    }
+  ],
+  "R5": {
+    "warmup": true,
+    "completed": false,
+    "cycles": 0,
+    "repeat": 5,
+    "columns": [
+      {
+        "automatic": true,
+        "emerge": 0,
+        "gaps": 0,
+        "slices": [
+          {
+            "decoded": true,
+            "edited": false,
+            "non_air": 4096,
+            "y": 2
+          },
+          {
+            "decoded": true,
+            "edited": false,
+            "non_air": 3757,
+            "y": 3
+          },
+          {
+            "decoded": true,
+            "edited": false,
+            "non_air": 2240,
+            "y": 4
+          },
+          {
+            "decoded": true,
+            "edited": false,
+            "non_air": 77,
+            "y": 5
+          }
+        ],
+        "unresolved": false,
+        "xz": [
+          8,
+          9
+        ],
+        "original_files": []
+      }
+    ],
+    "trace": {
+      "path": "build/desktop-msvc/r6-save-recovery-17/cycles/menu-cycles.jsonl.terrain",
+      "sha256": "ae2432842374cf3369827bf366f5a6e8889b8ca316263a9adaf88443d1fcffdb"
+    }
+  },
+  "R6": {
+    "existing": {
+      "status": "FAIL",
+      "columns": [
+        {
+          "automatic": true,
+          "emerge": 0,
+          "gaps": 0,
+          "slices": [
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 4096,
+              "y": -4
+            },
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 4096,
+              "y": -2
+            },
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 4096,
+              "y": -1
+            },
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 4096,
+              "y": 0
+            },
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 3647,
+              "y": 1
+            },
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 4053,
+              "y": 2
+            },
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 4096,
+              "y": 3
+            }
+          ],
+          "unresolved": false,
+          "xz": [
+            -5,
+            -4
+          ],
+          "original_files": [
+            "-5_-1_-4.cchunk",
+            "-5_-2_-4.cchunk",
+            "-5_-3_-4.cchunk",
+            "-5_-4_-4.cchunk",
+            "-5_0_-4.cchunk",
+            "-5_1_-4.cchunk",
+            "-5_2_-4.cchunk",
+            "-5_3_-4.cchunk"
+          ]
+        },
+        {
+          "automatic": true,
+          "emerge": 0,
+          "gaps": 0,
+          "slices": [
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 4096,
+              "y": -1
+            },
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 4096,
+              "y": 0
+            },
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 3988,
+              "y": 2
+            },
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 4096,
+              "y": 3
+            }
+          ],
+          "unresolved": false,
+          "xz": [
+            -1,
+            -4
+          ],
+          "original_files": [
+            "-1_-1_-4.cchunk",
+            "-1_-2_-4.cchunk",
+            "-1_-3_-4.cchunk",
+            "-1_-4_-4.cchunk",
+            "-1_0_-4.cchunk",
+            "-1_1_-4.cchunk",
+            "-1_2_-4.cchunk",
+            "-1_3_-4.cchunk"
+          ]
+        },
+        {
+          "automatic": true,
+          "emerge": 0,
+          "gaps": 0,
+          "slices": [
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 4096,
+              "y": 1
+            },
+            {
+              "decoded": true,
+              "edited": false,
+              "non_air": 4096,
+              "y": 2
+            }
+          ],
+          "unresolved": false,
+          "xz": [
+            -6,
+            5
+          ],
+          "original_files": [
+            "-6_-1_5.cchunk",
+            "-6_-2_5.cchunk",
+            "-6_-3_5.cchunk",
+            "-6_-4_5.cchunk",
+            "-6_0_5.cchunk",
+            "-6_1_5.cchunk",
+            "-6_2_5.cchunk",
+            "-6_3_5.cchunk"
+          ]
+        }
+      ],
+      "trace": {
+        "path": "build/desktop-msvc/r6-save-recovery-17/existing/incomplete.json",
+        "sha256": "cbaafca6f3b7e2e1323bf8ed8a2a955992ae8f186f95e5a22131e96c348f2d50"
+      }
+    },
+    "recovery": {
+      "cases": [
+        {
+          "async_cold_edit_preserved": true,
+          "async_failure_retained": false,
+          "cold_edit_preserved": true,
+          "cooperative_write_fence_checked": false,
+          "dirty_preserved": 1,
+          "failure": "Terrain is incomplete. Local edits and saved terrain were preserved; retry saving before leaving.",
+          "failure_phases": [
+            "scan",
+            "save_failed"
+          ],
+          "files_preserved": 7,
+          "folder_switch_checked": false,
+          "full_core_save_failure_and_retry_checked": true,
+          "io_timeout_and_retry_checked": false,
+          "kind": "incomplete",
+          "late_edit_and_column_checked": false,
+          "metadata_only_preserved_dirty": true,
+          "newer_edit_invalidated_ack": true,
+          "recovery_phases": [
+            "scan",
+            "chunks",
+            "save_metadata",
+            "done"
+          ],
+          "runner_failure_gates": [
+            {
+              "operation": "save_then_load",
+              "phases": [
+                "scan",
+                "save_failed"
+              ],
+              "status": "PASS"
+            },
+            {
+              "operation": "save_then_create",
+              "phases": [
+                "scan",
+                "save_failed"
+              ],
+              "status": "PASS"
+            },
+            {
+              "operation": "shutdown",
+              "phases": [
+                "start",
+                "streaming",
+                "drain_io",
+                "cancel",
+                "relight",
+                "mesh",
+                "done",
+                "scan",
+                "save_failed"
+              ],
+              "status": "PASS"
+            }
+          ],
+          "runner_retry_checked": true,
+          "snapshot_fence_checked": false,
+          "status": "PASS",
+          "unload_waited_for_ack": true,
+          "write_fence_evidence": {}
+        },
+        {
+          "async_cold_edit_preserved": true,
+          "async_failure_retained": true,
+          "cold_edit_preserved": true,
+          "cooperative_write_fence_checked": true,
+          "dirty_preserved": 1,
+          "failure": "Terrain save failed. Local edits remain in memory; retry saving before leaving.",
+          "failure_phases": [
+            "scan",
+            "save_failed"
+          ],
+          "files_preserved": 8,
+          "folder_switch_checked": true,
+          "full_core_save_failure_and_retry_checked": true,
+          "io_timeout_and_retry_checked": true,
+          "kind": "write_failure",
+          "late_edit_and_column_checked": true,
+          "metadata_only_preserved_dirty": true,
+          "newer_edit_invalidated_ack": true,
+          "recovery_phases": [
+            "scan",
+            "chunks",
+            "save_metadata",
+            "done"
+          ],
+          "runner_failure_gates": [
+            {
+              "operation": "save_then_load",
+              "phases": [
+                "scan",
+                "save_failed"
+              ],
+              "status": "PASS"
+            },
+            {
+              "operation": "save_then_create",
+              "phases": [
+                "scan",
+                "save_failed"
+              ],
+              "status": "PASS"
+            },
+            {
+              "operation": "shutdown",
+              "phases": [
+                "start",
+                "streaming",
+                "drain_io",
+                "cancel",
+                "relight",
+                "mesh",
+                "done",
+                "scan",
+                "save_failed"
+              ],
+              "status": "PASS"
+            }
+          ],
+          "runner_retry_checked": true,
+          "snapshot_fence_checked": true,
+          "status": "PASS",
+          "unload_waited_for_ack": true,
+          "write_fence_evidence": {
+            "fenced_save_phases": [
+              "save_waiting_for_io",
+              "scan",
+              "chunks",
+              "save_metadata",
+              "done"
+            ],
+            "late_exit_phases": [
+              "scan",
+              "chunks",
+              "save_metadata",
+              "save_failed"
+            ],
+            "resumable_late_edit_phases": [
+              "init",
+              "scan",
+              "chunks",
+              "save_metadata",
+              "done"
+            ],
+            "timeout_phases": [
+              "save_waiting_for_io",
+              "save_failed"
+            ],
+            "timeout_seconds": 10.0008702
+          }
+        }
+      ],
+      "modified_upper_fragment_preserved": true,
+      "schema": "terrain-save-failure-native.v1",
+      "scope": "Actual isolated UWorld cooperative saves, Core full-save facade and WorldOperationRunner; no application menu/error rendering or autosave scheduler acceptance",
+      "status": "PASS",
+      "variant": "save_recovery"
+    },
+    "ui": {
+      "status": "PASS",
+      "transient_autosave": {
+        "capture_attempts": 2,
+        "error_category": "generic",
+        "error_value": 13,
+        "silent_retry_committed": true
+      },
+      "transient_foreground_save": {
+        "cold_reload_committed": true,
+        "completions": 1,
+        "same_runner": true
+      },
+      "transient_metadata_save": {
+        "latest_throw_allowed": 9,
+        "overlapping_save": true,
+        "silent_retry": true,
+        "view_committed": true
+      },
+      "fatal_autosave": {
+        "committed_predecessor_retained": true,
+        "dirty_edit_retained": true,
+        "fault_count": 1
+      },
+      "fatal_save_menu": "PASS",
+      "relocation_cancelled": true,
+      "relocation_destination_collision": true,
+      "relocation_cold_reopen": {
+        "durable_locator": true,
+        "live_overlay": true,
+        "metadata_and_ownership_verified": true,
+        "nonresident_binary": true,
+        "nonresident_json": true,
+        "original_predecessor": true,
+        "unknown_file_preserved": true
+      },
+      "relocation_late_locator_retry": {
+        "ack_after_locator": true,
+        "prepared_copy_retained": true,
+        "same_runner": true,
+        "silent_retry": true
+      }
+    },
+    "runner": "UNTESTED",
+    "components": {
+      "runtime": "PASS",
+      "startup": "PASS",
+      "observation": "PASS",
+      "route": "UNTESTED",
+      "inspection": "UNTESTED",
+      "visual": "UNTESTED",
+      "fixture_opaque_depth": "UNTESTED",
+      "build_provenance": "PASS",
+      "performance": "UNTESTED",
+      "terrain_save_failure": "PASS",
+      "save_error_ui": "PASS",
+      "normal_shutdown": "PASS"
+    },
+    "raw": [
+      {
+        "path": "build/desktop-msvc/r6-save-recovery-17/recovery/smoke-verdict.json",
+        "sha256": "992e5dd735bb14a7ffcc5258f9bcb7bae6aafaf36b7f2923385a7acabc53d274"
+      },
+      {
+        "path": "build/desktop-msvc/r6-save-recovery-17/recovery/terrain-save-probe/report.json",
+        "sha256": "b6ca29094b37662bfe3b1ade15595ba5554e70b0760c6ef90fec86cc614653db"
+      },
+      {
+        "path": "build/desktop-msvc/r6-save-recovery-17/recovery/terrain-save-probe/save-error-ui/report.json",
+        "sha256": "ffa3bcf3940e75fd5c4dc695c4053ad4ac528a0e08c9cc2a1121db8ddeabacb9"
+      }
+    ]
+  },
+  "config_and_world_preserved": true
+}

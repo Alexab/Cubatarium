@@ -3894,6 +3894,41 @@ void UWorldCooperativeSession::HandlePhaseSaveChunks(UWorld &world,
       if (!written)
       {
         --Save.SaveChunkIndex;
+        if (!complete && (std::getenv("CUBA_FLIGHT_QA_PROGRESS") ||
+                          std::getenv("CUBA_FLIGHT_QA_MENU_CYCLES")))
+        {
+          const auto &blocks = world.BlockWorld;
+          const auto &manager = blocks.GetChunkManager();
+          auto failed = nlohmann::json::array();
+          for (const auto &g : Save.SaveChunkCoords)
+          {
+            if (IsTerrainChunkComplete(blocks, g, Save.MaxY, kNoTerrainChunkSlice, Save.MinY))
+              continue;
+            auto slices = nlohmann::json::array();
+            for (int cy = FloorDiv(Save.MinY,CHUNK_SIZE); cy <= FloorDiv(Save.MaxY,CHUNK_SIZE); ++cy)
+            {
+              const glm::ivec3 key(g.x,cy,g.z);
+              const auto *c = manager.GetChunk(key);
+              const bool edited = world.ModifiedChunks.count(key) != 0;
+              if (edited || c || manager.HasLoadedTerrainSlice(key))
+                slices.push_back({{"y",cy},{"decoded",manager.HasDecodedTerrainSlice(key)},
+                    {"edited",edited},{"non_air",c ? static_cast<int>(c->GetNonAirCount()) : -1}});
+            }
+            int gaps = 0;
+            for (int x = 0; x < CHUNK_SIZE; ++x)
+              for (int z = 0; z < CHUNK_SIZE; ++z)
+                gaps += TerrainColumnNeedsFill(blocks, g.x*CHUNK_SIZE+x, g.z*CHUNK_SIZE+z,
+                                               Save.MaxY, Save.MinY);
+            failed.push_back({{"xz",{g.x,g.z}},{"gaps",gaps},
+                {"emerge",static_cast<int>(world.GetColumnEmergeState(g))},
+                {"automatic",IsTerrainColumnSaveCandidate(blocks,g,Save.MaxY,Save.MinY)},
+                {"unresolved",manager.HasUnresolvedTerrainColumnRead(g)},{"slices",std::move(slices)}});
+          }
+          if (const char *output = std::getenv("CUBA_FLIGHT_QA_PROGRESS"))
+            std::ofstream(std::filesystem::path(output) / "incomplete.json") << failed.dump(2);
+          else if (const char *trace = std::getenv("CUBA_FLIGHT_QA_MENU_CYCLES"))
+            std::ofstream(std::string(trace) + ".terrain",std::ios::app) << failed.dump() << '\n';
+        }
         FailSave(world, sink, complete
             ? "Terrain save failed. Local edits remain in memory; retry saving before leaving."
             : "Terrain is incomplete. Local edits and saved terrain were preserved; retry saving before leaving.");

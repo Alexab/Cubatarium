@@ -439,7 +439,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         probe_terrain_save_failure: bool = False, walking: bool = False,
         record_replay: bool = False, debt_target: dict | None = None,
         flat_publication: bool = False, face_repair_only: bool = False,
-        flow_only: bool = False, probe_first_paint_debt: bool = False,
+        save_recovery_only: bool = False, flow_only: bool = False, probe_first_paint_debt: bool = False,
         normal_shutdown: bool = False, probe_generation_shutdown: bool = False,
         probe_column_record_writers: bool = False,
         column_record_writer_case: str = "settled",
@@ -500,6 +500,9 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         raise ValueError("Fast generation exit probe requires isolated World_261 startup and fast shutdown")
     if type(probe_first_paint_debt) is not bool or (probe_first_paint_debt and not startup_only):
         raise ValueError("First-paint debt probe requires startup-only isolation")
+    if type(save_recovery_only) is not bool or (save_recovery_only and (
+            not probe_terrain_save_failure or not startup_only or flat_publication)):
+        raise ValueError("save recovery requires a standalone startup terrain save probe")
     if type(flow_only) is not bool or (flow_only and (not flat_publication or face_repair_only)):
         raise ValueError("Flow isolation requires the standalone Flat probe without face isolation")
     if type(face_repair_only) is not bool or (face_repair_only and not flat_publication):
@@ -827,6 +830,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             env["CUBA_DISK_AIR_CANCEL_PROBE"] = ",".join(map(str, secondary_residency_column))
         if probe_terrain_save_failure:
             env["CUBA_FLIGHT_QA_TERRAIN_SAVE"] = str((artifacts / "terrain-save-probe").resolve())
+            if save_recovery_only:
+                env["CUBA_FLIGHT_QA_TERRAIN_SAVE_VARIANT"] = "save_recovery"
             if flat_publication:
                 env["CUBA_FLIGHT_QA_TERRAIN_SAVE_VARIANT"] = "flat_publication"
                 if face_repair_only:
@@ -977,6 +982,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                  "flat_publication_requested": flat_publication,
                  "face_repair_only_requested": face_repair_only,
                  "flow_only_requested": flow_only,
+                 "save_recovery_only_requested": save_recovery_only,
                  "probe_first_paint_debt": probe_first_paint_debt,
                  "capture_encode_delay_ms": capture_encode_delay_ms,
                  "duration_semantics": "maximum in-game budget; exits early after bot completion plus stop phase",
@@ -1229,7 +1235,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             from engine_terrain_probe_evidence import evaluate as evaluate_terrain_probe
             verdict["components"].update(evaluate_terrain_probe(
                 artifacts, flat_publication=flat_publication,
-                face_repair_only=face_repair_only, flow_only=flow_only))
+                face_repair_only=face_repair_only, flow_only=flow_only,
+                save_recovery_only=save_recovery_only))
         from engine_verdict_contract import finalize, required_for_options
         required = required_for_options(
             read_failure=probe_disk_read_failure,
@@ -1437,6 +1444,8 @@ def main() -> int:
                         help="explicitly prepare stone cy=-4 and AIR cy=-3..19 in isolated probe column")
     parser.add_argument("--probe-terrain-save-failure", action="store_true",
                         help="startup-only isolated UWorld save failure/retry API probe")
+    parser.add_argument("--save-recovery-only", action="store_true",
+                        help="run incomplete terrain and write failure recovery plus the save UI probe")
     parser.add_argument("--flat-publication", action="store_true",
                         help="standalone CPU/Flat publication variant of the startup API probe")
     parser.add_argument("--face-repair-only", action="store_true",
@@ -1528,7 +1537,7 @@ def main() -> int:
                   probe_terrain_save_failure=args.probe_terrain_save_failure,
                   flat_publication=args.flat_publication,
                   face_repair_only=args.face_repair_only,
-                  flow_only=args.flow_only,
+                  flow_only=args.flow_only, save_recovery_only=args.save_recovery_only,
                   normal_shutdown=args.normal_shutdown, flight_timing=args.flight_timing,
                   route_frames=args.route_frames, route_fast=args.route_fast, menu_cycles=args.menu_cycles,
                   qhd_window=args.qhd_window, optics_observer=args.optics_observer,

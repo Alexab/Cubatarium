@@ -52,6 +52,7 @@ FLAT_CASES = {
     (False, True): "flow_signed_publication",
 }
 SCOPES = {
+    "save_recovery": "Incomplete and failed writes, retry, full-save facade, runner and fences",
     "save_lifecycle": "Isolated terrain save API failures and recovery, full-save facade and runner gates",
     "flat_section_publication": "CPU/Flat geometry publication and replacement",
     "face_repair_lifecycle": "CPU/Flat face repair and current successor publication",
@@ -222,15 +223,28 @@ def component(artifacts, path, schema, contradictory, validator, **metadata):
     return dict(status="PASS", reason="verified_native_probe_evidence", artifact=path, **metadata, **proof)
 
 
-def evaluate(artifacts, *, flat_publication=False, face_repair_only=False, flow_only=False):
+def evaluate(artifacts, *, flat_publication=False, face_repair_only=False, flow_only=False,
+             save_recovery_only=False):
     """Evaluate both independent receipts under the requested native mode."""
     flags = (flat_publication, face_repair_only, flow_only)
     require(all(type(flag) is bool for flag in flags) and (flat_publication or not any(flags[1:]))
             and not (face_repair_only and flow_only), "invalid terrain probe options")
     mode = FLAT_CASES[flags[1:]] if flat_publication else "save_lifecycle"
 
+    require(type(save_recovery_only) is bool and not (save_recovery_only and flat_publication),
+            "invalid save recovery mode")
+    if save_recovery_only:
+        mode = "save_recovery"
+
     def terrain_proof(report):
-        if flat_publication:
+        if save_recovery_only:
+            exact(report, variant=mode, modified_upper_fragment_preserved=True)
+            cases = indexed_rows(report.get("cases"), "kind", SAVE_CASES)
+            require(len(cases) == len(SAVE_CASES), "unexpected cases in save recovery")
+            for case in cases.values():
+                true_flags(case, SAVE_REQUIRED)
+            validate_saves(cases)
+        elif flat_publication:
             exact(report, variant="flat_publication", face_repair_only=face_repair_only, flow_only=flow_only)
             cases = indexed_rows(report.get("cases"), "kind", (mode,))
             require(len(cases) == 1, "unexpected cases in scoped Flat probe")
@@ -242,7 +256,7 @@ def evaluate(artifacts, *, flat_publication=False, face_repair_only=False, flow_
             require(set(FLAT_CASES.values()).isdisjoint(cases),
                     "unexpected Flat case in save lifecycle probe")
             validate_default(report, cases)
-        return {"cases": sorted(cases), "save_lifecycle_covered": not flat_publication}
+        return {"cases": sorted(cases), "save_lifecycle_covered": mode == "save_lifecycle"}
 
     def ui_proof(report):
         validate_ui(report)
