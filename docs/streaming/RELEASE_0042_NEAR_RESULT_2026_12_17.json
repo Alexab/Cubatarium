@@ -1,0 +1,1673 @@
+{
+  "observation": {
+    "processor": {
+      "path": "build/desktop-msvc/release-0042-near-17/processor.jsonl",
+      "sha256": "0e5932509ab8bff800ea36c900e082fb0a99b170e346d336bec8194a09118bd2"
+    },
+    "scope": "Time-weighted overlaps of all whole-PC samples in each moving frame. No frame exclusions.",
+    "count": 3642,
+    "origin": 523710.74205,
+    "spread_ms": 1.4000000664964318,
+    "median_interval_ms": 60.256000026129186,
+    "motion_median": 198.62,
+    "minimum": 23.37,
+    "threshold": 119.172,
+    "spikes": [
+      {
+        "frame": 913,
+        "x": 12.85,
+        "wall": 259.77,
+        "speed": 42.79,
+        "minimum": 19.05,
+        "busy": 52.37,
+        "samples": 5
+      },
+      {
+        "frame": 914,
+        "x": 12.51,
+        "wall": 174.51,
+        "speed": 62.16,
+        "minimum": 19.8,
+        "busy": 31.26,
+        "samples": 4
+      },
+      {
+        "frame": 1062,
+        "x": -12.29,
+        "wall": 176.89,
+        "speed": 45.17,
+        "minimum": 18.93,
+        "busy": 17.34,
+        "samples": 4
+      },
+      {
+        "frame": 1063,
+        "x": -12.63,
+        "wall": 229.54,
+        "speed": 38.12,
+        "minimum": 19.44,
+        "busy": 23.04,
+        "samples": 5
+      },
+      {
+        "frame": 1131,
+        "x": -28.48,
+        "wall": 303.53,
+        "speed": 23.37,
+        "minimum": 19.06,
+        "busy": 16.2,
+        "samples": 6
+      },
+      {
+        "frame": 2181,
+        "x": -166.48,
+        "wall": 113.62,
+        "speed": 200.85,
+        "minimum": 195.26,
+        "busy": 17.88,
+        "samples": 3
+      },
+      {
+        "frame": 2200,
+        "x": -171.88,
+        "wall": 305.96,
+        "speed": 29.38,
+        "minimum": 19.23,
+        "busy": 18.71,
+        "samples": 6
+      },
+      {
+        "frame": 2218,
+        "x": -176.68,
+        "wall": 102.2,
+        "speed": 197.45,
+        "minimum": 195.15,
+        "busy": 18.05,
+        "samples": 2
+      },
+      {
+        "frame": 2220,
+        "x": -177.48,
+        "wall": 111.95,
+        "speed": 192.13,
+        "minimum": 187.84,
+        "busy": 29.12,
+        "samples": 3
+      },
+      {
+        "frame": 2280,
+        "x": -193.28,
+        "wall": 107.9,
+        "speed": 189.05,
+        "minimum": 187.05,
+        "busy": 30.06,
+        "samples": 2
+      },
+      {
+        "frame": 2285,
+        "x": -195.28,
+        "wall": 107.86,
+        "speed": 196.32,
+        "minimum": 188.82,
+        "busy": 18.94,
+        "samples": 3
+      },
+      {
+        "frame": 2292,
+        "x": -197.68,
+        "wall": 287.65,
+        "speed": 34.68,
+        "minimum": 19.27,
+        "busy": 33.77,
+        "samples": 6
+      },
+      {
+        "frame": 2293,
+        "x": -198.08,
+        "wall": 130.62,
+        "speed": 73.63,
+        "minimum": 33.54,
+        "busy": 20.32,
+        "samples": 3
+      },
+      {
+        "frame": 2389,
+        "x": -219.88,
+        "wall": 311.48,
+        "speed": 28.54,
+        "minimum": 19.16,
+        "busy": 17.48,
+        "samples": 6
+      },
+      {
+        "frame": 2571,
+        "x": -258.48,
+        "wall": 211.31,
+        "speed": 36.65,
+        "minimum": 19.41,
+        "busy": 43.27,
+        "samples": 5
+      },
+      {
+        "frame": 2572,
+        "x": -258.88,
+        "wall": 214.54,
+        "speed": 50.16,
+        "minimum": 19.45,
+        "busy": 35.99,
+        "samples": 4
+      }
+    ],
+    "threshold_met": true
+  },
+  "route": {
+    "verdict": {
+      "overall": "UNTESTED",
+      "parts": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "raw": {
+        "path": "build/desktop-msvc/release-0042-near-17/play1/smoke-verdict.json",
+        "sha256": "4cb72b4846bb0fcb8a1fe70bb00a979de8f2fff2dabdfe2404f70e65429d723e"
+      }
+    },
+    "near": [],
+    "blocked": 0,
+    "unsupported": 0,
+    "rendered": 4105,
+    "images": 214,
+    "hold_frames": 886,
+    "hold_seconds": 19.982381,
+    "hold_max_ms": 79.1023,
+    "raw": [
+      {
+        "path": "build/desktop-msvc/release-0042-near-17/play1/flight-frames.csv",
+        "sha256": "69747866ecc88b57ff23b6ab44ca7593c2ac36f673d864e682de154ffced9e71"
+      },
+      {
+        "path": "build/desktop-msvc/release-0042-near-17/play1/rendered-route.jsonl",
+        "sha256": "bd1c31ace038ac4f1b588f85286a981648792d3cab903ba8091a40ec3c3bb405"
+      }
+    ],
+    "hold": {
+      "label": "play1",
+      "hold_frame": 3220,
+      "frames": 886,
+      "stable_pose": true,
+      "sample_count": 56,
+      "sample_start_end": [
+        1,
+        881
+      ],
+      "count": {
+        "0": 56
+      },
+      "columns": [],
+      "last": [
+        -18,
+        3
+      ],
+      "radius": 5,
+      "last_resident": [],
+      "images": [
+        [
+          7,
+          "frame_175.png"
+        ],
+        [
+          29,
+          "frame_176.png"
+        ],
+        [
+          52,
+          "frame_177.png"
+        ],
+        [
+          74,
+          "frame_178.png"
+        ],
+        [
+          96,
+          "frame_179.png"
+        ],
+        [
+          120,
+          "frame_180.png"
+        ],
+        [
+          142,
+          "frame_181.png"
+        ],
+        [
+          166,
+          "frame_182.png"
+        ],
+        [
+          189,
+          "frame_183.png"
+        ],
+        [
+          210,
+          "frame_184.png"
+        ],
+        [
+          233,
+          "frame_185.png"
+        ],
+        [
+          257,
+          "frame_186.png"
+        ],
+        [
+          280,
+          "frame_187.png"
+        ],
+        [
+          303,
+          "frame_188.png"
+        ],
+        [
+          324,
+          "frame_189.png"
+        ],
+        [
+          347,
+          "frame_190.png"
+        ],
+        [
+          370,
+          "frame_191.png"
+        ],
+        [
+          392,
+          "frame_192.png"
+        ],
+        [
+          415,
+          "frame_193.png"
+        ],
+        [
+          439,
+          "frame_194.png"
+        ],
+        [
+          460,
+          "frame_195.png"
+        ],
+        [
+          483,
+          "frame_196.png"
+        ],
+        [
+          505,
+          "frame_197.png"
+        ],
+        [
+          529,
+          "frame_198.png"
+        ],
+        [
+          553,
+          "frame_199.png"
+        ],
+        [
+          575,
+          "frame_200.png"
+        ],
+        [
+          597,
+          "frame_201.png"
+        ],
+        [
+          619,
+          "frame_202.png"
+        ],
+        [
+          641,
+          "frame_203.png"
+        ],
+        [
+          664,
+          "frame_204.png"
+        ],
+        [
+          686,
+          "frame_205.png"
+        ],
+        [
+          710,
+          "frame_206.png"
+        ],
+        [
+          732,
+          "frame_207.png"
+        ],
+        [
+          753,
+          "frame_208.png"
+        ],
+        [
+          776,
+          "frame_209.png"
+        ],
+        [
+          800,
+          "frame_210.png"
+        ],
+        [
+          824,
+          "frame_211.png"
+        ],
+        [
+          846,
+          "frame_212.png"
+        ],
+        [
+          867,
+          "frame_213.png"
+        ]
+      ]
+    },
+    "residual": [],
+    "gallery": [
+      "frame_000.png",
+      "frame_016.png",
+      "frame_032.png",
+      "frame_049.png",
+      "frame_065.png",
+      "frame_081.png",
+      "frame_098.png",
+      "frame_114.png",
+      "frame_131.png",
+      "inspection_0013.png",
+      "frame_163.png",
+      "frame_175.png",
+      "frame_180.png",
+      "frame_182.png",
+      "frame_190.png",
+      "frame_196.png",
+      "frame_197.png",
+      "frame_205.png",
+      "frame_213.png"
+    ]
+  },
+  "comparisons": [
+    {
+      "spikes": [
+        {
+          "frame": 895,
+          "wall_ms": 303.559,
+          "x": -6.78057718277,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 0.7223997000000004,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 1992,
+          "wall_ms": 316.0309,
+          "x": -172.171813965,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 29.963372399999997,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2115,
+          "wall_ms": 243.0292,
+          "x": -205.373840332,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 35.612997,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2116,
+          "wall_ms": 112.7501,
+          "x": -205.773864746,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 35.7257471,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2199,
+          "wall_ms": 184.5747,
+          "x": -222.574890137,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 38.5870663,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2200,
+          "wall_ms": 136.4738,
+          "x": -222.974914551,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 38.7235401,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2462,
+          "wall_ms": 176.3468,
+          "x": -265.277496338,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 45.817546099999994,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2463,
+          "wall_ms": 144.3343,
+          "x": -265.677520752,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 45.961880400000005,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        }
+      ],
+      "markers": [
+        {
+          "frame": 793,
+          "wall_ms": 63.4264,
+          "x": 13.6194314957,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            793
+          ]
+        },
+        {
+          "frame": 882,
+          "wall_ms": 70.0143,
+          "x": -3.38057565689,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            882,
+            883
+          ]
+        },
+        {
+          "frame": 883,
+          "wall_ms": 63.9379,
+          "x": -3.72057580948,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            882,
+            883,
+            884
+          ]
+        },
+        {
+          "frame": 884,
+          "wall_ms": 57.2777,
+          "x": -4.06057596207,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            883,
+            884,
+            885
+          ]
+        },
+        {
+          "frame": 885,
+          "wall_ms": 61.1108,
+          "x": -4.40057611465,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            884,
+            885
+          ]
+        }
+      ],
+      "data": {
+        "path": "build/desktop-msvc/release-0042-17/play1/flight-frames.csv",
+        "sha256": "e2cb98e411fbf5e00e3a0a60758c735b3095ded4b492c993c915defa16819dcf"
+      }
+    },
+    {
+      "spikes": [
+        {
+          "frame": 859,
+          "wall_ms": 124.758,
+          "x": 5.11663150787,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 1.7125717000000016,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 860,
+          "wall_ms": 155.9924,
+          "x": 4.77663135529,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 1.5565792999999992,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 956,
+          "wall_ms": 314.1723,
+          "x": -11.6733732224,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 1.2373401000000008,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 1055,
+          "wall_ms": 128.4872,
+          "x": -27.9682731628,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 4.366369500000001,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 1056,
+          "wall_ms": 132.7456,
+          "x": -28.3082695007,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 4.499115100000001,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2096,
+          "wall_ms": 293.8299,
+          "x": -173.809677124,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 29.614312700000003,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2235,
+          "wall_ms": 194.4125,
+          "x": -207.011703491,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 35.212558900000005,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2236,
+          "wall_ms": 132.9847,
+          "x": -207.411727905,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 35.3455436,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2470,
+          "wall_ms": 211.6865,
+          "x": -251.814437866,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": 42.84270880000001,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        }
+      ],
+      "markers": [
+        {
+          "frame": 812,
+          "wall_ms": 49.1242,
+          "x": 13.6166353226,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            812
+          ]
+        },
+        {
+          "frame": 919,
+          "wall_ms": 67.3756,
+          "x": -3.76837015152,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            919
+          ]
+        },
+        {
+          "frame": 925,
+          "wall_ms": 55.3258,
+          "x": -5.46837091446,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            925,
+            926
+          ]
+        },
+        {
+          "frame": 926,
+          "wall_ms": 44.5365,
+          "x": -5.80837106705,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            925,
+            926,
+            927
+          ]
+        },
+        {
+          "frame": 927,
+          "wall_ms": 49.6199,
+          "x": -5.97837114334,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            926,
+            927,
+            928
+          ]
+        },
+        {
+          "frame": 928,
+          "wall_ms": 42.9798,
+          "x": -6.23337125778,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            927,
+            928,
+            929
+          ]
+        },
+        {
+          "frame": 929,
+          "wall_ms": 48.5302,
+          "x": -6.48837137222,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            928,
+            929,
+            930
+          ]
+        },
+        {
+          "frame": 930,
+          "wall_ms": 43.3577,
+          "x": -6.74337148666,
+          "missing": 1.0,
+          "holes": 1.0,
+          "separation_to_marker_sec": 0.0,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": [
+            929,
+            930
+          ]
+        }
+      ],
+      "data": {
+        "path": "build/desktop-msvc/release-0042-17/play2/flight-frames.csv",
+        "sha256": "fe087878bc25e3b170049aefe103f596aabd4c358544810483dff3d6cf0d8eeb"
+      }
+    },
+    {
+      "spikes": [
+        {
+          "frame": 913,
+          "wall_ms": 259.7651,
+          "x": 12.8521347046,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 914,
+          "wall_ms": 174.5072,
+          "x": 12.512134552,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 1062,
+          "wall_ms": 176.893,
+          "x": -12.2878780365,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 1063,
+          "wall_ms": 229.543,
+          "x": -12.6278781891,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 1131,
+          "wall_ms": 303.5324,
+          "x": -28.4827651978,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2181,
+          "wall_ms": 113.6237,
+          "x": -166.478713989,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2200,
+          "wall_ms": 305.9583,
+          "x": -171.879043579,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2218,
+          "wall_ms": 102.1964,
+          "x": -176.679336548,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2220,
+          "wall_ms": 111.9483,
+          "x": -177.479385376,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2280,
+          "wall_ms": 107.8959,
+          "x": -193.280349731,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2285,
+          "wall_ms": 107.8558,
+          "x": -195.280471802,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2292,
+          "wall_ms": 287.647,
+          "x": -197.680618286,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2293,
+          "wall_ms": 130.619,
+          "x": -198.0806427,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2389,
+          "wall_ms": 311.4808,
+          "x": -219.881973267,
+          "missing": 0.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2571,
+          "wall_ms": 211.3103,
+          "x": -258.484313965,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        },
+        {
+          "frame": 2572,
+          "wall_ms": 214.5391,
+          "x": -258.884338379,
+          "missing": 1.0,
+          "holes": 0.0,
+          "separation_to_marker_sec": null,
+          "blocked": 0.0,
+          "underfeet": 1.0,
+          "flags_within_one_frame": []
+        }
+      ],
+      "markers": [],
+      "data": {
+        "path": "build/desktop-msvc/release-0042-near-17/play1/flight-frames.csv",
+        "sha256": "69747866ecc88b57ff23b6ab44ca7593c2ac36f673d864e682de154ffced9e71"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "epoch": 912,
+      "frame": 913,
+      "section": {
+        "blocked": 0,
+        "building": 1,
+        "dirty": 0,
+        "distance": 5,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 1,
+        "pending_light": 3,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          -5,
+          4,
+          6
+        ],
+        "stage": 4,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -9,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_042.png",
+            "sha256": "9e2c5874104da995bbdd19beabd60119b2bf67ce6a854ae1d9232aed287c0adf"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_043.png",
+            "sha256": "a8b8ae6da05848dbdd407b9eac50cf19ce5de356f52f847a3397021b96f9ee35"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 913,
+      "frame": 914,
+      "section": {
+        "blocked": 0,
+        "building": 1,
+        "dirty": 0,
+        "distance": 5,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 1,
+        "pending_light": 3,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          -5,
+          4,
+          6
+        ],
+        "stage": 4,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -1,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_043.png",
+            "sha256": "a8b8ae6da05848dbdd407b9eac50cf19ce5de356f52f847a3397021b96f9ee35"
+          }
+        },
+        {
+          "delta": 8,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_044.png",
+            "sha256": "4dd6c48facd4df81719d3c5750d0ce6d587070b61d9f2ab175c46a40f03c9c2d"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 1061,
+      "frame": 1062,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 4,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -6,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_052.png",
+            "sha256": "17d01cf7448303673fd4e19241a7ef2b34d76bdf9a87f998534e83e050d894d6"
+          }
+        },
+        {
+          "delta": 1,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_053.png",
+            "sha256": "1ba99d60cf072ec50f0b2d5485fe39f57e506e4725aba62af3fb872d12a0b27d"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 1062,
+      "frame": 1063,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 5,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -7,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_052.png",
+            "sha256": "17d01cf7448303673fd4e19241a7ef2b34d76bdf9a87f998534e83e050d894d6"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_053.png",
+            "sha256": "1ba99d60cf072ec50f0b2d5485fe39f57e506e4725aba62af3fb872d12a0b27d"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 1130,
+      "frame": 1131,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 3,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -12,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_058.png",
+            "sha256": "46a111900af5a599c6a19f4615355270669f93e7386b1db7084cf90ccfefd5fa"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_059.png",
+            "sha256": "60820ddcc272320071315ea8500bbd4351f9698a1552beacfbb984ac6c9cd569"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2180,
+      "frame": 2181,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 5,
+        "drawable": 1,
+        "holes": 0,
+        "missing": 1,
+        "pending_light": 1,
+        "pending_upload": 0,
+        "ready": 1,
+        "section": [
+          -16,
+          3,
+          4
+        ],
+        "stage": 4,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -8,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_104.png",
+            "sha256": "5609bb09794001be582e6c79fc28a19678d4def9f5890b2201bf4c1d9e2f08e9"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_105.png",
+            "sha256": "a1f5106f43a83e12b9cde5541c9594018f0be4471da2f7c4bba80d22a79d5b5d"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2199,
+      "frame": 2200,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 11,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -7,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_106.png",
+            "sha256": "5d5a2deafae84f739c0f5339d5d845dba6ef75b73f0d9012704623c0567e2d92"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_107.png",
+            "sha256": "427943f7e67aafba3c8cf377c29e29195c94e08328912923dab97ffba90c22ec"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2217,
+      "frame": 2218,
+      "section": {
+        "blocked": 0,
+        "building": 1,
+        "dirty": 0,
+        "distance": 5,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 1,
+        "pending_light": 11,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          -17,
+          3,
+          -2
+        ],
+        "stage": 4,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -6,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_108.png",
+            "sha256": "bde3f6aec3f5211dfa2c4ddfee1359ca58814186afe0695cddc30a5cd02cef75"
+          }
+        },
+        {
+          "delta": 3,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_109.png",
+            "sha256": "477bd505b5c0ad73e2aa83481f3175a702202b8acbeb2957c9ff056007011d99"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2219,
+      "frame": 2220,
+      "section": {
+        "blocked": 0,
+        "building": 1,
+        "dirty": 0,
+        "distance": 5,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 1,
+        "pending_light": 11,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          -17,
+          3,
+          0
+        ],
+        "stage": 4,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -8,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_108.png",
+            "sha256": "bde3f6aec3f5211dfa2c4ddfee1359ca58814186afe0695cddc30a5cd02cef75"
+          }
+        },
+        {
+          "delta": 1,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_109.png",
+            "sha256": "477bd505b5c0ad73e2aa83481f3175a702202b8acbeb2957c9ff056007011d99"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2279,
+      "frame": 2280,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 5,
+        "drawable": 1,
+        "holes": 0,
+        "missing": 1,
+        "pending_light": 6,
+        "pending_upload": 0,
+        "ready": 1,
+        "section": [
+          -18,
+          3,
+          -2
+        ],
+        "stage": 4,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -11,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_113.png",
+            "sha256": "e6fc4703409a45efe14361f80ab2a34cc3436284f73bec03de2d44173edcec49"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_114.png",
+            "sha256": "d255441f9478ee3504f1bdee5c808c33da98f70196e26683dea2fbf6c844a0f9"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2284,
+      "frame": 2285,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 5,
+        "drawable": 1,
+        "holes": 0,
+        "missing": 1,
+        "pending_light": 4,
+        "pending_upload": 0,
+        "ready": 1,
+        "section": [
+          -18,
+          3,
+          1
+        ],
+        "stage": 4,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -5,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_114.png",
+            "sha256": "d255441f9478ee3504f1bdee5c808c33da98f70196e26683dea2fbf6c844a0f9"
+          }
+        },
+        {
+          "delta": 4,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_115.png",
+            "sha256": "bad900575fcbe0bb2333fa7fc584b7a7b2d6b935078524ad416f23d193d4f487"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2291,
+      "frame": 2292,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 5,
+        "drawable": 1,
+        "holes": 0,
+        "missing": 1,
+        "pending_light": 6,
+        "pending_upload": 0,
+        "ready": 1,
+        "section": [
+          -18,
+          3,
+          5
+        ],
+        "stage": 4,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -3,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_115.png",
+            "sha256": "bad900575fcbe0bb2333fa7fc584b7a7b2d6b935078524ad416f23d193d4f487"
+          }
+        },
+        {
+          "delta": 1,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_116.png",
+            "sha256": "c44a136a1ebd3ce28283687414d9a968d7138190c120fb856fcffd09bb6f21bf"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2292,
+      "frame": 2293,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 5,
+        "drawable": 1,
+        "holes": 0,
+        "missing": 1,
+        "pending_light": 5,
+        "pending_upload": 0,
+        "ready": 1,
+        "section": [
+          -18,
+          3,
+          5
+        ],
+        "stage": 4,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -4,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_115.png",
+            "sha256": "bad900575fcbe0bb2333fa7fc584b7a7b2d6b935078524ad416f23d193d4f487"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_116.png",
+            "sha256": "c44a136a1ebd3ce28283687414d9a968d7138190c120fb856fcffd09bb6f21bf"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2388,
+      "frame": 2389,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 0,
+        "distance": 0,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 0,
+        "pending_light": 7,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          0,
+          0,
+          0
+        ],
+        "stage": -1,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -16,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_122.png",
+            "sha256": "cc25e97f9882e3771680af49052692518f17395abdef1d1c72fa976a6d35bd02"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_123.png",
+            "sha256": "a18e948beca8c741146037a5f8c514aba5181b3e387577858f53f1cd579fd830"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2570,
+      "frame": 2571,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 1,
+        "distance": 5,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 1,
+        "pending_light": 0,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          -22,
+          3,
+          -2
+        ],
+        "stage": 4,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -3,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_135.png",
+            "sha256": "e9cfc5b12e87766f83971667d3fca5f47bde0a1b05cf7f6ea1f620e87b063135"
+          }
+        },
+        {
+          "delta": 1,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_136.png",
+            "sha256": "1bf2d8c56eede884d7cf6329071f194028ca0d15c6d453fdba6df4fe539cc30c"
+          }
+        }
+      ]
+    },
+    {
+      "epoch": 2571,
+      "frame": 2572,
+      "section": {
+        "blocked": 0,
+        "building": 0,
+        "dirty": 1,
+        "distance": 5,
+        "drawable": 0,
+        "holes": 0,
+        "missing": 1,
+        "pending_light": 0,
+        "pending_upload": 0,
+        "ready": 0,
+        "section": [
+          -22,
+          3,
+          -2
+        ],
+        "stage": 4,
+        "underfeet": 1
+      },
+      "pictures": [
+        {
+          "delta": -4,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_135.png",
+            "sha256": "e9cfc5b12e87766f83971667d3fca5f47bde0a1b05cf7f6ea1f620e87b063135"
+          }
+        },
+        {
+          "delta": 0,
+          "img": {
+            "path": "build/desktop-msvc/release-0042-near-17/play1/captures/frame_136.png",
+            "sha256": "1bf2d8c56eede884d7cf6329071f194028ca0d15c6d453fdba6df4fe539cc30c"
+          }
+        }
+      ]
+    }
+  ],
+  "clips": [
+    "frame_042.png",
+    "frame_043.png",
+    "frame_043.png",
+    "frame_044.png",
+    "frame_052.png",
+    "frame_053.png",
+    "frame_052.png",
+    "frame_053.png",
+    "frame_058.png",
+    "frame_059.png",
+    "frame_104.png",
+    "frame_105.png",
+    "frame_106.png",
+    "frame_107.png",
+    "frame_108.png",
+    "frame_109.png",
+    "frame_108.png",
+    "frame_109.png",
+    "frame_113.png",
+    "frame_114.png",
+    "frame_114.png",
+    "frame_115.png",
+    "frame_115.png",
+    "frame_116.png",
+    "frame_115.png",
+    "frame_116.png",
+    "frame_122.png",
+    "frame_123.png",
+    "frame_135.png",
+    "frame_136.png",
+    "frame_135.png",
+    "frame_136.png"
+  ],
+  "spots": [
+    "frame_042.png",
+    "frame_043.png",
+    "frame_044.png",
+    "frame_048.png",
+    "frame_049.png",
+    "frame_050.png",
+    "frame_051.png"
+  ],
+  "contract": {
+    "path": "docs/streaming/RELEASE_0042_NEAR_2026_12_17.json",
+    "sha256": "695b9d6781ce266d866c10601095b5572713ed278a47f65b7c8d65b03f81847a"
+  },
+  "proof": {
+    "path": "build/desktop-msvc/release-0042-17/release-provenance.json",
+    "sha256": "f7ad5491e609c79ff285ea80d59999a41414baa80aa60d93f809de585f0a4ab9"
+  },
+  "images": [
+    {
+      "path": "build/desktop-msvc/release-0042-near-17/clips.jpg",
+      "sha256": "236ff3e058a7c985d3505152b940a70904e53bb6844a5c3479b80e629dd4b10f"
+    },
+    {
+      "path": "build/desktop-msvc/release-0042-near-17/route.gallery.jpg",
+      "sha256": "b79ef87b913eb862a4daeaf5f6d415abb9f602ed53cb3e0e8ef995e800c9c0d5"
+    },
+    {
+      "path": "build/desktop-msvc/release-0042-near-17/spots.jpg",
+      "sha256": "4993e1df882060271886a89578751e083514d639bcf1ec206f0ee013fabb858a"
+    }
+  ],
+  "decision": "Tagged release pair had 17 moving frames over 100ms, none with a near mesh marker, forced stop or loss of support. Two had a distant indication at radius 5. Additional measured flight had 16 moving frames over 100ms, no near markers and no loss of support. Reviewed available images around each spike and near x=13.6 and x=-3 to -7. No visible terrain disruption. Some captures are adjacent, not exact matches. Keep the timing exceedances and occasional flags in the backlog."
+}
