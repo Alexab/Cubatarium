@@ -29,14 +29,31 @@ def summary(rows, limits):
                          for k in rows[0] if k.endswith("_ms")})
 
 
+LIGHT_ORIGINS = tuple(f"light_{band}_{kind}" for band in ("near", "ring", "far")
+                      for kind in ("geometry", "level"))
+
+
+def check_light_origins(row):
+    counts = [row.get(k + "_calls", -1) for k in LIGHT_ORIGINS]
+    times = [row.get(k + "_ms", -1) for k in LIGHT_ORIGINS]
+    require(all(v >= 0 and v == int(v) for v in counts)
+            and sum(counts) + row["reused"] == row["columns"], "light column count")
+    require(all(t >= 0 and (n or t == 0) for n, t in zip(counts, times))
+            and sum(times) <= row["relight_ms"] + .00001, "light interval overlap")
+
+
 def phases(rows, count):
     require(len(rows) == count - 1, "truncated frame series")
     groups = {"motion": [], "stop": [], "other": []}
+    # Earlier flight series have no per-column clocks.
+    origins = any(key.startswith("light_") for key in rows[0]) if rows else False
     for i, row in enumerate(rows, 2):
         require(row["frame"] == i and all(math.isfinite(x) for x in row.values()),
                 "missing or invalid frame")
         require(row["wall_ms"] > 0 and (row["forward"], row["stopped"]) in
                 ((1, 0), (0, 0), (0, 1)), "invalid input phase")
+        if origins:
+            check_light_origins(row)
         key = "motion" if row["forward"] else "stop" if row["stopped"] else "other"
         require(not groups["stop"] or key == "stop", "motion after stop")
         groups[key].append(row)

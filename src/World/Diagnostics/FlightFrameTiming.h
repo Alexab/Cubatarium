@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -8,10 +9,20 @@ namespace cutum::flight_timing
 {
 // Only the flight runner opts into phase clocks. TickBlockPhysics and the
 // desktop frame callback execute on the same thread. No per-frame file I/O.
+inline constexpr std::array<const char *, 6> LightOriginNames{
+    "near_geometry", "near_level", "ring_geometry", "ring_level", "far_geometry", "far_level"};
+
+struct LightOrigin
+{
+  size_t calls{};
+  double elapsed{};
+};
+
 struct BlockPhases
 {
   double blocks{}, fluids{}, relight{}, visual{};
   size_t edits{}, columns{}, reused{};
+  std::array<LightOrigin, LightOriginNames.size()> light_origins{};
 };
 
 inline thread_local BlockPhases *Active = nullptr;

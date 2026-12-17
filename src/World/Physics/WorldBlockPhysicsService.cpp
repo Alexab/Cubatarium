@@ -409,6 +409,20 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
       world.MeshService->InvalidateEditMeshNeighborhood(positions, &invalidations);
       ++reused_columns;
     }
+    else if (auto *timing = flight_timing::Active)
+    {
+      // Horizontal distance includes every height in the column. A fluid
+      // step can touch multiple cells, so the geometry flag is conservative.
+      const int distance = std::max(std::abs(column.first - focus_chunk.x),
+                                    std::abs(column.second - focus_chunk.z));
+      const int radius = world.GetPhysicsBudgets().LiquidUpdateRadiusChunks;
+      const size_t band = distance <= radius ? 0 : distance - 1 == radius ? 1 : 2;
+      auto &origin = timing->light_origins[2 * band + (batch.geometry_changed ? 0 : 1)];
+      const auto begin = Clock::now();
+      world.ApplyEditFastRelight(positions, &invalidations);
+      origin.elapsed += flight_timing::Milliseconds(Clock::now() - begin);
+      ++origin.calls;
+    }
     else
       world.ApplyEditFastRelight(positions, &invalidations);
   }

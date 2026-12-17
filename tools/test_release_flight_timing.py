@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from release_flight_timing import phases, summary
+from release_flight_timing import LIGHT_ORIGINS, phases, summary
 
 LIMITS = dict(p95_ms=50, max_ms=250, above_100ms_fraction=.01)
 
@@ -26,6 +26,17 @@ class FlightTimingTest(unittest.TestCase):
         self.assertEqual(group["motion"], rows[1:2])
         self.assertEqual(group["stop"], rows[2:])
         self.assertEqual(group["other"], rows[:1])
+
+    def test_light_columns_are_disjoint_and_cover_nonreused_edits(self):
+        row = dict(sample(2), columns=3, reused=1, relight_ms=8)
+        row.update({name + suffix: 0 for name in LIGHT_ORIGINS for suffix in ("_calls", "_ms")})
+        row.update(light_near_level_calls=1, light_near_level_ms=5,
+                   light_far_geometry_calls=1, light_far_geometry_ms=3)
+        self.assertEqual(phases([row], 2)["motion"], [row])
+        for bad in (dict(columns=4), dict(light_near_level_ms=6),
+                    dict(light_ring_level_ms=.1, relight_ms=10), dict(light_far_geometry_ms=-1)):
+            with self.assertRaises(ValueError):
+                phases([{**row, **bad}], 2)
 
     def test_gaps_and_invalid_samples(self):
         for rows in ([sample(2)], [sample(2), sample(4)], [sample(2), sample(3, math.nan)],
