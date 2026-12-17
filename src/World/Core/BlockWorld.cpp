@@ -199,6 +199,21 @@ int UBlockWorld::PublishLightCalculation(
       if (observer->Defer && observer->Defer(observer->Owner, witness))
         continue;
     }
+    // A normal two-channel install already matches every packed byte.
+    // Compare each array once, retaining independent proofs on a partial
+    // install or when the other channel has subsequently changed.
+    const auto &interior = field->GetData();
+    const auto padded = field->GetPaddedData();
+    const bool same_interior = interior == data.light_packed;
+    const bool same_border = padded && data.padded_light &&
+                             padded->cells == data.padded_light->cells;
+    const auto matches_channel = [](const auto &live, const auto &computed, uint8_t mask)
+    {
+      for (size_t i = 0; i < live.size(); ++i)
+        if (((live[i] ^ computed[i]) & mask) != 0)
+          return false;
+      return true;
+    };
     bool any = false;
     for (int domain = 0; domain < 2; ++domain)
     {
@@ -206,29 +221,12 @@ int UBlockWorld::PublishLightCalculation(
       if (!(sky ? result.include_skylight : result.include_block_light))
         continue;
       const uint8_t mask = sky ? 0x0f : 0xf0;
-      bool installed = true;
-      for (int i = 0; i < CHUNK_VOLUME; ++i)
-        if ((field->GetData()[i] & mask) != (data.light_packed[i] & mask))
-        {
-          installed = false;
-          break;
-        }
-      if (!installed)
+      if (!same_interior && !matches_channel(interior, data.light_packed, mask))
         continue; // publication was omitted or overwritten
       auto &proof = field->LightProofs[domain];
-      proof.padded_installed = false;
-      const auto padded = field->GetPaddedData();
-      if (data.padded_light && padded &&
-          (field->GetPaddedDomains() & (sky ? 1 : 2)))
-      {
-        proof.padded_installed = true;
-        for (size_t i = 0; i < padded->cells.size(); ++i)
-          if (((padded->cells[i] ^ data.padded_light->cells[i]) & mask) != 0)
-          {
-            proof.padded_installed = false;
-            break;
-          }
-      }
+      proof.padded_installed = data.padded_light && padded &&
+          (field->GetPaddedDomains() & (sky ? 1 : 2)) &&
+          (same_border || matches_channel(padded->cells, data.padded_light->cells, mask));
       proof.input = context;
       proof.owner = LightCalculationOwner;
       proof.incarnation = field->GetIncarnation();

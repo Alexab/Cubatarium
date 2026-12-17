@@ -483,6 +483,54 @@ std::vector<glm::ivec3> DenseTargets(Fixture &f)
   return targets;
 }
 
+
+void TestInstalledChannels(Fixture &f, const RelightComputeResult &computed)
+{
+  const auto catalog = f.registry.GetDefinitionsCatalogSnapshot();
+  for (const auto &data : computed.chunks)
+    InstallComputedLight(f.world, data, true, true);
+  auto partial = computed;
+  // A single changed nibble must invalidate only the corresponding
+  // channel. Check both ends of the interior and padded arrays.
+  for (size_t i = 0; i < 2; ++i)
+  {
+    auto &data = partial.chunks[i];
+    data.light_packed[i ? 0 : CHUNK_VOLUME - 1] ^= i ? 0x10 : 0x01;
+    auto &border = partial.chunks[i + 2];
+    auto volume = std::make_shared<SectionLightVolume>(*border.padded_light);
+    volume->cells[i ? 0 : volume->cells.size() - 1] ^= i ? 0x10 : 0x01;
+    border.padded_light = volume;
+  }
+  Require(f.world.RecordLightCalculation(partial, catalog) == partial.chunks.size(),
+          "a single matching channel is still recorded");
+  for (size_t i = 0; i < 2; ++i)
+  {
+    const auto interior = partial.chunks[i].coord;
+    const auto border = partial.chunks[i + 2].coord;
+    Require(f.world.LightCalculationsStillCurrent({interior}, i == 1, i == 0, catalog, true) &&
+                !f.world.LightCalculationsStillCurrent({interior}, i == 0, i == 1, catalog),
+            "only the matching interior is recorded");
+    Require(f.world.HasCompleteLightCalculation(border, catalog) &&
+                f.world.LightCalculationsStillCurrent({border}, i == 1, i == 0, catalog, true) &&
+                !f.world.LightCalculationsStillCurrent({border}, i == 0, i == 1, catalog, true),
+            "a stale border cannot authorize sampling in that channel");
+  }
+  std::vector<double> times;
+  for (int i = 0; i < 31; ++i)
+  {
+    const auto start = Clock::now();
+    const auto n = f.world.RecordLightCalculation(computed, catalog);
+    times.push_back(std::chrono::duration<double, std::milli>(Clock::now() - start).count());
+    Require(n == computed.chunks.size(), "all installed sections verified");
+  }
+  for (const auto &data : computed.chunks)
+    Require(f.world.HasCompleteLightSamplingCalculation(data.coord, catalog),
+            "matching interior and border permit sampling");
+  std::sort(times.begin(), times.end());
+  std::cout << "light_install targets=" << computed.chunks.size()
+            << " repeats=31 median_ms=" << times[15] << '\n';
+}
+
 void TestSectionCertificates()
 {
   // Exercise an odd number of write targets and sparse geometry with
@@ -535,6 +583,7 @@ void TestSectionCertificates()
   lit.SetInputCatalog(f.registry.GetDefinitionsCatalogSnapshot());
   auto emitted = lit.Compute(f.registry, TryGpuTransportLight);
   check(emitted);
+  TestInstalledChannels(f, emitted);
   Require(emitted.transport == RelightComputeResult::Transport::Gpu,
           "check both channels with actual GPU light");
 }
