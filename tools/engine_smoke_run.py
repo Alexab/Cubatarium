@@ -446,7 +446,11 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         probe_fast_generation_exit: bool = False,
         hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None,
         qhd_window: bool = False, optics_observer: str | None = None,
-        fixed_transition_fog: bool = False) -> dict:
+        fixed_transition_fog: bool = False, flight_timing: str | None = None) -> dict:
+    if flight_timing is not None and (
+            flight_timing not in ("play", "diagnostic") or fixture_scene or not normal_shutdown
+            or startup_only or world_actions or round_trip or observe_bound_light):
+        raise ValueError("timing profiles require an ordinary one-way flight and normal shutdown")
     if fixed_transition_fog and (fixture_scene != "air-water-surface-transition" or not qhd_window):
         raise ValueError("fixed transition fog requires the QHD crossing fixture")
     optics = fixture_scene is not None and fixture_scene.startswith("fixed-")
@@ -740,6 +744,17 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "10",
             "CUBA_FLIGHT_CAPTURE_ENCODE_DELAY_MS": str(capture_encode_delay_ms),
         })
+        if flight_timing:
+            env["CUBA_FLIGHT_FRAME_TIMINGS"] = "1"
+            if flight_timing == "play":
+                for name in list(env):
+                    if name.startswith("CUBA_VISUAL_BLACK_") or name in (
+                            "CUBA_WORLD_COLUMN_SOURCE_TRACE", "CUBATARIUM_RELIGHT_AUDIT",
+                            "CUBATARIUM_PHYSICS_TIMING"):
+                        del env[name]
+                # Keep the bot's explicit stationary inspections only.
+                env["CUBA_FLIGHT_CAPTURE_DELAY_SEC"] = "3600"
+                env["CUBA_FLIGHT_CAPTURE_INTERVAL_SEC"] = "3600"
         if optics:
             for name in list(env):
                 if name.startswith(("CUBA_QHD_", "CUBA_WEST_")):
@@ -885,7 +900,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                    "--idle-sec", str(idle_seconds), "--fly-phase-sec", str(fly_seconds),
                    "--stop-phase-sec", str(stop_seconds), "--yaw", str(yaw),
                    "--pitch", str(pitch), "--stop-after-blocked-sec", "8",
-                   "--metrics", "--artifact-root", str(artifacts.resolve()),
+                   "--no-metrics" if flight_timing == "play" else "--metrics",
+                   "--artifact-root", str(artifacts.resolve()),
                    "--report", str((artifacts / "legacy-gates.json").resolve())]
         if startup_only or round_trip or fixture_scene == "air-water-surface-transition":
             # The bot supplies ordinary movement keys. The legacy native
@@ -941,6 +957,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             route["opaque_observer"] = optics_observer
         if zero_blocklight_phase is not None:
             route["zero_blocklight_phase"] = zero_blocklight_phase
+        if flight_timing:
+            route["flight_timing"] = flight_timing
         (artifacts / "route.json").write_text(json.dumps(route, indent=2) + "\n", encoding="utf-8")
         with (artifacts / "runner.log").open("w", encoding="utf-8") as output:
             child = subprocess.Popen(command, cwd=ROOT, env=env, stdout=output,
@@ -1416,6 +1434,8 @@ def main() -> int:
     parser.add_argument("--fixed-transition-fog", action="store_true",
                         help="disable adaptive fog pull-in for the QHD water crossing only")
     parser.add_argument("--qhd-window", action="store_true", help="verify 2560x1440 client and post-render viewport")
+    parser.add_argument("--flight-timing", choices=("play", "diagnostic"),
+                        help="buffer raw frame intervals for an isolated route")
     parser.add_argument("--normal-shutdown", action="store_true",
                         help="require native desktop teardown and the resource retirement report")
     parser.add_argument("--probe-generation-shutdown", action="store_true",
@@ -1466,7 +1486,7 @@ def main() -> int:
                   flat_publication=args.flat_publication,
                   face_repair_only=args.face_repair_only,
                   flow_only=args.flow_only,
-                  normal_shutdown=args.normal_shutdown,
+                  normal_shutdown=args.normal_shutdown, flight_timing=args.flight_timing,
                   qhd_window=args.qhd_window, optics_observer=args.optics_observer,
                   fixed_transition_fog=args.fixed_transition_fog,
                   probe_generation_shutdown=args.probe_generation_shutdown,

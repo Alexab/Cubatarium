@@ -75,6 +75,8 @@
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/World.h"
 #include "World/Core/WorldLoadDiagnostics.h"
+#include "World/Diagnostics/FlightFrameTiming.h"
+#include <locale>
 #include "World/Diagnostics/FramePerfMonitor.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Mesh/WorldMeshService.h"
@@ -2095,6 +2097,28 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
     double last_break_request_sec = -1.0e9;
     int break_requests = 0;
     int ingame_frames_seen = 0;
+    // StopPredicate runs before each update. Attribute the completed frame
+    // to the input supplied at the previous callback, even when motion stalls.
+    const char *timing_env = std::getenv("CUBA_FLIGHT_FRAME_TIMINGS");
+    const bool record_timing = !options.DiagnosticRoutePath.empty() &&
+        timing_env && timing_env[0] == '1' && timing_env[1] == '\0';
+    struct FlightInterval
+    {
+      int frame;
+      double wall, time;
+      bool forward, stopped;
+      glm::vec3 eye;
+      double physics, move, block, drain, stream, mesh, render;
+      flight_timing::BlockPhases phases;
+      int blocked, missing, distance, holes, pending, underfeet;
+    };
+    flight_timing::Scope timing_scope(record_timing);
+    std::vector<FlightInterval> intervals;
+    constexpr size_t max_intervals = 65536;
+    if (record_timing)
+      intervals.reserve(max_intervals);
+    bool previous_forward = false;
+    bool previous_stop = false;
     double bot_terminal_time = -1.0;
     double bot_last_trace_time = -1.0;
     DiagnosticFlightState bot_last_trace_state = DiagnosticFlightState::Idle;
@@ -2644,6 +2668,23 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                                 excluded_before_ingame_sec));
             if (auto camera = world->GetCurrentUserCamera())
             {
+              if (record_timing)
+              {
+                if (ingame_frames_seen > 1 && intervals.size() < max_intervals)
+                {
+                  const auto &t = world->GetPhysicsTelemetry();
+                  intervals.push_back({
+                      ingame_frames_seen, clock_gap_sec * 1000.0, ingame_sec,
+                      previous_forward, previous_stop, camera->GetPosition(),
+                      t.PhysicsStepMs, t.MovementStepMs, t.BlockStepMs, t.DrainStepMs,
+                      t.WorldStreamingPhaseMs, t.MeshEmergeMs, world->GetLastRenderTotalMs(),
+                      timing_scope.phases, t.CameraMoveBlockedSubsteps, t.FocusMissingMesh,
+                      t.MissHoriz, t.VisualHoles, t.PendingLightFocus, t.UnderfeetHasMesh});
+                }
+                timing_scope.phases = {};
+                previous_forward = false;
+                previous_stop = bot_terminal_time >= 0.0;
+              }
               const glm::ivec3 current_column =
                   UChunkManager::WorldToChunk(glm::ivec3(
                       glm::floor(camera->GetPosition() + glm::vec3(0.5f))));
@@ -3312,6 +3353,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                   window.RequestDiagnosticCapture(action.captureId);
                 }
                 autopilot_armed = true;
+                previous_forward = action.forward;
                 autopilot_flying = action.forward || action.up || action.down;
                 const auto state = diagnostic_bot.State();
                 if (action.capture || state != bot_last_trace_state ||
@@ -3433,6 +3475,31 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       const ScopedDiagnosticCameraStep optics_step(
           qhd && !options.DiagnosticRoutePath.empty() && step && step[0] == '1' && !step[1]);
       window.Run(native_thread_stack_detail::Enabled() ? &captureCheckpoint : nullptr);
+    }
+    if (record_timing)
+    {
+      const auto path = std::filesystem::path(options.ReportPath).parent_path() /
+                        "flight-frames.csv";
+      std::ofstream out(path);
+      out.imbue(std::locale::classic());
+      out.precision(12);
+      out << "frame,wall_ms,time_s,forward,stopped,x,y,z,physics_ms,move_ms,block_ms,"
+             "drain_ms,stream_ms,mesh_ms,render_ms,blocks_ms,fluids_ms,relight_ms,"
+             "visual_ms,edits,columns,reused,blocked,missing,distance,holes,pending,underfeet\n";
+      for (const auto &f : intervals)
+      {
+        const auto &p = f.phases;
+        out << f.frame << ',' << f.wall << ',' << f.time << ',' << f.forward << ','
+            << f.stopped << ',' << f.eye.x << ',' << f.eye.y << ',' << f.eye.z << ','
+            << f.physics << ',' << f.move << ',' << f.block << ',' << f.drain << ','
+            << f.stream << ',' << f.mesh << ',' << f.render << ',' << p.blocks << ','
+            << p.fluids << ',' << p.relight << ',' << p.visual << ',' << p.edits << ','
+            << p.columns << ',' << p.reused << ',' << f.blocked << ',' << f.missing << ','
+            << f.distance << ',' << f.holes << ',' << f.pending << ',' << f.underfeet << '\n';
+      }
+      out.close();
+      if (!out || intervals.size() + 1 != static_cast<size_t>(ingame_frames_seen))
+        std::cerr << "flight timing data incomplete\n";
     }
     if (bot_replay)
       bot_replay->Finish();

@@ -1,4 +1,5 @@
 #include "World/Lighting/IULightingPipeline.h"
+#include "World/Diagnostics/FlightFrameTiming.h"
 #include "World/Physics/FluidEditLightBatch.h"
 #include "World/Physics/WorldBlockPhysicsService.h"
 #include "App/Platform/Log.h"
@@ -263,7 +264,9 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
 {
   using Clock = std::chrono::steady_clock;
   static const bool trace_physics = IsEnvironmentFlagEnabled("CUBATARIUM_PHYSICS_TIMING");
-  const auto stamp = [] { return trace_physics ? Clock::now() : Clock::time_point{}; };
+  const auto stamp = [] {
+    return trace_physics || flight_timing::Active ? Clock::now() : Clock::time_point{};
+  };
   const auto start = stamp();
   struct VisualEdit
   {
@@ -418,6 +421,16 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
                                 /*sync_light_ring=*/false, &immediate_batch);
     else
       world.MarkBlockChunkDirtyFromPhysics(edit.position);
+  }
+  if (auto *timing = flight_timing::Active)
+  {
+    timing->blocks += flight_timing::Milliseconds(after_blocks - start);
+    timing->fluids += flight_timing::Milliseconds(after_fluids - after_blocks);
+    timing->relight += flight_timing::Milliseconds(after_light - after_fluids);
+    timing->visual += flight_timing::Milliseconds(stamp() - after_light);
+    timing->edits += visual_edits.size();
+    timing->columns += light_edits.size();
+    timing->reused += reused_columns;
   }
   if (trace_physics)
   {
