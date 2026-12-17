@@ -46,8 +46,22 @@ bool TerrainColumnNeedsFill(const UBlockWorld &world, int worldX, int worldZ,
 bool IsTerrainColumnSaveCandidate(const UBlockWorld &world, glm::ivec3 column,
                                   int max_y, int min_y)
 {
-  return world.GetChunkManager().HasResidentGeometryColumn(column) ||
-         HasDecodedColumnData(world, column, max_y, min_y);
+  const auto &chunks = world.GetChunkManager();
+  if (!chunks.HasResidentGeometryColumn(column))
+    return HasDecodedColumnData(world, column, max_y, min_y);
+
+  // Generation can place isolated blocks across the edge of its footprint.
+  // Such fragments do not own a terrain column. Keep every disk-backed or
+  // unresolved column subject to the normal completeness check. Both save
+  // paths also collect ModifiedChunks independently of this enumeration.
+  const int base = FloorDiv(min_y, CHUNK_SIZE);
+  if (max_y < min_y || chunks.HasLoadedTerrainSlice({column.x, base, column.z}) ||
+      chunks.HasUnresolvedTerrainColumnRead(column))
+    return true;
+  for (int cy = base + 1; cy <= FloorDiv(max_y, CHUNK_SIZE); ++cy)
+    if (chunks.HasDecodedTerrainSlice({column.x, cy, column.z}))
+      return true;
+  return false;
 }
 
 int GetHighestNonAirChunkSlice(const UBlockWorld &world, glm::ivec3 groundCoord,

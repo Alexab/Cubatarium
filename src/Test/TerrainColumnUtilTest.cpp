@@ -22,6 +22,28 @@ int main()
   constexpr cutum::BlockId kStone = 8;
   const glm::ivec3 ground(0, 0, -1);
 
+  {
+    cutum::UBlockWorld edge;
+    auto &manager = edge.GetChunkManager();
+    const glm::ivec3 cell(0, 68, -1);
+    edge.SetBlock(cell, kStone);
+    const auto candidate = [&]() {
+      return cutum::IsTerrainColumnSaveCandidate(edge, ground, kMaxWorldY, -64);
+    };
+    Expect(!candidate() && edge.GetBlock(cell) == kStone,
+           "an upper fragment alone does not own the column or get cleared");
+    manager.MarkTerrainColumnReadUnresolved(ground);
+    Expect(candidate(), "failed reads must still prevent a partial save");
+  }
+  {
+    cutum::UBlockWorld edge;
+    edge.SetBlock({0, 68, -1}, kStone);
+    edge.GetChunkManager().EnsureChunk({0, -4, -1});
+    Expect(cutum::IsTerrainColumnSaveCandidate(edge, ground, kMaxWorldY, -64) &&
+               !cutum::IsTerrainChunkComplete(edge, ground, kMaxWorldY,
+                                               cutum::kNoTerrainChunkSlice, -64),
+           "a gap above an existing base still requires a failed save");
+  }
   cutum::UChunkManager &chunks = world.GetChunkManager();
   Expect(chunks.GetResidentChunkCount() == 0, "empty manager has zero residents");
   chunks.EnsureChunk(glm::ivec3(0, 0, -1));

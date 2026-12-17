@@ -61,6 +61,8 @@ def session(fixture, artifacts, mode):
         status = subprocess.run(command, cwd=ROOT, env=env, stdout=file, stderr=subprocess.STDOUT,
                                 timeout=570).returncode
     marker.unlink()
+    require((folder / "flight_sim_report.json").is_file(),
+            f"{mode} ended without native report (exit {status}), see {folder / 'logs'}")
     native = read(folder / "flight_sim_report.json")
     shutdown = read(folder / "desktop-normal-shutdown.json")
     legacy = read(folder / "legacy-gates.json")

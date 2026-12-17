@@ -1213,33 +1213,6 @@ void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
   {
     Save.SaveChunkCoords.push_back(ground);
   }
-  if (const char *trace = std::getenv("CUBA_FLIGHT_QA_MENU_CYCLES"); trace && *trace)
-  {
-    std::ofstream out(std::string(trace) + ".terrain", std::ios::app);
-    auto &chunks = world.BlockWorld.GetChunkManager();
-    auto incomplete = nlohmann::json::array();
-    for (auto g : grounds)
-    {
-      if (IsTerrainChunkComplete(world.BlockWorld, g, Save.MaxY, kNoTerrainChunkSlice, Save.MinY))
-        continue;
-      auto slices = nlohmann::json::array();
-      for (int cy = FloorDiv(Save.MinY,CHUNK_SIZE); cy <= FloorDiv(Save.MaxY,CHUNK_SIZE); ++cy)
-      {
-        const glm::ivec3 cell(g.x,cy,g.z);
-        const auto *c = chunks.GetChunk(cell);
-        const bool changed = world.ModifiedChunks.count(cell) != 0;
-        if (changed || c || chunks.HasLoadedTerrainSlice(cell))
-          slices.push_back({{"y",cy},{"loaded",chunks.HasLoadedTerrainSlice(cell)},
-              {"decoded",chunks.HasDecodedTerrainSlice(cell)}, {"modified",changed},
-              {"non_air",c ? static_cast<int>(c->GetNonAirCount()) : -1},
-              {"dirty",c && c->IsDirty()}});
-      }
-      incomplete.push_back({{"column",{g.x,g.z}},{"unresolved",chunks.HasUnresolvedTerrainColumnRead(g)},
-          {"candidate",IsTerrainColumnSaveCandidate(world.BlockWorld,g,Save.MaxY,Save.MinY)},
-          {"slices",std::move(slices)}});
-    }
-    out << nlohmann::json{{"ground_count",grounds.size()},{"incomplete",std::move(incomplete)}}.dump() << '\n';
-  }
 }
 
 namespace

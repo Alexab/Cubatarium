@@ -34,8 +34,9 @@ void MaterializeRequiredTerrainColumnSlices(UBlockWorld &world,
                                             int minWorldY = 0);
 void MaterializeTerrainColumnAirSlices(UBlockWorld &world, glm::ivec3 groundCoord,
                                      int maxWorldY, int minWorldY = 0);
-/// Preserve legacy geometry save candidates; add AIR-only data only after
-/// explicit full-profile decode. A partial AIR load cannot authorize purge.
+/// Automatic enumeration excludes isolated generated fragments without a
+/// base and partial AIR-only loads. Always collect modified columns separately.
+/// A candidate must still pass the whole-column completeness check.
 bool IsTerrainColumnSaveCandidate(const UBlockWorld &world, glm::ivec3 column,
                                   int maxWorldY, int minWorldY = 0);
 bool AreTerrainColumnSlicesLoaded(const UBlockWorld &world,

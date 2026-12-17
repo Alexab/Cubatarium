@@ -150,7 +150,7 @@ public:
       if (std::chrono::steady_clock::now() - start > std::chrono::seconds(120))
         throw std::runtime_error("progress save timeout");
     if (!world.GetCooperativeSaveError().empty() || world.HasActiveCooperativeOperation())
-      throw std::runtime_error("cooperative progress save failed");
+      throw std::runtime_error("cooperative progress save failed: " + world.GetCooperativeSaveError());
     Write("saved.json",{{"eye",{eye.x,eye.y,eye.z}}, {"movement",glm::length(eye-origin)},
                         {"inventory",edited}, {"cell",{pos.x,pos.y,pos.z}},
                         {"before",before}, {"block",blocks.GetBlock(pos)}});

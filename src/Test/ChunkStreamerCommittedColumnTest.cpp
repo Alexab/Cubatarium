@@ -474,8 +474,15 @@ static void TestAirOnlyColumnLifecycle()
                    manager.InstallLoadedAirSlice(*air, {column, 7}, 7, false),
                "all-air column requires actual validated decoded slices");
       };
+      install(4);
+      manager.EnsureChunk({column.x, 3, column.z});
+      Expect(IsTerrainColumnSaveCandidate(world, column, 319, -64) &&
+                 !IsTerrainChunkComplete(world, column, 319, kNoTerrainChunkSlice, -64),
+             "geometry with upper decoded data must fail closed without a base");
+      manager.RemoveChunk({column.x, 3, column.z});
       for (int cy = -4; cy <= 19; ++cy)
-        install(cy);
+        if (cy != 4)
+          install(cy);
       int data_columns = 0;
       manager.ForEachTerrainDataColumn(
           [&](glm::ivec3 key)
