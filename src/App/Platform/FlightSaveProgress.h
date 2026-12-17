@@ -123,7 +123,20 @@ public:
     if (!items)
       throw std::runtime_error("missing progress inventory for save");
     items->AddItem("stone", 2);
-    items->SetActiveSlotIndex((items->GetActiveSlotIndex() + 1) % UCreatureInventory::kSlotsPerRow);
+    // A vacant selection is intentionally reset on entering the game.
+    // Exercise persistence of a selection the player can actually use.
+    for (size_t i = 0; i < UCreatureInventory::kSlotCount; ++i)
+    {
+      const auto &entry = items->GetSlot(i);
+      if (!entry.empty && entry.Id == "stone" && !entry.IsCatalogReference())
+      {
+        items->SetActiveSlot(i / UCreatureInventory::kSlotsPerRow,
+                             i % UCreatureInventory::kSlotsPerRow);
+        break;
+      }
+    }
+    if (!items->GetActiveEntryRef())
+      throw std::runtime_error("progress fixture needs a populated slot");
     const auto edited = Inventory(world);
     struct Progress final : IUProgressSink
     {

@@ -85,6 +85,12 @@ public:
     }
     if (phase == Phase::Entering && app.GetState() == AppState::Loading)
     {
+      if (cycle && now - phaseBegin > 15.0 && !world.GetCooperativeSaveError().empty())
+      {
+        Emit({{"phase","save_error"}, {"seconds",now-phaseBegin},
+              {"error",world.GetCooperativeSaveError()}});
+        throw std::runtime_error("cannot advance menu cycles after repeated save error");
+      }
       observedLoading = true;
       return;
     }

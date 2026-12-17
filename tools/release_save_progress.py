@@ -42,7 +42,7 @@ def session(fixture, artifacts, mode):
     write(marker, dict(schema="flight-save-fixture.v1", world=fixture.name,
                        mode=mode, output=str(artifacts)))
     route = dict(schema="diagnostic-flight-route.v1", relative=True, movement_mode="walk",
-                 waypoints=[dict(position=[-2.25, 0, 0], inspect=False)])
+                 waypoints=[dict(position=[2.25, 0, 0], inspect=False)])
     if mode == "read":
         route.update(purpose="startup_observation", waypoints=[])
     write(folder / "route.json", route)
