@@ -3485,7 +3485,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       out.precision(12);
       out << "frame,wall_ms,time_s,forward,stopped,x,y,z,physics_ms,move_ms,block_ms,"
              "drain_ms,stream_ms,mesh_ms,render_ms,blocks_ms,fluids_ms,relight_ms,"
-             "visual_ms,edits,columns,reused,blocked,missing,distance,holes,pending,underfeet";
+             "visual_ms,edits,columns,reused,sky_rows,blocked,missing,distance,holes,pending,underfeet";
       for (const auto name : flight_timing::LightOriginNames)
         out << ",light_" << name << "_calls,light_" << name << "_ms";
       out << '\n';
@@ -3497,7 +3497,8 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
             << f.physics << ',' << f.move << ',' << f.block << ',' << f.drain << ','
             << f.stream << ',' << f.mesh << ',' << f.render << ',' << p.blocks << ','
             << p.fluids << ',' << p.relight << ',' << p.visual << ',' << p.edits << ','
-            << p.columns << ',' << p.reused << ',' << f.blocked << ',' << f.missing << ','
+            << p.columns << ',' << p.reused << ',' << p.sky_rows << ','
+            << f.blocked << ',' << f.missing << ','
             << f.distance << ',' << f.holes << ',' << f.pending << ',' << f.underfeet;
         for (const auto &origin : p.light_origins)
           out << ',' << origin.calls << ',' << origin.elapsed;

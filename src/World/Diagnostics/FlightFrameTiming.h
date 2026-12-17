@@ -21,7 +21,7 @@ struct LightOrigin
 struct BlockPhases
 {
   double blocks{}, fluids{}, relight{}, visual{};
-  size_t edits{}, columns{}, reused{};
+  size_t edits{}, columns{}, reused{}, sky_rows{};
   std::array<LightOrigin, LightOriginNames.size()> light_origins{};
 };
 

@@ -1,4 +1,6 @@
 #include "World/Lighting/ChunkRelightSnapshot.h"
+#include "World/Lighting/DenseSkyRows.h"
+#include "World/Diagnostics/FlightFrameTiming.h"
 
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
@@ -520,7 +522,7 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
           }
         }
       }
-    bool gpu_complete = false;
+    bool dense_complete = false;
     if (gpu && !Light.empty())
     {
       result.transport = RelightComputeResult::Transport::CpuFallback;
@@ -606,10 +608,12 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
         }
         std::vector<uint8_t> transported;
         bool transported_ok = false;
+        bool sky_rows = false;
         try
         {
-          transported_ok = gpu(input, transported, result.transport_work,
-                               result.transport_fallback_reason);
+          sky_rows = ScopedPhysicsLight::Active() && TryDenseSkyRows(input, transported);
+          transported_ok = sky_rows || gpu(input, transported, result.transport_work,
+                                           result.transport_fallback_reason);
         }
         catch (const std::exception &)
         {
@@ -617,10 +621,10 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
         }
         if (transported_ok &&
             transported.size() == input.seeds.size() &&
-            result.transport_work.dispatches && result.transport_work.readbacks)
+            (sky_rows || (result.transport_work.dispatches && result.transport_work.readbacks)))
         {
-          // Commit only a complete successful readback; partial/error output is
-          // discarded before touching the original CPU scratch seeds.
+          // Publish only a complete dense solve. A failed transfer never
+          // overwrites the original seeds needed by the sparse fallback.
           for (auto &entry : Light)
           {
             if (!in_range(entry.first))
@@ -630,15 +634,18 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
                 std::copy_n(transported.data() + dense_index(entry.first, 0, y, z),
                             CHUNK_SIZE, entry.second.data() + CHUNK_SIZE * (y + CHUNK_SIZE * z));
           }
-          gpu_complete = true;
-          result.transport = RelightComputeResult::Transport::Gpu;
+          dense_complete = true;
+          result.transport = sky_rows ? RelightComputeResult::Transport::Cpu
+                                      : RelightComputeResult::Transport::Gpu;
+          if (sky_rows && flight_timing::Active)
+            ++flight_timing::Active->sky_rows;
           result.transport_fallback_reason.clear();
         }
         else if (result.transport_fallback_reason.empty())
           result.transport_fallback_reason = "invalid_or_incomplete_gpu_readback";
       }
     }
-    if (!gpu_complete)
+    if (!dense_complete)
     {
       // Resolve topology once per computation. The flood touches millions of
       // neighbors in a tall band; world-coordinate hashes in that inner loop can

@@ -1,4 +1,5 @@
 #include "World/Lighting/IULightingPipeline.h"
+#include "World/Lighting/DenseSkyRows.h"
 #include "World/Diagnostics/FlightFrameTiming.h"
 #include "World/Physics/FluidEditLightBatch.h"
 #include "World/Physics/WorldBlockPhysicsService.h"
@@ -400,6 +401,11 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
       return std::tie(a.x, a.y, a.z) < std::tie(b.x, b.y, b.z);
     });
     positions.erase(std::unique(positions.begin(), positions.end()), positions.end());
+    const auto apply_light = [&]
+    {
+      ScopedPhysicsLight physics_light;
+      world.ApplyEditFastRelight(positions, &invalidations);
+    };
     if (!world.IsLightingRelightDeferred() && world.BlockRegistry && world.MeshService &&
         batch.CanReuse(world.GetBlockWorld(), world.GetLightingPipeline().GetMode(),
                        world.BlockRegistry->GetDefinitionsCatalogSnapshot()))
@@ -419,12 +425,12 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
       const size_t band = distance <= radius ? 0 : distance - 1 == radius ? 1 : 2;
       auto &origin = timing->light_origins[2 * band + (batch.geometry_changed ? 0 : 1)];
       const auto begin = Clock::now();
-      world.ApplyEditFastRelight(positions, &invalidations);
+      apply_light();
       origin.elapsed += flight_timing::Milliseconds(Clock::now() - begin);
       ++origin.calls;
     }
     else
-      world.ApplyEditFastRelight(positions, &invalidations);
+      apply_light();
   }
   const auto after_light = stamp();
   PhysicsImmediateBatch immediate_batch;

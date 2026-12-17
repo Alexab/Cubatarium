@@ -1,4 +1,5 @@
 #include "World/Lighting/ChunkRelightSnapshot.h"
+#include "World/Lighting/DenseSkyRows.h"
 #include "World/Lighting/RelightInputValidation.h"
 #include "World/Lighting/RelightResultInstall.h"
 #include "World/Lighting/PersistedSectionLight.h"
@@ -296,6 +297,28 @@ void TestDenseTransport(int width, int height, int depth, bool sky_only, int pro
                 work.scratch_bytes == 8u * count, "dense Jacobi parity and scratch");
   }
   std::sort(timings.begin(), timings.end());
+#if defined(_M_X64) || defined(__x86_64__)
+  std::vector<uint8_t> rows{0x42};
+  if (width % 16 == 0 && sky_only)
+  {
+    std::vector<double> elapsed;
+    for (int repeat = 0; repeat < 9; ++repeat)
+    {
+      rows.clear();
+      const auto begin = std::chrono::steady_clock::now();
+      Require(TryDenseSkyRows(input, rows), "aligned sky rows accepted");
+      elapsed.push_back(std::chrono::duration<double, std::milli>(
+          std::chrono::steady_clock::now() - begin).count());
+      Require(rows == current, "sky rows agree with the independent Jacobi reference");
+    }
+    std::sort(elapsed.begin(), elapsed.end());
+    std::cout << "sky_rows cells=" << count << " profile=" << profile
+              << " cpu_ms=" << elapsed[4] << " gpu_ms=" << timings[timings.size()/2] << '\n';
+  }
+  else
+    Require(!TryDenseSkyRows(input, rows) && rows == std::vector<uint8_t>{0x42},
+            "unaligned and emitting volumes keep the selected transport");
+#endif
   std::cout << "dense cells=" << count << " sky_only=" << sky_only << " profile=" << profile
             << " repeats=" << timings.size() << " median_ms=" << timings[timings.size()/2] << '\n';
 }
@@ -361,6 +384,24 @@ void TestVerticalLightRange()
               << " scratch=" << gpu.transport_work.scratch_bytes << std::endl;
     Require(gpu.transport_work.scratch_bytes == 8u * 9 * CHUNK_VOLUME * layers,
             "GPU scratch covers exactly the expected section layers");
+#if defined(_M_X64) || defined(__x86_64__)
+    {
+      const ScopedPhysicsLight physics;
+      const auto selected = snapshot.Compute(f.registry, TryGpuTransportLight);
+      Equal(cpu, selected);
+      const bool emits = std::any_of(cpu.chunks.begin(), cpu.chunks.end(), [](const auto &data)
+      {
+        return std::any_of(data.light_packed.begin(), data.light_packed.end(),
+                           [](uint8_t v) { return UnpackBlock(v) != 0; });
+      });
+      Require(emits ? selected.transport == RelightComputeResult::Transport::Gpu &&
+                          selected.transport_work.dispatches == 15
+                    : selected.transport == RelightComputeResult::Transport::Cpu &&
+                          selected.transport_work.dispatches == 0 && selected.transport_work.readbacks == 0,
+              "only physics without emitters runs on CPU sky rows");
+    }
+    Require(!ScopedPhysicsLight::Active(), "manual lighting does not inherit physics");
+#endif
     const auto fallback = snapshot.Compute(f.registry, Malformed);
     Require(fallback.transport == RelightComputeResult::Transport::CpuFallback,
             "incomplete vertical readback selects CPU");
@@ -533,6 +574,11 @@ int main(int argc,char **argv)
       TestDenseTransport(19, 9, 23, sky_only);
       TestDenseTransport(80, 128, 80, sky_only);
     }
+    TestDenseTransport(16, 1, 1, true);
+    TestDenseTransport(16, 17, 1, true);
+    TestDenseTransport(32, 1, 17, true);
+    TestDenseTransport(48, 23, 19, true);
+    TestDenseTransport(32, 7, 5, true, 2);
     TestDenseTransport(19, 9, 23, false, 1);
     TestDenseTransport(19, 9, 23, false, 2);
     TestDenseTransport(80, 128, 80, true, 3);
