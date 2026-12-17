@@ -384,6 +384,48 @@ void TestVerticalLightRange()
   check(false, 2);
 }
 
+// A missing section above the lamp cuts off direct sky only. Compare a
+// combined solve against both single-channel solves, including padding.
+void TestLampBelowUnknownSky()
+{
+  Fixture f;
+  f.SetPhase(1);
+  f.world.SetKnownOpenSkyAbsentQuery([](glm::ivec3 c) { return c.y != 1; });
+  auto full = f.Capture();
+  const auto both = full.Compute(f.registry, TryGpuTransportLight);
+  f.spec.include_block_light = false;
+  const auto sky = f.Capture().Compute(f.registry);
+  f.spec.include_skylight = false;
+  f.spec.include_block_light = true;
+  const auto block = f.Capture().Compute(f.registry);
+  Require(!both.inputs_complete && both.unknown_input_chunks &&
+              both.transport == RelightComputeResult::Transport::Gpu &&
+              both.chunks.size() == 2 && sky.chunks.size() == 2 && block.chunks.size() == 2,
+          "unknown sky does not certify the lamp result");
+  bool emitted = false;
+  for (size_t i = 0; i < both.chunks.size(); ++i)
+  {
+    const auto &actual = both.chunks[i].padded_light->cells;
+    const auto &sun = sky.chunks[i].padded_light->cells;
+    const auto &lamp = block.chunks[i].padded_light->cells;
+    for (size_t j = 0; j < actual.size(); ++j)
+    {
+      Require(sun[j] == 0 && actual[j] == lamp[j], "unknown sky preserves only lamp light");
+      emitted |= UnpackBlock(lamp[j]) > 0;
+    }
+  }
+  Require(emitted, "lamp below unknown sky still emits");
+}
+
+using Clock = std::chrono::steady_clock;
+Clock::time_point solve_start, dispatch_entry;
+bool TimeTransport(const LightTransportInput &input, std::vector<uint8_t> &out,
+                   GpuLightTransportWork &work, std::string &reason)
+{
+  dispatch_entry = Clock::now();
+  return TryGpuTransportLight(input, out, work, reason);
+}
+
 void TestDenseSnapshotRows()
 {
   Fixture f;
@@ -402,13 +444,15 @@ void TestDenseSnapshotRows()
   snapshot.SetInputCatalog(f.registry.GetDefinitionsCatalogSnapshot());
   const auto cpu = snapshot.Compute(f.registry);
   Require(cpu.chunks.size() == 36, "dense signed target set");
-  std::vector<double> timings;
-  for (int trial = 0; trial < 9; ++trial)
+  std::vector<double> timings, preparation;
+  for (int trial = 0; trial < 15; ++trial)
   {
-    const auto start = std::chrono::steady_clock::now();
-    const auto gpu = snapshot.Compute(f.registry, TryGpuTransportLight);
-    timings.push_back(std::chrono::duration<double, std::milli>(
-        std::chrono::steady_clock::now() - start).count());
+    solve_start = Clock::now();
+    const auto gpu = snapshot.Compute(f.registry, TimeTransport);
+    const auto end = Clock::now();
+    timings.push_back(std::chrono::duration<double, std::milli>(end - solve_start).count());
+    preparation.push_back(std::chrono::duration<double, std::milli>(
+        dispatch_entry - solve_start).count());
     Require(gpu.transport == RelightComputeResult::Transport::Gpu &&
                 gpu.transport_work.dispatches == 15 && gpu.transport_work.readbacks == 1 &&
                 gpu.transport_work.scratch_bytes == 8u * 150 * CHUNK_VOLUME,
@@ -416,7 +460,9 @@ void TestDenseSnapshotRows()
     Equal(cpu, gpu);
   }
   std::sort(timings.begin(), timings.end());
-  std::cout << "dense_snapshot targets=36 repeats=9 median_ms=" << timings[4] << '\n';
+  std::sort(preparation.begin(), preparation.end());
+  std::cout << "dense_snapshot targets=36 repeats=15 median_ms=" << timings[7]
+            << " preparation_ms=" << preparation[7] << '\n';
 }
 
 void TestSnapshotHostScratch()
@@ -480,7 +526,7 @@ int main(int argc,char **argv)
   std::cout<<"GPU: "<<glGetString(GL_RENDERER)<<" GL: "<<glGetString(GL_VERSION)<<'\n';
   int result=0;
   try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); TestSnapshotHostScratch();
-    TestVerticalLightRange(); TestDenseSnapshotRows();
+    TestVerticalLightRange(); TestLampBelowUnknownSky(); TestDenseSnapshotRows();
     for (bool sky_only : {false, true})
     {
       TestDenseTransport(1, 1, 17, sky_only);

@@ -420,6 +420,7 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
     entry.second.fill(0);
   {
     LightMaterials materials(result.input_catalog, registry);
+    bool has_block_frontier = false;
     if (Spec.include_skylight)
     {
       // Carry all 256 incoming columns through each upper section once. Empty
@@ -435,14 +436,24 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
       {
         std::array<uint8_t, CHUNK_SIZE * CHUNK_SIZE> incoming;
         incoming.fill(kMaxLightLevel);
+        bool sky_blocked = false;
         for (int cy = InputProfile.MaxChunkY(CHUNK_SIZE); cy >= bottom.second;
              --cy)
         {
           const glm::ivec3 c(bottom.first.x, cy, bottom.first.z);
           if (!IsKnownGeometry(c))
-            break; // unknown cannot act as clear sky
-          const auto *data = GeometryData(c);
+          {
+            if (!Spec.include_block_light)
+              break;
+            // Keep visiting emitters below the gap without admitting sky.
+            sky_blocked = true;
+            incoming.fill(0);
+            continue;
+          }
           const auto light = Light.find(c);
+          if (sky_blocked && light == Light.end())
+            continue;
+          const auto *data = GeometryData(c);
           if (!data && light == Light.end())
             continue;
           const auto bounds = InputProfile.SliceBounds(cy, CHUNK_SIZE);
@@ -450,6 +461,16 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
             continue;
           const int base_y = cy * CHUNK_SIZE;
           auto *output = light == Light.end() ? nullptr : light->second.data();
+          // Known air has no emitters or attenuation. Copy the incoming
+          // levels unchanged, in X-major rows, only within the profile.
+          if (!data)
+          {
+            for (int z = 0; z < CHUNK_SIZE; ++z)
+              for (int y = bounds->first - base_y; y <= bounds->second - base_y; ++y)
+                std::copy_n(incoming.data() + z * CHUNK_SIZE, CHUNK_SIZE,
+                            output + CHUNK_SIZE * (y + CHUNK_SIZE * z));
+            continue;
+          }
           for (int y = bounds->second - base_y; y >= bounds->first - base_y; --y)
             for (int z = 0; z < CHUNK_SIZE; ++z)
             {
@@ -457,11 +478,15 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
               for (int x = 0; x < CHUNK_SIZE; ++x)
               {
                 auto &level = incoming[x + CHUNK_SIZE * z];
-                const auto &info = materials.Get(data ? (*data)[row + x] : BLOCK_AIR);
+                const auto &info = materials.Get((*data)[row + x]);
                 if (!info.transparent)
                   level = 0;
                 if (output)
-                  output[row + x] = PackLight(level, 0);
+                {
+                  const int emission = Spec.include_block_light ? info.emission : 0;
+                  output[row + x] = PackLight(level, emission);
+                  has_block_frontier |= emission > 1;
+                }
                 if (info.liquid && level)
                   --level;
               }
@@ -469,8 +494,7 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
         }
       }
     }
-    bool has_block_frontier = false;
-    if (Spec.include_block_light)
+    else if (Spec.include_block_light)
       for (const auto c : ComputeChunks)
       {
         const auto *data = GeometryData(c);
@@ -489,8 +513,7 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
               const auto &info = materials.Get((*data)[row + x]);
               if (info.emission && light != Light.end())
               {
-                auto &cell = light->second[row + x];
-                cell = PackLight(UnpackSky(cell), info.emission);
+                light->second[row + x] = PackLight(0, info.emission);
                 has_block_frontier |= info.emission > 1;
               }
             }

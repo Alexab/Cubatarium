@@ -1,0 +1,216 @@
+{
+  "stage": "R1.3",
+  "source": "c33a8fa35dcc4bc7f7ff0dc86114c32b8e60e8a2",
+  "before": [
+    {
+      "path": "src/World/Lighting/ChunkRelightSnapshot.cpp",
+      "sha256": "9c29ea45620a57cad388f5f7d331c118442f69688103cb3d092eaa4cd5a3588b"
+    },
+    {
+      "path": "src/Test/GpuRelightSnapshotDriverTest.cpp",
+      "sha256": "e6d17a7e81b44cedf59c2dd4b92fa4b81c9749a3a246f8f07483d7005ec5bc07"
+    }
+  ],
+  "previous": {
+    "path": "docs/streaming/R1_LIGHT_ORIGIN_RESULT_2026_12_17.json",
+    "sha256": "6e5b536f0fce10809b4b7c590aefe89258733f4818d57fa72cee987f3001452e"
+  },
+  "purpose": "Prepare both channels during one top-down scan. Compare full combined padded light with separate sky and block channels including below unknown sky sections. Preserve block-only, sky-only, CPU fallback, inactive channels and unknown input status. Compare 15 runs per driver to dispatch entry and total, same snapshot. Require lower median to GPU entry in both contexts or stop before further route trials. Retain all control and route results.",
+  "hardware": "Ryzen 7 5825U, AMD Radeon Graphics 31.0.21927.6001",
+  "config": {
+    "path": "bin/config.json",
+    "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+  },
+  "world": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "settings": "1280x720 RD4, Full, GPU packed enabled, vsync off, fixed daylight, default speed, independent copies, yaw 180 pitch -25. Warm cache not forced. Keep 24 inspection poses, 5s idle, up to 300s flight, 20s stop. Serialized.",
+  "profiles": [
+    "play",
+    "play"
+  ],
+  "diagnostics": "play disables FramePerf, host sampling, periodic screenshots and verbose traces, retains timing buffer, bot and inspection. diagnostic uses original smoke settings plus same timing buffer. No substitutions for S6.",
+  "user_minimum_fps": 30,
+  "metrics": "Mean motion FPS = 1000 / mean ms, each of two consecutive play runs >=30. Also record median, nearest rank p95, max, >100ms count, stall locations. Diagnostic FPS informational. Two additional consecutive play runs required at candidate acceptance.",
+  "engineering_limits": {
+    "p95_ms": 50,
+    "above_100ms_fraction": 0.01,
+    "max_ms": 250,
+    "scope": "Provisional stutter limits for R1 review, not user FPS or V12. Do not waive visible freezes."
+  },
+  "required": "Release provenance, actual 1280x720, 19 chunks, two waypoints, no teleport, native exit 0, normal shutdown, inspection, intact world and settings, no missing or truncated frame rows. Reject invalid measurement even if FPS high. Preserve all verdicts.",
+  "commands": [
+    [
+      "python",
+      "-B",
+      "tools/test_release_flight_timing.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r1-light-seeds-17\\play1",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540",
+      "--flight-timing",
+      "play"
+    ],
+    [
+      "python",
+      "-B",
+      "tools/engine_smoke_run.py",
+      "--world",
+      "World_261",
+      "--artifacts",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r1-light-seeds-17\\play2",
+      "--normal-shutdown",
+      "--minimum-chunks",
+      "16",
+      "--fly-seconds",
+      "300",
+      "--idle-seconds",
+      "5",
+      "--stop-seconds",
+      "20",
+      "--process-timeout",
+      "540",
+      "--flight-timing",
+      "play"
+    ],
+    [
+      "python",
+      "-B",
+      "tools\\release_flight_timing.py",
+      "build\\desktop-msvc\\r1-light-seeds-17"
+    ]
+  ],
+  "timeout_seconds": [
+    60,
+    1800,
+    630,
+    630,
+    120
+  ],
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\r1-light-seeds-17",
+  "comparison": {
+    "path": "docs/streaming/R1_LIGHT_ORIGIN_RESULT_2026_12_17.json",
+    "sha256": "6e5b536f0fce10809b4b7c590aefe89258733f4818d57fa72cee987f3001452e"
+  },
+  "test_commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "block_light_emission_parse_test",
+      "chunk_lighting_propagation_test",
+      "decor_mesh_integration_test",
+      "fluid_queue_drain_integration_test",
+      "fluid_queue_integration_test",
+      "fluid_sim_mesh_integration_test",
+      "gpu_light_transport_driver_test",
+      "gpu_relight_snapshot_driver_test",
+      "gpu_skylight_column_seed_test",
+      "gpu_skylight_merge_test",
+      "gpu_skylight_seed_fluid_test",
+      "light_cache_certificate_test",
+      "material_reaction_rules_test",
+      "movement_chunk_boundary_test",
+      "physics_integration_test",
+      "relight_result_install_test",
+      "async_relight_lifecycle_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^(light_cache_certificate_test|light_sync-noop_test|light_sync-neighbor_test|light_sync-halo_test|light_unknown-boundary_test|light_sparse-sky_test|light_sync-parity_test|light_edit-contract_test|light_edit-memory_test|light_six-faces_test|async_relight_working_storage_test|relight_compute_storage_test|pending_light_coverage_test|light_calculation_certificate_test|section_light_geometry_test|section_skylight_frontier_test|gpu_relight_snapshot_driver_test|gpu_relight_snapshot_gl33_driver_test|gpu_light_transport_driver_test|decor_mesh_integration_test|relight_result_install_test|movement_chunk_boundary_test|block_light_emission_parse_test|chunk_lighting_propagation_test|gpu_skylight_seed_fluid_test|gpu_skylight_column_seed_test|gpu_skylight_merge_test|fluid_queue_integration_test|fluid_queue_drain_integration_test|fluid_sim_mesh_integration_test|physics_integration_test|material_reaction_rules_test)$",
+      "--output-on-failure",
+      "--no-tests=error"
+    ]
+  ],
+  "test_timeout": [
+    1800,
+    600
+  ],
+  "tests": [
+    "light_cache_certificate_test",
+    "light_sync-noop_test",
+    "light_sync-neighbor_test",
+    "light_sync-halo_test",
+    "light_unknown-boundary_test",
+    "light_sparse-sky_test",
+    "light_sync-parity_test",
+    "light_edit-contract_test",
+    "light_edit-memory_test",
+    "light_six-faces_test",
+    "async_relight_working_storage_test",
+    "relight_compute_storage_test",
+    "pending_light_coverage_test",
+    "light_calculation_certificate_test",
+    "section_light_geometry_test",
+    "section_skylight_frontier_test",
+    "gpu_relight_snapshot_driver_test",
+    "gpu_relight_snapshot_gl33_driver_test",
+    "gpu_light_transport_driver_test",
+    "decor_mesh_integration_test",
+    "relight_result_install_test",
+    "movement_chunk_boundary_test",
+    "block_light_emission_parse_test",
+    "chunk_lighting_propagation_test",
+    "gpu_skylight_seed_fluid_test",
+    "gpu_skylight_column_seed_test",
+    "gpu_skylight_merge_test",
+    "fluid_queue_integration_test",
+    "fluid_queue_drain_integration_test",
+    "fluid_sim_mesh_integration_test",
+    "physics_integration_test",
+    "material_reaction_rules_test"
+  ],
+  "proof_commands": [
+    [
+      "cmake",
+      "--build",
+      "build\\desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "gpu_relight_snapshot_driver_test",
+      "--parallel",
+      "8"
+    ],
+    [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^gpu_relight_snapshot(_gl33)?_driver_test$",
+      "--no-tests=error",
+      "-V"
+    ]
+  ]
+}
