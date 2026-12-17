@@ -531,6 +531,62 @@ void TestInstalledChannels(Fixture &f, const RelightComputeResult &computed)
             << " repeats=31 median_ms=" << times[15] << '\n';
 }
 
+
+void TestUniformSkyRows()
+{
+  // Exercise signed partial end sections, a read-only sky roof, rows
+  // of flowing material, and one nonuniform opening in each solid row.
+  Fixture f;
+  f.SetPhase(3);
+  f.world.SetVerticalProfile({-45, 46, -17});
+  f.spec.min_world_y = -45;
+  f.spec.max_world_y = 46;
+  auto targets = DenseTargets(f);
+  for (int z = -16; z < 32; ++z)
+    for (int x = -16; x < 32; ++x)
+    {
+      for (int y = -40; y <= -5; ++y)
+        f.world.SetBlock({x, y, z}, z % 4 == 0 && x % 16 == 3 ? BLOCK_AIR : 8);
+      for (int y = -4; y <= 5; ++y)
+        f.world.SetBlock({x, y, z}, 9);
+      if (z % 3 == 0)
+        f.world.SetBlock({x, 46, z}, 8);
+    }
+  for (bool emission : {false, true})
+  {
+    if (emission)
+      for (int x = -16; x < 0; ++x)
+        f.world.SetBlock({x, 9, -15}, 50);
+    auto snapshot = UChunkRelightSnapshot::CaptureSections(f.world, f.spec, targets);
+    snapshot.SetInputCatalog(f.registry.GetDefinitionsCatalogSnapshot());
+    const auto reference = snapshot.Compute(f.registry);
+    ScopedPhysicsLight scope;
+    const auto measured = snapshot.Compute(f.registry, TryGpuTransportLight);
+    Equal(reference, measured);
+    if (emission)
+    {
+      Require(measured.transport == RelightComputeResult::Transport::Gpu,
+              "emitting row retains full transport");
+      continue;
+    }
+    std::vector<double> times;
+    for (int i = 0; i < 21; ++i)
+    {
+      const auto begin = Clock::now();
+      const auto result = snapshot.Compute(f.registry, TryGpuTransportLight);
+      times.push_back(std::chrono::duration<double, std::milli>(Clock::now() - begin).count());
+      Equal(reference, result);
+    }
+    std::sort(times.begin(), times.end());
+    std::cout << "uniform_rows targets=36 repeats=21 median_ms=" << times[10] << '\n';
+  }
+  auto lower = UChunkRelightSnapshot::CaptureSections(f.world, f.spec, {{-1, 0, -1}});
+  lower.SetInputCatalog(f.registry.GetDefinitionsCatalogSnapshot());
+  const auto reference = lower.Compute(f.registry);
+  ScopedPhysicsLight scope;
+  Equal(reference, lower.Compute(f.registry, TryGpuTransportLight));
+}
+
 void TestSectionCertificates()
 {
   // Exercise an odd number of write targets and sparse geometry with
@@ -679,7 +735,7 @@ int main(int argc,char **argv)
   std::cout<<"GPU: "<<glGetString(GL_RENDERER)<<" GL: "<<glGetString(GL_VERSION)<<'\n';
   int result=0;
   try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); TestSnapshotHostScratch();
-    TestVerticalLightRange(); TestLampBelowUnknownSky(); TestDenseSnapshotRows(); TestSectionCertificates();
+    TestVerticalLightRange(); TestLampBelowUnknownSky(); TestDenseSnapshotRows(); TestSectionCertificates(); TestUniformSkyRows();
     for (bool sky_only : {false, true})
     {
       TestDenseTransport(1, 1, 17, sky_only);

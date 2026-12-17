@@ -139,6 +139,41 @@ private:
   bool UnknownMaterialRead{false};
 };
 
+#if defined(_M_X64) || defined(__x86_64__)
+// A row has sixteen independent vertical light levels. Only identical
+// block IDs may share one material lookup, including unknown materials.
+bool SeedUniformSkyRow(const BlockId *blocks, LightMaterials &materials,
+                       uint8_t *incoming, uint8_t *output, bool block_light,
+                       bool &has_block_frontier)
+{
+  static_assert(CHUNK_SIZE == 16 && sizeof(BlockId) == 2 && kMaxLightLevel == 15);
+  const auto left = _mm_loadu_si128(reinterpret_cast<const __m128i *>(blocks));
+  const auto right = _mm_loadu_si128(reinterpret_cast<const __m128i *>(blocks + 8));
+  const auto first = _mm_set1_epi16(static_cast<short>(blocks[0]));
+  const auto same = _mm_and_si128(_mm_cmpeq_epi16(left, first), _mm_cmpeq_epi16(right, first));
+  if (_mm_movemask_epi8(same) != 0xffff)
+    return false;
+
+  const auto &info = materials.Get(blocks[0]);
+  auto sky = info.transparent
+                 ? _mm_loadu_si128(reinterpret_cast<const __m128i *>(incoming))
+                 : _mm_setzero_si128();
+  if (output)
+  {
+    const int emission = block_light ? info.emission : 0;
+    const auto packed = _mm_or_si128(sky, _mm_set1_epi8(static_cast<char>(PackLight(0, emission))));
+    _mm_storeu_si128(reinterpret_cast<__m128i *>(output), packed);
+    has_block_frontier |= emission > 1;
+  }
+  // Liquid attenuates the next cell below, after recording its own light.
+  if (info.liquid)
+    sky = _mm_subs_epu8(sky, _mm_set1_epi8(1));
+  _mm_storeu_si128(reinterpret_cast<__m128i *>(incoming), sky);
+  return true;
+}
+#endif
+
+
 } // namespace
 
 RelightTransportTotals ReadRelightTransportTotals() noexcept
@@ -516,6 +551,14 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
             for (int z = 0; z < CHUNK_SIZE; ++z)
             {
               const int row = CHUNK_SIZE * (y + CHUNK_SIZE * z);
+#if defined(_M_X64) || defined(__x86_64__)
+              if (ScopedPhysicsLight::Active() &&
+                  SeedUniformSkyRow(data->data() + row, materials,
+                                    incoming.data() + z * CHUNK_SIZE,
+                                    output ? output + row : nullptr,
+                                    Spec.include_block_light, has_block_frontier))
+                continue;
+#endif
               for (int x = 0; x < CHUNK_SIZE; ++x)
               {
                 auto &level = incoming[x + CHUNK_SIZE * z];
