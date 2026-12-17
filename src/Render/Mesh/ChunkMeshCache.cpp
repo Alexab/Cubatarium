@@ -9332,17 +9332,19 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
   while (kicked < kick_cap && processed < max_count && budget_left() &&
          pipeline->HasFreeReadbackSlot())
   {
-    // Sysreset v3 mid-Kick gate: only explicitly prioritized visual debt may
-    // bypass the deadline, and that bypass is still limited to one debt kick.
+    // Give the entry gate the same single progress slot as urgent visual
+    // work. A queued replacement can be the last thing blocking entry.
     auto queued_peek = find_prefer_queued();
     const bool critical_missing = queued_peek != PendingGpuApplies.end() &&
                                   !HasDrawableGreedyMesh(queued_peek->coord);
     const bool critical_dark_repair = queued_peek != PendingGpuApplies.end() &&
                                       have_urgent_dark_repair &&
                                       queued_peek->coord == urgent_dark_repair;
-    const bool debt_kick_quota = force_kick_debt && kicked == 0 &&
-                                 (critical_missing || critical_dark_repair ||
-                                  output_queue_progress_kick);
+    const bool debt_kick_quota = MeshGpuPacketBudget::ReserveFirstKick(
+        EnterGpuQuiesceDrain && queued_peek != PendingGpuApplies.end(),
+        force_kick_debt, critical_missing || critical_dark_repair ||
+                             output_queue_progress_kick,
+        kicked);
     // Cost-class: do not start Kick if remaining budget < ~2ms unless this is
     // the reserved debt/output-progress submission.
     constexpr double kKickCostClassMs = 2.0;
@@ -9799,6 +9801,7 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
         << ",\"queued_begin\":" << queued_n
         << ",\"output_progress_kick\":" << (output_queue_progress_kick ? 1 : 0)
         << ",\"kick_cap\":" << kick_cap << ",\"finish_cap\":" << finish_cap
+        << ",\"entry_drain\":" << (EnterGpuQuiesceDrain ? 1 : 0)
         << ",\"force_kick_debt\":" << (force_kick_debt ? 1 : 0)
         << ",\"debt_forced_kicks\":" << debt_forced_kicks
         << ",\"kick_stop_reason\":\"" << gpu_profile_kick_stop_reason << "\""

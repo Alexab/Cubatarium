@@ -23,6 +23,15 @@ struct MeshGpuPacketBudget
     return std::make_unique<UPipelineCreditGuard>(std::move(held));
   }
 
+  // The loading screen waits for all required publications, including
+  // replacements of drawable meshes. Reserve at most the first submission
+  // per drain. The loop separately enforces free slots, count and time.
+  static constexpr bool ReserveFirstKick(bool entering, bool forced_debt,
+                                         bool urgent, int submitted)
+  {
+    return submitted == 0 && (entering || (forced_debt && urgent));
+  }
+
   static constexpr int RingLimit(int request)
   {
     return std::clamp(request, 0, UGpuMeshPipeline::kReadbackRing);

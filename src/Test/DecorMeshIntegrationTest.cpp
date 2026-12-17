@@ -8,6 +8,7 @@
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/FrameDeadline.h"
+#include "Render/Mesh/MeshGpuPacketBudget.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Core/Memory/NameStorageSource.h"
 #include "World/Core/RuntimeTuning.h"
@@ -16602,6 +16603,14 @@ static void TestTerrainGpuBuffers(const char *path)
   Expect(static_cast<bool>(out), "write the terrain GPU buffer lifecycle result");
 }
 #endif
+
+// Entering a second world can leave only an already drawable replacement.
+static_assert(cutum::MeshGpuPacketBudget::ReserveFirstKick(true, false, false, 0));
+static_assert(!cutum::MeshGpuPacketBudget::ReserveFirstKick(true, false, false, 1));
+static_assert(!cutum::MeshGpuPacketBudget::ReserveFirstKick(false, false, false, 0));
+static_assert(!cutum::MeshGpuPacketBudget::ReserveFirstKick(false, true, false, 0));
+static_assert(cutum::MeshGpuPacketBudget::ReserveFirstKick(false, true, true, 0));
+static_assert(!cutum::MeshGpuPacketBudget::ReserveFirstKick(true, true, true, 1));
 
 int main(int argc, char **argv)
 {
