@@ -1733,6 +1733,19 @@ TestNoSurfaceGeometryProof(cutum::UBlockRegistry &registry,
   const auto catalog = registry.GetDefinitionsCatalogSnapshot();
   const auto classify = [&]()
   { return UGreedyMesher::CaptureNoSurface(world, center, registry, catalog); };
+  if (std::getenv("CUBA_TEST_TIME_NO_SURFACE"))
+  {
+    for (int sample = 0; sample < 5; ++sample)
+    {
+      const auto start = std::chrono::steady_clock::now();
+      for (int i = 0; i < 32; ++i)
+        Expect(classify().has_value(), "enclosed section remains occluded");
+      const auto elapsed = std::chrono::steady_clock::now() - start;
+      std::cout << "no_surface_32_us="
+                << std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count()
+                << std::endl;
+    }
+  }
   const auto proof = classify();
   Expect(proof.has_value(),
          "enclosed geometry has a NoSurface proof before light calculation");
@@ -1754,8 +1767,21 @@ TestNoSurfaceGeometryProof(cutum::UBlockRegistry &registry,
          "independent actual mesher emits the exposed neighbor wall");
   world.SetBlock(opening, kStone);
   Expect(classify().has_value(), "closing neighbor restores geometry proof");
+  for (int axis = 0; axis < 3; ++axis)
+    for (int sign : {-1, 1})
+    {
+      auto edge = center * CHUNK_SIZE + glm::ivec3(CHUNK_SIZE - 1);
+      edge[axis] = center[axis] * CHUNK_SIZE + (sign < 0 ? -1 : CHUNK_SIZE);
+      for (const auto id : {BLOCK_AIR, kSolidGlass, kWater, kSolidCross, kCubeLiquid})
+      {
+        world.SetBlock(edge, id);
+        Expect(!classify(), "all six faces include their last shell cell");
+      }
+      world.SetBlock(edge, kStone);
+      Expect(classify().has_value(), "closed shell restores proof on every face");
+    }
   const glm::ivec3 interior(8, -40, 8);
-  for (BlockId id : {kTallGrass, kCutoutLeaves, BlockId(65000)})
+  for (BlockId id : {kTallGrass, kCutoutLeaves, kSolidGlass, kWater, kCubeLiquid, BlockId(65000)})
   {
     world.SetBlock(interior, id);
     Expect(!classify(),
@@ -1769,6 +1795,10 @@ TestNoSurfaceGeometryProof(cutum::UBlockRegistry &registry,
   Expect(!classify(), "active fluid in AIR cannot certify NoSurface");
   world.SetFluidState(interior, FluidCellState{});
   world.SetBlock(interior, kStone);
+  const auto origin = center * CHUNK_SIZE;
+  world.SetBlock(origin, BLOCK_AIR);
+  Expect(!classify(), "a cavity at the first voxel still exposes interior faces");
+  world.SetBlock(origin, kStone);
   const auto current = classify();
   Expect(current.has_value(), "restored solid section is certified");
   auto other_catalog = std::make_shared<BlockDefinitionCatalog>(*catalog);

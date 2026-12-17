@@ -1016,42 +1016,44 @@ std::optional<SectionNoSurfaceProof> UGreedyMesher::CaptureNoSurface(
   const auto snapshot = ChunkMeshSnapshot::CaptureGeometry(world, coord);
   if (!inputs.Matches(snapshot.GeometryRenderInputs(catalog)))
     return std::nullopt;
-  USnapshotChunkReader reader(snapshot);
-  // The conservative opaque-cube subset never enters the mesher's radius-2
-  // transparent-neighbor branch. Seven geometry stamps cover every read.
+  // The interior is six-connected. A mix of air and cubes necessarily
+  // exposes a face at an air/cube transition. Otherwise it is either all
+  // air, or every cell must be an opaque solid cube. DecideCubeFace hides
+  // every interior face between such cubes, even with different block IDs.
+  BlockId last_opaque = BLOCK_AIR;
   const auto opaque_cube = [&](BlockId id)
   {
-    return id != BLOCK_AIR && FindCatalogDefinition(catalog.get(), id) &&
-           CatalogGetRenderStyle(catalog.get(), id) ==
-               BlockRenderStyle::UCube &&
-           !CatalogIsTransparent(catalog.get(), id) &&
-           !MeshIsLiquid(registry, catalog.get(), id) &&
-           MeshBlocksMovement(registry, catalog.get(), id);
+    if (id == BLOCK_AIR)
+      return false;
+    if (id == last_opaque)
+      return true;
+    if (!FindCatalogDefinition(catalog.get(), id) ||
+        CatalogGetRenderStyle(catalog.get(), id) != BlockRenderStyle::UCube ||
+        CatalogIsTransparent(catalog.get(), id) ||
+        MeshIsLiquid(registry, catalog.get(), id) ||
+        !MeshBlocksMovement(registry, catalog.get(), id))
+      return false;
+    last_opaque = id;
+    return true;
   };
-  for (int y = 0; y < CHUNK_SIZE; ++y)
-    for (int z = 0; z < CHUNK_SIZE; ++z)
-      for (int x = 0; x < CHUNK_SIZE; ++x)
-      {
-        const glm::ivec3 local(x, y, z);
-        if (FluidCellHasActiveFluid(reader.GetFluidPackedLocal(local)))
-          return std::nullopt;
-        const auto id = reader.GetBlockLocal(local);
-        if (id == BLOCK_AIR)
-          continue;
-        if (!opaque_cube(id))
-          return std::nullopt;
-        const auto pos = snapshot.ChunkOrigin() + local;
-        for (int axis = 0; axis < 3; ++axis)
-          for (int sign : {-1, 1})
-          {
-            glm::ivec3 offset(0);
-            offset[axis] = sign;
-            if (!opaque_cube(reader.GetBlock(pos + offset)) ||
-                !NeighborHidesFace(reader, registry, catalog.get(), id, pos,
-                                   offset))
-              return std::nullopt;
-          }
-      }
+  const bool empty = snapshot.blocks.front() == BLOCK_AIR;
+  for (size_t i = 0; i < snapshot.blocks.size(); ++i)
+  {
+    const auto id = snapshot.blocks[i];
+    if (FluidCellHasActiveFluid(snapshot.fluid_packed[i]) ||
+        (empty ? id != BLOCK_AIR : !opaque_cube(id)))
+      return std::nullopt;
+  }
+  if (!empty)
+  {
+    // All six planes must close the section. GetBlock treats an overlaid
+    // missing face as air even if its raw shell still contains solid blocks.
+    if (snapshot.boundaryOverlay.active && snapshot.boundaryOverlay.missingNeighborFaces)
+      return std::nullopt;
+    for (const auto id : snapshot.shellBlocks)
+      if (!opaque_cube(id))
+        return std::nullopt;
+  }
   if (!inputs.Matches(world.CaptureGeometryRenderInputs(coord, catalog)))
     return std::nullopt;
   return SectionNoSurfaceProof(inputs);
