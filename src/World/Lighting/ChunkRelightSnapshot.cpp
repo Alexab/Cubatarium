@@ -23,6 +23,45 @@ using LightData = std::array<uint8_t, CHUNK_VOLUME>;
 using ColumnBottoms = std::unordered_map<glm::ivec3, int, IVec3Hash>;
 using TileIndices = std::unordered_map<glm::ivec3, size_t, IVec3Hash>;
 
+
+// Preserve the persisted byte order within each section. Interleaving
+// independent sections lets the CPU overlap consecutive multiplications
+// without changing the order of the dependency list or keeping a cache.
+constexpr uint64_t kSectionHashBasis = 14695981039346656037ull;
+inline uint64_t AppendContentByte(uint64_t hash, uint8_t value)
+{
+  return (hash ^ value) * 1099511628211ull;
+}
+
+std::array<uint64_t, 4> GeometryHashes(const std::array<const Geometry *, 4> &blocks)
+{
+  std::array<uint64_t, 4> sums;
+  sums.fill(kSectionHashBasis);
+  for (size_t i = 0; i < CHUNK_VOLUME; ++i)
+  {
+    for (size_t j = 0; j < sums.size(); ++j)
+      sums[j] = AppendContentByte(sums[j], uint8_t((*blocks[j])[i]));
+    for (size_t j = 0; j < sums.size(); ++j)
+      sums[j] = AppendContentByte(sums[j], uint8_t((*blocks[j])[i] >> 8));
+  }
+  return sums;
+}
+
+std::array<uint64_t, 4> PaddedLightHashes(const SectionLightVolume &a,
+                                          const SectionLightVolume &b)
+{
+  std::array<uint64_t, 4> sums;
+  sums.fill(kSectionHashBasis);
+  for (size_t i = 0; i < a.cells.size(); ++i)
+  {
+    sums[0] = AppendContentByte(sums[0], a.cells[i] & 0x0f);
+    sums[1] = AppendContentByte(sums[1], a.cells[i] & 0xf0);
+    sums[2] = AppendContentByte(sums[2], b.cells[i] & 0x0f);
+    sums[3] = AppendContentByte(sums[3], b.cells[i] & 0xf0);
+  }
+  return sums;
+}
+
 struct Tile
 {
   glm::ivec3 coord;
@@ -919,14 +958,46 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
     certificate->Sky = result.include_skylight;
     certificate->Block = result.include_block_light;
     certificate->Contents.reserve(ReadSet.size());
+    std::array<const Geometry *, 4> sections;
+    std::array<size_t, 4> indices;
+    size_t pending = 0;
     for (const auto &stamp : ReadSet)
-      certificate->Contents.push_back(
-          {stamp.coord, SectionGeometryContentHash(GeometryData(stamp.coord))});
-    for (const auto &data : result.chunks)
+    {
+      const auto *blocks = GeometryData(stamp.coord);
+      const size_t index = certificate->Contents.size();
+      certificate->Contents.push_back({stamp.coord, SectionGeometryContentHash(nullptr)});
+      if (!blocks)
+        continue;
+      sections[pending] = blocks;
+      indices[pending++] = index;
+      if (pending == sections.size())
+      {
+        const auto sums = GeometryHashes(sections);
+        for (size_t j = 0; j < pending; ++j)
+          certificate->Contents[indices[j]].content = sums[j];
+        pending = 0;
+      }
+    }
+    for (size_t j = 0; j < pending; ++j)
+      certificate->Contents[indices[j]].content = SectionGeometryContentHash(sections[j]);
+
+    size_t i = 0;
+    for (; i + 1 < result.chunks.size(); i += 2)
+    {
+      const auto &a = result.chunks[i];
+      const auto &b = result.chunks[i + 1];
+      const auto sums = PaddedLightHashes(*a.padded_light, *b.padded_light);
+      certificate->Outputs.emplace(a.coord, std::array<uint64_t, 2>{sums[0], sums[1]});
+      certificate->Outputs.emplace(b.coord, std::array<uint64_t, 2>{sums[2], sums[3]});
+    }
+    if (i < result.chunks.size())
+    {
+      const auto &data = result.chunks[i];
       certificate->Outputs.emplace(
           data.coord, std::array<uint64_t, 2>{
                           SectionLightDomainHash(*data.padded_light, 0),
                           SectionLightDomainHash(*data.padded_light, 1)});
+    }
     result.content_certificate = std::move(certificate);
   }
   if (!Light.empty())

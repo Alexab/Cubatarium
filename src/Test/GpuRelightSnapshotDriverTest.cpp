@@ -467,10 +467,9 @@ bool TimeTransport(const LightTransportInput &input, std::vector<uint8_t> &out,
   return TryGpuTransportLight(input, out, work, reason);
 }
 
-void TestDenseSnapshotRows()
+
+std::vector<glm::ivec3> DenseTargets(Fixture &f)
 {
-  Fixture f;
-  f.SetPhase(1);
   f.spec.max_world_y = 47;
   std::vector<glm::ivec3> targets;
   for (int z = -1; z <= 1; ++z)
@@ -481,6 +480,70 @@ void TestDenseSnapshotRows()
         f.world.SetBlock({16*x, 16*y, 16*z}, 8);
         f.world.SetBlock({16*x+15, 16*y+15, 16*z+15}, 9);
       }
+  return targets;
+}
+
+void TestSectionCertificates()
+{
+  // Exercise an odd number of write targets and sparse geometry with
+  // signed coordinates. The final group has no partner for one output.
+  Fixture f;
+  f.SetPhase(3);
+  auto targets = DenseTargets(f);
+  targets.pop_back();
+  f.world.SetBlock({-32, -40, -32}, 8);
+  const auto check = [&](const RelightComputeResult &result)
+  {
+    const auto &certificate = result.content_certificate;
+    Require(certificate && result.inputs_complete && result.chunks.size() == targets.size() &&
+                certificate->Inputs().size() == result.read_set.size(),
+            "complete input and output certificate");
+    for (size_t i = 0; i < result.read_set.size(); ++i)
+    {
+      const auto coord = result.read_set[i].coord;
+      const auto *chunk = f.world.GetChunkManager().GetChunk(coord);
+      const auto &input = certificate->Inputs()[i];
+      Require(input.coord == coord &&
+                  input.content == SectionGeometryContentHash(chunk ? &chunk->GetData() : nullptr),
+              "section geometry matches individual reference in read order");
+    }
+    for (const auto &data : result.chunks)
+      for (int domain = 0; domain < 2; ++domain)
+        Require(certificate->MatchesOutput(data.coord, *data.padded_light, domain),
+                "padded light matches the individual domain reference");
+  };
+  auto snapshot = UChunkRelightSnapshot::CaptureSections(f.world, f.spec, targets);
+  snapshot.SetInputCatalog(f.registry.GetDefinitionsCatalogSnapshot());
+  const auto cpu = snapshot.Compute(f.registry);
+  check(cpu);
+  std::vector<double> times;
+  for (int i = 0; i < 21; ++i)
+  {
+    ScopedPhysicsLight scope;
+    const auto begin = Clock::now();
+    const auto result = snapshot.Compute(f.registry, TryGpuTransportLight);
+    times.push_back(std::chrono::duration<double, std::milli>(Clock::now() - begin).count());
+    Require(result.transport == RelightComputeResult::Transport::Cpu,
+            "timed fixture uses sky rows without GPU latency");
+    Equal(cpu, result);
+    check(result);
+  }
+  std::sort(times.begin(), times.end());
+  std::cout << "section_sums targets=35 repeats=21 median_ms=" << times[10] << '\n';
+  f.world.SetBlock({-15, 1, 1}, 50);
+  auto lit = UChunkRelightSnapshot::CaptureSections(f.world, f.spec, targets);
+  lit.SetInputCatalog(f.registry.GetDefinitionsCatalogSnapshot());
+  auto emitted = lit.Compute(f.registry, TryGpuTransportLight);
+  check(emitted);
+  Require(emitted.transport == RelightComputeResult::Transport::Gpu,
+          "check both channels with actual GPU light");
+}
+
+void TestDenseSnapshotRows()
+{
+  Fixture f;
+  f.SetPhase(1);
+  auto targets = DenseTargets(f);
   auto snapshot = UChunkRelightSnapshot::CaptureSections(f.world, f.spec, targets);
   snapshot.SetInputCatalog(f.registry.GetDefinitionsCatalogSnapshot());
   const auto cpu = snapshot.Compute(f.registry);
@@ -567,7 +630,7 @@ int main(int argc,char **argv)
   std::cout<<"GPU: "<<glGetString(GL_RENDERER)<<" GL: "<<glGetString(GL_VERSION)<<'\n';
   int result=0;
   try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); TestSnapshotHostScratch();
-    TestVerticalLightRange(); TestLampBelowUnknownSky(); TestDenseSnapshotRows();
+    TestVerticalLightRange(); TestLampBelowUnknownSky(); TestDenseSnapshotRows(); TestSectionCertificates();
     for (bool sky_only : {false, true})
     {
       TestDenseTransport(1, 1, 17, sky_only);
