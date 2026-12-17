@@ -250,6 +250,9 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
         return true;
     highp ivec3 cell = ivec3(floor(start + vec3(0.5)));
     highp ivec3 stepAxis = ivec3(sign(delta));
+    // A ray ending exactly on a face never enters the cell behind it.
+    // Reciprocal multiplication can round an equal numerator and denominator
+    // below one, inventing a short interval in the solid floor.
     highp vec3 next = vec3(2.0);
     for (int axis = 0; axis < 3; ++axis) {
         if (stepAxis[axis] == 0)
@@ -257,7 +260,7 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
         if (stepAxis[axis] < 0 && start[axis] + 0.5 == float(cell[axis]))
             --cell[axis];
         highp float face = float(cell[axis]) + (stepAxis[axis] > 0 ? 0.5 : -0.5);
-        next[axis] = (face - start[axis]) / delta[axis];
+        next[axis] = face == end[axis] ? 1.0 : (face - start[axis]) / delta[axis];
     }
     highp float t = 0.0;
     highp float wetPath = 0.0, dryPath = 0.0;
@@ -316,7 +319,7 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
             if (next[axis] == finish) {
                 cell[axis] += stepAxis[axis];
                 highp float face = float(cell[axis]) + (stepAxis[axis] > 0 ? 0.5 : -0.5);
-                next[axis] = (face - start[axis]) / delta[axis];
+                next[axis] = face == end[axis] ? 1.0 : (face - start[axis]) / delta[axis];
             }
         }
         t = finish;

@@ -4627,6 +4627,24 @@ static void TestFluidMediumVolume(cutum::UBlockRegistry &registry,
           return kMediumUnknown;
         });
   };
+  // The endpoint belongs to the visible surface. Only a positive
+  // interval in the solid voxel rejects the optical path.
+  for (int axis = 0; axis < 3; ++axis)
+    for (int direction : {-1, 1})
+    {
+      glm::dvec3 start(4.0), end(4.0);
+      start[axis] += direction * 0.173;
+      end[axis] += direction * 2.5;
+      const auto sample = [&](glm::ivec3 cell) -> uint16_t {
+        return (cell[axis] - 4) * direction > 2 ? kMediumBlocked : 0x0180u;
+      };
+      const auto surface = TraceFluidMediumSegment(start, end, {9, 9, 9}, sample);
+      Expect(surface.Complete && std::abs(surface.Wet - 2.327) < 1e-12,
+             "wet segment may end on an opaque face from either direction");
+      end[axis] += direction * 0.0001;
+      Expect(!TraceFluidMediumSegment(start, end, {9, 9, 9}, sample).Complete,
+             "the first real interval behind a solid face blocks the ray");
+    }
   const auto original = ray({17.,-41.,51.});
   Expect(original.Complete && std::abs(original.Wet-2.) < 1e-12 &&
              std::abs(original.Dry-1.) < 1e-12 && std::abs(original.Full-3.) < 1e-12,
